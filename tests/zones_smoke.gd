@@ -187,11 +187,11 @@ func discovery() -> void:
 
 func prepared_guard() -> void:
 	var map: MapCatalogue = little_map()
-	(map.rooms["2"]["fields"] as Dictionary)["mobflag"] = ["SHOP"]
+	map.room_table.set_field("2", "mobflag", ["SHOP"])
 	var book := ZoneBook.load_from()
 	var result: Dictionary = StartupWatch.prepared(StartupWatch.load_result(map, MapOverlay.new(), "", ""), book)
 	check(StartupWatch.prepared_fits(result) and texts_of(result).has("Room 2"), "a result prepared for the layout it commits with fits")
-	map.rooms["2"]["name"] = "The Shop"
+	map.room_table.set_name_of("2", "The Shop")
 	check(texts_of(StartupWatch.committed(result, book)).has("Room 2"), "while the layout is the one prepared for, its candidates are kept")
 	map.layout.version += 1
 	check(not StartupWatch.prepared_fits(result), "a layout moved after the preparing no longer fits")

@@ -76,14 +76,27 @@ def read_again(sides: dict, held: records.Records) -> None:
             face.update({fact: now[name][fact] for fact in READ_NOW if name in now})
 
 
+def frame_head(world, frame: str) -> dict:
+    space = world.layout.space(frame)
+    if not space:
+        return {}
+    front = space.get("front_way") or {}
+    head = {"kind": str(space.get("display", "")) if space.get("has_display") else "portal"}
+    if front.get("room"):
+        head["front"] = {"room": str(front["room"]), "dir": str(front["dir"])}
+    if bool(space.get("legend_house", False)) and str(space.get("front_to", "")):
+        head["entrance"] = str(space.get("front_to", ""))
+    return head
+
+
 @functools.lru_cache(maxsize=1)
 def laid_out(frames: tuple[str, ...]) -> tuple[dict, dict]:
-    """({frame: {"rooms": {room: edge table row}}}, {way: side row}) of `frames`."""
+    """({frame: {"rooms": {room: edge table row}, its kind, front and entrance}}, {way: side row}) of `frames`."""
     made, world = laid()
     layout, held = made.state.layout, records_over(world)
     table = baked("edges.json.gz")
-    towns = {frame: {"rooms": {room: row_again(map_layout.rect_of(layout, room), row, edge_frames.row_of(held.step, room))
-                               for room, row in rows.items()}}
+    towns = {frame: {**frame_head(world, frame), "rooms": {room: row_again(map_layout.rect_of(layout, room), row, edge_frames.row_of(held.step, room))
+                                                            for room, row in rows.items()}}
              for frame, rows in rows_in(table["frames"], functools.partial(map_layout.frame_of, layout), frames).items()}
     rooms = {room for town in towns.values() for room in town["rooms"]}
     edges = {edge["key"]: edge for edge in table["edges"]}

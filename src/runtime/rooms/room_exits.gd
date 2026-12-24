@@ -94,7 +94,7 @@ static func marker_label(text: String, point: Vector3, color: Color, parent: Nod
 const WAY_MARKER_COLOR: Color = Color("d0c9ae")
 
 static func way_marker(view: MapRoomView, catalogue: MapCatalogue, far: String, point: Vector3, parent: Node3D) -> Label3D:
-	var named: String = str((catalogue.rooms[far] as Dictionary).get("name", far)) if catalogue != null and catalogue.rooms.has(far) else far
+	var named: String = catalogue.room_table.name_of(far) if catalogue != null and catalogue.room_table.has(far) else far
 	var label: Label3D = marker_label("\u2192 " + (named if not named.is_empty() else "?"), point, WAY_MARKER_COLOR, parent)
 	if view != null:
 		view.exit_labels.append(label)
@@ -259,7 +259,7 @@ const POST_DROP: float = 1.0
 
 static func on_floor(view: MapRoomView, at: Vector3) -> Vector3:
 	var build: RoomBuild = view.room_build
-	if build == null or build.catalogue == null or build.catalogue.layout == null or not build.catalogue.rooms.has(view.id):
+	if build == null or build.catalogue == null or build.catalogue.layout == null or not build.catalogue.room_table.has(view.id):
 		return at
 	var layout: MapLayout = build.catalogue.layout
 	var stand: float = layout.ground.stand_height(view.id) - RectIndex.room_transform(layout, view.id, layout.frame_of(view.id)).origin.y

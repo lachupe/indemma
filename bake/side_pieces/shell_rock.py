@@ -1,7 +1,7 @@
 """The rock the cave shell owns in a frame, and the ways out of a frame (one rule for the shell's rooms, the shell's surround plane and the frame's land)."""
 import numpy as np
 
-from bake.side_pieces.frame_rect import lattice_rect
+from bake.room_rules.side_records.frame_rect import lattice_rect
 
 OUT_SIDES = ("north", "east", "south", "west")
 TAKEN = 0.05

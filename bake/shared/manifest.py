@@ -291,6 +291,7 @@ OUTPUTS = {
     "play_zones_cave.json": ("bake", False),
     "side_pieces.bin": ("world", True),
     "side_chunks.bin": ("world", True),
+    "map.var": ("world", True),
     "side_ways.json.gz": ("world", False),
     "ground_owners.json.gz": ("world", False),
     "frame_land.bin": ("world", True),

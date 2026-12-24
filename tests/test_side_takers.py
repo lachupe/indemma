@@ -26,6 +26,9 @@ class TestSpans(unittest.TestCase):
         self.assertEqual(st.front_box((0, 0, 1, 1), "east", 2.0, 6.0, 4.0), (8.0, -1.0, 12.0, 5.0))
         self.assertEqual(st.front_box((0, 0, 1, 1), "south", 0.0, 4.0, 3.0, inside=True), (-2.0, -7.75, 2.0, -4.75))
 
+    def test_a_front_box_starts_its_gap_from_the_line(self):
+        self.assertEqual(st.front_box((0, 0, 1, 1), "east", 0.0, 6.0, 7.0, gap=-4.0), (4.0, -3.0, 11.0, 3.0))
+
     def test_a_model_on_the_line_takes_its_width_and_leaves_the_rest_to_the_course(self):
         g = north_line()
         house = (st.front_box((0, 0, 1, 1), "north", 0.0, 10.4, 8.7), "front r:north")

@@ -32,7 +32,8 @@ advisory only. Never stash, reset, `git add -A`, or touch another session's work
 old task views dropped and rebuilt, `tests/architecture_allowlist.json` merged three-way by `tools/merge_allowlist.py`),
 brings what the merge changed into the worktree (`tools/sync_checkout.sh`), gates, writes the CHANGELOG entry, pushes
 fast-forward only, brings the shared checkout along, and with `--cleanup` removes the worktree and branch once the branch
-is on main. The coordinator lands batches through `tools/land_package.sh`, which calls land.sh (skill indemma-run-batch); land.sh
+is on main. After every landing, each branch on GitHub whose tip the landing brought to main is deleted there; a branch
+with newer commits stays, and so do `release` and `ledger`. The coordinator lands batches through `tools/land_package.sh`, which calls land.sh (skill indemma-run-batch); land.sh
 alone is for a single branch or text only.
 
 ```
@@ -130,6 +131,14 @@ is dropped from `tests/tiers.txt` whatever the folder holds, and one tracked but
 reads only `docs/contracts/facts.json` and the page, so it has no such choice. A generator that fails stops the landing (land.sh exit 1,
 before any lock or push; a package fails, naming the generator and `regenerate.log`). It prints one line when it committed.
 
+**After the bake: every test once, then the failed ones alone** (the user, 2026-12-24: "We do bake, we run tests. All tests. Then we see
+which tests failed, we fix them once by one, see if this is a small fix, neglectible or may be postponed. Then we rerun SINGLE TESTS and
+land it"; the checks before the bake stay as they are). A package whose tests failed names them and stops; nothing restarts by itself. Fix
+each, then `tools/land_package.sh --resume NAME fix/BRANCH`: when no bake is needed, `land.sh --gate --retest` reruns only the tests
+that failed in the package's own last whole gate of this same baked world and have not passed since (`tools/gate_retest.py` names them), with the compile test and the lint checks, and lands. `--tests=a,b`
+adds some, `--all-tests` runs every one, `--postpone=TEST:TICKET,...` lands with that test red, only by the user's word. A new bake, or a gate that did not
+finish, means every test again.
+
 **Resume (FEAT.326).** A failed package keeps `land/NAME`, its worktree and its bake (a failed run commits tracked leftovers there as
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
 from main: `origin/main` (when it moved) is merged first, then the listed branches' new commits (the fixes); the shared lists (`tests/tiers.txt`, the facts table) are regenerated after every merge (FIX.1212), and the run starts at the first phase not done
@@ -191,7 +200,7 @@ ending 7 is landed), 75 no slot (below). **Traps**: take `--gate` when main move
 each landing appends a line to `<git common dir>/landing.log` (with how far the verifier is behind main).
 
 **No slot (FIX.1345).** 75 has one meaning along a landing: a Godot of the import, the gate or the bake got no slot or no memory. It is
-neither pass nor failure, and a true red beside it still wins (exit 1, handled as any red). `tools/godot_slot.sh` writes the reason of each
+neither pass nor failure, and a true red beside it still wins (exit 1, handled as any red). The same holds for `run.sh`'s own import of a test or tool script, `tools/place_by_hand.py`'s probe, the preflight and a Python test that raises `NoSlot` (`tools/python_test_timeout.py`; `py_tests.sh` lists it in `noslot.txt`). `tools/godot_slot.sh` writes the reason of each
 such refusal to `godot-slots/refused.log`, and `--refusal=SINCE` prints this worktree's largest one; `land.sh` and `land_package.sh` say it
 as `NO SLOT ...` and end with 75. Nothing is pushed, no branch is dropped, `land/NAME` and its bake stay. A bake step that failed
 after its job was refused ends `bake/release.sh` with 75 and its kept run goes on with the resume. When the import after the merge gets no slot,

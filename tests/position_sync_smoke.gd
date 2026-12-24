@@ -64,24 +64,24 @@ func generated_map() -> MapCatalogue:
 	return map
 
 func exit(map: MapCatalogue, from: String, direction: String, to: Array, flags: Array = ["EXIT"], door_flags: Array = []) -> void:
-	map.rooms[from]["exits"][direction] = {"flags": flags, "door_flags": door_flags, "door_name": "", "outgoing": to}
+	map.room_table.set_exit(from, direction, {"flags": flags, "door_flags": door_flags, "door_name": "", "outgoing": to})
 
 func written_map(map: MapCatalogue) -> void:
 	var rooms: Array[Dictionary] = SyncMap.rooms_of(map, func(id: String) -> bool: return id == "6")
-	check(rooms.size() == map.rooms.size(), "one record per room")
+	check(rooms.size() == map.room_table.size(), "one record per room")
 	var keys: Array[String] = []
 	for record: Dictionary in rooms:
 		keys.append(str(record["key"]))
 	for record: Dictionary in rooms:
 		var id: String = str(record["key"])
-		var room: Dictionary = map.rooms[id]
-		check(record["name"] == room["name"] and record["desc"] == MapCatalogue.first_field(room, "description"),
+		var room: Dictionary = map.room_table.record(id)
+		check(record["name"] == room["name"] and record["desc"] == map.room_table.field(id, "description"),
 			"room %s: its name and description" % id)
 		var server: String = str(room["server_id"])
 		var numbered: bool = not server.is_empty()
 		check(record.has("id") == numbered and (server.is_empty() or int(record["id"]) == int(server)),
 			"room %s: MUME's id exactly where the map has one" % id)
-		var terrain: String = MapCatalogue.first_field(room, "terrain")
+		var terrain: String = map.room_table.field(id, "terrain")
 		check(record.get("terrain", "UNDEFINED") == terrain, "room %s: the terrain word, UNDEFINED left out" % id)
 		for direction: String in room["exits"]:
 			var entry: Dictionary = room["exits"][direction]
@@ -102,7 +102,7 @@ func written_map(map: MapCatalogue) -> void:
 	var path: String = test_path("position_sync_map.json")
 	check(SyncMap.write(map, path).is_empty(), "the file is written")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	check(parsed is Dictionary and ((parsed as Dictionary).get("rooms", []) as Array).size() == map.rooms.size(),
+	check(parsed is Dictionary and ((parsed as Dictionary).get("rooms", []) as Array).size() == map.room_table.size(),
 		"and reads back as {rooms: [...]}")
 	DirAccess.remove_absolute(path)
 

@@ -158,7 +158,7 @@ func real_map() -> void:
 				two_way = id
 			continue
 		var outside: String = str(layout.front_way(id).get("room", ""))
-		one_way.append("%s at %s \"%s\" (%s)" % [id, outside, map.rooms[outside].get("name", ""), SpaceSchema.front_stair(record)])
+		one_way.append("%s at %s \"%s\" (%s)" % [id, outside, map.room_table.name_of(outside), SpaceSchema.front_stair(record)])
 	print("Spaces entered by a way their anchor has not: %d\n  %s" % [one_way.size(), "\n  ".join(PackedStringArray(one_way))])
 	var escape: Dictionary = layout.space(space_holding(layout, "mume:14629994"))
 	var escape_from: String = str(layout.front_way(space_holding(layout, "mume:14629994")).get("room", ""))
@@ -404,7 +404,7 @@ func homes_outside(map: MapCatalogue) -> void:
 		var room: String = case[1]
 		var anchor: String = case[2]
 		var record: Dictionary = layout.space(id)
-		if not map.rooms.has(room) or record.is_empty():
+		if not map.room_table.has(room) or record.is_empty():
 			check(false, "%s (%s) and its space %s are on the map" % [case[3], room, id])
 			continue
 		var members: Array[String] = SpaceRead.members_of(layout, id)

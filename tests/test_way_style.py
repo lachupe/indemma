@@ -29,8 +29,8 @@ def read(path):
 def pair_records(case):
     tmp = tempfile.mkdtemp(prefix="way_style_")
     try:
-        rooms = {1: ["201", "West Hall", "Nowhere", case["west_room"]["terrain"], (0, 0, 0), {"east": [2]}, {"east": ["EXIT", "ROAD"]}, "A place."],
-                 2: ["202", "East Hall", "Nowhere", case["east_room"]["terrain"], (1, 0, 0), {"west": [1]}, {"west": ["EXIT", "ROAD"]}, "A place."]}
+        rooms = {1: ["201", "West Hall", "Nowhere", case["west_room"]["terrain"], (0, 0, 0), {"east": [2]}, {"east": ["EXIT", "ROAD"]}, case["west_room"].get("description", "A place.")],
+                 2: ["202", "East Hall", "Nowhere", case["east_room"]["terrain"], (1, 0, 0), {"west": [1]}, {"west": ["EXIT", "ROAD"]}, case["east_room"].get("description", "A place.")]}
         made.write_map(os.path.join(tmp, "map"), rooms)
         made.write_project(os.path.join(tmp, "project"))
         w = made.world(tmp)

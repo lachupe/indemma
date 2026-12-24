@@ -19,3 +19,6 @@ var details_shown: bool = true
 ## Which of its four walls one room shows, and its grid guides with them: MapWindow's own.
 func update_owners(_id: String) -> void:
 	pass
+
+func shell_draft(_space: StringName) -> HouseDraft:
+	return null

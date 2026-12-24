@@ -40,7 +40,7 @@ def world_of(layout, colours):
         return str(layout.rooms[rid]["fields"].get(key, [fallback])[0])
 
     return SimpleNamespace(catalogue=SimpleNamespace(field=field),
-                           floors=SimpleNamespace(terrain_of=lambda rid: field(rid, "terrain")),
+                           floors=SimpleNamespace(terrain_of=lambda rid: field(rid, "terrain"), water_terrain=lambda rid, fallback="": field(rid, "terrain", fallback)),
                            resolve=lambda rid: {"ground_color": colours[rid]} if rid in colours else {},
                            overlay=SimpleNamespace(data={"terrain": {}}),
                            layout=SimpleNamespace(under_bridge=lambda rid: ""))

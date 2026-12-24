@@ -442,7 +442,7 @@ class RoomTilesTables(unittest.TestCase):
         self.doors = {("10", "11"): "closed", ("12", "13"): "closed"}
         self.code = "ab" * 32
         self.declared = {"data/vocab/words.json": "1" * 64}
-        self.stop_after = None
+        self.stop_after, self.written = None, 0
         paths.scratch()
         for target, name, value in ((produce.subprocess, "Popen", self.shard), (kinds, "code_stamp", lambda: {"src/x.gd": self.code}),
                                     (produce.manifest, "step_data", lambda _step: dict(self.declared)), (keyed_table, "path_of", self.table_path),
@@ -455,24 +455,22 @@ class RoomTilesTables(unittest.TestCase):
     def table_path(self, rel):
         return os.path.join(self.folder, "tables", rel)
 
+    def put(self, path, text):
+        path.write_text(text)
+        self.written += 1
+        os.utime(path, ns=(self.written, self.written))
+
     def write(self):
         rows = {name: {"width": width} for name, width in self.models.items()}
         for rel, doc in ((keyed_table.PIECES, {"pieces": rows}), (keyed_table.RULES, {"kinds": {}, "rules": []})):
             path = Path(self.table_path(rel))
             path.parent.mkdir(parents=True, exist_ok=True)
             fresh = path.with_suffix(".new")
-            fresh.write_text(json.dumps(doc))
+            self.put(fresh, json.dumps(doc))
             fresh.replace(path)
-        self.write_later("edges.var", repr(sorted(self.doors.items())))
-        self.write_later("heights.var", repr(sorted(self.heights.items())))
-        self.write_later("overlay.var", repr(sorted(self.uses.items())))
-
-    def write_later(self, name, text):
-        path = self.world / name
-        before = path.stat().st_mtime_ns if path.exists() else 0
-        path.write_text(text)
-        stat = path.stat()
-        os.utime(path, ns=(stat.st_atime_ns, max(stat.st_mtime_ns, before) + 1_000_000))
+        self.put(self.world / "edges.var", repr(sorted(self.doors.items())))
+        self.put(self.world / "heights.var", repr(sorted(self.heights.items())))
+        self.put(self.world / "overlay.var", repr(sorted(self.uses.items())))
 
     def gathered(self, rid):
         return repr((self.uses[rid], self.heights[rid], [state for pair, state in sorted(self.doors.items()) if rid in pair]))
@@ -530,7 +528,7 @@ class RoomTilesTables(unittest.TestCase):
                         self.models["unused" if change == "unused" else "birch"] += 1.0
                     self.run_step()
                     self.assertEqual(self.run_step(), 0)
-                (self.world / "water.bin").write_text(repr((order, self.code)))
+                self.put(self.world / "water.bin", repr((order, self.code)))
                 self.assertEqual(self.run_step(), 0)
 
     def test_a_model_changed_after_a_kept_run_reaches_its_rooms(self):

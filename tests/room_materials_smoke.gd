@@ -5,7 +5,9 @@ extends "res://tests/test_support.gd"
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 const KERB_SLACK: float = 0.01
-const PASSED_OVER: Dictionary[String, int] = {"openings miss": 3, "framed ways": 3}
+const FRAMED_MOST: int = 3
+## The passages whose two openings do not meet, each named from its lower room (the user, 2026-12-24): any other is a fault.
+const KNOWN_MISSES: Array[String] = ["3894-3918", "3918-3919", "117664-117665"]
 
 var failed: bool = false
 
@@ -355,7 +357,7 @@ func check_towns(map_path: String) -> void:
 		return
 	var map: MapCatalogue = result.catalogue
 	var checked: int = 0
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if map.field(id, "terrain", "") != "CITY":
 			continue
 		var floor: String = str(result.overlay.resolve(map, id).get("street_floor", ""))
@@ -386,8 +388,8 @@ func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var lanes: Array[String] = []
 	var owners := BuildingIndex.resolved(map, "owners")
 	var planned := func(other: String) -> bool: return owners.has(other)
-	for id: String in map.rooms:
-		if not map.layout.rooms.has(id):
+	for id: String in map.room_table.ids():
+		if not map.layout.room_table.has(id):
 			continue
 		var hides := false
 		for side: int in range(4):
@@ -418,7 +420,9 @@ func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
 	print("wear: %s of %d far-side secret rooms" % [seen, far.size()])
 	for why: String in passed:
 		print("passages passed over, %s: %d %s" % [why, (passed[why] as Array).size(), ", ".join(PackedStringArray(passed[why]))])
-		check((passed[why] as Array).size() <= PASSED_OVER[why], "Passages passed over, %s: no more than %d" % [why, PASSED_OVER[why]])
+	var unknown: Array = (passed["openings miss"] as Array).filter(func(way: String) -> bool: return not way in KNOWN_MISSES)
+	check(unknown.is_empty(), "No passage's openings miss each other but the known three: %s" % [unknown])
+	check((passed["framed ways"] as Array).size() <= FRAMED_MOST, "Passages passed over, framed ways: no more than %d" % FRAMED_MOST)
 	for what: String in seen:
 		check(seen[what] > 0, "The released map exercises wear: %s" % what)
 
@@ -499,7 +503,7 @@ func check_passages(map: MapCatalogue, overlay: MapOverlay, id: String, site: Di
 			check(half <= 0.0 and across <= 0.0, "Lane %s goes on into lane %s without a fan on their line: %.3f, %.3f" % [id, far, half, across])
 			seen["lanes joined"] += 1
 			if across == 0.0:
-				(passed["openings miss"] as Array).append(way)
+				(passed["openings miss"] as Array).append(way if int(id) < int(far) else "%s-%s" % [far, id])
 			continue
 		if not RoomAttach.unframed(map, id, side):
 			(passed["framed ways"] as Array).append("%s %.3f/%.3f" % [way, half, across])
@@ -510,7 +514,7 @@ func check_passages(map: MapCatalogue, overlay: MapOverlay, id: String, site: Di
 			continue
 		if half < 0.0:
 			check(across <= 0.0, "Rooms %s draw no fan where their openings miss each other: %.3f, %.3f" % [way, half, across])
-			(passed["openings miss"] as Array).append(way)
+			(passed["openings miss"] as Array).append(way if int(id) < int(far) else "%s-%s" % [far, id])
 			continue
 		check(absf(half - across) < KERB_SLACK, "Rooms %s wear their ground equally wide on both sides of their line: %.3f, %.3f" % [way, half, across])
 		var here := on_map(map, id, side, (site["entry_centres"] as Vector4)[side])

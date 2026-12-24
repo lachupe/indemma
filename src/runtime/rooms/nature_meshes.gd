@@ -105,7 +105,7 @@ static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictio
 		found = KitDarken.of(found, entry)
 		for index: int in range(lod_meshes.size()):
 			lod_meshes[index] = KitDarken.of(lod_meshes[index], entry)
-		return with_lod_surfaces(found, lod_meshes, lod_keys(found.get_aabb().size.y, lod_meshes.size()))
+		return with_lod_surfaces(found, lod_meshes, lod_keys(level_size(found.get_aabb().size), lod_meshes.size()))
 	if found != null:
 		var replaced: Mesh = field_replacement(found, entry)
 		if replaced != null:
@@ -144,6 +144,7 @@ static func field_replacement(full: Mesh, entry: Dictionary) -> Mesh:
 const BUSH_LOD_ERROR: float = 0.012
 const FAR: StringName = &"far_copy"
 const LEVEL_PIXELS: Array[float] = [200.0, 66.0, 25.0]
+const FLAT_SHARE: float = 0.5
 
 static func _is_field_source(source: String) -> bool:
 	if source == FieldFoliage.TUSSOCK_FILE or source == FieldFoliage.LARGE_TUFT_FILE \
@@ -176,12 +177,16 @@ static func geometry_of(path: String) -> Mesh:
 const LOD_ATTRIBUTES: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2,
 	Mesh.ARRAY_COLOR]
 
-static func lod_keys(height: float, count: int) -> Array[float]:
+static func level_size(size: Vector3) -> float:
+	var side: float = maxf(size.x, size.z)
+	return side if size.y < side * FLAT_SHARE else size.y
+
+static func lod_keys(measure: float, count: int) -> Array[float]:
 	var keys: Array[float] = []
 	var pixels: float = LEVEL_PIXELS[0]
 	for index: int in range(count):
 		pixels = LEVEL_PIXELS[index] if index < LEVEL_PIXELS.size() else pixels * 0.5
-		keys.append(height / pixels)
+		keys.append(measure / pixels)
 	return keys
 
 static func _lod_arrays(source: Array) -> Array:

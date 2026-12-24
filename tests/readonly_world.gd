@@ -59,7 +59,7 @@ static func _seal(result: BakedMapLoad.Loaded) -> String:
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		hashing.update(("s|%s|%s|%s|%s\n" % [id, record.get("parent", ""), record.get("display", ""), layout.frame_transform(id)]).to_utf8_buffer())
-	var rooms: Array = result.catalogue.rooms.keys()
+	var rooms: Array = result.catalogue.room_table.ids()
 	rooms.sort()
 	for room: Variant in rooms:
 		var id: String = str(room)
@@ -72,9 +72,8 @@ static func hides_rooms(catalogue: MapCatalogue) -> bool:
 	return policy != null and policy.enabled
 
 static func _hold(result: BakedMapLoad.Loaded, key: Array) -> void:
-	if not result.catalogue.rooms.is_read_only():
-		_read_only(result.catalogue.rooms)
-	for table: Dictionary in [result.catalogue.cells, result.catalogue.server_ids, result.catalogue.open_skies,
+	result.catalogue.room_table.seal()
+	for table: Dictionary in [result.catalogue.open_skies,
 			result.catalogue.house_floors, result.catalogue.rock_floors, result.catalogue.laid_floors, result.overlay.data]:
 		table.make_read_only()
 	for group: Variant in result.overlay.data.values():
@@ -83,13 +82,3 @@ static func _hold(result: BakedMapLoad.Loaded, key: Array) -> void:
 	_held = result
 	_held_key = key
 	_held_seal = _seal(result)
-
-static func _read_only(value: Variant) -> void:
-	if value is Dictionary:
-		for inner: Variant in (value as Dictionary).values():
-			_read_only(inner)
-		(value as Dictionary).make_read_only()
-	elif value is Array:
-		for inner: Variant in value as Array:
-			_read_only(inner)
-		(value as Array).make_read_only()

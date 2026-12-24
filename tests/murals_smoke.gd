@@ -71,7 +71,7 @@ func run() -> void:
 	var overlay: MapOverlay = opened.overlay
 	var by_look: Dictionary = {}
 	var keys: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var key: String = OverlayKeys.stable_key(catalogue, id)
 		keys[key] = id
 		var named: bool = false
@@ -404,7 +404,7 @@ func laid_once(catalogue: MapCatalogue, overlay: MapOverlay, id: String, once: b
 	view.free()
 
 func name_of(catalogue: MapCatalogue, id: String) -> String:
-	return str((catalogue.rooms[id] as Dictionary).get("name", ""))
+	return catalogue.room_table.name_of(id)
 
 func check_readings(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictionary) -> void:
 	var walls: Dictionary = (RoomCeiling.MURALS.data as Dictionary).get("walls", {})

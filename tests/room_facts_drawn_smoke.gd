@@ -18,8 +18,8 @@ func run() -> void:
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "FIELD", {}, {"description": "A meadow."})
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "FIELD", {}, {"description": "A meadow."})
-	map.rooms["1"]["exits"]["east"] = {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["2"]}
-	map.rooms["2"]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}
+	map.room_table.set_exit("1", "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["2"]})
+	map.room_table.set_exit("2", "west", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]})
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")

@@ -12,18 +12,15 @@ extends RefCounted
 static func rooms_now(ops: GeometryOps, frame: StringName, cell: Vector3i) -> Array[String]:
 	return rooms_over(ops, frame, RectIndex.cell_rect(cell), cell.z)
 
-## The rooms of a frame's storey whose rectangle shares some area with `rect` once the steps not laid out yet
-## are; with `lift`, only those of that storey band (MapLayout.taken_by()).
 static func rooms_over(ops: GeometryOps, frame: StringName, rect: Rect2, storey: int, lift: float = NAN) -> Array[String]:
 	var found: Array[String] = []
 	for id: String in ops.layout.taken_by(rect, frame, storey, [], lift):
-		# Not the rooms of the miniatures drawn in the frame (MapLayout.realise()), which stand in their own.
 		if ops.layout.realised(id) and ops.layout.space_of(id) != frame:
 			continue
 		if not ops._pending_rooms.has(id) or here_now(ops, id, rect, storey):
 			found.append(id)
 	for id: String in ops._pending_rooms:
-		if not id in found and ops.catalogue.rooms.has(id) and ops.layout.space_of(id) == frame and here_now(ops, id, rect, storey) \
+		if not id in found and ops.catalogue.room_table.has(id) and ops.layout.space_of(id) == frame and here_now(ops, id, rect, storey) \
 				and (is_nan(lift) or RectIndex.same_band(ops.layout.ground.raise_of(id), lift)):
 			found.append(id)
 	return found
@@ -32,14 +29,12 @@ static func rooms_over(ops: GeometryOps, frame: StringName, rect: Rect2, storey:
 static func here_now(ops: GeometryOps, room: String, rect: Rect2, storey: int) -> bool:
 	return ops.cell_now(room).z == storey and RectIndex.rects_overlap(ops.rect_now(room), rect)
 
-## The spaces whose footprint may stand elsewhere once the steps not laid out yet are: those a step changed,
-## and those entered from a room a step moved, whose footprint is measured from it.
 static func moving_spaces(ops: GeometryOps) -> Array[StringName]:
 	var found: Array[StringName] = []
 	for id: StringName in ops._pending_spaces:
 		found.append(id)
 	for room: String in ops._pending_rooms:
-		if ops.catalogue.rooms.has(room):
+		if ops.catalogue.room_table.has(room):
 			for id: StringName in SpaceRead.fronts_from(ops.layout, room):
 				if not id in found:
 					found.append(id)

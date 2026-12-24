@@ -17,6 +17,7 @@ static func numbers_as_drawn(room_floor: RoomFloor, floor_name: String) -> Dicti
 	var out: Dictionary = {}
 	if not room_floor.laid:
 		return out
+	floor_name = RoomFloors.on_ground(room_floor.catalogue, room_floor.id, floor_name)
 	var inputs: Dictionary = room_floor.input
 	var params: Dictionary = inputs["params"]
 	out["key"] = room_floor.key
