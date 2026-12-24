@@ -15,7 +15,7 @@ branch: "fix/1671-black-spiral-stairs-1224"
 worktree: "mume3d-bf-1671"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1671", "branch": "fix/1671-black-spiral-stairs-1224", "started": "2026-12-24T20:26:03Z"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1671"]
-review: {"reviewer": "fresh reviewer 1671", "day": "2026-12-24", "sha": "b6c5f44dcbf9", "verdict": "land", "check": ["stairs_smoke"], "source": "storage/topics/bugfixing-1223/review-1671.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+review: {"reviewer": "fresh reviewer 1671", "day": "2026-12-24", "sha": "73dcc41317fc", "verdict": "land", "check": ["stairs_smoke"], "source": "storage/topics/bugfixing-1223/review-1671.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1671 — Grey Havens: the spiral stairs at 1642, 1611 and 5615 are drawn black
@@ -73,3 +73,13 @@ Seen after the bake nb1233, pictures g1642-play.png and g1611-play.png in storag
 ## Count and cause, 2026-12-24
 
 Cause proven from the engine's source, see FIX.1677 and storage/topics/bugfixing-1223/review-1671.md. The rule of the spirals covers 203 winding exits (175 stone, 18 wood, 10 iron); the stone and iron ones wear the model. The ordinary down flights, down slopes and the causeway corner have the same fault: FIX.1677. The repaired stair has not been seen on screen yet: 1642 up, the camera of g1642-play.png, when a picture run goes there anyway.
+
+## Independent review 2026-12-24 · 73dcc41317fc · fresh reviewer 1671
+
+- reviewer: fresh reviewer 1671
+- day: 2026-12-24
+- sha: 73dcc41317fc
+- verdict: land
+- check: stairs_smoke
+- source: storage/topics/bugfixing-1223/review-1671.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
