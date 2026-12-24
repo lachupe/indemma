@@ -206,8 +206,13 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 				% [piece, NatureMeshes.PIXELS_FROM_MIDDLE[index], pixels])
 		coarse += (kept[keys[-1]] as PackedInt32Array).size() / 3
 		check(materials.has(made.surface_get_material(surface)), "%s: the light kit's levels wear the full model's material" % piece)
-	check(absf(box.size.y - placed) < size * 0.05 and absf(box.position.y) < size * 0.03,
-		"%s: it stands as tall as the light kit places it (%.3f of %.3f, foot at %.3f)" % [piece, box.size.y, placed, box.position.y])
+	var drawn_first: AABB = NatureMeshes.geometry_of(levels[0]).get_aabb()
+	var grown: float = placed / full.get_aabb().size.y
+	var stands: float = drawn_first.size.y * grown
+	var foot: float = (drawn_first.position.y - full.get_aabb().position.y) * grown
+	check(absf(box.size.y - stands) < placed * 0.05 and absf(box.position.y - foot) < placed * 0.03,
+		"%s: its first level stands as the light kit places the model (%.3f of %.3f tall, foot at %.3f of %.3f)"
+		% [piece, box.size.y, stands, box.position.y, foot])
 	var wide: float = maxf(box.size.x, box.size.z) * 0.5
 	check(absf(wide - NatureMeshes.drawn_radius_of(piece)) < wide * 0.1, "%s: what is kept clear is as wide as what is drawn (%.2f, %.2f)"
 		% [piece, NatureMeshes.drawn_radius_of(piece), wide])
