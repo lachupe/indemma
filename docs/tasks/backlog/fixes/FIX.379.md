@@ -23,6 +23,8 @@ From the in-game requests MAPEDIT.405 (triage 2026-11-07, docs/tasks/mapedit-bat
 ## Acceptance
 
 - The dam stands above the water on both sides; its up/down and west ways reach their rooms at believable heights.
+- Up or down ways between two water rooms keep their step where the rooms' words tell of a fall or a dam. Streams that only slope
+  (the Naragul, 16454-16472 and 16473-16474) and dives may keep a `water` row in heights.json (Bugfixing session, 2026-12-24).
 - The source tickets get their visual acceptance from the user.
 
 ## Validation
