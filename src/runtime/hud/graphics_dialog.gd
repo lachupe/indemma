@@ -288,7 +288,7 @@ func refresh() -> void:
 		GraphicsSettings.land_mesh_in(path))
 	notes["land_mesh"].text = NOTE_LAND_MESH
 	fill("atlas", [false, true], ["Off", "Auto"], GraphicsSettings.atlas_in(path))
-	notes["atlas"].text = "Auto adds terrain shading at distant world zooms. No extra render pass."
+	notes["atlas"].text = "Auto strengthens hills, woods, water and roads as you zoom out over the world. No extra render pass."
 	fill("fine", [true, false], ["On", "Off"], GraphicsSettings.ground_fine_in(path))
 	notes["fine"].text = NOTE_FINE if LandBakeScript.available() else NOTE_FINE_COMPATIBILITY
 	notes["land"].text = NOTE_LAND if LandBakeScript.available() else NOTE_LAND_COMPATIBILITY

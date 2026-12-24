@@ -2,13 +2,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 tools="$PWD"
-usage="usage: tools/release/update.sh vX.Y.Z --base=vA.B.C [--from=<checkout>] [--platforms=linux,windows,macos]"
-version="" base="" from="$tools" platforms="linux,windows,macos"
+usage="usage: tools/release/update.sh vX.Y.Z --base=vA.B.C [--from=<checkout>] [--platforms=linux,windows,macos] [--refresh-held=<manifest>|base] [--held-chunks=<dir>]"
+version="" base="" from="$tools" platforms="linux,windows,macos" held=()
 for argument in "$@"; do
   case "$argument" in
     --base=*) base="${argument#--base=}" ;;
     --from=*) from="$(cd "${argument#--from=}" && pwd)" ;;
     --platforms=*) platforms="${argument#--platforms=}" ;;
+    --refresh-held=*) held+=(--refresh-held "${argument#--refresh-held=}") ;;
+    --held-chunks=*) held+=(--held-chunks "${argument#--held-chunks=}") ;;
     v*) version="$argument" ;;
     *) echo "$usage" >&2; exit 2 ;;
   esac
@@ -35,6 +37,6 @@ fi
 rm -rf "${out:?}/delta"
 base_release="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["release"])' "$base_dir/packs/manifest.json")"
 python3 tools/release/delta.py --base "$base_dir/packs/manifest.json" --new "$out/packs/manifest.json" --chunks "$out/chunks" \
-  --out "$out/delta" --expect-base "$base_release"
+  --out "$out/delta" --expect-base "$base_release" --platforms "$platforms" "${held[@]}"
 python3 tools/release/publish.py "$out/delta"
 echo "update.sh: $version ready in $out/delta; upload after the user's go: python3 tools/release/publish.py $out/delta --apply" >&2

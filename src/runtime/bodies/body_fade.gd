@@ -88,6 +88,9 @@ static func veiled_look(look: Material) -> Material:
 		return look
 	return MaterialLibrary.see_through(plain, 1.0 - VEIL, false, plain.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
 
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"look": veiled_look, "on": [ShaderWarmup.ON_FIGURES]}]
+
 ## Whether the body has a clip that shows `pose` lying on the floor: a death clip for "die", any clip at all the
 ## pose resolves to for the others (bind_clips() has followed POSE_FALLBACK already).
 func can_lie(pose: String) -> bool:
