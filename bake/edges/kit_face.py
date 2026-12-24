@@ -787,6 +787,24 @@ def wear(step, record, narrowing):
     return True
 
 
+def stated_kit(step, record):
+    """The kit a hand line gives the doorway of this way (`doorway_kits` {side: kit} of either room, MAPEDIT.712), whoever owns the wall; "" without one."""
+    for face in ("a", "b"):
+        rid, direction = str(record.get(face, "")), str(record.get("dir_" + face, ""))
+        kit = str((step.resolve(rid).get("doorway_kits") or {}).get(direction, "")) if rid in step.catalogue.rooms else ""
+        if kit:
+            if not wall_kits.has_piece(kit, "gate"):
+                raise ValueError("doorway_kits: %s %s states %s, a kit with no gate" % (rid, direction, kit))
+            return kit
+    return ""
+
+
+def in_stated_kit(kit):
+    file = model_file(wall_kits.path_of(kit, "gate"))
+    return {"piece": "gate", "file": file, "family": wall_kits.base(kit), "kit": kit, "arch": file, "of": "gate",
+            "opening": doorway_openings.of(file), "drawn": doorway_openings.drawn_file(file)}
+
+
 def laid_apart(step, record):
     from bake.edges import frames
     rooms = [rid for rid in (str(record.get(face, "")) for face in ("a", "b")) if rid in step.catalogue.rooms]
@@ -797,9 +815,9 @@ def laid_apart(step, record):
     return split_way.apart(record, {rid: layout.frame_of(rid) for rid in rooms}, rows, {})
 
 
-def stand(record, narrowing, holds="", apart=False):
+def stand(record, narrowing, holds="", stated="", apart=False):
     if record["kind"] not in ("closed", "void"):
-        record.update(doorways({**record, "narrows": narrowing, "holds": holds, "laid_apart": apart}))
+        record.update({"doorway": in_stated_kit(stated)} if stated else doorways({**record, "narrows": narrowing, "holds": holds, "laid_apart": apart}))
     elif void_way(record):
         record["doorway"] = doorway({**record, "kind": "opening", "narrows": narrowing})
     blind_arch = blind(record)
@@ -813,4 +831,4 @@ def annotate(step, record):
         return
     narrowing = narrows(step, record)
     if wear(step, record, narrowing):
-        stand(record, narrowing, gate_tower.holder(record, step.catalogue.keys), laid_apart(step, record))
+        stand(record, narrowing, gate_tower.holder(record, step.catalogue.keys), stated_kit(step, record), laid_apart(step, record))

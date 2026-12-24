@@ -4,6 +4,7 @@ from bake.shared import vocab
 
 FIELD = "water_dry"
 RECORD = "dry_ground"
+MAP_TERRAIN = "map_terrain"
 LAND, BED, WATER = "land", "bed", "water"
 DRY = (LAND, BED)
 GROUNDS = DRY + (WATER,)
@@ -28,11 +29,11 @@ def laid_dry(terrain, natural):
 def of_settle(settle, terrain_of):
     if not settle:
         return {}
-    if "dry_beds" not in settle:
-        raise ValueError("settle_input has no `dry_beds` (made before FIX.1347): run step 3r again")
-    beds = {str(rid) for rid in settle["dry_beds"]}
-    return {str(rid): {"terrain": natural, "ground": BED if str(rid) in beds else LAND}
-            for rid, natural in sorted((settle.get("natural") or {}).items(), key=lambda row: int(row[0])) if laid_dry(terrain_of(str(rid)), natural)}
+    if "dry" not in settle:
+        raise ValueError("settle_input has no `dry` (made before FIX.1347): run step 3r again")
+    natural = settle.get("natural") or {}
+    return {str(rid): {"terrain": natural[rid], "ground": ground} for rid, ground in sorted(settle["dry"].items(), key=lambda row: int(row[0]))
+            if laid_dry(terrain_of(str(rid)), natural.get(rid))}
 
 
 def laid(rooms, record):
@@ -42,6 +43,10 @@ def laid(rooms, record):
         if key is not None and rooms[key]["terrain"] in WATERS:
             out[key] = dict(rooms[key], terrain=row["terrain"], dry_ground=row["ground"])
     return out
+
+
+def map_terrain(room):
+    return room.get(MAP_TERRAIN) or room.get("terrain")
 
 
 def record_of(rooms):

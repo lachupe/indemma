@@ -209,9 +209,9 @@
      }
     }
    },
-   "west_style": "dirt",
-   "east_style": "dirt",
-   "edge_width": 3.6
+   "west_style": "trail",
+   "east_style": "trail",
+   "edge_width": 1.6
   },
   {
    "name": "a road in rock over planks",
@@ -334,6 +334,144 @@
    "west_style": "paved",
    "east_style": "gravel",
    "edge_width": 3.3
+  },
+  {
+   "name": "a hall road over bare rock with no word of a track",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "rock"
+     }
+    },
+    "description": "A wide hall. The rock floor is bare."
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "rock"
+     }
+    },
+    "description": "A wide hall. The rock floor is bare."
+   },
+   "west_style": "trail",
+   "east_style": "trail",
+   "edge_width": 1.6
+  },
+  {
+   "name": "a tunnel road with no floor stated and no word of a track",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground"
+    },
+    "description": "A tunnel runs on."
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground"
+    },
+    "description": "A tunnel runs on."
+   },
+   "west_style": "trail",
+   "east_style": "trail",
+   "edge_width": 1.6
+  },
+  {
+   "name": "a tunnel road naming cart tracks in the stone floor",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "rock"
+     }
+    },
+    "description": "There are cart tracks in the stone floor."
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "rock"
+     }
+    },
+    "description": "There are cart tracks in the stone floor."
+   },
+   "west_style": "dirt",
+   "east_style": "dirt",
+   "edge_width": 3.6
+  },
+  {
+   "name": "a tunnel road naming ruts",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground"
+    },
+    "description": "Deep ruts mark the way."
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground"
+    },
+    "description": "Deep ruts mark the way."
+   },
+   "west_style": "dirt",
+   "east_style": "dirt",
+   "edge_width": 3.6
+  },
+  {
+   "name": "a road under the open sky with no floor words",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "open"
+    },
+    "description": "A road."
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "open"
+    },
+    "description": "A road."
+   },
+   "west_style": "dirt",
+   "east_style": "dirt",
+   "edge_width": 3.6
+  },
+  {
+   "name": "a tunnel road over an earth floor",
+   "west_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "earth"
+     }
+    },
+    "description": "A tunnel."
+   },
+   "east_room": {
+    "terrain": "ROAD",
+    "patch": {
+     "sky": "underground",
+     "materials": {
+      "floor": "earth"
+     }
+    },
+    "description": "A tunnel."
+   },
+   "west_style": "dirt",
+   "east_style": "dirt",
+   "edge_width": 3.6
   }
  ]
 }

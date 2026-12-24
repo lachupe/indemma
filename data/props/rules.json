@@ -1127,6 +1127,19 @@
 				}
 			],
 			"appearances": {
+				"pier": {
+					"pieces": [
+						{
+							"piece": "mossy_pillar_square_a",
+							"height": 2.4,
+							"any": [
+								"mossy_pillar_square_a",
+								"mossy_pillar_square_b",
+								"mossy_pillar_square_c"
+							]
+						}
+					]
+				},
 				"dwarven": {
 					"_comment": "By hand (the Blue Mountains halls, set 2 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)): the square dwarven pillar with its knotwork bands.",
 					"pieces": [

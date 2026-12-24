@@ -75,7 +75,7 @@ static func cells_from(cell: Vector3i, size: Vector2i) -> Array[Vector3i]:
 ## centre -- the position's `at` in schema 3 -- is written with the size. `keep` says which corner stays instead,
 ## as the editor's corner handles do: 0 or 1 on each axis, (1, 1) the north-east corner, so that the size and the
 ## centre are one line and one step (msize then mset typed would be two). One by one takes the size off. Where
-## the room's position was made in another frame (kept for when it goes back there, add_rooms_to_space()), that
+## the room's position was made in another frame (a line mput keeps, ops_lift.placed_in()), that
 ## line is left alone and the size grows from the room's cell (`"grow": "ne"`, MapLayout.hand_shift()).
 ## Refused where a room not being sized on the same storey band, a space's footprint or a side way's model
 ## stands where they would take (a room not where the sizing is rough, GeometryOps.rough: a Clash), or for a size out

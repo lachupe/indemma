@@ -181,6 +181,11 @@ func taken() -> void:
 	check((await call_in()).get_status() != StreamPeerTCP.STATUS_CONNECTED, "off again: closed")
 
 func codec() -> void:
+	var odd: String = "a" + char(1) + char(11) + char(27) + "\\v\\" + char(11) + "\"\n\u00e9"
+	var written: String = TelnetLines.message("X", {"a": odd}).slice(3, -2).get_string_from_utf8().substr(2)
+	check(range(1, 32).all(func(code: int) -> bool: return not written.contains(char(code))), "a message holds no bare control character: %s" % written)
+	check(JSON.parse_string(written) == {"a": odd}, "and reads back as it was: %s" % written)
+	check(written.contains("\\u000b") and written.contains("\\u0001"), "each is written as JSON writes it")
 	var telnet := TelnetLines.new()
 	check(Array(telnet.feed("one\r\ntwo\nth".to_ascii_buffer())) == ["one", "two"], "lines end as clients end them")
 	check(Array(telnet.feed(PackedByteArray([255, 253]))) == [] and Array(telnet.feed(PackedByteArray([1]) + "ree\r".to_ascii_buffer() + PackedByteArray([0]))) == ["three"], "a command cut in two is no text")

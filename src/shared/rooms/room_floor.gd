@@ -116,6 +116,21 @@ static func dry_span(map: MapCatalogue, room: String) -> Vector2:
 		sides.append(side)
 	return straight_span(sides)
 
+static func own_ground(layout: MapLayout, room: String) -> bool:
+	return not layout.realised(room) or layout.ground.building_approaches.has(room)
+
+static func land_edge(map: MapCatalogue, room: String) -> PackedFloat32Array:
+	return PackedFloat32Array() if BakedRooms.indoor(map, room) else map.layout.ground.edge(room)
+
+static func drawn_relief(map: MapCatalogue, room: String) -> Array[PackedFloat32Array]:
+	if BakedRooms.flag(map, room, "bridge") or not own_ground(map.layout, room):
+		return []
+	var relief: PackedFloat32Array = map.layout.ground.relief(room)
+	var edge: PackedFloat32Array = land_edge(map, room)
+	if relief.is_empty() or ReliefHeight.level(relief, edge):
+		return []
+	return [relief, edge]
+
 func ground() -> void:
 	var layout: MapLayout = catalogue.layout
 	var relief_scale: float = layout.ground.relief_scale(id)
@@ -162,10 +177,9 @@ func ground() -> void:
 		var under: Color = DECK_WATER if not deck_front.is_empty() else tint
 		lay(under if water else tint.darkened(0.45), GroundKinds.TYPES["WATER"] if water else GroundKinds.TYPES.get(terrain, 2), drop, false)
 		return
-	if not miniature or layout.ground.building_approaches.has(id):
+	if own_ground(layout, id):
 		var relief: PackedFloat32Array = layout.ground.relief(id)
-		var edge: PackedFloat32Array = PackedFloat32Array() if indoor else layout.ground.edge(id)
-		facts.land_edge = edge
+		facts.land_edge = land_edge(catalogue, id)
 		if not relief.is_empty():
 			facts.relief = relief
 			shaped = true

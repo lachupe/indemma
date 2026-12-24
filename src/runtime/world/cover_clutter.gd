@@ -63,7 +63,7 @@ func _process(_delta: float) -> void:
 	FrameBudget.end()
 
 func building() -> bool:
-	return visible and (not _wanted.is_empty() or not _stale.is_empty() or (_source == null and _source_asked))
+	return visible and (not _wanted.is_empty() or not _stale.is_empty() or _jobs.busy(SOURCE))
 
 func tier() -> String:
 	return detail if CoverPlan.DETAIL.has(detail) else GraphicsSettings.live_prop_detail()

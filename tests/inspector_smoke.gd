@@ -5,7 +5,7 @@ const SECRET: String = "correct\"horse\\battery"
 
 var failed: bool = false
 var app: MapExplorer
-var link: OfflineLink
+var link: TellingLink
 var number: int = 0
 var visitor: StreamPeerTCP = null
 var heard: Array[Dictionary] = []
@@ -37,7 +37,7 @@ func read_visitor() -> void:
 		var fields: Variant = JSON.parse_string(message[1])
 		if fields is Dictionary:
 			var told: Dictionary = fields
-			heard.append({"flow": told} if message[0] == GameHands.FLOW else told)
+			heard.append({"flow": told} if message[0] == GameHands.FLOW else {"wire": told} if message[0] == GameHands.WIRE else told)
 	telnet.messages.clear()
 
 func wait_until(met: Callable, seconds: float) -> bool:
@@ -83,7 +83,7 @@ func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
-	link = OfflineLink.new()
+	link = TellingLink.new()
 	app.link.free()
 	app.link = link
 	root.add_child(app)
@@ -93,12 +93,14 @@ func run() -> void:
 	await settle()
 	number = free_port()
 	check(not app.inspector.recording and app.inspector.record.entries.is_empty(), "nobody connected: nothing is recorded")
+	slow_frames_are_thinned()
 	app.client_port.use(true, number)
 	check(await let_in(), "a client asks beside the text: %s" % [heard])
 	if not app.client_port.connected():
 		finish()
 		return
 	check(app.inspector.recording, "while it hears the flow, the record runs")
+	check(app.inspector.session_attached, "a connected client counts as attached: every slow frame is noted")
 
 	link.attached = true
 	link.set_state("connected")
@@ -172,11 +174,18 @@ func run() -> void:
 	await ask("send", "swordfish-99")
 	check(link.sent.has("swordfish-99") and not JSON.stringify(heard).contains("swordfish"), "a line sent while MUME hides it is told as a phrase")
 	check(not JSON.stringify(Array(app.console.all_lines())).contains("swordfish"), "nor shown in the terminal")
+	for acting: String in GameHands.ACTING:
+		check(app.game_hands.shown_as(acting, "plover-77 [\"plover-77\"]") == acting, "%s is shown by its word alone while MUME hides the line" % acting)
+	await ask("call", "link.send_command [\"plover-77\"]")
+	check(not JSON.stringify(Array(app.console.all_lines())).contains("plover-77"), "a call with a phrase is not shown in the terminal")
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true, "trade": 1}]])
 	await settle()
+	check(app.game_hands.shown_as("call", "link.send_command") == "call link.send_command", "at an open prompt a call is shown as typed")
 	app.console.write_notice("Characters in account Quillon")
 	await settle()
 	check(JSON.stringify(app.inspector.record.entries).contains("Quillon"), "a name not known yet stands in the record")
+	await bytes_pass()
+	await line_is_traced()
 	app.inspector.keep_private("zanzibar-rest", true)
 	check(not JSON.stringify(app.inspector.masked({"text": "zanzibar-rest"})).contains("rest"), "a phrase that holds the account's name is masked whole")
 	link.feed([[Protocol.MMAPPER_ACCOUNT_CHARS, {"account": "Quillon", "characters": []}]])
@@ -191,7 +200,13 @@ func run() -> void:
 	check(FileAccess.file_exists(folder.path_join("wire.jsonl")), "the record is saved: %s" % [saved])
 	for file: String in DirAccess.get_files_at(folder):
 		var kept: String = FileAccess.get_file_as_string(folder.path_join(file))
-		for secret: String in ["horse", "Zanzibar", "Quillon", "swordfish"]:
+		for line: String in kept.split("\n"):
+			var row: Variant = JSON.parse_string(line) if line.contains("\"bytes\"") and file == "wire.jsonl" else null
+			if row is Dictionary and row.has("bytes"):
+				kept += WireBytes.spelled(Marshalls.base64_to_raw(str(row["bytes"])))
+		check(file != "wire.jsonl" or places_hold(folder.path_join(file)), "a piece masked twice keeps its place and size")
+		check(file != "wire.jsonl" or kept.contains("Seen before its name was known: <account>"), "%s: a name learnt later is masked in the bytes too" % file)
+		for secret: String in ["horse", "Zanzibar,", "Quillon", "swordfish"]:
 			check(not kept.contains(secret), "%s does not hold %s" % [file, secret])
 		DirAccess.remove_absolute(folder.path_join(file))
 	DirAccess.remove_absolute(folder)
@@ -209,13 +224,30 @@ func run() -> void:
 	app.client_port.use(false, number)
 	await settle()
 	check(not app.game_hands.own_client, "for that visit alone")
+	check(not app.inspector.session_attached, "and nobody is attached once the way in is closed")
 	registry.set_developer(true)
 	check(app.inspector.recording, "the developer options keep the record without a client")
+	registry.set_developer(false)
+	registry.set_developer(true)
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": false, "trade": 1}]])
+	await settle()
+	link.package_sent.emit(Protocol.MMAPPER_INPUT_COMMAND, {"text": "plover-77"})
+	check(app.inspector.phrases_kept() == 1, "a line the link sent while MUME hides it is kept as a phrase")
+	await keeps_no_phrase("phrase-%d" % OS.get_process_id(), "plover-77")
 	registry.set_developer(false)
 	await commands_typed()
 	check(app.inspector.record.entries.is_empty() and app.inspector.phrases_kept() == 0, "options off: neither record nor phrase is kept")
 	check(not app.inspector.recording, "options off: the record is gone")
 	finish()
+
+func keeps_no_phrase(label: String, phrase: String) -> void:
+	var saved: Dictionary = await app.inspector.save(label)
+	var folder: String = str(saved.get("saved", ""))
+	check(not folder.is_empty(), "the record is saved: %s" % [saved])
+	for file: String in DirAccess.get_files_at(folder):
+		check(not FileAccess.get_file_as_string(folder.path_join(file)).contains(phrase), "%s does not hold the phrase sent over the link" % file)
+		DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(folder)
 
 func changed_with_scripts() -> void:
 	var was: float = app.hud.hints.hold_seconds
@@ -248,6 +280,168 @@ func changed_with_scripts() -> void:
 	app.commands.scripts.allowed = false
 	app.hud.hints.hold_seconds = was
 
+class TellingLink extends OfflineLink:
+	var tells: bool = false
+
+	func no_wire() -> String:
+		return "" if tells else super()
+
+func wired(way: String) -> PackedByteArray:
+	var bytes: PackedByteArray = []
+	for message: Dictionary in heard:
+		if message.has("wire") and message["wire"]["from"] == way:
+			bytes.append_array(Marshalls.base64_to_raw(str(message["wire"]["bytes"])))
+	return bytes
+
+func bytes_pass() -> void:
+	check(await refused("flow", "mume") and await refused("flow", "sideways"), "without the built-in core there are no bytes of MUME's to tell")
+	check(not str((await ask("flow", "all")).get("no_wire", "")).is_empty(), "and the whole flow says so")
+	heard.clear()
+	var odd: PackedByteArray = [0xE9, 0xFF, 0xFF, 0, 27, 0x5B, 0x6D, 13, 10, 0xFF, 0xF9]
+	link.wire_passed.emit(MumeLink.FROM_MUME, 0, odd)
+	link.wire_passed.emit(MumeLink.FROM_MUME, odd.size(), "Zanzi".to_utf8_buffer())
+	await settle(2)
+	check(wired(MumeLink.FROM_MUME) == PackedByteArray() or not wired(MumeLink.FROM_MUME).get_string_from_ascii().contains("Zanz"), "half a name waits for its rest")
+	link.wire_passed.emit(MumeLink.FROM_MUME, odd.size() + 5, "bar, zanZIBAR, Zanzibars x".to_utf8_buffer())
+	check(await wait_until(func() -> bool: return wired(MumeLink.FROM_MUME) == odd + "<account>, <account>, Zanzibars x".to_utf8_buffer(), 3.0),
+		"MUME's bytes are told exact but for the account's name: %s" % WireBytes.spelled(wired(MumeLink.FROM_MUME)))
+	var pieces: Array[Dictionary] = heard.filter(func(message: Dictionary) -> bool: return message.has("wire"))
+	check(pieces.size() == 2 and int(pieces[0]["wire"]["at"]) == 0 and not pieces[0]["wire"].has("masked")
+		and int(pieces[1]["wire"]["at"]) == odd.size() and int(pieces[1]["wire"]["size"]) == 31 and pieces[1]["wire"]["masked"], "a masked piece keeps its place and size: %s" % [pieces])
+	link.wire_passed.emit(MumeLink.FROM_MUME, 100, "ends with a Z".to_utf8_buffer())
+	check(await wait_until(func() -> bool: return wired(MumeLink.FROM_MUME).slice(-12) == "ends with a ".to_utf8_buffer(), 3.0), "the start of a name waits as long as MUME may go on")
+	link.wire_passed.emit(MumeLink.FROM_MUME, 113, "oo.".to_utf8_buffer())
+	check(await wait_until(func() -> bool: return wired(MumeLink.FROM_MUME).slice(-16) == "ends with a Zoo.".to_utf8_buffer(), 3.0), "and is told exact when it was none")
+	var login: PackedByteArray = TelnetLines.message("Char.Login", {"name": "someone", "password": "never typed here"})
+	link.wire_passed.emit(MumeLink.TO_MUME, 0, "look\r\n".to_utf8_buffer() + login + "say correct\"horse\\battery\r\n".to_utf8_buffer())
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": false, "trade": 1}]])
+	link.wire_passed.emit(MumeLink.TO_MUME, 200, PackedByteArray([0xFF, 0xF1]) + "abc\r\n".to_utf8_buffer())
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true, "trade": 1}]])
+	await wait_until(func() -> bool: return wired(MumeLink.TO_MUME).size() > 60, 3.0)
+	var sent: String = WireBytes.spelled(wired(MumeLink.TO_MUME))
+	check(sent == "look\\r\\n[SB GMCP Char.Login <pass phrase>]say <pass phrase>\\r\\n[IAC 241]<pass phrase>\\r\\n", "no pass phrase is in what went to MUME: %s" % sent)
+	var story: String = JSON.stringify(await ask("story"))
+	check(story.contains("[SB GMCP Char.Login") and not story.contains("never typed") and not story.contains("\"bytes\""), "the story spells the bytes out")
+	check(bool((await ask("flow", "on")).get("ok", false)) and not app.inspector.wired.is_connected(app.game_hands.pass_wire), "the bytes stop when they are not asked for")
+	cuts_hide_nothing()
+	link.tells = true
+	check(JSON.stringify(await ask("wire")).contains("Char.Login <pass phrase>") and bool((await ask("flow", "mume")).get("ok", false)), "asked for, the bytes are spelled out and told")
+	link.tells = false
+	link.wire_passed.emit(MumeLink.FROM_MUME, 300, "Zanzibar. Seen before its name was known: Quillon, qui".to_utf8_buffer())
+	link.wire_passed.emit(MumeLink.FROM_MUME, 354, "LL".to_utf8_buffer())
+	link.wire_passed.emit(MumeLink.FROM_MUME, 356, "ON.".to_utf8_buffer())
+	await settle()
+
+func line_is_traced() -> void:
+	var first: String = "\u001b[31m<<< BAS"
+	var rest: String = "HED >>>\u001b[0m, says Merriwag\r\n"
+	var whole: PackedByteArray = (first + rest).to_utf8_buffer()
+	var lamp: String = "The lamplighter lights the lamp.\r\n"
+	link.wire_read.emit(900, 1, 1, 1000.0)
+	link.wire_read.emit(0, first.length(), first.length(), 1000.25)
+	link.wire_passed.emit(MumeLink.FROM_MUME, 0, first.to_utf8_buffer())
+	link.wire_read.emit(first.length(), rest.length(), 21, 1000.2514)
+	link.wire_passed.emit(MumeLink.FROM_MUME, first.length(), rest.to_utf8_buffer())
+	for rule: String in ["#action BASHED={#show notice Get up!}", "#mark BASHED=red", "#gag lamplighter", "#reaction comm.tell zone=toast"]:
+		app.commands.run_typed(rule)
+	await settle()
+	link.origin = {"cause": "line", "from": 0, "to": whole.size(), "since": 0, "t": 1000.252}
+	link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": "<<< BASHED >>>, says Merriwag", "text": first + rest, "priority": 3, "route": "log", "seq": 90001, "tags": []}],
+		[Protocol.MMAPPER_TERMINAL_OUTPUT, {"text": first + rest, "source": "mud", "go_ahead": false}]])
+	link.origin = {"cause": "line", "from": whole.size(), "to": whole.size() + lamp.length(), "since": 0, "t": 1000.5}
+	link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": lamp.strip_edges(), "text": lamp, "priority": 2, "route": "log", "seq": 90002, "rule": null, "tags": ["text"]}]])
+	link.origin = {"cause": "line", "from": whole.size() + lamp.length(), "to": whole.size() + lamp.length() + 9, "since": 0, "t": 1000.6}
+	link.feed([[Protocol.MMAPPER_LOG_LINE, {"plain": "Gandalf tells you (moved) hello.", "text": "Gandalf tells you (moved) hello.\r\n", "about": "you", "priority": 10,
+		"route": "log", "seq": 90003, "rule": "d.tag.comm.tell", "tags": ["comm", "comm.tell"]}]])
+	link.origin = {"cause": "timer", "from": -1, "to": -1, "since": -1, "t": 1001.0}
+	link.feed([[Protocol.CHAR_VITALS, {"hp": 77}]])
+	link.origin = {}
+	await settle()
+	var told: Dictionary = await ask("trace", "BASHED >>>")
+	var reads: Array = told.get("reads", [])
+	check(reads.size() == 2 and str(reads[0]["part"]) == "\\e[31m<<< BAS" and str(reads[1]["part"]).begins_with("HED >>>\\e[0m") and int(reads[1]["on_the_socket"]) == 21,
+		"both reads of a line are told with their part: %s" % [told])
+	check(not reads.is_empty() and is_equal_approx(float(str(reads[1]["came"])), 1000.2514), "and when each came")
+	check(str(told.get("line", {}).get("ending", "")) == "\\r\\n" and str(told["line"]["original"]).begins_with("\\e[31m<<< BASHED"), "the original stands joined, with its line ending: %s" % [told.get("line")])
+	var way: String = "\n".join(PackedStringArray(told.get("way", []) as Array))
+	check(way.contains("joined after byte %d" % first.length()), "the joint is named: %s" % way)
+	check(way.contains("matched the action BASHED"), "the action that heard it")
+	check(way.contains("Get up!") and way.contains("a notice beside the player frame"), "what it showed, and where")
+	check(way.contains("judged: level 3, to log"), "the Log's verdict")
+	check(way.contains("on screen, tab main, line "), "the terminal's line")
+	check(way.contains("on screen, tab log, line "), "the Log's line")
+	check(way.contains("mark by #mark BASHED=red"), "the rule that marked it: %s" % way)
+	var gagged: String = "\n".join(PackedStringArray((await ask("trace", "lamplighter lights")).get("way", []) as Array))
+	check(gagged.contains("the Log leaves it out (level by #gag lamplighter)") and not gagged.contains("tab log") and not gagged.contains("<null>"), "a gagged line names its rule: %s" % gagged)
+	var moved: String = "\n".join(PackedStringArray((await ask("trace", "(moved)")).get("way", []) as Array))
+	check(moved.contains("to toast") and moved.contains("zone by #reaction comm.tell zone=toast"), "a line moved elsewhere names its rule: %s" % moved)
+	var folder: String = "user://trace-%d" % OS.get_process_id()
+	DirAccess.make_dir_recursive_absolute(folder)
+	var none: Dictionary[String, Dictionary] = {}
+	var secrets: Array[PackedStringArray] = []
+	check(Inspector.write_moment(folder, app.inspector.record.entries.duplicate(), none, secrets), "the moment is written")
+	var saved_way: String = "\n".join(PackedStringArray(LineTrace.of(LineTrace.entries_in(folder.path_join("wire.jsonl")), "BASHED >>>").get("way", []) as Array))
+	check(saved_way == way, "a saved moment gives the same answer: %s\nlive: %s" % [saved_way, way])
+	DirAccess.remove_absolute(folder.path_join("wire.jsonl"))
+	DirAccess.remove_absolute(folder)
+	var by_byte: Dictionary = await ask("trace", "byte 3")
+	check(by_byte.get("made", []) == told.get("made", [1]), "from a byte forward the same things are found: %s" % [by_byte])
+	var place: Dictionary = await ask("trace", "\"hp\":77")
+	check(str(place.get("cause", "")).contains("timer") and not place.has("reads"), "what no byte caused says so: %s" % [place])
+	check(await refused("trace", "no such words") and await refused("trace", ""), "what is nowhere in the record is said to be")
+	app.inspector.keep_private("Merriwag", false)
+	var hidden: String = JSON.stringify(await ask("trace", "BASHED >>>"))
+	check(not hidden.contains("Merriwag") and hidden.contains("HED >>>"), "a name learnt later is masked in the trace, the rest stays: %s" % hidden.left(600))
+	for rule: String in ["#unaction BASHED", "#unmark BASHED", "#ungag lamplighter", "#unreaction comm.tell"]:
+		app.commands.run_typed(rule)
+	name_cut_over_two_reads()
+
+func name_cut_over_two_reads() -> void:
+	var entries: Array[Dictionary] = []
+	var pieces: PackedStringArray = ["You are Merr", "", "iwag here.\r\n"]
+	var at: int = 0
+	for piece: String in pieces:
+		entries.append({"n": entries.size() + 1, "t": 1.0, "from": Inspector.READ, "at": at, "size": piece.length(), "raw": 5, "came": 1.0})
+		if not piece.is_empty():
+			entries.append({"n": entries.size() + 1, "t": 1.0, "from": MumeLink.FROM_MUME, "at": at, "bytes": Marshalls.raw_to_base64(piece.to_utf8_buffer())})
+		at += piece.length()
+	entries.append({"n": entries.size() + 1, "t": 1.0, "from": "core", "package": "X", "payload": "", "shown": {"main": ["here."]}, "made": {"cause": "line", "from": 0, "to": at, "since": 0}})
+	entries.append({"n": entries.size() + 1, "t": 1.0, "from": "core", "package": "X", "payload": "{\"text\":\"#90 and byte 900\"}"})
+	check(LineTrace.of(entries, "#90").has("error") and LineTrace.of(entries, "byte 900").has("error"), "an entry or a byte the record no longer holds is not answered with other words")
+	check(LineTrace.of(entries, "90 and").has("found"), "while words are")
+	var told: Dictionary = LineTrace.of(entries, "here.", [PackedStringArray(["Merriwag", Inspector.ACCOUNT])])
+	var line: Dictionary = told["line"]
+	check(str(line["original"]) == "You are <account> here.\\r\\n" and str(line["ending"]) == "\\r\\n" and not line.has("missing"), "a name cut over two reads is masked, what follows it stays: %s" % line)
+	var reads: Array = told["reads"]
+	check(reads.size() == 3 and str(reads[1]["part"]).is_empty(), "a read that unpacked to nothing belongs to the line and starts no new connection: %s" % [reads])
+
+func cuts_hide_nothing() -> void:
+	var secrets: Array[PackedStringArray] = [PackedStringArray(["natter-box", Inspector.PASS_PHRASE]), PackedStringArray(["Anna", Inspector.ACCOUNT])]
+	for text: String in ["account Anna", "account \u001b[32mAnna, natter-box", "Annatter-box Anna"]:
+		var bytes: PackedByteArray = text.to_utf8_buffer()
+		for size: int in range(1, bytes.size() + 1):
+			var told: PackedByteArray = []
+			var rest: PackedByteArray = []
+			for at: int in range(0, bytes.size(), size):
+				rest.append_array(bytes.slice(at, at + size))
+				var held: int = WireBytes.begun(rest, secrets)
+				told.append_array(WireBytes.cleaned(rest.slice(0, rest.size() - held), secrets))
+				rest = rest.slice(rest.size() - held)
+			told.append_array(WireBytes.cleaned(rest, secrets))
+			check(not told.get_string_from_utf8().contains("Anna,") and not told.get_string_from_utf8().ends_with("Anna") and not told.get_string_from_utf8().contains("natter-box"),
+				"cut every %d bytes nothing shows: %s" % [size, WireBytes.spelled(told)])
+
+func places_hold(path: String) -> bool:
+	var end: int = 300
+	for line: String in FileAccess.get_file_as_string(path).split("\n", false):
+		var row: Dictionary = JSON.parse_string(line)
+		if not row.has("bytes") or row["from"] != MumeLink.FROM_MUME or int(row["at"]) < 300:
+			continue
+		if int(row["at"]) != end:
+			return false
+		end += int(row.get("size", Marshalls.base64_to_raw(str(row["bytes"])).size()))
+	return end == 359
+
 func commands_typed() -> void:
 	app.commands.run_typed("#drive buttons")
 	await settle(3)
@@ -260,6 +454,27 @@ func commands_typed() -> void:
 	app.commands.run_typed("#drive set hud.hints.hold_seconds 9")
 	await settle(3)
 	check("\n".join(app.console.all_lines()).contains("needs Player scripts"), "a refusal is told")
+
+func slow_entries() -> Array:
+	return app.inspector.record.entries.filter(func(entry: Dictionary) -> bool: return entry["from"] == "frame")
+
+func slow_frames_are_thinned() -> void:
+	var inspector: Inspector = app.inspector
+	inspector.forget_slow_frame()
+	inspector.record.clear()
+	var from: int = Time.get_ticks_msec()
+	for made: Array in [[40000, 0], [900000, 300], [50000, 600]]:
+		var usec: int = made[0]
+		var after: int = made[1]
+		inspector.keep_slow_frame(usec, {"frame_usec": usec}, from + after)
+	inspector.tell_slow_frame(from + 900)
+	check(slow_entries().is_empty(), "with no session attached, nothing is noted within the second")
+	inspector.tell_slow_frame(from + 1000)
+	var noted: Array = slow_entries()
+	var said: String = JSON.stringify(noted)
+	check(noted.size() == 1 and said.contains("\"ms\":900") and said.contains("\"left_out\":2"),
+		"then the longest frame of the second, and how many were left out: %s" % said)
+	inspector.record.clear()
 
 func finish() -> void:
 	end_test(0)

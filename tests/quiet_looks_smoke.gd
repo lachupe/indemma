@@ -108,6 +108,7 @@ func run() -> void:
 	app.overlay = MapOverlay.new()
 	app.window.configure(map, app.overlay, "1")
 	app.session_controller.auto_commands.clock = func() -> int: return at
+	settle_reads_at_once(app.contexts.session.quiet)
 	var gate: SessionGate = app.contexts.session.gate
 	gate.clock = func() -> float:
 		gate_seconds += 10.0

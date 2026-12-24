@@ -682,7 +682,7 @@ func stand_height(id: String) -> float:
 	return room_floor(id) + (map.storey_of(id) * Grid.LEVEL_HEIGHT if map != null else 0.0)
 
 func ground_under(id: String) -> float:
-	return float(_record(id).get("g", 0.0))
+	return float(_record(id).get("g", room_floor(id)))
 
 func room_floor(id: String) -> float:
 	return float(_record(id).get("f", 0.0))

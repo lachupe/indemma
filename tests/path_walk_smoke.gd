@@ -46,6 +46,12 @@ func made_up_map() -> MapCatalogue:
 	add(map, "120", Vector3i(40, 0, 0), {"north": "121"})
 	add(map, "121", Vector3i(41, 1, 0), {"south": "120"})
 	add(map, "122", Vector3i(40, 1, 0), {})
+	add(map, "150", Vector3i(60, 0, 0), {"east": "151", "north": "151"})
+	add(map, "151", Vector3i(61, 1, 0), {"west": "150", "south": "150"})
+	add(map, "160", Vector3i(70, 0, 0), {"east": "161", "north": "161"})
+	add(map, "161", Vector3i(71, 0, 0), {"west": "160", "south": "160"})
+	map.rooms["160"]["exits"]["east"]["flags"] = ["EXIT", "SPECIAL"]
+	map.rooms["161"]["exits"]["west"]["flags"] = ["EXIT", "SPECIAL"]
 	return map
 
 func frames(count: int) -> void:
@@ -273,6 +279,28 @@ func run() -> void:
 	walker.land_fixed = true
 	check(walker.step_way("100", "101") == "east" and walker.step_way("101", "100") == "west" and walker.step_way("140", "141") == "east"
 		and walker.step_way("120", "121") == "north", "On, a path's step goes the way of its exit")
+	for direction: String in ["east", "north"]:
+		check(walker.step_way("150", "151", direction) == direction and walker.path_record("150", "151", direction) == map.layout.path_of("150", direction),
+			"Two rooms joined twice: walked %s takes that exit's path" % direction)
+	check(map.layout.path_of("150", "east") != map.layout.path_of("150", "north"), "and the two exits have paths of their own")
+	check(map.layout.path_of("160", "north") == null and map.layout.path_of("161", "south") == null,
+		"Rooms that already meet by a level exit have no path laid by another")
+	check(walker.step_way("160", "161", "east") == "east" and walker.path_record("160", "161", "east") == null
+		and walker.step_way("161", "160", "west") == "west", "and the exit they meet by is a straight step")
+	check(walker.step_way("160", "161", "north") == "east" and walker.step_way("161", "160", "south") == "west"
+		and walker.path_record("160", "161", "east") == null,
+		"The exit without a path of rooms that meet by another side is a straight step by that side: %s, %s" % [
+			walker.step_way("160", "161", "north"), walker.step_way("161", "160", "south")])
+	check(walker.step_way("160", "161") == "east" and walker.step_way("161", "160") == "west",
+		"and so is a step no direction is known for")
+	for walked: String in ["north", ""]:
+		app.navigator.confirm_room("160", true)
+		await settle_scene()
+		app.navigator.confirm_room("161", false, -1, walked)
+		check(app.actor.moving(), "The body walks from 160 to 161, walked '%s'" % walked)
+		await frames(2)
+	app.navigator.confirm_room("100", true)
+	await settle_scene()
 	check(walker.came_in_by("100", "101", "east") == "east" and walker.came_in_by("101", "100", "west") == "east"
 		and walker.came_in_by("140", "141", "east") == "west", "The X comes into 101 by its east side, round the corner, and back "
 		+ "into 100 by its east side, its named side; the W into 141 by its west side")

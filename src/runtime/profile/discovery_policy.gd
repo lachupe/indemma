@@ -14,6 +14,7 @@ static func of(catalogue: MapCatalogue) -> DiscoveryPolicy:
 
 var enabled: bool = false
 signal secrets_changed(id: String, direction: String)
+signal changing
 
 var found_doors_only: bool = false
 var map_revision: int = 0
@@ -56,6 +57,7 @@ func copy_map_knowledge(map: MapCatalogue, copy: MapCatalogue) -> void:
 		copy.set_meta(&"way_records", WayRecords.of(map))
 
 func configure(map: MapCatalogue, knowledge: Dictionary, on: bool) -> void:
+	changing.emit()
 	enabled = on
 	visited.clear()
 	seen.clear()
@@ -111,6 +113,8 @@ static func resolve_key(map: MapCatalogue, key: String, record: Dictionary) -> S
 func visit(id: String) -> bool:
 	if visited.has(id):
 		return false
+	if enabled:
+		changing.emit()
 	visited[id] = true
 	if enabled:
 		map_revision += 1
@@ -139,6 +143,8 @@ func learn(id: String, direction: String) -> bool:
 		var found: Dictionary = secrets.get(face[0], {})
 		if found.has(face[1]):
 			continue
+		if enabled and learnt.is_empty():
+			changing.emit()
 		found[face[1]] = true
 		secrets[face[0]] = found
 		learnt.append(face)
@@ -319,6 +325,23 @@ static func secret_of(map: MapCatalogue, id: String, direction: String) -> bool:
 			return TypedRead.flag(face, "secret")
 	return false
 
+static func secret_either(map: MapCatalogue, id: String, side: int, beside: Array) -> bool:
+	var direction := Grid.SIDES[side]
+	var row := WayRecords.side_row(map, id, direction)
+	if row.is_empty() and BakedEdges.secret_exit(map, id, direction):
+		return true
+	for face: Dictionary in TypedRead.dict(row, "faces").values():
+		if TypedRead.flag(face, "secret"):
+			return true
+	var back := Grid.SIDES[(side + 2) % 4]
+	for other: String in beside:
+		if secret_of(map, other, back):
+			return true
+	for other: String in ExitRule.of_room(map.rooms, id, direction):
+		if not beside.has(other) and secret_of(map, other, back):
+			return true
+	return false
+
 func row_found(row: Dictionary) -> bool:
 	var faces: Dictionary = TypedRead.dict(row, "faces")
 	for f: String in faces:
@@ -379,6 +402,8 @@ func look(map: MapCatalogue, body: String, fps: bool, open_door: Callable) -> bo
 				at = target
 	if next == seen:
 		return false
+	if enabled:
+		changing.emit()
 	seen = next
 	sight_revision += 1
 	return true
