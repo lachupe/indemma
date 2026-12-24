@@ -86,7 +86,7 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 func join_crown_groups() -> void:
 	var keys: Dictionary = TypedRead.dict(_held(), "keys")
 	var clusters: Dictionary = TypedRead.dict(_held(), "clusters")
-	var groups := BakedEdges.crown_groups()
+	var groups := HouseKitCrown.crown_groups()
 	var covered := {}
 	var touched := {}
 	for anchor: String in groups:
