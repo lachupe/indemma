@@ -716,14 +716,14 @@ def bend_sides(segs, seg_at, best_d, half, i0, j0):
     return outer, inner
 
 
-def channel_half(half, bank, j0, i0):
+def channel_half(half, bank, j0, i0, least=0.0):
     """The channels' half widths (units, an array over the window whose first point is row j0, column i0 of the world's grid) wandering by
-    the world's points (CHANNEL_WANDER_*), a canyon's (bank rise 2 and more) as they are."""
+    the world's points (CHANNEL_WANDER_*), a canyon's (bank rise 2 and more) as they are, none under `least`."""
     from bake.shared.noise import value_noise
     H, W = half.shape
     Y, X = np.mgrid[j0:j0 + H, i0:i0 + W].astype(np.float64)
     wob = CHANNEL_WANDER_LEAST + CHANNEL_WANDER * value_noise(X / CHANNEL_WANDER_SCALE + 11.3, Y / CHANNEL_WANDER_SCALE + 57.1)
-    return np.where(bank >= 2.0, half, half * wob)
+    return np.maximum(np.where(bank >= 2.0, half, half * wob), least)
 
 
 def course_levels(pts, win, runs_today, levels_today, fine_today, water_near, ceiling):
@@ -873,13 +873,13 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         mid = np.isfinite(best_d) & (best_d <= RIVER_THROUGH)
         land_held = land_held | (keep_off[0] & ~water_owner & ~mid)
     has = np.isfinite(best_d)
-    half = channel_half(half, bank, j0, i0)
+    course_seg = np.array([not (sg[7][0] in lvl) for sg in segs] + [False])
+    on_course = course_seg[np.where(seg_at >= 0, seg_at, len(segs))]
+    half = channel_half(half, bank, j0, i0, np.where(has & ~on_course, water_verdict.CHANNEL_HALF, 0.0))
     tube = has & (best_d <= half)
     prof = lev - water_verdict.SHEET_BED - (depth - water_verdict.SHEET_BED) * (1.0 - (best_d / np.maximum(half, 1e-9)) ** 2)
     out = h.copy()
     carve = tube & ~land_held
-    course_seg = np.array([not (sg[7][0] in lvl) for sg in segs] + [False])
-    on_course = course_seg[np.where(seg_at >= 0, seg_at, len(segs))]
     out = np.where(carve & on_course, prof, np.where(carve, np.minimum(out, prof), out))
     wl_room = np.full((H, W), np.nan)
     disc_of = np.full((H, W), -1, np.int64)

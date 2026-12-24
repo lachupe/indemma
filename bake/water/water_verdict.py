@@ -1052,7 +1052,7 @@ def census(folder, say=print):
 
 
 from bake.water.water_ends import closed_faults  # noqa: E402,F401
-from bake.water.water_channels import CHANNEL_LEAST, CHANNEL_MARGIN, channel_faults, link_fault, water_links  # noqa: E402,F401
+from bake.water.water_channels import CHANNEL_HALF, CHANNEL_LEAST, CHANNEL_MARGIN, channel_faults, link_fault, water_links  # noqa: E402,F401
 
 
 if __name__ == "__main__":
