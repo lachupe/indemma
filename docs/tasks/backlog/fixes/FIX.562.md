@@ -50,6 +50,7 @@ bake/mouth_land.py (the plates), whatever stage writes a room's plate.
   are an instance), or rooms the plate stage skips.
 
 ## Handoff / resume
+1838 east is already cured in the committed bake (reading of 2026-12-24); 1647 north and 1732 south are still open.
 
 Updated: 2026-11-19 (Europe/Berlin)
 Commit: none

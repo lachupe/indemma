@@ -18,8 +18,8 @@ review: {"reviewer": "fresh reviewer, 24 Dec", "day": "2026-12-24", "sha": "6306
 # FIX.1613 — Two homes among Rivendell's elven houses stand in dark walls of Men (103306, 103307)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: Found with MAPEDIT.1444, 2026-12-24 (cause in the notes).
+Outcome: Homes 103306 and 103307 among Rivendell's elven houses stand in elven walls, not the dark walls of Men: a site reading that quotes nothing for its culture must not beat a room's own words (bake/inputs/folk.py build_people()). 103306 is 'Built in a blue-gray stone', so its stone stays grey. Count the other rooms the rule moves before the bake.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -27,14 +27,14 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The walls of 103306 and 103307 are the elven (white) kit like the rest of the elven houses; 103306's stone stays blue-gray.
+- The count of other rooms moved by the rule is known before the bake and nothing else changes unintended.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_folk_people.py (named by the review of 2026-12-24); a look at 103306 and 103307 after the bake.
+
+Capture rooms: 103306, 103307
 
 ## Decisions and evidence
 

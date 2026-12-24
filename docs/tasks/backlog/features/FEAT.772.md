@@ -12,8 +12,8 @@ verification: {}
 # FEAT.772 — Rivendell: the two ledge stairs with solid stone sides
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: The user (2026-12-23/24): 'such stairs should take the space at least. there should be no openings left and right'; 'Never put a single archway anywhere. Never'; on the ledge below the house: 'Well, build it'.
+Outcome: Rivendell's two ledge stairs (104122 down to 104152, 5.1 m; 104156 down to 111185, 2.7 m) get a solid stone side on each side, as wide as the stair room's remaining width. Proposal in the notes (a cheeks option in Mesher.flight for the rivendell_house wall kit), not decided.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,14 +21,12 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On the stairs 104122 to 104152 and 104156 to 111185 a solid wall of the kit's stone stands on each side from foot to head, to the top step plus the balustrade; there is no opening left or right.
+- No frame or archway stands free at the foot or head; the stair's own end walls close it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A Godot smoke on the two ways (name not decided) and a bake step to look at; the look needs a review. Starts after feat/town-hillside-1224 (FEAT.763) lands.
 
 ## Decisions and evidence
 

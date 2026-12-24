@@ -12,8 +12,8 @@ verification: {}
 # FIX.1672 — Rivendell 105212: a black timber gate wall in the east and an old grey town gate in the south, where the text has white carved stone
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: Seen after the bake nb1233, 2026-12-24 (v105212-eyes.png, v105212-play.png in storage/topics/feat-633/review-43/claude-1221/after-bake-1224/).
+Outcome: Rivendell 105212 shows white carved stone where the text has it: the east wall is not the black timber gate taken from 105219 and the south is not the old grey town gate. Cure, per the notes: a hand materials row for 105219 and 105220 without that wall (culture elven) or a reading rule that takes no walls from a home into an open pavilion, then the edge step; and the white kit on the south side for 105212 and 8050.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,14 +21,14 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From inside 105212 the east wall is white carved stone, not a black timber gate.
+- The south side of 105212 (and 8050 north of it) wears the white rivendell_house kit, not the grey town gate.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Needs a bake. Check feat/town-hillside-1224 and feat/rivendell-town-plan-1224 first (they change this pair). Tests: not named, not decided. Triage: storage/topics/feat-633/review-43/claude-1221/after-bake-triage-1224.md.
+
+Capture rooms: 105212, 105219, 8050
 
 ## Decisions and evidence
 
@@ -36,6 +36,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 Mark proposals and name who decided each change.>
 
 ## Handoff / resume
+May be partly cured by feat/town-hillside-1224: read offline, the east floors now meet (white stair gone); the timber wall stays (105219's reading) and the south is unchanged.
 
 Updated: <date and timezone>
 Commit: <SHA, or dirty paths>

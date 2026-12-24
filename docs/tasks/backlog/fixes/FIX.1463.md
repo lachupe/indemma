@@ -22,9 +22,9 @@ Depends on: none
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Tests: not named, not decided. Look at Angmar's keep (28) and the spiders' trunk (17) after the bake; list in storage topics/feat-633/review-43/claude-1221/everywhere.md section 7.3.
+
+Capture rooms: 28, 17
 
 ## Decisions and evidence
 

@@ -14,8 +14,8 @@ review: {"reviewer": "adcee3989243a1acb", "day": "2026-12-24", "sha": "33e6b4b62
 # FIX.1638 — Windows only where there is open air before them: none into a neighbour's wall, another building, or an instance's rock
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: The user, 24 Dec 2026, with a picture of the inn 3926 in Fornost: "SOmething I noticed / The window are quite nice, nut often face in the direction of a wall, other building or in the instance into the rock".
+Outcome: One rule: a window stands only where there is open air before it; otherwise a plain wall of the same kit. Measured: of 1011 windowed sides, 205 lie between two rooms with the other roofed, 30 more against a roofed room with no way. The planned houses' windows (tools/house_lab, kit_crown, plot houses) are not in that count.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -23,14 +23,14 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No window faces a neighbour's roofed room, another building or an instance's rock; the side is a plain wall of the same kit.
+- Windows that look into open air stay as they are.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_open_air.py (named by the review of 2026-12-24); a look at the inn 3926 in Fornost after the bake.
+
+Capture rooms: 3926
 
 ## Decisions and evidence
 

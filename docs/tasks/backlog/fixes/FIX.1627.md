@@ -12,8 +12,8 @@ verification: {}
 # FIX.1627 — Dainty Home 117660 tells of four wide windows, the house kit draws two gable windows
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: Found 2026-12-24 by Graphics (FEAT.749 study): 117660's words say "curtains on four wide windows"; its crown in data/house_kit/bree_crowns.json holds two gable windows.
+Outcome: Dainty Home 117660 shows the four wide windows its words tell of. Not checked yet whether the ground-floor wall bays (side_kit_draw.gd glazed_field()) draw windows there.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,14 +21,13 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Seen from outside after the bake, 117660 shows four wide windows (bays and gable together), or the ticket records why two.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A look at 117660 after the bake; tests: not named, not decided.
+
+Capture rooms: 117660
 
 ## Decisions and evidence
 

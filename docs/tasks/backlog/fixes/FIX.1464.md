@@ -25,9 +25,9 @@ Depends on: none
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_readings_materials.py and tests/test_kit_house.py (named by the review of 2026-12-24); a look at 120682 after the bake.
+
+Capture rooms: 120682
 
 ## Decisions and evidence
 

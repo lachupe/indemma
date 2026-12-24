@@ -12,8 +12,8 @@ verification: {}
 # FIX.1670 — 106417: what is left of the ceiling is not drawn on the east and north walls
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: Rest of FIX.1526 after the bake nb1233, 2026-12-24.
+Outcome: 106417: what is left of the ceiling, as the room's own words name it, is drawn on the east and north walls.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,14 +21,13 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Inside 106417 the remains of the ceiling stand on the east and north walls; the wrong whole roof stays gone.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A look at 106417 after the bake; tests: not named, not decided. Review: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md.
+
+Capture rooms: 106417
 
 ## Decisions and evidence
 

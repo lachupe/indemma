@@ -26,9 +26,7 @@ Fact and owner: not analysed yet
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A picture from 146 looking south shows no stone arch before the city and a miniature with a wall and gate facing 146 (the miniature is FEAT.691); also from 1122 looking west; tests: not named, not decided.
 
 ## Decisions and evidence
 
@@ -36,6 +34,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 Mark proposals and name who decided each change.>
 
 ## Handoff / resume
+Half cured: the archway is already fixed and landed (24fa6087f1, c0ce175b34, v0.3.1); the small city icon (grey toy city) goes with the city miniatures (FEAT.691).
 
 Updated: <date and timezone>
 Commit: <SHA, or dirty paths>

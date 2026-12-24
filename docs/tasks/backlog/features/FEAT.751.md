@@ -12,8 +12,8 @@ verification: {}
 # FEAT.751 — Caras Galadhon in Lorien on the house kit: walls, gate, tree houses and halls
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: The user, 2026-12-24, to House kit: "Start 2 parallel sessions on lorien city and vale city (near beorn) / Oh and one more session on the dol guldurs settlement!" Later points: see the notes; the coordinator (2026-12-24, board) added the gate and the bridge 21954.
+Outcome: Caras Galadhon (rooms 21955 to 22047, 22522 to 22525, 119481) is built on the house kit: turf wall with fosse, gate, great mallorns, flets, halls; the city stands in the middle of the four A Deep Fosse rooms (21829, 21830, 21823, 21824), no other room moves.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,14 +21,16 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The city's gate stands on the middle of the road that leads to it (the old model's gate stands about 8 m east of it).
+- The white bridge 21954 before the gate is drawn (white stone deck, solid below), not the grey corner slab.
+- From the platforms, wall walks and towers (22529, 22026, 22041) one sees the golden forest to the horizon, with the wall and fosse below and the Celebrant in the south; no leaf ring at eye level.
+- The city and its tree houses, halls (Hall, Library, pavilion, forge) are drawn in the house kit's materials and no archway stands anywhere.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Python: the 89 tests round the change at the tip, then the full run (test_plant_levels fixed at the tip); Godot smokes scripts_compile_smoke and mallorn_city_smoke.gd; trial pictures of the halls, pavilion and forge; gate before hand-over. Details: storage/topics/feat-633/review-43/claude-1221/lorien-1224.md.
+
+Capture rooms: 21954, 22022, 22009, 22041
 
 ## Decisions and evidence
 
