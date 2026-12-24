@@ -10,11 +10,12 @@ verification: {"visual": "boulders lie on the slope past 15161 south and 106332 
 topic_plan: "self"
 fast_check: "redhorn smoke"
 deep_check: "pictures after the bake"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
 stage: "in-progress"
 branch: "claude/me-1394-boulders-227f2d"
 worktree: "mume3d-take-ticket"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "claude/me-1394-boulders-227f2d", "started": "2026-12-23T23:00:28Z"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "me-1394-boulders"]
+review: {"reviewer": "wave 2b reviewer (read-only agent, wrote none of the code)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "aa7dcdc0a350", "verdict": "land", "check": ["test_side_strewn.py"], "remaining": "Picture of 15161 south after the bake. First review held at da75c39d2b; its four faults are met.", "source": "<storage>/mapedit-batch/1223/reports/review-relook-1224.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 ---
 
 # FIX.1394 — Boulders named on a slope stop at the room's edge and do not lie on the land beyond
@@ -77,3 +78,15 @@ redhorn_pass_smoke red on main c63e3ed04 (source A: full suite, rented machine, 
 ## Views
 
 Capture rooms: 15161, 106332
+
+## Independent review 2026-12-24 · aa7dcdc0a350 · wave 2b reviewer (read-only agent, wrote none of the code)
+
+- reviewer: wave 2b reviewer (read-only agent, wrote none of the code)
+- model: Opus 5.6
+- day: 2026-12-24
+- sha: aa7dcdc0a350
+- verdict: land
+- check: test_side_strewn.py
+- remaining: Picture of 15161 south after the bake. First review held at da75c39d2b; its four faults are met.
+- source: <storage>/mapedit-batch/1223/reports/review-relook-1224.md
+- recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
