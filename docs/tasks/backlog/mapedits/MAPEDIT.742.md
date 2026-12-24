@@ -8,11 +8,12 @@ renamed_from: []
 owner: "Mapedits"
 request_id: "4a008c93b03cd2c57381990469ddfc5f"
 requested_at: "2026-11-14T16:17:31Z"
-implementers: ["Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972"]
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972"]
 stage: "in-progress"
-branch: "claude/me-272-ways-up-f498ca"
-worktree: "me-272-ways-up-f498ca"
-assignment: {"session": "aa82079d-2d62-4806-aa7d-f30a19e14972", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-272-ways-up-f498ca", "branch": "claude/me-272-ways-up-f498ca", "started": "2026-12-23T22:33:53Z"}
+branch: "mapedit/after-housekit-1224"
+worktree: "mume3d-take-ticket"
+stage_note: "Joined 2026-12-24 with the other three into mapedit/after-housekit-1224; redone on main after House kit lands; session archived, report in storage/mapedit-batch/1223/reports"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "mapedit/after-housekit-1224", "started": "2026-12-24T09:50:55Z"}
 ---
 
 # MAPEDIT.742 — same thing with the stair E U
