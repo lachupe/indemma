@@ -6,7 +6,10 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "hand_receipts.json after the package bake holds one receipt for every line of the seven house fields; no hand house model unlaid without moved"}
+topic_plan: "self"
+fast_check: "unit test of the house receipts and the move"
+deep_check: "FIX.1294 after-bake check on the package bake"
 ---
 
 # FIX.1295 — House models moved and receipted: an unseated or plateless hand house model moves and notes moved, house_model and the house fields answer (FIX.832 child 2, slice b, ADR 0216)
