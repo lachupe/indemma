@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "Bug fix tickets"
 verification: {"visual": "15258, 15266 and 15267 north and 15276 west draw no wall block"}
 topic_plan: "self"
 fast_check: "Python rule test of the side pieces"
 deep_check: "whole-map count before and after; pictures after the bake"
-stage: "in-progress"
-branch: "fix/1371-1372-side-readings-1224"
-worktree: "mume3d-bf-1371"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1371", "branch": "fix/1371-1372-side-readings-1224", "started": "2026-12-24T00:23:06Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session"]
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "28759f700208", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "pictures of 15267 north, 15279 north and 12848 south after the bake", "source": "<storage>/topics/bugfixing-1223/review-1371.md; review started by the Bugfixing session", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "Sonnet worker of the Bugfixing session"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
+worktree: "mume3d-bf-1371"
+stage_note: "In the joint branch for the next bake with 17 other Bugfixing tickets. Gate on this tip (gate-joint-e.log): 16 of 16 smokes passed; red only test_door_fit (Bree's gate, House kit) and test_gate_lists (red on main too). After the bake: storage/topics/bugfixing-1223/joint-bake-branch.md."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1371", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:30:51Z"}
 ---
 
 # FIX.1371 — Wall blocks named by one edge spread to the natural sides of the same run
