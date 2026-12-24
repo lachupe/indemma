@@ -137,7 +137,8 @@ def frame_prep(inputs):
         r.tint = tone.tint_of(r, rock)
     loaded = pickle.dumps(place)
     info = {"rock": rock, "rooms": sorted(r.id for r in place.rooms.values() if r.shell),
-            "forms": {r.id: r.owner for r in place.rooms.values() if r.shell}}
+            "forms": {r.id: r.owner for r in place.rooms.values() if r.shell},
+            "surfaces": {r.id: tone.surface_of(r) for r in place.rooms.values() if r.shell}}
     doors = copy.deepcopy(place.doors)
     ways.seat({storey: StoreyField(place, storey) for storey in place.storeys()}, place)
     ways.floor_rises(place)

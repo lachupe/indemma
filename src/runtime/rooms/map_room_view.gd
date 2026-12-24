@@ -657,6 +657,9 @@ const TREE_CROWN: float = 4.4
 func face_material(leaves: bool = false, cliff: bool = false) -> ShaderMaterial:
 	if leaves:
 		return Palette.shade(null, kit_tint * FACE_LEAVES, kit_saturation, 0.0, Palette.DETAIL_NONE)
+	var shell: ShaderMaterial = CaveShellDraw.face_of(TileStore.of(_catalogue), id)
+	if shell != null:
+		return shell
 	return LandRock.material(self, NatureKit.ROCK_TONES["cliff" if cliff else "neutral"], cliff)
 
 static func pick_varied(rng: RandomNumberGenerator, pool: Array[String], last: String) -> String:

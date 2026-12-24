@@ -1,6 +1,7 @@
 class_name CaveShellDraw
 extends Node3D
 
+static var _faces: Dictionary[String, ShaderMaterial] = {}
 var file: TileStore = null
 var _built: Dictionary[String, Node3D] = {}
 var _asked: Dictionary[String, bool] = {}
@@ -176,7 +177,7 @@ func follow_cells(catalogue: MapCatalogue) -> void:
 func bed_of(colour: String) -> Material:
 	var key: String = "#bed " + colour
 	if not _materials.has(key):
-		_materials[key] = shell_rock(colour_of(colour) * BED_SHARE)
+		_materials[key] = shell_rock(colour_of(colour) * BED_SHARE, stone_layers())
 	return _materials[key]
 
 func material_for(batch: int, colour: String) -> Material:
@@ -247,15 +248,30 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 func ground_of(colour: String) -> Material:
 	var key: String = "#ground " + colour
 	if not _materials.has(key):
-		var ground: ShaderMaterial = shell_rock(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE))
+		var ground: ShaderMaterial = shell_rock(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE), stone_layers())
 		ground.set_shader_parameter("lift", GROUND_LIFT)
 		_materials[key] = ground
 	return _materials[key]
 
-func shell_rock(base: Color) -> ShaderMaterial:
+func stone_layers() -> Array:
+	return file.layers if file != null else [""]
+
+static func face_of(store: TileStore, id: String) -> ShaderMaterial:
+	if not store.owns(id):
+		return null
+	var colour: String = store.rock_of[id]
+	var surface: int = maxi(store.layers.find(store.surface_of.get(id, "")), 0)
+	var key: String = "%s|%d|%s" % [colour, surface, ",".join(PackedStringArray(store.layers))]
+	if not _faces.has(key):
+		var made: ShaderMaterial = shell_rock(colour_of(colour), store.layers)
+		made.set_shader_parameter("one_surface", surface)
+		_faces[key] = made
+	return _faces[key]
+
+static func shell_rock(base: Color, layers: Array) -> ShaderMaterial:
 	var made: ShaderMaterial = RockMass.rock_material(base).duplicate() as ShaderMaterial
 	made.shader = TOP_SHADER
-	var arrays: Dictionary = stone_arrays(file.layers if file != null else [""])
+	var arrays: Dictionary = stone_arrays(layers)
 	made.set_shader_parameter("rock_textured", not arrays.is_empty())
 	for parameter: String in arrays:
 		made.set_shader_parameter(parameter, arrays[parameter])
@@ -330,7 +346,7 @@ func top_of(colour: String) -> ShaderMaterial:
 
 func material_of(colour: String) -> Material:
 	if not _materials.has(colour):
-		_materials[colour] = shell_rock(colour_of(colour))
+		_materials[colour] = shell_rock(colour_of(colour), stone_layers())
 	return _materials[colour]
 
 static func colour_of(look: String) -> Color:

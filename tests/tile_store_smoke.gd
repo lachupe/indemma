@@ -277,6 +277,10 @@ func run() -> void:
 			and (stones["stone_normals"] as TextureLayered).get_layers() == CaveShellDraw.CAVE_STONE_LAYERS.size(), "the arrays hold a slice a surface")
 		check(CaveShellDraw.stone_arrays([""]).size() == 2, "an older file's land rock is slice 0")
 	check(CaveShellDraw.stone_arrays(["", "granite"]).is_empty(), "a surface the arrays lack: no arrays, the flat colour")
+	check(CaveShellDraw.face_of(file, "8") == null, "a room outside the shell has no shell face")
+	file.surface_of["7"] = "hewn"
+	var walled: ShaderMaterial = CaveShellDraw.face_of(file, "7")
+	check(walled.shader == CaveShellDraw.TOP_SHADER and int(walled.get_shader_parameter("one_surface")) == 2, "a shell room's built face is its shell rock, in its own surface")
 	var other: String = folder.path_join("cave_shell.bin.part")
 	var newer := PackedByteArray()
 	newer.resize(4096)
