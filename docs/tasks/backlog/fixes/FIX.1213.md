@@ -1,22 +1,21 @@
 ---
 id: "FIX.1213"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 verification: {"scenario": "A resumed package keeps every branch"}
 topic_plan: "self"
 fast_check: "test_land_package.py"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "7f587d4a7503", "verdict": "land", "check": ["test_land_package.py"], "source": "<storage>/topics/bugfixing-1223/review-land2.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet, then Opus worker of the Bugfixing session", "mume-9f"]
-stage: "baking"
-branch: "fix/1213-1461-landing-c-1223@adc28c74783724067bc9b32e417f141f090ef4a3"
-worktree: "mume3d-bf-land2"
-stage_note: "package nb1226"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-land2", "branch": "fix/1213-1461-landing-c-1223@adc28c74783724067bc9b32e417f141f090ef4a3", "started": "2026-12-23T20:25:27Z"}
+landed: "7f587d4a7503 2026-12-24"
+landed_work: "adc28c747837"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "7f587d4a7503", "verdict": "land", "check": ["test_land_package.py"], "source": "<storage>/topics/bugfixing-1223/review-land2.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7f587d4a7503 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 7f587d4a7503) \u00b7 planned: scenario \u00b7 A resumed package keeps every branch"
 ---
 
 # FIX.1213 — land_package --resume can drop a branch, and a failed bake step names its culprit from the wake reasons
