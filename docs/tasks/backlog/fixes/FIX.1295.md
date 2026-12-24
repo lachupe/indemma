@@ -5,11 +5,16 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"measurement": "hand_receipts.json after the package bake holds one receipt for every line of the seven house fields; no hand house model unlaid without moved"}
 topic_plan: "self"
 fast_check: "unit test of the house receipts and the move"
 deep_check: "FIX.1294 after-bake check on the package bake"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1295-house-receipts-1224"
+worktree: "mume3d-refix-f"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "fix/1295-house-receipts-1224", "started": "2026-12-24T18:24:28Z"}
 ---
 
 # FIX.1295 — House models moved and receipted: an unseated or plateless hand house model moves and notes moved, house_model and the house fields answer (FIX.832 child 2, slice b, ADR 0216)
