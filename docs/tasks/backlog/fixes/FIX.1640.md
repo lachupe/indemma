@@ -48,6 +48,8 @@ Test-only checks: crowd_smoke (more than the limit in the room, some leave, ever
 - Measured 2026-12-24: 44 in the room, 36 drawn; 12 leave, 32 in the room, 24 drawn. All mounted: 50 in the room, 36 drawn.
 - Cause, read in code: add_occupant() returns at SLOT_COUNT and nothing asks again when one leaves.
 - Unverified: whether MUME itself now limits how many can be in a room or a fight (the user thinks so).
+- Decided 2026-12-24 by the coordinator (session Combat), not by the user: the limit is 52 figures (`RoomOccupants.DRAWN_MOST`), because 13 against 13 all mounted needs 51. The 1.5x rule set before was a guess; the absolute cost is acceptable.
+- Measured 2026-12-24 at afdd865a4d on the rented machine, headless, 10 rounds, pooled medians, 36 -> 52: set_viewer 5.20 -> 7.50 ms (1.44x), relayout with everyone moved 3.20 -> 4.73 ms (1.48x), relay_view 5.23 -> 7.42 ms (1.42x), relayout with nobody moved, as at each fight change, 1.55 -> 2.74 ms (1.77x), frame 0.66 -> 1.09 ms (1.67x). Rendered frame, 3 rounds on a busy machine at 803e45b871: 1.0-1.1x.
 - Read in code, not measured: a look brings Room.Info and a Set, which rebuild() answers with forget_places().
 
 ## Handoff / resume
