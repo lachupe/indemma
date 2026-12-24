@@ -10,8 +10,9 @@ SHADOW = ("shadow", "74553a")
 CEILING_UNDER = 0.1
 EAVE_REACH = 0.5
 KEPT_DARK = frozenset(("shadow", "timber", "iron", "oak"))
-DARKEST = 56.0
+DARKEST = 84.0
 SLATE = (0x5a, 0x56, 0x50)
+SLATE_LIGHT = 0.3 * 0x5a + 0.6 * 0x56 + 0.1 * 0x50
 SLANTS = frozenset(("bargeboard", "gable_beam"))
 PANES = frozenset(("blind_glass", "window_pane", "arrow_slit"))
 ROOFS = frozenset(("roof_plane", "thatch_ridge", "ridge", "chimney", "dormer_roof", "dormer_wall", "tower_core", "tower_cap", "tower_band", "roof_parapet", "roof_walk", "parapet"))
@@ -28,9 +29,11 @@ def _lifted(kind: str, colour: str) -> str:
     if not colour or kind in KEPT_DARK:
         return colour
     red, green, blue = (int(colour[i:i + 2], 16) for i in (0, 2, 4))
-    if 0.3 * red + 0.6 * green + 0.1 * blue >= DARKEST:
+    light = 0.3 * red + 0.6 * green + 0.1 * blue
+    if light >= DARKEST:
         return colour
-    return "".join(f"{(value + slate) // 2:02x}" for value, slate in zip((red, green, blue), SLATE, strict=True))
+    share = (DARKEST - light) / (SLATE_LIGHT - light)
+    return "".join(f"{round(value + (slate - value) * share):02x}" for value, slate in zip((red, green, blue), SLATE, strict=True))
 
 
 def _turn(row: dict) -> list[list[float]]:
@@ -122,6 +125,12 @@ def _upright(row: dict) -> bool:
     return row["shape"] == "box" and not row.get("pitch") and not row.get("roll")
 
 
+def nearest_wall(row: dict, walls: list[dict]) -> dict | None:
+    if not walls:
+        return None
+    return min(walls, key=lambda wall: (wall["origin"][0] - row["origin"][0]) ** 2 + (wall["origin"][2] - row["origin"][2]) ** 2 + (wall["origin"][1] - row["origin"][1]) ** 2)
+
+
 def small_form(rows: list[dict], rects: list[list[float]] | None = None) -> dict:
     drawn = [row for row in rows if row["shape"] != "anchor"]
     faces: list[tuple[str, str, list]] = []
@@ -151,9 +160,11 @@ def small_form(rows: list[dict], rects: list[list[float]] | None = None) -> dict
                     add(row, corners)
     for row in drawn:
         if row["part"] in QUOINS and _upright(row):
+            wall = nearest_wall(row, walls)
+            leaf = dict(row, material=wall["material"], colour=wall.get("colour", "")) if wall else row
             for corners, normal in _solid(row):
                 if abs(normal[1]) < 0.5:
-                    add(row, corners)
+                    add(leaf, corners)
     for row in drawn:
         if row["part"] == "shutter":
             add(row, _front(row, TIMBER_PROUD))

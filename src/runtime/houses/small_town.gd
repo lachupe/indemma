@@ -31,6 +31,7 @@ const STREET: float = 2.8
 const HIGH_STREET: float = 4.0
 const GATE_SHARE: float = 0.5
 const FACE: float = 6.0
+const DETAIL_REACH: float = 30.0
 const TURF := Color("61703f")
 const FLECK := Color("7b8449")
 const HOME_STONE := Color("85807a")
@@ -88,13 +89,16 @@ class Plan:
 	var town: SmallTown
 	var form: Form
 	var windows: HouseKitCrown.Panes
+	var detail: Form
 	var drawn: ArrayMesh
+	var drawn_detail: ArrayMesh
 	var task: int = -1
 	var waiting: Array[Callable] = []
 
 	func make() -> void:
 		town.settle()
 		form = town.form()
+		detail = town.fine
 		windows = town.panes()
 
 	func start() -> void:
@@ -123,6 +127,9 @@ class Plan:
 				return
 			drawn = form.mesh()
 			form = null
+			if detail != null and not detail.vertices.is_empty():
+				drawn_detail = detail.mesh()
+			detail = null
 		var body := MeshInstance3D.new()
 		body.name = "Town"
 		body.mesh = drawn
@@ -130,8 +137,18 @@ class Plan:
 		body.set_meta("opaque_material", body.material_override)
 		DrawReach.cast(body)
 		holder.add_child(body)
+		if drawn_detail != null:
+			var fine := MeshInstance3D.new()
+			fine.name = "TownDetail"
+			fine.mesh = drawn_detail
+			fine.material_override = body.material_override
+			DrawReach.cast(fine)
+			DrawReach.within(fine, DETAIL_REACH)
+			holder.add_child(fine)
 		if not windows.poses.is_empty():
-			holder.add_child(windows.node())
+			var panes := windows.node()
+			DrawReach.within(panes, DETAIL_REACH)
+			holder.add_child(panes)
 
 
 class Form:
@@ -178,6 +195,7 @@ var field := PackedFloat32Array()
 var across: int = 0
 var down: int = 0
 var ring: Dictionary = {}
+var fine := Form.new()
 var verges := PackedVector2Array()
 var gate_width: float = 0.0
 
@@ -403,7 +421,7 @@ func lay_roads(row: Dictionary) -> void:
 			continue
 		for direction: String in Grid.SIDES:
 			for far: String in ExitRule.of_room(catalogue.rooms, plot.id, direction):
-				if not held.has(far) or held[far].kind != OPEN or int(far) <= int(plot.id):
+				if not held.has(far) or held[far].kind != OPEN or int(far) <= int(plot.id) or covered_way(plot.id, far):
 					continue
 				all.append(PackedStringArray([plot.id, far]))
 				degree[plot.id] = (degree[plot.id] if degree.has(plot.id) else 0) + 1
@@ -459,18 +477,11 @@ func lay_roads(row: Dictionary) -> void:
 			continue
 		var out := Vector2(Grid.OFFSETS[side].x, -Grid.OFFSETS[side].y)
 		var across_gate := Vector2(absf(out.y), absf(out.x))
-		var door: Vector2
-		var along: float
-		if gate.has("point"):
-			var point: Vector2 = gate["point"]
-			door = point
-			along = (point - heart).dot(across_gate) * scale
-		else:
+		var door: Vector2 = bed_door(gate)
+		var along: float = (door - heart).dot(across_gate) * scale
+		if not gate.has("point"):
 			var offset := TypedRead.num(gate, "offset")
 			along = offset if out.y != 0.0 else -offset
-			var spot := heart + across_gate * along / scale
-			var edge := rim.end if out.x + out.y > 0.0 else rim.position
-			door = edge * out.abs() + spot * across_gate
 		var goal := entry.rect.get_center()
 		var inside := door - out * minf(10.0, absf((door - goal).dot(out)))
 		var turn := inside * out.abs() + goal * across_gate
@@ -484,6 +495,28 @@ func lay_roads(row: Dictionary) -> void:
 		var line := TypedRead.num(TypedRead.dict(enclosure, "lines"), Grid.SIDES[side])
 		var half_gate := TypedRead.num(enclosure, "gate_width") * GATE_SHARE * 0.5
 		lay_mouth(side, along, line, absf((door - heart).dot(out)) * scale, half_gate, HIGH_STREET * scale * 0.5)
+
+
+func bed_door(gate: Dictionary) -> Vector2:
+	if gate.has("point"):
+		var point: Vector2 = gate["point"]
+		return point
+	var side := Grid.SIDES.find(TypedRead.text(gate, "side"))
+	var out := Vector2(Grid.OFFSETS[side].x, -Grid.OFFSETS[side].y)
+	var across_gate := Vector2(absf(out.y), absf(out.x))
+	var offset := TypedRead.num(gate, "offset")
+	var along := offset if out.y != 0.0 else -offset
+	var spot := heart + across_gate * along / scale
+	var edge := rim.end if out.x + out.y > 0.0 else rim.position
+	return edge * out.abs() + spot * across_gate
+
+
+func covered_way(low: String, high: String) -> bool:
+	for pair: Variant in TypedRead.arr(ring, "covered_ways"):
+		var ends: Array = TypedRead.arr_of(pair)
+		if (str(ends[0]) == low and str(ends[1]) == high) or (str(ends[0]) == high and str(ends[1]) == low):
+			return true
+	return false
 
 
 func gates_of(enclosure: Dictionary) -> Array[Dictionary]:

@@ -10,20 +10,19 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from bake.inputs import hand_layers, ring_course
+from bake.shared.grid import CELL_UNITS as CELL
 
 OUT = ROOT / "data" / "house_kit" / "small_rings.json"
 EDGES = ROOT / "data" / "world" / "edges.json.gz"
 OVERLAYS = ROOT / "data" / "overlays"
-CELL = 16.0
 SIDES = ("north", "south", "east", "west")
 WALKED = ("drawn", "open", "opening")
 KINDS = {
-    "stone": {"height": 5.0, "merlon": 1.0, "thick": 1.6, "paint": ["stone", ""], "cap": ["stone", "b8b4aa"]},
-    "palisade": {"height": 3.4, "merlon": 0.8, "pitch": 1.0, "share": 0.8, "thick": 0.6, "paint": ["plank", ""], "cap": ["plank", ""]},
+    "stone": {"height": 5.0, "merlon": 1.0, "over": 0.35, "thick": 1.6, "paint": ["stone", ""], "cap": ["stone", "b8b4aa"], "frame": ["stone", ""]},
+    "palisade": {"height": 3.4, "point": 1.1, "pitch": 0.9, "over": 0.05, "thick": 0.6, "paint": ["plank", ""], "cap": ["plank", ""], "frame": ["plank", ""]},
 }
 TOWER = {"width": 7.0, "height": 8.5, "paint": ["stone", ""], "cap": ["stone", "b8b4aa"]}
-CAP_OVER = 0.35
-GATE = {"height": 2.8, "paint": ["oak", "3b2a1e"], "frame": ["timber", ""]}
+GATE = {"height": 2.8}
 
 
 def normal_of(a: list[float], b: list[float]) -> tuple[float, float]:
@@ -58,7 +57,7 @@ def segment_normal(segment: dict) -> tuple[float, float]:
 
 def pushed_out(segment: dict, at: list[float], reach: float | None = None) -> list[float]:
     n = segment_normal(segment)
-    far = KINDS[segment["kind"]]["thick"] / 2 + CAP_OVER if reach is None else reach
+    far = KINDS[segment["kind"]]["thick"] / 2 + KINDS[segment["kind"]]["over"] if reach is None else reach
     return [round(at[0] + n[0] * far, 3), round(at[1] + n[1] * far, 3)]
 
 
@@ -80,6 +79,27 @@ def settlements(courses: dict) -> list[str]:
     return sorted({str(row["space"]) for row in hand_layers.gems() if row.get("settlement") and str(row["space"]) in courses})
 
 
+def face_of(edge: dict, room: str) -> str:
+    return "a" if edge["key"].split("|")[0].partition(":")[0] == room else "b"
+
+
+def covered_face(edge: dict, room: str) -> bool:
+    return bool(edge.get("discovery", {}).get("covered_" + face_of(edge, room), False))
+
+
+def seen_open(edge: dict, outside: str) -> bool:
+    return not covered_face(edge, outside)
+
+
+def covered_ways(frame_rows: dict[str, list], table: list[dict]) -> list[list[str]]:
+    found = []
+    for edge in table:
+        ends = [end.partition(":")[0] for end in edge["key"].split("|")]
+        if len(ends) == 2 and all(end in frame_rows for end in ends) and any(covered_face(edge, end) for end in ends):
+            found.append(sorted(ends, key=int))
+    return sorted(found)
+
+
 def gates_of(course: dict, frame_rows: dict[str, list], held: dict[tuple[str, str], list[dict]]) -> list[dict]:
     gates = []
     courses = [course]
@@ -91,20 +111,20 @@ def gates_of(course: dict, frame_rows: dict[str, list], held: dict[tuple[str, st
                 for edge in held.get((room, side), ()):
                     others = [end.partition(":")[0] for end in edge["key"].split("|")]
                     outside = [other for other in others if other != room]
-                    if edge.get("kind") in WALKED and outside:
+                    if edge.get("kind") in WALKED and outside and seen_open(edge, outside[0]):
                         gates.append({"at": pushed_out(segment, on_line(segment, side, (row[0] + row[2] / 2, row[1] + row[3] / 2))), "side": side, "kind": segment["kind"], "room": room,
                                       "to": outside[0], "inside": outside[0] in frame_rows})
     return gates
 
 
-def ring_of(courses: list[dict], frame_rows: dict[str, list], held: dict) -> dict:
+def ring_of(courses: list[dict], frame_rows: dict[str, list], held: dict, table: list[dict] | None = None) -> dict:
     runs, towers, gates = [], [], []
     for course in courses:
         for part in ring_course.parts(course):
             if part.get("kind") in KINDS:
                 spec = KINDS[part["kind"]]
                 points = [metres(point) for point in ring_course.points(part)]
-                runs.append({"kind": part["kind"], "points": stood_out(points, spec["thick"] / 2 + CAP_OVER), **spec})
+                runs.append({"kind": part["kind"], "points": stood_out(points, spec["thick"] / 2 + spec["over"]), **spec})
         for corner in ring_course.corners(course):
             if corner.outer and "stone" in (corner.before["kind"], corner.after["kind"]):
                 first, second = segment_normal(corner.before), segment_normal(corner.after)
@@ -115,7 +135,7 @@ def ring_of(courses: list[dict], frame_rows: dict[str, list], held: dict) -> dic
             at = metres(point)
             towers.append({"at": pushed_out(segment_at(course, point), at, TOWER["width"] / 2), **TOWER})
         gates += gates_of(course, frame_rows, held)
-    return {"runs": runs, "towers": towers, "gates": [{**gate, **GATE} for gate in gates]}
+    return {"runs": runs, "towers": towers, "gates": [{**gate, **GATE, "frame": KINDS[gate["kind"]]["frame"]} for gate in gates], "covered_ways": covered_ways(frame_rows, table or [])}
 
 
 def build() -> dict:
@@ -126,7 +146,7 @@ def build() -> dict:
     rings = {}
     for space in settlements(courses):
         if space in courses:
-            rings[space] = ring_of(courses[space], table["frames"][space]["rooms"], held)
+            rings[space] = ring_of(courses[space], table["frames"][space]["rooms"], held, table["edges"])
     return {"schema": "small-rings-1", "rings": rings}
 
 

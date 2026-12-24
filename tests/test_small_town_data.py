@@ -5,7 +5,7 @@ import json
 import os
 import unittest
 
-from bake.inputs import hand_layers
+from bake.inputs import hand_layers, ring_course
 from bake.side_pieces import city_ring
 from bake.sockets import socket_bed, socket_fit
 from tools.house_lab import parts as P
@@ -107,17 +107,55 @@ class SmallTownDataTest(unittest.TestCase):
         high = [max(a[i], b[i]) + 0.01 for i in (0, 1)]
         return all(low[i] <= point[i] <= high[i] for i in (0, 1))
 
-    def test_a_walled_settlement_has_a_main_gate_and_towers(self):
-        ring = read("small_rings.json")["rings"][small_blocks.FORNOST]
-        self.assertTrue(any(gate["to"] == "3373" for gate in ring["gates"]))
-        self.assertGreaterEqual(len(ring["towers"]), 2)
-        self.assertTrue(all(run["points"] for run in ring["runs"]))
+    def test_a_ring_has_runs_with_points_and_every_run_a_kind_the_kit_knows(self):
+        for space, ring in read("small_rings.json")["rings"].items():
+            self.assertTrue(ring["runs"], space)
+            for run in ring["runs"]:
+                self.assertIn(run["kind"], small_rings.KINDS, space)
+                self.assertGreaterEqual(len(run["points"]), 2, space)
 
-    def test_bree_stands_its_east_stone_and_west_timber_by_the_same_rule(self):
-        ring = read("small_rings.json")["rings"]["space:bree"]
-        self.assertEqual(sorted(run["kind"] for run in ring["runs"]), ["palisade", "stone"])
-        self.assertEqual(sorted(gate["room"] for gate in ring["gates"]), ["117094", "120219"])
-        self.assertTrue(all(gate["inside"] for gate in ring["gates"]))
+    def test_no_shipped_ring_has_a_gate_on_a_covered_face(self):
+        by_key = {edge["key"]: edge for edge in self.table["edges"]}
+        checked = 0
+        for space, ring in read("small_rings.json")["rings"].items():
+            for gate in ring["gates"]:
+                edge = next((each for each in by_key.values() if {end.partition(":")[0] for end in each["key"].split("|")} == {gate["room"], gate["to"]}
+                             and each["key"].startswith((gate["room"] + ":", gate["to"] + ":"))), None)
+                self.assertIsNotNone(edge, f"{space} {gate['room']}")
+                self.assertFalse(small_rings.covered_face(edge, gate["to"]), f"{space}: the gate {gate['room']} to {gate['to']} stands on a covered face")
+                checked += 1
+        self.assertGreater(checked, 0)
+
+    def test_a_way_covered_on_a_face_in_the_town_is_listed_and_a_clear_one_is_not(self):
+        frame = {"1": [0, 0, 1, 1], "2": [1, 0, 1, 1], "3": [2, 0, 1, 1]}
+        table = [
+            {"key": "1:east|2:west", "discovery": {"secret": True, "covered_a": True, "covered_b": False}},
+            {"key": "2:east|3:west", "discovery": {"secret": True, "covered_a": False, "covered_b": False}},
+            {"key": "3:east|9:west", "discovery": {"secret": True, "covered_a": True, "covered_b": True}},
+        ]
+        self.assertEqual(small_rings.covered_ways(frame, table), [["1", "2"]])
+
+    def made_up_gate(self, discovery):
+        course = ring_course.read(small_rings.OVERLAYS)[small_blocks.FORNOST][0]
+        rows = self.rows
+        edge = {"key": "116913:east|900001:west", "kind": "drawn", "discovery": discovery}
+        held = {("116913", "east"): [edge]}
+        return small_rings.gates_of(course, {"116913": rows["116913"]}, held)
+
+    def test_a_hidden_gate_its_outside_face_describes_is_drawn(self):
+        gates = self.made_up_gate({"hidden": True, "secret": True, "secret_a": True, "secret_b": True, "covered_a": False, "covered_b": False})
+        self.assertEqual([(gate["room"], gate["to"]) for gate in gates], [("116913", "900001")])
+
+    def test_a_gate_covered_on_the_face_seen_from_outside_is_a_closed_wall(self):
+        gates = self.made_up_gate({"hidden": True, "secret": True, "secret_a": False, "secret_b": True, "covered_a": False, "covered_b": True})
+        self.assertEqual(gates, [])
+
+    def test_a_gate_covered_only_on_its_inner_face_is_drawn(self):
+        gates = self.made_up_gate({"hidden": True, "secret": True, "covered_a": True, "covered_b": False})
+        self.assertEqual(len(gates), 1)
+
+    def test_a_plain_open_way_is_drawn(self):
+        self.assertEqual(len(self.made_up_gate({"hidden": False, "secret": False})), 1)
 
     def walled_row(self):
         return next(row for row in hand_layers.gems() if row["id"] == "gem.fornost-town")

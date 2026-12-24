@@ -17995,6 +17995,26 @@
    "drawn_check": "tests/test_land_bind.py (test_the_land_clock_is_only_ever_the_far_pin: in src and tools no .gd names land_clock, LandBind.clock or land_bind.gd beside LandBind.clock(LandTable.FAR_GLOBALS' pin), none sets a shader global by a name not written out or through the project settings, and land_bind.gd names clock and land_clock once each, so the game's tiles are drawn on the clock the far tiles are baked with; test_the_producer_reads_no_clock_of_its_own: the producer reads no TIME)",
    "ticket": "FIX.1475",
    "state": "settled"
+  },
+  {
+   "id": "miniature.gates",
+   "sees": "which gates the outside miniature of a walled settlement draws in its wall and which streets it lays: a ring gate stands on a walked way whose face seen from outside the town is not covered (secret and not described by its own room, ADR 0504, FIX.1508); a way covered on a face of a room in the town takes no street; a covered gate is a closed wall and no road leads to it. The bake's gem bed (socket_bed.gates_of) is kind blind and decides only the bed's door point of each room the town is entered from, not which gate of the wall is drawn: the bed's door is where the way in meets the bed whether or not a gate shows there",
+   "stage": "2 bake",
+   "owner": "tools/house_lab/small_rings.py:seen_open",
+   "record": "data/house_kit/small_rings.json rings[].gates and rings[].covered_ways (baked from the covered_a/covered_b flags of data/world/edges.json.gz edges.discovery, Doors.covers())",
+   "readers": [
+    "src/runtime/houses/small_ring.gd",
+    "src/runtime/houses/small_town.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_small_town_data.py",
+    "tests/small_ring_smoke.gd"
+   ],
+   "drawn_check": "tests/test_small_town_data.py (test_no_shipped_ring_has_a_gate_on_a_covered_face, test_a_hidden_gate_described_by_its_room_is_drawn_and_a_covered_one_is_a_closed_wall)",
+   "ticket": "FEAT.691",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

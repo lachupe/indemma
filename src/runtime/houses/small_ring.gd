@@ -36,7 +36,7 @@ static func bounds(ring: Dictionary) -> Rect2:
 	var found := Rect2()
 	var seen := false
 	for run: Variant in TypedRead.arr(ring, "runs"):
-		var reach := TypedRead.num(TypedRead.dict_of(run), "thick") * 0.5 + CAP_OVER
+		var reach := TypedRead.num(TypedRead.dict_of(run), "thick") * 0.5 + TypedRead.num(TypedRead.dict_of(run), "over", CAP_OVER)
 		for raw: Variant in TypedRead.arr(TypedRead.dict_of(run), "points"):
 			var box := Rect2(point_of(raw), Vector2.ZERO).grow(reach)
 			found = box if not seen else found.merge(box)
@@ -125,12 +125,49 @@ func slab(row: Dictionary, from: Vector2, to: Vector2) -> void:
 		var cap_a := top_a - tall(CAP_HEIGHT)
 		var cap_b := top_b - tall(CAP_HEIGHT)
 		prism(a, b, side, half, low_a, low_b, cap_a, cap_b, body)
-		prism(a, b, side, half + CAP_OVER, cap_a, cap_b, top_a, top_b, cap)
+		prism(a, b, side, half + TypedRead.num(row, "over", CAP_OVER), cap_a, cap_b, top_a, top_b, cap)
 		if TypedRead.num(row, "merlon") > 0.0:
 			crenel(row, a, b, side, half, top_a, top_b, tall(TypedRead.num(row, "merlon")), cap)
+		if TypedRead.num(row, "point") > 0.0:
+			stakes(row, a, b, side, half, top_a, top_b, tall(TypedRead.num(row, "point")), cap)
 
 
 func crenel(row: Dictionary, a: Vector2, b: Vector2, side: Vector2, half: float, top_a: float, top_b: float, rise: float, colour: Color) -> void:
+	var near := form
+	form = town.fine
+	crenel_into(row, a, b, side, half, top_a, top_b, rise, colour)
+	form = near
+
+
+func stakes(row: Dictionary, a: Vector2, b: Vector2, side: Vector2, half: float, top_a: float, top_b: float, rise: float, colour: Color) -> void:
+	var near := form
+	form = town.fine
+	var pitch := TypedRead.num(row, "pitch", MERLON_PITCH)
+	var count := maxi(roundi(a.distance_to(b) / pitch), 1)
+	for stake: int in count:
+		var first := float(stake) / count
+		var last := float(stake + 1) / count
+		var low := a.lerp(b, first)
+		var high := a.lerp(b, last)
+		var middle := (low + high) * 0.5
+		var base := lerpf(top_a, top_b, (first + last) * 0.5)
+		var spread := side * half
+		var corners: Array[Vector3] = [
+			town.at((low + spread).x, base, (low + spread).y), town.at((high + spread).x, base, (high + spread).y),
+			town.at((high - spread).x, base, (high - spread).y), town.at((low - spread).x, base, (low - spread).y)]
+		var tip := town.at(middle.x, base + rise, middle.y)
+		for i: int in 4:
+			var from := corners[i]
+			var to := corners[(i + 1) % 4]
+			var outward := ((from + to) * 0.5 - town.at(middle.x, base, middle.y)).normalized() + Vector3.UP
+			var held := PackedVector3Array([from, to, tip])
+			if (held[1] - held[0]).cross(held[2] - held[0]).dot(outward) < 0.0:
+				held.reverse()
+			form.fan(held, colour)
+	form = near
+
+
+func crenel_into(row: Dictionary, a: Vector2, b: Vector2, side: Vector2, half: float, top_a: float, top_b: float, rise: float, colour: Color) -> void:
 	var pitch := TypedRead.num(row, "pitch", MERLON_PITCH)
 	var share := TypedRead.num(row, "share", MERLON_SHARE)
 	var count := maxi(roundi(a.distance_to(b) / pitch), 1)
@@ -153,6 +190,7 @@ func prism(a: Vector2, b: Vector2, side: Vector2, half: float, low_a: float, low
 	quad([a_out + Vector3.UP * low_a, b_out + Vector3.UP * low_b, b_out + Vector3.UP * high_b, a_out + Vector3.UP * high_a], out_face, colour)
 	quad([a_in + Vector3.UP * low_a, b_in + Vector3.UP * low_b, b_in + Vector3.UP * high_b, a_in + Vector3.UP * high_a], -out_face, colour)
 	quad([a_out + Vector3.UP * high_a, b_out + Vector3.UP * high_b, b_in + Vector3.UP * high_b, a_in + Vector3.UP * high_a], Vector3.UP, colour)
+	quad([a_out + Vector3.UP * low_a, b_out + Vector3.UP * low_b, b_in + Vector3.UP * low_b, a_in + Vector3.UP * low_a], Vector3.DOWN, colour)
 	quad([a_out + Vector3.UP * low_a, a_in + Vector3.UP * low_a, a_in + Vector3.UP * high_a, a_out + Vector3.UP * high_a], -along, colour)
 	quad([b_out + Vector3.UP * low_b, b_in + Vector3.UP * low_b, b_in + Vector3.UP * high_b, b_out + Vector3.UP * high_b], along, colour)
 
@@ -174,9 +212,12 @@ func block(middle: Vector2, half: Vector2, low: float, high: float, colour: Colo
 		var to := town.at(b.x, low, b.y)
 		quad([from, to, Vector3(to.x, high, to.z), Vector3(from.x, high, from.z)], Vector3(wall.x, 0.0, wall.y), colour)
 	var roof: Array[Vector3] = []
+	var floor_corners: Array[Vector3] = []
 	for corner: Vector2 in corners:
 		roof.append(town.at(corner.x, high, corner.y))
+		floor_corners.append(town.at(corner.x, low, corner.y))
 	quad(roof, Vector3.UP, colour)
+	quad(floor_corners, Vector3.DOWN, colour)
 
 
 func stand_tower(row: Dictionary) -> void:

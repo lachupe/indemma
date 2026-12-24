@@ -10,12 +10,12 @@ ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
+from bake.shared.grid import CELL_UNITS as CELL
 from tools.house_lab import parts as P
 from tools.house_lab.small_form import small_form
 
 KIT = ROOT / "data" / "house_kit"
 EDGES = ROOT / "data" / "world" / "edges.json.gz"
-CELL = 16.0
 FORNOST = "space:fornost-erain"
 FORNOST_FILE = KIT / "fornost_crowns.json"
 BREE_FILE = KIT / "bree_crowns.json"

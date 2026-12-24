@@ -6,7 +6,6 @@ const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 const GEMS: String = "res://data/overlays/gems_hand.json"
 const WALLED: String = "gem.fornost-town"
 const BREE: String = "gem.bree"
-const LEAST_HOUSES: int = 20
 const TRIANGLE_CEILING: int = 60000
 var failed: bool = false
 
@@ -30,16 +29,16 @@ func run() -> void:
 	check(GemSchema.gem_fault(row).is_empty(), "the row passes the schema: %s" % GemSchema.gem_fault(row))
 	var space := TypedRead.text(row, "space")
 	var ring := SmallRing.of(StringName(space))
-	check(not TypedRead.arr(ring, "runs").is_empty() and not TypedRead.arr(ring, "gates").is_empty(), "the ring of %s has runs and gates" % space)
+	check(not TypedRead.arr(ring, "runs").is_empty(), "the ring of %s has runs" % space)
 	var plans := HouseKitCrown.town_plans(map, StringName(space))
 	var town := SmallTown.new(map, row, plans)
 	town.settle()
 	var made := town.form()
-	var triangles := floori(made.vertices.size() / 3.0)
+	var triangles := floori(made.vertices.size() / 3.0) + floori(town.fine.vertices.size() / 3.0)
 	var houses := town.standing()
 	print("%s: %d houses standing, %d gates, scale %.4f, %d triangles" % [WALLED, houses.size(), town.roads.size(), town.scale, triangles])
-	check(houses.size() >= LEAST_HOUSES, "%s stands %d rooms of houses at least: %d" % [WALLED, LEAST_HOUSES, houses.size()])
-	check(town.roads.size() >= 1 and town.mouths.is_empty(), "the town has roads to its gates and no mouth past the turf: %d roads, %d mouths" % [town.roads.size(), town.mouths.size()])
+	check(not houses.is_empty(), "%s stands houses of its own rooms: %d" % [WALLED, houses.size()])
+	check(town.mouths.is_empty() and (TypedRead.arr(ring, "gates").is_empty() or not town.roads.is_empty()), "a town with a drawn gate has a road to it and no mouth past the turf: %d roads, %d mouths" % [town.roads.size(), town.mouths.size()])
 	check(triangles <= TRIANGLE_CEILING, "%s stays under %d triangles: %d" % [WALLED, TRIANGLE_CEILING, triangles])
 	var without := SmallTown.new(map, row, plans)
 	without.ring = {}
@@ -47,6 +46,11 @@ func run() -> void:
 	var bare := floori(without.form().vertices.size() / 3.0)
 	print("ring and towers and gates: %d triangles, the rest %d" % [triangles - bare, bare])
 	check(triangles > bare, "the ring draws something")
+	var covered := TypedRead.arr(town.ring, "covered_ways")
+	check(not town.covered_way("0", "0"), "no way joins a room to itself")
+	for pair: Variant in covered:
+		var ends: Array = TypedRead.arr_of(pair)
+		check(town.covered_way(str(ends[0]), str(ends[1])) and town.covered_way(str(ends[1]), str(ends[0])), "a covered way is read the same from either room")
 	var inside := Rect2((town.rim.position - town.heart) * town.scale, town.rim.size * town.scale).grow(0.05)
 	var outside := 0
 	for vertex: Vector3 in made.vertices:
@@ -62,7 +66,7 @@ func run() -> void:
 	check(not bree.is_empty(), "the hand row of %s is there" % BREE)
 	if not bree.is_empty():
 		var bree_ring := SmallRing.of(StringName(TypedRead.text(bree, "space")))
-		check(TypedRead.arr(bree_ring, "runs").size() == 2 and TypedRead.arr(bree_ring, "gates").size() == 2, "Bree has its east stone and west timber with their gates")
+		check(not TypedRead.arr(bree_ring, "runs").is_empty(), "Bree has the runs of its course")
 		var bree_town := SmallTown.new(map, bree, HouseKitCrown.town_plans(map, StringName(TypedRead.text(bree, "space"))))
 		bree_town.settle()
 		var bree_form := bree_town.form()

@@ -9,6 +9,7 @@ const REST_UNITS: float = 20.0
 const REST_PITCH: float = 0.8
 const LEAST_PIXELS: float = 4.0
 const PLAN_SECONDS: float = 60.0
+const GATE_MEET: float = 24.0
 
 var failed: bool = false
 
@@ -34,6 +35,8 @@ func run() -> void:
 		return
 	for row: Dictionary in towns:
 		town_rules(map, row)
+		entry_meets_gate(map, row)
+		await through_gem_stand(map, row)
 		await late_arrival(map, row)
 	end_test(1 if failed else 0)
 
@@ -62,8 +65,10 @@ func town_rules(map: MapCatalogue, row: Dictionary) -> void:
 	town.settle()
 	var made := town.form()
 	var windows := town.panes().poses.size()
-	var triangles := floori(made.vertices.size() / 3.0) + windows * 4
-	print("%s: planned in %d ms, %d triangles, scale %.4f" % [name, Time.get_ticks_msec() - began, triangles, town.scale])
+	var far := floori(made.vertices.size() / 3.0)
+	var triangles := far + floori(town.fine.vertices.size() / 3.0) + windows * 4
+	print("%s: planned in %d ms, %d triangles near, %d far, scale %.4f" % [name, Time.get_ticks_msec() - began, triangles, far, town.scale])
+	check(far < triangles, "%s: the far step leaves out the window marks and the fine ring work" % name)
 	check(town.scale > 0.0, "%s has rooms to draw" % name)
 	drawn_once(map, town, crowns, name)
 	var xs := town.lines(0)
@@ -95,6 +100,49 @@ func town_rules(map: MapCatalogue, row: Dictionary) -> void:
 		var pixels := inside.get_area() * pow(REST_LINES / REST_UNITS, 2.0) * sin(REST_PITCH)
 		check(triangles * LEAST_PIXELS <= pixels, "%s: a triangle covers %.0f pixels or more at the resting view: %d in %d" % [name, LEAST_PIXELS, triangles, int(pixels)])
 		node.free()
+
+func entry_meets_gate(map: MapCatalogue, row: Dictionary) -> void:
+	var name := TypedRead.text(row, "id")
+	var town := SmallTown.new(map, row, HouseKitCrown.town_plans(map, TypedRead.text(row, "space")))
+	town.settle()
+	var enclosure := TypedRead.dict(row, "enclosure")
+	var gates: Array[Dictionary] = []
+	for gate: Variant in TypedRead.arr(town.ring, "gates"):
+		var made := TypedRead.dict_of(gate).duplicate()
+		made["point"] = SmallRing.point_of(made["at"])
+		gates.append(made)
+	for bed: Variant in TypedRead.arr(enclosure, "gates"):
+		var way := TypedRead.dict_of(bed)
+		var door := town.bed_door(way)
+		var nearest := INF
+		for gate: Dictionary in gates:
+			if TypedRead.text(gate, "to") == TypedRead.text(way, "room"):
+				var point: Vector2 = gate["point"]
+				nearest = minf(nearest, point.distance_to(door))
+		print("%s: the bed's door for %s is at %s, the drawn gate of that way %s" % [name, TypedRead.text(way, "room"), door, "none (a closed wall)" if is_inf(nearest) else "%.1f away" % nearest])
+		check(is_inf(nearest) or nearest <= GATE_MEET, "%s: the way in from %s meets its drawn gate within %.0f: %.1f" % [name, TypedRead.text(way, "room"), GATE_MEET, nearest])
+
+func through_gem_stand(map: MapCatalogue, row: Dictionary) -> void:
+	var name := TypedRead.text(row, "id")
+	var draws: Array[Callable] = []
+	var view := waiting_room(draws)
+	view.id = GemStand.carrier(row)
+	var stood: Node3D = GemStand.stand(view, map)
+	check(stood != null, "%s stands through GemStand whatever its row holds (parts %d, piece '%s')" % [name, TypedRead.arr(row, "parts").size(), GemStand.piece_of(row)])
+	check(GemStand.fronts(map.layout, TypedRead.text(row, "space")), "%s is the front of its space" % name)
+	if stood == null:
+		view.free()
+		return
+	var holder := stood.get_node_or_null("Settlement") as Node3D
+	check(holder != null, "%s: the gem holds its Settlement" % name)
+	if holder != null:
+		var plan := SmallTown.plan_of(map, row)
+		var ready: bool = await await_frames_until(plan.ready, PLAN_SECONDS)
+		check(ready, "%s: its plan ends in time" % name)
+		for draw: Callable in draws:
+			draw.call(view)
+		check(holder.get_child_count() > 0, "%s: the Settlement holds its meshes" % name)
+	view.free()
 
 func drawn_once(map: MapCatalogue, town: SmallTown, crowns: Dictionary, name: String) -> void:
 	var houses := town.standing()
