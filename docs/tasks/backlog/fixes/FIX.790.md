@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/790-refix-1224"
+worktree: "mume3d-refix-c"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/790-refix-1224", "started": "2026-12-24T18:27:18Z"}
 ---
 
 # FIX.790 — Sides across a frame border know no room across: a frame's side facing another frame's room draws its own course blind (Fornost ruins 3933-3935 east: a fence where the town's wall stands)
