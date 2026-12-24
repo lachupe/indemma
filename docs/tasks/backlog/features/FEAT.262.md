@@ -61,3 +61,7 @@ only), else the surround's ground. Noted by UI Fixes with the plan refresh (<sto
 ## Note 2026-12-24
 
 The user, 2026-12-24: all Moria tickets belong to the House kit session.
+
+## Parked 2026-12-24
+
+Parked. Nothing built. Stage 6, with the lake's own place; the lake 37364 was a walled pond on the pictures of 3 December. A small first step (pale patches) may go earlier. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
