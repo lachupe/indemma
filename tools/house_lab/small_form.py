@@ -10,8 +10,8 @@ SHADOW = ("shadow", "4a3626")
 CEILING_UNDER = 0.1
 EAVE_REACH = 0.5
 SLANTS = frozenset(("bargeboard", "gable_beam"))
-PANES = frozenset(("blind_glass", "window_pane"))
-ROOFS = frozenset(("roof_plane", "thatch_ridge", "ridge", "chimney", "dormer_roof", "dormer_wall", "tower_core", "tower_cap", "tower_band", "roof_parapet"))
+PANES = frozenset(("blind_glass", "window_pane", "arrow_slit"))
+ROOFS = frozenset(("roof_plane", "thatch_ridge", "ridge", "chimney", "dormer_roof", "dormer_wall", "tower_core", "tower_cap", "tower_band", "roof_parapet", "roof_walk", "parapet"))
 LEAST_WALL = 1.5
 BRIDGED = 4.3
 TIMBER_WIDTH = 0.42
@@ -166,7 +166,7 @@ def small_form(rows: list[dict], rects: list[list[float]] | None = None) -> dict
             faces.append((SHADOW[0], SHADOW[1], [[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]]))
     paints = sorted({(kind, colour) for kind, colour, _ in faces})
     at = {paint: i for i, paint in enumerate(paints)}
-    panes = [row for row in drawn if row["part"] in PANES]
+    panes = [row for row in drawn if row["part"] in PANES and row["size"][1] > 0.1]
     return {
         "paints": [list(paint) for paint in paints],
         "faces": [[at[kind, colour], *(round(v, 2) for corner in corners for v in corner)] for kind, colour, corners in faces],
