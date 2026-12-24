@@ -17,8 +17,8 @@ var made: Array[Mesh] = []
 static func of(source: Mesh, walk: Dictionary, grown: float, yaw: float, arch: bool, openings: Array) -> DeckJob:
 	var job := DeckJob.new()
 	job.mesh = source
-	job._seat(walk, grown, yaw, arch)
-	job._open(openings)
+	job.take_seat(walk, grown, yaw, arch)
+	job.cut_for(openings)
 	job.key = [PackedVector3Array(openings), job.width, job.placed, job.profile]
 	return job
 
@@ -49,7 +49,7 @@ static func plan(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay
 	if not RoomPlans.plan(view, job):
 		job.lay(view, 0)
 
-func _seat(walk: Dictionary, grown: float, yaw: float, arch: bool) -> void:
+func take_seat(walk: Dictionary, grown: float, yaw: float, arch: bool) -> void:
 	var box: AABB = mesh.get_aabb()
 	var along_z: bool = BridgeModel.along_z(box)
 	var across: Vector3 = Vector3.RIGHT if along_z else Vector3.BACK
@@ -69,7 +69,7 @@ func _seat(walk: Dictionary, grown: float, yaw: float, arch: bool) -> void:
 	placed = Transform3D(turned, Vector3(-road.x, -seat - BridgeModel.SINK, -road.z))
 	width = TypedRead.num(walk, "width") * grown
 
-func _open(openings: Array) -> void:
+func cut_for(openings: Array) -> void:
 	halves = BridgeHalf.arms_at_crown(openings, width, profile)
 	others = openings.filter(func(row: Vector3) -> bool: return BridgeHalf.arms_at_crown([row], width, profile).is_empty())
 	for row: Vector3 in others:
@@ -145,6 +145,6 @@ static func warm() -> float:
 	job.width = 2.0
 	for k: int in range(BridgeModel.INTERVALS + 1):
 		job.profile.append(1.5 * DrawnGround.deck_profile(float(k) / BridgeModel.INTERVALS))
-	job._open([Vector3(-1.0, 1.0, ObjectBridges.DECK_LENGTH / 2.0)])
+	job.cut_for([Vector3(-1.0, 1.0, ObjectBridges.DECK_LENGTH / 2.0)])
 	job.compute(true)
 	return float(job.made.size())
