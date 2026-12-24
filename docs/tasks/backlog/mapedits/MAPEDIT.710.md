@@ -1,19 +1,14 @@
 ---
 id: "MAPEDIT.710"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "0e683d913ad132e004b99b3532a98c53"
 requested_at: "2026-11-13T22:03:49Z"
 implementers: ["2e41063a-4e31-462d-821c-c668be47cf7c", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-710"]
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-stage_note: "fixed on the map-edit package; waits for its gate, the landing, a bake and a picture"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:09:20Z"}
 ---
 
 # MAPEDIT.710 — character sinks in the ground when coming from above
@@ -86,3 +81,7 @@ Triage 2026-11-14 (arch): put back, game code: the body sinking into the ground 
 ## Session 2026-12-23
 
 Cause: not the footing (FIX.366 is fine here: 16350 floor 60.35, marble stair foot 60.34 in the baked data). The baked way end of 16350 up carries no arriving spot, so the game took a built stair's spot, which for a way over the ground's lower end lies ON the stair: 0.74 under the treads. StandClear (12-01) probably shoves the body aside since, not seen. Changed: WayRecords.decode() puts the spot past the route's end; client only, no bake. 647 of 1356 ground way ends move (624 lower ends turned round). Branch claude/mapedit-710-585493 @ 69aba54695. Not run in Godot. MAPEDIT.924 (17756) and MAPEDIT.772 (12353): their own way ends move too, but neither is shown to be this cause. Views: walk down 17903 to 16350; 10167, 102050, 110598 arriving from above.
+
+## Outcome 2026-12-24: met
+
+On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit f018c5d04e, a way over the ground is stepped off past its end. Waits for a picture.
