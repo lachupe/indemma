@@ -12,11 +12,11 @@ verification: {"visual": "Room 97310 lowered to continuous lower section S W W W
 topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
-implementers: ["agy-ca702afd"]
 landed: "53467f21163a 2026-12-19"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "remaining": "pictures too dark; the user looks", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "53467f21163a 2026-12-19", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-branch: "mapedit/1473-dum-khazdul-lower-1219@53467f21163a139b71460311eb4ebcda5992c78b"
-stage_note: "Verifier \u00b7 visual \u00b7 Room 97310 lowered to continuous lower section S W W W \u00b7 capture --queue"
+stage_note: "Missing to close: the rest of the work: pictures too dark; the user looks; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1473 — this room shall go LOWER to the ground of the lower section S W W W should be all one continuous sec
@@ -140,3 +140,14 @@ Outcome / batch / undo / visual acceptance: pending.
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the pictures are too dark to judge (mean brightness 19): the floors of room 97310 and of the lower S/W/W/W section are only dimly lit, so whether 97310 was lowered to one continuous floor level cannot be seen reliably
 Missing view: room 97310, brighter eye-height view from inside looking south/west across the floor to the lower S/W/W/W section, showing the floor step is gone and one continuous section
 Capture plan: 66a52a7d8a25e10219d5e3582f914bb9cc62366af8e021d264fdf51f1c28d96f
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- remaining: pictures too dark; the user looks
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
