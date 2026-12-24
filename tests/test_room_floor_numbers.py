@@ -95,7 +95,7 @@ class FootprintNumbers(unittest.TestCase):
         self.assertIsNotNone(self.store.reader().get(kinds.NUMBERS, "space:a#1,2,0"))
 
     def test_a_missing_feet_file_stops_the_run(self):
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(RuntimeError):
             produce.take_feet(self.store, tempfile.mkdtemp(), CODE, DATA)
 
     def test_layout_or_room_rows_alone_move_the_global_key_and_the_run_is_global(self):
