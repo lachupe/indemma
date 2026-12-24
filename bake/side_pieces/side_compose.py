@@ -107,6 +107,7 @@ LAND_FAMILIES, SLOPE = ("rock", "bank", "water"), "steep_hillside"
 BUILT = ("hedgerow", "drystone_wall", "ruined_wall", "fence")
 COURSES = BUILT + ("field_fence", "broken_wall")
 JOIN_COURSES = COURSES + ("building_back",)
+CORNER_CLOSERS = ("ridge", "steep_hillside")
 FIELD_WALL = "drystone_wall"
 FIELD_BUILT = ("drystone_wall", "ruined_wall")
 FOREST_CONTACT = {"forest_edge": 6.0, "deadfall": 1.0}
@@ -1118,6 +1119,11 @@ def along_of(room, side, at):
     return round(at[k] - (p[k] + q[k]) / 2.0 * CELL, 3)
 
 
+def closes_corner(kind):
+    """True for a high rock side (the catalogue's rock family, a ridge, a steep hillside): the corner is shut by the land itself, so an opening's built course hung on it would stand in the air."""
+    return CATALOGUE.get(kind, ("",))[0] == "rock" or kind in CORNER_CLOSERS
+
+
 def plan_openings(world, edges, sides, placed, ends, reasons):
     rooms, drops = world["rooms"], fc.drop_sides(edges, lambda e: faces_of(world, e))
     for e in edges:
@@ -1212,7 +1218,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                     joined = {"edge": k, "end": name, "kind": sm.kind(world, faces_of(world, e), family, FAMILY_KIND), "units": JOIN_UNITS}
                     joins.append(joined)
                     taken = small.join_kind(n["blocker"], sm.kind(world, faces_of(world, e), family, FAMILY_KIND), JOIN_COURSES)
-                    if taken in JOIN_COURSES and n["blocker"] not in JOIN_COURSES:
+                    if taken in JOIN_COURSES and taken != "hedgerow" and closes_corner(n["blocker"]):
                         continue
                     n.setdefault("joins", []).append({"opening": e["key"], "corner": list(c), "kind": taken, "units": JOIN_UNITS})
                 else:
