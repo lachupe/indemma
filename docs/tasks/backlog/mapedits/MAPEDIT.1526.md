@@ -31,6 +31,8 @@ Expected result: the city stands in the middle of the 2 x 2 cells, the four foss
 
 - From End of a Forest Road (21821) the city stands north across a strip of fosse, about one and a half times as large as before.
 - Walking 21829, 21830, 21823, 21824 goes once round the city; every way leads where it led.
+- The green wall is one closed ring, also over the gate; no piece of it stands in front of the line ("The earthwall should not be broken and piece of it should not come out to the front.", the user, 2026-12-25).
+- The road reaches the bridge 21954 from the south only ("road right now goes in to the bridge from the west, should be south", the user, 2026-12-25).
 
 ## Validation
 
