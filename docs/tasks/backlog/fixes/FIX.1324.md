@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"visual": "13233 and 13234 each stand as a round hut facing west, with no door model for the way between them; 13235 stays an open yard"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_edges_houses"
 deep_check: "screenshot of rooms 13233 to 13235 after a bake"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1324-huts-1224"
+worktree: "mume3d-refix-c"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1324-huts-1224", "started": "2026-12-24T19:48:32Z"}
 ---
 
 # FIX.1324 — Dunlending village 13233 and 13234 lost their house models and 13235 has no building: round huts in the player's picture, square rooms today
