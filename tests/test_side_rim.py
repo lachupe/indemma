@@ -90,7 +90,7 @@ class Rim(unittest.TestCase):
         self.assertLess(gap_rule.widest(gap_rule.gaps(spans, 0.0, 16.0)), gap_rule.GAP_MOST)
         self.assertFalse(result["failures"]["T0"])
         for p in result["pieces"][side.key]:
-            self.assertGreaterEqual(p.v, -rim.DEEPEST - (0.1 if p.mesh == "block" else 1e-6))
+            self.assertGreaterEqual(p.v, -rim.DEEPEST - (0.1 if p.mesh == "wall_broken" else 1e-6))
             self.assertGreaterEqual(np.hypot(p.x, p.y) - (p.wr if p.mesh in sp.ROUND_MESHES else 0.0), rim.AREA - 1e-6)
         return result
 
@@ -114,7 +114,7 @@ class Rim(unittest.TestCase):
                     side = Side("To the north %s all progress." % thing)
                     self.assertIn(side.key, side.rims(dipped(by)))
                     result = self.closed(side, dipped(by))
-                    tops = [p.z + p.h + p.cap - FLOOR for p in result["pieces"][side.key] if sp.closes(p)]
+                    tops = [p.z + p.h - FLOOR for p in result["pieces"][side.key] if sp.closes(p)]
                     self.assertLess(np.median(tops), gap_rule.CLOSE_H + 0.5)
 
     def test_a_rim_deeper_than_a_course_may_rise_carries_none(self):

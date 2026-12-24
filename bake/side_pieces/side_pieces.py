@@ -115,9 +115,9 @@ SPEC = {
     "tussock": ("tuft", 1.1, 0.4, 0.1, 0.5, False, SEDGE, "tuft", 0.5, 0.25, 0.3),
     "shore": ("stone", 1.0, 0.7, 0.1, 0.5, False, 0x8c8679, "reed", 0.6, 0.4, 0.6),
     "hedgerow": ("thicket", 1.8, 1.5, 0.1, 0.5, False, 0x3f6232, "tuft", 0.6, 0.3, 0.5),
-    "drystone_wall": ("block", 0.6, 1.2, 0.1, 0.6, True, 0x9a9486, "stone", 0.4, 0.25, 0.0),
+    "drystone_wall": ("wall_broken", 0.6, 1.2, 0.1, 0.6, True, 0x9a9486, "stone", 0.4, 0.25, 0.0),
     "broken_wall": ("wall_broken", 3.6, 1.3, 0.1, 0.3, True, 0x9a9486, "stone", 0.4, 0.25, 0.6),
-    "ruined_wall": ("block", 0.6, 0.9, 0.1, 0.3, True, 0x8c8679, "rubble", 0.9, 0.5, 0.0),
+    "ruined_wall": ("ruin_run", 0.6, 0.9, 0.1, 0.3, True, 0x8c8679, "rubble", 0.9, 0.5, 0.0),
     "town_wall": ("wall", 2.0, 3.2, 0.1, 0.3, True, 0xa8a294, "stone", 0.5, 0.3, 0.1),
     "palisade": ("post", 0.8, course_heights.height_of("palisade"), 0.1, 0.3, True, 0x7a6244, "tuft", 0.5, 0.3, 0.0),
     "fence": ("fence", 2.0, course_heights.height_of("fence"), 0.2, 0.4, True, 0x8b6b45, "tuft", 0.6, 0.3, 0.4),
@@ -324,7 +324,7 @@ def geo_of(world, e, rec, runs):
 class Piece:
     """r is the footing radius (the hull T1 tests: the contact patch, half the visible radius of a round stand-in), wr the visible radius (corridor
     tests, the file), ar the half length along the side's line (the gap tests)."""
-    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "cap", "k", "shut", "most", "deep", "held_up", "moved")
+    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "k", "shut", "most", "deep", "held_up", "moved")
 
     def __init__(self, g, mesh, role, u, v, r, ar, h, yaw, col, blo, bhi, kind, lift=0.0, wr=None):
         self.mesh, self.role, self.u, self.v, self.r, self.ar, self.h, self.yaw, self.tint = mesh, role, u, v, r, ar, h, yaw, col
@@ -332,7 +332,6 @@ class Piece:
         self.blo, self.bhi, self.lift, self.kind = blo, bhi, lift, kind
         self.x, self.y = g.xy(u, v)
         self.z = 0.0
-        self.cap = 0.0
         self.k, self.shut = 1.0, False
         self.most = rise.most_of(g, kind, mesh, role)
         self.deep = 1.0
@@ -388,13 +387,7 @@ def dress(g, rng, kind, core, role="small"):
 
 
 def lay_stone_wall(g, rng, kind, u0, u1, role="core", tall=None):
-    """A dry-stone or ruin wall's base course over [u0, u1] (FIX.396: bake/side_pieces/side_stones.py); `tall` its top where it must meet one."""
     return ss.lay_stone_wall(sys.modules[__name__], g, rng, kind, u0, u1, role, tall)
-
-
-def stack_walls(g, ps):
-    """The courses over a side's standing wall stones (FIX.396: bake/side_pieces/side_stones.py)."""
-    return ss.stack_walls(sys.modules[__name__], g, ps)
 
 
 def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
@@ -614,8 +607,6 @@ def stand(ground, ps, on_cut=False, fell=None, steep=False):
                 p.ar *= k
                 p.wr *= k
             p.z, p.r, p.h = float(z[i]), float(r[i]), float(h[i])
-            if p.cap > 0.0 and p.most < math.inf:
-                p.cap = max(0.0, min(p.cap, p.most - p.h))
             top = rise.fence_top(ground, p)
             p.h = p.h if top is None else top - p.z
             keep.append(p)
@@ -779,7 +770,7 @@ def wall_spans(g, segs):
 
 def closes(p, k=None, floor=None):
     k = p.k if k is None else k
-    over = p.h + p.cap if floor is None else p.z + p.h + p.cap - floor
+    over = p.h if floor is None else p.z + p.h - floor
     return over >= gap_rule.CLOSE_H * k and (p.lift <= 0 or p.role == "kit_wall") and p.role not in NONBLOCK_ROLES \
         and p.mesh not in sparse.MESHES
 
@@ -855,7 +846,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
         add, _ = clear_ways(rim.grown(sys.modules[__name__], g, add, ground if support is None else support), ways, ground)
         add, _ = stand_across(g, ground if support is None else support, sw.over_water(add, ground), steep=attempt >= FILL_ROUNDS - 3)
         for p in add:
-            p.h = max(p.h, FILL_H) if p.mesh != "block" else p.h
+            p.h = max(p.h, FILL_H)
         add = rise.raised(sys.modules[__name__], g, add, ground if support is None else support, over)
         add, _ = clear_ways(add, ways, ground)
         add, _ = sw.out_of_water(add, ground)
@@ -1221,7 +1212,6 @@ def candidates(c, key, given=()):
             if (rec.get("by") or (rec.get("enclosure") or {}).get("by")) in ("words", "closure"):
                 counts["bridge_readings_ignored"] += 1
         ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, rec.get("by") == "hand" or bool(fine_land and fine and fine == rec.get("fine_open")), c.support, over) if (not land_closed or land_part) and not fr.free_arch(rec) else (ps, 0.0)
-        ps = stack_walls(g, ps)
         ps, wet = sw.out_of_water(ps, ground)
         counts["dropped_in_water"] += wet
         if left >= gap_rule.GAP_MOST and fine_land:
@@ -1269,8 +1259,6 @@ def candidates(c, key, given=()):
             why.update({} if sb.face_shown(g, ground) or beside else {key: "foot_unlaid"})
         out["stones"] = ps
         break
-    out["stones"], fell = ss.unrested(out["stones"])
-    counts["stones_unrested"] += fell
     out["ways_on"] = exempt_spans(out["g"], [w for w in corridors_near(index, *box_of(out["g"])) if w.get("key") != key])
     return out
 
@@ -1880,7 +1868,7 @@ def flanks_of(keys, owners, recs, home):
             if p.role in CLOSING_OFF:
                 own_frame = own_frame or lo - reach <= u <= hi + reach
                 continue
-            top = p.h + p.cap + p.lift
+            top = p.h + p.lift
             for i, beside in enumerate((u <= lo and u + p.ar >= lo - reach, u >= hi and u - p.ar <= hi + reach)):
                 if not beside:
                     continue
@@ -2001,7 +1989,7 @@ def tall_piece(g, width, beside, center=0.0):
 
 def course_stones(kind, width, top, key, f, beside=None, span=None):
     """FIX.1199: the pieces that continue course `kind` across a window `width` wide, laid by the course's own laying (lay_course(), a
-    dry-stone wall's lay_stone_wall() and stack_walls() to `top`, the course's height beside the window) on a straight side through the window,
+    dry-stone wall's lay_stone_wall() to `top`, the course's height beside the window) on a straight side through the window,
     so the cover is the same stones, sizes and tints as the course it closes. A course of growth or rock whose tallest piece `beside` the window
     (lower_beside(): the lower of the two sides') stands over that laying gets one more piece as wide, as high and as deep in the ground as
     that one (tall_piece(), FIX.1517), and one lower than that laying lowers it: the cover stands out from neither neighbour. Only with `span` (a concealed way's frame gap, covered_span(), FIX.1519) does the cover run across that
@@ -2017,7 +2005,7 @@ def course_stones(kind, width, top, key, f, beside=None, span=None):
     rng = random.Random(seed_of(g.key))
     tall = top if top and top > 0.0 else None
     if kind in WALL_BOX_KINDS:
-        ps = stack_walls(g, lay_stone_wall(g, rng, kind, 0.0, width, tall=tall))
+        ps = lay_stone_wall(g, rng, kind, 0.0, width, tall=tall)
     else:
         ps = lay_course(g, rng, kind, 0.0, width)
     ps = [p for p in ps if p.role in COVER_ROLES and p.h > 0.0]

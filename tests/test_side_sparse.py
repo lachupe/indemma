@@ -45,7 +45,7 @@ class SparseGrowth(unittest.TestCase):
         rec = {"blocker": "drystone_wall", "secondary": [{"kind": "reed_bed", "from": 20.0, "to": 40.0}]}
         ps = sp.lay_side(g, random.Random(7), rec)
         stretch = [p for p in ps if 20.0 <= p.u <= 40.0]
-        self.assertTrue([p for p in stretch if p.mesh == "block"])           # the wall runs on
+        self.assertTrue([p for p in stretch if p.mesh == "wall_broken"])           # the wall runs on
         self.assertTrue([p for p in stretch if p.mesh == "reed"])            # reeds at its foot
         self.assertFalse([p for p in stretch if p.mesh == "reed" and p.role != "small"])
 

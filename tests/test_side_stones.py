@@ -1,5 +1,5 @@
 """FIX.439: the height rules of the stone wall runs (bake/side_pieces/side_stones.py), on made-up runs. A ruin's standing stretch is a man's height or more and one
-of them covers a good share of the run; a heap only stands beside a standing stretch; a dry-stone wall tops out inside WALL_TALL."""
+of them covers a good share of the run; a heap only stands beside a standing stretch; a dry-stone wall tops out inside WALL_TALL. FEAT.682: both are laid as models."""
 import random
 import types
 import unittest
@@ -17,7 +17,7 @@ def frame(key="1:north|"):
 
 def run(kind, u0, u1, seed):
     g = frame("k%d" % seed)
-    ps = ss.stack_walls(sp, g, sp.lay_stone_wall(g, random.Random(seed), kind, u0, u1))
+    ps = sp.lay_stone_wall(g, random.Random(seed), kind, u0, u1)
     return [p for p in ps if p.role == "core"]
 
 
@@ -26,8 +26,8 @@ def top(p):
 
 
 def standing_span(ps, min_top):
-    """The longest stretch of the line (u) covered by block stones or ruin models (FEAT.318) whose top is at least min_top."""
-    spans = sorted((p.u - p.ar, p.u + p.ar) for p in ps if p.mesh in ("block", "ruin_run", "ruin_breach") and top(p) >= min_top)
+    """The longest stretch of the line (u) covered by wall models whose top is at least min_top."""
+    spans = sorted((p.u - p.ar, p.u + p.ar) for p in ps if p.mesh in ("wall_broken", "ruin_run", "ruin_breach") and top(p) >= min_top)
     best, cur = 0.0, None
     for a, b in spans:
         cur = [a, b] if cur is None or a > cur[1] + 0.3 else [cur[0], max(cur[1], b)]
@@ -60,7 +60,7 @@ class Ruins(unittest.TestCase):
 class Drystone(unittest.TestCase):
     def test_a_drystone_wall_tops_inside_wall_tall(self):
         for seed in range(40):
-            ps = [p for p in run("drystone_wall", -5.0, 5.0, seed) if p.mesh == "block"]
+            ps = [p for p in run("drystone_wall", -5.0, 5.0, seed) if p.mesh == "wall_broken"]
             self.assertTrue(ps)
             self.assertLessEqual(max(top(p) for p in ps), sp.WALL_TALL[1] + 0.02, seed)
             self.assertGreaterEqual(max(top(p) for p in ps), sp.WALL_TALL[0] - 0.02, seed)

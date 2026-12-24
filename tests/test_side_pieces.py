@@ -23,7 +23,6 @@ from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_water as sw
 from bake.side_pieces import side_small as sm
 from bake.side_pieces import side_kits as sk
-from bake.side_pieces import side_stones as ss
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
 
@@ -254,8 +253,7 @@ class FillerInsideItsGap(unittest.TestCase):
 
 
 class OneSeat(unittest.TestCase):
-    """FIX.792: nothing laid hangs: a kit piece over the support under its own length is drawn down to it (side_kits.seat()); an upper stone whose
-    base a later pass dropped goes with it (side_stones.unrested())."""
+    """FIX.792: nothing laid hangs: a kit piece over the support under its own length is drawn down to it (side_kits.seat())."""
 
     def geo(self):
         return sp.Geo("k", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -2.0, 2.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 1.0}, 0.0, 16.0, True)
@@ -267,15 +265,6 @@ class OneSeat(unittest.TestCase):
         sk.seat({"k": [p]}, slope)
         self.assertAlmostEqual(p.z, 1.0)
         self.assertAlmostEqual(p.h, 4.0, msg="as much taller: its top stays")
-
-    def test_an_upper_stone_whose_base_fell_goes_with_it(self):
-        g = self.geo()
-        base = sp.make(g, random.Random(1), "dry_stone_wall" if "dry_stone_wall" in sp.SPEC else "wall", "core", 4.0, 1.0, 0.0)
-        base.z, base.h = 0.0, 0.6
-        upper = sp.make(g, random.Random(2), "dry_stone_wall" if "dry_stone_wall" in sp.SPEC else "wall", "core", 4.0, 1.0, 0.0)
-        upper.mesh, upper.z, upper.h, upper.lift = "block", 0.58, 0.3, 0.58
-        self.assertEqual(ss.unrested([base, upper])[1], 0)
-        self.assertEqual(ss.unrested([upper]), ([], 1))
 
 
 class Closed(unittest.TestCase):
@@ -802,13 +791,13 @@ class UserRemarks(unittest.TestCase):
         self.assertNotIn("join", {p.role for p in sp.lay_side(g, random.Random(2), rec, plain_joins=True)})
 
     def test_built_lines_run_straight_natural_ones_wander(self):
-        for kind in [k for k in sp.STRAIGHT_KINDS if sp.SPEC[k][0] in ("fence", "wall", "post", "block") and k != "palisade"]:
+        for kind in [k for k in sp.STRAIGHT_KINDS if sp.SPEC[k][0] in ("fence", "wall", "post", "wall_broken") and k != "palisade"]:
             g = side_geo()
-            ps = [p for p in sp.lay_course(g, random.Random(4), kind, 0.0, 64.0) if p.mesh in ("fence", "wall", "post", "block") and p.role not in ("cover", "small")]
+            ps = [p for p in sp.lay_course(g, random.Random(4), kind, 0.0, 64.0) if p.mesh in ("fence", "wall", "post", "wall_broken") and p.role not in ("cover", "small")]
             self.assertTrue(ps, kind)
             for p in ps:
-                self.assertLessEqual(abs(g.uv(p.x, p.y)[1]), 0.1, kind)             # one line, no wander (a stone's face a hair off it)
-                self.assertGreater(math.cos(p.yaw - g.dir), 0.98 if p.mesh == "block" else 0.999999, kind)       # no zigzag of turned posts
+                self.assertLessEqual(abs(g.uv(p.x, p.y)[1]), 0.1, kind)
+                self.assertGreater(abs(math.cos(p.yaw - g.dir)), 0.999999, kind)       # no zigzag of turned posts
         g = side_geo()
         vs = [g.uv(p.x, p.y)[1] for p in sp.lay_course(g, random.Random(4), "bramble", 0.0, 64.0)]
         self.assertGreater(max(vs) - min(vs), 1.0)
@@ -1322,66 +1311,23 @@ class SecondLook(unittest.TestCase):
         g = side_geo()
         for seed in range(6):
             ps = sp.lay_course(g, random.Random(seed), "drystone_wall", 0.0, 64.0)
-            self.assertEqual({p.mesh for p in ps}, {"block"})                       # stones, never a boulder or a heap
+            self.assertEqual({p.mesh for p in ps}, {"wall_broken"})
             self.assertEqual(gap_rule.widest(gap_rule.gaps([(p.u - p.ar, p.u + p.ar) for p in ps], 0.0, 64.0)), 0.0)
             for p in ps:
-                self.assertLessEqual(2 * p.wr, 1.0)                                # never a block
-                self.assertLessEqual(abs(g.uv(p.x, p.y)[1]), 0.1)                   # one line, a stone's face a hair off it
+                self.assertLessEqual(abs(g.uv(p.x, p.y)[1]), 0.1)
         for seed in range(6):
             ps = sp.lay_course(g, random.Random(seed), "ruined_wall", 0.0, 64.0)
             meshes = {p.mesh for p in ps}
-            self.assertEqual(meshes - {"block", "rubble", "ruin_run", "ruin_breach"}, set())          # a ruin's standing stretches are models (FEAT.318)
+            self.assertEqual(meshes - {"wall_broken", "rubble", "ruin_run", "ruin_breach"}, set())
             self.assertIn("rubble", meshes)
-            stubs = [p for p in ps if p.mesh == "block" and p.h < way_clear.WALL_H]
-            self.assertTrue(stubs or any(p.h >= way_clear.WALL_H for p in ps))                  # broken stretches are low stones among the standing ones
 
-    def stacked(self, kind, seed, length=64.0):
-        g = side_geo()
-        base = sp.lay_course(g, random.Random(seed), kind, 0.0, length)
-        return g, base, sp.stack_walls(g, base)
-
-    def test_fix396_a_dry_stone_run_is_courses_of_varied_staggered_stones(self):
-        for seed in range(4):
-            g, base, ps = self.stacked("drystone_wall", seed)
-            uppers = [p for p in ps if p.lift > 0]
-            self.assertGreater(len(uppers), len(base) // 2)
-            tops = {}
-            for p in ps:                                                            # the wall's height at each half unit along the line
-                for k in range(int((p.u - p.ar) * 2), int((p.u + p.ar) * 2) + 1):
-                    tops[k] = max(tops.get(k, 0.0), p.z + p.h)
-            for k in range(2, 120):
-                self.assertTrue(sp.WALL_TALL[0] - 0.02 <= tops[k] <= sp.WALL_TALL[1] + 0.02, (seed, k, tops[k]))          # within the dry-stone band (FIX.439), no gap through it
-            self.assertGreater(len({round(p.h, 2) for p in ps}), 12)                 # varied stones
-            self.assertGreater(len({round(2 * p.wr, 2) for p in ps}), 12)
-            self.assertGreater(len({round(p.yaw, 2) for p in ps}), 12)
-            courses = [[p for p in ps if lo <= p.z + 0.001 < hi] for lo, hi in ((-0.3, 0.3), (0.45, 0.75), (0.8, 1.25), (1.25, 2.0))]
-            courses = [c for c in courses if len(c) > 20]
-            self.assertGreaterEqual(len(courses), 3, seed)      # the base and two or three courses over it (FIX.439)
-            joints = lambda row: [p.u + p.ar for p in row if 1.0 < p.u < 63.0]
-            for lower, upper in zip(courses, courses[1:]):
-                for j in joints(upper):
-                    self.assertTrue(all(abs(j - b) > 0.03 for b in joints(lower)), (seed, round(j, 2)))   # staggered: no joint over a joint
-            for p in uppers:
-                self.assertTrue(any(abs(b.u - p.u) < b.ar + p.ar and b is not p and abs(b.z + b.h - 0.02 - p.z) < 1e-6 for b in ps), (seed, p.u))   # rests on a stone
-
-    def test_fix396_a_ruined_run_has_gaps_and_fallen_stones(self):
-        for seed in range(6):
-            g, base, ps = self.stacked("ruined_wall", seed, 96.0)
-            standing = [p for p in ps if p.mesh == "block" and p.lift > 0]
-            fallen = [p for p in ps if p.mesh == "block" and p.role == "small"]
-            self.assertTrue(fallen, seed)
-            for p in fallen:
-                self.assertGreaterEqual(abs(g.uv(p.x, p.y)[1]), 0.4)                 # beside the run, on the ground
-                self.assertLess(p.h, 0.3)
-            gaps = gap_rule.gaps([(p.u - p.ar, p.u + p.ar) for p in base if p.mesh == "block" and p.h >= way_clear.WALL_H], 0.0, 96.0)
-            self.assertTrue(gaps, seed)                                              # the run is broken: stubs, heaps and missing stones
-
-    def test_fix396_the_stones_are_seeded_and_stable(self):
+    def test_feat682_wall_runs_are_seeded_and_stable(self):
         for kind in sp.WALL_BOX_KINDS:
-            a = [(p.mesh, round(p.x, 4), round(p.y, 4), round(p.z, 4), round(p.h, 4), round(p.yaw, 4), p.tint) for p in self.stacked(kind, 3)[2]]
-            b = [(p.mesh, round(p.x, 4), round(p.y, 4), round(p.z, 4), round(p.h, 4), round(p.yaw, 4), p.tint) for p in self.stacked(kind, 3)[2]]
-            self.assertEqual(a, b)
-            self.assertNotEqual(a, [(p.mesh, round(p.x, 4), round(p.y, 4), round(p.z, 4), round(p.h, 4), round(p.yaw, 4), p.tint) for p in self.stacked(kind, 4)[2]])
+            def laid(seed):
+                ps = sp.lay_course(side_geo(), random.Random(seed), kind, 0.0, 64.0)
+                return [(p.mesh, round(p.x, 4), round(p.y, 4), round(p.h, 4), round(p.yaw, 4), p.tint) for p in ps]
+            self.assertEqual(laid(3), laid(3))
+            self.assertNotEqual(laid(3), laid(4))
 
     def test_mapedit505_no_green_growth_is_a_stand_in_mound(self):
         # Circle of Trees 5323: steep_hillside drew its green growth as the stand-in mound, pale lime blobs (the client has no model for
@@ -1484,7 +1430,7 @@ class CoarseBodies(unittest.TestCase):
             for key in norths:
                 self.assertLess(result["open_gaps"][key], gap_rule.GAP_MOST, (body, key))
                 g = result["geos"][key]
-                self.assertTrue(any(p.u > 0.65 * g.L and p.h + p.cap >= gap_rule.CLOSE_H for p in result["pieces"][key]), (body, key))   # on the flat part
+                self.assertTrue(any(p.u > 0.65 * g.L and p.h >= gap_rule.CLOSE_H for p in result["pieces"][key]), (body, key))   # on the flat part
 
     def test_fix496_no_closed_side_is_closed_by_knee_high_pieces_alone(self):
         """FIX.496: a closed side is closed by what stands at least gap_rule.CLOSE_H tall (a wall's stone with its courses), or by the land; a
@@ -1586,7 +1532,7 @@ class CoarseBodies(unittest.TestCase):
         self.assertEqual(len(keys), 6)
         meshes = {p.mesh for k in keys for p in result["pieces"][k]}
         self.assertIn("rubble", meshes)
-        self.assertIn("block", meshes)
+        self.assertTrue(meshes & {"wall_broken", "ruin_run"})
         self.assertEqual(result["failures"]["T0"], [])
         for k in keys:
             g = result["geos"][k]

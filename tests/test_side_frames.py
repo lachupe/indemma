@@ -284,7 +284,7 @@ class Frames(unittest.TestCase):
         entrance keeps only what closes."""
         class P:
             def __init__(self, h):
-                self.h, self.cap, self.lift, self.role, self.mesh, self.k, self.shut = h, 0.0, 0.0, "core", "stone", 1.0, False
+                self.h, self.lift, self.role, self.mesh, self.k, self.shut = h, 0.0, "core", "stone", 1.0, False
         tall = census.gap_rule.CLOSE_H + 0.2
         pieces = {"a": [P(0.3), P(tall)], "b": [P(0.3), P(tall)], "c": [P(0.3)]}
         by_key = {"a": {"key": "a", "kind": "closed"}, "b": {"key": "b", "kind": "closed"}, "c": {"key": "c", "kind": "opening"}}
