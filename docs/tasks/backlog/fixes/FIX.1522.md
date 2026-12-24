@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"visual": "4602 north shows a door in the rock at the foot of the cliff"}
 topic_plan: "self"
 fast_check: "test_edges_door_look.py, test_leaf_seat.py"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/1522-rock-door-in-the-land-1224"
+worktree: "mume3d-bf-1522"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1522", "branch": "fix/1522-rock-door-in-the-land-1224", "started": "2026-12-24T14:54:10Z"}
 ---
 
 # FIX.1522 — A hand's rock door between two rooms of the land has no rock face: 4602 In Front of a Big Cliff
