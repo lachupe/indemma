@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+Request 2026-12-24, relayed by the Mapedits session, which reports the user's word 'Yes, ask Bake' (board d437f2415aae): the folder of a module under bake/ decides its step or library; bake/folders.json states only the exceptions, the order of the libraries, runner, imports with reasons, and data. After the bake of merge/next-bake-1224. Why: branches fail the landing gate only because a new file is not listed; Mapedits counted about 310 commits on the file since 2026-12-10. Known exceptions by Mapedits' comparison, to be verified: one bake/planes module listed under step rooms, the 'above' ones (2 in planes, bake/tools, bake/verification), the top-level files of bake/. Constraints: the import tests (rule 5.2) stay as they are; rule 5.1 in docs/contracts/bake-rules.md and test_every_bake_module_is_in_one_folder change to match. Acceptance: a new module in a folder passes without an edit to folders.json; every step key is the same before and after.
