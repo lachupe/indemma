@@ -165,6 +165,14 @@ foliage_line={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+storey_room={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+storey_floor={
+"type": "float",
+"value": 0.0
+}
 linear_output={
 "type": "float",
 "value": 0.0

@@ -17823,7 +17823,7 @@
   },
   {
    "id": "window.storey_rendering",
-   "sees": "how drawn storeys of a multi-storey place render together: a lower-storey room under a drawn upper-storey room is clipped just below the upper room floor via cut_y (and non-palette meshes protruding above are hidden), and any room on a storey above the figure has its view faded, its kit walls faded without shadow, and its roof taken off so the figure is never hidden",
+   "sees": "how drawn storeys of a multi-storey place render together: a lower-storey room under a drawn upper-storey room is clipped just below the upper room floor via cut_y (and non-palette meshes protruding above are hidden), and any room on a storey above the figure has its view faded, its kit walls faded without shadow, and its roof taken off so the figure is never hidden, and no tree, whichever room or layer grew it, is drawn inside the figure's indoor room over a lower storey",
    "stage": "runtime",
    "owner": "src/runtime/world/wall_fade.gd:storey_cuts",
    "record": "",

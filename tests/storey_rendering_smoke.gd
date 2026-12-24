@@ -138,6 +138,12 @@ func run() -> void:
 	check(short_palette.material_override == short_palette_mat,
 		"lower storey short palette model below cut_y keeps its original material")
 	check(not tall_plain.visible, "lower storey non-palette mesh protruding into upper room is hidden")
+	var volume: AABB = window.wall_fade.clear_volume
+	var floor_middle: Vector3 = upper.global_position
+	check(volume.has_point(floor_middle + Vector3(Grid.SIZE * 0.4, 8.0, -Grid.SIZE * 0.4)),
+		"the indoor upper room's volume is kept clear of foliage up to its sides, whichever room grew it")
+	check(not volume.has_point(floor_middle + Vector3.DOWN) and not volume.has_point(floor_middle + Vector3(Grid.SIZE, 1.0, 0.0)),
+		"foliage under the upper floor or beside the upper room stays")
 
 	var lower_kit_tile := Node3D.new()
 	var lower_kit_holder := Node3D.new()
@@ -160,6 +166,7 @@ func run() -> void:
 	await go("t-T0")
 	var lower_back: MapRoomView = window.views.get("t-T0")
 	check(not window.wall_fade.cut_rooms.has("t-T0"), "going down to t-T0 clears its storey cut")
+	check(not window.wall_fade.clear_volume.has_volume(), "going down to t-T0 keeps no room volume clear of foliage")
 	if lower_back != null and is_instance_valid(tall_palette) and lower_back.is_ancestor_of(tall_palette):
 		check(read_cut_y(tall_palette) > 1.0e5 and tall_palette.material_override == tall_palette_mat,
 			"going down restores lower storey palette model material and clears cut_y")
