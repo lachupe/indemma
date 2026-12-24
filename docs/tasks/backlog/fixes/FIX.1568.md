@@ -21,14 +21,14 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Neighbouring strips of one border ridge share their crest heights: no flat plate wider than half a cell beside a riser over 1.0, counted over the whole map before and after.
+- The ridge north of 5370 Abandoned Farm no longer looks moulded in steps (the user's look on a picture).
+- No other land changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- A made-up ridge over two rooms of unlike crest, red without the fix; the whole-map count.
+- Capture rooms: 5370, looking north. Needs a bake.
 
 ## Decisions and evidence
 

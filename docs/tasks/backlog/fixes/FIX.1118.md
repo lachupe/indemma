@@ -19,13 +19,13 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Behavior or invariant distinguishing success.>
-- <Compatibility requirement when relevant.>
+- The builder or model of the flat grey blocks west of 113543 and of the dark angular pieces beside the player is named.
+- 113543 shows no flat untextured blocks and no cave crystals on open ground, by a rule for every such place; the places changed are counted.
 
 ## Validation
 
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+- A rule test at the builder, red without the fix.
+- Capture rooms: 113543, west side at eye height.
 
 ## Decisions and evidence
 
