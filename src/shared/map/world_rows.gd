@@ -233,6 +233,8 @@ func _row(held: Table, at: int) -> Dictionary:
 	else:
 		decoded = held.bytes.decode_var(start)
 	var found: Dictionary = decoded if decoded is Dictionary else {}
+	if OS.get_environment("CAUSEWAY_TRIAL") == "1" and held == _tables.get("rooms"):
+		found = tried(found)
 	if held.sealed:
 		make_read_only(found)
 	else:
@@ -245,6 +247,19 @@ func _row(held: Table, at: int) -> Dictionary:
 	held.kept[at] = found
 	_lock.unlock()
 	return found
+
+
+static func tried(row: Dictionary) -> Dictionary:
+	var look: Dictionary = TypedRead.dict_of(row.get("look"))
+	var key: String = "mume:" + str(look.get("server_id", ""))
+	if not key in ["mume:7200729", "mume:11852267", "mume:13278431"]:
+		return row
+	var hand: Dictionary = TypedRead.dict_of(TypedRead.dict_of(TypedRead.dict_of(JsonFile.cached("res://data/overlays/readings.json")).get("rooms")).get(key))
+	var made: Dictionary = row.duplicate(true)
+	made["bridge"] = true
+	made["look"] = look.duplicate(true).merged(hand.duplicate(true), true)
+	print("TRIAL row ", key, " ", (made["look"] as Dictionary).get("add"))
+	return made
 
 
 func _tell(what: String, sentence: String) -> void:

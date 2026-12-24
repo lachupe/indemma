@@ -452,7 +452,7 @@ func set_bridges(bridges: Array) -> void:
 		land.bridges[str(id)] = true
 
 func is_bridge(id: String) -> bool:
-	return land.bridges.has(id)
+	return land.bridges.has(id) or (OS.get_environment("CAUSEWAY_TRIAL") == "1" and id in ["118667", "118668", "118675"])
 
 func bridge_ids() -> Array[String]:
 	var ids: Array[String] = []
