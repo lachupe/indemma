@@ -10,6 +10,7 @@ const POST: float = 1.6
 const LINTEL: float = 1.2
 const MERLON_PITCH: float = 3.0
 const MERLON_SHARE: float = 0.5
+const MOST_GAP: float = 4.5
 const MEETS: float = 0.5
 
 var town: SmallTown
@@ -53,7 +54,7 @@ static func draw(into: SmallTown, made: SmallTown.Form, ring: Dictionary, gate_w
 	drawer.town = into
 	drawer.form = made
 	drawer.data = ring
-	drawer.gap = gate_width * 0.5 / into.scale
+	drawer.gap = minf(gate_width * 0.5 / into.scale, MOST_GAP)
 	drawer.lay()
 
 
