@@ -1159,6 +1159,30 @@ class SecondLook(unittest.TestCase):
             kinds[diked] = {p.kind for ps in result["pieces"].values() for p in ps}
         self.assertEqual(kinds, {False: {"hedgerow", "bank", "ditch"}, True: {"hedgerow"}})
 
+    def test_a_hedge_the_words_call_great_or_tall_stands_solid_as_a_towns(self):
+        from bake.side_pieces import side_bodies as sb
+        def laid(text, **facts):
+            rooms = {"c%d" % x: dict(room(x, 0, text=text), **facts) for x in range(4)}
+            edges = [dict(closed(r, "north"), closure_a={"kind": "hedge"}) for r in rooms]
+            world = pw.make_world(rooms)
+            world["plates"] = {}
+            composed = sc.compose(world, edges)
+            self.assertEqual({rec["blocker"] for rec in composed["sides"].values()}, {"hedgerow"}, text)
+            result = sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, flat_ground())
+            return [p for ps in result["pieces"].values() for p in ps]
+        for text in ("The great hedge to the north blocks the road.", "A hedge to the north looms as much as nine feet."):
+            solid = laid(text)
+            self.assertEqual({(p.kind, p.role) for p in solid}, {("hedgerow", "core")}, text)
+            self.assertGreaterEqual(min(p.h for p in solid), sb.HEDGE_H - 1e-6, text)
+        self.assertEqual({(p.kind, p.role) for p in laid("A thick hedge to the north blocks the way.")}, {("hedgerow", "core")})
+        said = "A thick hedge to the north blocks the way. Bushes grow to the north."
+        self.assertEqual({(p.kind, p.role) for p in laid(said)}, {("hedgerow", "core")})
+        for text in ("A hedge runs along the north.", "A thick hedge of bushes stops travel to the north.", "Scattered privet grows thick by the north hedge."):
+            self.assertLess(min(p.h for p in laid(text)), sb.HEDGE_H, text)
+        said = "The great hedge to the north blocks the road."
+        self.assertLess(min(p.h for p in laid(said, town_edge="hedge")), sb.HEDGE_H)
+        self.assertGreaterEqual(min(p.h for p in laid(said, town_edge="fence")), sb.HEDGE_H - 1e-6)
+
     def test_a_hedge_between_two_rooms_of_a_settlement_is_laid_as_the_lands(self):
         # S4b B6: a hedge or a row of rocks between two of a town's rooms (Bree's lanes) is the bake's course, as on the open land
         rooms = {"c%d" % x: room(x, 0) for x in range(4)}

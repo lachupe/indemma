@@ -377,10 +377,13 @@ def feature_for(ctx, kinds, side=None):
 
 
 # FIX.498: a mob (a wolf, a fox, roots that ensnare travellers) is dynamic: the mob layer shows it from the game, the bake draws no look for
-# it, so it is never missing. A props row is a mob where the reading's own life rows (mobs_seen, animals, people) name it, or its quote opens
+# it, so it is never missing. A props row is a mob where the reading's own life rows (mobs_seen, animals, people) name it, or quote the same
+# words for a row of a living kind (a sleeping fox for the fox; never the burrow beside the rabbit), or its quote opens
 # a mob's room line in the mob database (data/mobs/mobs.json `room`). A name alone is not enough (a mob named "tree" is no tree's proof).
 LIFE_FIELDS = ('mobs_seen', 'animals', 'people')
 MOB_QUOTE_MIN = 10
+LIVING_KINDS = ('animal', 'person')
+REMAINS = re.compile(r'\b(?:corpses?|carcass(?:es)?|remains|skeletons?)\b')
 
 
 def mob_text(s):
@@ -388,11 +391,18 @@ def mob_text(s):
 
 
 def life_names(reading):
-    """The lower-cased names the rr-6 reading's own life rows list (mob_text())."""
-    out = set()
+    """{name: the quotes} of the rr-6 reading's own life rows (mob_text() each); a row's value is one name or a list of {who}."""
+    out = {}
     for f in (reading or {}).get('features') or []:
-        if len(f) > 2 and f[0] == 'life' and f[1] in LIFE_FIELDS and isinstance(f[2], list):
-            out.update(mob_text(x.get('who')) for x in f[2] if isinstance(x, dict) and x.get('who'))
+        if len(f) > 2 and f[0] == 'life' and f[1] in LIFE_FIELDS:
+            quote = mob_text(f[4]) if len(f) > 4 else ''
+            if isinstance(f[2], str):
+                alive = [] if REMAINS.search(mob_text(f[2])) else [f[2]]
+            else:
+                alive = [x.get('who') for x in f[2] if isinstance(x, dict)]
+            for who in alive:
+                if who:
+                    out.setdefault(mob_text(who), set()).add(quote)
     return out
 
 
@@ -407,8 +417,13 @@ def mob_line(lines, quote):
 
 
 def is_mob(ctx, row):
-    """Whether an rr-6 props row is a mob (the reading's life rows name it, or it quotes a mob's room line)."""
-    if mob_text(row.get('what')) in (getattr(ctx, 'life', None) or ()):
+    """Whether an rr-6 props row is a mob (the reading's life rows state it, or it quotes a mob's room line)."""
+    life = getattr(ctx, 'life', None) or {}
+    if mob_text(row.get('what')) in life:
+        return True
+    quote, kind = mob_text(row.get('e')), mob_text(row.get('kind'))
+    said = [name for name, quotes in life.items() if quote and quote in quotes and not REMAINS.search(name)]
+    if any(kind in LIVING_KINDS or kind in name.split() for name in said):
         return True
     return mob_line(getattr(getattr(ctx, 'src', None), 'mob_lines', None), row.get('e'))
 

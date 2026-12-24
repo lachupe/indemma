@@ -161,6 +161,25 @@ class MadeUp(unittest.TestCase):
         self.assertEqual(chk.object_row(ctx, {"kind": "roots", "what": "roots", "e": "Some roots lie here waiting"})[1]["state"], "n/a")
         self.assertEqual(chk.object_row(ctx, {"kind": "barrel", "what": "a barrel", "e": "A barrel stands here"})[1]["state"], "missing")
 
+    def test_a_living_thing_the_life_rows_state_is_never_missing(self):
+        """MAPEDIT.679: an animal the reading states as plain text is the mob layer's, however its props row words it; a thing sharing
+        the sentence is not."""
+        import room_record_checks as chk
+        reading = {"features": [["life", "animals", "brown fox", "stated", "brown fox is sleeping here"],
+                                ["life", "animals", "rabbit", "stated", "a rabbit burrow gapes up blackly"],
+                                ["life", "animals", "hens", "stated", "a few hens are slowly walking"],
+                                ["life", "animals", "corpses of wild dogs", "stated", "corpses of wild dogs lie here"],
+                                ["life", "mobs_seen", [{"who": "a bandit corpse"}], "stated", "The corpse of a bandit is lying here."],
+                                ["life", "mobs_seen", [{"who": "mountain troll"}], "stated", "Mountain Troll is standing here"]]}
+        ctx = types.SimpleNamespace(src=types.SimpleNamespace(mob_lines=[]), life=chk.life_names(reading), prop_for=lambda q: None, features=[])
+        state = lambda kind, what, quote: chk.object_row(ctx, {"kind": kind, "what": what, "e": quote})[1]["state"]  # noqa: E731
+        self.assertEqual(state("animal", "brown fox sleeping", "brown fox is sleeping here"), "n/a")
+        self.assertEqual(state("troll", "three mountain trolls", "Mountain Troll is standing here"), "n/a")
+        self.assertEqual(state("hay", "hens", "a few hens are slowly walking"), "n/a")
+        self.assertEqual(state("corpse", "corpses of wild dogs", "corpses of wild dogs lie here"), "missing")
+        self.assertEqual(state("corpse", "corpse of a bandit", "The corpse of a bandit is lying here."), "missing")
+        self.assertEqual(state("hole", "rabbit burrows", "a rabbit burrow gapes up blackly"), "missing")
+
     def test_scree_under_a_canyon_wall_agrees_at_cliff(self):
         """The user (2026-11-13): a canyon-walled side the words call scree keeps its wall, the scree laid at its foot: C agrees there only."""
         import room_record_checks as chk

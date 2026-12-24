@@ -5,6 +5,78 @@
   "A line of a face kind (cliff: bake/side_hand.py face_lines()) also states \"way\": \"up\" (the land beyond stands over the room) or \"down\" (under it), and may state \"by_at_least\" (the step at the least, else side_hand.FACE_HEIGHT): a height statement the story and the side facts hold (FIX.798 call C)."
  ],
  "lines": {
+  "fix773-hedge-104163-north": {
+   "kind": "hedge",
+   "sides": [
+    "104163 north"
+   ],
+   "origin": "hand",
+   "evidence": "104163: \"the great hedge blocks access to the old east road which runs on the other side just to the north\"; 3408: \"The great hedge to the south blocks the south downs from view\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-3406-south": {
+   "kind": "hedge",
+   "sides": [
+    "3406 south"
+   ],
+   "origin": "hand",
+   "evidence": "3406: \"To the south, the road is bounded by a hedge\"; 118011: \"North of here, a long hedge disappears off into the west and east\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-15742-south": {
+   "kind": "hedge",
+   "sides": [
+    "15742 south"
+   ],
+   "origin": "hand",
+   "evidence": "15742: \"The paths to east and south are both blocked by large hedges\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-98750-north": {
+   "kind": "hedge",
+   "sides": [
+    "98750 north"
+   ],
+   "origin": "hand",
+   "evidence": "98750: \"A hedge of thorny bushes protects the area to the north\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-110421-south": {
+   "kind": "hedge",
+   "sides": [
+    "110421 south"
+   ],
+   "origin": "hand",
+   "evidence": "110421: \"A steep embankment topped with a bushy hedge protects the orchard to the south\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-116832-west": {
+   "kind": "hedge",
+   "sides": [
+    "116832 west"
+   ],
+   "origin": "hand",
+   "evidence": "116832: \"Hedges rise up past the edges of the road, blocking access\"; 117394: \"an overgrown hedgerow\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-116833-west": {
+   "kind": "hedge",
+   "sides": [
+    "116833 west"
+   ],
+   "origin": "hand",
+   "evidence": "116833: \"tall, tangled hedges rise up, blocking movement far off the road\"; 117398: \"fenced in by a natural hedgerow\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-hedge-116835-north": {
+   "kind": "hedge",
+   "sides": [
+    "116835 north"
+   ],
+   "origin": "hand",
+   "evidence": "116835: \"tall shrubs rise up, tangled and thorny enough to prevent passage\"; 117398: \"a natural hedgerow\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
+  "fix773-gully-117336-north": {
+   "kind": "gully",
+   "sides": [
+    "117336 north"
+   ],
+   "origin": "hand",
+   "evidence": "117336: \"paralleled by a gully on the north and a thick, lumpish hedge to the south\"; 117328: \"To the south, a gully forms an abrupt dip\". Hand line instead of a rule, FIX.773, 2026-12-24, decided by the Mapedit lead. Undo: drop this line."
+  },
   "river-1199-steep-slopes": {
    "kind": "cliff",
    "sides": [
