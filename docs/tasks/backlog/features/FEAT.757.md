@@ -70,3 +70,7 @@ Blockers / unverified: the open points above
 - check: crowd_smoke, fight_wells_smoke, combat_smoke, bridge_deck_crowd_smoke
 - source: storage/topics/crowd-review-1224/review-757.md (independent, fresh context; LAND)
 - recorded_by: 2ece7520-b2f5-598d-a6fa-ca017a4c0762
+
+## Review findings left open
+
+Findings of the FEAT.757 review, 2026-12-24, none blocking. (1) An outdoor ramp or ledge without a measured zone can still have people off it: ticket . (2) room_occupants_crowd.gd:23-28: after a fight the size stays down while nobody leaves (deck 1.4, 26 people: 0.95 though 1.00 fits). (3) few_as_ever in crowd_smoke compares the new layout with itself; real bridges are tested with 14 standing, not 26. (4) 52 in pairs on a 2.0 deck: about 0.1 s once on entry or view change. (5) A floor with no legal place repeats the full search at each relayout. (6) RoomOccupants.spot_count() is dead code; mount bodies are not checked against other bodies; first person mid-fight saves the fight's zoom as the player's (camera_controller.gd:784, older than this ticket).
