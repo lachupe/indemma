@@ -77,6 +77,7 @@ func run() -> void:
 		and HouseInside.floor_name("", "FOREST") == "earth", "a floor the words state wins, a hollow in a tree or a bank has earth, a house its paving")
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
+		skip("no map")
 		return
 	var opts := BakedMapLoad.Options.new()
 	opts.seeding = RoomSeeding.seeded_items
