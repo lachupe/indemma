@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "117660 shows four wide windows"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Tests not named, not decided"
 deep_check: "Look at 117660 after the bake"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "main"
+worktree: "mume3d-homes-1444"
+stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:59Z"}
 ---
 
 # FIX.1627 — Dainty Home 117660 tells of four wide windows, the house kit draws two gable windows
