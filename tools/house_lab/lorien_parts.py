@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
+from bake.shared import grid
 from tools.house_lab import part_mesh
 from tools.house_lab.ring_parts import BASE, OUTER, TURNED, Part, glb, unit
 
@@ -25,7 +26,7 @@ TREE_AXIS = (0.6, -0.6)
 BOLE_HIGH, BOLE_WIDE = (0.0, 1.6, 3.4, 6.0, 12.0, 22.0, 34.0), (3.9, 3.3, 2.95, 2.8, 2.65, 2.5, 0.0)
 HIGH, STAIR_STEPS, BRIDGE_RISE = 18.0, 100, 0.9
 DECK_HALF, DECK_CUT, BOARD, BORDER = 7.9, 3.0, 0.3, 0.26
-CELL = 16.0
+CELL = grid.CELL_UNITS
 STEP_RISE, STEP_TURN, STEP_IN, STEP_OUT = 0.18, math.radians(4.5), 2.5, 4.5
 RAIL_LONG = 2.0
 WALL_LONG = 16.0

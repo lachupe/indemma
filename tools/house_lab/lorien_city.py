@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+from bake.shared import vocab
 from tools.house_lab import lorien_parts as parts
 
 FOLDER = "house_parts/lorien/"
@@ -39,7 +40,7 @@ FOREST_FROM, FOREST_TO, PICTURES_TO, FOREST_GAP, OUTER = 122.0, 190.0, 1080.0, 1
 RIVER = ((-3600.0, 760.0), (-2000.0, 900.0), (-1000.0, 590.0), (-430.0, 440.0), (-60.0, 520.0), (300.0, 560.0), (560.0, 780.0), (900.0, 1400.0), (1700.0, 2300.0), (3400.0, 3600.0))
 RIVER_HALF, RIVER_LEVEL = 38.0, -46.0
 MEADOW_TURN, MEADOW_WIDE = 0.215, 0.23
-WET = ("WATER", "SHALLOW", "RAPIDS")
+WET = vocab.terrain("water")
 LAWN_ROOMS = ("22009", "22010")
 
 

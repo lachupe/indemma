@@ -131,18 +131,14 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 	many.use_custom_data = batch.custom
 	many.mesh = mesh
 	many.instance_count = batch.count()
-	many.buffer = batch.buffer
+	many.buffer = batch.poses
 	if batch.box.has_volume():
 		many.custom_aabb = batch.box
-	var node := MultiMeshInstance3D.new()
+	var node := DrawReach.batch(many, batch.largest)
 	node.name = batch.file.get_file()
-	node.multimesh = many
 	node.material_override = material
 	node.position = batch.middle
-	node.visibility_range_begin = batch.from
-	node.visibility_range_end = batch.until
-	node.visibility_range_end_margin = RANGE_MARGIN if batch.until > 0.0 else 0.0
-	node.visibility_range_begin_margin = RANGE_MARGIN if batch.from > 0.0 else 0.0
+	DrawReach.band(node, batch.from, batch.until, RANGE_MARGIN)
 	node.layers = RenderLayers.OUTSIDE_LAYER
 	node.set_meta(&"decorative", true)
 	if not batch.shadow:
@@ -158,7 +154,7 @@ func _stand_late(batch: CityBatches.Batch, id: int) -> void:
 
 func lay(sheet: CityBatches.Sheet) -> void:
 	var made := ArrayMesh.new()
-	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sheet.arrays)
+	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, sheet.arrays)
 	var node := MeshInstance3D.new()
 	node.name = sheet.kind.capitalize()
 	node.mesh = made
@@ -261,7 +257,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	var order := PackedInt32Array([0, 1, 2])
 	for shader: Shader in [TURF, BLADES, CANOPY, RIVER]:
 		var made := ArrayMesh.new()
-		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, CityBatches.surface(points, up, PackedColorArray() if shader == RIVER else tones, order))
+		GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, CityBatches.surface(points, up, PackedColorArray() if shader == RIVER else tones, order))
 		var node := MeshInstance3D.new()
 		node.mesh = made
 		node.material_override = turf(Vector3(0.0, 1.0, 1000.0)) if shader == TURF else MaterialLibrary.shaded_with(shader, {})
@@ -272,8 +268,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	many.use_custom_data = true
 	many.mesh = card
 	many.instance_count = 1
-	var pictures := MultiMeshInstance3D.new()
-	pictures.multimesh = many
+	var pictures := DrawReach.batch(many, many.instance_count)
 	pictures.material_override = MaterialLibrary.shaded_with(PICTURES, {})
 	out.append({"piece": pictures})
 	return out

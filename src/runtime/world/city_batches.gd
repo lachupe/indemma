@@ -13,22 +13,24 @@ class Batch:
 	var file: String = ""
 	var wear: String = ""
 	var curve := Vector3(0.0, 1.0, 1000.0)
-	var buffer := PackedFloat32Array()
+	var poses := PackedFloat32Array()
 	var custom: bool = false
 	var middle := Vector3.ZERO
 	var box := AABB()
 	var from: float = 0.0
 	var until: float = 0.0
 	var shadow: bool = true
+	var largest: float = 1.0
 
 	func count() -> int:
-		return floori(buffer.size() / (16.0 if custom else 12.0))
+		return floori(poses.size() / (16.0 if custom else 12.0))
 
 	func add(pose: Transform3D) -> void:
 		var b := pose.basis
 		var o := pose.origin
+		largest = maxf(largest, b.get_scale().x)
 		for value: float in [b.x.x, b.y.x, b.z.x, o.x, b.x.y, b.y.y, b.z.y, o.y, b.x.z, b.y.z, b.z.z, o.z]:
-			buffer.append(value)
+			poses.append(value)
 
 
 class Sheet:
@@ -269,7 +271,7 @@ static func pictures(picture: String, text: String, out: Array[RefCounted]) -> v
 			out.append(one)
 		held[key].box = held[key].box.expand(at)
 		held[key].add(Transform3D(Basis.IDENTITY, at))
-		held[key].buffer.append_array([raw.decode_s16(from + 6) / 1000.0, raw.decode_s16(from + 8) / 1000.0, raw.decode_s16(from + 10) / 1000.0, 0.0])
+		held[key].poses.append_array([raw.decode_s16(from + 6) / 1000.0, raw.decode_s16(from + 8) / 1000.0, raw.decode_s16(from + 10) / 1000.0, 0.0])
 	for key: Vector2i in held:
 		held[key].box = held[key].box.grow(FAR_TREE)
 

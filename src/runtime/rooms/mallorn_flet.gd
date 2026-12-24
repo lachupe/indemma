@@ -123,11 +123,12 @@ static func add_many(view: MapRoomView, file: String, poses: Array[Transform3D])
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.mesh = mesh
 	many.instance_count = poses.size()
+	var largest: float = 0.0
 	for i: int in poses.size():
 		many.set_instance_transform(i, poses[i])
-	var node := MultiMeshInstance3D.new()
+		largest = maxf(largest, poses[i].basis.get_scale().x)
+	var node := DrawReach.batch(many, largest)
 	node.name = file.to_pascal_case()
-	node.multimesh = many
 	node.material_override = HouseKitCrown.piece_material(mesh)
 	node.set_meta(&"decorative", true)
 	view.add_child(node)
@@ -174,7 +175,7 @@ static func cut(source: Mesh, hole: Rect2) -> ArrayMesh:
 		if not cloth.more.is_empty():
 			fresh[Mesh.ARRAY_TEX_UV2] = cloth.more
 		fresh[Mesh.ARRAY_INDEX] = kept
-		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, fresh)
+		GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, fresh)
 		made.surface_set_material(part, source.surface_get_material(part))
 	return made
 
