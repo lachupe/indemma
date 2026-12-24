@@ -5,13 +5,14 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
-stage: "in-progress"
-branch: "fix/502-found-merge-local-1224"
-worktree: "mume3d-bf-502"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-502", "branch": "fix/502-found-merge-local-1224", "started": "2026-12-24T00:12:06Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+owner: "Bug fix tickets"
 review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "478db73fe56d", "verdict": "land", "check": ["found_merge_local_smoke"], "source": "storage/topics/bugfixing-1223/review-502.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
+worktree: "mume3d-bf-502"
+stage_note: "In the joint branch for the next bake with 17 other Bugfixing tickets. Gate on this tip (gate-joint-e.log): 16 of 16 smokes passed; red only test_door_fit (Bree's gate, House kit) and test_gate_lists (red on main too). After the bake: storage/topics/bugfixing-1223/joint-bake-branch.md."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-502", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:31:04Z"}
 ---
 
 # FIX.502 — Found rules' keep/cave merge ("one place found in 2 pieces") flips on unrelated hand edits
