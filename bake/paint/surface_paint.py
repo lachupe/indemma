@@ -7,6 +7,7 @@ import time
 
 import numpy as np
 
+from bake.paint.secret_walks import pair_of
 from bake.rooms import trail_rooms
 from bake.shared import ctx
 from bake.shared.common import log
@@ -342,12 +343,42 @@ def _run_out(R, K, taper, at_start):
     return R, K, taper
 
 
+def _cuts(pairs, at, last, secret):
+    ends = [0] + list(at[1:-1]) + [last]
+    return [(ends[k], ends[k + 1], pair) for k, pair in enumerate(pairs) if pair in secret]
+
+
+def laid_paths(paths, laid=frozenset()):
+    out = []
+    for path in paths:
+        gone = [(first, last) for first, last, pair in path["cuts"] if pair not in laid]
+        if not gone:
+            out.append(path)
+            continue
+        link = np.ones(len(path["line"]) - 1, bool)
+        for first, last in gone:
+            link[first:last] = False
+        if not link.any():
+            out.append(None)
+            continue
+        on = np.zeros(len(path["line"]), bool)
+        on[:-1] |= link
+        on[1:] |= link
+        out.append(dict(path, on=on, link=link))
+    return out
+
+
+def base_paths(paths):
+    return laid_paths(paths)
+
+
 def paint_paths(C):
     """Every walked route as one painted path (way_routes()): its centre line (global points, a sample a unit), one line through the rooms of a
     road and on across the room lines, smoothed over PATH_SMOOTH units so that it never turns a corner at a room's middle or follows a cell line;
     a way that ends at a junction bends over PATH_JOIN_REACH units onto the route it meets there, so the two join at the room's middle as one
     path. Its half width (units, path_half()) and kind are samples along it; "nodes" the rooms it runs through (global points of their centres)."""
     edges = _edge_lines(C)
+    secret = getattr(C, "secret_pairs", {})
     routes, partner = way_routes(edges)
     degree_of = collections.Counter()
     for e in edges:
@@ -393,7 +424,8 @@ def paint_paths(C):
                 R, KR, taper = _run_out(R, KR, taper, which == 0)
                 if which == 0:
                     rooms_on = [(r_, i + PATH_RUN_OUT_SAMPLES) for r_, i in rooms_on]
-        rec = {"line": R, "kind": KR, "taper": taper, "water": edges[first[0]]["water"], "nodes": rooms_on, "closed": closed, "ends": ends}
+        cuts = _cuts([pair_of(edges[k]["a"], edges[k]["b"]) for k, _ in route], [i for _rid, i in rooms_on], len(R) - 1, secret)
+        rec = {"line": R, "kind": KR, "taper": taper, "water": edges[first[0]]["water"], "nodes": rooms_on, "closed": closed, "ends": ends, "cuts": cuts}
         for rid, i in rooms_on:
             node_at[rid].append((len(out), i))
         out.append(rec)
@@ -458,7 +490,8 @@ def plate_share(C, p, r, X, Y, x0, y0, noise):
 def paint_tile(job):
     """One tile of paint.bin: (j0, j1, i0, i1) in the box's points, the plates and paths near it. Returns (window, uint8 rows x columns x 4)."""
     C = ctx.fork_context()
-    (y0, y1, x0, x1), plate_ids, path_ids = job
+    (y0, y1, x0, x1), plate_ids, path_ids = job[:3]
+    paths = laid_paths([C.paint_paths[k] for k in path_ids], job[3] if len(job) > 3 else frozenset())
     H, W = y1 - y0, x1 - x0
     J, I = np.meshgrid(np.arange(y0, y1), np.arange(x0, x1), indexing="ij")
     ux, uy = I * UNIT, J * UNIT
@@ -489,8 +522,10 @@ def paint_tile(job):
     offset = np.zeros((H, W, 2))
     geo_half = np.zeros((H, W))
     edge_noise = (value_noise(ux / 2.7 + 3.3, uy / 2.7 + 9.1) - 0.5) * 2.0 * PATH_NOISE
-    for k in path_ids:
-        pth = C.paint_paths[k]
+    for pth in paths:
+        if pth is None:
+            continue
+        on, link = pth.get("on"), pth.get("link")
         line, half, pk = pth["line"], pth["half"], pth["kind"]
         reach = max(float(half.max()) * PATH_RANGE, WAY_REACH) / UNIT + 2
         xa, xb = max(int(line[:, 0].min() - reach) - x0, 0), min(int(line[:, 0].max() + reach) + 2 - x0, W)
@@ -509,6 +544,8 @@ def paint_tile(job):
         for s0 in range(0, len(line), 256):
             part = slice(s0, s0 + 256)
             gd = np.hypot(px[:, None] - line[part, 0][None, :], py[:, None] - line[part, 1][None, :]) * UNIT
+            if on is not None:
+                gd = np.where(on[part][None, :], gd, np.inf)
             dd = (gd + en[:, None]) / half[part][None, :]
             a = dd.argmin(1)
             v = dd[np.arange(len(px)), a]
@@ -524,6 +561,8 @@ def paint_tile(job):
         fd = np.full(len(px), np.inf)
         for lo in (ni - 1, ni):
             ok = (lo >= 0) & (lo + 1 < len(line))
+            if link is not None:
+                ok &= link[np.clip(lo, 0, len(link) - 1)]
             l0, l1 = line[np.clip(lo, 0, len(line) - 1)], line[np.clip(lo + 1, 0, len(line) - 1)]
             dv = l1 - l0
             t = np.clip(((px - l0[:, 0]) * dv[:, 0] + (py - l0[:, 1]) * dv[:, 1]) / np.maximum((dv * dv).sum(1), 1e-12), 0.0, 1.0)
