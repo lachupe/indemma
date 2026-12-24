@@ -144,29 +144,34 @@ func one_way() -> void:
 	print("Roads smoke: the one-way exit's marker %s" % ("checked" if marker != null else "not built"))
 	free_all(views)
 
-func framed_road() -> void:
+func road_of_eight(arched: String) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	for x: int in range(8):
 		var exits: Dictionary = {}
 		if x > 0: exits["west"] = str(30 + x - 1)
 		if x < 7: exits["east"] = str(30 + x + 1)
-		LayoutOrder.add_room(map, str(30 + x), Vector3i(x, 0, 0), "ROAD", exits)
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
-	var layout: MapLayout = map.layout
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
+		var said: Dictionary = {"description": "An archway leads east."} if str(30 + x) == arched else {}
+		LayoutOrder.add_room(map, str(30 + x), Vector3i(x, 0, 0), "ROAD", exits, said)
+	check_eq(BakedFixture.layout(map, LayoutOrder.empty_overlay()), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, LayoutOrder.empty_overlay()), "", "the made-up map's edges are baked")
+	return map
+
+func framed_road() -> void:
+	var plain: MapLayout = road_of_eight("").layout
 	var a: String = ""
 	for x: int in range(7):
-		var at: Vector2 = RectIndex.way_crossing(layout, str(30 + x), str(31 + x))
-		if absf(at.y - layout.rect_of(str(30 + x)).get_center().y) * Grid.SIZE > SHIFT_TOLERANCE:
+		var at: Vector2 = RectIndex.way_crossing(plain, str(30 + x), str(31 + x))
+		if absf(at.y - plain.rect_of(str(30 + x)).get_center().y) * Grid.SIZE > SHIFT_TOLERANCE:
 			a = str(30 + x)
 			break
 	check(not a.is_empty(), "A road of eight rooms has a crossing off its side's middle")
 	if a.is_empty():
 		return
 	var b: String = str(int(a) + 1)
-	layout.framed_sides = {a: 1 << EAST}
-	var views: Dictionary = build(map, overlay, [a, b])
+	var map: MapCatalogue = road_of_eight(a)
+	var layout: MapLayout = map.layout
+	check(int(layout.framed_sides.get(a, 0)) & (1 << EAST) != 0, "The bake frames the side the archway stands on: %s" % [layout.framed_sides])
+	var views: Dictionary = build(map, LayoutOrder.empty_overlay(), [a, b])
 	meets(layout, views, a, EAST, b, "A road through a framed side")
 	var end: Dictionary = drawn_end(layout, views[a], EAST)
 	check(not end.is_empty() and absf((end["point"] as Vector2).y - layout.rect_of(a).get_center().y) <= MEET,
