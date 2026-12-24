@@ -298,7 +298,7 @@ The house stands on the storey of its way out. A loft, bedroom or cellar drawn a
 above gives the house a second storey, a loft does not. Where the layout makes one building of a house and rooms that are none of it, the
 house's `leaves` row names its own `rooms`; the others keep their lid. A room whose text says it has no windows gets none.
 
-A roof the player walks is a room of its own over the house. `data/house_kit/roof_walks.json` holds one row a room: `form` (`hip`, `planks`, `cap` on a brick drum, `air` for a room that is only a fall), `rise`, `body`
+A roof the player walks is a room of its own over the house. `data/house_kit/roof_walks.json` holds one row a room: `form` (`hip`, `planks`, `cap` on a worn brick drum of the tower's own size (courses, a corbelled edge, no wall above the falls), `air` for a room that is only a fall), `rise`, `body`
 (the storey its plain walls start at, so a cell without a house is not hollow), `beams` (a side with a timber crossing over a street), `ladder`, and `ways` (where the arrow of a way beside the roof stands).
 `RoofWalk` (`src/runtime/houses/roof_walk.gd`) draws it and gives its height and its routes; figures, ghosts and the ground query ask it. The house below takes its roof from `walked` in `plot_houses.json`:
 `walkhip` (slate at the kit's lowest pitch, hipped) or `walkplanks` (flat, no parapet), with no chimney and no dormer, always under the walked surface (`tests/test_roof_walk.py`). Its lid stays while a walker stands on it.

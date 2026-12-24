@@ -32,7 +32,7 @@ from __future__ import annotations
 import math
 
 from bake.coarse_plan import plan_world as pw
-from bake.room_rules.side_records.split_way import WAY_KINDS, apart, far_jump
+from bake.room_rules.side_records.split_way import WAY_KINDS, apart, far_jump, from_walked_roof
 from bake.room_rules.side_records.city_way import ACROSS
 from bake.side_pieces import side_city
 from bake.side_pieces import side_wall_openings
@@ -212,7 +212,7 @@ def split(world, table, edges=None, off=frozenset(), dropped=None, through=None)
                     through.setdefault(face_key(*f), face_key(*faces(e)[1 if k == "a" else 0]))
                 continue
             laid.add(f)
-            out.append(one_face(e, k, table.get("doors"), landing=far_jump(e, world, rows, off)))
+            out.append(one_face(e, k, table.get("doors"), landing=far_jump(e, world, rows, off) or from_walked_roof(e, k)))
     return side_wall_openings.mark(world, out)
 
 

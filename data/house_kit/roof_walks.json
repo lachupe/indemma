@@ -6,7 +6,7 @@
   "mume:159377": {"room": "11582", "form": "hip", "rise": 2.2, "body": 0, "beams": "east"},
   "mume:1505020": {"room": "11583", "form": "hip", "rise": 2.2, "body": 0, "ladder": {"side": "west", "out": 1.15, "aside": 5.4, "storeys": 2}, "ways": {"up": [0.0, -7.2], "down": [-7.2, -5.4]}},
   "mume:7045573": {"room": "11584", "form": "planks", "body": 0},
-  "mume:4275766": {"room": "11586", "form": "cap", "rise": 1.65, "ladder": {"side": "south", "out": 0.12, "aside": 0.0, "storeys": 1}, "ways": {"down": [0.0, 7.2]}},
+  "mume:4275766": {"room": "11586", "form": "cap", "rise": 1.65, "ladder": {"side": "south", "out": -0.88, "aside": 0.0, "storeys": 1}, "ways": {"down": [0.0, 7.2]}},
   "mm:11585": {"room": "11585", "form": "air"},
   "mm:11587": {"room": "11587", "form": "air"},
   "mm:11588": {"room": "11588", "form": "air"}

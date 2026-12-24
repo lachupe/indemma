@@ -11,8 +11,15 @@ const HALF := Grid.SIZE * 0.5
 const LIFT := 0.05
 const LAP := 0.03
 const CAP_RADIUS := 2.4
-const RADIAL := 32
+const RADIAL := 28
 const BODY_HALF := HALF - 1.0
+const TOWER_HALF := BODY_HALF
+const DRUM_ROWS := 11
+const DRUM_LEAN := 0.05
+const CORBEL := 0.5
+const CORBEL_OUT := 0.16
+const CORBEL_WEAR := 0.012
+const BRICK := Color("f2e2d8")
 const BEAM_APART := 0.23
 const BEAM_WIDE := 0.45
 const BEAM_DEEP := 0.4
@@ -69,7 +76,7 @@ func holds(local: Vector3) -> bool:
 	if not walked():
 		return false
 	if form == CAP:
-		return Vector2(local.x, local.z).length() <= HALF
+		return Vector2(local.x, local.z).length() <= TOWER_HALF
 	return maxf(absf(local.x), absf(local.z)) <= HALF or on_beam(local)
 
 func reach(corner: Vector3) -> Vector3:
@@ -80,7 +87,7 @@ func height(local: Vector3) -> float:
 		HIP:
 			return LIFT + rise * clampf(1.0 - maxf(absf(local.x), absf(local.z)) / HALF, 0.0, 1.0)
 		CAP:
-			return LIFT + rise * clampf((HALF - Vector2(local.x, local.z).length()) / (HALF - CAP_RADIUS), 0.0, 1.0)
+			return LIFT + rise * clampf((TOWER_HALF - Vector2(local.x, local.z).length()) / (TOWER_HALF - CAP_RADIUS), 0.0, 1.0)
 		PLANKS:
 			return LIFT
 	return 0.0
@@ -172,16 +179,71 @@ static func boards(st: SurfaceTool) -> void:
 
 func tower(view: Node3D, planks: SurfaceTool) -> void:
 	var bricks := surface()
-	GpuReadback.append(bricks, ShapeLibrary.make_cylinder(HALF, HALF, Grid.LEVEL_HEIGHT, RADIAL, 1), 0,
-			Transform3D(Basis.IDENTITY, Vector3.UP * (LIFT - Grid.LEVEL_HEIGHT * 0.5)))
-	GpuReadback.append(bricks, ShapeLibrary.make_cylinder(HALF, CAP_RADIUS, rise, RADIAL, 1), 0,
-			Transform3D(Basis.IDENTITY, Vector3.UP * (LIFT + rise * 0.5)))
-	stand(view, GpuReadback.made(bricks), "Bricks", "red_brick")
+	drum(bricks)
+	corbel(bricks)
+	roof_cone(bricks)
+	show(view, bricks, "Bricks", "red_brick")
 	var wide := CAP_RADIUS / 6.0
 	for i: int in range(12):
 		var z := (i - 5.5) * wide
 		GroundWayBuilder.box(planks, Vector3(0.0, LIFT + rise - 0.02, z), Vector3.BACK,
 				Vector3(2.0 * sqrt(CAP_RADIUS * CAP_RADIUS - z * z), 0.08, wide - 0.02), WOOD.darkened(float(i % 4) * 0.05))
+
+static func on_wheel(turn: int, radius: float, y: float) -> Vector3:
+	var angle := TAU * turn / RADIAL
+	return Vector3(cos(angle) * radius, y, sin(angle) * radius)
+
+static func wheel_out(turn: int) -> Vector3:
+	return on_wheel(turn, 1.0, 0.0).lerp(on_wheel(turn + 1, 1.0, 0.0), 0.5).normalized()
+
+func drum(bricks: SurfaceTool) -> void:
+	var foot := LIFT - Grid.LEVEL_HEIGHT
+	var row_tall := (Grid.LEVEL_HEIGHT - CORBEL) / DRUM_ROWS
+	for row: int in DRUM_ROWS:
+		var low := foot + row_tall * row
+		for turn: int in RADIAL:
+			var tint := BRICK.darkened(float((row * 13 + turn * 7) % 6) * 0.03 + float(row % 3) * 0.02)
+			var out := wheel_out(turn)
+			var foot_a := on_wheel(turn, TOWER_HALF + DRUM_LEAN, low)
+			var foot_b := on_wheel(turn + 1, TOWER_HALF + DRUM_LEAN, low)
+			var head_a := on_wheel(turn, TOWER_HALF - DRUM_LEAN, low + row_tall)
+			var head_b := on_wheel(turn + 1, TOWER_HALF - DRUM_LEAN, low + row_tall)
+			GroundWayBuilder.facet(bricks, foot_a, foot_b, head_b, out, tint)
+			GroundWayBuilder.facet(bricks, foot_a, head_b, head_a, out, tint)
+
+func corbel(bricks: SurfaceTool) -> void:
+	var under := LIFT - CORBEL
+	for turn: int in RADIAL:
+		var worn := float((turn * 11) % 5) * CORBEL_WEAR
+		var reach_a := TOWER_HALF + CORBEL_OUT - float(((turn * 11) % 5)) * CORBEL_WEAR
+		var reach_b := TOWER_HALF + CORBEL_OUT - float((((turn + 1) * 11) % 5)) * CORBEL_WEAR
+		var tint := BRICK.lightened(0.04).darkened(worn * 3.0)
+		var out := wheel_out(turn)
+		var neck_a := on_wheel(turn, TOWER_HALF - DRUM_LEAN, under)
+		var neck_b := on_wheel(turn + 1, TOWER_HALF - DRUM_LEAN, under)
+		var rim_a := on_wheel(turn, reach_a, under)
+		var rim_b := on_wheel(turn + 1, reach_b, under)
+		var lip_a := on_wheel(turn, reach_a, LIFT)
+		var lip_b := on_wheel(turn + 1, reach_b, LIFT)
+		var edge_a := on_wheel(turn, TOWER_HALF, LIFT)
+		var edge_b := on_wheel(turn + 1, TOWER_HALF, LIFT)
+		GroundWayBuilder.facet(bricks, neck_a, neck_b, rim_b, Vector3.DOWN, tint)
+		GroundWayBuilder.facet(bricks, neck_a, rim_b, rim_a, Vector3.DOWN, tint)
+		GroundWayBuilder.facet(bricks, rim_a, rim_b, lip_b, out, tint)
+		GroundWayBuilder.facet(bricks, rim_a, lip_b, lip_a, out, tint)
+		GroundWayBuilder.facet(bricks, lip_a, lip_b, edge_b, Vector3.UP, tint)
+		GroundWayBuilder.facet(bricks, lip_a, edge_b, edge_a, Vector3.UP, tint)
+
+func roof_cone(bricks: SurfaceTool) -> void:
+	for turn: int in RADIAL:
+		var tint := BRICK.darkened(float((turn * 5) % 4) * 0.02)
+		var edge_a := on_wheel(turn, TOWER_HALF, LIFT)
+		var edge_b := on_wheel(turn + 1, TOWER_HALF, LIFT)
+		var top_a := on_wheel(turn, CAP_RADIUS, LIFT + rise)
+		var top_b := on_wheel(turn + 1, CAP_RADIUS, LIFT + rise)
+		GroundWayBuilder.facet(bricks, edge_a, edge_b, top_b, Vector3.UP, tint)
+		GroundWayBuilder.facet(bricks, edge_a, top_b, top_a, Vector3.UP, tint)
+		GroundWayBuilder.facet(bricks, Vector3.UP * (LIFT + rise), top_b, top_a, Vector3.UP, tint)
 
 func stand_body(view: Node3D) -> void:
 	var tall := (storey - body) * Grid.LEVEL_HEIGHT

@@ -3,6 +3,8 @@ import re
 import unittest
 from pathlib import Path
 
+from bake.room_rules.side_records import split_way
+from bake.side_pieces import side_portals
 from tools.house_lab import plot_houses
 
 ROOT = Path(__file__).resolve().parents[1] / "data"
@@ -75,6 +77,19 @@ class RoofWalkTest(unittest.TestCase):
                 self.assertEqual(self.exits(int(row["room"]))["down"][0], {"11583": 11528, "11586": 11583}[row["room"]], key)
                 x, z = row["ways"]["down"]
                 self.assertEqual((x < 0, z > 0), (ladder["side"] == "west", ladder["side"] == "south"), key)
+
+    def test_a_one_way_arriving_from_a_roof_is_closed_wall_at_street_level(self):
+        roofs = split_way.walked_roofs()
+        self.assertEqual(roofs, {row["room"] for row in self.walks.values()})
+        way = {"a": "11541", "dir_a": "south", "b": "11581", "dir_b": "north", "key": "11541:south|11581:north", "kind": "open", "one_way": True,
+               "exit_a": False, "exit_b": True, "doorway": {"piece": "gate"}, "kit_a": {"kit": "numenorean"}, "kit_b": {"kit": "numenorean"}}
+        table = {"frames": {"space:tharbad": {"rooms": {"11541": [0.0, 0.0, 1.0, 1.0, 0], "11581": [0.0, 1.0, 1.0, 1.0, 2]}}}, "edges": [way]}
+        faces = {e["a"]: e for e in side_portals.split({"rooms": {}}, table, [way], set())}
+        self.assertEqual((faces["11541"]["kind"], "doorway" in faces["11541"]), ("closed", False))
+        self.assertEqual((faces["11581"]["kind"], "doorway" in faces["11581"]), ("open", True))
+        down = dict(way, exit_a=True, exit_b=False)
+        self.assertFalse(split_way.from_walked_roof(down, "a"))
+        self.assertFalse(split_way.from_walked_roof(dict(way, a="11540", b="11539"), "a"))
 
     def test_the_kit_roof_lies_under_the_walk(self):
         designs = [name for name in plot_houses.stored(plot_houses.OUT) if "-walk" in name]

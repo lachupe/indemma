@@ -51,6 +51,9 @@ func check_roof(room: String, walk: RoofWalk) -> void:
 	for n: int in range(-15, 16):
 		for at: Vector2 in [Vector2(0.03, n * 0.5), Vector2(n * 0.5, 0.07)]:
 			var point := Vector3(at.x, 0.0, at.y)
+			if not walk.holds(point):
+				check(field.level_room(point) != view, "a fall off the edge " + room)
+				continue
 			var y := walk.height(point)
 			var sample := field.surface(at.x, at.y, y, false)
 			check(is_equal_approx(TypedRead.num(sample, "ground_y"), y) and TypedRead.text(sample, "room") == room, "footing %s %s" % [room, at])
@@ -59,7 +62,8 @@ func check_roof(room: String, walk: RoofWalk) -> void:
 		check(field.level_room(walk.beams * Grid.SIZE) == view, "the crossing holds")
 		check(field.level_room(walk.beams * Grid.SIZE + Vector3(0.0, 0.0, 1.0)) == null, "the street is open beside the beams")
 	if walk.form == RoofWalk.CAP:
-		check(field.level_room(Vector3(7.0, 0.0, 7.0)) == null, "no square corners on the tower")
+		check(field.level_room(Vector3(5.2, 0.0, 5.2)) == null, "no square corners on the tower")
+		check(not walk.holds(Vector3(RoofWalk.TOWER_HALF + 0.2, 0.0, 0.0)), "the walk ends at the tower's wall")
 	check(view.has_node("Rungs") != walk.ladder.is_empty(), "ladder " + room)
 	view.free()
 
