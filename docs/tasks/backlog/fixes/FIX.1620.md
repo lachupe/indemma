@@ -35,3 +35,7 @@ The solved land read along the way before and after; the named cause covered by 
 - Both rooms say "You are amidst a circle of trees".
 - 8747 is placed north-west of 8746 although the exit is east, so the way may cross land that belongs to neither room.
 - The footprint beside it, smelly-cave-2, has the level 115.8 and is not the hump.
+
+## Cause and class 2026-12-24
+
+Findings with the top 20: <storage>/topics/bugfixing-1223/b6-1620-findings.md. The hump is natural hill land in the one-cell gap between 8746 and 8743 that no room claims; the way to 8747 (which lies north-west for an exit east) starts at its foot. Land is held only for touching rooms or straight gaps up to one cell (bake/edges/doorways.py), and the corridors join rect to rect, not along the walked line. It is a class: of 799 one-sided ways 83 have land more than a step above both floors, 37 more than 5, 16 more than 8; worst 7734 south to 7748 (17.2), 7757 east to 7754 (16.2), 8312 west to 8332 (14.1). Neither the next bake nor FIX.976 changes it (by the diff). Lead's recommendation: one rule that holds the land along the walked line of every such way, except where the rooms' words tell of a climb, with the 83 ways listed before and after; it needs a land bake. Not started: more than 30 places change, so the user decides.
