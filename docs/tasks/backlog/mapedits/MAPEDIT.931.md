@@ -83,3 +83,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Moved out of the pack: done 2026-11-17 on main (f7187fe1e, hand_20261117_icons.json): An Abandoned Watchtower 17759 and Old Fortress Ruins 17758 one instance drawn as the roofless watchtower model in the south part of 17758's cell (portal 248.9,-65.2), ways in from 17760 south and 17757 west; Old Watchtower 4655 an instance with the ruined tower shell. The storey lines (17759 over 17758) wait for the next found refresh. Waits for the user's look.
+
+## Whole tower instead of the broken one, 2026-12-24
+
+The user on 2026-11-17: "this is a watchtower, actual watchtower, though no way up is possible. Make it an instance and place this broken numenorean watchtower icon here". Asked on 2026-12-24 which holds, with the words of 4655, "Five yards tall it is still intact", and the condition that ours looks good, the user answered "Mmm, ok" (relayed by the coordinator). The whole tower is commit e26356da8a on feat/outside-forts-1224, not landed; reverting it alone brings the broken model back.
