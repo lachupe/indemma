@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"visual": "the capture rooms show the models, no boxes, cones or capsules"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "spider_comfort_smoke"
-implementers: ["159b905a-063f-431f-a5ec-0fb8f01f11b7", "Models generator procedural model replacement"]
 landed: "69b45213aa14 2026-12-20"
+implementers: ["159b905a-063f-431f-a5ec-0fb8f01f11b7", "98eadd96-ad25-5797-8023-ee0843e66119", "Models generator procedural model replacement", "Tickets Verification"]
+stage: "in-progress"
+branch: "feat/682-refix-1224"
+worktree: "mume3d-refix-j"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-j", "branch": "feat/682-refix-1224", "started": "2026-12-24T17:56:59Z"}
 ---
 
 # FEAT.682 — Procedural pieces replaced by models: stone blocks, crystals, beehives, nests, cocoons, rubble, corpses, ruined walls, burned farmhouse ruin
