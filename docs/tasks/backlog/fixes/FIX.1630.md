@@ -41,3 +41,6 @@ tests/test_way_ends_agree.py. Deeper: tools/way_ends_dump.gd both ways, then too
 
 ## Handoff / resume
 
+## 2026-12-24 built, unrun
+
+Branch fix/1630-way-end-causes-1224@50f51c03cb, stacked on fix/1208-deck-pair-lean-1223@43b416a112: land after it. Cause: the records dump said nothing of the shell's seat, so agree could not tell seat()/floor_rises() from a real difference, and the deathtrap rule asked that the rules draw the end. Changed: way_ends_dump.gd writes bake{seated_by, far_seated_by, shell_rise, unseated_at}; way_ends_agree.py names shell seat, shell floor rise, pulled, plate fit without channel, unaccounted reach. Python check only, on the FIX.1208 dumps at 196057099f with bake{} rebuilt from data/world/ways.json.gz (not a real dump): 1033 ends differ = 339 seat, 600 floor rise, 15 deathtrap, 74 reach (68 up, 6 down), 3 pulled, 1 plate fit (93651), 1 other (60838:down); no fault left. The 33 of the request is 79: 44 shell-seated up ends have a reach their own floor rise does not account for, plus those unshelled; their cause is unproven. Unrun: tests/test_way_ends_agree.py, way_ends_dump.gd (never parsed), gate. No PLEASE LAND.
