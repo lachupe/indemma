@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"scenario": "no hand road style of the map draws nothing without a receipt saying why"}
 topic_plan: "self"
 fast_check: "test_hand_receipts"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/1326-hand-road-style-1224"
+worktree: "mume3d-bf-1326"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1326", "branch": "fix/1326-hand-road-style-1224", "started": "2026-12-24T13:26:58Z"}
 ---
 
 # FIX.1326 — A hand's paved road style at 5635 and 5637 draws nothing: no exit of either room is a road
