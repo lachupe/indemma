@@ -7,7 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {"scenario": "In Discovery, walking into a newly found building puts its footprint on the land at once; ground_model_smoke is green"}
-fast_check: "ground_model_smoke: incremental discoveries equal the fresh build"
+topic_plan: "self"
+fast_check: "ground_model_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1625 — A building found while walking in Discovery gets no ground under it until the land is rebuilt (the baked watch list is always empty)
