@@ -375,7 +375,7 @@ The cue's `carried` flag links its impact to its flight. Each moment's `position
 An unseen caster stays centred even when the target supplies fallback coordinates. A carrier and a release are silent: a spell lands with one sound at its impact (centred when it lands on the player).
 The impact is the carrier's or the affect line's where there is one (a `refresh` or `resisted` affect line sounds nothing). For any other
 cast whose spell is not in `CombatDirector.SPELLS`, `CombatDirector.on_element()` takes the prompt that follows the `done`, and
-`CombatBlows.land_spells()` plays `cast/land` unless an affect line since the last prompt told that spell (`spell_told()`; the cure
+`SpellLandings.take()` says which play `cast/land`: all but those an affect line since the last prompt told (`tell()`; the cure
 spells count as `heal`). `done` names no target, so `cast/land` is placed at the caster. Visual priority stays separate. Other facts include `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
 `lands_at` and `serial` (gather and its ended share one, as do a carrier's moments; `to` at the carrier). A caster with no figure still sounds (`source` null,
 `at` the target, else the caster, else the listener); `CombatDirector.on_unseen_cast()` keeps such casts by name with

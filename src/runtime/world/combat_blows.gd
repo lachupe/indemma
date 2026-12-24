@@ -23,8 +23,6 @@ const HEAVY_EFFECTS: PackedStringArray = ["shatter", "fragment", "crush", "mutil
 ## After a spell was released on a caster, how long a second release -- the `done` of the cast that
 ## follows the hit line, or the hit line after the words were uttered -- is not played again.
 const RELEASE_WINDOW: float = 1.5
-const LAND_CUE: String = "cast/land"
-const HEALS: PackedStringArray = ["cure light", "cure serious", "cure critic", "heal"]
 ## The blow's timing (on_blow(), docs/current/session-and-protocol.md, "The blow's timing"): a parry or a dodge starts this long before the swing lands; a
 ## figure in a blow is held for REACT_BEAT after the impact before another blow of its own or at it by one it
 ## swings at starts; several blows on one defender have their answers REACT_SPACING apart; and no blow waits
@@ -531,22 +529,6 @@ static func release(dir: CombatDirector, view: EntityView, spell: String = "", w
 	if view != null:
 		view.actions.act("cast_break" if Spells.aim_of(spell) == Spells.SELF else "cast_release")
 	dir.play_fx("cast/release", {"caster": view, "who": who, "spell": spell})
-
-static func spell_told(dir: CombatDirector, effect: String) -> void:
-	dir._told[effect] = true
-
-static func spell_done(dir: CombatDirector, view: EntityView, spell: String, who: String) -> void:
-	var named: String = Spells.named(spell)
-	if not named.is_empty() and not named in CombatDirector.SPELLS:
-		dir._owed.append({"spell": named, "caster": view, "who": who})
-
-static func land_spells(dir: CombatDirector) -> void:
-	for owed: Dictionary in dir._owed:
-		var spell: String = owed["spell"]
-		if not dir._told.has("heal" if spell in HEALS else spell):
-			dir.play_fx(LAND_CUE, owed)
-	dir._owed.clear()
-	dir._told.clear()
 
 ## What floats beside the blow: MUME's own words for how hard it landed, "Extremely hard and
 ## shatters it!", or just "Parry", "Block", "Intercept", "Dodge", "Miss"; for a spell with nothing
