@@ -14,8 +14,8 @@ landed: "dcacea7d345f 2026-12-24"
 landed_work: "dcacea7d345f"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit", "Mapedit workers session"]
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_gate_tower.py", "space_shell_smoke"], "remaining": "height in the game", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "dcacea7d345f 2026-12-24", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: height in the game"
+asked_user: "2026-12-24 dcacea7d345f e1d8d5321ff2bccc the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1523 — Bree's east gate: the old tower model goes, a tower that fits the kit stands there
