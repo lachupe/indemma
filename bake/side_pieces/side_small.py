@@ -12,9 +12,12 @@ storey world gives each its rectangle and `scale` from the frame's row (storey_r
 """
 from __future__ import annotations
 
+import json
 import math
+import os
 import random
 from collections import defaultdict
+from functools import cache
 
 import numpy as np
 
@@ -84,6 +87,7 @@ def model_rooms(world, edges):
 from bake.shared.grid import CELL_UNITS as GRID  # noqa: E402
 from bake.side_pieces import gap_rule
 from bake.shared import code_ran
+from bake.shared.common import PROJECT
 def drawn_footprint(rects, size):
     """(west, south, east, north) in room units of a building model of `size` (x, y, z) as MapRoof.build_turf_model() stands it over rooms whose
     rectangles are `rects` (in cells): in the middle of their union, scaled alike every way to fit inside it but no taller than HOUSE_TALLEST
@@ -358,21 +362,29 @@ def inside_kit(rec):
 
 
 KNOB_DRAWN = ("knob", "free_rock", "water_rock", "abutment_opening")
+KNOB_TABLE = os.path.join(PROJECT, "data", "props", "free_mouths.json")
+
+
+@cache
+def knob_width():
+    with open(KNOB_TABLE, encoding="utf-8") as handle:
+        table = json.load(handle)
+    most_x, most_y = table["knob_most"][:2]
+    sizes = [(row["bounds"]["x"][1] - row["bounds"]["x"][0], row["bounds"]["y"][1] - row["bounds"]["y"][0]) for row in table["frames"]]
+    return min(wide * min(most_x / wide, most_y / tall) for wide, tall in sizes)
 
 
 def mouth_knobs_of(folder):
-    """{(room, side letter)} of the cave ways the game draws as the rock with its hole (mouth_seats.json `drawn`, a word of KNOB_DRAWN: the
+    """{(room, side letter): the drawn word} of the cave ways the game draws as the rock with its hole (mouth_seats.json `drawn`, a word of KNOB_DRAWN: the
     bake's one decision, fact wayin.drawn): their own face lays no side pieces either, as a laid mouth's (under_mouth(); FIX.548, 106051 W:
     the side's green bank stood along the line under and before the rock). Empty without the file."""
-    import json
-    import os
     from bake.planes import mouth_choice, mouth_land
     path = os.path.join(folder, mouth_land.SEATS)
     if not os.path.exists(path):
-        return set()
+        return {}
     with open(path, encoding="utf-8") as handle:
         drawn = json.load(handle).get(mouth_choice.DRAWN_KEY) or {}
-    return {(key.rsplit(":", 1)[0], mouth_land.SIDES.get(key.rsplit(":", 1)[1], "")) for key, row in drawn.items()
+    return {(key.rsplit(":", 1)[0], mouth_land.SIDES.get(key.rsplit(":", 1)[1], "")): row["drawn"] for key, row in drawn.items()
             if row.get("drawn") in KNOB_DRAWN}
 
 
@@ -478,18 +490,47 @@ def mouth_spans(g, points, west, north, step=0.25):
     return spans
 
 
-def face_spans(e, rec, laid, ground, geo, least):
-    """The spans of a laid mouth's own face `e` (mouth_face()) its footprint covers (mouth_spans()), where `least` units or more of its
-    line lie past the footprint: that face is laid as a course past them (side_pieces.run(), E21 rule 2); None for any other side and for
-    a face the footprint covers (held "mouth" as before). `geo`: a callable giving the side's Geo."""
+def course_lines(rooms, edges):
+    """{(axis, fixed): [(lo, hi, storey, edge)]} of `edges`, the sides that lay a course, by their line on every storey (line_kept())."""
+    from bake.side_pieces import side_stretches as stretches
+    out = {}
+    for e in edges:
+        ln = stretches.line_of(rooms, e)
+        if ln is not None:
+            out.setdefault(ln[0][:2], []).append((ln[1], ln[2], ln[0][2], e))
+    return out
+
+
+def line_kept(rooms, lines, e, together):
+    """Whether another room's course in `lines` (course_lines()) stands where edge `e` would and neither can give way to the other: it is of
+    another storey, or its rooms are not drawn together with `e`'s (side_stretches.drawn_together()). A rock's side is then left held whole."""
+    from bake.side_pieces import side_stretches as stretches
+    ln = stretches.line_of(rooms, e)
+    return ln is not None and any(min(hi, ln[2]) - max(lo, ln[1]) > stretches.LEAST and not (rooms_of(e) & rooms_of(o))
+                                  and (storey != ln[0][2] or not together(e, o)) for lo, hi, storey, o in lines.get(ln[0][:2], ()))
+
+
+def face_spans(e, rec, laid, ground, geo, least, knobs=(), kept=lambda e: False):
     face = mouth_face(e, laid)
-    if face is None or "enclosure" not in rec:
+    rock = face is None and knob_face(e, knobs) == KNOB
+    if face is None and not rock or "enclosure" not in rec or rock and kept(e):
         return None
     g = geo()
     if g is None:
         return None
+    if rock:
+        flank = (g.L - knob_width()) / 2.0
+        return [(flank, g.L - flank)] if flank > least else None
     spans = mouth_spans(g, face, ground.west, ground.north)
     return spans if g.L - sum(b - a for a, b in spans) >= least else None
+
+
+def knob_face(e, knobs):
+    from bake.planes.mouth_land import SIDES
+    face, _, other = str(e.get("key", "")).partition("|")
+    if ":" not in face or other or not knobs:
+        return None
+    return dict(knobs).get((face.split(":")[0], SIDES.get(face.split(":")[1], "")))
 
 
 def off_spans(pieces, spans):
