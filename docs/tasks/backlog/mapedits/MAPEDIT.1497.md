@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1497"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "f435b94a3827e040538e432b6ad90457"
 requested_at: "2026-12-19T23:45:47Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -14,10 +14,6 @@ fast_check: "Compare half-depth bounds to the structural side and its visibility
 deep_check: "Revisit 119654 at the reported camera and from adjacent rooms after exit and return. The chamber has a continuous north wall."
 landed: "cc159cf77cc9 2026-12-22"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "7c4a451e-0873-4d92-a545-1ee16629f816", "House kit", "Mapedits"]
-stage: "in-progress"
-branch: "claude/me-failed-three-059ab7"
-worktree: "me-failed-three-059ab7"
-assignment: {"session": "7c4a451e-0873-4d92-a545-1ee16629f816", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-failed-three-059ab7", "branch": "claude/me-failed-three-059ab7", "started": "2026-12-23T22:27:59Z"}
 ---
 
 # MAPEDIT.1497 — northern wall is gone
@@ -158,3 +154,7 @@ Fornost 119654/3858 on ed272faa163e. DeepSeek review and independent Godot offli
 ## Verification 2026-12-22: failed
 
 The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (119654) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1497): an unchanged room cannot pass, so it is open again.
+
+## Outcome 2026-12-24: met
+
+On main since 2026-12-21 (27d3a91d84): the shared wall shows from either room. Needs a picture: 119654 north.
