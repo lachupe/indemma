@@ -64,3 +64,7 @@ The user, 2026-12-24, to House kit: "Start 2 parallel sessions on lorien city an
 ## Round 4, 2026-12-24
 
 Sample on feat/dol-guldur-camp-1224 @ 9c31e58e73, nothing placed; waits for the user's look. Must not be baked without FEAT.769.
+
+## The user's answer, 24 December: build the orc camp
+
+Asked whether the Dol Guldur orc camp looks right to build: > In general, yes. Exit out, first screenshot - there is a square model, didnt load fully? The first picture is today's game, 115477 looking out: the two plain orange-brown boxes are to be explained and must be gone with the new gate.
