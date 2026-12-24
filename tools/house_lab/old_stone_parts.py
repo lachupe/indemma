@@ -12,8 +12,8 @@ from tools.house_lab import ring_parts as R
 
 FINISH = "old_stone"
 LONG, HIGH, DEEP = 4.0, 4.15, 1.0
-PROUD = 0.1
-CORE = DEEP - PROUD
+STANDS_OUT = 0.1
+CORE = DEEP - STANDS_OUT
 COURSES = (0.78, 0.62, 0.7, 0.55, 0.6, 0.5, 0.4)
 WIDE = 1.35
 SLIT_HALF, SLIT_LOW, SLIT_HIGH, SPLAY = 0.14, 1.15, 2.85, 0.5
@@ -47,7 +47,7 @@ def masonry(made, low, high, put, hole=None, spans=None, tail=True, start=0, row
         for k, (a, b) in enumerate(pairwise(cuts)):
             edge = tail and (i + start) % 2 == 1 and k in (0, len(cuts) - 2)
             lot = random.Random("old-stone-joint-%d" % i) if edge else made.rng
-            tone, seed, proud = tone_of(lot), lot.uniform(0.0, 8.0), PROUD - (0.03 if edge else made.rng.uniform(0.012, 0.045))
+            tone, seed, proud = tone_of(lot), lot.uniform(0.0, 8.0), STANDS_OUT - (0.03 if edge else made.rng.uniform(0.012, 0.045))
             for x0, x1, v0, v1 in cut_round((a, b, y0, y1), hole):
                 for x2, x3 in [(x0, x1)] if spans is None else within((x0, x1), spans[i]):
                     left = 0.0 if edge and k == 0 and x2 == a else R.JOINT
@@ -164,7 +164,7 @@ def outer_bow(k):
 
 
 def gate(name):
-    made, deep, body = R.Part(name), GATE_DEEP - PROUD, GATE_HALF_LONG
+    made, deep, body = R.Part(name), GATE_DEEP - STANDS_OUT, GATE_HALF_LONG
     made.dirt = R.masonry_dirt(GATE_HIGH)
     rng = made.rng
     xs = [CLEAR_HALF * math.cos(math.pi * (1 - k / 14)) for k in range(15)]
@@ -182,7 +182,7 @@ def gate(name):
             (a, b), (d, c) = outer_bow(k), outer_bow(k + 1)
             ring = np.array((a, d, c, b))
             ring = ring.mean(0) + (ring - ring.mean(0)) * 0.965
-            made.stone([tuple(p) for p in ring], put, tone_of(rng), rng.uniform(0, 8), bevel=0.03, proud=PROUD)
+            made.stone([tuple(p) for p in ring], put, tone_of(rng), rng.uniform(0, 8), bevel=0.03, proud=STANDS_OUT)
         for i, (low, high) in enumerate(((SPRING, 3.05), (3.05, 3.65), (3.65, GATE_HIGH))):
             for a, b in pairwise(R.seams(rng, -body, body, i, WIDE, 0.1)):
                 line = [(x, max(low + R.JOINT, over(x) + R.JOINT)) for x in np.linspace(a + R.JOINT, b - R.JOINT, 7)]
@@ -191,7 +191,7 @@ def gate(name):
                     continue
                 if all(p[1] <= low + R.JOINT + 1e-6 for p in keep):
                     keep = [keep[0], keep[-1]]
-                made.stone([*keep, (keep[-1][0], high - R.JOINT), (keep[0][0], high - R.JOINT)], put, tone_of(rng), rng.uniform(0, 8), bevel=0.03, proud=PROUD - 0.03)
+                made.stone([*keep, (keep[-1][0], high - R.JOINT), (keep[0][0], high - R.JOINT)], put, tone_of(rng), rng.uniform(0, 8), bevel=0.03, proud=STANDS_OUT - 0.03)
     for way in (1, -1):
         x = CLEAR_HALF * way
         ring = [(x, 0.0, -deep), (x, 0.0, deep), (x, SPRING, deep), (x, SPRING, -deep)]
