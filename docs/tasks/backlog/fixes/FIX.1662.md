@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 worker_size: "small"
 requests: ["FIX.1614"]
 verification: {"scenario": "the door of a climb at a rock face stands upright at its head"}
@@ -13,10 +13,6 @@ topic_plan: "self"
 fast_check: "vertical_entrance_smoke"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
-stage: "in-progress"
-branch: "fix/1662-door-at-the-climbs-head-1224"
-worktree: "mume3d-bf-1662"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1662", "branch": "fix/1662-door-at-the-climbs-head-1224", "started": "2026-12-24T18:51:20Z"}
 ---
 
 # FIX.1662 — A door in a way over the ground lies on the floor away from its rock face
