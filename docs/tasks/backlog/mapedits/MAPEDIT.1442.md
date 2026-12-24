@@ -1,19 +1,17 @@
 ---
 id: "MAPEDIT.1442"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "mapedit-1442"
+owner: "unassigned"
 request_id: "708e9d5320401d7529e434a3d68bf8c8"
 requested_at: "2026-12-11T11:46:24Z"
 landed: "f5a8f9e5b6d1 2026-12-11"
 implementers: ["d0febef2-ad85-448f-b364-626936b64c0c", "mapedit-1442"]
-stage: "in-progress"
-branch: "claude/mapedit-1442-5f521f"
-worktree: "mapedit-1442-5f521f"
-assignment: {"session": "d0febef2-ad85-448f-b364-626936b64c0c", "name": "mapedit-1442", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-1442-5f521f", "branch": "claude/mapedit-1442-5f521f", "started": "2026-12-23T18:47:14Z"}
+closed: "2026-12-24"
+superseded_by: "MAPEDIT.1525"
 ---
 
 # MAPEDIT.1442 — UX improve the info side of the chars. Most of the info above is already on the screen left. Just on
@@ -145,3 +143,7 @@ Built 12-11 (11e48cf444, b90ba95d7a: ask on selection, wider window with a fact 
 ## Answer 2026-12-23
 
 Asked: 'Should a left click fetch the info and open the big details window again?' The user answered, verbatim: 'Keep small card'. So a left click stays as it is since a4463354da: the small card only, no big window, nothing sent. No code change for this. Not asked separately: whether the small card itself should fetch the info.
+
+## Superseded 2026-12-24 by MAPEDIT.1525
+
+A fresh request on the same room (MAPEDIT.1525, 2026-12-24) carries its ask; the page shows the new one only (FIX.791 step 6).

@@ -1,0 +1,128 @@
+---
+id: "MAPEDIT.1524"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "69cd50f9fd64fc34c3e7588dc6707c53"
+requested_at: "2026-12-23T20:44:50Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1524 — Mmmm, why is terrain like this in the mountains? What is it?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "119318",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "119318"
+  },
+  "created_at": "2026-12-23T20:44:50Z",
+  "description": "Mmmm, why is terrain like this in the mountains? What is it?",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 169804,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 355.4,
+      "looking_down_degrees": 43.8,
+      "position": [
+        5618.02,
+        24.95,
+        1721.18
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "69cd50f9fd64fc34c3e7588dc6707c53",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          377,
+          -141
+        ],
+        "frame": "space:a-space-in-the-ancient-broken-road-1",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:a-space-in-the-ancient-broken-road-1",
+        "position": [
+          377,
+          -141,
+          0
+        ]
+      },
+      "key": "mume:11288230",
+      "map_id": "119318",
+      "mmapper_cell": [
+        377,
+        -141,
+        0
+      ],
+      "name": "Before a Crevasse"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-23T20:45:02.374Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera looks north (heading 355°, almost straight up the map), tilted about 44° down from a height of about 25 units. The player stands near the lower-centre of the view, marked by a cyan ring, inside room 119318 "Before a Crevasse" (the viewed and current room).
+
+**2. What is drawn:**
+- **Ground:** Brown-grey cracked earth in polygonal plates covers the whole room. It is dry-looking, not icy.
+- **Ice:** Pale white crystal spikes stand on the far left and along the left edge, south-west of the player.
+- **North (far):** A ridge of brown rocks, dark shrubs and green grass tufts runs diagonally from upper-left to centre-top. A large pale grey boulder sits just north of the player, with orange-brown rocks beyond it.
+- **East (right):** A tall, dense cluster of boulders forms a rock wall on the right side. A dark cave opening sits in its west face, at about mid-height and right of centre.
+- **South (near):** Several rounded boulders and a dark brown shrub clump lie south of the player.
+- **Props and figures:** Dead brown shrubs are scattered across the ground. No other figures or labels appear in the 3D view.
+
+**3. What looks wrong against the request:** The request asks what this terrain is, so it does not name a defect. The room text says it is a glacier edge with an icy crack, but the picture shows mostly brown rock and dry cracked earth. The ice shows only as the white spikes on the left. The "rubble and blocks of ice" are drawn as orange-brown stone, not ice.
+
+Also seen: the right panel lists "Missing: crevasse across the valley east" and "glacier edge", so the crevasse and glacier geometry are not drawn. The "ice deep ground" is drawn as brown earth, not ice.
+
+**4. Likely pieces:** Room 119318 "Before a Crevasse" (confident, it is the only captured room). The ground texture and the missing crevasse/glacier pieces are the most likely subjects (moderately confident). This is a guess: the player may be asking only why a mountain-style rock terrain looks this way, which needs no change.
+
+_Read at intake on 2026-12-24 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1524.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
