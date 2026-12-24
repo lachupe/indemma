@@ -1,12 +1,14 @@
 ---
 id: "FIX.1658"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+closed: "2026-12-24"
+superseded_by: "FEAT.765"
 ---
 
 # FIX.1658 — Prop editor: after a restart, editing a room's props drops the list of earlier sessions; a move undone after a save stays in the export
@@ -53,3 +55,7 @@ Two older faults of the prop editor, neither made by FIX.1433. (1) After a resta
 ## Note 2026-12-24
 
 The user, 2026-12-24, on retiring the prop editor: "Retire, remove all of its testa". Closed without landing; FEAT.765 removes the editor.
+
+## Superseded 2026-12-24 by FEAT.765
+
+The prop editor is retired on the user's word, 2026-12-24
