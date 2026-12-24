@@ -412,7 +412,8 @@ func lay_roads(row: Dictionary) -> void:
 			continue
 		var entry := entry_of(TypedRead.text(gate, "room"))
 		if entry == null and gate.has("point"):
-			entry = nearest_open(gate["point"])
+			var spot: Vector2 = gate["point"]
+			entry = nearest_open(spot)
 		if entry == null:
 			continue
 		var out := Vector2(Grid.OFFSETS[side].x, -Grid.OFFSETS[side].y)
