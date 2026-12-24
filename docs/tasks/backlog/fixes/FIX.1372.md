@@ -75,3 +75,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Note 2026-12-24
+
+Counted 2026-12-24: about 1076 sides have a reading that disagrees with their pieces (cliff 508, wood_edge 245, thorns 137, scree 77, bank 52, brush 44, fence 12, ruin_wall 1); over 450 of them are decided by the room's words, 8 by a hand edit, about 31 are city or building sides. Too wide for one rule without the user's look: waits. Findings: storage topics/bugfixing-1223/b5-1372-findings.md.
