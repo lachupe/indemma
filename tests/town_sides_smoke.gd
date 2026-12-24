@@ -364,8 +364,17 @@ func lid_measure_rule() -> void:
 	check_eq(RoofFit.side_faults(RoofFit.edge_gaps(wide, floors, planned)).size(), 4, "A planned lid two metres too wide is found on every side")
 	check_eq(RoofFit.side_faults(RoofFit.edge_gaps(fitting, floors, stretched)).size(), 4, "A lid stretched with its room is measured in its own units")
 
+func lid_flags_rule() -> void:
+	var stone := {"part": "ashlar", "layer": "walls", "ground": true}
+	check(RoofFit.flags_of(stone) & RoofFit.GROUND_WALL != 0, "A stone crown's ashlar standing on the ground is its wall's foot")
+	check(RoofFit.flags_of({"part": "ashlar", "layer": "walls", "ground": false}) & RoofFit.GROUND_WALL == 0, "A wall part not standing on the ground is no wall foot")
+	check(RoofFit.flags_of({"part": "lintel_heavy", "layer": "walls", "ground": true}) & RoofFit.GROUND_WALL == 0, "A part that is no wall body is no wall foot")
+	check(RoofFit.flags_of({"part": "parapet", "layer": "roof"}) & RoofFit.ROOF_PARAPET != 0, "A stone crown's parapet in the roof layer is its roof's edge")
+	check(RoofFit.flags_of({"part": "parapet", "layer": "walls"}) & RoofFit.ROOF_PARAPET == 0, "A parapet in the walls layer is not the roof's edge")
+
 func lid_checks(lids: Dictionary) -> void:
 	lid_measure_rule()
+	lid_flags_rule()
 	var faults: Array[String] = []
 	var known: Array[String] = []
 	var grounded: int = 0
