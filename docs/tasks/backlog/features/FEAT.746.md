@@ -53,3 +53,7 @@ tests: test_made_things.py, test_things.py, test_assets_tool.py, test_made_for.p
 
 Branch: feat/generated-inventory. The first review's eleven points are fixed. Next action: the coordinator's check and
 hand-over.
+
+## Note 2026-12-24
+
+2026-12-24: the user: 'Yes, delete them'. The original Silverleaf and Stone Guardian downloads and their two rigged copies are deleted from keep/ on arch (73 MB); nothing in the game used them.
