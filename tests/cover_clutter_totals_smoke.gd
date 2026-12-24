@@ -23,7 +23,7 @@ class Probe extends CoverClutterScript:
 
 	func stop_after_rows(chunk: Vector2i, rows: Array, by_mesh: Dictionary, admitted: Dictionary) -> void:
 		plan_rows(chunk, rows)
-		_progress[chunk] = [rows.size(), by_mesh, null, admitted]
+		_progress[chunk] = [rows.size(), by_mesh, null, admitted, {}]
 		count_in(admitted)
 
 	func count_in(admitted: Dictionary) -> void:
@@ -39,12 +39,12 @@ func probe_mesh(palette: bool) -> Mesh:
 	mesh.material = Palette.shade(own, Color.WHITE) if palette else own
 	return mesh
 
-func rows_of(key: String, base: int, ranked: int, at: float) -> Array:
+func rows_of(key: String, base: int, ranked: int, at: float, kind: String = "") -> Array:
 	var rows: Array = []
 	for i: int in range(base + ranked):
 		var custom := Color(0.0 if i < base else 0.1 + 0.01 * i, 0, 0, 0)
 		var pose := Transform3D(Basis.IDENTITY, Vector3(at + i, 0, 0))
-		rows.append([key, pose, custom, 0.0, false, key.trim_prefix("model|")])
+		rows.append([key, pose, custom, 0.0, false, key.trim_prefix("model|"), kind if not kind.is_empty() else key.trim_prefix("model|"), null])
 	return rows
 
 func poses_of(rows: Array) -> Dictionary:
@@ -52,7 +52,7 @@ func poses_of(rows: Array) -> Dictionary:
 	for row: Array in rows:
 		if not by_mesh.has(row[0]):
 			by_mesh[row[0]] = []
-		by_mesh[row[0]].append([row[1], row[2], row[0] == PALETTE or (row[2] as Color).r <= 0.0])
+		by_mesh[row[0]].append([row[1], row[2], row[0] == PALETTE or (row[2] as Color).r <= 0.0, row[0], null])
 	return by_mesh
 
 func held(clutter: Probe, key: String) -> int:
@@ -116,6 +116,8 @@ func run() -> void:
 	check_caps()
 	check_mid_build()
 	check_swap_between_slices()
+	check_kind_keeps_its_count()
+	check_bunch_counts_once()
 	print("Cover clutter totals smoke: %d checks" % checks_run)
 	end_test(0)
 
@@ -164,4 +166,42 @@ func check_swap_between_slices() -> void:
 	agree(clutter, "after a mesh arrived between two slices")
 	check_eq(held(clutter, PLAIN), room, "the fills stop at the share when the mesh arrives between slices")
 	clutter.free_chunk(chunk)
+	clutter.free()
+
+func check_kind_keeps_its_count() -> void:
+	for names: Array in [["probe_a"], ["probe_a", "probe_b", "probe_c"]]:
+		var clutter := Probe.new()
+		var budget: Dictionary = clutter.own_budget()
+		var share: float = float(budget["fill_share"])
+		var holds: int = CoverClutterScript.kind_budgets("model|nettle")
+		check(holds > 1, "the nettle row holds more than one model's budget: %d" % holds)
+		var room: int = mini(int(int(budget["model_kind"]) * holds * share), int(int(budget["model"]) * share))
+		check(room > int(int(budget["model_kind"]) * share), "the kind's own budgets leave it more room than one mesh: %d" % room)
+		var rows: Array = []
+		for i: int in range(names.size()):
+			clutter.lay_mesh("model|" + str(names[i]), probe_mesh(true))
+			rows += rows_of("model|" + str(names[i]), 0, room, 100.0 * i, "nettle")
+		build(clutter, Vector2i(0, 0), rows)
+		var stood: int = 0
+		for name: String in names:
+			stood += held(clutter, "model|" + name)
+		check_eq(stood, room, "a kind of %d models holds its kind's count" % names.size())
+		check_eq(int(clutter.totals().get("model|nettle", 0)), room, "and counts it under the kind")
+		clutter.free_chunk(Vector2i(0, 0))
+		clutter.free()
+
+func check_bunch_counts_once() -> void:
+	var clutter := Probe.new()
+	clutter.lay_mesh(PLAIN, probe_mesh(false))
+	var budget: Dictionary = clutter.own_budget()
+	var most: int = mini(int(budget["model_kind"]), int(budget["model"]))
+	var rows: Array = rows_of(PLAIN, (most + 5) * 3, 0, 0.0)
+	for i: int in range(rows.size()):
+		rows[i][CoverSettle.BUNCH] = Vector2(floorf(i / 3.0), 0.0)
+	build(clutter, Vector2i(0, 0), rows)
+	check_eq(held(clutter, PLAIN), most * 3, "a bunch of three is one placement of the budget")
+	check_eq(int(clutter.totals().get(PLAIN, 0)), most, "the kind counts its bunches")
+	check_eq(int(clutter.totals().get(FAMILY, 0)), most, "the model family counts its bunches")
+	clutter.free_chunk(Vector2i(0, 0))
+	check_eq(int(clutter.totals().get(PLAIN, 0)), 0, "a freed chunk gives its bunches back")
 	clutter.free()

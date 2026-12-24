@@ -367,6 +367,7 @@ const HEDGE_SHADES: Array[Color] = [
 ]
 
 const MESH_KEY: String = "nature|"
+const REDUCED_KEY: String = "nature_reduced|"
 const CROWN_KEY: String = "nature_crown|"
 const CLUMP_KEY: String = "nature_clump|"
 const MADE_KEY: String = "nature"

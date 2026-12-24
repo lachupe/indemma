@@ -147,6 +147,17 @@ func run() -> void:
 	check(fallen.all(func(r: Array) -> bool: return float(r[5]) == 0.0), "counted pieces are all near ranks: the same count at every t")
 	var heather: int = plans[Vector2i(0, 1)].filter(func(r: Array) -> bool: return r[0] == "heather").size()
 	check(heather > 10, "heath stands heather tufts (%d)" % heather)
+	var bunches: Dictionary = {}
+	var nettles: int = 0
+	for row: Array in plans[Vector2i(0, 1)]:
+		if row[0] != "nettle":
+			continue
+		nettles += 1
+		var bunch: Variant = row[CoverPlan.ROW_BUNCH] if row.size() > CoverPlan.ROW_BUNCH else null
+		check(bunch != null, "a planned nettle belongs to a bunch: %s" % [row])
+		bunches[bunch] = int(bunches.get(bunch, 0)) + 1
+	check(not bunches.is_empty() and nettles * 2 >= bunches.size() * 3 and bunches.values().all(func(n: int) -> bool: return n <= 3),
+		"a nettle bed stands two or three together: %d nettles in %d bunches" % [nettles, bunches.size()])
 
 	var meadow: Dictionary = CoverPlan.summary(src, CoverPlan.cell_middle(src, Vector2i(3, 1)))
 	check(float((meadow["w"] as Dictionary).get("meadow", 0.0)) > 0.9, "a meadow's middle reads the meadow from the field's grass: %s" % [meadow["w"]])

@@ -112,6 +112,8 @@ const WHEAT_KNEE_CAP: float = 0.45
 const WHEAT_KNEE_LOW: float = 0.72
 const WHEAT_KNEE_EASE: float = 0.55
 const ROW_FOOT: int = 8
+const ROW_BUNCH: int = 9
+const POSE_BUNCH: int = 6
 const MASK_KEEP: float = 0.5
 
 
@@ -420,7 +422,10 @@ static func row_of(piece: String, step: float, share: float, dial: Dictionary, e
 
 static func add_poses(out: Array, piece: String, poses: Array, tint: Color) -> void:
 	for pose: Array in poses:
-		out.append([piece, pose[0], pose[1], pose[2], tint, pose[3], pose[4], pose[5]])
+		var row: Array = [piece, pose[0], pose[1], pose[2], tint, pose[3], pose[4], pose[5]]
+		if pose.size() > POSE_BUNCH:
+			row.append_array([pose[2], pose[POSE_BUNCH]])
+		out.append(row)
 
 static func wheat_height(p: Vector2, tall: float) -> float:
 	return minf(tall, WHEAT_KNEE_CAP * lerpf(WHEAT_KNEE_LOW, 1.0, hash_at(p, 95)))
@@ -624,14 +629,14 @@ static func bunched(poses: Array, bunch: Dictionary, area: PiecePlacer.Area, cle
 	var apart: float = bunch["apart"]
 	var out: Array = []
 	for pose: Array in poses:
-		out.append(pose)
 		var at: Vector2 = pose[0]
+		out.append(pose + [at])
 		var more: int = mini(least + int(hash_at(at, 31) * float(most - least + 1)), most) - 1
 		var turn: float = hash_at(at, 32) * TAU
 		for n: int in range(more):
 			var p: Vector2 = at + Vector2.from_angle(turn + TAU * float(n) / float(more)) * apart
 			if area.holds(p, PiecePlacer.h(p, 33)) and PiecePlacer.clear_allows(clear, p, float(pose[2])):
-				out.append([p, hash_at(p, 34) * TAU, pose[2], pose[3], pose[4], pose[5]])
+				out.append([p, hash_at(p, 34) * TAU, pose[2], pose[3], pose[4], pose[5], at])
 	return out
 
 class Ground:

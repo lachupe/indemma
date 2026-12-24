@@ -35,6 +35,9 @@ const CUSTOM: int = 2
 const START: int = 3
 const COUNTED: int = 4
 const MADE_OF: int = 5
+const KIND: int = 6
+const BUNCH: int = 7
+const REDUCED: String = "|reduced"
 
 var layer: String = ""
 var layout: MapLayout = null
@@ -256,7 +259,9 @@ func settle_row(row: Array) -> Array:
 	var scale_y: float = float(look[2]) * height
 	var at := Vector3(p.x - origin.x * Grid.SIZE, y - origin.z * Grid.LEVEL_HEIGHT - float(look[3]) * scale_y, p.y + origin.y * Grid.SIZE)
 	var custom := Color(start, float(row[6]), float(row[7]), 0.0) if dial_on and row.size() > 7 else Color(0, 0, 0, 0)
-	return [look[0], Transform3D(scale_basis(piece, row, float(row[2]), float(look[2]), height), at - base), custom, start, counted, look[4]]
+	var bunch: Variant = row[CoverPlan.ROW_BUNCH] if row.size() > CoverPlan.ROW_BUNCH else null
+	return [look[0], Transform3D(scale_basis(piece, row, float(row[2]), float(look[2]), height), at - base), custom, start, counted, look[4],
+		piece, bunch]
 
 static func adjust_row(piece: String, row: Array, layer: String, distance: float) -> Array:
 	var height: float = float(row[3])
@@ -426,7 +431,7 @@ static func look_facts(spec: Dictionary) -> Dictionary:
 		sink.append(float(NatureKit.entry_of(name).get("sink", 0.0)) + NatureKit.base_of(name))
 	var clump: String = spec.get("clump", "")
 	return {"models": models, "per": per, "sink": sink, "clump": clump if CoverPlan.CLUMPS.has(clump) else "",
-		"stand_scale": float(spec.get("stand_scale", 1.0))}
+		"stand_scale": float(spec.get("stand_scale", 1.0)), "reduced": bool(spec.get("reduced", false))}
 
 static func look_row(table: Dictionary, piece: String, tint: Color, pick: float) -> Array:
 	var facts: Dictionary = table.get(piece, {})
@@ -435,7 +440,8 @@ static func look_row(table: Dictionary, piece: String, tint: Color, pick: float)
 	var models: Array[String] = facts["models"]
 	if not models.is_empty():
 		var at: int = mini(int(pick * models.size()), models.size() - 1)
-		return ["model|" + models[at], "model", (facts["per"] as PackedFloat32Array)[at], (facts["sink"] as PackedFloat32Array)[at], models[at]]
+		var key: String = "model|" + models[at] + (REDUCED if bool(facts["reduced"]) else "")
+		return [key, "model", (facts["per"] as PackedFloat32Array)[at], (facts["sink"] as PackedFloat32Array)[at], models[at]]
 	var clump: String = facts["clump"]
 	if clump.is_empty():
 		return []
