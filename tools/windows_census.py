@@ -24,10 +24,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
+from bake.inputs import open_air, ring_course, town_ring
 from bake.room_rules import wall_kits
-from bake.shared import side_key
+from bake.shared import mapxml, paths, side_key
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
-from bake.side_pieces import frame_land, side_pieces_file
+from bake.side_pieces import frame_land, side_city, side_pieces_file
+from bake.side_plan import side_hand
 
 KIT = ROOT / "data" / "house_kit"
 REACH = 8.0
@@ -254,6 +256,23 @@ def lane_fronts(world):
                                half, 0.0, low, low + 0.68 * wall_height(houses[design]))
 
 
+def rule_of(folder, frames, tops):
+    table = paths.read_json(os.path.join(folder, "edges.json.gz"))
+    overlays = str(ROOT / "data" / "overlays")
+    facts = {str(m.id): {"x": m.x, "y": m.y, "terrain": m.terrain, "name": m.name, "text": m.desc} for m in mapxml.rooms_of(paths.map_path())}
+    facts = {rid: fact for rid, fact in facts.items() if any(rid in rooms for rooms in frames.values())}
+    walls = open_air.walls_of(town_ring.towns(table, facts, side_city.town_edges(paths.map_path(), overlays)), table, facts, ring_course.read(overlays), side_hand.hand_sides(overlays))
+
+    def shut(window, members):
+        rows = frames.get(window.place, {})
+        if window.room not in rows:
+            return False
+        at = window.at[0 if window.side in ("north", "south") else 1]
+        rooms = [room for room in members or [window.room] if room in rows]
+        return any(open_air.shut(open_air.before(rows, room, window.side, facts, walls, members, tops), at, window.up) for room in rooms)
+    return shut
+
+
 def rows_of(folder):
     world = World(folder)
     houses = list(planned(world))
@@ -268,10 +287,11 @@ def rows_of(folder):
     windows = [(window, out, set()) for window, out in kit_windows(world)]
     for maker, rooms, doc in houses:
         windows += [(window, out, own[rooms[0]]) for window, out in house_windows(world, maker, world.home[rooms[0]], rooms, doc)]
+    shut = rule_of(folder, world.frames, world.tops)
     for window, out, members in windows:
         frame = "" if window.place == "the land" else window.place
         skip = window.key if window.maker == "kit wall" else ""
-        yield window, world.before(frame, window.at, out, window.up, skip, members.union(*(world.edges_of[room] for room in members)) | {window.room})
+        yield window, shut(window, members), world.before(frame, window.at, out, window.up, skip, members.union(*(world.edges_of[room] for room in members)) | {window.room})
 
 
 def main():
@@ -281,15 +301,15 @@ def main():
     ask.add_argument("--reach", type=float, default=3.0)
     given = ask.parse_args()
     found = list(rows_of(given.world))
-    lines = ["\t".join(("maker", "place", "room", "side", "storey", "before", "what", "gap", "key"))]
-    lines += ["\t".join((w.maker, w.place, w.room, w.side, str(w.storey), kind, what, "%.1f" % gap if gap < FAR else "-", w.key)) for w, (kind, what, gap) in found]
+    lines = ["\t".join(("maker", "place", "room", "side", "storey", "before", "what", "gap", "key", "rule"))]
+    lines += ["\t".join((w.maker, w.place, w.room, w.side, str(w.storey), kind, what, "%.1f" % gap if gap < FAR else "-", w.key, "shut" if shut else "")) for w, shut, (kind, what, gap) in found]
     if given.out:
         Path(given.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    counts = collections.Counter((w.maker, kind, "near" if gap <= given.reach else "far" if gap < FAR else "open") for w, (kind, _what, gap) in found)
+    counts = collections.Counter((w.maker, kind, "near" if gap <= given.reach else "far" if gap < FAR else "open", "shut by the rule" if shut else "") for w, shut, (kind, _what, gap) in found)
     for key, count in sorted(counts.items()):
         print("%5d  %s" % (count, "  ".join(key)))
-    steps = collections.Counter((w.maker, math.floor(gap)) for w, (_kind, _what, gap) in found if gap < FAR)
-    for maker in sorted({w.maker for w, _ in found}):
+    steps = collections.Counter((w.maker, math.floor(gap)) for w, _shut, (_kind, _what, gap) in found if gap < FAR)
+    for maker in sorted({w.maker for w, _shut, _before in found}):
         print(maker, " ".join("%d-%d:%d" % (at, at + 1, steps[(maker, at)]) for at in range(int(REACH))))
 
 

@@ -267,6 +267,13 @@ its building cluster and lid are dropped and its walls stay, as for a name that 
 *Held by* `tests/test_kit_house.py`, `tests/test_broken_roofs.py`.
 *From* FIX.1526, FEAT.633.
 
+**5.14 A window stands only where there is open air before it.** What stands before a stretch of a closed room's wall is one fact
+(wall.stands_before, `bake/inputs/open_air.py`): another closed room, rock, raised earth, the town's wall or a lane's house within three units,
+judged at the window's own height. The side step lays the same kit's plain wall there and the edge step names the plot house whose wall is blank there;
+neither has a rule of its own. Three units, because everything that blocks a window stands within 2.2 (touching, or the town's wall outside its
+rooms) and the next thing out is an alley of 3.3 a player walks. A gallery, a balcony or a window the rooms' own words give is air. The rule never
+reads ways or secrets, so no window tells of a hidden one. Held by tests/test_open_air.py; `tools/windows_census.py` measures the baked windows.
+
 **5.14 A place's own house kit is a row of data.** `places` in `data/props/wall_kits.json` names, for a space, the kit that stands in for a roofed people's kit there and in every space inside it. The nearest space with a row decides, and an empty row keeps
 the people's kit. It is applied last: a hand's kit, an open room, hewn rock, another people's kit and a room whose own words name another material stay as they are; a material that was only derived gives way, and wood in the room's own words is the
 lining of a kit with an inside partner. But a home (a room whose own terrain is INDOORS; the rooms of a larger building, terrain CITY, stay white) whose own words say that it or its walls are built of wood or of living branches stands in wood outside too: the room must name the material itself (stated or described, never derived) and its description must say it is built of it

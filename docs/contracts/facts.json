@@ -4805,7 +4805,6 @@
       "src/runtime/ground/drawn_ground.gd"
      ],
      "known": [
-      "bake/side_pieces/city_ring.py",
       "bake/coarse_plan/plan_world.py",
       "bake/surface/cover_stage.py",
       "bake/planes/instance_rules.py",
@@ -4880,7 +4879,7 @@
       "bake/water/marsh.py",
       "bake/coarse_plan/plan_world.py",
       "bake/coarse_plan/coarse_bodies.py",
-      "bake/side_pieces/city_ring.py",
+      "bake/inputs/town_ring.py",
       "bake/side_pieces/side_compose.py",
       "bake/side_pieces/side_rim.py"
      ],
@@ -12416,6 +12415,26 @@
    ],
    "drawn_check": "tests/test_gate_of_its_wall.py (every gate a built kit can name, read from its model file, spans the wall's gap and height)",
    "ticket": "",
+   "state": "settled"
+  },
+  {
+   "id": "wall.stands_before",
+   "sees": "what stands before a stretch of a closed room's wall within three units (open_air.REACH): another closed room, a room under the rock, raised earth, the town's own ring wall. A window stands only where nothing does; the kit's or the house's plain wall stands there else. Judged at the window's own height, so an upper window looks over a low neighbour. A gallery, balcony or porch before it is air, and so is a room the words of either side give a window to",
+   "stage": "bake: shared, read by the edge step's houses and the side pieces",
+   "owner": "bake/inputs/open_air.py:before",
+   "record": "",
+   "readers": [
+    "bake/side_pieces/side_kits.py:airless",
+    "bake/side_pieces/side_frames.py:stands_before",
+    "tools/windows_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_open_air.py"
+   ],
+   "drawn_check": "tools/windows_census.py measures every baked window's ray against what stands, apart from the rule",
+   "ticket": "FIX.1638",
    "state": "settled"
   },
   {
