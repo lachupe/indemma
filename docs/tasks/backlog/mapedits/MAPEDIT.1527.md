@@ -6,7 +6,10 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "every ordinary way of the town meets in place and in height on the rented probe; no overlap and no lost line", "visual": "the bridge, the lane and the main way to the northern part drawn from the real applied sizes and heights"}
+topic_plan: "self"
+fast_check: "tests/test_rivendell_town_rules.py and tests/test_hand_exits_meet.py"
+deep_check: "rented probe and the pictures"
 ---
 
 # MAPEDIT.1527 — Rivendell town layout: the agreed plan of 24 Dec 2026 built as map edits
