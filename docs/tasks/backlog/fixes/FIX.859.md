@@ -53,3 +53,7 @@ the missing top of the flight remain cannot be read from the records. Views of t
 Staircase, an orbit close over 105603's way down (the 12-03 probes 105603-way-down and -orbit-close), and `#cam way up` in 105602
 Underground Camp Site. Then: a gap wider than the opening, or no steps drawn at the top, keeps this open (measure the shell's cut against
 105603's floor plate first, as the record says).
+
+## Note 2026-12-24
+
+Pictures of main 4dcbcb31f4 looked at 2026-12-24 (storage/rented/results/pictures-bugfixing-c-1224-1224-031912-526599/pics/r105603-way-down.png, r105603-close.png, r105602-way-up.png). STILL THERE: beside the arrow down the floor of 105603 has a round hole wider than a stair, no top step in it, and through it flat green ground shows instead of the cavern. From 105602 the steps climb towards the opening, and black shows beyond it. Where the green comes from is not measured. Next: measure the shell's cut against the floor plate, find which surface is green, and draw the top steps at the upper opening. It touches the bake.
