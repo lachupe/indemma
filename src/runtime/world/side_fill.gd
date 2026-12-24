@@ -40,6 +40,7 @@ var _stale: Array[bool] = []
 var _facts: Dictionary = {}
 var _dial: Dictionary = {}
 var _looks: Dictionary = {}
+var _leans: Dictionary = {}
 var _task: int = -1
 var _to_learn: PackedStringArray = PackedStringArray()
 var _to_make: Array[Callable] = []
@@ -67,7 +68,7 @@ func waiting_tiles() -> Array[Vector4i]:
 		out.append(_games[at])
 	return out
 
-func start(file: String, table: SidePieces, near: Vector2, frame: int, dial: Dictionary, looks: Dictionary, keep_posed: bool = false) -> void:
+func start(file: String, table: SidePieces, near: Vector2, frame: int, dial: Dictionary, looks: Dictionary, leans: Dictionary, keep_posed: bool = false) -> void:
 	reset(keep_posed)
 	pieces = table
 	chunks = SideChunks.new()
@@ -77,6 +78,7 @@ func start(file: String, table: SidePieces, near: Vector2, frame: int, dial: Dic
 		return
 	_dial = dial
 	_looks = looks
+	_leans = leans
 	for key: Vector4i in chunks.where.keys():
 		var game: int = table.frames.find(chunks.frames[key.x]) if key.x < chunks.frames.size() else -1
 		if game < 0:
@@ -240,8 +242,14 @@ func _name_one(at: int) -> void:
 		return
 	var names: PackedStringArray = decoded["names"]
 	var game_edges := PackedInt32Array()
+	var regions := PackedStringArray()
+	var by_edge: PackedStringArray = _leans.get("regions", PackedStringArray())
 	for key: String in decoded["edges"] as PackedStringArray:
-		game_edges.append(pieces.edge_index.get(key, -1))
+		var game_edge: int = pieces.edge_index.get(key, -1)
+		game_edges.append(game_edge)
+		regions.append(SideDraw.region_in(by_edge, game_edge))
+	decoded["regions"] = regions
+	decoded["tints"] = _leans.get("tints", {})
 	var rows: PackedByteArray = decoded["rows"]
 	var drawn := PackedStringArray()
 	var needs: Dictionary[String, bool] = {}

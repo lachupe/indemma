@@ -103,7 +103,7 @@ a bad value or an unknown field is reported, not silently ignored. Placed things
 `rule`, `hand`, `pandora` for spaces) and `evidence`. `MapOverlay.field_sources()` says which layer each resolved value
 came from (`tests/overlay_provenance_smoke.gd`).
 
-The editor's commands and the file watcher are in [editor-and-map-edits.md](editor-and-map-edits.md).
+The map-edit commands are in [editor-and-map-edits.md](editor-and-map-edits.md).
 
 ## Regions
 

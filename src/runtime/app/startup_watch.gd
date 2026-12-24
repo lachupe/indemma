@@ -13,7 +13,6 @@ var session_controller: SessionController
 var navigator: Navigator
 var discovery: DiscoveryController
 var camera_controller: CameraController
-var editor: OverlayEditor
 var zones: ZoneController
 var mob_panel: MobPanel
 var room_menu: RoomMenu
@@ -29,7 +28,6 @@ func release() -> void:
 	navigator = null
 	discovery = null
 	camera_controller = null
-	editor = null
 	zones = null
 	mob_panel = null
 	room_menu = null
@@ -294,8 +292,6 @@ func finish_load(result: Dictionary) -> void:
 		camera_controller.set_view_mode(start_mode)
 	FrameBudget.begin(&"view.settle")
 	ports.ui.remember_settings()
-	editor.forget()
-	editor.offer_recovery()
 	ports.ui.update_room_details()
 	FrameBudget.end(&"view.settle")
 	startup.end("view", {"done": ports.map.catalogue().room_table.size()})

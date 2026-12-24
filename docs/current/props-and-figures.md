@@ -187,8 +187,7 @@ furniture or a hanging, and only a named material (a wooden door, an iron gate) 
 ## Keeping and curating props
 
 The props step decides what each room's words earn into the piece store (`props_room`, FEAT.606); no file holds them. A bake step reads the pieces (`bake/props/pieces.py`); a tool or test in a checkout reads the props the game draws, the release's `data/world/overlay.var` (`bake/props/released.py`). In the explorer, **Overlay >
-Props in this room** lists what the room earned and why, **Keep room props** writes them into the overlay as the room's
-own entry, and the overlay editor moves, removes and adds props as `place`, `remove` and `hand`.
+Props in this room** lists what the room earned and why, The game changes no prop of a room: a change is a request (`#createticket`), applied by `tools/place_by_hand.py`.
 
 Containers MUME lists in the current room are drawn by `container_view.gd`. Where the words already stand a chest
 whose evidence is that very contents line, that prop is the container, marked observed while MUME lists it; nothing is
@@ -206,7 +205,16 @@ orbit view, off the camera's side of the player). A spot must be clear (`clear_f
 (`FigureFloor.DOOR_CLEARANCE`) and the wells of the ways and a space's footprint (`RoomExits.in_stairwell()`). The mobs
 where they in theory belong (`RoomMobs`) stand by the same rule, and a keeper at his counter stands where
 `RoomSpots.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). Where the floor is full, the
-overflow takes rows ahead of the player (`ROW_DISTANCE`, `ROW_SLOTS`); past `SLOT_COUNT` (36) no body is made.
+overflow takes rows ahead of the player (`ROW_DISTANCE`, `ROW_SLOTS`).
+
+At most `RoomOccupants.DRAWN_MOST` figures are drawn, whatever the rings hold (`SLOT_COUNT`). `RoomOccupantsDrawn` alone decides who (fact `figure.drawn`): `settle()` runs after every
+arrival, change, departure and restated Set, and gives whoever is listed and has no figure one as soon as there is room.
+When not all fit, `chosen()` takes in this order (`by_claim()`): the player's own mount, target and opponent (`TargetState`) and
+whoever fights the player; the player's group and followers (`GroupFrames.party_figures()`); those already drawn who fought the
+player in this fight (`fought`, forgotten when nobody fights the player); the others already drawn; then MUME's order. A rider
+and its mount are taken together or not at all. It is asked again when the target, the opponent or the group changes. A newcomer walks in; one drawn late
+fades in at its place (`figure_drawn`), and one that makes room fades out. `undrawn()` counts those listed
+without a figure, and the room card says it under the people ("+8 more", `InfoBar.show_undrawn()`) until all are drawn.
 
 A keeper stands on his role's spot (`NotableMobs.default_spots()`, `RoomSpots.keeper_spot()`): in front of his
 counter or at the far side, always where the view shows him (`RoomOccupantsFloor.keeper_seen()`: on the map ahead along

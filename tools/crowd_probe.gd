@@ -10,7 +10,7 @@ extends SceneTree
 #
 # Headless, a made-up room as tests/combat_smoke.gd's crowd checks build it (a RoomChars and a RoomOccupants in the
 # tree, a floor of sixteen, the player three in from its south side): for 5, 12, 30 and 60 in the room, of several
-# kinds, a fifth of them fighting (RoomOccupants draws at most SLOT_COUNT, so 60 is 36 figures) --
+# kinds, a fifth of them fighting (RoomOccupants draws at most DRAWN_MOST) --
 #   spots_usec            floor_spots() alone;
 #   set_viewer_usec       set_viewer(): the spots, the layout afresh, and everyone put in their place;
 #   relayout_kept_usec    relayout() with every place kept (what an Update costs when nobody moves);
@@ -68,6 +68,8 @@ func run() -> void:
 			"event": await figures_event()
 			"steps": await figures_steps()
 			"who": await figures_who()
+			"limits": await limits()
+			"over": await over()
 		quit(0)
 		return
 	if DisplayServer.get_name() == "headless":
@@ -124,11 +126,12 @@ static func entries(count: int, fighting: int) -> Array:
 	return list
 
 ## A made-up room of `count`, laid out; its bodies built over the frames it takes.
-func room(count: int, fighting: int) -> RoomOccupants:
+func room(count: int, fighting: int, most: int = RoomOccupants.DRAWN_MOST) -> RoomOccupants:
 	var chars := RoomChars.new()
 	var occupants := RoomOccupants.new()
 	root.add_child(occupants)
 	occupants.bind(chars)
+	occupants.drawn_most = most
 	occupants.set_viewer(VIEWER, NORTH, true, FLOOR, [], NORTH, false)
 	chars.apply_set(entries(count, fighting))
 	var waited: int = 0
@@ -146,9 +149,66 @@ func close(occupants: RoomOccupants) -> void:
 	await process_frame
 	chars.free()
 
-func layout_costs(count: int) -> void:
-	var occupants: RoomOccupants = await room(count, count / 5 / 2 * 2)
-	var tag: String = "n%d_" % count
+const LIMITS: Array[int] = [36, 52]
+const ROUNDS: int = 10
+
+func limits() -> void:
+	if DisplayServer.get_name() != "headless":
+		await rendered([0, 36, 52, 36, 52] as Array[int])
+		return
+	for turn: int in range(ROUNDS):
+		for most: int in LIMITS:
+			await layout_costs(most, "r%d_" % turn, most)
+			var occupants: RoomOccupants = await room(most, 6, most)
+			await create_timer(RoomOccupants.WALK_MOST + 0.5).timeout
+			say("r%d_n%d_frame_usec" % [turn, most], await frames_median(300))
+			await close(occupants)
+
+const OVER_PAIRS: int = 30
+
+static func mounted(pairs: int) -> Array:
+	var list: Array = []
+	for index: int in range(pairs):
+		list.append({"id": 100 + index, "name": "*an Orc*", "type": "enemy", "position": "riding",
+			"desc": "*an Orc* is here, riding a hungry warg."})
+	for index: int in range(pairs):
+		list.append({"id": 200 + index, "name": "a hungry warg", "type": "npc", "position": "standing",
+			"desc": "A hungry warg is standing here, ridden by *an Orc*."})
+	return list
+
+func over() -> void:
+	var occupants: RoomOccupants = await room(1, 0)
+	var chars: RoomChars = occupants.chars
+	chars.apply_set(mounted(OVER_PAIRS))
+	for frame: int in range(120):
+		await process_frame
+	var tag: String = "over%d_" % (OVER_PAIRS * 2)
+	say(tag + "figures", occupants.views.size())
+	say(tag + "pairs", chars.mount_pairs().size())
+	say(tag + "mount_pairs_usec", timed(60, func() -> void: chars.mount_pairs()))
+	say(tag + "settle_usec", timed(60, func() -> void: RoomOccupantsDrawn.settle(occupants)))
+	var hit: Array[float] = []
+	var add: Array[float] = []
+	var remove: Array[float] = []
+	for index: int in range(40):
+		var at: int = Time.get_ticks_usec()
+		chars.apply_update({"id": 110, "fighting": 111 + index % 2})
+		hit.append(float(Time.get_ticks_usec() - at))
+		at = Time.get_ticks_usec()
+		chars.apply_add({"id": 900 + index, "name": "an orc", "type": "npc", "position": "standing"})
+		add.append(float(Time.get_ticks_usec() - at))
+		at = Time.get_ticks_usec()
+		chars.apply_remove(900 + index)
+		remove.append(float(Time.get_ticks_usec() - at))
+		await process_frame
+	say(tag + "update_usec", both(hit))
+	say(tag + "add_usec", both(add))
+	say(tag + "remove_usec", both(remove))
+	await close(occupants)
+
+func layout_costs(count: int, before: String = "", most: int = RoomOccupants.DRAWN_MOST) -> void:
+	var occupants: RoomOccupants = await room(count, count / 5 / 2 * 2, most)
+	var tag: String = "%sn%d_" % [before, count]
 	say(tag + "figures", occupants.views.size())
 	say(tag + "spots", occupants._spots.size())
 	say(tag + "spots_usec", timed(200, func() -> void: RoomOccupantsFloor.floor_spots(occupants)))
@@ -281,7 +341,7 @@ func frames_median(count: int) -> String:
 
 # -- Off screen: the studio's stage, drawn ---------------------------------------------------------
 
-func rendered() -> void:
+func rendered(counts: Array[int] = [0, 12, 30]) -> void:
 	root.size = Vector2i(1280, 800)
 	var app: Node3D = HeadlessWorld.open_world(self, "crowd_probe")
 	if app == null:
@@ -313,7 +373,8 @@ func rendered() -> void:
 	RenderingServer.frame_post_draw.connect(func() -> void: _marks[2] = Time.get_ticks_usec())
 	for frame: int in range(120):
 		await process_frame
-	for count: int in [0, 12, 30]:
+	app.occupants.drawn_most = maxi(counts.max(), 1)
+	for count: int in counts:
 		studio.send([ProtocolFrames.frame(Protocol.ROOM_CHARS_SET, entries(count, 0))], false)
 		var waited: int = 0
 		while not app.occupants._unbodied.is_empty() and waited < 900:

@@ -22,21 +22,21 @@ extends Node3D
 # of the player and their followers right beside the player on the other (party_places(), the PARTY_ constants),
 # facing the way the player does, each marked with a thin ring (mark_party()). Who they are is asked of `party`.
 
-## Ring sizes and their radius in room units. A room is sixteen across, so the outermost
-## ring still leaves a comfortable margin before the walls.
-const RING_SLOTS: Array[int] = [6, 12, 18]
-const RING_RADIUS: Array[float] = [2.4, 4.2, 6.0]
-## A crowded city room can hold more characters than there are slots. The rest stay in
-## RoomChars, and in the room listing, but are not given a body.
-const SLOT_COUNT: int = 36
+const RING_SLOTS: Array[int] = [6, 12, 18, 16]
+const RING_RADIUS: Array[float] = [2.4, 4.2, 6.0, 7.0]
+const SLOT_COUNT: int = 52
+const DRAWN_MOST: int = 52
+var drawn_most: int = DRAWN_MOST
+var fought: Dictionary[int, bool] = {}
+var targets: TargetState
 ## The rows ahead of the player that were the whole crowd's until 2026-09-30, and are now only where
 ## those go that the room's floor has no place left for (a crowd in a small room): rows at these
 ## distances in front of the player, nearest first, each holding this many, spread this far to
 ## either side of straight ahead. Everyone MUME lists is in plain sight in the game -- nobody stands
 ## behind you unless they are sneaking up to backstab -- so nobody is put where the player, or the
 ## first-person camera, would have to turn to see them.
-const ROW_DISTANCE: Array[float] = [3.0, 4.4, 5.8, 7.2, 8.6]
-const ROW_SLOTS: Array[int] = [3, 5, 7, 9, 12]
+const ROW_DISTANCE: Array[float] = [3.0, 4.4, 5.8, 7.2, 8.6, 10.0]
+const ROW_SLOTS: Array[int] = [3, 5, 7, 9, 12, 16]
 const ROW_SPREAD: float = 0.66
 ## How far inside the walls anyone is put.
 const WALL_MARGIN: float = 1.0
@@ -229,6 +229,7 @@ var _party_as: Dictionary[int, Party] = {}
 enum Party { NONE, PLAYER, FOLLOWER }
 ## A figure was clicked (pick()): its Room.Chars id. The group's frames take it as a click on its frame.
 signal figure_clicked(id: int)
+signal figure_drawn(id: int)
 ## A line said someone left the room (movement_seen(), a move_out): the name as lines are matched by
 ## (match_name()), the way they went, and whether they had just tried to flee. For where a member of the group
 ## went (CombatGroup.on_departed(), TODO 12.3); it changes nothing here.
@@ -287,8 +288,6 @@ var _kept: Dictionary[int, int] = {}
 ## Until when (msec) changes to the keepers' spots are walked rather than put (set_spots()): just
 ## after the room was laid out again for the other view (relay_view()).
 var _walk_until: int = 0
-## Set while a Set is being built, so that each one added does not lay the whole room out again.
-var _batching: bool = false
 ## Characters MUME has said are dead. They are not walked out when they leave the list, nor to a
 ## new place when the others move up: a corpse does not get up and go. Nor do they keep a place in
 ## the rows, since from "R.I.P." on MUME counts a corpse among the room's objects and numbers the
@@ -399,20 +398,24 @@ const STANDING_WORDS: PackedStringArray = ["standing", "fighting"]
 
 func bind(source: RoomChars) -> void:
 	chars = source
-	# Named in the long-frame log apart from the session's messages they come in (FrameBudget's scopes): the crowd's.
-	chars.occupant_added.connect(func(id: int, mob: Dictionary) -> void:
+	chars.occupant_added.connect(func(id: int, _mob: Dictionary) -> void:
 		FrameBudget.begin(&"crowd")
-		add_occupant(id, mob)
-		mark_one(id)
+		RoomOccupantsDrawn.settle(self, id)
 		FrameBudget.end(&"crowd"))
 	chars.occupant_updated.connect(func(id: int, mob: Dictionary, changed: PackedStringArray) -> void:
 		FrameBudget.begin(&"crowd")
 		RoomOccupantsBodies.update_occupant(self, id, mob, changed)
 		mark_one(id)
+		RoomOccupantsDrawn.settle(self)
 		FrameBudget.end(&"crowd"))
 	chars.occupant_removed.connect(func(id: int, mob: Dictionary) -> void:
 		FrameBudget.begin(&"crowd")
 		RoomOccupantsDeparture.remove_occupant(self, id, mob)
+		RoomOccupantsDrawn.settle(self)
+		FrameBudget.end(&"crowd"))
+	chars.occupants_restated.connect(func(looked: bool) -> void:
+		FrameBudget.begin(&"crowd")
+		RoomOccupantsDrawn.restated(self, looked)
 		FrameBudget.end(&"crowd"))
 	chars.occupants_reset.connect(func() -> void:
 		FrameBudget.begin(&"crowd")
@@ -795,7 +798,7 @@ func settle_player(own: EntityView) -> void:
 ## group of its own though MUME counts it among the orcs too: no one layout can put every creature
 ## at its number for every word it answers to.
 func relayout(animate: bool, except: int = -1) -> void:
-	if chars == null or _batching:
+	if chars == null:
 		return
 	RoomOccupantsParty.take_party(self)
 	var by_kind: Dictionary = {}
@@ -1237,11 +1240,7 @@ func partner_of(id: int) -> int:
 			return other
 	return -1
 
-## The character a line of MUME's text means by `name`. Names are compared without their article,
-## player asterisks or group label (match_name()), since MUME writes "A burly orc" where Room.Chars
-## has "a burly orc". Where several share the name, `prefer` decides: the one fighting the player,
-## the player's opponent, or failing either the first in MUME's order.
-func id_named(name: String, prefer: Callable = Callable()) -> int:
+func id_named(name: String, prefer: Callable = Callable(), with_undrawn: bool = false) -> int:
 	if chars == null:
 		return -1
 	var wanted: String = match_name(name)
@@ -1249,7 +1248,7 @@ func id_named(name: String, prefer: Callable = Callable()) -> int:
 		return -1
 	var matches: Array[int] = []
 	for id: int in chars.order:
-		if views.has(id) and who(mob_of(id)) == wanted:
+		if (with_undrawn or views.has(id)) and who(mob_of(id)) == wanted:
 			matches.append(id)
 	if matches.is_empty():
 		return -1
@@ -1349,49 +1348,37 @@ func rebuild() -> void:
 	_hint_foe.clear()
 	_kept.clear()
 	_dead.clear()
-	# A corpse still lying is in the room left behind (or, after a `look`, is drawn from the listing that follows,
-	# ContainerView), and keeps nobody off a place here: the rooms above and below share its x and z. It fades where
-	# it lies (FIX.187: nothing else takes it away now).
+	fade_fallen()
+	_kind_order.clear()
+	fought.clear()
+	RoomOccupantsDrawn.remember_fighters(self)
+	var wanted: Dictionary[int, bool] = RoomOccupantsDrawn.chosen(self)
+	for id: int in chars.order:
+		if wanted.has(id) and not views.has(id):
+			make_figure(id, chars.occupants[id])
+	sync_pairs()
+	relayout(false)
+	for id: int in views:
+		place(id)
+
+func fade_fallen() -> void:
 	for fallen: EntityView in _fallen:
 		if is_instance_valid(fallen) and not fallen.is_queued_for_deletion():
 			RoomOccupantsDeparture.fade_away(fallen, UNSEEN_FADE_SECONDS)
 	_fallen.clear()
-	# Where one that died here lies is kept: a room display sends a whole Set of the room, and MMapper's
-	# Room.Contents naming the corpse comes with that display, after it. forget_corpses() forgets them as
-	# the body comes to another room (Navigator.place_people()).
-	_kind_order.clear()
-	# In MUME's order, so that a room is laid out the way its targets are numbered. The room is laid out
-	# once, when everyone is in, not once for each one added.
-	_batching = true
-	for id: int in chars.order:
-		if chars.occupants.has(id):
-			# Nobody walks in here: a Set is the room as it already was when the player arrived.
-			add_occupant(id, chars.occupants[id], false)
-	_batching = false
-	# Riders are put on their mounts once both are there, which takes them out of the rows.
-	sync_pairs()
-	relayout(false)
-	# Each one added was put where the room as it stood then had them; those added after it may
-	# since have taken a place before theirs, so everyone is put in their final place.
-	for id: int in views:
-		place(id)
 
-func add_occupant(id: int, mob: Dictionary, walk_in: bool = true) -> void:
-	if views.has(id) or is_self(mob) or views.size() >= SLOT_COUNT:
-		return
+func make_figure(id: int, mob: Dictionary) -> EntityView:
 	RoomOccupantsDeparture.cancel_departing(self, id, mob)
 	var view: EntityView = RoomOccupantsBodies.build_view(self, mob)
 	view.ground_under = walk_ground.bind(view)
 	views[id] = view
-	if walk_in:
-		# The second of a rider-and-mount pair to come in joins the first where it is, and the pair
-		# goes on to the mount's place as one. The player's own mount comes to the player.
-		sync_pairs(id)
-	# Everyone after the newcomer in MUME's order moves along to make room.
-	relayout(walk_in, id)
-	if not walk_in:
-		place(id)
-		return
+	mark_one(id)
+	return view
+
+func add_occupant(id: int, mob: Dictionary) -> void:
+	var view: EntityView = make_figure(id, mob)
+	sync_pairs(id)
+	relayout(true, id)
 	if view == own_mount_view():
 		return
 	var partner: int = partner_of(id)
@@ -1618,6 +1605,17 @@ func let_go(id: int) -> void:
 		turn_to_rest(view)
 	else:
 		walk_to(view, spot)
+
+func is_dead(id: int) -> bool:
+	return _dead.has(id)
+
+func drop_figure(id: int) -> EntityView:
+	var view: EntityView = views[id]
+	views.erase(id)
+	forget(id)
+	_dead.erase(id)
+	_knocked.erase(id)
+	return view
 
 ## `id` is no longer in the room: its place, and what the text said it fought, go with it.
 func forget(id: int) -> void:
