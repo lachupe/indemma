@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: Each side of a room gets only the words said about it, also where one sentence speaks of two sides without a comma.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 98679 south gets the stone wall of its words, east and west the hazel hedges.
+- Every side of the map whose words change is listed with the sentence, before and after; none loses words that are its own.
 
 ## Validation
 
