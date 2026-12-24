@@ -3,11 +3,12 @@ from __future__ import annotations
 from bake.shared import vocab
 
 CLOSED, OPEN, OPENING, DRAWN, VERTICAL, VOID = "closed", "open", "opening", "drawn", "vertical", "void"
+FLIGHT = "a way up or down to the room beside"
 UNDER = ("TUNNEL", "CAVERN")
 LAND = ("FIELD", "BRUSH", "FOREST", "HILLS", "MOUNTAINS", "ROAD")
 
 
-def kind_from(hand="", vertical=False, drawn=False, void=False, through=False, opening=False, exit=False):
+def kind_from(hand="", vertical=False, drawn=False, void=False, through=False, opening=False, exit=False, flight=False):
     if hand == "none":
         return OPEN, "hand layer: border off"
     if hand == "closed":
@@ -24,6 +25,8 @@ def kind_from(hand="", vertical=False, drawn=False, void=False, through=False, o
         return OPENING, "door, named opening, doorway, ford or named enclosure"
     if exit:
         return OPEN, "exit with nothing on the line"
+    if flight:
+        return OPENING, FLIGHT
     return CLOSED, "no exit"
 
 

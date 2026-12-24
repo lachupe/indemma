@@ -6300,6 +6300,9 @@
 			"position": {"at": [215.0, -42.0, 0.0], "evidence": "MAPEDIT.628 (the user, 2026-11-13: \"this room could take full space of the room. it is exactly below the bridge\"): On a Creaking Bridge 116924 fills its cell (215,-42) and stands over the ravine room of its cell (`over`, as the Natural Bridge over a Fissure 17898, MAPEDIT.26), so Muddy Ravine within the Thorns 116937 can take the whole cell under it. Takes over arrow census A052's half-cell squash of this room (tools/place_by_hand/arrows.json). Undo: drop this line (spec hand-20261114-fornost-road) (the user, 2026-11-13 (mapedit requests of the walk; batch 2 of 2026-11-14, the Road to Fornost)) (tools/place_by_hand.py, hand-20261114-fornost-road)", "origin": "hand", "over": true, "was": [215.0, -42.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.628 (the user, 2026-11-13; the size its position's evidence gives (tools/place_by_hand.py, hand-20261114-fornost-road)", "origin": "hand"}
 		},
+		"mume:2441006": {
+			"ways": {"down": "slope"}
+		},
 		"mume:2450212": {
 			"position": {"at": [501.0, -66.75, 0.0], "evidence": "MAPEDIT.1035 (the user, 2026-11-18, at Animal Paddock 9574: \"i think also this and souther rooms shall be squeezed togehter and placed in the room south of 9580\") and MAPEDIT.1031 (the user, 2026-11-18, at Inside Honey Village 9575: \"this room should be placed in the world, where it belongs. watch out with the diagonal way up to the west south. The west south room should be raised, probably\"): Animal Paddock 9574 in the north half of the empty cell east of Worn Path 9514 (501,-67; the cell south of Grazed Field 9581, which the user called south of 9580), over Inside Honey Village 9575 (its way south), its way east to Pasture 9583 across the side. MMapper drew the village three cells east of its ways. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "was": [504.0, -66.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1035 (the user, 2026-11-18, at Animal Paddock 9574; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand"}
@@ -7169,6 +7172,9 @@
 		},
 		"mume:3759037": {
 			"position": {"at": [251.0, -80.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): On a Plateau 4621 one north (251,-81) to (251,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [251.0, -81.0, 0.0]}
+		},
+		"mume:3760165": {
+			"ways": {"down": "slope"}
 		},
 		"mume:3760966": {
 			"position": {"at": [347.0, -168.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1276 (the user, 2026-11-28, at In the Tree 14631: \"this room should be 1w, exactly above parent room\"): In the Tree 14631 one cell west, from (348,-168) to (347,-168), a storey over A Mountain Ridge 14702 (\"You notice a tall tree on the southern edge of the ridge\"; its way up); south it meets the ledge A Very Deep Crevice 14676 (west half of (347,-169), MAPEDIT.1281). Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "was": [348.0, -168.0, 0.0]},

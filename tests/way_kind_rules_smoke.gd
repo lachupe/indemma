@@ -72,6 +72,15 @@ func run() -> void:
 	for row: Array in [["FOREST", "tree"], ["HILLS", "climb"], ["CAVERN", "climb"]]:
 		var flagged: Dictionary = RoomWays.way_of(map, overlay, pair(map, row[0], row[0], "", "", ["CLIMB"]), "up")
 		check(flagged["kind"] == row[1] and flagged["origin"] == "flag", "a CLIMB exit in %s is a %s by its flag: %s" % [row[0], row[1], flagged])
+	const STEEP: String = "The western side is a sheer cliff."
+	var sided: String = pair(map, "FIELD", "FIELD", STEEP, "", ["DOOR"], "xyzzy")
+	map.rooms[sided]["exits"]["west"] = exit_to(upper_of(sided), [], "")
+	var yields: Dictionary = RoomWays.way_of(map, overlay, sided, "up")
+	check(yields["kind"] == "hole" and yields["origin"] == "door", "a level side's sentence yields to the door's name: %s" % yields)
+	var alone: String = pair(map, "FIELD", "FIELD", STEEP)
+	map.rooms[alone]["exits"]["west"] = exit_to(upper_of(alone), [], "")
+	var lone: Dictionary = RoomWays.way_of(map, overlay, alone, "up")
+	check(lone["kind"] == "climb" and lone["origin"] == "words", "a level side's sentence still speaks when nothing else does: %s" % lone)
 	var worded: Dictionary = RoomWays.way_of(map, overlay, pair(map, "FOREST", "FOREST", SAID["rope"], "", ["CLIMB"]), "up")
 	check(worded["kind"] == "rope" and worded["origin"] == "words", "the words come before the flag and the ground: %s" % worded)
 	for row: Array in [["ladder", "ladder"], ["stairway", "stairs"], ["hatch", "trapdoor"], ["trunk", "tree"], ["cliff", "climb"], ["xyzzy", "hole"]]:

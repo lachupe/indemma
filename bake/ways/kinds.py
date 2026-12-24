@@ -36,8 +36,8 @@ def rules(project=PROJECT):
     with open(os.path.join(project, RULES), encoding="utf-8") as handle:
         data = json.load(handle)
     return {"data": data,
-            "kinds": [(str(row["kind"]), words.compile_pattern("(?:%s)(?!%s)" % (row["words"], data["not_before"])), bool(row.get("sided", False)))
-                      for row in data.get("kinds", [])],
+            "kinds": [(str(row["kind"]), words.compile_pattern("(?:%s)(?!%s)" % (row["words"], data["not_before"])), bool(row.get("sided", False)),
+                       bool(row.get("built", False))) for row in data.get("kinds", [])],
             "up": words.compile_pattern(str(data.get("up", r"\bup\b"))),
             "down": words.compile_pattern(str(data.get("down", r"\bdown\b"))),
             "doors": [(str(row["kind"]), words.compile_pattern(str(row["name"]))) for row in data.get("doors", [])],
@@ -159,7 +159,8 @@ def derive(w, rid, direction):
         gather(w, other, opposite, candidates)
     door = "DOOR" in flags
     result = {"door": door}
-    if candidates:
+    only_asides = all(candidate["aside"] for candidate in candidates)
+    if candidates and not (only_asides and (door or "CLIMB" in flags or deck)):
         best = candidates[0]
         for candidate in candidates:
             if better(candidate, best):
@@ -237,13 +238,14 @@ def gather(w, rid, direction, into):
             score = 2 if mine and not theirs else (1 if mine == theirs else 0)
             if score == 0 and other_way:
                 continue
+            level = not says_up and not says_down and any(presentation.visible_exit(room["exits"].get(side, {})) for side in directions_in(said))
             if where == "name" and score > 0:
                 score += 1
-            for priority, (kind, pattern, sided) in enumerate(table["kinds"]):
+            for priority, (kind, pattern, sided, built) in enumerate(table["kinds"]):
                 found = pattern.search(said)
                 if found and not (score == 0 and sided):
                     into.append({"score": score, "priority": priority, "kind": kind, "room": rid, "where": where,
-                                 "match": found.group(0), "sentence": words.strip_edges(sentence)})
+                                 "match": found.group(0), "sentence": words.strip_edges(sentence), "aside": level and not built})
 
 
 def terrains_of(w, rid, direction):
