@@ -143,6 +143,13 @@ class CanopyOfATreeRoom(unittest.TestCase):
         faces = [("field", world["rooms"]["field"], "W"), ("lone", world["rooms"]["lone"], "E")]
         self.assertEqual(side_canopy.tree_of(world, faces, MODEL), "")
 
+    def test_a_flet_of_the_citys_kit_has_no_canopy(self):
+        flet = sorted(aloft_tree.kit_flets())[0]
+        for framed in (True, False):
+            world = {"aloft": {flet}, "framed": framed, "rooms": {}}
+            self.assertEqual(side_canopy.tree_of(world, [(flet, {"floor": 4.6}, "north")], ""), aloft_tree.FLET)
+        self.assertEqual(side_canopy.lay(None, None, None, {"tree": aloft_tree.FLET}, None), [])
+
     def test_the_canopy_lays_no_leaves_where_the_tree_model_stands(self):
         self.assertEqual(side_canopy.lay(None, None, None, {"tree": MODEL, "platform": 4.6}, None), [])
 

@@ -59,8 +59,10 @@ def platform_of(world, faces):
 
 
 def tree_of(world, faces, model=None):
-    at = None if world.get("framed") else platform_of(world, faces)
-    if not at:
+    at = platform_of(world, faces)
+    if at and str(faces[at[0]][0]) in aloft_tree.kit_flets():
+        return aloft_tree.FLET
+    if world.get("framed") or not at:
         return ""
     aloft = world.get("aloft")
     aloft = aloft_rooms() if aloft is None else aloft

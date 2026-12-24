@@ -130,7 +130,7 @@ static func word(catalogue: MapCatalogue, id: String, key: String) -> String:
 
 static func water_terrain(catalogue: MapCatalogue, id: String, fallback: String = "") -> String:
 	var own: String = catalogue.field(id, "terrain", fallback)
-	if not own in Vocab.terrain("water"):
+	if own != "CITY" and not own in Vocab.terrain("water"):
 		return own
 	var natural: String = word(catalogue, id, "natural_terrain")
 	return own if natural.is_empty() else natural

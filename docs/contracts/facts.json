@@ -18321,6 +18321,54 @@
    "drawn_check": "tests/test_overlay_inheritance.py (PropsShown: the room rules and the paths decide by the one rule)",
    "ticket": "FIX.1133",
    "state": "settled"
+  },
+  {
+   "id": "ground.wood_city",
+   "sees": "whether a CITY room is a street or lawn: in a space with three or more CITY rooms and more FOREST than CITY rooms a CITY room is laid as FIELD, without cobbles, town sides or a town's ring, unless its name says gate, bridge, tower, platform, pavilion, hall, talan or flet; a wall's top is lawn",
+   "stage": "room facts",
+   "owner": "bake/shared/wood_city.py:is_lawn",
+   "record": "the room facts' `floor_terrain` and `natural_terrain` (rooms.json.gz)",
+   "readers": [
+    "bake/room_rules/room_facts/floor.py",
+    "bake/side_pieces/side_frames.py",
+    "bake/side_pieces/city_ring.py"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/found_gd/rooms/place_floor.gd",
+     "of": "bake/shared/wood_city.py",
+     "parity": "tests/test_laid_floors.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_laid_floors.py",
+    "tests/test_city_ring.py"
+   ],
+   "drawn_check": "tests/place_floor_smoke.gd (the fixture cases of a city in a wood)",
+   "ticket": "FEAT.751",
+   "state": "settled"
+  },
+  {
+   "id": "city.mallorn_frames",
+   "sees": "which frames the game dresses as a city in the trees, where its middle lies, which land it replaces, and which rooms are flets with which rail and bole",
+   "stage": "committed table",
+   "owner": "tools/house_lab/lorien_city.py:frames_table",
+   "record": "data/house_kit/mallorn_frames.json",
+   "readers": [
+    "src/runtime/map/mallorn_frames.gd",
+    "bake/room_rules/aloft_tree.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lorien_city.py",
+    "tests/mallorn_city_smoke.gd",
+    "tests/test_aloft_tree.py"
+   ],
+   "drawn_check": "tests/mallorn_city_smoke.gd (check_city: every part of the table is drawn and wears its material)",
+   "ticket": "FEAT.751",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

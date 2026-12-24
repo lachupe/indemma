@@ -7,6 +7,8 @@ from bake.shared import code_ran, keyed_table
 from bake.shared.paths import ROOT
 
 DATA = os.path.join(ROOT, "data", "props", "aloft_tree.json")
+FRAMES = os.path.join(ROOT, "data", "house_kit", "mallorn_frames.json")
+FLET = "flet"
 BESIDE = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
@@ -19,6 +21,13 @@ def installed_model(path=DATA, pieces=None):
     name = str(settings(path).get("model") or "")
     rows = keyed_table.load(keyed_table.path_of(keyed_table.PIECES))["pieces"] if pieces is None else pieces
     return name if name and rows.get(name) else ""
+
+
+@code_ran.memo()
+def kit_flets(path=FRAMES):
+    """The rooms the client draws as flets of the city's own kit (MallornFlet): deck, arms and rail, no canopy of the bake."""
+    with open(path, encoding="utf-8") as handle:
+        return frozenset(json.load(handle)["flets"])
 
 
 def found_aloft(path=None):

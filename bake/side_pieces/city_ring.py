@@ -11,13 +11,13 @@ Walls have two layers, one owner each:
 
 FIX.536 (the user, 2026-11-15, overturning FIX.535's "no wall named, no ring"): "It is in general always a ring, except for exceptions:
 piers, harbours, ferries, places where descriptions literally state, that there is some opening and exit out." Every town, village and camp
-has a ring; the words choose only its KIND.
+has a ring; the words choose only its KIND. A city that stands in a wood (bake/shared/wood_city.py) has none: its wall is part of its own dressing.
 
 A settlement is a frame (an instance, a miniature, a hidden space) with settled ground (a CITY room under the open sky) and MIN_ROOMS rooms
 that has MIN_SKY such rooms or whose names say what it is (NAMED: a camp, an encampment, a village, a hamlet, a settlement; a house with
 a yard is a building); a frame with no CITY room whose names say so (a camp on open ground: every room of it); a cluster of MIN_ROOMS
 neighbouring CITY rooms of the land; a palisaded settlement (the edge table's `rings` row). Its ring's kind, the first that answers:
-  a hand's word here (HAND, by frame or area), the frame's `rings` row (palisade), its area's stated `town_edge` of regions.json (town_wall:
+  the frame's `rings` row (palisade), its area's stated `town_edge` of regions.json (town_wall:
   stone; hedge, fence, low_wall), then the words of its rooms (a city wall, a palisade, a fence, a hedge: the one most rooms name, in one
   room of a place under SMALL rooms, two of a larger, a stone wall three), then the place's default (decided by Fable, 2026-11-15): a
   city (CITY_ROOMS rooms under the sky) and a dwarven place stone, a hobbit village and a farm a fence, an elven place its low wall, any
@@ -68,7 +68,6 @@ LOW_WALL = "low_wall"
 COURSE = {"hedge": "hedgerow", "fence": "fence"}
 YIELDING = (*COURSE, LOW_WALL)
 STATED = {"town_wall": STONE, "hedge": "hedge", "fence": "fence", "low_wall": "low_wall"}
-HAND = {"space:lorien": "hedge"}
 RING_HOUSES = {"space:tharbad": [("11527:east|", "11493:south|", "11493:east|", "quay_house")]}
 MIN_ROOMS = 3
 MIN_SKY = 4
@@ -90,7 +89,7 @@ SLOT = 4.0
 MODULE_OVERLAP = 1.08
 from bake.shared.grid import ROOF_EAVE as EAVE  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
-from bake.shared import code_ran, gate_tower, surface_rank
+from bake.shared import code_ran, gate_tower, surface_rank, wood_city
 from bake.shared.grid import city_wall_scale
 GATE = {STONE: 7.0, RUINED: 7.0, PALISADE: 5.9, LOW_WALL: 7.0}
 MODULE = {STONE: ("props/meshy-urgent/Town_Wall_Stone_Module", 4.0, 6.0, 1.4), PALISADE: ("props/meshy-urgent/Palisade_Run_Village", 4.0, 2.4, 0.44),
@@ -140,14 +139,10 @@ def text_of(fact):
 def kind_of(place, rooms, facts, areas, stated, ringed, members=0, open_city=0):
     """(kind, by) of a settlement's ring, never none (the user, 2026-11-15: "It is in general always a ring"): see the module's words.
     `rooms` its rooms, `areas` {room: area}, `stated` {area: town_edge}, `members` and `open_city` its sizes."""
-    if place in HAND:
-        return HAND[place], "hand"
     if ringed:
         return PALISADE, "the edge table's ring (a palisaded settlement)"
     area = Counter(areas.get(r, "") for r in rooms if facts.get(r, {}).get("terrain") == CITY).most_common(1)
     area = area[0][0] if area else ""
-    if area in HAND:
-        return HAND[area], "hand"
     if STATED.get(stated.get(area, "")):
         return STATED[stated[area]], "town_edge %s of %s" % (stated[area], area)
     texts = [text_of(facts.get(r) or {}) for r in rooms]
@@ -226,6 +221,8 @@ def towns(table, facts, town_edge):
         rows, rings = groups[place]
         def sky(r, rows=rows):
             return str(rows[r][8]) if len(rows[r]) > 8 else "open"
+        if not rings and wood_city.stands_in_wood([facts.get(r, {}).get("terrain") for r in rows]):
+            continue
         member = [r for r in rows if sky(r) != "underground" and (facts.get(r, {}).get("terrain") == CITY or sky(r) == "roofed")]
         open_city = [r for r in member if facts.get(r, {}).get("terrain") == CITY and sky(r) == "open"]
         names = [str((facts.get(r) or {}).get("name") or "") for r in rows]

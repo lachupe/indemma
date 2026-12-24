@@ -13,10 +13,35 @@ static func terrain_of(catalogue: MapCatalogue, id: String, fallback: String = "
 	if catalogue.rock_floors.has(id):
 		return ROCK_FLOOR
 	var own: String = catalogue.field(id, "terrain", fallback)
-	if own != "INDOORS" and not own in Vocab.terrain("water"):
+	if own != "INDOORS" and own != CITY and not own in Vocab.terrain("water"):
 		return own
 	var natural: String = natural_terrain(catalogue, id)
 	return own if natural.is_empty() else natural
+
+const CITY: String = "CITY"
+const LAWN: String = "FIELD"
+const WOOD_CITY_LEAST: int = 3
+
+static func city_lawn(catalogue: MapCatalogue, id: String) -> bool:
+	var layout: MapLayout = catalogue.layout
+	if catalogue.field(id, "terrain") != CITY or layout == null or layout.frames == null:
+		return false
+	var space: StringName = layout.space_of(id)
+	if space == MapLayout.WORLD or not layout.frames.cells.has(space):
+		return false
+	var city: int = 0
+	var wood: int = 0
+	var cells: Dictionary = layout.frames.cells[space]
+	for cell: Variant in cells:
+		for room: Variant in cells[cell]:
+			var other: String = str(room)
+			if not catalogue.room_table.has(other):
+				continue
+			var terrain: String = catalogue.field(other, "terrain")
+			city += int(terrain == CITY)
+			wood += int(terrain == "FOREST")
+	return city >= WOOD_CITY_LEAST and wood > city \
+		and WordLists.rx("place_floor.WOOD_CITY_BUILT").search(catalogue.room_table.name_of(id).to_lower()) == null
 
 const BUILT_FAMILIES: Array[String] = ["house", "tower", "keep"]
 
@@ -45,7 +70,7 @@ static func table_terrain(catalogue: MapCatalogue, tables: Dictionary, id: Strin
 
 static func water_terrain(catalogue: MapCatalogue, id: String, fallback: String = "") -> String:
 	var own: String = catalogue.field(id, "terrain", fallback)
-	if not own in Vocab.terrain("water"):
+	if own != CITY and not own in Vocab.terrain("water"):
 		return own
 	var natural: String = natural_terrain(catalogue, id)
 	return own if natural.is_empty() else natural
@@ -57,6 +82,8 @@ static func natural_terrain(catalogue: MapCatalogue, id: String) -> String:
 		return way_land(catalogue, id)
 	if catalogue.laid_floors.has(id):
 		return ""
+	if city_lawn(catalogue, id):
+		return LAWN
 	var found: String = table_terrain(catalogue, table(catalogue), id)
 	if not found.is_empty() and catalogue.field(id, "terrain") == "INDOORS" and built_space(catalogue, id):
 		return ""

@@ -42,7 +42,7 @@ from bake.inputs import gate_assembly, ring_course, town_hedge
 from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
-from bake.shared import grid, meet, side_key
+from bake.shared import grid, meet, side_key, wood_city
 from bake.side_pieces import side_city
 from bake.room_rules.side_records.frame_rect import lattice_rect as rect_of
 from bake.side_pieces import city_ring
@@ -677,6 +677,7 @@ def lay_frames(base, table, city=frozenset(), edges=None, lands=None, memo=None)
     {frame: frame_land.Land}."""
     frames = table.get("frames") or {}
     ids = {rid for f in frames.values() for rid in f["rooms"]}
+    base["rooms"] = wood_city.laid(base["rooms"], frames)
     base["ring"] = city_ring.towns(table, base["rooms"], base.get("town_edge"))
     edges_of = defaultdict(list)
     for e in table["edges"] if edges is None else edges:

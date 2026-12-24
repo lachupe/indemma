@@ -139,6 +139,7 @@
 	"place_floor.BESIDE_NAME": "^(?:before|outside|in front of|below|beneath|under|underneath|near|by|beside|at the foot of|at the base of)\\b",
 	"place_floor.WATER_BELOW": "(?i)\\b(?:far below|washed (?:away|out|down)|(?:down )?(?:in)?to the (?:river|stream|water)s? (?:far )?below)\\b",
 	"place_floor.WAY_NAME": "(?i)\\b(?:trails?|paths?|roads?|tracks?)\\b",
+	"place_floor.WOOD_CITY_BUILT": "^(?!.*\\bwalls?\\b).*\\b(?:gates?|gatehouses?|bridges?|towers?|platforms?|pavilions?|halls?|talans?|flets?)\\b",
 	"prop_arrangement.COLUMN_PLURAL": "^(?:columns|pillars|colonnades?|pilasters|half-columns)$",
 	"prop_arrangement.COLUMN_WORDS": "\\b(columns?|pillars?|colonnades?|pilasters?|half-columns?)\\b",
 	"prop_arrangement.KIND_CENTRE": "\\b(?:in|at) the (?:very )?(?:centre|center|middle|midst)\\b|\\bcentral (?:column|pillar)\\b|\\b(?:centre|center|middle) of the\\b",

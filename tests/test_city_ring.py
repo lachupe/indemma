@@ -229,7 +229,14 @@ class Kinds(unittest.TestCase):
         walls = {"r%d" % i: "The city wall rises to the north." for i in range(3)}
         self.assertEqual(self.kind(walls), ring.STONE)
         self.assertEqual(self.kind({"r0": "A palisade of logs.", "r1": "The stockade stands here."}), ring.PALISADE)
-        self.assertEqual(self.kind(walls, place="space:lorien"), "hedge")   # a hand's word wins (HAND)
+
+    def test_a_city_in_a_wood_has_no_ring(self):
+        rows = {"c%d" % i: [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "CITY", "", ""] for i in range(5)}
+        rows.update({"w%d" % i: [float(i), 1.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "FOREST", "", ""] for i in range(6)})
+        facts = {rid: {"terrain": row[9], "name": "The Green", "text": ""} for rid, row in rows.items()}
+        self.assertEqual(ring.towns({"frames": {"space:city": {"rooms": rows}}, "world": {}}, facts, ({}, {}))["places"], {})
+        rows.pop("w5"), rows.pop("w4")
+        self.assertIn("space:city", ring.towns({"frames": {"space:city": {"rooms": rows}}, "world": {}}, facts, ({}, {}))["places"])
 
     def test_a_camp_on_open_ground_is_a_settlement_by_its_names_and_a_single_yard_with_huts_too(self):
         rows = {"c%d" % i: [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open" if i < 3 else "roofed", "FIELD", "", ""] for i in range(4)}
