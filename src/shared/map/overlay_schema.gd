@@ -240,12 +240,6 @@ const SPACE_STATES: Array[String] = [SpaceIds.REJECTED, SpaceSchema.ACCEPTED]
 const AUTO: String = "auto"
 const AUTO_FIELDS: Array[String] = ["display", "icon", "scale"]
 
-static func model_choices() -> Array:
-	var choices: Array = [["auto", "Auto", ""]]
-	for icon: String in MapLayout.ICONS:
-		choices.append([icon, icon.replace("_", " ").capitalize(), icon])
-	return choices
-
 static func without_auto(entry: Dictionary) -> Dictionary:
 	var result: Dictionary = entry
 	for field: String in AUTO_FIELDS:
