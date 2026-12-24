@@ -56,7 +56,7 @@ vec3 face(vec2 at, vec2 dx, vec2 dy, vec2 squeeze) {
 	const mat2 TURN = mat2(vec2(0.62, 0.48), vec2(-0.48, 0.62));
 	Ground one = material(face_tile, at * squeeze, dx * squeeze, dy * squeeze);
 	Ground two = material(face_tile, TURN * at * squeeze + vec2(3.1, 7.7), TURN * dx * squeeze, TURN * dy * squeeze);
-	float t = smoothstep(-0.15, 0.15, two.height - one.height + (textureLod(noise_map, at / 41.0, 0.0).g - 0.5) * 1.2);
+	float t = smoothstep(0.42, 0.58, textureLod(noise_map, at / 41.0, 0.0).g);
 	return mix(one.colour, two.colour, t);
 }
 

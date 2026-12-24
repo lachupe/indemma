@@ -175,7 +175,7 @@ def place(name):
     del top0, top1, ratio, marsh, cells, share
     facts = {k: box(near_shot(k)[..., :3], deep) for k in (5, 6, 7)}
     pools = shot(9, False)
-    if any(v.startswith(("live", "edge", "land")) for v in VARIANTS):
+    if any(v.startswith(("live", "edge", "land", "even")) for v in VARIANTS):
         seen = np.round(shot(14, True)[..., :3] * 32).astype(int)
         count = np.bincount(seen.ravel(), minlength=32) + np.bincount(np.round(shot(17, True)[..., 0] * 32).astype(int).ravel(), minlength=32)
         count[0] = 0
@@ -195,7 +195,7 @@ def place(name):
         rows = flat[ACC + 7 * np.array(acc)[:, None] + np.arange(7)]
         stone = [(*cover_colour(int(r[0])), cover_colour(int(r[0])) @ tiles.LUMA) if r[0] >= 0 and k else (0, 0, 0, 0) for r, k in zip(rows, acc)]
     apart = np.abs(box(tone[..., :3], 64) - box(unseen[..., :3], 64)).max(-1) * 255
-    report = {"cells an unmet room changes by over 4 of 255": round(float((apart > 4).mean()), 3), "accents": [cc.ACCENT_KINDS[k] for k in acc] if any(v.startswith(("live", "edge", "land")) for v in VARIANTS) else [], "cell": (cx, cy), "field_held": bin(w.held)}
+    report = {"cells an unmet room changes by over 4 of 255": round(float((apart > 4).mean()), 3), "accents": [cc.ACCENT_KINDS[k] for k in acc] if any(v.startswith(("live", "edge", "land", "even")) for v in VARIANTS) else [], "cell": (cx, cy), "field_held": bin(w.held)}
     f1 = np.stack([np.dstack([box(facts[5][..., :3], 4), box(dip[..., None], 4)]),
                    np.dstack([box(facts[6][..., :2], 4), box(pools[..., :1], 4), box(facts[6][..., 2:3], 4)]),
                    np.dstack([box(facts[7][..., :2], 4), box(pools[..., 1:3], 4)])])
@@ -216,7 +216,7 @@ def place(name):
         ton = np.stack([flat_tone(tone if v.startswith("spec") else bare_close if live else tone_close), flat_tone(bare if live else tone)])
         setups[v] = dict(here, **FIXED, place_window=(*p0, 1), place_kinds=kinds, place_shares=g.tex(byte(pic.reshape(span, span, 3, 4).transpose(2, 0, 1, 3)), **edge),
                          place_tone=g.tex(ton, **edge), place_facts=facts_tex, floor_look=m.tex, land_tile=pad(m.rows, 64),
-                         accents_live=float(live), ground_seep=8.0 if v.startswith("edge") else 1.5, crowns_mean=CROWN_MEAN, hollow_mean=HOLLOW, accent_kinds=acc if live else [0] * 24, accent_stone=stone if live else [(0, 0, 0, 0)] * 24,
+                         accents_live=float(live), ground_seep=8.0 if v.startswith("edge") else 0.0 if v.startswith("even") else 1.5, crowns_mean=CROWN_MEAN, hollow_mean=HOLLOW, accent_kinds=acc if live else [0] * 24, accent_stone=stone if live else [(0, 0, 0, 0)] * 24,
                          place_accents=g.tex(byte(acc_tex), **edge) if live else facts_tex, way_gain=GAINS, way_tile=[m.way[s] for s in range(15)] + [0], face_tile=m.names.index("rock face"), face_up=m.face_up)
     size = {s: int(round((2 * SIDE if s > 0.2 and SIDE >= 96 else SIDE) / s)) for s in SCALES}
     for s in SCALES:
