@@ -6,8 +6,9 @@ WALLS = frozenset(("wall", "wall_half", "plain_end", "mono_wall", "storey_course
 RAILS = frozenset(("sill_beam", "top_rail", "mid_rail"))
 POSTS = frozenset(("stud", "gable_post"))
 QUOINS = frozenset(("quoin", "pier_corner"))
-SHADOW = ("shadow", "1c1814")
+SHADOW = ("shadow", "4a3626")
 CEILING_UNDER = 0.1
+EAVE_REACH = 0.5
 SLANTS = frozenset(("bargeboard", "gable_beam"))
 PANES = frozenset(("blind_glass", "window_pane"))
 ROOFS = frozenset(("roof_plane", "thatch_ridge", "ridge", "chimney", "dormer_roof", "dormer_wall", "tower_core", "tower_cap", "tower_band", "roof_parapet"))
@@ -156,10 +157,12 @@ def small_form(rows: list[dict], rects: list[list[float]] | None = None) -> dict
             top = row["origin"][1] - row["size"][1] / 2
             leaf = dict(row, material=DOOR[0], colour=DOOR[1], origin=[row["origin"][0], top / 2, row["origin"][2]], size=[row["size"][0], top, row["size"][2]])
             add(leaf, _front(leaf))
-    tops = [row["origin"][1] + row["size"][1] / 2 for row in drawn if row["part"] in WALLS and _upright(row)]
+    held = [row for row in drawn if row["part"] in WALLS and _upright(row)]
     for x0, z0, x1, z1 in rects or ():
+        near = [row["origin"][1] + row["size"][1] / 2 for row in held if x0 - EAVE_REACH <= row["origin"][0] <= x1 + EAVE_REACH and z0 - EAVE_REACH <= row["origin"][2] <= z1 + EAVE_REACH]
+        tops = near or [row["origin"][1] + row["size"][1] / 2 for row in held]
         if tops:
-            y = max(tops) - CEILING_UNDER
+            y = min(tops) - CEILING_UNDER
             faces.append((SHADOW[0], SHADOW[1], [[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]]))
     paints = sorted({(kind, colour) for kind, colour, _ in faces})
     at = {paint: i for i, paint in enumerate(paints)}
