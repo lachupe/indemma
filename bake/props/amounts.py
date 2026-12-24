@@ -5,7 +5,8 @@ into the item (`amount`, amount_word(): one, few, many or littered, FEAT.306 ste
 pieces on its one amount scale (src/runtime/rooms/prop_amounts.gd, PiecePlacer.of_words()).
 
 with_reread() is the whole rr-7 answer as the bake takes it (FEAT.126 stage 4b): its kind and verdict decide the item
-(`_reread`), its closed fields ride on it (`_fields`), its count and place fill `n` and `where`."""
+(`_reread`), its closed fields ride on it (`_fields`), its count and place fill `n` and `where`; a littered mass the
+reread counted no number for keeps no count of the first reading's."""
 import gzip
 import json
 import os
@@ -101,10 +102,6 @@ def reread_where(where, place):
 
 
 def with_reread(p, said, exit=False):
-    """The reading prop, row or exit `p` with its rr-7 answer `said` (None: `p` as it is): the amount (with_amount),
-    the answer itself under `_reread` (what decides the item: not for an exit, whose kind stays), the closed fields
-    under `_fields`, and the count (n 1-99) and place (reread_where) where the reread gave them. An exit takes only the
-    closed fields."""
     if not said:
         return p
     out = with_amount(p, said)
@@ -117,6 +114,8 @@ def with_reread(p, said, exit=False):
     n = said.get('n')
     if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= 99:
         out['n'] = n
+    elif out.get('amount') == 'littered':
+        out.pop('n', None)
     out['where'] = reread_where(out.get('where', ''), said.get('place'))
     return out
 

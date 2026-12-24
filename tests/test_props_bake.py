@@ -636,6 +636,17 @@ class Amounts(unittest.TestCase):
         self.assertEqual(pb.amount_word({'e': 'a few'}, {'amount': 'few'}), 'few')
         self.assertIsNone(pb.amount_word({'e': 'x'}, {'amount': 'lots'}))
 
+    def test_a_littered_mass_keeps_no_count_the_reread_did_not_give(self):
+        first = {'kind': 'corpse', 'what': 'decaying corpses', 'n': 4}
+        self.assertNotIn('n', pb.with_reread(first, {'n': 0, 'amount': 'covers'}))
+        self.assertEqual(pb.with_reread(first, {'n': 7, 'amount': 'covers'})['n'], 7)
+        self.assertEqual(pb.with_reread(first, {'n': 0, 'amount': 'few'})['n'], 4)
+
+    def test_corpses_of_animals_are_carcasses(self):
+        for what, look in (('decaying corpses of deer and elk', 'carcass'), ('animal corpses', 'carcass'),
+                           ('corpses of orcs and their wolves', 'body'), ('a corpse gnawed by rats', 'body')):
+            self.assertEqual(pb.corpse_look('corpse', {'kind': 'corpse', 'what': what}, 'mume:1'), ('corpse', look), what)
+
     def test_one_and_no_amount_write_nothing(self):
         for said in ({'kind': 'bones', 'n': 0, 'amount': 'one'}, {'kind': 'bones', 'n': 1}, None):
             entry, _, _ = bake(props=[prop('bones', 'littered with bones')], desc=self.BONES,
