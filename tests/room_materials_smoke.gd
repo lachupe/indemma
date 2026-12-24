@@ -158,8 +158,8 @@ func check_rules() -> void:
 	check(MaterialRule.wall_tint({}, "") == Color.WHITE and MaterialRule.wall_tint({"culture": "elven"}, "") == Color.WHITE,
 		"Nothing said is no tint; the materials' own `culture` word gives none")
 	check(MaterialRule.wall_tint({}, "elven") == MaterialRule.CULTURE_TINTS["elven"], "The builders' tint where the words give none")
-	check(RoomMaterials.kind_of_floor("rushes") > 0 and RoomMaterials.kind_of_floor("flagstones") == 0
-		and RoomMaterials.kind_of_floor("carpet") == 0, "A floor's kind is the shader's: flagstones and a name with no kind are the paving")
+	check(FloorLook.kind_of_floor("rushes") > 0 and FloorLook.kind_of_floor("flagstones") == 0
+		and FloorLook.kind_of_floor("carpet") == 0, "A floor's kind is the shader's: flagstones and a name with no kind are the paving")
 
 func seed_floors(name: String, records: Dictionary) -> String:
 	var folder: String = ProjectSettings.globalize_path(test_path("room_materials_smoke_" + name))

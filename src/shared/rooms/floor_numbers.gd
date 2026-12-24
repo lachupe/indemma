@@ -10,7 +10,7 @@ const PARAMS: PackedStringArray = [
 	"road_widths", "edge_widths", "road_styles", "road_partner_styles", "road_offsets",
 	"land_sides", "land_spanned", "land_spans", "water_edges", "land_cells",
 	"bank_lit", "bank_slopes", "bank_slope_ends", "bank_shades", "bank_shade_ends",
-	"course", "pool", "edge_kinds", "marsh", "quay_corners"]
+	"course", "pool", "edge_kinds", "marsh", "quay_corners", "weathered", "floor_kind", "culture_floor"]
 const ORDER: PackedStringArray = LEADING + PARAMS
 
 static func numbers_as_drawn(room_floor: RoomFloor, floor_name: String) -> Dictionary:
@@ -25,8 +25,11 @@ static func numbers_as_drawn(room_floor: RoomFloor, floor_name: String) -> Dicti
 	for name: String in PARAMS:
 		if params.has(name):
 			out[name] = params[name]
+	var drawn: int = int(params.get("terrain_type", 0))
 	if params.has("terrain_type"):
-		out["terrain_type"] = RoomFloors.drawn_kind(int(params["terrain_type"]), floor_name)
+		drawn = RoomFloors.drawn_kind(drawn, floor_name)
+		out["terrain_type"] = drawn
+	out.merge(FloorLook.numbers_of(room_floor, floor_name, drawn), true)
 	return out
 
 static func canonical(held: Dictionary) -> PackedByteArray:
