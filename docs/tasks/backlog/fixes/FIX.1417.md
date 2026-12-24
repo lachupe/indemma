@@ -6,10 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "At each of the 31 ways the frame stands on the path that leads through it, up to 8 m closer than today"}
-topic_plan: "docs/plan/house-kit-track.md"
-fast_check: "A rule test: the shift of a crossing between two frames is measured in one frame"
-deep_check: "Replay all ways: only ways between frames move; the five hand-set portals stay"
+verification: {"measurement": "distance of the 31 framed ways from their path before and after"}
+topic_plan: "self"
+fast_check: "a rule test of crossing_shift"
+deep_check: "landing gate"
 ---
 
 # FIX.1417 — 31 framed ways stand well off their path: crossing_shift() ignores the frames of the two rooms
