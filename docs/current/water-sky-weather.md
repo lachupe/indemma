@@ -56,8 +56,8 @@ The water comes from three sources.
      floor draws its own water, so nothing is drawn twice.
    - `publish_levels()` hands the reaches' levels to the land's shader (`water_level.gdshaderinc`), which paints bed
      and wet shore by `ground < level`.
-2. **A room's own water** (`MapTerrain.build_water_sheet()`, `water_surface.gdshader` with its room look). A sheet at the floor plus
-   0.04 draws the shore, depth, tint, lap line, foam seams, rapids, marsh, caustics and the ice fade from the room's `FloorPicture`
+2. **A room's own water** (`MapTerrain.build_floor_water()`, `water_surface.gdshader` with its room look). The floor's own mesh plus
+   0.04, so that it falls and rises with the floor, draws the shore, depth, tint, lap line, foam seams, rapids, marsh, caustics and the ice fade from the room's `FloorPicture`
    (`where.a` is the shore margin) and `WaterShaders.sheet_inputs()`; the floor under it is bed and bank. Ripples and foam are carried
    by the flow. A room at the bottom of water gets a see-through sheet a storey up
    (`build_water_over()`, the same maker). Over a sea-floor room that sheet takes the open sea's look

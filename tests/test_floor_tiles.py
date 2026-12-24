@@ -186,6 +186,24 @@ class Committed(unittest.TestCase):
         for kind in ("0", "1", "2", "3", "4", "5"):
             self.assertIn(kind, table["kinds"])
 
+    def test_the_worn_rows_are_the_plain_rows_with_their_own_stain(self):
+        table = json.loads(read("data/render/floor_tiles.json"))
+        self.assertEqual(table["worn"], {"grass": "grass_worn", "earth": "earth_worn", "sand": "sand_worn", "gravel": "gravel_worn"})
+        layers = table["stain"]["layers"]
+        for plain, worn in table["worn"].items():
+            with self.subTest(row=worn):
+                self.assertEqual(table["materials"][worn]["layer"], table["materials"][plain]["layer"])
+                self.assertNotEqual(table["materials"][worn]["stain"], table["materials"][plain]["stain"])
+                self.assertEqual(table["materials"][worn]["stain"], layers["stain_worn_grass" if plain == "grass" else "stain_worn_earth"])
+                self.assertIn("mean", table["materials"][worn])
+        self.assertIn("stain_feet", layers)
+
+    def test_the_feet_layer_holds_the_raw_fields(self):
+        layer = floor_tiles.unpack(self.stain, list(floor_tiles.STAINS).index("stain_feet"), floor_tiles.STAIN_TEXELS).astype(float) / 255.0
+        full = floor_tiles.stain_channels("stain_feet")
+        self.assertLess(np.abs(layer - np.clip(full, 0.0, 1.0)).max(), 1.0 / 255.0 + 1e-6)
+        self.assertGreater(layer[..., :4].std((0, 1)).min(), 0.05)
+
     def test_the_mean_row_is_the_pictures_real_mean(self):
         table = json.loads(read("data/render/floor_tiles.json"))
         ground = np.array([0.32, 0.40, 0.23])

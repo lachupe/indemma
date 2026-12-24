@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The water sheet of a room and its picture (MapTerrain.build_water_sheet, WaterShaders.fit_sheet, FloorPicture.attach): the sheet
+# The water sheet of a room and its picture (MapTerrain.build_floor_water, WaterShaders.fit_sheet, FloorPicture.attach): the sheet
 # waits hidden for the room's picture and is shown when it settles, at once, late, or with no row (full water to the edge); a
 # picture that never settles keeps it hidden; the sheet reads the shore from the same texture as the floor; the sea bottom's
 # sheet needs no picture; the cover goes to a sheet and never to a sea bottom's floor.

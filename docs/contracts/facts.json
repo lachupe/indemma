@@ -3959,7 +3959,7 @@
   },
   {
    "id": "floor.material_table",
-   "sees": "what each dry floor material is made of: its layer in the prepared pictures floor_look, floor_slope and floor_stain, its scale, the share of the room's ground colour and the fixed colour in its base and tint, its stain layers, its level for the edge by height, whether stones march with the parallax, whether it is rock",
+   "sees": "what each dry floor material is made of: its layer in the prepared pictures floor_look, floor_slope and floor_stain, its scale, the share of the room's ground colour and the fixed colour in its base and tint, its stain layers, its level for the edge by height, whether stones march with the parallax, whether it is rock; the worn row that takes the place of grass, earth, sand and gravel under an open sky (`worn`), and the stain layer `stain_feet` that holds the raw fields of the trodden ground",
    "stage": "shared rule",
    "owner": "tools/floor_tiles.py",
    "record": "data/render/floor_tiles.json",
@@ -15353,7 +15353,7 @@
    "sees": "town paving courses, worn joints, broken paving infill, worn grass and earth, broken joins between grounds, nearby grain, wheel rut and verge transitions, wall-base dirt, surface roughness and pooling",
    "stage": "runtime: ground",
    "owner": "src/runtime/world/shaders/terrain_floor.gdshaderinc",
-   "record": "The stones, joints and relief are the prepared layers floor_look and floor_slope (data/render/floor_tiles.json, tools/floor_tiles.py); the bake's room picture supplies the road share and the rut strength. RoomAttach.frontage supplies wall_runs, wall_feet and the entries, and RoomAttach.ground supplies weathered under an open sky. RoomMaterials supplies wall_grime_sides for ground that is not weathered. lay_cover supplies pooling.",
+   "record": "The stones, joints and relief are the prepared layers floor_look and floor_slope (data/render/floor_tiles.json, tools/floor_tiles.py); the bake's room picture supplies the road share and the rut strength. RoomAttach.frontage supplies wall_runs, wall_feet and the entries, and RoomAttach.ground supplies weathered under an open sky, and FloorSlots then takes the worn rows of the table (nothing in the shader asks for it; a footprint piece that blends with the land hands it over too). RoomMaterials supplies wall_grime_sides, and wall_grime only for ground that is not weathered. lay_cover supplies pooling.",
    "readers": [
     "src/runtime/rooms/room_materials.gd",
     "src/runtime/rooms/room_attach.gd",

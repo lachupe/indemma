@@ -1,7 +1,8 @@
 class_name FootNumbers
 extends RefCounted
 
-const PLAIN: Dictionary = {"widths": Vector4.ZERO, "styles": Vector4.ZERO, "sides": Vector4.ZERO, "grounds": PackedColorArray()}
+static func plain() -> Dictionary:
+	return {"widths": Vector4.ZERO, "styles": Vector4.ZERO, "sides": Vector4.ZERO, "grounds": PackedColorArray()}
 
 static func lays_footprint_ground(record: Dictionary, shown_as: String = "portal") -> bool:
 	return shown_as == "miniature" or str(record.get("icon", "")) != "cave"

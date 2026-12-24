@@ -1057,7 +1057,10 @@ func build_ground() -> void:
 		for part: Rect2 in parts + fills:
 			if part.size.x < 0.02 or part.size.y < 0.02:
 				continue
-			var piece: MeshInstance3D = ground_piece(cell, FootNumbers.held_of(shown, cell, numbers), window.plans if window != null else null, catalogue,
+			var held: Dictionary = FootNumbers.held_of(shown, cell, numbers)
+			if blend:
+				held["weathered"] = true
+			var piece: MeshInstance3D = ground_piece(cell, held, window.plans if window != null else null, catalogue,
 				Rect2(part.position - Vector2(middle.x, middle.z), part.size) if not holes.is_empty() else Rect2(), rim)
 			piece.position.y += float(record.get("land", 0.0))
 			(under_shell_ground() if part in fills else ground).add_child(piece)
@@ -1227,7 +1230,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	rim.resize((RIM_STEPS + 1) * (RIM_STEPS + 1))
 	var drawn: Array[Dictionary] = []
 	for terrain_type: int in RoomAttach.WARM_FLOORS:
-		var held: Dictionary = FootNumbers.held_with(terrain_type, Color.WHITE, Vector3i.ZERO, FootNumbers.PLAIN)
+		var held: Dictionary = FootNumbers.held_with(terrain_type, Color.WHITE, Vector3i.ZERO, FootNumbers.plain())
 		drawn.append({"piece": ground_piece(Vector3i.ZERO, held)})
 		drawn.append({"piece": ground_piece(Vector3i.ZERO, held, null, null, Rect2(), rim)})
 	return drawn
