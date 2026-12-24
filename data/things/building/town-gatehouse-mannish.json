@@ -35,17 +35,39 @@
   {
    "by": "the urgent batch import session, on Blender stills (keep/meshy/urgent-town-gatehouse-mannish/still_*.png on arch)",
    "bytes": 2844280,
+   "deleted": "deleted 2026-11-16 by the user's word (\"And delete the 3k one\", FIX.540): the 12k Tharbad_Gate_Tower is the gate model",
    "file": "model.glb",
    "job": "urgent-town-gatehouse-mannish",
+   "judged_by": "render",
    "md5": "d4c64fb55a3b2904e953bff590988eb5",
+   "names": [
+    "town gatehouse",
+    "gatehouse",
+    "town gate"
+   ],
+   "shows": "square brown stone town gatehouse with a round arch and a small roofed turret",
    "verdict": "deleted",
-   "when": "2026-11-06",
-   "why": "looks right: crenellated stone gatehouse with a round passage through, wall stubs on both sides, slate lean-to; the roof floor is open from above; 2828 triangles, 7 m wide",
-   "deleted": "deleted 2026-11-16 by the user's word (\"And delete the 3k one\", FIX.540): the 12k Tharbad_Gate_Tower is the gate model",
+   "was": "meshy/urgent-town-gatehouse-mannish",
    "was_installed": {
     "asset": "assets/props/meshy-urgent/Town_Gatehouse_Mannish.glb",
     "pack": "meshy-urgent-batch-2026-11-06"
-   }
+   },
+   "when": "2026-11-06",
+   "why": "looks right: crenellated stone gatehouse with a round passage through, wall stubs on both sides, slate lean-to; the roof floor is open from above; 2828 triangles, 7 m wide"
+  },
+  {
+   "installed": {
+    "asset": "assets/props/meshy-urgent/Town_Gatehouse_Mannish.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "town gatehouse",
+    "gatehouse",
+    "town gate"
+   ],
+   "shows": "square brown stone town gatehouse with a round arch and a small roofed turret",
+   "verdict": "rejected",
+   "why": "the user had this model deleted on 2026-11-16; its file is still in the library"
   }
  ],
  "pictures": [
@@ -58,7 +80,7 @@
   }
  ],
  "prompts": [],
- "status": "deleted",
+ "status": "pictured",
  "subject": {
   "db": "hand"
  }

@@ -6,6 +6,80 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-24 — Fish, birds, snakes, bats, beetles, rabbits, mice, squirrels, lizards, pigs and sheep are drawn in full detail, without the small holes and cracks they had.
+
+## 2026-12-24 — Every model we ever generated can be found by plain words, with its state, the mobs that use it and its picture
+
+## 2026-12-24 — The black moth and the dragonflies fly, and the giant slug is as long as its description says.
+
+## 2026-12-24 — Fungi, vines, toads, crabs, children, the animated skeleton and some thirty more creatures have bodies of their own.
+
+## 2026-12-24 — The player bodies have sharper faces with clear, matching eyes.
+
+## 2026-12-24 — Forest, hill and cave trolls, scrawny goblins, the master assassin and venomous snakes wear bodies of their own, and a viper strikes when it bites.
+
+## 2026-12-24 — Bandits, thugs, ruffians and smugglers wear bodies of their own, and the more dangerous ones look it.
+
+## 2026-12-24 — The shadow of a troll is drawn as a wraith, not as the troll; troll chiefs stand above ordinary trolls.
+
+## 2026-12-24 — Orcs, goblins and trolls keep their full names on their name plates.
+
+## 2026-12-24 — Orcs, goblins and trolls are drawn by their rank: the ragged, the soldiers, veterans, shamans, leaders, and trolls from infant to hill troll.
+
+## 2026-12-24 — Frag, the dwarven overseer, Malindon, Kraksh, the weaponsmith and the armourer keep the bodies that fit their descriptions.
+
+## 2026-12-24 — Dwarven, elven and human smiths, elven loremasters, captains and craftsmen, orc drillmasters, uruk captains, old hobbits and ents have new bodies of their own.
+
+## 2026-12-24 — Saruman carries his staff.
+
+## 2026-12-24 — The Witch-king, Elrond, Glorfindel, Celeborn, Saruman, Treebeard, Muranog, Elladan and Elrohir, Huor and Adragor have bodies of their own.
+
+## 2026-12-24 — Unqalome, the Dead Knight, Nagash, the wraiths of Angmar, the barrow-wights, the dwarven statue, Morthan Blacksoul, the Chief of Tharbad, the evil priest and the Willow's Soul have detailed bodies of their own.
+
+## 2026-12-24 — The human mage woman and the troll weapon-warrior woman have matching eyes.
+
+## 2026-12-24 — Townsfolk-looking mobs such as Bree's guards, Barliman, Mrs. Brown, Lobelia and Otho, the songbirds and the Barrow beasts now wear a body of their own kind.
+
+## 2026-12-24 — Beorn's horse, pony and dog now use the detailed Tripo bodies instead of the old low-poly kit models.
+
+## 2026-12-24 — The human mage woman and the troll weapon-warrior woman have sharper faces and clothes.
+
+## 2026-12-24 — The female orc shaman's face, hair and war paint are much sharper.
+
+## 2026-12-24 — Hobbit, dwarf and elf youngsters, Stoors, old dwarves, Dunlending hunters, road-worn men, farm and shepherd's dogs, birches, yews and gnarled trees have bodies of their own.
+
+## 2026-12-24 — The female orc shaman has a new body whose two lower tusks show.
+
+## 2026-12-24 — Shamans, she-trolls, sorcerers, hunters, elven officers and some fifty other mobs have more detailed bodies that fit their descriptions.
+
+## 2026-12-24 — Rain, snow, lightning, lost rooms and the newest creatures no longer stop the game when they are first drawn.
+
+## 2026-12-24 — Rock floors in caves, tunnels and mountains draw several times faster and start sooner.
+
+## 2026-12-24 — Rivers, lakes and water in rooms draw two to five times faster on weak graphics chips: their waves come from one prepared picture instead of being worked out for every pixel.
+
+## 2026-12-24 — The water and sea-bottom floors are warmed up before play, so no shader compiles when you first walk into the water.
+
+## 2026-12-24 — The first start prepares the water floors in less time and memory.
+
+## 2026-12-24 — Rock floors draw up to four times faster on weak graphics chips: their stone grain comes from one prepared noise tile instead of 55 noise calculations per pixel.
+
+## 2026-12-24 — Arrows strike with four different sounds, and the stable has more life in it.
+
+## 2026-12-24 — Recorded sounds for iron gates, portcullises, stables, frogs, owls, wolves, trolls, bears and the undead, and an arrow you hear fly in and strike.
+
+## 2026-12-24 — Trolls, wolves and other creatures growl and mutter, arrows are heard striking, owls hoot in woods and hills on dry nights, gates and portcullises have their own sounds, and a death in a deathtrap ends in a falling scream.
+
+## 2026-12-24 — The game no longer freezes for many seconds once after the world opens, while the land's ground is prepared.
+
+## 2026-12-24 — While recording, any line on screen can be traced back to the bytes it came from: each read, the original text, the rules that changed it and where it was shown, all with times.
+
+## 2026-12-24 — While recording, any line on screen can be traced back to the bytes it came from: each read, the original text, the rules that changed it and where it was shown, all with times.
+
+## 2026-12-24 — A MUD client connected to the running game can also ask for MUME's own bytes, exactly as they came, with the pass phrase and account name masked.
+
+## 2026-12-24 — A potion you quaff leaves your inventory list, and the weapon you put away when you draw another appears in it.
+
 ## 2026-12-24 — While several shaders compile together, the loading line says how many instead of naming one of them.
 
 ## 2026-12-24 — The game goes on preparing its shaders while its window is hidden or covered, and a shader counts as prepared only once it was really drawn.
@@ -223,77 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — With Discovery on, a town house you have not entered shows its finished walls, roof and front doors from the street; its rooms stay hidden.
 
 ## 2026-12-23 — The House of the Mirdain has its bronze doors and its silver doors
-
-## 2026-12-23 — The doors of the House of the Mirdain are carved pairs that fill their pointed arches
-
-## 2026-12-23 — The carving round the wide elven arches is clean
-
-## 2026-12-23 — With Discovery on, a hidden door no longer looks over the hedge or the rocks in front of it, and that hedge is as high as its neighbours.
-
-## 2026-12-23 — In Fornost, Olly's Tavern, the Crown of Arnor and the library each stand under one roof with their side rooms.
-
-## 2026-12-23 — The doorways of the House of the Mirdain are wide elven arches
-
-## 2026-12-23 — A door that is secret from one side no longer sticks out into the room it is secret from, and the room that knows it always shows its door.
-
-## 2026-12-23 — With Discovery on, entering a room beside a hidden door you do not know is a little lighter: the room is no longer built twice.
-
-## 2026-12-23 — With Discovery on, the pavement no longer stops before a hidden door you have not found, also at a house you have never entered.
-
-## 2026-12-23 — Dwarven rooms whose words speak of carved, ancient or worn stone keep the stair that shows it.
-
-## 2026-12-23 — With Discovery on, a house that hides a door shows a plain wall there, with its own timber and an unbroken pavement, until you find the door.
-
-## 2026-12-23 — The plain door of the noble's house and the large door of the banqueting hall show from the rooms that describe them; a crack, an outline and a doorway behind branches stay hidden until found.
-
-## 2026-12-23 — A secret door is shown only from the room whose text describes it; the room on the other side keeps its wall until the door is found.
-
-## 2026-12-23 — Stairs in dwarven halls are carved dwarven stairs with low walls and newel posts.
-
-## 2026-12-23 — A door that is secret from one side only is now drawn for the room that can see it, instead of an empty opening.
-
-## 2026-12-23 — The archway between the Hall of Heroes and the Arched Assembly Hall stays as wide as it was.
-
-## 2026-12-23 — Doors that a room's text plainly names, such as the Games Inn's in Tharbad and the grate of the Dunlending dog cage, are drawn from the start.
-
-## 2026-12-23 — The House of the Mirdain below Ost-in-Edhil stands in white elven walls and columns instead of bare cut rock.
-
-## 2026-12-23 — Dwarven tombs and halls whose words describe polished, carved or painted walls stand in dwarven stonework instead of bare cut rock: the tomb on the Ancient Broken Road, the Hall of Heroes, the crazed dwarves' halls and others.
-
-## 2026-12-23 — Two Bree roofs no longer reach into the Shielded Balcony.
-
-## 2026-12-23 — Fornost's circular temple is a stone building of its own, one room wide; the glade and the stair beside it keep their roof.
-
-## 2026-12-23 — Fornost's circular temple is a stone building of its own beside an open glade.
-
-## 2026-12-23 — The seer's lodging in Bree is a whole house with its gable to Mason Road.
-
-## 2026-12-23 — Fornost's savoury tavern, house of merchants and herb shop are whole houses.
-
-## 2026-12-23 — Seven houses of Tharbad are whole stone houses of two storeys.
-
-## 2026-12-23 — Roofs no longer stand up through the rooms above them in Rivendell, Angmar and the camp stable.
-
-## 2026-12-23 — Secret doors behind plain walls, curtains, boulders or a hearth are no longer drawn openly before they are found.
-
-## 2026-12-23 — Three more secret doors in the Ancient Broken Road ruins and Southern Mirkwood are no longer drawn openly before they are found.
-
-## 2026-12-23 — More secret doors that no room text mentions, such as loose stones, mossy bricks and silo walls, are no longer drawn openly before they are found.
-
-## 2026-12-23 — Three small elven houses in Harlond and Rivendell no longer push their roof into the room beside them.
-
-## 2026-12-23 — Elven roof tiles no longer come up through the floor of the room above beside them.
-
-## 2026-12-23 — Nine secret doors that no room text mentions are no longer drawn openly before they are found, and the kennel gates in Goblin-town are iron as described.
-
-## 2026-12-23 — The three-walled stable at the garden's edge and the burned hut in Angmar keep their old roofs until open sides can be built.
-
-## 2026-12-23 — Ten hidden doors no longer show in the outside walls of their houses.
-
-## 2026-12-23 — The study beside the hall in Rivendell has its own south wall too.
-
-## 2026-12-23 — An overgrown house near Fornost and two Dunlending houses now fill their rooms, with walls that stay put as you enter.
-
-## 2026-12-23 — Seven houses show the doors their rooms describe, Jasper's Tavern among them.
-
-## 2026-12-23 — Trees named in a room's description now have the size, kind and place the words give them: great oaks in the middle of a crossing, fruit trees in front of houses, fallen trunks lying down.

@@ -74,10 +74,26 @@
  "family": "mob",
  "id": "mob:mountain-troll",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Mountain_Troll_Hulk_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "mountain troll",
+    "hill troll"
+   ],
+   "picture": "inventory-1223/mountain-troll-hulk-tripo",
+   "shows": "huge hunched mountain troll with moss on back and shoulders",
+   "source": "tripo-studio/mobs-e-1119/016-mountain-troll",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "mountain troll"

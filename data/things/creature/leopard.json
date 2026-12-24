@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:leopard",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Leopard_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "leopard",
+    "big cat",
+    "cat"
+   ],
+   "picture": "tripo/leopard-p2/model-rendered.webp",
+   "shows": "leopard: tan with black rosettes",
+   "source": "tripo/leopard-p2",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

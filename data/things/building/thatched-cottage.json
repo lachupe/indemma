@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:thatched-cottage",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Cosy_Hut.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "thatched cottage",
+    "cottage",
+    "hut"
+   ],
+   "shows": "a cosy white-plastered cottage under deep thatch with a stone chimney, a wooden door between two shuttered windows (smoke ribbon and shutter smear removed)",
+   "source": "meshy/houses-1123/cosy-hut.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:grave-slabs",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "grave slabs",
+    "tomb panels",
+    "floor slabs",
+    "graves"
+   ],
+   "picture": "inventory-1223/m75-grave-panels",
+   "shows": "four flat carved stone slabs with sun emblems in a row",
+   "source": "meshy/m75-grave-panels",
+   "take_of": "meshy/east-temple-temple-grave-panels",
+   "verdict": "candidate",
+   "why": "later take (meshy-7.5) of meshy/east-temple-temple-grave-panels, whose take is the installed one; this one is not installed"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:hobbit-burrow",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Hobbit_Long_Burrow.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit burrow",
+    "hobbit hole",
+    "smial"
+   ],
+   "shows": "a long low turfed hobbit burrow, a round green door at one end of a white plaster front with three round windows",
+   "source": "meshy/buildings-1123/005-hobbit-long-burrow.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

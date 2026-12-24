@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:beorning",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Beorning_Warrior_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "beorning",
+    "woodman",
+    "woman",
+    "warrior",
+    "bear-fur"
+   ],
+   "picture": "inventory-1223/beorning-warrior-female-meshy",
+   "shows": "black-haired woman in bear fur cloak and brown dress, front and back views",
+   "source": "meshy/woodmen-figures-beorning-warrior-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

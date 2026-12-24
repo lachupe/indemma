@@ -182,7 +182,7 @@ tools/godot_slot.sh --exclusive ./run.sh --headless --import        # waits for 
 
 `GODOT_SLOTS` caps how many commands run at once; memory is a separate budget of min(`GODOT_SLOTS`, MemTotal / `GODOT_SLOT_GB`)
 x `GODOT_SLOT_GB` GB (24 GB on a 30 GB machine with 8). Each command is charged its own measured peak: the largest `peak=` of
-its last five passed runs (the script a Godot ran, else the command's first words, as runs.log's `cmd=`), plus 15 %, kept in
+its last five passed runs (the script a Godot ran, else the command's first words, as runs.log's `cmd=`), plus 5 %, kept in
 `<git common dir>/godot-slots/peaks.json` by `bake/shared/slot_charge.py` (godot_slot.sh notes each passed run). A failed or
 cut run never lowers a charge. One that held more than the charge of the passed runs raises it for the command's next five tries
 (`peaks-failed.json` beside it); a try is a run, or a start given up for memory, so the charge falls again even where it lets

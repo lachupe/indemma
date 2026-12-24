@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:lizard",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Lizard_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "lizard",
+    "reptile"
+   ],
+   "picture": "tripo/lizard-p2/model-rendered.webp",
+   "shows": "grey-brown lizard with long tail",
+   "source": "tripo/lizard-p2",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

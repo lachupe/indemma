@@ -539,7 +539,8 @@
     "bake/side_pieces/side_pieces.py",
     "bake/land/story.py",
     "bake/ways/way_receipts.py",
-    "bake/world_bake.py"
+    "bake/world_bake.py",
+    "tests/hand_edits_hold_smoke.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -5844,7 +5845,7 @@
   },
   {
    "id": "client.inspector",
-   "sees": "what a tool may look at and do in the running game: `#inspect` reads, `#drive` works the client as hands do, typed or beside the text of a connected client (GMCP, Indemma.Do); set and call only with Player scripts on, which nobody switches on while a client is connected; the record of the last ten minutes runs with the developer options or while a client hears it, pass phrase and account name masked (FEAT.720, FEAT.737)",
+   "sees": "what a tool may look at and do in the running game: `#inspect` reads, `#drive` works the client as hands do, typed or beside the text of a connected client (GMCP, Indemma.Do); set and call only with Player scripts on, which nobody switches on while a client is connected; the record of the last ten minutes, MUME's own bytes in it, runs with the developer options or while a client hears it, pass phrase and account name masked (FEAT.720, FEAT.737, FEAT.744)",
    "stage": "game runtime",
    "owner": "src/runtime/app/game_hands.gd:GameHands",
    "record": "",
@@ -6111,6 +6112,26 @@
    ],
    "drawn_check": "tests/protocol_decoder_smoke.gd (a flood through both transports: at most a frame's budget a frame, every known package in order, the queue bounded)",
    "ticket": "FIX.824",
+   "state": "settled"
+  },
+  {
+   "id": "link.origin",
+   "sees": "which of MUME's bytes a package was made from: the cause and the places the core gives with each package while the bytes are kept (indemma-libs mumecore/src/global/MudOrigin.h), never guessed from content or time; the trace of one line puts them together with the reads, the rules and the screen (FEAT.747)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/mume_link.gd:MumeLink",
+   "record": "",
+   "readers": [
+    "src/runtime/app/inspector.gd",
+    "src/runtime/app/line_trace.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/mumecore_godot_smoke.gd",
+    "tests/inspector_smoke.gd"
+   ],
+   "drawn_check": "tests/mumecore_godot_smoke.gd (each Log line's places hold its own words)",
+   "ticket": "FEAT.747",
    "state": "settled"
   },
   {
@@ -11255,13 +11276,13 @@
     "tests/bed_stingers_smoke.gd",
     "tests/test_bed_stingers.py"
    ],
-   "drawn_check": "tests/bed_stingers_smoke.gd (a made catalogue, seeded random source and a stepped clock under the dummy driver: over an hour each row sounds near its rate and never twice within its gap; the call voice stands at the placed point, near to far from the listener, bearings all round; facing north a stinger east of the listener is heard on the right and facing south on the left, in third and in first person; walking out of the cave no stinger starts while its bed fades out and the field with none plays none; ambience off or all muted, none sounds)",
+   "drawn_check": "tests/bed_stingers_smoke.gd (a made catalogue, seeded random source and a stepped clock under the dummy driver: over an hour each row sounds near its rate and never twice within its gap; the call voice stands at the placed point, near to far from the listener, bearings all round; facing north a stinger east of the listener is heard on the right and facing south on the left, in third and in first person; walking out of the cave no stinger starts while its bed fades out and the field with none plays none; ambience off or all muted, none sounds; in the shipped catalogue the owl belongs to woods and hills on dry nights alone)",
    "ticket": "FEAT.553",
    "state": "settled"
   },
   {
    "id": "sound.world_source",
-   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a missile blow also as its flight, halfway between shooter and target where both have a figure, for the same time; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier sounds the spell's group (a named spell's own row first) at the caster and its impact the strike at the target; a spell with no carrier sounds its group where it lands; one that lands on the player has no place and adds a dull thump; another's cast is 6 dB quieter; a spell below level 7 smaller and higher, from 14 lower; release, kill and ended have no sound; no take longer than 1.5 s but the Elbereth cry of dispel evil (a made choir, 2.2 s at most, one every 8 s); silent in an agent's or a test's game run",
+   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a missile blow also as its flight, halfway between shooter and target where both have a figure, for the same time; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, a missile's as the arrow striking in place of the plain hit, begun as much earlier as its flight lasts (the plain hit in a burst catching up), louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; the player's own death with a falling scream only when MUME had named the room the character stands in at the death and the map marks it as a deathtrap (SoundEngine.in_deathtrap), at no other death; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier sounds the spell's group (a named spell's own row first) at the caster and its impact the strike at the target; a spell with no carrier sounds its group where it lands; one that lands on the player has no place and adds a dull thump; another's cast is 6 dB quieter; a spell below level 7 smaller and higher, from 14 lower; release, kill and ended have no sound; no take longer than 1.5 s but the Elbereth cry of dispel evil (a made choir, 2.2 s at most, one every 8 s); silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/fight_sounds.gd:contact_shots",
    "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.*, spell.*, cast.*; data/config/system/reactions.txt (the sound of each event); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice, assets/sounds/spell, assets/sounds/cast (store pack sounds)",
@@ -11271,7 +11292,8 @@
     "src/runtime/audio/notify_sounds.gd",
     "src/runtime/audio/spell_sounds.gd",
     "src/runtime/audio/sound_catalogue.gd",
-    "src/runtime/world/combat_blows.gd"
+    "src/runtime/world/combat_blows.gd",
+    "src/runtime/audio/sound_engine.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -11298,7 +11320,7 @@
     "tests/test_sound_catalogue.py",
     "tests/test_sound_levels.py"
    ],
-   "drawn_check": "tests/fight_sounds_smoke.gd (a fight room under the dummy driver, the real catalogue and files: an orc's hard slash on the player is one swing from the orc that ends before the blow lands and, at the landing, the blade, the heavy layer and the hurt, the blade 1.2 from the ear towards the orc and the hurt with no place; attackers left, right, behind and ahead of the ear each give that side; a miss is the swing alone; parry, block, dodge and shimmer each their sound; a stranger's blow sounds at the one struck, lower and quieter; a burst catching up plays one contact; the caps, the stagger and the tell rule) and tools/sound_replay.gd (a scripted fight in the running game, heard: every fight id plays); tests/spell_shots_smoke.gd (each group and voice has its sound, the murmur ends at the release, a carried spell's strike and the thump on the player, sizes by level)",
+   "drawn_check": "tests/fight_sounds_smoke.gd (a fight room under the dummy driver, the real catalogue and files: an orc's hard slash on the player is one swing from the orc that ends before the blow lands and, at the landing, the blade, the heavy layer and the hurt, the blade 1.2 from the ear towards the orc and the hurt with no place; attackers left, right, behind and ahead of the ear each give that side; a miss is the swing alone; parry, block, dodge and shimmer each their sound; a stranger's blow sounds at the one struck, lower and quieter; a burst catching up plays one contact; a missile's hit is the arrow striking at the one hit, never at a miss, a dodge, a parry, a blade or a blow catching up; the player's death screams only in a confirmed deathtrap; the caps, the stagger and the tell rule) and tools/sound_replay.gd (a scripted fight in the running game, heard: every fight id plays); tests/spell_shots_smoke.gd (each group and voice has its sound, the murmur ends at the release, a carried spell's strike and the thump on the player, sizes by level)",
    "ticket": "FEAT.532",
    "state": "open"
   },
@@ -11391,7 +11413,7 @@
     "tests/test_sound_catalogue.py",
     "tests/test_sound_levels.py"
    ],
-   "drawn_check": "tests/thing_sounds_smoke.gd (made item events, eating and drinking, deals, doors, locks and thunder: each sounds its own, a refused item none, each switch silences its group, a door sounds from its side)",
+   "drawn_check": "tests/thing_sounds_smoke.gd (made item events, eating and drinking, deals, doors, locks and thunder: each sounds its own, a refused item none, each switch silences its group, a door sounds from its side; a gate opens and closes with its own, a portcullis with one for both)",
    "ticket": "FEAT.550",
    "state": "open"
   },
@@ -11496,7 +11518,7 @@
     "tests/mob_voices_smoke.gd",
     "tests/fight_sounds_smoke.gd"
    ],
-   "drawn_check": "tests/mob_voices_smoke.gd (a made race table and made catalogue: the voice of a race, the silent ones, the rests per mob, a voice taking its kind's cry; every race of the shipped table has an attack cry with a file; FightSounds makes the shot and drops others' cries in a busy fight); tests/fight_sounds_smoke.gd (notice, idle and the missile's flight, from the room's own packages)",
+   "drawn_check": "tests/mob_voices_smoke.gd (a made race table and made catalogue: the voice of a race, the silent ones, the rests per mob, a voice taking its kind's cry; every race of the shipped table has an attack cry with a file; troll, wolf and undead notice and idle with their own, cat, badger and animal only notice, bear only idles, boar, rat, bat and bird do neither; FightSounds makes the shot and drops others' cries in a busy fight); tests/fight_sounds_smoke.gd (notice, idle and the missile's flight, from the room's own packages)",
    "ticket": "FEAT.551",
    "state": "open"
   },
@@ -12365,6 +12387,25 @@
    ],
    "drawn_check": "tests/test_land_package.py test_after_the_merge_the_merged_trees_own_tool_runs_every_step",
    "ticket": "FIX.1074",
+   "state": "settled"
+  },
+  {
+   "id": "machine.runs",
+   "sees": "what runs and waits on a machine now, each run once with its slots: the records the slot script and the runners write at request and start, live while the pid has its recorded kernel start time, joined by process parentage",
+   "stage": "machine tools",
+   "owner": "tools/status_run_records.py",
+   "record": "<git common dir>/run-records/PID-START.json",
+   "readers": [
+    "tools/status.py:runs_here",
+    "tools/status_machine.py:card"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_run_records.py"
+   ],
+   "drawn_check": "tests/test_status_run_records.py test_a_run_carries_its_branch_and_session_and_vanishes_when_killed",
+   "ticket": "FEAT.741",
    "state": "settled"
   },
   {
@@ -14006,13 +14047,7 @@
       "src/runtime/rooms/room_attach.gd"
      ],
      "known": [
-      "src/runtime/rooms/room_hedges.gd",
-      "src/runtime/rooms/soil_skirt.gd",
-      "src/runtime/rooms/room_materials.gd",
-      "src/runtime/rooms/stand_clear.gd",
-      "src/runtime/rooms/ground_field.gd",
-      "src/runtime/rooms/room_borders.gd",
-      "src/runtime/world/ground_cover.gd"
+      "src/runtime/rooms/stand_clear.gd"
      ],
      "removed_by": "PERF.36 session 4+ (readers take the ground from the room's sink, not its node: RS instances at 2a)"
     },
@@ -14054,6 +14089,30 @@
    ],
    "drawn_check": "tests/room_tiles_smoke.gd (made-up rooms of land and of water, flat, with relief, let down under a deck and hidden: the producer's ground put, packed and exported by the room tiles steps (tests/room_tiles_sample.py), read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
    "ticket": "PERF.36 session 3",
+   "state": "open"
+  },
+  {
+   "id": "room.floor_facts",
+   "sees": "what a room's floor is told (terrain type, water edges, pool, course, land sides, floor kind, culture floor, wall grime): swimming, footing, borders, hedges, the soil skirt and the floor's look read them from the view, whether or not a floor node is drawn",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_attach.gd:set_floor_fact",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/ground_field.gd",
+    "src/runtime/rooms/room_borders.gd",
+    "src/runtime/rooms/room_hedges.gd",
+    "src/runtime/rooms/soil_skirt.gd",
+    "src/runtime/rooms/room_materials.gd",
+    "src/runtime/rooms/map_terrain.gd",
+    "src/runtime/world/ground_cover.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ground_field_smoke.gd"
+   ],
+   "drawn_check": "tests/ground_field_smoke.gd (undrawn floors: facts, heights and waters against the record and the land)",
+   "ticket": "PERF.214",
    "state": "open"
   },
   {
@@ -14598,6 +14657,55 @@
    ],
    "drawn_check": "tests/io_queue_smoke.gd (path-scoped read_text and settle return immediately without waiting on an unrelated slow IoQueue.run job)",
    "ticket": "PERF.50",
+   "state": "settled"
+  },
+  {
+   "id": "water.waves",
+   "sees": "the ripples of rivers, lakes, shore foam and the water in rooms: their height and slope, and how the current carries them",
+   "stage": "world rendering",
+   "owner": "src/runtime/world/shaders/water_waves.gdshaderinc:carried_waves",
+   "record": "assets/noise/wave_tile.png (built by tools/fbm_tile.py), bound as the material uniform wave_tile by src/runtime/render/water_shaders.gd:bind_surface and bind_reach; the water floor of a room still works its ripples out with water.gdshaderinc:flowing, an input of the world bake",
+   "readers": [
+    "src/runtime/world/shaders/water_reach_body.gdshaderinc",
+    "src/runtime/world/shaders/water_surface_body.gdshaderinc",
+    "src/runtime/render/water_shaders.gd:bind_surface",
+    "src/runtime/render/water_shaders.gd:bind_reach"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(flowing|ripples)\\s*\\(\\s*\\w",
+     "files": [
+      "src/runtime/world/shaders/water_*.gdshader",
+      "src/runtime/world/shaders/water_*.gdshaderinc"
+     ],
+     "allow": [],
+     "known": [],
+     "sample": [
+      "\t\tswell = flowing(p * 0.4, way * 0.4, 0.25, 3.1, TIME);"
+     ],
+     "removed_by": "PERF.194"
+    },
+    {
+     "pattern": "set_shader_parameter\\s*\\(\\s*&?\"wave_tile\"",
+     "paths": [
+      "src/*/*.gd",
+      "src/*/*/*.gd",
+      "src/*/*/*/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/water_shaders.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.194"
+    }
+   ],
+   "guards": [
+    "tests/test_wave_tile.py",
+    "tests/water_shore_smoke.gd"
+   ],
+   "drawn_check": "tests/water_shore_smoke.gd (a water surface and a water reach hold the wave tile through every swap of the shader variant)",
+   "ticket": "PERF.194",
    "state": "settled"
   },
   {
@@ -15285,6 +15393,67 @@
    "state": "settled"
   },
   {
+   "id": "world.floor_shader",
+   "sees": "which shader draws a floor: dry ground, water, or the bottom of the sea",
+   "stage": "runtime: ground",
+   "owner": "src/runtime/rooms/room_attach.gd:floor_shader",
+   "record": "terrain_type in the floor's parameters: 0 to 3 terrain_land, 4 to 6 terrain_water, 7 terrain_bottom",
+   "readers": [
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/world/local_space_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bMapTerrain\\.GROUND_SHADER\\b|(pre)?load\\(\"res://src/runtime/world/shaders/terrain(_land|_water|_bottom)?\\.gdshader\"\\)",
+     "sample": [
+      "\tmaterial.shader = MapTerrain.GROUND_SHADER",
+      "const FLOOR: Shader = preload(\"res://src/runtime/world/shaders/terrain_water.gdshader\")"
+     ],
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/rooms/room_attach.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.18 (one owner picks a floor's shader)"
+    }
+   ],
+   "guards": [
+    "tests/room_materials_smoke.gd",
+    "tests/test_terrain_variants.py"
+   ],
+   "drawn_check": "tests/room_materials_smoke.gd (check_floor_shaders: the material's shader for each terrain_type)",
+   "ticket": "PERF.18",
+   "state": "settled"
+  },
+  {
+   "id": "ground.rock_floor",
+   "sees": "how a rock floor looks (terrain_type 2, floor_kind 7): its plates and seams, broad tone, strata, grit and the slope of its relief, read from the prepared noise tile",
+   "stage": "runtime: ground",
+   "owner": "src/runtime/world/shaders/terrain_body.gdshaderinc:rock_floor",
+   "record": "assets/noise/fbm_tile.png (built by tools/fbm_tile.py from the shared cell_hash), bound as the material uniform fbm_tile by src/runtime/rooms/room_attach.gd:ground_material, the one maker of floor materials, for each of the three floor shaders; tests/test_fbm_tile.py forbids any other script naming a floor shader to a maker, and a floor shader held in a variable before it reaches a maker stays a review item",
+   "readers": [
+    "src/runtime/world/shaders/terrain_land.gdshader",
+    "src/runtime/world/shaders/terrain_water.gdshader",
+    "src/runtime/world/shaders/terrain_bottom.gdshader",
+    "src/runtime/rooms/room_attach.gd:ground_material",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/world/local_space_root.gd:ground_piece"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/rock_floor_detail_smoke.gd",
+    "tests/room_materials_smoke.gd",
+    "tests/test_fbm_tile.py"
+   ],
+   "drawn_check": "tests/rock_floor_detail_smoke.gd (the rock floor shows crisp local detail and tonal relief with ground_fine off, and differs from the same floor with a white tile)",
+   "ticket": "PERF.181",
+   "state": "settled"
+  },
+  {
    "id": "camera.atlas_amount",
    "sees": "how far the distant terrain palette blends in for the visible world frame at the effective zoom",
    "stage": "runtime: camera",
@@ -15741,6 +15910,24 @@
    ],
    "drawn_check": "tests/test_status_workers.py exercises the owning result",
    "ticket": "FEAT.620",
+   "state": "settled"
+  },
+  {
+   "id": "status.work_state",
+   "sees": "what tickets are in work, grouped by track and topic, with their state, since time and session or worker detail",
+   "stage": "status board",
+   "owner": "tools/status_overview.py:ticket_work",
+   "record": "",
+   "readers": [
+    "tools/status_page.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_page.py"
+   ],
+   "drawn_check": "tests/test_status_page.py test_the_overview_lists_work_by_track_and_topic_once_with_state_since_and_detail",
+   "ticket": "FEAT.742",
    "state": "settled"
   },
   {

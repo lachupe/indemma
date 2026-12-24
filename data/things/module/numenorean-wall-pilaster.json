@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-005-numenorean-wall-pilaster",
+   "judged_by": "render",
    "md5": "629ed1881e60bd190c38729c391c3a8d",
+   "names": [
+    "stone wall",
+    "wall with pilaster",
+    "wall"
+   ],
+   "shows": "pale grey Numenorean block wall with a flat half pillar in its middle, moss in the joints",
+   "source": "meshy/ks2-005-numenorean-wall-pilaster",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

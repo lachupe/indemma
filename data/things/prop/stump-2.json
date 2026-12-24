@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:stump-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "stump",
+    "fallen trunk",
+    "broken tree"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-rooted-remnant",
+   "shows": "splintered mossy stump with a fallen trunk",
+   "source": "meshy/shortlist-2026-10-07/rooted-remnant",
+   "verdict": "candidate",
+   "why": "raw download"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

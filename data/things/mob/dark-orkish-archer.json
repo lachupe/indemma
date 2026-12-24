@@ -82,7 +82,23 @@
  "family": "mob",
  "id": "mob:dark-orkish-archer",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Dark_Ork_Archer_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "orc",
+    "orc archer",
+    "archer"
+   ],
+   "picture": "things/mob/dark-orkish-archer-model",
+   "shows": "orc archer in dark leather and mail, helmet, quiver on the back",
+   "source": "tripo-studio/orcs-trolls-1/dark-orkish-archer",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "orcs-trolls-1",
@@ -93,7 +109,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dark orkish archer"

@@ -1097,6 +1097,10 @@ static func warm_drawn() -> Array[Dictionary]:
 			leaf.material_override = material
 			leaves.add_child(leaf)
 	drawn.append({"piece": leaves})
+	var plain := Node3D.new()
+	var boxes: Array[AABB] = [AABB(Vector3.ZERO, Vector3.ONE)]
+	add_course(plain, "Plain", boxes, MaterialLibrary.standard(Color("211e1a"), 0.9))
+	drawn.append({"piece": plain})
 	var portal := PortalIcon.new()
 	for space_id: String in _outer_spaces():
 		build_portal(portal, space_id)

@@ -49,7 +49,15 @@
    "file": "model.glb",
    "installed": null,
    "job": "elven-cottage",
+   "judged_by": "render",
    "md5": "3836b9f1d7a492890eaf0b753a57d555",
+   "names": [
+    "elven cottage",
+    "cottage",
+    "house"
+   ],
+   "shows": "pale stone elven cottage with sweeping blue-grey roofs, pointed gables and ivy",
+   "source": "meshy/elven-cottage",
    "verdict": "replaced",
    "when": "2026-11-30",
    "why": "clean on every side, 2763 triangles (building 6k goal), no plate to drop; stood 12 m long because its generated door is small (1.24 m door at that size). The kept elven-house (smeared back) and elven-dwelling-latest (a 0.5 m door at house size) were not taken. Replaced 2026-11-30 (FIX.734): smeared and melted from the old 3,000-triangle remesh."
@@ -59,15 +67,15 @@
    "bytes": 6614000,
    "file": "model.glb",
    "installed": {
-    "asset": "assets/props/meshy-houses/Elven_Cottage.glb",
-    "pack": "props",
     "also": [
      {
       "asset": "assets/town/meshy-elven/Elven_Cottage.glb",
       "pack": "town",
       "why": "the whole model, its door shut (tools/house_models.py's stood file, no leaf cut): an elven street's row house (bake/side_houses.py PICKS elven; 110560 Cobblestone Street S, the user's no-model room)"
      }
-    ]
+    ],
+    "asset": "assets/props/meshy-houses/Elven_Cottage.glb",
+    "pack": "props"
    },
    "job": "elven-cottage-t25-30k",
    "md5": "eb657f70eac42051373291574ca1a774",
