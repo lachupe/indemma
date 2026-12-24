@@ -6,6 +6,10 @@ const PICTURES: String = "/" + WallKits.FOLDER
 const PICTURE_END: String = "_Image_0."
 const KINDS: Array[String] = ["stone", "dressed", "field"]
 const ASKED: StringName = &"wall_surface"
+const PACKED: Dictionary[String, String] = {"scan_albedo_height": "albedo", "scan_normal_rough": "normals"}
+const MAP: String = "surface_map"
+
+static var _mapped: Array[ShaderMaterial] = []
 
 static func table() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.fixed(TABLE))
@@ -29,24 +33,36 @@ static func dressed(material: ShaderMaterial) -> ShaderMaterial:
 	if name.is_empty():
 		return material
 	material.set_meta(ASKED, name)
+	_mapped.append(material)
+	if GraphicsSettings.live_ground_fine():
+		_ask(material)
+	return material
+
+static func follow_ground_fine() -> void:
+	var on: bool = GraphicsSettings.live_ground_fine()
+	for material: ShaderMaterial in _mapped:
+		if on and material.shader == Palette.SHADER:
+			_ask(material)
+		elif not on and material.shader == Palette.SCAN_SHADER:
+			Palette.lift_scan(material, PACKED.keys() + [MAP])
+
+static func _ask(material: ShaderMaterial) -> void:
+	var name: String = material.get_meta(ASKED)
 	var pack: Dictionary = TypedRead.dict(table(), "pack")
 	var folder: String = "res://%s/" % TypedRead.text(pack, "folder")
-	var pictures: Dictionary[String, String] = {
-		"scan_albedo_height": folder + TypedRead.text(pack, "albedo"),
-		"scan_normal_rough": folder + TypedRead.text(pack, "normals"),
-		"surface_map": folder + name + ".webp",
-	}
+	var pictures: Dictionary[String, String] = {MAP: folder + name + ".webp"}
+	for field: String in PACKED:
+		pictures[field] = folder + TypedRead.text(pack, PACKED[field])
 	var values: Dictionary[String, Variant] = numbers(name)
 	var whole: int = values.size() + pictures.size()
 	for field: String in pictures:
 		KitLoad.late(pictures[field], _arrived.bind(material, values, field, whole))
-	return material
 
 static func _arrived(picture: Resource, material: ShaderMaterial, values: Dictionary[String, Variant], field: String, whole: int) -> void:
 	if picture == null:
 		return
 	values[field] = picture
-	if values.size() == whole:
+	if values.size() == whole and GraphicsSettings.live_ground_fine():
 		Palette.lay_scan(material, values)
 
 static func numbers(name: String) -> Dictionary[String, Variant]:

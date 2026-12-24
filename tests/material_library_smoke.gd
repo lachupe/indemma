@@ -288,11 +288,39 @@ func check_wall_surfaces() -> void:
 		var faded: ShaderMaterial = Palette.faded(laid)
 		check(faded.shader == Palette.FADE_SHADER and faded.get_shader_parameter("source_texture") == source.albedo_texture, "%s fades to its picture" % model)
 
+	check_fine_ground_off()
+
 	var plain: ShaderMaterial = Palette.shade(null, Color(0.31, 0.32, 0.33), 1.0)
 	var early: ShaderMaterial = Palette.cut(plain, 2.0)
 	Palette.lay_scan(plain, {"scan_layers": Vector3(1.0, 2.0, 0.0)})
 	check(early.shader == Palette.SCAN_CUT_SHADER and early.get_shader_parameter("scan_layers") == Vector3(1.0, 2.0, 0.0),
 		"a wall cut before its scan was read takes the scan when it comes")
+
+func check_fine_ground_off() -> void:
+	var path: String = WallKits.kit_path(models_with_scans()[0])
+	if not ResourceLoader.exists(path):
+		return
+	var setting: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.GROUND_FINE_KEY]
+	var was: Variant = ProjectSettings.get_setting(setting) if ProjectSettings.has_setting(setting) else null
+	var mesh: Mesh = CaveKit.loaded("wall_surfaces/fine", path)
+	ProjectSettings.set_setting(setting, false)
+	var laid: ShaderMaterial = WallSurfaces.dressed(Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(0.41, 0.42, 0.43), 1.0))
+	var cut: ShaderMaterial = Palette.cut(laid, 3.0)
+	check(_without_scan(laid, cut), "with fine ground off a wall is drawn as before and reads no scan")
+	ProjectSettings.set_setting(setting, true)
+	WallSurfaces.follow_ground_fine()
+	check(laid.shader == Palette.SCAN_SHADER and cut.shader == Palette.SCAN_CUT_SHADER and laid.get_shader_parameter("surface_map") is Texture2D,
+		"fine ground switched on lays the scan, on the cut wall too")
+	ProjectSettings.set_setting(setting, false)
+	WallSurfaces.follow_ground_fine()
+	check(_without_scan(laid, cut), "fine ground switched off takes the scan away again")
+	ProjectSettings.set_setting(setting, was)
+	WallSurfaces.follow_ground_fine()
+
+func _without_scan(laid: ShaderMaterial, cut: ShaderMaterial) -> bool:
+	return laid.shader == Palette.SHADER and cut.shader == Palette.CUT_SHADER and laid.get_shader_parameter("surface_map") == null \
+		and laid.get_shader_parameter("scan_albedo_height") == null and cut.get_shader_parameter("surface_map") == null \
+		and float(laid.get_shader_parameter("relief")) == Palette.WALL_RELIEF
 
 func models_with_scans() -> PackedStringArray:
 	var found := PackedStringArray()

@@ -189,10 +189,24 @@ static func with_relief(material: ShaderMaterial) -> ShaderMaterial:
 
 static func lay_scan(material: ShaderMaterial, values: Dictionary[String, Variant]) -> void:
 	_scan(material, SCAN_SHADER, values)
+	for twin_cut: ShaderMaterial in _cuts_of(material):
+		_scan(twin_cut, SCAN_CUT_SHADER, values)
+
+static func lift_scan(material: ShaderMaterial, pictures: Array) -> void:
+	var none: Dictionary[String, Variant] = {}
+	for name: String in pictures:
+		none[name] = null
+	_scan(material, SHADER, none)
+	for twin_cut: ShaderMaterial in _cuts_of(material):
+		_scan(twin_cut, CUT_SHADER, none)
+
+static func _cuts_of(material: ShaderMaterial) -> Array[ShaderMaterial]:
+	var found: Array[ShaderMaterial] = []
 	var cuts_of: String = "cut|%d|" % material.get_instance_id()
 	for key: String in _faded:
 		if key.begins_with(cuts_of):
-			_scan(_faded[key], SCAN_CUT_SHADER, values)
+			found.append(_faded[key])
+	return found
 
 static func _scan(material: ShaderMaterial, shader: Shader, values: Dictionary[String, Variant]) -> void:
 	material.shader = shader

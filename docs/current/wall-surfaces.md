@@ -32,7 +32,9 @@ grey, multiplies them. Normal, roughness and occlusion come from the scan and th
 | Before, Fine ground on | 1, and up to 14 more within 10 units, 8 to 26 |
 | Before, Fine ground off | 1 |
 | Scanned, Fine ground on | 4, and 3 more within 16 units |
-| Scanned, Fine ground off (Minimum and Laptop presets) | 4 |
+| Fine ground off now (Minimum and Laptop presets) | 1: the scan is neither drawn nor loaded |
+
+`WallSurfaces.follow_ground_fine()` changes the walls when the setting changes.
 
 Draw calls are the same: one material for a mesh, look and shade, as before. Video memory: 8 MB for the three layers once, 1.4 MB for each map in use.
 A see-through wall (`Palette.faded()`) shows the kit's picture without the scan; a cut wall (`Palette.cut()`) keeps it.
