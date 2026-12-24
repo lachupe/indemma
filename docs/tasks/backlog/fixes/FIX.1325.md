@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "Bug fix tickets"
 verification: {"scenario": "5110 has an arm east that a figure stands on"}
 topic_plan: "self"
 fast_check: "deck_one_owner_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "in-progress"
-branch: "fix/1183-1325-client-1223"
-worktree: "mume3d-bf-tasks"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-tasks", "branch": "fix/1183-1325-client-1223", "started": "2026-12-23T20:03:04Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Opus worker of the Bugfixing session", "worker FIX.1325"]
 review: {"reviewer": "fresh reviewer of the ramp's speed", "model": "opus", "day": "2026-12-24", "sha": "35e54070dd21", "verdict": "land", "check": ["under_bridge_smoke", "bridge_arch_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1325-c.md; rooms finished at once are a ticket of their own, FIX.1636", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "Opus worker of the Bugfixing session", "worker FIX.1325"]
+stage: "handed-over"
+branch: "fix/1325-ramp-of-the-bridge-1224@35e54070dd219936faec95a29aa8cdb2dbda1242"
+worktree: "mume3d-bf-tasks"
+stage_note: "Landing gate green 2026-12-24 on the rented machine, reviewed, look accepted by the user, no bake needed."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-tasks", "branch": "fix/1325-ramp-of-the-bridge-1224@35e54070dd219936faec95a29aa8cdb2dbda1242", "started": "2026-12-24T10:57:21Z"}
 ---
 
 # FIX.1325 — Bridge deck 5110 (arched model) has no arm to its exit east: DrawnGround.deck_lift only knows the position along the span
