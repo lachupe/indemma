@@ -44,3 +44,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+Same place, from FIX.1636's second review: a deck planned while its bridge model is still a loading stand-in is kept for that mesh; when the real model takes its place the props stage carves again on the main thread (review-1636.md, point b). Narrow, since PropsAhead loads bridge models during Loading.
