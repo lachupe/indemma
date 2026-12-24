@@ -22,7 +22,6 @@ const BOX_REBATE: float = 0.06
 const WALL_LEAVES: Array[String] = ["slab", "furniture", "cloth", "inlay", "rockdoor"]
 ## The leaves WayObject draws itself (a field's and a palisade's gate): no look here.
 const OWN_LEAVES: Array[String] = ["field_gate", "palisade_gate"]
-## How deep a plug boulder stands where no cave shell carves its arch (hang_clump_leaf()).
 const PLUG_DEPTH: float = 0.8
 const PLANNED_WALL_HALF: float = 0.5
 const HUNG_BY_THE_JAMB: Array[String] = ["plank", "kit", "timber_gate", "iron_gate", "portcullis"]
@@ -80,19 +79,20 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 			if not NatureKit.available():
 				return false
 			WayGrowthLook.hang_branch_leaves(view, holder, turn, side, size.y / WayGrowthLook.BRANCH_HEIGHT, size.x)
-		"plug":
-			# A vast place's boulder door: the cave shell's rubble in the arch its rock carves, else a boulder of the banks filling the gap.
-			var shell: TileStore = TileStore.of(catalogue) if catalogue != null else null
+		"plug", "boulder", "heap":
 			if not NatureKit.available():
 				return false
-			if shell != null and not shell.door_leaf(view.id, Grid.SIDES[side]).is_empty():
-				return WayRubbleLook.hang(view, holder, turn, side, shell.door_clear(view.id, Grid.SIDES[side]),
-					Color.html(shell.rock_of[view.id]), CaveSecretFaces.face_of(view, side, catalogue))
-			WayLid.hang_clump_leaf(view, holder, turn, "rock", size.x, size.y, PLUG_DEPTH, PLUG_DEPTH * 0.9, side)
-		"boulder", "heap":
-			if not NatureKit.available():
-				return false
-			hang_boulder_leaf(view, holder, turn, side, size, kind == "heap")
+			var shell: TileStore = TileStore.of(catalogue)
+			var arch: Vector3 = Vector3.ZERO
+			if not shell.door_leaf(view.id, Grid.SIDES[side]).is_empty():
+				arch = shell.door_clear(view.id, Grid.SIDES[side])
+			if arch.x > 0.0:
+				return WayRubbleLook.hang(view, holder, turn, side, arch, Color.html(shell.rock_of[view.id]),
+					CaveSecretFaces.face_of(view, side, catalogue))
+			if kind == "plug":
+				WayLid.hang_clump_leaf(view, holder, turn, "rock", size.x, size.y, PLUG_DEPTH, PLUG_DEPTH * 0.9, side)
+			else:
+				hang_boulder_leaf(view, holder, turn, side, size, kind == "heap")
 		"burrow":
 			if not NatureKit.available():
 				return false

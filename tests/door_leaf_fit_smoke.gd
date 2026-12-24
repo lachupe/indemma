@@ -308,6 +308,34 @@ func check_rolled_clear() -> void:
 		root.remove_child(view)
 		view.free()
 
+func check_shell_arch_filled() -> void:
+	if not NatureKit.available() or WayRubbleLook.model() == null:
+		print("Door leaf fit smoke: no rock kit here, the shell's arch is not checked")
+		return
+	var arch := Vector3(1.4, 5.0, 1.1)
+	var map := MapCatalogue.new()
+	var shell := TileStore.new()
+	shell.doors["90:west"] = {"leaf": "plug", "clear": [arch.x, arch.y, arch.z]}
+	shell.rock_of["90"] = "6a6058"
+	map.set_meta(&"cave_shells", shell)
+	var view := MapRoomView.new()
+	view.id = "90"
+	root.add_child(view)
+	for look: String in ["boulder", "heap", "plug"]:
+		var holder := Node3D.new()
+		view.add_child(holder)
+		check(WayLooks.build(view, holder, Transform3D.IDENTITY, Grid.SIDES.find("west"), {"kind": look}, look, "rock",
+				Vector2(2.7, 3.4), "", false, map), "%s in a shell's arch: a leaf hangs" % look)
+		var leaf: MeshInstance3D = leaf_in(holder)
+		if leaf != null:
+			var box: AABB = holder.global_transform.affine_inverse() * leaf.global_transform * leaf.mesh.get_aabb()
+			check(box.position.x <= -arch.x and box.end.x >= arch.x and box.position.y <= 0.0 and box.end.y >= arch.y,
+					"%s in a shell's arch: the leaf covers the whole arch (%s)" % [look, box])
+		view.remove_child(holder)
+		holder.free()
+	root.remove_child(view)
+	view.free()
+
 func check_field_wall_gate() -> void:
 	var row: Dictionary = make_field_wall_row()
 	var open_a: Dictionary = WayObject.opening_of(row, "a")
@@ -365,6 +393,7 @@ func run() -> void:
 	check_knob_leaves()
 	check_boulder_fits()
 	check_rolled_clear()
+	check_shell_arch_filled()
 	check_field_wall_gate()
 	print("Door leaf fit smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
