@@ -50,14 +50,25 @@ def triangles(surfaces: list[dict]) -> int:
     return sum(len(each["triangles"]) for each in surfaces)
 
 
-def open_edges(surfaces: list[dict]) -> int:
+def within(surfaces: list[dict], low: float, high: float) -> list[dict]:
+    """The triangles of one level: those whose least alpha lies over `low` and up to `high`."""
+    levels = [each["tones"][each["triangles"]][:, :, 3].min(axis=1) for each in surfaces]
+    return [{**each, "triangles": each["triangles"][(level > low) & (level <= high)]} for each, level in zip(surfaces, levels, strict=True)]
+
+
+def edges_left(surfaces: list[dict]) -> list[tuple[np.ndarray, np.ndarray]]:
+    """The two ends of every edge that no neighbour closes."""
     count: collections.Counter = collections.Counter()
     for each in surfaces:
         spots = [tuple(spot) for spot in np.round(each["vertices"] / WELD).astype(int)]
         for a, b, c in each["triangles"]:
             for start, end in ((a, b), (b, c), (c, a)):
                 count[spots[start], spots[end]] += 1
-    return sum(abs(n - count[end, start]) for (start, end), n in count.items())
+    return [(np.array(start) * WELD, np.array(end) * WELD) for (start, end), n in count.items() for _ in range(abs(n - count.get((end, start), 0)))]
+
+
+def open_edges(surfaces: list[dict]) -> int:
+    return len(edges_left(surfaces))
 
 
 def turned_away(surfaces: list[dict]) -> int:

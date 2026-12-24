@@ -1,11 +1,13 @@
 import json
 import re
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 
 from bake.edges import plots
-from tools.house_lab import log_houses, log_parts, plot_houses
+from tools.house_lab import log_houses, log_parts, part_mesh, plot_houses
 
 DESIGNS = list(log_houses.table()["houses"])
 
@@ -68,11 +70,21 @@ class LogHouses(unittest.TestCase):
             near, middle, far = len(marks), int((marks > 0.5).sum()), int((marks > 0.9).sum())
             self.assertTrue(near > 2 * middle > 2 * far > 0, (name, near, middle, far))
 
+    def test_the_installed_parts_are_those_the_code_models(self):
+        for name, part in log_parts.parts().items():
+            with tempfile.TemporaryDirectory() as folder:
+                fresh = Path(folder) / "part.glb"
+                fresh.write_bytes(part.glb())
+                for now, held in zip(part_mesh.read(fresh), part_mesh.read(log_parts.FOLDER / f"{name}.glb"), strict=True):
+                    self.assertTrue(np.array_equal(now["triangles"], held["triangles"]), name)
+                    for value in ("vertices", "normals", "coords", "tones"):
+                        self.assertTrue(np.allclose(now[value], held[value], atol=0.005), (name, value))
+
     def test_a_whole_roof_covers_its_plan_at_every_level_and_turns_no_face_away(self):
-        for name, roof in log_parts.roofs().items():
-            made = log_parts.Thatch(f"thatch-{name}", roof).build()
-            rows, faces = np.array([row[:10] for row in made.rows]), np.array(made.faces)
-            corners, normals, marks = rows[faces][:, :, :3], rows[faces][:, :, 3:6], rows[faces][:, :, 9].min(axis=1)
+        for name in log_parts.roofs():
+            made, = part_mesh.read(log_parts.FOLDER / f"thatch-{name}.glb")
+            corners, normals, marks = (made[value][made["triangles"]] for value in ("vertices", "normals", "tones"))
+            marks = marks[:, :, 3].min(axis=1)
             flat = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
             self.assertFalse((np.einsum("ij,ij->i", flat, normals.sum(axis=1)) < -1e-9).any(), name)
             low, high = corners[:, :, ::2].reshape(-1, 2).min(axis=0) + 0.35, corners[:, :, ::2].reshape(-1, 2).max(axis=0) - 0.35

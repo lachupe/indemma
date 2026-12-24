@@ -146,6 +146,7 @@ func run() -> void:
 		view.queue_free()
 
 	await lamp_checks(lighting, catalogue, overlay, shops)
+	night_light_checks(lighting, catalogue, overlay)
 	steady_checks(lighting, catalogue, overlay)
 	await mouth_checks(lighting, catalogue, overlay)
 	enclosure_checks()
@@ -261,6 +262,24 @@ func lamp_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOve
 		steady = steady and lighting.lantern.visible and absf(lighting.environment.ambient_light_energy - ambient) < 0.001 \
 			and absf(lighting.lantern.light_energy - lantern) < 0.001
 	check(steady, "A step between two rooms under rock leaves the light as it was")
+
+func night_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	lighting.enter(catalogue, overlay, "1", true)
+	lighting.carry(Vector3.ZERO)
+	var lamps: Array[OmniLight3D] = [OmniLight3D.new(), OmniLight3D.new()]
+	for lamp: OmniLight3D in lamps:
+		RoomLamps.mark(lamp, RoomLamps.settings(BakedRooms.OPEN, {"kind": "lamp", "night": lamp == lamps[0]}, {}, MapRoomView.LAMP_HEIGHT, MapRoomView.LAMP_RANGE))
+		lamp.add_to_group(RenderLayers.LAMP_GROUP)
+		root.add_child(lamp)
+	lighting._mume_daylight = 1.0
+	lighting.apply_lamps(1.0)
+	check(not lamps[0].visible and is_zero_approx(lamps[0].light_energy) and lamps[1].visible, "A night light is dark by day, where another lamp burns")
+	lighting._mume_daylight = 0.0
+	lighting.apply_lamps(1.0)
+	check(lamps[0].visible and is_equal_approx(lamps[0].light_energy, lamps[1].light_energy), "and at night it burns as any other")
+	lighting.snap(BakedRooms.OPEN)
+	lamps[0].free()
+	lamps[1].free()
 
 func steady_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	lighting.frame(20.0)

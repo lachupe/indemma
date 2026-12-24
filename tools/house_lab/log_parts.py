@@ -23,6 +23,7 @@ FOLDER = ROOT / "assets" / "house_parts" / "vale_village"
 FINE, MIDDLE, CORE = 0.0, 0.7, 1.0
 LOG_LONG, LOG_WIDE = 4.0, 0.56
 COURSE, STRAW_LIFT, TIE = 1.12, 0.12, 0.05
+LEAST_THICK = 0.02
 STRAW = ((1.0, 0.93, 0.76), (0.97, 0.89, 0.7), (0.93, 0.85, 0.68), (0.96, 0.87, 0.66))
 MOSS = (0.66, 0.74, 0.46)
 
@@ -172,53 +173,95 @@ class Thatch:
         vs = self.marks(*roof.cross, (0.0, 0.0), 0.95)
         tints = {}
         drift = {(i, j): rng.uniform(-1.0, 1.0) for i in range(len(us)) for j in range(len(vs))}
-        held, drifts = {}, {}
+        held, drifts, spots = {}, {}, {}
+        flows = {(i, j): self.flow(*self.world((a[0] + b[0]) / 2, (c[0] + d[0]) / 2)) for i, (a, b) in enumerate(pairwise(us)) for j, (c, d) in enumerate(pairwise(vs))}
+        meet = {(i, j): {flows[at] for at in ((i, j), (i - 1, j), (i, j - 1), (i - 1, j - 1)) if at in flows} for i in range(len(us)) for j in range(len(vs))}
+        on_rim = lambda i, j: i in (0, len(us) - 1) or j in (0, len(vs) - 1)
+        course = lambda i, j, plane: (plane, round(roof.ways(us[i][0], vs[j][0])[plane] / self.step), i if plane < 2 else j)
+        still = {course(i + (by if plane > 1 else 0), j + (by if plane < 2 else 0), plane) for (i, j), planes in meet.items() if len(planes) > 1 for plane in planes for by in (-1, 0, 1)
+                 if 0 <= i + (by if plane > 1 else 0) < len(us) and 0 <= j + (by if plane < 2 else 0) < len(vs)}
+
+        def lift_of(i, j, plane):
+            lines = (vs[j] if plane < 2 else us[i])[1]
+            return 0.0 if lines == 0.0 and not on_rim(i, j) else STRAW_LIFT if lines == 1.0 else self.proud(roof.ways(us[i][0], vs[j][0])[plane])
+
+        def spot_of(i, j, plane, rag):
+            """Where the straw lies at a corner of the grid: one spot for every slope that meets there, so the coat has no slit."""
+            seam = on_rim(i, j) or len(meet[i, j]) > 1
+            key = (i, j) if seam else (i, j, plane)
+            if key not in spots:
+                (u, pu), (v, pv) = us[i], vs[j]
+                lift = STRAW_LIFT if on_rim(i, j) else max(lift_of(i, j, each) for each in meet[i, j]) if seam else lift_of(i, j, plane)
+                x, z = self.world(*self.back(u, v, plane, rag if not seam and (pv if plane < 2 else pu) in (0.0, 1.0) else 0.0))
+                spots[key] = np.array((x, roof.at(x, z) + lift + 0.02 * drift[i, j] * (not on_rim(i, j)), z))
+            return spots[key]
 
         def corner(i, j, plane):
             if (i, j, plane) in held:
                 return held[i, j, plane]
             (u, pu), (v, pv) = us[i], vs[j]
-            rim = i in (0, len(us) - 1) or j in (0, len(vs) - 1)
             up = roof.ways(u, v)[plane]
-            along = i if plane < 2 else j
             hip = sorted(roof.ways(u, v))
-            rag = 0.0 if rim or hip[1] - hip[0] < 0.3 else drifts.setdefault((plane, round(up / self.step), along), rng.uniform(-1.0, 1.0)) * (0.075 + 0.05 * roof.wear)
+            line = course(i, j, plane)
+            rag = 0.0 if on_rim(i, j) or line in still or hip[1] - hip[0] < 0.3 else drifts.setdefault(line, rng.uniform(-1.0, 1.0)) * (0.075 + 0.05 * roof.wear)
             lines = pv if plane < 2 else pu
-            low = lines == 0.0 and not rim
-            u2, v2 = self.back(u, v, plane, rag if lines in (0.0, 1.0) else 0.0)
-            x, z = self.world(u2, v2)
-            lift = 0.0 if low else (STRAW_LIFT if lines == 1.0 else self.proud(up))
+            low = lines == 0.0 and not on_rim(i, j)
+            at = spot_of(i, j, plane, rag)
             lay = int(up / self.step + 0.01 - (0.5 if low else 0.0))
             tint = tints.setdefault((plane, lay, i // 2 if plane < 2 else j // 2), list(np.array(MOSS if rng.random() < 0.05 * roof.wear else rng.choice(STRAW)) * rng.uniform(0.9 - 0.08 * roof.wear, 1.0)))
             shade = 0.56 if low else 1.0 if lines == 1.0 else 0.93
-            at = np.array((x, roof.at(x, z) + lift + 0.02 * drift[i, j] * (not rim), z))
             across = u if plane < 2 else v
-            held[i, j, plane] = made.vertex(at, self.normal(x, z), [c * shade for c in tint], FINE, (up * self.slope + 0.7 * lay + plane, across))
+            held[i, j, plane] = made.vertex(at, self.normal(at[0], at[2]), [c * shade for c in tint], FINE, (up * self.slope + 0.7 * lay + plane, across))
             return held[i, j, plane]
 
-        for i in range(len(us) - 1):
-            for j in range(len(vs) - 1):
-                plane = self.flow(*self.world((us[i][0] + us[i + 1][0]) / 2, (vs[j][0] + vs[j + 1][0]) / 2))
-                made.face([corner(i, j, plane), corner(i + 1, j, plane), corner(i + 1, j + 1, plane), corner(i, j + 1, plane)], (0.0, 1.0, 0.0))
-        self.rim([u for u, _ in us], [v for v, _ in vs], FINE, STRAW_LIFT, True)
+        for (i, j), plane in flows.items():
+            made.face([corner(i, j, plane), corner(i + 1, j, plane), corner(i + 1, j + 1, plane), corner(i, j + 1, plane)], (0.0, 1.0, 0.0))
+        rag, foot = {}, {}
+        for i, j in self.outline(len(us), len(vs)):
+            x, z = self.world(us[i][0], vs[j][0])
+            rag[i, j] = rng.uniform(-0.07, 0.07)
+            foot[i, j] = np.array((*self.world(us[i][0] + self.inward(i, len(us)), vs[j][0] + self.inward(j, len(vs))), roof.at(x, z) - THICK + rag[i, j]))[[0, 2, 1]]
+        self.rim([u for u, _ in us], [v for v, _ in vs], spots, foot, FINE)
 
-    def plain(self, count: int, level: float, sunk: float, under: bool) -> None:
+    @staticmethod
+    def outline(wide: int, high: int) -> list[tuple[int, int]]:
+        """The corners of a grid's edge, once each, in turn all round."""
+        return [(i, 0) for i in range(wide)] + [(wide - 1, j) for j in range(1, high)] + [(i, high - 1) for i in range(wide - 2, -1, -1)] + [(0, j) for j in range(high - 2, 0, -1)]
+
+    @staticmethod
+    def inward(at: int, count: int, by: float = 0.2) -> float:
+        return by if at == 0 else -by if at == count - 1 else 0.0
+
+    def plain(self, count: int, level: float, sunk: float, inset: float) -> None:
+        """A coarse body of the whole thatch, closed all round: its sheet, its under side and the cut edge between them, `inset` inside the straw."""
         roof, made = self.roof, self.made
+        us, vs, high = self.sheets[level] = self.laid(count, level, sunk, inset)
+        over, foot = {}, {}
+        for (i, j), y in high.items():
+            x, z = self.world(us[i], vs[j])
+            over[i, j] = np.array((x, y, z))
+            foot[i, j] = np.array((*self.world(us[i] + self.inward(i, len(us)), vs[j] + self.inward(j, len(vs))), roof.at(x, z) - THICK + inset))[[0, 2, 1]]
+        for up, spots in ((1.0, over), (-1.0, foot)):
+            for i in range(len(us) - 1):
+                for j in range(len(vs) - 1):
+                    points = [spots[at] for at in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
+                    plane = self.flow(*(sum(points) / 4)[[0, 2]])
+                    tone = np.array(STRAW[1]) * (0.92 if up > 0 else 0.5)
+                    ids = [made.vertex(p, self.normal(p[0], p[2]) * up, tone, level,
+                                       (roof.ways(*roof.along(p[0], p[2]))[plane] * self.slope, roof.along(p[0], p[2])[0 if plane < 2 else 1])) for p in points]
+                    made.face(ids, (0.0, up, 0.0))
+        self.rim(us, vs, over, foot, level)
+
+    def laid(self, count: int, level: float, sunk: float, inset: float) -> tuple:
+        """The lines and heights of a coarse sheet: of `count` steps up a slope, or of more where so few would let it sag to the thatch's under side."""
+        roof = self.roof
         us = self.few(roof.long, (roof.lead(0), roof.lead(1)), count)
         vs = self.few(roof.cross, (0.0, 0.0), count)
         vs = sorted({*vs, *(edge + way * roof.lead(end) for edge, way in zip(roof.cross, (1.0, -1.0), strict=True) for end in (0, 1) if 0.0 < roof.lead(end) < math.inf)})
-        high = self.sheet(us, vs, sunk)
-        self.sheets[level] = (us, vs, high)
-        for up in (1.0, -1.0) if under else (1.0,):
-            for i, (a, b) in enumerate(pairwise(us)):
-                for j, (c, d) in enumerate(pairwise(vs)):
-                    spots = [(*self.world(u, v), high[k]) for u, v, k in ((a, c, (i, j)), (b, c, (i + 1, j)), (b, d, (i + 1, j + 1)), (a, d, (i, j + 1)))]
-                    plane = self.flow(sum(s[0] for s in spots) / 4, sum(s[1] for s in spots) / 4)
-                    tone = np.array(STRAW[1]) * (0.92 if up > 0 else 0.5)
-                    ids = [made.vertex((x, y if up > 0 else roof.at(x, z) - THICK, z), self.normal(x, z) * up, tone, level,
-                                       (roof.ways(*roof.along(x, z))[plane] * self.slope, roof.along(x, z)[0 if plane < 2 else 1])) for x, z, y in spots]
-                    made.face(ids, (0.0, up, 0.0))
-        self.rim(us, vs, level, -sunk, False, 0.07)
+        us, vs = ([line[0] + inset, *line[1:-1], line[-1] - inset] for line in (us, vs))
+        self.sheets[level] = (us, vs, self.sheet(us, vs, sunk))
+        sag = max(roof.at(*self.world(u, v)) - self.on_sheet(level, u, v) for u in np.linspace(us[0], us[-1], 40) for v in np.linspace(vs[0], vs[-1], 40))
+        return self.sheets[level] if sag < THICK - LEAST_THICK else self.laid(count + 1, level, sunk, inset)
 
     def sheet(self, us: list[float], vs: list[float], sunk: float) -> dict[tuple[int, int], float]:
         """The heights of a coarse sheet over the lines `us` and `vs`: `sunk` under the thatch, and lower only where it would stand out of it."""
@@ -263,26 +306,17 @@ class Thatch:
         widest = 9.0 / count
         return [a + (b - a) * i / k for a, b in pairwise(found) for k in [math.ceil((b - a) / widest)] for i in range(k)] + [found[-1]]
 
-    def rim(self, us: list[float], vs: list[float], level: float, lift: float, ragged: bool, inset: float = 0.0) -> None:
-        """The cut edge of the straw all round: thick, its under side drawn in."""
-        roof, made, rng = self.roof, self.made, self.made.rng
-        middle = np.array((*self.world(sum(roof.long) / 2, sum(roof.cross) / 2),))
-        for line, fixed, ends in ((us, roof.cross, True), (vs, roof.long, False)):
-            for edge in fixed:
-                spots = [self.world(*((s, edge) if ends else (edge, s))) for s in line]
-                into = np.zeros(2)
-                into[0 if (roof.axis == "x") != ends else 1] = 1.0
-                into = into * (1.0 if into @ (middle - np.array(spots[0])) > 0 else -1.0)
-                rag = [rng.uniform(-0.07, 0.07) * ragged for _ in spots]
-                for k, ((x0, z0), (x1, z1)) in enumerate(pairwise(spots)):
-                    out = np.array((-into[0], -0.25, -into[1]))
-                    top = [np.array((x, roof.at(x, z) + lift, z)) for x, z in ((x0, z0), (x1, z1))]
-                    foot = [np.array((x + into[0] * 0.2, roof.at(x, z) - THICK + rag[k + i], z + into[1] * 0.2)) for i, (x, z) in enumerate(((x0, z0), (x1, z1)))]
-                    top, foot = ([p + np.array((into[0] * inset, 0.0, into[1] * inset)) for p in line_of] for line_of in (top, [p + np.array((0.0, inset, 0.0)) for p in foot]))
-                    tone = np.array(STRAW[k % 4]) * (rng.uniform(0.82, 0.95) if ragged else 0.88)
-                    points = [top[0], top[1], foot[1], foot[0]]
-                    ids = [made.vertex(p, out, tone * (0.5 if i > 1 else 1.0), level, (i // 2 * 0.5 + k * 0.3, line[k + (i in (1, 2))])) for i, p in enumerate(points)]
-                    made.face(ids, out)
+    def rim(self, us: list[float], vs: list[float], top: dict, foot: dict, level: float) -> None:
+        """The cut edge of the straw all round, from the rim of the sheet `top` down to its foot, which is drawn in."""
+        made, rng = self.made, self.made.rng
+        ring = self.outline(len(us), len(vs))
+        for k, (a, b) in enumerate(zip(ring, [*ring[1:], ring[0]], strict=True)):
+            along = top[b] - top[a]
+            out = np.array((along[2], 0.0, -along[0]))
+            out = unit(out if out @ (top[a] - foot[a] + top[b] - foot[b]) > 0 else -out) - (0.0, 0.25, 0.0)
+            tone = np.array(STRAW[k % 4]) * (rng.uniform(0.82, 0.95) if level == FINE else 0.88)
+            run = [us[i] if a[1] == b[1] else vs[j] for i, j in (a, b, b, a)]
+            made.face([made.vertex(p, out, tone * (0.5 if i > 1 else 1.0), level, (i // 2 * 0.5 + k * 0.3, run[i])) for i, p in enumerate((top[a], top[b], foot[b], foot[a]))], out)
 
     def crest(self) -> None:
         roof, made, rng = self.roof, self.made, self.made.rng
@@ -304,9 +338,10 @@ class Thatch:
                 ring = [(a, 0.0, 0.24), (b, 0.0, 0.24), (b, way * (reach - rng.uniform(0.1, 0.26)), 0.2), (a + (b - a) * tip, way * reach, 0.19), (a, way * (reach - rng.uniform(0.1, 0.26)), 0.2)]
                 points = [spot(*p) for p in ring]
                 made.flat(points, out, tone, FINE, [(abs(p[1]) * self.slope + a, p[0]) for p in ring])
-                for p, q in ((2, 3), (3, 4), (1, 2), (4, 0)):
+                made.flat([p - (0.0, 0.4, 0.0) for p in points], -out, tone * 0.52, FINE, [(abs(p[1]) * self.slope + a, p[0]) for p in ring])
+                for p, q in ((2, 3), (3, 4), (1, 2), (4, 0), (0, 1)):
                     edge = [points[p], points[q], points[q] - (0.0, 0.4, 0.0), points[p] - (0.0, 0.4, 0.0)]
-                    face = np.insert(np.array(self.world(0.0, way) if 3 in (p, q) else self.world(1.0 if p == 1 else -1.0, 0.0)), 1, -0.3 if 3 in (p, q) else 0.0)
+                    face = np.insert(np.array(self.world(0.0, way if p else -way) if 3 in (p, q) or (p, q) == (0, 1) else self.world(1.0 if p == 1 else -1.0, 0.0)), 1, -0.3 if 3 in (p, q) else 0.0)
                     made.flat(edge, face, tone * 0.52, FINE, [(0.0, 0.0), (0.4, 0.0), (0.4, 0.2), (0.0, 0.2)])
             for off in (0.34, 0.66):
                 self.rod([spot(u, way * off, 0.215) for u in np.linspace(low, high, max(3, round((high - low) / 1.6)))])
@@ -315,22 +350,30 @@ class Thatch:
         for level, wide in ((MIDDLE, 0.9), (CORE, 0.8)):
             lines = [low, *(u for u in self.sheets[level][0] if low + 0.05 < u < high - 0.05), high]
             over = lambda u, off, rise, level=level: np.insert(np.array(self.world(u, middle + off)), 1, self.on_sheet(level, u, middle + off) + rise)
-            for way in (-1.0, 1.0):
-                for a, b in pairwise(lines):
-                    ring = [(a, 0.0, 0.12), (b, 0.0, 0.12), (b, way * wide, 0.05), (a, way * wide, 0.05)]
-                    made.flat([over(*p) for p in ring], np.insert(np.array(self.world(0.0, way * roof.rise)), 1, 1.0), np.array(STRAW[2]) * 0.85, level, [(abs(p[1]), p[0]) for p in ring])
+            section = ((0.0, 0.12), (wide, 0.05), (0.0, -0.1), (-wide, 0.05))
+            rings = [[over(u, *p) for p in section] for u in lines]
+            for (a, one), (b, other) in pairwise(zip(lines, rings, strict=True)):
+                for k, (p, q) in enumerate(zip(section, (*section[1:], section[0]), strict=True)):
+                    way, up = 1.0 if p[0] + q[0] > 0 else -1.0, 1.0 if k in (0, 3) else -1.0
+                    made.flat([one[k], other[k], other[(k + 1) % 4], one[(k + 1) % 4]], np.insert(np.array(self.world(0.0, way * roof.rise)), 1, 1.0) * up, np.array(STRAW[2]) * 0.85, level,
+                              [(abs(p[0]), a), (abs(p[0]), b), (abs(q[0]), b), (abs(q[0]), a)])
+            for ring, way in ((rings[0], -1.0), (rings[-1], 1.0)):
+                for half in ((0, 1, 2), (0, 2, 3)):
+                    made.flat([ring[k] for k in half], np.insert(np.array(self.world(way, 0.0)), 1, 0.0), np.array(STRAW[2]) * 0.7, level, [section[k] for k in half])
 
     def rod(self, path: list, reach: float = 0.028) -> None:
         for a, b in pairwise(path):
             side = unit(np.cross(b - a, (0.0, 1.0, 0.0))) * reach
             up = np.array((0.0, reach * 1.2, 0.0))
-            for p, q, out in ((side, up, side + up), (up, -side, up - side)):
+            for spot, way in ((a, a - b), (b, b - a)):
+                self.made.flat([spot + side, spot + up, spot - side], way, (0.5, 0.42, 0.32), FINE, [(0.0, 0.0), (0.05, 0.0), (0.05, 0.05)])
+            for p, q, out in ((side, up, side + up), (up, -side, up - side), (-side, side, -up)):
                 self.made.flat([a + p, b + p, b + q, a + q], out, (0.5, 0.42, 0.32), FINE, [(0.0, 0.0), (1.0, 0.0), (1.0, 0.05), (0.0, 0.05)])
 
     def build(self) -> Shape:
         self.coat()
-        self.plain(5, MIDDLE, 0.1, True)
-        self.plain(4, CORE, 0.13, False)
+        self.plain(5, MIDDLE, 0.1, 0.07)
+        self.plain(3, CORE, 0.13, 0.11)
         self.crest()
         return self.made
 

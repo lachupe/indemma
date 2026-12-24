@@ -53,6 +53,12 @@ WATER_AND_UNDER = tuple(vocab.terrain("water_and_under"))
 ENCLOSED = tuple(vocab.terrain("enclosed"))
 
 
+def night_lamp_shown(w, rid, patch, look_sky):
+    """Refuses a night light in a roofed room: such a room has a lamp of its own, which burns by day too (src/runtime/rooms/room_lamps.gd)."""
+    if look_sky == sky_mod.ROOFED and bool((patch.get("lamp") or {}).get("night", False)):
+        raise ValueError("room %s (%s): its lamp says `night`, but it stands under a roof, where the room's own lamp burns by day too" % (rid, w.catalogue.name(rid)))
+
+
 def cave(terrain):
     return terrain in ("TUNNEL", "CAVERN")
 

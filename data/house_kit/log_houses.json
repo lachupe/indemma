@@ -32,7 +32,7 @@
   "house-plank-kept-beorning-0.1.2.1.0-s1-50x100-0.0.s275x340.xnw.he275x340-n_in.held0to800-w_in.held0to1600": {
    "name": "chieftain", "rooms": "9568", "axis": "z", "ends": ["half", "half"], "pitch": 47.0, "wear": 0.9, "blind": ["east"], "small_window": "south",
    "why": "9569: \"A small, ill-kept house in the west\"; 9570: \"a small, unimpressive hut\"; \"A small window with tattered curtains looks out onto the street\"; the cage stands against its east wall"},
-  "house-plank-kept-beorning-1.1.3.1.0-s1-50x100-0.0.s150x270-1.0.xe-n_corner1600-e_in.held0to1600.corner0": {
+  "house-plank-kept-beorning-1.1.3.1.0-s1-50x100-0.0.s275x340-1.0.xe-n_corner1600-e_in.held0to1600.corner0": {
    "name": "smith", "rooms": "9552, 103304", "axis": "x", "ends": ["gable", "half"], "pitch": 42.0, "wear": 0.2, "chimney": [-3.4, -3.0], "loft": ["west"],
    "why": "\"this modest home\", where \"a ten foot tall shining bronze sculpture scrapes the ceiling\", with the smith's tools and his storage; 103304: \"Near the southern window\""},
   "hut-plank-kept-beorning-1.0.1.1.1-s1-50x50-0.0.s275x340": {

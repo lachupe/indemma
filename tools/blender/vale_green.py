@@ -10,8 +10,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
-sys.path.insert(0, ROOT)
-from tools.blender.bree_line import barked, bent, bled, emitting, facing, save, shot, stage  # noqa: E402
+sys.path[:0] = [HERE, ROOT]
+from bree_line import barked, bent, bled, emitting, facing, save, shot, stage  # noqa: E402
 from tools.house_lab.vale_parts import CELLS, MAT_HIGH, MAT_LONG, NORMAL, PICTURE, SHEET  # noqa: E402
 
 THORN_LEAF = ((0.0, 0.02), (0.14, 0.2), (0.24, 0.18), (0.38, 0.29), (0.48, 0.24), (0.62, 0.24), (0.72, 0.15), (0.88, 0.09), (1.0, 0.0))

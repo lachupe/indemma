@@ -66,6 +66,14 @@ class Style(unittest.TestCase):
                 self.assertEqual(way_receipts.answer(field, other, west, {}, {})[0], "moved")
                 self.assertEqual(east["exits"]["west"]["road"]["style"], "paved")
 
+    def test_a_night_light_is_refused_where_the_rooms_own_lamp_burns_by_day(self):
+        night, bare = {"lamp": {"kind": "lamp", "night": True}}, {"terrain": "ROAD", "patch": {}}
+        for sky in ("open", "underground"):
+            pair_records({"west_room": {"terrain": "ROAD", "patch": {**night, "sky": sky}}, "east_room": bare})
+        pair_records({"west_room": {"terrain": "ROAD", "patch": {"sky": "roofed", "lamp": {"kind": "lamp"}}}, "east_room": bare})
+        with self.assertRaisesRegex(ValueError, "room 1 .West Hall.: its lamp says `night`"):
+            pair_records({"west_room": {"terrain": "ROAD", "patch": {**night, "sky": "roofed"}}, "east_room": bare})
+
     def test_a_line_on_one_side_leaves_the_rooms_road_line_to_the_others(self):
         patch = {"sky": "underground", "materials": {"floor": "marble"}, "trodden": {"east": "trail"}}
         west, _east = pair_records({"west_room": {"terrain": "ROAD", "patch": patch}, "east_room": {"terrain": "ROAD", "patch": {}}})
