@@ -61,14 +61,16 @@ class Works:
             self.level(start, level)
 
     def heap(self, at: tuple[float, float], reach: float, high: float, count: int = 18) -> None:
-        for step, (low, top, share) in enumerate(((-0.6, high * 0.45, 1.0), (high * 0.4, high * 0.8, 0.6), (high * 0.75, high, 0.3))):
-            ring = [(at[0] + reach * share * self.rng.uniform(0.8, 1.1) * math.cos(math.tau * i / 9), at[1] + reach * share * self.rng.uniform(0.8, 1.1) * math.sin(math.tau * i / 9)) for i in range(9)]
-            self.solid("heap", ring, low, top, TRIM, "rubble", MIDDLE if step == 2 else "", 0.62)
+        for step, (low, top, share) in enumerate(((-0.6, high * 0.4, 1.0), (high * 0.1, high * 0.68, 0.62), (high * 0.3, high * 0.85, 0.45), (high * 0.5, high, 0.3))):
+            turn, aside = self.rng.uniform(0, math.tau), reach * (0.0, 0.22, 0.38, 0.14)[step]
+            middle = at[0] + aside * math.cos(turn), at[1] + aside * math.sin(turn)
+            ring = [(middle[0] + out * math.cos(math.tau * i / 9), middle[1] + out * math.sin(math.tau * i / 9)) for i, out in enumerate(reach * share * self.rng.uniform(0.7, 1.15) for _ in range(9))]
+            self.solid("heap", ring, low, top, TRIM, "rubble", MIDDLE if step == 3 else "", 0.72)
         for i in range(count):
             out = reach * (i + 0.5) / count
             turn = i * 2.39996
             spot = at[0] + out * math.cos(turn), at[1] + out * math.sin(turn)
-            self.stones(spot, max(0.0, high * (0.9 - out / reach) * 0.9), 0.4, 1, (0.8, 1.9), MIDDLE if i % 3 == 0 else NEAR)
+            self.stones(spot, max(0.0, high * (0.9 - out / reach) * 0.9), 0.4, 1, (0.9, 2.6), MIDDLE if i % 3 == 0 else NEAR)
 
 
 def crest(works: Works, line: tuple, level_y: float, out: tuple[int, int], gone: float = 0.0, rim: float = RIM) -> None:
