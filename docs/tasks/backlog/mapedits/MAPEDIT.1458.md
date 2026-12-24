@@ -12,11 +12,11 @@ verification: {"visual": "Room 120512 has no unwanted horse prop and no repeated
 topic_plan: "self"
 fast_check: "unit/smoke tests for prop/clutter selection rule"
 deep_check: "visual capture of room 120512 after bake"
-implementers: ["agy-ca702afd"]
 landed: "95d3cceb36e1 2026-12-20"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_props_bake.py"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "95d3cceb36e1 2026-12-20", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-branch: "fix/1458-horse-and-cones-120512-1219"
-stage_note: "Verifier \u00b7 visual \u00b7 Room 120512 has no unwanted horse prop and no repeated identical cone clutter \u00b7 capture --queue"
+stage_note: "Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1458 — Please, get rid of this horse. And check where the cones come from. Why so many, why exactly the sam
@@ -146,3 +146,14 @@ Cones in this picture: FIX.1204 (the horse is this map edit).
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the place of the asks: the fix (95d3cceb36) keeps the wrecked wagon as a cart without its horse, yet no cart is in any picture, so where the horse stood is not shown; 120512-player looks north along the road at a row of large standing rocks, and the cones were the shrubs of the brush rooms beside the road (FIX.1204: 120789, 120788, 120845), which no picture shows at eye height; 120512-overview is too high to tell a horse or shrub kinds
 Missing view: room 120512 at eye height looking east toward the cart (the place of the old horse) and the brush field beside it (rooms 120789, 120788, 120845), daylight
 Capture plan: d1a5060f43a781cf0ecf9a8c5fd66cb234d7919003546d0ed5b23659424cc1af
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: test_props_bake.py
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
