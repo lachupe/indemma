@@ -46,3 +46,7 @@ Updated: 2026-12-22
 Implemented: nothing yet
 Next action: list the Moria rooms with their terrain and words, then read them
 Blockers / unverified: none
+
+## Note 2026-12-24
+
+Branch fix/1407-refix-1224 @ d7ea75b40f: data/overlays/drafts/moria-masonry/cavern-rooms.json reads all 326 CAVERN-terrain Moria rooms with their words: 163 hall (these are the terrain/words disagreements), 50 cavern, 54 mixed (natural plus worked, or rough-cut), 59 silent. Source map nazgum-faine-2026-11-25-541dc62a.xml; each quote checked as a substring of the room's name or description; verdicts are one agent's reading, unreviewed. Not done: the other 921 rooms (INDOORS 386, TUNNEL 313, ROAD 154, others 68); no game code reads the file, so nothing draws differently. Unrun: tests, found refresh, bake, any look. Open for the user: what decides when description and terrain disagree (suggested, not decided: description wins, terrain settles silent rooms), and how rough miner-cut rock is drawn.
