@@ -599,7 +599,7 @@ static func read_answer(result: int, code: int, headers: PackedStringArray, body
 	if json.parse(body.get_string_from_utf8()) != OK or not json.data is Dictionary:
 		return {"problem": unreadable(code, type)}
 	var fields: Dictionary = json.data
-	if code >= 200 and code < 300 and not TypedRead.flag(fields, "ok"):
+	if code >= 200 and code < 300 and fields.get("ok", false) != true:
 		return {"problem": unreadable(code, type + ", not ok")}
 	return {"fields": fields}
 
