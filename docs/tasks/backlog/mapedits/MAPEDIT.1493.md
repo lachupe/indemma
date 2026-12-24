@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "House kit"
 request_id: "599f0b7dfe395d856116a15bb560dcb6"
 requested_at: "2026-12-19T23:42:18Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -13,12 +13,13 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare bridge deck and ditch elevations with the approach profile and room text."
 deep_check: "Revisit 117068 at the reported camera and from adjacent rooms after exit and return. The bridge spans a visible dike connected to the surrounding defensive line. Both approaches remain passable."
 landed: "89cca6448a11 2026-12-22"
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "98eadd96-ad25-5797-8023-ee0843e66119", "House Kit", "House kit", "Tickets Verification", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-stage: "in-progress"
-branch: "mapedit/refix-b-1224"
-worktree: "mume3d-refix-b"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "mapedit/refix-b-1224", "started": "2026-12-24T16:08:33Z"}
 track: "House kit track"
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House Kit", "House kit", "Tickets Verification", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+stage: "in-progress"
+branch: "feat/city-miniatures-1224"
+worktree: "mume3d-bree-line-1223"
+stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-bree-line-1223", "branch": "feat/city-miniatures-1224", "started": "2026-12-24T21:47:32Z"}
 ---
 
 # MAPEDIT.1493 — Where is the dike, though?
