@@ -73,13 +73,35 @@ func laid_checks(kit: String, size: Vector2, reach: float, up: bool) -> void:
 	var anchor := {"way": "stairs", "size": [size.x, size.y], WayShape.REACH: reach, KitStair.KIT: kit}
 	RoomWaysBuilder.shape(m, "stairs", "up" if up else "down", size, "stone", "stone", false, anchor)
 	check(m.steps == count and m.model.is_empty(), "%s: the core has the steps of the parts, and no model stands beside them: %d" % [what, m.steps])
-	closed_checks(what, mesh, m, size, up)
+	closed_checks(what, kit, mesh, m, size, up)
 
-func closed_checks(what: String, mesh: ArrayMesh, m: RoomWaysBuilder.Mesher, size: Vector2, up: bool) -> void:
+func closed_checks(what: String, kit: String, mesh: ArrayMesh, m: RoomWaysBuilder.Mesher, size: Vector2, up: bool) -> void:
 	if not KitStair.closed_sides(size, up):
 		return
 	var core: ArrayMesh = m.solid_mesh() if m.solid_mesh() != null else m.plain_mesh()
 	check(core != null and core.get_aabb().size.x >= size.x - 0.05, "%s: the stone core fills the way from cheek to cheek" % what)
+	var run := KitStair.run_of(size, true)
+	var start := KitStair.start_of(size, true)
+	var count := KitStair.steps(m.height, run)
+	var tread := run / count
+	var rise := m.height / count
+	var high := 0.0
+	var sloped := true
+	for point: Vector3 in GpuReadback.arrays(core, 0)[Mesh.ARRAY_VERTEX]:
+		var line: float = (point.z - start) * m.height / run
+		high = maxf(high, point.y - line)
+		sloped = sloped and (point.y <= 0.011 or absf(point.y - line) < 0.011)
+	check(high < 0.011 and sloped, "%s: the core's upper edge is one straight slope, no tooth over it: %.3f" % [what, high])
+	var gap := 0.0
+	var cheek: AABB = KitStair.parts_of(kit)[1].get_aabb()
+	var slope := Vector2(run, m.height).normalized()
+	var tucked: float = -(KitStair.number("cheek", "over") + cheek.position.y / slope.x)
+	for k: int in 41:
+		var z: float = run * k / 40.0
+		var floor_of_step: float = minf(floori(z / tread + 0.0001), count - 1) * rise
+		gap = maxf(gap, floor_of_step - z * m.height / run)
+	check(gap < 0.005, "%s: the core meets the underside of every step along the run, no gap: %.3f" % [what, gap])
+	check(tucked > 0.02, "%s: the core's edge lies behind the cheek's underside: %.3f" % [what, tucked])
 	var floor_y := INF
 	var points: PackedVector3Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX]
 	for point: Vector3 in points:
