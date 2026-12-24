@@ -616,7 +616,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\(\"mesh\", \"u1\"\\), \\(\"role\", \"u1\"\\)",
+     "pattern": "\\(\"(mesh|variant)\", \"u1\"\\), \\(\"role\", \"u1\"\\)",
      "allow": [
       "bake/side_pieces/side_pieces_file.py"
      ],

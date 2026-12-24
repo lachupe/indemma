@@ -252,7 +252,7 @@ func check_lips() -> void:
 	for k: int in range(3):
 		var record := PackedByteArray()
 		record.resize(SidePieces.RECORD)
-		record[0] = 0 if k == 0 else 1
+		record.encode_u16(SidePieces.MESH_AT, 0 if k == 0 else 1)
 		record.encode_u16(2, 1000 * (k + 1))
 		record.encode_u16(4, 2000)
 		record.encode_u16(10, 100)
@@ -345,7 +345,7 @@ func check_kits() -> void:
 	for k: int in range(3):
 		var record := PackedByteArray()
 		record.resize(SidePieces.RECORD)
-		record[0] = k + 1
+		record.encode_u16(SidePieces.MESH_AT, k + 1)
 		record[1] = 2 if k == 2 else 1
 		record.encode_u16(2, 8000)
 		record.encode_u16(4, 8000 if k < 2 else 9000)
