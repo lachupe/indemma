@@ -10,11 +10,12 @@ verification: {"measurement": "model_doors.py --check exits 0 on the current sto
 topic_plan: "self"
 fast_check: "tests/test_door_fit.py"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1428-model-doors-rows-1224"
 worktree: "mume3d-bf-1428"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1428", "branch": "fix/1428-model-doors-rows-1224", "started": "2026-12-24T11:42:37Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1428"]
+review: {"reviewer": "fresh reviewer of the joint branch", "day": "2026-12-24", "sha": "fae5ed46e419", "verdict": "land", "check": ["test_door_fit.py"], "source": "storage/topics/bugfixing-1223/review-joint.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1428 — data/model_doors.json lacks rows for installed models: model_doors.py --check fails
@@ -50,3 +51,13 @@ Blockers / unverified: none
 ## Note 2026-12-24
 
 Built on fix/1428-model-doors-rows-1224 @ b49f78aa0c: 76 rows added, one corrected (Hollow_Oak_Trunk_Fallen_Span), a test that asks for a row per model file. model_doors.py --check exits 0. The table is a bake input whose output does not change, so it waits for the bake after 2026-12-24's: then merge main, run --check again (House kit adds rows), review, gate.
+
+## Independent review 2026-12-24 · fae5ed46e419 · fresh reviewer of the joint branch
+
+- reviewer: fresh reviewer of the joint branch
+- day: 2026-12-24
+- sha: fae5ed46e419
+- verdict: land
+- check: test_door_fit.py
+- source: storage/topics/bugfixing-1223/review-joint.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
