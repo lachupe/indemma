@@ -13,8 +13,10 @@ LAND_LIST = "tests/land_tests.txt"
 VALID_SCOPES = frozenset({
     "any", "gd", "data", "overlay", "props", "assets",
     "py", "bake", "workflows", "rules", "overlay_merge",
-    "slot", "landing", "gates", "hand",
+    "slot", "landing", "gates", "hand", "readings",
 })
+# What the text hash is made of (room_reading.text_hash): the readings test wakes when one of them changes.
+READINGS_CODE = ("bake/inputs/room_reading.py", "bake/shared/exit_rule.py", "bake/shared/mapxml.py")
 SCOPE_FILES = {
     "slot": ("tools/godot_slot.sh", "tools/lib/peak_rss.py"),
     "landing": ("tools/land.sh", "tools/sync_checkout.sh", "tools/changelog_*.py"),
@@ -114,6 +116,8 @@ def scopes_of(changed: list[str], root: Path = ROOT) -> set[str]:
             active.add("py")
         if path.startswith(("bake/", "data/props/", "data/world/", "data/sides/")):
             active.add("bake")
+        if path.startswith(("data/map/", "data/world/readings/")) or path in READINGS_CODE:
+            active.add("readings")       # a map edit, a reading change or the code behind the hash wakes tests/test_readings_stale.py
         active.update(scope for scope, files in SCOPE_FILES.items() if any(fnmatch(path, name) for name in files))
         if path in rules:
             active.add("rules")

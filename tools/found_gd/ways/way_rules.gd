@@ -122,6 +122,13 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 						result[direction] = climbing
 						depths_of[direction] = depths
 						continue
+			var handed_plain: bool = str(way.get("origin", "")) == "hand" and not str(way["kind"]) in CLIMBS
+			if not planned.is_empty() and not handed_plain and closed_step(catalogue, layout, planned):
+				var side_climb: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, way, doorways)
+				if not side_climb.is_empty():
+					result[direction] = side_climb
+					depths_of[direction] = depths
+					continue
 			if not planned.is_empty():
 				anchor = GroundWays.anchor_for(layout, id, planned)
 				if passing:
@@ -304,6 +311,17 @@ static func side_passage(catalogue: MapCatalogue, layout: MapLayout, planned: Di
 	if layout.storey_of(id) == layout.storey_of(far):
 		return SideWays.floor_step(layout, planned)
 	return not shell_stacked(layout, id, far, "up" if layout.storey_of(far) > layout.storey_of(id) else "down")
+
+static func closed_step(catalogue: MapCatalogue, layout: MapLayout, planned: Dictionary) -> bool:
+	var id: String = str(planned["lo"])
+	var far: String = str(planned["hi"])
+	if layout.frame_of(id) != layout.frame_of(far) or not shell_owns(catalogue, id) or not shell_owns(catalogue, far):
+		return false
+	if layout.storey_of(id) != layout.storey_of(far) or planned.has("beside"):
+		return false
+	if absf(layout.ground.stand_height(far) - layout.ground.stand_height(id)) <= GroundWays.FLAT or SideWays.mapped_door(layout, id, far):
+		return false
+	return not SideWays.floor_step(layout, planned)
 
 const LANDING_LEAST: float = 1.0
 
@@ -558,7 +576,9 @@ static func aloft_climb(catalogue: MapCatalogue, overlay: MapOverlay, layout: Ma
 
 static func climb_at_side(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String, far: String,
 		way: Dictionary, doorways: Array[bool]) -> Dictionary:
-	var kind: String = str(way["kind"]) if str(way["kind"]) in CLIMBS else "ladder"
+	var kind: String = str(way["kind"])
+	if not kind in CLIMBS:
+		kind = "climb" if SideWays.mapped_climb(layout, id, far) else "ladder"
 	var lower: bool = layout.ground.stand_height(id) <= layout.ground.stand_height(far) \
 		or not id in catalogue.room_table.leads(far, MapPresentation.opposite(direction))
 	var placed: Dictionary = shell_placed(catalogue, overlay, layout, id, direction, far, kind, false, doorways, {})
@@ -801,7 +821,7 @@ static func laid_model(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 
 static func deck_drop(layout: MapLayout, id: String, far: String, direction: String) -> float:
 	var ground: GroundHeight = layout.ground
-	if not (ground.is_fixed(id) or ground.is_fixed(far)):
+	if not (ground.is_fixed(id) or ground.is_fixed(far)) or ground.is_aloft(id) or ground.is_aloft(far):
 		return NAN
 	var mine: float = ground.baked_floor(id)
 	var theirs: float = ground.baked_floor(far)
