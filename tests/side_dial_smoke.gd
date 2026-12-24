@@ -2,6 +2,21 @@
 extends "res://tests/test_support.gd"
 
 const SideFillFixture = preload("res://tests/side_fill_fixture.gd")
+const POLLS_MOST: int = 10000
+
+class HeldReader:
+	extends KitLoad.Reader
+
+	var done: bool = false
+
+	func ask(_resolved: String) -> bool:
+		return true
+
+	func status(_resolved: String) -> ResourceLoader.ThreadLoadStatus:
+		return ResourceLoader.THREAD_LOAD_LOADED if done else ResourceLoader.THREAD_LOAD_IN_PROGRESS
+
+	func take(resolved: String) -> Resource:
+		return ResourceLoader.load(resolved)
 
 var failed: bool = false
 
@@ -15,6 +30,7 @@ func drawn_y(dial: Dictionary, t: float, pose: Transform3D, custom: Color, y: fl
 	return pose.origin.y + pose.basis.y.length() * DistanceDial.lowered_at(dial, t, custom, y)
 
 func run() -> void:
+	late_model_facts()
 	var dial: Dictionary = DistanceDial.numbers()
 	var far: float = DistanceDial.size_far(dial, DistanceDial.LINE)
 	check(far > 0.0 and far <= 1.0, "a LINE piece gets lower, never cut and never taller (size_far %.2f)" % far)
@@ -124,3 +140,41 @@ func check_tile() -> void:
 			var shape: Mesh = draw.mesh_of(drawn)
 			check(shape != null and DialRanks.palette_drawn(shape, null), "a side's model on the dial draws the dial (%s)" % drawn)
 	draw.free()
+
+func late_model_facts() -> void:
+	var held := HeldReader.new()
+	var was: KitLoad.Reader = KitLoad.reader
+	KitLoad.reader = held
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var kind: String = ""
+	var families: Dictionary = (SideDraw.FAMILIES.data as Dictionary).get("families", {}) as Dictionary
+	for piece: String in families:
+		if SideDraw.modelled(piece) and not NatureKit.is_tree(piece):
+			var path: String = NatureKit.path_of(SideDraw.model_of(piece))
+			if not path.is_empty() and not KitLoad.has(path):
+				kind = piece
+				break
+	if kind.is_empty():
+		skip("every piece model is in already: no stand-in to learn from")
+		KitLoad.mode = KitLoad.Mode.OFFLINE
+		KitLoad.reader = was
+		return
+	var draw := SideDraw.new()
+	draw.learn(PackedStringArray([kind]))
+	var standing: Dictionary = (draw.shared_facts()[kind] as Dictionary).duplicate(true)
+	held.done = true
+	var polls: int = 0
+	while (KitLoad.pending() > 0 or KitLoad.in_flight() > 0) and polls < POLLS_MOST:
+		KitLoad.poll()
+		polls += 1
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
+	draw.learn(PackedStringArray([kind]))
+	var late: Dictionary = (draw.shared_facts()[kind] as Dictionary).duplicate(true)
+	var fresh := SideDraw.new()
+	fresh.learn(PackedStringArray([kind]))
+	var early: Dictionary = (fresh.shared_facts()[kind] as Dictionary).duplicate(true)
+	check(standing != early, "a stand-in's facts are not the model's (%s)" % kind)
+	check_eq(late, early, "a piece learnt from a stand-in has the model's facts once the model came (%s)" % kind)
+	draw.free()
+	fresh.free()

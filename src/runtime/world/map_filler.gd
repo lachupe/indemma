@@ -557,7 +557,10 @@ func make_layer(key: String, largest_scale: float, dial: bool = false) -> MultiM
 	return layer
 
 func mesh_for(key: String) -> Mesh:
-	return ModelMeshes.keep(_meshes, key, _make_mesh.bind(key))
+	return ModelMeshes.keep(_meshes, key, _make_mesh.bind(key), _forget_fact)
+
+func _forget_fact(key: String) -> void:
+	_facts.erase(key)
 
 func _make_mesh(key: String) -> Mesh:
 	var region: String = key.get_slice("|", 0)

@@ -137,10 +137,13 @@ func run() -> void:
 	KitLoad.reader = reader
 	KitLoad.mode = KitLoad.Mode.PLAY
 	never_waits(pieces, reader)
+	var learnt: Dictionary = {}
+	var held: Dictionary = facts_from_stand_in(learnt)
 	var side_kits := SideKitDraw.new()
 	var side_walls: Dictionary[String, Dictionary] = side_kit_walls()
 	side_kit_materials(side_kits, side_walls, true)
 	late_equals_early(pieces, reader, early)
+	facts_dropped_when_model_arrives(held, learnt)
 	side_kit_materials(side_kits, side_walls, false)
 	KitLoad.settle(false)
 	KitLoad.mode = KitLoad.Mode.OFFLINE
@@ -336,6 +339,29 @@ func never_waits(pieces: Array[String], reader: HeldReader) -> void:
 	check(KitLoad.scene(MISSING) == null, "a missing file gives null in play too")
 	holder.set_meta(&"placed", placed)
 	set_meta(&"holder", holder)
+
+func facts_from_stand_in(learnt: Dictionary) -> Dictionary:
+	var path: String = unread_model()
+	var held: Dictionary = {"path": path, "cache": {}}
+	if path.is_empty():
+		skip("every model with a stand-in is in already")
+		return held
+	var cache: Dictionary = held["cache"]
+	var key: String = "fact|" + path
+	var make: Callable = func() -> Mesh:
+		KitLoad.scene(path)
+		return KitLoad.stand_in_mesh(path)
+	var mesh: Mesh = ModelMeshes.keep(cache, key, make, func(gone: String) -> void: learnt.erase(gone))
+	check(ModelMeshes.is_stand_in(mesh), "a mesh made while its file is read is a stand-in")
+	learnt[key] = {"palette": false}
+	return held
+
+func facts_dropped_when_model_arrives(held: Dictionary, learnt: Dictionary) -> void:
+	if str(held["path"]).is_empty():
+		return
+	var key: String = "fact|" + str(held["path"])
+	check(not learnt.has(key) and not (held["cache"] as Dictionary).has(key),
+		"a fact learnt from a stand-in is dropped with it when the model arrives, so the next one reads the real mesh")
 
 func late_equals_early(pieces: Array[String], reader: HeldReader, early: Dictionary[String, AABB]) -> void:
 	reader.done = true

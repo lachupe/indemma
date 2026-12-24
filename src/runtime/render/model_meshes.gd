@@ -35,7 +35,7 @@ static func of(key: String, make: Callable) -> Mesh:
 		_wait(key, make, paths)
 	return made
 
-static func keep(cache: Dictionary, key: Variant, make: Callable) -> Variant:
+static func keep(cache: Dictionary, key: Variant, make: Callable, replaced: Callable = Callable()) -> Variant:
 	if cache.has(key):
 		KitLoad.note_stand_ins(_paths_in(cache[key]))
 		return cache[key]
@@ -59,7 +59,9 @@ static func keep(cache: Dictionary, key: Variant, make: Callable) -> Variant:
 	for path: String in paths:
 		KitLoad.late(path, func(_real: Resource) -> void:
 			if cache.has(key) and is_same(cache[key], made):
-				cache.erase(key))
+				cache.erase(key)
+				if replaced.is_valid():
+					replaced.call(key))
 	return made
 
 static func leveled(mesh: Mesh) -> Mesh:

@@ -831,6 +831,13 @@ func shared_facts() -> Dictionary:
 		_facts.make_read_only()
 	return _facts
 
+func _forget_fact(fact: String) -> void:
+	if not _facts.has(fact):
+		return
+	if _facts.is_read_only():
+		_facts = _facts.duplicate()
+	_facts.erase(fact)
+
 func learn(names: PackedStringArray) -> void:
 	for fact: String in names:
 		if _facts.has(fact):
@@ -1103,7 +1110,7 @@ func canopy_material(shape: Mesh) -> Material:
 	return shape.get_meta(&"side_canopy_material")
 
 func mesh_of(mesh_name: String) -> Mesh:
-	return ModelMeshes.keep(_meshes, mesh_name, piece_mesh.bind(mesh_name))
+	return ModelMeshes.keep(_meshes, mesh_name, piece_mesh.bind(mesh_name), _forget_fact)
 
 static func piece_mesh(key: String) -> Mesh:
 	var mesh_name: String = key.trim_suffix(CLOSING)
