@@ -53,6 +53,8 @@ them and drops what contradicts them (`normalised`).
 - **Stamps.** Each stored line carries `key` (`mume:<id>` or `mm:<id>`, the overlay's keys), `text_hash` (12 hex of
   the sha256 of the room's name, texts, flags and exits, kept by `prepare` and stamped by `check` and `store`), and
   `reader` `{model, prompt, date}`. A changed text makes the line stale (`room_reading.py stale`).
+  The loader (`bake/surface/land_world.py` `load`) uses the rows without looking at the hash, so
+  `tests/test_readings_stale.py` is what guards it.
 - **Coverage.** `index.json` lists per area the rooms, prompts and readers: 29,937 rooms, all rr-6, all
   `claude-sonnet-5-5`. The sides reading holds 10,094 rooms at sd-2.
 - **Check.** Key known, hash current, every quote a verbatim substring of the room's own text (whitespace folded),
