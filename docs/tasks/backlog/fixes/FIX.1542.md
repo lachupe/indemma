@@ -70,3 +70,7 @@ Found by reading, 2026-12-22, beside village_lids' hang: a WorkerThreadPool task
 - check: quit_pool_smoke
 - source: <storage>/topics/bugfixing-1223/review-b6-small.md, second round
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+After the review's 3809ca8b4d only a50a95ef5a: quit_pool_smoke ends with end_test() instead of quit(), which had ended the shared test process (exit 134, 5 of 5 shared runs; now 0 of 5). No game code changed. No automatic check holds the Workers.end_all() call in MapExplorer._exit_tree; the probe showed 10 of 10 aborts without it, 0 of 10 with it.
