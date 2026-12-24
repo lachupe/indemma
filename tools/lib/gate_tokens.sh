@@ -38,10 +38,14 @@ gate_token_take() {
   while :; do
     limit="$(gate_token_limit)"
     ahead="$(gate_token_ahead)"
-    (( ahead < limit )) && return 0
+    if (( ahead < limit )); then
+      [[ -z "$said" ]] || run_record started
+      return 0
+    fi
     if [[ "$said" != "$ahead $limit" ]]; then
       echo "quick_gate: waiting for a gate token: $ahead gate(s) ahead, $limit at once$( "$gate_tokens_root/godot_slot.sh" --package-status > /dev/null 2>&1 && echo ", a package runs")"
       said="$ahead $limit"
+      run_record asked --kind=gate "--for=a gate token, $ahead ahead"
     fi
     if (( SECONDS - began >= ${GATE_TOKEN_WAIT:-7200} )); then
       gate_token_give

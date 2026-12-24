@@ -16,7 +16,6 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import agent_types
-import status_capacity
 from status_service import IDENTITY_KEYS
 
 LABELS = {"codex": "Codex", "claude": "Claude", "prclaude": "prclaude", "antigravity": "Antigravity"}
@@ -28,6 +27,22 @@ ROLES = ("workers", "coordinator")
 CLAUDE_LIKE = ("claude", "prclaude")
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 INTERVAL = 600
+WINDOWS = {300: "5h", 10080: "weekly"}
+STALE = 30 * 60
+
+
+def reading(windows: list, at: float) -> dict:
+    result = {}
+    for value in windows:
+        if not isinstance(value, dict):
+            continue
+        minutes = value.get("window_minutes")
+        used = value.get("used_percent")
+        reset = value.get("resets_at")
+        if (type(minutes) is int and minutes in WINDOWS and type(used) in (float, int)
+                and 0 <= used <= 100 and type(reset) is int and 0 < reset < 2**34):
+            result[WINDOWS[minutes]] = {"used": used, "reset": reset, "at": int(at)}
+    return result
 
 
 def valid_names(names):
@@ -87,7 +102,7 @@ def claude_windows(result, now):
             if 0 < (reset - local).total_seconds() <= minutes * 60 + 120:
                 samples.append(dict(window_minutes=minutes, used_percent=int(used), resets_at=int(reset.timestamp())))
             break
-    return status_capacity.reading(samples, now)
+    return reading(samples, now)
 
 
 def agy_groups(result, now):
@@ -105,7 +120,7 @@ def agy_groups(result, now):
             windows.append(dict(window_minutes={"weekly": 10080, "5h": 300}[bucket["window"]],
                                 used_percent=round(100*(1-fraction), 2), resets_at=int(reset)))
         if windows:
-            groups[prefix] = status_capacity.reading(windows, now)
+            groups[prefix] = reading(windows, now)
     return groups
 
 
@@ -127,9 +142,9 @@ def codex_windows():
                 else:
                     return {}
             limits = reply["result"]["rateLimits"]
-            return status_capacity.reading([dict(window_minutes=w["windowDurationMins"], used_percent=w["usedPercent"],
-                                                 resets_at=w["resetsAt"]) for w in
-                                            (limits.get("primary"), limits.get("secondary")) if w], time.time())
+            return reading([dict(window_minutes=w["windowDurationMins"], used_percent=w["usedPercent"],
+                                 resets_at=w["resetsAt"]) for w in
+                            (limits.get("primary"), limits.get("secondary")) if w], time.time())
         finally:
             timer.cancel()
             proc.kill()
@@ -174,7 +189,7 @@ def available(name, provider, reserve, now, running=0):
         return "CLI not installed"
     if "weekly" not in windows:
         return "Usage unknown"
-    if any(not (-60 <= now - w["at"] <= status_capacity.STALE and now < w["reset"]
+    if any(not (-60 <= now - w["at"] <= STALE and now < w["reset"]
                 and 0 <= w["used"] <= 100) for w in windows.values()):
         return "Refresh needed"
     margin = 100 - max(w["used"] for w in windows.values()) - reserve
