@@ -5,18 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "Bug fix tickets"
 verification: {"test": "The found tool's deck_pair() and lean() give the bake's answers from one owner or a parity fixture"}
 topic_plan: "self"
 fast_check: "test_bridge_one_owner.py"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "acfb7a9b131f", "verdict": "land", "check": ["test_bridge_one_owner.py"], "source": "<storage>/topics/bugfixing-1223/review-1208.md; judged at cf169af69b, since then only the merge of main, tiers.txt and the smoke's uid", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
-stage: "handed-over"
-branch: "fix/1208-deck-pair-lean-1223@acfb7a9b131fecbd7fb0f27b233b43f674d9d378"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet worker of the Bugfixing session", "mume-9f"]
+stage: "in-progress"
+branch: "fix/1208-deck-pair-lean-1223"
 worktree: "mume3d-bf-1208"
-stage_note: "gate PASSED 132 s on rented, review LAND, no bake"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1208", "branch": "fix/1208-deck-pair-lean-1223@acfb7a9b131fecbd7fb0f27b233b43f674d9d378", "started": "2026-12-24T01:31:10Z"}
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1208", "branch": "fix/1208-deck-pair-lean-1223", "started": "2026-12-24T16:36:12Z"}
 ---
 
 # FIX.1208 — The found tool's GDScript way rules keep their own bridge-only deck_pair() and lean(), apart from the bake's deck_of()
