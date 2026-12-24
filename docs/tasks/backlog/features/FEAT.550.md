@@ -6,11 +6,12 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
 landed: "80d5387e1789 2026-12-24"
 landed_work: "80d5387e1789"
+implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
+review: {"reviewer": "independent Opus and Sonnet reviewers", "day": "2026-12-24", "sha": "80d5387e1789", "verdict": "land", "check": ["thing_sounds_smoke", "fight_sounds_smoke", "test_sound_catalogue.py"], "remaining": "own locking of a door, mount and dismount, climbing, deep-water splash, affect tones; deathtrap scream unproven live", "source": "<storage>/sounds-1222/review-recordings.md, review-model.md", "landed": "80d5387e1789 2026-12-24", "topic": {}, "recorded_by": "fdac586b-80ce-54e8-b504-721b8751231e"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: finished work (status open); the rest of the work: own locking of a door, mount and dismount, climbing, deep-water splash, affect tones; deathtrap scream unproven live"
 ---
 
 # FEAT.550 — Action sounds: footsteps by ground, water and riding, items and shop, doors, character moments and UI, each group with its own switch
@@ -263,3 +264,14 @@ feat/sound-recordings-1223 @ 467de02fce: 14 sounds, 40 or so takes from Freesoun
 ## The user's fourth and fifth listen, 2026-12-24 (verbatim)
 
 Fourth: 'place.stable: keep' / 'pt.wolves: keep, 2' (read as: only take 2 stays; take 1 parked). Fifth, the sound model's trial: 'ai.arrow.body: drop, 3,4,5,6 are distorted, unusable. 1 and 2 are okayish' / 'ai.arrow.flight_body: keep, 1,2,3 ok' / 'ai.arrow.armour: drop, All are too little impact.' / 'ai.stable: keep, 1'. All applied and on main. Every verdict of the five listens is applied; nothing waits for the user's ear except the game itself.
+
+## Independent review 2026-12-24 · 80d5387e1789 · independent Opus and Sonnet reviewers
+
+- reviewer: independent Opus and Sonnet reviewers
+- day: 2026-12-24
+- sha: 80d5387e1789
+- verdict: land
+- check: thing_sounds_smoke, fight_sounds_smoke, test_sound_catalogue.py
+- remaining: own locking of a door, mount and dismount, climbing, deep-water splash, affect tones; deathtrap scream unproven live
+- source: <storage>/sounds-1222/review-recordings.md, review-model.md
+- recorded_by: fdac586b-80ce-54e8-b504-721b8751231e
