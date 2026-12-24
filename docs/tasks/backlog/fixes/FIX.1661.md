@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On a long typed walk the room stepped into already stands at each step: the next four rooms of the typed line that wait in the window's queue are built first, behind the body's room (worded by the fixer from the diagnosis below).
+- Observed by several walks each with the change on and off, under load.
 
 ## Validation
 
