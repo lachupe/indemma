@@ -10,12 +10,12 @@ verification: {"scenario": "Views of a swamp and a river trail show the cattail 
 topic_plan: "self"
 fast_check: "test_side_families and side_draw_smoke"
 deep_check: "captures of rooms 112897 and 8081 and frame_cost_probe"
-stage: "in-progress"
-branch: "feat/border-reeds-1224"
-worktree: "mume3d-borderreeds"
-assignment: {"session": "17b171e7-3661-40a1-8b39-4734e9f4cfaa", "name": "Vegetation", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-borderreeds", "branch": "feat/border-reeds-1224", "started": "2026-12-24T09:28:29Z"}
-implementers: ["17b171e7-3661-40a1-8b39-4734e9f4cfaa", "Vegetation"]
 review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-24", "sha": "b4da168601", "verdict": "land", "check": ["test_side_families.py", "side_draw_smoke"], "source": "storage/topics/vegetation-1221/review-merge-plants.md", "topic": {}, "recorded_by": "75206043-e4f5-53a8-be5c-65f53e58dfd9"}
+implementers: ["17b171e7-3661-40a1-8b39-4734e9f4cfaa", "75206043-e4f5-53a8-be5c-65f53e58dfd9", "Vegetation"]
+stage: "handed-over"
+branch: "feat/border-reeds-1224"
+worktree: "mume3d"
+assignment: {"session": "75206043-e4f5-53a8-be5c-65f53e58dfd9", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/border-reeds-1224", "started": "2026-12-24T20:01:16Z"}
 ---
 
 # FIX.1633 — Reeds on room borders are flat green blades made in code; draw them as the same reed plant as inside rooms
