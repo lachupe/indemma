@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A made-up case, two road rooms in line with one empty cell between them, has a straight road of road width", "measurement": "The count of the paths that change"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_layout_paths tests.test_way_style"
+deep_check: "the rooms at 112685 on pictures after the bake"
 ---
 
 # FIX.1390 — A path over an empty cell between two rooms in line twists, and is a trail between two roads
