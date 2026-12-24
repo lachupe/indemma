@@ -82,16 +82,17 @@ func run() -> void:
 	check(bare.is_empty(), "every edge the bake draws holds a piece or is the land's, an interface's or held by another drawer (%d bare): %s" % [bare.size(), bare.slice(0, 6)])
 	var draw := SideDraw.new()
 	draw.pieces = pieces
-	var stone: Mesh = draw.mesh_of("block")
-	check(stone != null and stone.get_surface_count() == 1, "the block mesh is made")
-	if stone != null:
-		var box: AABB = stone.get_aabb()
-		check(absf(box.size.x - 1.0) < 0.2 and absf(box.size.z - SideDraw.BLOCK_DEPTH) < 0.2 and absf(box.size.y - 1.0) < 0.2 and absf(box.position.y) < 0.1, "the block stands on y 0, about 1 x 1 x BLOCK_DEPTH: " + str(box))
-		var normals: PackedVector3Array = stone.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+	var wall: Mesh = draw.mesh_of("field_wall")
+	check(SideDraw.modelled("field_wall") and wall != null and wall.get_surface_count() >= 1, "the field wall is a model")
+	check(draw.mesh_of("block") == null, "no code-made block mesh is left")
+	if wall != null:
+		var box: AABB = wall.get_aabb()
+		check(box.size.x > 3.0 and box.size.y > 0.8 and absf(box.position.y) < 0.1, "the field wall model stands on y 0 and runs along x: " + str(box))
+		var normals: PackedVector3Array = wall.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
 		var sound: bool = not normals.is_empty()
 		for n: Vector3 in normals:
 			sound = sound and n.is_finite() and absf(n.length() - 1.0) < 0.01
-		check(sound, "the block's normals are unit")
+		check(sound, "the wall's normals are unit")
 	draw.free()
 	check_lips()
 	check_kits()

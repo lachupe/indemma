@@ -4,7 +4,7 @@ extends WindowHook
 const KIND_OF: Dictionary[String, String] = {
 	"rock": "rock", "stone": "rock", "rubble": "rock", "log": "log", "wall": "wall", "fence": "fence_post_rail", "mound": "mound",
 	"tuft": "mound", "reed": "reed", "snow": "snow", "ice": "ice", "tree": "", "post": "", "lintel": "", "step": "", "cobble": "",
-	"mouth": "", "scree": "rock", "thicket": "mound", "lip_crag": "rock", "crown": "", "limb": "", "block": "",
+	"mouth": "", "scree": "rock", "thicket": "mound", "lip_crag": "rock", "crown": "", "limb": "", "field_wall": "wall",
 	"wall_broken": "wall", "fence_fallen": "fence_post_rail", "ruin_run": "wall", "ruin_breach": "wall", "ruin_run_numenorean": "wall",
 }
 const FAMILIES: JSON = preload("res://data/props/side_families.json")
@@ -1078,7 +1078,7 @@ static func plain() -> Material:
 
 static func warm_drawn() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
-	for mesh_name: String in ["crown", "limb", "block"] + KIND_OF.keys():
+	for mesh_name: String in ["crown", "limb"] + KIND_OF.keys():
 		var mesh: Mesh = piece_mesh(mesh_name)
 		if mesh == null:
 			continue
@@ -1124,8 +1124,6 @@ static func piece_mesh(key: String) -> Mesh:
 		made = TreeLeaves.crown(0)
 	elif mesh_name == "limb":
 		made = limb()
-	elif mesh_name == "block":
-		made = block()
 	elif KIND_OF.has(mesh_name):
 		var kind: String = KIND_OF[mesh_name]
 		made = StandIns.mesh(kind, 0) if not kind.is_empty() else box()
@@ -1238,41 +1236,6 @@ static func limb() -> Mesh:
 	var made := ArrayMesh.new()
 	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return made
-
-const BLOCK_BEVEL: float = 0.12
-const BLOCK_DEPTH: float = 0.8
-const BLOCK_SHIFT: float = 0.03
-static func block() -> Mesh:
-	var shape := BoxMesh.new()
-	shape.subdivide_width = 1
-	shape.subdivide_height = 1
-	shape.subdivide_depth = 1
-	var arrays: Array = shape.get_mesh_arrays()
-	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-	var core := Vector3.ONE * (0.5 - BLOCK_BEVEL)
-	for i: int in range(vertices.size()):
-		var at: Vector3 = vertices[i]
-		var inner: Vector3 = at.clamp(-core, core)
-		var out: Vector3 = at - inner
-		var place: int = hash(Vector3i(roundi(at.x * 100.0), roundi(at.y * 100.0), roundi(at.z * 100.0)))
-		var made: Vector3 = at
-		if out.length() > 0.0001:
-			normals[i] = out.normalized()
-			made = inner + normals[i] * BLOCK_BEVEL
-		var shift := Vector3(float(place & 255), float((place >> 8) & 255), float((place >> 16) & 255)) / 255.0 - Vector3(0.5, 0.5, 0.5)
-		made += shift * BLOCK_SHIFT * 2.0
-		if at.y < 0.0:
-			made.y = -0.5
-		made.z *= BLOCK_DEPTH
-		normals[i] = Vector3(normals[i].x, normals[i].y, normals[i].z / BLOCK_DEPTH).normalized()
-		vertices[i] = made + Vector3(0.0, 0.5, 0.0)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TANGENT] = null
-	var made_mesh := ArrayMesh.new()
-	GpuReadback.add_held(made_mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return made_mesh
 
 static func box() -> Mesh:
 	var shape := BoxMesh.new()

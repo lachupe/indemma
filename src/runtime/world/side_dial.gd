@@ -5,7 +5,7 @@ extends RefCounted
 ## along the side and its foot kept. SideDraw asks custom_of() for every piece it draws and gives its stand-ins material(), which
 ## draws them as before and lowers them as the palette's shader does. Near the figure (t = 0) every piece is as the bake placed it.
 ##
-## - Only lower (class LINE, LOWER): what is built or laid, a field wall's stones (block), fences and deadfall logs, reeds, snow and
+## - Only lower (class LINE, LOWER): what is built or laid, a field wall (field_wall), fences and deadfall logs, reeds, snow and
 ##   ice: a wall scaled in height stays a wall of flatter stones, a fence of shorter posts.
 ## - Lower and thinner (class LINE_THIN, THIN): what grows or is heaped, hedges and thickets, tussocks, boulder and rock lines,
 ##   stones, rubble and scree: as much thinner across the side as lower, about each piece's middle, never shorter along it, so a
@@ -20,7 +20,7 @@ extends RefCounted
 ##   (the cliff's, land); a tree platform's crowns and limbs; the trees of a side (they close nothing; their size is the woods'
 ##   question); the kit walls (SideKitDraw: a cave's rock face and a building's walls, with their door and arch modules).
 
-const LOWER: PackedStringArray = ["block", "fence", "log", "reed", "snow", "ice"]
+const LOWER: PackedStringArray = ["field_wall", "fence", "log", "reed", "snow", "ice"]
 const THIN: PackedStringArray = ["thicket", "tuft", "rock", "stone", "rubble", "scree"]
 const ROLES: PackedStringArray = ["core", "hero", "cover", "small", "filler", "enclosure", "join"]
 ## An opening's own parts: fixed, and what the course beside them comes up to.
