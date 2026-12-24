@@ -12,23 +12,23 @@ verification: {}
 # FEAT.771 — Status board: a topic's page draws a timeline of its tickets, step by step, from the records and events
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "Can you draw me a sort of small gant diagram with all your tracks and show where you are on each? Can we actually have this for every topic??" (the user, 24 December 2026; design below).
+Outcome: the topic page and `tools/status.py timeline --topic=NAME` draw one row per open ticket with its steps (Plan, Build, Look, Review, Gate, Bake and landing, Check), waits with their reason, quiet days and landings, from records, board events and git. Step A reads existing data; step B adds the writers (status, hold, review, landed, run events) and branch matching. Step C (forecast, bake groups, retiring the old calendar) is not part of this landing.
+Depends on: none.
+Constraints: events go through `status_store.emit`, which never raises; old events and records still read; no test writes the real board store.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the topic's ticket list is decided in `status_board.with_assigned` (assigned track only; a ticket a session merely created does not join it); the timeline rows in `tools/status_timeline.py`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A topic page and the text command show one row per open ticket with steps, waits and the red now line; no past bar crosses the now line (test_no_past_bar_crosses_the_now_line).
+- Status, hold, review, landed and run events are written by the tools that do the work and drawn; the count of gated branches no ticket claims is shown.
+- A topic holds open tickets assigned to its track (record track, pick-up, owner), not tickets a session only created.
+- Old events and records still read; no test writes the real store.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_status_timeline.py, tests/test_status_topic.py, tests/test_timeline_writers.py, tests/test_status_run_records.py, the other test_status*.py, test_task_index.py, test_records.py, test_verify_tickets.py (609 tests green on the merge of origin/main). Gate: rented.sh gate --landing. Pictures of House kit (light, dark) from step B stand in the review folder; not redrawn after the last changes (no headless browser on this machine).
 
 ## Decisions and evidence
 
@@ -37,14 +37,14 @@ Mark proposals and name who decided each change.>
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 24 December 2026 UTC
+Commit: 9b6fb9c06e
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: steps A and B, membership by assignment only, now-line clamp.
+Validation: 609 status, task and record tests green at 9b6fb9c06e; gate and review pending.
+Next action: land after the gate and the review verdict.
+Blockers / unverified: pictures not redrawn; README numbers of other topics not re-measured.
 
 ## Request and design, 24 December 2026
 
