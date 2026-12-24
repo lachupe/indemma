@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"measurement": "the solved land on the way from 8746 to 8747 stays between the two floors, give or take a step"}
 topic_plan: "self"
 fast_check: "a test of the named cause"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1620-hump-8746-1224"
+worktree: "mume3d-bf-1620"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1620", "branch": "fix/1620-hump-8746-1224", "started": "2026-12-24T10:05:49Z"}
 ---
 
 # FIX.1620 — A hump of land stands across the way from 8746 east to 8747
