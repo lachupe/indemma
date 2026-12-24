@@ -10,12 +10,13 @@ verification: {"scenario": "a winding stair that turns the other way keeps its f
 topic_plan: "self"
 fast_check: "landing gate"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1671-black-spiral-stairs-1224"
-worktree: "mume3d-bf-1671"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1671", "branch": "fix/1671-black-spiral-stairs-1224", "started": "2026-12-24T20:26:03Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1671"]
 review: {"reviewer": "fresh reviewer 1671", "day": "2026-12-24", "sha": "73dcc41317fc", "verdict": "land", "check": ["stairs_smoke"], "source": "storage/topics/bugfixing-1223/review-1671.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1671"]
+stage: "handed-over"
+branch: "fix/1671-black-spiral-stairs-1224@73dcc41317fc0c011bf4bb933b05467cdbb19b64"
+worktree: "mume3d-bf-1671"
+stage_note: "No bake. Visible: stone and iron spiral stairs are lit like the stone round them (Grey Havens 1642, 1611, 5615). mirrored() moved to ModelMeshes. FIX.1677 follows on top (down flights and slopes)."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1671", "branch": "fix/1671-black-spiral-stairs-1224@73dcc41317fc0c011bf4bb933b05467cdbb19b64", "started": "2026-12-24T20:48:23Z"}
 ---
 
 # FIX.1671 — Grey Havens: the spiral stairs at 1642, 1611 and 5615 are drawn black
