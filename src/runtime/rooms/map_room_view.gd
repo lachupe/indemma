@@ -875,9 +875,12 @@ var kept_clear: Array[Rect2] = []
 
 const CEILING_HEIGHT: float = 3.3
 const SHADE: String = "Shade"
+const SUNLESS: String = "NO_SUNDEATH"
 
 func build_shade() -> void:
 	if not ceiled or sky != BakedRooms.ROOFED or open_over or has_node(SHADE):
+		return
+	if str(_catalogue.field(id, "sundeath", "")) != SUNLESS:
 		return
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(Grid.SIZE, Grid.SIZE)

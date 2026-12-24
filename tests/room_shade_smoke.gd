@@ -17,7 +17,9 @@ func _initialize() -> void: call_deferred("run")
 
 func joined(id: String, terrain: String, position: Array, exits: Dictionary, sundeath: String = "NO_SUNDEATH") -> Dictionary:
 	var entry: Dictionary = {"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {}, "map_position_enu": position,
-		"fields": {"terrain": [terrain], "description": ["A quiet room."], "sundeath": [sundeath]}, "exits": {}}
+		"fields": {"terrain": [terrain], "description": ["A quiet room."]}, "exits": {}}
+	if sundeath != "":
+		entry["fields"]["sundeath"] = [sundeath]
 	for direction: String in exits:
 		entry["exits"][direction] = {"outgoing": [exits[direction]], "door_name": "", "flags": ["EXIT"],
 			"door_flags": [], "fields": {}, "attributes": {"dir": direction}}
@@ -64,11 +66,13 @@ func check_footprint(window: MapWindow) -> void:
 		check(absf(drawn.size.x - cell.size.x * Grid.SIZE) < 0.1 and absf(drawn.size.z - cell.size.y * Grid.SIZE) < 0.1,
 			"and covers it, no more and no less: %s" % drawn.size)
 	check(window.views["20"].get_node_or_null(MapRoomView.SHADE) == null, "The room under the open sky has none")
+	check(window.views["12"].get_node_or_null(MapRoomView.SHADE) == null, "The roofed room with no sun flag has none")
 
 func run() -> void:
 	var map := MapCatalogue.new()
 	map.index_room(joined("10", "INDOORS", [0, 0, 0], {"east": "11"}))
-	map.index_room(joined("11", "INDOORS", [1, 0, 0], {"west": "10", "east": "20"}))
+	map.index_room(joined("11", "INDOORS", [1, 0, 0], {"west": "10", "east": "20", "north": "12"}))
+	map.index_room(joined("12", "INDOORS", [1, 1, 0], {"south": "11"}, ""))
 	map.index_room(joined("20", "FIELD", [2, 0, 0], {"west": "11"}, "SUNDEATH"))
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {"10": {"scale": 0.5}})
 	var overlay := MapOverlay.new()
@@ -81,8 +85,8 @@ func run() -> void:
 	await await_frames_until(func() -> bool: return window.drawn_whole())
 	window.build_all_pending()
 	window.update_boundaries()
-	check(window.views.has("10") and window.views.has("11") and window.views.has("20"), "The window built the rooms: %s" % [window.views.keys()])
-	if not (window.views.has("10") and window.views.has("11") and window.views.has("20")):
+	check(window.views.has("10") and window.views.has("11") and window.views.has("12") and window.views.has("20"), "The window built the rooms: %s" % [window.views.keys()])
+	if not (window.views.has("10") and window.views.has("11") and window.views.has("12") and window.views.has("20")):
 		end_test(1)
 		return
 	check_footprint(window)
