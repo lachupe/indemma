@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1273"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,6 @@ request_id: "d1c4ab2d33c46f36ae93254c94684c85"
 requested_at: "2026-11-28T00:46:07Z"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1273 — the building to the east is long, rectangular, stretches to the east
@@ -137,3 +135,18 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1273.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: a log building now stands east of 14881, but it is short and lies with its long side north-south, broadside to the room; it does not stretch to the east (14881-close and 14881-overview look east)
+
+Look at: room 14881, the building to the east, its long axis
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1273/14881-player.png
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1273/14881-play-east.png
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1273/14881-side-east.png
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1273/14881-overview.png
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1273/14881-close.png

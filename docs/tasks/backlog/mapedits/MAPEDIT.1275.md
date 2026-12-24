@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1275"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,6 @@ request_id: "5f8278ca026032bf04c00ac508f6e411"
 requested_at: "2026-11-28T00:48:14Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-stage: "shots"
-stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1275 — too few trees for the forest
@@ -139,3 +137,18 @@ Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1275.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 14630 still shows scattered single trees over bare grey rock with open ground round the player (14630-close, 14630-play-north), little denser than in the request picture
+
+Look at: room 14630, the whole room
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1275/14630-player.png
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1275/14630-play-north.png
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1275/14630-play-south.png
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1275/14630-overview.png
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1275/14630-close.png

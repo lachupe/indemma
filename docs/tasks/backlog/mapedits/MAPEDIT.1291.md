@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1291"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,6 @@ request_id: "bb884d6f1d4b2f02ad310742750d6bc7"
 requested_at: "2026-11-28T01:08:17Z"
 covered_by: "FIX.794"
 landed: "d85ed13fc05e 2026-12-21"
-stage: "shots"
-stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.794 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1291 — we need to learn to place exit down and the ruin over each other. There should be dark opening in th
@@ -140,3 +138,19 @@ Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1291.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the ruin stands over the way down, the hole is filled with the foliage door, but there is no down arrow pointing into it in any picture (13189-down, -close, -player)
+
+Look at: room 13189, the down arrow at the ruin hole
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1291/13189-player.png
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1291/13189-play-north.png
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1291/13189-play-south.png
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1291/13189-down.png
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1291/13189-overview.png
+- <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1291/13189-close.png

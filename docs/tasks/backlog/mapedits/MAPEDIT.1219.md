@@ -101,3 +101,8 @@ Waits on model: prop:cobweb-sheet-thick
 ## Verification hand-off 2026-12-21
 
 Verification captures run as one detached job on the laptop (tools/job.sh verify-682-laptop3: verify_tickets.py capture --local, 61 views, one Godot run). The pictures land in the laptop's storage/ticket-shots/2026-12-21-*/. Next: verify_tickets.py judge on that folder, then apply. The model-generator session is archived; any verifier takes it.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): all four pictures are nearly black (mean brightness 5-7 of 255): small pale web shapes show but the models cannot be judged
+Missing view: room 109826, eye height inside the corridor, lit brightly enough to see the cobweb models

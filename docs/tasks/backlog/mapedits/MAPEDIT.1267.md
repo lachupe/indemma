@@ -9,8 +9,9 @@ owner: "unassigned"
 request_id: "e03133b3958351c8ec5d4d4d5da15961"
 requested_at: "2026-11-28T00:35:17Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+visual_proof: {"landed": "0b5f16233bb8 2026-12-19", "scope": "e5398b301ece702ab78f4f57a41495f138ce16d7cd04b9dd3786f60a8764d9e7", "cameras": ["119278|5507.2:-1.18:1572.16:67:14.3"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-player.png", "<keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-play-south.png", "<keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the plain chair of the request picture is gone; a carved stone seat stands by the patterned rug (119278-player)"}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1267 — this is not a chrone, this is a chair!
@@ -159,3 +160,12 @@ The user's words (tools/accept.py, 2026-12-17-2241.json):
 ## Map-edit package 2026-12-21
 
 A cause outside the map data is filed as FIX.1369 (An iron throne lies unused, and every throne with no named look is a chair).
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-play-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-play-south.png
+- <keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1267/2026-12-24-119278-close.png
