@@ -42,6 +42,7 @@ Not chosen yet: a fast headless smoke on made-up floors per acceptance line, set
 - Unverified live: that a newcomer is counted last (RoomChars.ARRIVALS_FIRST).
 - Fighters stand in lines (FEAT.756); the areas hold for everyone else.
 - A kind split between front and back line breaks one left-to-right order. The user, 2026-12-24: "This is true. We might add some 1. 2. where required next to the name, but keep it as is until i actually will fight a bit". So no numbers on nameplates now; the user decides after fighting with the lines.
+- If numbers come, the user, 2026-12-24: "Well, if there are equally named mobs - fine. If there is a group fighting, everyone keeps their number in their head. But 1.Legolas 2.Gandalf makes no sense". So only on mobs that share a name, never on players. The number is the one MUME counts (RoomChars.target_for()).
 
 ## Handoff / resume
 
