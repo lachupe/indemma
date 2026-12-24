@@ -5,6 +5,7 @@ extends "res://tests/test_support.gd"
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 const GEMS: String = "res://data/overlays/gems_hand.json"
 const WALLED: String = "gem.fornost-town"
+const BREE: String = "gem.bree"
 const LEAST_HOUSES: int = 20
 const TRIANGLE_CEILING: int = 60000
 var failed: bool = false
@@ -56,14 +57,24 @@ func run() -> void:
 	check(node != null and node.get_child_count() <= 2, "%s is two draws at most" % WALLED)
 	if node != null:
 		node.free()
-	write_ply(made)
+	write_ply(made, "fornost-small.ply")
+	var bree := walled_row(BREE)
+	check(not bree.is_empty(), "the hand row of %s is there" % BREE)
+	if not bree.is_empty():
+		var bree_ring := SmallRing.of(StringName(TypedRead.text(bree, "space")))
+		check(TypedRead.arr(bree_ring, "runs").size() == 2 and TypedRead.arr(bree_ring, "gates").size() == 2, "Bree has its east stone and west timber with their gates")
+		var bree_town := SmallTown.new(map, bree, HouseKitCrown.town_plans(map, StringName(TypedRead.text(bree, "space"))))
+		bree_town.settle()
+		var bree_form := bree_town.form()
+		print("%s: %d triangles, scale %.4f" % [BREE, floori(bree_form.vertices.size() / 3.0), bree_town.scale])
+		write_ply(bree_form, "bree-small.ply")
 	end_test(1 if failed else 0)
 
-func walled_row() -> Dictionary:
+func walled_row(wanted: String = WALLED) -> Dictionary:
 	var doc := TypedRead.dict_of(JsonFile.fixed(GEMS))
 	for gem: Variant in TypedRead.arr(doc, "gems"):
 		var row := TypedRead.dict_of(gem).duplicate(true)
-		if TypedRead.text(row, "id") != WALLED:
+		if TypedRead.text(row, "id") != wanted:
 			continue
 		var enclosure := TypedRead.dict(row, "enclosure")
 		var size: Array = TypedRead.arr(row, "size")
@@ -75,11 +86,11 @@ func walled_row() -> Dictionary:
 		return row
 	return {}
 
-func write_ply(made: SmallTown.Form) -> void:
+func write_ply(made: SmallTown.Form, name: String) -> void:
 	var out := OS.get_environment("SMALL_TOWN_OUT")
 	if out.is_empty():
 		return
-	var file := FileAccess.open(out.path_join("fornost-small.ply"), FileAccess.WRITE)
+	var file := FileAccess.open(out.path_join(name), FileAccess.WRITE)
 	if file == null:
 		return
 	file.store_line("ply\nformat ascii 1.0\nelement vertex %d\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue" % made.vertices.size())
