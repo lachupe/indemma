@@ -69,7 +69,7 @@ func climb_catalogue() -> MapCatalogue:
 	map.set_meta(&"way_records", WayRecords.new())
 	return map
 
-func climb_door(catalogue: MapCatalogue, id: String, sky: int, is_aloft: bool, way: Dictionary) -> MapRoomView:
+func climb_door(catalogue: MapCatalogue, id: String, sky: String, is_aloft: bool, way: Dictionary) -> MapRoomView:
 	var view := MapRoomView.new()
 	view.id = id
 	view.sky = sky
