@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Validation
+
+Test only: inspector_smoke (popup_buttons: press and click reach a popup window, windows names open windows once) and tests/test_play_server.py Uploading (a test session's uploads go to a dead address). Found by trying the play server on the stand-in, 2026-12-24.
