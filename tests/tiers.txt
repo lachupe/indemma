@@ -572,6 +572,7 @@ deck_one_walk_smoke fast
 land_way_out_smoke fast
 arrival_spots_smoke fast
 arrival_off_wells_smoke fast
+prop_place_walls_smoke fast
 gem_leaves_smoke fast
 house_door_smoke fast
 play_zone_smoke fast
