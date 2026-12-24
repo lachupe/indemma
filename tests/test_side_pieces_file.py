@@ -11,9 +11,9 @@ import unittest
 
 import numpy as np
 
+from bake.shared.common import PROJECT
 from bake.side_pieces import kit_batches, side_kits, tile_pieces
 from bake.side_pieces import side_pieces_file as spf
-from bake.shared.common import PROJECT
 
 NAMES = ["m%d" % i for i in range(300)]
 
