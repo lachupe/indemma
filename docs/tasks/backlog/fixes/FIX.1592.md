@@ -62,3 +62,7 @@ Found by FIX.1591 (Bree's roads run into the town). 11603 north into Tharbad has
 - check: test_town_roads.py
 - source: storage/topics/feat-633/review-43/claude-1221/review-house-tickets-1224.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Capture rooms (House kit, 2026-12-24)
+
+Capture rooms: 11603
