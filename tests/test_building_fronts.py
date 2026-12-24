@@ -33,7 +33,7 @@ def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=
         m["on_water"] = True
     if hand:
         m["hand"] = hand
-    win = ml.window_of(PLATE, letter, BOX, bf.WINDOW_IN)
+    win = bf.window(PLATE, m, BOX)
     j0, j1, i0, i1 = win
     jj, ii = np.mgrid[0:SHAPE[0], 0:SHAPE[1]]
     ex, ny = east_cells(BOX, ii), north_cells(BOX, jj)
@@ -460,6 +460,12 @@ class Fronts(unittest.TestCase):
             self.assertEqual(bf.census([row])["hand_ignored"], 0)
         self.assertTrue(bf.hand_ignored({"width": 8.0, "depth": 8.0, "along": 0.0}, hand))
         self.assertTrue(bf.hand_ignored({"width": 8.0, "depth": 9.5, "along": 3.0, "inside": True}, hand), "an inside row never grows past the hand")
+
+    def test_a_front_two_cells_wide_is_drawn_at_its_size_over_both_cells(self):
+        for letter in "nsew":
+            _land, _new, row, _laid, _out, _along = lay(letter, piece="house", hand={"along": 8.0, "width": 32.0, "depth": 16.0})
+            self.assertEqual((row["width"], row["depth"], row["along"]), (32.0, 16.0, 8.0), letter)
+            self.assertNotIn("unlaid", row, letter)
 
     def test_a_hand_along_stays_within_the_side(self):
         m = {"piece": "tower", "hand": {"along": 40.0}}

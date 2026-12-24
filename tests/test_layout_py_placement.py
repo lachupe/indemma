@@ -94,6 +94,7 @@ class SpaceDoorsTest(unittest.TestCase):
     def test_a_hand_front_is_read_along_the_side_and_snapped(self):
         self.assertEqual(space_doors.hand_front("north", Vector2(3.333, 8.0), Vector2(4.0, 2.0)), {"along": 3.33, "width": 4.0, "depth": 2.0})
         self.assertEqual(space_doors.hand_front("up", Vector2(1.0, 1.0), None), {})
+        self.assertEqual(space_doors.hand_front("south", Vector2(8.0, -16.0), Vector2(32.0, 16.0)), {"along": 8.0, "width": 32.0, "depth": 16.0})
 
     def test_a_hand_portal_on_an_exit_without_a_target_stands_and_invents_none(self):
         layout = layout_of({"1": (0, 0, 0), "2": (5, 0, 0)})

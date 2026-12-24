@@ -15955,7 +15955,7 @@
 			"name": "The Huge Wooden Building",
 			"number": 1750,
 			"origin": "hand",
-			"portals": {"mume:12999277 south": {"claim": true, "size": [0.65, 0.544]}},
+			"portals": {"mume:12999277 south": {"model": "res://assets/props/meshy-next/Dunland_Longhouse.glb", "offset": [8.0, -16.0], "size": [2.0, 1.0]}},
 			"rooms": ["mume:5438541", "mume:8996269"]
 		},
 		"space:house-15920": {

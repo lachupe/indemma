@@ -179,9 +179,9 @@ def census(folder):
     spaces = {e["key"]: (e.get("portal") or {}).get("space", "") for e in edges if isinstance(e, dict) and e.get("portal")}
     rows, uses, unmeasured = [], {}, 0
 
-    def window(plate, letter, inside):
+    def window(plate, letter, inside, foot=(0.0, 0.0)):
         letter = ml.SIDES[letter]
-        j0, j1, i0, i1 = ml.window_of(plate, letter, box, inside)
+        j0, j1, i0, i1 = ml.window_of(plate, letter, box, inside, foot)
         j0, i0 = max(j0, 0), max(i0, 0)
         j1, i1 = min(j1, fine.shape[0]), min(i1, fine.shape[1])
         jj, ii = np.mgrid[j0:j1, i0:i1]
@@ -211,7 +211,8 @@ def census(folder):
         if plate is None or "width" not in brow:
             unmeasured += 1
             continue
-        win, out, along, _run = window(plate, side, ml.WINDOW_IN + 1.0)
+        win, out, along, _run = window(plate, side, ml.WINDOW_IN + 1.0, (abs(float(brow.get("along", 0.0))) + float(brow["width"]) / 2.0,
+                                                                        float(brow.get("gap", 0.0)) + float(brow["depth"])))
         floor = ml.door_floor(building_fronts.deck_plate(plate, decks, room)) + float(brow.get("rise", 0.0))
         over = fine[win[0]:win[1], win[2]:win[3]] - floor
         wet = None if wet_all is None else wet_all[win[0]:win[1], win[2]:win[3]]

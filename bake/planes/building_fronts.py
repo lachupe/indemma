@@ -31,6 +31,8 @@ The class rule, decided here and only here (the game draws what it is given):
   STEP_MOST (bake.json heights `step_max`) of the front room's, the land under the house is levelled to the front room's floor over that
   door's threshold too, and that door takes the step (the row's `steps`, step_of(); the release's door check allows it, doors.faults():
   the user, 2026-11-28, of Green Street 1855 S and 1856 N 0.8 under it: "Full size, level to 1855"); further apart, its threshold is held;
+- a hand's width of a cell or more is drawn at that size, over the cells beside the front room's side (`along` says which way); a narrower
+  front stays within the side;
 - the land is laid for the samples under the model, not only its fit: the footprint carries SIDE_PAD either side and BACK_PAD behind (the pads
   may lie on another's land, which is never moved); the game draws no model larger than its row (BuildingFront.stand() scales it down), so the
   row's size is the box;
@@ -328,10 +330,10 @@ def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, cultur
 
 def along_of(m, run, width):
     """Units along the side a front `m` stands off its middle: the hand's `along` (fronts_of() `hand`), kept within the side's half
-    length `run` for a footprint `width` across; where no hand said, a model narrower than LEAN_UNDER against the end its plot is closed at
+    length `run` for a footprint `width` across, a footprint wider than the side kept over the whole of it; where no hand said, a model narrower than LEAN_UNDER against the end its plot is closed at
     (`lean`, lean_of(): -1 the lower end, 1 the higher, 0 the middle); a wider one stays in the middle, its walls within ACROSS of both
     flanks already (Fable's houses review, 2026-12-02). Pure."""
-    room = max(run - width / 2.0, 0.0)
+    room = abs(run - width / 2.0)
     hand = m.get("hand") or {}
     lean = float(m.get("lean", 0)) if width < LEAN_UNDER else 0.0
     said = float(hand["along"]) if "along" in hand else lean * room
@@ -501,6 +503,18 @@ def seat(before, out, along, floor, held, width, depth, at=0.0, shares=SHRINK, p
     return None, worst or "no footprint"
 
 
+def window(plate, m, box):
+    """The window (mouth_land.window_of()) front `m` is laid on; for a hand's box of a cell or more, grown to hold it at any spot along the side."""
+    from bake.planes import mouth_land as ml
+    foot = (0.0, 0.0)
+    hand = m.get("hand") or {}
+    if max(float(hand.get("width", 0.0)), float(hand.get("depth", 0.0))) >= ml.CELL:
+        width, depth = size_of(m)
+        half = (plate.get("part") or [ml.CELL, ml.CELL])[0 if m["side"] in "ns" else 1] / 2.0
+        foot = (max(half, abs(float(hand.get("along", 0.0)))) + width / 2.0 + SIDE_PAD + MARGIN, depth + GAPS[-1] + MARGIN)
+    return ml.window_of(plate, m["side"], box, WINDOW_IN, foot)
+
+
 def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None, houses=(), class_water=None, rise=0.0):
     """One front `m` on its window of the land `h` (float32): (new land or None, row, footprint mask or None). The footprint at the side's
     middle, on the line, sized by seat(); the terrace (mouth_land.terrace()) at the door's floor over it and MARGIN round it, no face
@@ -528,7 +542,8 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     hd = h.astype(np.float64)
     width, depth = size_of(m)
     ground = approach(floor - rise, floor, out, (plate.get("part") or [ml.CELL, ml.CELL])[0 if m["side"] in "ew" else 1] / 2.0)
-    width = min(width, max(run * 2.0, LEAST))
+    if width < ml.CELL:
+        width = min(width, max(run * 2.0, LEAST))
 
     def grounded(new, row, laid):
         """The result, the row's `no_ground` said where its model would stand on none (ground_of())."""
@@ -954,7 +969,7 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             rows.append(aside(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid=ml.UNLAID["land"])))
             continue
         plate, rise = standing_plate(m, plates, decks)
-        win = ml.window_of(plate, m["side"], box, WINDOW_IN)
+        win = window(plate, m, box)
         j0, j1, i0, i1 = win
         if j0 < 0 or i0 < 0 or j1 > fine.shape[0] or i1 > fine.shape[1]:
             w, d = size_of(m)
