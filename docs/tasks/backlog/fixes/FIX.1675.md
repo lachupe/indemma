@@ -63,3 +63,7 @@ Commit 6a3098d926 must not land: it moves the stair, and ADR 0497 says a front s
 ## Pictures of main 220527f020, 2026-12-25
 
 It shows in the game: storage/topics/bugfixing-1224b/1675-crops.png (whole pictures 1675-sheet.png). 113746 Ruined Farmhouse: the trapdoor's frame lies tilted on the grass outside the house, no hole in it, grass through the middle. 5926 Secluded Valley: the shaft is open, its frame lies askew on the slope. 105508 Overgrown Courtyard: a plain blue-grey slab stands a little off the ground between boulders. Not known: whether 113746's missing hole has the same cause as the missing plate; the fixer must show it. For the user: (A) the flat ground reaches the stair, or (B) the stair moves inward.
+
+## The user's decision 2026-12-25
+
+Asked: should the flat ground reach out to the stairs (recommended, as chosen for stairs at a cliff face, FIX.977) or should the stairs move inward by about 4 metres? The user: 'yes', taken as the recommended choice: the flat ground reaches out to the stair, the stair stays. It widens ADR 0497's block bound for a stair not at a face: a new or revised ADR goes with the code.
