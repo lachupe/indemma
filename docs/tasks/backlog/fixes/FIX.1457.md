@@ -10,11 +10,12 @@ verification: {"scenario": "both readers agree for every space of the map"}
 topic_plan: "self"
 fast_check: "a rule test of the ground room"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1457-one-ground-room-1224"
 worktree: "mume3d-bf-1457"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1457", "branch": "fix/1457-one-ground-room-1224", "started": "2026-12-24T12:12:58Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1457"]
+review: {"reviewer": "fresh reviewer ground room", "day": "2026-12-24", "sha": "f1efd0d7b0a6", "verdict": "land", "check": ["test_bake_spaces.py"], "source": "<storage>/topics/bugfixing-1223/review-1457.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1457 — Two readers pick a different ground room for a space with several portals (spaces.py first, the other last)
@@ -58,3 +59,13 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-22 (Big Stabilization)
 
 ADVICE2.md on FIX.1349; also land_lay lays a footprint at the coarse height. Wakes 14 bake steps, so it rides with another land bake.
+
+## Independent review 2026-12-24 · f1efd0d7b0a6 · fresh reviewer ground room
+
+- reviewer: fresh reviewer ground room
+- day: 2026-12-24
+- sha: f1efd0d7b0a6
+- verdict: land
+- check: test_bake_spaces.py
+- source: <storage>/topics/bugfixing-1223/review-1457.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
