@@ -409,6 +409,7 @@ func ring0_cut_frame() -> void:
 	var standing: GroundHeight = near_ground()
 	if standing != null:
 		standing.ring0_tiled = ring0_tiles != null
+		standing.ring0_step = float(_shader_value(materials[0], "ring0_step", standing.ring0_step))
 
 func land_changed() -> void:
 	if land_bake != null:

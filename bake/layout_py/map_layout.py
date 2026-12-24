@@ -557,7 +557,7 @@ def ground_land():
 
 
 def ground_choice(land):
-    return _object("GroundChoice", ("overlay", None), ("land", land), ("_layout", native("WeakRef")), ("ring0_tiled", False),
+    return _object("GroundChoice", ("overlay", None), ("land", land), ("_layout", native("WeakRef")), ("ring0_tiled", False), ("ring0_step", 0.5),
                    ("_land_rooms", {}), ("_land_rooms_of", None), ("_surface_mutex", native("Mutex")), ("_surface_known", {}),
                    ("_surface_version", -1), ("_unbaked_told", False))
 

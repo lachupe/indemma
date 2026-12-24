@@ -13,6 +13,7 @@ var _layout: WeakRef = null
 var building_sockets: Dictionary = {}
 var building_approaches: Dictionary = {}
 var ring0_tiled: bool = false
+var ring0_step: float = 0.5
 
 func _init(layout: MapLayout = null) -> void:
 	_layout = weakref(layout) if layout != null else null
@@ -34,6 +35,8 @@ func frozen() -> GroundHeight:
 	copy.building_sockets = building_sockets
 	copy.building_approaches = building_approaches
 	copy._land_rooms = land_room_ids()
+	copy.ring0_tiled = ring0_tiled
+	copy.ring0_step = ring0_step
 	return copy
 
 func has_land() -> bool:
@@ -305,8 +308,8 @@ static func same_side(p: Vector2, a: Vector2, b: Vector2, c: Vector2) -> bool:
 	return (d.x * (p.y - a.y) - d.y * (p.x - a.x)) * (d.x * (c.y - a.y) - d.y * (c.x - a.x)) >= 0.0
 
 
-const RING0_STEP: float = 0.5
-const RING0_REACH: float = 0.7072
+const RING0_REACH_STEPS: float = 1.4144
+const RING0_SLACK: float = 1e-4
 const SIDE_READ: float = 0.005
 
 func quad_index(x: float, z: float) -> Vector2:
@@ -370,15 +373,16 @@ func ring0_vertex(x: float, z: float, snap: bool = true) -> Vector3:
 	var v := Vector2(x, z)
 	var size: float = Grid.SIZE / float(land.per)
 	var count: int = 0
+	var reach: float = ring0_step * RING0_REACH_STEPS
 	var ends: Array[Vector2] = []
 	var keep: Array[bool] = [true, true]
 	var best: float = INF
 	var nearest := v
-	for i: int in xs:
-		for j: int in zs:
+	for j: int in zs:
+		for i: int in xs:
 			var corner: Vector2 = texel_xz(i, j)
-			var low := Vector2(maxf(v.x - RING0_STEP, corner.x), maxf(v.y - RING0_STEP, corner.y))
-			var high := Vector2(minf(v.x + RING0_STEP, corner.x + size), minf(v.y + RING0_STEP, corner.y + size))
+			var low := Vector2(maxf(v.x - ring0_step, corner.x), maxf(v.y - ring0_step, corner.y))
+			var high := Vector2(minf(v.x + ring0_step, corner.x + size), minf(v.y + ring0_step, corner.y + size))
 			for line: Array in quad_cut_lines(i, j):
 				var a: Vector2 = line[0]
 				var b: Vector2 = line[1]
@@ -397,9 +401,9 @@ func ring0_vertex(x: float, z: float, snap: bool = true) -> Vector3:
 	if count == 0:
 		return Vector3(x, land_at_point(x, z), z)
 	var on: Vector2 = nearest
-	if count > 1 and keep[0] and v.distance_to(ends[0]) <= RING0_REACH:
+	if count > 1 and keep[0] and v.distance_to(ends[0]) <= reach:
 		on = ends[0]
-	elif count > 1 and keep[1] and v.distance_to(ends[1]) <= RING0_REACH:
+	elif count > 1 and keep[1] and v.distance_to(ends[1]) <= reach:
 		on = ends[1]
 	var read: Vector2 = on + (v - on).normalized() * 1e-3 if v.distance_to(on) > 1e-5 else v
 	return Vector3(on.x, land_at_point(read.x, read.y), on.y)
@@ -412,11 +416,11 @@ static func segment_meets_rect(a: Vector2, b: Vector2, low: Vector2, high: Vecto
 		var start: float = a[axis]
 		var step: float = d[axis]
 		if absf(step) < 1e-9:
-			if start < low[axis] - 1e-6 or start > high[axis] + 1e-6:
+			if start < low[axis] - RING0_SLACK or start > high[axis] + RING0_SLACK:
 				return false
 			continue
-		var ta: float = (low[axis] - 1e-6 - start) / step
-		var tb: float = (high[axis] + 1e-6 - start) / step
+		var ta: float = (low[axis] - RING0_SLACK - start) / step
+		var tb: float = (high[axis] + RING0_SLACK - start) / step
 		t0 = maxf(t0, minf(ta, tb))
 		t1 = minf(t1, maxf(ta, tb))
 		if t0 > t1:
@@ -426,7 +430,7 @@ static func segment_meets_rect(a: Vector2, b: Vector2, low: Vector2, high: Vecto
 func drawn_ring0(x: float, z: float, snap: bool = true) -> float:
 	if ring0_tiled:
 		return drawn_tiled(x, z, snap)
-	var g := Vector2(floorf((x - 1.0) / RING0_STEP), floorf((z - 1.0) / RING0_STEP))
+	var g := Vector2(floorf((x - 1.0) / ring0_step), floorf((z - 1.0) / ring0_step))
 	var best: float = NAN
 	var target: float = land_at_point(x, z)
 	var cache: Dictionary = {}
@@ -437,9 +441,9 @@ func drawn_ring0(x: float, z: float, snap: bool = true) -> float:
 			for k: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
 				var key: Vector2 = c + k
 				if not cache.has(key):
-					cache[key] = ring0_vertex(1.0 + key.x * RING0_STEP, 1.0 + key.y * RING0_STEP, snap)
+					cache[key] = ring0_vertex(1.0 + key.x * ring0_step, 1.0 + key.y * ring0_step, snap)
 				corners.append(cache[key])
-			var centre := Vector2(1.0 + (c.x + 0.5) * RING0_STEP, 1.0 + (c.y + 0.5) * RING0_STEP)
+			var centre := Vector2(1.0 + (c.x + 0.5) * ring0_step, 1.0 + (c.y + 0.5) * ring0_step)
 			var lq: Vector2 = quad_index(centre.x, centre.y).floor()
 			var tris: Array = [[0, 1, 3], [0, 3, 2]] if ((int(lq.x) + int(lq.y)) & 1) == 0 else [[0, 1, 2], [1, 3, 2]]
 			for tri: Array in tris:
@@ -526,7 +530,7 @@ static func _tile_folded(si: int, sj: int, even: bool, open: Array) -> Vector2i:
 
 func ring0_at(x: float, z: float) -> float:
 	if land.cuts != null:
-		var reach: float = RING0_STEP + RING0_REACH
+		var reach: float = ring0_step * (1.0 + RING0_REACH_STEPS)
 		var low: Vector2 = quad_index(x - reach, z - reach).floor()
 		var high: Vector2 = quad_index(x + reach, z + reach).floor()
 		for j: int in range(int(low.y), int(high.y) + 2):
