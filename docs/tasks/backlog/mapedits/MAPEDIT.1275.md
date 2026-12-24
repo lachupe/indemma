@@ -152,3 +152,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1275/14630-play-south.png
 - <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1275/14630-overview.png
 - <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1275/14630-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked by the verification session on main 8cbc59f499. Right now: a few more trees and clumps than in the request picture. Still wrong: it does not read as a forest. Single trees stand far apart over bare grey rock and the middle is open (14630-close).
