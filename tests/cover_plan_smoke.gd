@@ -317,31 +317,42 @@ func check_clear(src: CoverPlan.Source) -> void:
 		var local := Vector3((r[1] as Vector2).x - middle_w.x, 0.0, (r[1] as Vector2).y - middle_w.y)
 		check(not walled.area.at_door(local), "no grass at a walled room's door: %s at %s" % [r[0], r[1]])
 
+class RoofProbe extends CoverClutterScript:
+	var middle: Vector2 = Vector2.ZERO
+	var roof: Rect2 = Rect2()
+
+	func cell_open(_window: MapWindow, _cell: Vector2i) -> Array:
+		return [true, [["room", middle]]]
+
+	func roofed_floor(_catalogue: MapCatalogue, _id: String) -> Rect2:
+		return roof
+
 func check_roofed(src: CoverPlan.Source, dial: Dictionary) -> void:
 	var c := Vector2i(1, 1)
-	var middle: Vector2 = CoverPlan.cell_middle(src, c)
-	var floor_rect := Rect2(-3.0, -3.0, 6.0, 6.0)
-	var roof: Rect2 = CoverClutterScript.walled(floor_rect, [0.5, 0.5, 0.5, 0.5] as Array[float])
-	check_eq(CoverClutterScript.walled(floor_rect, [1.0, 2.0, 3.0, 4.0] as Array[float]), Rect2(-4.0, -5.0, 10.0, 12.0),
-		"each wall's outer face lies out from its own side of the floor")
-	var under: Callable = func(r: Array) -> bool: return roof.has_point((r[1] as Vector2) - middle)
-	var wall_foot: Callable = func(r: Array) -> bool: return under.call(r) and not floor_rect.has_point((r[1] as Vector2) - middle)
-	var open_clear: PiecePlacer.Clear = PiecePlacer.clear_of(RoomArea.plain(), middle)
-	var roofed_clear: PiecePlacer.Clear = PiecePlacer.clear_of(CoverClutterScript.under_roof(RoomArea.plain(), roof), middle)
+	var probe := RoofProbe.new()
+	probe.middle = CoverPlan.cell_middle(src, c)
+	var window := MapWindow.new()
+	var under: Callable = func(r: Array) -> bool: return Rect2(-3.0, -3.0, 6.0, 6.0).has_point((r[1] as Vector2) - probe.middle)
 	var detail: Dictionary = CoverPlan.DETAIL["normal"]
-	var bare: Array = CoverPlan.plan_grass_cell(src, c, detail, dial, [open_clear])
-	var held: Array = CoverPlan.plan_grass_cell(src, c, detail, dial, [roofed_clear])
+	var roofed: Dictionary = {}
+	var open: Dictionary = {}
+	for pair: Array in [[roofed, Rect2(-3.0, -3.0, 6.0, 6.0)], [open, Rect2()]]:
+		probe.roof = pair[1]
+		var clear: Array = probe.clear_of(window, Vector2i(0, 0), 1)
+		var held: Dictionary = pair[0]
+		held["clears"] = clear.size()
+		held["grass"] = CoverPlan.plan_grass_cell(src, c, detail, dial, clear)
+		held["plants"] = CoverPlan.plan_cell(src, c, detail, dial, clear)
+	check_eq(open["clears"], 1, "an open room's list holds its own clear only")
+	check_eq(roofed["clears"], 2, "a roofed room's list holds its own clear and its roof's")
+	check((open["grass"] as Array).filter(under).size() > 0, "grass stands in the square of an open room (%d)" % (open["grass"] as Array).filter(under).size())
+	check_eq((roofed["grass"] as Array).filter(under).size(), 0, "no grass stands under a roofed room's floor")
+	check_eq((roofed["plants"] as Array).filter(under).size(), 0, "no plant or stone stands under a roofed room's floor")
+	window.free()
+	probe.free()
 	var outside: Callable = func(r: Array) -> bool: return not under.call(r)
-	check(bare.filter(under).size() > 0, "grass stands in the square when no roof is drawn (%d)" % bare.filter(under).size())
-	check(bare.filter(wall_foot).size() > 0, "grass stands at the wall foot when no roof is drawn (%d)" % bare.filter(wall_foot).size())
-	check_eq(held.filter(under).size(), 0, "no grass stands under a roofed room's floor or at its wall foot")
-	check(held.filter(outside) == bare.filter(outside), "the grass outside the outer faces is as it grew")
-	var plants: Array = CoverPlan.plan_cell(src, c, detail, dial, [open_clear])
-	var kept: Array = CoverPlan.plan_cell(src, c, detail, dial, [roofed_clear])
-	check_eq(kept.filter(under).size(), 0, "no plant or stone stands under a roofed room's floor or at its wall foot")
-	check(kept.filter(outside) == plants.filter(outside), "the plants outside the outer faces stay (%d of %d)" % [kept.size(), plants.size()])
-	check(CoverClutterScript.under_roof(RoomArea.plain(), Rect2()) is ActiveArea and not (CoverClutterScript.under_roof(RoomArea.plain(), Rect2()) is CoverClutterScript.RoofedArea),
-		"a room with no roof keeps its own area")
+	check((roofed["grass"] as Array).filter(outside) == (open["grass"] as Array).filter(outside), "the grass round the roofed floor is as it grew")
+	check((roofed["plants"] as Array).filter(outside) == (open["plants"] as Array).filter(outside), "the plants round the roofed floor stay")
 
 func check_grass(noise: Image) -> void:
 	var dial: Dictionary = DistanceDial.numbers()

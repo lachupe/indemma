@@ -279,63 +279,23 @@ func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 				seen[id] = true
 				var view: MapRoomView = window.views.get(id) as MapRoomView
 				var area: ActiveArea = RoomArea.of(view) if view != null else missing_area(catalogue, id, swings)
-				out.append(PiecePlacer.clear_of(under_roof(area, roofed_floor(catalogue, id)), room[1]))
+				out.append(PiecePlacer.clear_of(area, room[1]))
+				var floor_rect: Rect2 = roofed_floor(catalogue, id)
+				if floor_rect.has_area():
+					out.append(PiecePlacer.clear_of(roof_area(floor_rect), room[1]))
 	return out
 
-static func roofed_floor(catalogue: MapCatalogue, id: String) -> Rect2:
+func roofed_floor(catalogue: MapCatalogue, id: String) -> Rect2:
 	if catalogue == null or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED:
 		return Rect2()
 	var size: Vector2 = catalogue.layout.dims_of(id) * Grid.SIZE
-	return walled(Rect2(-size * 0.5, size), wall_outsides(catalogue, id))
+	return Rect2(-size * 0.5, size)
 
-static func walled(floor_rect: Rect2, outsides: Array[float]) -> Rect2:
-	var low := Vector2.ZERO
-	var high := Vector2.ZERO
-	for side: int in range(mini(outsides.size(), Grid.SIDES.size())):
-		var normal: Vector3 = RectIndex.side_normal(side)
-		var reach: float = outsides[side]
-		if normal.x > 0.0:
-			high.x = reach
-		elif normal.x < 0.0:
-			low.x = reach
-		elif normal.z > 0.0:
-			high.y = reach
-		else:
-			low.y = reach
-	return Rect2(floor_rect.position - low, floor_rect.size + low + high)
-
-static func wall_outsides(catalogue: MapCatalogue, id: String) -> Array[float]:
-	var outsides: Array[float] = []
-	var ways: BakedEdges = BakedEdges.of(catalogue)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
-	var scale: float = MapLayout.room_scale(catalogue.layout, id)
-	for side: int in range(Grid.SIDES.size()):
-		var depths: Vector2 = pieces.wall_face_depths(ways, id, side, RectIndex.side_normal(side)) if pieces != null else Vector2(-1.0, -1.0)
-		outsides.append(maxf(depths.y, 0.0) * scale)
-	return outsides
-
-static func under_roof(area: ActiveArea, floor_rect: Rect2) -> ActiveArea:
-	if not floor_rect.has_area():
-		return area
-	var out := RoofedArea.new()
-	out.stand = area.stand
-	out.indoor = area.indoor
-	out.reach = area.reach
-	out.area_rect = area.area_rect
-	out.ways = area.ways
-	out.swings = area.swings
-	out.zone = area.zone
-	out.play_scale = area.play_scale
-	out.roof = floor_rect
-	return out
-
-## An area that also keeps every land piece off the floor of a roofed room, in the room's own frame.
-class RoofedArea:
-	extends ActiveArea
-	var roof: Rect2 = Rect2()
-
-	func clears_swing(point: Vector3, radius: float) -> bool:
-		return not roof.has_point(Vector2(point.x, point.z)) and super.clears_swing(point, radius)
+static func roof_area(floor_rect: Rect2) -> ActiveArea:
+	var area := ActiveArea.new()
+	area.reach = 0.0
+	area.swings.append(floor_rect)
+	return area
 
 static func missing_area(catalogue: MapCatalogue, id: String, swings: bool) -> ActiveArea:
 	var area: ActiveArea = RoomArea.plain()
