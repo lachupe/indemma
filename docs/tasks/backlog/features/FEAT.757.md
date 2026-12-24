@@ -33,7 +33,7 @@ Plan: [combat track](../../../plan/combat-track.md)
 
 ## Validation
 
-Not chosen yet: a fast headless smoke on made-up floors per acceptance line, set with tools/task_index.py route at pickup.
+Test-only checks: crowd_smoke and fight_wells_smoke (26 on a deck 2.0 wide and a ramp 3 wide, props and doorways, size there and back), combat_smoke (the camera's zoom). Deeper: bridge_deck_crowd_smoke on the real map.
 
 ## Decisions and evidence
 
