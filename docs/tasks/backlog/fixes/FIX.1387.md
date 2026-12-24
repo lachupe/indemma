@@ -10,11 +10,12 @@ verification: {"scenario": "A sentence about a level side says nothing about the
 topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
-implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972"]
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Big Stabilization", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972"]
 stage: "in-progress"
-branch: "claude/me-272-ways-up-f498ca"
-worktree: "me-272-ways-up-f498ca"
-assignment: {"session": "aa82079d-2d62-4806-aa7d-f30a19e14972", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-272-ways-up-f498ca", "branch": "claude/me-272-ways-up-f498ca", "started": "2026-12-23T22:33:33Z"}
+branch: "mapedit/after-housekit-1224"
+worktree: "mume3d-take-ticket"
+stage_note: "Branch joined 2026-12-24 into mapedit/after-housekit-1224; redone on main after House kit lands"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "mapedit/after-housekit-1224", "started": "2026-12-24T09:54:21Z"}
 ---
 
 # FIX.1387 — A sentence about a level side decides what a way up or down looks like
