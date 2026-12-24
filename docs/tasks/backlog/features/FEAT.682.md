@@ -128,3 +128,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: crystals, beehives, nests, cocoons, rubble, corpses and the stone blocks are models. Still wrong: item 9, 18763 is still a small broken hut on a bare square (the burned farmhouse ruin waits for FEAT.683, open); item 8, 16989-play-north has a low wall of smooth rounded blocks at the tree line that reads as sandbags or stacked logs.
+
+## Note 2026-12-24
+
+2026-12-24 re-fix, branch feat/682-refix-1224 @ 404872c340, pushed, not landed. Item 8 cause: the 16989 wall was still 39 procedural 'block' stones (edge 16886:north|17064:south) from bake/side_pieces/side_stones.py. Change: dry-stone runs and ruin stubs lay the installed wall_broken model, standing ruin stretches the ruin wall models; stone stacking, caps and the unrested pass deleted; tests updated. Client block() stays for field-gate stone posts (side_frame.py). Item 9 NOT fixed: 18763 needs the FEAT.683 house type (Blender model build and bake, not run here). Unrun: all tests, ruff, gate, Godot, bake (needs-bake names 5, 7, 7s, 8f, 8g, 8t; 8* for native changes not from this branch's files), pictures. A picture of 16989 play-north after a bake must show model wall pieces at the tree line, no rounded stacked blocks.
