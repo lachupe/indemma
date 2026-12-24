@@ -23,7 +23,8 @@ const LEVELS: Array[Dictionary] = [
 	# Mahal's Way (37452, 37453): beside the bridge's east end, "possible to proceed past the central tower".
 	{"name": "Mahal's Way", "room": "4251580", "middle": Vector2(0.5, 0.8)},
 	{"name": "the broken stair", "room": "5576825", "middle": Vector2(3.0, -2.0),
-		"more": [Vector2i(0, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(1, -1), Vector2i(-1, -1)]},
+		"more": [Vector2i(0, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(1, -1), Vector2i(-1, -1),
+			Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]},
 	# The planks (37520, 37521): where the planks from each edge meet the column.
 	{"name": "the planks", "room": "6868746", "middle": Vector2(0.5, 0.0)},
 	# Remnant of Central Stair (37813): the stair round the column, between the planks and the arch.

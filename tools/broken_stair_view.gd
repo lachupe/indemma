@@ -3,9 +3,14 @@ extends "res://tools/capture_console.gd"
 const ROOM: String = "37489"
 const LANDING := Vector3(-1.8, 0.0, -0.4)
 const VIEWS: Dictionary[String, Array] = {
-	"bridge": [Vector3(4.6, 6.4, -2.6), Vector3(-2.6, -1.6, 2.2), 68.0],
+	"bridge": [Vector3(3.6, 6.3, -3.0), Vector3(-2.6, -1.6, 2.2), 68.0],
 	"landing-up": [Vector3(-2.1, 1.65, 1.0), Vector3(3.2, 2.9, -4.2), 72.0],
-	"edge": [Vector3(-2.5, 0.9, 2.5), Vector3(-3.0, -5.0, 3.9), 80.0],
+	"edge": [Vector3(-2.7, 0.7, 2.3), Vector3(-4.6, -6.0, 3.5), 84.0],
+	"edge-inner": [Vector3(-2.2, 0.7, 2.3), Vector3(-1.3, -6.0, 4.2), 84.0],
+	"landing-out": [Vector3(-1.0, 1.7, -1.9), Vector3(-2.9, -0.4, 3.2), 72.0],
+	"abyss": [Vector3(-5.6, 5.2, -3.0), Vector3(-2.4, -3.6, 2.6), 72.0],
+	"bridge-down": [Vector3(1.6, 1.9, -2.7), Vector3(1.0, -4.6, -5.4), 80.0],
+	"bridge-down-west": [Vector3(4.4, 1.9, -2.7), Vector3(-1.5, -4.8, -4.6), 72.0],
 	"break": [Vector3(1.5, -0.5, 8.6), Vector3(-3.3, -2.2, 4.0), 62.0],
 	"side": [Vector3(9.5, 1.5, 9.0), Vector3(-1.2, -0.6, 0.4), 62.0],
 	"tower": [Vector3(-2.6, 2.4, -2.2), Vector3(18.0, 0.5, 12.0), 72.0],
@@ -18,10 +23,10 @@ func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, booted:
 	console = CaptureConsole.new(app, self, out)
 	console.watchdog_seconds = 180.0
 	console.fixed_step = fixed
-	for line: String in ["#hud hide", "#hour 12.5", "#weather clear", "#mobs off", "#goto " + ROOM]:
+	for line: String in ["#hud hide", "#hour 12.5", "#weather clear", "#mobs off"]:
 		print(await console.run(line))
-	await console.run("#cam orbit 0 0.8 21")
-	await console.run("#shot level-only")
+	await under_bridge(out)
+	await console.run("#goto " + ROOM)
 	var view: MapRoomView = app.window.view_of(ROOM)
 	hide_room()
 	stage = Node3D.new()
@@ -38,6 +43,8 @@ func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, booted:
 		await console.run("#shot " + str(shot[0]))
 	print("actor at ", view.to_local(app.actor.global_position), " chimney ", app.window.chimney_shaft.visible, " surround ", app.window.surround.visible)
 	for name: String in VIEWS:
+		if name.begins_with("bridge-"):
+			continue
 		await own_shot(view, name, out)
 	for name: String in ["near", "middle", "far"]:
 		show_level(name)
@@ -46,8 +53,6 @@ func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, booted:
 	app.window.surround.visible = false
 	await own_shot(view, "side", out, "-norock")
 	await own_shot(view, "tower", out, "-norock")
-	app.window.surround.visible = true
-	await under_bridge(out)
 	print("Capture console: done, pictures in " + out)
 	quit(0)
 
@@ -60,8 +65,13 @@ func under_bridge(out: String) -> void:
 	stage.add_child(loaded("res://samples/moria_stair/broken-stair-near.glb"))
 	await console.run("#cam orbit 0 0.8 21")
 	await console.run("#shot bridge-room-play")
-	await console.run("#cam eyes 200 -0.5")
-	await console.run("#shot bridge-room-eyes")
+	await console.run("#cam orbit 180 0.8 21")
+	await console.run("#shot bridge-room-play-north")
+	await own_shot(view, "bridge-down", out)
+	await own_shot(view, "bridge-down-west", out)
+	view.remove_child(stage)
+	stage.queue_free()
+	stage = null
 
 func show_level(name: String) -> void:
 	for other: String in levels:
@@ -89,8 +99,15 @@ func loaded(path: String) -> Node3D:
 			look.vertex_color_use_as_albedo = true
 			look.metallic_specular = 0.25
 			look.disable_fog = true
+			look.albedo_texture = with_mipmaps(look.albedo_texture)
+			look.normal_texture = with_mipmaps(look.normal_texture)
 			look.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return made
+
+func with_mipmaps(picture: Texture2D) -> Texture2D:
+	var image: Image = picture.get_image()
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
 
 func own_shot(view: MapRoomView, name: String, out: String, tag: String = "") -> void:
 	var spec: Array = VIEWS[name]
@@ -102,7 +119,8 @@ func own_shot(view: MapRoomView, name: String, out: String, tag: String = "") ->
 	camera.look_at(view.to_global(spec[1] as Vector3), Vector3.UP)
 	var before: Camera3D = root.get_camera_3d()
 	camera.current = true
-	hide_room()
+	if view.id == ROOM:
+		hide_room()
 	app.actor.visible = name == "side" or name == "play" or name == "bridge"
 	for _frame: int in range(12):
 		await process_frame
