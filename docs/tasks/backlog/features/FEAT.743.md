@@ -68,3 +68,7 @@ The user: "Why are the textures and walls so plain - will this be improved?" Mea
 - check: test_shader_materials.py
 - source: storage/topics/feat-633/review-43/claude-1221/review-743.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Review and state 2026-12-24
+
+Review of 4b8cd71bc0 held it for three fixes (scanned walls stayed storey-cut; no test for it; two shader material files missing). All three are in 17eb09cd67, checked by House kit in the diff: new test red before, green after, 8 of 8 on the rented machine. No second review. Lands after tonight's bake: merge main, landing gate. Unmeasured: GPU frame time.
