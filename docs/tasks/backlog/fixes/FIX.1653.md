@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"visual": "no crown inside hut 104736 north"}
 topic_plan: "self"
 fast_check: "a rule test of the placer found"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/1653-crowns-out-of-houses-1224"
+worktree: "mume3d-bf-1653"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1653", "branch": "fix/1653-crowns-out-of-houses-1224", "started": "2026-12-24T13:27:14Z"}
 ---
 
 # FIX.1653 — Crowns of trees outside come through the walls of a small house: hut 104736, north wall
