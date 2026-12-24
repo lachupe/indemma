@@ -63,7 +63,9 @@ def _signed(anchor, way):
 
 def climb_at_side(ways, rid, direction, far, way, doorways):
     laid = ways.laid
-    kind = str(way["kind"]) if str(way["kind"]) in CLIMBS else "ladder"
+    kind = str(way["kind"])
+    if kind not in CLIMBS:
+        kind = "climb" if ground_plan.mapped_climb(ways.w, rid, far) else "ladder"
     lower = laid.stand_height(rid) <= laid.stand_height(far) or rid not in ways.w.catalogue.targets(far, opposite(direction))
     placed = shell_ways.shell_placed(ways, rid, direction, far, kind, False, doorways)
     if not placed:
@@ -114,7 +116,8 @@ class Ground:
         planned, bank, wanted, landing = plan
         passing = not math.isnan(landing)
         one_storey = laid.storey_of(rid) == laid.storey_of(far)
-        if wanted and not passing and not one_storey:
+        handed_plain = str(way.get("origin", "")) == "hand" and kind not in CLIMBS
+        if (wanted and not passing and not one_storey) or (planned and not handed_plain and shell_ways.closed_step(ways, planned)):
             climbing = climb_at_side(ways, rid, direction, far, way, doorways)
             if climbing:
                 return climbing
