@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/850-refix-1224"
+worktree: "mume3d-refix-e"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-e", "branch": "fix/850-refix-1224", "started": "2026-12-24T18:28:04Z"}
 ---
 
 # FIX.850 — Rule output left in the hand layer: house_in_place flags, wave space lines and joins (FIX.797 H1 follow-up)
