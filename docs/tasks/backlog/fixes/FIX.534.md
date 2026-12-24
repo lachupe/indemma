@@ -84,3 +84,7 @@ No code changed; fix/534-refix-1224 stays at 95d38da78b. Nothing run (no Godot, 
 ## Note 2026-12-24
 
 The user to the verification session, 2026-12-24, on the archways at 1685 north and 8050 north: "They should be elven. Send to house kit anyways. He is reworking the city". So both get elven walls and gate (an exception to the open-world kit rule, ADR 0135), and House kit does it. Rooms: 1685 (Grey Havens, "an open space lies north through a small arch") and 8050 (Rivendell, "A white, graceful archway leads towards another section of the Last Homely Home").
+
+## House kit, 24 December: the user has answered item 1
+
+The user: 'They should be elven. Send to house kit anyways. He is reworking the city'. The block on the user is lifted. Rule and exception built on fix/elven-arches-534-1224 @ a8e82dca6c (gate passed, needs a bake, not yet reviewed). It lays the old grey elven kit; before it lands it gets the new elven wall and gate models of FEAT.748, a low small arch for Crab Lane and a carved arch at 105212.
