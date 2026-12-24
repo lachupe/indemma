@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Evidence 2026-12-22
 
 Found by PERF.206. One run of tests/reach_preload_smoke.gd with the runtime code of main 4d94045b67 is red on: (1) a room is built in a step's frame (33 in 40 steps, 26 in 62); (2) the walk goes into another frame (0 switches); (3) rooms laid from the worker's plans (2, over 100 wanted); (4) a room built in steps equals the room built at once (9 of 160 differ: 2480, 2481, 2423, 2426, 2424, 2425 among them); (5) rooms with bands among them (0); (6) four rooms waiting for their plans, not reached in 60 s, which fails the test. Not among them: 'every room behind a door within 12 steps' (63 of 90), whose rule PERF.206 changes. Causes not looked for. Log: <storage>/tmp/claude/Claude-fixer-PERF.206/PERF.206/tests-3/base-preload.log
+
+## State 2026-12-24
+
+The smoke's outdated expectations are repaired on fix/1497-reach-preload-red-1224 @ f031a292e2 (one run: all green but one check). The one red check is a real gap of the game, filed as FIX.1661; the check stays strict, so this branch waits for that cure. Then: merge main, three green runs, review, landing gate.
