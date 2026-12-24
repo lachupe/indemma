@@ -41,10 +41,10 @@
    "tail": "shutter-r", "takes": ["shutter"], "hides": {"back": ["shutter"]}
   },
   "eave_run": {
-   "files": ["elven/eave-run"], "made": [2.0, 0.5, 1.56], "hold": [0.05, 0.1, 0.1], "size": [[1.2, 0.5, 1.56], [2.3, 0.5, 1.56]], "takes": ["eave_run"]
+   "files": ["elven/eave-run"], "made": [2.0, 0.5, 1.56], "hold": [0.05, 0.1, 0.1], "size": [[1.2, 0.5, 1.56], [2.3, 0.5, 2.16]], "takes": ["eave_run"]
   },
   "eave_corner": {
-   "files": ["elven/eave-corner"], "made": [1.56, 0.5, 1.56], "hold": [0.1, 0.1, 0.1], "size": [[1.56, 0.5, 1.56], [1.56, 0.5, 1.56]], "takes": ["eave_corner"]
+   "files": ["elven/eave-corner"], "made": [1.56, 0.5, 1.56], "hold": [0.1, 0.1, 0.1], "size": [[1.56, 0.5, 1.56], [2.16, 0.5, 2.16]], "takes": ["eave_corner"]
   },
   "ridge_run": {
    "files": ["elven/ridge-run"], "made": [2.0, 0.3, 0.4], "hold": [0.05, 0.05, 0.05], "size": [[0.5, 0.3, 0.4], [2.3, 0.3, 0.4]], "takes": ["ridge_run"]
@@ -71,6 +71,48 @@
    "files": ["elven/gable-light"], "made": [1.56, 2.2, 0.35], "hold": [0.1, 0.1, 0.05], "size": [[1.56, 2.2, 0.35], [1.56, 4.2, 0.35]], "takes": ["gable_light"],
    "far": ["body", "accent"],
    "surfaces": {"body": {"material": "carved_wood", "colour": "e4dfd2"}, "accent": {"material": "glass"}}
+  },
+  "crest_bud": {
+   "files": ["rivendell_look/crest-bud"], "made": [3.0, 0.46, 0.34], "hold": [0.05, 0.1, 0.05], "size": [[0.2, 0.46, 0.34], [3.4, 0.46, 0.34]], "takes": ["crest_bud"]
+  },
+  "crest_wave": {
+   "files": ["rivendell_look/crest-wave"], "made": [3.0, 0.46, 0.34], "hold": [0.05, 0.1, 0.05], "size": [[0.2, 0.46, 0.34], [3.4, 0.46, 0.34]], "takes": ["crest_wave"]
+  },
+  "finial_bud": {
+   "files": ["rivendell_look/finial-bud"], "made": [0.5, 2.0, 0.5], "hold": [0.05, 0.1, 0.05], "size": [[0.5, 2.0, 0.5], [0.6, 2.4, 0.6]], "takes": ["finial_bud"]
+  },
+  "finial_knot": {
+   "files": ["rivendell_look/finial-knot"], "made": [0.6, 2.0, 0.44], "hold": [0.05, 0.1, 0.05], "size": [[0.5, 2.0, 0.44], [0.6, 2.4, 0.6]], "takes": ["finial_knot"]
+  },
+  "strut": {
+   "files": ["rivendell_look/strut"], "made": [0.16, 1.7, 1.75], "hold": [0.05, 0.1, 0.05], "size": [[0.16, 1.0, 0.9], [0.16, 1.8, 1.9]], "takes": ["strut"]
+  },
+  "gable_rail": {
+   "files": ["rivendell_look/gable-rail"], "made": [2.0, 1.0, 0.16], "hold": [0.05, 0.1, 0.05], "size": [[1.4, 1.0, 0.16], [2.4, 1.0, 0.16]], "takes": ["gable_rail"]
+  },
+  "gable_post": {
+   "files": ["rivendell_look/gable-post"], "made": [0.5, 3.6, 0.5], "hold": [0.05, 0.5, 0.05], "size": [[0.5, 1.05, 0.5], [0.5, 6.0, 0.5]], "takes": ["gable_post"]
+  },
+  "gable_arch": {
+   "files": ["rivendell_look/gable-arch"], "made": [3.2, 1.5, 0.12], "hold": [0.1, 0.05, 0.02], "size": [[1.5, 1.2, 0.12], [5.0, 1.6, 0.12]], "takes": ["gable_arch"]
+  },
+  "gable_tracery_tree": {
+   "files": ["rivendell_look/gable-tracery-tree"], "made": [8.0, 4.0, 0.12], "hold": [0.1, 0.1, 0.02], "size": [[6.0, 2.0, 0.12], [10.0, 5.0, 0.12]], "takes": ["gable_tracery_tree"]
+  },
+  "gable_tracery_star": {
+   "files": ["rivendell_look/gable-tracery-star"], "made": [8.0, 4.0, 0.12], "hold": [0.1, 0.1, 0.02], "size": [[6.0, 2.0, 0.12], [10.0, 5.0, 0.12]], "takes": ["gable_tracery_star"]
+  },
+  "gable_tracery_lancet": {
+   "files": ["rivendell_look/gable-tracery-lancet"], "made": [8.0, 4.0, 0.12], "hold": [0.1, 0.1, 0.02], "size": [[6.0, 2.0, 0.12], [10.0, 5.0, 0.12]], "takes": ["gable_tracery_lancet"]
+  },
+  "leaf_column": {
+   "files": ["rivendell_look/leaf-column"], "made": [0.64, 4.6, 0.64], "hold": [0.05, 0.6, 0.05], "size": [[0.64, 4.0, 0.64], [0.64, 5.2, 0.64]], "takes": ["leaf_column"]
+  },
+  "front_arch": {
+   "files": ["rivendell_look/front-arch"], "made": [3.56, 1.92, 0.25], "hold": [0.1, 0.1, 0.02], "size": [[1.4, 1.4, 0.2], [4.0, 2.8, 0.25]], "takes": ["front_arch"]
+  },
+  "gable_lantern": {
+   "files": ["rivendell_look/gable-lantern"], "made": [0.48, 1.2, 0.42], "hold": [0.05, 0.1, 0.05], "size": [[0.48, 1.2, 0.42], [0.48, 1.2, 0.42]], "takes": ["gable_lantern"], "lantern": [0.0, -0.31, 0.0]
   },
   "door_leaf": {
    "files": ["door-leaf-left", "door-leaf-right"], "made": [1.2, 2.6, 0.1], "hold": [0.05, 0.3, 0.04], "size": [[0.7, 1.7, 0.08], [1.8, 4.0, 0.2]],

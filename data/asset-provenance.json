@@ -33370,20 +33370,21 @@
 			]
 		},
 		{
-			"id": "house-parts-rivendell-organic",
-			"name": "The organic parts of Rivendell's colour sample: leaf-capital columns, pointed arches with bead, curved struts, a bud crest, finials, an open gable front with a set-back wall and frames, tie-beam tracery, slim posts, a branch rail, a lamp post",
-			"author": "modelled and drawn by the project with tools/blender/rivendell_organic.py (Blender)",
+			"id": "house-parts-rivendell-look",
+			"name": "The parts of Rivendell's own house look: two crests, two finials, a strut for eaves and verges, the posts, arches, three traceries, branch rail and lantern of an open gable, a leaf column and a front arch",
+			"author": "modelled by the project with tools/blender/rivendell_look.py (Blender)",
 			"url": "",
 			"license": "Indemma: the user's own work",
 			"attribution_required": false,
 			"redistribution_allowed": true,
-			"imported": "assets/house_parts/rivendell_organic",
+			"imported": "assets/house_parts/rivendell_look",
 			"imported_formats": [
-				"glb",
-				"png"
+				"glb"
 			],
 			"added": "2026-12-24",
-			"notes": ["Flat-coloured parts of the project's own making, no picture of another pack. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_organic.py -- --out assets/house_parts/rivendell_organic"]
+			"notes": [
+				"The ornament (buds, waves, leaves, braided branches) is the project's own drawing, no piece of a film or of another pack. No pictures: the house kit's materials colour them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_look.py -- --out assets/house_parts/rivendell_look"
+			]
 		},
 		{
 			"id": "house-parts-bree-line",
