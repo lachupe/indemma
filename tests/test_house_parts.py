@@ -90,6 +90,24 @@ class HouseParts(unittest.TestCase):
                 bold = part_mesh.bold(self.meshes[file])
                 self.assertTrue(bold == every or every * 0.3 <= bold <= every * 0.75, "%s: %d of %d" % (file, bold, every))
 
+    def test_a_gable_light_keeps_its_window_at_the_far_level(self):
+        spec = TABLE["pieces"]["gable_light"]
+        self.assertEqual(spec.get("far"), ["body", "accent"])
+        mesh = self.meshes[spec["files"][0]]
+        far = [each for each in mesh if each["surface"] in spec["far"]]
+        self.assertEqual({each["surface"] for each in far}, {"body", "accent"})
+        shown = 0
+        for each in far:
+            corners = each["vertices"][each["triangles"]]
+            way = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+            way *= np.where(np.einsum("ij,ij->i", way, each["normals"][each["triangles"]].sum(axis=1)) < 0, -1.0, 1.0)[:, None]
+            way /= np.linalg.norm(way, axis=1, keepdims=True) + 1e-12
+            bold = each["tones"][each["triangles"]][:, :, 3].min(axis=1) > 0.5
+            shown += int((bold & (way[:, 2] > 0.95)).sum())
+        self.assertGreater(shown, 20)
+        self.assertLessEqual(shown, 60)
+        self.assertEqual(spec["surfaces"]["accent"]["material"], "glass")
+
     def test_the_held_ends_leave_a_middle_to_stretch(self):
         for name, spec in {**TABLE["bays"]["slots"], **TABLE["pieces"]}.items():
             for made, hold in zip(spec["made"], spec["hold"], strict=False):

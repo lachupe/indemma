@@ -74,6 +74,11 @@ float hs_micro(vec3 p) {
 	return hs_noise(q) * 0.65 + hs_noise(q * 2.3 + 11.0) * 0.35;
 }
 
+float hs_whole_courses(float v) {
+	float row = fract(v);
+	return floor(v) + (row > 0.96 ? mix(0.96, 0.992, (row - 0.96) / 0.04) : row);
+}
+
 void fragment() {
 	if (house_blocking(world_position, INV_VIEW_MATRIX[0].xyz, FRAGCOORD.xy)) {
 		discard;
@@ -148,10 +153,12 @@ void fragment() {
 		vec3 down = cross(eave, n);
 		vec3 along_local = normalize(eave * mat3(MODEL_MATRIX));
 		vec3 down_local = normalize(down * mat3(MODEL_MATRIX));
-		courses = vec2(dot(course_position, along_local), dot(course_position, down_local));
+		courses = vec2(dot(course_position, along_local), dot(course_position, down_local) + UV.y);
 		vec2 uv = courses / scale_m;
 		vec2 look = vec2(dot(view_w, eave), dot(view_w, down));
-		vec2 at = hs_pom(uv, look, pdepth, slice_index);
+		bool whole_fall = UV.y != 0.0;
+		vec2 at = hs_pom(uv, look, whole_fall ? min(pdepth, 0.04 / scale_m) : pdepth, slice_index);
+		at.y = whole_fall ? hs_whole_courses(at.y) : at.y;
 		a = texture(albedo_height, vec3(at, slice_index));
 		m = texture(normal_rough, vec3(at, slice_index));
 		vec3 detail = hs_unpack(m, strength);
@@ -193,9 +200,9 @@ void fragment() {
 	float patch_tone = 0.94 + 0.12 * hs_noise(roof_courses ? course_position.xz / 4.5 : vec2(floor(world_position.x / 6.0) + floor(world_position.z / 6.0), floor(world_position.y / 3.0)));
 #endif
 	float age = clamp(house_age, 0.0, 1.0);
-	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5);
+	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5 + 0.5 * even);
 	vec3 base = mix(a.rgb, vec3(grain), paint);
-	vec3 colour = base * pigment * patch_tone * (0.84 + 0.28 * macro) * (0.93 + 0.14 * micro) * (1.0 + house_shade * 1.6);
+	vec3 colour = base * pigment * mix(patch_tone * (0.84 + 0.28 * macro) * (0.93 + 0.14 * micro) * (1.0 + house_shade * 1.6), 1.0, even);
 #ifdef HOUSE_WALL
 	float along = world_position.x + world_position.z;
 	float blur = max(fwidth(along), 0.002);
@@ -237,7 +244,8 @@ void fragment() {
 	if (pitch) {
 		float wash = hs_noise(courses * vec2(0.88, 0.19));
 		float runnel = hs_noise(courses * vec2(3.1, 0.26) + wash);
-		float low = 1.0 - smoothstep(0.04, 0.45 + 1.35 * wash, UV2.x);
+		float gully = smoothstep(0.6, 2.0, UV.x + 0.5 * runnel);
+		float low = max(1.0 - smoothstep(0.04, 0.45 + 1.35 * wash, UV2.x), gully);
 		float crest = 1.0 - smoothstep(0.0, 1.0 + 1.4 * runnel, UV2.y);
 		float runoff = mix(wash, runnel, 0.42);
 		float damp = low * (0.32 + 0.68 * runoff) + age * smoothstep(0.56, 1.0, runoff);
@@ -253,7 +261,7 @@ void fragment() {
 	colour = mix(colour, vec3(grey) * vec3(0.97, 0.95, 0.9), age * 0.35) * (1.0 - age * 0.18);
 	float cavity = mix(1.0, smoothstep(0.0, 0.65, a.a), clamp(0.72 * strength, 0.0, 1.0));
 	ALBEDO = colour * COLOR.rgb;
-	AO = m.b * cavity;
+	AO = mix(m.b * cavity, 1.0, even);
 	AO_LIGHT_AFFECT = 0.78;
 	ROUGHNESS = clamp(mix(m.a, roughness, 0.18) + age * 0.08 + (1.0 - macro) * 0.06 + (0.5 - micro) * 0.08, 0.0, 1.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
