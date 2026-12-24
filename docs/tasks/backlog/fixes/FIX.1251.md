@@ -78,3 +78,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: floor and near walls are one grey rock. Still wrong: the north side of 60833 is the same patchwork as in the request picture: a speckled blue-black wall, a flat black sheet hanging over it and a bright white patch top right, hard seams.
+
+## Note 2026-12-24
+
+Rework 2026-12-24, branch fix/1251-refix-1224 @ 8f568dc854. Cause (read from code, not seen running): the north side of 60833 is the far side of chasm 60809; the curtain and cliff faces the runtime raises for shell rooms 60841/60842 were drawn in land rock beside granite shell. Change: MapRoomView.face_material gives a shell room the shell shader and stone; the bake writes rooms' surfaces into the cave_shell.bin header. NOT run: tests (incl. the new check in tests/tile_store_smoke.gd), gate, bake, screenshots. Needs a shell rebake for granite; until then those faces draw plain shell rock. To verify: 60833 looking north, the far side under 60841/60842 is the same grey granite as floor and near walls; the flat black sheet and the bright white patch were not identified and may remain. Not landed, not closed.
