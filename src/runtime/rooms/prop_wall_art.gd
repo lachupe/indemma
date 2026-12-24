@@ -571,11 +571,14 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 			var tangent := Vector3(-normal.z, 0.0, normal.x)
 			var opposite: int = (side + 2) % 4
 			for at: Dictionary in art_places(room, side, art, art_wall_height(room, catalogue, overlay, normal), choices, walls, covered):
+				at["strength"] = float(numbers["faded_strength"]) if bool(art.get("faded", false)) else 1.0
 				at["facing"] = opposite < sides.size() and bool(sides[opposite]["opening"])
 				at["hidden"] = hidden_fresco(standing, normal, tangent, float(at["face"]), float(at["centre"]), float(at["width"]))
 				places.append(at)
 		places = art_order(places, numbers)
 		var given: Dictionary = choose_art(places, choices, hung, numbers)
+		if bool(art.get("few", false)):
+			given = first_places(given, int(numbers["few_pictures"]))
 		for place: int in range(places.size()):
 			if not given.has(place):
 				continue
@@ -611,6 +614,14 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 			(room.get_meta(PropFates.META, {}) as Dictionary)[str(item["id"])] = \
 				"wall art with no wall to carry it" if places.is_empty() else "wall art left plain: no place holds a readable picture apart from its neighbours"
 	return covered
+
+static func first_places(given: Dictionary, most: int) -> Dictionary:
+	var kept: Dictionary = {}
+	var places: Array = given.keys()
+	places.sort()
+	for place: int in places.slice(0, most):
+		kept[place] = given[place]
+	return kept
 
 static func pinned_things(room: MapRoomView, items: Array[Dictionary]) -> Array[Vector3]:
 	var things: Array[Vector3] = []
@@ -794,9 +805,10 @@ static func picture_aspect(piece: String) -> float:
 	var size: Vector3 = KitLoad.stand_in_box(path).size if path.ends_with(".tscn") else Vector3.ZERO
 	return size.x / size.y if size.y > 0.0 else 0.0
 
-static func art_material(source: StandardMaterial3D) -> StandardMaterial3D:
+static func art_material(source: StandardMaterial3D, strength: float = 1.0) -> StandardMaterial3D:
 	var material := source.duplicate() as StandardMaterial3D
-	material.albedo_color = Color.WHITE
+	material.albedo_color = Color(1.0, 1.0, 1.0, strength)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if strength < 1.0 else BaseMaterial3D.TRANSPARENCY_DISABLED
 	material.roughness = 1.0
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	material.texture_repeat = false
@@ -808,7 +820,10 @@ static func warm_drawn() -> Array[Dictionary]:
 	var art := MeshInstance3D.new()
 	art.mesh = ShapeLibrary.make_quad(Vector2.ONE)
 	art.material_override = art_material(MaterialLibrary.standard(Color.WHITE))
-	return [{"piece": art}]
+	var faded := MeshInstance3D.new()
+	faded.mesh = art.mesh
+	faded.material_override = art_material(MaterialLibrary.standard(Color.WHITE), 0.5)
+	return [{"piece": art}, {"piece": faded}]
 
 static func lay_art(holder: Node3D, at: Dictionary) -> bool:
 	var laid: bool = false
@@ -827,7 +842,7 @@ static func lay_art(holder: Node3D, at: Dictionary) -> bool:
 		var foot: float = float(fitted["foot"])
 		var top: float = float(fitted["top"])
 		var art := ShapeLibrary.make_quad(Vector2(float(fitted["width"]), top - foot), Vector3(0.0, (foot + top) / 2.0, 0.0))
-		art.material = art_material(source)
+		art.material = art_material(source, float(at.get("strength", 1.0)))
 		panel.mesh = art
 		panel.position = Vector3.ZERO
 		panel.scale = Vector3.ONE
