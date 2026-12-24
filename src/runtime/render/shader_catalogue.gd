@@ -5,7 +5,6 @@ const UNDER: String = "res://src"
 const EXTENSION: String = "gdshader"
 const TEXT_EXTENSIONS: Array[String] = ["gdshader", "gdshaderinc"]
 const REMAP: String = ".remap"
-const GLOBALS: String = "shader_globals/"
 const CODE_SETTINGS: Array[String] = [
 	"xr/shaders/enabled",
 	"rendering/shading/overrides/force_vertex_shading",
@@ -70,13 +69,6 @@ static func code_settings() -> PackedStringArray:
 	for name: String in CODE_SETTINGS:
 		if ProjectSettings.has_setting(name):
 			said.append("%s=%s" % [name, var_to_str(ProjectSettings.get_setting_with_override(name))])
-	var globals: PackedStringArray = []
-	for property: Dictionary in ProjectSettings.get_property_list():
-		var name: String = TypedRead.text(property, "name")
-		if name.begins_with(GLOBALS):
-			globals.append("%s=%s" % [name, TypedRead.text(TypedRead.dict_of(ProjectSettings.get_setting(name)), "type")])
-	globals.sort()
-	said.append_array(globals)
 	return said
 
 

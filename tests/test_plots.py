@@ -1076,6 +1076,7 @@ class NeededGardenHome(unittest.TestCase):
             return {}, {}
 
         with (mock.patch.object(laid_town, "laid", return_value=(laid, world)), mock.patch.object(laid_town, "laid_out", laid_out),
+              mock.patch.object(laid_town, "sight", return_value=None),
               mock.patch.object(plot_house, "legend_record", return_value={"front": "3 north"}),
               mock.patch.object(plot_house, "record_front", return_value=("9", "3")),
               mock.patch.object(plot_house, "part", return_value={"design": "garden", "key": "k"}),

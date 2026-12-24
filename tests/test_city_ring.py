@@ -16,7 +16,7 @@ from unittest import mock
 
 import numpy as np
 
-from bake.inputs import gate_assembly
+from bake.inputs import gate_assembly, town_ring
 from bake.shared import surface_rank
 from bake.side_pieces import city_ring as ring
 
@@ -611,8 +611,8 @@ class OuterFace(unittest.TestCase):
 class Holes(unittest.TestCase):
     def test_a_building_of_the_town_laid_apart_with_no_street_gets_no_ring(self):
         rects = {"s1": (0, 0, 1, 1), "b1": (1, 0, 2, 1), "x1": (5, 5, 6, 6), "x2": (6, 5, 7, 6)}
-        self.assertEqual(ring.islands(rects, {"s1"}), ["x1", "x2"])
-        self.assertEqual(ring.islands(rects, {"s1", "x1"}), [])
+        self.assertEqual(town_ring.islands(rects, {"s1"}), ["x1", "x2"])
+        self.assertEqual(town_ring.islands(rects, {"s1", "x1"}), [])
 
 
 class Ruin(unittest.TestCase):
@@ -628,7 +628,7 @@ class Between(unittest.TestCase):
         """FIX.532 shots: Bree 117619, an open field met by two of the town's rooms, is inside the ring; one met by one is not."""
         rows = {"s1": [0, 0, 1, 1, 0], "s2": [2, 0, 1, 1, 0], "f": [1, 0, 1, 1, 0], "g": [5, 5, 1, 1, 0], "s3": [4, 5, 1, 1, 0]}
         facts = {r: {"terrain": "FIELD" if r in ("f", "g") else "CITY"} for r in rows}
-        got = ring.fill_between(rows, facts, ["s1", "s2", "s3"], lambda r: "open")
+        got = town_ring.fill_between(rows, facts, ["s1", "s2", "s3"], lambda r: "open")
         self.assertIn("f", got)
         self.assertNotIn("g", got)
 

@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 NAMED = re.search(r"python3 -m (bake\.[\w.]+) judge found_flags", (ROOT / "tools/land_package.sh").read_text()).group(1)
 from tests.status_support import ROOT as STATUS_ROOT
 
-REAL = ("tools/land_package.sh", "tools/lib/machine.sh", "tools/lib/job.sh", "tools/lib/detach.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/status_store.py")
+REAL = ("tools/land_package.sh", "tools/lib/machine.sh", "tools/lib/job.sh", "tools/lib/detach.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/status_store.py",
+        "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
 REAL = tuple(dict.fromkeys((*REAL, *(str(path.relative_to(STATUS_ROOT)) for path in (STATUS_ROOT / "tools").glob("status*.py")))))
 STORE_PATHS = """import os, sys
 print({"storage": os.environ["STUB_STORAGE"], "map": os.environ["STUB_MAP"]}.get(sys.argv[1], ""))
