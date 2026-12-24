@@ -11,6 +11,8 @@ worker_size: "small"
 fast_check: "python tests of place.people"
 deep_check: "people step and bake of the two homes' spaces"
 requests: ["MAPEDIT.1444"]
+implementers: ["House kit worker"]
+review: {"reviewer": "fresh reviewer, 24 Dec", "day": "2026-12-24", "sha": "63065fc2d7d2", "verdict": "land", "check": ["test_folk_people.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-house-tickets-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1613 — Two homes among Rivendell's elven houses stand in dark walls of Men (103306, 103307)
@@ -53,3 +55,13 @@ Blockers / unverified: <explicit, or none>
 ## Cause
 
 Both homes are baked with `lh` culture elven and kit mannish. data/world/people.json names them mannish by the level `site`: the rows space:fantasy-s-xanadu and space:tanmh-s-study-of-solitude of data/overlays/readings_instances.json say `culture: mannish`, with no quoted words for it (confidence 0.7). In `build_people()` (bake/inputs/folk.py) the site's reading stands before `spread`, where data/overlays/place_culture.json already says elven for both, by the room's own words ("An Elven steward stands here"). The `lh` culture asks the front room 101336, which is elven, so roof and wall disagree: the wall kit is taken from the inside room's own `wall_kit` (`legend_house()`, bake/layout_py/layout_facts.py). Way to cure: a site reading that quotes nothing for its culture must not beat a room's own words; count which other rooms that rule moves before the bake. 103306 is "Built in a blue-gray stone", so its stone stays grey. Found with MAPEDIT.1444; nothing is built.
+
+## Independent review 2026-12-24 · 63065fc2d7d2 · fresh reviewer, 24 Dec
+
+- reviewer: fresh reviewer, 24 Dec
+- day: 2026-12-24
+- sha: 63065fc2d7d2
+- verdict: land
+- check: test_folk_people.py
+- source: storage/topics/feat-633/review-43/claude-1221/review-house-tickets-1224.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
