@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"measurement": "ways leaned on a wall of a stretched room and their distance from it, before and after"}
 topic_plan: "self"
 fast_check: "test_way_lean"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/906-ways-in-stretched-rooms-1224"
+worktree: "mume3d-bf-906"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-906", "branch": "fix/906-ways-in-stretched-rooms-1224", "started": "2026-12-24T18:49:21Z"}
 ---
 
 # FIX.906 — WayRules places a way in a stretched room as if its shape units were room units (side_support, the against-the-wall spots); the sides rows' window at may be the same class
