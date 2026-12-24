@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A run books its peak plus 5 percent and one that does not fit still waits"}
+topic_plan: "self"
+fast_check: "tests/test_slot_charge.py"
+deep_check: "tests/test_godot_slot.py"
 ---
 
 # FIX.1628 — Godot slots book 15 percent over a run's peak and runs wait while memory is free
