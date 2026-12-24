@@ -32802,28 +32802,28 @@
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet.glb",
-					"bytes": 2322596,
-					"sha256": "75bf0b2f7bb4c114292f211e10fa87e2be50e49422ab36c5cb478fc691942132"
+					"bytes": 2356320,
+					"sha256": "978a4672c7c05432cc37735629d6f56a9b3ded4bf3dd617a3d9478202fb3fdbf"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_LOD1.glb",
-					"bytes": 54116,
-					"sha256": "439498f1e62d8f9694ed5d0715db8ffb9a98ea71c366b06212fe3c59a0d3c2ef"
+					"bytes": 54120,
+					"sha256": "7aa674b48b644acf07c59aed20fe9339629292f151e4b3bb5b250fa714756727"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_LOD2.glb",
 					"bytes": 29292,
-					"sha256": "2b2f4775dc532dd554c08377f6a86945da79bb6f22cdfcfcd4e030a213d2bf1d"
+					"sha256": "8580b12d5b36b52c9cb79829d18cc2bdb9f973dcc82afc5c128467922bf6cb78"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_heather_levels_color.png",
-					"bytes": 954353,
-					"sha256": "07dbc5fd6913d26068f25509a9c189ea88eabe10c4d8c22f8be4e31436f8530a"
+					"bytes": 1004226,
+					"sha256": "2d1f7996da770f976a0aaf69d4527a880459a8d8bc0f33cc8b2116318b062e08"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_heather_levels_normal.png",
-					"bytes": 509194,
-					"sha256": "d3966d5988eac2015138024ecc33950317ca1aaa169d729dc0427f7b0ee52b13"
+					"bytes": 493046,
+					"sha256": "d2a5cf7a0015543d997454cae40ba3c4ac355708d5a054b8a740393111390a60"
 				}
 			]
 		},
@@ -33021,34 +33021,35 @@
 			"added": "2026-12-24",
 			"notes": [
 				"Tevy library entry 'cattail-clump-sparse' version 1, CC0-1.0, fetched 2026-12-22: /models/cattail-clump-sparse/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
-				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
+				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24.",
+				"The 16 pale down-fluff triangles round each head are dropped from the full model and LOD1 for Indemma (FEAT.113), so the far cards are drawn without them; recipe cattail.py beside the cards."
 			],
 			"imported": "assets/props/tevy-plants",
 			"files": [
 				{
 					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse.glb",
-					"bytes": 796504,
-					"sha256": "2399ddf2305b14aad5550c88c5078fe650b25c54f5bffe5ead8d1b7ff74af341"
+					"bytes": 800264,
+					"sha256": "1376271cd43319827cbb5f4882c060979c96aeb3172630d02b0678bc8e9c5289"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD1.glb",
 					"bytes": 83296,
-					"sha256": "d75c6d7845ba2416e1af0beb8cb3be9549ff07eb1cf1ada0f3275e4e7836ce9f"
+					"sha256": "749f3d7581d9e101798df876cc3ef32611b8558397d90726d8ff1a07bd71d999"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD2.glb",
-					"bytes": 29296,
-					"sha256": "c74b227b7f1d6b686765cccaf02f68a7ab3ff68ace23d34e6309bfb728102f62"
+					"bytes": 29304,
+					"sha256": "253569ef234fb04604ff5361d861d28809db968d97e6028464278898995e3130"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_levels_color.png",
-					"bytes": 381014,
-					"sha256": "bfec72868ce7ef7c3c15842d0c4371a9b873f0cdf2d6ce039d9e72b087788b07"
+					"bytes": 385183,
+					"sha256": "d66cf73dc576f6b3e8860a00a20c94cb6ae19695228da4ac43077b2ceaad9eb8"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_levels_normal.png",
-					"bytes": 163844,
-					"sha256": "88d4b3294cf3f5c24fdcee5cd1ce5e2ee0a76f9246b7eda7d2876af73bb43094"
+					"bytes": 163436,
+					"sha256": "c3b0b1fd719801be99ddad1d0eabc95345109bf17f0feec69ed8e718c83f8b60"
 				}
 			]
 		},
