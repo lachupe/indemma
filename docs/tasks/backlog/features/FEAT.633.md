@@ -781,3 +781,7 @@ The user on the second plan (one river, short vineyard lane, pictures rivendell-
 ## Outer homes: go on, 2026-12-24
 
 The user, after hearing that our three samples look worse than the bought models and that the track was parked: > Houses outside - go on1 So the track runs again. Goal: homes in the land that look better than the models standing there now; the bought models stay until ours win side by side.
+
+## All houses, forts and villages outside: go, 2026-12-24
+
+The user: > If you have everything ready, go on and reshape all houses, forts, villages out there. Just watch out, if you find something new, new culture or old numenorean forts etc. Note them down, may be still replace with new stuff just to get rid of the old, buggy wall kit. But return to them later Read as: (1) every house, fort and village outside the towns is to be reshaped, batch by batch, without asking for each; (2) whatever still stands on the old wall kit goes over to new parts even when its own style is missing, as a stand-in; (3) each place with a culture or form we have no style for (old Numenorean forts and the like) goes on a list to come back to; (4) good bought models are only replaced where ours is better. This also settles the open question where the uncovered towns and villages belong: they are part of this work.
