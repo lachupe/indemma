@@ -9,6 +9,7 @@ from bake.room_rules.side_records.geometry import line_hash
 from bake.shared import vec32 as v32
 from bake.layout_py.godot_values import Rect2, Vector2, Vector3, Vector3i
 from bake.shared import grid
+from bake.shared import hand_values
 
 
 def delving(record):
@@ -230,10 +231,8 @@ def adjacent(layout, origin, target, side):
 
 def hand_scale(layout, rid):
     entry = layout.places.hand.get(rid)
-    scale = entry.get("scale") if isinstance(entry, dict) else None
-    if isinstance(scale, (int, float)) and not isinstance(scale, bool) and 0.0 < float(scale) <= 1.0:
-        return float(scale)
-    return math.nan
+    scale = hand_values.seat_scale(entry.get("scale")) if isinstance(entry, dict) else None
+    return math.nan if scale is None else scale
 
 
 def relief_scale(layout, rid):

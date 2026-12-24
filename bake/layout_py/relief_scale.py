@@ -1,23 +1,17 @@
 """ReliefScale (tools/found_gd/layout/relief_scale.gd): a world room the overlay shrinks for its relief, kept in the layout's rect scales."""
 from __future__ import annotations
 
-import math
-
 from bake.layout_py import map_layout, rect_index
+from bake.shared import hand_values
 
-LOWEST = 0.70
-HIGHEST = 1.0
+LOWEST = hand_values.RELIEF_LEAST
+HIGHEST = hand_values.RELIEF_MOST
 NONE_EPSILON = 0.0005
 
 
-def finite_number(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value))
-
-
 def asked(entry):
-    if not isinstance(entry, dict) or not finite_number(entry.get("relief_scale")):
-        return 1.0
-    return min(max(float(entry["relief_scale"]), LOWEST), HIGHEST)
+    scale = hand_values.relief_scale(entry.get("relief_scale")) if isinstance(entry, dict) else None
+    return 1.0 if scale is None else scale
 
 
 def eligible(layout, rid):

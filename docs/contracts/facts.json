@@ -549,7 +549,7 @@
   {
    "id": "hand.receipt",
    "sees": "whether each hand row was applied: every hand line ends each bake taken, moved (why), waiting (the frame it names) or dropped (the user's words), never silently ignored",
-   "stage": "3 heights (the story), then each stage that reads a hand row (the side stage: the hand lines' sides; release step 8w: the way lines and the door and wall look lines, the file the game's folder keeps)",
+   "stage": "3 heights (the story), then each stage that reads a hand row (the side stage: the hand lines' sides; release step 8w: the way lines, the door and wall look lines and the land, water and plant lines, the file the game's folder keeps)",
    "owner": "bake/inputs/hand_receipts.py:note",
    "record": "data/world/hand_receipts.json (the bake's folder; bake/shared/manifest.py OUTPUTS)",
    "readers": [
@@ -559,6 +559,7 @@
     "bake/land/story.py",
     "bake/edges/look_receipts.py",
     "bake/ways/way_receipts.py",
+    "bake/ways/land_receipts.py",
     "bake/world_bake.py",
     "tests/hand_edits_hold_smoke.gd"
    ],
@@ -594,6 +595,7 @@
    "guards": [
     "tests/test_hand_field_answers.py",
     "tests/test_hand_receipts.py",
+    "tests/test_land_receipts.py",
     "tests/test_look_receipts.py",
     "tests/test_hand_room_keys.py",
     "tests/test_side_hand.py",
