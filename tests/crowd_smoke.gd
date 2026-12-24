@@ -1112,8 +1112,10 @@ static func person(id: int, name: String, foe: Variant) -> Dictionary:
 		one["fighting"] = foe
 	return one
 
-func sided_fight(place: Place, from_eyes: bool, extras: Array[Dictionary], what: String) -> Battle:
-	return await battle(place, from_eyes, background() + extras, what)
+func sided_fight(place: Place, from_eyes: bool, extras: Array, what: String) -> Battle:
+	var crowd: Array[Dictionary] = background()
+	crowd.append_array(extras)
+	return await battle(place, from_eyes, crowd, what)
 
 func charmed_beside_its_owner(place: Place, from_eyes: bool) -> void:
 	for troll_first: bool in [true, false]:
