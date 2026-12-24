@@ -37,11 +37,14 @@ from bake.shared import exit_rule, game_file, game_rows, godot_variant
 from bake.tools import fixture_edges
 from bake.edges import per_room
 from bake.layout_py import godot_values as gv
+from bake.layout_rooms.kinds import STAIRS_SCHEMA
 from bake.room_rules.room_facts import overlay as overlay_mod
 from bake.room_rules.room_facts.catalogue import Catalogue
 from bake.room_rules.room_facts.layout import Layout
 from bake.room_rules.room_facts.people import People
 from bake.room_rules.room_facts.world import World
+
+LEFT_OUT = "left_out_houses.txt"
 
 
 class GridSampler(gv.Bound):
@@ -488,7 +491,10 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
         front_path = os.path.join(selected_land, "front_stairs.json")
         if not ws.pack_exists(front_path):
             raise ws.NoLand("no front stairs record at %s" % front_path)
-        front = ws.pack_cached(front_path)
+        front_doc = ws.pack_cached(front_path)
+        if not isinstance(front_doc, dict) or int(front_doc.get("schema", 0)) != STAIRS_SCHEMA or not isinstance(front_doc.get("rooms"), dict):
+            raise ws.NoLand("%s has no front stairs rooms" % front_path)
+        front = front_doc["rooms"]
         ends_pass1 = way_records.game_ends(selected_land)
         shell = _shell_rooms(selected_land)
         land_in1 = land_input.of_step("8", selected_land, heights_on=story_on, ends=ends_pass1, people=people, front=front, shell=shell)
@@ -540,7 +546,16 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
     step = edges.Step(rooms, overlay_mod.Overlay(made1.state.overlay.props["data"], made1.state.overlay.props["found"]),
                       People.of_doc(rooms, people), layout1)
     step.prepare()
-    edge_out = per_room.run(step)
+    lacking = []
+    edge_out = per_room.run(step, lacking=lacking)
+    left_out = os.path.join(folder, LEFT_OUT)
+    if lacking:
+        line = "fixture bake: %d plot house designs missing, those houses are left out: %s" % (len(set(lacking)), " ".join(sorted(set(lacking))))
+        print(line)
+        with open(left_out, "w", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+    elif os.path.exists(left_out):
+        os.remove(left_out)
     transform_edges.checked(step, edge_out.pieces)
     edges_table = per_room.table_of(step, edge_out.pieces)
     fixture_edges.write(edge_pieces.text(edges_table), os.path.join(folder, transform_edges.FILE))
