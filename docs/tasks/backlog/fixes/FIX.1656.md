@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A face cut into a hill has the kind of the land it is cut from"}
+topic_plan: "self"
+fast_check: "a rule test on a made-up hill with a cut plot"
+deep_check: "pictures of 119733 and two other homes after the bake"
 ---
 
 # FIX.1656 — Clay-brown strip where a home is cut into a rock cliff (Fornost garden 119733)
