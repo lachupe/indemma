@@ -101,7 +101,7 @@ func check_mirrored() -> void:
 	var cache: Dictionary = {}
 	var source: Mesh = ModelMeshes.keep(cache, "source", func() -> Mesh: return sheet(1.0))
 	source.set_meta(&"wall_piece_model", true)
-	var mirrored: Mesh = SideKitDraw.mirrored(source)
+	var mirrored: Mesh = ModelMeshes.mirrored(source)
 	check(not mirrored.has_meta(FarLevels.MADE) and bool(mirrored.get_meta(&"wall_piece_model", false)),
 		"a mirrored copy carries its source's own metas, not the mark of levels it does not have")
 	var kept: Mesh = ModelMeshes.keep(cache, "mirrored", func() -> Mesh: return mirrored)
