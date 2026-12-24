@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "No grass inside hut 104736"}
+topic_plan: "self"
+fast_check: "a smoke of the clearing rule"
+deep_check: "landing gate"
 ---
 
 # FIX.1637 — Land grass grows through the floor of a small hut standing on the land (104736)
