@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-24
 
 Seen in the pictures of FIX.1637 (storage/rented/results/fix-1637-grass-in-houses-c-1224-1224-131139-2245877/pics/r104736-eyes0.png): two leafy crowns stand inside the hut at the top of the north wall's posts. Not traced: the placers known to work by side or cell and not by the drawn house are the baked side border trees (bake/edges/runs.py side_facts, bake/side_chunks/rows.py) and the laid room dressing (src/runtime/world/room_fill.gd). First find which one draws them. Wanted: no tree crown inside a roofed room; trees outside stay.
+
+## Note 2026-12-24
+
+Capture rooms: 104736
