@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "mume-9f"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "mume-9f"]
 stage: "in-progress"
 branch: "fix/1133-props-shown-one-rule-1224"
 worktree: "mume3d-bf-1133"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1133", "branch": "fix/1133-props-shown-one-rule-1224", "started": "2026-12-24T00:12:02Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "7a798eea9c5d", "verdict": "land", "check": ["test_overlay_inheritance.py"], "source": "<storage>/topics/bugfixing-1223/review-1133.md; the one line the review asked for (bake/folders.json) is added and test_bake_folders is green", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1133 — One owner of which props a room shows: overlay_reads.collect_items and room_facts world.items_of repeat the selection
@@ -41,3 +42,14 @@ Implemented: nothing yet
 Validation: none
 Next action: extract the one rule and point both callers at it
 Blockers / unverified: none
+
+## Independent review 2026-12-24 · 7a798eea9c5d · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-24
+- sha: 7a798eea9c5d
+- verdict: land
+- check: test_overlay_inheritance.py
+- source: <storage>/topics/bugfixing-1223/review-1133.md; the one line the review asked for (bake/folders.json) is added and test_bake_folders is green
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
