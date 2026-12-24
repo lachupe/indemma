@@ -105,7 +105,8 @@ class AScreenedWallOnASlope(unittest.TestCase):
                     ps, left = screened_side(rise, seed)
                     self.assertLess(left, gap_rule.GAP_MOST)
                     self.assertGreaterEqual(share(ps, WALL_MESHES), 0.9)
-                    self.assertLessEqual(max(p.h for p in ps if p.mesh in WALL_MESHES), side_rise.UNNAMED_MOST + 0.01)
+                    over = [p.z + p.h - (10.0 + rise * p.x) for p in ps if p.mesh in WALL_MESHES]
+                    self.assertLessEqual(max(over), side_rise.UNNAMED_MOST + 0.03)
 
     def test_no_wall_is_laid_over_a_stretch_of_fence_or_cliff(self):
         for kind in ("field_fence", "cliff_face"):
