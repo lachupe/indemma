@@ -90,3 +90,7 @@ Counted on the world of 24 December: 105 cave rooms state a built floor and draw
 ## Note 2026-12-24
 
 2026-12-24: taken by the Shaders track, after PERF.216. The shader step changes with PERF.214 (perf/214-all-1224): terrain_body.gdshaderinc is deleted, floor materials come from FloorSlots and data/render/floor_tiles.json.
+
+## Note 2026-12-24
+
+The Shader session takes it after PERF.216. terrain_body.gdshaderinc goes with perf/214-all-1224; the floors' materials then come from FloorSlots and data/render/floor_tiles.json (flags, planks and rushes are there).
