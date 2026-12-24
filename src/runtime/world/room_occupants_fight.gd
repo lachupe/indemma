@@ -27,6 +27,7 @@ const MOST_ASIDE: float = 0.75
 const STAY_NEAR: float = 0.9
 const STAY_FAR: float = 1.5
 const WRONG_HALF: float = 100.0
+const ROW_APART: float = 0.5
 const DECK_EDGE: float = 0.2
 
 class Field extends RefCounted:
@@ -631,9 +632,13 @@ static func squeeze_in(occ: RoomOccupants, muster: Muster, field: Field, stand: 
 		var camp: Camp = muster.line.camp_of(unit)
 		var best := Vector3(NAN, NAN, NAN)
 		var least: float = INF
+		var row: float = 0.0 if muster.line.stands_first(unit) else stand.deepest.get(camp, 0.0) + ROW_APART * occ.spacing()
 		for place: Vector3 in places:
 			var depth: float = field.depth(camp, field.along(place))
-			var price: float = absf(depth) + (WRONG_HALF if depth < 0.0 and camp != Camp.THIRD else 0.0)
+			var astray: bool = camp != Camp.THIRD and depth < row - 0.001
+			if astray and occ.crowd_strict:
+				continue
+			var price: float = absf(depth) + (WRONG_HALF if astray else 0.0)
 			if price < least and free_at(occ, stand, unit, camp, place) and body_stands(occ, unit, place + field.faces(camp, place), place):
 				least = price
 				best = place

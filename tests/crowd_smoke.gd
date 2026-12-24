@@ -902,6 +902,8 @@ func battle_lines() -> void:
 			await riders_in_lines(place, from_eyes)
 	for from_eyes: bool in [false, true]:
 		await small_fight(places[0], from_eyes)
+		for place: Place in [Place.new(Floor.new("a short deck", 2.0, 5.0)), Place.new(Floor.new("a small room", 8.0, 8.0))]:
+			await no_room_ahead(place, from_eyes)
 
 func two_lines(fight: Battle, hit: Array[int], player: bool = true) -> void:
 	var sides: Array[Array] = [fight.ids(OURS_FROM), fight.ids(THEIRS_FROM)]
@@ -942,6 +944,20 @@ func all_hit_two_are_hit(place: Place, from_eyes: bool) -> void:
 		var towards: float = 1.0 if id < THEIRS_FROM else -1.0
 		check(fight.occupants.views[id].global_transform.basis.z.dot(fight.forward()) * towards > 0.0, "%s: %d faces the other side" % [fight.where, id])
 	await close(fight.occupants)
+
+func no_room_ahead(place: Place, from_eyes: bool) -> void:
+	for player: bool in [false, true]:
+		var crowd: Array[Dictionary] = soldiers(OURS_FROM, 12, 200) + soldiers(THEIRS_FROM, 13, 100)
+		if player:
+			crowd[13]["fighting"] = "you"
+		var fight: Battle = await battle(place, from_eyes, crowd, "13 on 13, the player %s" % ("hit" if player else "not hit"))
+		print("crowd smoke: %s: spacing %.2f, size %.3f" % [fight.where, fight.occupants.crowd_pitch, fight.occupants.crowd_scale])
+		var hit: Array[int] = [100, 200]
+		if player:
+			hit.append(YOU)
+		two_lines(fight, hit)
+		stands_rightly(fight.occupants, place, fight.where)
+		await close(fight.occupants)
 
 func everyone_is_hit(place: Place, from_eyes: bool) -> void:
 	var crowd: Array[Dictionary] = soldiers(OURS_FROM, 13, 200) + soldiers(THEIRS_FROM, 13, 100)

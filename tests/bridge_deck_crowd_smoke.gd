@@ -12,6 +12,8 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const Probe = preload("res://tools/figures_ground_probe.gd")
+const Stage = preload("res://tools/battle_line_capture.gd")
+const FIGHTS: Array[String] = ["3184", "11312", "118738"]
 
 ## Bridge rooms of different builds: the Brandywine Bridge (stone, west-east), Bridge over the Water at Hobbiton (planks,
 ## north-south, arched), a Rope Bridge of the tree village (rope, between trees), the Covered Bridge over a Confluence
@@ -81,6 +83,9 @@ func run() -> void:
 			check(false, "room %s is on the map" % id)
 			continue
 		measured += await survey(id)
+	for id: String in FIGHTS:
+		for stage: String in ["lines", "hit"]:
+			await survey_fight(id, stage)
 	for id: String in UNDER:
 		await check_under(id)
 	if not hidden.is_empty():
@@ -222,6 +227,33 @@ func survey(id: String) -> int:
 	app.camera_controller.set_first_person(false)
 	app.link.feed([[Protocol.ROOM_CHARS_SET, []]])
 	return count
+
+func survey_fight(id: String, stage: String) -> void:
+	app.navigator.request_room(id, true)
+	await Probe.settle(self, app)
+	app.link.feed([[Protocol.ROOM_CHARS_SET, []]])
+	app.link.feed([[Protocol.ROOM_CHARS_SET, Stage.crowd_of(stage)]])
+	await Probe.still(self, app)
+	var occupants: RoomOccupants = app.occupants
+	measure(id, "a fight, %s" % stage)
+	var where: String = "%s, 13 against 13, %s" % [id, stage]
+	var rows: Dictionary[Vector2i, Vector2] = {}
+	var people: Dictionary[int, Vector3] = {RoomChars.PLAYER: occupants.viewer}
+	for who: int in occupants.views:
+		people[who] = occupants.stand_point(who, occupants.mob_of(who))
+	for who: int in people:
+		var ahead: float = (people[who] - occupants.viewer).dot(occupants.field.axis)
+		var row := Vector2i(occupants.line.camp_of(who), int(occupants.line.stands_first(who)))
+		var span: Vector2 = rows.get(row, Vector2(INF, -INF))
+		rows[row] = Vector2(minf(span.x, ahead), maxf(span.y, ahead))
+	print("bridge deck crowd smoke: %s: size %.2f, spacing %.2f, rows %s" % [where, occupants.crowd_scale, occupants.crowd_pitch, rows])
+	var our_back: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.OURS, 0)]
+	var our_front: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.OURS, 1)]
+	var their_front: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.THEIRS, 1)]
+	var their_back: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.THEIRS, 0)]
+	check(our_back.y < our_front.x and our_front.y < their_front.x and their_front.y < their_back.x,
+		"%s: each side keeps its half, whoever is hit in front: %s" % [where, rows])
+	app.link.feed([[Protocol.ROOM_CHARS_SET, []]])
 
 func check_under(id: String) -> void:
 	if not app.catalogue.room_table.has(id):
