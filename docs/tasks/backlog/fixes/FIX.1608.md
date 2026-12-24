@@ -8,8 +8,10 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "d7b61a05b2c8 2026-12-24"
+implementers: ["House kit"]
+review: {"reviewer": "agent a669954669be1d1bd", "day": "2026-12-24", "sha": "b0bf5cc589", "verdict": "land", "check": ["test_gate_of_its_wall.py"], "remaining": "119734 south: FEAT.745; slabs and slit: FIX.1669", "source": "storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md", "landed": "d7b61a05b2c8 2026-12-24", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1608 --session=ID"
+stage_note: "Missing to close: the rest of the work: 119734 south: FEAT.745; slabs and slit: FIX.1669"
 ---
 
 # FIX.1608 — Eight gates between two separately built areas still wear the cave arch: each side needs its own arch
@@ -66,3 +68,14 @@ fix/1608-arch-per-face-1223@19f12f18ae (adds only the Mirror-checked line)
 ## Note 2026-12-23
 
 Fresh independent review (Sonnet, high effort) of 75ba9703bb: LAND, nothing to mend first; 75,426 records annotated without error, 13 gain a half of their own, no passage narrower, no rock half changed. Its small points are mended on 1c2c795b7a: the fact row said more than holds, and the order of asking has a test. House kit decided 2026-12-23 22:50 to keep 17518 south, 95211 south and 95287 north. Remaining, not in this change: 119734 south, 4598 north and 11492 east keep the cave arch until their kits have a wide gate (FEAT.745). Not run: Godot, the named smokes, bake, pictures.
+
+## Independent review 2026-12-24 · b0bf5cc589 · agent a669954669be1d1bd
+
+- reviewer: agent a669954669be1d1bd
+- day: 2026-12-24
+- sha: b0bf5cc589
+- verdict: land
+- check: test_gate_of_its_wall.py
+- remaining: 119734 south: FEAT.745; slabs and slit: FIX.1669
+- source: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
