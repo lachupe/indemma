@@ -3,7 +3,8 @@
   "FEAT.124 step 1, 2026-10-27: every bridge room of the map read from its words into a kind (the hand reading, claude-opus-5-5). `rooms`: the rooms on a deck, keyed as the overlays key a room (mume:<server id>, else fp:<fingerprint>; MapOverlay), with the map id and name for people: every room of the 158 named for a bridge that is on its deck, and every room a reading puts a bridge in (data/overlays/readings.json).",
   "`role`: span (the deck crosses the room), junction (bridges meet, bridge_cross), platform (a platform or branch a bridge leaves from), spur (a deck ending in the air), stub (a broken span's end). `material`, `rails`, `arch`, `condition`, `width`: what the words say, 'unstated' where they say nothing. `today`: the reading's token, else the rules. `said`: the room's own sentence. `not_decks`: the rooms named for a bridge that stand under, beside or near one, or are named for the land.",
   "`kinds`: what each kind is drawn with today (builds in src/placement/object_bridges.gd, models), whether that covers the words, and its data/things/prop entries (lore, rooms, why, a generation brief where no model fits: Meshy/Tripo only with the user's yes on list and price).",
-  "`placeholder` on a kind: the procedural stand-in it is drawn with until a model replaces it (ObjectBridges.PLACEHOLDERS, PropLooks.catalogue_look(); the user, 2026-10-27); its things have the decision 'placeholder' (tools/things.py placeholders)."
+  "`placeholder` on a kind: the procedural stand-in it is drawn with until a model replaces it (ObjectBridges.PLACEHOLDERS, PropLooks.catalogue_look(); the user, 2026-10-27); its things have the decision 'placeholder' (tools/things.py placeholders).",
+  "`below`: what the words or a hand put under a deck indoors where no water is known there (FIX.1631): the room keeps a drawn ground below its deck. Without it a dry indoor deck has nothing drawn below (RoomFloor.ground())."
  ],
  "kinds": {
   "plank": {
@@ -1235,6 +1236,7 @@
     "six silver chains round an iron rod"
    ],
    "said": "This delicate looking bridge is a work of art as well as function.",
+   "below": "water",
    "today": "bridge:silver@east",
    "note": "Gilded Suspension Bridge"
   },
@@ -1253,6 +1255,7 @@
     "mist"
    ],
    "said": "Beautiful silver chains shine above the mist as they support the swaying bridge of metal slats across the fast flowing water.",
+   "below": "water",
    "today": "bridge:silver@east",
    "note": "Gilded Suspension Bridge"
   },
@@ -1270,6 +1273,7 @@
     "the platform at the Gilded Suspension Bridge's west end"
    ],
    "said": "Water flows through a channel just east of this wide platform.",
+   "below": "water",
    "today": "bridge:rope@east",
    "note": "Candescence Hall: the reading says rope; the bridge it leads to is the gilded one"
   },
@@ -2016,6 +2020,7 @@
     "climbs east"
    ],
    "said": "You have reached the western and lower end of a narrow stone bridge crossing the Chimney.",
+   "below": "rock",
    "today": "bridge:stone@east",
    "note": "Durin's Chimney"
   },
@@ -2106,6 +2111,7 @@
     "arching bridges over magma"
    ],
    "said": "The platform you stand on is larger than the one to the south-east, yet you hardly feel safe.",
+   "below": "magma",
    "today": "bridge_cross",
    "note": "Hall of Flame"
   },
@@ -2883,6 +2889,7 @@
     "slippery gangways between pools"
    ],
    "said": "A large dome-shaped cavern wrapped in shadows extends its arching ceiling over a series of undisturbed pools in the floor.",
+   "below": "pools",
    "today": "bridge_cross",
    "note": "Wet Cavern"
   },
@@ -2920,6 +2927,7 @@
     "a walkway between tunnels"
    ],
    "said": "A wooden walkway connects the northern and southern tunnels, with another side passage branching off to the east.",
+   "below": "tunnel floor",
    "today": "bridge@north",
    "note": "Dark Tunnel"
   }

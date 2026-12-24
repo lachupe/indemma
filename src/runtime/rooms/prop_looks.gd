@@ -115,8 +115,6 @@ static func banks_look(catalogue: MapCatalogue, id: String) -> String:
 				return said if said in ["stone", "marble", "rope", "log", "iron"] else ""
 	return ""
 
-## The bridge catalogue (FEAT.124, data/props/bridges.json): every deck room's kind read from its words, by its stable key.
-const BRIDGE_CATALOGUE: String = "res://data/props/bridges.json"
 ## The look a kind of the catalogue is drawn with where no model fits it yet (ObjectBridges.PLACEHOLDERS): its stand-in.
 const CATALOGUE_LOOKS: Dictionary = {"fallen_trunk": "trunk", "web": "web", "stone_bare": "stone_bare", "cavern_walkway": "stone_bare",
 	"stone_arch": "stone_arch", "stone_multi_arch": "stone_piers", "viaduct": "viaduct", "ruined_stone": "stone_ruined",
@@ -191,10 +189,7 @@ static func bridge_fit(key: String) -> Dictionary:
 
 ## The catalogue's record of the room keyed `key`, empty where it has none (read once, JsonFile.cached(), any thread).
 static func bridge_room(key: String) -> Dictionary:
-	var parsed: Variant = JsonFile.cached(BRIDGE_CATALOGUE)
-	if not parsed is Dictionary or not (parsed as Dictionary).get("rooms") is Dictionary:
-		return {}
-	return ((parsed as Dictionary)["rooms"] as Dictionary).get(key, {})
+	return RoomFloor.bridge_row(key)
 
 # What the words call a bridge of rock nobody built: "a natural bridge", "a natural rock arch", a slab or a block "forming a
 # natural bridge". A fallen trunk is no such thing (it is a log, whose build is its own).
