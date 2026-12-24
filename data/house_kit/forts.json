@@ -1,0 +1,122 @@
+{
+	"about": "Forts and towers of the open land, built by python3 -m tools.house_lab.forts into outer/forts.json. Metres, x east, z south from the front; `from` quotes the rooms. Secret ways are named nowhere here.",
+	"places": {
+		"space:old-watchtower": {
+			"rooms": ["4655"],
+			"old": true,
+			"door_foot": [0.0, 0.0, -4.55],
+			"from": [
+				"an old round arthedain watchtower. five yards tall it is still intact a thousand years after it was raised",
+				"no arrow slits or windows adorn the walls",
+				"the hole where the stairs entered the roof",
+				"4662: with the door looking this way"
+			],
+			"blocks": [
+				{"kind": "tower", "at": [0, 0], "across": 9.2, "high": 4.7, "round": true, "door": {"wide": 2.7, "tall": 3.41, "leaf": true}, "top": "hatch", "hatch": [1.4, 1.6], "worn": 0.12}
+			]
+		},
+		"space:ranger-outpost": {
+			"rooms": ["2163"],
+			"old": false,
+			"door_foot": [0.0, 0.0, -4.9],
+			"from": ["a small building of stone, which sits, like a watchtower upon this hill", "windows on all sides", "2164: the outpost is small, but reasonably well-kept"],
+			"blocks": [
+				{"kind": "block", "at": [0, 0], "size": [9.6, 9.6], "high": 5.0, "top": "battlements", "gate": {"side": "north", "wide": 1.1, "tall": 2.6, "recess": 0.7}, "lights": {"north": [[-3.0, 1.3, "window"], [3.0, 1.3, "window"]], "south": [[-2.4, 1.3, "window"], [2.4, 1.3, "window"]], "east": [[-2.4, 1.3, "window"], [2.4, 1.3, "window"]], "west": [[-2.4, 1.3, "window"], [2.4, 1.3, "window"]]}}
+			]
+		},
+		"space:the-old-castle-of-the-lone-lands": {
+			"rooms": ["5045", "5046", "5047", "5048", "5086", "5087", "5088", "5089", "5091", "5092", "5093", "5094", "5095", "5098", "5099", "5100", "103448"],
+			"old": true,
+			"gem": true,
+			"scale": 0.44,
+			"back": 50.0,
+			"from": [
+				"5049: the castle wall is full of holes but its structure is still pretty stable",
+				"5048: a large iron gate hangs here halfway open with its long sharp ends pointing towards the ground",
+				"5047: the castle walls loom above from all sides within these grounds, with some stairs leading up to the top of the walls",
+				"5047: a large stone building over towards the corner of the yard",
+				"5046: head up some steps into the remaining tower",
+				"5045: out of the east slit",
+				"5086: an old fountain stands in front of the castle",
+				"5086: all the way up to the large entrance to the keep",
+				"5087: large windows line the walls of this corridor",
+				"5095: the top of a small set of stairs that wind downward"
+			],
+			"blocks": [
+				{"kind": "yard", "at": [0, 31], "size": [50, 60]},
+				{"kind": "block", "at": [0, 5], "size": [14.5, 10], "high": 12.5, "worn": 0.3, "bands": [8.6, 12.2], "gate": {"side": "north", "wide": 5.6, "tall": 7.4, "grate": "half"}, "lights": {"north": [[-5.2, 4.2, "slit"], [5.2, 4.2, "slit"], [-2.2, 9.5, "slit"], [2.2, 9.5, "slit"]]}},
+				{"kind": "wall", "from": [-21, 3], "to": [-7.2, 3], "high": 9.2, "out": "north", "worn": 0.3, "broken": [[-16, -11.5, 6.0]]},
+				{"kind": "wall", "from": [7.2, 3], "to": [21, 3], "high": 9.2, "out": "north", "worn": 0.35, "broken": [[12, 16.5, 4.8]]},
+				{"kind": "wall", "from": [-26, 8], "to": [-26, 61], "high": 9.2, "out": "west", "worn": 0.35, "broken": [[24, 30, 5.2], [45, 49, 7.0]]},
+				{"kind": "wall", "from": [26, 8], "to": [26, 61], "high": 9.2, "out": "east", "worn": 0.35, "broken": [[13, 19, 4.0], [38, 43, 6.5]]},
+				{"kind": "tower", "at": [-26, 3], "across": 10.5, "high": 19.0, "worn": 0.3, "bands": [9.2, 18.7], "lights": {"north": [[0, 5, "slit"], [0, 14.2, "slit"]], "west": [[0, 5, "slit"], [0, 14.2, "slit"]], "east": [[0, 14.2, "slit"]], "south": [[0, 14.2, "slit"]]}},
+				{"kind": "stump", "at": [26, 3], "across": 11, "high": 5.5},
+				{"kind": "heap", "at": [28.5, -0.5], "across": 8, "high": 2.2, "stones": 12},
+				{"kind": "stair", "from": [-8.0, 5.6], "to": [-19.5, 5.6], "high": 9.2, "wide": 2.6, "cracked": [4, 9, 10, 17]},
+				{"kind": "block", "at": [16.5, 21], "size": [13, 12], "high": 6.0, "top": "flat", "gate": {"side": "west", "wide": 2.4, "tall": 3.4, "recess": 0.9}},
+				{"kind": "fountain", "at": [0, 42], "across": 7.5},
+				{"kind": "block", "at": [0, 77], "size": [52, 32], "high": 12.5, "worn": 0.25, "bands": [6.4, 12.2], "gate": {"side": "north", "wide": 4.4, "tall": 6.2, "recess": 1.6}, "lights": {"north": [[-20, 2.2, "great"], [-14, 2.2, "great"], [-8, 2.2, "great"], [8, 2.2, "great"], [14, 2.2, "great"], [20, 2.2, "great"], [-14, 8.2, "window"], [-8, 8.2, "window"], [8, 8.2, "window"], [14, 8.2, "window"]], "west": [[-11, 2.2, "great"], [-5, 2.2, "great"], [1, 2.2, "great"], [7, 2.2, "great"]], "east": [[-6, 8.2, "slit"], [6, 8.2, "slit"]]}},
+				{"kind": "block", "at": [0, 80], "size": [24, 20], "high": 18.5, "worn": 0.3, "lights": {"north": [[-7, 14, "window"], [0, 14, "window"], [7, 14, "window"]], "west": [[-4, 14, "slit"], [4, 14, "slit"]], "east": [[-4, 14, "slit"], [4, 14, "slit"]]}},
+				{"kind": "tower", "at": [29, 69], "across": 9, "high": 15.5, "worn": 0.3, "round": true, "slits": [[60, 6], [120, 10]]},
+				{"kind": "block", "at": [0, 97], "size": [17, 10], "high": 12.0, "worn": 0.3}
+			]
+		},
+		"space:the-last-bridge-fortress|5567:east": {
+			"rooms": [
+				"5579",
+				"5580",
+				"5581",
+				"5582",
+				"5583",
+				"5584",
+				"5585",
+				"5586",
+				"5587",
+				"5588",
+				"5589",
+				"5590",
+				"5630",
+				"5631",
+				"5632",
+				"5633",
+				"5634",
+				"5635",
+				"5636",
+				"5637",
+				"5638",
+				"5639"
+			],
+			"old": true,
+			"front": "west",
+			"scale": 0.113,
+			"back": 34.5,
+			"from": [
+				"5579: built from large rectangular stone blocks",
+				"5579: to the west a very rusty portcullis still stands",
+				"5579: the far northern wall eventually collapsed under its own weight",
+				"5581: the tower looking as if a huge sword had sliced off the top",
+				"5583: the other three towers are nothing more than heaps of stone",
+				"5584: the southern battlement still stands high above your head",
+				"5584: the eastern tower is now little more than a low ring of large stone blocks, while the western tower ends a few feet above the wall",
+				"5589: the northern wall, once over 15 feet tall, is little more than ten feet high",
+				"5567: the northern part of the stronghold is nothing but ruins"
+			],
+			"blocks": [
+				{"kind": "yard", "at": [24.5, 0], "size": [43, 56]},
+				{"kind": "block", "at": [6, 0], "size": [12, 17], "high": 11.0, "worn": 0.55, "bands": [6.9, 10.7], "gate": {"side": "west", "wide": 4.6, "tall": 6.0, "grate": "shut"}, "lights": {"west": [[-6.2, 7.6, "slit"], [-3.1, 7.6, "slit"], [0, 7.6, "slit"], [3.1, 7.6, "slit"], [6.2, 7.6, "slit"], [-6.2, 2.2, "slit"], [6.2, 2.2, "slit"]]}},
+				{"kind": "heap", "at": [6, -13], "across": 12, "high": 4.2, "stones": 16},
+				{"kind": "wall", "from": [3, -24], "to": [3, -15], "high": 3.4, "out": "west", "worn": 0.95, "broken": [[-24, -19, 1.2]]},
+				{"kind": "heap", "at": [6, -27], "across": 12, "high": 4.6, "stones": 18},
+				{"kind": "wall", "from": [3, 8.5], "to": [3, 22], "high": 8.8, "out": "west", "worn": 0.6},
+				{"kind": "tower", "at": [5, 28], "across": 14, "high": 10.6, "round": true, "top": "broken", "drop": 2.6, "slits": [[270, 3.5], [270, 7.5], [315, 5.5], [180, 5.5], [225, 7.5]]},
+				{"kind": "wall", "from": [11.5, 31], "to": [40, 31], "high": 8.8, "out": "south", "worn": 0.4, "broken": [[30, 40, 2.4]]},
+				{"kind": "stump", "at": [46, 28.5], "across": 12, "high": 2.4},
+				{"kind": "heap", "at": [52, 34], "across": 8, "high": 1.8, "stones": 9},
+				{"kind": "wall", "from": [12, -30], "to": [38, -30], "high": 3.3, "out": "north", "worn": 0.95, "broken": [[18, 22, 1.0], [31, 35.5, 0.7]]},
+				{"kind": "heap", "at": [45, -26], "across": 17, "high": 4.8, "stones": 18},
+				{"kind": "heap", "at": [36, -6], "across": 22, "high": 3.2, "stones": 24},
+				{"kind": "wall", "from": [48, -17], "to": [48, 21], "high": 2.6, "out": "east", "worn": 0.95, "broken": [[-12, -6, 0.6], [4, 12, 0.8]]}
+			]
+		}
+	}
+}

@@ -20,6 +20,7 @@ const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.we
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
 const PIECE_SLOTS: Array[String] = ["base", "outer", "frame"]
 const PROUD: float = 0.46
+const OLD: float = 0.55
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
 const LAP_STEP: float = 0.016
@@ -159,8 +160,14 @@ static func read_outer() -> Dictionary:
 	return held
 
 
-static func portal_plan(space_id: String) -> Dictionary:
-	return TypedRead.dict(_outer_spaces(), space_id)
+static func portal_plan(space_id: String, way: String = "") -> Dictionary:
+	var of_way := TypedRead.dict(_outer_spaces(), space_id + "|" + way)
+	return of_way if not of_way.is_empty() else TypedRead.dict(_outer_spaces(), space_id)
+
+
+static func gem_plan(space_id: String) -> Dictionary:
+	var src := TypedRead.dict(_outer_spaces(), space_id)
+	return src if TypedRead.flag(src, "gem") else {}
 
 
 static func has_space(space_id: String) -> bool:
@@ -609,6 +616,8 @@ class Pour:
 	extends RefCounted
 
 	var tools: Dictionary[String, SurfaceTool] = {}
+	var close: Dictionary[String, SurfaceTool] = {}
+	var closer: Dictionary[String, SurfaceTool] = {}
 	var plain: Dictionary[String, SurfaceTool] = {}
 	var middle: Dictionary[String, SurfaceTool] = {}
 	var far: Dictionary[String, SurfaceTool] = {}
@@ -644,6 +653,12 @@ class Pour:
 			tool.set_color(Color.WHITE)
 			held[key] = tool
 		return held[key]
+
+	func drawn_to(level: String) -> Dictionary[String, SurfaceTool]:
+		return closer if level == "near" else close if level == "middle" else tools
+
+	func simple(key: String) -> bool:
+		return not (parts.has(key) or plain.has(key) or middle.has(key) or far.has(key) or close.has(key) or closer.has(key))
 
 	func lay(laid: HouseKitParts.Laid) -> void:
 		var key := key_of(laid.material, laid.colour)
@@ -693,7 +708,7 @@ class Sheet:
 	var levels: Dictionary = {}
 
 	func _init(pour: Pour, key: String) -> void:
-		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key)):
+		if pour.tools.has(key) and pour.simple(key):
 			arrays = pour.tools[key].commit_to_arrays()
 		else:
 			layer(pour, key)
@@ -733,6 +748,10 @@ class Sheet:
 		var near := boxes(pour.tools, key)
 		var middle := near.duplicate()
 		var far := near.duplicate()
+		var kept := boxes(pour.close, key)
+		near.append_array(kept)
+		middle.append_array(kept)
+		near.append_array(boxes(pour.closer, key))
 		var held: Array = pour.parts.get(key, [])
 		for laid: HouseKitParts.Laid in held:
 			var from := vertices.size()
@@ -847,7 +866,7 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos))
 			continue
 		var pour := foot if part == "plinth" else body
-		var held := pour.tools
+		var held := pour.drawn_to(TypedRead.text(p, "level"))
 		var colour := str(p.get("colour", ""))
 		var pose := Transform3D(Basis.from_euler(rot), pos)
 		if filled.taken.has(at):
@@ -1303,7 +1322,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var first: bool = true
 	for node: MeshInstance3D in pour.nodes():
 		if is_old:
-			node.set_instance_shader_parameter("house_age", 0.55)
+			node.set_instance_shader_parameter("house_age", OLD)
 		node.set_instance_shader_parameter("house_shade", shade_of(anchor_id))
 		holder.add_child(node)
 		var b: AABB = node.get_aabb()
@@ -1430,8 +1449,22 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 	return inside and faces.size() == 2
 
 
+static func stand_gem(space_id: String) -> Node3D:
+	var src := gem_plan(space_id)
+	if src.is_empty():
+		return null
+	var holder := Node3D.new()
+	holder.name = "Fort"
+	var draft := HouseDraft.ready_for(null, space_id, plan_walls(src), false)
+	for node: MeshInstance3D in draft.pour.nodes():
+		if TypedRead.flag(src, "old"):
+			node.set_instance_shader_parameter("house_age", OLD)
+		holder.add_child(node)
+	return holder
+
+
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
-	var src := portal_plan(space_id)
+	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")])
 	if src.is_empty():
 		return false
 	if src.has("way") and icon.catalogue_of() != null:
@@ -1452,7 +1485,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		var node: MeshInstance3D = icon.add_piece(mesh, Transform3D.IDENTITY, body.material_of(mkey), "HouseKit")
 		DrawReach.cast(node)
 		if is_old:
-			node.set_instance_shader_parameter("house_age", 0.55)
+			node.set_instance_shader_parameter("house_age", OLD)
 	for mkey: String in foot.kinds:
 		var mesh := foot.mesh_of(mkey)
 		if mesh.get_surface_count() == 0:
@@ -1465,7 +1498,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		plinth.set_meta("label", Placement.FOOT)
 		DrawReach.cast(plinth)
 		if is_old:
-			plinth.set_instance_shader_parameter("house_age", 0.55)
+			plinth.set_instance_shader_parameter("house_age", OLD)
 		icon.add_child(plinth)
 	if not panes.poses.is_empty():
 		icon.add_child(panes.node())

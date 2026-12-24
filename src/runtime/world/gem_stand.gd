@@ -48,14 +48,18 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		if bool((NatureKit.entry_of(piece_of(row)).get("gem", {}) as Dictionary).get("lift", false)):
 			lift(leaf, view)
 	# (a gem is something to stand: a model, parts, or a ring; the Dunlending village with its parts lost stood nothing, not even its ring)
-	if carrier(row) != view.id or piece_of(row).is_empty() and (row.get("parts", []) as Array).is_empty() and not PalisadeRing.palisaded_row(row):
+	var fort := HouseKitCrown.stand_gem(TypedRead.text(row, "space")) if carrier(row) == view.id else null
+	if carrier(row) != view.id or fort == null and piece_of(row).is_empty() and (row.get("parts", []) as Array).is_empty() and not PalisadeRing.palisaded_row(row):
 		return null
 	var holder := Node3D.new()
 	holder.name = NODE_NAME
 	holder.transform = spot_in(row, layout, view.id)
 	holder.set_meta("gem", str(row.get("id", "")))
 	var piece: String = piece_of(row)
-	if not piece.is_empty():
+	if fort != null:
+		fort.transform = Transform3D(Basis(Vector3.UP, -FRONT_YAW).scaled(Vector3.ONE / float(row.get("scale", 1.0))), Vector3.UP * TypedRead.num(row, "sink"))
+		holder.add_child(fort)
+	elif not piece.is_empty():
 		var model: MeshInstance3D = MapProps.kit_piece({"piece": piece}, view)
 		if model == null:
 			holder.free()
@@ -69,7 +73,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		var town := SmallTown.stand(catalogue, row, view)
 		town.transform = Transform3D(Basis(Vector3.UP, -FRONT_YAW), Vector3.UP * TypedRead.num(row, "sink"))
 		holder.add_child(town)
-	var parts := TypedRead.arr(row, "parts") + TypedRead.arr(row, "plug")
+	var parts: Array = TypedRead.arr(row, "parts") + TypedRead.arr(row, "plug") if fort == null else []
 	var quay_base := 0.0
 	var masonry: Array[AABB] = []
 	if row.has("waterway"):

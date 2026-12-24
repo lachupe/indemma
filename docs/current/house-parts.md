@@ -102,6 +102,15 @@ Such a leaf may list `finishes`, a colour for each metal it can be made of. The 
 the House of the Mirdain has a bronze and a silver pair of one model. A metal it does not list changes nothing, and no other leaf lists any. A secret door wears its finish like any other door; one without a finish keeps the grey of a secret leaf.
 Until it is found, the covered side shows the wall. Where the leaf itself is the cover, it is drawn without its finish.
 
+## Forts and towers of the open land
+
+`data/house_kit/forts.json` holds one entry per place: the room words it is built from (`from`) and its blocks (wall, block, round tower, stump, heap, yard, stair, fountain), in metres. `python3 -m tools.house_lab.forts` builds `data/house_kit/outer/forts.json` from it, `--check` compares.
+A key is a space, or a space and one way (`space:the-last-bridge-fortress|5567:east`) where a place has more than one outside. A place with `gem` stands on a gem's bed (`GemStand`), and that gem says `plan` in `data/overlays/gems_hand.json` and has no model or curtain wall of its own.
+A row with `level` is drawn near only (`near`) or near and in the middle distance (`middle`); a row without one is drawn at every distance. A gate is always an opening in a block or a wall, a walk's parapet is 0.85 m with merlons up to 1.5 m, and a hidden way is never drawn or written there.
+
+`tools/house_lab/old_stone_parts.py --out assets/house_parts/old_stone` models the stone of the rooms: `wall` 298 triangles, `wall-half` 130, `wall-slit` 568, `wall-broken` 724, `gate` 1,076, `corner` 294, `battlement` 562, `battlement-ruined` 620.
+The kits `old_stone` (windows only where a side looks at the open), `old_stone_blind` and `old_stone_ruined` in `data/props/wall_kits.json` name them, and `stand_ins` says which old kits they replace in a place ([bake rule 5.14](../contracts/bake-rules.md)).
+
 ## The houses of Rivendell and the Grey Havens
 
 `tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth white stone outside, pale oak inside. With `--finish havens` it makes the bays and the balustrade of the two Grey Havens into `assets/house_parts/grey_havens/`: cooler, more worn stone, silver-grey window wood, waves for leaves.
