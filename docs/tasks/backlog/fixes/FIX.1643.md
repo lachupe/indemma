@@ -11,11 +11,12 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/1643-refix-1224"
 worktree: "mume3d-refix-g"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "fix/1643-refix-1224", "started": "2026-12-24T18:31:21Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "Sonnet reviewer", "day": "2026-12-24", "sha": "7b757b216b", "verdict": "land", "check": ["menu_smoke"], "source": "fresh subagent, 2026-12-24; held e83d6eaea7, passed the fixes", "topic": {}, "recorded_by": "04e012fb-be8c-5c49-bc41-615bb09e7e19"}
 ---
 
 # FIX.1643 — Messages told to the status line reach no player, and #createticket's answer is not in the Log
@@ -44,3 +45,13 @@ Branch fix/1643-refix-1224 (pushed, not handed over). The #createticket half was
 ## Decision 2026-12-24
 
 The user, on where the messages go: "1 But also probably we need some sort of system log? May be as an extra view? In communications dialog? Restore the notification line right above quick actions bar, just for now, if it is easy" (1 = failures, results, data collection and position go to the Log, the chatter is deleted). The system log view is not part of this ticket. Validation: menu_smoke.
+
+## Independent review 2026-12-24 · 7b757b216b · Sonnet reviewer
+
+- reviewer: Sonnet reviewer
+- day: 2026-12-24
+- sha: 7b757b216b
+- verdict: land
+- check: menu_smoke
+- source: fresh subagent, 2026-12-24; held e83d6eaea7, passed the fixes
+- recorded_by: 04e012fb-be8c-5c49-bc41-615bb09e7e19
