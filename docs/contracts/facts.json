@@ -558,7 +558,8 @@
     "bake/side_pieces/side_pieces.py",
     "bake/land/story.py",
     "bake/ways/way_receipts.py",
-    "bake/world_bake.py"
+    "bake/world_bake.py",
+    "tests/hand_edits_hold_smoke.gd"
    ],
    "mirrors": [],
    "forbid": [
