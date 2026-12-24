@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The materials, water, mist, climbs and skies layers and data/door_reads.json are what their own tools write from the stored readings; no row is edited by hand.
+- Every changed row has been looked at against the room words.
+- One test per layer (as FIX.1328's) fails when a shipped file differs from the tool's output.
 
 ## Validation
 
