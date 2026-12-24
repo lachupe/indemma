@@ -1203,6 +1203,25 @@
    "state": "settled"
   },
   {
+   "id": "hand.held_by",
+   "sees": "a hand line of closed sides a house of the room fills (`held_by`: \"house\"): the sides stay closed as the line's kind for the player and the checks, the side stage lays no piece on them (held `house`); any other value, a room the map lacks or a side that is a way (an exit, a door, an opening) stops the bake",
+   "stage": "3 bake Python",
+   "owner": "bake/side_plan/side_hand.py:held_sides",
+   "record": "data/overlays/sides_hand.json lines[].held_by; side_pieces.bin header held (house)",
+   "readers": [
+    "bake/side_pieces/side_pieces.py",
+    "bake/side_pieces/side_variants.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_houses_held.py"
+   ],
+   "drawn_check": "bake/verification/checks.py verify_side_rows (the held reason `house` is one of SIDE_HOLDERS)",
+   "ticket": "FIX.1632",
+   "state": "settled"
+  },
+  {
    "id": "bridge.deck_end",
    "sees": "where a bridge's or deck's end meets the room it leads to: within a walkable step (bake.json heights.step_max) of that room's floor, the bank brought to the step, for every bridge (no per-bridge statement)",
    "stage": "3 bake Python",
@@ -1709,7 +1728,7 @@
   },
   {
    "id": "side.hold",
-   "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (hold_proofs.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds: a miniature; a hand line whose family nothing fits, by its own receipt in the hand receipt book (waiting, unlaid), `hand_unlaid` until FIX.843); a reason with no proof holds nothing; no hold says \"the room's own builders keep it\" but hold_proofs.ROOM_DRAWN (the header's `room_drawn`, the client's one list)",
+   "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (hold_proofs.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds: a miniature; a hand line whose family nothing fits, by its own receipt in the hand receipt book (waiting, unlaid), `hand_unlaid` until FIX.843; a hand line's `held_by` \"house\", reason `house`: a house of the room fills the side, the line states it and side_hand.check_housed() stops the bake on a way's side or a room the map lacks, FIX.1632); a reason with no proof holds nothing; no hold says \"the room's own builders keep it\" but hold_proofs.ROOM_DRAWN (the header's `room_drawn`, the client's one list)",
    "stage": "bake: side pieces",
    "owner": "bake/side_pieces/hold_proofs.py:HOLD_PROOFS",
    "record": "data/world/side_pieces.bin (header held)",
