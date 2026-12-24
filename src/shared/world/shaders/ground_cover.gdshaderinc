@@ -11,6 +11,8 @@ global uniform float cover_level;
 global uniform float cover_strength;
 
 const float COVER_REACH = 64.0;
+const float COVER_WEATHER_TOP = 0.49;
+const float COVER_CLIMATE_BASE = 0.51;
 
 #ifndef LAND_BAKE
 vec4 cover_land_at(ivec2 t, ivec2 size) {
@@ -20,6 +22,10 @@ vec4 cover_land_at(ivec2 t, ivec2 size) {
 	return texelFetch(cover_land, t, 0);
 }
 
+vec2 cover_snow_kinds(float stored) {
+	return stored < 0.5 ? vec2(stored / COVER_WEATHER_TOP, 0.0) : vec2(0.0, (stored - COVER_CLIMATE_BASE) / COVER_WEATHER_TOP);
+}
+
 vec4 land_cover(vec2 xz) {
 	if (cover_strength <= 0.0 || cover_cell <= 0.0) {
 		return vec4(0.0);
@@ -27,11 +33,22 @@ vec4 land_cover(vec2 xz) {
 	ivec2 size = textureSize(cover_land, 0);
 	vec2 t = (xz - cover_origin) / cover_cell - 0.5;
 	vec2 i = floor(t);
-	vec2 f = smoothstep(0.3, 0.7, t - i);
+	vec2 wide = t - i;
+	vec2 f = smoothstep(0.3, 0.7, wide);
 	ivec2 c = ivec2(i);
-	vec4 a = mix(cover_land_at(c, size), cover_land_at(c + ivec2(1, 0), size), f.x);
-	vec4 b = mix(cover_land_at(c + ivec2(0, 1), size), cover_land_at(c + ivec2(1, 1), size), f.x);
-	return mix(a, b, f.y) * cover_strength;
+	vec4 p = cover_land_at(c, size);
+	vec4 q = cover_land_at(c + ivec2(1, 0), size);
+	vec4 r = cover_land_at(c + ivec2(0, 1), size);
+	vec4 s = cover_land_at(c + ivec2(1, 1), size);
+	vec2 pk = cover_snow_kinds(p.x);
+	vec2 qk = cover_snow_kinds(q.x);
+	vec2 rk = cover_snow_kinds(r.x);
+	vec2 sk = cover_snow_kinds(s.x);
+	vec4 lies = mix(mix(p, q, f.x), mix(r, s, f.x), f.y);
+	float weather = mix(mix(pk.x, qk.x, f.x), mix(rk.x, sk.x, f.x), f.y);
+	float climate = mix(mix(pk.y, qk.y, wide.x), mix(rk.y, sk.y, wide.x), wide.y);
+	lies.x = clamp(max(weather, climate), 0.0, 1.0);
+	return lies * cover_strength;
 }
 #endif
 

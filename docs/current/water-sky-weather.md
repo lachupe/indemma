@@ -183,6 +183,9 @@ does.
   called on a point (`strike_at()`, the spell) stands in the room.
 - `GroundCover` lays MUME's reported snow, frost and ice on the reported room. It lends a share to rooms up to
   `SPREAD` = 3 away, half across an area's edge. A report is trusted for 15 minutes.
+  - A cold region's snow lies only on the high tops (`HIGH_TOPS`, room floor 125 to 150) and in rooms whose own words
+    say snow or ice. On the land its edge is a wide ramp that the snow noise breaks up; weather snow keeps the narrow one.
+    The land's map holds which of the two a room's snow is.
   - Rain soaks rooms within 2 over `SOAK_SECONDS` = 45 and dries over 300.
   - Only open rooms are covered. A floor takes `cover`, and the land takes `cover_land` for the rooms it holds.
   - What stands in a room is dusted through the global `cover_map` (`PROP_SHARE` = 0.4).
