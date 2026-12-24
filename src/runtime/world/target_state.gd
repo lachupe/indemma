@@ -47,7 +47,7 @@ func opponent_id() -> int:
 				return id
 		return -1
 	return occupants.id_named(vitals.opponent(), func(mob: Dictionary) -> bool:
-		return RoomChars.fights_you(mob))
+		return RoomChars.fights_you(mob), true)
 
 func attackers() -> int:
 	var count: int = 0

@@ -115,17 +115,28 @@ replacing a pack is a change in one place:
   and native width and height; `ROOT` is `res://assets/nature/<pack>/<file>.glb`. Each pack keeps its own folder
   because each ships its own colour map. `entry_of()` reads `data/props/imported_pieces.json` beside `PIECES`
   (`PIECES` wins a clash). The rustic bushes, tussocks, large tufts and thickets are drawn in code with three levels
-  (`FieldFoliage`); `reduced` entries and Barrier detail Light start at the middle one (FEAT.113).
+  (`FieldFoliage`); `reduced` entries and Barrier detail Light start at the middle one (FEAT.113). They change at
+  `NatureMeshes.BUSH_PIXELS` or `BUSH_PIXELS_FROM_MIDDLE`, by the same `lod_keys()` as authored levels (FIX.1500).
+  That holds where the batch tells Godot how much its plants are enlarged (`DrawReach.levels()`, `far()`): a room's own plants, its
+  barriers and sides, the forest between rooms, and single props. The ground cover, the bands along the ways, the marks and the
+  surround's tufts do not, and change far too early on every preset (FIX.1502).
 - **Plants with authored levels** (a row's `lod`, the levels from near to far): install them with
   `python3 tools/plant_levels.py FULL.glb LEVEL1.glb LEVEL2.glb --to=assets/props/<kit>/<Name>`, never by copying the files.
   A tree's levels are made with the call in its kit row (`lod_made_with`), which takes `--input FULL.glb --output-stem STEM` besides.
   The game draws all levels with the full model's materials, so the tool puts a far card's picture on the full model's sheet,
-  gives each level the full model's material names and moves the two sides of a card apart (FIX.1395). The sizes on the screen at
-  which the levels change are `NatureMeshes.LEVEL_PIXELS`, measured on the plant's height, or on its longest side where it
-  lies flat (`NatureMeshes.level_size()`). The game adds nothing behind the authored levels, so the last one must
-  be light (at most 300 triangles) and show the whole plant, gaps included: many small single-sheet cards, each drawn from the
-  leaves it stands for and facing as they do, as for the four Tevy shrubs (FIX.1413). A few big crossed cards show dark lines
-  where they meet and a spike when seen edge-on. Look at them as the game builds them:
+  gives each level the full model's material names and moves the two sides of a card apart (FIX.1395). A level takes over when the
+  plant, at its model's size, is `NatureMeshes.LEVEL_PIXELS` on the screen, measured on its height, or on its longest side
+  where it lies flat (`NatureMeshes.level_size()`), on every preset: `lod_keys()` counts in the preset's
+  own level-of-detail threshold (`DrawReach.lod_pixels()`, 6 px on Minimum and Laptop, 1 px on the others). That holds inside the
+  room window; in the ring outside it `DrawReach.far_bias()` lets a level in earlier (4 times the size on Laptop, twice on Balanced). An instance scaled down
+  counts at its model's size, so a tree at a third of it changes at a third of that height. With Trees on Light a piece with all its
+  level files is drawn from its middle level on (then `PIXELS_FROM_MIDDLE`), a tree fitted to the height of its stand-in in
+  `model_set.light_of`, which the baked places are made for (`NatureMeshes.light_from_own_levels()`, FEAT.728). A piece without
+  levels, or with a level file missing, is its stand-in; a shrub has none and stays its full model then. Ask
+  `NatureMeshes.drawn_radius_of()` how wide a piece is drawn. The game adds nothing behind the authored levels, so the last one
+  must be light (at most 300 triangles) and show the whole plant, gaps included: many small single-sheet cards, each drawn from
+  the leaves it stands for and facing as they do, as for the four Tevy shrubs (FIX.1413). A few big crossed cards show dark
+  lines where they meet and a spike when seen edge-on. Look at them as the game builds them:
   `tools/bush_lineup.gd --levels=PIECE,...`, never at the raw files.
   `tools/blender/tree_levels.py` makes the levels of a tree whose crown is separate leaf plates (the broad oak, FEAT.321) from
   the tree's own plates, wood and sheet; `tools/blender/tree_reduced_levels.py` those of a tree whose wood is more than a

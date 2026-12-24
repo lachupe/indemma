@@ -259,6 +259,71 @@ func collect() -> void:
 			groups[kind] = []
 		(groups[kind] as Array).append(geo)
 
+var _biases: Dictionary[GeometryInstance3D, float] = {}
+var _stand_ins: Dictionary[String, Mesh] = {}
+
+func own_level_trees() -> Dictionary[MultiMeshInstance3D, String]:
+	var found: Dictionary[MultiMeshInstance3D, String] = {}
+	for kind: String in groups:
+		for geo: GeometryInstance3D in groups[kind]:
+			var batch := geo as MultiMeshInstance3D
+			if batch == null or batch.multimesh == null:
+				continue
+			var piece: String = str(batch.get_meta("key", "")).get_slice("|", 1) if batch.has_meta("key") else str(batch.name).trim_prefix("Terrain_")
+			if NatureMeshes.light_from_own_levels(piece):
+				found[batch] = piece
+	return found
+
+func far_level_at(pixels: float) -> void:
+	for batch: MultiMeshInstance3D in own_level_trees():
+		if not _biases.has(batch):
+			_biases[batch] = batch.lod_bias
+		batch.lod_bias = _biases[batch] * NatureMeshes.PIXELS_FROM_MIDDLE[0] / pixels
+
+func drawn_level(mesh: Mesh, error_pixels: float) -> Vector2i:
+	var level: int = 0
+	var count: int = 0
+	var whole: Array = mesh.get_meta(GpuReadback.WHOLE) if mesh.has_meta(GpuReadback.WHOLE) else []
+	for surface: int in range(mesh.get_surface_count()):
+		var drawn: int = (mesh as ArrayMesh).surface_get_array_index_len(surface)
+		var levels: Dictionary = whole[surface] if surface < whole.size() and whole[surface] is Dictionary else {}
+		var keys: Array = levels.keys()
+		keys.sort()
+		for index: int in range(keys.size()):
+			if float(keys[index]) * error_pixels > root.mesh_lod_threshold:
+				break
+			level = maxi(level, index + 1)
+			drawn = (levels[keys[index]] as PackedInt32Array).size()
+		count += drawn / 3
+	return Vector2i(level, count)
+
+func stand_in_of(piece: String) -> Mesh:
+	if not _stand_ins.has(piece):
+		_stand_ins[piece] = ModelMeshes.leveled(NatureMeshes.from_scene(KitLoad.scene(NatureKit.path_of(piece)), NatureKit.entry_of(piece)))
+	return _stand_ins[piece]
+
+func tree_levels(pixels: float) -> void:
+	var camera: Camera3D = root.get_camera_3d()
+	var eye: Vector3 = camera.global_position
+	var focal: float = root.get_visible_rect().size.y * 0.5 / tan(deg_to_rad(camera.fov) * 0.5)
+	var trees: Dictionary = {"rooms": [0, 0, 0, 0], "band": [0, 0, 0, 0]}
+	var batches: Dictionary[MultiMeshInstance3D, String] = own_level_trees()
+	for batch: MultiMeshInstance3D in batches:
+		var box: AABB = batch.global_transform * batch.get_aabb()
+		if camera.get_frustum().any(func(plane: Plane) -> bool: return plane.distance_to(box.get_support(-plane.normal)) > 0.0):
+			continue
+		var away: float = maxf(eye.distance_to(eye.clamp(box.position, box.end)), 0.01)
+		var seen: float = batch.lod_bias * focal / away
+		var shown: int = batch.multimesh.visible_instance_count
+		var standing: int = shown if shown >= 0 else batch.multimesh.instance_count
+		var own: Vector2i = drawn_level(batch.multimesh.mesh, seen * NatureMeshes.PIXELS_FROM_MIDDLE[0] / pixels)
+		var row: Array = trees["band" if batch.has_meta("key") else "rooms"]
+		row[mini(own.x, 1)] += standing
+		row[2] += standing * own.y
+		row[3] += standing * drawn_level(stand_in_of(batches[batch]), seen).y
+	for part: String in trees:
+		print("FC tree_levels room=%s zoom=%.0f far_at=%.0f of=%s middle=%d far=%d tris=%d stand_in_tris=%d" % ([room, camera.size, pixels, part] + trees[part]))
+
 func census(most: int) -> void:
 	var by_class: Dictionary = {}
 	var by_sig: Dictionary = {}
@@ -550,6 +615,7 @@ func measure_room() -> void:
 	var lighting: Node = app.lighting
 	var sun: DirectionalLight3D = lighting.sun
 	var env: Environment = lighting.environment
+	_biases.clear()
 	collect()
 	var name: String = app.catalogue.room_table.name_of(room) if app.catalogue.room_table.has(room) else "?"
 	print("FC place room=%s name=%s current=%s first_person=%s zoom=%.0f" % [
@@ -585,6 +651,9 @@ func measure_room() -> void:
 			for light: Light3D in lit:
 				if is_instance_valid(light): light.visible = true
 			lit.clear()])
+	for pixels: String in HeadlessWorld.argument("level-pixels", "").split(",", false):
+		tree_levels(float(pixels))
+		rows.append(["far_level_%s" % pixels, far_level_at.bind(float(pixels)), far_level_at.bind(NatureMeshes.PIXELS_FROM_MIDDLE[0])])
 	var fog: bool = env.fog_enabled
 	var glow: bool = env.glow_enabled
 	var volumetric: bool = env.volumetric_fog_enabled
@@ -722,10 +791,10 @@ func pieces() -> void:
 	names.append_array(ImportedPieces.names())
 	var totals: Dictionary = {}
 	for piece: String in names:
-		var path: String = NatureKit.path_of(piece)
+		var path: String = NatureMeshes.model_path(piece)
 		if path.is_empty() or not ResourceLoader.exists(path):
 			continue
-		var entry: Dictionary = NatureKit.entry_of(piece)
+		var entry: Dictionary = NatureMeshes.making_entry(piece)
 		var node: Node = (load(path) as PackedScene).instantiate()
 		var parts: Array[Node] = node.find_children("*", "MeshInstance3D", true, false)
 		var file_tris: int = 0

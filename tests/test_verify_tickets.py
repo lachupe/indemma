@@ -154,6 +154,26 @@ class PlanTest(Records):
         self.assertEqual(verify_tickets.rooms_of("# FIX.9 — test_x takes ~200 s; 266 lines held\n"), [])
         self.assertEqual(verify_tickets.rooms_of("# FIX.9 — The pool in room 649 is deep\n"), ["649"])
         self.assertEqual(verify_tickets.rooms_of("# FIX.9 — 5245 south: a level step\n"), ["5245"])
+        names = {n: "Place" for n in ("5060", "1200", "1893", "1740", "105752", "105754", "8995", "8746", "8747", "105603", "14677")}
+        for title in ("PERF.9 — Idle at 50-60 % of an RTX 5060 Ti", "never taken up within 1200 frames",
+                      "the door's seat (475 of 1893 leaf ways)", "rebuilds the index of all 1740 shipped rules"):
+            self.assertEqual(verify_tickets.rooms_of(f"# FIX.9 — {title}\n", names), [])
+        for title, rooms in (("Log jam (105752, 105754)", ["105752", "105754"]), ("8995 east: a step", ["8995"]),
+                             ("from 8746 east to 8747", ["8746", "8747"]), ("Natural Staircase 105603", ["105603"]),
+                             ("14677 A Small Knoll", ["14677"]), ("A goblin in 8995 stands there", ["8995"])):
+            self.assertEqual(verify_tickets.rooms_of(f"# FIX.9 — {title}\n", names), rooms)
+        names.update({n: "Place" for n in ("5110", "5109", "5111")})
+        for title, rooms in (("Bridges (5110,5109)", ["5110", "5109"]), ("5110,5109,5111 drawn twice", ["5110", "5109", "5111"]),
+                             ("(5110,5109,3762)", []), ("worst at 3762,1191", []), ("1,191 cut quads", []),
+                             ("N 5110: a step", ["5110"]), ("NE 5110 stands open", ["5110"]), ("SW of 5110", ["5110"]),
+                             ("MUME 5110 is drawn", ["5110"]), ("UP 5110 reaches", ["5110"]), ("an RTX 5110 Ti", []),
+                             ("within 1200 frames", []), ("about 5110 and over 5109", ["5110", "5109"]),
+                             ("some 5110 rooms", ["5110"]), ("2313 > 5110 items", []), ("5110 -> 5111", ["5110", "5111"]),
+                             ("5110 => 5111", ["5110", "5111"]), ("5110\u21925111", ["5110", "5111"]), ("a drop > 5111", []),
+                             ("a drop >= 5111", []), ("ROOM 5110 is drawn", ["5110"]), ("after 5110 frames", []),
+                             ("takes 5110 ms", []), ("uses 5110 MB", []), ("at 5110 px", []), ("5110 % of it", []),
+                             ("5110 rooms east", ["5110"]), ("5110 s: a step", [])):
+            self.assertEqual(verify_tickets.rooms_of(f"# FIX.9 — {title}\n", names), rooms)
         path = write_record(self.root, "FIX.7", "fix", status="needs-verification", stage="shots",
                             body="## Goal and scope\n\nEvery exit, 649 exits in all.\n\nCapture rooms: 1234 5678\n")
         path.write_text(path.read_text().replace("Title of FIX.7", "One way records (649 exits with none of their own)"))
