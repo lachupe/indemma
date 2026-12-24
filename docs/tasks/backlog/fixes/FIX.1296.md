@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Code on branch 2026-12-24, unrun
+
+fix/1296-look-receipts-1224 @ b03403ea10 (not gated, not handed over, NEEDS BAKE). Cause: no reader of the six fields called note(); their rows stood open in ROOM_FIELD_ANSWERS, so no receipt and no check. Change: new bake/edges/look_receipts.py, run at release step 8w (way_export.py) in the same book as the way lines; recipe 8w reads add door and edge; six rows now receipt; ratchet 59 -> 53. bake-rules part 8: step that runs once: 8w (seconds). Must stay equal: ways.json.gz/var. Changes with reason: hand_receipts.json gains the six fields' lines. Unrun: every test (new tests/test_look_receipts.py, test_way_receipts, test_hand_field_answers, test_bake_recipe, test_step_folders, way records contract), hold smoke, gate, bake, test_hand_receipts_baked. Expectation from a plain read of the committed old-bake data: a door line of mume:8998838 south has no door there (moved); some hewn masonry lines and dwarven-complex wall materials will read moved.
