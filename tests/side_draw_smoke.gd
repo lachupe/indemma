@@ -533,7 +533,7 @@ func check_kit_looks() -> void:
 		bare.set_normal(Vector3.BACK)
 		bare.add_vertex(corner)
 	var one: ArrayMesh = GpuReadback.commit(bare)
-	check(front_share(one) == 1.0 and front_share(SideKitDraw.mirrored(one)) == 1.0, "a mesh with no index is wound again when mirrored")
+	check(front_share(one) == 1.0 and front_share(ModelMeshes.mirrored(one)) == 1.0, "a mesh with no index is wound again when mirrored")
 	var base: Mesh = kits.mesh_of("kit:cavekit/template-wall", {"path": "res://assets/cavekit/template-wall.glb"})
 	if base == null:
 		return

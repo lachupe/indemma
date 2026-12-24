@@ -59,7 +59,7 @@ LAYOUT_EDITOR_START_SECONDS = 5.0
 LAYOUT_EDITOR_LOCK = threading.Lock()
 IDENT = re.compile(r"[A-Za-z0-9._?-]{1,64}")
 NAME = re.compile(r"[^\x00-\x1f\x7f]{1,80}")
-STAGES = status_board.COLUMNS[1:-1]
+STAGES = [stage for stage in status_board.COLUMNS[1:-1] if stage != "assigned"]
 PHASES = {"in progress": ("in-progress",), "handed over": ("handed-over",), "in a landing": ("package", "baking"),
           "landed, to verify": ("shots", "live"), "for the user's look": ("user",)}
 FLIGHT_DAYS = 14
@@ -67,11 +67,11 @@ STYLE = """
 :root { color-scheme: light dark; --plane: #eef2f6; --surface: #fff; --ink: #172436; --muted: #4a5a70;
   --line: #d6dfeb; --wash: #f5f8fc; --action: #1857a8; --action-bg: #edf5ff; --warn: #a43828;
   --urgent: #925009; --urgent-bg: #fff7e7; --idle: #9aa8b8; --done: #227650;
-  --s0: #b86915; --s1: #0e7c86; --s2: #2464bb; --s3: #7753ae; --s4: #207d77; }
+  --s0: #b86915; --s1: #0e7c86; --s2: #2464bb; --s3: #7753ae; --s4: #207d77; --assigned: #6b4fa0; }
 @media (prefers-color-scheme: dark) { :root { --plane: #101923; --surface: #182332; --ink: #edf3fa;
   --muted: #b0bed1; --line: #36465c; --wash: #202e40; --action: #95c2ff; --action-bg: #203854;
   --warn: #ffaba0; --urgent: #ffc078; --urgent-bg: #3e2e20; --idle: #77889e; --done: #6fd1a2;
-  --s0: #e6a558; --s1: #5cc4cf; --s2: #76aefb; --s3: #ba9aea; --s4: #66c8bc; } }
+  --s0: #e6a558; --s1: #5cc4cf; --s2: #76aefb; --s3: #ba9aea; --s4: #66c8bc; --assigned: #c0a3ff; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
 .topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem; }
@@ -587,6 +587,8 @@ def elapsed(at: datetime.datetime, now: datetime.datetime) -> str:
 
 
 def fill(column: str) -> str:
+    if column == "assigned":
+        return "var(--assigned)"
     for at, (phase, stages) in enumerate(PHASES.items()):
         if column == phase or column in stages:
             return f"var(--s{at})"
@@ -598,6 +600,7 @@ def tiles(counted: dict, landings: list[dict], now: datetime.datetime) -> str:
     week = now.timestamp() - 7 * 86400
     landed = sum(len(p["branches"]) for p in landings if p["at"] >= week)
     said = [(total["in-progress"], "in progress", "#tickets-in-progress"),
+            (total["assigned"], "assigned", "#assigned-tickets"),
             (total["handed-over"], "handed over", "#tickets-handed-over"),
             (total["package"] + total["baking"], "in a landing", "#tickets-in-landing"),
             (total["shots"] + total["live"], "landed, to verify", ""),
@@ -613,12 +616,13 @@ def tiles(counted: dict, landings: list[dict], now: datetime.datetime) -> str:
 def active_stage_item(ticket: dict, live: bool = False) -> str:
     assign = ticket.get("assignment") or {}
     who = short(status_store.clean_name(ticket.get("owner") or assign.get("name") or assign.get("session") or "unassigned"))
+    track = ticket.get("assigned_track") or ""
     place = {"worktree": ticket.get("worktree") or assign.get("worktree"), "branch": ticket.get("branch"),
              "note": " ".join(str(ticket.get("stage_note", "")).split())}
     hover = "\n".join(f"{name}: {value}" for name, value in place.items() if value)
     return (f'<div class="busy-line" title="{e(hover)}"><span class="chip"><i style="background:{fill(ticket["column"])}"></i>{linked(ticket["id"])}</span> '
             f'{status_priority.control(ticket, live)} {e(status_board.brief(status_board.ticket_title(ticket), 110))} '
-            f'<span class="dim">· {e(who)}</span> {status_accept.goto(ticket.get("rooms", []))}'
+            f'<span class="dim">· {e(who)}{f" · {e(track)}" if track else ""}</span> {status_accept.goto(ticket.get("rooms", []))}'
             f'{status_accept.thumbs(ticket["id"], ticket.get("pictures", []), small=True)}</div>')
 
 
@@ -628,7 +632,7 @@ def active_stage_list(board: dict, live: bool) -> str:
               ("tickets-in-landing", "In a landing", ("package", "baking"), False)]
     out = []
     for anchor, label, stages, always_open in groups:
-        rows = status_board.in_stage(board["records"], stages)
+        rows = status_board.in_stage(board["records"], stages, board.get("track_map"))
         if not rows and not always_open:
             continue
         open_attr = " open" if stages == ("handed-over",) and rows else ""
@@ -641,7 +645,7 @@ NOT_STARTED_SHOWN = 40
 
 
 def not_started_list(board: dict, live: bool) -> str:
-    found = status_board.not_started(board["records"])
+    found = status_board.not_started(board["records"], board.get("track_map"))
     out = []
     for kind, rows in found.items():
         if not rows:
@@ -653,11 +657,26 @@ def not_started_list(board: dict, live: bool) -> str:
     return '<div class="not-started"><h3>Open tickets</h3>' + "".join(out) + "</div>" if out else ""
 
 
-def ticket_split_row(kind: str, row: dict, open_count: int, aside_count: int | None = None) -> str:
+def assigned_list(board: dict, live: bool) -> str:
+    found = status_board.assigned_by_track(board["records"], board.get("track_map"))
+    if not found:
+        return ""
+    out = ['<div class="not-started"><h3 id="assigned-tickets">Assigned tickets</h3>']
+    for track, rows in found.items():
+        spread = ", ".join(f"{p} {n}" for p in ("P0", "P1", "P2", "P3") if (n := sum(1 for r in rows if r.get("priority") == p)))
+        more = f'<div class="dim">+{len(rows) - NOT_STARTED_SHOWN} more</div>' if len(rows) > NOT_STARTED_SHOWN else ""
+        out.append(f'<details id="{key("assigned", track)}"><summary>{e(track)}: {len(rows)} assigned ({e(spread)})</summary>'
+                   f'{"".join(backlog_item(r, live, track) for r in rows[:NOT_STARTED_SHOWN])}{more}</details>')
+    out.append("</div>")
+    return "".join(out)
+
+
+def ticket_split_row(kind: str, row: dict, open_count: int, assigned_count: int = 0, aside_count: int | None = None) -> str:
     landing = row["package"] + row["baking"]
     verify = row["shots"] + row["live"] + row["user"]
     aside_cell = f'<td class="number" title="parked, blocked or waiting on review or verification, no stage">{aside_count}</td>' if aside_count is not None else ""
     return (f'<tr><th scope="row">{e(status_board.KINDS[kind])}</th><td class="number">{open_count}</td>'
+            f'<td class="number">{assigned_count}</td>'
             f'<td class="number">{row["in-progress"]}</td><td class="number">{row["handed-over"]}</td>'
             f'<td class="number">{landing}</td><td class="number">{verify}</td>{aside_cell}'
             f'<td class="number">{row["closed"]}</td></tr>')
@@ -667,33 +686,35 @@ OVERVIEW_KINDS = tuple(sorted((kind for kind in ticket_ids.KINDS if kind != "fea
 
 
 def tickets_widget(board: dict, kinds: tuple[str, ...] = (), ident: str = "tickets-summary", title: str = "Tickets") -> str:
-    counted = status_board.counts(board["records"])
-    starts = status_board.not_started(board["records"])
+    tracked = board.get("track_map")
+    counted = status_board.counts(board["records"], tracked)
+    starts = status_board.not_started(board["records"], tracked)
     out = [f'<section id="{ident}"><div class="section-head"><h2>{e(title)}</h2></div>'
            '<div class="table-wrap"><table aria-label="Ticket types"><thead><tr><th scope="col">Type</th>'
-           '<th scope="col" class="number">Open</th><th scope="col" class="number">In progress</th>'
+           '<th scope="col" class="number">Open</th><th scope="col" class="number">Assigned</th><th scope="col" class="number">In progress</th>'
            '<th scope="col" class="number">Handed over</th><th scope="col" class="number">Landing</th>'
            '<th scope="col" class="number">Verify</th><th scope="col" class="number">Closed</th></tr></thead><tbody>']
     for kind in kinds or counted:
-        out.append(ticket_split_row(kind, counted[kind], len(starts[kind])))
+        out.append(ticket_split_row(kind, counted[kind], len(starts[kind]), counted[kind]["assigned"]))
     out.append("</tbody></table></div></section>")
     return "".join(out)
 
 
 def tickets(board: dict, now: datetime.datetime, live: bool = False) -> str:
-    counted = status_board.counts(board["records"])
+    tracked = board.get("track_map")
+    counted = status_board.counts(board["records"], tracked)
     out = ['<section id="tickets"><div class="section-head"><h2>Tickets by stage</h2></div>',
            '<p><a href="/efficiency">Agent efficiency · last 24 hours</a></p>' if live else "",
            tiles(counted, board.get("landings", []), now),
            '<div class="table-wrap"><table aria-label="Tickets by stage"><thead><tr><th scope="col">Type</th>'
-           '<th scope="col" class="number">Open</th><th scope="col" class="number">In progress</th>'
+           '<th scope="col" class="number">Open</th><th scope="col" class="number">Assigned</th><th scope="col" class="number">In progress</th>'
            '<th scope="col" class="number">Handed over</th><th scope="col" class="number">Landing</th>'
            '<th scope="col" class="number">Verify</th><th scope="col" class="number">Set aside</th>'
            '<th scope="col" class="number">Closed</th></tr></thead><tbody>']
-    starts = status_board.not_started(board["records"])
-    aside = status_board.set_aside(board["records"])
+    starts = status_board.not_started(board["records"], tracked)
+    aside = status_board.set_aside(board["records"], tracked)
     for kind, row in counted.items():
-        out.append(ticket_split_row(kind, row, len(starts[kind]), aside[kind]))
+        out.append(ticket_split_row(kind, row, len(starts[kind]), row["assigned"], aside[kind]))
     out.append('</tbody></table></div>')
     checks = verification_routes.waiting(board["records"])
     if checks:
@@ -701,7 +722,7 @@ def tickets(board: dict, now: datetime.datetime, live: bool = False) -> str:
         for row in checks:
             out.append(f'<li><b>{e(row["title"])}</b> · {e(row.get("stage_note") or status_board.stage_label(row["stage"]))}</li>')
         out.append('</ul></details>')
-    out.append(active_stage_list(board, live) + not_started_list(board, live) + "</section>")
+    out.append(active_stage_list(board, live) + assigned_list(board, live) + not_started_list(board, live) + "</section>")
     return "".join(out)
 
 
@@ -764,10 +785,12 @@ def machines(board: dict, now: datetime.datetime) -> str:
     return "".join(out)
 
 
-def backlog_item(ticket: dict, live: bool = False) -> str:
+def backlog_item(ticket: dict, live: bool = False, track: str = "") -> str:
+    label = ticket["column"]
+    track_bit = f' · <span class="dim">{e(track)}</span>' if track else ""
     return (f'<div class="busy-line"><span class="chip"><i style="background:{fill(ticket["column"])}"></i>{linked(ticket["id"])}</span> '
             f'{status_priority.control(ticket, live)} {e(status_board.ticket_title(ticket))} '
-            f'<span class="dim">· {e(status_board.stage_label(ticket["column"]))}</span> {status_accept.goto(ticket.get("rooms", []))}'
+            f'<span class="dim">· {e(status_board.stage_label(label))}</span>{track_bit} {status_accept.goto(ticket.get("rooms", []))}'
             f'{status_accept.thumbs(ticket["id"], ticket.get("pictures", []), small=True)}</div>')
 
 
@@ -784,6 +807,8 @@ def ticket_lane(ticket: dict, board: dict, now: datetime.datetime, flights: dict
     slices = flights.get(ticket["id"], [])
     info = [f'stage <b>{e(status_board.stage_label(ticket["column"]))}</b>', f"created {when}",
             f'owner {e(ticket.get("owner", "unassigned"))}']
+    if assigned_track := ticket.get("assigned_track") or ticket.get("track"):
+        info.append(f'track {e(assigned_track)}')
     if assignment := ticket.get("assignment"):
         who = status_store.clean_name(assignment.get("name") or assignment.get("session") or "")
         bits = [f'working session {e(who)}']
@@ -820,7 +845,7 @@ def tracks(board: dict, now: datetime.datetime, live: bool = False) -> str:
         entry = handoffs.get(track["name"].casefold())
         handoff = f'<p class="note">{e(status_board.handoff_line(entry))}</p>' if entry else ""
         said = track["tickets"]
-        order = ["closed", *reversed(STAGES), "open", "unknown"]
+        order = ["closed", *reversed(STAGES), "assigned", "open", "unknown"]
         groups = [(c, sum(1 for t in said if t["column"] == c)) for c in order]
         marks = "".join(f'<i style="flex:{n};background:{fill(c)}" title="{status_board.stage_label(c)}: {n}"></i>' for c, n in groups if n)
         closed = sum(1 for t in said if t["column"] == "closed")
@@ -842,7 +867,7 @@ def tracks(board: dict, now: datetime.datetime, live: bool = False) -> str:
         out.append(line(goal, "".join(line(topic) for topic in topics) if goal is home else ""))
     if not goals:
         out += [line(topic) for topic in topics]
-    out.append('<div class="legend">' + "".join(f'<span><i style="background:{fill(c)}"></i>{e(c)}</span>' for c in ("open", *PHASES, "closed"))
+    out.append('<div class="legend">' + "".join(f'<span><i style="background:{fill(c)}"></i>{e(c)}</span>' for c in ("open", "assigned", *PHASES, "closed"))
                + "</div></section>")
     return "".join(out)
 
@@ -1065,7 +1090,9 @@ def ticket_page(board: dict, ident: str, read=None) -> bytes | None:
     events = [one for one in board.get("events", []) if ident in (one.get("ticket"), one.get("about"))
               or ident in str(one.get("text", ""))][-30:]
     assignment = row.get("assignment") or {}
+    track = row.get("assigned_track") or status_board.task_index.assigned_track(row)
     facts = [("Priority", row.get("priority", "")), ("Status", row.get("status", "")),
+             ("Track", track),
              ("Stage", status_board.stage_label(status_board.column(row)) if row.get("stage") else ""),
              ("Assigned", row.get("owner", "")),
              ("Session", status_store.clean_name(assignment.get("name") or assignment.get("session") or "")),
@@ -1476,7 +1503,8 @@ def for_you_part(board: dict, now: datetime.datetime, token: str) -> str:
 def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetime.datetime | None = None,
          paused: bool = False, token: str = "") -> str:
     live = bool(token)
-    board = {**board, "work": status_work.requests(board["events"]), "records": status_priority.annotate(board["records"], board["events"])}
+    board = status_board.with_tracks({**board, "work": status_work.requests(board["events"])})
+    board = {**board, "records": status_priority.annotate(board["records"], board["events"])}
     messages = status_messages.threads_of(board["events"])
     unread = frozenset(m["id"] for m in status_messages.unread_for_user(board["events"], now) if m.get("id"))
     waiting, decisions, for_user = decisions_of(board)
