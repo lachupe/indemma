@@ -68,3 +68,7 @@ House kit, 2026-12-24 (55d8243e5fdd): no conflict, land any time.
 ## Note 2026-12-24
 
 Pictures before/after viewed 2026-12-24: torches hang along the walls (38135, 11590), shelves and stands along walls. The dark box new in 38135 seen from above is most likely the room's bench (text: benches and tables; room record: bench drawn), standing where the single torch hung before. Waits for the user's look.
+
+## Note 2026-12-24
+
+The user, 2026-12-24, asked with the before/after pictures whether it may land: "Yes, land it!" Branch fix/1449-things-on-walls-1224 @ aaabd0c6a09fd74b58772cbad6b077f35a4e9054, the reviewed code as one commit on main; gate on the rented machine.
