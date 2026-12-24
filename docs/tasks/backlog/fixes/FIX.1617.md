@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/ground_base_wait_smoke.gd"
 deep_check: "the frames of the next play session on the laptop"
 implementers: ["07c3dd08-f294-4b79-8931-6232011552d1", "Performance"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/land-base-wait-1223@2fb730ea8e6d99866a93981dd2b86aacb4af3780"
 worktree: "mume3d-wall-facts"
-stage_note: "Gate passed on the rented machine, review LAND. Not measured on the laptop; M2 and M3 of the review left."
+stage_note: "package nb1227"
 assignment: {"session": "07c3dd08-f294-4b79-8931-6232011552d1", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-wall-facts", "branch": "fix/land-base-wait-1223@2fb730ea8e6d99866a93981dd2b86aacb4af3780", "started": "2026-12-24T00:21:15Z"}
 ---
 
