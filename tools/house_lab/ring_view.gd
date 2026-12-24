@@ -46,6 +46,7 @@ func run() -> void:
 	stand_pieces(TypedRead.arr(doc, "pieces"))
 	hang_leaves(TypedRead.arr(doc, "leaves"))
 	stand_houses(TypedRead.arr(doc, "houses"))
+	lay_decks(TypedRead.arr(doc, "decks"))
 	stand_torches(TypedRead.arr(doc, "lights"))
 	stand_growth(TypedRead.arr(doc, "growth"), TypedRead.dict(doc, "tone"))
 	print("CHECK ring_view triangles %d" % triangles)
@@ -245,6 +246,20 @@ func hang_leaves(rows: Array) -> void:
 					* Transform3D(Basis.IDENTITY, triple(leaves, "offset"))
 			stage.add_child(node)
 			triangles += floori(mesh.get_faces().size() / 3.0)
+
+
+func lay_decks(rows: Array) -> void:
+	var boards := StandardMaterial3D.new()
+	boards.albedo_color = Color(0.2, 0.15, 0.11)
+	boards.roughness = 1.0
+	var slab := BoxMesh.new()
+	slab.size = Vector3(Grid.SIZE, 0.3, Grid.SIZE)
+	slab.material = boards
+	for said: Variant in rows:
+		var node := MeshInstance3D.new()
+		node.mesh = slab
+		node.position = triple(TypedRead.dict_of(said), "at") - Vector3(0.0, 0.15, 0.0)
+		stage.add_child(node)
 
 
 func stand_torches(rows: Array) -> void:
