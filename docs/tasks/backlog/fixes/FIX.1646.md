@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "play testing"
 verification: {"scenario": "Each text names the path that exists."}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
+implementers: ["04e012fb-be8c-5c49-bc41-615bb09e7e19", "play testing"]
+stage: "in-progress"
+branch: "fix/menu-paths-ticket-reply-1224"
+worktree: "mume3d-ui-texts"
+assignment: {"session": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "name": "play testing", "machine": "archalpha", "worktree": "mume3d-ui-texts", "branch": "fix/menu-paths-ticket-reply-1224", "started": "2026-12-24T12:05:24Z"}
 ---
 
 # FIX.1646 — Texts name menu paths that no longer exist
