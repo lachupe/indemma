@@ -246,7 +246,8 @@ def lean_of(case):
     def plate_fitted(rid, anchor):
         return dict(anchor, **refit) if refit else anchor
 
-    ctx = SimpleNamespace(laid=SimpleNamespace(rooms={}, frame_of=lambda rid: "", cell_of=lambda rid: (0, 0, 0)), w=world_of({"a": {}}), land=None, shell=set(), far=lambda rid, direction: far.get(direction, ""),
+    ctx = SimpleNamespace(laid=SimpleNamespace(rooms={}, frame_of=lambda rid: "", cell_of=lambda rid: (0, 0, 0)),
+                          w=world_of({"a": {}}), land=None, shell=set(), far=lambda rid, direction: far.get(direction, ""),
                           way_up_of=lambda rid, other: json.loads(json.dumps(case["column"])), depths=lambda rid: [0.5] * 4,
                           modelled=lambda rid, direction: direction in modelled, hand_stairwell=lambda rid, direction: False, plate_fitted=plate_fitted,
                           in_passage=the_side_passage_question_is_left_out)
