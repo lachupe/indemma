@@ -208,7 +208,7 @@ class Walls:
     def __init__(self, table, block, coarse=False, arc=6):
         self.openings, self.block, self.coarse, self.arc = table["openings"], block, coarse, arc
         self.half, self.corner = block["half"], block["corner"]
-        self.top = block["eave"] + 0.32
+        self.top = block["eave"] + (0.15 if coarse else 0.32)
         self.made = Solid("body")
         self.marks = self.heights()
 
@@ -323,7 +323,7 @@ def loaf(block, openings, turf, level=NEAR):
     lot = random.Random(str(block["at"]))
     waves = [(lot.uniform(0.6, 1.7), lot.uniform(0.6, 1.7), lot.uniform(0.0, 6.0)) for _ in range(4)]
     made = Solid("body", smooth=62.0 if turf else 50.0)
-    arc = {NEAR: 5, MIDDLE: 3, FAR: 1}[level]
+    arc = {NEAR: 5, MIDDLE: 3, FAR: 2}[level]
     least = {NEAR: 2.8, MIDDLE: 3.4, FAR: 5.0}[level]
     doors = any(name.startswith("door") for name, _, _ in block.get("front", []))
     each = [max(1, math.ceil(2 * (half - block["corner"]) / gap)) for half, gap in zip((block["half"][1], block["half"][0]) * 2, (least, least, least, min(least, {NEAR: 0.9}.get(level, 1.8)) if doors else least), strict=True)]
@@ -402,7 +402,7 @@ def blades(name, spots):
             foot = np.array(place) + side * lot.uniform(-0.13, 0.13) + np.array(out) * lot.uniform(-0.08, 0.03)
             high, lean, wide = lot.uniform(0.08, 0.19), lot.uniform(0.02, 0.12), lot.uniform(0.014, 0.024)
             tip = foot + np.array((0.0, high, 0.0)) + np.array(out) * lean + side * lot.uniform(-0.06, 0.06)
-            low = [grown.at(foot + side * wide * a + np.array(out) * wide * b - np.array((0.0, 0.05, 0.0)), tone * 0.85) for a, b in ((-1.0, -0.4), (1.0, -0.4), (0.0, 1.0))]
+            low = [grown.at(foot + side * wide * a + np.array(out) * wide * b - np.array((0.0, 0.05, 0.0)), tone) for a, b in ((-1.0, -0.4), (1.0, -0.4), (0.0, 1.0))]
             top = grown.at(tip, np.minimum(tone * 1.12, 1.0))
             for k in range(3):
                 grown.face(low[k], low[(k + 1) % 3], top)
@@ -575,10 +575,10 @@ def carved_leaf(spec, paint):
         shade -= 0.4 * math.exp(-((share - 0.84) / 0.03) ** 2)
         if share < 0.74:
             petal = abs(math.cos(4.0 * t))
-            edge = 0.2 + 0.46 * petal ** 0.8
+            edge = 0.18 + 0.48 * petal ** 1.3
             raised = smoothstep(edge + 0.03, edge - 0.05, r)
-            z += 0.055 * raised * (0.45 + 0.55 * petal)
-            shade *= 0.66 + 0.34 * raised
+            z += 0.085 * raised * (0.45 + 0.55 * petal)
+            shade *= 0.42 + 0.58 * raised
             shade -= 0.2 * math.exp(-((r - edge - 0.02) / 0.045) ** 2)
         return z, max(0.4, shade)
     rings = [[made.at((x, y, -0.06), np.ones(3) * 0.4) for x, y in line], [made.at((x, y, 0.04), np.ones(3) * 0.6) for x, y in line]]
