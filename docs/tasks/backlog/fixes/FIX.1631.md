@@ -64,3 +64,7 @@ Built 2026-12-24: fix/1631-no-ground-below-indoor-bridges-1224 @ 7f37ea39569f2f7
 - check: indoor_bridge_ground_smoke
 - source: storage/topics/bugfixing-1223/review-1631.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+Ready for the bake after 2026-12-24's: fix/1631-no-ground-below-indoor-bridges-1224 @ 2a756297ce0569b91598902528a92bbb3c484de4, 4 of 4 smokes. 29 rooms underground lose the floor; 7 keep it by `below`. 110131 Plank stays a dark drop: its words name water and darkness below, the floor drawn there was neither. Not checked: dry_span() (instance_surround.gd, frame_land.gd) for a changed room standing in a land frame.
