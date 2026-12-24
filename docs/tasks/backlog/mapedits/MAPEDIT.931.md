@@ -87,3 +87,7 @@ Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Moved out of the pack: done 2
 ## Whole tower instead of the broken one, 2026-12-24
 
 The user on 2026-11-17: "this is a watchtower, actual watchtower, though no way up is possible. Make it an instance and place this broken numenorean watchtower icon here". Asked on 2026-12-24 which holds, with the words of 4655, "Five yards tall it is still intact", and the condition that ours looks good, the user answered "Mmm, ok" (relayed by the coordinator). The whole tower is commit e26356da8a on feat/outside-forts-1224, not landed; reverting it alone brings the broken model back.
+
+## House kit, 2026-12-24: ready for review
+
+feat/outside-forts-1224 @ 32043ffa9c: watchtower, ranger outpost, Old Castle of the Lone-lands and the Last Bridge fortress, seen in game pictures and accepted by House kit. Left: merge after feat/outer-homes-1224 lands, frame time of the castle, review, gate, bake.
