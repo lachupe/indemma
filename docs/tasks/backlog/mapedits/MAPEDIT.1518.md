@@ -13,8 +13,9 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check room_windows_smoke and compare legacy slots with planned windows"
 deep_check: "Return from the reverse approach and compare with the supplied camera"
 landed: "cc159cf77cc9 2026-12-22"
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["room_windows_smoke"], "remaining": "no picture of the window", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1518 --session=ID"
+stage_note: "Missing to close: the rest of the work: no picture of the window; the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1518 --session=NAME); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1518 — double window, lower right window on the frontal side
@@ -146,3 +147,15 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the window: 117091-player is a distant oblique view of the whole town from outside it and 117091-overview is a top-down view of roofs; neither shows the front of 117693 from 117091.
 Missing view: room 117091 at eye height looking north-west at the front of 117693, its lower right window
 Capture plan: 019a6bd0c7f56a8d22d63e0edd26e2617efbad464ece4ce9d76329b4eb76d198
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: room_windows_smoke
+- remaining: no picture of the window
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
