@@ -989,6 +989,10 @@ func house_wall_rule() -> void:
 	var head := pale.bearing.material_override as ShaderMaterial
 	for field: String in ["layer", "tint"]:
 		check_eq(head.get_shader_parameter(field), gable.get_shader_parameter(field), "A lower wall is closed in the wall its plan names")
+	check(is_equal_approx(pale.bearing.mesh.get_aabb().end.x, Grid.SIZE * 0.5 - 0.02), "A head with no depth of its own stands behind the wall's face")
+	pale.wall_head["deep"] = 0.5
+	pale.fit_bearings()
+	check(is_equal_approx(pale.bearing.mesh.get_aabb().end.x, Grid.SIZE * 0.5 + 0.25), "A gable's foot reaches down in the gable's own plane")
 	pale.free()
 
 func roof_ownership_rule() -> void:

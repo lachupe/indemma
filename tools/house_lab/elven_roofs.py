@@ -182,7 +182,8 @@ def groups_of(rows: dict, held: dict[str, dict], homes: dict[str, elven_homes.Ho
 
 
 def bare_roof(frame: str, row: list, room: str, profile: B.Profile, finish: dict) -> dict:
-    return {"family": "elven", "block": room, "frame": frame, "size": row[2:4], "beside": {}, "wall_top": profile.wall_top, "wall_head": finish["gable"], "placements": []}
+    return {"family": "elven", "block": room, "frame": frame, "size": row[2:4], "beside": {}, "wall_top": profile.wall_top,
+            "wall_head": {**finish["gable"], "deep": profile.gable}, "placements": []}
 
 
 def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "", homes: dict[str, elven_homes.Home] | None = None) -> dict[str, dict]:
