@@ -79,10 +79,27 @@
  "family": "mob",
  "id": "mob:cute-little-girl",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Apron_Lass_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "girl",
+    "child",
+    "lass",
+    "maid"
+   ],
+   "picture": "inventory-1223/apron-lass-tripo",
+   "shows": "young girl with curly brown hair, headband, blue dress and white pinafore",
+   "source": "tripo-studio/tc1223/finished/P7.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "cute little girl"

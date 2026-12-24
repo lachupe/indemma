@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:snake",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Snake_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "snake",
+    "viper",
+    "adder"
+   ],
+   "picture": "creatures/night/snake",
+   "shows": "grey blotched snake coiled up",
+   "source": "meshy/creatures-night/snake",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

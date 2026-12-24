@@ -1,0 +1,47 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:fell-beast",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Fell_Beast_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "fell beast",
+    "dragon",
+    "wyvern",
+    "winged beast",
+    "drake"
+   ],
+   "picture": "inventory-1223/fell-beast-tripo",
+   "shows": "reddish-brown winged wyvern-like dragon with long neck and tail",
+   "source": "tripo-studio/tc1221/finished/051-fell-beast.glb",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "fell beast",
+    "fellbeast",
+    "nazgul mount",
+    "winged beast",
+    "wyvern"
+   ],
+   "picture": "tripo/fellbeast-p1/model-rendered.webp",
+   "shows": "fell beast: grey-brown leathery long-necked winged reptile with a beaked head",
+   "source": "tripo/fellbeast-p1",
+   "take_of": "tripo-studio/tc1221/finished/051-fell-beast.glb",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:farmer-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Man_Farmer_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "farmer",
+    "peasant",
+    "man"
+   ],
+   "picture": "inventory-1223/man-farmer-male-meshy",
+   "shows": "bearded man in straw hat, shirt, brown waistcoat and patched trousers",
+   "source": "meshy/bree-figures-man-farmer-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

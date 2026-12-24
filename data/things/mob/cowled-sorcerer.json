@@ -64,10 +64,41 @@
  "family": "mob",
  "id": "mob:cowled-sorcerer",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Black_Numenorean_Caster_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black numenorean",
+    "man",
+    "mage"
+   ],
+   "picture": "inventory-1223/black-numenorean-caster-male-tripo",
+   "shows": "long-haired grey-bearded man in long black embroidered coat",
+   "source": "tripo-studio/player-bodies/pb06",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black numenorean",
+    "man",
+    "mage"
+   ],
+   "picture": "inventory-1223/black-numenorean-mage-male-tripo",
+   "shows": "long-haired grey-bearded man in long black embroidered coat",
+   "source": "tripo-studio/player-bodies/pb06",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "cowled sorcerer"

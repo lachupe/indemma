@@ -1,0 +1,45 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:crate",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/tripo/Crate_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "crate",
+    "box",
+    "chest"
+   ],
+   "picture": "tripo/crate-p1-1000/model-rendered.webp",
+   "shows": "grey weathered wooden crate with lid battens and rope handles",
+   "source": "tripo/crate-p1-1000",
+   "verdict": "accepted",
+   "why": "installed as a prop, assets/props/tripo/"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "crate",
+    "box",
+    "chest"
+   ],
+   "picture": "tripo/crate-p1/model-rendered.webp",
+   "shows": "grey weathered wooden crate with lid battens",
+   "source": "tripo/crate-p1",
+   "take_of": "tripo/crate-p1-1000",
+   "verdict": "candidate",
+   "why": "earlier take of tripo/crate-p1-1000 (410 triangles)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:helmet",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "helmet",
+    "gladiator helmet"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-roman-gladiator",
+   "shows": "black and gold horned gladiator helmet",
+   "source": "meshy/shortlist-2026-10-07/roman-gladiator",
+   "verdict": "candidate",
+   "why": "skipped in SHORTLIST.md"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

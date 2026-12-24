@@ -82,7 +82,23 @@
  "family": "mob",
  "id": "mob:large-marmot",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Rock_Whistler_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "marmot",
+    "groundhog",
+    "gopher"
+   ],
+   "picture": "things/mob/large-marmot-model",
+   "shows": "big brown marmot standing on four legs",
+   "source": "tripo-studio/beasts-2/large-marmot",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "beasts-2",
@@ -93,7 +109,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "large marmot"

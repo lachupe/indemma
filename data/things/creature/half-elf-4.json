@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:half-elf-4",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Half_Elf_Scout_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "half-elf",
+    "scout",
+    "ranger",
+    "archer",
+    "man"
+   ],
+   "picture": "inventory-1223/half-elf-scout-male-meshy",
+   "shows": "dark-haired man in grey-green cloak, leather jerkin, quiver on back",
+   "source": "meshy/dunedain-figures-half-elf-scout-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

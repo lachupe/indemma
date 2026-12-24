@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:parapet",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/low_walls/parapet-mannish.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "parapet",
+    "battlement",
+    "city wall top"
+   ],
+   "shows": "pale grey stone parapet with two square merlons, the top of a Mannish city wall",
+   "source": "meshy/wall-city-parapet",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

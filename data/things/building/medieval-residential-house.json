@@ -12,7 +12,15 @@
    "bytes": 3959944,
    "file": "Meshy_AI_A_medieval_residentia_1011061943_texture.glb",
    "job": "storage/meshy/community-1011-residential-house",
+   "judged_by": "render",
    "md5": "ef605441dd6dca3e08091205eacdc0bd",
+   "names": [
+    "half-timbered house",
+    "town house",
+    "house"
+   ],
+   "shows": "half-timbered town house, plaster upper floor over a stone ground floor, steep shingle roof",
+   "source": "meshy/community-1011-residential-house",
    "verdict": "rejected",
    "when": "2026-10-11",
    "why": "A two-storey stone and timber house (Meshy: \"A medieval residentia...\"): meant for the house looks (EntranceModels \"cottage\"). 70,727 triangles: waits for a Meshy remesh (5 credits, the user's yes) before it goes in. Replaced by its Meshy remesh (2026-10-16)."

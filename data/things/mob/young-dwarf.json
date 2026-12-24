@@ -102,10 +102,26 @@
  "family": "mob",
  "id": "mob:young-dwarf",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Delver_Youngling_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "young dwarf",
+    "dwarven youth"
+   ],
+   "picture": "inventory-1223/delver-youngling-tripo",
+   "shows": "stocky young dwarf with reddish-brown beard, stained tan tunic, pouch",
+   "source": "tripo-studio/tc1222/finished/C13-young-dwarf.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "young dwarf"

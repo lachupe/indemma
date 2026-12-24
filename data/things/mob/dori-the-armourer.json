@@ -112,10 +112,27 @@
  "family": "mob",
  "id": "mob:dori-the-armourer",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Dwarven_Craftsman_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "smith",
+    "craftsman",
+    "blacksmith"
+   ],
+   "picture": "inventory-1223/dwarven-craftsman-tripo",
+   "shows": "dwarf smith with braided red-brown beard, blue shirt, leather apron, hammer",
+   "source": "tripo-studio/tc1222f/finished/F01-dwarven-craftsman.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dori the armourer"

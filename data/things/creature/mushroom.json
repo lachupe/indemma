@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:mushroom",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Fungus_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "mushroom",
+    "fungus",
+    "toadstool"
+   ],
+   "picture": "creatures/night/fungus-b",
+   "shows": "clump of brown mushrooms on bark mulch",
+   "source": "meshy/creatures-night/fungus",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

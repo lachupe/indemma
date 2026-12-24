@@ -86,10 +86,27 @@
  "family": "mob",
  "id": "mob:giant",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Green_Devourer_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "green fungus",
+    "carnivorous plant",
+    "mushroom monster",
+    "devourer"
+   ],
+   "picture": "inventory-1223/green-devourer-tripo",
+   "shows": "green spotted carnivorous fungus with toothed cap mouth and tendrils",
+   "source": "tripo-studio/tc1223/finished/P14.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "line:a giant, strange looking green fungus is here, ready to devour you in seconds"

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:wall",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "wall",
+    "hewn wall",
+    "dwarven wall",
+    "stone slab"
+   ],
+   "picture": "inventory-1223/kit-hewn-wall-dwarven-b",
+   "shows": "plain flat grey hewn stone slab with a raised horizontal band",
+   "source": "meshy/kit-hewn/wall-dwarven-b",
+   "verdict": "candidate",
+   "why": "not the installed hewn wall"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

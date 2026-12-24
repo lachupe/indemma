@@ -82,10 +82,27 @@
  "family": "mob",
  "id": "mob:black-uruk",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Black_Iron_Captain_Dark_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "uruk",
+    "orc",
+    "captain",
+    "soldier"
+   ],
+   "picture": "inventory-1223/black-iron-captain-dark-tripo",
+   "shows": "big uruk in rusty red-stained plate armour and helmet, red skirt, recoloured (dark)",
+   "source": "tripo-studio/tc1222f/finished/F07-uruk-captain.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "black uruk"

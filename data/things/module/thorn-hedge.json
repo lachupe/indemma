@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:thorn-hedge",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "thorn hedge",
+    "hawthorn",
+    "hedge",
+    "barrier"
+   ],
+   "picture": "inventory-1223/models1121-029-light-barrier-thorn-hedge",
+   "shows": "dark green faceted hedge mound with tiny white blossoms",
+   "source": "meshy/models1121-029-light-barrier-thorn-hedge",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

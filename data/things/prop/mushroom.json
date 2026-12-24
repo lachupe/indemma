@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:mushroom",
+ "jobs": [],
+ "models": [
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Yes, all broken. Drop and delete all of them fully.\")",
+   "judged_by": "render",
+   "names": [
+    "mushroom",
+    "mushrooms",
+    "toadstool",
+    "fungus"
+   ],
+   "picture": "inventory-1223/models1121-019-light-mushrooms",
+   "shows": "crude brown mushrooms on a mossy patch, stems mostly missing",
+   "verdict": "deleted",
+   "was": "meshy/models1121-019-light-mushrooms",
+   "why": "floating caps"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "deleted",
+ "subject": {}
+}

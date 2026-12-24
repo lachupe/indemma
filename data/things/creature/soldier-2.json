@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:soldier-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Man_Soldier_Guard_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "soldier",
+    "guard",
+    "man",
+    "watchman"
+   ],
+   "picture": "inventory-1223/man-soldier-guard-male-meshy",
+   "shows": "bearded man in iron helm, mail, rust-red tabard, greaves",
+   "source": "meshy/bree-figures-man-soldier-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}
