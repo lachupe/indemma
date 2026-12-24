@@ -2,23 +2,51 @@
 import numpy as np
 
 from bake.room_rules.side_records.frame_rect import lattice_rect
+from bake.shared import vocab
+from bake.shared.grid import CELL_UNITS, FINE
 
 OUT_SIDES = ("north", "east", "south", "west")
 TAKEN = 0.05
+SKY_AT = 8
+TERRAIN_AT = 9
+CLOSED_SKIES = ("underground", "roofed")
+NO_LAND = tuple(vocab.terrain("water_and_under")) + tuple(vocab.terrain("town"))
 
 
-def shell_rock(rects, shell, order, px, py):
+def claim():
+    """Cells past a bounded room's rectangle the shell's rock may be claimed: MOUTH_REACH (the massif's grow and roll-off, the cave shell's own
+    constants) in cells, less one grid step. Imported when asked: the cave shell's field reads this module through rooms."""
+    from bake.cave_shell.field import MOUTH_REACH
+    return MOUTH_REACH / CELL_UNITS - 1.0 / FINE
+
+
+def bounded_rooms(rows, shell, order):
+    """The rooms of `shell` whose rock stops at claim() cells (FIX.1673): a shell room under open sky on a storey whose `order` also keeps a room
+    under open sky (the row's sky, as frame_land.inside_rock() tells a surface storey): the cave shell's massif ends MOUTH_REACH units past
+    the room, and the land beyond is that kept room's, not rock. claim() is that reach less one grid step, so the first point past the rock
+    is under the drawn rock's edge whatever face the client skips. Underground or roofed rooms, rooms of water or under it, and built ones
+    (the terrain sets water_and_under and town: no open ground beyond them) and storeys of shell rooms alone keep the
+    nearer() claim without a limit."""
+    def open_sky(rid):
+        return rows[rid][SKY_AT] not in CLOSED_SKIES
+    if not any(open_sky(rid) for rid in order if rid not in shell):
+        return []
+    return [rid for rid in shell if open_sky(rid) and rows[rid][TERRAIN_AT] not in NO_LAND]
+
+
+def shell_rock(rects, shell, order, px, py, bounded=()):
     """The points of a frame the cave shell's rock owns: nearer a room of `shell` than any other of `order` (nearer()), over the rooms given:
     one storey's rooms (frame_land.storey_rock(), FIX.974). The one rule for the surround's plane (shell_plane()) and the land's kind SHELL
     (make(), by the storey of the room each point's land comes from, which leaves a room's own points and the strip past a way out to the
     land, as shell_plane() leaves it to the surround's way out)."""
-    return nearer(rects, shell, [rid for rid in order if rid not in shell], px, py)
+    return nearer(rects, shell, [rid for rid in order if rid not in shell], px, py, bounded)
 
 
-def nearer(rects, shell, others, px, py):
+def nearer(rects, shell, others, px, py, bounded=()):
     """The points nearer (or at equal distance to) a room the cave shell draws (`shell`) than any other room's rectangle: the shell's rock,
     not the land (FIX.640/641, FIX.1279). Ties go to the shell so a shell room's closed side keeps its band when touching a kept room at a
-    corner. Rectangle by rectangle."""
+    corner. Rectangle by rectangle. Past claim() cells of the rectangles of `bounded` (bounded_rooms()) a point nearest one of them is not the
+    shell's (FIX.1673)."""
     if not shell:
         return np.zeros((py.size, px.size), bool)
     if not others:
@@ -32,7 +60,12 @@ def nearer(rects, shell, others, px, py):
             dy = np.maximum(np.maximum(y0 - py, py - y1), 0.0)[:, None]
             np.minimum(best, np.hypot(dx, dy), out=best)
         return best
-    return nearest(shell) <= nearest(others)
+    rock = nearest(shell) <= nearest(others)
+    if bounded:
+        loose = nearest([rid for rid in shell if rid not in bounded])
+        held = nearest(bounded)
+        rock &= ~((held <= loose) & (held > claim()))
+    return rock
 
 
 def outside_box(rect, side):

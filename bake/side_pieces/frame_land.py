@@ -21,7 +21,9 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  (shell_plane(): the rooms' window, SHELL_REACH cells past it where kept rooms share the frame), the runtime surround's one
                  answer (FrameLandFile.shell_plane(frame, storey)). In a land, a point is the kind SHELL (no land there either) where
                  it is the shell's rock on the storey of the room its land comes from (storey_rock(), the same rule), less a room's own
-                 and the strip past a mouth (the land's, FIX.640): a footing room's land is never taken by a cave of another storey.
+                 and the strip past a mouth (the land's, FIX.640): a footing room's land is never taken by a cave of another storey. A shell room under
+                 open sky (not roofed, water, under water or built) on a storey that keeps a room under open sky owns the rock only
+                 as far as the cave shell's massif is drawn (bounded_rooms(), claim(): FIX.1673): the land past it is the kept room's.
   ways out       a frame's ways out (frame_ways_out(), the fact frame.way_out): the outside cell past each level way into a room the frame
                  does not hold is open ground, never the shell's rock, written for every frame in the header's `ways_out`: the game's
                  surround lays the way's ground there (FrameLandFile.ways_out(), InstanceSurround.way_tiles()) and the cave shell opens
@@ -85,7 +87,7 @@ import numpy as np
 
 from bake.shared import common, cover_codecs
 from bake.planes import face_kinds as fk
-from bake.side_pieces.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock
+from bake.side_pieces.shell_rock import OUT_SIDES, bounded_rooms, frame_ways_out, lattice_rect, outside_box, shell_rock
 from bake.shared import grid
 from bake.shared import sea_cells
 from bake.shared import surface_rank
@@ -845,12 +847,14 @@ def on_lattice(mask, land, west, north, shape):
 
 def storey_rock(rows, rects, shell, order, px, py):
     """{storey: the points the cave shell's rock owns on it} for each storey of `order`'s rooms: shell_rock() over that storey's rooms
-    alone, so a room of another storey never owns nor cuts it (FIX.974). The one source of the shell's rock for the surround's plane
+    alone, so a room of another storey never owns nor cuts it (FIX.974), and a shell room under open sky beside a kept room under open sky
+    owns no more than the massif reaches (bounded_rooms(), FIX.1673). The one source of the shell's rock for the surround's plane
     (shell_plane()) and the land's kind SHELL (make(), by the storey of the room each point's land comes from)."""
     out = {}
     for storey in sorted({int(rows[rid][4]) for rid in order}):
         here = [rid for rid in order if int(rows[rid][4]) == storey]
-        out[storey] = shell_rock(rects, [rid for rid in shell if rid in here], here, px, py)
+        mine = [rid for rid in shell if rid in here]
+        out[storey] = shell_rock(rects, mine, here, px, py, bounded_rooms(rows, mine, here))
     return out
 
 

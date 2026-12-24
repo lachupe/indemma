@@ -235,6 +235,67 @@ class ShellFrame(unittest.TestCase):
         self.assertTrue(np.all(rock[land.kind == fl.SHELL]), "a land's SHELL point is not the plane's")
         self.assertFalse(np.any(land.kind[mask(land, row(1, 1, 0))] == fl.SHELL), "the strip past the mouth went to the shell in the land")
 
+    def beyond(self, rows, shelled, shell_room):
+        """The kind plane of a land's points, and each point's distance in cells to the rectangle of `shell_room`."""
+        land = fl.make(rows, shelled=shelled)
+        px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+        x0, y0, x1, y1 = shell_rock.lattice_rect(rows[shell_room])
+        away = np.hypot(np.maximum(np.maximum(x0 - px, px - x1), 0.0)[None, :], np.maximum(np.maximum(y0 - py, py - y1), 0.0)[:, None])
+        return land, away
+
+    def test_land_runs_to_the_massifs_edge_round_a_tunnel_in_a_forest(self):
+        """FIX.1673: a shell room under open sky with a kept room under open sky on its storey owns the rock only as far as the cave shell's
+        massif is drawn (shell_rock.claim()); past it the land is the forest's, with no ring of void: the first land point of each side lies
+        under the drawn rock's edge (MOUTH_REACH)."""
+        from bake.cave_shell.field import MOUTH_REACH
+        from bake.shared.grid import CELL_UNITS
+        rows = {"1": row(0, 0, 0, sky="open", terrain="TUNNEL"), "2": row(12, 0, 0, sky="open", terrain="FOREST")}
+        land, away = self.beyond(rows, {"1"}, "1")
+        self.assertEqual(shell_rock.bounded_rooms(rows, ["1"], sorted(rows)), ["1"])
+        self.assertFalse(np.any((land.kind == fl.SHELL) & (away > shell_rock.claim())), "rock claimed past the massif")
+        reach = MOUTH_REACH / CELL_UNITS
+        self.assertTrue(np.any((land.kind == fl.OPEN) & (away > 0.0) & (away <= reach)), "a ring of void between the rock and the land")
+        self.assertTrue(np.all(land.kind[(away > shell_rock.claim()) & (away < 4.0)] == fl.OPEN), "no land beyond the rock round the tunnel")
+        plane = fl.shell_plane(rows, {"1"})
+        px, py = fl.point_axes(plane.west, plane.north, plane.wide, plane.deep)
+        x0, y0, x1, y1 = shell_rock.lattice_rect(rows["1"])
+        edge = np.hypot(np.maximum(np.maximum(x0 - px, px - x1), 0.0)[None, :], np.maximum(np.maximum(y0 - py, py - y1), 0.0)[:, None])
+        self.assertFalse(np.any(plane.planes[0] & (edge > shell_rock.claim())), "the surround's plane claims past the massif")
+
+    def test_the_seam_between_rock_and_land_has_no_step(self):
+        rows = {"1": row(0, 0, 0, sky="open", terrain="TUNNEL"), "2": row(12, 0, 0, sky="open", terrain="FOREST")}
+        land, away = self.beyond(rows, {"1"}, "1")
+        inside = away == 0.0
+        step = 0.0
+        for axis in (0, 1):
+            for sign in (1, -1):
+                other = np.roll(inside, sign, axis)
+                edge = ~inside & other
+                edge[0, :] = edge[-1, :] = False
+                edge[:, 0] = edge[:, -1] = False
+                step = max(step, float(np.abs(land.height - np.roll(land.height, sign, axis))[edge].max()))
+        self.assertLess(step, 0.1, "a step where the land meets the tunnel room")
+
+    def test_a_shell_room_that_is_underground_wet_or_built_keeps_its_claim(self):
+        """Only open sky bounds the claim: underground, roofed, water and built shell rooms (the underwater tunnel, a dungeon) keep nearer()'s
+        claim on any storey, and a storey with no kept room under open sky does too."""
+        kept = row(12, 0, 0, sky="open", terrain="FOREST")
+        for sky, terrain in (("underground", "TUNNEL"), ("roofed", "TUNNEL"), ("open", "UNDERWATER"), ("open", "SHALLOW"), ("open", "INDOORS")):
+            rows = {"1": row(0, 0, 0, sky=sky, terrain=terrain), "2": kept}
+            self.assertEqual(shell_rock.bounded_rooms(rows, ["1"], sorted(rows)), [], (sky, terrain))
+        closed = {"1": row(0, 0, 0, sky="open", terrain="TUNNEL"), "2": row(12, 0, 0, sky="underground", terrain="CAVERN")}
+        self.assertEqual(shell_rock.bounded_rooms(closed, ["1"], sorted(closed)), [])
+        rows = {"1": row(0, 0, 0, sky="underground", terrain="CAVERN"), "2": kept}
+        land, away = self.beyond(rows, {"1"}, "1")
+        far = (away > shell_rock.claim()) & (away < 4.0)
+        self.assertTrue(np.all(land.kind[far] == fl.SHELL), "an underground shell room lost rock it claimed")
+        unchanged = shell_rock.nearer({k: shell_rock.lattice_rect(r) for k, r in rows.items()}, ["1"], ["2"], *fl.point_axes(land.west, land.north, land.wide, land.deep))
+        self.assertTrue(np.array_equal(unchanged, shell_rock.shell_rock({k: shell_rock.lattice_rect(r) for k, r in rows.items()}, ["1"], sorted(rows), *fl.point_axes(land.west, land.north, land.wide, land.deep))))
+
+    def test_the_sky_and_terrain_columns_are_the_frame_rows(self):
+        self.assertEqual(shell_rock.SKY_AT, fl.ROW.index("sky"))
+        self.assertEqual(shell_rock.TERRAIN_AT, fl.ROW.index("terrain"))
+
     def test_shell_planes_round_trip(self):
         caves = {"1": row(0, 0, 0, sky="underground", terrain="CAVERN"), "3": row(4, 0, 0, sky="roofed", terrain="INDOORS")}
         plane = fl.shell_plane(caves, {"1"})

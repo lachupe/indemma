@@ -650,13 +650,14 @@ def surround_gives_way(rows, shell, storey):
     mine = [k for k in order if k in shell]
     rects = {k: shell_rock.lattice_rect(rows[k]) for k in order}
     h = SURROUND_FACE / 2
+    bounded = shell_rock.bounded_rooms(rows, mine, order)
 
     def gives_way(at):
         if not mine:
             return False
         px = np.array([at[0] - h, at[0] + h]) + 0.5     # the lattice's half-cell offset (lattice_rect())
         py = np.array([at[1] - h, at[1] + h]) + 0.5
-        return bool(shell_rock.shell_rock(rects, mine, order, px, py).any())
+        return bool(shell_rock.shell_rock(rects, mine, order, px, py, bounded).any())
     return gives_way
 
 
