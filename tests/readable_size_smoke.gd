@@ -211,6 +211,19 @@ func crowding_rule() -> void:
 	check(near_box.has_area() and far_box.has_area() and not near_box.intersects(far_box) and far_box.end.y <= near_box.position.y + 0.5,
 		"drawn, the stacked name stands above the other and they do not meet: %s, %s" % [near_box, far_box])
 	check(other_plate.word_box(camera).intersects(near_box), "its box for the crowding is its own place, not the lifted one")
+	var arrow: Label3D = MapRoomView.way_arrow("down")
+	root.add_child(arrow)
+	exit_word.global_position = Vector3(12.0, 1.0, 0.0)
+	arrow.global_position = exit_word.global_position
+	for frame_index: int in range(30):
+		(arrow as SteadyLabel).steady()
+		exit_word.steady()
+		LabelKinds.declutter(camera, 0.05)
+	var arrow_box: Rect2 = LabelKinds.screen_box(camera, arrow)
+	var word_box: Rect2 = LabelKinds.screen_box(camera, exit_word)
+	check(LabelKinds.room(exit_word) == 1.0 and LabelKinds.room(arrow) == 1.0 and arrow_box.end.y <= word_box.position.y + 0.5,
+		"a way's arrow on its door's name stands above it and both stay: %s, %s" % [arrow_box, word_box])
+	arrow.queue_free()
 	other_plate.queue_free()
 	name_plate.queue_free()
 	exit_word.queue_free()

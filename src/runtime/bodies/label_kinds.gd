@@ -231,8 +231,11 @@ static func declutter(camera: Camera3D, delta: float) -> void:
 		var rank: Vector2 = rank_of(word_kind, (word as Node3D).global_position, live.focus)
 		if word.get("fixed_word") == true:
 			rank.x = -1.0
+		var pointer: bool = word.get("pointer") == true
+		if pointer:
+			rank.x += 0.5
 		ranks.append(rank)
-		liftable.append(word.get("liftable") == true)
+		liftable.append(pointer or word.get("liftable") == true)
 	var clear: Dictionary = laid(boxes, ranks, liftable)
 	var step: float = delta / CROWD_SECONDS
 	var left: Dictionary[int, float] = {}

@@ -633,6 +633,7 @@ static func way_arrow(direction: String) -> Label3D:
 	var arrow := SteadyLabel.make("↑" if direction == "up" else "↓", Vector3.ZERO, Color(0.8, 0.78, 0.62), 18.0, 42, 0.01)
 	arrow.name = RoomExits.WAY_ARROW + direction
 	arrow.set_meta(&"way_arrow", true)
+	arrow.pointer = true
 	return arrow
 
 func natural_rock() -> bool:

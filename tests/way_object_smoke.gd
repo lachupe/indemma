@@ -185,6 +185,8 @@ func check_gatehouse(rows: Dictionary, holder: Node3D) -> void:
 					if box.position.y < opening.y - 0.001 and box.end.x > -opening.x * 0.5 + 0.001 and box.position.x < opening.x * 0.5 - 0.001:
 						clear = false
 			check(clear, "No gatehouse triangle obstructs the opening")
+			var timber := (frame.get_child(2) as MeshInstance3D).mesh.get_aabb()
+			check(timber.position.z >= way.window_size().z * 0.5 - 0.001, "The great gate's timber stands proud of the wall")
 			for open: bool in [false, true, false]:
 				way.draw_state(open, true)
 				check(way.shown == WayObject.LEAF and way.get_node_or_null(WayObject.FRAME_NODE) == frame, "Swinging the wicket leaves the gatehouse in place")

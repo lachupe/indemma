@@ -733,23 +733,29 @@ class StoneGatehouse:
 			for y: float in [3.65, 5.25]:
 				block(trim, Vector3(x, y, 1.25 + 2.26 * s), Vector3(1.16, 0.19, 0.35))
 
-	func build(opening: Vector2, radius: float) -> Node3D:
+	func build(opening: Vector2, radius: float, depth: float) -> Node3D:
 		var materials := {stone:"stone", trim:"stone", oak:"oak", iron:"iron"}
 		for tool: SurfaceTool in materials:
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var half := opening.x * 0.5
+		var z := depth * 0.5 + 0.06
+		var wing := radius - half
 		for sign_x: float in [-1.0, 1.0]:
 			tower(sign_x, radius)
-			var x := sign_x * (radius + half) * 0.5
-			block(oak, Vector3(x, opening.y * 0.5, -0.49), Vector3(radius - half, opening.y, 0.2))
+			for i: int in 3:
+				var at := sign_x * (half + wing * (i + 0.5) / 3.0)
+				block(oak, Vector3(at, opening.y * 0.5, z), Vector3(wing / 3.0 - 0.02, opening.y, 0.12))
 			for y: float in [0.28, 1.28, 2.28]:
-				block(iron, Vector3(x, y, -0.49), Vector3(radius - half, 0.15, 0.26))
-			block(iron, Vector3(sign_x * (half + 0.07), opening.y * 0.5, -0.49), Vector3(0.14, opening.y, 0.24))
-		block(oak, Vector3(0, opening.y + 0.16, -0.49), Vector3(2 * radius, 0.32, 0.22))
+				block(iron, Vector3(sign_x * (radius + half) * 0.5, y, z), Vector3(wing, 0.15, 0.18))
+			block(iron, Vector3(sign_x * (half + 0.07), opening.y * 0.5, z), Vector3(0.14, opening.y, 0.16))
+		block(oak, Vector3(0, opening.y + 0.16, z), Vector3(2 * radius, 0.32, 0.14))
 		for i: int in range(-4, 5):
 			var x := radius * i / 5.0
+			var inner := maxf(absf(x) - radius / 10.0, 0.0)
+			var board := sqrt(radius * radius - inner * inner) - 0.32
+			block(oak, Vector3(x, opening.y + 0.32 + board * 0.5, z - 0.02), Vector3(radius / 5.0 - 0.02, board, 0.08))
 			var height := sqrt(radius * radius - x * x) - 0.27
-			block(iron, Vector3(x, opening.y + 0.32 + height * 0.5, -0.49), Vector3(0.095, height, 0.095))
+			block(iron, Vector3(x, opening.y + 0.32 + height * 0.5, z + 0.04), Vector3(0.095, height, 0.095))
 		arch(radius, opening.y)
 		block(stone, Vector3(0, 5.2, 1.25), Vector3(2 * radius, 1.2, 4.0))
 		block(trim, Vector3(0, 5.74, 1.25), Vector3(2 * radius, 0.22, 4.34))
@@ -822,16 +828,33 @@ class TowerGate:
 const GATE_TOWER: float = 6.5
 const GATE_TOWER_OUT: float = 2.6
 
+func gatehouse_radius() -> float:
+	if TypedRead.dict(row, "frame").get("kind") != "kit_gate" or not hangs_leaf(row, face) or covered(row, face):
+		return 0.0
+	var radius := TypedRead.num(HouseKitCrown.gate_model(str(row.get("key", ""))), "arch_radius")
+	var opening := leaf_size()
+	return radius if radius > opening.x * 0.5 and opening.y + radius < 4.6 else 0.0
+
+func bring_wicket_forward(node: Node3D, view: MapRoomView) -> void:
+	if gatehouse_radius() <= 0.0:
+		return
+	for piece: Node in node.get_children():
+		if piece is MeshInstance3D and Door.of(piece) != null:
+			var leaf := piece as MeshInstance3D
+			var size: Vector3 = leaf.mesh.get_aabb().size
+			WayLooks.plank_detail(leaf, size.x, size.y, leaf.name == WayLooks.PIECE_B)
+			var door := Door.of(leaf)
+			door.frame.origin.z += window_size().z
+			WayLid.turn_leaf(view, 0.0, leaf)
+
 func frame_node(ground: Callable) -> void:
 	var frame: Dictionary = row.get("frame", {}) if row.get("frame") is Dictionary else {}
 	if not seats(row).has(face):
 		return
-	if str(frame.get("kind", "")) == "kit_gate" and hangs_leaf(row, face) and not covered(row, face):
-		var model := HouseKitCrown.gate_model(str(row.get("key", "")))
-		var radius := TypedRead.num(model, "arch_radius")
-		var opening := leaf_size()
-		if radius > opening.x * 0.5 and opening.y + radius < 4.6:
-			var gate := StoneGatehouse.new().build(opening, radius)
+	if str(frame.get("kind", "")) == "kit_gate":
+		var radius := gatehouse_radius()
+		if radius > 0.0:
+			var gate := StoneGatehouse.new().build(leaf_size(), radius, window_size().z)
 			gate.name = FRAME_NODE
 			add_child(gate)
 			fade_with_side(gate)
@@ -1270,6 +1293,7 @@ func leaf_node() -> Node3D:
 			var mesh_piece := piece as MeshInstance3D
 			WayLid.hang_leaf(view, mesh_piece, Transform3D.IDENTITY, Vector3.DOWN if right else Vector3.UP, hinge, Vector3.ONE,
 				Transform3D(Basis(), -hinge) * mesh_piece.transform, WayLid.DOOR_SWING)
+	bring_wicket_forward(node, view)
 	if not kind in SOFT_LEAVES:
 		node.add_child(collider(board, middle))
 	return node

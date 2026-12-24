@@ -27,6 +27,8 @@ const HIDDEN_SCALE: float = 0.0001
 ## The scale the label is drawn at before the crowding (LabelKinds.declutter()): what word_box() measures.
 var _drawn: float = 0.0
 var _seen: Array = []
+var pointer: bool = false
+var lift_units: float = 0.0
 
 ## A label reading `text` at `point`, in `colour`, `pixels` tall on the screen. `font` and `world` are
 ## the font size and pixel size it is laid out at before the scale moves it.
@@ -89,6 +91,10 @@ func steady() -> void:
 	var local := Vector3(wanted / maxf(inherited.x, 0.0001), wanted / maxf(inherited.y, 0.0001), wanted / maxf(inherited.z, 0.0001))
 	if not scale.is_equal_approx(local):
 		scale = local
+	if pointer:
+		var per_unit: float = LabelKinds.pixels_per_unit(camera, self) if not camera.is_position_behind(global_position) else 0.0
+		lift_units = LabelKinds.lift(self) / per_unit if per_unit > 0.0001 else 0.0
+		offset.y = lift_units
 
 func correction(camera: Camera3D, point: Vector3) -> float:
 	var world: float = LabelKinds.world_per_pixel(camera, point)
@@ -102,6 +108,7 @@ func word_box(camera: Camera3D) -> Rect2:
 	if hidden_by_kind or _drawn <= HIDDEN_SCALE or not is_visible_in_tree():
 		return Rect2()
 	var box: Rect2 = LabelKinds.screen_box(camera, self)
+	box.position.y += lift_units * LabelKinds.pixels_per_unit(camera, self)
 	# Measured at the scale it is drawn at now: brought to the one without the crowding.
 	var now: float = maxf(global_transform.basis.get_scale().y, HIDDEN_SCALE)
 	var parent := get_parent() as Node3D
