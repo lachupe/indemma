@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+fix/1298-look-field-receipts-1224@fd4964819b (on the unlanded fix/1296-look-receipts-1224). Cause: no reader of the 22 fields noted a receipt. Change: all 22 are 'receipt' rows answered at step 8w by bake/edges/look_receipts.py from the room facts (sky, look_sky, indoor, look); ratchet 53 to 31; hold smoke list and its reader test updated; new tests/test_room_look_receipts.py. FIX.1294 rows: ROOM_FIELD_ANSWERS. Unrun: every test (the three fast_check modules, test_hand_receipts_baked, hand_edits_hold_smoke), bake, Godot, gate, gdlint, handover_check, review. NEEDS BAKE (step 8w): hand_receipts.json gains these lines, ways.json.gz must stay equal. Sibling FIX.1300 edits the same RECEIPT_FIELDS const and table: merge by hand.
