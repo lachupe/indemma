@@ -131,6 +131,7 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .tl-plan { --tl-bg:var(--tl-c0); } .tl-build { --tl-bg:var(--tl-c1); } .tl-look { --tl-bg:var(--tl-c2); } .tl-review { --tl-bg:var(--tl-c3); }
 .tl-gate { --tl-bg:var(--tl-c4); } .tl-bake { --tl-bg:var(--tl-c5); } .tl-check { --tl-bg:var(--tl-c6); }
 .tl-day { opacity:.6; border:1px dashed var(--ink); }
+.tl-quiet { opacity:.38; }
 .tl-stub { border-right:3px double var(--ink); }
 .tl-wait { position:absolute; top:.9rem; height:.5rem; border:1px solid var(--urgent); border-radius:2px; z-index:2; background:repeating-linear-gradient(45deg,var(--urgent) 0 3px,transparent 3px 6px); }
 .tl-key .tl-wait { position:static; display:inline-block; width:1.1rem; height:.7rem; }

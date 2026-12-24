@@ -121,6 +121,96 @@ class Waiting(unittest.TestCase):
         self.assertTrue(any("when it began is unknown" in note for note in row["unknown"]))
 
 
+def run_event(start, end, kind="tests", asked=None):
+    def moment_(pair):
+        return at(pair[0], minute=pair[1])
+    return dict(kind="run", at=moment_(end), run=kind, branches=[BRANCH], started=moment_(start), asked=moment_(asked or start))
+
+
+class Looking(unittest.TestCase):
+    def test_test_and_picture_runs_draw_look_between_build_and_review(self):
+        events = [stage(at(9)), run_event((9, 30), (10, 0)), run_event((10, 20), (10, 40), "screenshots"), review(at(11), "asked")]
+        row = made(events)
+        self.assertEqual(steps(row)[:4], [("Plan", 8, 9), ("Build", 9, 9), ("Look", 9, 10), ("Review", 11, 12)])
+        self.assertIn("2 test or picture runs", row["segments"][2]["evidence"][0])
+
+    def test_a_gate_run_is_not_a_look_and_a_queue_wait_is_kept(self):
+        events = [stage(at(9)), run_event((10, 0), (10, 5), "gate", asked=(9, 40))]
+        row = made(events)
+        self.assertNotIn("Look", [seg["step"] for seg in row["segments"]])
+        self.assertEqual(len(row["waits_past"]), 1)
+        self.assertEqual(row["waits_past"][0]["until"].hour, 10)
+
+    def test_a_hold_event_gives_the_start_of_waiting_for_you(self):
+        events = [stage(at(9)), dict(kind="hold", at=at(10), ticket="FIX.1", state="asked", on="user")]
+        row = made(events, {"questions": 1})
+        self.assertEqual((row["waiting"]["kind"], row["waiting"]["since"].hour), ("you", 10))
+        cleared = made(events + [dict(kind="hold", at=at(11), ticket="FIX.1", state="cleared", on="user")])
+        self.assertIsNone(cleared["waiting"])
+
+    def test_the_stage_event_gives_the_start_of_waiting_for_your_check(self):
+        events = [stage(at(9)), stage(at(10), "user")]
+        self.assertEqual(made(events, {"stage": "user"})["waiting"]["since"].hour, 10)
+
+    def test_a_gate_needing_a_bake_names_the_bake(self):
+        events = [stage(at(9)), dict(gate(at(10)), needs_bake="yes"), handover(at(10, minute=5))]
+        self.assertEqual(made(events)["waiting"]["reason"], "the next bake")
+
+    def test_review_events_after_the_record_day_replace_the_day_bar(self):
+        events = [stage(at(9)), review(at(10), "asked"), review(at(10, minute=30), "verdict", "land")]
+        row = made(events, {"review": {"day": "2026-12-24", "verdict": "land"}})
+        self.assertEqual([seg["precision"] for seg in row["segments"] if seg["step"] == "Review"], ["time"])
+
+
+class Branches(unittest.TestCase):
+    def test_a_branch_found_by_commit_messages_belongs_to_the_ticket(self):
+        events = [dict(kind="gate", at=at(10), branch="odd-name", result="passed", seconds="60")]
+        extra = {"loose": {"odd-name": ["FIX.1"]}}
+        row = T.rows([{"id": "FIX.1", "title": "x", "status": "open"}], events, {}, NOW, extra=extra)[0]
+        self.assertEqual((row["branches"], [seg["step"] for seg in row["segments"]]), (["odd-name"], ["Gate"]))
+
+    def test_a_branch_name_with_the_id_belongs_to_the_ticket(self):
+        events = [dict(kind="gate", at=at(10), branch="fix/1-odd-1224", result="passed", seconds="60")]
+        row = T.rows([{"id": "FIX.1", "title": "x", "status": "open"}], events, {}, NOW)[0]
+        self.assertEqual(row["branches"], ["fix/1-odd-1224"])
+
+    def test_a_landing_from_git_closes_bake_and_landing(self):
+        events = [stage(at(9)), handover(at(10))]
+        extra = {"landings": [{"at": stamp(11), "branches": [BRANCH]}]}
+        row = T.rows([{"id": "FIX.1", "title": "x", "status": "open", "branch": BRANCH}], events, {}, NOW, extra=extra)[0]
+        self.assertEqual([seg["step"] for seg in row["segments"]], ["Build", "Bake and landing", "Check"])
+
+
+class Movement(unittest.TestCase):
+    def test_days_without_a_commit_are_quiet_and_the_text_marks_them(self):
+        events = [stage(at(9, 21))]
+        extra = {"commits": {BRANCH: [datetime.datetime(2026, 12, 22, 10, tzinfo=UTC), datetime.datetime(2026, 12, 24, 9, tzinfo=UTC)]}}
+        row = T.rows([{"id": "FIX.1", "title": "x", "status": "open", "branch": BRANCH}], events, {}, NOW, extra=extra)[0]
+        self.assertTrue(T.quiet(row, datetime.date(2026, 12, 23)))
+        self.assertFalse(T.quiet(row, datetime.date(2026, 12, 22)))
+        out = T.text([row], NOW, 3)
+        self.assertIn("b", out.splitlines()[3].split()[2])
+        html = status_timeline_view.section("topic", [row], NOW)
+        self.assertIn("tl-quiet", html)
+        self.assertIn("no commit or event on 23 Dec", html)
+
+    def test_a_row_without_commit_data_has_no_quiet_days(self):
+        row = made([stage(at(9, 21))])
+        self.assertFalse(T.quiet(row, datetime.date(2026, 12, 23)))
+
+    def test_rows_that_did_not_move_fold_and_the_latest_mover_comes_first_within_a_step(self):
+        old = {"id": "FIX.2", "title": "old", "status": "open", "stage": "in-progress"}
+        new = {"id": "FIX.3", "title": "new", "status": "open", "stage": "in-progress"}
+        events = [dict(stage(at(9, 10)), ticket="FIX.2", branch="a/b"), dict(stage(at(9, 24)), ticket="FIX.3", branch="c/d"),
+                  dict(stage(at(9, 23)), ticket="FIX.1", branch=BRANCH)]
+        found = T.rows([old, new, {"id": "FIX.1", "title": "mid", "status": "open"}], events, {}, NOW)
+        self.assertEqual([row["id"] for row in found], ["FIX.3", "FIX.1", "FIX.2"])
+        moving, still, _ = T.shown(found, NOW, 3)
+        self.assertEqual(([r["id"] for r in moving], [r["id"] for r in still]), (["FIX.3", "FIX.1"], ["FIX.2"]))
+        self.assertIn("No movement in this window", status_timeline_view.section("topic", found, NOW))
+        self.assertIn("without movement", T.text(found, NOW, 3))
+
+
 class Gaps(unittest.TestCase):
     def test_no_created_time_leaves_no_plan_segment(self):
         row = made([stage(at(9))], created=False)
@@ -180,7 +270,7 @@ class Drawing(unittest.TestCase):
         open_rows = [made([stage(at(9))]) for _ in range(15)]
         done = made([stage(at(9)), dict(kind="status", at=at(11), ticket="FIX.1", status="done")], {"status": "done"})
         html = status_timeline_view.section("topic", [*open_rows, done], NOW)
-        self.assertIn("3 more open tickets", html)
+        self.assertIn("3 more that moved", html)
         self.assertIn("Landed in this window · 1", html)
 
 

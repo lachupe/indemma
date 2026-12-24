@@ -6,6 +6,7 @@ the row names the gap and the drawing leaves it empty.
 
     Plan     created, until the first pick-up
     Build    pick-up, until the first gate run, review or hand-over; a HOLD or a refused hand-over starts it again
+    Look     first test or picture run on the branch, until the last one (run events)
     Review   review asked, until the verdict (a review kept only as a day in the record is a day-wide segment)
     Gate     first gate run on the ticket's branch, until its last run
     Bake and landing   hand-over, until the landed event of the package that holds the branch
@@ -23,8 +24,10 @@ KEYS = {PLAN: "plan", BUILD: "build", LOOK: "look", REVIEW: "review", GATE: "gat
 SHORT = {BAKE: "Bake/landing"}
 LETTERS = {PLAN: "p", BUILD: "B", LOOK: "L", REVIEW: "R", GATE: "G", BAKE: "K", CHECK: "C"}
 NEARNESS = {BAKE: 0, GATE: 1, REVIEW: 2, LOOK: 3, BUILD: 4, CHECK: 5, PLAN: 6}
-KINDS = ("stage", "gate", "handover", "package", "plan", "queue", "landed", "status", "ticket", "review", "message")
-ORDER = {"created": 0, "pickup": 1, "gate": 2, "review_ask": 3, "verdict": 4, "handover": 5, "landed": 6, "done": 7}
+KINDS = ("stage", "gate", "handover", "package", "plan", "queue", "landed", "status", "ticket", "review", "message", "run", "hold")
+LOOK_RUNS = ("tests", "screenshots")
+QUEUE_SECONDS = 120
+ORDER = {"created": 0, "pickup": 1, "run": 2, "gate": 2, "review_ask": 3, "verdict": 4, "handover": 5, "landed": 6, "done": 7}
 FOREIGN = ("", "HEAD", "main", "master")
 LAND_BRANCH = re.compile(r"^land\d*/(.+)$")
 ISO_DAY = re.compile(r"\b\d{4}-\d\d-\d\d\b")
@@ -55,13 +58,17 @@ def clean_branch(name) -> str:
 
 
 def branches_of(event: dict) -> list[str]:
+    if event.get("kind") == "run":
+        return list(dict.fromkeys(name for name in map(clean_branch, event.get("branches") or []) if name))
     names = [event.get("branch"), event.get("assigned_branch"), *((event.get(key) or {}).get("branch") for key in ("pickup", "relinquish"))]
     return list(dict.fromkeys(name for name in map(clean_branch, names) if name))
 
 
-def build_index(events: list[dict]) -> dict:
+def build_index(events: list[dict], extra: dict | None = None) -> dict:
+    extra = extra or {}
     found = {"ticket_branches": {}, "branch_tickets": {}, "by_branch": {}, "by_ticket": {}, "packages": {}, "plans": {},
-             "queued": {}, "landed": {}, "questions": {}}
+             "queued": {}, "landed": {}, "questions": {}, "branch_landed": {}, "ticket_landed": {}, "holds": {},
+             "commits": extra.get("commits", {})}
     for event in events:
         kind = event.get("kind")
         if kind not in KINDS or not (at := moment(event.get("at"))):
@@ -76,6 +83,8 @@ def build_index(events: list[dict]) -> dict:
             found["by_ticket"].setdefault(ticket, []).append((at, event))
         if kind == "message" and ticket and event.get("type") == "question":
             found["questions"][ticket] = at
+        if kind == "hold" and ticket:
+            found["holds"].setdefault(ticket, []).append((at, event.get("state"), event.get("on")))
         if kind == "package":
             pkg = found["packages"].setdefault(event.get("package", ""), {})
             for name in map(clean_branch, event.get("branches") or []):
@@ -88,10 +97,26 @@ def build_index(events: list[dict]) -> dict:
             for name in map(clean_branch, event.get("branches") or []):
                 if name:
                     found["queued"][name] = (at, event.get("package", ""))
-        elif kind == "landed" and (match := LAND_BRANCH.match(str(event.get("branch", "")))):
-            found["landed"].setdefault(match[1], at)
+        elif kind == "landed":
+            if match := LAND_BRANCH.match(str(event.get("branch", ""))):
+                found["landed"].setdefault(match[1], at)
+            for name in map(clean_branch, event.get("branches") or []):
+                if name:
+                    found["branch_landed"].setdefault(name, at)
+            for ident in event.get("tickets") or []:
+                found["ticket_landed"].setdefault(ident, at)
+    for one in extra.get("landings", []):
+        at = datetime.datetime.fromtimestamp(one["at"], UTC)
+        for name in map(clean_branch, one.get("branches", [])):
+            if name:
+                found["branch_landed"].setdefault(name, at)
+    for name, items in extra.get("loose", {}).items():
+        for ident in items:
+            found["ticket_branches"].setdefault(ident, {})[name] = None
     for name, items in found["by_branch"].items():
         items.sort(key=lambda item: item[0])
+        for ident in ticket_ids.of_branch(name):
+            found["ticket_branches"].setdefault(ident, {})[name] = None
     for ticket, names in found["ticket_branches"].items():
         for name in names:
             found["branch_tickets"].setdefault(name, []).append(ticket)
@@ -103,24 +128,28 @@ def ticket_branches(record: dict, index: dict) -> list[str]:
     return list(dict.fromkeys(name for name in [*own, *index["ticket_branches"].get(record["id"], {})] if name))
 
 
-def landing_of(branches: list[str], index: dict) -> tuple[datetime.datetime | None, str]:
-    found = [(index["landed"][package], package) for package, held in index["packages"].items()
+def landing_of(ident: str, branches: list[str], index: dict) -> tuple[datetime.datetime | None, str]:
+    found = [(index["landed"][package], f"package {package}") for package, held in index["packages"].items()
              if package in index["landed"] and any(name in held for name in branches)]
+    found += [(index["branch_landed"][name], f"landing of {name}") for name in branches if name in index["branch_landed"]]
+    if ident in index["ticket_landed"]:
+        found.append((index["ticket_landed"][ident], "landed event"))
     return min(found, default=(None, ""))
 
 
-def marks_of(record: dict, index: dict, branches: list[str], created: dict) -> list[tuple]:
+def marks_of(record: dict, index: dict, branches: list[str], created: dict) -> tuple[list[tuple], list[dict]]:
     ident = record["id"]
     marks: list[tuple] = []
+    queued: list[dict] = []
     if (at := created.get(ident)) is not None:
         marks.append((datetime.datetime.fromtimestamp(at, UTC), "created", {"evidence": "ticket record created"}))
     seen = list(index["by_ticket"].get(ident, []))
     for name in branches:
-        seen += [item for item in index["by_branch"].get(name, []) if item[1].get("kind") in ("gate", "handover")]
+        seen += [item for item in index["by_branch"].get(name, []) if item[1].get("kind") in ("gate", "handover", "run")]
     seen.sort(key=lambda item: item[0])
     done = set()
     for at, event in seen:
-        key = (event.get("kind"), event.get("at"), event.get("sha"), event.get("stage"), event.get("status"))
+        key = (event.get("kind"), event.get("at"), event.get("sha"), event.get("stage"), event.get("status"), event.get("phase"), event.get("run"))
         if key in done:
             continue
         done.add(key)
@@ -140,6 +169,14 @@ def marks_of(record: dict, index: dict, branches: list[str], created: dict) -> l
             marks.append((at, "gate", {"result": event.get("result"), "start": start, "evidence": f"gate {event.get('result')}"}))
         elif kind == "handover":
             marks.append((at, "handover", {"result": "ok" if event.get("result") == "ok" else "refused", "evidence": f"hand-over {event.get('result')}"}))
+        elif kind == "run":
+            started = moment(event.get("started")) or at
+            if event.get("run") in LOOK_RUNS:
+                marks.append((started, "run", {"end": at, "evidence": f"{event.get('run')} run"}))
+            asked = moment(event.get("asked"))
+            if asked and (started - asked).total_seconds() > QUEUE_SECONDS:
+                queued.append({"kind": "machine", "since": asked, "until": started, "reason": f"a slot for a {event.get('run')} run",
+                               "evidence": "run event: asked and started"})
         elif kind == "review":
             if event.get("phase") == "asked":
                 marks.append((at, "review_ask", {"evidence": "review asked"}))
@@ -147,10 +184,10 @@ def marks_of(record: dict, index: dict, branches: list[str], created: dict) -> l
                 marks.append((at, "verdict", {"verdict": event.get("verdict"), "evidence": f"review verdict {event.get('verdict')}"}))
         elif kind == "status" and event.get("status") == "done":
             marks.append((at, "done", {"evidence": "status done"}))
-    landed, package = landing_of(branches, index)
+    landed, package = landing_of(ident, branches, index)
     if landed:
-        marks.append((landed, "landed", {"evidence": f"landed in {package}"}))
-    marks.sort(key=lambda mark: (mark[0], ORDER[mark[1]]))
+        marks.append((landed, "landed", {"evidence": f"landed: {package}"}))
+    marks.sort(key=lambda mark: (mark[0], ORDER.get(mark[1], 8)))
     if len(marks) > 1 and marks[0][1] != "created" and any(m[1] == "created" for m in marks):
         marks = [m for m in marks if m[1] != "created"]
         marks.insert(0, (marks[0][0], "created_late", {}))
@@ -160,7 +197,7 @@ def marks_of(record: dict, index: dict, branches: list[str], created: dict) -> l
                 and abs((mark[0] - out[-1][0]).total_seconds()) <= SAME_MOMENT:
             continue
         out.append(mark)
-    return out
+    return out, queued
 
 
 class Walk:
@@ -185,9 +222,13 @@ class Walk:
             self.cur["evidence"].append(text)
 
 
+def end_of(w: Walk, at: datetime.datetime) -> datetime.datetime:
+    return w.cur["end"] or at if w.step() in (GATE, LOOK) else at
+
+
 def walk(marks: list[tuple], now: datetime.datetime) -> Walk:
     w = Walk(now)
-    runs = 0
+    runs = looks = 0
     for at, kind, data in marks:
         step = w.step()
         if kind == "created":
@@ -197,14 +238,25 @@ def walk(marks: list[tuple], now: datetime.datetime) -> Walk:
                 w.close(at)
                 w.open(BUILD, at, data["evidence"])
             elif step in (GATE, REVIEW, BAKE):
-                w.close(at if step != GATE else w.cur["end"] or at)
+                w.close(end_of(w, at))
                 w.rounds += 1
                 w.open(BUILD, at, "picked up again")
-        elif kind == "gate":
+        elif kind == "run":
             if step in (PLAN, BUILD, ""):
                 if step == PLAN:
+                    w.gaps.append("no pick-up event: Build starts at the first run")
+                w.close(at)
+                looks = 0
+                w.open(LOOK, at, data["evidence"])
+            if w.step() == LOOK:
+                looks += 1
+                w.cur["end"] = max(w.cur["end"] or at, data["end"])
+                w.cur["evidence"] = [f"{looks} test or picture run{'s' if looks > 1 else ''}"]
+        elif kind == "gate":
+            if step in (PLAN, BUILD, LOOK, ""):
+                if step == PLAN:
                     w.gaps.append("no pick-up event: Build starts at the first gate run")
-                w.close(min(data["start"], at))
+                w.close(min(data["start"], at) if step != LOOK else end_of(w, at))
                 runs = 0
                 w.open(GATE, data["start"], data["evidence"])
             if w.step() == GATE:
@@ -212,10 +264,7 @@ def walk(marks: list[tuple], now: datetime.datetime) -> Walk:
                 w.cur["end"] = at
                 w.cur["evidence"] = [f"{runs} gate run{'s' if runs > 1 else ''}, last {data['result']}"]
         elif kind == "review_ask":
-            if step == GATE:
-                w.close(w.cur["end"])
-            else:
-                w.close(at)
+            w.close(end_of(w, at))
             w.open(REVIEW, at, data["evidence"])
         elif kind == "verdict":
             if step == REVIEW:
@@ -226,10 +275,8 @@ def walk(marks: list[tuple], now: datetime.datetime) -> Walk:
                 w.open(BUILD, at, "HOLD: back to Build")
         elif kind == "handover":
             if data["result"] == "ok":
-                if step == GATE:
-                    w.close(w.cur["end"])
-                elif step != BAKE:
-                    w.close(at)
+                if step != BAKE:
+                    w.close(end_of(w, at))
                 if w.step() != BAKE:
                     w.open(BAKE, at, data["evidence"])
             elif step == GATE:
@@ -237,51 +284,68 @@ def walk(marks: list[tuple], now: datetime.datetime) -> Walk:
                 w.rounds += 1
                 w.open(BUILD, at, "hand-over refused: back to Build")
         elif kind == "landed":
-            if step == GATE:
-                w.close(w.cur["end"])
-            else:
-                w.close(at)
+            w.close(end_of(w, at))
             w.open(CHECK, at, data["evidence"])
         elif kind == "done":
-            if step == GATE:
-                w.close(w.cur["end"])
-            elif step:
-                w.close(at)
+            if step:
+                w.close(end_of(w, at))
             w.done = at
     return w
 
 
-def waiting_of(record: dict, step: str, branches: list[str], index: dict, lookup: dict, handed: datetime.datetime | None,
-               now: datetime.datetime) -> dict | None:
+def last_stage_at(ident: str, stage: str, index: dict) -> datetime.datetime | None:
+    times = [at for at, event in index["by_ticket"].get(ident, []) if event.get("kind") == "stage"
+             and task_index.canonical_stage(event.get("stage")) == stage]
+    return max(times, default=None)
+
+
+def open_question(ident: str, index: dict) -> datetime.datetime | None:
+    held = sorted(index["holds"].get(ident, []), key=lambda item: item[0])
+    return held[-1][0] if held and held[-1][1] == "asked" else None
+
+
+def needs_bake(branches: list[str], index: dict) -> bool:
+    for name in branches:
+        gates = [(at, event) for at, event in index["by_branch"].get(name, []) if event.get("kind") == "gate"]
+        if gates and max(gates, key=lambda item: item[0])[1].get("needs_bake"):
+            return True
+    return False
+
+
+def waiting_of(record: dict, step: str, branches: list[str], index: dict, lookup: dict, handed: datetime.datetime | None) -> dict | None:
     ident = record["id"]
-    if record.get("questions"):
-        return {"kind": "you", "reason": "an open question to you", "since": index["questions"].get(ident),
-                "evidence": "record questions" + (", question message" if ident in index["questions"] else "")}
+    if record.get("questions") or open_question(ident, index):
+        since = open_question(ident, index) or index["questions"].get(ident)
+        evidence = "hold event" if open_question(ident, index) else "question message" if since else "record questions"
+        return {"kind": "you", "reason": "an open question to you", "since": since, "evidence": evidence}
     open_deps = [name for name in record.get("depends", []) if name in lookup and lookup[name].get("status") not in task_index.FINAL]
     if open_deps:
         return {"kind": "ticket", "reason": "another ticket: " + ", ".join(open_deps[:3]), "since": None, "evidence": "depends in record"}
     for name in branches:
         queued = index["queued"].get(name)
-        if queued and index["landed"].get(name.rpartition("/")[2]) is None and not landing_of([name], index)[0]:
+        if queued and not landing_of(ident, [name], index)[0]:
             return {"kind": "machine", "reason": f"the run queue ({queued[1]})", "since": queued[0], "evidence": "queue event"}
     if step == BAKE:
         for package, plan in index["plans"].items():
             if plan["bake"] and any(name in plan["branches"] for name in branches):
                 return {"kind": "bake", "reason": f"the bake {package}", "since": handed, "evidence": "plan event with a bake"}
+        if needs_bake(branches, index):
+            return {"kind": "bake", "reason": "the next bake", "since": handed, "evidence": "gate event: needs_bake"}
         return {"kind": "landing", "reason": "landing", "since": handed, "evidence": "hand-over without a landing"}
     stage = task_index.canonical_stage(record.get("stage"))
-    if stage == "user":
-        return {"kind": "you", "reason": "your check in the game", "since": None, "evidence": "record stage user"}
-    if stage == "shots":
-        return {"kind": "machine", "reason": "pictures to be taken", "since": None, "evidence": "record stage shots"}
-    if stage == "live":
-        return {"kind": "you", "reason": "a live check or a decision", "since": None, "evidence": "record stage live"}
+    names = {"user": ("you", "your check in the game"), "shots": ("machine", "pictures to be taken"), "live": ("you", "a live check or a decision")}
+    if stage in names:
+        return {"kind": names[stage][0], "reason": names[stage][1], "since": last_stage_at(ident, stage, index), "evidence": f"record stage {stage}"}
     return None
+
+
+def commit_times(branches: list[str], index: dict) -> list[datetime.datetime]:
+    return sorted({at for name in branches for at in index["commits"].get(name, [])})
 
 
 def row_of(record: dict, index: dict, created: dict, now: datetime.datetime, lookup: dict) -> dict:
     branches = ticket_branches(record, index)
-    marks = marks_of(record, index, branches, created)
+    marks, queued = marks_of(record, index, branches, created)
     w = walk(marks, now)
     final = record.get("status") in task_index.FINAL
     done = getattr(w, "done", None)
@@ -289,18 +353,17 @@ def row_of(record: dict, index: dict, created: dict, now: datetime.datetime, loo
     unknown = list(dict.fromkeys(w.gaps))
     kinds = {mark[1] for mark in marks}
     if "created_late" in kinds:
-        marks.pop(0)
         kinds.discard("created_late")
         unknown.append("created time: the record is dated after the first event, so Plan is not drawn")
     elif "created" not in kinds:
         unknown.append("created time: no ticket event or record time")
     if not branches:
-        unknown.append("branch: no event or record names one")
-    if branches and not kinds & {"pickup", "gate", "handover"}:
+        unknown.append("branch: no event, record or commit names one")
+    if branches and not kinds & {"pickup", "gate", "handover", "run"}:
         unknown.append("work: no stage, gate or hand-over event on the branch")
-    elif "pickup" not in kinds and kinds & {"gate", "handover"} and not any("no pick-up" in note for note in unknown):
+    elif "pickup" not in kinds and kinds & {"gate", "handover", "run"} and not any("no pick-up" in note for note in unknown):
         unknown.append("pick-up: no stage event; Build start unknown")
-    if w.cur and w.step() == GATE:
+    if w.cur and w.step() in (GATE, LOOK):
         w.close(w.cur["end"])
     if w.cur:
         w.cur["open"] = not final
@@ -319,16 +382,21 @@ def row_of(record: dict, index: dict, created: dict, now: datetime.datetime, loo
     if not final:
         current = w.segments[-1] if w.segments and w.segments[-1]["open"] else None
         handed = next((s["start"] for s in reversed(w.segments) if s["step"] == BAKE), None)
-        waits = waiting_of(record, current["step"] if current else "", branches, index, lookup, handed, now)
+        waits = waiting_of(record, current["step"] if current else "", branches, index, lookup, handed)
         if waits and waits["since"] is None:
             unknown.append(f"waiting: when it began is unknown ({waits['reason']})")
     w.segments.sort(key=lambda seg: (seg["start"], STEPS.index(seg["step"])))
-    last_end = max((seg["end"] or seg["start"] for seg in w.segments), default=None)
+    commits = commit_times(branches, index)
+    stamps = [t for mark in marks if mark[1] != "created_late" for t in (mark[0], (mark[2] or {}).get("end"))] + commits
+    stamps += [waits["since"]] if waits and waits["since"] else []
+    stamps += [seg["start"] for seg in w.segments if seg["precision"] == "time"]
+    active = sorted({t.date() for t in [*stamps, *commits] if t})
     return {"id": record["id"], "title": ticket_title(record), "kind": record.get("kind", ""), "status": record.get("status", ""),
             "priority": record.get("priority", ""), "branches": branches, "segments": w.segments, "waiting": waits,
-            "unknown": unknown, "rounds": w.rounds + 1 if w.segments else 0, "final": final,
-            "step": next((seg["step"] for seg in reversed(w.segments) if seg["open"]), ""), "last": last_end,
-            "closed": done or closed_day}
+            "waits_past": queued, "commits": commits, "active_days": active,
+            "commits_known": any(name in index["commits"] for name in branches), "unknown": unknown, "rounds": w.rounds + 1 if w.segments else 0, "final": final,
+            "step": next((seg["step"] for seg in reversed(w.segments) if seg["open"]), ""),
+            "moved": max((t for t in stamps if t), default=None), "closed": done or closed_day}
 
 
 def ticket_title(record: dict) -> str:
@@ -337,11 +405,13 @@ def ticket_title(record: dict) -> str:
 
 
 def rows(records: list[dict], events: list[dict], created: dict, now: datetime.datetime, lookup: dict | None = None,
-         index: dict | None = None) -> list[dict]:
-    index = index if index is not None else build_index(events)
+         index: dict | None = None, extra: dict | None = None) -> list[dict]:
+    index = index if index is not None else build_index(events, extra)
     lookup = lookup if lookup is not None else {record["id"]: record for record in records}
     found = [row_of(record, index, created, now, lookup) for record in records]
-    return sorted(found, key=lambda row: (row["final"], NEARNESS.get(row["step"], 7), row["priority"] or "Z", row["id"]))
+    epoch = datetime.datetime.min.replace(tzinfo=UTC)
+    return sorted(found, key=lambda row: (row["final"], NEARNESS.get(row["step"], 7), -(row["moved"] or epoch).timestamp(),
+                                          row["priority"] or "Z", row["id"]))
 
 
 def window(now: datetime.datetime, days: int, ahead: int = 2) -> tuple[datetime.datetime, datetime.datetime]:
@@ -349,11 +419,13 @@ def window(now: datetime.datetime, days: int, ahead: int = 2) -> tuple[datetime.
     return today - datetime.timedelta(days=days), today + datetime.timedelta(days=ahead + 1)
 
 
-def shown(rows_: list[dict], now: datetime.datetime, days: int) -> tuple[list[dict], list[dict]]:
+def shown(rows_: list[dict], now: datetime.datetime, days: int) -> tuple[list[dict], list[dict], list[dict]]:
     start, _ = window(now, days)
     open_rows = [row for row in rows_ if not row["final"]]
+    moving = [row for row in open_rows if row["moved"] and row["moved"] >= start or row["waiting"] and row["waiting"]["kind"] == "you"]
+    quiet = [row for row in open_rows if row not in moving]
     landed = [row for row in rows_ if row["final"] and row["closed"] and row["closed"] + datetime.timedelta(days=1) > start]
-    return open_rows, landed
+    return moving, quiet, landed
 
 
 def spans(seg: dict, now: datetime.datetime) -> tuple[datetime.datetime, datetime.datetime]:
@@ -374,6 +446,10 @@ def hover(seg: dict, now: datetime.datetime) -> str:
     return f"{seg['step']} · {when} · {'; '.join(seg['evidence'])}" + (" · still going" if seg["open"] else "")
 
 
+def quiet(row: dict, day: datetime.date) -> bool:
+    return row["commits_known"] and day not in row["active_days"]
+
+
 def bar(row: dict, start: datetime.datetime, end: datetime.datetime, now: datetime.datetime, width: int) -> str:
     cells = ["."] * width
     step = (end - start) / width
@@ -381,12 +457,15 @@ def bar(row: dict, start: datetime.datetime, end: datetime.datetime, now: dateti
         first, last = spans(seg, now)
         for n in range(width):
             lo, hi = start + step * n, start + step * (n + 1)
-            if first < hi and max(last, first + datetime.timedelta(minutes=1)) > lo and cells[n] in ".":
-                cells[n] = LETTERS[seg["step"]]
-    wait = row["waiting"]
-    if wait and wait["since"]:
+            if first < hi and max(last, first + datetime.timedelta(minutes=1)) > lo and cells[n] == ".":
+                letter = LETTERS[seg["step"]]
+                cells[n] = letter.lower() if seg["step"] == BUILD and quiet(row, (lo + step / 2).date()) else letter
+    for wait in [*row["waits_past"], *([row["waiting"]] if row["waiting"] else [])]:
+        if not wait["since"]:
+            continue
+        until = wait.get("until") or now
         for n in range(width):
-            if wait["since"] <= start + step * (n + 0.5) <= now:
+            if wait["since"] <= start + step * (n + 0.5) <= until:
                 cells[n] = "~"
     here = min(width - 1, max(0, int((now - start) / step)))
     cells[here] = "|"
@@ -399,27 +478,30 @@ def short(text: str, size: int) -> str:
 
 def text(rows_: list[dict], now: datetime.datetime, days: int = 3, name: str = "", columns: int = 100, shown_rows: int = 25) -> str:
     start, end = window(now, days)
-    open_rows, landed = shown(rows_, now, days)
+    moving, still, landed = shown(rows_, now, days)
     width = 28
     out = [short(f"Timeline of {name or 'the tickets'}: {days} days back to {end - datetime.timedelta(days=1):%a %d %b}, UTC, now {now:%a %d %b %H:%M}", columns),
-           "p plan  B build  R review  G gate  K bake+landing  C check  ~ waiting  | now  . nothing known"]
+           "p plan  B build (b quiet day)  L look  R review  G gate  K bake+landing  C check  ~ waiting  | now",
+           "Tickets that moved in the window, nearest to landing first."]
     title_width = 28
-    for row in open_rows[:shown_rows]:
+    for row in moving[:shown_rows]:
         now_text = SHORT.get(row["step"], row["step"]) or "no step known"
         if row["waiting"]:
             now_text += " · waits: " + row["waiting"]["reason"]
         if row["unknown"]:
             now_text += " ?"
         out.append(short(f"{short(row['title'], title_width):<{title_width}} {row['id']:<12} {bar(row, start, end, now, width)} {now_text}", columns))
-    if len(open_rows) > shown_rows:
-        out.append(f"and {len(open_rows) - shown_rows} more open tickets")
-    if not open_rows:
-        out.append("No open tickets.")
+    if len(moving) > shown_rows:
+        out.append(f"and {len(moving) - shown_rows} more that moved")
+    if not moving:
+        out.append("No open ticket moved in the window.")
+    if still:
+        out.append(f"{len(still)} open ticket{'s' if len(still) > 1 else ''} without movement in the window: " + short(", ".join(row["id"] for row in still), columns - 60))
     if landed:
         out.append(f"Landed in the window: {len(landed)}  " + short(", ".join(row["id"] for row in landed), columns - 30))
-    gaps = sum(bool(row["unknown"]) for row in open_rows)
-    if gaps:
-        out.append(f"? marks {gaps} ticket{'s' if gaps > 1 else ''} with a time that no record gives; the bar stays empty there")
+    gaps_ = sum(bool(row["unknown"]) for row in moving)
+    if gaps_:
+        out.append(f"? marks {gaps_} ticket{'s' if gaps_ > 1 else ''} with a time that no record gives; the bar stays empty there")
     return "\n".join(out)
 
 

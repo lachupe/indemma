@@ -66,6 +66,17 @@ class TopicDetail(unittest.TestCase):
         self.assertIn('Spent</b> Unreported', text)
         self.assertNotIn('data-prio=', text)
 
+    def test_a_topic_also_holds_open_tickets_assigned_to_it_or_made_by_its_session(self):
+        def record(ident, **more):
+            return dict(id=ident, title=f"Door {ident}", status=more.pop("status", "open"), kind="fix", priority="P2", **more)
+        self.board["records"] += [record("FIX.7", assigned_track="Doors"), record("FIX.8"), record("FIX.9"), record("FIX.10", assigned_track="Other"),
+                                  record("FIX.11", status="done", assigned_track="Doors")]
+        self.board["events"] = [dict(kind="ticket", at="2026-12-15T10:00:00Z", ticket="FIX.8", name="Doors"),
+                                dict(kind="ticket", at="2026-12-15T10:00:00Z", ticket="FIX.9", name="Elsewhere"),
+                                dict(kind="ticket", at="2026-12-15T10:00:00Z", ticket="FIX.10", name="Doors")]
+        (row,) = status_board.topic_reports(self.board, self.now)
+        self.assertEqual([t["id"] for t in row["tickets"]], ["FIX.1", "FIX.2", "FIX.7", "FIX.8"])
+
     def test_short_registration_maps_only_to_an_unambiguous_track(self):
         self.board["goals"] = self.board["goals"].replace("Doors", "Doors track")
         self.board["machines"] = [dict(machine="one", at=status_store.stamp(self.now), sessions=[

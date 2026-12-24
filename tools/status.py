@@ -99,7 +99,7 @@ import ticket_ids
 BEAT_SECONDS = 120
 WORKTREES_SECONDS = 1800
 HOOKS = ("SessionStart", "UserPromptSubmit", "Stop")
-LISTS = ("branches", "topics", "of")
+LISTS = ("branches", "topics", "of", "tickets")
 README = "# Indemma status\n\nEvents and machine snapshots written by the tools of the game's repository (tools/status.py there).\n"
 
 
@@ -163,7 +163,12 @@ def event(words: list[str]) -> int:
         key, _, value = word.partition("=")
         if value != "":
             fields[key] = [part for part in value.split(",") if part] if key in LISTS else value
-    written = store.append(words[0], fields, root=os.getcwd())
+    if words[0] == "landed" and fields.get("branch"):
+        import status_timeline_git
+        for key, value in status_timeline_git.landing_members(ROOT, fields["branch"]).items():
+            if value:
+                fields.setdefault(key, value)
+    written = store.emit(words[0], fields, root=os.getcwd())
     if written:
         print(f"status: {words[0]} noted")
     return 0
@@ -900,7 +905,7 @@ def timeline(named: dict) -> int:
         print(f"status: no topic named {topic}", file=sys.stderr)
         return 1
     lookup = {record["id"]: record for record in board["records"]}
-    rows = status_timeline.rows(found[0]["tickets"], board["events"], board.get("created", {}), now, lookup)
+    rows = status_timeline.rows(found[0]["tickets"], board["events"], board.get("created", {}), now, lookup, extra=board.get("timeline_extra"))
     print(status_timeline.text(rows, now, days, found[0]["name"]))
     return 0
 

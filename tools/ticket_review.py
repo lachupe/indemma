@@ -138,6 +138,8 @@ def record(root: Path, row: dict, *, reviewer: str, day: str, sha: str, verdict:
         body = "".join(f"- {k}: {', '.join(v) if isinstance(v, list) else v}\n" for k, v in review.items() if k not in ("landed", "topic"))
         path = root / row["path"]
         path.write_text(path.read_text().rstrip("\n") + f"\n\n## Independent review {day} · {indemma_libs.short(sha)} · {reviewer}\n\n{body}")
+    status_store.emit("review", {**status_store.place(root), "ticket": ident, "phase": "verdict", "verdict": verdict,
+                                 "reviewed_sha": sha, "reviewer": reviewer}, root=root)
     row = task_index.fresh(root, row)
     if row.get("landed") and row.get("stage") in ("shots", "live"):
         return settled(root, row)

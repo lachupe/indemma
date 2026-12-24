@@ -48,7 +48,7 @@ def dependency(ticket, records, ids, prefix):
 
 
 def details(board, now, live):
-    index = status_timeline.build_index(board["events"])
+    index = status_timeline.build_index(board["events"], board.get("timeline_extra"))
     records = {t["id"]: t for t in board["records"]}
     branches = status_board.slices(board["events"])
     runtimes = defaultdict(int)

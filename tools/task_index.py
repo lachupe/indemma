@@ -682,6 +682,7 @@ def set_status(root: Path, row: dict, status: str, word: dict | None = None) -> 
         if status in DONE_LIKE and line.startswith("owner:"):
             lines[i] = 'owner: "unassigned"'
     path.write_text(head + "---" + "\n".join(lines) + "---" + rest)
+    status_store.emit("status", {**status_store.place(root), "ticket": row["id"], "status": status}, root=root)
     if settles:
         settle(root, row)
 
@@ -947,6 +948,7 @@ def block(root: Path, row: dict, question: str) -> None:
     else:
         text = text.rstrip("\n") + f"\n\n{QUESTION_HEADING}\n\n" + bullet
     path.write_text(text)
+    status_store.emit("hold", {**status_store.place(root), "ticket": row["id"], "state": "asked", "on": "user"}, root=root)
 
 
 def unblock(root: Path, row: dict) -> None:
@@ -955,6 +957,7 @@ def unblock(root: Path, row: dict) -> None:
     head, front, rest = path.read_text().split("---", 2)
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] != BLOCKED_FIELD]
     path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
+    status_store.emit("hold", {**status_store.place(root), "ticket": row["id"], "state": "cleared", "on": "user"}, root=root)
 
 
 def supersede(root: Path, row: dict, by: str, why: str, day: str) -> None:
@@ -1041,7 +1044,7 @@ def apply_stage_cli(root: Path, rows: list[dict], ids: list[str], stage: str, ar
         try:
             if canonical == ASK_USER:
                 ask_user(root, held[ident], args.why, args.question, day)
-                status_store.append("stage", {**status_store.place(root), "ticket": ident, "stage": "user"}, root=root)
+                status_store.emit("stage", {**status_store.place(root), "ticket": ident, "stage": "user"}, root=root)
                 print(f"{ident}: stage user (asked the user, no pictures)")
                 continue
             row = held[ident]
@@ -1066,7 +1069,7 @@ def apply_stage_cli(root: Path, rows: list[dict], ids: list[str], stage: str, ar
                 place["basis"] = basis.stdout.strip()
             set_stage(root, row, canonical, branch, args.note, worktree=worktree, owner=owner,
                       assignment=assignment, clear_owner=(canonical == "none" and args.command == "release"))
-            status_store.append("stage", {**place, "ticket": ident, "stage": canonical}, root=root)
+            status_store.emit("stage", {**place, "ticket": ident, "stage": canonical}, root=root)
             print(f"{ident}: stage {canonical}" + (f" ({owner}, {worktree}, {branch})" if assignment else ""))
         except StageRefused as error:
             refused.append(str(error))
@@ -1260,7 +1263,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
             file.write(front + f"# {ident} — {args.title.strip()}\n" + body)
         if args.request and args.note:
             append_note(ROOT, {"path": path.relative_to(ROOT).as_posix()}, args.note, f"Request link {time.strftime('%Y-%m-%d')}")
-        status_store.append("ticket", {"ticket": ident, "title": args.title.strip()}, root=ROOT)
+        status_store.emit("ticket", {"ticket": ident, "title": args.title.strip()}, root=ROOT)
         print(path.relative_to(ROOT))
     elif args.command == "set" and args.worker_size:
         row = next((r for r in rows if r["id"] == args.id), None)
@@ -1301,7 +1304,6 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
             set_status(ROOT, matched[0], args.value)
         except StageRefused as error:
             parser.exit(1, f"refused: {error}\n")
-        status_store.append("status", {**status_store.place(ROOT), "ticket": args.id, "status": args.value}, root=ROOT)
         print(f"{args.id}: {args.value}")
     elif args.command in ("block", "unblock"):
         matched = [r for r in rows if r["id"] == args.id]
@@ -1333,7 +1335,6 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
             except StageRefused as error:
                 refused.append(str(error))
                 continue
-            status_store.append("status", {**status_store.place(ROOT), "ticket": ident, "status": "done"}, root=ROOT)
             print(f"{ident}: done by the user's word of {args.day}")
         if refused:
             return "refused:\n" + "\n".join(refused) + "\n"
@@ -1342,7 +1343,6 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
         if args.id not in held or args.by not in held or args.id == args.by or not (args.why or "").strip():
             parser.error("supersede ID --by=OTHER --why=TEXT: two distinct existing IDs and a reason")
         supersede(ROOT, held[args.id], args.by, args.why, time.strftime("%Y-%m-%d"))
-        status_store.append("status", {**status_store.place(ROOT), "ticket": args.id, "status": "superseded"}, root=ROOT)
         print(f"{args.id}: superseded by {args.by}")
     elif args.command == "note":
         held = by_id(rows)
