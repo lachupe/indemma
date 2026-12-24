@@ -6,11 +6,12 @@ priority: "P2"
 area: "feature"
 legacy_id: "FEAT.86"
 owner: "Mapedits"
-implementers: ["Mapedits", "b640b521-18a6-4f2c-bab7-45aeef48daa3"]
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "b640b521-18a6-4f2c-bab7-45aeef48daa3"]
 stage: "in-progress"
-branch: "claude/me-85-snow-1d0a4e"
-worktree: "me-85-snow-1d0a4e"
-assignment: {"session": "b640b521-18a6-4f2c-bab7-45aeef48daa3", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-85-snow-1d0a4e", "branch": "claude/me-85-snow-1d0a4e", "started": "2026-12-24T00:56:54Z"}
+branch: "fix/me-85-snow-high-tops"
+worktree: "mume3d-take-ticket"
+stage_note: "The snow work is on fix/me-85-snow-high-tops, handed over for the next bake with BAKE.186"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "fix/me-85-snow-high-tops", "started": "2026-12-24T09:54:44Z"}
 ---
 
 # FEAT.86 — Mountain surface tuning: snow on mid hills, strata, horizon relief, far noise
