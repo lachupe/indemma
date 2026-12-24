@@ -545,7 +545,7 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
    chip at the top reopens the window; it ends with the login or once a character is in.
    Before a character is in, the backdrop takes every click (no room menu), and the top right holds only Sound,
    Settings and Quit; the status pills wait for the game. The start window is titled Indemma, with the proxy chosen
-   (Separate MMapper or Built-in core) in a pill beside the title.
+   (Separate MMapper or Built-in core) in a pill beside the title. With the Separate MMapper, Address and Port stand under the Proxy picker: the settings of Settings > Connection & Proxy (`update_connection_settings`), applied when the player commits a field, held while connecting, read only under `--mmapper=`; a failed look names the address.
 3. `AccountScreen` is MUME's account menu while `game` is `menu`, `rented` or `quit`: rows from `MMapper.Account.Chars`,
    Play (`play <name>`), Info, sorts, Create character; it answers MUME's pager itself. Each row names the stored
    profile for that character; one with none gets a profile made first.
@@ -585,7 +585,7 @@ a page with its own lines too shows the picture left and the lines right in the 
   page with a cross-fade, the arrows flip, the pointer over it pauses it; no settings, a dim "Change it in …" line with
   the registry path instead; never the data question.
 - **Game › Guide…** opens the walk's form over the game, every page but the question, the dots clickable, Escape or
-  Close leaves it. **Game › Proxy** holds the link choice (MMapper or the integrated core), the start window's Proxy
+  Close leaves it. **Game › Proxy** holds the link choice (Separate MMapper or Built-in core, the words in `LinkChoice.KIND_WORDS`), the start window's Proxy
   line's twin through `StartController.choose_link()`; the guide's MMapper page writes it. **Settings › Interface › New
   characters start in** (High view, Third person, First person; High view as shipped; the user file's `view` section) is
   the view a profile with no view of its own starts in (`ProfilesController.restore_view_prefs()`, fact

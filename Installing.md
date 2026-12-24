@@ -107,7 +107,7 @@ open **Settings › Graphics** in the game.
 
 In the start window:
 
-- **Play online** connects to MUME. Leave **Proxy** on **Integrated MMapper core**, enter your account name and pass
+- **Play online** connects to MUME. Leave **Proxy** on **Built-in core**, enter your account name and pass
   phrase, then pick a character. Indemma does not save your pass phrase.
 - **Play offline** lets you walk around the map without an account or a connection.
 
@@ -133,7 +133,7 @@ build it yourself:
    You need a C++20 compiler, CMake, Ninja and Qt 6.4 or newer with its WebSockets module.
 3. Start MMapper and load a map. In its preferences, on the **General** page, check that
    **Let Indemma (and other frontend clients) connect on this computer** is on. It is on by default.
-4. In Indemma's start window set **Proxy** to **MMapper**, then press **Play online**.
+4. In Indemma's start window set **Proxy** to **Separate MMapper**, check the **Address** and **Port** under it (127.0.0.1 and 4243 unless you changed them), then press **Play online**.
 
 To use another MUD client as well, connect it to MMapper at `localhost`, port 4242, before you press **Play online**.
 One program at a time sends the commands: the first to connect. If that is the other client, Indemma shows the text and

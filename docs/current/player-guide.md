@@ -12,8 +12,11 @@ The keys below are the ones the game ships with. You can change every one of the
 ## Starting
 
 1. Choose **Play offline** to explore with a local profile, or **Play online** to log in to MUME. For online play
-   leave **Proxy** on **Integrated MMapper core**, which connects directly to MUME. Choose **MMapper** to play through a
-   [separate MMapper](../../Installing.md#play-through-a-separate-mmapper), alone or alongside another client.
+   leave **Proxy** on **Built-in core**, which connects directly to MUME. Choose **Separate MMapper** to play through a
+   [separate MMapper](../../Installing.md#play-through-a-separate-mmapper), alone or alongside another client; the
+   **Address** and **Port** that appear under Proxy say where it runs (127.0.0.1 and 4243 unless you changed them), are
+   the same settings as Settings > Connection & Proxy, and a change is looked for at once. If nothing answers there, the
+   window names the address it tried. Started with `--mmapper=`, they show that address and cannot be changed.
    On a first start the game prepares its shaders; the connection to MUME waits for that and is then made by itself.
    The start window's Play buttons, Play offline too, open once that preparation is done.
 2. When MUME asks for the account name and pass phrase,
