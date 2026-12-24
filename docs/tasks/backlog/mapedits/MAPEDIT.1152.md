@@ -12,9 +12,9 @@ covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
-branch: "mapedit/refix-g-1224"
+branch: "mapedit/1152-rule-refix-1224"
 worktree: "mume3d-refix-g"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "mapedit/refix-g-1224", "started": "2026-12-24T16:05:54Z"}
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "mapedit/1152-rule-refix-1224", "started": "2026-12-24T18:00:02Z"}
 ---
 
 # MAPEDIT.1152 — why is this a hill?
