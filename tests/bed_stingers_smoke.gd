@@ -25,6 +25,7 @@ const SOUNDS: Dictionary = {
 func run() -> void:
 	check_table()
 	check_filters()
+	check_owl()
 	check_settings_persist()
 	check_wait()
 	await check_rate()
@@ -102,6 +103,20 @@ func sounds_in(stingers: Array[BedStingers.Stinger]) -> PackedStringArray:
 	for stinger: BedStingers.Stinger in stingers:
 		out.append(stinger.sound)
 	return out
+
+func check_owl() -> void:
+	var sounds: SoundCatalogue = SoundCatalogue.shipped()
+	var owl: Callable = func(bed: String, daylight: float, sky: String) -> bool:
+		return BedStingers.of(sounds, BedStingers.owner(sounds, bed), BedStingers.moment_of(daylight, sky)).any(
+			func(row: BedStingers.Stinger) -> bool: return row.sound == "pt.owl")
+	check(not sounds.playable("pt.owl").is_empty(), "the owl has a take")
+	for bed: String in ["bed.forest", "bed.forest_dark", "bed.forest_elven", "bed.hills"]:
+		check(sounds.has(bed) and owl.call(bed, 0.0, ""), "an owl hoots at night in %s" % bed)
+		check(not owl.call(bed, 1.0, ""), "never by day in %s" % bed)
+		for sky: String in ["rain", "storm", "snow"]:
+			check(not owl.call(bed, 0.0, sky), "nor under %s in %s" % [sky, bed])
+	for bed: String in ["bed.field", "bed.cave", "bed.shore", "bed.forest_dead", "bed.indoors"]:
+		check(sounds.has(bed) and not owl.call(bed, 0.0, "") and not owl.call(bed, 1.0, ""), "none in %s" % bed)
 
 func check_filters() -> void:
 	var sounds: SoundCatalogue = made_sounds()
