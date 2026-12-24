@@ -44,6 +44,7 @@ class OneTable(unittest.TestCase):
         families = side_variants.families()
         reeds = families["reed"]["models"]
         self.assertTrue(reeds and all(pieces[m].get("plant") for m in reeds), reeds)
+        self.assertTrue(families["reed"].get("reduced"))
         plants = {m for row in families.values() for m in row["models"] if pieces[m].get("plant")}
         self.assertEqual(sorted(m for m in plants if len(pieces[m].get("lod", [])) < 2), [])
 
