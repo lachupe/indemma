@@ -500,15 +500,23 @@ func long_walk() -> void:
 func relaid() -> void:
 	print("The layout laid out again under the plans")
 	var plans: RoomPlans = window.plans
-	var far: Array[String] = long_path()
-	go(far[-1] if not far.is_empty() else ROAD, true)
-	if not await settle_reach("the window and its reach settling at the far end of the long walk"):
+	go(ROAD, true)
+	if not await settle_reach("the window and its reach settling on the East Road"):
 		return
 	empty_reach()
 	plans.hold(true)
 	window.reach_preload.replan_reach()
-	var piled: bool = await await_until(func() -> bool: return plans.pending() >= 1, 60.0, "a room waiting for its plan")
+	var piled: bool = false
+	for id: String in long_path():
+		go(id)
+		var due: int = Time.get_ticks_msec() + STEP_MSEC
+		while Time.get_ticks_msec() < due and plans.pending() < 1:
+			await process_frame
+		if plans.pending() >= 1:
+			piled = true
+			break
 	plans.hold(false)
+	check(piled, "a room waits for its plan while the walk goes on")
 	if not piled:
 		return
 	var old: Dictionary[int, bool] = {}
