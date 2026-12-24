@@ -30,7 +30,7 @@ def closed_side(kind, shape, rise, seed):
 SCREENED = {"open": True, "shut": True, "named": ()}
 
 
-def screened_side(rise, seed, relay=True):
+def screened_side(rise, seed):
     g, rng, ground = side_geo(LENGTH).seen(SCREENED), random.Random(seed), ground_of("slope", rise)
     ps = side_rim.grown(sp, g, sp.lay_course(g, rng, "drystone_wall", 0.0, LENGTH), ground)
     ps, _ = sp.stand_across(g, ground, ps, Counter())
@@ -105,6 +105,18 @@ class AScreenedWallOnASlope(unittest.TestCase):
                     ps, left = screened_side(rise, seed)
                     self.assertLess(left, gap_rule.GAP_MOST)
                     self.assertGreaterEqual(share(ps, WALL_MESHES), 0.9)
+                    self.assertLessEqual(max(p.h for p in ps if p.mesh in WALL_MESHES), side_rise.UNNAMED_MOST + 0.01)
+
+    def test_no_wall_is_laid_over_a_stretch_of_fence_or_cliff(self):
+        for kind in ("field_fence", "cliff_face"):
+            for rise in (0.0, 0.35):
+                for seed in range(6):
+                    with self.subTest(kind=kind, slope=rise, seed=seed):
+                        g, rng, ground = side_geo(LENGTH).seen(SCREENED), random.Random(seed), ground_of("slope", rise)
+                        rec = {"blocker": "drystone_wall", "secondary": [{"kind": kind, "from": 6.0, "to": 12.0}]}
+                        ps, _ = sp.stand_across(g, ground, side_rim.grown(sp, g, sp.lay_side(g, rng, rec), ground), Counter())
+                        ps, _ = sp.close_side(g, rng, "drystone_wall", side_rise.raised(sp, g, ps, ground), ground, [], Counter())
+                        self.assertEqual([p for p in ps if p.mesh in WALL_MESHES and 7.0 < p.u < 11.0], [])
 
     def test_the_rule_is_the_footings_not_the_fillers(self):
         g, ground = side_geo(LENGTH), ground_of("slope", 0.5)

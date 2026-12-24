@@ -856,24 +856,18 @@ def wall_beside(ps, a, b):
 def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, support=None, over=None, beside=()):
     """T0 on one side: fillers into every gap of 0.9 or more, up to FILL_ROUNDS times, stood on `support` (else `ground`), eye high over the room's floor `over`
     (side_rise.raised()). `beside`: other rooms' ways this side's course does not clear (side_small.in_way()): no filler goes into one while there is
-    room across the band. A wall with a screen of bramble behind it is filled where the wall itself has a gap, whatever the screen closes
-    (FIX.1632). Returns (pieces, widest gap left)."""
+    room across the band. Returns (pieces, widest gap left)."""
     clear = list(ways) + list(beside)
     band = rise.behind(sys.modules[__name__], g) if rise.screened(g, kind) else g
-    wall, screened = kind, band is not g and kind in WALL_BOX_KINDS
     kind = sparse.closer_of(kind) if band is g else rise.SCREEN
     for attempt in range(FILL_ROUNDS):
-        free, bridge, left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, wall, False, whole, g, True) if screened else ([], [], 0.0)
-        bare = left >= gap_rule.GAP_MOST
-        here, at = (wall, g) if bare else (kind, band)
-        if not bare:
-            free, bridge, left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, attempt >= 2, whole, band)
+        free, bridge, left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, attempt >= 2, whole, band)
         small = 0.6 ** attempt
         wide = [(a, b) for a, b in free if b - a >= gap_rule.GAP_MOST]
         if not wide and not bridge:
             return ps, left
         counts["filler_clusters"] += len(wide) + bool(bridge)
-        fk = here if attempt < 2 or SPEC[here][5] is False or here == "drystone_wall" or (here == "ruined_wall" and attempt < FILL_ROUNDS - 2) else DEFAULT_KIND
+        fk = kind if attempt < 2 or SPEC[kind][5] is False or kind == "drystone_wall" or (kind == "ruined_wall" and attempt < FILL_ROUNDS - 2) else DEFAULT_KIND
         add = [off_ways(g, ground, clear, make(g, rng, fk if fk not in WALL_BOX_KINDS else DEFAULT_KIND, "filler", u, max(0.5, small), sw.dry_v(g, ground, u, v))) for u, v in bridge]
         for piece in add:
             piece.h = max(piece.h, FILL_H)
@@ -885,7 +879,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
             step = (b - a) / n
             for i in range(n):
                 uc = a + step * (i + 0.5)
-                piece = off_ways(g, ground, clear, inside_gap(g, make(g, rng, fk, "filler", uc, max(0.35, step + 0.6 * small), sw.dry_v(g, ground, uc, line(at, here, uc))), a, b))
+                piece = off_ways(g, ground, clear, inside_gap(g, make(g, rng, fk, "filler", uc, max(0.35, step + 0.6 * small), sw.dry_v(g, ground, uc, line(band, kind, uc))), a, b))
                 piece.h = max(piece.h, FILL_H)
                 add.append(rubble_of(g, rng, piece) if fk in WALL_BOX_KINDS else piece)
         add, _ = clear_ways(rim.grown(sys.modules[__name__], g, add, ground if support is None else support), ways, ground)
