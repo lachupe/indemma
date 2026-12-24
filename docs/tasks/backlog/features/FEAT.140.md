@@ -1,7 +1,7 @@
 ---
 id: "FEAT.140"
 kind: "feature"
-status: "open"
+status: "parked"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.140"
