@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 implementers: ["Graphics"]
 review: {"reviewer": "Exit line reviewer, 2026-12-24", "model": "sonnet", "day": "2026-12-24", "sha": "3bc80cd34c1f", "verdict": "land", "check": ["exit_lines_smoke", "named_house_lid_smoke"], "remaining": "A room wider than about three cells can still be crossed at its far end; cost of the turf picture on a Shire view not measured.", "source": "<storage>/topics/sheet-speckle-1467/review-lines.md, Final look", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
+verification: {"scenario": "No flat green sheet on turf hills and no white bar through the Mathom-house 17700"}
+topic_plan: "self"
+fast_check: "exit_lines_smoke, named_house_lid_smoke"
+deep_check: "pictures of 2226 and 17700"
 ---
 
 # FIX.1467 — A large smooth untextured grey-green sheet stands west of 2226 beside a turf-roofed stone house, and a thin white line runs through a small house north-west of it
