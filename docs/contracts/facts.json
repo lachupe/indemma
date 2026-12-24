@@ -8094,6 +8094,33 @@
    "state": "settled"
   },
   {
+   "id": "building.in_its_room",
+   "sees": "which house stands inside the room it is entered from instead of beyond its side line: its place there, the box it covers, the ways that are its doors, where a body stands before each of them, and that its own leaf closes each of those ways seen from outside, whatever the bake named as the way's drawer",
+   "stage": "tool, then 3 bake Python and the game",
+   "owner": "tools/house_lab/outer_crowns.py:joined_plan",
+   "record": "data/house_kit/outer_crowns.json#spaces (`stands_in`, `inset`, `body`, `kept`, `doors`)",
+   "readers": [
+    "src/shared/map/outer_houses.gd",
+    "src/shared/map/way_records.gd",
+    "src/shared/rooms/kept_clear.gd",
+    "src/runtime/app/walker.gd",
+    "src/runtime/world/building_front.gd",
+    "src/runtime/houses/house_kit_crown.gd",
+    "bake/planes/building_fronts.py",
+    "tools/place_by_hand.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_outer_crowns.py",
+    "tests/test_building_fronts.py",
+    "tests/test_place_by_hand.py"
+   ],
+   "drawn_check": "tests/building_fronts_smoke.gd in_room_homes(): the plan stands in its room by its inset, both leaves hang at their ways, no other door is drawn outside, its box is kept clear and both arrivals stand before a door",
+   "ticket": "MAPEDIT.229",
+   "state": "settled"
+  },
+  {
    "id": "building.one_house",
    "sees": "which ways into a place are doors of one house (one model, the others stand nothing) and which stand a building of their own: a way with its own model (a hand's) is never another's door",
    "stage": "3 bake Python",

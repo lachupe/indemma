@@ -12,7 +12,7 @@ from tools.house_lab import homes, part_mesh
 ROOT = Path(__file__).resolve().parents[1]
 PIECES = json.loads((ROOT / "data" / "house_kit" / "parts.json").read_text(encoding="utf-8"))["pieces"]
 MATERIALS = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
-GROUND = {"home_foot", "home_foot_corner", "home_wood_stack"}
+GROUND = {"home_foot", "home_foot_corner", "home_wood_stack", "home_paving", "home_trough", "home_hay", "home_rail"}
 SILLS = {"barn_door_frame": -0.35, "home_door_frame": -0.4, "home_porch": -0.55, "home_chimney": -1.8}
 OUT = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}
 SEEDS = [f"space:house-{at}" for at in range(24)]
@@ -90,6 +90,52 @@ class HomesTest(unittest.TestCase):
                                     at = flat(row)
                                     inside = abs(x - at[0]) < row["size"][0] / 2 and abs(z - at[1]) < row["size"][2] / 2
                                     self.assertFalse(inside, (kind, side, row["key"], turn))
+
+    def test_two_wings_make_one_house_with_one_roof_and_two_doors(self):
+        for kind, spec in homes.table()["joined"].items():
+            for side, (east, south) in OUT.items():
+                for other, (far, down) in OUT.items():
+                    if (east, south) in ((far, down), (-far, -down)):
+                        continue
+                    doc = homes.laid_wings(kind, homes.wings_of(kind, SEEDS[0], (side, other)), SEEDS[0])
+                    rows = doc["placements"]
+                    self.assertEqual(len({row["key"] for row in rows}), len(rows))
+                    leaves = {row["key"]: row for row in rows if row["part"] == "door_leaf"}
+                    self.assertEqual({door["leaf"] for door in doc["doors"]}, set(leaves))
+                    for door, way in zip(doc["doors"], (side, other), strict=True):
+                        leaf, (x, z) = leaves[door["leaf"]], OUT[way]
+                        self.assertEqual(door["side"], way)
+                        self.assertEqual([round(math.sin(math.radians(leaf["yaw"]))), round(math.cos(math.radians(leaf["yaw"])))], [x, z])
+                        self.assertAlmostEqual(leaf["origin"][0], door["foot"][0], places=3)
+                        self.assertAlmostEqual(leaf["origin"][2], door["foot"][2], places=3)
+                    self.assertEqual((doc["door_side"], doc["door_foot"], doc["inset"]), (side, doc["doors"][0]["foot"], spec["inset"]))
+                    corner, = [row for row in rows if row["part"].startswith("home_thatch_corner")]
+                    self.assertEqual(len([row for row in rows if row["part"].startswith(("home_thatch_gable", "home_thatch_half"))]), 2)
+                    self.assertEqual(corner["origin"][0::2], [0.0, 0.0])
+                    a, b = doc["body"]
+                    shared = [min(a[i + 2], b[i + 2]) - max(a[i], b[i]) for i in (0, 1)]
+                    self.assertEqual(shared, [homes.table()["types"][spec["main"]]["depth"][0]] * 2)
+                    for box, door in zip(doc["body"], doc["doors"], strict=True):
+                        (x, _, z), (dx, dz) = door["foot"], OUT[door["side"]]
+                        other_box = b if box is a else a
+                        self.assertFalse(other_box[0] < x + dx * 0.5 < other_box[2] and other_box[1] < z + dz * 0.5 < other_box[3])
+                    for row in rows:
+                        if row["shape"] == "anchor":
+                            low, high = piece_of(row)["size"]
+                            want = [size or made for size, made in zip(row["size"], piece_of(row)["made"], strict=True)]
+                            self.assertTrue(all(p <= q <= r for p, q, r in zip(low, want, high, strict=True)), (row["part"], want))
+
+    def test_the_joined_roof_covers_the_corner_and_meets_the_runs(self):
+        kind = "way station"
+        doc = homes.laid_wings(kind, homes.wings_of(kind, SEEDS[0], ("south", "east")), SEEDS[0])
+        corner, = [row for row in doc["placements"] if row["part"] == "home_thatch_corner_wide"]
+        points = corners_of(corner, piece_of(corner), piece_of(corner)["files"][0])
+        for east, south in ((1, 0), (0, 1)):
+            end = max(points[:, 0] * east + points[:, 2] * south)
+            runs = [row for row in doc["placements"] if row["part"].startswith("home_thatch_run") and abs(row["origin"][0] * south + row["origin"][2] * east) < 0.01]
+            start = min(row["origin"][0] * east + row["origin"][2] * south - row["size"][0] / 2 for row in runs)
+            self.assertLess(start - 0.02, end)
+            self.assertLess(end, start + 0.2)
 
     def test_only_the_foot_reaches_below_the_floor_and_it_goes_deep(self):
         for kind in homes.table()["types"]:

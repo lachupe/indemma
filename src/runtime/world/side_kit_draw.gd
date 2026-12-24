@@ -520,7 +520,7 @@ static func course_spans(way: Dictionary, id: String, length := Grid.SIZE, offse
 	if way.is_empty():
 		return [{"from":-half, "to":half, "kind":"wall", "face":face}]
 	for side: Dictionary in TypedRead.dict(way, "faces").values():
-		if TypedRead.text(side, "room") != id or TypedRead.flag(side, "secret") or TypedRead.text(way, "drawer") != WayObject.DRAWER:
+		if TypedRead.text(side, "room") != id or TypedRead.flag(side, "secret") or WayRecords.drawer_of(way) != WayObject.DRAWER:
 			continue
 		var window := TypedRead.dict(side, "window")
 		var at := TypedRead.arr(window, "at")

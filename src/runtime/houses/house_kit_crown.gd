@@ -5,7 +5,7 @@ const PATH: String = "res://data/house_kit/bree_crowns.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
-const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
+const OUTER_PATH: String = OuterHouses.PATH
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
@@ -19,7 +19,7 @@ const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.we
 const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
 const PIECE_SLOTS: Array[String] = ["base", "outer", "frame"]
 const PROUD: float = 0.46
-const GROUND_PARTS: Array[String] = ["home_foot", "home_foot_corner", "home_wood_stack"]
+const GROUND_PARTS: Array[String] = ["home_foot", "home_foot_corner", "home_wood_stack", "home_paving", "home_trough", "home_hay", "home_rail"]
 const GROUND_STONE: String = "home_stone"
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
@@ -140,29 +140,18 @@ static func ironwork(size: Vector3, bars: int) -> ArrayMesh:
 	return mesh
 
 
-static func _outer_spaces() -> Dictionary:
-	var raw: Variant = JsonFile.fixed(OUTER_PATH)
-	if raw is Dictionary:
-		var root: Dictionary = raw
-		var table: Variant = root.get("spaces")
-		if table is Dictionary:
-			var d: Dictionary = table
-			return d
-	return {}
-
-
 static func portal_plan(space_id: String) -> Dictionary:
-	return TypedRead.dict(_outer_spaces(), space_id)
+	return OuterHouses.plan_of(space_id)
 
 
 static func portal_ids() -> Array[String]:
 	var found: Array[String] = []
-	found.assign(_outer_spaces().keys())
+	found.assign(OuterHouses.spaces().keys())
 	return found
 
 
 static func has_space(space_id: String) -> bool:
-	return _outer_spaces().has(space_id)
+	return OuterHouses.spaces().has(space_id)
 
 
 static func _spec_doc() -> Dictionary:
@@ -1197,7 +1186,7 @@ static func warm_drawn() -> Array[Dictionary]:
 			leaves.add_child(leaf)
 	drawn.append({"piece": leaves})
 	var portal := PortalIcon.new()
-	for space_id: String in _outer_spaces():
+	for space_id: String in OuterHouses.spaces():
 		build_portal(portal, space_id)
 	for file: String in DirAccess.get_files_at(SHELL_FOLDER):
 		if file.get_extension() == "json":
@@ -1385,6 +1374,21 @@ static func _leaf_mesh(src: Dictionary, piece: Dictionary, size: Vector3, hinge_
 
 
 static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, catalogue: MapCatalogue) -> bool:
+	var doors := OuterHouses.doors_of(src)
+	if doors.is_empty():
+		return way_fits(src, row, space_id, catalogue)
+	if row.get("key") != src["way"]:
+		return false
+	for door: Dictionary in doors:
+		var one := src.duplicate()
+		one.merge(door, true)
+		one["placements"] = TypedRead.arr(src, "placements").filter(func(p: Dictionary) -> bool: return p.get("key") == door["leaf"])
+		if not way_fits(one, TypedRead.dict(WayRecords.sides(catalogue), TypedRead.text(door, "way")), space_id, catalogue):
+			return false
+	return true
+
+
+static func way_fits(src: Dictionary, row: Dictionary, space_id: String, catalogue: MapCatalogue) -> bool:
 	if row.get("key") != src["way"] or WayObject.model_space(row) != space_id or not WayRecords.shuts(row):
 		return false
 	if TypedRead.text(TypedRead.dict(row, "leaf"), "kind") != src["leaf_kind"]:

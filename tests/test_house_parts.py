@@ -20,7 +20,8 @@ CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_ri
         "home_thatch_half_narrow": 1050, "home_thatch_half_wide": 1250, "home_timber": 44, "home_log_wall": 320, "home_log_corner": 300, "home_log_gable": 300,
         "home_log_gable_half": 200, "home_board_wall": 170, "home_board_gable": 430, "home_board_gable_half": 470, "home_lap_wall": 180, "home_lap_gable": 240,
         "home_lap_gable_half": 150, "home_foot": 240, "home_foot_corner": 150, "home_window": 350, "home_door_frame": 300, "home_barn_door_frame": 340,
-        "home_hatch": 300, "home_porch": 870, "home_dormer": 870, "home_chimney": 950, "home_wood_stack": 730}
+        "home_hatch": 300, "home_porch": 870, "home_dormer": 870, "home_chimney": 950, "home_wood_stack": 730,
+        "home_thatch_corner_wide": 5800, "home_paving": 230, "home_trough": 370, "home_hay": 640, "home_rail": 140}
 
 
 def files_of(name: str, spec: dict) -> list[str]:

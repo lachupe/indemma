@@ -14,8 +14,15 @@
    "walls": ["board"], "ends": ["gable"], "porch": [""], "chimney": [""], "windows": {"front": 0, "side": 0, "back": 0}, "frame": true, "hatch": true, "extras": [""],
    "grand": {"words": ["enormous"], "length": [12.4, 13.4], "depth": [6.8]}},
   "byre": {"span": "narrow", "length": [7.4, 8.4, 9.4], "depth": [4.4, 4.8], "high": 3.0, "front": "long", "door": "barn", "shift": [-0.8, 0.8],
-   "walls": ["board", "log"], "ends": ["gable", "half"], "porch": [""], "chimney": [""], "windows": {"front": 1, "side": 0, "back": 0}, "frame": true, "extras": ["", "wood_stack"]}
+   "walls": ["board", "log"], "ends": ["gable", "half"], "porch": [""], "chimney": [""], "windows": {"front": 1, "side": 0, "back": 0}, "frame": true, "extras": ["", "wood_stack"]},
+  "station": {"span": "wide", "length": [11.7], "depth": [5.0], "high": 3.3, "front": "long", "door": "home", "shift": [1.65],
+   "walls": ["board"], "ends": ["gable"], "porch": [""], "dormer": ["dormer"], "chimney": ["end"], "windows": {"front": 2, "side": 1, "back": 1}, "extras": [""],
+   "yard": {"home_rail": [2.9, 1.5, 0.0]}},
+  "stable": {"span": "wide", "length": [11.3], "depth": [5.0], "high": 3.3, "front": "long", "door": "barn", "shift": [2.0],
+   "walls": ["board"], "ends": ["gable"], "porch": [""], "chimney": [""], "windows": {"front": 0, "side": 0, "back": 0}, "frame": true, "hatch": true, "extras": [""],
+   "yard": {"home_trough": [2.75, 0.55, 0.0], "home_hay": [0.0, 0.8, 90.0]}}
  },
+ "joined": {"way station": {"main": "station", "second": "stable", "inset": 5.85}},
  "doors": {"home": [1.1, 2.1], "barn": [2.7, 2.6]},
  "one_leaf": 2.0,
  "kinds": {"farm": "farmhouse", "hut": "hut", "house": "cottage"},

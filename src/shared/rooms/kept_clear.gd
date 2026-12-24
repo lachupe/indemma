@@ -46,6 +46,7 @@ static func of(catalogue: MapCatalogue, id: String, miniature: bool, vertical_ex
 		var size: Vector2 = inner["size"]
 		kept.append(Rect2(Vector2(at.x - size.x * 0.5, -at.y - size.y * 0.5), size))
 	kept.append_array(inside_fronts(catalogue.layout, id))
+	kept.append_array(OuterHouses.kept_in(id))
 	kept.append_array(mouth_approaches(catalogue.layout, id))
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(id)

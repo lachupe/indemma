@@ -271,6 +271,89 @@ def thatch_end(name, depth, hip=None, past=0.5, inner=1.0, seed=1, eave=EAVE, th
     return part
 
 
+def thatch_corner(name, depth, reach=3.7, seed=4, lap=0.9):
+    part, roof = Home(name, seed), Roof(depth)
+    section, bm = roof.section(), bmesh.new()
+    rows = [[bm.verts.new((x, y, z)) for x, y, z in ring] for ring in ([(reach, y, z) for z, y in section], [(z, y, z) for z, y in section], [(z, y, reach) for z, y in section])]
+    for a, b in pairwise(rows):
+        for i, j in ((i, (i + 1) % len(section)) for i in range(len(section))):
+            bm.faces.new((a[i], a[j], b[j], b[i]))
+    for row in (rows[0], rows[2]):
+        for side in ((0, 1, 2, 3, 4), (0, 4, 5, 6, 7)):
+            bm.faces.new([row[i] for i in side])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    roof.lay(part, bm)
+    sine, cosine, top = math.sin(roof.angle), math.cos(roof.angle), roof.crest - 0.05
+    slopes = []
+    for hand in (1, -1):
+        edge = (lambda s: max(0.0, s * cosine - lap)) if hand > 0 else (lambda s: -s * cosine)
+        for east in (True, False):
+            down = (0.0, -sine, hand * cosine) if east else (hand * cosine, -sine, 0.0)
+            out = (0.0, cosine, hand * sine) if east else (hand * sine, cosine, 0.0)
+            turn = -hand if east else hand
+            slopes.append(Slope((0.0, top, 0.0), down, out, roof.long, lambda s, e=edge, t=turn: tuple(sorted((e(s) * t, reach * t)))))
+    for slope in slopes:
+        thatched(part, slope, roof.long)
+        ribbon(part, slope, 0.12, 0.6, 0.06, 0.25, 0.1, MIDDLE, 0.12)
+    crest_roll(part, roof, -0.12, reach)
+    held = Home("roll", seed + 1)
+    held.names = part.names
+    crest_roll(held, roof, 0.1, reach)
+    join(part, held, lambda v: Vector((-v.z, v.y, v.x)))
+    hip_roll(part, roof)
+    valley(part, roof)
+    return part
+
+
+def join(part, held, move):
+    start = len(part.verts)
+    part.verts += [move(v) for v in held.verts]
+    part.faces += [[start + i for i in face] for face in held.faces]
+    for field in ("slots", "uvs", "tones", "fine"):
+        setattr(part, field, getattr(part, field) + getattr(held, field))
+
+
+def swept(part, rings, round_uv, level=MIDDLE, tint=STRAW[0], closed=True):
+    wide = len(rings[0][0])
+    points = [p for ring, _ in rings for p in ring]
+    tones = [t for _, row in rings for t in row]
+    uvs = [(i * round_uv, k * 0.17) for i in range(len(rings)) for k in range(wide)]
+    faces = [(i * wide + k, i * wide + (k + 1) % wide, (i + 1) * wide + (k + 1) % wide, (i + 1) * wide + k) for i in range(len(rings) - 1) for k in range(wide)]
+    if closed:
+        faces += [tuple(reversed(range(wide))), tuple(range((len(rings) - 1) * wide, len(rings) * wide))]
+    part.solid(points, faces, "body", level, tones, uvs, tint)
+
+
+def hip_roll(part, roof, count=7):
+    rng, rings = part.rng, []
+    far, slant, drop = roof.half + roof.eave + 0.12, math.sqrt(0.5), math.tan(roof.angle)
+    for i in range(count + 1):
+        d = far * i / count
+        radius, ring, tones = rng.uniform(0.17, 0.24) * (0.8 if i == count else 1.0), [], []
+        for k in range(7):
+            turn = 2 * math.pi * k / 7
+            side, up = math.sin(turn) * radius * 1.25, math.cos(turn) * radius * 0.8
+            ring.append((-d + side * slant, roof.crest - 0.1 - d * drop + up, -d - side * slant))
+            tones.append(0.93 if up > 0 else 0.6)
+        rings.append((ring, tones))
+    swept(part, rings, 0.55)
+
+
+def valley(part, roof, courses=4):
+    rng, rings = part.rng, []
+    far, drop = roof.half + roof.eave + 0.04, math.tan(roof.angle)
+    level = lambda x, z: roof.crest + 0.01 - min(x, z) * drop
+    for i in range(courses):
+        for share, proud in ((0.0, 0.01), (0.55, 0.05), (1.0, 0.1)):
+            d = max(0.12, far * (i + share) / courses + (rng.uniform(-0.06, 0.06) if i < courses - 1 or share < 1.0 else 0.0))
+            wide = 0.15 + 0.1 * d / far + share * rng.uniform(0.03, 0.12)
+            left, right = wide * rng.uniform(0.8, 1.2), wide * rng.uniform(0.8, 1.2)
+            spots = ((d - left * 0.5, d + left * 0.5, -0.05), (d - left * 0.2, d + left * 0.2, proud * 0.6), (d, d, proud + 0.04), (d + right * 0.2, d - right * 0.2, proud * 0.6), (d + right * 0.5, d - right * 0.5, -0.05), (d, d, -0.25))
+            tone = 1.0 if share == 1.0 else 0.72
+            rings.append(([(x, level(d, d) + up + abs(x - z) * drop / 2, z) for x, z, up in spots], [tone * t for t in (0.8, 0.9, 0.85, 0.9, 0.8, 0.4)]))
+    swept(part, rings, 0.3, tint=STRAW[1])
+
+
 def timber(name, seed):
     part = Home(name, seed)
     rng, rings = part.rng, 4
@@ -678,7 +761,84 @@ def wood_stack():
     return part
 
 
+def flat_stones():
+    part = Home("flat-stones", 6)
+    rng, z = part.rng, -0.02
+    while z < 1.55:
+        deep, x = rng.uniform(0.42, 0.6), -1.0 + rng.uniform(0.0, 0.12)
+        end = 1.0 - rng.uniform(0.0, 0.12)
+        while x < end - 0.12:
+            wide = rng.uniform(0.38, 0.7)
+            wide = end - x if end - x - wide < 0.25 else wide
+            corners = [(x + 0.02, z + 0.02), (x + wide - 0.02, z + 0.02), (x + wide - 0.02, z + deep - 0.02), (x + 0.02, z + deep - 0.02)]
+            corners = [(a + rng.uniform(-0.03, 0.03), b + rng.uniform(-0.03, 0.03)) for a, b in corners]
+            middle = (sum(a for a, _ in corners) / 4, sum(b for _, b in corners) / 4)
+            top, drift = rng.uniform(0.03, 0.055), rng.uniform(0, 4)
+            face = [(middle[0] + (a - middle[0]) * 0.9, top + rng.uniform(-0.006, 0.006), middle[1] + (b - middle[1]) * 0.9) for a, b in corners]
+            points = [(a, -0.3, b) for a, b in corners] + [(a, top - 0.025, b) for a, b in corners] + face
+            faces = [(8, 9, 10, 11)] + [(row + i, row + (i + 1) % 4, row + 4 + (i + 1) % 4, row + 4 + i) for row in (0, 4) for i in range(4)] + [(0, 3, 2, 1)]
+            tone = rng.uniform(0.78, 1.0)
+            part.solid(points, faces, "body", MIDDLE, [tone * t for t in (0.5,) * 4 + (0.7,) * 4 + (1.0,) * 4], [(p[0] + drift, p[2] + p[1] + drift) for p in points], rng.choice(STONES))
+            x += wide
+        z += deep
+    return part
+
+
+def water_trough():
+    part = Home("water-trough", 3)
+    for hand in (-1, 1):
+        part.bar((-0.8, 0.16, hand * 0.27 - 0.04), (0.8, 0.62, hand * 0.27 + 0.04), "body", "x", CORE, chamfer=0.012, rough=0.008)
+        part.bar((hand * 0.74 - 0.045, 0.14, -0.25), (hand * 0.74 + 0.045, 0.65, 0.25), "body", "z", CORE, chamfer=0.012, rough=0.008)
+        for z in (-0.24, 0.24):
+            crooked(part, (hand * 0.6, -0.4, z), (hand * 0.6, 0.2, z), 0.12, 0.1, "body", MIDDLE, 0.01)
+        for z in (-0.315, 0.315):
+            part.bar((hand * 0.5 - 0.03, 0.13, min(z, z * 1.05)), (hand * 0.5 + 0.03, 0.63, max(z, z * 1.05)), "body", "y", FINE, tone=0.6)
+        for y in (0.3, 0.48):
+            part.bar((hand * 0.785 - 0.012, y - 0.02, -0.27), (hand * 0.785 + 0.012, y + 0.02, 0.27), "body", "z", FINE, tone=0.6)
+    part.bar((-0.72, 0.12, -0.25), (0.72, 0.2, 0.25), "body", "x", MIDDLE, tone=0.6)
+    part.solid([(-0.7, 0.53, -0.23), (0.7, 0.53, -0.23), (0.7, 0.53, 0.23), (-0.7, 0.53, 0.23), (0.0, 0.3, 0.0)], [(0, 1, 2, 3), (0, 4, 1), (1, 4, 2), (2, 4, 3), (3, 4, 0)], "trim", CORE)
+    return part
+
+
+def hay_heap():
+    part = Home("hay-heap", 7)
+    rng, around, rings = part.rng, 13, []
+    for reach, y, tone in ((1.0, -0.3, 0.5), (1.04, 0.04, 0.62), (0.88, 0.32, 0.85), (0.6, 0.56, 0.95), (0.24, 0.68, 1.0)):
+        ring = []
+        for k in range(around):
+            turn = 2 * math.pi * k / around
+            swell = rng.uniform(0.84, 1.14)
+            ring.append((math.cos(turn) * reach * swell, y + rng.uniform(-0.04, 0.04), math.sin(turn) * reach * 0.6 * swell))
+        rings.append((ring, [tone * rng.uniform(0.85, 1.0) for _ in range(around)]))
+    swept(part, rings, 0.4, CORE, STRAW[0])
+    for turn in range(120):
+        way, up = rng.uniform(0, 6.283), rng.uniform(0.0, 0.64)
+        reach = 1.02 - 1.35 * up ** 1.6
+        spot = Vector((math.cos(way) * reach, up, math.sin(way) * reach * 0.6))
+        out = Vector((math.cos(way), 0.55, math.sin(way) * 1.3)).normalized()
+        lean = Vector((rng.uniform(-1, 1), rng.uniform(-0.9, 0.3), rng.uniform(-1, 1))).normalized() * rng.uniform(0.2, 0.42)
+        side = lean.cross(out).normalized() * rng.uniform(0.03, 0.07)
+        points = [spot - side - out * 0.05, spot + side - out * 0.05, spot + lean + out * 0.06, spot + lean * 0.4 + out * 0.09]
+        part.solid(points, [(0, 1, 3), (1, 2, 3), (2, 0, 3), (0, 2, 1)], "body", FINE if turn % 3 else MIDDLE, [0.7, 0.7, 1.0, 1.0], None, rng.choice(STRAW))
+    return part
+
+
+def hitching_rail():
+    part = Home("hitching-rail", 5)
+    for hand in (-1, 1):
+        crooked(part, (hand * 0.98, -0.7, -0.07), (hand * 0.98, 1.3, -0.07), 0.15, 0.14, "body", CORE, 0.02)
+    crooked(part, (-1.25, 1.12, 0.03), (1.25, 1.14, 0.03), 0.12, 0.11, "body", CORE, 0.03)
+    for x in (-0.6, 0.05, 0.55):
+        part.bar((x - 0.03, 1.02, 0.0), (x + 0.03, 1.22, 0.17), "body", "y", FINE, (0.62, 0.55, 0.42), rough=0.008)
+    return part
+
+
 PARTS = {
+    "thatch-corner-wide": lambda: thatch_corner("thatch-corner-wide", WIDE),
+    "flat-stones": flat_stones,
+    "water-trough": water_trough,
+    "hay-heap": hay_heap,
+    "hitching-rail": hitching_rail,
     "thatch-run-narrow-a": lambda: thatch_run("thatch-run-narrow-a", NARROW, 1),
     "thatch-run-narrow-b": lambda: thatch_run("thatch-run-narrow-b", NARROW, 2),
     "thatch-gable-narrow": lambda: thatch_end("thatch-gable-narrow", NARROW),

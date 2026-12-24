@@ -55,6 +55,7 @@ func run() -> void:
 				row["room"], row["dir"], row["space"], row["rise"], row["base_over_floor"], row["land_over_base"]])
 	towns_alone(loaded["catalogue"], loaded["overlay"])
 	kit_homes(loaded["catalogue"], loaded["overlay"], census["rows"])
+	in_room_homes(loaded["catalogue"], loaded["overlay"])
 	print("building_fronts_smoke: %s" % JSON.stringify(counts, "", true))
 	end_test(1 if failed else 0)
 
@@ -115,7 +116,50 @@ func kit_homes(catalogue: MapCatalogue, overlay: MapOverlay, rows: Array) -> voi
 	made.free()
 	plans.erase(str(SMALL_ROOM_HOME))
 
+func in_room_homes(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
+	for id: String in HouseKitCrown.portal_ids():
+		var plan := HouseKitCrown.portal_plan(id)
+		var room := TypedRead.text(plan, "stands_in")
+		if room.is_empty():
+			continue
+		var made := LocalSpaceRoot.new()
+		root.add_child(made)
+		made.configure(catalogue, overlay, StringName(id), buildings, Vector3i.ZERO, MapLayout.WORLD)
+		made.follow("")
+		check(made.icon != null and made.icon.has_meta(HouseKitCrown.DOOR_FOOT_META), "%s stands by its plan" % id)
+		if made.icon == null or not made.icon.has_meta(HouseKitCrown.DOOR_FOOT_META):
+			made.free()
+			continue
+		var into_room := RectIndex.room_transform(catalogue.layout, room, MapLayout.WORLD, Vector3i.ZERO).affine_inverse() * made.transform * made.icon.transform
+		var kept := KeptClear.of(catalogue, room, false, [], {})
+		var body: Array[Rect2] = []
+		for box: Array in TypedRead.arr(plan, "body"):
+			body.append(Rect2(float(box[0]), float(box[1]), float(box[2]) - float(box[0]), float(box[3]) - float(box[1])))
+		for wing: Rect2 in body:
+			check(kept.any(func(rect: Rect2) -> bool: return rect.encloses(wing)), "%s: its wing %s is kept clear" % [id, wing])
+		for door: Dictionary in OuterHouses.doors_of(plan):
+			var way := TypedRead.text(door, "way")
+			var row := TypedRead.dict(WayRecords.sides(catalogue), way)
+			check(WayObject.model_space(row) == id, "%s: %s is its own door" % [id, way])
+			for face: String in TypedRead.dict(row, "faces"):
+				var side := TypedRead.dict(TypedRead.dict(row, "faces"), face)
+				check(WayObject.seats_face(row, face) == (side.get("room") != room), "%s: %s: another door is drawn only inside, face %s" % [id, way, face])
+			var leaves := made.icon.pieces.filter(func(piece: MeshInstance3D) -> bool: return piece.get_meta(HouseDoor.LEAF, "") == door["leaf"])
+			check(not leaves.is_empty() and leaves.all(func(leaf: MeshInstance3D) -> bool: return leaf.is_in_group(HouseDoor.group_of(room, str(door["dir"])))),
+				"%s: %d leaves hang at %s" % [id, leaves.size(), way])
+			var foot := into_room * vector_of(TypedRead.arr(door, "foot"))
+			var front := OuterHouses.door_front(room, str(door["dir"]))
+			check(absf(Vector2(front.x - foot.x, front.z - foot.z).length() - 1.4) <= 0.05, "%s: a body stands before the door of %s: %s, the door %s" % [id, way, front, foot])
+			check(body.all(func(wing: Rect2) -> bool: return not wing.grow(0.5).has_point(Vector2(front.x, front.z))), "%s: the spot before %s is free of the house" % [id, way])
+		made.free()
+
+static func vector_of(values: Array) -> Vector3:
+	return Vector3(float(values[0]), float(values[1]), float(values[2]))
+
 func home_stands(row: Dictionary, label: String) -> void:
+	var inset: float = TypedRead.num(OuterHouses.plan_of(label), "inset")
 	print("  kit home %s: off %s aside %s turned %s" % [label, row.get("off", "-"), row.get("aside", "-"), row.get("facing_error", "-")])
-	check(absf(float(row.get("off", INF))) <= 0.1 and absf(float(row.get("aside", INF))) <= float(row.get("half", 0.0)) and float(row.get("facing_error", INF)) <= 1.0,
-		"%s: its door stands on the side line and faces its room" % label)
+	check(absf(float(row.get("off", INF)) + inset) <= 0.1 and absf(float(row.get("aside", INF))) <= float(row.get("half", 0.0)) and float(row.get("facing_error", INF)) <= 1.0,
+		"%s: its door stands on the side line, or its plan's %s inside it, and faces its room" % [label, inset])

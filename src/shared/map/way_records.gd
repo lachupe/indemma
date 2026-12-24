@@ -84,6 +84,10 @@ static func side_concealed(catalogue: MapCatalogue, id: String, direction: Strin
 static func conceals(face: Dictionary) -> bool:
 	return TypedRead.flag(face, "secret") and TypedRead.flag(face, "covered")
 
+static func drawer_of(row: Dictionary) -> String:
+	var house := OuterHouses.house_at(TypedRead.text(row, "key"))
+	return TypedRead.text(row, "drawer") if house.is_empty() else "model:" + house
+
 static func shuts(row: Dictionary) -> bool:
 	return "closed" in TypedRead.arr(row, "states")
 

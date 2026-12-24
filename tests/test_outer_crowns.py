@@ -143,6 +143,32 @@ class OuterCrownsTest(unittest.TestCase):
                 self.assertEqual(held["way_opening"], [face["window"]["width"], face["window"]["height"]], space)
             leaf, = [p for p in held["placements"] if p["part"] == "door_leaf"]
             self.assertTrue(all(part <= whole for part, whole in zip(leaf["size"][:2], held["way_opening"], strict=True)), space)
+        for space in outer.JOINED:
+            held = spaces[space]
+            self.assertEqual(held["doors"][0]["way"], held["way"])
+            for door in held["doors"]:
+                row = rows[door["way"]]
+                self.assertEqual(door["leaf_kind"], row["leaf"]["kind"])
+                self.assertIn("closed", row["states"])
+                self.assertIn((held["stands_in"], door["dir"]), {(face["room"], face["dir"]) for face in row["faces"].values()})
+                for face in row["faces"].values():
+                    self.assertEqual(door["way_opening"], [face["window"]["width"], face["window"]["height"]], space)
+
+    def test_a_joined_house_stands_whole_in_its_room_with_free_doors(self):
+        with open(OUTER_PATH, encoding="utf-8") as handle:
+            spaces = json.load(handle)["spaces"]
+        for space, kind in outer.JOINED.items():
+            held = spaces[space]
+            wings = tuple(homes.Wing(homes.Look(**{key: tuple(value) if isinstance(value, list) else value for key, value in look.items()}), wing.side, wing.joined, wing.middle)
+                          for look, wing in zip(held["look"]["wings"], homes.wings_of(kind, space, tuple(door["door_side"] for door in held["doors"])), strict=True))
+            self.assertEqual(json.loads(json.dumps(homes.laid_wings(kind, wings, space)["placements"])), held["placements"])
+            for box in held["body"]:
+                self.assertLessEqual(max(map(abs, box)), 8.0)
+            for door in held["doors"]:
+                x, z = door["front"]
+                for west, north, east, south in held["body"]:
+                    self.assertFalse(west - 0.5 < x < east + 0.5 and north - 0.5 < z < south + 0.5, (space, door["way"]))
+                self.assertTrue(any(west <= x <= east and north <= z <= south for west, north, east, south in held["kept"]))
 
 
 if __name__ == "__main__":

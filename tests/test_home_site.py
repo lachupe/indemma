@@ -73,6 +73,23 @@ class HomeSiteTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "road"):
             home_site.chosen(site, "cottage", "", self.world(site, route=lambda along, out: abs(out + 4.0) - 1.0))
 
+    def test_a_joined_house_leans_on_what_closes_its_back_and_asks_both_wings(self):
+        for side, other in (("south", "east"), ("north", "east"), ("west", "south")):
+            site = site_at(side)
+            wings = homes.wings_of("way station", site.space, (side, other))
+            main, second = home_site.wing_sites(site, wings, 5.85)
+            (x, z), (over, down) = (homes.foot_of(wing) for wing in wings)
+            self.assertAlmostEqual(second.door[0] - main.door[0], over - x)
+            self.assertAlmostEqual(second.door[1] - main.door[1], z - down)
+            self.assertAlmostEqual(site.local(*main.door)[1], 5.85)
+            self.assertEqual([wing.look.kind for wing in home_site.joined(site, "way station", (side, other), "", FLAT)], ["station", "stable"])
+            for stand, wing in ((main, wings[0]), (second, wings[1])):
+                behind = replace(FLAT, pieces=[("rock", *stand.spot(0.0, -wing.look.depth - 0.4), 0.9)])
+                home_site.joined(site, "way station", (side, other), "", behind)
+                within = replace(FLAT, pieces=[("rock", *stand.spot(0.0, -1.0), 0.5)])
+                with self.assertRaisesRegex(ValueError, f"{stand.side} wing: rock"):
+                    home_site.joined(site, "way station", (side, other), "", within)
+
     def test_windows_ask_the_shared_rule_for_open_air(self):
         for side in home_site.OUTWARD:
             site = site_at(side)

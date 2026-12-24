@@ -85,7 +85,7 @@ def open_sides(site: Site, look: homes.Look, world: World) -> tuple[str, ...]:
     return tuple(sorted(found))
 
 
-def problem(site: Site, look: homes.Look, world: World) -> str:
+def problem(site: Site, look: homes.Look, world: World, joined: str = "") -> str:
     wide, deep = body_of(look)
     low, high = -look.shift - wide / 2, -look.shift + wide / 2
     over = (EAVE, VERGE) if look.front == "long" else (VERGE, EAVE)
@@ -104,6 +104,8 @@ def problem(site: Site, look: homes.Look, world: World) -> str:
         along, out = site.local(x, y)
         reach = half * LEAN if mesh in SOFT else half
         eave, verge = (0.0, 0.0) if mesh in SOFT else over
+        if joined and (out < -deep or (along < low if joined == "xn" else along > high)):
+            reach, eave, verge = half * LEAN, 0.0, 0.0
         if mesh not in SMALL and low - verge - reach < along < high + verge + reach and -deep - eave - reach < out < eave + reach:
             return f"{mesh} stands in it"
     mine = site.row(look)
@@ -125,6 +127,22 @@ def porch_problem(site: Site, world: World) -> str:
         if mesh not in SMALL and abs(along) < half + wide and -wide < out < reach + wide:
             return f"{mesh} stands in the porch"
     return ""
+
+
+def wing_sites(site: Site, wings: tuple[homes.Wing, homes.Wing], inset: float) -> list[Site]:
+    main = site.spot(0.0, inset)
+    (x, z), (over, down) = (homes.foot_of(wing) for wing in wings)
+    return [replace(site, door=main), Site(site.space, (main[0] + over - x, main[1] - (down - z)), wings[1].side, site.land)]
+
+
+def joined(site: Site, kind: str, sides: tuple[str, str], text: str, world: World) -> tuple[homes.Wing, homes.Wing]:
+    inset = homes.table()["joined"][kind]["inset"]
+    wings = homes.wings_of(kind, site.space, sides, text)
+    stand = wing_sites(site, wings, inset)
+    why = [f"{wing.side} wing: {found}" for at, wing in zip(stand, wings, strict=True) if (found := problem(at, wing.look, world, wing.joined))]
+    if why:
+        raise ValueError(f"{site.space}: the {kind} does not fit its site: {', '.join(why)}")
+    return homes.wings_of(kind, site.space, sides, text, tuple(open_sides(at, wing.look, world) for at, wing in zip(stand, wings, strict=True)))
 
 
 def looks(kind: str, seed: str, text: str, sides: tuple[str, ...] = ("back", "left", "right")) -> Iterator[homes.Look]:

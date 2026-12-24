@@ -754,19 +754,21 @@ static func crown_problem(made: LocalSpaceRoot, catalogue: MapCatalogue, id: Str
 		return "the crown has no walls or no leaf"
 	if made.icon.extent.size.x <= 0.0 or made.icon.extent.size.y <= 0.0 or made.icon.extent.size.z <= 0.0:
 		return "the crown has no visible extent"
-	var leaf_key: String = ""
-	var leaf_size := Vector3.ZERO
+	var hung: int = 0
 	for item: Variant in TypedRead.arr(plan, "placements"):
 		var placement: Dictionary = item as Dictionary
-		if str(placement.get("part", "")) == "door_leaf":
-			leaf_key = str(placement.get("key", ""))
-			leaf_size = vec3_of(placement.get("size"))
-			break
-	for leaf: MeshInstance3D in leaves:
-		if str(leaf.get_meta(HouseDoor.LEAF)) != leaf_key:
-			return "a leaf is not of the crown doorway"
-	if leaf_key.is_empty() or leaves.size() != DoorwayOpenings.leaves(str(plan.get("leaf_kind", "")), leaf_size.x):
-		return "the crown hangs %d leaves for %s" % [leaves.size(), plan.get("leaf_kind", "")]
+		if str(placement.get("part", "")) != "door_leaf":
+			continue
+		var key: String = str(placement.get("key", ""))
+		var here: Array[MeshInstance3D] = leaves.filter(func(leaf: MeshInstance3D) -> bool: return str(leaf.get_meta(HouseDoor.LEAF)) == key)
+		if here.is_empty() or here.size() != DoorwayOpenings.leaves(str(plan.get("leaf_kind", "")), vec3_of(placement.get("size")).x):
+			return "the crown hangs %d leaves for %s at %s" % [here.size(), plan.get("leaf_kind", ""), key]
+		hung += here.size()
+		for door: Dictionary in OuterHouses.doors_of(plan):
+			if door["leaf"] == key and here.any(func(leaf: MeshInstance3D) -> bool: return TypedRead.dict_of(leaf.get_meta(HouseDoor.WAY, {})).get("direction") != door["dir"]):
+				return "the leaf %s does not hang at the %s way" % [key, door["dir"]]
+	if hung == 0 or hung != leaves.size():
+		return "a leaf is not of a crown doorway"
 	return ""
 
 func drawn_checks() -> void:

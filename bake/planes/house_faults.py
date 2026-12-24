@@ -132,7 +132,7 @@ def faults(buildings, plates, cores, box, spaces=None, pads=(), built=()):
         if not drawn(row) or plate is None or "c" not in plate:
             continue
         boxes[name] = box_cells(row, letter, plate)
-        core = cores.get(room)
+        core = None if row.get("plan") else cores.get(room)
         reach = core_reach(row, letter, plate, core, box) if core else 0.0
         if reach > 0.0:
             found["core"].append((name, "%s box %.1f x %.1f%s reaches %.1f into the room's core" % (

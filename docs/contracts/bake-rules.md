@@ -284,6 +284,13 @@ reads ways or secrets, so no window tells of a hidden one.
 *Held by* `tests/test_open_air.py`; `tools/windows_census.py` measures the baked windows.
 *From* FIX.1638.
 
+**5.17 A kit house that stands in its room lays no land.** A plan of `data/house_kit/outer_crowns.json` with `stands_in` names the room it is
+entered from and its place in that room, in units from the room's middle. `building_fronts.in_room_plans()` hands that place on as the front's
+row: no pad, no cut and no slide beyond the side line. The plan's generator holds the site (ground, roads, stones), so the row's box may cover the room's walked core;
+arrivals stand before the plan's doors. Every other house still stands beyond its side line (ADR 0163).
+*Held by* `tests/test_building_fronts.py`, `tests/test_outer_crowns.py`.
+*From* MAPEDIT.229.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,

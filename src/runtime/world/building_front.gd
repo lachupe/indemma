@@ -116,6 +116,7 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 		var outside := RectIndex.room_transform(layout, room, MapLayout.WORLD, origin)
 		var foot: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
 		var side: String = root.icon.get_meta(HouseKitCrown.DOOR_SIDE_META)
+		foot -= RectIndex.side_normal(Grid.SIDES.find(side)) * TypedRead.num(OuterHouses.plan_of(str(root.space)), "inset")
 		placed = HouseDoor.on_threshold(outside, face, foot, side).translated(Vector3.UP * rise_of(front))
 	elif front.is_empty():
 		return false
@@ -184,7 +185,15 @@ static func stand_built(root: LocalSpaceRoot, shown: Dictionary, front: Dictiona
 	return false
 
 static func hang_leaves(root: LocalSpaceRoot, model: PortalIcon) -> int:
-	return HouseDoor.adopt(root.catalogue, model, TypedRead.text(root.entry, "room"), TypedRead.text(root.entry, "dir"), model.drop_piece)
+	var room := TypedRead.text(root.entry, "room")
+	var doors := OuterHouses.doors_of(OuterHouses.plan_of(str(root.space)))
+	if doors.is_empty() or not model.has_meta(HouseKitCrown.DOOR_FOOT_META):
+		return HouseDoor.adopt(root.catalogue, model, room, TypedRead.text(root.entry, "dir"), model.drop_piece)
+	var hung: int = 0
+	for door: Dictionary in doors:
+		var leaves: Array[MeshInstance3D] = HouseDoor.shared_leaves(model).filter(func(leaf: MeshInstance3D) -> bool: return leaf.get_meta(HouseDoor.LEAF) == door["leaf"])
+		hung += HouseDoor.adopt_leaves(root.catalogue, model, room, TypedRead.text(door, "dir"), model.drop_piece, leaves)
+	return hung
 
 ## Whether the way in `root` draws is a gate of the land's own course (the bake's piece BakedEdges.PIECE_COURSE, FIX.569: a place drawn as a
 ## gate only by the field gate it is entered through): no gate model stands there, the side's fence or hedge hangs the gate (SidePieces), the

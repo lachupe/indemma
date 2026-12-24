@@ -27,6 +27,9 @@ CROWN_PARTS = frozenset((
 EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway", "anchor"))
 PLINTH_TOP = 0.25
 PLINTH_DEPTH = 5.60
+JOINED = {"space:way-station-of-tower-hills": "way station"}
+KEPT = 0.3
+BEFORE = 1.4
 HOMES = ("space:house-11404", "space:house-1152", "space:house-2389", "space:an-old-farmhouse")
 
 q = P.q
@@ -172,11 +175,22 @@ def _entry_of(space: str, members: list[str], rows: dict) -> tuple[str, dict, di
                for face in row["faces"].values() if face["room"] in members and face.get("exit")]
     if len(entries) != 1:
         raise ValueError(f"{space}: expected one exterior way")
-    key, face = entries[0]
+    return _fitted(space, *entries[0], rows, ("plank",))
+
+
+def _second_of(space: str, members: list[str], main: dict, rows: dict) -> tuple[str, dict, dict, list[float]]:
+    entries = [(key, face) for key, row in rows.items() for face in row["faces"].values()
+               if face["room"] in members and face.get("exit") and face["far"] == main["far"] and face is not main]
+    if len(entries) != 1:
+        raise ValueError(f"{space}: expected one second way to the room {main['far']}")
+    return _fitted(space, *entries[0], rows, ("plank", "timber_gate"))
+
+
+def _fitted(space: str, key: str, face: dict, rows: dict, kinds: tuple[str, ...]) -> tuple[str, dict, dict, list[float]]:
     window = face["window"]
     row = rows[key]
     size = [window["width"], window["height"]]
-    if "closed" not in row["states"] or row["leaf"]["kind"] != "plank" or row["leaf"]["size"] != size:
+    if "closed" not in row["states"] or row["leaf"]["kind"] not in kinds or row["leaf"]["size"] != size:
         raise ValueError(f"{space}: {key} needs a fitted operable plank door")
     for end in row["faces"].values():
         if [end["window"]["width"], end["window"]["height"]] != size:
@@ -225,6 +239,32 @@ def site_of(space: str, record: dict, members: list[str], rows: dict) -> home_si
     return home_site.Site(space, door, face["dir"], record["land"])
 
 
+def joined_plan(kind: str, wings: tuple[homes.Wing, homes.Wing], old: bool, space: str, members: list[str], rows: dict) -> dict:
+    key, face, row, size = _entry_of(space, members, rows)
+    second = _second_of(space, members, face, rows)
+    doc, inset = homes.laid_wings(kind, wings, space), homes.table()["joined"][kind]["inset"]
+    outside = next(held for held in row["faces"].values() if held["room"] == face["far"])
+    (east, north), (x, y) = home_site.OUTWARD[face["dir"]], outside["window"]["at"]
+    foot = doc["door_foot"]
+    shift = (x + east * inset - foot[0], -(y + north * inset) - foot[2])
+    placed = lambda box: [round(v, 3) for v in (box[0] + shift[0], box[1] + shift[1], box[2] + shift[0], box[3] + shift[1])]
+    grown = lambda box, by: [box[0] - by, box[1] - by, box[2] + by, box[3] + by]
+    kept = [grown(box, KEPT) for box in doc["body"]]
+    for (way, held, held_row, opening), door in zip(((key, face, row, size), second), doc["doors"], strict=True):
+        if held["dir"] != door["side"]:
+            raise ValueError(f"{space}: {way} misses its wing's door")
+        (dx, dz), (at_x, _, at_z) = homes.heading(door["side"]), door["foot"]
+        front = (at_x + dx * BEFORE, at_z + dz * BEFORE)
+        kept.append(grown([min(at_x, front[0]), min(at_z, front[1]), max(at_x, front[0]), max(at_z, front[1])], 0.9))
+        door |= {"way": way, "dir": next(each["dir"] for each in held_row["faces"].values() if each["room"] == held["far"]), "door_side": door.pop("side"),
+                 "way_opening": opening, "leaf_kind": held_row["leaf"]["kind"], "front": [round(front[0] + shift[0], 3), round(front[1] + shift[1], 3)]}
+    kept += [grown([row["origin"][0], row["origin"][2]] * 2, 0.9) for row in doc["placements"] if row["part"] in ("home_trough", "home_hay", "home_rail")]
+    body = [placed(box) for box in doc.pop("body")]
+    if max(abs(v) for box in body for v in box) > home_site.CELL_UNITS / 2:
+        raise ValueError(f"{space}: the {kind} leaves its room")
+    return doc | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"], "stands_in": face["far"], "body": body, "kept": [placed(box) for box in kept]}
+
+
 def home_plans(world, spaces: tuple[str, ...], rows: dict) -> dict[str, dict]:
     import house_census
 
@@ -237,7 +277,9 @@ def home_plans(world, spaces: tuple[str, ...], rows: dict) -> dict[str, dict]:
         names = [name for name, _, _ in texts.values()]
         kind = house_census.kind_of(names, [])
         kind = home_kind(names, kind if kind != "other" else house_census.kind_of([], [text for _, _, text in texts.values()]))
-        if record.get("display") != "portal" or record.get("icon") not in ("house", "hut") or kind not in homes.table()["types"]:
+        joined = JOINED.get(space, "")
+        kind = joined or kind
+        if record.get("display") != "portal" or record.get("icon") not in ("house", "hut") or kind not in homes.table()["joined" if joined else "types"]:
             raise ValueError(f"{space}: not a home of the open land ({record.get('display')}, {record.get('icon')}, {kind})")
         _, face, _, _ = _entry_of(space, members, rows)
         read = {room: (world.rooms[room]["look"].get("materials") or {}) for room in members}
@@ -246,6 +288,11 @@ def home_plans(world, spaces: tuple[str, ...], rows: dict) -> dict[str, dict]:
                                       {room: kit_house.falling_named(texts[room][0], texts[room][2]) for room in members})
         text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
         near = replace(ground, homes={key: row for key, row in ground.homes.items() if key != space})
+        if joined:
+            _, second, _, _ = _second_of(space, members, face, rows)
+            wings = home_site.joined(site_of(space, record, members, rows), kind, (face["dir"], second["dir"]), text, near)
+            found[space] = joined_plan(kind, wings, state != "kept", space, members, rows)
+            continue
         look = home_site.chosen(site_of(space, record, members, rows), kind, text, near)
         found[space] = home_plan(look, space, state != "kept", space, members, rows)
     return found
@@ -259,7 +306,7 @@ def build_outer_crowns() -> dict:
     spaces = {
         "space:house-15120": portal_plan(_khuzur_fixture(), ["15120", "15121"], "space:house-15120", rows),
     }
-    spaces |= home_plans(house_drawers.Baked(str(ROOT)), HOMES, rows)
+    spaces |= home_plans(house_drawers.Baked(str(ROOT)), (*HOMES, *JOINED), rows)
     return {"schema": "house-kit-outer-1", "spaces": spaces}
 
 

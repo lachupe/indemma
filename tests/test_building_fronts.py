@@ -981,6 +981,25 @@ class Outside(unittest.TestCase):
         self.assertNotIn("no_ground", row)
         self.assertIn("core lies", row["moved"])
 
+    def test_a_kit_house_in_its_room_lays_no_land(self):
+        plans = bf.in_room_plans()
+        self.assertTrue(plans)
+        for space, plan in plans.items():
+            row = plan["row"]
+            front = {"key": "100:e|2:x", "room": "100", "side": "e", "dir": "east", "piece": "house", "space": space, "by": "front",
+                     "hand": {"along": 0.0, "width": 12.8, "depth": 11.64}}
+            other = dict(front, key="100:n|2:x", side="n", dir="north", by="hand")
+            bf.mark_in_room([front, other], {space: dict(plan, room="100", dir="east")})
+            self.assertNotIn("in_room", other)
+            land = np.full(SHAPE, 17.0, np.float32)
+            first, second = self.lay_all([front, other], land)
+            self.assertTrue((land == 17.0).all())
+            self.assertEqual({key: first[key] for key in row}, row)
+            self.assertEqual(second["with"], "100:east")
+            self.assertFalse(bf.written(first)["laid"])
+            self.assertFalse(bf.hand_ignored(first, front["hand"]))
+            self.assertTrue(0.0 <= row["back"] < row["back"] + row["depth"] < 16.0)
+
     def test_a_hand_inside_is_refused(self):
         edges = [{"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
                   "portal": {"face": "a", "look": "model", "piece": "house", "by": "front", "hand_front": {"along": 0.0, "inside": True}}}]

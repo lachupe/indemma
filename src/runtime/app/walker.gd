@@ -650,6 +650,9 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 	var anchor: Dictionary = ports.map.window().places(id).get("spot:player", {})
 	if came_from.is_empty() or TypedRead.flag(anchor, "by_hand"):
 		return ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "player")
+	var before_door: Vector3 = OuterHouses.door_front(id, came_from)
+	if before_door.is_finite():
+		return ports.map.window().in_room(id, before_door)
 	var from_side: int = Grid.SIDES.find(came_from)
 	if from_side >= 0 and ports.map.catalogue() != null:
 		var inner: Dictionary = SpaceRead.inner_footprint(ports.map.catalogue().layout, id, from_side)

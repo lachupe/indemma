@@ -906,6 +906,17 @@ class SpaceKinds(unittest.TestCase):
                             "space:b": {"evidence": "the L house in the north-west corner", "portals": {}}}}
         self.assertEqual(pbh.unfielded_placements(layer), [("spaces", "space:a", "north-west")])
 
+    def test_a_house_told_to_stand_in_the_room_needs_a_plan_that_stands_there(self):
+        line = {"icon": "house", "front": "mume:1 north", "portals": {"mume:1 north": {"stands": "room"}}}
+        self.assertEqual(pbh.houses_in_room({"space:a": line}, {}), ["space:a"])
+        self.assertEqual(pbh.houses_in_room({"space:a": line}, {"space:a": {}}), [])
+        self.assertEqual(pbh.houses_in_room({"space:a": dict(line, icon="tower")}, {}), [])
+        self.assertEqual(pbh.houses_in_room({"space:a": dict(line, front="mume:1 west")}, {}), [])
+
+    def test_no_shipped_line_asks_for_a_house_in_a_room_that_nothing_draws(self):
+        with open(pbh.LAYER) as handle:
+            self.assertEqual(pbh.houses_in_room(json.load(handle)["spaces"]), [])
+
     def test_kinds_file_is_what_the_game_reads(self):
         with open(pbh.SPACE_KINDS) as handle:
             kinds = json.load(handle)

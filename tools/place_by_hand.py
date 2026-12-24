@@ -747,6 +747,14 @@ def front_models(spec):
                   and isinstance(entry["portals"].get(entry["front"]), dict) and "model" in entry["portals"][entry["front"]])
 
 
+def houses_in_room(spaces, plans=None):
+    from bake.planes import building_fronts
+    plans = building_fronts.in_room_plans() if plans is None else plans
+    return sorted(id for id, entry in spaces.items()
+                  if entry.get("icon") in building_fronts.HOUSES and id not in plans and isinstance(entry.get("front"), str)
+                  and ((entry.get("portals") or {}).get(entry["front"]) or {}).get("stands") == "room")
+
+
 def backup_path():
     return LAYER + ".apply-backup"
 
@@ -804,6 +812,10 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False, answer=None):
     wrong = front_models(spec)
     if wrong:
         sys.exit("a `model` on a space's FRONT portal is not read by the layout: state it as the space's own `model` (%s)" % ", ".join(wrong))
+    wrong = houses_in_room(spec.get("spaces", {}))
+    if wrong:
+        sys.exit("a house at its front way stands beyond the side line; `stands`: \"room\" there draws nothing in the room. "
+                 "Make its plan in data/house_kit/outer_crowns.json (tools/house_lab/outer_crowns.py JOINED) first: %s" % ", ".join(wrong))
     who = spec.get("who", "")
     layer = load_layer()
     before = copy.deepcopy(layer)

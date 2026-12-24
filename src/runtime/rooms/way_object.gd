@@ -81,7 +81,7 @@ func door_keys() -> PackedStringArray:
 const KIT_DOORS: String = "kit:"
 
 static func model_space(row_in: Dictionary) -> String:
-	var drawer: String = str(row_in.get("drawer", ""))
+	var drawer: String = WayRecords.drawer_of(row_in)
 	if drawer.begins_with("model:gem:"):
 		return drawer.trim_prefix("model:gem:")
 	if drawer.begins_with("model:"):
@@ -99,7 +99,7 @@ static func seats_face(row_in: Dictionary, f: String) -> bool:
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
 	if not faces.has(f) or bool((faces[f] as Dictionary).get("falls", false)):
 		return false
-	if str(row_in.get("drawer", "")) == DRAWER:
+	if WayRecords.drawer_of(row_in) == DRAWER:
 		return true
 	var space: String = model_space(row_in)
 	if space.is_empty():
@@ -144,7 +144,7 @@ static func behind_model(row_in: Dictionary, f: String) -> bool:
 	return not stood.is_empty() and stood != f and frames_of(row_in).size() == 1
 
 static func on_model(row_in: Dictionary, f: String) -> bool:
-	if TypedRead.text(row_in, "drawer") != DRAWER or not hangs_leaf(row_in, f):
+	if WayRecords.drawer_of(row_in) != DRAWER or not hangs_leaf(row_in, f):
 		return false
 	var faces := TypedRead.dict(row_in, "faces")
 	var frame := TypedRead.text(TypedRead.dict(faces, f), "frame")
@@ -171,7 +171,7 @@ static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 	return way
 
 static func portal_gate(source: Dictionary, f: String) -> Dictionary:
-	if source.get("kind") != "portal" or source.get("drawer") != DRAWER or not WayRecords.shuts(source) or TypedRead.dict(source, "leaf").get("kind") != "none":
+	if source.get("kind") != "portal" or WayRecords.drawer_of(source) != DRAWER or not WayRecords.shuts(source) or TypedRead.dict(source, "leaf").get("kind") != "none":
 		return source
 	var model := HouseKitCrown.gate_model(TypedRead.text(source, "key"))
 	var frame := TypedRead.text(model, "lift_frame")
@@ -183,7 +183,7 @@ static func portal_gate(source: Dictionary, f: String) -> Dictionary:
 
 static func refusal(row_in: Dictionary, f: String = "") -> String:
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
-	var own: bool = str(row_in.get("drawer", "")) == DRAWER
+	var own: bool = WayRecords.drawer_of(row_in) == DRAWER
 	for key: String in faces:
 		if not own and not f.is_empty() and key != f:
 			continue
@@ -384,7 +384,7 @@ static func hangs_leaf(row_in: Dictionary, f: String) -> bool:
 static func seats(row_in: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
-	if str(row_in.get("drawer", "")) != DRAWER:
+	if WayRecords.drawer_of(row_in) != DRAWER:
 		var seated: Array[String] = []
 		for f: String in faces:
 			var frame := TypedRead.text(TypedRead.dict(faces, f), "frame")

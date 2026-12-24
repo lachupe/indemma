@@ -129,6 +129,7 @@ GATE_TALL = 8.0
 GATE_LOOK = {"elven": "city_gate_elven", "dunedain": "city_gate_dunedain", "mannish": "city_gate_mannish", "": "city_gate_mannish"}
 LETTER = vocab.letters(4)
 NORMAL = {"n": (0, 1), "s": (0, -1), "e": (1, 0), "w": (-1, 0)}
+IN_ITS_ROOM = "it stands in its room, on the room's own floor, by its plan"
 HAND_KEYS = ("along", "width", "depth", "over_line", "drop")
 OLD_KEYS = ("inside",)
 CLIFF_SET = ("cliff",)
@@ -226,6 +227,34 @@ def hand_model_of(portal):
     if not model or portal.get("piece") in (CITY, COURSE) or model == overlay_check.MODEL_BUILT:
         return ""
     return model
+
+
+def in_room_plans(path=None):
+    import os
+
+    from bake.shared.common import PROJECT
+    from bake.shared.grid import CELL_UNITS
+
+    with open(path or os.path.join(PROJECT, "data", "house_kit", "outer_crowns.json"), encoding="utf-8") as handle:
+        spaces = json.load(handle)["spaces"]
+    out = {}
+    for space, plan in spaces.items():
+        if not plan.get("stands_in"):
+            continue
+        side = plan["doors"][0]["dir"]
+        (west, north, east, south), (east_out, north_out) = plan["body"][0], NORMAL[LETTER[side]]
+        reach = max(east * east_out, west * east_out, -north * north_out, -south * north_out)
+        out[space] = {"room": plan["stands_in"], "dir": side, "row": {
+            "along": round((west + east) / 2 if north_out else -(north + south) / 2, 2), "width": round(east - west if north_out else south - north, 2),
+            "depth": round(south - north if north_out else east - west, 2), "back": round(CELL_UNITS / 2 - reach, 2), "inside": True, "plan": True, "unlaid": IN_ITS_ROOM}}
+    return out
+
+
+def mark_in_room(fronts, plans):
+    for m in fronts:
+        plan = plans.get(m.get("space"))
+        if plan and (plan["room"], plan["dir"]) == (str(m["room"]), m["dir"]):
+            m["in_room"] = plan["row"]
 
 
 def house_of(space, model_file="", main_model=""):
@@ -948,6 +977,10 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             rows.append(dict(m, along=0.0, width=w, depth=d, unlaid="dropped by hand: %s" % said_drop, dropped=str(said_drop),
                              no_ground="dropped by hand: %s" % said_drop))
             continue
+        if m.get("in_room"):
+            drawn_at[space] = "%s:%s" % (m["room"], names[m["side"]])
+            rows.append({k: v for k, v in m.items() if k != "in_room"} | m["in_room"])
+            continue
         plate = plates.get(m["room"])
         if plate is None or "c" not in plate or "f" not in plate:
             w, d = size_of(m)
@@ -1104,7 +1137,7 @@ def hand_ignored(row, hand):
     may only shrink it), or a place along the side off the hand's by more than the row says it slid (`slid`, slides_of()). The census counts
     these: 0 (MAPEDIT.623: 23 fronts with a hand's size or place, every one drawn at its kind's size). A door of one house (`with`) keeps
     nothing of its own. Pure."""
-    if not hand or row.get("with"):
+    if not hand or row.get("with") or row.get("plan"):
         return False
     if row.get("inside") and "width" in hand and "depth" in hand:
         if float(row.get("width", 0.0)) > float(hand["width"]) + 0.02 or float(row.get("depth", 0.0)) > float(hand["depth"]) + 0.02:
@@ -1182,6 +1215,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
         if m["room"] in plates and "c" in plates[m["room"]]:
             m["lean"] = lean_of(m, plates[m["room"]], rooms_at, exits)
     mark_on_water(fronts)
+    mark_in_room(fronts, in_room_plans())
     mouth_keys = {(m["room"], m["side"]) for m in mouths}
     fronts += entrance_fronts.extra_fronts(edges, {(f["room"], f["side"]) for f in fronts} | mouth_keys
                                            | {(str(r.get("room")), str(r.get("side"))) for r in mouths_rows},

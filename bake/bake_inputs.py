@@ -82,6 +82,7 @@ INPUTS = {
     "data/props/hobbit_holes.json": "planes",
     "data/model_doors.json": "planes",
     "data/house_kit/house_types.json": "planes",
+    "data/house_kit/outer_crowns.json": "read",
     "data/house_kit/plain_houses.json": "planes",
     "data/house_kit/plot_houses.json": "planes",
     "data/house_kit/street_widths.json": "planes",

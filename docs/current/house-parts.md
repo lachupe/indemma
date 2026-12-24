@@ -371,6 +371,11 @@ the door on the side of the way, windows on the front and on the sides that `bak
 - `tools/house_lab/home_site.py` chooses the size: the picked look first, then the type's other lengths and shifts. It refuses a look where the land falls more than 1.2 m under the 1.4 m foot
   or stands over the floor, or where the roof meets a road, a fence, a wall, a tree or a neighbour's house; the route to the door itself is allowed. A porch that would stand in a road or fence is left off.
   Where no look fits, the generator stops with the reasons and the place keeps its old model.
+- `JOINED` in `outer_crowns.py` names the houses of two wings (`joined` in `homes.json`: the type of each wing and how far inside the side line the main door stands). `homes.wings_of()` takes the
+  sides the two doors face and `laid_wings()` lays one house: both wings share a corner, one depth and one height, `home_thatch_corner_wide` joins their roofs with a hip outside and a valley
+  inside, and each wing has its own door. Such a house stands in the room it is entered from (`stands_in`): the plan holds its box, the ground it keeps clear and a spot before each door, in units from the
+  room's middle, and `OuterHouses` hands them to the game. `home_site.joined()` asks both wings; stones behind the back walls may lean on them.
+- `yard` of a type stands beside its door or at its free gable: a trough, hay, a hitching rail. Flat stones lie before both doors.
 - Behind the door stands a dark hall a little deeper than the leaf is wide, so an open leaf turns inside it.
 - The door is as large as the type says (2.1 m for a home, 2.7 by 2.6 for a barn). The way keeps its own opening, held as `way_opening`, which `portal_fits()` compares with the way's record.
 - The stone foot goes 1.4 m below the floor. It is drawn with the ground stones, so it does not lift the house.
