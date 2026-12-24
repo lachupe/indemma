@@ -92,3 +92,7 @@ Correction to the lead's check of 2026-12-24: 1,271 (not 1,406) of 3,136 runs ar
 ## Note 2026-12-24
 
 The user, 2026-12-24, on cutting a short piece from the wall model against the rule 'never cut': 'Trz to, blender or whatever is ok'. Exception for this wall only.
+
+## Note 2026-12-24
+
+The user, 2026-12-24, on the short pieces' picture (storage/topics/drystone-wall-1224/short/look.png): 'Looks very good to me, we should use your blender skills more'.
