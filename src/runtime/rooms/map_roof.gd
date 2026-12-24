@@ -924,11 +924,26 @@ static func elven_lid_look(cluster: Dictionary, catalogue: MapCatalogue, overlay
 	var stated: String = str((cluster.get("roof", {}) as Dictionary).get("elven_roof", ""))
 	if not ELVEN_LOOKS.has(stated):
 		return ""
+	stated = look_of_place(place_of(cluster, catalogue), stated, catalogue)
+	if stated.is_empty():
+		return ""
 	var pavilion: RegEx = WordLists.rx("map_roof.PAVILION_NAMES")
 	for id: Variant in cluster.get("rooms", []):
 		if catalogue.rooms.has(str(id)) and pavilion.search(str((catalogue.rooms[str(id)] as Dictionary).get("name", ""))) != null:
 			return PAVILION_LOOK
 	return stated
+
+static func look_of_place(room: String, stated: String, catalogue: MapCatalogue) -> String:
+	if room.is_empty() or catalogue.layout == null:
+		return stated
+	var places := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ELVEN_LOOKS_PATH)), "places")
+	var frame: StringName = catalogue.layout.space_of(room)
+	while frame != MapLayout.WORLD and not places.has(str(frame)):
+		frame = catalogue.layout.parent_of(frame)
+	var place := TypedRead.dict(places, str(frame))
+	var own := TypedRead.dict(place, "own")
+	var key := RoomKey.of(catalogue, room, RoomKey.Purpose.PORTABLE)
+	return str(own[key]) if own.has(key) else str(TypedRead.dict(place, "wears").get(stated, stated))
 
 static func place_of(cluster: Dictionary, catalogue: MapCatalogue) -> String:
 	var place: String = str(cluster.get("place", ""))

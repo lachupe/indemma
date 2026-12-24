@@ -37,9 +37,10 @@ class NoJoin(ValueError):
 class Names(NamedTuple):
     stable: dict[str, str] = {}
     fronts: dict[str, tuple[elven_dress.Front, ...]] = {}
+    walls: dict[str, frozenset[tuple[str, str]]] = {}
 
     def wearer(self, block: str, room: str) -> elven_dress.Wearer:
-        return elven_dress.Wearer(self.stable.get(block, block), self.fronts.get(room, ()))
+        return elven_dress.Wearer(self.stable.get(block, block), self.fronts.get(room, ()), self.walls.get(room, frozenset()))
 
 
 def read(path: Path):
@@ -428,7 +429,7 @@ def build(name: str = "", world=None) -> dict:
     for frame, held in homes.items():
         own = place_of(looks, frame).get("own", {})
         held.update({room: home._replace(look=own.get(stable.get(room), home.look)) for room, home in held.items()})
-    names = Names(stable, elven_dress.fronts_of(ways))
+    names = Names(stable, elven_dress.fronts_of(ways), elven_dress.walls_of(edges["edges"]))
     rows_in = {frame: {**frames[frame]["rooms"], **{room: home.row for room, home in homes[frame].items()}} for frame in looks["places"]}
     every: dict[str, dict] = {}
     for frame in looks["places"]:

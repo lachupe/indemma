@@ -20,6 +20,8 @@ PROFILE = B.Profile(**SHAPE["profile"])
 LOOK = elven_roofs.finish_of(LOOKS, SHAPE, "weathered_shingle")
 NEAR_MOST, FAR_OVER_ROOF = 20000, 1500
 SPEC = {part: spec for spec in PARTS.values() for part in spec.get("takes", [])}
+OWN_WALL = LOOK["dress"]["arcade"]["wall"]
+OWN_WALLS = frozenset((side, OWN_WALL) for side in B.SIDES)
 MESHES: dict[str, tuple[int, int]] = {}
 
 
@@ -27,9 +29,9 @@ def way(room: str, side: str, at: list[float], **said) -> dict:
     return {"faces": {"a": {"room": room, "dir": side, "exit": True, "window": {"at": at}, **said}}}
 
 
-def dressed(gables: tuple[str, ...], fronts=(), name: str = "one", **said) -> list[dict]:
+def dressed(gables: tuple[str, ...], fronts=(), name: str = "one", walls=OWN_WALLS, **said) -> list[dict]:
     cover = B.Cover(B.Cell("1", 0, 0, *said.pop("size", (1.0, 1.0))), (), gables, said.pop("over", tuple(B.SIDES)), (), **said)
-    return D.rows_of(cover, PROFILE, LOOK, wearer=D.Wearer(name, tuple(fronts)))
+    return D.rows_of(cover, PROFILE, LOOK, wearer=D.Wearer(name, tuple(fronts), walls))
 
 
 def opened(rows: list[dict]) -> set[str]:
@@ -80,7 +82,7 @@ class ElvenDress(unittest.TestCase):
         rows = dressed(("north", "south"), [D.Front("south", 0.0)])
         for row in rows:
             if row["part"] in ("gable_deck", "gable_post", "gable_rail", "gable_tie", "leaf_column", "front_arch"):
-                self.assertLess(row["origin"][2] + row["size"][2] / 2, B.CELL_UNITS / 2 + 0.5, row["key"])
+                self.assertLess(row["origin"][2] + row["size"][2] / 2, B.CELL_UNITS / 2 + LOOK["dress"]["narrow"]["verge"], row["key"])
                 self.assertLess(abs(row["origin"][0]) + row["size"][0] / 2, B.CELL_UNITS / 2 + 0.1, row["key"])
         kept = [row for row in rows if row["part"] == "gable" and row["key"].startswith("back/south")]
         self.assertTrue(kept and all(row["origin"][2] < B.CELL_UNITS / 2 - 1.0 for row in kept))
@@ -93,6 +95,14 @@ class ElvenDress(unittest.TestCase):
         aside = dressed(("north", "south"), [D.Front("south", 4.0)])
         self.assertFalse([row for row in aside if row["part"] in ("leaf_column", "front_arch")])
         self.assertEqual(opened(aside), {"south"})
+
+    def test_a_wall_of_planks_or_grey_stone_gets_no_leaf_columns(self):
+        kits = D.walls_of([{"a": "1", "dir_a": "south", "kit_a": {"kit": "mannish"}, "b": "2", "dir_b": "north", "kit_b": {"kit": OWN_WALL}}])
+        self.assertEqual(kits, {"1": {("south", "mannish")}, "2": {("north", OWN_WALL)}})
+        for walls in (frozenset(), kits["1"], frozenset({("north", OWN_WALL)})):
+            rows = dressed(("north", "south"), [D.Front("south", 0.0)], walls=walls)
+            self.assertFalse([row for row in rows if row["part"] in ("leaf_column", "front_arch")])
+            self.assertEqual(opened(rows), {"south"})
 
     def test_no_strut_stands_before_the_middle_of_a_wall(self):
         for row in dressed(("east", "west")):
