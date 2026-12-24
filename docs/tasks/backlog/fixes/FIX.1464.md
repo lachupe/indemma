@@ -5,13 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["House kit worker"]
-review: {"reviewer": "fresh reviewer, 24 Dec", "day": "2026-12-24", "sha": "63065fc2d7d2", "verdict": "land", "check": ["test_readings_materials.py", "test_kit_house.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-house-tickets-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+owner: "House kit"
 verification: {"visual": "120682 has the walls its own words name and ransacked houses are drawn worn"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "tests/test_readings_materials.py, tests/test_kit_house.py"
 deep_check: "Look at 120682 after the bake"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker"]
+stage: "in-progress"
+branch: "main"
+worktree: "mume3d-homes-1444"
+stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:24Z"}
 ---
 
 # FIX.1464 — The ransacked farmhouse 120682 reads earth walls from the cellar below, and defiled is no worn state
