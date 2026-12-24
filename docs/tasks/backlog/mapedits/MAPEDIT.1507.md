@@ -183,3 +183,7 @@ Branch mapedit/refix-c-1224 @0bc5fe5862. Gate door: the gatehouse's oak leaves, 
 ## Note 2026-12-24
 
 2026-12-24, mapedit/1507-road-1224 @ 4aac8f0a53 (on mapedit/refix-c-1224): the frame land now carries the road of the room beyond from 11602's south side to the land's edge (InstanceSurround.way_roads(), palette_opaque.gdshaderinc FRAME_SOIL way_road()). General rule: applies to all 36 way outs whose far room has a road, Fornost's (3985 east, dirt) among them; gate silhouette untouched. UNRUN: Godot, script/shader compile, tests, gate, bake, screenshots (held by the user). Compatibility renderer shows no road. To check: south from 11602, flagstone road off the cobbled forecourt; Fornost and other way outs for dirt/trail strips.
+
+## Note 2026-12-24
+
+The user to the verification session, 2026-12-24, on the road question: "Also House kit, tharbad is under construction". House kit decides. Work so far, unrun: mapedit/refix-c-1224 @ 0bc5fe5862 (great gate in the arch; same branch holds the MAPEDIT.1291 arrow) and mapedit/1507-road-1224 @ 4aac8f0a53 (road out across the frame land, a general rule that shows at 36 ways out).
