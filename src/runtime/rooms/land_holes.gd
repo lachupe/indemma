@@ -69,3 +69,24 @@ static func of_views(views: Dictionary) -> Array[Rect2]:
 			box = Rect2(Vector2(at.x, at.z), Vector2.ZERO) if i == 0 else box.expand(Vector2(at.x, at.z))
 		found.append(box)
 	return found
+
+static func shell_well(anchor: Dictionary, pose: Transform3D) -> Rect2:
+	var hole: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.opening_margin())
+	var a: Vector3 = pose * Vector3(hole.position.x, 0.0, hole.position.y)
+	var b: Vector3 = pose * Vector3(hole.end.x, 0.0, hole.end.y)
+	return Rect2(minf(a.x, b.x), minf(a.z, b.z), absf(b.x - a.x), absf(b.z - a.z))
+
+static func room_well(catalogue: MapCatalogue, id: String, storey: int, origin: Vector3i) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	if not catalogue.drawn(id) or not ExitRule.exit_of(catalogue.exits_of(id).get("down", {})):
+		return found
+	var layout: MapLayout = catalogue.layout
+	if FrameLandFile.of(catalogue).water_under(layout.frame_of(id), layout.rect_of(id)):
+		return found
+	var anchor: Dictionary = RoomAnchors.placed_ways(catalogue, id, ["down"]).get("down", {})
+	if anchor.is_empty() or not WayShape.shell_cut(anchor) or not WayShape.has_down_opening(anchor):
+		return found
+	if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, "down"):
+		return found
+	found.append(shell_well(anchor, GroundTable.pose_of(layout.rect_of(id), storey, origin)))
+	return found
