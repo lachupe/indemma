@@ -237,7 +237,7 @@ both house walls; a spur of its own stone, 6 m high, runs from it to the town wa
 
 Bree's outer line is made of the parts in `assets/house_parts/bree_line/`. `python3 -m tools.house_lab.ring_parts --out assets/house_parts/bree_line` makes
 the stone wall (three lengths), pier, arch, iron leaf, the stone slabs in and before the arch, palisade (two lengths), timber gate and post; `tools.house_lab.hedge_parts` makes the four hedge
-lengths, whose leaves reach over each joint; `blender -b -P tools/blender/bree_line.py` draws the hedge's leaf picture and its normals. The stones have the
+lengths, whose leaves reach over each joint, and two of a garden's low hedge; `blender -b -P tools/blender/bree_line.py` draws the hedge's leaf picture and its normals. The stones have the
 courses and tones of `gate_tower.py`. All but the hedge carry no picture: they wear the scans of the houses (Materials, below).
 `tools/house_lab/ring_view.gd` stands the parts beside Bree's houses in the game's light and ground and takes pictures; `bree_ring_view.json` holds the places.
 
@@ -381,7 +381,8 @@ turf. A doorway is always a frame with its door in a wall; the family has no fre
 | `<house>-roof-near`, `-middle`, `-far` | the covering, its comb and the pots; near a turf roof carries tufts of grass |
 | `<house>-leaf` | the door, one surface with its paint, iron and brass in the vertex tones |
 | `<house>-glass` | the panes the lab shows; a plan lays its own `window_pane` rows |
-| `hedge-run` | two metres of clipped hedge |
+
+The gardens' hedge is not of this family's stone and straw: `bree_line/low-hedge-a` and `-b`, two metres of the great hedge's leaf cards on a waist-high body with a broken top.
 
 The covering's coordinates run down the slope and along the eave, so its material carries `own_grain`.
 

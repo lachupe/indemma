@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bum8nocbryjda"
-path="res://.godot/imported/hedge-run.glb-ad767fadd21670205ff208aaf906e262.scn"
+uid="uid://b5dbwni4q7df2"
+path="res://.godot/imported/low-hedge-b.glb-122544c21ffe4b2f3f9a1cc82ac4180e.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/hobbit/hedge-run.glb"
-dest_files=["res://.godot/imported/hedge-run.glb-ad767fadd21670205ff208aaf906e262.scn"]
+source_file="res://assets/house_parts/bree_line/low-hedge-b.glb"
+dest_files=["res://.godot/imported/low-hedge-b.glb-122544c21ffe4b2f3f9a1cc82ac4180e.scn"]
 
 [params]
 

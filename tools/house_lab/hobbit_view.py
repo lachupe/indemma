@@ -28,6 +28,7 @@ VIEWS = (
     "burrow-front:21.5,4.4,24.4,1.7,-6.5,%d,0" % EVENING,
     "burrow-door:23.6,-1.9,24.3,1.6,-6.4,%d,0" % EVENING,
     "burrow-behind:39,-22,24,1.5,-12,%d,4" % NOON,
+    "hedge-near:-3.2,6.9,-6.5,0.8,4.2,%d,0" % MORNING,
     "cottage-near:10.4,1.4,12.6,1.9,6.6,%d,0" % MORNING,
     "far:-62,8,0,2.5,-9,%d,3" % EVENING,
     "levels-middle@2:-7,6.5,-9,3.2,-11,%d,0.6" % EVENING,
@@ -98,7 +99,9 @@ def garden():
 
 
 def hedges():
-    return [{"file": PARTS + "hedge-run", "at": [round(float(x), 2), 0.0, 4.3], "turn": 0.0, "look": {"body": ["turf", ""]}, "levels": [1, 2, 3], "about": [round(float(x), 2), 0.5, 4.3]} for x in (*np.arange(-23.0, 9.5, 2.0), 16.6, 18.6, 20.6, 22.6)]
+    lot = random.Random("hedges")
+    return [{"file": "house_parts/bree_line/low-hedge-" + lot.choice("ab"), "at": [round(float(x), 2), 0.0, 4.3], "turn": lot.choice((0.0, round(math.pi, 4))), "scale": [1.0, 1.0, 1.0], "mid": [0.0, 0.0, 0.0]}
+            for x in (*np.arange(-23.0, 9.5, 2.0), 16.6, 18.6, 20.6, 22.6)]
 
 
 def scene():
@@ -106,7 +109,7 @@ def scene():
     wide, lot = 2 * round(EXTENT / SPACING) + 1, random.Random("gravel")
     axis = [-EXTENT, SPACING, wide]
     spots = [(-EXTENT + i * SPACING, -EXTENT + j * SPACING) for j in range(wide) for i in range(wide)]
-    return {"origin": [0.0, 0.0], "parts": standing(table) + hedges(), "props": garden(),
+    return {"origin": [0.0, 0.0], "parts": standing(table), "pieces": hedges(), "props": garden(),
             "land": {"x": axis, "z": axis, "height": [0] * len(spots), "soil": [soil_at(x, z, lot) for x, z in spots]}}
 
 

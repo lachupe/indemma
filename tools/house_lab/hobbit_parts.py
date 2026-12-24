@@ -256,7 +256,9 @@ class Walls:
             stops.append((reach - self.corner, None))
             plain = [stops[0]]
             for (low, bay), (high, after) in pairwise(stops):
-                count = 1 if bay or self.coarse else max(1, math.ceil((high - low) / (1.6 if self.arc == 6 else 3.2)))
+                bowed = side == "front" and any(name.startswith("door") for name, _, _ in self.block.get("front", []))
+                gap = (1.0 if bowed else math.inf) if self.coarse else 1.6 if self.arc == 6 else 3.2
+                count = 1 if bay else max(1, math.ceil((high - low) / gap))
                 plain += [(low + (high - low) * i / count, None) for i in range(1, count)] + [(high, after)]
             for at, bay in plain:
                 posts.append((middle + along * at, out))
@@ -323,10 +325,10 @@ def loaf(block, openings, turf, level=NEAR):
     lot = random.Random(str(block["at"]))
     waves = [(lot.uniform(0.6, 1.7), lot.uniform(0.6, 1.7), lot.uniform(0.0, 6.0)) for _ in range(4)]
     made = Solid("body", smooth=62.0 if turf else 50.0)
-    arc = {NEAR: 5, MIDDLE: 3, FAR: 2}[level]
+    arc = {NEAR: 5, MIDDLE: 3, FAR: 3}[level]
     least = {NEAR: 2.8, MIDDLE: 3.4, FAR: 5.0}[level]
     doors = any(name.startswith("door") for name, _, _ in block.get("front", []))
-    each = [max(1, math.ceil(2 * (half - block["corner"]) / gap)) for half, gap in zip((block["half"][1], block["half"][0]) * 2, (least, least, least, min(least, {NEAR: 0.9}.get(level, 1.8)) if doors else least), strict=True)]
+    each = [max(1, math.ceil(2 * (half - block["corner"]) / gap)) for half, gap in zip((block["half"][1], block["half"][0]) * 2, (least, least, least, min(least, {NEAR: 0.9, FAR: 1.0}.get(level, 1.8)) if doors else least), strict=True)]
     slope = math.hypot(deep, rise)
 
     def ring(inset, up, drop=0.0, proud=0.0, shade=1.0, mark=None):
@@ -398,9 +400,10 @@ def blades(name, spots):
         grown.lifted = True
         tone = meadow(place[0], place[2]) * lot.uniform(0.8, 1.12)
         side = np.array((out[2], 0.0, -out[0]))
-        for _ in range(lot.choice((3, 4, 4, 5))):
-            foot = np.array(place) + side * lot.uniform(-0.13, 0.13) + np.array(out) * lot.uniform(-0.08, 0.03)
-            high, lean, wide = lot.uniform(0.08, 0.19), lot.uniform(0.02, 0.12), lot.uniform(0.014, 0.024)
+        full = lot.random() ** 1.6
+        for _ in range(3 + round(6 * full)):
+            foot = np.array(place) + side * lot.uniform(-0.1, 0.1) * (1.0 + full) + np.array(out) * lot.uniform(-0.12, 0.03)
+            high, lean, wide = lot.uniform(0.07, 0.16) * (1.0 + 1.1 * full), lot.uniform(0.02, 0.12) * (1.0 + full), lot.uniform(0.02, 0.034) * (1.0 + 0.5 * full)
             tip = foot + np.array((0.0, high, 0.0)) + np.array(out) * lean + side * lot.uniform(-0.06, 0.06)
             low = [grown.at(foot + side * wide * a + np.array(out) * wide * b - np.array((0.0, 0.05, 0.0)), tone) for a, b in ((-1.0, -0.4), (1.0, -0.4), (0.0, 1.0))]
             top = grown.at(tip, np.minimum(tone * 1.12, 1.0))
@@ -459,8 +462,10 @@ def border(spec, turns, surface, wide, back, front, tone=(1.0, 1.0, 1.0), steps=
 def stones(spec, name, foot, level=NEAR):
     """The blocks round an opening over the plain band that stands for them far away, and the long one under it."""
     lot, made = random.Random(name), []
-    band = 0.25 if name.startswith("door") else 0.17
-    made.append(border(spec, spec["kind"] == "circle", "trim", band, -0.2, 0.05, steps=(10 if spec["kind"] == "circle" else 9) if level == NEAR else 6))
+    door, bent = name.startswith("door"), spec["kind"] == "circle"
+    band = 0.25 if door else 0.17
+    if door or level != NEAR:
+        made.append(border(spec, bent, "trim", band, -0.2, 0.05, steps=9 if level == NEAR else 8 if bent else 6))
     if foot:
         reach, low = spec["half"] + (0.3 if spec["kind"] != "round" else 0.14), -spec["high"] / 2
         box = [(-reach, low - 0.15), (reach, low - 0.15), (reach, low + 0.004), (-reach, low + 0.004)]
@@ -471,7 +476,7 @@ def stones(spec, name, foot, level=NEAR):
     if spec["kind"] == "circle":
         points, ways = np.vstack([points, points[:1]]), np.vstack([ways, ways[:1]])
     lengths = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))])
-    count = 10 if spec["kind"] == "circle" else round(lengths[-1] / (0.43 if name.startswith("door") else 0.5)) | 1
+    count = 10 if spec["kind"] == "circle" else round(lengths[-1] / (0.43 if door else 0.5)) | 1
     marks = [lengths[-1] * i / count for i in range(count + 1)]
     marks = [m + (lot.uniform(-0.045, 0.045) if 0 < i < count else 0.0) for i, m in enumerate(marks)]
     def on(s, off):
@@ -483,10 +488,11 @@ def stones(spec, name, foot, level=NEAR):
     for k, (low, high) in enumerate(pairwise(marks)):
         wide = band + 0.07 * (k % 2) + lot.uniform(-0.02, 0.02)
         low, high = low + 0.008, high - 0.008
-        spots = [on(low, -0.015), on(high, -0.015), on(high, wide), on(low, wide)]
+        half = [(low + high) / 2] if bent else []
+        spots = [*(on(s, -0.02) for s in (low, *half, high)), *(on(s, wide) for s in (high, *half, low))]
         shade = lot.uniform(0.84, 1.0)
         face = 0.075 + lot.uniform(-0.012, 0.02)
-        rings = ((0.0, -0.2, 0.55), (0.0, face - 0.03, 0.85), (0.035, face, 1.0)) if name.startswith("door") else ((0.0, -0.1, 0.65), (0.03, face, 1.0))
+        rings = ((0.0, -0.2, 0.55), (0.0, face - 0.03, 0.85), (0.035, face, 1.0)) if door else ((0.0, -0.1, 0.65), (0.03, face, 1.0))
         made.append(slab(spots, rings, "trim", tone=np.ones(3) * shade))
     return made
 
@@ -497,7 +503,7 @@ def bar(low, high, back, front, surface, tone=(1.0, 1.0, 1.0)):
 
 
 def window(spec, name, level=NEAR):
-    made = [*stones(spec, name, spec["kind"] == "headed", level), border({**spec, "half": spec["half"] - 0.085, "high": spec["high"] - 0.17}, True, "accent", 0.1, -0.3, -0.12, steps=(10 if spec["kind"] == "circle" else 9) if level == NEAR else 6)]
+    made = [*stones(spec, name, spec["kind"] == "headed", level), border({**spec, "half": spec["half"] - 0.085, "high": spec["high"] - 0.17}, True, "accent", 0.1, -0.3, -0.12, steps=(18 if spec["kind"] == "circle" else 9) if level == NEAR else 8 if spec["kind"] == "circle" else 6)]
     half, high = spec["half"] - 0.06, spec["high"] / 2 - 0.06
     if level != NEAR:
         return made
@@ -715,7 +721,7 @@ class Bank:
         stops.append((reach, None))
         posts = [stops[0]]
         for (low, bay), (high, after) in pairwise(stops):
-            count = 1 if bay else max(1, math.ceil((high - low) / {NEAR: 0.6, MIDDLE: 1.1, FAR: 1.8}[self.level]))
+            count = 1 if bay else max(1, math.ceil((high - low) / {NEAR: 0.6, MIDDLE: 1.1, FAR: 1.2}[self.level]))
             posts += [(low + (high - low) * i / count, None) for i in range(1, count)] + [(high, after)]
         front, back = [], []
         for x, _ in posts:
@@ -751,7 +757,7 @@ class Bank:
         """The turf that lies over the wall's head and hangs before it, and the mound of the hole behind it."""
         reach, made = self.spec["half"] + self.spec["bend"], Solid("body", smooth=60.0)
         rings, tufts, lot = [], [], random.Random("brow")
-        for x in np.linspace(-reach, reach, {NEAR: 41, MIDDLE: 17, FAR: 7}[level]):
+        for x in np.linspace(-reach, reach, {NEAR: 41, MIDDLE: 17, FAR: 13}[level]):
             base, out = self.line(x)
             top, sway = self.top(x), lot.uniform(-0.02, 0.02) if level == NEAR else 0.0
             row = []
@@ -767,7 +773,7 @@ class Bank:
     def mound(self, level):
         """The hole's own hill: it starts at the wall's back and runs out into the ground on the other sides."""
         reach, (deep, wide, crown) = self.spec["half"] + self.spec["bend"], self.spec["mound"]
-        count, steps = {NEAR: (13, 8), MIDDLE: (9, 5), FAR: (5, 3)}[level]
+        count, steps = {NEAR: (13, 8), MIDDLE: (9, 5), FAR: (9, 4)}[level]
         edge = []
         for x in np.linspace(-reach, reach, count):
             base, out = self.line(x)
@@ -807,39 +813,12 @@ def grown(solid, block):
     return blades(str(block["at"]), spots)
 
 
-def hedge(long=2.0, high=1.05, deep=0.62):
-    """A run of clipped hedge: a close green body with rounded shoulders and small leaves that stand a little out of it."""
-    lot, body = random.Random("hedge"), Solid("body", smooth=75.0)
-    line = [(-0.5, 0.0), (-0.52, 0.3), (-0.5, 0.62), (-0.46, 0.86), (-0.32, 0.98), (0.0, 1.0), (0.32, 0.98), (0.46, 0.86), (0.5, 0.62), (0.52, 0.3), (0.5, 0.0)]
-    def spot(x, k, more=0.0):
-        z, y = line[k]
-        lump = 0.03 * math.sin(math.tau * (2 * x / long + 0.37 * k)) + 0.02 * math.sin(math.tau * (5 * x / long + 0.61 * k)) + more
-        return np.array((x, y * high + lump * (y > 0.9), z * deep + math.copysign(lump, z) * (0.0 < y < 0.95)))
-    steps = 14
-    body.loft([[body.at(spot(-long / 2 + long * i / steps, k), np.array((0.4, 0.52, 0.36)) * (0.6 + 0.4 * line[k][1]) * (0.9 + 0.1 * math.sin(3.7 * k + math.tau * 3 * i / steps))) for k in range(len(line))] for i in range(steps + 1)])
-    made = [body]
-    for _ in range(190):
-        k, x, share = lot.randrange(1, len(line) - 1), lot.uniform(-long / 2 + 0.03, long / 2 - 0.03), lot.random()
-        one, two = spot(x, k), spot(x, k + 1 if k < len(line) - 2 else k)
-        foot, middle = one + (two - one) * share, np.array((x, high * 0.5, 0.0))
-        out = (foot - middle) / np.linalg.norm(foot - middle)
-        side = np.cross(out, (lot.uniform(-1, 1), lot.uniform(-1, 1), lot.uniform(-1, 1)))
-        side /= max(np.linalg.norm(side), 1e-6)
-        up, leaf_ = np.cross(side, out), Solid("body", smooth=80.0)
-        size, tone = lot.uniform(0.018, 0.03), np.array((0.5, 0.68, 0.4)) * lot.uniform(0.75, 1.15)
-        ids = [leaf_.at(foot + side * size * a + up * size * b + out * c, tone) for a, b, c in ((-1.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.5, 0.004), (0.0, -0.3, size * 1.6))]
-        for face in ((0, 1, 2), (0, 1, 3), (1, 2, 3), (0, 2, 3)):
-            leaf_.face(*(ids[v] for v in face))
-        made.append(leaf_)
-    return made
-
-
 def walls_of(table, house, level):
     spec, openings, made = table["houses"][house], table["openings"], []
     if "bank" in spec:
         made.append(Bank(table, spec["bank"] if level != FAR else {**spec["bank"], "front": []}, level).build())
     for block in spec.get("blocks", []):
-        body = Walls(table, block, level == FAR, {NEAR: 6, MIDDLE: 3, FAR: 2}[level]).build()
+        body = Walls(table, block, level == FAR, {NEAR: 6, MIDDLE: 3, FAR: 3}[level]).build()
         made += moved([body, *(feet(block, level) if level != FAR else [])], block["at"])
     for name, at, turn in openings_of(spec):
         shape = openings[name]
@@ -875,13 +854,13 @@ def glass_of(table, house):
     for name, at, turn in openings_of(table["houses"][house]):
         if name.startswith("window"):
             shape = table["openings"][name]
-            points, _ = outline({**shape, "half": shape["half"] - 0.05, "high": shape["high"] - 0.1}, 6)
+            points, _ = outline({**shape, "half": shape["half"] - 0.05, "high": shape["high"] - 0.1}, 12 if shape["kind"] == "circle" else 6)
             made += stood([slab(points, ((0.0, -0.33, 1.0), (0.0, -0.21, 1.0)))], (at[0], at[1] + shape["high"] / 2, at[2]), turn)
     return made
 
 
 def parts(table):
-    made = {"hedge-run": hedge()}
+    made = {}
     for house, spec in table["houses"].items():
         for level in LEVELS:
             made[f"{house}-walls-{level}"] = walls_of(table, house, level)
