@@ -133,3 +133,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: 118148's walls are sawn planks in a squared timber frame on a plank floor. The words ask for walls of logs. The way in from 118143 was not pictured.
+
+## Note 2026-12-24
+
+Re-fix on mapedit/refix-f-1224 @ 55a2607ebc. Cause: every timber wall drew upright boards, whatever the words said. Change: timber walls whose reading words say log(s) get look 'logs' (look.wall_look, horizontal round logs built in WallPieces, cut ends, timber posts and door leaf); 49 rooms including 118148. Unchecked: no tests, bake or screenshot run (machine held); shows only after the next room and edge bake; floor stays planks; way in from 118143 not pictured.
