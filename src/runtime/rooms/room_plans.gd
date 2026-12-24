@@ -372,4 +372,5 @@ static func warm() -> float:
 	sum += RoomBorders.warm_sites()
 	sum += DressingPlan.warm()
 	sum += TreeWords.warm()
+	sum += DeckJob.warm()
 	return sum
