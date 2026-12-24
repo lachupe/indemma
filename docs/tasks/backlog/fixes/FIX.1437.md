@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"measurement": "The whole-map count of cave ways down hidden from some camera turn falls to 0, or each left is named with its reason"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell"
 deep_check: "whole-map count before and after; a picture of one changed room after the bake"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1437-cave-way-down-seat-1224"
+worktree: "mume3d-bf-1437"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1437", "branch": "fix/1437-cave-way-down-seat-1224", "started": "2026-12-24T00:14:25Z"}
 ---
 
 # FIX.1437 — 17 cave ways down (ladders, slopes, none a pit) hide their arrow behind the rock's height from some camera turns
