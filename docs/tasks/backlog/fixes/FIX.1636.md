@@ -44,3 +44,7 @@ Review: `storage/topics/bugfixing-1223/review-1325-c.md` items 3 and 4 (2026-12-
 ## Note 2026-12-24
 
 The model load (10-20 ms, once per model) is split off to PERF.217; this ticket is the carve.
+
+## Note 2026-12-24
+
+Paths no player can reach: RoomLadder.settle(), finish_all(), settle_now, build_all_pending and settle_reach_now have no caller in src, only tests call them. Reachable and now free of a carve on the main thread: hidden_view, the cached frame shown again, the stall wake, a rebuilt room (0 carves there; 121-276 ms with the guards taken out, 2.5 ms for the rebuilt room). Left with PERF.217: the model's first load, and a deck planned with a stand-in model that is then swapped, which the props stage would still carve on the main thread.
