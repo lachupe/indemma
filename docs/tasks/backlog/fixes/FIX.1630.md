@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "way_ends_agree.py names the shell seat and floor rise differences and leaves the rest failing"}
+topic_plan: "self"
+fast_check: "test_way_ends_agree.py"
+deep_check: "way_ends_dump.gd both ways, then way_ends_agree.py"
 ---
 
 # FIX.1630 — way_ends_agree.py names the bake-only causes (the shell's seat(), floor_rises()) and the 33 ends still unexplained: 29 up ends by reach, 13253/13254/13294 pulled, 93651 plate fit
