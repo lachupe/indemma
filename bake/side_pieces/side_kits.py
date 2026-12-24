@@ -41,6 +41,7 @@ rough stone, earth, cloth: WallPieces), in that room's palette and tint; and one
 """
 from __future__ import annotations
 
+import json
 import math
 import os
 import random
@@ -242,15 +243,32 @@ def decide(world, e):
     if not any(faces):
         return None
     on_land = e.get("a") in rooms and (not e.get("b") or e["b"] in rooms)
-    if not any(f.get("low") for f in faces if f) and all(f.get("cause", "cave") == "stone" for f in faces + [across_of(world, e)] if f) and grounded(world, e) and not (on_land and way_in(world, e)):
+    named = named_way(world, e)
+    if not named and not any(f.get("low") for f in faces if f) and all(f.get("cause", "cave") == "stone" for f in faces + [across_of(world, e)] if f) and grounded(world, e) and not (on_land and way_in(world, e)):
         return "field" if on_land and all(faces) else None
-    if world.get("open_world") and not model_inside(world, e):
+    if world.get("open_world") and not named and not model_inside(world, e):
         return None
     if not on_land:
         return "client"
     if not all(faces) or not packed(*faces):
         return None if e.get("kind") in WAY_KINDS and leaf_way(world, e) and not lone_face(world, e, way=True) else "client"
     return "lay"
+
+
+KIT_WAYS_FILE = os.path.join(HERE, "tools", "place_by_hand", "house_exceptions.json")
+
+
+def named_ways():
+    """The edge keys tools/place_by_hand/house_exceptions.json names under `kit_ways` ({key: {"why", "words"}}): ways of the open land the user asked
+    to have a kit wall and its gate (an exception to the open world's rule, ADR 0135), each with his words as its evidence."""
+    with open(KIT_WAYS_FILE, encoding="utf-8") as handle:
+        return frozenset(json.load(handle).get("kit_ways") or {})
+
+
+def named_way(world, e):
+    """Whether edge `e` is one of `world`'s `kit_ways` (named_ways(), set by side_compose.land_world() and side_pieces): the land's rule does not
+    apply to it and decide() goes on as for any kit edge: the whole side a kit wall with the kit's gate in it. Only a way (it has a doorway)."""
+    return bool(e.get("doorway")) and e.get("key") in (world.get("kit_ways") or ())
 
 
 def model_inside(world, e):

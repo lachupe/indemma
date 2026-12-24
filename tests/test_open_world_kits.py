@@ -12,9 +12,13 @@ import json
 import os
 import unittest
 
+import numpy as np
+
+from bake.coarse_plan import plan_world as pw
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
-from tests.test_side_kits import closed, face, room, stone
+from bake.side_pieces import side_pieces as sp
+from tests.test_side_kits import KIT_TABLE, closed, face, ground_of, room, stone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The kit modules (side_kits: a cave kit's rock, a worked stone kit, a culture's wall kit, a wall look's built piece); a town's wall modules
@@ -57,13 +61,64 @@ class Rule(unittest.TestCase):
         self.assertEqual(sc.land_terrain({"rooms": {}}, "1", {"terrain": "INDOORS", "name": "Dark Forest"}), "INDOORS")   # a frame's room
 
 
+ELVEN = dict(KIT_TABLE, elven={"base": "worked", "files": {"wall": "elven/wall", "wall_detail": "elven/wall", "corner": "elven/corner",
+                                                       "gate": "elven/gate-open", "gate_open": "elven/gate-open", "wall_half": "elven/wall-half"},
+                            "variants": {}, "share": 1.0, "own": [1.0, 1.0, 1.0]})
+GATE = {"piece": "gate_open", "file": "wallkits/elven/gate-open", "family": "worked", "opening": {"width": 1.7, "height": 3.6, "shape": "arch"}}
+
+
+def lane(named):
+    rooms = {"s": room(0, 0, "CITY"), "n": room(0, 1, "CITY")}
+    way = closed("s", "north", "n", "south", kind="opening", way_kind="open", doorway=dict(GATE), exit_a=True, exit_b=True, discovery={"secret": False},
+                 kit_a=stone(kit="elven"), kit_b=stone(kit="elven"))
+    world = pw.make_world(rooms)
+    world.update(plates={}, open_world=True, over={}, kit_ways={way["key"]} if named else set())
+    return world, [way]
+
+
+class NamedWay(unittest.TestCase):
+    def setUp(self):
+        sk.use({"edges": [], "kit_table": ELVEN})
+        self.addCleanup(sk.use, {"edges": []})
+
+    def test_an_unnamed_way_of_the_open_land_is_never_a_kit_wall(self):
+        world, edges = lane(False)
+        self.assertEqual(sk.decide(world, edges[0]), "field")
+        world["rooms"]["n"]["terrain"] = "INDOORS"
+        self.assertIsNone(sk.decide(world, dict(edges[0], kit_a=stone("building", "elven"), kit_b=stone("building", "elven"))))
+
+    def test_a_named_way_is_laid_in_a_whole_kit_wall_with_the_kits_gate(self):
+        world, edges = lane(True)
+        self.assertEqual(sk.decide(world, edges[0]), "lay")
+        composed = sc.compose(world, edges)
+        result = sp.verify(sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, ground_of(lambda X, Y: np.full(X.shape, 10.0))),
+                           world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+        pieces = result["pieces"][edges[0]["key"]]
+        meshes = {p.mesh for p in pieces}
+        self.assertTrue(any(m.startswith("kit:wallkits/elven/gate-open") for m in meshes), meshes)
+        self.assertTrue(any(m.startswith("kit:wallkits/elven/wall") for m in meshes), meshes)
+        self.assertFalse(any("town_wall" in m for m in meshes), meshes)
+
+    def test_a_named_way_needs_its_doorway(self):
+        world, edges = lane(True)
+        edge = {k: v for k, v in edges[0].items() if k != "doorway"}
+        self.assertNotEqual(sk.decide(world, edge), "lay")
+
+    def test_the_hand_data_names_the_two_elven_archways_with_the_users_words(self):
+        with open(os.path.join(ROOT, "tools", "place_by_hand", "house_exceptions.json"), encoding="utf-8") as handle:
+            ways = json.load(handle)["kit_ways"]
+        self.assertEqual(sorted(ways), ["1685:north|1686:south", "8050:north|105212:south"])
+        self.assertEqual(sk.named_ways(), frozenset(ways))
+        for row in ways.values():
+            self.assertIn("They should be elven. Send to house kit anyways.", row["words"])
+
+
 def kit_sides(folder):
     """{edge key: kit modules} laid on the world's frame (frame 0, any storey) of folder's side_pieces.bin outside the header's `inside_only`;
     None where there is no baked file, or one baked before the rule."""
     path = os.path.join(folder, "side_pieces.bin")
     if not os.path.exists(path):
         return None
-    import numpy as np
     from bake.side_pieces import side_pieces_file
     header, body = side_pieces_file.read(path)
     if header.get("open_world_kits") != "model_inside":
@@ -88,8 +143,9 @@ class Baked(unittest.TestCase):
         if sides is None:
             self.skipTest("no side_pieces.bin baked with the rule in " + folder)
         with open(os.path.join(ROOT, "tools", "place_by_hand", "house_exceptions.json"), encoding="utf-8") as handle:
-            excepted = set(json.load(handle)["rooms"])
-        left = sorted(k for k in sides if not {h.split(":")[0] for h in k.split("|") if h} & excepted)
+            hand = json.load(handle)
+        excepted, named = set(hand["rooms"]), set(hand.get("kit_ways") or ())
+        left = sorted(k for k in sides if k not in named and not {h.split(":")[0] for h in k.split("|") if h} & excepted)
         self.assertLessEqual(len(left), CEILING, "kit walls in the open world, seen from outside: %s" % left[:12])
 
 
