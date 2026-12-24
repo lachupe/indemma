@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"measurement": "No steps or ladder are planned into the rock at the six pairs, and 119382 has a climb on its open face"}
 topic_plan: "self"
 fast_check: "Python tests of the way plan"
 deep_check: "whole-map way records before and after; pictures after the bake"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1453-closed-cave-pairs-1224"
+worktree: "mume3d-bf-1453"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1453", "branch": "fix/1453-closed-cave-pairs-1224", "started": "2026-12-24T00:14:32Z"}
 ---
 
 # FIX.1453 — Six closed cave pairs keep steps or a ladder planned into the rock, and 119382's ledge has no climb on its open face
