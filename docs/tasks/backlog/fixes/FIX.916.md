@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/916-deck-ends-read-back-1224"
 worktree: "mume3d-bf-916"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-916", "branch": "fix/916-deck-ends-read-back-1224", "started": "2026-12-24T00:12:12Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "f924287deb", "verdict": "land", "check": ["test_statement_intent.py"], "remaining": "after the next bake: a count band for deck_end_sides", "source": "<storage>/topics/bugfixing-1223/review-916.md; review started by the Bugfixing session", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.916 — Deck ends: settle.deck_ends() rule read back from the final floors as a story guarantee; unmet list reported; bank's other sides checked
@@ -89,3 +90,15 @@ lands, on its settle.py.
 ## Refresh 2026-12-22
 
 The wait is over: FIX.462 (decks close over the water) landed as 22f90e8e69, 2026-12-17, not verified yet. Left of this ticket: (b), the bank's other level sides, and the new name for `deck_ends()` in bake/land/settle.py. (a) and (c) are on main.
+
+## Independent review 2026-12-24 · f924287deb · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-24
+- sha: f924287deb
+- verdict: land
+- check: test_statement_intent.py
+- remaining: after the next bake: a count band for deck_end_sides
+- source: <storage>/topics/bugfixing-1223/review-916.md; review started by the Bugfixing session
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
