@@ -354,6 +354,8 @@ static func shell_doorways(catalogue: MapCatalogue, id: String) -> Array[bool]:
 		doorways.append(MapPresentation.visible_exit(exits.get(side, {})))
 	return doorways
 
+const HOLE_ASIDE: float = 2.4
+
 static func fall_aside(_catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, far: String) -> float:
 	if overlay == null or layout == null or not layout.room_table.has(far):
 		return 0.0
@@ -364,7 +366,8 @@ static func fall_aside(_catalogue: MapCatalogue, overlay: MapOverlay, layout: Ma
 		if not fall is Dictionary or str((fall as Dictionary).get("side", "")) != Grid.SIDES[GroundWays.side_toward(layout, str(pair[0]), str(pair[1]))]:
 			continue
 		var along: float = float((fall as Dictionary).get("along", 0.0))
-		return -1.0 if along > 0.0 else 1.0
+		var share: float = HOLE_ASIDE / GroundWays.FALL_ASIDE if (fall as Dictionary).has("hole") else 1.0
+		return -share if along > 0.0 else share
 	return 0.0
 
 static func hand_toward(hand: Dictionary, direction: String, layout: MapLayout, id: String, far: String) -> bool:
