@@ -485,8 +485,10 @@ static func shade_of(house: String) -> float:
 
 static func _crown_material(kind: String, colour: String) -> Material:
 	var mat := HouseScans.material_for(kind, colour)
-	if TypedRead.flag(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind), "courses") and mat is ShaderMaterial:
+	var entry := TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind)
+	if TypedRead.flag(entry, "courses") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
+		(mat as ShaderMaterial).set_shader_parameter("course_height", TypedRead.num(entry, "course_height"))
 	return mat
 
 

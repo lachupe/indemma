@@ -113,6 +113,7 @@ func field() -> void:
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for i: int in points.size():
 		check(coords[i].is_equal_approx(Vector2(points[i].y - 2, 6 - points[i].y)), "Exposure describes distances from eave and ridge")
-	for material: String in ["shingle", "thatch", "slate", "ridge", "plaster", "timber"]:
+	for material: String in ["shingle", "thatch", "thatch_comb", "slate", "ridge", "plaster", "timber"]:
 		var mat := HouseKitCrown._crown_material(material, "") as ShaderMaterial
 		check(mat != null and (mat.get_shader_parameter("roof_courses") == true) == (material not in ["plaster", "timber"]), "Weather follows only roof materials")
+		check(mat != null and (TypedRead.num_of(mat.get_shader_parameter("course_height")) > 0.0) == (material in ["thatch", "thatch_comb"]), "Only thatch shows laid courses")

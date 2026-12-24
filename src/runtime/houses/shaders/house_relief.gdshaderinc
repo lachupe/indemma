@@ -39,6 +39,7 @@ uniform vec2 blocks = vec2(0.0);
 #endif
 
 uniform bool roof_courses = false;
+uniform float course_height = 0.0;
 varying vec3 course_position;
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -105,6 +106,19 @@ float hs_micro(vec3 p) {
 float hs_whole_courses(float v) {
 	float row = fract(v);
 	return floor(v) + (row > 0.96 ? mix(0.96, 0.992, (row - 0.96) / 0.04) : row);
+}
+
+vec3 hs_laid(vec2 at, float wash, float runnel, float macro) {
+	float fall = (at.y + 0.42 * wash + 0.13 * runnel) / course_height;
+	float row = floor(fall);
+	float along = fall - row;
+	float blur = fwidth(at.y) / course_height;
+	float seen = 1.0 - smoothstep(0.35, 0.9, blur);
+	float bundle = hs_noise(vec2(at.x * 2.7 + row * 5.37, row));
+	float under = (1.0 - smoothstep(0.0, 0.34 + blur, along)) * smoothstep(0.05, 0.75, bundle);
+	float tone = 1.06 + seen * (0.09 * smoothstep(0.5, 1.0, along) - 0.32 * under + 0.24 * (bundle - 0.5));
+	float old = smoothstep(0.35, 0.75, (1.0 - macro) * 0.65 + mix(0.5, bundle, seen) * 0.35);
+	return mix(vec3(1.05, 1.02, 0.96), vec3(0.76, 0.78, 0.76), old) * tone;
 }
 
 void fragment() {
@@ -300,6 +314,9 @@ void fragment() {
 		colour *= mix(vec3(1.0), vec3(0.53, 0.63, 0.57), damp);
 		colour *= 0.82 + 0.37 * wash + 0.25 * crest;
 		roughness += 0.12 * crest - 0.24 * damp;
+		if (course_height > 0.0) {
+			colour *= hs_laid(courses, wash, runnel, macro);
+		}
 	} else if (roof_courses && UV2.x < -0.5) {
 		float spread = max(fwidth(UV2.y), 0.001);
 		float tie = 1.0 - smoothstep(0.02, 0.055 + spread, abs(fract(UV2.y) - 0.5));
