@@ -1201,5 +1201,30 @@ func wood_house_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 		lighting.in_instance = true
 		lighting.snap(lighting.sky)
 		check(absf(outside_light(lighting) - plain) < plain * 0.05, "wood: an ordinary house keeps its land as bright as ever: %.2f of %.2f" % [outside_light(lighting), plain])
+	for eye: bool in [false, true]:
+		lighting.first_person = eye
+		for pair: Array in [["22", "23"], ["20", "21"]]:
+			var inside: String = pair[0]
+			var land: String = pair[1]
+			lighting.enter(catalogue, overlay, land, true)
+			lighting.in_instance = false
+			lighting.snap(lighting.sky)
+			var out_value: float = outside_light(lighting)
+			lighting.enter(catalogue, overlay, inside, true)
+			lighting.in_instance = true
+			lighting.snap(lighting.sky)
+			var in_value: float = outside_light(lighting)
+			var low: float = minf(in_value, out_value) * 0.95
+			var high: float = maxf(in_value, out_value) * 1.05
+			for way: Array in [[inside, land, false], [land, inside, true]]:
+				lighting.enter(catalogue, overlay, str(way[0]), true)
+				lighting.in_instance = not bool(way[2])
+				lighting.snap(lighting.sky)
+				lighting.enter(catalogue, overlay, str(way[1]))
+				lighting.in_instance = bool(way[2])
+				for frame: int in range(120):
+					lighting.advance(1.0 / 60.0)
+					var now: float = outside_light(lighting)
+					check(now >= low and now <= high, "wood: walking %s to %s the land's light stays between the two rooms, eye %s: %.3f of %.3f to %.3f" % [way[0], way[1], eye, now, low, high])
 	lighting.first_person = false
 	lighting.in_instance = false

@@ -363,8 +363,11 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 		return
 	sky = wanted
 
+func light_outside() -> Dictionary:
+	return DarkWood.under_trees(outdoor(), outside_gloom, first_person)
+
 func keep_outside_light() -> void:
-	_outside_sun = lerpf(_outside_sun, float(outdoor()["sun"]), _outside_share)
+	_outside_sun = lerpf(_outside_sun, float(light_outside()["sun"]), _outside_share)
 	_outside_open = lerpf(_outside_open, 1.0, _outside_share)
 
 static func mouth_share(catalogue: MapCatalogue, id: String) -> float:
@@ -1171,7 +1174,7 @@ func apply_outside(shining: float, open_gain: float) -> void:
 	var extra_fill: float = 0.0
 	var open_now: Dictionary = {}
 	if in_instance:
-		open_now = DarkWood.under_trees(outdoor(), outside_gloom, first_person)
+		open_now = light_outside()
 		extra_sun = maxf(float(open_now["sun"]) * open_gain - shining, 0.0) * RenderPath.sun_gain()
 		extra_fill = (float(open_now["ambient"]) - float(shown["ambient"])) * OUTSIDE_FILL
 		extra_sun *= _outside_share
