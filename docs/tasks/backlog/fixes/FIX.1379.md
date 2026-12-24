@@ -13,6 +13,7 @@ deep_check: "one picture for the user"
 requests: ["MAPEDIT.1257"]
 landed: "00fee9da0fae 2026-12-22"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Mapedits", "Tickets Verification", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+review: {"reviewer": "verify-reviewer-1224", "model": "sonnet", "day": "2026-12-24", "sha": "b252bf33cf02", "verdict": "land", "check": ["lighting_smoke"], "remaining": "the user's yes on one picture at 101448", "source": "<storage>/verify-queue/review-green-1224.md", "landed": "00fee9da0fae 2026-12-22", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1379 — The light the player carries is too weak under rock
@@ -104,3 +105,15 @@ The 'Verification 2026-12-22: failed' above is void. It came only from an unchan
 ## Answer 2026-12-24
 
 Shown room 101448 on that day's main (<storage>/verify-queue/plan-1224/FIX.1379/101448-player.png) with "A (recommended): not good enough yet, so send it back to be made brighter and reach further. B: it is good enough, close the ticket.", the user answered: "a". Cause (read, with the light formula): fa170ac50a made the falloff steeper (0.55 to 0.66) and its "half at three body lengths" left out the slant from the lantern 2 units up; the floor there got 17% of the floor under the figure. Change: fix/1379-lantern-1224 @ b252bf33cf02: LANTERN 1.1 to 1.8; falloff 0.66 to 0.31, from LANTERN_POOL_SHARE = 0.25. Unrun: every Godot test (lighting_smoke edited), gate, review, the picture. Not landed. Next: gate, independent review, land, then a new picture of 101448 for the user.
+
+## Independent review 2026-12-24 · b252bf33cf02 · verify-reviewer-1224
+
+- reviewer: verify-reviewer-1224
+- model: sonnet
+- day: 2026-12-24
+- sha: b252bf33cf02
+- verdict: land
+- check: lighting_smoke
+- remaining: the user's yes on one picture at 101448
+- source: <storage>/verify-queue/review-green-1224.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
