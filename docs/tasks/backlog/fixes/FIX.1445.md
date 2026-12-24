@@ -5,16 +5,12 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"test": "No derivative is read after a discard and shader_compile_smoke is green"}
 topic_plan: "self"
 fast_check: "tests/shader_compile_smoke.gd"
 deep_check: "before and after pictures of one cave room"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/1445-shell-derivatives-1224"
-worktree: "mume3d-bf-1445"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1445", "branch": "fix/1445-shell-derivatives-1224", "started": "2026-12-24T00:13:30Z"}
 ---
 
 # FIX.1445 — Implicit derivatives read after a per-pixel discard are undefined: the cave shell discards before its derivative reads
