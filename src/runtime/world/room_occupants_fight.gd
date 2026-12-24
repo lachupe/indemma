@@ -189,18 +189,11 @@ static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 	for turn: int in range(tries):
 		for way: Vector3 in ways:
 			var field: Field = field_by_player(occ, muster, deck, way, turn) if by_player else field_apart(occ, muster, deck, base, way)
-			if spill and deck != null and occ.crowd_level == 4 and muster.units.size() == 7:
-				print("DBG field turn %d way %s %s" % [turn, way, "none" if field == null else str(field.front) + " gap " + str(field.gap)])
 			if field == null:
 				continue
 			for dense: bool in packings:
 				field.dense = dense
 				var stand: Stand = lay_lines(occ, muster, field, dense, null)
-				if spill and deck != null and occ.crowd_level == 4 and muster.units.size() == 7:
-					var said: Array = []
-					for unit: int in stand.points:
-						said.append([unit, stand.camps[unit], muster.line.stands_first(unit), snappedf(field.along(stand.points[unit]), 0.01)])
-					print("DBG laid dense %s %s missing %s" % [dense, said, stand.missing])
 				if stand.missing.is_empty():
 					if not relevelled and not occ._fight_held.is_empty():
 						var kept: Stand = lay_lines(occ, muster, field, dense, stand)
@@ -221,8 +214,6 @@ static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 		best = lay_lines(occ, muster, on, true, null)
 	on.dense = best_dense
 	squeeze_in(occ, muster, on, best)
-	if occ.crowd_level == 4 and muster.units.size() == 7:
-		print("DBG squeezed front %.2f still missing %s" % [on.front, best.missing])
 	take_stand(occ, muster, on, best, taken)
 	return best.missing.is_empty()
 
@@ -381,8 +372,6 @@ static func fit_on_deck(occ: RoomOccupants, muster: Muster, field: Field, from: 
 	var most: float = edge_needed(occ, muster, field, Camp.THEIRS) - field.gap
 	if is_nan(least) or is_nan(most) or least > most + 0.001:
 		return false
-	if occ.crowd_level == 4 and muster.units.size() == 7:
-		print("DBG edges %.2f %.2f" % [least, most])
 	field.front = maxf(least, minf(most, field.front))
 	return true
 
@@ -401,9 +390,11 @@ static func edge_needed(occ: RoomOccupants, muster: Muster, field: Field, camp: 
 		for index: int in range(slots.points.size()):
 			if slots.depth[index] < edge + LINE_GAP * occ.spacing():
 				slots.taken[index] = 1
-	var led: bool = (camp == Camp.OURS and field.player_first) or not muster.members(camp, true).is_empty()
-	var behind: float = occ.spacing() if led and not muster.members(camp, false).is_empty() else 0.0
+	var behind: float = ROW_APART * occ.spacing() if has_front(muster, field, camp) and not muster.members(camp, false).is_empty() else 0.0
 	return (packed(occ, field, slots, camp, muster, edge) + behind) * towards
+
+static func has_front(muster: Muster, field: Field, camp: Camp) -> bool:
+	return (camp == Camp.OURS and field.player_first) or not muster.members(camp, true).is_empty()
 
 static func packed(occ: RoomOccupants, field: Field, slots: Slots, camp: Camp, muster: Muster, from: float) -> float:
 	var edge: float = from
@@ -438,7 +429,7 @@ static func lay_lines(occ: RoomOccupants, muster: Muster, field: Field, dense: b
 static func place_line(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, camp: Camp, people: Array[int], first: bool,
 		dense: bool, ideal: Stand) -> void:
 	var base: float = 0.0
-	if not first:
+	if not first and has_front(muster, field, camp):
 		base = stand.deepest.get(camp, 0.0) + (occ.spacing() if dense else LINE_GAP * occ.spacing())
 	var slots: Slots
 	if field.deck != null:
@@ -649,7 +640,7 @@ static func squeeze_in(occ: RoomOccupants, muster: Muster, field: Field, stand: 
 		var camp: Camp = muster.line.camp_of(unit)
 		var best := Vector3(NAN, NAN, NAN)
 		var least: float = INF
-		var row: float = 0.0 if muster.line.stands_first(unit) else stand.deepest.get(camp, 0.0) + ROW_APART * occ.spacing()
+		var row: float = 0.0 if muster.line.stands_first(unit) or not has_front(muster, field, camp) else stand.deepest.get(camp, 0.0) + ROW_APART * occ.spacing()
 		for place: Vector3 in places:
 			var depth: float = field.depth(camp, field.along(place))
 			var astray: bool = camp != Camp.THIRD and depth < row - 0.001
