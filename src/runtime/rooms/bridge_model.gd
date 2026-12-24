@@ -19,6 +19,8 @@ const FIT_SLOT: String = "model_fit"
 const NODE: String = "BridgeModelDeck"
 const OPENINGS: StringName = &"deck_openings"
 
+static var _mirrored: Dictionary = {}
+
 static func piece_of(look: String) -> String:
 	return look.trim_prefix(LOOK) if look.begins_with(LOOK) else ""
 
@@ -107,7 +109,9 @@ static func make_corner(piece: String, turn: int) -> Node3D:
 	drawn.name = "BridgeModel"
 	drawn.mesh = mesh
 	if turn < 0:
-		drawn.scale = Vector3(1, 1, -1)
+		var key: String = "%s|%s" % [piece, NatureMeshes.made_for()]
+		drawn.mesh = ModelMeshes.keep(_mirrored, key, func() -> Mesh: return ModelMeshes.mirrored(mesh))
+		drawn.rotation.y = PI
 	drawn.position = Vector3(0, -(mesh.get_aabb().position.y + TypedRead.num(walk_of(piece), "top")) - SINK, 0)
 	var deck := Node3D.new()
 	deck.name = NODE
