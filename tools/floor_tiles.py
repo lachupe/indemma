@@ -1307,6 +1307,10 @@ GAIN = {
 }
 
 
+JOINT_SHADE = {"street_flags": 0.22, "setts": 0.09}
+JOINT_HEIGHTS = (0.1, 0.5)
+
+
 def layer_names():
     return list(MATERIALS)
 
@@ -1315,6 +1319,8 @@ def tile_channels(name, texels=TEXELS):
     spec = MATERIALS[name]
     out = render(spec["draw"], spec["period"], texels, lot=spec.get("lot", (0, 0)))
     out[..., :3] *= np.array(GAIN.get(name, (1.0, 1.0, 1.0)), dtype=np.float32)
+    if name in JOINT_SHADE:
+        out[..., :3] *= (1.0 - JOINT_SHADE[name] * (1.0 - smoothstep(*JOINT_HEIGHTS, out[..., 3])))[..., None]
     return out
 
 
