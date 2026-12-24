@@ -224,7 +224,8 @@ func stand_trees(rows: Array) -> void:
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
 		for surface: int in mesh.get_surface_count():
-			node.set_surface_override_material(surface, Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, tint, TypedRead.num_of(colours[1])))
+			var own: ShaderMaterial = Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, tint, TypedRead.num_of(colours[1]))
+			node.set_surface_override_material(surface, TreeStand.crown_material(own, "", mesh, surface))
 		var share: float = TypedRead.num(row, "height") / mesh.get_aabb().size.y
 		node.transform = Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")) * Basis.from_scale(Vector3.ONE * share), triple(row, "at"))
 		stage.add_child(node)

@@ -26,7 +26,7 @@ INSIDE = ((0.0, -1.15), (1.15, -1.3), (2.3, -1.25), (3.4, -1.0), (4.2, -0.62))
 CREST = 4.6
 TALL, OUT, IN = 5.8, 2.4, -1.95
 GATE_WIDE, LEAF_HALF, LEAF_THICK, LEAF_CREST = 5.2, 1.3, 0.52, 4.35
-SHOULDER, STAND_OFF, LAP, INSET = 1.2, 0.01, 0.045, 0.12
+SHOULDER, STAND_OFF, LAP, INSET = 1.2, 0.01, 0.045, 0.2
 LOGS, STRAW = "vale_timber", "vale_thatch"
 
 HOUSE_X, HOUSE_Z, PLINTH, LOG, STEP = 2.7, 2.15, 0.34, 0.155, 0.285
@@ -54,7 +54,7 @@ class Living(Part):
     def __init__(self, name, half, caps=(), thin=lambda x: 1.0, crest=lambda x: CREST, rough=1.0, lap=0.0):
         super().__init__(name)
         rng = self.rng
-        self.half, self.caps, self.thin, self.crest, self.rough, self.reach = half, caps, thin, crest, rough, half + lap
+        self.half, self.caps, self.thin, self.crest, self.rough, self.lap, self.reach = half, caps, thin, crest, rough, lap, half + lap
         self.waves = [(rng.uniform(0.9, 2.4), rng.uniform(0.5, 1.6), rng.uniform(0, math.tau), rng.uniform(0.08, 0.16)) for _ in range(5)]
         self.bumps = [(rng.uniform(-0.75, 0.75) * half, rng.uniform(0.35, 0.8), way * rng.uniform(0.5, 0.95)) for way in (1.0, -1.0, 1.0)]
         self.dense = half / (RUN / 2)
@@ -215,11 +215,17 @@ class Living(Part):
 
     def end(self, way):
         rng = self.rng
-        for i in range(40):
-            y = 0.1 + (i + rng.random()) * (self.height(way * self.half) - 0.2) / 40
-            z = rng.uniform(-0.9, 0.95) * 1.2 * self.thin(way * self.half) * (1.0 - 0.45 * smooth((y - 2.8) / 1.8))
-            aim = (way * rng.uniform(0.05, 0.35), rng.uniform(-0.9, 0.9), rng.uniform(-0.9, 0.9))
-            self.card((way * (self.half - INSET + 0.03), y, z), aim, (way, 0.1, 0.0), rng.uniform(0.6, 0.85), rng.choice(("thorn_a", "thorn_b") if z > 0 else ("vine_a", "vine_b")), rng.uniform(0.7, 0.95))
+        x, count = way * self.half, 26
+        rows, tall, thin = self.outline(x), self.height(x), self.thin(x)
+        faces = [([y for y, _ in side], [z * thin for _, z in side]) for side in (rows[:len(OUTSIDE) + 1], rows[:len(OUTSIDE):-1])]
+        for i in range(count):
+            y = 0.05 + (i + rng.random()) * (tall - 0.15) / count
+            far, near = (float(np.interp(y, *side)) for side in faces)
+            for k in range(4):
+                share, proud = (k + rng.random()) / 4, rng.random()
+                z = near + (far - near) * share
+                aim = (way * rng.uniform(0.15, 0.6), rng.uniform(-0.9, 0.8), rng.uniform(-0.5, 0.5) + 1.2 * (share - 0.5))
+                self.card((way * (self.half - INSET + 0.02 + 0.12 * proud), y, z), aim, (way, 0.15, share - 0.5), rng.uniform(0.5, 0.78), rng.choice(("thorn_a", "thorn_b") if share > 0.45 else ("vine_a", "vine_b")), 0.7 + 0.28 * proud)
 
     def foot(self):
         rng, last = self.rng, len(OUTSIDE) + len(INSIDE)
@@ -248,37 +254,37 @@ class Living(Part):
                 self.turned([low[k][0], low[k + 1][0], high[k + 1][0], high[k][0]], low[k][1] + low[k + 1][1])
 
     def spike(self, root, aim, ahead, long, reach):
-        u0, v0, u1, v1 = cell_uv("bark")
+        u0, v0, u1, v1 = cell_uv("bark", 60.0)
         across, tip = unit(np.cross(aim, ahead)), root + unit(aim) * long
         ring = [root + across * reach, root - across * reach * 0.5 + ahead * reach * 1.5, root - across * reach * 0.5 - ahead * reach * 1.5]
         for k in range(3):
             a, b = ring[k], ring[(k + 1) % 3]
             out = unit((a + b) / 2 - root)
-            self.turned([self.vertex(p, out + unit(aim) * 0.3, tone, (u0 + u1) / 2, (v0 + v1) / 2) for p, tone in ((a, (0.8, 0.66, 0.52)), (b, (0.8, 0.66, 0.52)), (tip, (1.0, 0.97, 0.86)))], out)
+            self.turned([self.vertex(p, out + unit(aim) * 0.3, tone, u, v) for p, tone, u, v in ((a, (0.6, 0.5, 0.44), u0, v1), (b, (0.6, 0.5, 0.44), u0 + (u1 - u0) * 0.2, v1), (tip, (0.96, 0.86, 0.78), u0 + (u1 - u0) * 0.1, v0))], out)
 
     def briars(self):
         rng, middle = self.rng, len(OUTSIDE)
-        for i in range(self.many(11)):
+        for i in range(self.many(11) if not self.lap else 3):
             over = i % 3 == 0
             x = rng.uniform(-0.92, 0.92) * self.half
             root, out = self.spot(x, middle - rng.uniform(0.1, 0.9) if over else rng.uniform(0.4, 3.9))
             hand = -1.0 if x > 0 else 1.0
-            span, bow = hand * rng.uniform(0.8, 2.0) * min(1.0, self.half / 2.0), rng.uniform(0.4, 0.62) if over else rng.uniform(0.3, 0.5)
+            span, bow = hand * rng.uniform(0.8, 2.0) * min(1.0, self.half / 2.0), rng.uniform(0.5, 0.75) if over else rng.uniform(0.42, 0.66)
             fall = rng.uniform(-1.5, -0.6)
             path = []
-            for t in np.linspace(0.0, 1.0, 8):
+            for t in np.linspace(0.0, 1.0, 9):
                 at = float(np.clip(x + span * t, -self.half, self.half))
-                y = root[1] + (0.75 if over else 0.45) * math.sin(math.pi * min(1.0, t * 1.35)) + fall * t * t
+                y = root[1] + (0.75 if over else 0.45) * math.sin(math.pi * t) * (1.3 - 0.6 * t) + fall * t * t
                 rows = self.outline(at)[:middle + 1]
                 skin = float(np.interp(y, [r[0] for r in rows], [r[1] for r in rows])) * self.thin(at)
-                path.append(np.array((at, y, skin + bow * math.sin(math.pi * t) ** 0.7 - 0.05)))
+                path.append(np.array((at, y, skin + bow * math.sin(math.pi * t) - 0.05)))
             reach = rng.uniform(0.042, 0.066)
-            self.tube(path, [reach * (1.0 - 0.6 * t) for t in np.linspace(0.0, 1.0, 8)], rng.uniform(0.8, 1.0))
-            for _ in range(11):
-                k = rng.randrange(0, 7)
+            self.tube(path, [reach * (1.0 - 0.6 * t) for t in np.linspace(0.0, 1.0, 9)], rng.uniform(0.8, 1.0), along=0.38)
+            for _ in range(9):
+                k = rng.randrange(0, 8)
                 ahead = unit(path[k + 1] - path[k])
                 side = np.cross(ahead, (0.0, 0.0, 1.0)) * rng.choice((-1, 1)) + np.array((0.0, 0.0, rng.uniform(0.0, 0.9)))
-                self.spike(path[k] + (path[k + 1] - path[k]) * rng.random(), unit(side) + ahead * 0.25, ahead, rng.uniform(0.17, 0.29), 0.026)
+                self.spike(path[k] + (path[k + 1] - path[k]) * rng.random(), unit(side) + ahead * 0.25, ahead, rng.uniform(0.15, 0.25), 0.022)
 
     def ropes(self):
         rng, last = self.rng, len(OUTSIDE) + len(INSIDE)
@@ -399,7 +405,7 @@ def guard_house(name):
             log(made, (way * HOUSE_X, y, -half), (way * HOUSE_X, y, half), LOG)
         y += STEP
     for z, y in ((0.0, EAVE + RISE - 0.28), (HOUSE_Z * 0.55, EAVE + RISE * 0.45 - 0.2), (-HOUSE_Z * 0.55, EAVE + RISE * 0.45 - 0.2)):
-        log(made, (-HOUSE_X - 0.62, y, z), (HOUSE_X + 0.62, y, z), 0.12, 7, 0.78)
+        log(made, (-HOUSE_X - 0.42, y, z), (HOUSE_X + 0.42, y, z), 0.12, 7, 0.78)
     face = HOUSE_X + 0.02
     for k in range(5):
         a, b = DOOR[0] + k * 0.2 + 0.005, DOOR[0] + (k + 1) * 0.2 - 0.005
@@ -454,17 +460,17 @@ def guard_roof(name):
         for i, face in ((0, -1.0), (columns, 1.0)):
             for k in range(rows):
                 made.turned([made.vertex(p, (face, 0.0, 0.0), (t, t * 0.96, t * 0.86), BASE, 3.0, 0.1) for p, t in ((at(i, k), 0.86), (at(i, k + 1), 0.86), (at(i, k + 1, True), 0.6), (at(i, k, True), 0.6))], np.array((face, 0.0, 0.0)))
-        combs = 11
+        combs = 23
         for c in range(combs):
             a, b = -hx - 0.05 + (2 * hx + 0.1) * c / combs, -hx - 0.05 + (2 * hx + 0.1) * (c + 1) / combs
             line = lambda x, s, d: (np.array((x, EAVE + RISE * (1.0 - s) - 0.1 * (1.0 - min(1.0, (x / hx) ** 2)) * (1.0 - s / down), HOUSE_Z * s)) + flat * (THICK + d)) * grow
             low = 0.3 + rng.uniform(-0.015, 0.015)
-            ring = [line(a, 0.0, 0.12), line(b, 0.0, 0.12), line(b, low - 0.09, 0.2), line((a + b) / 2, low, 0.2), line(a, low - 0.09, 0.2)]
+            ring = [line(a, 0.0, 0.12), line(b, 0.0, 0.12), line(b, low - 0.05, 0.17), line((a + b) / 2, low, 0.17), line(a, low - 0.05, 0.17)]
             tone = wood(rng, 0.82, 0.05)
             made.turned([made.vertex(p, flat * grow, tone, BASE, 4.0) for p in ring], flat * grow)
-            for p, q, s, t in ((ring[2], ring[3], line(b, low - 0.09, 0.04), line((a + b) / 2, low, 0.04)), (ring[3], ring[4], line((a + b) / 2, low, 0.04), line(a, low - 0.09, 0.04))):
+            for p, q, s, t in ((ring[2], ring[3], line(b, low - 0.05, 0.04), line((a + b) / 2, low, 0.04)), (ring[3], ring[4], line((a + b) / 2, low, 0.04), line(a, low - 0.05, 0.04))):
                 made.turned([made.vertex(v, (0.0, -0.4, way), [c * 0.6 for c in tone], BASE, 4.0) for v in (p, q, t, s)], np.array((0.0, -0.4, way)))
-        for s, d in ((0.09, 0.2), (0.19, 0.215), (0.82, 0.12)):
+        for s, d in ((0.09, 0.155), (0.19, 0.18), (0.82, 0.12)):
             made.round([(line(x, s, d), 0.016, [1.0] * 4) for x in np.linspace(-hx, hx, 6)], (0.72, 0.68, 0.6), OUTER, 0.3, 4)
     made.round([((x, EAVE + RISE + THICK * 1.02 - 0.1 * (1.0 - min(1.0, (x / hx) ** 2)), 0.0), 0.17, [1.0 + rng.uniform(-0.06, 0.06) for _ in range(7)]) for x in np.linspace(-hx - 0.07, hx + 0.07, 9)], (0.84, 0.8, 0.7), BASE, 5.0, 7, 0.0, None, (0.0, 1.0, 0.0), True)
     return made
@@ -474,15 +480,15 @@ def platform(name):
     made = Part(name)
     rng, half, y = made.rng, 1.3, 0.0
     for z in (-0.8, 0.8):
-        log(made, (-half - 0.35, y - 0.24, z), (half + 0.35, y - 0.24, z), 0.13, 6, 0.55)
+        log(made, (-half - 0.35, y - 0.24, z), (half + 0.35, y - 0.24, z), 0.13, 6, 0.36)
     for i in range(10):
         x = -half + (i + 0.5) * 2 * half / 10
-        log(made, (x, y - 0.04, -half + rng.uniform(-0.12, 0.05)), (x, y - 0.04, half + rng.uniform(-0.05, 0.12)), 0.128, 6, 0.6)
+        log(made, (x, y - 0.04, -half + rng.uniform(-0.12, 0.05)), (x, y - 0.04, half + rng.uniform(-0.05, 0.12)), 0.128, 6, 0.38)
     posts = [(sx * (half - 0.05), sz * (half - 0.1)) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     for (x, z), (x2, z2) in zip(posts, posts[1:] + posts[:1], strict=True):
-        log(made, (x, y - 0.3, z), (x + rng.uniform(-0.04, 0.04), y + 1.12, z), 0.07, 5, 0.58)
+        log(made, (x, y - 0.3, z), (x + rng.uniform(-0.04, 0.04), y + 1.12, z), 0.07, 5, 0.36)
         for h in (0.55, 1.0):
-            log(made, (x, y + h, z), (x2, y + h + rng.uniform(-0.05, 0.05), z2), 0.045, 5, 0.58)
+            log(made, (x, y + h, z), (x2, y + h + rng.uniform(-0.05, 0.05), z2), 0.045, 5, 0.36)
     return made
 
 
