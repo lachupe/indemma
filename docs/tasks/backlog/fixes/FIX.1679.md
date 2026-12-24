@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "At 34459 south and 34457 north the shut rock covers the whole archway; opened the archway shows; unseen a plain wall"}
 topic_plan: "self"
 fast_check: "test_doorway_openings"
 deep_check: "after-bake pictures of 34459 south and 34457 north"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/rivendell-homes-1444-1223"
+worktree: "mume3d-homes-1444"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "feat/rivendell-homes-1444-1223", "started": "2026-12-24T23:40:13Z"}
 ---
 
 # FIX.1679 — A hidden way's rock covers the whole archway while it is shut, carved frame included
