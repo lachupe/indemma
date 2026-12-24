@@ -10,11 +10,12 @@ verification: {"scenario": "no double-sided model is drawn with a negative scale
 topic_plan: "self"
 fast_check: "stairs_smoke"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1677-mirrored-models-lit-1224"
 worktree: "mume3d-bf-1677"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1677", "branch": "fix/1677-mirrored-models-lit-1224", "started": "2026-12-24T20:41:05Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+review: {"reviewer": "Bugfixing", "day": "2026-12-25", "sha": "fbb5442bd16e", "verdict": "land", "check": ["stairs_smoke", "model_levels_smoke"], "source": "storage/topics/bugfixing-1223/b6-1677-findings.md; whole diff read by Bugfixing 2026-12-24, gate storage/topics/bugfixing-1224b/gate-1677.log", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1677 — Stairs and slopes going down, and the left-turning causeway corner, are lit from the wrong side: a mirrored double-sided model has its normals turned inward
@@ -56,3 +57,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-25 · fbb5442bd16e · Bugfixing
+
+- reviewer: Bugfixing
+- day: 2026-12-25
+- sha: fbb5442bd16e
+- verdict: land
+- check: stairs_smoke, model_levels_smoke
+- source: storage/topics/bugfixing-1223/b6-1677-findings.md; whole diff read by Bugfixing 2026-12-24, gate storage/topics/bugfixing-1224b/gate-1677.log
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
