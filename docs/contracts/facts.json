@@ -9756,6 +9756,25 @@
    "state": "settled"
   },
   {
+   "id": "frame.land_face",
+   "sees": "what kind of face a cut in an instance frame's land has: the face plane states for every dry open point the family a face cut there would have, the drop's own where the bake saw a drop of FACE_DROP or more (face_kinds.edge_kind by the two rooms the land comes from), else the kind of the point's own source room read with no drop and no water, clay where no room is in reach; a room, rock, water or shell point states none. The game's cut of a plot or floor into land reads the plane and decides no kind of its own (FIX.1656: a home cut into the High Cliff showed the clay default)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/frame_land.py:ground_faces",
+   "record": "data/world/frame_land.bin#frames (face plane)",
+   "readers": [
+    "src/shared/map/frame_land_file.gd",
+    "src/runtime/world/frame_land.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_frame_land.py"
+   ],
+   "drawn_check": "tests/frame_land_made_up_smoke.gd check_cut_into_hill (a plot cut into a made-up hill takes the kind the plane states, far from any baked face)",
+   "ticket": "FIX.1656",
+   "state": "settled"
+  },
+  {
    "id": "frame.far_plane",
    "sees": "what lies past an instance frame's land, out to the horizon: the far plane at the far level, carrying on each stretch of border points what that stretch is: a sea body's sheet and bed where the border points are that sea's, the plain darker ground where they are land; each corner as its corner point; never one answer for a whole side (MAPEDIT.1465: one sea point on the Grey Havens' east border turned the whole east to sea, under Tharbad and Isengard)",
    "stage": "game runtime",

@@ -132,7 +132,7 @@ func hill_file(tag: int) -> PackedByteArray:
 		heights.encode_s16(2 * k, 300)
 	raw.append_array(heights)
 	raw.append_array(PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0]))
-	raw.append_array(PackedByteArray([tag, 0, 0, 0, tag, 0, 0, 0]))
+	raw.append_array(PackedByteArray([tag, tag, tag, tag, tag, tag, tag, tag]))
 	raw.append_array(PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0]))
 	raw.append_array(PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0]))
 	return raw

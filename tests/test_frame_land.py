@@ -328,6 +328,43 @@ class ShellPlaneStoreys(unittest.TestCase):
             fl.decode(b"D" + zlib.compress(raw), {})
 
 
+class GroundFaces(unittest.TestCase):
+    """Contract: every dry open point states the family a face cut there would have (the client cuts the land under a drawn room or plot):
+    the kind of its own land, whether or not a drop of the baked land is near; a drop's own face and every point that is no open land keep
+    what they have."""
+
+    def land(self, terrain, facts=None):
+        return fl.make({"1": row(0, 0, 0, terrain=terrain)}, facts)
+
+    def open_dry(self, land):
+        return (land.kind == fl.OPEN) & (land.water == 0)
+
+    def test_a_rock_hill_without_a_drop_states_rock(self):
+        land = self.land("MOUNTAINS")
+        self.assertTrue(max(float(np.abs(np.diff(land.height, axis=a)).max()) for a in (0, 1)) < fl.FACE_DROP)
+        self.assertTrue(np.all(land.face[self.open_dry(land)] == 1 + fk.ROCK))
+
+    def test_an_earth_hill_without_a_drop_states_earth(self):
+        land = self.land("FIELD")
+        self.assertTrue(np.all(land.face[self.open_dry(land)] == 1 + fk.CLAY))
+
+    def test_dry_hills_state_sandstone(self):
+        land = self.land("HILLS", {"1": {"terrain": "HILLS", "region": fk.DRY_REGIONS[0]}})
+        self.assertTrue(np.all(land.face[self.open_dry(land)] == 1 + fk.SANDSTONE))
+
+    def test_a_room_point_states_none(self):
+        land = self.land("MOUNTAINS")
+        self.assertFalse((land.face[land.kind == fl.ROOM] > 0).any())
+
+    def test_a_drop_keeps_its_own_face(self):
+        tagged = np.zeros((4, 4), np.uint8)
+        tagged[1, 1] = 1 + fk.ICE
+        kind = np.zeros((4, 4), np.uint8)
+        got = fl.ground_faces(tagged, kind, np.zeros((4, 4), np.uint8), np.zeros((4, 4), np.int32), ["1"], {}, {"1": row(0, 0, 0)})
+        self.assertEqual(int(got[1, 1]), 1 + fk.ICE)
+        self.assertEqual(int(got[0, 0]), 1 + fk.CLAY)
+
+
 class Terraces(Rules, unittest.TestCase):
     def setUp(self):
         self.rows = {
