@@ -148,7 +148,7 @@ NAMES = {
     'candle_stand': r'candle|candelabr|taper',
     'crate': r'crates?\b|box\b|boxes\b|packing|cases?\b',
     'cairn': r'cairn|(?:pile|heap|mound|stack)s? of (?:\w+ )?stones?\b|stones? (?:piled|heaped|stacked)|piled stones',
-    'stalagmites': r'stalagm|stalact|dripstone|formation',
+    'stalagmites': r'stalagm|dripstone|formation',
     'ladder': r'ladder|rungs?\b',
     'herbs': r'herb|thyme|sage\b|mint\b|rosemary|parsley|basil|athelas|kingsfoil|camomile|chamomile|oregano|dill\b|'
              r'fennel|tarragon|lovage|aromatic|fragran',
