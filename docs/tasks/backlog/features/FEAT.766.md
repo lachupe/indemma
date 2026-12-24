@@ -12,10 +12,10 @@ verification: {}
 # FEAT.766 — Rivendell: the elven look of the user's pictures on every house (shingles, patina, open gables, leaf columns)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-24, on two film pictures of Rivendell: "Go for the style on the pictures, sewrch for some more yourself. Get some lore, tolkien writings etc"; on the samples: "May rivendell skip the samples and just keep working?"
+Outcome: every elven house of Rivendell wears small weathered grey-green shingles, dark patina crests, finials, struts and lanterns, cream stone, and open carved gables by the rules of the house plan. The Grey Havens, the bridge 111186 (white tile) and the cottage 95144 (grey slate) keep their own.
+Depends on: the planned roofs, parts and walls need no bake (branch feat/rivendell-palette-1224); the lids outside the plan need one (branch feat/rivendell-look-bake-1224).
+Constraints: revises ADR 0174 and 0530 (a new ADR lands with the branch); nothing may hint at a hidden way; no film piece is copied; the pictures are private.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
