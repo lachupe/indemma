@@ -83,6 +83,16 @@ class StandAndLean(unittest.TestCase):
         self.assertEqual(self.stand(tall, [0.0, self.HALF - 0.05]), ["1 up: its floor runs past its room's line"])
         self.assertEqual(self.stand(tall, [0.0, self.HALF + 1.0]), ["1 up: stands at [0.0, %s], past its room's line" % round(self.HALF + 1.0, 2)])
 
+    def test_a_moved_room_that_is_not_a_cell_keeps_its_scale_for_the_floor_of_its_ways(self):
+        rects = way_rules.rects_of({"world": {"1": [0.0, 0.0, 1.0, 2.0, 0.0, 0.1]}}, {"1": (0.5, 1.0)})
+        self.assertEqual(rects["1"], [0.0, 0.0, 1.0, 2.0, 0.1])
+        self.assertEqual(way_rules.frame_of(rects["1"]).dims, (1.0, 2.0))
+        self.assertEqual(way_rules.stand_faults({"1": {"up": dict(copy.deepcopy(self.END), at=[0.0, self.HALF - 0.05])}}, rects), [])
+
+    def test_a_cell_moved_by_its_scale_is_drawn_that_small(self):
+        rects = way_rules.rects_of({"world": {"1": [0.0, 0.0, 1.0, 1.0, 0.0, 0.4375]}}, {"1": (0.5, 0.5)})
+        self.assertEqual(way_rules.frame_of(rects["1"]).dims, (0.4375, 0.4375))
+
     def test_a_support_behind_a_way_in_a_scaled_whole_cell_is_read_at_the_cell(self):
         cell = [0.0, 0.0, 1.0, 1.0, 0.4375]
         self.assertEqual(self.lean(cell), [])

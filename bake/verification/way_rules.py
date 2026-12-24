@@ -52,19 +52,20 @@ def exits_of(rooms):
 
 
 def rects_of(table, spots):
-    """{room: [west, south, wide, deep, scale]} in cells: a frame's own row, a moved room's row, else its cell of the map (`spots`)."""
+    """{room: [west, south, wide, deep, scale]} in cells: a frame's own row, a moved room's row with its scale, else its cell of the map (`spots`)."""
     out = {room: list(row[:4]) + [1.0] for frame in (table.get("frames") or {}).values() for room, row in (frame.get("rooms") or {}).items()}
     for room, (x, y) in spots.items():
         if room not in out:
             row = (table.get("world") or {}).get(room) or [x - 0.5, y - 0.5, 1.0, 1.0]
-            whole = len(row) > 5 and float(row[2]) == 1.0 == float(row[3])
-            out[room] = list(row[:4]) + [float(row[5]) if whole else 1.0]
+            out[room] = list(row[:4]) + [float(row[5]) if len(row) > 5 else 1.0]
     return out
 
 
 def frame_of(rect):
     west, south, wide, deep, scale = map(float, rect)
-    return way_records.RoomFrame(((west + wide / 2.0) * CELL_UNITS, (south + deep / 2.0) * CELL_UNITS), (wide * scale, deep * scale), scale)
+    cell = wide == 1.0 == deep
+    return way_records.RoomFrame(((west + wide / 2.0) * CELL_UNITS, (south + deep / 2.0) * CELL_UNITS),
+                                 (wide * scale, deep * scale) if cell else (wide, deep), scale)
 
 
 def local_frame(rect):
