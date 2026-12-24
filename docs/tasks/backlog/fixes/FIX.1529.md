@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "From 117097 or 117063 the miniature of Bree draws both houses 117718 and 119723"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "No code test named; picture check"
 deep_check: "Picture of the miniature after bake nb1233"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/city-miniatures-1224"
+worktree: "mume3d-bree-line-1223"
+stage_note: "Assigned to House kit on the user's word (2026-12-24); in work"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-bree-line-1223", "branch": "feat/city-miniatures-1224", "started": "2026-12-24T21:54:39Z"}
 ---
 
 # FIX.1529 — Small Bree draws no house for the taphouse and Mantra's chamber (117718, 119723)
