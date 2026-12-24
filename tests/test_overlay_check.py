@@ -11,6 +11,7 @@ sys.path.insert(0, ROOT)
 
 from bake.layout_py import overlay_check as oc
 from bake.layout_py import overlay_load
+from bake.shared import overlay_defaults  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.room_rules.room_facts import world
 from bake.side_pieces import side_kits  # noqa: E402
@@ -330,12 +331,20 @@ class RingCourseFault(unittest.TestCase):
 
 
 class Shipped(unittest.TestCase):
-    def test_the_layout_step_takes_every_row_of_the_hand_layer(self):
-        path = os.path.join(ROOT, "data", "overlays", "layout_hand.json")
-        with open(path, encoding="utf-8") as handle:
-            layer = json.load(handle)
-        faults = [oc.entry_error(group, key, row, path) for group in ("rooms", "areas", "regions", "biomes") for key, row in layer.get(group, {}).items()]
-        self.assertEqual([fault for fault in faults if fault], [])
+    def test_the_layout_step_takes_every_row_of_the_shipped_layers(self):
+        faults, read = [], 0
+        for name in overlay_defaults.DEFAULTS:
+            path = os.path.join(ROOT, name)
+            if name.endswith("found.json") or not os.path.exists(path):
+                continue
+            with open(path, encoding="utf-8") as handle:
+                layer = json.load(handle)
+            for group in overlay_load.GROUPS:
+                rows = layer.get(group) or {}
+                read += len(rows)
+                faults += [fault for key, row in rows.items() if (fault := oc.entry_error(group, key, row, path))]
+        self.assertEqual(faults, [])
+        self.assertGreater(read, 0)
 
 
 if __name__ == "__main__":

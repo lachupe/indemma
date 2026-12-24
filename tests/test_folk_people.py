@@ -97,6 +97,11 @@ class Owner(unittest.TestCase):
                 "data/overlays/place_culture.json": {"rooms": {"mume:1": words, "mume:2": words}}}
         self.assertEqual(people(mm, docs)["ids"], {"1": "beorning", "2": "mannish"})
 
+    def test_a_site_of_a_people_with_sizes_of_its_own_never_silences_the_rooms_word(self):
+        words = {"materials": {"culture": "mannish", "how": {"culture": "desc"}}}
+        for site in ("elven", "dunedain", "dunland", "nobody-knows", ""):
+            self.assertEqual(folk._own_words(words, site), "mannish", site)
+
     def test_the_hand_site_still_speaks_before_the_words_of_a_room(self):
         mm = {1: room("", "1")}
         words = {"culture": "elven", "materials": {"culture": "elven", "how": {"culture": "desc"}}}
