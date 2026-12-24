@@ -9,7 +9,6 @@ import time
 import uuid
 
 import status_board
-import status_capacity
 import status_dispatch
 import status_messages
 import status_providers
@@ -250,7 +249,7 @@ def external_workers(machines, now):
 def tick(root, capacity=None):
     now = time.time()
     if capacity is None:
-        capacity = status_capacity.snapshot(status_store.ours)
+        capacity = status_providers.scan()
     free = shutil.disk_usage(root).free / 1e9
     machines = status_store.read_machines()
     external = external_workers(machines, status_store.now())

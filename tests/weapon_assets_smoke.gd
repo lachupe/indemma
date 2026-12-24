@@ -26,7 +26,7 @@ extends "res://tests/test_support.gd"
 # - It prints the first build's time and the KayKit library's load time (the cost it adds).
 
 const WEAPONS: String = "res://data/weapons.json"
-const BODY: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"
+const BODY: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb"
 ## How far the body's hands may drift from KayKit's spacing, as a share of its height. 0.15 on Standout 7's Knight; the
 ## Meshy warrior that took its place (2026-10-10) drifts up to 0.27 in the bow clips and 0.18 in the two-handed aim, a
 ## fault of the Meshy bodies' arms left for its own fix (the floating-bodies FIX of the same day), not hidden here.

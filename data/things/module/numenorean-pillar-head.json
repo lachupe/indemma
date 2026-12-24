@@ -41,7 +41,14 @@
     "pack": "wallkits"
    },
    "job": "ks2-004-numenorean-pillar-head",
+   "judged_by": "render",
    "md5": "2f7937da64ff2bd83670c025a2a38d37",
+   "names": [
+    "pillar head",
+    "capital"
+   ],
+   "shows": "stepped head of a Numenorean pillar, widening to the top, mossy grey stone",
+   "source": "meshy/ks2-004-numenorean-pillar-head",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

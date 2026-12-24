@@ -145,6 +145,7 @@ require_integrator land_package.sh
 say() { python3 -B "$here/tools/status.py" notify package "$*" || true; }
 source "$here/tools/lib/land_turns.sh"
 if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
+  run_record asked --kind=package "--name=$name" "${branches[@]/#/--branch=}" "--for=its turn to land"
   land_turn_take pkg "$here" "${LAND_PACKAGE_QUEUED_AT:-}" || exit 5
   trap land_turn_release EXIT
   trap 'land_turn_release; exit 130' INT TERM
@@ -179,6 +180,7 @@ if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
     sleep "${LAND_TURN_POLL:-2}"
   done
   trap - EXIT INT TERM
+  run_record asked "--for=the bake lock"
   cd "$here" && exec tools/package_locks.sh tools/godot_slot.sh "--package=$name" "$here/tools/land_package.sh" "${orig[@]}"
 fi
 land_turn_release

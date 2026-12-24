@@ -33,7 +33,15 @@
    "bytes": 3617216,
    "file": "model.glb",
    "job": "bm-prop-stone-jewel-tree",
+   "judged_by": "render",
    "md5": "9df1f6ded5375fac786bac56d5552ac3",
+   "names": [
+    "jewel tree",
+    "stone tree",
+    "tree"
+   ],
+   "shows": "dwarven tree carved of grey stone with blue and white jewels for fruit",
+   "source": "meshy/bm-prop-stone-jewel-tree",
    "verdict": "rejected",
    "when": "2026-11-30",
    "why": "flat front to back (a carved panel seen from the side); replaced by the round redraw (35b), kept in keep/meshy"

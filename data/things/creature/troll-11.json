@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-11",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "troll warrior",
+    "horned helm"
+   ],
+   "picture": "inventory-1223/troll-warrior-male-meshy",
+   "shows": "troll in horned helmet and green cloak, front and back views",
+   "source": "meshy/troll-figures-troll-warrior-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

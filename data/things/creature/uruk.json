@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:uruk",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Uruk_Black_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "uruk",
+    "demon",
+    "orc",
+    "monster"
+   ],
+   "picture": "inventory-1223/uruk-black-meshy",
+   "shows": "black-skinned monster in spiked black armour, horned",
+   "source": "meshy/creature-realistic-a",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:eagle",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Eagle_Great_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "eagle",
+    "great eagle",
+    "bird of prey",
+    "bird"
+   ],
+   "picture": "tripo/eagle-p1/model-rendered.webp",
+   "shows": "large dark brown eagle with pale whitish head, wings spread",
+   "source": "tripo/eagle-p1",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

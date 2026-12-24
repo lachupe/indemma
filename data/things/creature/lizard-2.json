@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:lizard-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "lizard",
+    "lizard man",
+    "monster"
+   ],
+   "shows": "green spiky lizard monster standing on two legs, cartoon-like",
+   "source": "meshy/lizard.glb",
+   "verdict": "candidate",
+   "why": "first trial of 2026-10-04, cartoonish"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

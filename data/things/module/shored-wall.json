@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:shored-wall",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/orcish/wall-shored.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "shored wall",
+    "orc tunnel wall",
+    "wall"
+   ],
+   "shows": "rough dark orc tunnel wall shored up with timber posts",
+   "source": "meshy/kit-orcish/wall-shored",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

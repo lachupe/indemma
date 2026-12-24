@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Troll_Bert_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "bert",
+    "stone troll"
+   ],
+   "picture": "inventory-1223/troll-bert-meshy",
+   "shows": "fat brown troll in a hide apron with beard, front and back views",
+   "source": "meshy/troll-figures-troll-bert",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

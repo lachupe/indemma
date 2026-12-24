@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:beetle",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Beetle_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "beetle",
+    "black beetle"
+   ],
+   "picture": "creatures/night/beetle",
+   "shows": "black dung beetle",
+   "source": "meshy/creatures-night/beetle",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

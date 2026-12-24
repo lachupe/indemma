@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:pickaxe",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "pickaxe",
+    "dwarven pickaxe"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-ornate-dwarven-pickax",
+   "shows": "dwarven pickaxe with engraved steel head",
+   "source": "meshy/shortlist-2026-10-07/ornate-dwarven-pickax",
+   "take_of": "meshy/single-dwarven-pickaxe",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -11,7 +11,7 @@ extends "res://tests/test_support.gd"
 # lying down rests its back on the floor rather than hanging in the air, propped on its head, or
 # sinking through it; and a sleeping figure is shown lying, not frozen in its idle.
 
-const KNIGHT: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"
+const KNIGHT: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb"
 const WHITTLER: String = "res://assets/creatures/meshy/Orc_Shaman_Meshy.glb"
 const SKELETON: String = "res://assets/creatures/meshy/Skeleton_Warrior_Meshy.glb"
 const HEIGHT: float = 1.7
@@ -234,7 +234,7 @@ func lying_checks() -> void:
 	# Meshy bodies lie a few centimetres off the floor, one or another past the tolerance from run to run (2026-10-10,
 	# when Standout 7's 28 bodies that this checked left), a fault of their own for its own fix.
 	var catalogue := CreatureCatalogue.load_default()
-	var paths: PackedStringArray = ["res://assets/creatures/quaternius/people/Farmer.glb",
+	var paths: PackedStringArray = ["res://assets/creatures/quaternius/people/Traveller_Female.glb",
 		"res://assets/creatures/quaternius/people/Medieval_Woman.gltf"]
 	check(Array(paths).all(func(path: String) -> bool: return path in catalogue.model_paths), "the library's own people are there")
 	for path: String in paths:

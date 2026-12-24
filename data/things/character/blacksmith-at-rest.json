@@ -26,7 +26,15 @@
     "pack": "meshy-community-blacksmiths-2026-10-10"
    },
    "job": "meshy-community (the user's download, 2026-10-10)",
+   "judged_by": "render",
    "md5": "4aa578132b869fd7b013ad75a1784cf5",
+   "names": [
+    "blacksmith",
+    "smith"
+   ],
+   "picture": "inventory-1223/blacksmith-at-rest-male-meshy",
+   "shows": "bald bearded blacksmith, white shirt, brown leather apron",
+   "source": "meshy/community-blacksmith-at-rest",
    "verdict": "accepted",
    "when": "2026-10-10",
    "why": "the blacksmiths of Men: a burly blacksmith (Rohan), a tall, muscular blacksmith"

@@ -61,10 +61,26 @@
  "family": "mob",
  "id": "mob:urgorl",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "cave troll",
+    "warrior"
+   ],
+   "picture": "inventory-1223/troll-cave-warrior-male-tripo",
+   "shows": "huge scarred pale troll with spiked pauldrons",
+   "source": "tripo-studio/player-bodies/pb35",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "urgorl"

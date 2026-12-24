@@ -12411,6 +12411,25 @@
    "state": "settled"
   },
   {
+   "id": "machine.runs",
+   "sees": "what runs and waits on a machine now, each run once with its slots: the records the slot script and the runners write at request and start, live while the pid has its recorded kernel start time, joined by process parentage",
+   "stage": "machine tools",
+   "owner": "tools/status_run_records.py",
+   "record": "<git common dir>/run-records/PID-START.json",
+   "readers": [
+    "tools/status.py:runs_here",
+    "tools/status_machine.py:card"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_run_records.py"
+   ],
+   "drawn_check": "tests/test_status_run_records.py test_a_run_carries_its_branch_and_session_and_vanishes_when_killed",
+   "ticket": "FEAT.741",
+   "state": "settled"
+  },
+  {
    "id": "figure.silhouette",
    "sees": "the plain shape a figure is drawn as while its body loads, and what a beast with no installed model is drawn as (a man, an elf, a mount, a hound...: Silhouettes.SHAPES, made in code; PERF.3)",
    "stage": "game runtime",
@@ -15887,6 +15906,24 @@
    ],
    "drawn_check": "tests/test_status_workers.py exercises the owning result",
    "ticket": "FEAT.620",
+   "state": "settled"
+  },
+  {
+   "id": "status.work_state",
+   "sees": "what tickets are in work, grouped by track and topic, with their state, since time and session or worker detail",
+   "stage": "status board",
+   "owner": "tools/status_overview.py:ticket_work",
+   "record": "",
+   "readers": [
+    "tools/status_page.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_page.py"
+   ],
+   "drawn_check": "tests/test_status_page.py test_the_overview_lists_work_by_track_and_topic_once_with_state_since_and_detail",
+   "ticket": "FEAT.742",
    "state": "settled"
   },
   {

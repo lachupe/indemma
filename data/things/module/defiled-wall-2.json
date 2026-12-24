@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:defiled-wall-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven_defiled/wall.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "defiled wall",
+    "dwarven wall",
+    "wall"
+   ],
+   "shows": "grey dwarven wall defiled by orcs with a red scrawl and soot",
+   "source": "meshy/moria/walls/dwarven-wall-defiled",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}
