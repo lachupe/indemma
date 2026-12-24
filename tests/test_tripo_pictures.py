@@ -1,12 +1,12 @@
 """tripo.py image and views: the request each sends, its price guard, and that a paid picture is filed and never written over
 (no request leaves the machine)."""
-from pathlib import Path
 import io
 import os
 import sys
 import tempfile
 import unittest
 import urllib.error
+from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,7 +34,7 @@ class Pictures(unittest.TestCase):
             Path(out).write_bytes(url.encode())
 
         with mock.patch.object(sys, "argv", ["tripo.py"] + list(argv)), mock.patch.object(tripo, "run", fake_run), \
-                mock.patch.object(tripo, "job_dir", lambda job: self.folder), mock.patch.object(tripo, "library", lambda: self.shelf), \
+                mock.patch.object(tripo, "job_dir", return_value=self.folder), mock.patch.object(tripo, "library", return_value=self.shelf), \
                 mock.patch.object(tripo, "upload", lambda file: "token:" + os.path.basename(file)), \
                 mock.patch.object(tripo.urllib.request, "urlretrieve", fetch):
             tripo.main()
@@ -87,7 +87,7 @@ class Record(unittest.TestCase):
     def test_no_download_link_is_kept(self):
         kept = []
         task = {"task_id": "t", "status": "success", "output": {"generate_multiview_image": {"front_view_url": "https://x/a"}, "topology": "quad"}}
-        with mock.patch.object(tripo, "call", lambda method, path, body=None: dict(task, balance=1)), \
+        with mock.patch.object(tripo, "call", return_value=dict(task, balance=1)), \
                 mock.patch.object(tripo, "log", lambda job, entry: kept.append(entry)):
             tripo.run("j", "views", "/generation/image-to-multiview", {})
         self.assertEqual(kept[0]["output"], {"topology": "quad"})
@@ -100,7 +100,7 @@ class Waiting(unittest.TestCase):
 
         good = mock.MagicMock()
         good.__enter__.return_value.read.return_value = b'{"code": 0, "data": {"task_id": "t"}}'
-        with mock.patch.object(tripo, "key", lambda: "k"), mock.patch.object(tripo.time, "sleep"):
+        with mock.patch.object(tripo, "key", return_value="k"), mock.patch.object(tripo.time, "sleep"):
             with mock.patch.object(tripo.urllib.request, "urlopen", side_effect=[error(429), good]):
                 self.assertEqual(tripo.call("POST", "/generation/text-to-image", {})["task_id"], "t")
             with mock.patch.object(tripo.urllib.request, "urlopen", side_effect=[error(502), good]) as sent, self.assertRaises(SystemExit):
