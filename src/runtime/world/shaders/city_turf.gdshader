@@ -59,7 +59,7 @@ void fragment() {
 	grass.rgb = mix(grass.rgb, picture(gs_albedo_map, 2.0, patch_).rgb * 1.15, 0.55 * mottle(3.7, 9.0) * (1.0 - COLOR.b));
 	vec3 rubble = picture(gs_albedo_map, 8.0, patch_).rgb;
 	earth.rgb = mix(earth.rgb, rubble, COLOR.g);
-	float paved = smoothstep(0.35, 0.65, 1.0 - COLOR.a + 0.3 * (mottle(1.9, 0.0) - 0.5));
+	float paved = smoothstep(0.2, 0.8, 1.0 - COLOR.a + 0.45 * (mottle(1.9, 0.0) - 0.5));
 	if (paved > 0.0) {
 		vec2 stones = at.xz / 0.42;
 		vec2 cell = floor(stones);
@@ -78,7 +78,7 @@ void fragment() {
 			}
 		}
 		float joint = mix(smoothstep(0.03, 0.16, near.y - near.x), 0.85, smoothstep(0.3, 1.2, length(fwidth(stones))));
-		vec3 stone = vec3(0.98, 0.95, 0.88) * (0.72 + 0.28 * tone) * (0.7 + 0.8 * dot(rubble, vec3(0.33)));
+		vec3 stone = vec3(0.86, 0.82, 0.72) * (0.72 + 0.28 * tone) * (0.7 + 0.8 * dot(rubble, vec3(0.33)));
 		earth.rgb = mix(earth.rgb, mix(mix(grass.rgb, earth.rgb, 0.6), stone, joint), paved);
 		soil = max(soil, paved);
 	}

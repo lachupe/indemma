@@ -122,8 +122,10 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 	var material: Material
 	if batch.wear == "picture":
 		mesh = QuadMesh.new()
-		material = hazed(MaterialLibrary.shaded_with(PICTURES, {"colours": load("res://assets/%s.png" % batch.file) as Texture2D,
-			"facings": load("res://assets/%s-normal.png" % batch.file) as Texture2D, "span": PICTURE_SIZE}))
+		var drawn := MaterialLibrary.shaded_with(PICTURES, {"span": PICTURE_SIZE})
+		KitLoad.into(drawn, &"shader_parameter/colours", "res://assets/%s.png" % batch.file)
+		KitLoad.into(drawn, &"shader_parameter/facings", "res://assets/%s-normal.png" % batch.file)
+		material = hazed(drawn)
 	else:
 		mesh = MallornFlet.mesh_of(batch.file.get_file())
 		if mesh == null:
@@ -165,7 +167,6 @@ func lay(sheet: CityBatches.Sheet) -> void:
 	var node := MeshInstance3D.new()
 	node.name = sheet.kind.capitalize()
 	node.mesh = made
-	node.position.y = sheet.level
 	node.layers = RenderLayers.OUTSIDE_LAYER
 	node.set_meta(&"decorative", true)
 	DrawReach.none(node)
@@ -186,10 +187,10 @@ func lay(sheet: CityBatches.Sheet) -> void:
 
 
 static func turf(curve: Vector3) -> ShaderMaterial:
-	var maps: Dictionary = {"curve": curve}
+	var made := MaterialLibrary.shaded_with(TURF, {"curve": curve})
 	for parameter: String in LandTable.GROUND_MAPS:
-		maps[parameter] = load(LandTable.GROUND_MAPS[parameter]) as Texture
-	return MaterialLibrary.shaded_with(TURF, maps)
+		KitLoad.into(made, StringName("shader_parameter/" + parameter), LandTable.GROUND_MAPS[parameter])
+	return made
 
 
 static func worn(mesh: Mesh, wear: String, curve: Vector3 = Vector3(0.0, 1.0, 1000.0)) -> Material:

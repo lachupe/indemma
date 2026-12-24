@@ -5,11 +5,11 @@
 	"rooms": {
 		"mume:1133092": {
 			"environment": "outdoor",
-			"sky": "open",
+			"sky": "roofed",
 			"boundaries": {"north": "none", "east": "none", "south": "none", "west": "none"},
 			"curated": true,
 			"hand": [{"prop": "stall", "pieces": ["lorien_hall_pavilion"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 8.15, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"Built of the finest wood covered with intricate carvings, with windows made of coloured glass\""}],
-			"note": "hand entry, 2026-12-24, FEAT.751: A Wooden Pavilion (119481) is one piece on the lawn, round and open to the south and west where its ways lead, so the bake builds no house there. It was `environment` interior by FIX.50 (2026-10-03, the user: \"most rooms lack roofs\"); the pavilion has its roof. Undo: put `environment` interior back and drop the rest."
+			"note": "hand entry, 2026-12-24, FEAT.751: A Wooden Pavilion (119481) is one piece on the lawn, round and open to the south and west where its ways lead, so the bake builds no house there. It was `environment` interior by FIX.50 (2026-10-03, the user: \"most rooms lack roofs\"); the pavilion has its roof, so the sky stays `roofed`: no rain, snow or open sky shows under it. Undo: put `environment` interior back and drop the rest."
 		},
 		"mume:12711706": {
 			"curated": true,
@@ -44,10 +44,10 @@
 		},
 		"mume:388443": {
 			"environment": "outdoor",
-			"sky": "open",
+			"sky": "roofed",
 			"up_a_tree": true,
 			"curated": true,
-			"note": "hand entry, 2026-12-24, FEAT.751: Hall of Celeborn (22021) stands on the great talan as the city's own hall, \"its walls are of green and silver and its roof of gold\" (MallornFlet, data/house_kit/mallorn_frames.json), so the bake builds no house there. It was `environment` interior by FIX.50 (2026-10-03, the user: \"most rooms lack roofs\"); the hall has its roof. Undo: put `environment` interior back and drop `sky` and `up_a_tree`."
+			"note": "hand entry, 2026-12-24, FEAT.751: Hall of Celeborn (22021) stands on the great talan as the city's own hall, \"its walls are of green and silver and its roof of gold\" (MallornFlet, data/house_kit/mallorn_frames.json), so the bake builds no house there. It was `environment` interior by FIX.50 (2026-10-03, the user: \"most rooms lack roofs\"); the hall has its roof, so the sky stays `roofed`: no rain, snow or open sky shows under it. Undo: put `environment` interior back and drop `sky` and `up_a_tree`."
 		},
 		"mume:9309017": {
 			"curated": true,
@@ -284,10 +284,10 @@
 		},
 		"mume:9839529": {
 			"environment": "outdoor",
-			"sky": "open",
+			"sky": "roofed",
 			"up_a_tree": true,
 			"curated": true,
-			"note": "hand entry, 2026-12-24, FEAT.751: The Great Library (22020) lies open under the mallorn: \"Great boughs arch high above, forming a vast dome of whispering green or golden leaves\", with \"screens and curtains hanging from the lower branches\". Its flet and screens are the city's own (MallornFlet), so the bake builds no house there. Undo: drop this row."
+			"note": "hand entry, 2026-12-24, FEAT.751: The Great Library (22020) lies open under the mallorn: \"Great boughs arch high above, forming a vast dome of whispering green or golden leaves\", with \"screens and curtains hanging from the lower branches\". Its flet and screens are the city's own (MallornFlet), so the bake builds no house there; the boughs are its roof, so the sky stays `roofed`: no rain, snow or open sky shows under them. Undo: drop this row."
 		},
 		"mume:9899629": {
 			"hand": [{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the smithy's straight walls"}, {"prop": "tool_rack:smith", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the smith's tool boards (\"boards for tools\")"}, {"prop": "trough:quench", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a quenching trough"}, {"prop": "coal_bin", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the forge's coal"}, {"prop": "weapon_rack:axes", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: finished axes"}, {"prop": "workbench", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"analyse if what we draw, fits the idea of the place. Smithy likely does not have tiled floor and only just one piece of props in the middle of it\"); the words: \"Arranged along the walls are many tables, cabinets and boards for tools\""}, {"prop": "shelf", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"analyse if what we draw, fits the idea of the place. Smithy likely does not have tiled floor and only just one piece of props in the middle of it\"); the words: \"cabinets ... along the walls\""}, {"prop": "tool_rack:smith", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"analyse if what we draw, fits the idea of the place. Smithy likely does not have tiled floor and only just one piece of props in the middle of it\"); the words: \"boards for tools\" (a second board)"}, {"prop": "hearth", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"analyse if what we draw, fits the idea of the place. Smithy likely does not have tiled floor and only just one piece of props in the middle of it\"); the words: \"ready to be emptied into the hot fire\": the forge's fire against a wall"}],

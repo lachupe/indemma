@@ -40,7 +40,6 @@ class Sheet:
 
 	var kind: String = ""
 	var arrays: Array = []
-	var level: float = 0.0
 	var inner: bool = false
 
 
@@ -163,6 +162,7 @@ static func wall(said: Dictionary, out: Array[RefCounted]) -> void:
 
 static func stream(water: Dictionary, out: Array[RefCounted]) -> void:
 	var half := TypedRead.num(water, "half")
+	var level := TypedRead.num(water, "level")
 	for value: Variant in TypedRead.arr(water, "lines"):
 		var line := PackedVector2Array()
 		for spot: Variant in value as Array:
@@ -174,7 +174,7 @@ static func stream(water: Dictionary, out: Array[RefCounted]) -> void:
 		for i: int in line.size():
 			var way := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized().orthogonal() * half
 			for spot: Vector2 in [line[i] - way, line[i] + way]:
-				points.append(Vector3(spot.x, 0.0, spot.y))
+				points.append(Vector3(spot.x, level, spot.y))
 				normals.append(Vector3.UP)
 				spots.append(spot)
 			if i > 0:
@@ -185,7 +185,6 @@ static func stream(water: Dictionary, out: Array[RefCounted]) -> void:
 		tones.fill(Color.BLACK)
 		var sheet := Sheet.new()
 		sheet.kind = "water"
-		sheet.level = TypedRead.num(water, "level")
 		sheet.arrays = surface(points, normals, tones, order)
 		sheet.arrays[Mesh.ARRAY_TEX_UV] = spots
 		out.append(sheet)
