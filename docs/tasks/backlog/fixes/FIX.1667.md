@@ -21,14 +21,13 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The floor of a roofed room shows no sun-lit area and no straight shadow strip of a wall, also while the ceiling is hidden for the camera.
+- A room open to the sky keeps its sun and its shadows.
+- The extra shadow draws of a roofed town block are stated.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- A ceiling smoke that is red without the fix; one picture before and after of the elven hall of FEAT.748.
 
 ## Decisions and evidence
 
