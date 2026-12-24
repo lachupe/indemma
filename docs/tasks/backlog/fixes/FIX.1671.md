@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a winding stair that turns the other way keeps its faces outward"}
+topic_plan: "self"
+fast_check: "landing gate"
+deep_check: "landing gate"
 ---
 
 # FIX.1671 — Grey Havens: the spiral stairs at 1642, 1611 and 5615 are drawn black
