@@ -24,6 +24,7 @@ signal occupant_updated(id: int, mob: Dictionary, changed: PackedStringArray)
 signal occupant_removed(id: int, mob: Dictionary)
 ## The room's population was replaced wholesale, which is what happens on every move.
 signal occupants_reset()
+signal occupants_restated()
 
 ## The fields MUME defines. "riding" and "driving" are two names for the same mount slot.
 ## Anything outside this set is ignored rather than stored, so a protocol addition surfaces
@@ -227,12 +228,20 @@ var own_name: String:
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.ROOM_INFO, Protocol.ROOM_CHARS_SET, Protocol.ROOM_CHARS_ADD,
 		Protocol.ROOM_CHARS_UPDATE, Protocol.ROOM_CHARS_REMOVE], receive)
+	PackageRouter.of(link).on_link_state(on_link_state)
+
+func on_link_state(state: String) -> void:
+	if state == "disconnected":
+		_room_id = ""
+		_room_shown = true
 
 func receive(package: String, payload: Variant) -> void:
 	match package:
 		Protocol.ROOM_INFO:
-			# The player is in another room, or looked at this one again: the next Set is a room as it already is.
-			_room_shown = true
+			var fields: Dictionary = payload if payload is Dictionary else {}
+			var id: String = Protocol.room_id_of(fields)
+			_room_shown = _room_shown or id.is_empty() or id != _room_id
+			_room_id = id
 		Protocol.ROOM_CHARS_SET:
 			var list: Array = payload if payload is Array else []
 			if _set_seen and not _room_shown:
@@ -268,21 +277,11 @@ func apply_set(list: Array) -> void:
 					order.append(id)
 	occupants_reset.emit()
 
-## Whether a Set has come since the client connected, and whether MUME showed a room (Room.Info) since the last
-## one: a Set without a room shown before it is the same room's people restated (apply_restated()).
 var _set_seen: bool = false
+var _room_id: String = ""
 var _room_shown: bool = false
 
-## A Set for the room the player is still in, the people in it restated rather than a new room's: MUME sends one,
-## not a Remove, when the last of them goes ("Set []" at 11:11:12, "An old man leaves south.", in the live test
-## of 2026-10-03), and one, not an Add, when someone comes into a room that was empty -- 22 of that session's 72
-## Sets. Taken as the room's reset, as every Set was until then, each of those arrivals and departures popped in
-## or out without a step (TODO FIX.26), and a rooster that died as the room emptied was gone before its death line
-## came (FIX.28). So the difference is told, as the Adds, Updates and Removes it stands for: whoever is no longer
-## listed leaves, whoever is new arrives, and whoever stays is updated, in the order the Set gives. An id that now
-## names someone else is that one leaving and the other arriving.
 func apply_restated(list: Array) -> void:
-	# It restates MUME's order as any Set does: the check of ARRIVALS_FIRST still sees it.
 	check_order(list)
 	var listed: Dictionary[int, Dictionary] = {}
 	var stated: Array[int] = []
@@ -293,19 +292,25 @@ func apply_restated(list: Array) -> void:
 			if id > 0 and not listed.has(id):
 				listed[id] = mob
 				stated.append(id)
-	for id: int in order.duplicate():
+	var gone: Dictionary[int, Dictionary] = {}
+	for id: int in order:
 		if not listed.has(id) or differs(occupants[id].get("name"), listed[id].get("name")):
-			apply_remove(id)
-	for id: int in stated:
+			gone[id] = occupants[id]
+	for id: int in gone:
+		occupants.erase(id)
+	order.assign(stated.filter(func(id: int) -> bool: return occupants.has(id)))
+	for id: int in gone:
+		stir(gone[id])
+		occupant_removed.emit(id, gone[id])
+	for index: int in range(stated.size()):
+		var id: int = stated[index]
 		var mob: Dictionary = listed[id]
 		if not occupants.has(id):
 			occupants[id] = mob
-			place_in_order(id)
-			_added_since_set = true
+			order.insert(index, id)
 			stir(mob)
 			occupant_added.emit(id, mob)
 			continue
-		# A Set states everyone whole: a field it leaves out is cleared, not unchanged as in an Update.
 		var was: Dictionary = occupants[id]
 		var changed := PackedStringArray()
 		for field: String in FIELDS:
@@ -314,8 +319,8 @@ func apply_restated(list: Array) -> void:
 		occupants[id] = mob
 		if not changed.is_empty():
 			occupant_updated.emit(id, mob, changed)
-	order.assign(stated)
 	_added_since_set = false
+	occupants_restated.emit()
 
 ## A Set after Adds: whether it lists those the client still has in the order the client put them in.
 func check_order(list: Array) -> void:

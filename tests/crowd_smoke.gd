@@ -42,6 +42,7 @@ func run() -> void:
 	await small_floor()
 	await everyone_drawn()
 	await who_goes_first()
+	await mounted_battle()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -119,11 +120,12 @@ class Floor:
 
 ## Twelve stood on `ground`, the player come in by `side`, seen `from_eyes` or on the map with the camera behind
 ## the player. The caller frees the two.
-func stand(ground: Floor, side: Vector2, from_eyes: bool, names: Array = NAMES) -> RoomOccupants:
+func stand(ground: Floor, side: Vector2, from_eyes: bool, names: Array = NAMES, most: int = RoomOccupants.DRAWN_MOST) -> RoomOccupants:
 	var chars: RoomChars = room_of(names)
 	var occupants := RoomOccupants.new()
 	root.add_child(occupants)
 	occupants.bind(chars)
+	occupants.drawn_most = most
 	occupants.set_room_scale(ground.scale)
 	var facing: Vector3 = ground.facing(side)
 	occupants.set_viewer(ground.viewer(side), facing, true, ground.rect(), [], facing, from_eyes, ground.turn)
@@ -137,7 +139,9 @@ func close(occupants: RoomOccupants) -> void:
 	await process_frame
 	chars.free()
 
+const MOST: int = 24
 const OVER: int = 8
+const A_SIDE: int = 13
 const LEAVING: int = 12
 const LEAVE_BY: Array[String] = ["remove", "death", "set"]
 
@@ -153,9 +157,9 @@ func undrawn_ids(occupants: RoomOccupants) -> Array[int]:
 func everyone_drawn() -> void:
 	var ground := Floor.new("a hall", 48.0, 48.0)
 	for way: String in LEAVE_BY:
-		var occupants: RoomOccupants = await stand(ground, Vector2(0.0, 1.0), false, crowd_of(RoomOccupants.SLOT_COUNT + OVER))
+		var occupants: RoomOccupants = await stand(ground, Vector2(0.0, 1.0), false, crowd_of(MOST + OVER), MOST)
 		var chars: RoomChars = occupants.chars
-		check(undrawn_ids(occupants).size() == OVER, "%s: a room over the limit has %d without a figure" % [way, undrawn_ids(occupants).size()])
+		check(undrawn_ids(occupants).size() == OVER and occupants.undrawn() == OVER, "%s: a room over the limit has %d without a figure" % [way, undrawn_ids(occupants).size()])
 		var leaving: Array[int] = chars.order.slice(0, LEAVING)
 		if way == "set":
 			var stay: Array = []
@@ -167,6 +171,7 @@ func everyone_drawn() -> void:
 				if way == "death":
 					occupants.mark_dead(id)
 				chars.apply_remove(id)
+		check(occupants.undrawn() == 0, "%s: and nobody is said to be missing" % way)
 		check(undrawn_ids(occupants).is_empty() and occupants.views.size() == chars.order.size(),
 			"%s: with room for all, all have a figure: %s have none" % [way, undrawn_ids(occupants)])
 		await settle(2)
@@ -174,7 +179,7 @@ func everyone_drawn() -> void:
 		await close(occupants)
 
 func who_goes_first() -> void:
-	var occupants: RoomOccupants = await stand(Floor.new("a hall", 48.0, 48.0), Vector2(0.0, 1.0), false, crowd_of(RoomOccupants.SLOT_COUNT + OVER))
+	var occupants: RoomOccupants = await stand(Floor.new("a hall", 48.0, 48.0), Vector2(0.0, 1.0), false, crowd_of(MOST + OVER), MOST)
 	var chars: RoomChars = occupants.chars
 	var before: Array = occupants.views.keys()
 	var last: int = chars.order[-1]
@@ -192,6 +197,26 @@ func who_goes_first() -> void:
 	chars.apply_update({"id": rider, "riding": mount, "position": "riding", "fighting": "you"})
 	check(occupants.views.has(rider) and occupants.views.has(mount) and occupants.partner_of(rider) == mount,
 		"a rider who fights the player is drawn on its mount")
+	await close(occupants)
+
+func mounted_battle() -> void:
+	var occupants: RoomOccupants = await stand(Floor.new("a hall", 48.0, 48.0), Vector2(0.0, 1.0), false, [])
+	occupants.player = EntityView.new()
+	root.add_child(occupants.player)
+	var chars: RoomChars = occupants.chars
+	var people: Array = [{"id": 1, "name": "a white horse", "type": "npc", "position": "standing", "riding": "you"}]
+	for index: int in range(1, A_SIDE * 2):
+		var rider: int = index * 2
+		var foe: Variant = "you" if index == A_SIDE else ((index + A_SIDE) % (A_SIDE * 2)) * 2
+		people.append({"id": rider, "name": "*an Orc*" if index >= A_SIDE else "Rider%d" % index, "type": "enemy" if index >= A_SIDE else "ally",
+			"position": "riding", "riding": rider + 1, "fighting": foe})
+		people.append({"id": rider + 1, "name": "a hungry warg" if index >= A_SIDE else "a pony", "type": "npc", "position": "standing"})
+	chars.apply_set(people)
+	check(occupants.undrawn() == 0 and occupants.views.size() == people.size(),
+		"%d against %d, all mounted: everyone is drawn, %d of %d" % [A_SIDE, A_SIDE, occupants.views.size(), people.size()])
+	check(occupants.riders() == A_SIDE * 2 - 1 and occupants.own_mount_view() == occupants.views[1], "and every rider sits its mount: %d" % occupants.riders())
+	await settle(2)
+	occupants.player.queue_free()
 	await close(occupants)
 
 ## Where everyone in `occupants` stands, on the level.

@@ -299,6 +299,8 @@ func watch_pick() -> void:
 	if chars == null or chars.occupants_reset.is_connected(on_room_reset):
 		return
 	chars.occupants_reset.connect(on_room_reset)
+	if occupants != null:
+		occupants.figure_drawn.connect(on_figure_drawn)
 	chars.occupant_removed.connect(func(id: int, _mob: Dictionary) -> void:
 		_pairs_stale = true
 		if id == targets.selected:
@@ -325,7 +327,13 @@ func on_picked(old: int, id: int) -> void:
 	if fresh != null:
 		fresh.marks.set_selected(true)
 
-## Room.Chars restated the whole room (a move, a `look`): the pick is kept while its figure is still there.
+func on_figure_drawn(id: int) -> void:
+	_pairs_stale = true
+	_plates.erase(id)
+	_plates_stale = true
+	if id == targets.selected:
+		occupants.views[id].marks.set_selected(true)
+
 func on_room_reset() -> void:
 	_pairs_stale = true
 	_plates.clear()

@@ -27,7 +27,7 @@ static func take_party(occ: RoomOccupants) -> bool:
 ## The group, the followers or the follower picked changed (SessionController.on_group_changed()): the figures are
 ## marked afresh, and where who is the player's own changed the room is laid out again, the ones concerned walking.
 static func party_changed(occ: RoomOccupants) -> void:
-	if occ.chars == null or occ._batching:
+	if occ.chars == null:
 		return
 	if take_party(occ):
 		occ.relayout(true)

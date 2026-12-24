@@ -296,7 +296,7 @@
 			"res://src/runtime/world/room_occupants_fight.gd": 32,
 			"res://src/runtime/world/room_occupants_floor.gd": 20,
 			"res://src/runtime/world/room_occupants_hints.gd": 24,
-			"res://src/runtime/world/room_occupants_party.gd": 37,
+			"res://src/runtime/world/room_occupants_party.gd": 36,
 			"res://src/runtime/world/world_terrain.gd": 33,
 			"res://tests/account_profiles_smoke.gd": 1,
 			"res://tests/action_cutover_smoke.gd": 1,

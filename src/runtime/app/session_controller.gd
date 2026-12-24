@@ -314,6 +314,7 @@ func setup_link() -> void:
 	travel_zoom.locate = func() -> Vector3:
 		return ports.map.window().center(ports.body_view.current) if ports.map.catalogue() != null and ports.map.catalogue().rooms.has(ports.body_view.current) else TravelZoom.NOWHERE
 	room_chars.occupants_reset.connect(ports.ui.refresh_present)
+	room_chars.occupants_restated.connect(ports.ui.refresh_present)
 	room_chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void: ports.ui.refresh_present())
 	room_chars.occupant_removed.connect(func(_id: int, _mob: Dictionary) -> void: ports.ui.refresh_present())
 	room_chars.occupant_updated.connect(func(_id: int, _mob: Dictionary, _changed: PackedStringArray) -> void: ports.ui.refresh_present())

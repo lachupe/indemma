@@ -627,6 +627,14 @@ sender: a control asks `ActionModel.press(action, target)`, then sends its own c
 - **Noride**: riding beside an exit into a noride room, quick actions offer `lead`; a step that way is sent and
   warned of (`line_sent()`). MUME's refusal teaches the way for the session. Nothing dismounts by itself.
 
+### The room's people as MUME states them
+
+`RoomChars` takes a `Room.Chars.Set` as another room's (`occupants_reset`: everyone is drawn anew) or as the same room
+restated (`apply_restated()`). It is another room's when a `Room.Info` since the last Set had another `id`, or none,
+when it is the first Set, or after the link was lost; names and people do not count, so a like room is still another. In every
+other case, a `look` included, whoever is no longer listed leaves, whoever is new arrives, whoever changed is updated,
+and nobody else moves or is rebuilt; `order` becomes the Set's and `occupants_restated` closes it.
+
 ### Friend guard and exact targets
 
 `FriendRules.judge()`: the one fighting the player is neither; the profile's hand list (`friends`); the group,

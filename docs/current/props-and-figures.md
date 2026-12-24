@@ -206,7 +206,14 @@ orbit view, off the camera's side of the player). A spot must be clear (`clear_f
 (`FigureFloor.DOOR_CLEARANCE`) and the wells of the ways and a space's footprint (`RoomExits.in_stairwell()`). The mobs
 where they in theory belong (`RoomMobs`) stand by the same rule, and a keeper at his counter stands where
 `RoomSpots.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). Where the floor is full, the
-overflow takes rows ahead of the player (`ROW_DISTANCE`, `ROW_SLOTS`); past `SLOT_COUNT` (36) no body is made.
+overflow takes rows ahead of the player (`ROW_DISTANCE`, `ROW_SLOTS`).
+
+At most `RoomOccupants.DRAWN_MOST` figures are drawn. `RoomOccupantsDrawn` alone decides who: `settle()` runs after every
+arrival, change, departure and restated Set, and gives whoever is listed and has no figure one as soon as there is room.
+When not all fit, `chosen()` takes the player's own mount and whoever fights the player, then their riders or
+mounts, then those already drawn, then MUME's order, a rider with its mount. A newcomer walks in; one drawn late
+fades in at its place (`figure_drawn`), and one that makes room fades out. `RoomOccupants.undrawn()` counts those listed
+without a figure, and the room card says it under the people ("+8 more", `InfoBar.show_undrawn()`) until all are drawn.
 
 A keeper stands on his role's spot (`NotableMobs.default_spots()`, `RoomSpots.keeper_spot()`): in front of his
 counter or at the far side, always where the view shows him (`RoomOccupantsFloor.keeper_seen()`: on the map ahead along
