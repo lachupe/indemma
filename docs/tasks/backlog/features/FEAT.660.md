@@ -64,3 +64,7 @@ Reeds: the user, 2026-12-24: 'Align with vegetation session'. Proposed to Vegeta
 ## Note 2026-12-24
 
 Reeds: Vegetation takes the border reeds (board c24033ee20b5, 2026-12-24 10:17), own ticket and branch on feat/113-small-plants-b-1224. Graphics leaves reeds alone.
+
+## Note 2026-12-24
+
+Gate posts and beams (post 329, lintel 16): the user, 2026-12-24: 'Bree gates and beams - align with House kit session'. Proposed to House kit on the board: it chooses or makes the models, Graphics wires them with distance levels after FIX.1632. Answer awaited.
