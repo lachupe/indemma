@@ -1,17 +1,13 @@
 ---
 id: "MAPEDIT.1103"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits batch processing"
+owner: "unassigned"
 request_id: "bda54f6c93e48a1b0eb5476c316bf9ca"
 requested_at: "2026-11-19T23:53:56Z"
-stage: "in-progress"
-branch: "mapedit/1221-tree-village"
-worktree: "mume3d-me1221i"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221i", "branch": "mapedit/1221-tree-village", "started": "2026-12-21T20:30:34Z"}
 ---
 
 # MAPEDIT.1103 — make it the same instance as D, move it above the room
@@ -90,3 +86,7 @@ Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): not spec
 ## Outcome 2026-12-21
 
 Spec ready 2026-12-21 (batch 1221, branch mapedit/1221-tree-village): tools/place_by_hand/mapedit_20261221_tree_village.json, not applied yet. D is read as Between Two Hulls 116555, where the exit down leads (the lead's reading, not the user's); both rooms already share space:the-river-bottom. A Flooded Shaft 116556 goes from (244,-187,0) to (242,-188,0), over it. The Captain's Cabin 116553 holds the cell over 116555, so 116555 becomes 1x2 at (242,-187.5,-1) and A Sunken, Buried Wreck 116565 goes to (242,-189,-1). Undo: drop the ticket's lines from the spec and the hand layer. Godot checks owed. Visual acceptance: pending.
+
+## Outcome 2026-12-24: met
+
+On main since package nb1233 (b0bf5cc589, 2026-12-24). The spec d7c3b7ea42 is applied in layout_hand.json: 116556 stands over 116555. Waits for a picture.
