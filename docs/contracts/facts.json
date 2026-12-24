@@ -5801,7 +5801,7 @@
     "tests/keeper_in_view_smoke.gd",
     "tests/notables_smoke.gd"
    ],
-   "drawn_check": "tests/fight_wells_smoke.gd (each fighter's place, found by RoomOccupantsFight.stand_by asking RoomOccupantsFloor.in_well, lies in no well); tests/room_mobs_smoke.gd (each theory mob as drawn passes FigureFloor.allows and the keeper stands at RoomLayout.counter_spot, where the live keeper does); tests/keeper_in_view_smoke.gd (the live innkeeper as drawn keeps off the only way in)",
+   "drawn_check": "tests/fight_wells_smoke.gd (each fighter's place, found by RoomOccupantsFight asking RoomOccupantsFloor.clear_floor, lies in no well and inside the play zone); tests/crowd_smoke.gd (standing, in pairs, on the player and mounted, nobody off a deck, a ledge or an L, in a thing or in a doorway); tests/room_mobs_smoke.gd (each theory mob as drawn passes FigureFloor.allows and the keeper stands at RoomLayout.counter_spot, where the live keeper does); tests/keeper_in_view_smoke.gd (the live innkeeper as drawn keeps off the only way in)",
    "ticket": "FIX.806",
    "state": "settled"
   },
@@ -18210,9 +18210,9 @@
   },
   {
    "id": "crowd.spacing",
-   "sees": "how close and how large the room's crowd stands: a lattice and a person's room 1.25 and 1.0 apart, tightened together step by step down to TIGHTEST when the floor's seen and spare places cannot hold everyone (a narrow deck, a ledge); past that every figure of the room, the player too, shrinks together and gradually (SHRINK_SECONDS) down to SMALLEST (0.75, the user, 2026-12-19: \"Yes, shrink to 0.75\"), the spacing with it; back to full size and spacing as the crowd leaves; the rows ahead only past the smallest",
+   "sees": "how close and how large the room's people stand, fighting or not: everyone gets a legal place of their own (figure.spot), closer first down to TIGHTEST, in as many files as the floor's width takes, then on the floor out of sight too, then everyone, the player too, smaller by as much as needed, reach and clearances with it; the drawn size eases to the laid one (SHRINK_SECONDS) and the camera comes closer by the same factor; back to full size as the crowd leaves (the user, 2026-12-24: \"I guess the 75% limit makes no sense,when we have to fit everyone on a bridge.\")",
    "stage": "game runtime",
-   "owner": "src/runtime/world/room_occupants_crowd.gd:fit_pitch",
+   "owner": "src/runtime/world/room_occupants_crowd.gd:lay_out",
    "record": "",
    "readers": [
     "src/runtime/world/room_occupants.gd",
@@ -18220,14 +18220,17 @@
     "src/runtime/world/room_occupants_fight.gd",
     "src/runtime/world/room_occupants_party.gd",
     "src/runtime/world/room_occupants_bodies.gd",
-    "src/runtime/app/walker.gd"
+    "src/runtime/app/walker.gd",
+    "src/runtime/world/combat_camera.gd"
    ],
    "mirrors": [],
    "guards": [
-    "tests/crowd_smoke.gd"
+    "tests/crowd_smoke.gd",
+    "tests/fight_wells_smoke.gd",
+    "tests/combat_smoke.gd"
    ],
-   "drawn_check": "tests/crowd_smoke.gd (crowds on 4 x 8 and 3 x 6 floors: everyone has a figure, the spacing never under TIGHTEST, figures shrink only once it is at its tightest and never under SMALLEST, all drawn at the crowd's size, the rows only past the smallest, everyone on the floor and apart; with two left back to their own size, no closer)",
-   "ticket": "FEAT.673",
+   "drawn_check": "tests/crowd_smoke.gd (26 and 52 on decks 2.0 and 1.4 wide, a ledge, an L and a cluttered room: everyone on the floor, nobody inside another, smaller only once the spacing is at its tightest; 14 stay at full size whichever way the player faces; few stand where the unshrunk layout puts them; one coming and going leaves the size alone); tests/fight_wells_smoke.gd (the player and the camera follow the crowd's drawn size and go back with it); tests/combat_smoke.gd (so does the fight's camera, and the player's own zoom is kept)",
+   "ticket": "FEAT.757",
    "state": "open"
   },
   {

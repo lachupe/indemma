@@ -70,6 +70,7 @@ func run() -> void:
 			"who": await figures_who()
 			"limits": await limits()
 			"over": await over()
+			"decks": await decks()
 		quit(0)
 		return
 	if DisplayServer.get_name() == "headless":
@@ -205,6 +206,66 @@ func over() -> void:
 	say(tag + "add_usec", both(add))
 	say(tag + "remove_usec", both(remove))
 	await close(occupants)
+
+const DECKS: Dictionary[String, Rect2] = {"open": FLOOR, "deck20": Rect2(-1.0, -8.0, 2.0, 16.0), "deck14": Rect2(-0.7, -8.0, 1.4, 16.0)}
+const ACTS: Array[String] = ["standing", "pairs", "on_player"]
+
+static func acting(count: int, act: String) -> Array:
+	var list := entries(count, count / 2 * 2 if act == "pairs" else 0)
+	if act == "on_player":
+		for entry: Dictionary in list:
+			entry["fighting"] = "you"
+	return list
+
+func decks() -> void:
+	for count: int in [26, 52]:
+		var occupants: RoomOccupants = await room(count, 0)
+		occupants.bodies_per_frame = 0
+		for act: String in ACTS:
+			occupants.chars.apply_set(acting(count, act))
+			for deck: String in DECKS:
+				deck_costs(occupants, "%s_n%d_%s_" % [deck, count, act], DECKS[deck])
+		await close(occupants)
+
+func deck_costs(occupants: RoomOccupants, tag: String, deck: Rect2) -> void:
+	var chars: RoomChars = occupants.chars
+	for from_eyes: bool in [false, true]:
+		var view: String = tag + ("eyes_" if from_eyes else "map_")
+		say(view + "set_viewer_usec", timed(7, func() -> void:
+			occupants.set_viewer(VIEWER, NORTH, true, deck, [], NORTH, from_eyes)))
+		say(view + "relayout_usec", timed(7, func() -> void: occupants.relayout(false)))
+		say(view + "stood", stood(occupants, deck))
+	var adds: Array[float] = []
+	var removes: Array[float] = []
+	var last := chars.occupants[chars.order[-1]].duplicate()
+	for index: int in range(7):
+		var at: int = Time.get_ticks_usec()
+		chars.apply_remove(int(last["id"]))
+		removes.append(float(Time.get_ticks_usec() - at))
+		at = Time.get_ticks_usec()
+		chars.apply_add(last)
+		adds.append(float(Time.get_ticks_usec() - at))
+	say(tag + "remove_usec", both(removes))
+	say(tag + "add_usec", both(adds))
+
+static func stood(occupants: RoomOccupants, deck: Rect2) -> String:
+	var at: Array[Vector3] = [occupants.viewer]
+	var off: int = 0
+	for id: int in occupants.views:
+		var point: Vector3 = occupants.stand_point(id, occupants.mob_of(id))
+		off += 0 if deck.has_point(Vector2(point.x, point.z)) else 1
+		at.append(point)
+	var least: float = INF
+	var shared: int = 0
+	for one: int in range(at.size()):
+		var nearest: float = INF
+		for other: int in range(at.size()):
+			if other != one:
+				nearest = minf(nearest, RoomOccupants.flat_distance(at[one], at[other]))
+		least = minf(least, nearest)
+		shared += 1 if nearest < 0.3 * occupants.crowd_scale else 0
+	return "figures:%d size:%.3f pitch:%.2f nearest:%.2f shared:%d off:%d" % [occupants.views.size(), occupants.crowd_scale,
+		occupants.crowd_pitch, least, shared, off]
 
 func layout_costs(count: int, before: String = "", most: int = RoomOccupants.DRAWN_MOST) -> void:
 	var occupants: RoomOccupants = await room(count, count / 5 / 2 * 2, most)

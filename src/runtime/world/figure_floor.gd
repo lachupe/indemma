@@ -29,13 +29,8 @@ const BAND_PIECE_WIDEST: float = 1.5
 ## the only doorway, where the player came in).
 const DOOR_CLEARANCE: float = 1.5
 
-## The one floor rule: whether a figure reaching `radius` may stand at `point`: on the room's active area or one of its
-## ways (FEAT.303, `on_area`; a keeper at the far side of the room is not held to it), off what stands on the floor
-## (`taken`, each (x, z, radius): PropSlots.unoccupied()), its middle DOOR_CLEARANCE off every way in (`doors`), and out
-## of the wells of the ways up and down and the spaces standing in the room (RoomExits.in_stairwell()). `point`,
-## `taken`, `doors` and `radius` are in one frame; `to_view` takes a point of it to the view's own (the identity where
-## that is the view's) and `scale` is how much smaller the view's units are drawn than it. With no view (a test's
-## floor) only `taken` and `doors` count.
+const HALF_SHARE: float = 0.5
+
 static func allows(view: MapRoomView, point: Vector3, radius: float, taken: Array[Vector3], doors: Array[Vector3],
 		to_view: Transform3D = Transform3D.IDENTITY, on_area: bool = true, scale: float = 1.0) -> bool:
 	if not PropSlots.unoccupied(point, radius, taken):
@@ -47,8 +42,11 @@ static func allows(view: MapRoomView, point: Vector3, radius: float, taken: Arra
 	if view == null or not is_instance_valid(view):
 		return true
 	var local: Vector3 = to_view * point
-	if on_area and view.is_inside_tree() and not RoomArea.of(view).takes(local):
-		return false
+	if on_area and view.is_inside_tree():
+		var area: ActiveArea = RoomArea.of(view)
+		var half_width: float = 0.0 if area.zone.is_empty() else radius * HALF_SHARE * to_view.basis.get_scale().x
+		if not area.takes(local, half_width):
+			return false
 	return not RoomExits.in_stairwell(view, local, radius)
 
 ## The room's ways in, in the view's own frame: the middle of each open side's doorway (WayObject.middle_of()), else
