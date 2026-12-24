@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "Layout and plots give one answer to whether a room is a building"}
 topic_plan: "self"
 fast_check: "a rule test on a made-up roofed legend home"
 deep_check: "whole-map count of differences is 0; 110127 after the bake"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1657-one-building-fact-1224"
+worktree: "mume3d-bf-1657"
+stage_note: "Sonnet worker solves; the Bugfixing session reviews"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1657", "branch": "fix/1657-one-building-fact-1224", "started": "2026-12-24T19:30:17Z"}
 ---
 
 # FIX.1657 — The edge table plans a house on a room the layout counts as no building (110127)
