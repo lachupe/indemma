@@ -12,6 +12,8 @@ const PIECES: Dictionary = {
 	"gate": "gate",
 	"gate_hewn": "gate",
 	"gate_open": "gate-open",
+	"gate_small": "gate-small",
+	"gate_carved": "gate-carved",
 	"gate_rock": "gate-rock",
 	"stairs": "stairs",
 }
