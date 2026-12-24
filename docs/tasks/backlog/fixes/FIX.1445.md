@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "No derivative is read after a discard and shader_compile_smoke is green"}
+topic_plan: "self"
+fast_check: "tests/shader_compile_smoke.gd"
+deep_check: "before and after pictures of one cave room"
 ---
 
 # FIX.1445 — Implicit derivatives read after a per-pixel discard are undefined: the cave shell discards before its derivative reads
