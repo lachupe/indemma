@@ -63,15 +63,15 @@
 			"room": "map:7987",
 			"frame": "space:rivendell-2",
 			"at": [
-				391.5,
+				392.5,
 				-32.0,
 				-2.0
 			],
 			"size": [
-				4.0,
+				6.0,
 				1.0
 			],
-			"evidence": "7987 Peaceful Stretch in the River Bruinen: 392.5, -32.5, 1x1 -> 389.5, -32.5, 4x1 (cells x, y south-west corner, width x depth). The still reach runs four cells from the bridge water to the Foot of the fall 8030 and passes the Pier 7989 on its north side. \"The river slows to a near halt as it widens\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+			"evidence": "7987 Peaceful Stretch in the River Bruinen: 389.5, -32.5, 4x1 -> 389.5, -32.5, 6x1 (cells x, y south-west corner, width x depth). The calm river, six cells from the water under the bridge 7988 to the pool 8030, passing the pier 7989. \"The river slows to a near halt as it widens\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
 		},
 		{
 			"room": "map:7998",
@@ -170,6 +170,20 @@
 				1.0
 			],
 			"evidence": "17786 At the Top of a Valley: 389.5, -30.5, 1x1 -> 389.5, -33.5, 1x1 (cells x, y south-west corner, width x depth). Over 7993. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:8030",
+			"frame": "space:rivendell-2",
+			"at": [
+				398.0,
+				-32.0,
+				-2.0
+			],
+			"size": [
+				5.0,
+				1.0
+			],
+			"evidence": "8030 Bottom of a Waterfall in the Bruinen: 393.5, -32.5, 1x1 -> 395.5, -32.5, 5x1 (cells x, y south-west corner, width x depth). The waterfall pool, five cells, touching the calm river 7987 at its west end and lying under the river track 8029 at its east end. \"the water plunges in a twenty-foot sheer arc\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
 		}
 	],
 	"spaces": {},
