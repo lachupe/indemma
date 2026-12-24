@@ -804,7 +804,7 @@ func in_the_game() -> void:
 	await undrawn_checks(info)
 
 func undrawn_checks(info: InfoBar) -> void:
-	var people: Array = []
+	var people: Array[Dictionary] = []
 	for id: int in range(101, 113):
 		people.append({"id": id, "name": "an orc", "type": "npc", "position": "standing"})
 	var most: int = app.occupants.drawn_most

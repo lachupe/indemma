@@ -379,7 +379,9 @@ func look_in_fight() -> void:
 	chars.apply_add({"id": FIRST + 9, "name": "an orc", "type": "npc", "position": "standing", "fighting": "you"})
 	for id: int in occupants.views:
 		occupants.place(id)
-	var people: Array = chars.order.map(func(id: int) -> Dictionary: return chars.occupants[id].duplicate())
+	var people: Array[Dictionary] = []
+	for id: int in chars.order:
+		people.append(chars.occupants[id].duplicate())
 	var stood: Dictionary[int, Vector3] = places()
 	var drawn: Dictionary[int, EntityView] = occupants.views.duplicate()
 	chars.receive(Protocol.ROOM_INFO, {"id": 705, "name": "A Wide Hall"})

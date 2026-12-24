@@ -40,9 +40,12 @@ func run() -> void:
 	await line_floor()
 	await beside_the_view()
 	await small_floor()
+	most = MOST
 	await everyone_drawn()
 	await who_goes_first()
+	most = A_SIDE * 4
 	await mounted_battle()
+	most = RoomOccupants.DRAWN_MOST
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -120,7 +123,7 @@ class Floor:
 
 ## Twelve stood on `ground`, the player come in by `side`, seen `from_eyes` or on the map with the camera behind
 ## the player. The caller frees the two.
-func stand(ground: Floor, side: Vector2, from_eyes: bool, names: Array = NAMES, most: int = RoomOccupants.DRAWN_MOST) -> RoomOccupants:
+func stand(ground: Floor, side: Vector2, from_eyes: bool, names: Array = NAMES) -> RoomOccupants:
 	var chars: RoomChars = room_of(names)
 	var occupants := RoomOccupants.new()
 	root.add_child(occupants)
@@ -142,11 +145,13 @@ func close(occupants: RoomOccupants) -> void:
 const MOST: int = 24
 const OVER: int = 8
 const A_SIDE: int = 13
+
+var most: int = RoomOccupants.DRAWN_MOST
 const LEAVING: int = 12
 const LEAVE_BY: Array[String] = ["remove", "death", "set"]
 
-func crowd_of(count: int) -> Array:
-	var names: Array = []
+func crowd_of(count: int) -> Array[String]:
+	var names: Array[String] = []
 	for index: int in range(count):
 		names.append(NAMES[index % NAMES.size()])
 	return names
@@ -157,12 +162,12 @@ func undrawn_ids(occupants: RoomOccupants) -> Array[int]:
 func everyone_drawn() -> void:
 	var ground := Floor.new("a hall", 48.0, 48.0)
 	for way: String in LEAVE_BY:
-		var occupants: RoomOccupants = await stand(ground, Vector2(0.0, 1.0), false, crowd_of(MOST + OVER), MOST)
+		var occupants: RoomOccupants = await stand(ground, Vector2(0.0, 1.0), false, crowd_of(MOST + OVER))
 		var chars: RoomChars = occupants.chars
 		check(undrawn_ids(occupants).size() == OVER and RoomOccupantsDrawn.undrawn(occupants) == OVER, "%s: a room over the limit has %d without a figure" % [way, undrawn_ids(occupants).size()])
 		var leaving: Array[int] = chars.order.slice(0, LEAVING)
 		if way == "set":
-			var stay: Array = []
+			var stay: Array[Dictionary] = []
 			for id: int in chars.order.slice(LEAVING):
 				stay.append(chars.occupants[id])
 			chars.apply_restated(stay)
@@ -179,9 +184,9 @@ func everyone_drawn() -> void:
 		await close(occupants)
 
 func who_goes_first() -> void:
-	var occupants: RoomOccupants = await stand(Floor.new("a hall", 48.0, 48.0), Vector2(0.0, 1.0), false, crowd_of(MOST + OVER), MOST)
+	var occupants: RoomOccupants = await stand(Floor.new("a hall", 48.0, 48.0), Vector2(0.0, 1.0), false, crowd_of(MOST + OVER))
 	var chars: RoomChars = occupants.chars
-	var before: Array = occupants.views.keys()
+	var before: Array[int] = occupants.views.keys()
 	var last: int = chars.order[-1]
 	check(not occupants.views.has(last), "the last listed has no figure")
 	chars.apply_update({"id": last, "fighting": "you"})
@@ -204,7 +209,7 @@ func mounted_battle() -> void:
 	occupants.player = EntityView.new()
 	root.add_child(occupants.player)
 	var chars: RoomChars = occupants.chars
-	var people: Array = [{"id": 1, "name": "a white horse", "type": "npc", "position": "standing", "riding": "you"}]
+	var people: Array[Dictionary] = [{"id": 1, "name": "a white horse", "type": "npc", "position": "standing", "riding": "you"}]
 	for index: int in range(1, A_SIDE * 2):
 		var rider: int = index * 2
 		var foe: Variant = "you" if index == A_SIDE else ((index + A_SIDE) % (A_SIDE * 2)) * 2

@@ -238,8 +238,7 @@ func on_link_state(state: String) -> void:
 func receive(package: String, payload: Variant) -> void:
 	match package:
 		Protocol.ROOM_INFO:
-			var fields: Dictionary = payload if payload is Dictionary else {}
-			var id: String = Protocol.room_id_of(fields)
+			var id: String = Protocol.room_id_of(payload if payload is Dictionary else {})
 			_room_shown = _room_shown or id.is_empty() or id != _room_id
 			_room_id = id
 		Protocol.ROOM_CHARS_SET:

@@ -208,7 +208,7 @@ where they in theory belong (`RoomMobs`) stand by the same rule, and a keeper at
 `RoomSpots.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). Where the floor is full, the
 overflow takes rows ahead of the player (`ROW_DISTANCE`, `ROW_SLOTS`).
 
-At most `RoomOccupants.DRAWN_MOST` figures are drawn. `RoomOccupantsDrawn` alone decides who: `settle()` runs after every
+At most `RoomOccupants.DRAWN_MOST` figures are drawn, whatever the rings hold (`SLOT_COUNT`). `RoomOccupantsDrawn` alone decides who: `settle()` runs after every
 arrival, change, departure and restated Set, and gives whoever is listed and has no figure one as soon as there is room.
 When not all fit, `chosen()` takes the player's own mount and whoever fights the player, then their riders or
 mounts, then those already drawn, then MUME's order, a rider with its mount. A newcomer walks in; one drawn late
