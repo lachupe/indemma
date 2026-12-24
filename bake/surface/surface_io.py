@@ -10,6 +10,7 @@ import os
 import numpy as np
 
 from bake.shared import vocab
+from bake.shared import keyed_table
 from bake.shared import keys
 from bake.surface import house_pads
 from bake.planes.building_size import model_size
@@ -105,6 +106,7 @@ BUILT_TERRAINS = vocab.terrain("built_or_dug")
 def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, water, box, texels, fine, detail, extras):
     """What tools/surface_bake.py reads (a plain dict, also what --surface-dump pickles)."""
     wanted = {spec["id"] for spec in specs} | set(fixed) | set(deathtraps)
+    trodden = extras.pop("trodden", {})
     natural = natural_places(rooms)
     bodies = water_bodies(rooms, natural)
     marshy = marsh.marshiness(rooms)
@@ -121,6 +123,8 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
             entry["built_floor"] = True
         if i in deathtraps or i in fixed or room["terrain"] == "SHALLOW" or (room["terrain"] == "INDOORS" and CARVED_ROCK.search(room.get("desc") or "")):
             entry["desc"] = room["desc"]
+        if i in trodden:
+            entry["trodden"] = trodden[i]
         if room.get("deck_front"):
             entry["deck_front"] = room["deck_front"]
         if str(i) in marshy:
@@ -224,6 +228,8 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
     extras["way_hole_margin"] = float(solved.get("way_hole_margin") or 0.0)
     from bake.inputs import hand_layers
     id_of = keys.room_index(rooms)
+    hand_ways = keyed_table.column(keyed_table.load(hand_layers.path_of("readings"))["rooms"], "trodden")
+    extras["trodden"] = {id_of[key]: sorted(d for d, style in sides.items() if style == "trail") for key, sides in hand_ways.items() if key in id_of}
     extras["sockets"], extras["sockets_refused"] = socket_bed.resolve(hand_layers.gems(), id_of, socket_bed.gem_pieces())
     socket_fit.give_hidden(extras["sockets"], rooms)
     extras["floor_sockets"] = socket_bed.floor_rows(hand_layers.gems(), id_of, socket_bed.gem_pieces(), rooms)

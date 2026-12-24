@@ -55,12 +55,12 @@ def way_of(ra, rb):
     for r, other in ((ra, rb), (rb, ra)):
         if r is None or other is None:
             continue
-        for _direction, targets, flags in r.get("exits", []):
+        for direction, targets, flags in r.get("exits", []):
             if other["id"] not in targets:
                 continue
             if r["terrain"] == "ROAD" and (other.get("terrain") == "ROAD" or "ROAD" in flags):
                 return "road"
-            if "ROAD" in flags:
+            if "ROAD" in flags or (direction in r.get("trodden", ()) and r["terrain"] in trail_rooms.TRAIL_TERRAINS):
                 kind = "trail"
     return kind
 

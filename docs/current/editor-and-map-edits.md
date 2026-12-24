@@ -146,12 +146,13 @@ session places the body by MUME's `serverId` alone and does not compare MMapper'
 
 ## Standing growth on dry land
 
-Use `data/overlays/growth_hand.json` for a map request that changes automatic trees or shrubs.
+Use `data/overlays/growth_hand.json` for a map request that changes automatic trees, shrubs or ground cover.
 Under `rooms`, use the portable room key and include a nonempty `reason` and `request` (the ticket ID).
 The next cover bake (7c) uses the hand value before the reading for each supplied field.
 
 - `trees` accepts `none`, `scattered`, `open`, `thick` or `impenetrable`.
 - `under` accepts `none`, `few`, `patches` or `whole`. Omit either field to keep its own reading and defaults.
+- `ground` accepts a base kind of `bake/shared/cover_codecs.py` (`tall_grass`, `heath`, ...) and replaces the room's ground cover.
 - Use `"bare": true` alone with the reason and request to remove automatic trees and undergrowth.
   This preserves the ground covering and separately placed props.
 

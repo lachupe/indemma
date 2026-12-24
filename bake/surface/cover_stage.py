@@ -136,9 +136,10 @@ def growth_hands(rows, rooms, ids):
         rid = str(ids.get(key))
         if rid not in rooms or rooms[rid]["terrain"] not in OPEN or rooms[rid]["terrain"] == "SHALLOW":
             raise ValueError(f"growth needs a dry land room: {key}")
-        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "reason", "request"}
+        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "ground", "reason", "request"}
                 or not all(isinstance(row.get(k), str) and row[k].strip() for k in ("reason", "request"))
-                or not {"trees", "under", "bare"}.intersection(row)
+                or not {"trees", "under", "bare", "ground"}.intersection(row)
+                or ("ground" in row and row["ground"] not in cc.BASE_KINDS)
                 or ("trees" in row and row["trees"] not in tuple(TREE_STANDS))
                 or ("under" in row and row["under"] not in cc.SIZES)
                 or ("bare" in row and (row["bare"] is not True or "trees" in row or "under" in row))):
@@ -683,6 +684,9 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
             rec["growth"] = growth
             if growth.get("under") == "none":
                 rec["accents"] = [a for a in rec["accents"] if a[0] not in UNDERGROWTH]
+        ground = hands.get(rid, {}).get("ground")
+        if ground:
+            rec["base"] = [(ground, 1.0)]
         if rec["base"] and rec["base"][0][0] in CROPS and rid in cell_of:
             rec["row"] = row_step(cell_of[rid], rooms[rid].get("lines", ()), rooms[rid].get("core"), rid)
     census["fields_by_line"] = sum(1 for rid, r in records.items() if "row" in r and rooms[rid].get("lines"))

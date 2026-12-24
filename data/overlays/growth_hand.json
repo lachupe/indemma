@@ -1,4 +1,17 @@
 {
 	"schema": 1,
-	"rooms": {}
+	"rooms": {
+		"mume:10255052": {
+			"under": "patches",
+			"ground": "tall_grass",
+			"reason": "The user: \"Overgrown! The room is bald\". The room's words: a deserted trail, lush grass along the hill.",
+			"request": "MAPEDIT.662"
+		},
+		"mume:6742471": {
+			"ground": "bare_rock",
+			"bare": true,
+			"reason": "The user: \"a rugged slab of rock juts to the north and hangs above a charred valley\". The room's words: a rugged slab of rock, littered with debris, boulders at the edges.",
+			"request": "MAPEDIT.1342"
+		}
+	}
 }
