@@ -178,7 +178,7 @@ static func lay_rings(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 				occ.slots[id] = slot
 			slot += 1
 		if is_nan(at.x):
-			at = RoomOccupantsFloor.nearest_fitting(RoomOccupantsFloor.legal_grid(occ), occ.anchor, func(place: Vector3) -> bool:
+			at = RoomOccupantsFloor.nearest_fitting(occ.legal_places(), occ.anchor, func(place: Vector3) -> bool:
 				return RoomOccupants.flat_distance(place, occ.viewer) >= body and RoomOccupants.room_free(place, taken, occ.fight_rooms[id]))
 			if at.is_finite():
 				occ._spot_of[id] = at

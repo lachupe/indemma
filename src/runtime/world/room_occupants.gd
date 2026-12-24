@@ -713,7 +713,23 @@ func given_point(id: int, mob: Dictionary) -> Vector3:
 
 func stand_point(id: int, mob: Dictionary) -> Vector3:
 	var given: Vector3 = given_point(id, mob)
-	return given if given.is_finite() else grounded(RoomOccupantsFloor.nearest_place(self, front_point()))
+	return given if given.is_finite() else grounded(nearest_place(front_point()))
+
+func nearest_place(near: Vector3) -> Vector3:
+	var best: Vector3 = viewer
+	var best_distance: float = INF
+	for place_at: Vector3 in _spots if not _spots.is_empty() else _spare:
+		var distance: float = flat_distance(place_at, near)
+		if distance < best_distance:
+			best_distance = distance
+			best = place_at
+	return best
+
+func legal_places() -> Array[Vector3]:
+	if not _grid_known:
+		_grid.assign(RoomOccupantsFloor.floor_grid(self).filter(func(at: Vector3) -> bool: return RoomOccupantsFloor.clear_floor(self, at)))
+		_grid_known = true
+	return _grid
 
 func front_point() -> Vector3:
 	return viewer + viewer_facing * FRONT_DEPTH * unit()

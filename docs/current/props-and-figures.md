@@ -212,7 +212,8 @@ Everyone fits on the floor (FEAT.757, fact `crowd.spacing`): `RoomOccupantsCrowd
 fighting, the group and the riders with the rest, at a level, and takes the first level at which everyone has a legal
 place of their own. Level 0 is full size and spacing, so a room with few people is never touched. The first `TIGHT_LEVEL`
 levels bring people closer, down to `TIGHTEST`, and bring the floor's margin in from `WALL_MARGIN` to `HALF_WIDTH`, so a
-narrow deck gets as many files as its width takes. Every level after that draws everyone smaller by `SHRINK_SHARE`, as far
+narrow deck gets as many files as its width takes. At the tightest the crowd also takes the floor out of sight, behind the
+player and past the picture, after every place in view (`spare_spots()`). Every level after that draws everyone smaller by `SHRINK_SHARE`, as far
 as needed (`LAST_LEVEL` bounds the search, which doubles its step and then halves it). `RoomOccupants.unit()` is the
 measure: reach, the pairs' gap, the rows and every clearance are taken in it, so a fight looks the same, only smaller.
 Arrivals keep the level while everyone fits. It goes back down only once a quarter of the largest crowd it held has left
@@ -246,7 +247,7 @@ foe has not moved away from it, but one round the player closes in to its reach 
 and a place there is clear (`held_or_nearer()`); else one whose wanted place is clear gets it; any other goes through
 `RoomOccupantsFight.stand_by()`: the place it has against the same foe while that is clear, else the
 nearest clear point round the foe, in view first, at its own reach and then on the rows of `MELEE_ROWS`, else the nearest
-clear floor (`legal_grid()`); with none, the whole room is laid at the next level. The player's group stands to one side and the followers on the other, marked with a ring
+clear floor (`legal_places()`); with none, the whole room is laid at the next level. The player's group stands to one side and the followers on the other, marked with a ring
 (`party_places()`); a hand's crowd spot puts them in rings round it (`RING_SLOTS`, `RING_RADIUS`). Heights come from the
 drawn ground: `ground_field().stand_y()` (`GroundField`), refreshed by `settle_heights()`; a figure's own stand goes
 through `Placement` with `STAND` (`EntityView`). Figures in water swim at the water's surface.

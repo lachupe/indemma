@@ -215,7 +215,7 @@ static func stand_by(occ: RoomOccupants, id: int, foe: int, base: Vector3, wante
 		var least: float = (RoomOccupants.PARTY_NEAREST if roomy else BODY_APART) * occ.unit()
 		var fits: Callable = func(at: Vector3) -> bool:
 			return RoomOccupants.flat_distance(at, base) >= least - 0.001 and apart(occ, id, foe, at, roomy) and body_stands(occ, id, base, at)
-		var on_floor: Vector3 = RoomOccupantsFloor.nearest_fitting(RoomOccupantsFloor.legal_grid(occ), base, fits)
+		var on_floor: Vector3 = RoomOccupantsFloor.nearest_fitting(occ.legal_places(), base, fits)
 		if on_floor.is_finite():
 			return on_floor
 	return Vector3(NAN, NAN, NAN)

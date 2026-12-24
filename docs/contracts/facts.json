@@ -17944,7 +17944,7 @@
   },
   {
    "id": "crowd.spacing",
-   "sees": "how close and how large the room's people stand, fighting or not: everyone gets a legal place of their own (figure.spot), closer first down to TIGHTEST, in as many files as the floor's width takes, then everyone, the player too, smaller by as much as needed, reach and clearances with it; the drawn size eases to the laid one (SHRINK_SECONDS) and the camera comes closer by the same factor; back to full size as the crowd leaves (the user, 2026-12-24: \"I guess the 75% limit makes no sense,when we have to fit everyone on a bridge.\")",
+   "sees": "how close and how large the room's people stand, fighting or not: everyone gets a legal place of their own (figure.spot), closer first down to TIGHTEST, in as many files as the floor's width takes, then on the floor out of sight too, then everyone, the player too, smaller by as much as needed, reach and clearances with it; the drawn size eases to the laid one (SHRINK_SECONDS) and the camera comes closer by the same factor; back to full size as the crowd leaves (the user, 2026-12-24: \"I guess the 75% limit makes no sense,when we have to fit everyone on a bridge.\")",
    "stage": "game runtime",
    "owner": "src/runtime/world/room_occupants_crowd.gd:lay_out",
    "record": "",
@@ -17963,7 +17963,7 @@
     "tests/fight_wells_smoke.gd",
     "tests/combat_smoke.gd"
    ],
-   "drawn_check": "tests/crowd_smoke.gd (26 and 52 on decks 2.0 and 1.4 wide, a ledge, an L and a cluttered room: everyone on the floor, nobody inside another, smaller only once the spacing is at its tightest; few stand where the unshrunk layout puts them; one coming and going leaves the size alone); tests/fight_wells_smoke.gd (the player and the camera follow the crowd's drawn size and go back with it); tests/combat_smoke.gd (so does the fight's camera, and the player's own zoom is kept)",
+   "drawn_check": "tests/crowd_smoke.gd (26 and 52 on decks 2.0 and 1.4 wide, a ledge, an L and a cluttered room: everyone on the floor, nobody inside another, smaller only once the spacing is at its tightest; 14 stay at full size whichever way the player faces; few stand where the unshrunk layout puts them; one coming and going leaves the size alone); tests/fight_wells_smoke.gd (the player and the camera follow the crowd's drawn size and go back with it); tests/combat_smoke.gd (so does the fight's camera, and the player's own zoom is kept)",
    "ticket": "FEAT.757",
    "state": "open"
   },

@@ -170,20 +170,26 @@ static func area_of(occ: RoomOccupants) -> ActiveArea:
 static func spare_spots(occ: RoomOccupants, lattice: Array[Vector3]) -> PackedVector3Array:
 	var s: float = occ.unit()
 	var axis: Vector3 = occ.look if occ.eyes else occ.viewer_facing
+	var whole_floor: bool = occ.crowd_level >= RoomOccupantsCrowd.TIGHT_LEVEL
 	var found: Array[Vector3] = []
+	var out_of_sight: Dictionary[Vector3, bool] = {}
 	for point: Vector3 in lattice:
 		var towards := Vector3(point.x - occ.viewer.x, 0.0, point.z - occ.viewer.z)
 		var distance: float = towards.length()
-		if distance < RoomSpots.KEEPER_NEAREST * s or towards.dot(axis) < -RoomOccupants.SPARE_BEHIND * s:
+		if distance < RoomSpots.KEEPER_NEAREST * s or seen(occ, point):
 			continue
-		if not occ.eyes and distance < RoomOccupants.CAMERA_SHADOW_REACH * s and towards.angle_to(-occ.look) < RoomOccupants.CAMERA_SHADOW:
+		var hidden: bool = towards.dot(axis) < -RoomOccupants.SPARE_BEHIND * s
+		if not occ.eyes:
+			hidden = hidden or (distance < RoomOccupants.CAMERA_SHADOW_REACH * s and towards.angle_to(-occ.look) < RoomOccupants.CAMERA_SHADOW) \
+				or (large_floor(occ) and not in_map_frame(occ, towards))
+		if (hidden and not whole_floor) or not clear_floor(occ, point):
 			continue
-		if not occ.eyes and large_floor(occ) and not in_map_frame(occ, towards):
-			continue
-		if seen(occ, point) or not clear_floor(occ, point):
-			continue
+		if hidden:
+			out_of_sight[point] = true
 		found.append(point)
 	found.sort_custom(func(a: Vector3, b: Vector3) -> bool:
+		if out_of_sight.has(a) != out_of_sight.has(b):
+			return out_of_sight.has(b)
 		var off_a: float = snappedf(Vector3(a.x - occ.viewer.x, 0.0, a.z - occ.viewer.z).angle_to(axis), 0.05)
 		var off_b: float = snappedf(Vector3(b.x - occ.viewer.x, 0.0, b.z - occ.viewer.z).angle_to(axis), 0.05)
 		if off_a != off_b:
@@ -295,22 +301,6 @@ static func floor_grid(occ: RoomOccupants) -> Array[Vector3]:
 		for column: int in range(columns + 1):
 			found.append(from_floor(occ, Vector3(from.x + float(column) * step, occ.viewer.y, from.y + float(row) * step)))
 	return found
-
-static func legal_grid(occ: RoomOccupants) -> Array[Vector3]:
-	if not occ._grid_known:
-		occ._grid.assign(floor_grid(occ).filter(func(at: Vector3) -> bool: return clear_floor(occ, at)))
-		occ._grid_known = true
-	return occ._grid
-
-static func nearest_place(occ: RoomOccupants, near: Vector3) -> Vector3:
-	var best: Vector3 = occ.viewer
-	var best_distance: float = INF
-	for place: Vector3 in occ._spots if not occ._spots.is_empty() else occ._spare:
-		var distance: float = RoomOccupants.flat_distance(place, near)
-		if distance < best_distance:
-			best_distance = distance
-			best = place
-	return best
 
 static func nearest_fitting(places: Array[Vector3], near: Vector3, fits: Callable) -> Vector3:
 	var best := Vector3(NAN, NAN, NAN)

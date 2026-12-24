@@ -29,6 +29,7 @@ func run() -> void:
 	await beside_the_view()
 	await small_floor()
 	await tight_floors()
+	await faced_any_way()
 	await few_as_ever()
 	await steady_size()
 	await size_eases()
@@ -400,7 +401,7 @@ func floors() -> void:
 					else:
 						beside += 1
 				in_view(ground, ground.viewer(side), ground.facing(side), from_eyes, seen, where)
-				check(occupants._overflow.is_empty(), "%s: nobody is left without a place (%d)" % [where, occupants._overflow.size()])
+				check(occupants.overflow_count() == 0, "%s: nobody is left without a place (%d)" % [where, occupants.overflow_count()])
 				# How much of the long side the view has places on at all: across a corridor the eyes see a few
 				# units of it.
 				var reach: float = ground.spread(spots_of(occupants))
@@ -441,7 +442,7 @@ func line_floor() -> void:
 			var points: Array[Vector3] = points_of(occupants)
 			on_floor_apart(ground, points, where, occupants)
 			in_view(ground, ground.viewer(side), ground.facing(side), from_eyes, points, where)
-			check(occupants._overflow.is_empty(), "%s: nobody is left without a place" % where)
+			check(occupants.overflow_count() == 0, "%s: nobody is left without a place" % where)
 			await close(occupants)
 
 ## Where the view has fewer places than there are figures -- the eyes looking across a corridor -- the rest stand on
@@ -464,7 +465,7 @@ func beside_the_view() -> void:
 		if not RoomOccupantsFloor.on_floor(occupants, at):
 			beside.append(id)
 	check(not beside.is_empty() and beside.size() < NAMES.size(), "%s: some stand in view and some beside it (%d beside)" % [where, beside.size()])
-	check(occupants._overflow.is_empty(), "%s: nobody is left without a place (%d)" % [where, occupants._overflow.size()])
+	check(occupants.overflow_count() == 0, "%s: nobody is left without a place (%d)" % [where, occupants.overflow_count()])
 	# Nobody beside the view moves when the room is laid out again with nothing changed.
 	var before: Dictionary = {}
 	for id: int in occupants.views:
@@ -560,7 +561,7 @@ func real_rooms(map_path: String) -> void:
 
 func small_floor() -> void:
 	for case: Array in [[Floor.new("small deck 4 x 8", 4.0, 8.0, Vector3(60.0, 2.0, -40.0)), NAMES, false],
-			[Floor.new("small deck 3 x 6", 3.0, 6.0, Vector3(80.0, 2.0, -40.0)), NAMES + NAMES, true]]:
+			[Floor.new("small deck 2 x 5", 2.0, 5.0, Vector3(80.0, 2.0, -40.0)), NAMES + NAMES, true]]:
 		var ground: Floor = case[0]
 		var names: Array = case[1]
 		var shrinks: bool = case[2]
@@ -721,6 +722,23 @@ func off_the_edge(place: Place, at: Vector3, half: float) -> String:
 			return "is in a doorway"
 	return ""
 
+func faced_any_way() -> void:
+	for width: float in [2.0, 1.4]:
+		var place := Place.new(Floor.new("a deck %.1f wide" % width, width, 16.0))
+		for act: String in ACTS:
+			var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
+			occupants.bodies_per_frame = 0
+			occupants.chars.apply_set(people(14, act))
+			for along: float in [0.0, 6.0]:
+				for facing: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+					for from_eyes: bool in [false, true]:
+						var where: String = "%s, 14 %s, the player %.0f from its middle facing %s, %s" % [place.ground.label, act, along, facing,
+							"from the eyes" if from_eyes else "on the map"]
+						occupants.set_viewer(place.ground.at(Vector2(0.0, along)), facing, true, place.ground.rect(), [], facing, from_eyes)
+						stands_rightly(occupants, place, where)
+						check(is_equal_approx(occupants.crowd_scale, 1.0), "%s: nobody is smaller while the deck has room behind them (%.2f)" % [where, occupants.crowd_scale])
+			await close(occupants)
+
 func few_as_ever() -> void:
 	var place := Place.new(Floor.new("a room of a cell", 16.0, 16.0))
 	for act: String in ACTS:
@@ -753,7 +771,7 @@ func by_id(occupants: RoomOccupants) -> Dictionary[int, Vector3]:
 	return found
 
 func steady_size() -> void:
-	var place := Place.new(Floor.new("a deck 2.0 wide", 2.0, 16.0))
+	var place := Place.new(Floor.new("a deck 2.0 wide and 8 long", 2.0, 8.0))
 	for act: String in ["standing", "on the player"]:
 		var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
 		occupants.bodies_per_frame = 0
