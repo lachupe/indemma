@@ -10,38 +10,30 @@ verification: {}
 ---
 
 # FEAT.761 — Webbed tunnels among boughs: a floor of woven branches and web in place of the giant bark (106309)
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-24, on the picture of 106309 from above: "One note, this webbed tunnels have floor, whick looks like 100 times
+mgnified branch of a tree. Keep it, but we need a replacement".
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The present floor stays until the new one is there. It is the cave surface "bark" (Bark001, a close-up of a trunk) spread over a whole
+floor; `tree_of_text()` in `bake/cave_shell/tone.py` gives it to rooms woven of web among boughs. The room's words: "The tunnel is rough
+and imperfect, and its route seems to be the result of the lay of branches and ease of passage between them rather than design."
+
+Proposal (Bugfixing session): a texture at a person's size, many thin branches and twigs laid over each other, matted with grey-white
+web, dark gaps between. The surface keeps its place in the list of cave surfaces, so only the two packed pictures change
+(`tools/pack_cave_stone.py`) and no bake is needed; to be checked by whoever takes it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The floor of the webbed tunnels reads as woven branches and web at the size of the figure standing on it, not as magnified bark.
+- Walls of web, trunks from inside and other caves look as before.
+- The user sees before and after pictures of 106309 before it lands.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 106309, 106311, 106510, 106596
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Picture: `storage/rented/results/fix-859-staircase-hole-b-1224-1224-120007-921484/pics/r106309-above.png`. Cave surfaces: FEAT.453.
