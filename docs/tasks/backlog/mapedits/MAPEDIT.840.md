@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 verification: {"visual": "The elven boathouse stands smaller, in the middle of the eastern side of 21446"}
 topic_plan: "self"
 fast_check: "tests of its branch"
 deep_check: "bake verification of the landing package"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "mapedit/hythe-boathouse-1223"
+worktree: "mume3d-take-ticket"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "mapedit/hythe-boathouse-1223", "started": "2026-12-24T01:49:13Z"}
 ---
 
 # MAPEDIT.840 — 21446 east: the miniature has no walls, make it an instance; its place is right
