@@ -40,3 +40,7 @@ Pictures and notes: storage/play-testing-1224/findings.md.
 ## Note 2026-12-24
 
 fix/1645-refix-1224 @ 1155ec0151, pushed. A guild, shop or trophies window whose opening request is held back (gate shut or an operation running) now says it waits, asks once when free, and drops it on close (TradeWindows.ask_opening, TradeState.held_back). Gate unchanged. Unrun: all of it (no Godot, tests, import or gate; new check in tests/trade_windows_smoke.gd never ran, GDScript not parsed). Not handed over, not to be closed.
+
+## Check 2026-12-24
+
+trade_windows_smoke (opening_waits_for_quiet_read) on fix/1645-guild-busy-1224 @ 873bca029d, gated on the rented machine and reviewed; it replaces the untested fix/1645-refix-1224, which must not land beside it.
