@@ -9,6 +9,7 @@
 	"complex_rule.NATURAL_WORDS": "(?i)\\b(?:natural (?:\\w+ )?(?:caves?|caverns?|tunnels?|passages?|fissures?|grottos?|chambers?|rock|formations?)|(?:is|are|seems?|appears?|looks?) (?:\\w+ )?natural|no signs? (?:that|of|indicating)[^.]*(?:dwar\\w+|mined|mining|worked)|nowhere[^.]*hint of dwar\\w+)\\b",
 	"complex_rule.UNFINISHED_WORDS": "(?i)\\b(?:unfinished|walls?[^.]*(?:scarred|marked|scored) (?:by|with) (?:the )?picks?|pick[- ]?marks?)\\b",
 	"complex_rule.CAVE_NAMES": "(?i)\\b(?:caves?|caverns?|grottos?|grottoes|cracks?|clefts?|fissures?|crevices?|crevasses?|crawlspaces?|dens?|lairs?|burrows?)\\b",
+	"material_rule.LOG_WORDS": "(?i)\\blogs?\\b",
 	"material_rule.TIMBER_NAMES": "(?i)\\b(?:barns?|stables?|byres?|cowsheds?)\\b",
 	"material_rule.LIVING_WOOD_NAMES": "(?i)^inside (?:a|an|the) (?:[a-z]+ )?tree\\b",
 	"material_rule.CUT_WORDS": "(?i)\\b(?:hewn|hewed|hew|cut|carved|carve|chisel\\w*|worked|smooth\\w*|dressed)\\b",
