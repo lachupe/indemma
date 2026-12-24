@@ -13,8 +13,9 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare 119367 east and 119462 west with actual baked wall holders and the roof selection."
 deep_check: "Revisit 117710 at the reported camera and from adjacent rooms after exit and return. Both sides of the lane show the appropriate houses enclosing their doors. No isolated leaf or uncovered interior remains when seen from the road."
 landed: "cc159cf77cc9 2026-12-22"
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_bree_crowns.py", "structure_dial_smoke"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1488 --session=ID"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1488 --session=NAME); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1488 — Just a door, no house - something is still very wrong with the house handling
@@ -155,3 +156,14 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the stone wall with the lone door from the request is gone and the lane in 117710-player and 117710-overview is lined by whole houses (half-timbered west, green-roofed house with its door north, dark timber east). But two thatched roofs fade across the foreground of 117710-player and hide the house the player stands beside, so not every door on the lane can be checked for its house.
 Missing view: room 117710, street eye height on Hummock Lane facing west and then east, each door with the house around it, no roof fade in front
 Capture plan: 7b7bb64e3793431793fa3aad47e7526e437a8b9c319d496e3c8346c83011f2d4
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: test_bree_crowns.py, structure_dial_smoke
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
