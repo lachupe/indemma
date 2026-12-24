@@ -2249,12 +2249,13 @@
   },
   {
    "id": "way.ground_piece",
-   "sees": "which piece draws a way over the ground between two rooms: the hand's kind, a ladder or ledge the pair's words name, else the profile (a face taller than a ladder climbs, ground_piece.ladder_most(), a ledge: the switchback cut up it, never one tall ladder; a sheer face a ladder can climb, or rooms too narrow for a ledge, a ladder; a steep face with room a ledge; no face a path or steps)",
+   "sees": "which piece draws a way over the ground between two rooms: the hand's kind, a ladder or ledge the pair's words name, else the profile (a face taller than a ladder climbs, way_shape.ladder_most(), a ledge: the switchback cut up it, never one tall ladder; a sheer face a ladder can climb, or rooms too narrow for a ledge, a ladder; a steep face with room a ledge; no face a path or steps)",
    "stage": "6w ways on the land",
    "owner": "bake/ways/ground_piece.py:choose",
    "record": "data/world/ways.json.gz (each ground way's piece and chosen_by, exported by bake/ways/way_export.py)",
    "readers": [
-    "bake/ways/ground_between.py:between"
+    "bake/ways/ground_between.py:between",
+    "bake/planes/massifs.py:lay_step"
    ],
    "mirrors": [],
    "forbid": [
@@ -2267,11 +2268,11 @@
       "tools/**/*.gd"
      ],
      "allow": [
-      "bake/ways/ground_piece.py",
+      "bake/shared/way_shape.py",
       "src/shared/map/way_shape.gd"
      ],
      "known": [],
-     "removed_by": "FIX.371 (a ladder's tallest face is read through ground_piece.ladder_most() or WayShape.ladder_most(), never again by the number's name)"
+     "removed_by": "FIX.371 (a ladder's tallest face is read through way_shape.ladder_most() or WayShape.ladder_most(), never again by the number's name)"
     }
    ],
    "guards": [

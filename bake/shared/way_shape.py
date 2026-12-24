@@ -36,6 +36,10 @@ def number(name, project=PROJECT):
     return float(table(project)["numbers"][name])
 
 
+def ladder_most(project=PROJECT):
+    return grid.LEVEL_HEIGHT * number("ladder_most_storeys", project)
+
+
 def deck_half(project=PROJECT):
     return number("deck_width", project) / 2.0
 

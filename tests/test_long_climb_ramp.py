@@ -1,5 +1,5 @@
 # tier: fast
-"""FIX.371: a way over the ground whose face is taller than a ladder climbs (ground_piece.ladder_most()) is a ledge, the switchback cut up
+"""FIX.371: a way over the ground whose face is taller than a ladder climbs (way_shape.ladder_most()) is a ledge, the switchback cut up
 the face in lanes, never one tall ladder; the hand's kind and a ladder the words name still win (ADR 0408). Made-up cliffs on a made-up land.
 
     python3 -m unittest tests.test_long_climb_ramp
@@ -11,6 +11,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake.shared import way_shape  # noqa: E402
 from bake.ways import ground_between, ground_faces, ground_piece, ledge_course  # noqa: E402
 
 EDGE = 8.0
@@ -53,11 +54,11 @@ def lanes(course):
 
 class LongClimb(unittest.TestCase):
     def test_a_ladder_is_at_most_about_eight_units_tall(self):
-        self.assertGreater(ground_piece.ladder_most(), ground_piece.stair_most())
-        self.assertLessEqual(ground_piece.ladder_most(), 8.5)
+        self.assertGreater(way_shape.ladder_most(), ground_piece.stair_most())
+        self.assertLessEqual(way_shape.ladder_most(), 8.5)
 
     def test_a_sheer_face_taller_than_a_ladder_is_a_switchback_ledge(self):
-        for tall in (ground_piece.ladder_most() + 0.5, 19.0, 27.5):
+        for tall in (way_shape.ladder_most() + 0.5, 19.0, 27.5):
             way = planned(sheer(tall))
             self.assertEqual(way["piece"], "ledge", tall)
             course = list(way["course"])
@@ -78,7 +79,7 @@ class LongClimb(unittest.TestCase):
         self.assertEqual(planned(scarp(14.0, 2.0))["piece"], "ledge")
 
     def test_a_sheer_face_a_ladder_can_climb_stays_a_ladder(self):
-        way = planned(sheer(ground_piece.ladder_most() - 0.5))
+        way = planned(sheer(way_shape.ladder_most() - 0.5))
         self.assertEqual(way["piece"], "ladder")
         self.assertTrue(way["stages"])
 

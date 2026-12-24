@@ -32,6 +32,7 @@ from bake.shared import exit_rule  # noqa: E402
 from bake.shared.noise import smoothstep  # noqa: E402  (3.0 - 2.0 t there, 3 - 2 t here: the same floats)
 from bake.land import face_line
 from bake.shared import land_codecs  # noqa: E402
+from bake.shared import way_shape  # noqa: E402
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells, shared_side  # noqa: E402
 from bake.shared.common import env  # noqa: E402
 from bake.water import fall_cliff
@@ -621,8 +622,8 @@ def lay_step(st, h):
             dist, t = (y0 + hh - ny) * 16.0, ex
         else:
             dist, t = (ny - y0) * 16.0, ex
-        # the natural face line (bake/land/face_line.py): the one wandering line the rooms on both sides and the side round the corner read
-        s_ = dist + face_line.toward(xs, zs, L)             # units: > 0 the upper room's side of the line
+        tall = st.planes[hi][0] - st.planes[st.lo][0] > way_shape.ladder_most()
+        s_ = dist + face_line.toward(xs, zs, L, face_line.SHARES[-1] if tall else 1.0)
         # along the side: full over the shared stretch, eased out past its ends
         out_ = np.maximum(a0 - t, t - a1) * 16.0            # units past the stretch's ends (< 0 inside)
         along_w = 1.0 - smoothstep(0.0, STEP_END * UNIT, out_)

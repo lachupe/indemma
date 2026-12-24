@@ -16,7 +16,9 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)  # the project, for the package bake
+from bake.land import face_line  # noqa: E402
 from bake.planes import massifs  # noqa: E402
+from bake.shared import way_shape  # noqa: E402
 
 BOX = {"west": 0, "north": 4}
 
@@ -84,6 +86,21 @@ class SidePair(unittest.TestCase):
     def test_stand_areas_keep_the_solved_land(self):
         stand = self.st.owner != ""
         self.assertTrue(np.allclose(self.new[stand], self.h[stand]))
+
+
+class TallPair(unittest.TestCase):
+    def test_a_face_taller_than_a_ladder_climbs_has_no_deep_bays(self):
+        top = 3.0 + way_shape.ladder_most() * 3.0
+        rows = [room("1", 1, 1, top, [("down", ["2"], [])]), room("2", 2, 1, 3.0, [("up", ["1"], [])])]
+        (states, _), info = prepared(rows, {("1", "2"): {"hi": "1", "lo": "2", "step": 5.0, "letter": "e"}})
+        st = states[0]
+        h, ex, _ = solved_land(st, info)
+        _, bits, _ = massifs.lay_step(st, h)
+        east = (bits & 1) > 0
+        cross = ex[east] + ((bits[east] >> 2) & 7) / 64.0
+        off = np.abs(cross - 1.5) * 16.0
+        self.assertLessEqual(float(off.max()), face_line.WANDER * face_line.SHARES[-1] + 0.5)
+        self.assertGreater(len(np.unique(np.round(cross, 4))), 1, "still off the cell line")
 
 
 class NoCut(unittest.TestCase):
