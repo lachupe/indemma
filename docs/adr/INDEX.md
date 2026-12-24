@@ -221,6 +221,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Look, view and interface
 
+- [0546 — The game opens no folder or file: it shows the path and copies it](0546-the-game-opens-no-folder-or-file-it-shows-the-path-and-copies-it.md) · accepted · interface, process, main-thread
 - [0544 — The prop editor is retired; map edits are requests applied by place_by_hand](0544-the-prop-editor-is-retired-map-edits-are-requests-applied-by-place-by.md) · accepted · editor, props, overlay, tests
 - [0381 — Left drag pans the main view and artwork sits under the minimap](0381-left-drag-pans-the-main-view-and-room-controls-move-under-the-minimap.md) · accepted · ui, camera, hud
 - [0347 — Heard rescue calls and Save's pick are quick action buttons](0347-heard-rescue-calls-and-save-s-pick-are-quick-action-buttons.md) · accepted · hud, input, ui
@@ -350,6 +351,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541
+- **interface**: 0546
 - **keys**: 0255
 - **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505, 0530, 0531
 - **ladders**: 0506
@@ -362,6 +364,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **link**: 0463
 - **log**: 0125, 0213, 0433, 0481
 - **lore**: 0124
+- **main-thread**: 0546
 - **map**: 0265, 0396
 - **map-edits**: 0010, 0187, 0281, 0500, 0502, 0508, 0529
 - **memory**: 0464, 0469
@@ -383,7 +386,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **performance**: 0031, 0484
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498, 0542
 - **privacy**: 0250, 0296, 0438
-- **process**: 0019, 0022, 0051, 0139, 0154, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0365, 0367, 0374, 0386, 0437, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524, 0526, 0533
+- **process**: 0019, 0022, 0051, 0139, 0154, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0365, 0367, 0374, 0386, 0437, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524, 0526, 0533, 0546
 - **profile**: 0486
 - **project**: 0192
 - **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395, 0544

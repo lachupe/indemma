@@ -16,6 +16,10 @@ assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets
 # FIX.1018 — Click-only process starts go through one posix_spawn helper (no fork of the whole game)
 ## Goal and scope
 
+The game opens no folder and no file (ADR 0546; the user's words under "Decision 2026-12-24"). Instead it shows the path and copies it to the clipboard: #rules and "Rules folder", the session logs, the sounds folder, the import folder, and opening a rules file from the Keys page. The Demo studio menu entry is dropped; it starts from the command line (`./demo.sh`). The launcher's button that opens its log folder stays, for when the game will not start.
+
+Before this decision the ticket proposed a native posix_spawn helper:
+
 The user, 2026-12-09: "Check for other things possibly pausing the main thread. Check for other things that may be moved off the main thread. I would not like to raise such a limit, i would prefer to solve it in a way, that there is no pausing on the main thread. This is bad."
 
 Godot's process start is fork() of the whole game (page tables copied, a stall that grows with the heap). After PERF.63
@@ -29,11 +33,14 @@ Fact and owner: none
 
 ## Acceptance
 
-- OS.create_process and OS.shell_open are called nowhere in the game outside the launcher; the helper starts the same programs on Linux, Windows and macOS.
+- The game (everything outside the launcher) calls neither OS.create_process nor OS.shell_open.
+- Each of the five places shows the full path and puts it on the clipboard; no label or help text there says a folder or file is opened.
+- There is no Demo studio menu entry; `./demo.sh` starts the studio.
+- The launcher's button still opens its log folder.
 
 ## Validation
 
-tests/main_thread_waits_smoke.gd with the two lists emptied; a start of the Demo studio and of "open folder" by hand.
+tests/main_thread_waits_smoke.gd with only the launcher in the two lists; tests/client_effects_smoke.gd, client_import_smoke.gd, live_capture_smoke.gd, demo_studio_smoke.gd, menu_smoke.gd, architecture_smoke.gd. By hand: paste after each of the five places.
 
 ## Decisions and evidence
 
