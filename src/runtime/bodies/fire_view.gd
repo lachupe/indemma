@@ -44,7 +44,6 @@ static var _dots: Dictionary[String, QuadMesh] = {}
 static var _soft: Dictionary[bool, GradientTexture2D] = {}
 static var _spark_material: StandardMaterial3D
 static var _smoke_material: StandardMaterial3D
-static var _dust_material: StandardMaterial3D
 static var _glow_materials: Dictionary[String, StandardMaterial3D] = {}
 static var _spark_ramp: Gradient
 static var _smoke_ramp: Gradient
@@ -241,12 +240,6 @@ static func smoke_material() -> StandardMaterial3D:
 		_smoke_material.albedo_texture = soft_spot()
 		_smoke_material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	return _smoke_material
-
-static func dust_material() -> StandardMaterial3D:
-	if _dust_material == null:
-		_dust_material = smoke_material().duplicate() as StandardMaterial3D
-		_dust_material.billboard_keep_scale = true
-	return _dust_material
 
 ## The halo's material at a strength, one per strength so that fires of a kind share it.
 static func glow_material(strength: float) -> StandardMaterial3D:
