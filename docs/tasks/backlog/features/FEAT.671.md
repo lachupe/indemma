@@ -57,3 +57,7 @@ Blockers / unverified: none
 ## Note 2026-12-24
 
 The user, 2026-12-24: all Moria tickets belong to the House kit session.
+
+## Parked 2026-12-24
+
+Parked. Open. Its census now exists: 90 rooms both readers call dwarven work in the open cavern. Merge with FEAT.760 into one package, stage 4 (after FIX.1676, FIX.1631, MAPEDIT.1236 and stage 2): no walls round decks, joined arms, landings, piers, broken ends. Files: deck_job.gd, deck_arms.gd, bridge_*.gd, bridges.json. Pictures: 37417, 37565, 34325, 104258. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
