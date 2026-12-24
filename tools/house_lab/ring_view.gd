@@ -15,6 +15,7 @@ var stage := Node3D.new()
 var land: Dictionary = {}
 var draw := SideKitDraw.new()
 var triangles: int = 0
+var torches: Array[OmniLight3D] = []
 
 
 func _initialize() -> void:
@@ -41,6 +42,7 @@ func run() -> void:
 	stand_pieces(TypedRead.arr(doc, "pieces"))
 	hang_leaves(TypedRead.arr(doc, "leaves"))
 	stand_houses(TypedRead.arr(doc, "houses"))
+	stand_torches(TypedRead.arr(doc, "lights"))
 	print("CHECK ring_view triangles %d" % triangles)
 	var camera := Camera3D.new()
 	camera.fov = 52.0
@@ -54,7 +56,12 @@ func run() -> void:
 	for view: String in HeadlessWorld.values("view"):
 		var said: PackedFloat64Array = view.get_slice(":", 1).split_floats(",")
 		var turned: float = said[5] if said.size() > 5 else 0.0
-		lighting.sun.rotation_degrees = Vector3(-38.0, turned, 0.0)
+		var night: bool = said.size() > 7 and said[7] > 0.5
+		lighting.hours = {"daylight": 0.0 if night else 1.0, "twilight": 0.0, "warmth": 0.0, "moon": 0.7 if night else 0.0}
+		lighting.snap(BakedRooms.OPEN)
+		for torch: OmniLight3D in torches:
+			torch.visible = night
+		lighting.sun.rotation_degrees = Vector3(-55.0 if night else -38.0, turned, 0.0)
 		var eye := Vector3(said[0], 0.0, said[1])
 		eye.y = height(eye) + EYE + (said[6] if said.size() > 6 else 0.0)
 		var to := Vector3(said[2], said[3], said[4])
@@ -183,6 +190,20 @@ func hang_leaves(rows: Array) -> void:
 					* Transform3D(Basis.IDENTITY, triple(leaves, "offset"))
 			stage.add_child(node)
 			triangles += floori(mesh.get_faces().size() / 3.0)
+
+
+func stand_torches(rows: Array) -> void:
+	for said: Variant in rows:
+		var row := TypedRead.dict_of(said)
+		var torch := OmniLight3D.new()
+		torch.position = triple(row, "at")
+		torch.omni_range = TypedRead.num(row, "range")
+		torch.light_energy = TypedRead.num(row, "energy")
+		torch.light_color = Color(1.0, 0.62, 0.3)
+		torch.shadow_enabled = true
+		torch.visible = false
+		stage.add_child(torch)
+		torches.append(torch)
 
 
 func stand_houses(rows: Array) -> void:
