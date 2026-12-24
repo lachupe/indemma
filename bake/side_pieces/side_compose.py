@@ -1254,7 +1254,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                 flank, free = None, True
             by = by if family == before else "gate"
             etype, state = door_leaf(e, etype, state, family, walled)
-        if walled != "lay" and (bf.beyond(e, rid) or bf.rock_laid(e, world.get("building_laid")) or fc.between_drops(rid, side, drops)):
+        if walled != "lay" and (bf.beyond(e, rid) or fc.between_drops(rid, side, drops)):
             flank, free = None, True
         if said_wall:
             etype, state, family, by, flank = said_wall[0], "none", CATALOGUE[said_wall[1]][0] if said_wall[1] in CATALOGUE else "wall", "words", None

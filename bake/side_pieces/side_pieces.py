@@ -2328,6 +2328,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     ground = support.of_folder(folder)
     world["landforms"] = {rid: r["landform"] for rid, r in heights["rooms"].items() if r.get("landform")}; world["canyon_walls"] = {rid: r["canyon_walls"] for rid, r in heights["rooms"].items() if r.get("canyon_walls")}
     world["mouth_laid"], world["building_laid"] = sm.mouth_laid_of(out_dir), sm.building_laid_of(out_dir)
+    free_laid_rock(doc, table["edges"], world["building_laid"])
     world["takers"] = st.boxes_of(folder, world["rooms"])
     world["course_faces"], world["mouth_knobs"] = sm.course_faces_of(out_dir), sm.mouth_knobs_of(out_dir)
     flat = flat_of(out_dir, edges)
@@ -2352,6 +2353,15 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     if memo is not None:
         memo.finish()
     return result, framed, whole_report(result, framed, table)
+
+
+def free_laid_rock(doc, edges, laid):
+    """A way whose rock door front the planes laid stands in that face: its plan record runs 0/0 and flanks nothing, whichever room states the look (FIX.1522)."""
+    for e in edges:
+        enc = (doc["sides"].get(e["key"]) or {}).get("enclosure")
+        if enc and bf.rock_laid(e, laid):
+            enc["run"] = {"left": 0.0, "right": 0.0, "to_corner": False}
+            enc.pop("flank", None)
 
 
 def plan_of(out_dir):
