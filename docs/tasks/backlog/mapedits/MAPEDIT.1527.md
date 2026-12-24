@@ -10,11 +10,12 @@ verification: {"measurement": "every ordinary way of the town meets in place and
 topic_plan: "self"
 fast_check: "tests/test_rivendell_town_rules.py and tests/test_hand_exits_meet.py"
 deep_check: "rented probe and the pictures"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "Rivendell plan"]
 stage: "in-progress"
 branch: "feat/rivendell-town-plan-1224"
 worktree: "mume3d-gatehouse-1574"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "Rivendell plan", "machine": "archalpha", "worktree": "mume3d-gatehouse-1574", "branch": "feat/rivendell-town-plan-1224", "started": "2026-12-24T14:06:43Z"}
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "Rivendell plan"]
+review: {"reviewer": "claude-reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "4da3b460338f", "verdict": "land", "check": ["test_hand_exits_meet.py"], "remaining": "pictures after bake; ledge stairs own ticket; FIX.1672 open", "source": "<storage>/topics/feat-633/review-43/claude-1221/review-rivendell-hillside-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # MAPEDIT.1527 — Rivendell town layout: the agreed plan of 24 Dec 2026 built as map edits
@@ -81,3 +82,15 @@ The user, 2026-12-24, asked whether 8045 goes from six cells to four: "Shorten".
 ## The ledge below the house, 2026-12-24
 
 The user, asked whether to build the twelve ledge rooms (104152 to 111189, 111190, 113410) below the Graceful Terrace 104122: "Well, build it, I do not remember it, i haven't seen it and cannot find on the map. But it is likely an extension for the legendhomes." The Ranger's Quarters 8040 and the General Store 7992 get smaller for it. The map has no exit between the garden 111189 and the pier 7989: no way is drawn there.
+
+## Independent review 2026-12-24 · 4da3b460338f · claude-reviewer
+
+- reviewer: claude-reviewer
+- model: claude-sonnet-5-5
+- day: 2026-12-24
+- sha: 4da3b460338f
+- verdict: land
+- check: test_hand_exits_meet.py
+- remaining: pictures after bake; ledge stairs own ticket; FIX.1672 open
+- source: <storage>/topics/feat-633/review-43/claude-1221/review-rivendell-hillside-1224.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
