@@ -30,8 +30,8 @@ SHAPES = {
              "piers": [(-6, 3.5), (-2, 3.5), (2, 3.5), (3.5, 2), (3.5, -2), (3.5, -6), (-6, -3.5), (-3.5, -6)]},
 }
 LEVELS = {
-    "": {"along": 2.0, "rise": 2.0, "paving": True, "kerb": 1.3, "chamfer": True, "dust": 0.55, "stones": 58, "band": True},
-    "_LOD1": {"along": 4.0, "rise": 2.0, "paving": True, "kerb": 1.3, "chamfer": False, "dust": 1.6, "stones": 14, "band": True},
+    "": {"along": 2.0, "rise": 2.0, "paving": True, "kerb": 1.3, "chamfer": True, "dust": 0.55, "stones": 90, "band": True},
+    "_LOD1": {"along": 4.0, "rise": 2.0, "paving": True, "kerb": 1.3, "chamfer": False, "dust": 1.6, "stones": 20, "band": True},
     "_LOD2": {"along": 16.0, "rise": 4.0, "paving": False, "kerb": 16.0, "chamfer": False, "dust": 0.0, "stones": 0, "band": False},
 }
 
@@ -105,7 +105,7 @@ def pictures(folder, kit):
                 cracks[int(y), int(x) % SIDE] = 1.0
     cracks = np.clip(smooth(cracks, 1) * 2.4, 0, 1)
     flags = light.mean((0, 1)) * 0.55 + tone * 0.45
-    colour[top - 4:top + high + 4] = np.pad(flags * (0.97 + 0.07 * worn[..., None]) + face * 1.2 - cracks[..., None] * 0.1, ((4, 4), (0, 0), (0, 0)), "edge")
+    colour[top - 4:top + high + 4] = np.pad(flags * (0.97 + 0.03 * worn[..., None]) + face * 1.2 - cracks[..., None] * 0.1, ((4, 4), (0, 0), (0, 0)), "edge")
     relief[top:top + high] = worn * 0.4 + face.mean(2) * 12.0 - cracks * 1.5
     top, high = PLACES[TORN]
     lumps = cloud(rng, high, SIDE, 8, 1) * 1.6 + cloud(rng, high, SIDE, 4, 1) + rng.normal(0, 0.5, (high, SIDE))
@@ -335,7 +335,7 @@ class Piece:
                         self.put([left[k], right[k], right[k + 1], left[k + 1]], TORN, (left[0][0] / 4.0 + left[0][1] / 4.0, 0.4 * k), 0.9, True)
             for _ in range(round(self.rules["stones"] * (stop - start) / 34.0)):
                 s, near = self.rng.uniform(start + 0.1, stop - 0.1), self.rng.random() ** 1.8
-                size = self.rng.choice((0.05, 0.06, 0.08, 0.1, 0.15)) * self.rng.uniform(0.8, 1.25) * (1.3 if self.rules["stones"] < 20 else 1.0)
+                size = self.rng.choice((0.05, 0.06, 0.08, 0.1, 0.15, 0.22)) * self.rng.uniform(0.8, 1.25) * (1.3 if self.rules["stones"] < 30 else 1.0)
                 self.stone(spot(s, KERB_IN + size * 0.8 + near * 0.5, size * 0.42), size)
 
     def stone(self, at, size):
@@ -429,7 +429,7 @@ def blade(level, material):
     for i in range(rings):
         share = i / (rings - 1)
         size = (1.0 - share ** 1.5) * 0.95 + 0.02
-        middle = Vector((0.0, -share * 3.7 + 0.25, 1.85 + share * 0.75))
+        middle = Vector((0.0, -share * 3.7 + 0.25, 1.5 + share * 0.2))
         ring = []
         for k in range(around):
             angle = 2 * math.pi * k / around + 0.2
@@ -490,8 +490,8 @@ def outside(path, pictures):
 def white(path):
     rng = np.random.default_rng(118675)
     veins = np.abs(cloud(rng, 256, 256, 64)) < 0.07
-    value = 0.86 + 0.035 * cloud(rng, 256, 256, 32) + 0.02 * cloud(rng, 256, 256, 8) + 0.018 * rng.normal(0, 1, (256, 256)) - 0.1 * smooth(veins.astype(float), 2)
-    saved(path, np.clip(value[..., None] * np.array((0.98, 1.0, 0.985)), 0, 1), False)
+    value = 0.95 + 0.035 * cloud(rng, 256, 256, 32) + 0.02 * cloud(rng, 256, 256, 8) + 0.018 * rng.normal(0, 1, (256, 256)) - 0.1 * smooth(veins.astype(float), 2)
+    saved(path, np.clip(value[..., None] * np.array((1.0, 0.985, 0.94)), 0, 1), False)
 
 
 def view(name, out, eye, aim, lens=26.0):
@@ -552,8 +552,6 @@ def main():
     white(os.path.join(args.out, "white-rock_stone.jpg"))
     stone = material_of("dwarven-causeway", args.out, "causeway_stone.jpg", "causeway_relief.jpg")
     pale = material_of("white-rock", args.out, "white-rock_stone.jpg", "")
-    pale.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (0.8, 0.86, 0.84, 1.0)
-    pale.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.07
     near = {}
     for name, build in {"tee": lambda level: causeway("tee", level, stone), "bend": lambda level: causeway("bend", level, stone), "rock": lambda level: blade(level, pale)}.items():
         for level in LEVELS:

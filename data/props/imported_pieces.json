@@ -6867,7 +6867,7 @@
 			],
 			"width": 16.0,
 			"depth": 11.5,
-			"height": 14.23,
+			"height": 14.345,
 			"centre": false,
 			"kit": "house-parts-dwarven",
 			"what": "a three-way junction of a solid dwarven causeway: level paving with a low worn kerb, dust and rubble at its edges, sheer masonry sides that go black 14 below; the way along X from -8 to 8, the arm to z 8, origin on the deck's middle",
@@ -6900,7 +6900,7 @@
 			],
 			"width": 11.5,
 			"depth": 11.5,
-			"height": 14.23,
+			"height": 14.348,
 			"centre": false,
 			"kit": "house-parts-dwarven",
 			"what": "a bend of the solid dwarven causeway: the long arm from x -8, the short arm to z 8, origin on the deck's middle",
@@ -6921,7 +6921,7 @@
 					14.0,
 					14.0,
 					14.0,
-					14.017
+					14.019
 				]
 			}
 		},
@@ -6933,7 +6933,7 @@
 			],
 			"width": 0.66,
 			"depth": 3.76,
-			"height": 1.495,
+			"height": 1.374,
 			"centre": false,
 			"kit": "house-parts-dwarven",
 			"what": "a pale rock that juts out of a wall like a sword, chunks missing from its edges; the wall at z 0, its point to z 3.5"

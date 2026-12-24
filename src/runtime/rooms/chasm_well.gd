@@ -4,8 +4,8 @@ extends RefCounted
 const LEVELS: Array[float] = [-0.06, -1.3, -3.0, -5.0, -7.4, -10.0, -RoomFloor.CHASM_DROP]
 const ALONG: float = 2.0
 const LEDGE: float = 0.85
-const WANDER: float = 0.35
-const SHADE_TOP: float = 0.6
+const WANDER: float = 0.6
+const SHADE_TOP: float = 0.8
 const BLACK_FROM: float = 11.0
 
 static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
@@ -35,10 +35,20 @@ static func line_side(tool: SurfaceTool, view: MapRoomView, side: int, walled: b
 	for step: int in range(steps + 1):
 		columns.append(column(view, side, tangent * (step * ALONG - Grid.SIZE / 2.0), walled))
 	for step: int in range(steps):
-		for row: int in range(columns[step].size() - 1):
-			var corners: Array[Vector3] = [columns[step][row], columns[step + 1][row], columns[step + 1][row + 1], columns[step][row + 1]]
-			triangle(tool, corners[0], corners[1], corners[2], normal)
-			triangle(tool, corners[0], corners[2], corners[3], normal)
+		strip(tool, columns[step], columns[step + 1], normal)
+	strip(tool, at_line(columns[0], normal), columns[0], tangent)
+	strip(tool, at_line(columns[steps], normal), columns[steps], -tangent)
+
+static func at_line(points: PackedVector3Array, normal: Vector3) -> PackedVector3Array:
+	var flat := PackedVector3Array()
+	for point: Vector3 in points:
+		flat.append(point + normal * (Grid.SIZE / 2.0 - point.dot(normal)))
+	return flat
+
+static func strip(tool: SurfaceTool, left: PackedVector3Array, right: PackedVector3Array, outward: Vector3) -> void:
+	for row: int in range(left.size() - 1):
+		triangle(tool, left[row], right[row], right[row + 1], outward)
+		triangle(tool, left[row], right[row + 1], left[row + 1], outward)
 
 static func column(view: MapRoomView, side: int, along: Vector3, walled: bool) -> PackedVector3Array:
 	var normal: Vector3 = view.normals[side]

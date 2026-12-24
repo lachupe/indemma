@@ -127,7 +127,7 @@ static func make_junction(piece: String, openings: Array) -> Node3D:
 	drawn.name = "BridgeModel"
 	drawn.mesh = mesh
 	drawn.rotation.y = 0.0 if arms[0].z > 0.0 else PI
-	drawn.position.y = -(mesh.get_aabb().position.y + TypedRead.num(walk_of(piece), "top")) - SINK
+	drawn.position = Vector3(0, -(mesh.get_aabb().position.y + TypedRead.num(walk_of(piece), "top")) - SINK, 0)
 	var deck := Node3D.new()
 	deck.name = NODE
 	deck.add_child(drawn)
