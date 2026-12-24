@@ -4,6 +4,7 @@ extends Node
 const SWING: String = "blow.swing"
 const FLY: String = "blow.fly"
 const HIT: String = "blow.hit"
+const LAND: String = "blow.land"
 const HARD: String = "blow.hard"
 const PARRY: String = "blow.parry"
 const DODGE: String = "blow.dodge"
@@ -11,13 +12,15 @@ const HURT: String = "you.hurt"
 const CRY: String = "you.cry"
 const SCREAM: String = "you.scream"
 const FALL: String = "body.fall"
-const EVENTS: Array[String] = [SWING, FLY, HIT, HARD, PARRY, DODGE, HURT, CRY, SCREAM, FALL, MobVoices.ATTACK,
-	MobVoices.HURT, MobVoices.DEATH, MobVoices.NOTICE, MobVoices.IDLE]
+const DEATHTRAP: String = "you.deathtrap"
+const EVENTS: Array[String] = [SWING, FLY, HIT, LAND, HARD, PARRY, DODGE, HURT, CRY, SCREAM, FALL, DEATHTRAP,
+	MobVoices.ATTACK, MobVoices.HURT, MobVoices.DEATH, MobVoices.NOTICE, MobVoices.IDLE]
 const WOMAN: String = "woman"
 const MAN: String = "man"
 const CRY_REST: float = 2.5
 const SCREAM_REST: float = 1.0
 const SWING_EARLY: float = 0.04
+const LAND_FLIGHT: float = 0.3
 const OTHERS_DB: float = -6.0
 const LIGHT_DB: float = -6.0
 const LIGHT_PITCH: float = 1.08
@@ -37,6 +40,14 @@ const IDLE_FIRST := Vector2(10.0, 40.0)
 const IDLE_WAIT := Vector2(30.0, 90.0)
 const SILENT_STATES: Array[String] = [AvatarState.SLEEPING, AvatarState.INCAP, AvatarState.DEAD]
 
+class Landing:
+	var event: Dictionary
+	var shot: ShotVoices.Shot
+
+	func _init(blow: Dictionary, strike: ShotVoices.Shot) -> void:
+		event = blow
+		shot = strike
+
 enum Hurt { NONE, PLAIN, HEAVY }
 
 var shots: ShotVoices
@@ -45,12 +56,14 @@ var director: CombatDirector = null
 var vitals: CharVitals = null
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var burst: Array[Array] = []
+var landing: Array[Landing] = []
 var blow_on_you: float = -INF
 var held_hp: float = -1.0
 var held_max: float = -1.0
 var hurt_due: float = INF
 var hurt_kind: Hurt = Hurt.NONE
 var profile: Callable = func() -> Dictionary: return {}
+var trapped: Callable = func() -> bool: return false
 var cried: float = -INF
 var mobs: MobVoices = null
 var turned: Dictionary[int, float] = {}
@@ -69,8 +82,11 @@ func bind(combat: CombatDirector, char_vitals: CharVitals) -> void:
 	if combat != null and combat != director:
 		director = combat
 		director.blow_swung.connect(on_swung)
+		director.blow_timed.connect(on_timed)
 		director.blow_contact.connect(on_contact)
 		director.slain.connect(on_slain)
+		if director.feed != null:
+			director.feed.you_died.connect(on_you_died)
 		if director.chars != null:
 			director.chars.occupant_added.connect(on_arrived)
 			director.chars.occupant_updated.connect(on_occupant)
@@ -111,6 +127,11 @@ func on_swung(event: Dictionary, attacker: EntityView, defender: EntityView, lan
 	if not catching_up:
 		speak(MobVoices.ATTACK, TypedRead.text(event, "actor"), attacker, involvement(event, attacker, defender))
 
+func on_timed(event: Dictionary, attacker: EntityView, defender: EntityView, wait: float, catching_up: bool) -> void:
+	var strike: ShotVoices.Shot = land_shot(event, attacker, defender, wait, catching_up)
+	if strike != null and shots.play(strike):
+		landing.append(Landing.new(event, strike))
+
 func swing_shot(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float, catching_up: bool,
 		sounding: int) -> ShotVoices.Shot:
 	if catching_up or attacker == null:
@@ -141,6 +162,32 @@ func fly_shot(event: Dictionary, attacker: EntityView, defender: EntityView, lan
 	shot.span = maxf(0.0, lands - SWING_EARLY)
 	shot.place = SoundPlace.point(from.at.lerp(to.at, 0.5))
 	return shot
+
+func land_shot(event: Dictionary, attacker: EntityView, defender: EntityView, wait: float, catching_up: bool) -> ShotVoices.Shot:
+	if catching_up or TypedRead.text(event, "outcome") != "hit":
+		return null
+	var struck: bool = on_you(event, defender)
+	if not struck and not SoundPlace.figure(defender).placed:
+		return null
+	var shot: ShotVoices.Shot = shot_on(blow_event(LAND, TypedRead.text(event, "verb")), involvement(event, attacker, defender))
+	if shot == null:
+		return null
+	weigh(shot, event)
+	shot.delay = maxf(0.0, wait - LAND_FLIGHT)
+	shot.place = SoundPlace.of_contact(ear(), struck, SoundPlace.figure(attacker), SoundPlace.figure(defender))
+	return shot
+
+func landed(event: Dictionary) -> bool:
+	for one: Landing in landing:
+		if is_same(one.event, event):
+			landing.erase(one)
+			return one.shot.begun or shots.holds(one.shot)
+	return false
+
+static func weigh(shot: ShotVoices.Shot, event: Dictionary) -> void:
+	var weight: float = CombatBlows.blow_weight(event)
+	shot.gain_db += lerpf(LIGHT_DB, 0.0, weight)
+	shot.pitch = lerpf(LIGHT_PITCH, HEAVY_PITCH, weight)
 
 static func blow_event(root: String, verb: String) -> String:
 	var kind: String = EntityView.WeaponKinds.class_of_verb(verb)
@@ -181,6 +228,13 @@ func on_slain(event: Dictionary, fallen: EntityView) -> void:
 	var fall: ShotVoices.Shot = fall_shot(fallen)
 	if fall != null:
 		shots.play(fall)
+
+func on_you_died(_event: Dictionary) -> void:
+	if not trapped.call():
+		return
+	var shot: ShotVoices.Shot = shot_on(DEATHTRAP, YOURS)
+	if shot != null:
+		shots.play(shot)
 
 func fall_shot(fallen: EntityView) -> ShotVoices.Shot:
 	if fallen == null or (director != null and fallen == director.actor):
@@ -301,11 +355,10 @@ func contact_shots(event: Dictionary, attacker: EntityView, defender: EntityView
 	var first: ShotVoices.Shot = null
 	match outcome:
 		"hit":
-			var weight: float = CombatBlows.blow_weight(event)
-			first = shot_on(blow_event(HIT, TypedRead.text(event, "verb")), involved)
+			if not landed(event):
+				first = shot_on(blow_event(HIT, TypedRead.text(event, "verb")), involved)
 			if first != null:
-				first.gain_db += lerpf(LIGHT_DB, 0.0, weight)
-				first.pitch = lerpf(LIGHT_PITCH, HEAVY_PITCH, weight)
+				weigh(first, event)
 		"parry":
 			first = shot_on(PARRY if detail.is_empty() else PARRY + SoundCatalogue.PART + detail, involved)
 		"dodge":
@@ -392,6 +445,7 @@ func play_hurt(kind: Hurt) -> void:
 
 func forget() -> void:
 	burst.clear()
+	landing.clear()
 	held_hp = -1.0
 	held_max = -1.0
 	hurt_due = INF
