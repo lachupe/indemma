@@ -258,18 +258,22 @@ class MapStamps(unittest.TestCase):
     def setUpClass(cls):
         cls.commands = dry_run()
 
-    def test_the_area_masks_are_pieces_of_step_1m_read_by_1t_1r_and_5(self):
+    def test_the_area_masks_are_pieces_of_step_1m_read_by_1t_1r_and_5h(self):
         steps = step_folders.order()
         self.assertEqual(recipe.RELEASE_STEPS["1m"].writes, (("store", "area_mask"),))
-        for reader in ("1t", "1r", "5"):
+        for reader in ("1t", "1r", "5h"):
             self.assertIn(("store", "area_mask"), recipe.RELEASE_STEPS[reader].reads, reader)
             self.assertLess(steps.index("1m"), steps.index(reader))
 
     def test_the_world_bake_and_the_later_stamps_read_them_from_their_own_in(self):
         self.assertNotIn("--facts", self.commands["5"][0])
-        for kind in ("terrain_fact", "terrain_fact_area", "relief", "fact", "layout_room", "layout_storey", "layout_land", "room_fact"):
-            self.assertIn(("store", kind), recipe.RELEASE_STEPS["5"].reads, kind)
-        for reader in ("1m", "1t", "1r", "5"):
+        for kind in ("fact", "layout_room", "layout_storey", "layout_land", "room_fact"):
+            for reader in ("5h", "5"):
+                self.assertIn(("store", kind), recipe.RELEASE_STEPS[reader].reads, (reader, kind))
+        for kind in ("area_mask", "terrain_fact", "terrain_fact_area", "relief"):
+            self.assertIn(("store", kind), recipe.RELEASE_STEPS["5h"].reads, kind)
+            self.assertNotIn(("store", kind), recipe.RELEASE_STEPS["5"].reads, kind)
+        for reader in ("1m", "1t", "1r", "5h", "5"):
             self.assertFalse([word for word in self.commands[reader][0] if "pandora_match" in word or word.startswith("--match")], reader)
 
     def test_a_change_of_their_code_is_a_bake_change_and_the_pandora_map_is_none(self):
@@ -1707,6 +1711,8 @@ class GodotReads(unittest.TestCase):
                 "    elif mode == 'link':\n"
                 "        os.makedirs(os.path.dirname(target), exist_ok=True)\n"
                 "        os.symlink(sys.argv[3], target)\n"
+                "    elif mode == 'prune':\n"
+                "        assert tasks.prune() == 1\n"
             )
         self.steps["b"] = recipe.Code(reads=(("a", "one.txt"),), writes=("two.txt",),
                                       files=(recipe.GODOT_RUN,), entry="foldtest.cold_cache")
@@ -1731,6 +1737,7 @@ class GodotReads(unittest.TestCase):
             ("file", os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "people.json")),
             ("dir", os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "nested")),
             ("link", os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "fake.pkl")),
+            ("file", os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "half.pkl.%d.part" % (2 ** 22 + 7))),
         )
         for mode, target in cases:
             step_folders.remove(self.work, "b")
@@ -1742,6 +1749,13 @@ class GodotReads(unittest.TestCase):
                 os.remove(target)
             elif os.path.isdir(target):
                 shutil.rmtree(target)
+        leftover = os.path.join(self.cache_dir, "bake-tasks", "b6_tasks", "half.pkl.%d.part" % (2 ** 22 + 7))
+        open(leftover, "w").close()
+        step_folders.remove(self.work, "b")
+        with mock.patch.dict(os.environ, {"PYTHONPATH": py_path, "MUME_BAKE_CALL_CACHE": "on"}):
+            code = step_folders.run("b", self.work, [sys.executable, "-m", "foldtest.cold_cache", src, own_out, own_in, "prune", leftover])
+        self.assertEqual(code, 0, self.log("b"))
+        self.assertFalse(os.path.exists(leftover))
 
     def test_symlinked_cache_dir_under_parent_works_inside_bwrap(self):
         real_cache = os.path.join(self.tmp, "real-cache")

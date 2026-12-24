@@ -31,7 +31,6 @@ static func load_files(overlay: MapOverlay, paths: Array[String], catalogue: Map
 	overlay.sources = state.loaded
 	overlay.found = state.found
 	overlay.unplaced = state.unplaced
-	overlay.found_land = FoundLayer.read_land(catalogue) if not state.found.is_empty() else {}
 	overlay.bound_to = catalogue
 	overlay.forget_resolved()
 	OverlayKeys.revalidate(overlay, catalogue)

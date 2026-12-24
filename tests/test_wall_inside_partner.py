@@ -214,7 +214,7 @@ class PairFaces(unittest.TestCase):
 
     def test_a_room_stating_or_handing_another_wall_keeps_it_against_its_building_pair(self):
         step = world(OPEN_PAIR, PAIR, terrain="INDOORS", hand={"1": {"wall_kit": "stone_house", "materials": {"walls": "timber"}}})
-        with mock.patch.object(kit_face, "available", return_value=True), \
+        with mock.patch.object(kit_face.wall_packs, "available", return_value=True), \
                 mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone"}):
             said = kit_face.room_face(step, "1", 2, False)
         self.assertEqual((said["kit"], said["look"], said[kit_face.STANDS]["own_look"], said[kit_face.STANDS]["own_stated"]),

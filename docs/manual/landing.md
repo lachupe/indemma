@@ -135,7 +135,10 @@ before any lock or push; a package fails, naming the generator and `regenerate.l
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
 from main: `origin/main` (when it moved) is merged first, then the listed branches' new commits (the fixes); the shared lists (`tests/tiers.txt`, the facts table) are regenerated after every merge (FIX.1212), and the run starts at the first phase not done
 (`<storage>/packages/NAME/phases`: sync, specs, found, preflight, props, bands, land; FIX.1074). A merge that brings new commits changed
-the inputs: every phase after it runs again; a specs phase done before applies only the listed branches' new specs, never main's. `--bake-manual` is refused (exit 5) when main brings commits. `land.sh` merges `origin/main` again if it moved since, `bake/needs.py`
+the inputs: every phase after it runs again; a specs phase done before applies only the listed branches' new specs, never main's. `--bake-manual` is refused (exit 5) when main brings commits.
+`--drop=BRANCH` takes a merged branch out again (FIX.1213): the rest are merged beside `land/NAME`, at the commits they had, and the package switches
+to the result only when it is whole. A conflict (its files are named), a kept branch built on the dropped one, or a kill before the switch leaves the package as it was; a kill
+inside the switch is finished at the start of the next `--resume`. The top of a stack can be dropped alone, its bottom only together with the top. `land.sh` merges `origin/main` again if it moved since, `bake/needs.py`
 decides whether that needs a bake (a test, ticket or docs fix: none; a data or bake-code fix: a release), then the gate and the landing.
 A failed bake is kept: `<storage>/packages/NAME/bake-kept` names its folder (`release.sh --kept-record`), and the resume's bake continues
 it (`land.sh --bake-resume`): every step whose folder still holds (its done.json) is not run again; `--resume NAME --bake-from=TAG`

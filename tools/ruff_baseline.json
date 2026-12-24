@@ -372,9 +372,6 @@
    "I001": 1,
    "SIM102": 1
   },
-  "bake/land/reads_before_windows.py": {
-   "I001": 1
-  },
   "bake/land/relief_land.py": {
    "B905": 1,
    "I001": 2
@@ -433,9 +430,6 @@
   },
   "bake/land/water_falls.py": {
    "E501": 1
-  },
-  "bake/land/window_shared.py": {
-   "I001": 1
   },
   "bake/land_inputs/land_inputs.py": {
    "B905": 2,
@@ -1042,9 +1036,6 @@
    "B904": 1,
    "I001": 1,
    "SIM105": 2
-  },
-  "bake/shared/tile_order.py": {
-   "PT018": 1
   },
   "bake/shared/tile_pieces.py": {
    "F841": 1,
@@ -3076,11 +3067,6 @@
    "E501": 1,
    "RUF012": 2
   },
-  "tests/test_solve_regions.py": {
-   "B023": 2,
-   "I001": 1,
-   "PT008": 1
-  },
   "tests/test_solver.py": {
    "B007": 1,
    "B905": 2,
@@ -4550,9 +4536,6 @@
    "I001": 1,
    "SIM102": 1
   },
-  "tools/status_capacity.py": {
-   "UP017": 1
-  },
   "tools/status_disk.py": {
    "SIM105": 1
   },
@@ -4595,10 +4578,6 @@
   },
   "tools/status_transcript.py": {
    "I001": 1
-  },
-  "tools/status_usage.py": {
-   "B905": 1,
-   "I001": 2
   },
   "tools/status_worker_run.py": {
    "E501": 1

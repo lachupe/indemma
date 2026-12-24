@@ -6,6 +6,7 @@ footprint, the miniature's own sides are its rooms' (at their scale, a hand's li
 import unittest
 
 from bake.coarse_plan import plan_world as pw
+from bake.edges import frames
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_miniature as smi
 from bake.side_pieces import side_small as sm
@@ -120,6 +121,16 @@ class OwnSides(unittest.TestCase):
         self.assertEqual(sm.scale_of(world, own), 1.0)       # with the mark it stood on the cell's line at full size
         (px, py), (qx, qy) = pw.stretch_of(world["rooms"], out[0])
         self.assertEqual([round(v, 6) for v in (px, py, qx, qy)], [1.1, 1.1, 1.1, 1.4])     # on the room's own rectangle
+
+    def test_a_lone_miniature_side_is_as_long_as_the_rooms_own_width(self):
+        """A third-size room's whole side with no room across: the row's corners are rounded (frames.laid_rect()), the side measured from the rows is
+        the room's layout width to 0.00015 cell (2.4 mm). A row's scale is guarded in test_edges_frames."""
+        west, south, width, depth = 43.8333307, -83.0, 0.6666666865, 0.5
+        row = frames.laid_rect(west, south, width, depth)
+        rooms = {"m": {"rect": [row[0], row[1], row[0] + row[2], row[1] + row[3]], "scale": 1 / 3}}
+        edge = {"a": "m", "b": "", "dir_a": "north", "dir_b": "", "kind": "drawn", "key": "m:north|"}
+        (px, _), (qx, _) = pw.stretch_of(rooms, edge)
+        self.assertAlmostEqual(qx - px, width, delta=1.5e-4)
 
     def test_a_hand_side_on_a_miniature_room_changes_that_side(self):
         """FEAT.216 point 5: the hand's line (sides_hand.json, bake/side_plan/side_hand.py) decides a miniature room's side as any room's, through the
