@@ -47,3 +47,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause and wish
+
+Found in the second look at FIX.1614 (read in code, not yet pictured). src/runtime/rooms/room_exits.gd build_vertical_door(): with an anchor ground_way the hatch takes WayShape.point(anchor), the foot of the climb, and lies flat there; at 3852 that is about 3 m out from the cliff. Wish: where the climb ends at a rock face the door stands upright in that face at the climb's head, beside the fall's hole. Check after the bake of FIX.1614 first; other ways over the ground with a door keep their look unless pictures say otherwise. Nothing may show before the door is found.
