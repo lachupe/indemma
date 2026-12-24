@@ -28,7 +28,8 @@ func made_up_overlay() -> MapOverlay:
 	add_room("61", "Far Hall", Vector3i(2, 0, 0), {"west": "60", "east": "3", "north": "4", "down": "70", "south": "7", "up": "80"}, ["north"])
 	add_room("6", "The Deep Shaft", Vector3i(1, -1, 0), {"north": "60"}, [], ["DEATHTRAP"])
 	add_room("7", "", Vector3i(2, -1, 0), {"north": "61"})
-	add_room("80", "The Den", Vector3i(2, 0, 1), {"down": "61", "east": "8"})
+	add_room("80", "The Den", Vector3i(2, 0, 1), {"down": "61", "east": "8", "north": "9"})
+	add_room("9", "The Sink", Vector3i(2, 1, 1), {})
 	add_room("8", "The Moor", Vector3i(3, 0, 1), {"west": "80"})
 	add_room("70", "The Pit", Vector3i(2, 0, -1), {"up": "61"})
 	add_room("3", "The Far Field", Vector3i(3, 0, 0), {"west": "61"})
@@ -57,7 +58,7 @@ func turn(degrees: float) -> void:
 		await process_frame
 
 func arrows_read(view: MapRoomView, wanted: String, what: String) -> void:
-	for index: int in SIX.size():
+	for index: int in wanted.length():
 		var label: SteadyLabel = exit_label(view, HOLDER + SIX[index])
 		check(label != null, "the way %s is named" % SIX[index])
 		if label != null:
@@ -69,21 +70,45 @@ func check_arrows() -> void:
 		check(font.has_char(arrow.unicode_at(0)), "the labels' font holds " + arrow)
 	var view: MapRoomView = await go("90")
 	await turn(0.0)
-	arrows_read(view, "↑→↓←↑↓", "seen from the south")
+	arrows_read(view, "↑→↓←", "seen from the south")
 	var north: SteadyLabel = exit_label(view, HOLDER + "north")
 	if north == null:
 		return
 	var held: Array = [north.position, north.offset.x, north.horizontal_alignment]
 	check(north.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT, "the name ends at a fixed place, whatever the arrow's width")
 	await turn(90.0)
-	arrows_read(view, "→↓←↑↑↓", "seen from the east")
+	arrows_read(view, "→↓←↑", "seen from the east")
 	await turn(180.0)
-	arrows_read(view, "↓←↑→↑↓", "seen from the north")
+	arrows_read(view, "↓←↑→", "seen from the north")
 	check_eq([north.position, north.offset.x, north.horizontal_alignment], held, "and the name has not moved")
 	for step: Array in [[0.0, "↑"], [26.0, "↑"], [31.0, "↗"], [20.0, "↗"], [14.0, "↑"]]:
 		await turn(float(step[0]))
 		check_eq(north.text.left(1), str(step[1]), "turned to %.0f the north arrow holds near a boundary" % float(step[0]))
 	await turn(0.0)
+
+func drawn_arrow(view: MapRoomView, direction: String) -> SteadyLabel:
+	var found: Array[Node] = view.find_children(RoomExits.WAY_ARROW + direction, "", true, false)
+	return found[0] as SteadyLabel if found.size() == 1 and (found[0] as SteadyLabel).is_visible_in_tree() else null
+
+func named_at_arrow(id: String, direction: String, name: String) -> void:
+	var view: MapRoomView = await go(id)
+	var said_at: String = "%s %s" % [id, direction]
+	var arrow: SteadyLabel = drawn_arrow(view, direction)
+	var named: SteadyLabel = exit_label(view, HOLDER + direction)
+	check(arrow != null and named != null, said_at + ": the way has its one drawn arrow and its name")
+	if arrow == null or named == null:
+		return
+	check_eq(named.text, name, said_at + ": the name brings no second arrow")
+	check(named.global_position.is_equal_approx(arrow.global_position), said_at + ": the name is at the drawn arrow")
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	LabelKinds.words_changed()
+	LabelKinds.declutter(camera, 1.0)
+	named.steady()
+	var mark: Rect2 = arrow.word_box(camera)
+	var word: Rect2 = named.word_box(camera)
+	check(word.position.x > mark.end.x + 2.0 and word.position.x < mark.end.x + 12.0 and absf(word.get_center().y - mark.get_center().y) < 3.0,
+		"%s: the name stands right beside the arrow (%s, %s)" % [said_at, mark, word])
+	check(LabelKinds.room(named) == 1.0 and LabelKinds.lift(named) == 0.0, said_at + ": and does not give way to its own arrow")
 
 func go(id: String) -> MapRoomView:
 	app.navigator.confirm_room(id, true)
@@ -155,8 +180,8 @@ func run() -> void:
 	app.window.configure(map, overlay, "60")
 	app.body_view.place_synced(MapMatch.CONFIRMED)
 
-	var hall: Array[String] = ["60 south ↓ The Deep Shaft", "60 up ↑ An Open Hill", "60 west ← A Hidden Trail"]
-	var far: Array[String] = ["61 east → The Far Field", "61 north ↑ The Back Lane", "61 up ↑ The Den"]
+	var hall: Array[String] = ["60 south ↓ The Deep Shaft", "60 up An Open Hill", "60 west ← A Hidden Trail"]
+	var far: Array[String] = ["61 east → The Far Field", "61 north ↑ The Back Lane", "61 up The Den"]
 	var nothing: Array[String] = []
 	await standing("60", hall, "Discovery off: each way out of the room stood in names what is outside, and no other room's")
 	var hall_view: MapRoomView = await go("60")
@@ -164,9 +189,18 @@ func run() -> void:
 	check(named != null and named.no_depth_test, "no wall or door post cuts the name of a way out")
 	warning_outranks("60", "south")
 	await standing("61", far, "walked on, the next room's ways out are named and the first's are gone")
-	await standing("70", ["70 up ↑ Far Hall"] as Array[String], "an instance inside another names its way out to the outer place")
-	await standing("80", ["80 down ↓ Far Hall", "80 east → The Moor"] as Array[String], "an instance beside another names its way straight into it")
+	await standing("70", ["70 up Far Hall"] as Array[String], "an instance inside another names its way out to the outer place")
+	await standing("80", ["80 down Far Hall", "80 east → The Moor", "80 north The Sink"] as Array[String], "an instance beside another names its way straight into it")
+	var den: MapRoomView = await go("80")
+	var sink: Node = den.get_node_or_null("ExitSign_north/Marks/" + OneWayMark.NAME)
+	if sink == null:
+		sink = den.find_child(OneWayMark.NAME, true, false)
+	check(sink != null and (sink as Node3D).is_visible_in_tree(), "the one-way north has its drawn arrow, so its name brings none")
+	await named_at_arrow("60", "up", "An Open Hill")
+	await named_at_arrow("80", "down", "Far Hall")
 	await check_arrows()
+	await named_at_arrow("90", "up", "Out 95")
+	await named_at_arrow("90", "down", "Out 96")
 	await standing("1", nothing, "a room of the world names no way out")
 
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
@@ -176,11 +210,12 @@ func run() -> void:
 	app.window.rebuild_rooms(["60", "61", "70", "80"])
 	await standing("60", ["60 west ← A Hidden Trail"] as Array[String], "Discovery on: an unvisited place outside is not named")
 	await standing("61", nothing, "nor is any of the far room's")
+	check(drawn_arrow(await go("61"), "up") != null, "the drawn arrow stays where the name is not yet given")
 	policy.visit("3")
 	policy.visit("4")
 	policy.visit("80")
 	await standing("60", ["60 west ← A Hidden Trail"] as Array[String], "back in the first room")
-	await standing("61", ["61 east → The Far Field", "61 up ↑ The Den"] as Array[String], "once visited it is named, and a secret way out not yet found is not")
+	await standing("61", ["61 east → The Far Field", "61 up The Den"] as Array[String], "once visited it is named, and a secret way out not yet found is not")
 	check(policy.way_unknown(map, "61", "north"), "the way north is still unknown")
 	policy.learn("61", "north")
 	await standing("60", ["60 west ← A Hidden Trail"] as Array[String], "away from it")
