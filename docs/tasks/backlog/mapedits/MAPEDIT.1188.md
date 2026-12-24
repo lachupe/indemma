@@ -8,11 +8,12 @@ renamed_from: []
 owner: "Mapedits"
 request_id: "cf892626ef6271b9850c19bc6bca6d0e"
 requested_at: "2026-11-25T22:36:33Z"
-implementers: ["Mapedits", "e9966fd5-5c66-404e-ac2e-473a8f1d8e77"]
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "e9966fd5-5c66-404e-ac2e-473a8f1d8e77"]
 stage: "in-progress"
-branch: "claude/me-1599-hand-lines-263492"
-worktree: "me-1599-hand-lines-263492"
-assignment: {"session": "e9966fd5-5c66-404e-ac2e-473a8f1d8e77", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1599-hand-lines-263492", "branch": "claude/me-1599-hand-lines-263492", "started": "2026-12-23T22:26:32Z"}
+branch: "mapedit/after-housekit-1224"
+worktree: "mume3d-take-ticket"
+stage_note: "Joined 2026-12-24 with the other three into mapedit/after-housekit-1224; redone on main after House kit lands; session archived, report in storage/mapedit-batch/1223/reports"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "mapedit/after-housekit-1224", "started": "2026-12-24T09:50:25Z"}
 ---
 
 # MAPEDIT.1188 — i guess we need terrain type "used to be a wheat field" this one is desolated. a bit of wheat, but m
