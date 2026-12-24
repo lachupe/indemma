@@ -126,3 +126,7 @@ The triggers of 2a4e1e1af6 are on main. Reopened: the work named under 'Left' ab
 - check: skill_sounds_smoke
 - source: storage/sounds-1222/special/review-final.md (independent, fresh context; LAND on the second look)
 - recorded_by: fdac586b-80ce-54e8-b504-721b8751231e
+
+## Spell design 2026-12-24
+
+The user: "impact sound, aftereffects and reverbs afterwards. Quick, impressive. This is the design I was looking for in general"; "The moment you see the lines, the spell already landed"; "not just attacking ones ... this should be the general concept"; "There are some delayed actions, like casting, but most land instantly". Trials and verdicts: storage/sounds-1222/round3.py, round4.py, special/verdicts-1224.md. To build: one sound at the spell's landing in place of flight plus generic spell.land; own rows for armour, shield, sanctuary up and lost (effect.spell.lost.*).
