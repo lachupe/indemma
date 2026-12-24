@@ -71,3 +71,7 @@ Blockers / unverified: whether a bake since 2026-12-01 changed the edge.
 ## Pictures of main 220527f020, 2026-12-25
 
 Still there: r104303-ne.png and r104303-over.png in storage/rented/results/tmp-shots-bugfix-main-1224-1224-235450-3940171/pics show the blue sheet ending in a straight cut against the dark painted river. No floating or cut rocks seen in these two views. Cause: course RV.12's sheet ends at full width because valleys.fed() (bake/land/valleys.py) counts the painted river as water beyond. Choice for the user: (A) the sheet tapers into the paint, a small change; (B) the sheet runs on along the painted river, more work, nearer the request. Findings: storage/topics/bugfixing-1224b/1220-findings.md.
+
+## The user's decision 2026-12-25
+
+Asked: should the water run on along the painted river (recommended) or fade out into it? The user: 'yes', taken as the recommended choice: the water runs on along the painted river.
