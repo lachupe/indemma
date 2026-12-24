@@ -15,8 +15,8 @@ deep_check: "quick_gate --landing + bake + visual check"
 landed: "4d0c9836cb13 2026-12-20"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "remaining": "no test guards these hand rows", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "4d0c9836cb13 2026-12-20", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
-stage: "shots"
-stage_note: "Missing to close: the rest of the work: no test guards these hand rows; the picture check (the request stores a camera)"
+asked_user: "2026-12-24 4d0c9836cb13 64cca09d92698c83 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1461 — When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.
