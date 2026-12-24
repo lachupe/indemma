@@ -30,6 +30,11 @@ extends "res://tests/test_support.gd"
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 
+const CURTAIN_MODULES: Dictionary[String, Vector3] = {
+	"grey-castle": Vector3(5.4, 6.0, 3.1),
+	"numenorean-ashlar": Vector3(4.24, 4.5, 1.28),
+}
+
 var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")
@@ -529,6 +534,12 @@ func check_lookup() -> void:
 	var linings: Array = WallKits.kits().keys().map(func(kit: String) -> String: return str(WallKits.row(kit).get("inside", "")))
 	for kit: String in WallKits.kits():
 		if kit in GemSchema.CURTAIN_KITS:
+			check(CURTAIN_MODULES.has(kit), "%s, a city wall's kit, has its module written here" % kit)
+			var module: Vector3 = CURTAIN_MODULES.get(kit, Vector3.ZERO)
+			for piece: String in ["wall", "wall_half", "wall_detail"]:
+				var stands: AABB = CaveKit.mesh(piece, WallKits.base(kit), kit).get_aabb()
+				check(absf(stands.size.x - module.x) < 0.05 and absf(stands.size.y - module.y) < 0.05 and absf(stands.size.z - module.z) < 0.05 and absf(stands.position.y) < 0.02 and absf(stands.get_center().x) < 0.02 and absf(stands.get_center().z) < 0.02,
+					"%s's %s is a free-standing city wall's module: %s" % [kit, piece, stands])
 			continue
 		var deep: float = 0.1 if kit in linings else 0.4
 		# Each kit in the family it stands in for (the orcs' hacked tunnel: natural rock); the module is the same.
