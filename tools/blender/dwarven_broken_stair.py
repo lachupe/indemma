@@ -81,8 +81,8 @@ def pictures(folder):
             corner = np.minimum(xx, wide - 1 - xx) + np.minimum(yy, 63 - yy)
             near = np.minimum(near, (corner - rng.uniform(0, 9)) * 0.8) + wobble[:, x:x + wide] * 0.9
             rise = np.clip((near - 1.6) / 5.0, 0.0, 1.0)
-            patch = tone * rng.uniform(0.84, 1.12) + grain(64, wide) * 1.25
-            lit = 0.32 + 0.68 * np.clip((near - 0.6) / 3.5, 0, 1)
+            patch = tone * rng.uniform(0.88, 1.08) + grain(64, wide) * 1.25
+            lit = 0.42 + 0.58 * np.clip((near - 0.6) / 3.5, 0, 1)
             rim = 1.0 + 0.16 * np.exp(-((near - 6.0) / 2.2) ** 2)
             here = np.ix_(np.arange(top + row * 64, top + row * 64 + 64), (np.arange(x, x + wide) + shift) % SIDE)
             colour[here] = patch * (lit * rim)[..., None]
@@ -515,6 +515,7 @@ def built(level):
         ((5.3, -1.3, 1.1), (0.34, 0.36, 0.24), 17),
         ((FLIGHT - 1.6, -1.2, -2.4), (1.15, 0.5, 0.8), 23),
         ((3.1, -1.16, 0.4), (0.8, 0.38, 0.55), 26),
+        ((brink + 5.2 * TREAD + 2.0, -1.0, -1.75), (0.55, 0.55, 0.5), 41),
         ((END - 1.3, -1.3, -4.4), (0.5, 0.45, 0.7), 29),
     ):
         if level != "far" or max(size) > 0.6:
