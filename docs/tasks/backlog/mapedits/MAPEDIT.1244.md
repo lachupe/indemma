@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1244"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "15615ef2c8f13a56de7bacc267fae317"
 requested_at: "2026-11-26T22:01:38Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1244 — the door of the southern model stands like 1m in front of the house
@@ -87,3 +85,17 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the double door of the southern round house still stands about a metre out in front of the house, with a gap between the door and the wall and its mat lying on the paving (17235-side-south, 17235-close, 17235-play-south)
+
+Look at: room 17235, the southern round house and its door from the south at eye height
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b10/MAPEDIT.1244/17235-play-south.png
+- <storage>/verify-queue/deepseek-1224/b10/MAPEDIT.1244/17235-side-south.png
+- <storage>/verify-queue/deepseek-1224/b10/MAPEDIT.1244/17235-overview.png
+- <storage>/verify-queue/deepseek-1224/b10/MAPEDIT.1244/17235-close.png

@@ -129,3 +129,8 @@ Partly covered by FIX.798: how deep the valley may be (statements by_at_most); t
 ## Outcome 2026-12-21: ready, not applied
 
 Height lines ready (branch mapedit/1221-crack-valley, HS.1017-1022 reserved; not in the branch, the lead adds them). Bridge 8537 stands 12.2 over river 8552 in the current bake; the lines ask 3 to 4, with 8553-8556 following half a unit apart and the landing 8557 kept over 8556. FIX.798 proposed about 3 under the bridge; the user gave no number. Undo: delete HS.1017-1022. Unproved: bake. Visual acceptance: pending.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): only top-down and high oblique pictures exist; they cannot show the depth. In 8552-down and 8552-close the bridge planks show through the water around the player, so the river is not visibly far below the deck as DeepSeek says; no picture shows the drop at eye height
+Missing view: room 8552 Mountain River, eye height on the river bank looking at bridge 8537, showing the deck-to-water height and the valley walls

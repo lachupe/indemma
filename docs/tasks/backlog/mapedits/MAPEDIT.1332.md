@@ -121,3 +121,8 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-12-21 (batch 1221): spec ready, not applied
 
 Giant Pile of Garbage 114101 moves from (483,-155) to (481,-154), storey 0, one cell east of Labour Yard 114102 (480,-154), its way west. Both rooms are already members of space:hidden-orkish-outpost; the north door to Falling Ridge 114098 is unchanged. Spec: tools/place_by_hand/mapedit_20261221_cavern_garbage.json on mapedit/1221-cavern-garbage; the hand layer is not applied yet (the batch lead applies it). Checked offline: tests.test_specs_apply, no newly separated exits. Undo: drop the 114101 line. Visual acceptance: pending.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the move landed (data/overlays/layout_hand.json puts 114101 at 481,-154 next to 114102 at 480,-154; room_changes: changed), but no picture shows the room borders: the 'garbage' label is a prop's label, not the room, and in 114101-play-west (top = west) it is on the north fence, not the east; nothing shows which ground is Labour Yard 114102, and 114101-side-west (the view west) is too dark (mean 16 of 255). Instance membership cannot be seen in stills
+Missing view: room 114101 at eye height in daylight looking west toward Labour Yard 114102, room labels or borders on, showing the two rooms touching; the same from 114102 looking east

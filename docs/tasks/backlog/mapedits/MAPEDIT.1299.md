@@ -140,3 +140,8 @@ Covered by FIX.794 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1299.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows whether the one cabin stands in the middle between the two rooms (the user's last 'broken': 'Not in the middle'); room 11473 is in no picture, 11794-side-west looks away from the cabin and shows no building, and the dark arched slab on the cabin's west face (11794-player, 11794-play-west) is seen only from high above, not as a usable west exit at eye height
+Missing view: the cabin on the 11794/11473 border: eye height from 11794 toward the cabin's west face (its door), and from 11473 toward west, both showing where the cabin stands between the two rooms

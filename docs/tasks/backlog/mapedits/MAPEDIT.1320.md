@@ -8,8 +8,9 @@ renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+visual_proof: {"landed": "0b5f16233bb8 2026-12-19", "scope": "dcf6d202c6062dc656dd0c3ef993935b3e3298b8534f979cb7ea74cc44dcc61a", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-play-west.png", "<keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-side-west.png", "<keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the room is now a low, wide stone building rather than a tall, tiny tower in the middle; the interior shows a low beamed ceiling and stone walls (93651-side-west), the overhead views show the room clear of any tower standing in the middle (93651-play-west, 93651-close), and the west wall carries a stone-framed wooden entrance door (93651-side-west)"}
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1320 — 93651 Inside a Small Stone Building (the sentry box on the Road to Tharbad): Stonewatch_Tower, not a timbered house
@@ -54,3 +55,11 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-play-west.png
+- <keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-side-west.png
+- <keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-close.png
