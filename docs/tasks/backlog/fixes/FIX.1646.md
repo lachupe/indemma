@@ -26,7 +26,7 @@ Outcome: Each text names the path that exists.
 
 ## Validation
 
-A smoke of the reported case, then the stand-in play test.
+menu_smoke (texts_name_entries_that_exist).
 
 ## Decisions and evidence
 
