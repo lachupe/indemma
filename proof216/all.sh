@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)" out="$1" list="$2"
-export PROOF_VARIANTS="${3:-live1,edgea1,edgeb1,edgec1}"
+export PROOF_VARIANTS="${3:-live1,edged1,edged5}"
 export PYTHONPATH="$here/../tools"
 mkdir -p "$out"
 python3 "$here/size.py" nv > "$out/size.txt" 2>&1 || true

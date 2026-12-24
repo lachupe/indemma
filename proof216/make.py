@@ -37,6 +37,12 @@ TOLD = """	vec3 told = bake_pass == 5 ? vec3(gp.light, snowy, max(cover.litter, 
 		int kind_size = road_stones_kind(cal_way.x, cal_way.y);
 		told = vec3(kind_size == ROAD_STONES_NONE ? 0.0 : road_stone_scale(kind_size));
 	}
+	if (bake_pass == 15) {
+		told = mix(crag, mountain_snow_colour(world_xz, normal, mp), mountain_snow);
+	}
+	if (bake_pass == 16) {
+		told = vec3(sheer, paint_owned(paint_cell(world_xz), world_xz), 0.0);
+	}
 	if (bake_pass == 14) {
 		told = vec3(cover.accents.xyz) / 32.0;
 	}
@@ -69,7 +75,7 @@ for n in (PAINTER, DISPLAY, "land_proof.gdshader"):
 w.vals = dict(plain, **dict(w.vals, accents_off=0.0, accents_probe=0.0, crowns_flat=0.0, hollow_flat=-1.0, land_tone=0.0))
 made = {}
 for v in VARIANTS:
-    key = "land" if v.startswith("land") else int(v[-1])
+    key = "land" if v.startswith("land") else 1
     if key not in made:
         made[key] = tiles.Kept(g) if key == "land" else tiles.Tiles(g, w, key)
 flat = np.array(w.vals["cover_all_tables"])
@@ -181,6 +187,16 @@ def place(name):
     del top0, top1, ratio, marsh, cells, share
     facts = {k: box(near_shot(k)[..., :3], deep) for k in (5, 6, 7)}
     pools = shot(9, False)
+    sheer, whose = near_shot(16), near_shot(15)[..., :3]
+    own = box(sheer[..., 1:2], deep)
+    weight = box(sheer[..., :1], per)
+    wall = box(whose * sheer[..., :1], per)
+    for _ in range(6):
+        spread = lambda a: sum(np.roll(a, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1))
+        few = weight < 0.05
+        wall, weight = np.where(few, spread(wall), wall), np.where(few, spread(weight), weight)
+    wall = np.where(weight > 1e-3, wall / np.maximum(weight, 1e-3), box(tone_close[..., :3], 4))
+    del sheer, whose
     if any(v.startswith(("live", "edge", "land", "even")) for v in VARIANTS):
         seen = np.round(shot(14, True)[..., :3] * 32).astype(int)
         count = np.bincount(seen.ravel(), minlength=32) + np.bincount(np.round(shot(17, True)[..., 0] * 32).astype(int).ravel(), minlength=32)
@@ -203,7 +219,7 @@ def place(name):
     apart = np.abs(box(tone[..., :3], 64) - box(unseen[..., :3], 64)).max(-1) * 255
     report = {"cells an unmet room changes by over 4 of 255": round(float((apart > 4).mean()), 3), "accents": [cc.ACCENT_KINDS[k] for k in acc] if any(v.startswith(("live", "edge", "land", "even")) for v in VARIANTS) else [], "cell": (cx, cy), "field_held": bin(w.held)}
     f1 = np.stack([np.dstack([box(facts[5][..., :3], 4), box(dip[..., None], 4)]),
-                   np.dstack([box(facts[6][..., :2], 4), box(pools[..., :1], 4), box(facts[6][..., 2:3], 4)]),
+                   np.dstack([box(facts[6][..., :2], 4), box(own, 4), box(facts[6][..., 2:3], 4)]),
                    np.dstack([box(facts[7][..., :2], 4), box(pools[..., 1:3], 4)])])
     byte = lambda a: np.round(np.clip(a, 0, 1) * 255).astype(np.uint8)
     edge = dict(wrap="edge", mips=False)
@@ -215,14 +231,15 @@ def place(name):
         report["palette " + v] = {cc.LAYERS[k]: round(float(total[k] / total.sum()), 4) for k in kinds if total[k] > 0}
         report["palette lost " + v] = round(float(1 - total[kinds].sum() / total.sum()), 5)
         pic = many[..., kinds] / np.maximum(many[..., kinds].sum(-1, keepdims=True), 1e-6)
-        n = int(v[-1])
-        m = made["land" if v.startswith("land") else n]
+        units = 0.5 if v[-1] == "5" else int(v[-1])
+        k = int(units * 4)
+        m = made["land" if v.startswith("land") else 1]
         live = not v.startswith(("spec", "near"))
-        flat_tone = lambda a: byte(np.dstack([box(a[..., :3], 4 * n), np.ones((span // n, span // n))]))
-        ton = np.stack([flat_tone(tone if v.startswith("spec") else bare_close if live else tone_close), flat_tone(bare if live else tone)])
-        setups[v] = dict(here, **FIXED, place_window=(*p0, 1), place_kinds=kinds, place_shares=g.tex(byte(pic.reshape(span, span, 3, 4).transpose(2, 0, 1, 3)), **edge),
+        flat_tone = lambda a: byte(np.dstack([box(a[..., :3], k), np.ones((fine // k, fine // k))]))
+        ton = np.stack([flat_tone(tone if v.startswith("spec") else bare_close if live else tone_close), flat_tone(bare if live else tone), flat_tone(np.repeat(np.repeat(wall, 4, 0), 4, 1))])
+        setups[v] = dict(here, **FIXED, tone_units=units, faces_live=float(live and not v.startswith("even")), place_window=(*p0, 1), place_kinds=kinds, place_shares=g.tex(byte(pic.reshape(span, span, 3, 4).transpose(2, 0, 1, 3)), **edge),
                          place_tone=g.tex(ton, **edge), place_facts=facts_tex, floor_look=m.tex, land_tile=pad(m.rows, 64),
-                         accents_live=float(live), ground_ragged=float(v.startswith(("edgeb", "edgec"))), edge_shift=float(v.startswith("edge")), edge_rock=float(v.startswith("edgec")), ground_seep=0.0 if v.startswith("even") else 1.5, crowns_mean=CROWN_MEAN, hollow_mean=HOLLOW, accent_kinds=acc if live else [0] * 24, accent_stone=stone if live else [(0, 0, 0, 0)] * 24,
+                         accents_live=float(live), edge_shift=(4.0 if units < 1 else 5.0) * float(v.startswith("edge")), ground_seep=0.0 if v.startswith("even") else 1.5, crowns_mean=CROWN_MEAN, hollow_mean=HOLLOW, accent_kinds=acc if live else [0] * 24, accent_stone=stone if live else [(0, 0, 0, 0)] * 24,
                          place_accents=g.tex(byte(acc_tex), **edge) if live else facts_tex, way_tile=[m.stone[k] for k in range(60)] + [0] * 4, face_tile=m.names.index("rock face"), face_up=m.face_up)
     size = {s: int(round((2 * SIDE if s > 0.2 and SIDE >= 96 else SIDE) / s)) for s in SCALES}
     for s in SCALES:

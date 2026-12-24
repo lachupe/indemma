@@ -33,9 +33,9 @@ uniform vec4 accent_stone[24];
 uniform sampler2DArray place_accents : filter_linear, repeat_disable;
 uniform float ways_shown = 1.0;
 uniform float ground_seep = 1.5;
-uniform float ground_ragged = 0.0;
 uniform float edge_shift = 0.0;
-uniform float edge_rock = 0.0;
+uniform float tone_units = 1.0;
+uniform float faces_live = 0.0;
 const vec2 ROCK_LOW = vec2(0.7, 1.1);
 const vec2 ROCK_HIGH = vec2(0.30, 0.52);
 const vec3 WOOD_FLOOR = vec3(1.11, 1.08, 1.01);
@@ -61,10 +61,7 @@ vec3 face(vec2 at, vec2 dx, vec2 dy, vec2 squeeze) {
 	return mix(one.colour, two.colour, t);
 }
 
-void lay(inout Ground under, Ground over, float share, float chance) {
-	float open = clamp(1.0 - share, 0.02, 0.98);
-	float cut = 0.5 + COVER_NOISE_SD * log(open / (1.0 - open)) / 1.702;
-	share = mix(share, smoothstep(cut - COVER_MASK_EDGE, cut + COVER_MASK_EDGE, chance), ground_ragged * smoothstep(0.02, 0.1, share));
+void lay(inout Ground under, Ground over, float share) {
 	float t = clamp(share + share * (1.0 - share) * ground_seep * 2.0 * (over.height - under.height), 0.0, 1.0);
 	under.colour = mix(under.colour, over.colour, t);
 	under.height = mix(under.height, over.height, t);
@@ -72,6 +69,29 @@ void lay(inout Ground under, Ground over, float share, float chance) {
 
 vec3 in_light(vec4 base, float ref, float low, float high) {
 	return base.rgb * (clamp(base.a, low * ref, high * ref) / max(base.a, 1e-4));
+}
+
+vec2 cut_at(vec2 at, float texels, float pixel) {
+	vec2 t = at * texels - 0.5;
+	vec2 i = floor(t);
+	float w = min(0.1 + 0.6 * pixel, 0.5);
+	return (i + smoothstep(0.5 - w, 0.5 + w, t - i) + 0.5) / texels;
+}
+
+vec3 face_bands(vec2 xz) {
+	float pale = dot(face_kind, vec4(1.0));
+	if (pale < 0.02) {
+		return vec3(1.0);
+	}
+	vec4 broad = textureLod(noise_map, xz / 181.0 + vec2(0.37, 0.11), 0.0);
+	float yy = world_at.y + (broad.r - 0.5) * 1.6 + (broad.g - 0.5) * 0.6;
+	vec4 layer = textureLod(noise_map, vec2(yy / 6.7, 0.29) + xz * 0.0009, 0.0);
+	float tone = smoothstep(0.25, 0.8, layer.r * 0.6 + layer.b * 0.4);
+	vec4 kind = face_kind / pale;
+	float light = dot(kind, mix(vec4(0.72, 0.66, 0.62, 0.86), vec4(1.28, 1.34, 1.38, 1.14), tone));
+	float seam = 1.0 - smoothstep(0.0, 0.09, fract(yy / dot(kind, vec4(2.1, 1.6, 0.9, 3.2)) + layer.g * 0.35));
+	light *= 1.0 - seam * dot(kind, vec4(0.07, 0.36, 0.12, 0.22));
+	return vec3(mix(1.0, light, min(pale, 1.0)));
 }
 
 vec4 grain_at(vec2 uv, vec2 dx, vec2 dy) {
@@ -151,7 +171,8 @@ vec4 way_look(int s, int c, vec2 xz, vec2 dx, vec2 dy, Bed b) {
 	float ue = u + ((b.nB.r - 0.5) * 0.7 + (b.nA.g - 0.5) * 0.5) * road_table(s, 5) * wear_table(c, 1);
 	float soft = max(road_table(s, 4), b.pixel / half_width);
 	float road_in = (1.0 - smoothstep(1.0 - soft, 1.0 + soft, ue)) * min(1.0, 2.0 * half_width / b.pixel);
-	Ground pic = material(way_tile[s * 4 + c], xz, dx, dy);
+	float finer = stones && s != COVER_ROAD_GRAVEL ? 0.84 : 1.0;
+	Ground pic = material(way_tile[s * 4 + c], xz, dx * finer, dy * finer);
 	float ref = max(b.light, 0.02);
 	vec3 plain = in_light(way_base[s], ref, stones ? COVER_ROAD_STONE_LIGHT_LO : COVER_ROAD_LIGHT_LO, stones ? COVER_ROAD_STONE_LIGHT_HI : COVER_ROAD_LIGHT_HI);
 	plain = s == COVER_ROAD_FLAGSTONES ? vec3(0.1769, 0.1660, 0.1407) : (s == COVER_ROAD_SETTS ? vec3(0.1726, 0.1619, 0.1369) : (s == COVER_ROAD_DWARVEN_TILES ? vec3(0.3250, 0.3132, 0.2903) : plain));
@@ -313,6 +334,7 @@ void fragment() {
 	vec3 world_dx = dFdx(world_at);
 	vec3 world_dy = dFdy(world_at);
 	vec3 drawn = normalize(cross(world_dy, world_dx));
+	drawn *= dot(drawn, normal) < 0.0 ? -1.0 : 1.0;
 	vec2 way_at = vec2(xz.x / 16.0 + world_origin.x - near_rect.x, near_rect.y + xz.y / 16.0 - world_origin.y) / near_rect.z;
 	vec2 toward = textureLod(world_paint, vec2(0.5 + way_at.x * 0.5, way_at.y), 0.0).rg * 255.0 - 128.0;
 	float turn = length(fwidth(toward / max(length(toward), 0.16))) / pixel;
@@ -323,8 +345,14 @@ void fragment() {
 	vec4 nA = texture(noise_map, xz / 11.0);
 	vec4 nB = texture(noise_map, xz / 3.3);
 	vec4 nC = texture(noise_map, xz / 0.85);
-	vec2 edge_at = at + ((nB.rg - 0.5) * 4.0 + (nC.rg - 0.5) * 1.5) * edge_shift / place_window.z;
-	vec3 tone = mix(textureLod(place_tone, vec3(edge_at, 0.0), 0.0).rgb, textureLod(place_tone, vec3(edge_at, 1.0), 0.0).rgb, smoothstep(0.1, 0.25, pixel));
+	vec2 edge_at = at;
+	vec2 tone_at = at;
+	if (edge_shift > 0.0) {
+		vec2 bay = at + (textureLod(noise_map, xz / 3.3, 4.0).rg - vec2(0.475, 0.469)) * edge_shift / place_window.z;
+		edge_at = cut_at(bay, place_window.z, pixel);
+		tone_at = tone_units == 1.0 ? edge_at : cut_at(bay, place_window.z / tone_units, pixel / tone_units);
+	}
+	vec3 tone = mix(textureLod(place_tone, vec3(tone_at, 0.0), 0.0).rgb, textureLod(place_tone, vec3(tone_at, 1.0), 0.0).rgb, smoothstep(0.1, 0.25, pixel));
 	vec4 light_facts = textureLod(place_facts, vec3(edge_at, 0.0), 0.0);
 	vec4 land_facts = textureLod(place_facts, vec3(edge_at, 1.0), 0.0);
 	vec4 water_facts = textureLod(place_facts, vec3(edge_at, 2.0), 0.0);
@@ -388,6 +416,14 @@ void fragment() {
 			}
 		}
 	}
+	float face_here = 0.0;
+	if (faces_live > 0.0) {
+		float turned = smoothstep(0.1, 0.25, 1.0 - dot(normal, drawn)) * (1.0 - smoothstep(0.8, 1.6, pixel));
+		float steepest = min(normal.y, drawn.y);
+		face_here = max(turned, smoothstep(0.35, 0.6, 1.0 - steepest));
+		vec2 rises = mix(ROCK_LOW, ROCK_HIGH, land_facts.g);
+		face_here *= smoothstep(rises.x, rises.y, sqrt(max(1.0 - steepest * steepest, 0.0)) / max(steepest, 0.001)) * faces_live;
+	}
 	Ground near = Ground(tone, 0.5);
 	if (shown > 0.0) {
 		Ground one = material(place_kinds[first], xz, dx, dy);
@@ -400,7 +436,7 @@ void fragment() {
 			mean = land_mean[place_kinds[second]].rgb * (crop_tint.a > 0.0 && second == row_slot ? dye : vec3(1.0));
 			two.colour *= mean;
 			done += shares[second];
-			lay(one, two, shares[second] / done, nB.b * 0.62 + nC.b * 0.38);
+			lay(one, two, shares[second] / done);
 			sum += mean * shares[second];
 		}
 		if (shares[third] > 0.05) {
@@ -408,7 +444,7 @@ void fragment() {
 			mean = land_mean[place_kinds[third]].rgb * (crop_tint.a > 0.0 && third == row_slot ? dye : vec3(1.0));
 			more.colour *= mean;
 			done += shares[third];
-			lay(one, more, shares[third] / done, nB.a * 0.62 + nC.a * 0.38);
+			lay(one, more, shares[third] / done);
 			sum += mean * shares[third];
 		}
 		sum /= max(done, 1e-3);
@@ -422,26 +458,24 @@ void fragment() {
 			ratio = mix(ratio, rock_ratio(drawn, world_dx, world_dy), rock);
 		}
 		vec3 base = tone;
-		if (edge_rock > 0.0 && land_facts.r > 0.02 && land_facts.r < 0.98) {
-			float live = land_facts.r + (smoothstep(band.x, band.y, slope) - 0.5) * 0.2;
-			float open = clamp(1.0 - live, 0.02, 0.98);
-			float cut = 0.5 + COVER_NOISE_SD * log(open / (1.0 - open)) / 1.702;
-			float crisp = smoothstep(cut - COVER_MASK_EDGE, cut + COVER_MASK_EDGE, nB.r * 0.62 + nC.r * 0.38);
-			vec3 soil = sum;
-			vec3 away = (tone - soil) * (clamp(crisp / land_facts.r, 0.0, 3.0) - 1.0);
-			base = max(tone + away * edge_rock * smoothstep(0.02, 0.1, land_facts.r), tone * 0.3);
+		if (face_here > 0.001) {
+			vec3 wall = textureLod(place_tone, vec3(at, 2.0), 0.0).rgb * face_bands(xz);
+			base = mix(tone, wall, face_here);
+			ratio = mix(ratio, rock_ratio(drawn, world_dx, world_dy), face_here * (1.0 - rock));
 		}
 		near = Ground(base * mix(vec3(1.0), ratio, shown), one.height);
 	}
 	float litter = light_facts.b;
 	vec3 color = near.colour;
-	if (accents_live > 0.0) {
+	if (accents_live > 0.0 && face_here < 0.99) {
+		vec3 plain_land = color;
 		color *= accents_laid(tone, vec2(xz.x + world_origin.x * 16.0, xz.y - world_origin.y * 16.0), at, pixel, dx, dy);
 		color *= 1.0 + textureLod(place_accents, vec3(at, 3.0), 0.0).w * (smoothstep(0.25, 0.7, nA.g) - crowns_mean);
 		if (light_facts.a > 0.01) {
 			float hollow = smoothstep(0.38, 0.78, textureLod(noise_map, xz / 29.0, log2(max(pixel * 256.0 / 29.0, 1.0))).g * 0.65 + textureLod(noise_map, xz / 260.0, 0.0).b * 0.35);
 			color *= 1.0 - light_facts.a * (hollow - hollow_mean);
 		}
+		color = mix(color, plain_land, face_here);
 	}
 	vec2 d2 = vec2(cell.x - near_rect.x, near_rect.y - cell.y) / near_rect.z;
 	vec4 p = textureLod(world_paint, vec2(d2.x * 0.5, d2.y), 0.0);
@@ -469,7 +503,7 @@ void fragment() {
 			hw = half_width * mix(1.0, 1.2, stones);
 		}
 		float show = marked ? 0.95 : max(0.88 * kv, 0.6 * wood_read);
-		show *= mix(0.72, 1.0, smoothstep(0.3, 0.7, wide.b)) * smoothstep(0.2, 0.7, run) * (1.0 - smoothstep(4.0, 8.0, pixel)) * mix(1.0, 0.8, rockish) * ways_shown;
+		show *= mix(0.72, 1.0, smoothstep(0.3, 0.7, wide.b)) * smoothstep(0.2, 0.7, run) * (1.0 - smoothstep(4.0, 8.0, pixel)) * mix(1.0, 0.8, rockish) * ways_shown * land_facts.b * (1.0 - 0.6 * light_facts.g) * (1.0 - face_here);
 		if (marked) {
 			if (d / max(hw, 0.3) < 3.1) {
 				Bed b = Bed(color, light_facts.r, litter, land_facts.a, water_facts.g, max(water_facts.g, smoothstep(0.3, 0.6, p.a)), d, hw, pixel, across, turn, nA, nB, nC);
