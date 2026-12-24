@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance"
 verification: {"measurement": "After the world opens on the laptop, land.base holds no frame over 50 ms and the main thread never waits on a land job"}
 topic_plan: "self"
 fast_check: "tests/ground_base_wait_smoke.gd"
 deep_check: "the frames of the next play session on the laptop"
+implementers: ["07c3dd08-f294-4b79-8931-6232011552d1", "Performance"]
+stage: "handed-over"
+branch: "fix/land-base-wait-1223@2fb730ea8e6d99866a93981dd2b86aacb4af3780"
+worktree: "mume3d-wall-facts"
+stage_note: "Gate passed on the rented machine, review LAND. Not measured on the laptop; M2 and M3 of the review left."
+assignment: {"session": "07c3dd08-f294-4b79-8931-6232011552d1", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-wall-facts", "branch": "fix/land-base-wait-1223@2fb730ea8e6d99866a93981dd2b86aacb4af3780", "started": "2026-12-24T00:21:15Z"}
 ---
 
 # FIX.1617 — The game freezes 12 to 17 s once after the world opens: the land's base mask waits for every queued land job
