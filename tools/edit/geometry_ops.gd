@@ -608,7 +608,7 @@ func note_room(room: String) -> void:
 
 func note_entry(room: String, entry: Dictionary) -> void:
 	note_room(room)
-	if layout == null or catalogue == null or not catalogue.rooms.has(room):
+	if layout == null or catalogue == null or not catalogue.room_table.has(room):
 		return
 	var position: Variant = placing_line(room, entry)
 	var handed_back: bool = not position is Dictionary or (not bool((position as Dictionary).get("keep", false)) and not applies(room, position))
@@ -709,7 +709,7 @@ func measure_after(areas: PackedStringArray = PackedStringArray()) -> Dictionary
 	var after: Dictionary = {"warnings": Array(fresh.warnings), "stale": [], "dead": [], "dead_measured": false, "jumps": -1, "report": {}}
 	for item: Dictionary in fresh.places.stale:
 		var room: String = str(item.get("room", ""))
-		(after["stale"] as Array).append({"room": room, "key": SpaceRead.key_of(fresh, room) if catalogue.rooms.has(room) else room, "reason": str(item.get("reason", ""))})
+		(after["stale"] as Array).append({"room": room, "key": SpaceRead.key_of(fresh, room) if catalogue.room_table.has(room) else room, "reason": str(item.get("reason", ""))})
 	var report: Dictionary = MapMeasures.measure(catalogue, fresh, overlay, areas)
 	after["report"] = report
 	after["warnings"] = report.get("warnings", after["warnings"])
@@ -723,7 +723,7 @@ func measure_after(areas: PackedStringArray = PackedStringArray()) -> Dictionary
 func selected_rooms(sel: EditSelection) -> Array[String]:
 	var found: Array[String] = []
 	for room: String in sel.rooms:
-		if catalogue.rooms.has(room):
+		if catalogue.room_table.has(room):
 			found.append(room)
 	return found
 
@@ -755,7 +755,7 @@ func resolve_room(word: String, allow_bare: bool = true) -> String:
 		return RoomKey.resolve(catalogue, word)
 	if not allow_bare:
 		return ""
-	if catalogue.rooms.has(word):
+	if catalogue.room_table.has(word):
 		return word
 	return MapLayout.resolve_key(layout, RoomKey.server(word))
 
@@ -778,7 +778,7 @@ func label_of(group: Array[String]) -> String:
 	if group.is_empty():
 		return "nothing"
 	if group.size() == 1:
-		return "%s (%s)" % [str(catalogue.rooms[group[0]]["name"]), group[0]]
+		return "%s (%s)" % [catalogue.room_table.name_of(group[0]), group[0]]
 	return "%d rooms" % group.size()
 
 
@@ -801,7 +801,7 @@ static func cell_array(point: Vector3) -> Array:
 
 func tidy(room: String, entry: Dictionary) -> Dictionary:
 	var result: Dictionary = entry.duplicate(true)
-	var server: String = str(catalogue.rooms[room].get("server_id", ""))
+	var server: String = catalogue.room_table.server_of(room)
 	result.erase("server_id")
 	if result.is_empty():
 		return {}

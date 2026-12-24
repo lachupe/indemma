@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:easterling-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Easterling_Woman_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "easterling",
+    "easterling woman",
+    "woman"
+   ],
+   "picture": "inventory-1223/easterling-woman-female-meshy",
+   "shows": "woman in fur hat, red quilted coat, black braids, shoulder and arm guards",
+   "source": "meshy/angmar-figures-easterling-woman-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

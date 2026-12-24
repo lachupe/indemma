@@ -692,7 +692,7 @@ static func pillar_parts_of(room: MapRoomView, catalogue: MapCatalogue) -> Array
 		var of_kit: Array[Mesh] = CaveKit.pillar_parts(room.wall_kit, OverlayKeys.stable_key(catalogue, room.id) if catalogue != null else "")
 		if not of_kit.is_empty():
 			return of_kit
-	if room._overlay != null and catalogue != null and catalogue.rooms.has(room.id):
+	if room._overlay != null and catalogue != null and catalogue.room_table.has(room.id):
 		return CaveKit.look_pillar_parts(BakedRooms.word(catalogue, room.id, "wall_look"))
 	return []
 

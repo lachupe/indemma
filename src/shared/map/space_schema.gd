@@ -22,14 +22,13 @@ static func hand_picks_rooms(entry: Variant) -> bool:
 
 static func catalogue_targets(catalogue: MapCatalogue) -> Callable:
 	return func(room: String, direction: String) -> Array:
-		return ExitRule.of_room(catalogue.rooms, room, direction) if catalogue != null and catalogue.rooms.has(room) else []
+		return catalogue.room_table.leads(room, direction) if catalogue != null and catalogue.room_table.has(room) else []
 
 static func catalogue_cells(catalogue: MapCatalogue) -> Callable:
 	return func(room: String) -> Variant:
-		if catalogue == null or not catalogue.rooms.has(room):
+		if catalogue == null or not catalogue.room_table.has(room):
 			return null
-		var p: Array = catalogue.rooms[room]["map_position_enu"]
-		return Vector3i(int(p[0]), int(p[1]), int(p[2]))
+		return catalogue.room_table.coordinate(room)
 
 static func reframe(entry: Dictionary, frame: Dictionary, targets: Callable, cell_of: Callable) -> Dictionary:
 	var inside: String = SpaceIds.room_inside(entry, targets, cell_of)
@@ -187,7 +186,7 @@ static func file_to_v4(candidate: Dictionary, catalogue: MapCatalogue = null) ->
 					continue
 				var room: String = MapLayout.resolve_key(layout, SpaceIds.way_of(str(key))[0]) if str(key) != MAIN_WAY \
 					else str(layout.front_way(StringName(SpaceIds.bound_space_id(str(id), catalogue))).get("room", ""))
-				if room.is_empty() or not layout.rooms.has(room):
+				if room.is_empty() or not layout.room_table.has(room):
 					continue
 				var offset: Array = portal[OFFSET]
 				var centre: Vector2 = layout.centre_of(room) + Vector2(float(offset[0]), float(offset[1])) / UNITS

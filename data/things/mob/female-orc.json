@@ -82,10 +82,43 @@
  "family": "mob",
  "id": "mob:female-orc",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "orc woman",
+    "warrior",
+    "shaman"
+   ],
+   "picture": "inventory-1223/orc-warrior-caster-female-tripo",
+   "shows": "orc woman warrior-shaman, red hair, leather and hide armour",
+   "source": "tripo-studio/player-bodies/pb30",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Orc_Warrior_Shaman_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "orc woman",
+    "warrior",
+    "shaman"
+   ],
+   "picture": "inventory-1223/orc-warrior-shaman-female-tripo",
+   "shows": "orc woman warrior-shaman, red hair, leather and hide armour",
+   "source": "tripo-studio/player-bodies/pb30",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "female orc"

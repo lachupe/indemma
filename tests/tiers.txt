@@ -806,7 +806,7 @@ dressing_field_variety_smoke fast
 side_rock_faces_smoke fast
 foot_ground_owned_smoke fast
 storey_rendering_smoke fast
-rock_floor_detail_smoke capture
+rock_floor_detail_smoke capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 info_window_smoke fast
 door_leaf_fit_smoke fast
 named_house_lid_smoke fast
@@ -830,6 +830,8 @@ house_parts_smoke fast own
 small_town_smoke map
 overlay_disk_guard_smoke fast
 client_scripts_smoke fast
+room_table_parts_smoke fast
+room_table_smoke map
 crowd_wells_smoke fast
 fight_wells_smoke fast
 plot_house_smoke fast
@@ -862,3 +864,4 @@ dry_bridge_floor_smoke fast
 figure_states_smoke fast
 drag_release_smoke fast
 capture_setup_smoke fast
+body_fade_steps_smoke fast

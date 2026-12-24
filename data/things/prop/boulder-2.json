@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:boulder-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "boulder",
+    "rock",
+    "granite"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-cracked-granite-bould",
+   "shows": "long cracked grey boulder",
+   "source": "meshy/shortlist-2026-10-07/cracked-granite-bould",
+   "take_of": "meshy/single-cracked-granite-boulder",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

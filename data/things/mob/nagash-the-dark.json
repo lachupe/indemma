@@ -85,10 +85,28 @@
  "family": "mob",
  "id": "mob:nagash-the-dark",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Nagash_The_Dark_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "nagash",
+    "sorcerer",
+    "necromancer",
+    "man",
+    "dark mage"
+   ],
+   "picture": "inventory-1223/nagash-the-dark-tripo",
+   "shows": "gaunt dark-haired man in black red-trimmed hooded robe with medallion",
+   "source": "tripo-studio/tc1222e/finished/E03-nagash.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "nagash the dark"

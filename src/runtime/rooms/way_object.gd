@@ -288,7 +288,7 @@ func seat_mouth(catalogue: MapCatalogue, room_id: String) -> bool:
 	_catalogue = catalogue
 	var face_row: Dictionary = row["faces"][face]
 	var mouth: Dictionary = mouth_of(catalogue, face_row)
-	var dims: Vector2 = catalogue.layout.dims_of(room_id) if catalogue != null and catalogue.layout != null and catalogue.rooms.has(room_id) else Vector2.ONE
+	var dims: Vector2 = catalogue.layout.dims_of(room_id) if catalogue != null and catalogue.layout != null and catalogue.room_table.has(room_id) else Vector2.ONE
 	return seat_mouth_of(mouth, dims)
 
 func seat_mouth_of(mouth: Dictionary, dims: Vector2 = Vector2.ONE) -> bool:
@@ -1107,7 +1107,7 @@ static func prepare_face(row_in: Dictionary, f: String) -> void:
 	if not ring.is_empty():
 		ring_cut(ring)
 		var bay: Dictionary = TypedRead.dict(ring, "bay")
-		if WallKits.available(TypedRead.text(bay, "family")):
+		if not bay.is_empty() and WallKits.available(TypedRead.text(bay, "family")):
 			cover_cut(row_in, f, bay, bay_size(bay))
 	var leaf: Dictionary = seated_leaf(row_in, f)
 	var kind: String = str(leaf.get("kind", ""))

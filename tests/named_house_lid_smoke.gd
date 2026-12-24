@@ -15,7 +15,7 @@ func run() -> void:
 
 func _layout() -> MapLayout:
 	var catalogue := MapCatalogue.new()
-	catalogue.rooms["7"] = {"name": "7", "fields": {"terrain": ["INDOORS"]}, "map_position_enu": [4, 0, 0], "exits": {}}
+	catalogue.room_table.add(room_record("7", {"name": "7", "fields": {"terrain": ["INDOORS"]}, "map_position_enu": [4, 0, 0], "exits": {}}))
 	var layout := MapLayout.new(catalogue)
 	layout.places.local["7"] = Vector3i(4, 0, 0)
 	layout.rects.sizes["7"] = Vector2(1.0, 0.5)

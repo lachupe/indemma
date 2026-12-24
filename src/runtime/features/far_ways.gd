@@ -100,7 +100,7 @@ static func ways_of(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 	var layout: MapLayout = catalogue.layout
 	if layout.frame_of(id) == MapLayout.WORLD:
 		return found
-	var exits: Dictionary = catalogue.rooms[id]["exits"]
+	var exits: Dictionary = catalogue.room_table.exits(id)
 	for direction: String in exits:
 		if not ExitLinesScript.OPPOSITE.has(direction):
 			continue
@@ -108,8 +108,8 @@ static func ways_of(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 		var flags: Array = entry.get("flags", [])
 		if not "EXIT" in flags or "RANDOM" in flags or "SPECIAL" in flags:
 			continue
-		for to: String in entry.get("outgoing", []):
-			if to != id and catalogue.rooms.has(to) and inside(layout, id, to) and ExitLinesScript.jump(layout, id, direction, to):
+		for to: String in catalogue.room_table.outgoing(id, direction):
+			if to != id and catalogue.room_table.has(to) and inside(layout, id, to) and ExitLinesScript.jump(layout, id, direction, to):
 				found.append({"direction": direction, "to": to, "level": not leaves_storey(layout, id, to)})
 	return found
 
@@ -118,7 +118,7 @@ static func words(catalogue: MapCatalogue, from: String, direction: String, to: 
 		return ""
 	if BakedRooms.deathtrap(catalogue, to):
 		return ""
-	var text: String = "%s: %s" % [direction, str(catalogue.rooms[to].get("name", "?"))]
+	var text: String = "%s: %s" % [direction, catalogue.room_table.name_of(to)]
 	var storeys: int = catalogue.layout.storey_of(to) - catalogue.layout.storey_of(from)
 	if (direction == "up" and storeys < 0) or (direction == "down" and storeys > 0) or storeys == 0:
 		return text
@@ -128,16 +128,16 @@ static func arrival(catalogue: MapCatalogue, from: String, direction: String, to
 	if not direction in Grid.SIDES:
 		return ""
 	for side: String in Grid.SIDES:
-		if from in ExitRule.of_room(catalogue.rooms, to, side):
+		if from in catalogue.room_table.leads(to, side):
 			return side
 	return str(ExitLinesScript.OPPOSITE[direction])
 
 static func way_back(catalogue: MapCatalogue, from: String, way: String, to: String) -> String:
 	var back: String = BakedRooms.opposite(way)
-	if not way in ["up", "down"] or catalogue == null or not catalogue.rooms.has(to) or from in ExitRule.of_room(catalogue.rooms, to, back):
+	if not way in ["up", "down"] or catalogue == null or not catalogue.room_table.has(to) or from in catalogue.room_table.leads(to, back):
 		return back
 	for side: String in Grid.SIDES:
-		if from in ExitRule.of_room(catalogue.rooms, to, side):
+		if from in catalogue.room_table.leads(to, side):
 			return side
 	return back
 
@@ -184,7 +184,7 @@ func rebuild(window: MapWindow) -> void:
 	if window.active_frame == MapLayout.WORLD:
 		return
 	for id: String in window.views:
-		if not catalogue.rooms.has(id) or not catalogue.mapped(id):
+		if not catalogue.room_table.has(id) or not catalogue.mapped(id):
 			continue
 		for way: Dictionary in ways_of(catalogue, id):
 			var direction: String = way["direction"]

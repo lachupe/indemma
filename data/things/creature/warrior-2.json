@@ -1,0 +1,60 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:warrior-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "warrior",
+    "traveller",
+    "man"
+   ],
+   "picture": "inventory-1223/man-warrior-male-fists-meshy",
+   "shows": "bearded man in mail, padded vest, green cloak, bedroll on back",
+   "source": "meshy/bree-figures-man-warrior-male",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "warrior",
+    "traveller",
+    "man"
+   ],
+   "picture": "inventory-1223/man-warrior-male-meshy",
+   "shows": "bearded man in mail, padded vest, green cloak, bedroll on back",
+   "source": "meshy/bree-figures-man-warrior-male",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "man",
+    "warrior",
+    "human",
+    "soldier"
+   ],
+   "picture": "inventory-1223/man-warrior-male-fingers",
+   "shows": "bearded man warrior with mail coif, grey tabard, green cloak, bedroll, fingered hands",
+   "source": "tripo/man-warrior-male-fingers",
+   "take_of": "meshy/bree-figures-man-warrior-male",
+   "verdict": "candidate",
+   "why": "finger-rig trial on the Meshy Man_Warrior_Male mesh (source.glb = Man_Warrior_Male_Meshy.glb); the Tripo fingered result is not installed"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -65,7 +65,6 @@ func run() -> void:
 	app.auto_load = false
 	app.link.free()
 	app.link = OfflineLink.new()
-	# Not attached: a step is walked offline, as with the plain link it had.
 	app.link.attached = false
 	app.link.driving = false
 	app.persist_settings = false
@@ -76,7 +75,6 @@ func run() -> void:
 	app.navigator.confirm_room("1", true)
 	await settle(5)
 
-	# A step on its own is a walk that can be seen, turned the way it goes.
 	var actor: EntityView = app.actor
 	app.navigator.confirm_room("5")
 	check(is_equal_approx(app.timing.duration, MovementTiming.STEP_SECONDS), "a step on its own takes a third of a second: %f" % app.timing.duration)
@@ -95,7 +93,6 @@ func run() -> void:
 	check(actor.position.distance_to(app.walker.player_spot("5", "west")) < 0.05, "and ends on the west side of the middle, where it came in")
 	check(facing_of(actor).dot(east) > 0.95, "standing with its back to the west, where it came from")
 
-	# Everyone else stands ahead of the player and faces them: in MUME nobody is behind you.
 	app.link.feed([["Room.Chars.Set", [{"id": 31, "name": "a scholar", "type": "npc"},
 		{"id": 32, "name": "a guard", "type": "npc"}, {"id": 33, "name": "a cat", "type": "npc"},
 		{"id": 34, "name": "a dog", "type": "npc"}]]])
@@ -112,14 +109,12 @@ func run() -> void:
 		check(floor.has_point(Vector2(view.global_position.x, view.global_position.z)), "%d is inside the room: %s, its floor %s" % [id, view.global_position, floor])
 	app.link.feed([["Room.Chars.Set", []]])
 
-	# Up the stairs: out of the stairwell of the room above, and off it.
 	app.navigator.confirm_room(SmallWorld.HALL, true)
 	await settle(2)
 	app.navigator.confirm_room(SmallWorld.UPPER_ROOM)
 	var stair: Vector3 = app.walker.stair_point(SmallWorld.UPPER_ROOM, "down")
 	check(stair != app.window.spot(SmallWorld.UPPER_ROOM, "player"), "the room above has a way down to arrive by")
 	var off_stair: Vector3 = app.walker.player_spot(SmallWorld.UPPER_ROOM, "down")
-	# It is first seen on the way itself, below the floor, and comes up it to the mouth (RoomWays).
 	check(app.walker.stairwell_box(SmallWorld.UPPER_ROOM, "down").grow(0.3).has_point(actor.position) and actor.position.y < app.window.center(SmallWorld.UPPER_ROOM).y - 0.5,
 		"the figure comes up out of the stairwell: %s in %s" % [actor.position, app.walker.stairwell_box(SmallWorld.UPPER_ROOM, "down")])
 	check(actor.target_position.distance_to(off_stair) < 0.01 and off_stair.distance_to(stair) > 1.0,
@@ -128,16 +123,12 @@ func run() -> void:
 	var away: Vector3 = off_stair - stair
 	away.y = 0.0
 	check(away.length() < 0.01 or facing_of(actor).dot(away.normalized()) > 0.9, "with its back to the stair")
-	# A relocation is no walk, and turns nobody.
 	var turned: float = actor.rotation.y
 	app.navigator.confirm_room("1", true)
 	await settle(2)
 	check(is_equal_approx(actor.rotation.y, turned) and actor.position.distance_to(app.window.spot("1", "player")) < 0.01,
 		"a relocation puts the figure in its place without turning it")
 
-	# Moving fast takes the map camera out; stopping brings it back to the room.
-	# Camera: pacing between two rooms frames those two and a little more, with the view between
-	# them, rather than the several rooms each way a run opens up to; and it comes back in quickly.
 	app.camera_controller.focus_room()
 	await settle(2)
 	var base: float = app.rig.camera.size
@@ -155,13 +146,10 @@ func run() -> void:
 	app.navigator.confirm_room("1", true)
 	await settle(2)
 
-	# The first-person view.
 	var walls: bool = app.window.transparent_walls
-	# Camera: the map camera's angle as the eyes are taken, which leaving them goes back to.
 	app.rig.yaw = 0.7
 	app.rig.pitch = 1.05
 	app.rig.update_camera()
-	# A crowd laid out for the map camera is laid out again for the eyes: everyone walks to where they see them.
 	app.link.feed([["Room.Chars.Set", [{"id": 51, "name": "a scholar", "type": "npc"},
 		{"id": 52, "name": "a guard", "type": "npc"}, {"id": 53, "name": "a cat", "type": "npc"},
 		{"id": 54, "name": "a guard", "type": "npc"}, {"id": 55, "name": "a dog", "type": "npc"}]]])
@@ -190,7 +178,6 @@ func run() -> void:
 		"the figure the camera rides in is not drawn")
 	check(fps.camera.global_position.distance_to(actor.global_position + Vector3.UP * FirstPersonView.EYE) < 1.0,
 		"the camera is at the figure's eyes")
-	# The pace leaves the first-person view alone: its camera is the character's eyes.
 	var map_size: float = app.rig.camera.size
 	var fov: float = fps.camera.fov
 	for step: int in range(6):
@@ -202,9 +189,6 @@ func run() -> void:
 	app.navigator.confirm_room("1", true)
 	await settle(2)
 
-	# The letters go the way the camera faces; the keypad keeps its compass. The camera is turned with
-	# the view, so that the crosshair is not left on whatever the map camera faced (the way up of room
-	# 1, in its north-west corner, would take W up).
 	fps.yaw = -PI * 0.5
 	fps.orient()
 	check(fps.facing() == "east", "turned right a quarter, the view faces east")
@@ -225,10 +209,8 @@ func run() -> void:
 	await key(KEY_Q, 113)
 	check(app.body_view.current == "1", "and Q down: %s" % app.body_view.current)
 
-	# fpsvertical: looking at a way up or down, or steeply up or down, W goes that way and S the
-	# other, where the room has them; with no such way the letters keep their compass.
 	var has_way := func(id: String, way: String) -> bool:
-		return app.catalogue.rooms[id]["exits"].get(way, {}).get("flags", []).has("EXIT")
+		return app.catalogue.room_table.exit_of(id, way).get("flags", []).has("EXIT")
 	app.navigator.confirm_room(SmallWorld.HALL, true)
 	await wait_walk(actor)
 	await settle(30)
@@ -247,11 +229,9 @@ func run() -> void:
 	check(app.body_view.current == SmallWorld.UPPER_ROOM, "fpsvertical: W looking steeply up climbs: %s" % app.body_view.current)
 	await wait_walk(actor)
 	await settle(30)
-	# In the room above, eyes on its way down, at an angle well short of steep.
 	var well: AABB = app.walker.stairwell_box(SmallWorld.UPPER_ROOM, "down")
 	check(well.has_volume(), "fpsvertical: the room above has a stairwell to look at")
 	var rim: Vector3 = well.get_center()
-	# The floor the way down is cut in, a rim's height below the top of the box.
 	rim.y = well.end.y - 1.0
 	var towards_well: Vector3 = rim - fps.camera.global_position
 	fps.yaw = atan2(-towards_well.x, -towards_well.z)
@@ -265,7 +245,6 @@ func run() -> void:
 	check(app.body_view.current == SmallWorld.HALL, "fpsvertical: W looking at the way down goes down: %s" % app.body_view.current)
 	await wait_walk(actor)
 	await settle(30)
-	# S is the other way: backing down from a steep look up, and up from a steep look down.
 	fps.pitch = -1.2
 	fps.orient()
 	await key(KEY_S, 115)
@@ -278,7 +257,6 @@ func run() -> void:
 	check(app.body_view.current == SmallWorld.HALL, "fpsvertical: S looking steeply up goes down: %s" % app.body_view.current)
 	await wait_walk(actor)
 	await settle(30)
-	# A room with no way up or down: a steep look changes nothing.
 	app.navigator.confirm_room("5")
 	await wait_walk(actor)
 	await settle(30)
@@ -297,10 +275,7 @@ func run() -> void:
 	fps.pitch = -0.1
 	fps.orient()
 
-	# A click while looking picks whoever is under the crosshair as the selection (#select: the card's figure; the fight's
-	# target stays as it is), wherever the pointer is: the press lands well to the left of the middle, where nobody stands.
 	app.link.feed([["Room.Chars.Set", [{"id": 41, "name": "a scholar", "type": "npc"}]]])
-	# Aimed once the last walk is over and the eyes have caught up with the figure.
 	await wait_walk(actor)
 	await settle(30)
 	var scholar: EntityView = app.occupants.view_of(41)
@@ -325,8 +300,6 @@ func run() -> void:
 	Input.parse_input_event(release)
 	await settle(2)
 	check(app.combat.targets.shown_id() == 41, "a click picks the figure under the crosshair, not under the pointer: %d" % app.combat.targets.shown_id())
-	# FIX.5: with the pointer free a left click picks whoever is under the pointer, as on the map,
-	# and leaves the pointer free; it used to take the pointer back and eat the click.
 	app.combat.targets.show(-1)
 	await key(KEY_ESCAPE)
 	check(not app.camera_controller.look.looking, "Escape frees the pointer")
@@ -336,7 +309,6 @@ func run() -> void:
 		check(app.combat.targets.shown_id() == int(spot[1]) and not app.camera_controller.look.looking and app.first_person,
 			"with the pointer free a left click %s picks what is under the pointer and leaves the pointer free: %d" % [
 				spot[2], app.combat.targets.shown_id()])
-	# A right press and drag with the pointer free does not take it back: only Escape does (2026-09-30).
 	var hold := InputEventMouseButton.new()
 	hold.button_index = MOUSE_BUTTON_RIGHT
 	hold.button_mask = MOUSE_BUTTON_MASK_RIGHT
@@ -370,7 +342,6 @@ func run() -> void:
 	app.link.feed([["Room.Chars.Set", []]])
 	await settle(2)
 
-	# The mouse turns the view while it is taken, and Escape gives it back.
 	fps.yaw = 0.0
 	app.camera_controller.look.set_looking(true)
 	var motion := InputEventMouseMotion.new()
@@ -381,7 +352,6 @@ func run() -> void:
 	await key(KEY_ESCAPE)
 	check(not app.camera_controller.look.looking, "Escape frees the pointer")
 	check(mark.visible and not mark.active and mark.modulate.a < 1.0, "and the crosshair stays, faint, while it is free")
-	# The minimap's arrow points the way the eyes look, north up and east to the right.
 	fps.yaw = -PI * 0.5
 	await settle(2)
 	var arrow: PackedVector2Array = app.hud.minimap.view_arrow()
@@ -392,8 +362,6 @@ func run() -> void:
 	await settle(2)
 	check(is_equal_approx(app.hud.minimap.heading, 0.0) and app.hud.minimap.view_arrow()[0].y < here.y,
 		"and north, up, when they look north")
-	# The large map is dragged and clicked, so it takes the pointer: M lets it go from the eyes, nothing
-	# takes it back while the map is up, and closing the map -- M or Escape -- gives it back.
 	app.camera_controller.look.set_looking(true)
 	await settle(2)
 	await key(KEY_M, 109)
@@ -431,8 +399,6 @@ func run() -> void:
 	choose("Minimap/View", "Face north")
 	check(is_equal_approx(fps.yaw, 0.0), "Map > Face north faces north out of the character's eyes: %f" % fps.yaw)
 
-	# Back to the map camera, with everything as it was: V goes on from the eyes to the high view they were taken from
-	# (high view, third person, first person, round; FEAT.291).
 	await key(KEY_V, 118)
 	check(not app.first_person and app.rig.camera.current, "V goes back to the map camera")
 	check(not mark.visible, "the crosshair goes with the first-person view")
@@ -440,7 +406,6 @@ func run() -> void:
 	await settle(10)
 	check(absf(app.rig.camera.size - map_size) < 0.5,
 		"at the zoom it had, not taken out by the steps walked in first person: %f" % app.rig.camera.size)
-	# Camera: turned and tilted as it was, not as the eyes last looked.
 	check(is_equal_approx(app.rig.yaw, 0.7) and is_equal_approx(app.rig.pitch, 1.05),
 		"and at the angle it had before: %f, %f" % [app.rig.yaw, app.rig.pitch])
 	check(app.window.transparent_walls == walls, "walls are see-through again where they were")
@@ -455,8 +420,6 @@ func run() -> void:
 	await settle(5)
 	await key(KEY_V, 86, true)
 	check(app.first_person, "and Shift+V takes the eyes again")
-	# Camera: with no angle kept to go back to -- the first-person view was on as the explorer
-	# started -- leaving it faces the map north.
 	app.camera_controller.fps_map_angle.clear()
 	fps.yaw = -1.2
 	await key(KEY_V, 118)
@@ -465,7 +428,6 @@ func run() -> void:
 	check(app.first_person, "and Shift+V takes the eyes once more")
 	app.camera_controller.focus_room()
 	check(not app.first_person, "the high view is a map view")
-	# The eyes taken while the large map is up leave the pointer to it, and take it when it closes.
 	await key(KEY_M, 109)
 	await key(KEY_V, 86, true)
 	check(app.first_person and not app.camera_controller.look.looking, "the eyes taken with the large map up leave it the pointer")

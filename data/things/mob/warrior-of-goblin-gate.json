@@ -84,7 +84,23 @@
  "family": "mob",
  "id": "mob:warrior-of-goblin-gate",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Gate_Gobbler_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "goblin",
+    "orc",
+    "goblin warrior"
+   ],
+   "picture": "things/mob/warrior-of-goblin-gate-model",
+   "shows": "goblin of Goblin-gate, big ears, green skin, scrap armour",
+   "source": "tripo-studio/people-2/warrior-of-goblin-gate",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-2",
@@ -95,7 +111,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "warrior of goblin gate"

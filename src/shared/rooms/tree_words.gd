@@ -57,7 +57,7 @@ static func of(catalogue: MapCatalogue, id: String, item: Dictionary) -> Diction
 
 static func warm() -> float:
 	var catalogue := MapCatalogue.new()
-	catalogue.rooms["warm"] = {"name": "", "fields": {}}
+	catalogue.index_room({"room_id": "warm", "server_id": "", "map_position_enu": [0, 0, 0]})
 	var sum: float = 0.0
 	for turn: int in range(2):
 		for words: String in ["tree \"a tall, old oak\"", "tree \"a dead tree\" (a dead tree; middle)"]:

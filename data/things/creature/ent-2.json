@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:ent-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "ent",
+    "treant",
+    "huorn",
+    "tree man"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-forest-guardian-090511",
+   "shows": "stocky hunched treant with antlers, leaf mantle and orange eyes",
+   "source": "meshy/shortlist-2026-10-07/forest-guardian-090511",
+   "verdict": "candidate",
+   "why": "raw download of 1.3 million triangles, not rigged"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

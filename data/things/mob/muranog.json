@@ -74,10 +74,27 @@
  "family": "mob",
  "id": "mob:muranog",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Muranog_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "muranog",
+    "troll",
+    "olog-hai",
+    "armoured troll"
+   ],
+   "picture": "tripo-studio/tc1222d/pictures/muranog-sheet.jpg",
+   "shows": "Muranog: broad black troll or olog in dark plate and ragged kilt",
+   "source": "tripo-studio/tc1222d/finished/muranog.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "muranog"

@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:throne",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "throne",
+    "iron throne"
+   ],
+   "picture": "inventory-1223/way-kit-way-iron-throne-raised-dais",
+   "shows": "black iron throne with a tall back, the finished copy",
+   "source": "meshy/way-kit/Way_Iron_Throne_Raised_Dais.glb",
+   "take_of": "meshy/way-iron-throne",
+   "verdict": "candidate",
+   "why": "not used: a hole in its seat (data/asset-provenance.json)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

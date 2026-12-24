@@ -46,7 +46,6 @@ func _initialize() -> void:
 	print("building_fronts_census: %s" % JSON.stringify(census["counts"], "", true))
 	quit(0)
 
-## Every front measured: {"rows": [...], "counts": {fronts, off_line, turned, spikes, by_piece: {piece: [fronts, off_line, spikes]}}}.
 static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var buildings := BuildingIndex.new()
@@ -59,7 +58,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 		var way: Dictionary = layout.front_way(id)
 		var room: String = str(way.get("room", ""))
 		var dir: String = str(way.get("dir", ""))
-		if not dir in ["north", "south", "east", "west"] or not catalogue.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD:
+		if not dir in ["north", "south", "east", "west"] or not catalogue.room_table.has(room) or layout.frame_of(room) != MapLayout.WORLD:
 			continue
 		var portal: Dictionary = BakedEdges.portal_on(catalogue, room, dir, str(id))
 		var piece: String = str(portal.get("piece", ""))
@@ -70,7 +69,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 		made.configure(catalogue, overlay, id, buildings, Vector3i.ZERO, MapLayout.WORLD)
 		made.follow("")
 		var shown: PortalIcon = made.icon
-		var row: Dictionary = {"space": str(id), "room": room, "dir": dir, "piece": piece, "name": str(catalogue.rooms[room].get("name", "")),
+		var row: Dictionary = {"space": str(id), "room": room, "dir": dir, "piece": piece, "name": catalogue.room_table.name_of(room),
 			"model": str(made.icon.get_meta("model", made.icon.get_meta("entrance", ""))) if made.icon != null else ""}
 		if shown == null or shown.pieces.is_empty():
 			row["drawn"] = false
@@ -84,7 +83,6 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 				row["depth"] = float((stood as Dictionary)["depth"])
 				row["back"] = float((stood as Dictionary).get("back", 0.0))
 			elif stood is Dictionary and row.has("off"):
-				# the bake's `gap`: the front stood that far past the line, off the water at the line (118836 E, by a bridge)
 				row["gap"] = float((stood as Dictionary).get("gap", 0.0))
 				row["off"] = float(row["off"]) - float(row["gap"])
 		made.free()
@@ -93,7 +91,6 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 	for row: Dictionary in rows:
 		var by: Array = (counts["by_piece"] as Dictionary).get(row["piece"], [0, 0, 0])
 		by[0] += 1
-		# a front the bake stood inside its room (no seat beyond the line: its BACK `back` short of the line, FIX.539) is its own count, not off its line
 		var inside: bool = bool(row.get("inside", false)) and absf(float(row.get("back_off", 0.0)) + float(row.get("back", 0.0))) <= OFF_MOST
 		counts["inside"] += int(inside)
 		var off: bool = not bool(row.get("drawn", true)) or absf(float(row.get("aside", 0.0))) > float(row.get("half", 8.0)) \

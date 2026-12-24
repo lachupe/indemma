@@ -2446,8 +2446,8 @@
    "spatial": "2d",
    "fade_s": 3.0,
    "gain_db": -9.0,
-   "source": "https://freesound.org/s/574094/ and https://freesound.org/s/400702/ and https://freesound.org/s/776155/",
-   "licence": "CC0"
+   "source": "https://freesound.org/s/574094/ and https://freesound.org/s/400702/ and https://freesound.org/s/776155/ and made with Stable Audio Open 1.0",
+   "licence": "CC0, and the Stability AI Community License"
   },
   "place.barracks": {
    "what": "a barracks or guardroom: mail clinking, a bench scraping, low talk, a far order",
@@ -5174,19 +5174,22 @@
    "loop": false,
    "status": "chosen",
    "files": [
-    "fight/arrow_land_1.ogg"
+    "fight/arrow_land_1.ogg",
+    "fight/arrow_land_2.ogg",
+    "fight/arrow_land_3.ogg",
+    "fight/arrow_land_4.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "3d",
    "band": "low-mid",
-   "variants": 1,
+   "variants": 4,
    "random_pitch": 1.05,
    "gain_db": -6.0,
    "cooldown_s": 0.2,
    "max_instances": 2,
-   "source": "https://freesound.org/s/675822/",
-   "licence": "CC0",
+   "source": "https://freesound.org/s/675822/ and made with Stable Audio Open 1.0",
+   "licence": "CC0, and the Stability AI Community License",
    "unit_size": 4.0,
    "max_distance": 40.0
   },

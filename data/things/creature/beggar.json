@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:beggar",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Townsfolk_Beggar_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "beggar",
+    "poor woman",
+    "woman"
+   ],
+   "picture": "inventory-1223/townsfolk-beggar-female-meshy",
+   "shows": "gaunt woman in hood and ragged green clothes, sandals",
+   "source": "meshy/bree-figures-townsfolk-beggar-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

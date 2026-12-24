@@ -220,6 +220,8 @@ class LayoutEditorHandler(BaseHTTPRequestHandler):
             document = self.read_document()
             view = self.server.open_layout(text_field(document, "open"))
             self.send_json(check_moves(view, read_moves(document)))
+        elif method == "GET" and route == "/health":
+            self.send_json({"editor": "layout-editor"})
         elif method == "GET" and not route.startswith("/api/"):
             self.serve_asset(route)
         else:

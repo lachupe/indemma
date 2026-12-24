@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:earth-wall",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/low_walls/earth-wall-crest.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "earth wall",
+    "grass bank",
+    "rampart"
+   ],
+   "shows": "low grassed earth rampart with two humps on its crest",
+   "source": "meshy/wall-earth-crest",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

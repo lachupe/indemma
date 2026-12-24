@@ -97,7 +97,7 @@ static func settled_rooms(catalogue: MapCatalogue, surface: WorldSurfaceScript) 
 	var layout: MapLayout = catalogue.layout
 	if surface == null or not layout.has_land():
 		return found
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if on_the_land(layout, surface, id) and off_its_level(layout, surface, id):
 			found.append(id)
 	return found
@@ -116,7 +116,7 @@ func check_settled(catalogue: MapCatalogue, surface: WorldSurfaceScript) -> void
 	var layout: MapLayout = catalogue.layout
 	var settled: Array[String] = settled_rooms(catalogue, surface)
 	var level: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if on_the_land(layout, surface, id) and not off_its_level(layout, surface, id) and layout.ground.ground_under(id) > ABOVE_SEA:
 			level.append(id)
 	print("ground audit: %d rooms settled off the baked land, %d above the sea on its level" % [settled.size(), level.size()])
@@ -151,7 +151,6 @@ func run() -> void:
 	var radius: int = int(argument("radius", "3"))
 	var strict: bool = argument("strict") == "1" # only with --strict
 	var whole: bool = argument("all") == "1" # only with --all
-	# The report's run (--all, --strict) measures every class; the default one those it asserts something of.
 	var report: bool = strict or whole
 	var checks: String = argument("checks", EVERY_CHECK if report else ASSERTED)
 	app = load("res://scenes/world.tscn").instantiate()
@@ -166,7 +165,7 @@ func run() -> void:
 	app.window.radius = radius
 	var catalogue: MapCatalogue = app.catalogue
 	for id: String in [ORKISH_CAMP, MOUNTAIN_CLEARING, CREEK, ROAD_UP, CLIFF_END]:
-		check(catalogue.rooms.has(id), "Room %s is on the map" % id)
+		check(catalogue.room_table.has(id), "Room %s is on the map" % id)
 	var audit: Audit.Audit = Audit.Audit.new()
 	for id: String in [ORKISH_CAMP, MOUNTAIN_CLEARING, CREEK, ROAD_UP, CLIFF_END]:
 		audit.watched[id] = PackedStringArray()
@@ -194,9 +193,8 @@ func run() -> void:
 			if centres.size() >= FIX_ROUNDS.size() + count:
 				break
 			centres.append(order[k])
-	# Rounds round rooms named by hand, after the others: only with --rooms=7730,8349.
 	for id: String in argument("rooms").split(",", false):
-		if catalogue.rooms.has(id) and not centres.has(id):
+		if catalogue.room_table.has(id) and not centres.has(id):
 			centres.append(id)
 	var limit: int = int(argument("limit", "0"))
 	var measured: Dictionary = {}
@@ -218,8 +216,6 @@ func run() -> void:
 		print("ground audit: %d rounds, %d rooms measured in %.0f s (building and settling %.0f s, measuring %.0f s); %d rooms of the world to stand in" % [
 			audit.rounds, audit.rooms, (Time.get_ticks_msec() - rounds_started) / 1000.0, audit.build_msec / 1000.0,
 			audit.measure_msec / 1000.0, order.size()])
-	# T3 as it was, map-wide: a note of the report's, held to nothing here (tests/terrain_smoke.gd's
-	# check_review_terrain() holds T3). Only with --all, --strict or --checks.
 	if "b" in checks and (report or not argument("checks").is_empty()):
 		var t3: Dictionary = Audit.t3(app, true)
 		if not t3.is_empty():
@@ -227,8 +223,6 @@ func run() -> void:
 				"as relief_height() against land_between()): %d sides of %d rooms, %d open > 1; median %.2f, p90 %.2f, max %.2f; worst %s") % [
 				t3["sides"], t3["rooms"], t3["open"], t3["median"], t3["p90"], t3["max"], str((t3["worst"] as Array).slice(0, 5))])
 	if "k" in checks: # only with --all, --strict or --checks: k is reported, not asserted
-		# Rounds at the anchors of footprints drawn in the world (portals' and hidden spaces' outside the parent), FIX.36's
-		# two first: --footprints=N of them spread over the map (0: all), the footprint ground of each space measured once.
 		var k_started: int = Time.get_ticks_msec()
 		var anchors: Array[String] = []
 		var named: Array[StringName] = [space_holding(catalogue.layout, "mume:6226422"), space_holding(catalogue.layout, "mume:7647268")]
@@ -278,11 +272,10 @@ func run() -> void:
 		FiguresProbe.audit_figure_rows(audit, rows, kinds)
 		print("ground audit: figures in %.0f s" % ((Time.get_ticks_msec() - f_started) / 1000.0))
 
-	# The report.
 	var text: String = audit.markdown(TITLES)
 	print("\n" + text)
 	for id: String in audit.watched:
-		print("watched %s %s:\n  %s" % [id, catalogue.rooms.get(id, {}).get("name", ""), "\n  ".join(audit.watched[id] as PackedStringArray)])
+		print("watched %s %s:\n  %s" % [id, catalogue.room_table.name_of(id), "\n  ".join(audit.watched[id] as PackedStringArray)])
 	if not argument("out").is_empty(): # only with --out
 		var file := FileAccess.open(argument("out"), FileAccess.WRITE)
 		if file != null:
@@ -296,16 +289,8 @@ func run() -> void:
 			float(audit.skirt_triangles) / maxf(audit.rounds, 1), 100.0 * audit.skirt_triangles / maxf(audit.floor_triangles, 1),
 			float(audit.views_skirted) / maxf(audit.rounds, 1)])
 
-	# What holds today: the FIX rooms in their classes.
 	var values: Dictionary = audit.watched_values
-	# FIX.44 (the Orkish Camp's and Mountain Clearing's cave pieces reach their floors) is gone: the bake draws the cave's walls
-	# (FEAT.67), so the client builds no cave piece to measure; class a stays measured below through CLEAN_CHECKS.
 	if "e" in checks:
-		# Cut (step 2b): FIX.46 "A Road up a Mountain's faces stand at the land's scale up" (class e, Face, up and FaceLip,
-		# up). It held the cliff faces of a relief-scaled room of the world; the world's storey 0 is the grid's since
-		# step 2b: no face is drawn for those rooms, so the class has nothing to measure (the road's values are all 0.0,
-		# no "Face, up" entry). The faces return with the bake's bands and cliffs (step 3/4); class e is still measured
-		# and its faults are held below through CLEAN_CHECKS where listed.
 		print("FIX.46 in class e: %s" % (values.get(ROAD_UP, {}) as Dictionary).get("e", {}))
 	if "f" in checks:
 		var creek: Dictionary = (values.get(CREEK, {}) as Dictionary).get("f", {})

@@ -46,6 +46,9 @@ func run() -> void:
 	check_near_lookup()
 	check_families()
 	check_fence_depth()
+	for wide: float in [0.14, 4.035, 7.9305]:
+		check_kit_mesh("kit:house_parts/bree_line/palisade-b:cut:%.3f:0.000" % wide,
+			{"path": "res://assets/house_parts/bree_line/palisade-b.glb", "width": wide, "height": 5.0, "depth": 1.0, "mirror": false, "cut": 0.0})
 	var pieces := SidePieces.new()
 	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
 	if not FileAccess.file_exists(path):
@@ -155,7 +158,11 @@ func check_filled(pieces: SidePieces) -> void:
 		if NatureKit.is_tree(layer.name.trim_prefix("Side_")):
 			check((layer as MultiMeshInstance3D).visibility_range_end == 0.0 and not multi.use_colors, "%s is a forest model with no visibility range (FIX.552: never cut by the camera's distance), no cone" % layer.name)
 		if layer.name.trim_prefix("Side_") in SideDraw.SMALL:
-			check((layer as MultiMeshInstance3D).visibility_range_end > 0.0, "%s has a visibility range" % layer.name)
+			var row: Array = layer.get_meta(SideDraw.META_ROW)
+			var scale: Vector3 = BatchPoses.from_rows(row[0] as PackedFloat32Array, 0).basis.get_scale()
+			var size: float = multi.mesh.get_aabb().get_longest_axis_size() * maxf(scale.x, maxf(scale.y, scale.z))
+			var ranged: bool = (layer as MultiMeshInstance3D).visibility_range_end > 0.0
+			check(ranged == (DrawReach.reach_of(size) > 0.0), "%s, %.2f long, has a visibility range as its size asks (%s)" % [layer.name, size, ranged])
 		for k: int in range(multi.instance_count):
 			var pose: Transform3D = multi.get_instance_transform(k)
 			inside = inside and pose.origin.is_finite() and pose.origin.x >= -1.0 and pose.origin.x <= SidePieces.TILE + 1.0 \
@@ -182,8 +189,8 @@ func check_discovery(draw: SideDraw, pieces: SidePieces, best: Vector4i, map: Ma
 	draw.catalogue = map
 	for edge: int in edges:
 		for id: String in [pieces.room_a[edge], pieces.room_b[edge]] if edge >= 0 else []:
-			if not id.is_empty():
-				map.rooms[id] = {}
+			if not id.is_empty() and not map.room_table.has(id):
+				map.room_table.add(room_record(id, {}))
 	DiscoveryPolicy.of(map).enabled = true
 	draw.follow_discovery()
 	var none: PackedByteArray = draw.masks[best]
@@ -207,7 +214,6 @@ func check_discovery(draw: SideDraw, pieces: SidePieces, best: Vector4i, map: Ma
 	DiscoveryPolicy.of(map).enabled = false
 	DiscoveryPolicy.of(map).configure(map, {}, false)
 	draw.follow_discovery()
-	map.rooms.clear()
 
 func check_closing_unhidden(node: Node3D, closing: int) -> void:
 	for mesh_name: String in SideDraw.SMALL:
@@ -253,7 +259,7 @@ func check_lips() -> void:
 	for k: int in range(3):
 		var record := PackedByteArray()
 		record.resize(SidePieces.RECORD)
-		record[0] = 0 if k == 0 else 1
+		record.encode_u16(SidePieces.MESH_AT, 0 if k == 0 else 1)
 		record.encode_u16(2, 1000 * (k + 1))
 		record.encode_u16(4, 2000)
 		record.encode_u16(10, 100)
@@ -272,7 +278,7 @@ func check_lips() -> void:
 	check(made.interface_edges.has("9:north|10:south") and not made.interface_edges.has("7:north|8:south") and not made.interface_edges.has("5:north|6:south"),
 		"a city's interface is nobody's to close (SidePieces.in_interface(): no hedge prop of the room's words there); a city's own side is the bake's")
 	var map := MapCatalogue.new()
-	map.rooms["4411"] = {}
+	map.room_table.add(room_record("4411", {}))
 	DiscoveryPolicy.of(map).enabled = true
 	check(not made.lit(0, map), "a lip does not show while its room is not drawn")
 	made.forget_lit()
@@ -305,11 +311,34 @@ func check_kit_mesh(mesh_name: String, facts: Dictionary) -> void:
 		return
 	var box: AABB = shape.get_aabb()
 	var near: float = 0.05 if facts.has("look") else 0.02
-	check(absf(box.size.x - float(facts.get("width", 0.0))) < near and absf(box.size.y - float(facts.get("height", 0.0))) < near,
+	var stands: float = box.size.y
+	if facts.has("cut"):
+		var whole_facts: Dictionary = facts.duplicate()
+		whole_facts.erase("cut")
+		var whole: Mesh = kits.mesh_of(":".join(mesh_name.split(":").slice(0, 2)), whole_facts)
+		var low: float = float(facts["cut"])
+		var top: float = top_within(whole, float(facts.get("width", 0.0)) * 0.5)
+		check(absf(box.position.y) < near and absf(box.end.y - (top - low)) < near,
+			"%s is as tall as the model stands within its cut (%s, the model %s less %s)" % [mesh_name, box, top, low])
+		stands = whole.get_aabb().end.y - low
+	check(absf(box.size.x - float(facts.get("width", 0.0))) < near and absf(stands - float(facts.get("height", 0.0))) < near,
 		"%s is as wide and tall as the bake laid it (%s, table %s x %s)" % [mesh_name, box.size, facts.get("width"), facts.get("height")])
 	if bool(facts.get("mirror", false)):
 		var plain: Mesh = kits.mesh_of(mesh_name.trim_suffix(":m"), facts.merged({"mirror": false}, true))
 		check(plain != shape and absf(box.position.x + plain.get_aabb().end.x) < 0.01, "%s is the module turned end to end" % mesh_name)
+
+func top_within(mesh: Mesh, half: float) -> float:
+	var faces: PackedVector3Array = mesh.get_faces()
+	var top: float = -INF
+	for at: int in range(faces.size()):
+		var from: Vector3 = faces[at]
+		var to: Vector3 = faces[at + 1 if at % 3 < 2 else at - 2]
+		if absf(from.x) <= half:
+			top = maxf(top, from.y)
+		for line: float in [-half, half]:
+			if (from.x - line) * (to.x - line) < 0.0:
+				top = maxf(top, lerpf(from.y, to.y, (line - from.x) / (to.x - from.x)))
+	return top
 
 func kit_pose(record: PackedByteArray, facts: Dictionary) -> Transform3D:
 	var along: float = record.decode_u16(10) / 100.0 / float(facts["width"])
@@ -346,7 +375,7 @@ func check_kits() -> void:
 	for k: int in range(3):
 		var record := PackedByteArray()
 		record.resize(SidePieces.RECORD)
-		record[0] = k + 1
+		record.encode_u16(SidePieces.MESH_AT, k + 1)
 		record[1] = 2 if k == 2 else 1
 		record.encode_u16(2, 8000)
 		record.encode_u16(4, 8000 if k < 2 else 9000)

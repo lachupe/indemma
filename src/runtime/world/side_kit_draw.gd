@@ -644,7 +644,7 @@ static func wall_bed(catalogue: MapCatalogue, rooms: PackedStringArray, level: i
 	var layout := catalogue.layout
 	var bed := seat
 	for room: String in rooms:
-		if layout.rooms.has(room):
+		if layout.room_table.has(room):
 			var foot := float(beds[room]) if beds.has(room) else SpaceRead.floor_in_frame(layout, room, layout.frame_of(room))
 			bed = minf(bed, foot - level * Grid.LEVEL_HEIGHT)
 	return bed
@@ -961,7 +961,7 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 	for face: String in boundary.trim_prefix(SidePieces.REST).split("|", false):
 		var id := face.get_slice(":", 0)
 		var side := Grid.SIDES.find(face.get_slice(":", 1))
-		if side < 0 or not layout.rooms.has(id):
+		if side < 0 or not layout.room_table.has(id):
 			continue
 		if not ring.is_empty():
 			if str(layout.frame_of(id)) != str(ring[2]):
@@ -1056,7 +1056,7 @@ static func brow_room(catalogue: MapCatalogue, edge: String, sockets: Dictionary
 	var walled := closes_edge(catalogue, edge)
 	for face: Array in SidePieces.sides_of(edge):
 		var id := str(face[0])
-		if not catalogue.rooms.has(id) or not (walled or ExitRule.of_room(catalogue.rooms, id, RectIndex.side_name(int(face[1]))).is_empty()):
+		if not catalogue.room_table.has(id) or not (walled or catalogue.room_table.leads(id, RectIndex.side_name(int(face[1]))).is_empty()):
 			return ""
 		if sockets.has(id):
 			house = id
@@ -1458,7 +1458,7 @@ static func drawn_scale(holder: Node3D, layout: MapLayout) -> float:
 		return 1.0
 	var scale: float = 1.0
 	for id: String in holder.get_meta("rooms", PackedStringArray()):
-		if layout.rooms.has(id):
+		if layout.room_table.has(id):
 			scale = minf(scale, MapLayout.room_scale(layout, id))
 	holder.set_meta("drawn_scale", scale)
 	return scale

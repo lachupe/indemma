@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:stump-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "stump",
+    "tree stump"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-timeworn-stump",
+   "shows": "cut tree stump with flared roots",
+   "source": "meshy/shortlist-2026-10-07/timeworn-stump",
+   "take_of": "meshy/single-timeworn-stump",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -106,7 +106,7 @@ func _ways_from_indoors(rooms: Array) -> Array[String]:
 	var found: Array[String] = []
 	for room: String in rooms:
 		for direction: String in ["up", "down"]:
-			if ExitRule.of_room(catalogue.rooms, room, direction).any(func(target: String) -> bool: return not rooms.has(target)):
+			if catalogue.room_table.leads(room, direction).any(func(target: String) -> bool: return not rooms.has(target)):
 				return none
 		for pair: Array in WayRecords.sides_of(catalogue, room):
 			var key := str(pair[0])
@@ -169,7 +169,7 @@ static func places(map: MapCatalogue) -> Dictionary:
 	for space: StringName in SpaceRead.space_ids(map.layout):
 		var from := TypedRead.text(map.layout.front_way(space), "room")
 		var rect := FootRead.footprint_rect(map.layout, space)
-		if not map.rooms.has(from) or not rect.has_area() or not house_place(map, space):
+		if not map.room_table.has(from) or not rect.has_area() or not house_place(map, space):
 			continue
 		var members := SpaceRead.members_of(map.layout, space)
 		rooms[String(space)] = members + reach.seen_from(rect, reach.rooms_beside(rect, from, members))

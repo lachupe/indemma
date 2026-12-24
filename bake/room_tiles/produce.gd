@@ -39,8 +39,8 @@ func run() -> void:
 	var loaded: int = Time.get_ticks_msec()
 	var catalogue: MapCatalogue = world.catalogue
 	var requested: Variant = held["rooms"]
-	var scope: Array = catalogue.rooms.keys() if requested == null else requested
-	var ids: Array = scope.filter(func(id: Variant) -> bool: return catalogue.rooms.has(str(id)) and catalogue.drawn(str(id)))
+	var scope: Array = catalogue.room_table.ids() if requested == null else requested
+	var ids: Array = scope.filter(func(id: Variant) -> bool: return catalogue.room_table.has(str(id)) and catalogue.drawn(str(id)))
 	var reads: Dictionary = {}
 	var looks: Callable = world.overlay.looks
 	world.overlay.looks = func(id: String) -> Dictionary:

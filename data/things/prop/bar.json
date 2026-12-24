@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bar",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-singles-b/Single_Counter_Bar_Timber.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "bar",
+    "counter",
+    "tavern counter",
+    "stools"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-rustic-timber-bar-and",
+   "shows": "plank bar counter with four stools",
+   "source": "meshy/shortlist-2026-10-07/rustic-timber-bar-and",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

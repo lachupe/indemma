@@ -33,7 +33,7 @@ func run() -> void:
 		map_wide(app.catalogue)
 		mountain_land(app.catalogue)
 	for id: String in HeadlessWorld.argument("rooms", "15161,15257", "1").split(",", false):
-		if app.catalogue.rooms.has(id):
+		if app.catalogue.room_table.has(id):
 			await room_report(id)
 	quit(0)
 
@@ -67,7 +67,7 @@ func map_wide(catalogue: MapCatalogue) -> void:
 	var by_terrain: Dictionary = {}
 	var moved: Dictionary = {}
 	var counts: Array[Dictionary] = [{"spans": {}, "bumps": {}, "tilts": {}, "hilly": 0, "worst": []}, {"spans": {}, "bumps": {}, "tilts": {}, "hilly": 0, "worst": []}]
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var sides: int = TerrainFacts.way_sides(catalogue, id)
 		if sides == 0:
 			continue
@@ -119,7 +119,7 @@ func map_wide(catalogue: MapCatalogue) -> void:
 					hilly = hilly or GroundHeight.room_hills_at(shape, out * 0.5 * k) > 0.05
 			count["hilly"] = int(count["hilly"]) + (1 if hilly else 0)
 			(count["worst"] as Array).append([maxf(room_bump, room_tilt), "%s %s (%s) span %.1f bump %.2f tilt %.2f" % [id,
-				str(catalogue.rooms[id].get("name", "")).left(24), terrain, high - low, room_bump, room_tilt]])
+				catalogue.room_table.name_of(id).left(24), terrain, high - low, room_bump, room_tilt]])
 	print("PASS map-wide: %d rooms a road or trail of hill or mountain country leaves by a side (TerrainFacts.way_sides()); %d of them have shaped ground (%s), %d ways" % [
 		touched, rooms, by_terrain, ways])
 	print("PASS   how far the rule moves a room's ground at the most (a unit's grid over the cell): %s" % moved)
@@ -141,17 +141,17 @@ func doors(catalogue: MapCatalogue) -> void:
 	var by: Dictionary = {}
 	var total: int = 0
 	var worst: Array = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or not catalogue.field(id, "terrain", "FIELD") in TerrainFacts.RELIEF_TERRAINS \
 				or layout.dims_of(id) != Vector2.ONE or not ElevationRead.whole_cells(layout, id):
 			continue
-		var exits: Dictionary = catalogue.rooms[id]["exits"]
+		var exits: Dictionary = catalogue.room_table.exits(id)
 		var relief := PackedFloat32Array()
 		var edge := PackedFloat32Array()
 		var read: bool = false
 		for side: int in range(4):
 			var entry: Dictionary = exits.get(SIDES[side], {})
-			if not "DOOR" in (entry.get("flags", []) as Array) or (entry.get("outgoing", []) as Array).is_empty():
+			if not "DOOR" in (entry.get("flags", []) as Array) or catalogue.room_table.outgoing(id, SIDES[side]).is_empty():
 				continue
 			if not read:
 				read = true
@@ -163,7 +163,7 @@ func doors(catalogue: MapCatalogue) -> void:
 			var out := Vector2(Grid.OFFSETS[side].x, -Grid.OFFSETS[side].y)
 			var off: float = 0.0 if relief.is_empty() else absf(GroundHeight.room_drawn_at(relief, edge, out * 7.99))
 			bucket(by, off, [0.1, 0.5, 1.0, 2.0, 4.0])
-			worst.append([off, "%s %s %s %.2f" % [id, str(catalogue.rooms[id].get("name", "")).left(24), SIDES[side], off]])
+			worst.append([off, "%s %s %s %.2f" % [id, catalogue.room_table.name_of(id).left(24), SIDES[side], off]])
 	worst.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
 	var names: PackedStringArray = []
 	for k: int in range(mini(6, worst.size())):
@@ -182,7 +182,7 @@ func mountain_land(catalogue: MapCatalogue) -> void:
 		print("PASS land round the mountains: no country shown")
 		return
 	var mountains: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) == MapLayout.WORLD and layout.cell_of(id).z == 0 and catalogue.field(id, "terrain", "FIELD") == "MOUNTAINS":
 			mountains += 1
 	var whole: int = 0
@@ -216,7 +216,7 @@ func room_report(id: String) -> void:
 		return
 	var cell: Vector3i = layout.cell_of(id)
 	var floor_of: float = layout.ground.room_floor(id)
-	print("ROOM %s %s (%s) cell %d,%d floor_of %.2f surface %.2f elevation %.2f" % [id, catalogue.rooms[id].get("name", ""),
+	print("ROOM %s %s (%s) cell %d,%d floor_of %.2f surface %.2f elevation %.2f" % [id, catalogue.room_table.name_of(id),
 		catalogue.field(id, "terrain", "FIELD"), cell.x, cell.y, floor_of, layout.ground.ground_under(id), layout.ground.raise_of(id)])
 	var relief: PackedFloat32Array = view.ground_facts.relief
 	var edge: PackedFloat32Array = view.ground_facts.land_edge
@@ -259,7 +259,7 @@ func room_report(id: String) -> void:
 		var text: String = "land %.2f" % layout.ground.at_cell(cell + Grid.OFFSETS[side])
 		if not beside.is_empty():
 			var other: String = str(beside[0])
-			text = "%s %s (%s) floor %.2f" % [other, str(catalogue.rooms[other].get("name", "")).left(22), catalogue.field(other, "terrain", "FIELD"), layout.ground.room_floor(other)]
+			text = "%s %s (%s) floor %.2f" % [other, catalogue.room_table.name_of(other).left(22), catalogue.field(other, "terrain", "FIELD"), layout.ground.room_floor(other)]
 		var profile: Vector2 = way_profile(height_at, side)
 		var out := Vector2(Grid.OFFSETS[side].x, -Grid.OFFSETS[side].y)
 		print("ROOM   %s: %s; step %s; boundary %s; road %s; to the side %.2f, bump %.2f, tilt %.2f" % [SIDES[side], text,

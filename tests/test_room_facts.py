@@ -226,6 +226,10 @@ class Rules(unittest.TestCase):
             72: ["172", "Under the Barn", "Bree", "TUNNEL", (25, 0, -1), {"up": [71]}, {}, "Soil keeps falling from the ceiling."],
             73: ["173", "A Watch Post", "Bree", "INDOORS", (30, 0, 0), {"down": [74]}, {}, "Carved from the living rock of the peak."],
             74: ["174", "Stair Head", "Bree", "TUNNEL", (30, 0, -1), {"up": [73]}, {}, "The stair ends here."],
+            75: ["175", "An Old House", "Bree", "INDOORS", (35, 0, 0), {"down": [76]}, {}, "A small house."],
+            76: ["176", "Crude Cellar", "Bree", "TUNNEL", (35, 0, -1), {"up": [75]}, {}, "Level, as opposed to the roughly-carved walls."],
+            77: ["177", "A Ruined Building", "Bree", "INDOORS", (40, 0, 0), {"down": [78]}, {}, "A room full of bricks."],
+            78: ["178", "Under the Altar", "Bree", "CAVERN", (40, 0, -1), {"up": [77]}, {}, "Someone has dug out a rather large room."],
         }
         tmp = tempfile.mkdtemp(prefix="room_facts_cellar_")
         try:
@@ -244,7 +248,7 @@ class Rules(unittest.TestCase):
             self.assertTrue(cellar["kit"])
             self.assertEqual(cellar["culture"], w.people.kit_culture("61"))
             self.assertFalse(presentation.in_rock(w, "62"))
-            for rid in ("64", "66", "68", "70", "72", "74"):
+            for rid in ("64", "66", "68", "70", "72", "74", "76", "78"):
                 row = facts.room_of(w, rid)
                 self.assertTrue(row["cave"], rid)
                 self.assertEqual((row["masonry"], row["kit"]), ("natural", ""), rid)

@@ -792,7 +792,7 @@ func check_menu() -> void:
 		"the model texture row stores Low")
 	var original_quality: Variant = ProjectSettings.get_setting("indemma/model_textures", null)
 	ProjectSettings.set_setting("indemma/model_textures", "low")
-	var player: String = "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Male_Meshy.glb"
+	var player: String = "res://assets/creatures/meshy/players/Black_Numenorean_Warrior_Male_Meshy.glb"
 	var original_tier: Variant = ProjectSettings.get_setting("indemma/character_texture_tier", null)
 	ProjectSettings.set_setting("indemma/character_texture_tier", "low")
 	check(BodyModel.texture_variant(player) == player, "a player-race body keeps its 1024 px under Model textures Low (FEAT.102)")

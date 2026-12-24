@@ -10,11 +10,11 @@ var failed: bool = false
 func _initialize() -> void: call_deferred("run")
 
 static func neutral(map: MapCatalogue) -> Dictionary:
-	var ids: Array = map.rooms.keys()
+	var ids: Array = map.room_table.ids()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(a) < int(b))
 	var rooms: Array = []
 	for id: Variant in ids:
-		var room: Dictionary = map.rooms[id]
+		var room: Dictionary = map.room_table.record(str(id))
 		var exits: Array = []
 		for direction: Variant in room["exits"]:
 			var entry: Dictionary = room["exits"][direction]

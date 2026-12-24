@@ -102,7 +102,7 @@ func check_mound(icon: PortalIcon, size: float, low: float) -> void:
 	check(slope < 0.35, "and it goes into the ground at a gentle slope, %.3f, not at a rim" % slope)
 	check(icon.extent.position.x >= -size * 0.5 and icon.extent.end.x <= size * 0.5 and icon.extent.position.z >= -size * 0.5
 		and icon.extent.end.z <= size * 0.5, "All of it stands within its footprint: %s" % icon.extent)
-	check(mound.material_override is ShaderMaterial and (mound.material_override as ShaderMaterial).shader == MapTerrain.GROUND_SHADER,
+	check(mound.material_override is ShaderMaterial and (mound.material_override as ShaderMaterial).shader == RoomAttach.LAND_FLOOR,
 		"Its turf is the ground's own")
 	var arrays: Array = mound.mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -158,7 +158,7 @@ func real_map() -> void:
 				two_way = id
 			continue
 		var outside: String = str(layout.front_way(id).get("room", ""))
-		one_way.append("%s at %s \"%s\" (%s)" % [id, outside, map.rooms[outside].get("name", ""), SpaceSchema.front_stair(record)])
+		one_way.append("%s at %s \"%s\" (%s)" % [id, outside, map.room_table.name_of(outside), SpaceSchema.front_stair(record)])
 	print("Spaces entered by a way their anchor has not: %d\n  %s" % [one_way.size(), "\n  ".join(PackedStringArray(one_way))])
 	var escape: Dictionary = layout.space(space_holding(layout, "mume:14629994"))
 	var escape_from: String = str(layout.front_way(space_holding(layout, "mume:14629994")).get("room", ""))
@@ -404,7 +404,7 @@ func homes_outside(map: MapCatalogue) -> void:
 		var room: String = case[1]
 		var anchor: String = case[2]
 		var record: Dictionary = layout.space(id)
-		if not map.rooms.has(room) or record.is_empty():
+		if not map.room_table.has(room) or record.is_empty():
 			check(false, "%s (%s) and its space %s are on the map" % [case[3], room, id])
 			continue
 		var members: Array[String] = SpaceRead.members_of(layout, id)

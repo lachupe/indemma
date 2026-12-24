@@ -1076,20 +1076,9 @@ def report_text(framed, table=None):
     return "\n".join(lines) + "\n"
 
 
-def inside_only(parts, drawn):
-    """The header's `inside_only`: {edge key: the building model's rooms} of every kit wall laid under a building model (side_small.under_model(),
-    side_pieces.run()'s `inside`) that carries pieces; the client shows them only while the body stands in one of those rooms, as the model is taken
-    off (MapRoof.take_off()): from outside the model is all one sees (the user, 2026-11-11 and 2026-11-17, MAPEDIT.971-975). A doorway in such a wall
-    keeps its entrance row as any kit doorway (the room hangs the bake's leaf in it, shown and hidden with the wall: InsideOnly.tag_leaves());
-    typed "model" it hung no leaf at all, and every door of a building FEAT.271 gave a model stood leafless inside (FIX.632, 48 doors).
-    Each list is its whole building's rooms as each part gave it (side_small.whole_buildings() on the whole table's buildings, building_of():
-    a storey's room up its stair too), never the side's own room alone (FIX.653); nothing is joined here (FIX.768: a second join across the
-    parts made one building of two houses beside each other)."""
-    every = defaultdict(set)
-    for _, _, r in parts:
-        for k, v in (r.get("inside") or {}).items():
-            every[k].update(v)
-    return {k: sorted(every[k]) for k in sorted(every) if k in drawn}
+def inside_only(parts):
+    shown = side_small.shown_in(r for _, _, r in parts)
+    return {k: sorted(shown[k]) for k in sorted(shown)}
 
 
 WAYS_FILE = "side_ways.json.gz"
@@ -1280,7 +1269,7 @@ def encode(result, framed=(), memo=None):
         ps += p
     c = {name: np.concatenate(v) if v else np.zeros(0) for name, v in cols.items()}
     n = len(ps)
-    mesh = sk.mesh_index(ps, sp.MESHES) if n else np.zeros(0, np.uint8)
+    mesh = sk.mesh_index(ps, sp.MESHES) if n else np.zeros(0, np.uint16)
     drawn = set(keys)
     interface = list(dict.fromkeys(k for _, _, r in parts for k in r.get("interface") or () if k not in drawn))
     reserved = drawn.union(interface)
@@ -1288,7 +1277,7 @@ def encode(result, framed=(), memo=None):
     reserved.update(land)
     held = dict(item for _, _, r in parts for item in (r.get("held") or {}).items())
     held = {k: v for k, v in sorted(held.items()) if k not in reserved}
-    inside = inside_only(parts, drawn)
+    inside = inside_only(parts)
     if n:
         tx, ty = np.floor(c["x"] / sp.TILE).astype(np.int64), np.floor(c["y"] / sp.TILE).astype(np.int64)
         order = np.lexsort((c["edge"], tx, ty, c["storey"], c["frame"]))
@@ -1337,8 +1326,8 @@ def encode(result, framed=(), memo=None):
                        "over_wall": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("over_wall") or {}).items())),
                        "open_world_kits": "model_inside",
                        "count": n,
-                       "record": "mesh u8, role u8 (the index in roles, | 0x80 where the piece closes its side), x u16, y u16 (of TILE units from the tile's south-west), z i16/100 (off the storey's level in a frame), "
-                                 "yaw u16/65535 turns, w u16 (footprint diameter *100), h u16 (*100), rgb u8x3, edge u32 (index into edges), variant u8 (index into the mesh family's models, data/props/side_families.json); little endian, 22 bytes; "
+                       "record": "variant u8 (index into the mesh family's models, data/props/side_families.json), role u8 (the index in roles, | 0x80 where the piece closes its side), x u16, y u16 (of TILE units from the tile's south-west), z i16/100 (off the storey's level in a frame), "
+                                 "yaw u16/65535 turns, w u16 (footprint diameter *100), h u16 (*100), rgb u8x3, edge u32 (index into edges), mesh u16 (index into meshes); little endian, 23 bytes; "
                                  "a tile row [tx, ty, first, count, frame (index into frames, 0 the world), storey]; "
                                  "after the records, when any kit piece is drawn: 'KTB1', u32 tile count, u32 cumulative block end per tile, and per tile its "
                                  "batches (u32 n, n u32 record indices within the tile, n x 12 f32 MultiMesh 3D rows): the only poses the game draws kit pieces with"}, separators=(",", ":")).encode("utf-8")

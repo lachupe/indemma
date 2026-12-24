@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:lynx-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Lynx_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "lynx",
+    "wild cat",
+    "cat"
+   ],
+   "picture": "tripo/lynx-p1b/model-rendered.webp",
+   "shows": "lynx: tufted ears, spotted tawny-grey coat, short tail",
+   "source": "tripo/lynx-p1b",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

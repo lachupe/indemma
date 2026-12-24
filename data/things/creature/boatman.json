@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:boatman",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Old_Boatman_Russet_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "boatman",
+    "old smuggler",
+    "man",
+    "sailor"
+   ],
+   "picture": "inventory-1223/old-boatman-russet-tripo",
+   "shows": "stout old bald man in green shirt and brown vest with coil of rope, recoloured (russet)",
+   "source": "tripo-studio/tc1222g/finished/G06-old-boatman.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

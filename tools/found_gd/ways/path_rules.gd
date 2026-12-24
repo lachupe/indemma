@@ -27,9 +27,9 @@ static func find_all(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOve
 	GroundChoice.of(layout)
 	var ctx: Context = context(layout, catalogue, overlay, surface)
 	var found: Dictionary[String, PathRecord] = {}
-	var rooms: Dictionary[String, Dictionary] = catalogue.rooms
-	for id: String in rooms:
-		var exits: Dictionary = rooms[id]["exits"]
+	var rooms: RoomTable = catalogue.room_table
+	for id: String in rooms.ids():
+		var exits: Dictionary = rooms.exits(id)
 		if exits.is_empty() or layout.frame_of(id) != MapLayout.WORLD:
 			continue
 		var here: Vector3i = layout.cell_of(id)
@@ -42,8 +42,7 @@ static func find_all(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOve
 			var flags: Array = (entry as Dictionary).get("flags", [])
 			if not "EXIT" in flags or "RANDOM" in flags or "SPECIAL" in flags:
 				continue
-			for target: Variant in (entry as Dictionary).get("outgoing", []):
-				var to: String = str(target)
+			for to: String in rooms.outgoing(id, direction):
 				if to == id or not rooms.has(to):
 					continue
 				if unit:
@@ -73,8 +72,7 @@ static func find_all(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOve
 			if not "EXIT" in flags or "RANDOM" in flags or "SPECIAL" in flags:
 				continue
 			var key: String = id + "|" + direction
-			for target: Variant in (entry as Dictionary).get("outgoing", []):
-				var to: String = str(target)
+			for to: String in rooms.outgoing(id, direction):
 				if found.has(key) or to == id or not rooms.has(to):
 					continue
 				var made: Variant = sideways_climb(ctx, id, direction, to)
@@ -108,19 +106,19 @@ static func context(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOver
 	return ctx
 
 static func way_back(catalogue: MapCatalogue, from: String, direction: String, to: String) -> bool:
-	var entry: Dictionary = (catalogue.rooms[from]["exits"] as Dictionary).get(direction, {})
+	var entry: Dictionary = catalogue.room_table.exit_of(from, direction)
 	var flags: Array = entry.get("flags", [])
 	if not "EXIT" in flags or "FALL" in flags or "RANDOM" in flags or "SPECIAL" in flags:
 		return false
-	return to in entry.get("outgoing", [])
+	return to in catalogue.room_table.outgoing(from, direction)
 
 static func meet(ctx: Context, a: String, b: String) -> bool:
-	var exits: Dictionary = ctx.catalogue.rooms[a]["exits"]
+	var exits: Dictionary = ctx.catalogue.room_table.exits(a)
 	for side: int in range(4):
 		var name: String = Grid.SIDES[side]
 		var entry: Dictionary = TypedRead.dict(exits, name)
 		var flags: Array = entry.get("flags", [])
-		if "EXIT" in flags and not "RANDOM" in flags and not "FALL" in flags and b in ExitRule.of_room(ctx.catalogue.rooms, a, name) \
+		if "EXIT" in flags and not "RANDOM" in flags and not "FALL" in flags and b in ctx.catalogue.room_table.leads(a, name) \
 				and RectIndex.adjacent(ctx.layout, a, b, side):
 			return true
 	return false
@@ -341,7 +339,7 @@ static func said_straight(ctx: Context, a: String, direction: String, b: String)
 		return true
 	var back: Dictionary = ctx.overlay.resolve(ctx.catalogue, b).get("path_course", {})
 	for side: Variant in back:
-		if str(back[side]) == "straight" and a in ExitRule.of_room(ctx.catalogue.rooms, b, str(side)):
+		if str(back[side]) == "straight" and a in ctx.catalogue.room_table.leads(b, str(side)):
 			return true
 	return false
 
@@ -432,13 +430,13 @@ static func banded(ctx: Context, id: String, side: int, own: Dictionary[String, 
 		var other: String = str(room)
 		if stated(ctx, other, back) or door_in(ctx, other, back, own):
 			return true
-		var entry: Dictionary = (ctx.catalogue.rooms[other]["exits"] as Dictionary).get(back, {})
+		var entry: Dictionary = ctx.catalogue.room_table.exit_of(other, back)
 		if Vocab.has_terrain("town", layout.terrain_of(other)) and not "EXIT" in (entry.get("flags", []) as Array):
 			return true
 	return false
 
 static func door_in(ctx: Context, id: String, side: String, own: Dictionary[String, bool]) -> bool:
-	var entry: Dictionary = (ctx.catalogue.rooms[id]["exits"] as Dictionary).get(side, {})
+	var entry: Dictionary = ctx.catalogue.room_table.exit_of(id, side)
 	return "DOOR" in (entry.get("flags", []) as Array) and not own.has(id + "|" + side)
 
 static func stated(ctx: Context, id: String, side: String) -> bool:

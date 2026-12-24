@@ -30,6 +30,11 @@ extends "res://tests/test_support.gd"
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 
+const CURTAIN_MODULES: Dictionary[String, Vector3] = {
+	"grey-castle": Vector3(5.4, 6.0, 3.1),
+	"numenorean-ashlar": Vector3(4.24, 4.5, 1.28),
+}
+
 var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")
@@ -148,7 +153,7 @@ func check_registry() -> void:
 		check(DirAccess.dir_exists_absolute("res://assets/wallkits/" + str(entry.get("dir", ""))), "%s has its folder" % kit)
 		check(str(entry.get("leaf", "")) in ["base", "stone", "none"], "%s says what leaf hangs in its doorway" % kit)
 		# A set always has a way to show a door open: a leaf that swings, or the doorway standing open beside the shut one.
-		check(kit in GemSchema.CURTAIN_KITS or WallKits.hangs_leaf(kit) or WallKits.has_piece(kit, "gate_open"), "%s shows an open door: a leaf, or its doorway standing open" % kit)
+		check(WallKits.hangs_leaf(kit) or WallKits.has_piece(kit, "gate_open"), "%s shows an open door: a leaf, or its doorway standing open" % kit)
 		var own: int = 0
 		for piece: String in entry["files"]:
 			check(CaveKit.PIECES.has(piece), "%s names a piece the room code asks for: %s" % [kit, piece])
@@ -225,38 +230,31 @@ func check_schema() -> void:
 	check(towns.get("the Grey Havens", "") == "elven" and towns.get("the Lhun Valley", "") != "elven" and towns.get("the Tower Hills", "") != "elven",
 		"and of the Grey Havens' region only the Havens' own area is elven, not the Lhun Valley or the Tower Hills: %s" % [towns])
 
-## A map of made-up rooms: a dwarven delving (region), an elven town (region) and a town of Men.
 func build_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
-	# The delving: a hall, a defiled hall beside it, a cave (natural by its walls), a hall of rough stone.
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "3", Vector3i(3, 0, 0), "CAVERN", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "4", Vector3i(5, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "5", Vector3i(7, 0, 0), "INDOORS", {}, {"area": "Delving"})
-	# The elven town: a street, a house beside it, a second street beside the first with a door between, a Man's house,
-	# a timber hut, and a street with a lamp.
 	LayoutOrder.add_room(map, "10", Vector3i(0, 4, 0), "CITY", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "11", Vector3i(1, 4, 0), "INDOORS", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "12", Vector3i(-1, 4, 0), "CITY", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "13", Vector3i(3, 4, 0), "INDOORS", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "14", Vector3i(5, 4, 0), "INDOORS", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "15", Vector3i(7, 4, 0), "CITY", {}, {"area": "Havens"})
-	# A town of Men: a street and a house with a door between, and a street with a lamp.
 	LayoutOrder.add_room(map, "20", Vector3i(0, 8, 0), "CITY", {}, {"area": "Bree"})
 	LayoutOrder.add_room(map, "21", Vector3i(1, 8, 0), "INDOORS", {}, {"area": "Bree"})
 	LayoutOrder.add_room(map, "22", Vector3i(3, 8, 0), "CITY", {}, {"area": "Bree"})
-	# A region of mixed country: one area is an elven town, the next is not.
 	LayoutOrder.add_room(map, "40", Vector3i(0, 12, 0), "CITY", {}, {"area": "Town by the Sea"})
 	LayoutOrder.add_room(map, "41", Vector3i(3, 12, 0), "CITY", {}, {"area": "Valley"})
-	# MAPEDIT.15: a street and a house with an open way between them (no door), in the elven town and in Bree.
 	LayoutOrder.add_room(map, "16", Vector3i(0, 6, 0), "CITY", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "17", Vector3i(1, 6, 0), "INDOORS", {}, {"area": "Havens"})
 	LayoutOrder.add_room(map, "23", Vector3i(0, 10, 0), "CITY", {}, {"area": "Bree"})
 	LayoutOrder.add_room(map, "24", Vector3i(1, 10, 0), "INDOORS", {}, {"area": "Bree"})
 	for pair: Array in [["16", "17"], ["23", "24"]]:
-		map.rooms[pair[0]]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [pair[1]]}
-		map.rooms[pair[1]]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [pair[0]]}
+		map.room_table.set_exit(pair[0], "east", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [pair[1]]})
+		map.room_table.set_exit(pair[1], "west", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [pair[0]]})
 	door(map, "10", "west", "12")
 	door(map, "12", "east", "10")
 	door(map, "1", "east", "2")
@@ -266,7 +264,7 @@ func build_map() -> MapCatalogue:
 	return map
 
 func door(map: MapCatalogue, id: String, direction: String, target: String) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [target]})
 
 func build_overlay() -> MapOverlay:
 	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
@@ -542,6 +540,12 @@ func check_lookup() -> void:
 	var linings: Array = WallKits.kits().keys().map(func(kit: String) -> String: return str(WallKits.row(kit).get("inside", "")))
 	for kit: String in WallKits.kits():
 		if kit in GemSchema.CURTAIN_KITS:
+			check(CURTAIN_MODULES.has(kit), "%s, a city wall's kit, has its module written here" % kit)
+			var module: Vector3 = CURTAIN_MODULES.get(kit, Vector3.ZERO)
+			for piece: String in ["wall", "wall_half", "wall_detail"]:
+				var stands: AABB = CaveKit.mesh(piece, WallKits.base(kit), kit).get_aabb()
+				check(absf(stands.size.x - module.x) < 0.05 and absf(stands.size.y - module.y) < 0.05 and absf(stands.size.z - module.z) < 0.05 and absf(stands.position.y) < 0.02 and absf(stands.get_center().x) < 0.02 and absf(stands.get_center().z) < 0.02,
+					"%s's %s is a free-standing city wall's module: %s" % [kit, piece, stands])
 			continue
 		var deep: float = 0.1 if kit in linings else 0.4
 		# Each kit in the family it stands in for (the orcs' hacked tunnel: natural rock); the module is the same.

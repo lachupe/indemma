@@ -242,7 +242,7 @@ func run() -> void:
 			var found: Dictionary[String, bool] = {}
 			var housed: int = 0
 			var sizes: Dictionary[int, int] = {}
-			for id: String in world.rooms:
+			for id: String in world.room_table.ids():
 				var key: String = world_index.key_of(id)
 				if key.is_empty(): continue
 				housed += 1
@@ -260,7 +260,7 @@ func run() -> void:
 				largest = maxi(largest, size)
 			check(largest > RuleSettings.new().house_max_rooms,"A keep of more than %d rooms has its lid: the largest has %d" % [RuleSettings.new().house_max_rooms, largest])
 			var cellars: int = 0
-			for id: String in world.rooms:
+			for id: String in world.room_table.ids():
 				if world_index.key_of(id).is_empty() or UNTESTED_ROOMS.has(id): continue
 				var stated: Variant = visuals.data["rooms"].get(id)
 				var cellar: bool = stated is Dictionary and str((stated as Dictionary).get("sky", "")) == SkyRule.UNDERGROUND \
@@ -272,7 +272,7 @@ func run() -> void:
 				check(SkyRule.on(world, visuals).sky(id) != SkyRule.UNDERGROUND,
 					"Room %s is under rock and in a building, and no layer states it a cellar" % id)
 			check(cellars >= 2, "The stated cellars are rooms of their buildings: %d" % cellars)
-			for id: String in world.rooms:
+			for id: String in world.room_table.ids():
 				var key: String = world_index.key_of(id)
 				if not key.is_empty():
 					var rooms: Array[String] = []
@@ -283,9 +283,9 @@ func run() -> void:
 			for key: String in found:
 				var street: bool = false
 				for id: String in world_index.building(key)["rooms"]:
-					for direction: String in world.rooms[id]["exits"]:
-						for other: String in ExitRule.of_room(world.rooms, id, direction):
-							if world.rooms.has(other) and SkyRule.on(world, visuals).look_sky(other) == SkyRule.OPEN:
+					for direction: String in world.room_table.exits(id):
+						for other: String in world.room_table.leads(id, direction):
+							if world.room_table.has(other) and SkyRule.on(world, visuals).look_sky(other) == SkyRule.OPEN:
 								street = true
 				if not street and world_index.under_rock(world_index.building(key)["rooms"]): sealed_in.append(key)
 			check(sealed_in.is_empty(), "sky: buildings with a lid that lie in rock: %s" % [sealed_in])
@@ -368,7 +368,7 @@ func lid_fit_checks(map_path: String) -> void:
 	var layout: MapLayout = laid.catalogue.layout
 	var index := MapBuildings.new()
 	index.configure(laid.catalogue, laid.overlay)
-	if laid.catalogue.rooms.has("102796"):
+	if laid.catalogue.room_table.has("102796"):
 		angmar_checks(laid.catalogue, laid.overlay, index)
 	var seen: Dictionary = {}
 	var lids: int = 0
@@ -378,7 +378,7 @@ func lid_fit_checks(map_path: String) -> void:
 	var high: Array[String] = []
 	var apart: int = 0
 	var stretched: Array[String] = []
-	for id: String in laid.catalogue.rooms:
+	for id: String in laid.catalogue.room_table.ids():
 		var key: String = index.key_of(id)
 		if key.is_empty() or seen.has(key) or layout.realised(key):
 			continue
@@ -413,7 +413,7 @@ func lid_fit_checks(map_path: String) -> void:
 				drawn = rect if i == 0 else drawn.merge(rect)
 				rects.append(rect)
 			if BuildingIndex.footprint_groups(rects).size() != 1:
-				stretched.append("%s %s" % [key, laid.catalogue.rooms[key].get("name", "")])
+				stretched.append("%s %s" % [key, laid.catalogue.room_table.name_of(key)])
 				continue
 			var corners: Array[Vector3] = []
 			for corner: Vector2 in [cells.position, cells.end]:
@@ -431,15 +431,15 @@ func lid_fit_checks(map_path: String) -> void:
 			if tall < 0.999:
 				lowered += 1
 				if absf(placed.basis.get_scale().y - tall) > 0.01:
-					high.append("%s %s: rooms drawn at %.2f, lid at %.2f" % [key, laid.catalogue.rooms[key].get("name", ""),
+					high.append("%s %s: rooms drawn at %.2f, lid at %.2f" % [key, laid.catalogue.room_table.name_of(key),
 						tall, placed.basis.get_scale().y])
 			var worst: float = 0.0
 			for k: int in 2:
 				worst = maxf(worst, maxf(absf(corners[k].x - want[k].x), absf(corners[k].z - want[k].z)))
 			if worst > 0.05:
-				off.append("%s %s (%s) %.2f" % [key, laid.catalogue.rooms[key].get("name", ""), str(frame), worst])
+				off.append("%s %s (%s) %.2f" % [key, laid.catalogue.room_table.name_of(key), str(frame), worst])
 	var terraces: int = 0
-	for id: String in laid.catalogue.rooms:
+	for id: String in laid.catalogue.room_table.ids():
 		if laid.catalogue.drawn(id) and RoomPlinths.terrace_gap(laid.catalogue, id) > 0.0:
 			terraces += 1
 	var under: Array[String] = []
@@ -490,7 +490,7 @@ func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: Map
 	check(laid.error.is_empty(), "The map is laid out for the survey: " + laid.error)
 	var spaced: Dictionary[String, bool] = {}
 	if laid.error.is_empty():
-		for id: String in laid.catalogue.rooms:
+		for id: String in laid.catalogue.room_table.ids():
 			if laid.catalogue.layout.frame_of(id) != MapLayout.WORLD:
 				spaced[id] = true
 	var all_keys: int = keys.size()
@@ -508,7 +508,7 @@ func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: Map
 		var treed: bool = false
 		for id: String in world_index.building(str(key))["rooms"]:
 			for side: int in range(4):
-				for other: String in world.cells.get(world.coordinate(id) + Grid.OFFSETS[side], []):
+				for other: String in world.room_table.rooms_at(world.room_table.coordinate(id) + Grid.OFFSETS[side]):
 					if RoomFacts.stands_aloft(world, visuals, other):
 						treed = true
 		if treed:
@@ -522,7 +522,7 @@ func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: Map
 	var worst_where: String = ""
 	for picked_key: Variant in picked:
 		var cluster: Dictionary = world_index.building(str(picked_key))
-		var anchor: Vector3i = world.coordinate(str(cluster["anchor"]))
+		var anchor: Vector3i = world.room_table.coordinate(str(cluster["anchor"]))
 		var holder := Node3D.new()
 		root.add_child(holder)
 		var views: Dictionary = {}
@@ -532,14 +532,14 @@ func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: Map
 		var beside: Array = []
 		for id: String in cluster["rooms"]:
 			for side: int in range(4):
-				for other: String in world.cells.get(world.coordinate(id) + Grid.OFFSETS[side], []):
+				for other: String in world.room_table.rooms_at(world.room_table.coordinate(id) + Grid.OFFSETS[side]):
 					if not members.has(other) and not views.has(other) and not spaced.has(other):
 						beside.append([other, (side + 2) % 4])
 						views[other] = null
 		for id: String in members.keys() + beside.map(func(entry: Array) -> String: return entry[0]):
 			var view := MapRoomView.new()
 			holder.add_child(view)
-			view.position = MapRoof.offset(world.coordinate(id) - anchor)
+			view.position = MapRoof.offset(world.room_table.coordinate(id) - anchor)
 			view.build_map_room(world, visuals, id, drawn)
 			if members.has(id):
 				MapProps.build(view, world, visuals)
@@ -555,7 +555,7 @@ func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: Map
 		for i: int in range(roof.cells.size()):
 			var cell: Vector3i = roof.cells[i]
 			if bool(cluster["capped"][i]):
-				check(not (world.cells.get(cell + Vector3i(0, 0, 1), []) as Array).is_empty(), "Only a covered cell goes without a lid")
+				check(not world.room_table.rooms_at(cell + Vector3i(0, 0, 1)).is_empty(), "Only a covered cell goes without a lid")
 				continue
 			var footprint: Rect2 = MapRoof.cell_footprint(cluster["eaves"][i])
 			var centre: Vector3 = MapRoof.offset(cell - anchor)
@@ -672,7 +672,7 @@ func hill_checks(roof: MapRoof, hole: Dictionary, world: MapCatalogue) -> void:
 		var middle: Vector3 = MapRoof.offset((front[0] as Vector3i) - anchor)
 		var out: Vector3 = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK][int(front[1])]
 		check((door.mesh.get_aabb().get_center() - middle).dot(out) > Grid.SIZE * 0.5,
-			"and its door is out on the side it is entered by, towards %s" % world.rooms[str(front[2])]["name"])
+			"and its door is out on the side it is entered by, towards %s" % world.room_table.name_of(str(front[2])))
 		roof.take_off(true)
 		var kept: PackedStringArray = []
 		for piece: MeshInstance3D in roof.pieces:
@@ -722,7 +722,7 @@ func check_storey_slots(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var slots: int = 0
 	var open: Array[String] = []
 	var sunk: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if not catalogue.drawn(id) or not RoomPlinths.walled_storey(catalogue, id):
 			continue
 		var frame: StringName = layout.frame_of(id)

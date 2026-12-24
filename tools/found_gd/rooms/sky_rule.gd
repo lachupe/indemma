@@ -399,7 +399,7 @@ class OnLayout extends SkyRule:
 		return _sun[id]
 
 	func open_by_hand(room: Variant) -> bool:
-		if catalogue == null or not catalogue.rooms.has(str(room)):
+		if catalogue == null or not catalogue.room_table.has(str(room)):
 			return false
 		return open_rooms().has(catalogue.stable_key(str(room)))
 
@@ -413,7 +413,7 @@ class OnLayout extends SkyRule:
 		return true
 
 	func deathtrap(room: Variant) -> bool:
-		return "DEATHTRAP" in (catalogue.rooms[str(room)]["fields"] as Dictionary).get("loadflag", [])
+		return "DEATHTRAP" in catalogue.room_table.values(str(room), "loadflag")
 
 	func words(room: Variant) -> String:
 		var id: String = str(room)
@@ -425,13 +425,13 @@ class OnLayout extends SkyRule:
 	func ways(room: Variant) -> Array:
 		var found: Array = []
 		for direction: String in WAYS:
-			found.append_array(ExitRule.of_room(catalogue.rooms, str(room), direction))
+			found.append_array(catalogue.room_table.leads(str(room), direction))
 		return found
 
 	func every_way(room: Variant) -> Array:
 		var id: String = str(room)
-		var exits: Dictionary = catalogue.exits_of(id) if known_exits else catalogue.rooms[id]["exits"]
+		var exits: Dictionary = catalogue.exits_of(id) if known_exits else catalogue.room_table.exits(id)
 		var found: Array = []
 		for direction: String in exits:
-			found.append_array(ExitRule.of_room(catalogue.rooms, id, direction))
+			found.append_array(catalogue.room_table.leads(id, direction))
 		return found

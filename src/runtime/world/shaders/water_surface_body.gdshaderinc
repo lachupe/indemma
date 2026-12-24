@@ -1,6 +1,7 @@
 render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 
 #include "res://src/shared/world/shaders/water.gdshaderinc"
+#include "res://src/runtime/world/shaders/water_waves.gdshaderinc"
 #include "res://src/runtime/world/shaders/sea_noise.gdshaderinc"
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #ifdef WATER_SSR
@@ -29,14 +30,15 @@ void vertex() {
 
 void fragment() {
 	vec2 p = map_origin + local_point * room_scale;
+	float waves_level = wave_tile_level(p);
 	vec2 flow_direction = water_flow_at(local_point, flow_north, flow_south);
 	vec3 swell = vec3(0.5, 0.0, 0.0);
 	if (open_sea != 1.0 || !FRONT_FACING) {
-		swell = flowing(p, flow_direction, 0.5, 2.8, TIME);
+		swell = carried_waves(p, flow_direction, 0.5, 2.8, TIME, waves_level);
 	}
 	vec2 slope = vec2(0.0);
 	if (open_sea != 1.0) {
-		vec3 chop = flowing(p + vec2(5.3, 1.9), flow_direction * 1.2, 1.6, 1.6, TIME + 0.4);
+		vec3 chop = carried_waves(p + vec2(5.3, 1.9), flow_direction * 1.2, 1.6, 1.6, TIME + 0.4, waves_level);
 		slope = (swell.yz * 0.16 + chop.yz * 0.07) * (1.0 - open_sea);
 	}
 	vec3 lifted = normalize(vec3(-slope.x, 1.0, -slope.y));
