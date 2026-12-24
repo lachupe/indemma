@@ -203,6 +203,11 @@ def shifted_end(laid, rid, end, aside):
     return moved
 
 
+def within(laid, rid, point):
+    west, east, near, far = bounds(laid, rid, 0.0)
+    return west <= point[0] <= east and near <= point[2] <= far
+
+
 def over_the_water(laid, lo, hi, a, b):
     if not (laid.reach_of(lo) > 0 and laid.reach_of(hi) > 0 and laid.reach_of(lo) != laid.reach_of(hi)):
         return a, b
@@ -223,6 +228,11 @@ def over_the_water(laid, lo, hi, a, b):
     last = count
     while last > first + 1 and ground[last - 1] >= top - FLAT:
         last -= 1
+    below, above = (lo, hi) if stands[0] < stands[1] else (hi, lo)
+    while first > 0 and not within(laid, below, points[first]):
+        first -= 1
+    while last < count and not within(laid, above, points[last]):
+        last += 1
     low = v.with_y(points[first], max(ground[first], bottom))
     high = v.with_y(points[last], max(ground[last], top))
     return (low, high) if stands[0] < stands[1] else (high, low)

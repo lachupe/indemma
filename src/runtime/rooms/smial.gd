@@ -621,6 +621,15 @@ static func turf_material(colour: Color) -> ShaderMaterial:
 	return MaterialLibrary.shaded_with(HouseKitCrown.RELIEF_SHADER, {"albedo_height": albedo, "normal_rough": normals,
 		"layer": float(CoverCodecs.LAYER_GRASS_SHORT), "metres": TURF_METRES, "tint": tint})
 
+static func warm_drawn() -> Array[Dictionary]:
+	var beds := {"front": Vector3.ZERO, "back": Vector3.ZERO, "ends": [0.0, 0.0]}
+	var reach := {"front": Vector3.ONE * EAVES_OUT, "back": Vector3.ONE * WALL_OUT, "ends": [WALL_OUT, WALL_OUT]}
+	var hill := ridge(0, [INF, INF], beds, reach, 0.0, "warm")
+	var turf := MeshInstance3D.new()
+	turf.mesh = hill[0]
+	turf.material_override = turf_material(TURF)
+	return [{"piece": turf}]
+
 static func banked(end: float, reach: float) -> bool:
 	return not is_finite(end) and reach > WALL_OUT
 

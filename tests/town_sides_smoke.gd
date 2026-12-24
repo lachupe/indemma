@@ -249,8 +249,8 @@ func town_edge_checks() -> void:
 			west.transparent_walls = true
 			west.update_wall_visibility(eye, west.global_position + Vector3(step * 3.0, 0.0, 0.0))
 		eye.queue_free()
-	check(towers == 2 and (west == null or west.unrecorded_pieces.is_empty()),
-		"The West Gate's two towers and every faded piece carry their opaque material (towers %d, without: %s)" % [towers, west.unrecorded_pieces if west != null else []])
+	check(towers == 0 and west != null and west.unrecorded_pieces.is_empty(),
+		"The West Gate stands in its ring's own cut with no towers of its own (%d), and every faded piece carries its opaque material (without: %s)" % [towers, west.unrecorded_pieces if west != null else []])
 	await show("120219")
 	var east: MapRoomView = app.window.view_of("120219")
 	var kit: String = east.side_kits[EAST] if east != null and EAST < east.side_kits.size() else ""
