@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["bd7daf15984b6efde911a4b98b24f72e"]
+verification: {"visual": "From 146 looking south no stone arch stands before the city and the miniature faces 146"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Tests not named, not decided"
+deep_check: "Pictures from 146 south and 1122 west"
 ---
 
 # FIX.1536 — Forlond north gate: the archway and the small city icon behind it are broken (146)
