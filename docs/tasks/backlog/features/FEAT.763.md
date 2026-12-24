@@ -12,11 +12,12 @@ verification: {"scenario": "two hillside rooms share one height along their line
 topic_plan: "self"
 fast_check: "tests/test_hillside.py"
 deep_check: "tests/town_hillside_smoke.gd; pictures after the bake"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 stage: "in-progress"
 branch: "feat/town-hillside-1224"
 worktree: "mume3d-hillside"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-hillside", "branch": "feat/town-hillside-1224", "started": "2026-12-24T15:20:07Z"}
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+review: {"reviewer": "claude-reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "4da3b460338f", "verdict": "land", "check": ["test_hillside.py"], "remaining": "ticket-3 bank test; pictures after bake; smoke not run here", "source": "<storage>/topics/feat-633/review-43/claude-1221/review-rivendell-hillside-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FEAT.763 — Ground inside a town can slope as a hillside: Rivendell's vineyard lane rises above the great house
@@ -83,3 +84,15 @@ On the same statement: upper ledge -0.5 to -0.7, lower ledge -3.4, river -3.85, 
 ## Handed over 2026-12-24
 
 Tip ed7efc3c4f, rented run 17 of 17. Left: merge the plan e2fc88c707, the bake rule's number, solid sides for the ledge stairs, the seat of the oak place, pictures, FIX.1672. The order, commands and traps stand at the top of storage/topics/feat-633/review-43/claude-1221/hillside-1224.md.
+
+## Independent review 2026-12-24 · 4da3b460338f · claude-reviewer
+
+- reviewer: claude-reviewer
+- model: claude-sonnet-5-5
+- day: 2026-12-24
+- sha: 4da3b460338f
+- verdict: land
+- check: test_hillside.py
+- remaining: ticket-3 bank test; pictures after bake; smoke not run here
+- source: <storage>/topics/feat-633/review-43/claude-1221/review-rivendell-hillside-1224.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
