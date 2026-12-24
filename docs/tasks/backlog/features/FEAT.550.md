@@ -7,11 +7,12 @@ area: "feature"
 renamed_from: []
 owner: "mume-d5"
 landed: "80d5387e1789 2026-12-24"
-implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
 stage: "handed-over"
 branch: "feat/special-attack-sounds-1224"
 worktree: "mume3d-sound"
 assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/special-attack-sounds-1224", "started": "2026-12-24T10:51:04Z"}
+implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
+review: {"reviewer": "claude-reviewer", "day": "2026-12-24", "sha": "5a766bb330", "verdict": "land", "check": ["fight_sounds_smoke"], "source": "storage/sounds-1222/special/review-final.md (independent, fresh context; LAND on the second look)", "topic": {}, "recorded_by": "fdac586b-80ce-54e8-b504-721b8751231e"}
 ---
 
 # FEAT.550 — Action sounds: footsteps by ground, water and riding, items and shop, doors, character moments and UI, each group with its own switch
@@ -274,4 +275,14 @@ Fourth: 'place.stable: keep' / 'pt.wolves: keep, 2' (read as: only take 2 stays;
 - check: thing_sounds_smoke, fight_sounds_smoke, test_sound_catalogue.py
 - remaining: own locking of a door, mount and dismount, climbing, deep-water splash, affect tones; deathtrap scream unproven live
 - source: <storage>/sounds-1222/review-recordings.md, review-model.md
+- recorded_by: fdac586b-80ce-54e8-b504-721b8751231e
+
+## Independent review 2026-12-24 · 5a766bb330 · claude-reviewer
+
+- reviewer: claude-reviewer
+- day: 2026-12-24
+- sha: 5a766bb330
+- verdict: land
+- check: fight_sounds_smoke
+- source: storage/sounds-1222/special/review-final.md (independent, fresh context; LAND on the second look)
 - recorded_by: fdac586b-80ce-54e8-b504-721b8751231e
