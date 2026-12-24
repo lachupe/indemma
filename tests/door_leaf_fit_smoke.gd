@@ -2,7 +2,6 @@
 extends "res://tests/test_support.gd"
 
 const WayFixture = preload("res://tests/way_fixture.gd")
-const MOUTH_BAKE: String = "user://door_leaf_fit_mouth"
 
 var failed: bool = false
 
@@ -152,13 +151,14 @@ func made_up_way(to: String, dir: String, back: String, at: Array) -> Dictionary
 			"opening": {"depth": 1.85, "height": 3.65, "width": 2.0}}}
 
 func made_up_mouth_map() -> MapCatalogue:
-	DirAccess.make_dir_recursive_absolute(MOUTH_BAKE)
-	var seats := FileAccess.open_compressed(WorldPack.twin_of(MOUTH_BAKE.path_join(BakeFolder.MOUTH_SEATS)), FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
+	var mouth_bake: String = test_path("door_leaf_fit_mouth")
+	DirAccess.make_dir_recursive_absolute(mouth_bake)
+	var seats := FileAccess.open_compressed(WorldPack.twin_of(mouth_bake.path_join(BakeFolder.MOUTH_SEATS)), FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
 	seats.store_var({"drawn": {"90:east": {"drawn": "pocket"}}, "seats": {"90:east": [2.9, 0.0]},
 		"frames": {"90:east": {"model": "p1_natural_rock_arch", "scale": [1.091, 0.88, 1.091]}}})
 	seats.close()
 	var map := MapCatalogue.new()
-	map.bake_folder = MOUTH_BAKE
+	map.bake_folder = mouth_bake
 	for id: String in ["90", "91", "92"]:
 		map.room_table.add({"room_id": id, "name": "Made-up room %s" % id, "map_position_enu": [int(id), 0, 0]})
 	var records := WayRecords.new()

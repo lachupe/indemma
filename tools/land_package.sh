@@ -263,7 +263,7 @@ fail_or_no_slot() {
 }
 aside_gone() {
   [[ -e "$log_dir/drop-aside" ]] || return 0
-  git -C "$here" worktree remove -f -f "$log_dir/drop-aside" 2>/dev/null
+  python3 -B "$here/tools/worktree_remove.py" --force --force --missing-ok "$log_dir/drop-aside" 2>/dev/null
   rm -rf "$log_dir/drop-aside"
 }
 drop_clear() {
