@@ -84,3 +84,7 @@ Goal: Michel Delving's Mathom-house 17700 and the hobbit houses on a slope: the 
 - source: <storage>/topics/feat-633/review-43/claude-1221/review-1655-1224-b.md
 - held_by: claude-1221
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Capture rooms (House kit, 2026-12-24)
+
+Capture rooms: 17700, 1880, 760, 707
