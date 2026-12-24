@@ -269,7 +269,7 @@ def leaf_of(facts, by):
         by["leaf"] = "a hand's entrance states no door (instances_hand `door` none): the mouth stands open, the way is walked through"
         return {"leaf": "none"}
     if facts.get("walked", False):
-        by["leaf"] = "an unnamed door on the path into a village over open land: no gate stands there, the way is walked through"
+        by["leaf"] = "a hand states a path over this unnamed door: no gate stands there, the way is walked through"
         return {"leaf": "none"}
     if facts.get("stated_open", False):
         by["leaf"] = "a hand states the hidden door's side open (`boundaries` none): no leaf, the way is walked through"

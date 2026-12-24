@@ -13295,7 +13295,7 @@
 			"name": "Camp in the Rolling Hills",
 			"number": 1329,
 			"origin": "hand",
-			"portals": {"mume:14342778 east": {"at": [228.0, -60.0], "size": [1.0, 1.0]}},
+			"portals": {"mume:4936962 west": {"icon": "path", "evidence": "MAPEDIT.719 (the user, 2026-11-14: \"we need a path or a valley leading to a proper icon of a village on the other side, replacing current white gates one.\"): the way west is the path, no gate"}, "mume:14342778 east": {"at": [228.0, -60.0], "size": [1.0, 1.0]}},
 			"rooms": ["mume:6745393", "mume:15118570", "mume:13824577", "mume:7683259", "mume:208313", "mume:9566763", "mume:5648131", "mume:4610036", "mume:10037495", "mume:2686268", "mume:5631963", "mume:11656418", "mume:15232110", "mume:13540233", "mume:11941611", "mume:5022925", "mume:6533072", "mume:11812849", "mume:14246075", "mume:10765055", "mume:7302042", "mume:2378459", "mume:921440", "mume:12787507", "mume:7975270", "mume:8653760", "mume:1064925", "mume:5278643"]
 		},
 		"space:carlton-s-suite": {

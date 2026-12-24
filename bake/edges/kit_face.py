@@ -600,7 +600,8 @@ def walled_door(door):
 
 def walked(record):
     portal = record.get("portal") or {}
-    return portal.get("piece") == "path" and portal.get("by") == "rule" and not (record.get("door") or {}).get("named")
+    door = record.get("door") or {}
+    return portal.get("piece") == "path" and portal.get("by") == "hand" and not any(door.get(key) for key in ("named", "hidden", "secret"))
 
 
 def piece_in(record, family, door, mouth, arch, open_arch):

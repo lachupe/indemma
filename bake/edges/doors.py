@@ -121,9 +121,10 @@ def walked_way(step, rid, side):
     far = p.far_end(step, rid, SIDES[side])
     if far in step.catalogue.rooms:
         ends.append((far, SIDES[(side + 2) % 4]))
-    if any(step.catalogue.exits_of(room).get(direction, {}).get("door_name") for room, direction in ends):
+    entries = [step.catalogue.exits_of(room).get(direction, {}) for room, direction in ends]
+    if any(entry.get("door_name") or "HIDDEN" in entry.get("door_flags", ()) for entry in entries):
         return False
-    return any(way.get("dir") == direction and way.get("icon") == "path" and way.get("by") == "rule"
+    return any(way.get("dir") == direction and way.get("icon") == "path" and way.get("by") == "hand"
                for room, direction in ends for way in step.layout.portals(room))
 
 
