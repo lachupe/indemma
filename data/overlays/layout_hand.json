@@ -12736,9 +12736,8 @@
 		},
 		"space:an-old-farmhouse": {
 			"display": "instance",
-			"evidence": "MAPEDIT.387 (the user, 2026-11-07, \"make this an actual instance and a cottage i guess\"): the Old Farmhouse (6 rooms, entered north from the Farm Yard) an instance, drawn as a house. Model: Medieval_Cottage.glb (building:medieval-cottage, the user's Meshy community download 2026-10-11, pack meshy-community-entrances-2026-10-11, installed, unused before; chosen over the Tudor cottage as the plainer one for an old farmhouse). Undo: drop this line (spec hand-20261107-greyflood) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.387-447)) (tools/place_by_hand.py, hand-20261107-greyflood)",
+			"evidence": "MAPEDIT.387 (the user, 2026-11-07, \"make this an actual instance and a cottage i guess\"): the Old Farmhouse 11009 (6 rooms, entered north from the Farm Yard 11008) an instance, drawn as a house. Later (the user, 2026-12-24, \"go on and reshape all houses, forts, villages out there\"; of the side-by-side pictures of this house and the barn: \"Great barnhouses and farm houses, they look amazing\"): it is the kit's own farmhouse, data/house_kit/outer_crowns.json, a low thatched cottage for \"simple and rustic. It is lacking in maintenance\". Medieval_Cottage.glb, a tall town house a worker had picked, is no longer named here. Undo: put `model` res://assets/town/meshy-mannish/Medieval_Cottage.glb back (the user, 2026-12-24) (tools/place_by_hand.py, mapedit-20261224-old-farmhouse)",
 			"icon": "house",
-			"model": "res://assets/town/meshy-mannish/Medieval_Cottage.glb",
 			"origin": "hand"
 		},
 		"space:an-old-garden": {
