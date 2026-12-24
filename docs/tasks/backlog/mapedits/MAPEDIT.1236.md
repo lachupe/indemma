@@ -5,10 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "1f720ed1577b4e2ba1fd2bbb94b1b41c"
 requested_at: "2026-11-25T23:59:54Z"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "9bf6695e-0156-4aee-ac21-2d436372b403", "Mapedits", "mapedit-1236"]
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "9bf6695e-0156-4aee-ac21-2d436372b403", "House kit", "Mapedits", "mapedit-1236"]
+stage: "in-progress"
+branch: "feat/rivendell-homes-1444-1223"
+worktree: "mume3d-homes-1444"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "feat/rivendell-homes-1444-1223", "started": "2026-12-24T17:52:42Z"}
 ---
 
 # MAPEDIT.1236 — causeway? where is it though?
