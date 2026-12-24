@@ -23,6 +23,7 @@ KINDS = {
 }
 TOWER = {"width": 7.0, "height": 8.5, "paint": ["stone", ""], "cap": ["stone", "b8b4aa"]}
 FLANK = 24.0
+FRONT_TOWER = 17.0
 GATE = {"height": 2.8}
 LEAF_PAINT = {"iron_gate": ["stone", "7a766c"]}
 LEAF_WOOD = ["plank", ""]
@@ -172,6 +173,7 @@ def ring_of(courses: list[dict], frame_rows: dict[str, list], held: dict, table:
             for tower in towers:
                 if ((tower["at"][0] - gate["at"][0]) ** 2 + (tower["at"][1] - gate["at"][1]) ** 2) ** 0.5 <= FLANK:
                     tower["piece"] = gate["front"]["tower"]
+                    tower["height"] = FRONT_TOWER
     return {"runs": runs, "towers": towers, "gates": [{**gate, **GATE, "frame": KINDS[gate["kind"]]["frame"], "leaf_paint": LEAF_PAINT.get(gate["leaf"], LEAF_WOOD)} for gate in gates], "covered_ways": covered_ways(frame_rows, table or [])}
 
 
