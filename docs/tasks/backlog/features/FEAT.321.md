@@ -91,3 +91,7 @@ The broad oak has its middle and far levels (1,982 and 295 triangles) on feat/32
 ## Middle and far levels, 2026-12-23
 
 All 19 trees have middle and far levels on feat/321-plants-next-bake-1223 @ cb1609414a, handed over for the next bake together with FIX.1413. Models are in the store (props 8e317ed19450). Only the oak has been seen in the game so far; look at the other trees after the bake. The ticket stays open.
+
+## Note 2026-12-24
+
+From House kit (12-24): eight installed broadleaf trees compared in the game's light (elm, broad oak, beech, ancient giant, Mirkwood oak, common oak, light broadleaf, orchard apple): all show big flat leaf plates or balls; regions.json draws trees at saturation about 0.2, which turns the elm grey-olive; the mallorn near a platform has the same plates. Suggestion: one fine-leaved crown for the whole game. Pictures on arch: storage/topics/feat-633/review-43/claude-1221/vale-pics/sample2-trees-a.png, sample2-trees-b.png, sample2-road-out.png.
