@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1384"
 kind: "mapedit"
-status: "blocked"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -129,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.1600 (an arch in a fence nobody named). 3028 east is still an arch (arch_open, 2.8x2.42) in a fence course: two jambs; neither room's words name an arch
+
+## Outcome 2026-12-24: met
+
+The arch in the fence was FIX.1600. On main since b0bf5cc589 or later (checked 2026-12-24). Waits for a picture of this place.
