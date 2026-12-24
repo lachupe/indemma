@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"scenario": "At dusk ground floors are mostly lit, upper floors few and dim; late at night homes are dark, inns and the watch lit"}
 topic_plan: "self"
 fast_check: "window light smokes"
 deep_check: "dusk and night pictures of Bree before and after"
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+stage: "in-progress"
+branch: "feat/evening-windows-749-1224"
+worktree: "mume3d-land1567"
+stage_note: "Steps 1 (floor and use) and 2 (late hour) built at d8d6cf06f8, tests green; pictures ordered. Step 2 needs a per-house value for the kit's ground-floor bays (house_relief.gdshaderinc), after feat/house-kit-all-1223 is on main. Door light and lamp shadows not started."
+assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-land1567", "branch": "feat/evening-windows-749-1224", "started": "2026-12-24T01:32:58Z"}
 ---
 
 # FEAT.749 — Bree's evening: windows lit by floor and use, restrained light at doors, late hours, a trial of lamp shadows
