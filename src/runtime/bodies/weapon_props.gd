@@ -509,6 +509,36 @@ static func warm(kinds: Array) -> void:
 		build(scratch, "", kind)
 		scratch.free()
 
+static func worn_models() -> PackedStringArray:
+	var table: Dictionary = data()
+	var paths: PackedStringArray = []
+	for path: Variant in TypedRead.dict(table, "models").values():
+		paths.append(str(path))
+	for row: Variant in TypedRead.dict(table, "kits").values():
+		for path: Variant in TypedRead.arr_of(row):
+			paths.append(str(path))
+	var named: Dictionary = TypedRead.dict(table, "named_only")
+	for path: String in named:
+		if not TypedRead.text(TypedRead.dict_of(named[path]), "side").is_empty():
+			paths.append(path)
+	return paths
+
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	var asked: Dictionary[String, bool] = {}
+	for path: String in worn_models():
+		if asked.has(path) or not usable(path):
+			continue
+		asked[path] = true
+		var prop := Node3D.new()
+		KitLoad.instance(path, prop)
+		drawn.append({"piece": prop, "worn": true})
+	for kind: String in WeaponKinds.KINDS:
+		var prop := Node3D.new()
+		build(prop, "", kind)
+		drawn.append({"piece": prop, "worn": true})
+	return drawn
+
 # -- Stand-ins -------------------------------------------------------------------------
 #
 # Each is 1.0 long, pommel to point, its origin where a kit model's is (see build()), and built from a few shared shapes in

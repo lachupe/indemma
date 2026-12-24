@@ -114,6 +114,17 @@ func start_windows() -> void:
 		await measure(profile)
 		check(profile.editing_slug != "" and profile.discovery.is_visible_in_tree() and profile.avatar_picker.is_visible_in_tree(),
 			"the editor shows both Discovery and Appearance")
+	var strip_edge: float = hud.menu_back.get_rect().end.y + LoadingPanel.LINE + LoadingPanel.MARGIN
+	WindowPlace.set_top_band(strip_edge)
+	for display_size: Vector2i in [Vector2i(UiScale.DESIGN), Vector2i(1280, 720)]:
+		root.size = display_size
+		hud.layout()
+		await measure(profile)
+		check(WindowPlace.bottom_band() == 0.0 and hud.window_top() >= strip_edge + Hud.MARGIN,
+			"%s: a line at the top takes no band at the bottom and the windows start under it: top %.0f" % [display_size, hud.window_top()])
+		check(profile.get_global_rect().position.y >= strip_edge,
+			"%s: the profile window stands under the top line: %s" % [display_size, profile.get_global_rect()])
+	WindowPlace.set_top_band(0.0)
 	profile.close()
 	root.size = Vector2i(UiScale.DESIGN)
 	await settle()
