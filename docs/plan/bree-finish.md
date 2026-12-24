@@ -85,7 +85,7 @@ without the user's word. After Bree: gate posts and beams and the limbs (FEAT.66
 | FEAT.767 thatch roofs | `feat/thatch-roofs-767-1224` @ 8af4df4f59, `mume3d-thatch767` | base is `land/housekit-1224` (tonight's bake). First version cost about 1 ms of GPU time a frame (1.15 to 2.14 ms), so a cheaper one was written; its measurement is queued | see "The roofs" |
 | FEAT.761 floor of the webbed tunnels | `feat/webbed-floor-761-1224` @ a52a8f2134, `mume3d-floor761` | built, mountain pack in the store, not reviewed, not seen in the game | packs on the rented machine, pictures of 106309, 106311, 106510 and 106596; **the user sees 106309 before and after before it lands**; review; gate |
 | FIX.1470 speckled wall pictures | `fix/mural-mipmaps-1470-1224` @ ea09d152e9, `mume3d-murals1470` | reviewed: land with the pack. Bake pushed another murals pack for tonight | after tonight's landing: merge main, `tools/store.sh pull`, `tools/texture_imports.py fix`, push the pack again, landing gate |
-| FIX.1632 modelled field wall | `fix/tharbad-walls-1632-1224` @ 46719ffb14, `mume3d-roadbree` | House kit's Tharbad walls merged; no passing Python run, no gate, no picture; fixes after the third review not judged again. For the bake after tonight's | packs on the rented machine; Python tests; gate; pictures; House kit's yard wall of block E; take over the props pack with House kit's two thrones (FIX.1369); final SHA to Bake |
+| FIX.1632 modelled field wall | `fix/tharbad-walls-1632-1224` @ 02135b479a, `mume3d-roadbree` | House kit's Tharbad walls merged; no passing Python run, no gate, no picture; fixes after the third review not judged again. For the bake after tonight's | packs on the rented machine; Python tests; gate; pictures; House kit's yard wall of block E; final SHA to Bake |
 | FIX.1546, BAKE.186 | 520f12416b, e85c5c84b8 | for a coming bake | Bake holds them |
 | FEAT.660 limbs, gate posts and beams | none | limb models in `<storage>/topics/untextured-models-1224/limb/` | after the wall |
 | FIX.1538 Harry's Manor | in v0.3.1 | done | the user's look |
@@ -104,9 +104,9 @@ without the user's word. After Bree: gate posts and beams and the limbs (FEAT.66
 
 ### Waiting for others
 
-- Bake was asked to load the packs of 46719ffb14, a52a8f2134 and ea09d152e9 on the rented machine after tonight's bake (`packs.sh`; the
+- Bake was asked to load the packs of 02135b479a (the wall) and a52a8f2134 (the floor) on the rented machine after tonight's bake (`packs.sh`; the
   coordinator approved Bake for it). FIX.1470 gets a new pack anyway.
-- House kit was told how to put its thrones on top of the props pack 9b82740c551c and to send its new sha.
+- House kit's two thrones are in the wall's props pack (ee493c41939c); whichever branch lands first, the other keeps that line.
 
 ### Seen in Bree by day, not yet worked on
 
