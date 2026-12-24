@@ -7226,28 +7226,6 @@
 			"what": "a young apple tree 3 m high on a stake, slim crown, green apples",
 			"sink": 0.18
 		},
-		"lcplants_reed_clump_a": {
-			"path": "res://assets/props/meshy-lcplants/Reed_Clump_A.glb",
-			"width": 1.6171,
-			"depth": 1.4505,
-			"height": 2.2,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 17,
-			"what": "a clump of tall reeds with purple plumes, about 2.2 m",
-			"sink": 0.24
-		},
-		"lcplants_reed_clump_b": {
-			"path": "res://assets/props/meshy-lcplants/Reed_Clump_B.glb",
-			"width": 1.9232,
-			"depth": 1.8365,
-			"height": 2.2,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 18,
-			"what": "a cattail clump about 2.2 m with brown seed heads",
-			"sink": 0.26
-		},
 		"lcplants_reed_clump_c": {
 			"path": "res://assets/props/meshy-lcplants/Reed_Clump_C.glb",
 			"width": 1.9702,
@@ -7258,17 +7236,6 @@
 			"item": 19,
 			"what": "a low rush clump about 1.2 m high with small seed sprays",
 			"sink": 0.15
-		},
-		"lcplants_reed_clump_d": {
-			"path": "res://assets/props/meshy-lcplants/Reed_Clump_D.glb",
-			"width": 1.6281,
-			"depth": 1.4416,
-			"height": 2.01,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 20,
-			"what": "a withered winter reed clump with straw stalks and pale plumes, about 2 m",
-			"sink": 0.22
 		},
 		"lcplants_vegetable_bed_bree": {
 			"path": "res://assets/props/meshy-lcplants/Vegetable_Bed_Bree.glb",
@@ -7400,61 +7367,6 @@
 			"kit": "lcplants-1116",
 			"item": 21,
 			"what": "a low sagging haycock of weathered hay, 1.3 m high",
-			"sink": 0.02
-		},
-		"lcplants_heather_clump_a": {
-			"path": "res://assets/props/meshy-lcplants/Heather_Clump_A.glb",
-			"width": 1.1152,
-			"depth": 1.0788,
-			"height": 0.7,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 24,
-			"what": "a dense dome of heather in purple-brown bloom, 0.7 m high",
-			"sink": 0.02
-		},
-		"lcplants_heather_clump_b": {
-			"path": "res://assets/props/meshy-lcplants/Heather_Clump_B.glb",
-			"width": 1.532,
-			"depth": 1.5118,
-			"height": 0.35,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 25,
-			"what": "a low spreading heather mat, 0.35 m high",
-			"sink": 0.02
-		},
-		"lcplants_heather_clump_c": {
-			"path": "res://assets/props/meshy-lcplants/Heather_Clump_C.glb",
-			"width": 1.3887,
-			"depth": 1.3121,
-			"height": 0.6,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 26,
-			"what": "a heather clump growing among grey stones, 0.6 m high",
-			"sink": 0.02
-		},
-		"lcplants_nettle_patch_a": {
-			"path": "res://assets/props/meshy-lcplants/Nettle_Patch_A.glb",
-			"width": 1.2659,
-			"depth": 1.1921,
-			"height": 0.9,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 29,
-			"what": "a dense upright stand of stinging nettles, 0.9 m high",
-			"sink": 0.02
-		},
-		"lcplants_nettle_patch_b": {
-			"path": "res://assets/props/meshy-lcplants/Nettle_Patch_B.glb",
-			"width": 1.1426,
-			"depth": 0.9691,
-			"height": 0.6,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 30,
-			"what": "a low sprawling nettle patch, 0.6 m high",
 			"sink": 0.02
 		},
 		"lcplants_niphredil_clump": {
@@ -8669,16 +8581,6 @@
 			"item": 5,
 			"what": "a clump of bracken, 1.2 m across, 1 m high"
 		},
-		"m1121_clover": {
-			"path": "res://assets/props/meshy-models-1121/Clover_Patch.glb",
-			"width": 0.6668,
-			"depth": 0.66,
-			"height": 0.2,
-			"centre": true,
-			"kit": "models-1121",
-			"item": 7,
-			"what": "a low patch of clover, 0.9 m across"
-		},
 		"m1121_dead_leaning": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Dead_Leaning.glb",
 			"lod": [
@@ -8959,16 +8861,6 @@
 			"item": 3,
 			"what": "a tussock of coarse wild grass, 0.8 m across, 0.6 m high"
 		},
-		"m1121_wildflowers": {
-			"path": "res://assets/props/meshy-models-1121/Wildflowers_Meadow_Patch.glb",
-			"width": 1.3746,
-			"depth": 1.3487,
-			"height": 0.5,
-			"centre": true,
-			"kit": "models-1121",
-			"item": 6,
-			"what": "a small patch of wild meadow flowers, 1 m across"
-		},
 		"m1121_yew": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Yew.glb",
 			"lod": [
@@ -9043,16 +8935,6 @@
 			"kit": "models-1121-light",
 			"item": 27,
 			"what": "light wattle fence run"
-		},
-		"m1121l_flower_patch": {
-			"path": "res://assets/props/meshy-models-1121-light/Light_Flower_Patch.glb",
-			"width": 1.4715,
-			"depth": 1.4258,
-			"height": 0.5,
-			"centre": true,
-			"kit": "models-1121-light",
-			"item": 16,
-			"what": "light flower patch (wildflowers, clover)"
 		},
 		"m1121l_gate_field": {
 			"path": "res://assets/props/meshy-models-1121-light/Light_Gate_Field.glb",
@@ -12798,7 +12680,7 @@
 			"item": 3,
 			"what": "low bilberry shrub about 35 cm tall with small oval leaves and a few ripe blue berries"
 		},
-		"tevy_heather_clump": {
+		"tevy_heather_carpet": {
 			"path": "res://assets/props/tevy-shrubs/Tevy_Heather_Carpet.glb",
 			"lod": [
 				"res://assets/props/tevy-shrubs/Tevy_Heather_Carpet_LOD1.glb",

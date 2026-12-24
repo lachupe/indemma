@@ -1179,16 +1179,6 @@ meshy-lcplants/Haycock_A.glb
 meshy-lcplants/Haycock_A_Image_0.jpg
 meshy-lcplants/Haycock_B.glb
 meshy-lcplants/Haycock_B_Image_0.jpg
-meshy-lcplants/Heather_Clump_A.glb
-meshy-lcplants/Heather_Clump_A_Image_0.jpg
-meshy-lcplants/Heather_Clump_B.glb
-meshy-lcplants/Heather_Clump_B_Image_0.jpg
-meshy-lcplants/Heather_Clump_C.glb
-meshy-lcplants/Heather_Clump_C_Image_0.jpg
-meshy-lcplants/Nettle_Patch_A.glb
-meshy-lcplants/Nettle_Patch_A_Image_0.jpg
-meshy-lcplants/Nettle_Patch_B.glb
-meshy-lcplants/Nettle_Patch_B_Image_0.jpg
 meshy-lcplants/Niphredil_Clump.glb
 meshy-lcplants/Niphredil_Clump_Image_0.jpg
 meshy-lcplants/Orchard_Apple_Tree_A.glb
@@ -1197,14 +1187,8 @@ meshy-lcplants/Orchard_Apple_Tree_B.glb
 meshy-lcplants/Orchard_Apple_Tree_B_Image_0.jpg
 meshy-lcplants/Orchard_Apple_Tree_C.glb
 meshy-lcplants/Orchard_Apple_Tree_C_Image_0.jpg
-meshy-lcplants/Reed_Clump_A.glb
-meshy-lcplants/Reed_Clump_A_Image_0.jpg
-meshy-lcplants/Reed_Clump_B.glb
-meshy-lcplants/Reed_Clump_B_Image_0.jpg
 meshy-lcplants/Reed_Clump_C.glb
 meshy-lcplants/Reed_Clump_C_Image_0.jpg
-meshy-lcplants/Reed_Clump_D.glb
-meshy-lcplants/Reed_Clump_D_Image_0.jpg
 meshy-lcplants/Sheaf_Stook_A.glb
 meshy-lcplants/Sheaf_Stook_A_Image_0.jpg
 meshy-lcplants/Sheaf_Stook_B.glb
@@ -1381,8 +1365,6 @@ meshy-models-1121-light/Light_Fence_Split_Rail.glb
 meshy-models-1121-light/Light_Fence_Split_Rail_Image_0.jpg
 meshy-models-1121-light/Light_Fence_Wattle.glb
 meshy-models-1121-light/Light_Fence_Wattle_Image_0.jpg
-meshy-models-1121-light/Light_Flower_Patch.glb
-meshy-models-1121-light/Light_Flower_Patch_Image_0.jpg
 meshy-models-1121-light/Light_Gate_Field.glb
 meshy-models-1121-light/Light_Gate_Field_Image_0.jpg
 meshy-models-1121-light/Light_Gate_Palisade.glb
@@ -1431,8 +1413,6 @@ meshy-models-1121/Boulder_Rounded.glb
 meshy-models-1121/Boulder_Rounded_Image_0.jpg
 meshy-models-1121/Bracken_Fern_Clump.glb
 meshy-models-1121/Bracken_Fern_Clump_Image_0.jpg
-meshy-models-1121/Clover_Patch.glb
-meshy-models-1121/Clover_Patch_Image_0.jpg
 meshy-models-1121/Dock_Weeds_Clump.glb
 meshy-models-1121/Dock_Weeds_Clump_Image_0.jpg
 meshy-models-1121/Fence_Split_Rail_Run.glb
@@ -1511,8 +1491,6 @@ meshy-models-1121/Tree_Young_Fir_LOD1.glb
 meshy-models-1121/Tree_Young_Fir_LOD2.glb
 meshy-models-1121/Tussock.glb
 meshy-models-1121/Tussock_Image_0.jpg
-meshy-models-1121/Wildflowers_Meadow_Patch.glb
-meshy-models-1121/Wildflowers_Meadow_Patch_Image_0.jpg
 meshy-models-1123/Battlement_Corner_Numenorean.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-models-1123/Battlement_Corner_Numenorean_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-models-1123/Battlement_Crown_Numenorean.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
