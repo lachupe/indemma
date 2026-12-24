@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+Red since 9e37e809f6 (PERF.174, 22 December), which made reading an unbaked made-up map an error. No gate saw it, because the user parked this smoke on 5 November (run by name when overlay keys change). The review suggests taking it into the gate, 24 s; it stays parked by the user's word.
