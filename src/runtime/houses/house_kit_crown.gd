@@ -1155,7 +1155,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
-	var draft := HouseDraft.ready_for(roof.draft, anchor_id, targets, true, HouseDraft.uses_of(roof, targets))
+	var draft := HouseDraft.ready_for(roof.draft, anchor_id, HouseDraft.used_by(roof, targets), true)
 	var pour := draft.pour
 	var panes := draft.panes
 	var is_old: bool = false

@@ -46,8 +46,7 @@ func glazed(crown: Dictionary) -> Array[Dictionary]:
 
 func laid(anchor: String, crown: Dictionary, shift: Vector3 = Vector3.ZERO) -> HouseKitCrown.Panes:
 	var targets: Array[Dictionary] = [{"crown": crown, "shift": shift}]
-	var draft := HouseDraft.new(anchor, targets, true, true)
-	draft.uses = [use_in(crown)]
+	var draft := HouseDraft.new(anchor, HouseDraft.used_as(targets, use_in(crown)), true, true)
 	draft.lay()
 	return draft.panes
 
