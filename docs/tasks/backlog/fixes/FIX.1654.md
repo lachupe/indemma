@@ -10,11 +10,12 @@ verification: {"scenario": "a plain run of the culture tool cannot undo a correc
 topic_plan: "self"
 fast_check: "test_room_materials"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1654-culture-one-truth-1224"
 worktree: "mume3d-bf-1654"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1654", "branch": "fix/1654-culture-one-truth-1224", "started": "2026-12-24T16:35:28Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1654"]
+review: {"reviewer": "fresh reviewer FIX.1654", "day": "2026-12-24", "sha": "fd176afeaa42", "verdict": "land", "check": ["test_ingest.py"], "source": "storage/topics/bugfixing-1223/review-1654.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1654 — place_culture.json says GENERATED, but its tool no longer writes it: a plain run gives 1638 rooms, the file holds 1711 and 14 corrected rows
@@ -61,3 +62,13 @@ Found by FIX.1569 and its review, 2026-12-24. No step, gate or landing tool runs
 ## Note 2026-12-24
 
 Decided by the Bugfixing session, 2026-12-24: hand kept, tools/place_culture.py deleted; its rule and the user's two sentences of November stand in the file's header. No test pins the corrected rows: no tool can overwrite them any more, and a pin would only refuse honest edits.
+
+## Independent review 2026-12-24 · fd176afeaa42 · fresh reviewer FIX.1654
+
+- reviewer: fresh reviewer FIX.1654
+- day: 2026-12-24
+- sha: fd176afeaa42
+- verdict: land
+- check: test_ingest.py
+- source: storage/topics/bugfixing-1223/review-1654.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
