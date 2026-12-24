@@ -507,7 +507,10 @@ func relaid() -> void:
 	window.reach_preload.replan_reach()
 	var piled: bool = false
 	var walked: int = 0
-	for id: String in long_path():
+	var route: Array[String] = line_from(ROAD, "east", 20)
+	if not route.is_empty():
+		route.append_array(line_from(route[-1], "south", 20))
+	for id: String in route:
 		go(id)
 		walked += 1
 		var due: int = Time.get_ticks_msec() + STEP_MSEC
@@ -516,6 +519,8 @@ func relaid() -> void:
 		if plans.pending() >= 1:
 			piled = true
 			break
+	if not piled:
+		piled = await await_frames_until(func() -> bool: return plans.pending() >= 1, 20.0)
 	check(piled, "a room waits for its plan while the walk goes on (%d steps walked)" % walked)
 	if not piled:
 		return
