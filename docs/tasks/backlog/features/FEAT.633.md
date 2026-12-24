@@ -793,3 +793,7 @@ The user: "Rivendell uses more green in its palette, isnt it?" Checked: building
 ## Rivendell's palette: the user's two reference pictures (24 Dec)
 
 After "Rivendell uses more green in its palette, isnt it?" the user sent two film pictures (keep/reference/rivendell-look/, inspiration only: no model, measured outline or texture is copied, nothing of them goes into the repo). They show: steep roofs of grey-green weathered shingle, not white; carved railings, newels, ridge crests and finials in dark green patina; cream stone and pale wood under them; open gables with arcades and fine tracery; a domed open pavilion of tracery; houses on rock ledges with much planting and a waterfall; at night warm light from inside and small lamps in blue-green haze. This would revise ADR 0174 (white tile roofs in Rivendell): sample first (white tile / grey-green / stronger green), then the user decides.
+
+## Elven paving on 93 streets (FIX.1569, 24 Dec)
+
+Told Bugfixing yes: 85 elven rooms (59 Grey Havens, 15 Rivendell) take elven paving, 7 in the Blue Mountains dwarven, 1 Valinor; look at a Havens street after the bake that carries FIX.1569.
