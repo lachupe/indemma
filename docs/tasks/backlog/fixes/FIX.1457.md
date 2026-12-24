@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"scenario": "both readers agree for every space of the map"}
 topic_plan: "self"
 fast_check: "a rule test of the ground room"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/1457-one-ground-room-1224"
+worktree: "mume3d-bf-1457"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1457", "branch": "fix/1457-one-ground-room-1224", "started": "2026-12-24T12:12:58Z"}
 ---
 
 # FIX.1457 — Two readers pick a different ground room for a space with several portals (spaces.py first, the other last)
