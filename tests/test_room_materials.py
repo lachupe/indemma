@@ -95,7 +95,7 @@ class Readers(Project):
 
     def test_the_desolation_record_takes_the_highest_layers_state(self):
         for at, rel in enumerate(LAYERS):
-            self.win_at(at, high={"state": "abandoned"}, low={"state": "worn"})
+            self.win_at(at, high={"state": "ruined"}, low={"state": "worn"})
             code_ran.clear_memos()
             self.addCleanup(code_ran.clear_memos)
             with self.subTest(rel), code_ran.step("a desolation record", root=self.folder), \
@@ -104,7 +104,7 @@ class Readers(Project):
                     mock.patch.object(cover_stage, "load_readings", return_value={}), \
                     mock.patch.object(call_cache, "kept", side_effect=lambda _name, _a, _files, _b, make, _roots: make()):
                 records, _census = desolation.record("a map")
-                self.assertEqual((records["1"]["state"], records["1"]["basis"]), ("abandoned", "materials"))
+                self.assertEqual((records["1"]["state"], records["1"]["basis"]), ("ruined", "materials"))
 
     def test_the_floors_take_the_highest_layers_materials(self):
         for at, rel in enumerate(LAYERS):
