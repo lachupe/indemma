@@ -40,3 +40,7 @@ Pictures and notes: storage/play-testing-1224/findings.md.
 ## Note 2026-12-24
 
 Branch fix/1643-refix-1224 (pushed, not handed over). The #createticket half was already on main (b248b932bd). Changed: ui.tell() words now go to the Log (ConsolePanel.write_status, wired to StatusNotice.told in map_explorer.gd), a repeat of the last words left out, also when other Log lines came between. Unrun: everything (no Godot, tests, imports, gate, screenshots), including the new check in tests/menu_smoke.gd; smokes that count Log lines (input_layer, quiet_looks, capture_console, log_settings) may need a look. No independent review. To look at: how noisy the Log is while walking (Offline step, Live position), and on leaving the game.
+
+## Decision 2026-12-24
+
+The user, on where the messages go: "1 But also probably we need some sort of system log? May be as an extra view? In communications dialog? Restore the notification line right above quick actions bar, just for now, if it is easy" (1 = failures, results, data collection and position go to the Log, the chatter is deleted). The system log view is not part of this ticket. Validation: menu_smoke.
