@@ -1,0 +1,107 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const HOLE := Rect2(1.0, -2.0, 2.4, 3.6)
+
+
+func run() -> void:
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	check_rails()
+	check_deck()
+	check_table()
+	check_city()
+	end_test(0)
+
+
+func check_rails() -> void:
+	var open: Array[bool] = [true, false, false, true]
+	var trunk := Vector2(1.0, -1.0)
+	var lines := MallornFlet.runs(open, trunk)
+	for side: int in 4:
+		var middle := MallornFlet.AHEAD[side] * MallornFlet.RAIL_AT
+		var nearest: float = INF
+		for line: PackedVector2Array in lines:
+			nearest = minf(nearest, Geometry2D.get_closest_point_to_segment(middle, line[0], line[1]).distance_to(middle))
+		check(nearest >= MallornFlet.GAP - 0.01 if open[side] else nearest < 0.01, "side %d: the rail opens at a way out and nowhere else (%.2f m)" % [side, nearest])
+	var bole := trunk * MallornFlet.RAIL_AT * 0.82
+	for line: PackedVector2Array in lines:
+		check(line[0].lerp(line[1], 0.5).distance_to(bole) > 1.0, "no rail runs across the bole")
+
+
+func check_deck() -> void:
+	var whole := MallornFlet.mesh_of(MallornFlet.DECK)
+	if not check(whole != null, "the deck of a flet is in the kit"):
+		return
+	var cut := MallornFlet.cut(whole, HOLE)
+	var before := area(whole, Rect2())
+	var gone := area(whole, HOLE)
+	check(absf(area(cut, Rect2()) - (before - gone)) < 0.02 * before, "the deck loses the stair's opening and no more")
+	check(area(cut, HOLE.grow(-0.02)) < 0.01, "nothing of the deck stands in the stair's opening")
+
+
+func area(mesh: Mesh, only: Rect2) -> float:
+	var faces := mesh.get_faces()
+	var sum: float = 0.0
+	for i: int in range(0, faces.size(), 3):
+		var a := Vector2(faces[i].x, faces[i].z)
+		var b := Vector2(faces[i + 1].x, faces[i + 1].z)
+		var c := Vector2(faces[i + 2].x, faces[i + 2].z)
+		var shape := PackedVector2Array([a, b, c])
+		if absf((b - a).cross(c - a)) < 0.000001:
+			continue
+		if not only.has_area():
+			sum += absf((b - a).cross(c - a)) * 0.5
+			continue
+		var window := PackedVector2Array([only.position, Vector2(only.end.x, only.position.y), only.end, Vector2(only.position.x, only.end.y)])
+		for part: PackedVector2Array in Geometry2D.intersect_polygons(shape, window):
+			for k: int in range(1, part.size() - 1):
+				sum += absf((part[k] - part[0]).cross(part[k + 1] - part[0])) * 0.5
+	return sum
+
+
+func check_table() -> void:
+	var table := MallornFrames.table()
+	var frames := TypedRead.dict(table, "frames")
+	check(not frames.is_empty(), "the table names its frames")
+	for space: String in frames:
+		check(not MallornFrames.cuts(StringName(space), Vector3i.ZERO).is_empty(), "%s: land is cut where the city lays its own" % space)
+	var flets := TypedRead.dict(table, "flets")
+	for id: String in flets:
+		var row := TypedRead.dict(flets, id)
+		var rail := TypedRead.text(row, "rail")
+		check(rail in ["", MallornFlet.LOW, MallornFlet.CHAIN], "%s: a rail the kit has" % id)
+		check(rail.is_empty() or not TypedRead.text(row, "said").is_empty(), "%s: a rail only where the room's words give one" % id)
+		check(TypedRead.arr(row, "trunk").size() == 2, "%s: a bole stands at a corner of the flet" % id)
+		check(frames.has(TypedRead.text(row, "frame")), "%s: in a frame the city is drawn round" % id)
+
+
+func check_city() -> void:
+	for space: String in TypedRead.dict(MallornFrames.table(), "frames"):
+		var made := CityBatches.make(TypedRead.text(MallornFrames.row_of(StringName(space)), MallornFrames.CITY))
+		check(made.size() > 20, "%s: the city has its parts" % space)
+		var ends: Dictionary[float, bool] = {}
+		var begins: Dictionary[float, bool] = {}
+		for part: RefCounted in made:
+			var batch := part as CityBatches.Batch
+			if batch == null:
+				continue
+			check(batch.count() > 0, "%s stands somewhere" % batch.file)
+			check(batch.wear == "picture" or MallornFlet.mesh_of(batch.file.get_file()) != null, "%s is a model of the kit" % batch.file)
+			if batch.from > 0.0:
+				begins[batch.from] = true
+			if batch.until > 0.0:
+				ends[batch.until] = true
+		for from: float in begins:
+			check(ends.has(from), "%s: a far form begins at %.0f m, where a nearer one ends" % [space, from])
+	var city := MallornCity.new()
+	root.add_child(city)
+	for part: RefCounted in CityBatches.make(TypedRead.text(MallornFrames.row_of(&"space:lorien"), MallornFrames.CITY)):
+		city._left.append(part)
+	var wanted := city._left.size()
+	city.stand_some(-1)
+	check(city.get_child_count() == wanted, "every part is drawn: %d of %d" % [city.get_child_count(), wanted])
+	for node: Node in city.get_children():
+		check((node as GeometryInstance3D).material_override != null, "%s wears its material" % node.name)
+	city.drop()
+	check(city._left.is_empty() and city.city.is_empty(), "left behind, the city holds nothing")
+	city.free()

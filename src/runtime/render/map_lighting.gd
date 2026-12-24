@@ -93,6 +93,7 @@ var mouth: float = 0.0
 var in_instance: bool = false
 const INSTANCE_HAZE: float = 0.0025
 var looking_out: bool = false
+var over_country: bool = false
 var outside_seen: bool = true
 var _outside_share: float = 1.0
 const LOOKOUT_FOG_BEGIN: float = 30.0
@@ -352,6 +353,7 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 		keep_outside_light()
 	mouth = mouth_share(catalogue, id) if wanted == BakedRooms.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
+	over_country = in_instance and not MallornFrames.row_of(catalogue.layout.frame_of(id)).is_empty()
 	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, id)
 	over_void = in_instance and (StoreyRead.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
 		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
@@ -562,6 +564,7 @@ var _applied_state := PackedFloat64Array()
 var _applied_sky: String = ""
 var _applied_instance: bool = false
 var _applied_looking_out: bool = false
+var _applied_over_country: bool = false
 var _applied_over_void: bool = false
 var _applied_burst: float = 0.0
 var _lamps_bearer := Vector3(INF, INF, INF)
@@ -609,7 +612,7 @@ func _state() -> PackedFloat64Array:
 	return out
 
 func _moved() -> bool:
-	if sky != _applied_sky or in_instance != _applied_instance or looking_out != _applied_looking_out or over_void != _applied_over_void:
+	if sky != _applied_sky or in_instance != _applied_instance or looking_out != _applied_looking_out or over_country != _applied_over_country or over_void != _applied_over_void:
 		return true
 	var now: PackedFloat64Array = _state()
 	if now.size() != _applied_state.size():
@@ -627,6 +630,7 @@ func _remember_applied() -> void:
 	_applied_sky = sky
 	_applied_instance = in_instance
 	_applied_looking_out = looking_out
+	_applied_over_country = over_country
 	_applied_over_void = over_void
 
 func keep_steady() -> void:
@@ -1194,6 +1198,10 @@ func apply_fog() -> void:
 		environment.fog_density = clampf(mist * lerpf(0.75, 0.97, dense), 0.0, 1.0)
 		return
 	var density: float = float(shown["fog"])
+	if over_country and sky == BakedRooms.OPEN:
+		environment.fog_density = 0.0
+		environment.fog_sky_affect = 0.0
+		return
 	if in_instance:
 		environment.fog_mode = Environment.FOG_MODE_DEPTH
 		var deep: bool = over_void and sky == BakedRooms.UNDERGROUND and not looking_out

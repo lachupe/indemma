@@ -103,6 +103,7 @@ var rock_color := ROCK_EARTH
 var body: Node3D
 var waters: SurroundSea
 var tufts: SurroundCover
+var city: MallornCity
 var rock: MeshInstance3D
 var ground: MeshInstance3D
 var exposed_soil: ShaderMaterial
@@ -130,6 +131,9 @@ func _init() -> void:
 	visible = false
 	waters = SurroundSea.new(self)
 	tufts = SurroundCover.new(self)
+	city = MallornCity.new()
+	city.name = "City"
+	add_child(city)
 
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"surround")
@@ -154,6 +158,7 @@ func _exit_tree() -> void:
 func finish() -> void:
 	_jobs.drain()
 	_jobs.poll(1 << 30)
+	city.finish()
 
 func abandon() -> void:
 	_jobs.bump(JOB_OWNER)
@@ -403,7 +408,7 @@ static func gather_state(catalogue: MapCatalogue, overlay: MapOverlay, space: St
 	var holes: Array[Dictionary] = []
 	var under: Array[String] = []
 	var wedges: Array[Dictionary] = []
-	var wells: Array[Rect2] = []
+	var wells: Array[Rect2] = MallornFrames.cuts(space, origin)
 	return {"key": name, "catalogue": catalogue, "overlay": overlay, "space": space, "storey": storey,
 		"origin": origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes, "wells": wells,
 		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": FrameLandFile.has(catalogue, space),
@@ -859,12 +864,13 @@ func set_wedge(material: ShaderMaterial, wedge: Dictionary) -> void:
 	material.set_shader_parameter("wedge_half", wedge.get("half", Vector2.ZERO))
 
 func update_views() -> void:
-	if views.is_empty() or map_window == null or not visible:
+	if (views.is_empty() and not city.visible) or map_window == null or not visible:
 		return
 	var parent: Node = map_window.get_parent()
 	var lighting: MapLighting = parent.get("lighting") as MapLighting if parent != null else null
 	if lighting == null:
 		return
+	city.haze(lighting.shown.get("horizon", SkyModel.DAY_HORIZON) as Color)
 	var tint: Color = lighting.tint()
 	var values: Dictionary = lighting.dome.values
 	for node: Node3D in views.values():
@@ -889,6 +895,8 @@ func update_views() -> void:
 
 func clear() -> void:
 	for child: Node in get_children():
+		if child == city:
+			continue
 		remove_child(child)
 		child.queue_free()
 	views.clear()
@@ -952,6 +960,7 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		DrawReach.none(ground)
 		ground.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(ground)
+	city.follow(frame, map_window.origin, _catalogue, threaded)
 	waters.take(kept, job)
 	tufts.add_cover({} if bool(job.get("frame_land", false)) else kept["cover"])
 	add_views(job.get("views", []))

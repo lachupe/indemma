@@ -977,7 +977,7 @@ func busy_hooks() -> PackedStringArray:
 	return busy
 
 func building() -> bool:
-	return not settled() or surround.building or horizon.building or hooks_building()
+	return not settled() or surround.building or surround.city.waiting() or horizon.building or hooks_building()
 
 func switch_frame(frame: StringName, storey: int, wanted: Dictionary[String, bool]) -> bool:
 	revision += 1

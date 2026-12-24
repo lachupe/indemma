@@ -1,0 +1,279 @@
+class_name MallornCity
+extends Node3D
+
+const TURF: Shader = preload("res://src/runtime/world/shaders/city_turf.gdshader")
+const BLADES: Shader = preload("res://src/runtime/world/shaders/turf_blades.gdshader")
+const CANOPY: Shader = preload("res://src/runtime/world/shaders/far_canopy.gdshader")
+const RIVER: Shader = preload("res://src/runtime/world/shaders/far_river.gdshader")
+const PICTURES: Shader = preload("res://src/runtime/world/shaders/far_tree_pictures.gdshader")
+const PICTURE_SIZE := Vector2(23.0, 30.6)
+const MASS_TINTS: Dictionary[String, Color] = {"mass": Color(1.07, 1.09, 1.2), "mass_deep": Color(1.1, 1.04, 1.05), "mass_green": Color(0.86, 1.02, 1.03)}
+const LIT: String = "crystal"
+const CRYSTAL := Color(0.86, 0.94, 1.0)
+const DECK_NEAR: float = 48.0
+const STAND_USEC: int = 1500
+const RANGE_MARGIN: float = 2.0
+const OWNER: StringName = &"mallorn_city"
+
+var city: String = ""
+var frame: StringName = &""
+var _jobs := JobQueue.new()
+var _left: Array[RefCounted] = []
+var _hazed: Array[ShaderMaterial] = []
+var _haze := Color.TRANSPARENT
+var _decks: Node3D
+
+
+func follow(space: StringName, origin: Vector3i, catalogue: MapCatalogue, threaded: bool) -> void:
+	var row := MallornFrames.row_of(space)
+	visible = not row.is_empty()
+	if row.is_empty():
+		drop()
+		return
+	position = MallornFrames.middle_of(row, origin)
+	var wanted := TypedRead.text(row, MallornFrames.CITY)
+	if wanted != city:
+		drop()
+		city = wanted
+		if threaded:
+			_jobs.run(OWNER, _jobs.stamp(OWNER), CityBatches.make.bind(city), _take)
+		else:
+			_take(CityBatches.make(city))
+			stand_some(-1)
+	if frame != space or _decks == null:
+		frame = space
+		hang_decks(catalogue)
+
+
+func drop() -> void:
+	_jobs.bump(OWNER)
+	city = ""
+	frame = &""
+	_left.clear()
+	_hazed.clear()
+	_haze = Color.TRANSPARENT
+	_decks = null
+	for child: Node in get_children():
+		remove_child(child)
+		child.queue_free()
+
+
+func finish() -> void:
+	_jobs.drain()
+	_jobs.poll(1 << 30)
+	stand_some(-1)
+
+
+func _exit_tree() -> void:
+	_jobs.drain()
+
+
+func _process(_delta: float) -> void:
+	_jobs.poll(1)
+	if not _left.is_empty():
+		stand_some(Time.get_ticks_usec() + STAND_USEC)
+
+
+func waiting() -> bool:
+	return _jobs.busy(OWNER) or not _left.is_empty()
+
+
+func _take(made: Variant) -> void:
+	_left.assign(made as Array)
+	_left.reverse()
+
+
+func stand_some(until: int) -> void:
+	while not _left.is_empty():
+		var next: RefCounted = _left.pop_back()
+		if next is CityBatches.Batch:
+			stand(next as CityBatches.Batch, self)
+		elif next is CityBatches.Sheet:
+			lay(next as CityBatches.Sheet)
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			return
+
+
+func haze(tone: Color) -> void:
+	if tone.is_equal_approx(_haze):
+		return
+	_haze = tone
+	for material: ShaderMaterial in _hazed:
+		material.set_shader_parameter(&"haze", tone)
+
+
+func hazed(material: ShaderMaterial) -> ShaderMaterial:
+	if not material in _hazed:
+		_hazed.append(material)
+		if _haze.a > 0.0:
+			material.set_shader_parameter(&"haze", _haze)
+	return material
+
+
+func stand(batch: CityBatches.Batch, under: Node3D) -> void:
+	var mesh: Mesh
+	var material: Material
+	if batch.wear == "picture":
+		mesh = QuadMesh.new()
+		material = hazed(MaterialLibrary.shaded_with(PICTURES, {"colours": load("res://assets/%s.png" % batch.file) as Texture2D,
+			"facings": load("res://assets/%s-normal.png" % batch.file) as Texture2D, "span": PICTURE_SIZE}))
+	else:
+		mesh = MallornFlet.mesh_of(batch.file.get_file())
+		if mesh == null:
+			push_warning("MallornCity: no model %s" % batch.file)
+			return
+		if ModelMeshes.is_stand_in(mesh):
+			KitLoad.when_in(KitLoad.paths_of(mesh), _stand_late.bind(batch, under.get_instance_id()))
+			return
+		material = worn(mesh, batch.wear, batch.curve)
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_custom_data = batch.custom
+	many.mesh = mesh
+	many.instance_count = batch.count()
+	many.buffer = batch.buffer
+	if batch.box.has_volume():
+		many.custom_aabb = batch.box
+	var node := MultiMeshInstance3D.new()
+	node.name = batch.file.get_file()
+	node.multimesh = many
+	node.material_override = material
+	node.position = batch.middle
+	node.visibility_range_begin = batch.from
+	node.visibility_range_end = batch.until
+	node.visibility_range_end_margin = RANGE_MARGIN if batch.until > 0.0 else 0.0
+	node.visibility_range_begin_margin = RANGE_MARGIN if batch.from > 0.0 else 0.0
+	node.layers = RenderLayers.OUTSIDE_LAYER
+	node.set_meta(&"decorative", true)
+	if not batch.shadow:
+		DrawReach.none(node)
+	under.add_child(node, true)
+
+
+func _stand_late(batch: CityBatches.Batch, id: int) -> void:
+	var under := instance_from_id(id) as Node3D
+	if under != null and not under.is_queued_for_deletion():
+		stand(batch, under)
+
+
+func lay(sheet: CityBatches.Sheet) -> void:
+	var made := ArrayMesh.new()
+	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sheet.arrays)
+	var node := MeshInstance3D.new()
+	node.name = sheet.kind.capitalize()
+	node.mesh = made
+	node.position.y = sheet.level
+	node.layers = RenderLayers.OUTSIDE_LAYER
+	node.set_meta(&"decorative", true)
+	DrawReach.none(node)
+	add_child(node, true)
+	match sheet.kind:
+		"turf":
+			node.material_override = turf(Vector3(0.0, 1.0, 1000.0))
+		"country":
+			node.material_override = hazed(MaterialLibrary.shaded_with(CANOPY, {}))
+		"river":
+			node.material_override = hazed(MaterialLibrary.shaded_with(RIVER, {}))
+		_:
+			var flow := Vector4(0.5, 0.0, 0.5, 0.0)
+			WaterShaders.bind_surface(node, MaterialLibrary.shaded_with(WaterShaders.surface_shader(), FrameLand.BODY_LOOK.merged({"flow_north": flow, "flow_south": flow})))
+
+
+static func turf(curve: Vector3) -> ShaderMaterial:
+	var maps: Dictionary = {"curve": curve}
+	for parameter: String in LandTable.GROUND_MAPS:
+		maps[parameter] = load(LandTable.GROUND_MAPS[parameter]) as Texture
+	return MaterialLibrary.shaded_with(TURF, maps)
+
+
+static func worn(mesh: Mesh, wear: String, curve: Vector3 = Vector3(0.0, 1.0, 1000.0)) -> Material:
+	match wear:
+		"turf":
+			return turf(curve)
+		"blades":
+			return MaterialLibrary.shaded_with(BLADES, {"curve": curve})
+		"sprays":
+			return Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color.WHITE, 1.0)
+		LIT:
+			return MaterialLibrary.standard(CRYSTAL, 0.1, 0, 0.0, CRYSTAL, 1.6)
+	if MASS_TINTS.has(wear):
+		return Palette.canopy(Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, MASS_TINTS[wear], 1.0))
+	return HouseKitCrown.piece_material(mesh)
+
+
+func hang_decks(catalogue: MapCatalogue) -> void:
+	if _decks != null:
+		_decks.queue_free()
+	var hung := Node3D.new()
+	hung.name = "Decks"
+	add_child(hung, true)
+	_decks = hung
+	var frames := TypedRead.dict(MallornFrames.table(), "frames")
+	var flets := TypedRead.dict(MallornFrames.table(), "flets")
+	for id: String in flets:
+		var row := TypedRead.dict(flets, id)
+		var own := StringName(TypedRead.text(row, "frame"))
+		if own == frame or not catalogue.layout.realised(id) or not catalogue.drawn(id):
+			continue
+		var at := RectIndex.room_transform(catalogue.layout, id, own).origin - MallornFrames.middle_of(TypedRead.dict(frames, str(own)), Vector3i.ZERO)
+		var near := CityBatches.Batch.new()
+		near.file = "house_parts/lorien/flet-deck"
+		near.until = DECK_NEAR
+		near.middle = at + Vector3.UP * MallornFlet.TOP
+		near.add(Transform3D.IDENTITY)
+		var far := CityBatches.Batch.new()
+		far.file = "house_parts/lorien/deck-far"
+		far.from = DECK_NEAR
+		far.middle = near.middle
+		far.add(Transform3D.IDENTITY)
+		stand(near, hung)
+		stand(far, hung)
+		var arms := arms_of(row)
+		if arms != null:
+			arms.middle += at + Vector3.UP * MallornFlet.TOP
+			stand(arms, hung)
+		if row.has("stands"):
+			var hall := CityBatches.Batch.new()
+			hall.file = "house_parts/lorien/" + TypedRead.text(row, "stands")
+			hall.middle = at
+			hall.add(Transform3D.IDENTITY)
+			stand(hall, hung)
+
+
+static func arms_of(row: Dictionary) -> CityBatches.Batch:
+	var corner := TypedRead.arr(row, "trunk")
+	if corner.is_empty():
+		return null
+	var toward := MallornFrames.pair(corner)
+	var arms := CityBatches.Batch.new()
+	arms.file = "house_parts/lorien/flet-arms"
+	arms.until = DECK_NEAR * 2.0
+	arms.middle = Vector3(toward.x, 0.0, toward.y) * Grid.SIZE * 0.5
+	arms.add(Transform3D(Basis(Vector3.UP, MallornFlet.arms_turn(toward)), Vector3.ZERO))
+	return arms
+
+
+static func warm_drawn() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var points := PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK])
+	var up := PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP])
+	var tones := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE])
+	var order := PackedInt32Array([0, 1, 2])
+	for shader: Shader in [TURF, BLADES, CANOPY, RIVER]:
+		var made := ArrayMesh.new()
+		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, CityBatches.surface(points, up, PackedColorArray() if shader == RIVER else tones, order))
+		var node := MeshInstance3D.new()
+		node.mesh = made
+		node.material_override = turf(Vector3(0.0, 1.0, 1000.0)) if shader == TURF else MaterialLibrary.shaded_with(shader, {})
+		out.append({"piece": node})
+	var card := QuadMesh.new()
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.use_custom_data = true
+	many.mesh = card
+	many.instance_count = 1
+	var pictures := MultiMeshInstance3D.new()
+	pictures.multimesh = many
+	pictures.material_override = MaterialLibrary.shaded_with(PICTURES, {})
+	out.append({"piece": pictures})
+	return out

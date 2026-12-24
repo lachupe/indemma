@@ -102,13 +102,15 @@ Until it is found, the covered side shows the wall. Where the leaf itself is the
 
 ## The flets and the rampart of Caras Galadhon
 
-`tools/house_lab/lorien_parts.py` builds the parts in `assets/house_parts/lorien/` without Blender (FEAT.751): `python3 -B -m tools.house_lab.lorien_parts --out assets/house_parts/lorien`. They are a sample: no rule of the game lays them yet.
-The bole and the crown are cut from the installed mallorn, 1.6 times as large; the bole is thicker and rounder up to 26 m. The deck stands beside the bole, one room of 16 m, and the gallery joins them. A step rises 0.18 and turns 4.5 degrees.
-The rampart is a stretch of 16 m with its foot on Y = 0 and the outside at +Z: walk at 7.3, crest at 8.4, bed of the fosse at -3.55, water at -3.22. The stretches a to d share the shape of their ends, so any order closes; each has blades of grass and a `-far` form (1,040 triangles for 6,032).
-`flet-mid` (1,934 triangles) and `flet-far` (252) are the whole flet in one mesh, `mallorn-crown-mid` and `-far` its crown; the drawer changes to them at 48 and 130 m.
-`python3 -B -m tools.house_lab.lorien_pictures --out assets/house_parts/lorien` draws the leaf sprays, the tileable leaf picture of the crowns (`mallorn-mass.png`, 2.4 m) and the eight views of the mallorn that stand for it from 190 to 1,080 m.
-`mallorn-grove-*` is the installed mallorn at its own 30 m in these pictures, for trees within 38 m; `mallorn-wood-*` is its first far form, up to 190 m.
-`tools/house_lab/lorien_view.py` writes `lorien_ring_view.json`, the scene that `ring_view.gd` draws. There the rampart is bent into a ring; `ring_forest.gd` stands the forest: real far mallorns, then their pictures, then a rolling canopy in haze.
+`tools/house_lab/lorien_parts.py` builds the parts in `assets/house_parts/lorien/` without Blender (FEAT.751): `python3 -B -m tools.house_lab.lorien_parts --out assets/house_parts/lorien`.
+The bole and the crown are cut from the installed mallorn, 1.6 times as large; the bole is thicker and rounder up to 26 m. The deck stands beside the bole, one room of 16 m, on arms from it. A step rises 0.18 and turns 4.5 degrees.
+The rampart is a stretch of 16 m with its foot on Y = 0 and the outside at +Z: walk at 4.5, crest at 5.62, bed of the fosse at -6.55, water at -6.12. The stretches a to d share the shape of their ends, so any order closes; each has blades of grass and a `-far` form. A shader bends them to the ring (`curved_run.gdshaderinc`).
+Crowns change at 48 m (`mallorn-crown-mid`) and 250 m (`-far`). A tree of the forest is a real tree up to 190 m, then one of eight pictures of the mallorn (`tools/house_lab/lorien_pictures.py`), then a rolling canopy in haze.
+
+`tools/house_lab/lorien_city.py` writes where everything stands: `python3 -B -m tools.house_lab.lorien_city` makes `data/house_kit/lorien_city.json` (land, wall, stream, trees, forest) and `data/house_kit/mallorn_frames.json`.
+The second table is the short one: `frames` names each map frame the city is drawn round, where its middle lies, how far down the lawn is and which land it replaces; `flets` gives each room on a platform its bole's corner and its rail, with the room's words that call for one.
+`MallornCity` (a child of `InstanceSurround`) draws the city for those frames, `MallornFlet` the deck, arms and rail of a room; `CityBatches` reads the table on a thread. No bake is needed for any of the three.
+A platform's rail opens at each way out. A bridge carries its curve in the deck: no part of the city is an arch, and the gate is post and lintel.
 
 ## The houses of Rivendell and the Grey Havens
 

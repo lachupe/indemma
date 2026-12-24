@@ -1,0 +1,331 @@
+class_name CityBatches
+extends RefCounted
+
+const ROW: int = 12
+const SECTORS: int = 16
+const RING: float = 420.0
+const LAWN_CELL: float = 14.0
+const FAR_TREE: float = 34.0
+
+class Batch:
+	extends RefCounted
+
+	var file: String = ""
+	var wear: String = ""
+	var curve := Vector3(0.0, 1.0, 1000.0)
+	var buffer := PackedFloat32Array()
+	var custom: bool = false
+	var middle := Vector3.ZERO
+	var box := AABB()
+	var from: float = 0.0
+	var until: float = 0.0
+	var shadow: bool = true
+
+	func count() -> int:
+		return floori(buffer.size() / (16.0 if custom else 12.0))
+
+	func add(pose: Transform3D) -> void:
+		var b := pose.basis
+		var o := pose.origin
+		for value: float in [b.x.x, b.y.x, b.z.x, o.x, b.x.y, b.y.y, b.z.y, o.y, b.x.z, b.y.z, b.z.z, o.z]:
+			buffer.append(value)
+
+
+class Sheet:
+	extends RefCounted
+
+	var kind: String = ""
+	var arrays: Array = []
+	var level: float = 0.0
+
+
+static func make(path: String) -> Array[RefCounted]:
+	var said := TypedRead.dict_of(JsonFile.read(path))
+	var out: Array[RefCounted] = []
+	if said.is_empty():
+		return out
+	ground(TypedRead.dict(said, "land"), out)
+	wall(said, out)
+	stream(TypedRead.dict(said, "water"), out)
+	trees(said, out)
+	var forest := TypedRead.dict(said, "forest")
+	for group: Variant in TypedRead.arr(said, "lawn"):
+		scattered(TypedRead.dict_of(group), 100.0, true, out)
+	for group: Variant in TypedRead.arr(forest, "groups"):
+		scattered(TypedRead.dict_of(group), 20.0, false, out)
+	pictures(TypedRead.text(forest, "picture"), TypedRead.text(forest, "pictures"), out)
+	country(TypedRead.dict(forest, "sheet"), out)
+	river(TypedRead.arr(forest, "river"), out)
+	return out
+
+
+static func standing(at: Vector3, turn: float, size: float = 1.0) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), at)
+
+
+static func shorts(text: String) -> PackedByteArray:
+	return Marshalls.base64_to_raw(text)
+
+
+static func ground(land: Dictionary, out: Array[RefCounted]) -> void:
+	var spacing := TypedRead.num(land, "spacing")
+	var reach := TypedRead.num(land, "reach")
+	var per: int = roundi(TypedRead.num(land, "tile") / spacing)
+	var wide: int = roundi(2.0 * reach / spacing) + 1
+	var level := shorts(TypedRead.text(land, "level"))
+	var soil := shorts(TypedRead.text(land, "soil"))
+	var paved := shorts(TypedRead.text(land, "paved"))
+	var laid := shorts(TypedRead.text(land, "laid"))
+	for tile_z: int in ceili((wide - 1) / float(per)):
+		for tile_x: int in ceili((wide - 1) / float(per)):
+			var points := PackedVector3Array()
+			var normals := PackedVector3Array()
+			var tones := PackedColorArray()
+			var order := PackedInt32Array()
+			var across: int = mini(per, wide - 1 - tile_x * per)
+			var down: int = mini(per, wide - 1 - tile_z * per)
+			for j: int in down + 1:
+				for i: int in across + 1:
+					var x: int = tile_x * per + i
+					var z: int = tile_z * per + j
+					var at: int = z * wide + x
+					points.append(Vector3(x * spacing - reach, level.decode_s16(2 * at) / 100.0, z * spacing - reach))
+					var west: float = level.decode_s16(2 * (z * wide + maxi(x - 1, 0))) / 100.0
+					var east: float = level.decode_s16(2 * (z * wide + mini(x + 1, wide - 1))) / 100.0
+					var north: float = level.decode_s16(2 * (maxi(z - 1, 0) * wide + x)) / 100.0
+					var south: float = level.decode_s16(2 * (mini(z + 1, wide - 1) * wide + x)) / 100.0
+					normals.append(Vector3(west - east, 2.0 * spacing, north - south).normalized())
+					tones.append(Color(soil.decode_s16(2 * at) / 100.0, 0.0, 0.0, 1.0 - paved.decode_s16(2 * at) / 100.0))
+					if i > 0 and j > 0 and laid.decode_s16(2 * ((z - 1) * (wide - 1) + x - 1)) != 0:
+						var here: int = j * (across + 1) + i
+						order.append_array([here - across - 2, here - across - 1, here, here - across - 2, here, here - 1])
+			if order.is_empty():
+				continue
+			var sheet := Sheet.new()
+			sheet.kind = "turf"
+			sheet.arrays = surface(points, normals, tones, order)
+			out.append(sheet)
+
+
+static func surface(points: PackedVector3Array, normals: PackedVector3Array, tones: PackedColorArray, order: PackedInt32Array) -> Array:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	if not tones.is_empty():
+		arrays[Mesh.ARRAY_COLOR] = tones
+	arrays[Mesh.ARRAY_INDEX] = order
+	return arrays
+
+
+static func wall(said: Dictionary, out: Array[RefCounted]) -> void:
+	var near := TypedRead.num(said, "wall_near")
+	for value: Variant in TypedRead.arr(said, "wall"):
+		var row := TypedRead.dict_of(value)
+		var spot := MallornFrames.pair(row["at"])
+		var bend: Array = TypedRead.arr(row, "curve")
+		var kind := TypedRead.text(row, "kind")
+		for form: Array in [["rampart-%s", "turf", 0.0, near], ["rampart-%s-far", "turf", near, 0.0], ["rampart-blades-%s", "blades", 0.0, TypedRead.num(said, "blades_to")]]:
+			var one := Batch.new()
+			one.file = "house_parts/lorien/" + str(form[0]) % kind
+			one.wear = form[1]
+			one.curve = Vector3(TypedRead.num_of(bend[0]), TypedRead.num_of(bend[1]), TypedRead.num_of(bend[2]))
+			one.from = form[2]
+			one.until = form[3]
+			one.shadow = one.wear != "blades"
+			var turn := TypedRead.num(row, "turn")
+			one.middle = Vector3(spot.x, 0.0, spot.y) + Vector3(sin(turn), 0.0, cos(turn)) * one.curve.x
+			one.box = AABB(Vector3(-13.0, -8.0, -13.0) + Vector3(sin(turn), 0.0, cos(turn)) * 7.5, Vector3(26.0, 15.0, 26.0)).grow(6.0)
+			one.add(Transform3D(Basis(Vector3.UP, turn), Vector3(sin(turn), 0.0, cos(turn)) * -one.curve.x))
+			out.append(one)
+	for value: Variant in TypedRead.arr(said, "ends"):
+		var row: Array = value
+		var closing := Batch.new()
+		closing.file = "house_parts/lorien/" + ("revetment" if TypedRead.num_of(row[2]) == 0.0 else "revetment-west")
+		closing.middle = Vector3(TypedRead.num_of(row[0]), 0.0, TypedRead.num_of(row[1]))
+		closing.add(Transform3D.IDENTITY)
+		out.append(closing)
+	var gate := Batch.new()
+	gate.file = "house_parts/lorien/gate-frame"
+	var stands := MallornFrames.pair(said["gate"])
+	gate.middle = Vector3(stands.x, 0.0, stands.y)
+	gate.add(Transform3D.IDENTITY)
+	out.append(gate)
+
+
+static func stream(water: Dictionary, out: Array[RefCounted]) -> void:
+	var half := TypedRead.num(water, "half")
+	for value: Variant in TypedRead.arr(water, "lines"):
+		var line := PackedVector2Array()
+		for spot: Variant in value as Array:
+			line.append(MallornFrames.pair(spot))
+		var points := PackedVector3Array()
+		var normals := PackedVector3Array()
+		var order := PackedInt32Array()
+		var spots := PackedVector2Array()
+		for i: int in line.size():
+			var way := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized().orthogonal() * half
+			for spot: Vector2 in [line[i] - way, line[i] + way]:
+				points.append(Vector3(spot.x, 0.0, spot.y))
+				normals.append(Vector3.UP)
+				spots.append(spot)
+			if i > 0:
+				var at: int = i * 2
+				order.append_array([at - 2, at, at - 1, at, at + 1, at - 1])
+		var tones := PackedColorArray()
+		tones.resize(points.size())
+		tones.fill(Color.BLACK)
+		var sheet := Sheet.new()
+		sheet.kind = "water"
+		sheet.level = TypedRead.num(water, "level")
+		sheet.arrays = surface(points, normals, tones, order)
+		sheet.arrays[Mesh.ARRAY_TEX_UV] = spots
+		out.append(sheet)
+
+
+static func trees(said: Dictionary, out: Array[RefCounted]) -> void:
+	var near := TypedRead.num(said, "near_to")
+	var far := TypedRead.num(said, "mid_to")
+	var stair := TypedRead.dict(said, "stair")
+	for value: Variant in TypedRead.arr(said, "trees"):
+		var row := TypedRead.dict_of(value)
+		var spot := MallornFrames.pair(row["at"])
+		var winding := TypedRead.flag(row, "stair")
+		var forms: Array = [["mallorn-bole", "", 0.0, near], ["mallorn-crown", "mass", 0.0, near], ["mallorn-sprays", "sprays", 0.0, near], ["mallorn-crown-mid", "mass", near, far],
+			["mallorn-crown-far", "mass", far, 0.0], ["bole-far-stair" if winding else "bole-far", "", near, 0.0]]
+		for form: Array in forms:
+			var one := Batch.new()
+			one.file = "house_parts/lorien/" + str(form[0])
+			one.wear = form[1]
+			one.from = form[2]
+			one.until = form[3]
+			one.middle = Vector3(spot.x, -0.1, spot.y)
+			one.add(standing(Vector3.ZERO, 0.0 if str(form[0]).begins_with("bole-far") else TypedRead.num(row, "turn"), TypedRead.num(row, "size")))
+			out.append(one)
+		if winding:
+			var steps := Batch.new()
+			steps.file = "house_parts/lorien/flet-step"
+			steps.until = near
+			steps.middle = Vector3(spot.x, TypedRead.num(stair, "high") * 0.5, spot.y)
+			for i: int in TypedRead.int_val(stair["steps"]):
+				steps.add(standing(Vector3.UP * (TypedRead.num(stair, "high") * 0.5 - (i + 1) * TypedRead.num(stair, "rise")), -(i + 0.5) * TypedRead.num(stair, "turn")))
+			out.append(steps)
+	for form: Array in [["mallorn-grove-trunk", "", 0.0, near], ["mallorn-grove-crown", "mass", 0.0, near], ["mallorn-grove-sprays", "sprays", 0.0, near], ["mallorn-wood-trunk", "", near, 0.0], ["mallorn-wood-crown", "mass", near, 0.0]]:
+		var held: Dictionary[Vector2i, Batch] = {}
+		for value: Variant in TypedRead.arr(said, "grove"):
+			var row: Array = value
+			var at := Vector3(TypedRead.num_of(row[0]), TypedRead.num_of(row[2]), TypedRead.num_of(row[1]))
+			var cell := Vector2i(floori(at.x / 32.0), floori(at.z / 32.0))
+			if not held.has(cell):
+				var one := Batch.new()
+				one.file = "house_parts/lorien/" + str(form[0])
+				one.wear = form[1]
+				one.from = form[2]
+				one.until = form[3]
+				one.middle = Vector3((cell.x + 0.5) * 32.0, 0.0, (cell.y + 0.5) * 32.0)
+				held[cell] = one
+				out.append(one)
+			held[cell].add(standing(at - held[cell].middle, TypedRead.num_of(row[3]), TypedRead.num_of(row[4])))
+
+
+static func scattered(group: Dictionary, high: float, by_cell: bool, out: Array[RefCounted]) -> void:
+	var raw := shorts(TypedRead.text(group, "rows"))
+	var held: Dictionary[Vector2i, Batch] = {}
+	for i: int in floori(raw.size() / float(ROW)):
+		var from: int = i * ROW
+		var at := Vector3(raw.decode_s16(from) / 20.0, raw.decode_s16(from + 2) / high, raw.decode_s16(from + 4) / 20.0)
+		var key := Vector2i(floori(at.x / LAWN_CELL), floori(at.z / LAWN_CELL)) if by_cell else sector_of(at)
+		if not held.has(key):
+			var one := Batch.new()
+			one.file = TypedRead.text(group, "file")
+			one.wear = TypedRead.text(group, "wear")
+			one.until = TypedRead.num(group, "until")
+			one.shadow = not by_cell
+			one.middle = at
+			held[key] = one
+			out.append(one)
+		held[key].add(standing(at - held[key].middle, raw.decode_s16(from + 6) / 1000.0, raw.decode_s16(from + 8) / 1000.0))
+
+
+static func sector_of(at: Vector3) -> Vector2i:
+	return Vector2i(posmod(floori(atan2(at.x, at.z) / TAU * SECTORS), SECTORS), floori(Vector2(at.x, at.z).length() / RING))
+
+
+static func pictures(picture: String, text: String, out: Array[RefCounted]) -> void:
+	var raw := shorts(text)
+	var held: Dictionary[Vector2i, Batch] = {}
+	for i: int in floori(raw.size() / float(ROW)):
+		var from: int = i * ROW
+		var at := Vector3(raw.decode_s16(from) / 20.0, raw.decode_s16(from + 2) / 20.0, raw.decode_s16(from + 4) / 20.0)
+		var key := sector_of(at)
+		if not held.has(key):
+			var one := Batch.new()
+			one.file = picture
+			one.wear = "picture"
+			one.custom = true
+			one.shadow = false
+			one.box = AABB(at, Vector3.ZERO)
+			held[key] = one
+			out.append(one)
+		held[key].box = held[key].box.expand(at)
+		held[key].add(Transform3D(Basis.IDENTITY, at))
+		held[key].buffer.append_array([raw.decode_s16(from + 6) / 1000.0, raw.decode_s16(from + 8) / 1000.0, raw.decode_s16(from + 10) / 1000.0, 0.0])
+	for key: Vector2i in held:
+		held[key].box = held[key].box.grow(FAR_TREE)
+
+
+static func country(said: Dictionary, out: Array[RefCounted]) -> void:
+	var steps := TypedRead.int_val(said["steps"])
+	var rings := TypedRead.arr(said, "rings")
+	var level := shorts(TypedRead.text(said, "level"))
+	var leafy := shorts(TypedRead.text(said, "leafy"))
+	var reaches := PackedFloat32Array()
+	for ring: Variant in rings:
+		reaches.append(TypedRead.num_of(ring))
+	var each: int = floori(steps / float(SECTORS))
+	for sector: int in SECTORS:
+		var points := PackedVector3Array()
+		var normals := PackedVector3Array()
+		var tones := PackedColorArray()
+		var order := PackedInt32Array()
+		for ring: int in reaches.size():
+			for step: int in each + 1:
+				var turn: int = sector * each + step
+				var way: float = TAU * turn / steps
+				var here: int = ring * (steps + 1) + turn
+				var inner: int = maxi(ring - 1, 0)
+				var outer: int = mini(ring + 1, reaches.size() - 1)
+				var out_slope: float = (level.decode_s16(2 * (outer * (steps + 1) + turn)) - level.decode_s16(2 * (inner * (steps + 1) + turn))) / 20.0 / (reaches[outer] - reaches[inner])
+				var before: int = ring * (steps + 1) + posmod(turn - 1, steps)
+				var after: int = ring * (steps + 1) + posmod(turn + 1, steps)
+				var side_slope: float = (level.decode_s16(2 * after) - level.decode_s16(2 * before)) / 20.0 / (2.0 * TAU / steps * reaches[ring])
+				var ahead := Vector3(sin(way), 0.0, cos(way))
+				points.append(ahead * reaches[ring] + Vector3.UP * (level.decode_s16(2 * here) / 20.0))
+				normals.append((Vector3.UP - ahead * out_slope - Vector3(cos(way), 0.0, -sin(way)) * side_slope).normalized())
+				tones.append(Color(leafy.decode_s16(2 * here) / 1000.0, 0.0, 0.0))
+				if ring > 0 and step > 0:
+					var at: int = ring * (each + 1) + step
+					order.append_array([at - each - 2, at - each - 1, at, at - each - 2, at, at - 1])
+		var sheet := Sheet.new()
+		sheet.kind = "country"
+		sheet.arrays = surface(points, normals, tones, order)
+		out.append(sheet)
+
+
+static func river(rows: Array, out: Array[RefCounted]) -> void:
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var order := PackedInt32Array()
+	for i: int in rows.size():
+		var row: Array = rows[i]
+		var high := TypedRead.num_of(row[2])
+		for spot: Vector2 in [Vector2(TypedRead.num_of(row[0]), TypedRead.num_of(row[1])), Vector2(TypedRead.num_of(row[3]), TypedRead.num_of(row[4]))]:
+			points.append(Vector3(spot.x, high, spot.y))
+			normals.append(Vector3.UP)
+		if i > 0:
+			var at: int = i * 2
+			order.append_array([at - 2, at, at - 1, at, at + 1, at - 1])
+	var sheet := Sheet.new()
+	sheet.kind = "river"
+	sheet.arrays = surface(points, normals, PackedColorArray(), order)
+	out.append(sheet)
