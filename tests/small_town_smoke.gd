@@ -49,7 +49,7 @@ func drawable_by_its_plans(map: MapCatalogue) -> void:
 		if rooms.is_empty() or not map.layout.rooms.has(str(rooms[0])):
 			continue
 		var frame := str(map.layout.frame_of(str(rooms[0])))
-		if not frame.begins_with("space:") or seen.has(frame):
+		if frame == str(MapLayout.WORLD) or seen.has(frame):
 			continue
 		seen[frame] = true
 		var plans := HouseKitCrown.town_plans(map, StringName(frame))
