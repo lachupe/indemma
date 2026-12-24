@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "A made-up case, two road rooms in line with one empty cell between them, has a straight road of road width", "measurement": "The count of the paths that change"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_layout_paths tests.test_way_style"
 deep_check: "the rooms at 112685 on pictures after the bake"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1390-twisting-path-1224"
+worktree: "mume3d-refix-j"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-j", "branch": "fix/1390-twisting-path-1224", "started": "2026-12-24T18:11:58Z"}
 ---
 
 # FIX.1390 — A path over an empty cell between two rooms in line twists, and is a trail between two roads
