@@ -5,17 +5,12 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "a room the client cannot find in the map is listed once with its server id"}
 topic_plan: "self"
 fast_check: "position_sync_smoke"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Bug fix tickets", "worker FIX.1132"]
-stage: "in-progress"
-branch: "fix/1132-list-unknown-rooms-1224"
-worktree: "mume3d-bf-1132"
-stage_note: "Part one (9f574f199c) is landing; out of the handed-over stage because the ticket stays open for the map source (the user's decision)."
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1132", "branch": "fix/1132-list-unknown-rooms-1224", "started": "2026-12-24T20:42:15Z"}
 ---
 
 # FIX.1132 — Halls of Mandos (and other rooms added since the community maps) are not in our map; the client falls back to room 1187
