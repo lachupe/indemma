@@ -14,9 +14,10 @@ from typing import ClassVar
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake.shared import plate_rim  # noqa: E402
 from bake.shared import way_shape as ws  # noqa: E402
+from bake.ways import plate_fit, way_columns, way_lean  # noqa: E402
 from bake.ways import room_slots as rs  # noqa: E402
-from bake.ways import way_columns, way_lean  # noqa: E402
 from bake.ways.way_records import RoomFrame  # noqa: E402
 
 DEPTHS = [0.3, 0.45, 0.6, 0.2]
@@ -121,6 +122,87 @@ class ColumnUnder(unittest.TestCase):
         low, high = RoomFrame((0.0, 0.0), (1.0, 1.0)), RoomFrame((0.0, 0.0), (2.0, 2.0))
         behind = low.in_plan((2.0, 1.65))[1] - low.in_plan((2.0, 1.0))[1]
         self.assertAlmostEqual(high.in_plan(carried["at"])[1] - high.in_plan(mine["at"])[1], behind, delta=0.02)
+
+
+class Floor:
+    """A room of a layout with a round plate of `radius` about its centre and the frame `dims`, `scale`."""
+
+    def __init__(self, dims, scale, radius=6.0):
+        self.dims, self.scale = dims, scale
+        self.entry = {"rim": [radius] * plate_rim.BEARINGS, "c": [0.0, 0.0], "middle": [0.0, 0.0]}
+
+    def plate(self, rid):
+        return self.entry
+
+    def centre_of(self, rid):
+        return (0.0, 0.0)
+
+    def dims_of(self, rid):
+        return self.dims
+
+    def scale_of(self, rid):
+        return self.scale
+
+
+def opening_in_plan(placed, frame):
+    cut = ws.rect_grow(ws.hole_rect(dict(placed, at=list(frame.to_shape(placed["at"])))), ws.opening_margin())
+    return tuple(frame.shape(v) for v in (cut[0], -(cut[1] + cut[3]), cut[2], cut[3]))
+
+
+def way(kind, at, facing=180.0):
+    return {"at": list(at), "facing": facing, "way": kind, "size": list(ws.size(kind)), "placed_by": "default"}
+
+
+class PlateInTheRoomsFrame(unittest.TestCase):
+    ROOMS = ((2.0, 1.0, 1.0), (1.0, 2.0, 1.0), (2.0, 1.0, 0.7), (1.0, 1.0, 0.7), (0.5, 0.5, 0.7))
+    SPOTS = ((0.0, 0.0), (3.0, 0.0), (0.0, 3.0), (-4.0, 2.0), (2.0, -5.0), (5.0, 5.0), (-6.0, -1.0))
+
+    def test_a_hole_in_a_room_of_a_stretched_or_scaled_frame_has_its_opening_on_the_plate(self):
+        checked = 0
+        for dx, dy, scale in self.ROOMS:
+            frame = RoomFrame((0.0, 0.0), (dx, dy), scale)
+            layout = Floor((dx, dy), scale)
+            plate = plate_rim.plate_from(layout.plate("1"), layout.centre_of("1"))
+            for kind in ("trapdoor", "ladder", "stairs"):
+                for at in self.SPOTS:
+                    fitted = plate_fit.fit_on_plate(layout, "1", way(kind, at), ws.FINISHED)
+                    if fitted["plate_fit"] == plate_fit.NOWHERE:
+                        continue
+                    checked += 1
+                    self.assertTrue(plate_rim.opening_on(plate, opening_in_plan(fitted, frame)), (dx, dy, scale, kind, at, fitted["at"]))
+        self.assertGreater(checked, 60)
+
+    def test_a_hole_far_along_the_long_side_of_a_room_is_brought_in_and_one_near_the_middle_stays(self):
+        for dims in ((2.0, 1.0), (1.0, 2.0)):
+            layout = Floor(dims, 1.0)
+            far = (4.0, 0.0) if dims[0] > 1.0 else (0.0, 4.0)
+            self.assertEqual(plate_fit.fit_on_plate(layout, "1", way("trapdoor", far), ws.FINISHED)["plate_fit"], "moved", dims)
+            self.assertEqual(plate_fit.fit_on_plate(layout, "1", way("trapdoor", (0.5, 0.5)), ws.FINISHED)["plate_fit"], "kept", dims)
+
+    def test_the_floor_inside_the_walls_of_a_stretched_room_ends_at_their_inner_faces_in_plan(self):
+        walls = [0.3, 0.45, 0.6, 0.2]
+        for frame in FRAMES:
+            floor = plate_fit.walled_floor(walls, plate_fit.about_centre(frame))
+            for side, bearing in ((2, 0), (1, 8), (0, 16), (3, 24)):
+                self.assertAlmostEqual(floor["r"][bearing], frame.dims[side % 2] * (ws.GRID_SIZE / 2.0 - walls[side]), delta=0.01, msg=(frame.dims, side))
+
+    def test_a_hole_on_the_walled_floor_of_a_stretched_room_stands_inside_the_walls(self):
+        walls = [0.3, 0.45, 0.6, 0.2]
+        for dx, dy, scale in self.ROOMS:
+            frame = RoomFrame((0.0, 0.0), (dx, dy), scale)
+            layout = Floor((dx, dy), scale)
+            floor = plate_fit.walled_floor(walls, plate_fit.about_centre(frame))
+            for at in self.SPOTS:
+                fitted = plate_fit.fit_on_plate(layout, "1", way("trapdoor", at), ws.FINISHED, walls)
+                if fitted["plate_fit"] != plate_fit.NOWHERE:
+                    self.assertTrue(plate_rim.opening_on(floor, opening_in_plan(fitted, frame)), (dx, dy, scale, at, fitted["at"]))
+
+    def test_the_outline_in_a_room_of_one_cell_is_the_shapes_own_rectangle(self):
+        for at in self.SPOTS:
+            placed = way("trapdoor", at)
+            cut = ws.rect_grow(ws.hole_rect(dict(placed, at=[float(at[0]), float(at[1])])), ws.opening_margin())
+            want = (cut[0], -(cut[1] + cut[3]), cut[2], cut[3])
+            self.assertEqual(plate_fit.opening_outline(placed, tuple(ws.F(v) for v in at), RoomFrame((0.0, 0.0))), want)
 
 
 if __name__ == "__main__":

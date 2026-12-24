@@ -20,6 +20,12 @@ class Plates:
     def centre_of(self, rid):
         return (0.0, 0.0)
 
+    def dims_of(self, rid):
+        return (1.0, 1.0)
+
+    def scale_of(self, rid):
+        return 1.0
+
 
 def way(kind, at, facing=180.0):
     return {"at": list(at), "facing": facing, "way": kind, "size": list(ws.size(kind)), "placed_by": "default"}

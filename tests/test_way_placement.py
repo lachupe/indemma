@@ -15,6 +15,7 @@ from bake.shared import way_shape as ws  # noqa: E402
 from bake.shared import ground_reach  # noqa: E402
 from bake.ways import (inside_stand, placed_ways, room_clear, room_slots as rs, shell_ways, spiral_ways,  # noqa: E402
                        way_columns, way_encode, way_lean, well_ways)
+from bake.ways.way_records import RoomFrame  # noqa: E402
 
 OPEN = [0.3, 0.3, 0.3, 0.3]
 SHUT = [False, False, False, False]
@@ -170,6 +171,7 @@ class Stand(unittest.TestCase):
     def test_a_way_on_the_land_comes_near_the_middle_but_never_onto_a_persons_spot(self):
         ctx = type("Ctx", (), {})()
         ctx.laid = laid_out({"1": {"cell": (0, 0, 0)}}, held=("1",))
+        ctx.frame = lambda rid: RoomFrame.of(ctx.laid, rid)
         ctx.w = type("W", (), {"catalogue": type("C", (), {"rooms": {}})()})()
         way = spot("ladder", "up", (5.0, 5.0), 0.0)
         self.assertIs(inside_stand.inside_stand(ctx, "1", "up", way, 2), way)

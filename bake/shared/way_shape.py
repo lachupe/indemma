@@ -257,6 +257,6 @@ def stairwell_rect(direction, anchor, project=PROJECT, frame=None):
     return turned_rect(reach_rect, point(in_shape(anchor, frame)), exit_turn(direction, anchor, project))
 
 
-def hole_rect(anchor, project=PROJECT):
+def hole_rect(anchor, project=PROJECT, frame=None):
     cut = hole(anchor, project) if "way" in anchor else default_hole(project)
-    return turned_rect(cut, point(anchor), exit_turn("down", anchor, project))
+    return turned_rect(cut, point(in_shape(anchor, frame)), exit_turn("down", anchor, project))
