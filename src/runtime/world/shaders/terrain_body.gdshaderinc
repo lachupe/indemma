@@ -68,6 +68,7 @@ uniform vec4 wall_feet = vec4(0.0);
 uniform vec4 entry_centres = vec4(0.0);
 uniform vec4 entry_half_widths = vec4(0.0);
 uniform vec4 street_widths = vec4(0.0);
+uniform vec4 kept_sides = vec4(0.0);
 uniform vec4 wall_grime_sides = vec4(0.0);
 const int CULTURE_FLOOR_PICTURE = 1;
 const int CULTURE_FLOOR_DWARVEN = 2;   // the common floor: straight courses of mixed rectangles (dwarven_tiles())
@@ -1671,7 +1672,13 @@ float kerb_foot(int side, float along, vec2 extent) {
 	float end = along < 0.0 ? street_widths.x : street_widths.z;
 	float open_end = max(street_widths.y * 0.5, (side % 2 == 0 ? extent.x : extent.y) - 1.79);
 	float edge = end > 0.0 ? mix(street_widths.y, end, t) * 0.5 : mix(street_widths.y * 0.5, open_end, smoothstep(0.0, 1.0, t));
-	return foot - (edge - street_widths.y * 0.5);
+	float base = street_widths.y * 0.5;
+	if (body_pick4(kept_sides, side) > 0.5) {
+		float ordinary = (side % 2 == 0 ? extent.x : extent.y) - 1.79;
+		edge = max(edge, ordinary);
+		base = max(base, ordinary);
+	}
+	return foot - (edge - base);
 }
 vec3 trodden(vec2 point, vec4 broad, vec4 tufts) {
 	vec2 extent = 8.0 * room_scale;

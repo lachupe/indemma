@@ -12,8 +12,8 @@
   "117725": {"axis":"ns","centre":2.8,"source":"Side Street squeezed between houses, estimated"},
   "3918": {"axis":"ns","north":2.5,"centre":1.85,"south":2.5,"fronts":{"west":"market_house","east":"painted_house"},"source":"Narrow Alley between squares, barely one horse, estimated"},
   "3921": {"axis":"ns","centre":3.1,"north":3.6,"south":3.6,"fronts":{"east":"market_house"},"source":"Craftsmen’s Alley, tightly packed workshops, estimated"},
-  "11509": {"axis":"ew","west":3.5,"centre":5.5,"walled":["north","south"],"source":"Tharbad road narrows to the west, estimated"},
+  "11509": {"axis":"ew","west":3.5,"centre":5.5,"source":"Tharbad road narrows to the west, estimated"},
   "11499": {"axis":"ns","north":2.8,"centre":2.2,"south":2.8,"fronts":{"west":"alley_house","east":"quay_house"},"source":"Small Dark Path between two old houses, estimated"},
   "11524": {"axis":"ew","west":3.4,"centre":2.6,"east":3.0,"fronts":{"north":"alley_house"},"source":"Black Moon Street, dark and narrow, leave southern ruins clear, estimated"},
-  "11552": {"axis":"ns","centre":2.9,"walled":["west","east"],"source":"Small alley by the city wall, estimated"}
+  "11552": {"axis":"ns","centre":2.9,"source":"Small alley by the city wall, estimated"}
 }

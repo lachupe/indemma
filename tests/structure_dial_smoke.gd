@@ -1184,6 +1184,33 @@ func hillside_join(side: int) -> void:
 		else:
 			check(meeting == seam and meeting.size() > 2, "Homes on different floors share the entire hill section")
 
+func check_plates() -> void:
+	var lane := Vector4(3.5, 5.5, 0.0, 1.0)
+	var bare := {"axis": "ew", "centre": 5.5}
+	var north := signf(RectIndex.side_normal(Grid.SIDES.find("north")).z)
+	var south := signf(RectIndex.side_normal(Grid.SIDES.find("south")).z)
+	var ordinary := StreetDressing.ordinary_edge(1.0)
+	check(StreetDressing.is_plated(lane, 1.0), "A road of 5.5 m in a 16 m room leaves a plate between its kerb and the wall")
+	check(not StreetDressing.is_plated(Vector4(0.0, 12.0, 0.0, 1.0), 1.0), "A road that fills its room leaves none")
+	check(not StreetDressing.is_plated(Vector4(0.0, 4.11, 0.0, 1.0), 0.5), "A room trimmed to its lane leaves none")
+	check(StreetDressing.keeps_width(bare, lane, 2, north, 1.0) and StreetDressing.keeps_width(bare, lane, 2, south, 1.0), "Both flanks without a house keep the ordinary strip")
+	var housed := {"axis": "ew", "centre": 5.5, "fronts": {"north": "house"}}
+	check(not StreetDressing.keeps_width(housed, lane, 2, north, 1.0) and StreetDressing.keeps_width(housed, lane, 2, south, 1.0), "A flank with a house at the lane follows the lane, the other keeps the strip")
+	check(is_equal_approx(StreetDressing.flank_edge(bare, lane, 2, north, 0.0, 1.0), ordinary), "The kept kerb stands where the ordinary one does, mid room")
+	check(is_equal_approx(StreetDressing.flank_edge(bare, lane, 2, north, -8.0, 1.0), ordinary) and is_equal_approx(StreetDressing.flank_edge(bare, lane, 2, north, 8.0, 1.0), ordinary), "and at both ends")
+	check(is_equal_approx(StreetDressing.flank_edge(housed, lane, 2, north, 0.0, 1.0), 2.75), "A housed flank keeps the lane's own edge")
+	var flat := func(_point: Vector3) -> float: return 0.0
+	var at := Vector3(-3.0, 0.0, 8.0 * north)
+	var inward := Vector3(0.0, 0.0, -north)
+	var kept := StreetDressing.shape(Vector2.ONE, lane, bare, false, at, inward, true, flat)
+	var followed := StreetDressing.shape(Vector2.ONE, lane, housed, false, at, inward, true, flat)
+	check(is_equal_approx(absf(kept[5].z), ordinary) and is_equal_approx(absf(kept[2].z), ordinary + StreetDressing.CURB_WIDTH), "A kept strip is the ordinary 1.65 m wide and 0.14 m kerb deep")
+	check(absf(followed[5].z) < 4.0, "A strip beside a housed lane runs to the lane's kerb")
+	check(kept[0].y == 0.0 and is_equal_approx(kept[1].y, StreetDressing.SIDEWALK_HEIGHT) and is_equal_approx(kept[2].y, StreetDressing.SIDEWALK_HEIGHT), "A kept strip lies flat on level ground")
+	var lamp := StreetDressing.lamp_edge(bare, lane, Grid.SIDES.find("north"), 0.0, 0.3 / 16.0, 1.0)
+	check(is_equal_approx(lamp, ordinary), "A lamp beside a kept strip stands by the ordinary kerb")
+	check(is_equal_approx(StreetDressing.lamp_edge(bare, Vector4.ZERO, Grid.SIDES.find("north"), 0.0, 0.0, 1.0), ordinary), "A room with no lane has the ordinary kerb for a lamp")
+
 func front_walks() -> void:
 	for room: String in ["117620", "117629", "117666", "3918", "3921", "11552"]:
 		var lane := HouseKitCrown.street_widths(room)
@@ -1212,14 +1239,7 @@ func front_walks() -> void:
 			check(not design.is_empty() and TypedRead.arr(design, "rooms").is_empty(), "No extra playable room in " + id)
 			check(not RoomTown.alley_plot(lane, (side + 1) % 4).has_area(), "Through route stays open in " + id)
 	check(TypedRead.dict(HouseKitCrown.street_profile("117621"), "fronts").is_empty(), "Keep the broad approach open")
-	var made_up := {"axis": "ew", "centre": 5.5, "walled": ["north"]}
-	var north_normal := RectIndex.side_normal(Grid.SIDES.find("north"))
-	var south_normal := RectIndex.side_normal(Grid.SIDES.find("south"))
-	check(StreetDressing.keeps_width(made_up, 2, signf(north_normal.z)), "A walled flank keeps the width of its pavement")
-	check(not StreetDressing.keeps_width(made_up, 2, signf(south_normal.z)), "A flank that is not walled still follows the lane")
-	check(not StreetDressing.keeps_width(made_up, 0, signf(north_normal.z)), "A walled side is not taken for the one across it")
-	check(not StreetDressing.keeps_width({"axis": "ew", "centre": 5.5}, 2, signf(north_normal.z)), "A lane without a walled list follows the lane everywhere")
-	check(StreetDressing.walls_both({"walled": ["north", "south"]}, 2) and not StreetDressing.walls_both(made_up, 2), "Only a lane walled on both flanks is left out of the ground's verge")
+	check_plates()
 	var north := HouseKitCrown.street_widths("117077")
 	var centre_widths := HouseKitCrown.street_widths("117076")
 	var south := HouseKitCrown.street_widths("117075")

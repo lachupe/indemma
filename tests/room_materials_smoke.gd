@@ -369,7 +369,7 @@ func check_feet() -> void:
 	check_eq(RoomAttach.wall_foot(1, [], lane), 0.0, "Dirt lies against a wall that has no pavement")
 	check(is_equal_approx(RoomAttach.wall_foot(1, run, lane), StreetDressing.HALF - StreetDressing.lane_edge(lane, 0.0)), "Dirt starts at a narrow lane's kerb")
 	check(is_equal_approx(RoomAttach.wall_foot(0, run, lane), StreetDressing.SIDEWALK_WIDTH + StreetDressing.CURB_WIDTH * 0.5), "Dirt starts at an ordinary kerb")
-	check(is_equal_approx(RoomAttach.wall_foot(1, run, lane, 1.0, true), StreetDressing.SIDEWALK_WIDTH + StreetDressing.CURB_WIDTH * 0.5), "Dirt starts at the ordinary kerb of a walled flank")
+	check(is_equal_approx(RoomAttach.wall_foot(1, run, lane, 1.0, true), StreetDressing.SIDEWALK_WIDTH + StreetDressing.CURB_WIDTH * 0.5), "Dirt starts at the ordinary kerb of a flank that keeps its strip")
 	check(is_equal_approx(StreetDressing.lane_edge(Vector4(0, 7.5, 0, 1), StreetDressing.HALF), 6.21), "The land shader's kerb at an open lane end is the drawn one")
 
 func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
@@ -548,7 +548,7 @@ func check_kerbs(view: MapRoomView, map: MapCatalogue, search: RoomAttach.WallSe
 			continue
 		var normal := RectIndex.side_normal(side)
 		var across: int = 2 if lane.w > 0.5 else 0
-		var flank := lane.y > 0.0 and side % 2 == int(lane.w) and not StreetDressing.keeps_width(HouseKitCrown.street_profile(view.id), across, signf(normal[across]))
+		var flank := lane.y > 0.0 and side % 2 == int(lane.w)
 		var tangent := Vector3.RIGHT if side % 2 else Vector3.BACK
 		for run: Vector2 in paths[side]:
 			var middle := (run.x + run.y) * 0.5
@@ -557,7 +557,7 @@ func check_kerbs(view: MapRoomView, map: MapCatalogue, search: RoomAttach.WallSe
 				var along := point.dot(tangent)
 				if absf(along - middle) > (run.y - run.x) * 0.25:
 					continue
-				var edge := StreetDressing.lane_edge(lane, along, search.units[side % 2]) - lane.y * 0.5 if flank else 0.0
+				var edge := StreetDressing.flank_edge(HouseKitCrown.street_profile(view.id), lane, across, signf(normal[across]), along, search.units[side % 2]) - lane.y * 0.5 if flank else 0.0
 				var depth := (StreetDressing.HALF - point.dot(normal)) * search.rect.size[side % 2]
 				laid = laid or absf(depth - foot + edge * search.scale) < KERB_SLACK
 			check(laid, "Room %s side %d begins its dirt at the foot of the kerb drawn there: %.3f" % [view.id, side, foot])

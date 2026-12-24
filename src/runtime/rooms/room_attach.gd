@@ -216,11 +216,12 @@ static func ended_run(run: Vector2, half: float, low_carries: bool, high_carries
 	var high := half + WALL_CARRY if high_carries and run.y >= half - WALL_JOIN else minf(run.y, half - WALL_TAPER)
 	return Vector2(low, high)
 
-static func wall_foot(side: int, runs: Array, lane: Vector4, across: float = 1.0, walled: bool = false) -> float:
+static func wall_foot(side: int, runs: Array, lane: Vector4, across: float = 1.0, kept: bool = false) -> float:
 	if runs.is_empty():
 		return 0.0
-	if lane.y > 0.0 and side % 2 == int(lane.w) and not walled:
-		return StreetDressing.HALF * across - StreetDressing.lane_edge(lane, 0.0, across)
+	if lane.y > 0.0 and side % 2 == int(lane.w):
+		var edge := StreetDressing.lane_edge(lane, 0.0, across)
+		return StreetDressing.HALF * across - (maxf(edge, StreetDressing.ordinary_edge(across)) if kept else edge)
 	return StreetDressing.SIDEWALK_WIDTH + StreetDressing.CURB_WIDTH * 0.5
 
 static func paved(catalogue: MapCatalogue, id: String) -> Array:
@@ -234,6 +235,7 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 	var centres := Vector4.ZERO
 	var widths := Vector4.ZERO
 	var feet := Vector4.ZERO
+	var kept_sides := Vector4.ZERO
 	var found := false
 	for side: int in Grid.SIDES.size():
 		var walls := wall_pieces(view.shell_facts.sides[side], rect, side)
@@ -257,13 +259,16 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 		spans[side] = runs
 		found = found or not runs.is_empty() or access.y > 0.0
 		var flank: int = 2 if street.w > 0.5 else 0
-		var walled := StreetDressing.keeps_width(HouseKitCrown.street_profile(view.id), flank, signf(RectIndex.side_normal(side)[flank]))
-		feet[side] = wall_foot(side, paths[side], street, search.units[side % 2], walled) * search.scale
+		var kept := side % 2 == int(street.w) and StreetDressing.keeps_width(HouseKitCrown.street_profile(view.id), street, flank, signf(RectIndex.side_normal(side)[flank]), search.units[side % 2])
+		kept_sides[side] = 1.0 if kept else 0.0
+		feet[side] = wall_foot(side, paths[side], street, search.units[side % 2], kept) * search.scale
 	if not found and street.y == 0.0:
 		return {}
 	var params := {"wall_runs": RoadLines.span_vectors(spans), "wall_feet": feet, "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}
-	if street.y > 0.0 and not StreetDressing.walls_both(HouseKitCrown.street_profile(view.id), 2 if street.w > 0.5 else 0):
+	if street.y > 0.0 and kept_sides.dot(Vector4.ONE) < 2.0:
 		params["street_widths"] = street
+	if street.y > 0.0:
+		params["kept_sides"] = kept_sides
 	return params
 
 static func floor_shader(terrain_type: int) -> Shader:
