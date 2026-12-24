@@ -40,6 +40,8 @@ func run() -> void:
 	await line_floor()
 	await beside_the_view()
 	await small_floor()
+	await everyone_drawn()
+	await who_goes_first()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -134,6 +136,63 @@ func close(occupants: RoomOccupants) -> void:
 	occupants.queue_free()
 	await process_frame
 	chars.free()
+
+const OVER: int = 8
+const LEAVING: int = 12
+const LEAVE_BY: Array[String] = ["remove", "death", "set"]
+
+func crowd_of(count: int) -> Array:
+	var names: Array = []
+	for index: int in range(count):
+		names.append(NAMES[index % NAMES.size()])
+	return names
+
+func undrawn_ids(occupants: RoomOccupants) -> Array[int]:
+	return occupants.chars.order.filter(func(id: int) -> bool: return not occupants.views.has(id))
+
+func everyone_drawn() -> void:
+	var ground := Floor.new("a hall", 48.0, 48.0)
+	for way: String in LEAVE_BY:
+		var occupants: RoomOccupants = await stand(ground, Vector2(0.0, 1.0), false, crowd_of(RoomOccupants.SLOT_COUNT + OVER))
+		var chars: RoomChars = occupants.chars
+		check(undrawn_ids(occupants).size() == OVER, "%s: a room over the limit has %d without a figure" % [way, undrawn_ids(occupants).size()])
+		var leaving: Array[int] = chars.order.slice(0, LEAVING)
+		if way == "set":
+			var stay: Array = []
+			for id: int in chars.order.slice(LEAVING):
+				stay.append(chars.occupants[id])
+			chars.apply_restated(stay)
+		else:
+			for id: int in leaving:
+				if way == "death":
+					occupants.mark_dead(id)
+				chars.apply_remove(id)
+		check(undrawn_ids(occupants).is_empty() and occupants.views.size() == chars.order.size(),
+			"%s: with room for all, all have a figure: %s have none" % [way, undrawn_ids(occupants)])
+		await settle(2)
+		on_floor_apart(ground, points_of(occupants), way + ", those drawn late", occupants)
+		await close(occupants)
+
+func who_goes_first() -> void:
+	var occupants: RoomOccupants = await stand(Floor.new("a hall", 48.0, 48.0), Vector2(0.0, 1.0), false, crowd_of(RoomOccupants.SLOT_COUNT + OVER))
+	var chars: RoomChars = occupants.chars
+	var before: Array = occupants.views.keys()
+	var last: int = chars.order[-1]
+	check(not occupants.views.has(last), "the last listed has no figure")
+	chars.apply_update({"id": last, "fighting": "you"})
+	check(occupants.views.has(last), "one who starts fighting the player has a figure at once")
+	check(before.filter(func(id: int) -> bool: return not occupants.views.has(id)).size() == 1, "and one other makes room for it")
+	var steed: int = chars.order[-2]
+	chars.apply_update({"id": steed, "riding": "you"})
+	check(chars.own_mount() == steed and occupants.views.has(steed), "the player's own mount has a figure")
+	chars.apply_update({"id": last, "fighting": null})
+	check(occupants.views.has(last), "a figure once drawn stays when its fight ends")
+	var rider: int = chars.order[-4]
+	var mount: int = chars.order[-5]
+	chars.apply_update({"id": rider, "riding": mount, "position": "riding", "fighting": "you"})
+	check(occupants.views.has(rider) and occupants.views.has(mount) and occupants.partner_of(rider) == mount,
+		"a rider who fights the player is drawn on its mount")
+	await close(occupants)
 
 ## Where everyone in `occupants` stands, on the level.
 func points_of(occupants: RoomOccupants) -> Array[Vector3]:

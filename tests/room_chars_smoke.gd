@@ -16,6 +16,7 @@ func run() -> void:
 	protocol_checks()
 	naming_checks()
 	mount_checks()
+	look_checks()
 	await layout_checks()
 	await direction_checks()
 	await pairing_checks()
@@ -61,6 +62,40 @@ func mount_checks() -> void:
 	link.receive("Room.Chars.Remove 2")
 	check(chars.own_mount() == -1, "and the mount leaving ends it")
 	vitals.free()
+	chars.free()
+	link.free()
+
+func look_checks() -> void:
+	var link := MumeLink.new()
+	var chars := RoomChars.new()
+	chars.listen(link)
+	var said: Array[String] = []
+	chars.occupants_reset.connect(func() -> void: said.append("reset"))
+	chars.occupant_added.connect(func(id: int, _mob: Dictionary) -> void: said.append("added %d" % id))
+	chars.occupant_updated.connect(func(id: int, _mob: Dictionary, _changed: PackedStringArray) -> void: said.append("updated %d" % id))
+	chars.occupant_removed.connect(func(id: int, _mob: Dictionary) -> void: said.append("removed %d" % id))
+	var people: String = '{"id":2,"name":"an orc","fighting":"you"},{"id":3,"name":"a warg"}'
+	var hears: Callable = func(room: String, list: String) -> Array[String]:
+		said.clear()
+		link.receive("Room.Info " + room)
+		link.receive("Room.Chars.Set [%s]" % list)
+		return said.duplicate()
+	var here: String = '{"id":705,"name":"Market Square"}'
+	check(hears.call(here, people) == ["reset"], "the first room is a reset")
+	check(hears.call(here, people).is_empty(), "a look with nothing changed says nothing: %s" % [said])
+	check(hears.call(here, '{"id":4,"name":"a troll"},{"id":3,"name":"a warg","position":"resting"}') == ["removed 2", "added 4", "updated 3"],
+		"a look says who left, came and changed: %s" % [said])
+	check(chars.order == [4, 3], "and MUME's order is the look's: %s" % [chars.order])
+	var next: String = '{"id":706,"name":"Market Square"}'
+	check(hears.call(next, people) == ["reset"], "a room of the same name is another room")
+	check(hears.call(here, people) == ["reset"], "and one with the same people in it too")
+	link.receive("Room.Info " + next)
+	check(hears.call(here, people) == ["reset"], "there and back with no people told between is a reset")
+	check(hears.call('{"name":"Market Square"}', people) == ["reset"], "a room without an id is a reset")
+	check(hears.call('{"name":"Market Square"}', people) == ["reset"], "and again")
+	hears.call(here, people)
+	link.link_state_changed.emit("disconnected")
+	check(hears.call(here, people) == ["reset"], "the same room after the link was lost is a reset")
 	chars.free()
 	link.free()
 

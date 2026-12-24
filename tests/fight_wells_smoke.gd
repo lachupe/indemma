@@ -49,6 +49,7 @@ func run() -> void:
 		strip_of_floor()
 		feet_only_floor()
 		all_well()
+		await look_in_fight()
 	rows_out_of_wells()
 	occupants.queue_free()
 	view.queue_free()
@@ -365,6 +366,32 @@ func all_well() -> void:
 		var found: Dictionary[int, Vector3] = lay(true)
 		for id: int in found:
 			check(flat(found[id], viewer) < 0.01, says("%d fighters, no floor but wells: %d stands on the player's own place: %s" % [count, id, found[id]]))
+
+func look_in_fight() -> void:
+	set_wells([])
+	viewer = -facing * 3.0
+	chars.receive(Protocol.ROOM_INFO, {"id": 705, "name": "A Wide Hall"})
+	fighters(6)
+	lay(true)
+	chars.apply_remove(FIRST)
+	await settle(2)
+	chars.apply_add({"id": FIRST + 9, "name": "an orc", "type": "npc", "position": "standing", "fighting": "you"})
+	for id: int in occupants.views:
+		occupants.place(id)
+	var people: Array = chars.order.map(func(id: int) -> Dictionary: return chars.occupants[id].duplicate())
+	var stood: Dictionary[int, Vector3] = places()
+	var drawn: Dictionary[int, EntityView] = occupants.views.duplicate()
+	chars.receive(Protocol.ROOM_CHARS_SET, people)
+	chars.receive(Protocol.ROOM_INFO, {"id": 705, "name": "A Wide Hall"})
+	chars.receive(Protocol.ROOM_CHARS_SET, people)
+	check(places() == stood, says("a look in a fight moves nobody: %s, stood %s" % [places(), stood]))
+	for id: int in drawn:
+		check(is_instance_valid(drawn[id]) and occupants.views.get(id) == drawn[id], says("a look builds nobody anew: %d" % id))
+		check(not is_instance_valid(drawn[id]) or not drawn[id].moving(), says("a look walks nobody: %d" % id))
+	chars.receive(Protocol.ROOM_INFO, {"id": 706, "name": "A Wide Hall"})
+	chars.receive(Protocol.ROOM_CHARS_SET, people)
+	for id: int in drawn:
+		check(occupants.views.get(id) != drawn[id], says("another room builds everyone anew: %d" % id))
 
 func rows_out_of_wells() -> void:
 	look(false, NORTH)
