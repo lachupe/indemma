@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 import unittest
 from dataclasses import replace
 
+from tools import house_drawers
 from tools.house_lab import outer_crowns as outer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -56,6 +58,18 @@ class OuterCrownsTest(unittest.TestCase):
         row["leaf"]["size"][0] = 4.5
         with self.assertRaises(ValueError):
             build()
+
+    def test_a_place_stands_in_one_outer_file(self):
+        with tempfile.TemporaryDirectory() as kit:
+            os.mkdir(os.path.join(kit, "outer"))
+            for name, spaces in (("outer_crowns", {"a": 1}), ("outer/forts", {"b": 2}), ("outer/homes", {"c": 3})):
+                with open(os.path.join(kit, name + ".json"), "w", encoding="utf-8") as handle:
+                    json.dump({"spaces": spaces}, handle)
+            self.assertEqual(house_drawers.outer_rows(kit), {"a": 1, "b": 2, "c": 3})
+            with open(os.path.join(kit, "outer", "more.json"), "w", encoding="utf-8") as handle:
+                json.dump({"spaces": {"b": 4}}, handle)
+            with self.assertRaisesRegex(ValueError, "more.json draws again b"):
+                house_drawers.outer_rows(kit)
 
     def test_khuzur_outer_crown_valid(self) -> None:
         with open(OUTER_PATH, encoding="utf-8") as handle:

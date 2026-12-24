@@ -6,6 +6,7 @@ const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
+const OUTER_FOLDER: String = "res://data/house_kit/outer/"
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
@@ -26,6 +27,8 @@ const WALL_BODY_PARTS: Array[String] = [
 	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
 	"pier_corner", "pier_wall", "pier_inner",
 ]
+
+static var _outer: Dictionary = read_outer()
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -139,14 +142,21 @@ static func ironwork(size: Vector3, bars: int) -> ArrayMesh:
 
 
 static func _outer_spaces() -> Dictionary:
-	var raw: Variant = JsonFile.fixed(OUTER_PATH)
-	if raw is Dictionary:
-		var root: Dictionary = raw
-		var table: Variant = root.get("spaces")
-		if table is Dictionary:
-			var d: Dictionary = table
-			return d
-	return {}
+	return _outer
+
+
+static func read_outer() -> Dictionary:
+	var held := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(OUTER_PATH)), "spaces").duplicate()
+	for file: String in DirAccess.get_files_at(OUTER_FOLDER):
+		if file.get_extension() != "json":
+			continue
+		var rows := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(OUTER_FOLDER + file)), "spaces")
+		for space: String in rows:
+			if held.has(space):
+				push_error("two outer files draw %s, the second is %s" % [space, file])
+				continue
+			held[space] = rows[space]
+	return held
 
 
 static func portal_plan(space_id: String) -> Dictionary:
