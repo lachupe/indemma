@@ -54,11 +54,16 @@ TUCK = (0.06, 0.04)
 CUT, ROUGH, GRAIN = 4.0, 6.0, 8.0
 Finish = namedtuple("Finish", "white mottle grain frame waves")
 FINISHES = {
-    "rivendell": Finish((0.9, 0.89, 0.868), 0.035, 0.22, (0.69, 0.485, 0.245), False),
+    "rivendell": Finish((0.93, 0.885, 0.775), 0.035, 0.22, (0.69, 0.485, 0.245), False),
     "havens": Finish((0.835, 0.862, 0.872), 0.075, 0.42, (0.62, 0.635, 0.615), True),
 }
+RAILING = (0.9, 0.89, 0.868)
 PALE, PANE = (0.77, 0.655, 0.49), (0.71, 0.75, 0.71)
 STAINED = (0.335, 0.24, 0.165)
+
+
+def railing(finish):
+    return finish if finish.waves else finish._replace(white=RAILING)
 
 
 def about(depth):
@@ -493,7 +498,7 @@ def eave_strut(part, half=0.06, lift=1.5):
 
 PARTS = {"bay-plain": (bay_plain, lambda gate, finish: stone_sheet(gate, finish, carved=("frieze",), fine=200)), "bay-window": (bay_window, window_sheet),
          "pier": (pier, lambda gate, finish: stone_sheet(gate, finish, ("vine",))), "arch": (arch, lambda gate, finish: stone_sheet(gate, finish, ("arch",))),
-         "balustrade-run": (balustrade_run, lambda gate, finish: stone_sheet(gate, finish, ("ribbon", "palm"))), "balustrade-post": (balustrade_post, lambda gate, finish: stone_sheet(gate, finish, ("vine",))),
+         "balustrade-run": (balustrade_run, lambda gate, finish: stone_sheet(gate, railing(finish), ("ribbon", "palm"))), "balustrade-post": (balustrade_post, lambda gate, finish: stone_sheet(gate, railing(finish), ("vine",))),
          "panel": (lambda part: panelling(part, False), panel_sheet), "panel-window": (lambda part: panelling(part, True), panel_sheet),
          "bay-half": (bay_half, lambda gate, finish: stone_sheet(gate, finish, carved=("frieze",), fine=200, half=True)), "panel-half": (lambda part: panelling(part, False, QUARTER), lambda gate, finish: panel_sheet(gate, finish, True)),
          "band": (band, lambda gate, finish: stone_sheet(gate, finish, ("frieze",))), "band-corner": (band_corner, lambda gate, finish: stone_sheet(gate, finish, fine=60)), "eave-strut": (eave_strut, strut_sheet)}
