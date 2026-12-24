@@ -100,3 +100,7 @@ The user, asked whether to build the twelve ledge rooms (104152 to 111189, 11119
 ## Request link 2026-12-24
 
 FEAT.633 is the topic, not a request of its own; the user's words stand in MAPEDIT.1527 (requests none. dropped FEAT.633, which held requests of its own that are not settled there)
+
+## Small overlap to look at after the bake
+
+Guards' Office 114395 (hand place 394, -27.75, half a cell deep) reaches a quarter cell (4 m) into the Hunter's Guild 115621 north of it (394, -27, one cell). Computed from the hand data, not pictured. It is older than this plan: the same line stands on main since before December. Likely cure: 114395 at -28.0, so that the two touch; check its south neighbour 114396 and the Courtyard 8014 to its west first.
