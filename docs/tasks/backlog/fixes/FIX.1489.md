@@ -37,3 +37,7 @@ Implemented: nothing
 Validation: none
 Next action: build it when the Bree plan allows
 Blockers / unverified: none
+
+## Capture
+
+Capture rooms: 8778
