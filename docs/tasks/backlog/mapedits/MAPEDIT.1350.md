@@ -128,3 +128,8 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1350.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): retake: clause 1 is visible - room 101674 is now rendered as one instance with its neighbours: the red double door in 101674's north wall opens onto the furnished floor of 101675 (101674-player, 101674-close, 101674-up, 101674-overview), and the wooden ceiling with the ladder and white up-arrow marks the way up to 101676 (101674-side-north, 101674-close, 101674-player). But no picture shows a tower: 101674-up is only a far view of room 101674 with nothing standing above it, and neither the watchtower room 101676 (up from 101674) nor the tower the instance is drawn as at its entrance (room 101581 north) appears in any picture.
+Missing view: room 101676 (A Crude Watchtower), the room 1 up from 101674, eye height inside it and/or from outside showing the tower above 101674 (or the tower icon at the instance entrance, room 101581 north)

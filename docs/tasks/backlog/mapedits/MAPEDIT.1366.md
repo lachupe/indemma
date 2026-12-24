@@ -11,8 +11,9 @@ requested_at: "2026-12-06T17:42:51Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "01aa548c1391d2df467815753897f3f2c7097e162d5fea75bed1444f7aae9478", "cameras": ["8343|6977.16:98.55:375.41:356.8:60"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-player.png", "<keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-play-west.png", "<keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-side-west.png", "<keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-down.png", "<keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: both asks - the Animal Pen (thatched hut and stone-walled pen, room 8343) is placed a quarter cell further west/left, farther off the cliff drop on its east side, with flat snowy ground now between the pen and the brink (8343-player, 8343-close, 8343-overview)."}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1366 — this small room should be placed a bit more to the west or left. It is almost on the brink of fallin
@@ -135,3 +136,13 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Spec ready 2026-12-21 (mapedit/1221-animal-pen)
 
 SPEC READY, not applied. Animal Pen 8343, End of the Path 8344 and the hut's way in (space:inside-the-hut) go 0.25 cell west together; the hut blocks the pen alone, and the gate and the hut's door keep meeting (MAPEDIT.91, 793, 876 kept). Sizes and storeys unchanged. Baked land before: floor 61.5 falling to 42.6 at the pen's east edge. Spec: tools/place_by_hand/mapedit_20261221_animal_pen.json, needs --force (takes lines of mapedit91-animal-pen and hand-20261116-hut-rocky-path). Undo: drop its 8343, 8344 and hut lines together. To prove: the floor where 8343/8344 share the hut's cell (461,-57). Visual acceptance: pending.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-play-west.png
+- <keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-side-west.png
+- <keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-down.png
+- <keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-close.png

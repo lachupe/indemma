@@ -11,8 +11,9 @@ requested_at: "2026-12-05T01:18:12Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "3a8313cf18a189d879b61b54f7f1a9e410de64b910eac0e5ee67d5357fb0cd70", "cameras": ["6923|5039.78:25.87:705.99:359.3:33.6"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-player.png", "<keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-side-north.png", "<keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: room 6923 is now rendered as part of the cave instance of its 1n - its north side is the rock face and stone-framed passage of Very Steep Passage 119854, the lower cave room's terrain lies against its west side, and the instance's entry way is labelled 'tangle' at the north-east; the request picture showed the room alone in the void with the cave arch far off to the north (6923-side-north, 6923-player, 6923-overview, 6923-play-north)."}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1360 — and this room should be part of the instance 1n of it
@@ -130,3 +131,12 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-12-21 (spec ready, not applied)
 
 Both tickets name one instance, space:entrance-to-a-dreadful-cave. Spec tools/place_by_hand/mapedit_20261221_dark_dip.json on branch mapedit/1221-dark-dip adds 6923 to it, entered by 5926 down. Cells: 6923 (340,-71,0), 119854 (340,-70,0), 100838 (339,-71,-1), 116313 (339,-70,-1), 6919 (340,-70,-1), 6921 (338,-70,-1). By the Python layout every exit inside meets, except 6919 up's second target 6923 (its pair is 119854, FIX.926). The storey step lies across the stone door 6923 west / 100838 east. Not applied to the hand layer; the batch lead applies it. Unproved in Godot. Undo: drop the spec's space line and six room lines, and apply arrows.json again for 6923's old place. Visual acceptance: pending.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-play-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-side-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-close.png

@@ -12,8 +12,9 @@ follows: "MAPEDIT.1326"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "c3fd92fc1460f6be206038239013e744cb7355f1a064e2e39527de04d740587a", "cameras": ["112685|1084.67:65.69:353.27:1.7:51.3"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-player.png", "<keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-play-west.png", "<keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-side-west.png", "<keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the road two cells west of room 112685 now runs straight north-south as a broad cobbled road instead of the diagonal twisting track of the request picture (112685-player, left of centre; 112685-play-west; 112685-overview)."}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1351 — Fix the road 2w, it twists unexpectedly
@@ -130,3 +131,12 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 A cause outside the map data is filed as FIX.1390 (A path over an empty cell between two rooms in line twists, and is a trail between two roads).
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-play-west.png
+- <keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-side-west.png
+- <keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-close.png
