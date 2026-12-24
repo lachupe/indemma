@@ -321,7 +321,7 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 		var turn: float = (-90.0 if toward > 0.0 else 90.0) if along_x else (0.0 if toward > 0.0 else 180.0)
 		var run: float = float(way.get("run", 1.0))
 		var across: float = float(way.get("across", 1.0))
-		var key: String = "flight|%s|%s" % [piece, NatureMeshes.made_for()]
+		var key: String = "model|%s|flight|%s" % [piece, NatureMeshes.made_for()]
 		node.mesh = NatureMeshes.mesh(piece) if up else ModelMeshes.keep(_meshes, key, func() -> Mesh: return ModelMeshes.mirrored(NatureMeshes.mesh(piece)))
 		node.basis = Basis.from_scale(Vector3((size.x - 0.2) / across, tall, size.y / run)) * Basis(Vector3.UP, deg_to_rad(turn if up else -(turn + 180.0)))
 		return node

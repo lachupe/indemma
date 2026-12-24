@@ -115,6 +115,8 @@ static func named_as(source: Mesh, made: ArrayMesh) -> ArrayMesh:
 	return made
 
 static func mirrored(source: Mesh) -> Mesh:
+	if source == null:
+		return null
 	var made := ArrayMesh.new()
 	for surface: int in range(source.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(source, surface)

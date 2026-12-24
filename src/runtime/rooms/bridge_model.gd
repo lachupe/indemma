@@ -110,7 +110,7 @@ static func make_corner(piece: String, turn: int) -> Node3D:
 	drawn.mesh = mesh
 	if turn < 0:
 		var key: String = "%s|%s" % [piece, NatureMeshes.made_for()]
-		drawn.mesh = ModelMeshes.keep(_mirrored, key, func() -> Mesh: return ModelMeshes.mirrored(mesh))
+		drawn.mesh = ModelMeshes.keep(_mirrored, key, func() -> Mesh: return ModelMeshes.mirrored(NatureMeshes.mesh(piece)))
 		drawn.rotation.y = PI
 	drawn.position = Vector3(0, -(mesh.get_aabb().position.y + TypedRead.num(walk_of(piece), "top")) - SINK, 0)
 	var deck := Node3D.new()

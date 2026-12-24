@@ -340,8 +340,8 @@ func check_corner_model() -> void:
 				var old: Vector3 = whole[i] * Vector3(1, 1, float(signi(turn)))
 				apart = maxf(apart, (drawn.transform * made[i] - (old + drawn.position)).length())
 		check(apart < 0.0001, "the corner turning %d stands where the mirroring scale put it: %.5f apart" % [turn, apart])
-		var span: float = (drawn.transform * drawn.mesh.get_aabb()).size.distance_to(source.get_aabb().size)
-		check(span < 0.0001 and absf(drawn.position.y + source.get_aabb().position.y + BridgeModel.SINK + float(BridgeModel.walk_of(piece).get("top", 0.0))) < 0.0001,
+		var extent: float = (drawn.transform * drawn.mesh.get_aabb()).size.distance_to(source.get_aabb().size)
+		check(extent < 0.0001 and absf(drawn.position.y + source.get_aabb().position.y + BridgeModel.SINK + float(BridgeModel.walk_of(piece).get("top", 0.0))) < 0.0001,
 			"and has the same size and the deck's height, turn %d" % turn)
 	check((left.get_child(0) as MeshInstance3D).mesh == (again.get_child(0) as MeshInstance3D).mesh and (right.get_child(0) as MeshInstance3D).mesh == source,
 		"the mirrored corner is made once, the unturned one is the model itself")

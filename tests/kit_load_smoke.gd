@@ -142,7 +142,9 @@ func run() -> void:
 	var side_kits := SideKitDraw.new()
 	var side_walls: Dictionary[String, Dictionary] = side_kit_walls()
 	side_kit_materials(side_kits, side_walls, true)
+	var mirrored: Dictionary = mirrored_from_stand_ins()
 	late_equals_early(pieces, reader, early)
+	mirrored_renewed_by_models(mirrored)
 	facts_dropped_when_model_arrives(held, learnt)
 	side_kit_materials(side_kits, side_walls, false)
 	KitLoad.settle(false)
@@ -355,6 +357,38 @@ func facts_from_stand_in(learnt: Dictionary) -> Dictionary:
 	check(ModelMeshes.is_stand_in(mesh), "a mesh made while its file is read is a stand-in")
 	learnt[key] = {"palette": false}
 	return held
+
+func mirrored_from_stand_ins() -> Dictionary:
+	var held: Dictionary = {}
+	var flights: Array[String] = NatureKit.way_pieces("stairs", "stone")
+	flights.append_array(NatureKit.way_pieces("stairs", "wood"))
+	for piece: String in flights:
+		if ModelMeshes.is_stand_in(NatureMeshes.mesh(piece)):
+			var node: MeshInstance3D = RoomWaysBuilder.way_model(piece, false, Grid.LEVEL_HEIGHT, WayShape.size("stairs"))
+			check(ModelMeshes.is_stand_in(node.mesh), "%s: the mirrored flight made while its file is read is a stand-in" % piece)
+			held["flight"] = [piece, node.mesh]
+			node.free()
+			break
+	var corner: String = BridgeModel.CORNER_PIECES[0]
+	if ModelMeshes.is_stand_in(NatureMeshes.mesh(corner)):
+		var deck: Node3D = BridgeModel.make_corner(corner, -1)
+		var drawn: MeshInstance3D = deck.get_child(0) as MeshInstance3D
+		check(ModelMeshes.is_stand_in(drawn.mesh), "the mirrored corner made while its file is read is a stand-in")
+		held["corner"] = [corner, drawn.mesh]
+		deck.free()
+	return held
+
+func mirrored_renewed_by_models(held: Dictionary) -> void:
+	if held.has("flight"):
+		var piece: String = (held["flight"] as Array)[0]
+		var node: MeshInstance3D = RoomWaysBuilder.way_model(piece, false, Grid.LEVEL_HEIGHT, WayShape.size("stairs"))
+		check(node.mesh != (held["flight"] as Array)[1] and not ModelMeshes.is_stand_in(node.mesh), "%s: the mirrored flight is the real model once its file came" % piece)
+		node.free()
+	if held.has("corner"):
+		var deck: Node3D = BridgeModel.make_corner((held["corner"] as Array)[0], -1)
+		var drawn: MeshInstance3D = deck.get_child(0) as MeshInstance3D
+		check(drawn.mesh != (held["corner"] as Array)[1] and not ModelMeshes.is_stand_in(drawn.mesh), "the mirrored corner is the real model once its file came")
+		deck.free()
 
 func facts_dropped_when_model_arrives(held: Dictionary, learnt: Dictionary) -> void:
 	if str(held["path"]).is_empty():
