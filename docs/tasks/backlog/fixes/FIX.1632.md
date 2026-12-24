@@ -84,3 +84,7 @@ Board ea85004c9047. (1) No low wall on 19 sides whose block a street house close
 ## Note 2026-12-24
 
 2026-12-24, lead's check of 54030d2765: bake lays the model, ground followed along its length, distance levels proved (3059 to 475 triangles). Open before review: (1) runs under about 3 m become rubble heaps; in the stored layout 1,406 of 3,136 runs are under 3.15 m (493 under 0.6 m, 329 from 0.6 to 1.5, 449 from 1.5 to 3.15), so a short wall piece is needed; cutting one from the same model needs the user's exception to 'never cut', a new one needs the user's word on credits. (2) Tharbad's 19 sides: house data asked from House kit. Near triangles about 2.1 times the old stones, instances about 20 times fewer.
+
+## Note 2026-12-24
+
+Correction to the lead's check of 2026-12-24: 1,271 (not 1,406) of 3,136 runs are under 3.15 m, 41 percent.
