@@ -57,6 +57,7 @@
     "paint": {"colour": "c8a040", "rough": 0.7, "metal": 0.0},
     "wrought_iron": {"layer": "worn_mossy_plasterwall", "metres": 0.9, "tint": "4d4843", "rough": 0.62, "bump": 0.7, "coat": 0.0},
     "iron": {"colour": "303030", "rough": 0.7, "metal": 0.3},
+    "brass": {"colour": "f2b824", "rough": 0.32, "metal": 0.35},
     "prancing_pony": {"picture": "res://assets/house_parts/sign-prancing-pony.webp", "colour": "7c8272", "rough": 0.85}
   },
   "pieces": {

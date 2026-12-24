@@ -4,11 +4,12 @@ extends SceneTree
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const GROUND: Shader = preload("res://tools/house_lab/ring_ground.gdshader")
 const EYE: float = 1.7
-const SPAN: int = 90
+const SPAN: int = 130
 const STEP: float = 2.0
 
 var stage := Node3D.new()
 var hung: Array[Dictionary] = []
+var standing: Array[Node3D] = []
 var triangles: int = 0
 
 
@@ -56,9 +57,22 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		var picture: String = "%s/%s.png" % [out, view.get_slice(":", 0)]
 		root.get_texture().get_image().save_png(picture)
-		print("wrote " + picture)
+		var seen: int = primitives()
+		for node: Node3D in standing:
+			node.visible = false
+		for _frame: int in 4:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		var bare: int = primitives()
+		for node: Node3D in standing:
+			node.visible = true
+		print("wrote %s; CHECK view %s house triangles drawn %d (frame %d, ground %d)" % [picture, view.get_slice(":", 0), seen - bare, seen, bare])
 	print("CHECK plain_view done, %d triangles, texture memory %d MB" % [triangles, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) >> 20])
 	quit(0)
+
+
+func primitives() -> int:
+	return RenderingServer.viewport_get_render_info(root.get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
 
 
 func lay_land() -> void:
@@ -93,6 +107,7 @@ func stand_house(plan: Dictionary, key: String) -> void:
 	var house := MapRoof.new()
 	house.name = "House" + key.validate_node_name()
 	stage.add_child(house)
+	standing.append(house)
 	HouseKitCrown.draw_plans(house, key, HouseKitCrown.plan_walls(plan))
 	var each: int = 0
 	for node: MeshInstance3D in house.pieces:
@@ -107,6 +122,7 @@ func stand_house(plan: Dictionary, key: String) -> void:
 		node.mesh = mesh
 		node.material_override = part[2]
 		stage.add_child(node)
+		standing.append(node)
 		var pivot: Transform3D = part[1]
 		hung.append({"node": node, "pivot": pivot, "axis": part[4]})
 		triangles += floori(mesh.get_faces().size() / 3.0)

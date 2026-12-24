@@ -1238,14 +1238,13 @@ static func leaf_parts(src: Dictionary, piece: Dictionary, size: Vector3, pose: 
 	var hinge := _as_vec3(piece.get("pivot"))
 	var axis := _as_float(piece["axis"])
 	var across := pose.basis.x * axis
-	var material := HouseScans.material_for(TypedRead.text(piece, "material"), TypedRead.text(piece, "colour"))
 	for i: int in count:
 		var pivot := hinge if i == 0 else hinge + across * size.x
 		var centre := pose.origin + across * size.x * ((float(i) + 0.5) / count - 0.5)
-		var mesh := _leaf_mesh(src, piece, Vector3(size.x / count, size.y, size.z), (axis > 0.0) == (i == 0),
-			Transform3D(pose.basis, centre - pivot))
-		made.append([mesh, Transform3D(Basis.IDENTITY, pivot), material, str(piece["key"]), Vector3.UP * (axis if i == 0 else -axis),
-			pose.basis.z])
+		for each: Array in _leaf_meshes(src, piece, Vector3(size.x / count, size.y, size.z), (axis > 0.0) == (i == 0),
+				Transform3D(pose.basis, centre - pivot)):
+			made.append([each[0], Transform3D(Basis.IDENTITY, pivot), HouseScans.material_for(str(each[1]), str(each[2])), str(piece["key"]),
+				Vector3.UP * (axis if i == 0 else -axis), pose.basis.z])
 	return made
 
 
@@ -1286,23 +1285,32 @@ static func plan_parts(plan: Dictionary, pour: Pour) -> Array[Array]:
 	return made
 
 
-static func _leaf_mesh(src: Dictionary, piece: Dictionary, size: Vector3, hinge_left: bool, pose: Transform3D) -> ArrayMesh:
+static func _leaf_meshes(src: Dictionary, piece: Dictionary, size: Vector3, hinge_left: bool, pose: Transform3D) -> Array[Array]:
 	var pour := Pour.new()
 	var kind := TypedRead.text(piece, "material")
 	var colour := TypedRead.text(piece, "colour")
 	KitLoad.open_scope()
 	var laid := HouseKitParts.leaf(piece, size, hinge_left, HouseKitParts.kit_of(src))
 	pour.waits = KitLoad.close_scope()
-	if laid == null:
+	var keys: Array[String] = []
+	if laid.is_empty():
 		_append_box(pour.tool_of(kind, colour), size, pose)
+		keys.append(pour.key_of(kind, colour))
 	else:
-		laid.vertices = pose * laid.vertices
-		laid.normals = Transform3D(pose.basis, Vector3.ZERO) * laid.normals
-		laid.material = kind
-		laid.colour = colour
-		pour.lay(laid)
+		for each: HouseKitParts.Laid in laid:
+			each.vertices = pose * each.vertices
+			each.normals = Transform3D(pose.basis, Vector3.ZERO) * each.normals
+			pour.lay(each)
+			var key := pour.key_of(each.material, each.colour)
+			if not keys.has(key):
+				keys.append(key)
 		_append_box(pour.tool_of(kind, colour, pour.far), size, pose)
-	return pour.mesh_of(pour.key_of(kind, colour))
+		if not keys.has(pour.key_of(kind, colour)):
+			keys.append(pour.key_of(kind, colour))
+	var made: Array[Array] = []
+	for key: String in keys:
+		made.append([pour.mesh_of(key), pour.kinds[key][0], pour.kinds[key][1]])
+	return made
 
 
 static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, catalogue: MapCatalogue) -> bool:
