@@ -113,6 +113,7 @@ PROPS: dict = {}
 ELVEN_LOW = "elven_low"
 CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
           "rivendell_rail": ("../house_parts/rivendell/balustrade-run", 1.0, 1.0),
+          "rivendell_dark_rail": ("../house_parts/rivendell/balustrade-dark", 1.0, 1.0),
           "havens_rail": ("../house_parts/grey_havens/balustrade-run", 1.0, 1.0),
           ELVEN_LOW: ("low_walls/low-wall-elven", 1.0, 1.0)}
 RAILS = frozenset(CRESTS) - {"earth"}
