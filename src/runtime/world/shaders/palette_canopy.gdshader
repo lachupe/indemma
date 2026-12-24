@@ -9,7 +9,7 @@ render_mode cull_back, diffuse_burley;
 
 uniform vec3 backlight : source_color = vec3(0.30, 0.32, 0.20);
 uniform bool from_above = true;
-uniform float through : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 through = vec3(0.0);
 uniform float in_the_way : hint_range(0.0, 1.0) = 0.0;
 
 global uniform float canopy_open;

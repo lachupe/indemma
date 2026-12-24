@@ -30,7 +30,8 @@ func check_rails() -> void:
 
 func check_deck() -> void:
 	var whole := MallornFlet.mesh_of(MallornFlet.DECK)
-	if not check(whole != null, "the deck of a flet is in the kit"):
+	check(whole != null, "the deck of a flet is in the kit")
+	if whole == null:
 		return
 	var cut := MallornFlet.cut(whole, HOLE)
 	var before := area(whole, Rect2())
