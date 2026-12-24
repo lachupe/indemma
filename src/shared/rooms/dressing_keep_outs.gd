@@ -7,9 +7,10 @@ var roads: Dictionary = {}
 var kept_clear: Array[Rect2] = []
 var cut: Array[Rect2] = []
 var roofed: Array[Rect2] = []
+var roofed_spans: Array[Vector2] = []
+var floor_height: float = 0.0
 var middle := Vector2.ZERO
 var drawn := Vector2.ONE
-var fell_back: int = 0
 
 static func of(catalogue: MapCatalogue, id: String, kept: Array[Rect2], room_roads: Dictionary, relief_scale: float = 1.0) -> DressingKeepOuts:
 	var out := DressingKeepOuts.new()
@@ -20,11 +21,20 @@ static func of(catalogue: MapCatalogue, id: String, kept: Array[Rect2], room_roa
 	if catalogue.layout.frame_of(id) == MapLayout.WORLD:
 		out.cut = FootRead.cut_feet_near(catalogue.layout, catalogue.layout.cell_of(id))
 		out.roofed = roofed_near(catalogue, id)
+		for other: String in roofed_rooms(catalogue, id):
+			out.roofed_spans.append(span_of(catalogue.layout, other))
+		out.floor_height = height_of(catalogue.layout, id)
 	return out
 
 static func roofed_near(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
-	var layout: MapLayout = catalogue.layout
 	var out: Array[Rect2] = []
+	for other: String in roofed_rooms(catalogue, id):
+		out.append(catalogue.layout.rect_of(other))
+	return out
+
+static func roofed_rooms(catalogue: MapCatalogue, id: String) -> Array[String]:
+	var layout: MapLayout = catalogue.layout
+	var out: Array[String] = []
 	var cell: Vector3i = layout.cell_of(id)
 	var seen: Dictionary[String, bool] = {id: true}
 	for dx: int in range(-ROOF_SEARCH, ROOF_SEARCH + 1):
@@ -34,16 +44,18 @@ static func roofed_near(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 					continue
 				seen[other] = true
 				if BakedRooms.sky(catalogue, other) == BakedRooms.ROOFED and at_height(layout, id, other):
-					out.append(layout.rect_of(other))
+					out.append(other)
 	return out
 
+static func span_of(layout: MapLayout, id: String) -> Vector2:
+	var base: float = height_of(layout, id)
+	return Vector2(base, base + Grid.LEVEL_HEIGHT * layout.scale_of(id))
+
+static func height_of(layout: MapLayout, id: String) -> float:
+	return 0.0 if layout.ground == null else layout.ground.stand_height(id)
+
 static func at_height(layout: MapLayout, id: String, other: String) -> bool:
-	if layout.frame_of(id) != layout.frame_of(other) or layout.storey_of(id) != layout.storey_of(other):
-		return false
-	var ground: GroundHeight = layout.ground
-	if ground == null:
-		return true
-	return absf(ground.stand_height(id) - ground.stand_height(other)) < Grid.LEVEL_HEIGHT * 0.5 \
+	return layout.frame_of(id) == layout.frame_of(other) and layout.storey_of(id) == layout.storey_of(other) \
 		and str(layout.elevation_record(other).get("kind", "")) != "tree"
 
 static func is_tree(group: String, light: bool) -> bool:
@@ -53,35 +65,24 @@ func apply(groups: Dictionary[String, Array], light: bool) -> void:
 	apply_standing(groups, light)
 	drop_under_roofs(groups, light)
 
-func roofed_out(groups: Dictionary[String, Array], light: bool) -> bool:
+func drop_under_roofs(groups: Dictionary[String, Array], light: bool) -> void:
 	if roofed.is_empty():
-		return false
-	var probe: Dictionary[String, Array] = {}
+		return
 	for group: String in groups:
-		probe[group] = (groups[group] as Array).duplicate()
-	apply_standing(probe, light)
-	return not drop_under_roofs(probe, light).is_empty()
-
-func drop_under_roofs(groups: Dictionary[String, Array], light: bool) -> Array[Dictionary]:
-	var gone: Array[Dictionary] = []
-	if roofed.is_empty():
-		return gone
-	for group: String in groups:
-		if not is_tree(group, light):
-			continue
-		groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
-			var at: Transform3D = pose
-			if under_a_roof(group, at, light):
-				gone.append({"group": group, "pose": at})
-				return false
-			return true)
-	return gone
+		if is_tree(group, light):
+			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool: return not under_a_roof(group, pose, light))
 
 func under_a_roof(group: String, at: Transform3D, light: bool) -> bool:
 	var crown: float = PiecePlacer.footprint(group, maxf(at.basis.x.length(), at.basis.z.length()), light)
 	var point := Vector2(middle.x + at.origin.x / Grid.SIZE * drawn.x, middle.y - at.origin.z / Grid.SIZE * drawn.y)
+	var rise: float = floor_height + at.origin.y
+	var top: float = rise + NatureKit.height_of(group, light) * at.basis.y.length()
 	var per_metre := Vector2(Grid.SIZE / maxf(drawn.x, 0.001), Grid.SIZE / maxf(drawn.y, 0.001))
-	for rect: Rect2 in roofed:
+	for i: int in roofed.size():
+		var span: Vector2 = roofed_spans[i]
+		if top <= span.x or rise >= span.y:
+			continue
+		var rect: Rect2 = roofed[i]
 		var gap := Vector2(maxf(maxf(rect.position.x - point.x, point.x - rect.end.x), 0.0),
 			maxf(maxf(rect.position.y - point.y, point.y - rect.end.y), 0.0)) * per_metre
 		if gap.length_squared() < crown * crown:

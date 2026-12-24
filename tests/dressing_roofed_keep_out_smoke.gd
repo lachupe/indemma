@@ -7,7 +7,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/dressing_roofed_keep_out_smoke.gd
 #
 #   - a crown in a roofed room next door goes, one beside its wall stays, a thing that is not a tree stays;
-#   - a roofed room at another height (a floor half a level or more away) or up a tree pushes nothing; one at the same height does;
+#   - a roofed room whose height span does not meet the tree's, or up a tree, pushes nothing; one whose span meets it does;
 #   - each kit is judged by its own crown, a room drawn smaller is read through its drawn scale, and a roof's places are told apart.
 
 const BIRCH: String = "trees_1119_birch"
@@ -23,7 +23,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i) -> void:
 	map.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [cell.x, cell.y, cell.z],
 		"fields": {"terrain": ["CITY"], "description": [""]}, "exits": {}})
 
-func town() -> MapCatalogue:
+func town(here_floor: float = 0.0, house_floor: float = 0.0) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	add_room(map, "here", Vector3i(0, 0, 0))
 	add_room(map, "house", Vector3i(1, 0, 0))
@@ -33,7 +33,7 @@ func town() -> MapCatalogue:
 	BakedFixture.room_rows(map, {"here": {"sky": BakedRooms.OPEN}, "house": {"sky": BakedRooms.ROOFED}, "low": {"sky": BakedRooms.ROOFED},
 		"perch": {"sky": BakedRooms.ROOFED}, "cellar": {"sky": BakedRooms.ROOFED}})
 	map.layout.ground = GroundHeight.new(map.layout)
-	map.layout.take_grounds({"here": {"f": 0.0}, "house": {"f": 0.0}, "low": {"f": -Grid.LEVEL_HEIGHT}, "perch": {"f": 0.0}, "cellar": {"f": 0.0}})
+	map.layout.take_grounds({"here": {"f": here_floor}, "house": {"f": house_floor}, "low": {"f": -Grid.LEVEL_HEIGHT}, "perch": {"f": 0.0}, "cellar": {"f": 0.0}})
 	map.layout.land.elevation_records["perch"] = {"kind": "tree"}
 	return map
 
@@ -72,10 +72,13 @@ func run() -> void:
 	left = standing(shrunk)
 	check(left == [10.0], "A room drawn a quarter size reads its trees through that scale: %s" % [left])
 
-	var trial: Dictionary[String, Array] = {BIRCH: [tree_at(HOUSE_X, 0.0)]}
-	check(bool(keep.call("roofed_out", trial, false)), "A place the roof takes is told apart")
-	keep.kept_clear.append(Rect2(HOUSE_X - 1.0, -1.0, 2.0, 2.0))
-	check(not bool(keep.call("roofed_out", trial, false)), "A place taken by something else is not the roof's")
-	keep.kept_clear.clear()
+	var tall: float = NatureKit.height_of(BIRCH, false)
+	check(tall > 3.0 * 2.4, "A birch is tall enough for the spans below to mean something (%.2f m)" % [tall])
+	for case: Array in [["a tree 2.4 m below a house at the same place goes", -2.4, 0.0, true], ["a tree 20 m below a house stays", -20.0, 0.0, false],
+			["a house 20 m below the tree stays", 0.0, -20.0, false]]:
+		var other: DressingKeepOuts = DressingKeepOuts.of(town(float(case[1]), float(case[2])), "here", [], {})
+		var span: Dictionary[String, Array] = {BIRCH: [tree_at(HOUSE_X, 0.0)]}
+		other.apply(span, false)
+		check((span[BIRCH] as Array).is_empty() == bool(case[3]), "In a made-up town, %s" % [case[0]])
 
 	end_test(0)

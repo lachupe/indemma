@@ -80,9 +80,6 @@ static func dress_lone(groups: Dictionary[String, Array], site: DressingSite, rn
 			stood += 1
 
 const NAMED_DROP: float = 1.0
-const NEAR_STEP: float = 0.5
-const NEAR_LIMIT: float = 15.0
-const ROOM_HALF: float = 7.5
 
 static func stand_named(groups: Dictionary[String, Array], site: DressingSite, places: Array[Vector3],
 		kind: String, yaw: float) -> void:
@@ -94,16 +91,13 @@ static func stand_named(groups: Dictionary[String, Array], site: DressingSite, p
 	var tall: float = TreeHeights.most(LONE_GROWTH)
 	var best: Vector3 = Vector3.INF
 	var best_drop: float = INF
-	var roof_took: bool = false
 	for place: Vector3 in tries:
 		if KeptClear.in_wells(site.wells, place, 0.6):
 			continue
 		var trial: Dictionary[String, Array] = {}
 		TerrainPlacing.stand_tall(trial, site, kind, place, tall, yaw)
-		var struck: bool = site.keep_outs.roofed_out(trial, site.light)
 		site.keep_outs.apply(trial, site.light)
 		if (trial.get(kind, []) as Array).is_empty():
-			roof_took = roof_took or struck
 			continue
 		var drop: float = floor_ - float(ground.call(place))
 		if drop < best_drop:
@@ -111,39 +105,11 @@ static func stand_named(groups: Dictionary[String, Array], site: DressingSite, p
 			best_drop = drop
 		if drop <= NAMED_DROP:
 			break
-	if best == Vector3.INF and roof_took:
-		best = nearest_free(site, kind, places[0], tall, yaw)
-		if best != Vector3.INF:
-			site.keep_outs.fell_back += 1
 	if best == Vector3.INF:
 		return
 	var before: int = (groups.get(kind, []) as Array).size()
 	if TerrainPlacing.stand_tall(groups, site, kind, best, tall, yaw):
 		site.counted.append_array((groups[kind] as Array).slice(before))
-
-static func nearest_free(site: DressingSite, kind: String, from: Vector3, tall: float, yaw: float) -> Vector3:
-	var floor_: float = float(site.ground.call(Vector3.ZERO))
-	for place: Vector3 in near_places(from):
-		if KeptClear.in_wells(site.wells, place, 0.6) or floor_ - float(site.ground.call(place)) > NAMED_DROP:
-			continue
-		var trial: Dictionary[String, Array] = {}
-		TerrainPlacing.stand_tall(trial, site, kind, place, tall, yaw)
-		site.keep_outs.apply(trial, site.light)
-		if not (trial.get(kind, []) as Array).is_empty():
-			return place
-	return Vector3.INF
-
-static func near_places(from: Vector3) -> Array[Vector3]:
-	var out: Array[Vector3] = []
-	for ring: int in range(1, int(NEAR_LIMIT / NEAR_STEP) + 1):
-		var radius: float = ring * NEAR_STEP
-		var around: int = maxi(8, int(TAU * radius / NEAR_STEP))
-		for i: int in range(around):
-			var angle: float = TAU * i / around
-			var at: Vector3 = from + Vector3(cos(angle), 0.0, sin(angle)) * radius
-			if absf(at.x) <= ROOM_HALF and absf(at.z) <= ROOM_HALF:
-				out.append(at)
-	return out
 
 static func closed_sides(catalogue: MapCatalogue, id: String, knowledge: WayKnowledge) -> Array[int]:
 	var sides: Array[int] = []

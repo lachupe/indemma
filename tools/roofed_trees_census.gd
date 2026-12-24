@@ -4,8 +4,8 @@ extends SceneTree
 # Does the roof rule (DressingKeepOuts.roofed) hold, and what does it cost? Every room with a ROOFED-sky room within reach (found by
 # a plain cell scan, not by the rule's own list) is dressed twice, roofs ignored and roofs kept, both kits, own and feature plans, all
 # rows (own and extra). It prints: trees dropped per room and kit and in total; every crown still meeting a roofed room's rectangle
-# with the reason it stands (own room, frame, storey, tree room, height with both heights, or a failure of the rule); 104736 with its
-# neighbours; pairs refused by at_height; rooms read at floor 0 for want of a ground record on high land; words-flagged tree rooms
+# with the reason it stands (own room, frame, storey, tree room, spans that do not meet with both spans, or a failure of the rule), the first 20 of each reason with the tree's and the house's span; 104736 with its
+# neighbours; pairs refused by at_height (frame, storey, tree room); rooms read at floor 0 for want of a ground record on high land; words-flagged tree rooms
 # that had a tree before and end with none; the birches of 113198; and the time of DressingSite.of plus place() per pass, the order
 # alternating from room to room. Read-only.
 #
@@ -20,7 +20,6 @@ var catalogue: MapCatalogue
 var world: BakedWorld
 var layout: MapLayout
 var standing: Dictionary = {}
-var shown_standing: int = 0
 var refused: Dictionary = {}
 var no_record: Dictionary = {}
 var hut_before: int = 0
@@ -45,7 +44,7 @@ func run() -> void:
 			ids.append(id)
 	ids.sort()
 	report_hut()
-	var totals: Dictionary = {"rooms": 0, "before": 0, "after": 0, "fell_back": 0, "full": 0, "light": 0, "ignored_us": 0, "kept_us": 0}
+	var totals: Dictionary = {"rooms": 0, "before": 0, "after": 0, "full": 0, "light": 0, "ignored_us": 0, "kept_us": 0}
 	var lost_rooms: Array[String] = []
 	var knowledge := RecordingKnowledge.new()
 	var turn: int = 0
@@ -81,18 +80,17 @@ func run() -> void:
 			totals["before"] += before.size()
 			totals["after"] += after.size()
 			totals[kit] += before.size() - after.size()
-			totals["fell_back"] += site.keep_outs.fell_back
 			if before.size() != after.size() or hits_after > 0:
-				print("%s %s trees %d -> %d (dropped %d), crowns still meeting a roofed room %d (was %d), fell_back %d" % [
-					id, kit, before.size(), after.size(), before.size() - after.size(), hits_after, hits_before, site.keep_outs.fell_back])
+				print("%s %s trees %d -> %d (dropped %d), crowns still meeting a roofed room %d (was %d)" % [
+					id, kit, before.size(), after.size(), before.size() - after.size(), hits_after, hits_before])
 			var flagged: bool = site.one_tree or site.gnarled or not site.species.is_empty() or not site.stand.is_empty()
 			if flagged and not before.is_empty() and after.is_empty():
 				lost_rooms.append("%s %s (%d -> 0)" % [id, kit, before.size()])
 			if id == BIRCH_ROOM:
-				print("  %s %s: birches before %d, after %d, fell_back %d" % [BIRCH_ROOM, kit, birches(before), birches(after), site.keep_outs.fell_back])
+				print("  %s %s: birches before %d, after %d" % [BIRCH_ROOM, kit, birches(before), birches(after)])
 	print("rooms dressed: %d" % totals["rooms"])
-	print("tree rows, roofs ignored %d, roofs kept %d, dropped %d (full %d, light %d); lone-tree fallback fired %d" % [
-		totals["before"], totals["after"], totals["before"] - totals["after"], totals["full"], totals["light"], totals["fell_back"]])
+	print("tree rows, roofs ignored %d, roofs kept %d, dropped %d (full %d, light %d)" % [
+		totals["before"], totals["after"], totals["before"] - totals["after"], totals["full"], totals["light"]])
 	print("crowns still meeting a roofed room, by reason:")
 	for reason: String in standing:
 		print("  %s: %d" % [reason, standing[reason]])
@@ -156,7 +154,7 @@ func crowns_of(plans: Dictionary, light: bool) -> Array[Dictionary]:
 				continue
 			for i: int in range(row.size()):
 				var pose: Transform3D = row.pose(i)
-				out.append({"kind": row.kind, "pose": pose, "crown": PiecePlacer.footprint(row.kind, maxf(pose.basis.x.length(), pose.basis.z.length()), light)})
+				out.append({"kind": row.kind, "pose": pose, "high": NatureKit.height_of(row.kind, light) * pose.basis.y.length(), "crown": PiecePlacer.footprint(row.kind, maxf(pose.basis.x.length(), pose.basis.z.length()), light)})
 	return out
 
 func birches(crowns: Array[Dictionary]) -> int:
@@ -191,7 +189,7 @@ func count_hits(id: String, site: DressingSite, crowns: Array[Dictionary], roofs
 				note_standing(id, roof, crown, listed)
 	return hits
 
-func why(id: String, roof: String, listed: Array[Rect2]) -> String:
+func why(id: String, roof: String, listed: Array[Rect2], crown: Dictionary) -> String:
 	if roof == id:
 		return "own room"
 	if layout.frame_of(id) != layout.frame_of(roof):
@@ -200,21 +198,26 @@ func why(id: String, roof: String, listed: Array[Rect2]) -> String:
 		return "storey"
 	if str(layout.elevation_record(roof).get("kind", "")) == "tree":
 		return "tree room"
-	var gap: float = absf(layout.ground.stand_height(id) - layout.ground.stand_height(roof))
-	if gap >= Grid.LEVEL_HEIGHT * 0.5:
-		return "height"
+	var tree: Vector2 = tree_span(id, crown)
+	var house: Vector2 = DressingKeepOuts.span_of(layout, roof)
+	if tree.y < house.x or tree.x > house.y:
+		return "SPANS DO NOT MEET"
 	if layout.rect_of(roof) in listed:
 		return "LISTED AND STILL STANDING"
 	return "NOT LISTED, SAME HEIGHT"
 
+func tree_span(id: String, crown: Dictionary) -> Vector2:
+	var foot: float = DressingKeepOuts.height_of(layout, id) + (crown["pose"] as Transform3D).origin.y
+	return Vector2(foot, foot + float(crown["high"]))
+
 func note_standing(id: String, roof: String, crown: Dictionary, listed: Array[Rect2]) -> void:
-	var reason: String = why(id, roof, listed)
+	var reason: String = why(id, roof, listed, crown)
 	standing[reason] = int(standing.get(reason, 0)) + 1
-	if shown_standing < LISTED:
-		shown_standing += 1
-		print("  stands %s in %s under roof %s (%s): heights %.2f / %.2f, floors %.2f / %.2f, storeys %d / %d" % [
-			crown["kind"], id, roof, reason, layout.ground.stand_height(id), layout.ground.stand_height(roof),
-			layout.ground.room_floor(id), layout.ground.room_floor(roof), layout.storey_of(id), layout.storey_of(roof)])
+	if int(standing[reason]) <= LISTED:
+		var tree: Vector2 = tree_span(id, crown)
+		var house: Vector2 = DressingKeepOuts.span_of(layout, roof)
+		print("  stands %s in %s under roof %s (%s): tree %.2f to %.2f m, house %.2f to %.2f m, storeys %d / %d" % [
+			crown["kind"], id, roof, reason, tree.x, tree.y, house.x, house.y, layout.storey_of(id), layout.storey_of(roof)])
 
 func note_refused(id: String, roofs: Array[String]) -> void:
 	for roof: String in roofs:
