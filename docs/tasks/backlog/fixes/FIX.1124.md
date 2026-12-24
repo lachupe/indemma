@@ -5,7 +5,12 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/1124-first-start-dirs-1224"
+worktree: "mume3d-bf-1124"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1124", "branch": "fix/1124-first-start-dirs-1224", "started": "2026-12-24T11:41:58Z"}
 ---
 
 # FIX.1124 — First start logs 'Couldn't open directory' for user://config/system and user://config/templates
