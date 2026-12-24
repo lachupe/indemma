@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-24
+
+Rest of FIX.1526 after the bake nb1233: the wrong whole roof is gone, but the room's own words name what is left of the ceiling on the east and north walls, and nothing of it is drawn. Review: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md
