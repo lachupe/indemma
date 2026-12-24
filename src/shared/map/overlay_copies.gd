@@ -23,7 +23,6 @@ static func said_snapshot(source: MapOverlay) -> MapOverlay:
 	copy.base = source.base
 	copy.sources = source.sources.duplicate()
 	copy.found = source.found
-	copy.found_land = source.found_land
 	copy.warnings = source.warnings.duplicate()
 	copy.bound_to = source.bound_to
 	copy.seeding = source.seeding

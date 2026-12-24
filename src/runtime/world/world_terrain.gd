@@ -525,6 +525,9 @@ var land_window := LandWindow.new()
 var _cuts_version: int = 0
 var _cuts_pushed: Array = []
 var _holes_key: Array = []
+var _holes_seen: Array = []
+var _floors_seen: Array = []
+var _floors_drawn: String = ""
 var _window: WeakRef = null
 
 func set_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> void:
@@ -576,6 +579,11 @@ func follow_way_holes() -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue) if window.catalogue != null else null
 	if policy != null and not policy.secrets_changed.is_connected(_secret_found):
 		policy.secrets_changed.connect(_secret_found)
+	var seen: Array = [window.get_instance_id(), window.views_serial, LandHoles.version, window.origin]
+	if seen == _holes_seen and not _holes_key.is_empty():
+		push_cuts()
+		return
+	_holes_seen = seen
 	var key: Array = [LandHoles.marked_ids(window.views), LandHoles.version, window.origin]
 	if key != _holes_key:
 		_holes_key = key
@@ -596,11 +604,17 @@ func floor_drawn(id: String) -> bool:
 	return window != null and window.floor_drawn(id)
 
 func held_floors_drawn() -> String:
+	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
+	var seen: Array = [] if window == null else [window.get_instance_id(), window.views_serial, land_inputs]
+	if not seen.is_empty() and seen == _floors_seen:
+		return _floors_drawn
+	_floors_seen = seen
 	var drawn := PackedStringArray()
 	for id: String in held_rooms():
 		if floor_drawn(id):
 			drawn.append(id)
-	return ",".join(drawn)
+	_floors_drawn = ",".join(drawn)
+	return _floors_drawn
 
 func _secret_found(_id: String, _direction: String) -> void:
 	_holes_key = []
@@ -1026,6 +1040,7 @@ func set_atlas_amount(amount: float) -> void:
 	atlas_amount = amount
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("atlas_amount", amount)
+	water.material.set_shader_parameter("atlas_amount", amount)
 
 var area_amount: float = 0.0
 

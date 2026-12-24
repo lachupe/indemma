@@ -62,7 +62,7 @@ HOUSE_FIELDS = ("house_model", "house_apart", "house_under", "house_join", "room
 
 def lines(layout=None):
     """{space id: its line's HOUSE_FIELDS} of the hand layer's spaces whose line says `house_model` or `house_join` (`layout`: the hand layer,
-    default the shipped one): all held() takes of the layer, and what every height window's key holds of its spaces (window_regions())."""
+    default the shipped one): all held() takes of the layer."""
     said = (hand_layers.read("layout") if layout is None else layout).get("spaces") or {}
     return {id: {field: entry[field] for field in HOUSE_FIELDS if field in entry} for id, entry in sorted(said.items())
             if isinstance(entry, dict) and (entry.get("house_model") or entry.get("house_join"))}
@@ -76,12 +76,24 @@ def held(spaces, left_out, absent, layout=None, rooms=None, ids=None):
     from the house) was never a room of the land and stays out (16852 Inside the Barn: its five roof rooms, held, moved 26 floors by up to 4.8).
     A line that names none (the pilot's mill) holds its space's rooms. `rooms`: the map's, a roof room of a house stood over its house (stand_over())."""
     said = lines(layout)
+    _marked, own = _named_by(said, spaces, ids)
+    kept = (set().union(*own.values()) & set(left_out)) - set(absent) if own else set()
+    return kept, *laid(kept, spaces, left_out, layout, rooms, ids)
+
+
+def _named_by(said, spaces, ids):
     marked = {id for id, entry in said.items() if entry.get("house_model") and not entry.get("house_apart") and id in spaces}
     own = {id: (named(said[id], ids) or set(spaces[id]["rooms"])) & set(spaces[id]["rooms"]) for id in marked}
     for id, entry in said.items():
         if entry.get("house_join") and id in spaces:
             own[id] = own.get(id, set()) | (named(entry, ids, "house_join") & set(spaces[id]["rooms"]))
-    kept = (set().union(*own.values()) & set(left_out)) - set(absent) if own else set()
+    return marked, own
+
+
+def laid(kept, spaces, left_out, layout=None, rooms=None, ids=None):
+    """held()'s spaces and `left_out` for the rooms `kept` it chose, and its moves of them in `rooms`: step 5 lays the rooms step 5h held so."""
+    said = lines(layout)
+    marked, own = _named_by(said, spaces, ids)
     if rooms is not None:
         for id in sorted(marked):
             follow_front(rooms, kept & own[id], spaces[id])
@@ -90,7 +102,7 @@ def held(spaces, left_out, absent, layout=None, rooms=None, ids=None):
             if said[id].get("house_under"):
                 stand_under(rooms, kept & own[id])
     rest = {id: dict(space, rooms=set(space["rooms"]) - own[id]) if id in own else space for id, space in spaces.items()}
-    return kept, {id: space for id, space in rest.items() if space["rooms"]}, set(left_out) - kept
+    return {id: space for id, space in rest.items() if space["rooms"]}, set(left_out) - kept
 
 
 def without(rows, rooms):

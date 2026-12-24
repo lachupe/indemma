@@ -15,6 +15,7 @@ func run() -> void:
 	await check_order(window)
 	await check_cancel(window)
 	check_rungs(window)
+	check_side_rebuild(window)
 	set_word("")
 	window.queue_free()
 	await process_frame
@@ -103,6 +104,27 @@ func check_rungs(window: MapWindow) -> void:
 		if not window.views.has(id) and window.horizon.draws(id) and window.ladder.rung_of(id) != RoomRung.FAR:
 			far.append(id)
 	check(far.is_empty(), "a room the distant map draws is at the far rung: %s" % [far])
+
+func check_side_rebuild(window: MapWindow) -> void:
+	var id: String = window.current
+	window.settle_now()
+	var old: MapRoomView = window.views[id]
+	var context: EdgeContext = window.edge_context()
+	var freed: Array = range(4).filter(func(side: int) -> bool:
+		return EdgeLayer.owns_side(context, old, side) and RoomSides.free_side(old, side))
+	check(not freed.is_empty(), "the body's room freed a side it shows")
+	window.update_owners(id)
+	var before: int = window.rebuilt_for_sides_rooms.get(id, 0)
+	check(window.stale(id) and window.wants_build(id), "a room that shows a side it freed is to be built again")
+	check_eq(window.rebuilt_for_sides_rooms.get(id, 0), before, "beginning to build it counts no rebuild: the old view still stands")
+	var sides: Dictionary[int, Dictionary] = old.freed_sides.duplicate()
+	old.freed_sides.clear()
+	check(not window.wants_build(id) and not window.stale(id), "a build begun and dropped is not begun again once the side is not wanted")
+	old.freed_sides = sides
+	window.update_owners(id)
+	window.ladder.settle()
+	check(window.views[id] != old and not window.stale(id), "the room built again takes the old view's place")
+	check_eq(window.rebuilt_for_sides_rooms.get(id, 0), before + 1, "and is counted once, as it takes it")
 
 func check_replacements(window: MapWindow) -> void:
 	var order: Array[String] = []

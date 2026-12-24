@@ -526,7 +526,13 @@ func arrival_side(from: String, to: String) -> String:
 	return str(RectIndex.crossing(ports.map.catalogue().layout, from, to).get("arrive", ""))
 
 func player_spot(id: String, came_from: String) -> Vector3:
-	return on_drawn_ground(StandClear.clear(ports.map.window().view_of(id) if ports.map.window() != null else null, spot_in_room(id, came_from)), id)
+	return on_drawn_ground(cleared_spot(id, came_from, spot_in_room(id, came_from)), id)
+
+func cleared_spot(id: String, came_from: String, point: Vector3) -> Vector3:
+	var view: MapRoomView = ports.map.window().view_of(id) if ports.map.window() != null else null
+	if came_from == "up" or came_from == "down" or view == null:
+		return StandClear.clear(view, point)
+	return StandClear.clear(view, point, func(local: Vector3) -> bool: return FigureFloor.allows(view, local, RoomOccupantsFloor.FEET_RADIUS, [], []))
 
 func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 	if ports.map.catalogue() == null or ports.map.window() == null:
@@ -884,8 +890,8 @@ func path_points(path: PathRecord, from: String, start: Vector3) -> Dictionary:
 		widths[enter] = path_width()
 		offsets[enter] = PathRecord.offset_on(layout, to, enter, last, path_width())
 		var step: Vector3i = Grid.OFFSETS[enter]
-		goal = ports.map.window().in_room(to, Vector3(float(step.x), 0.0, -float(step.y)) * PLAYER_INSET
-			+ road_aside(to, enter, RoadLines.road_record(widths, widths, Vector4.ZERO, offsets, Vector2.ONE)))
+		goal = cleared_spot(to, Grid.SIDES[enter], ports.map.window().in_room(to, Vector3(float(step.x), 0.0, -float(step.y)) * PLAYER_INSET
+			+ road_aside(to, enter, RoadLines.road_record(widths, widths, Vector4.ZERO, offsets, Vector2.ONE))))
 	var points := PackedVector3Array()
 	var rooms: Array[String] = []
 	var first: PathRecord.Crossing = crossings[0]

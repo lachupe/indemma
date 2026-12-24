@@ -338,7 +338,7 @@ the next bake.
 | `rekey [FILE ...] [--dry-run]` | Re-keys overlay files to stable keys; converts schema 2 to 3 (`OverlayIO.convert_v2()`) |
 | `normalise SPACE [--dry-run]` | `sselect SPACE`, `sdraw group`, with a journal entry |
 | `relax [X0 Y0 X1 Y1] --select=KEYS\|--space=ID\|--area=NAME [...]` | `mselect` and `mrelax` as a script; reports jumps before and after |
-| `render --view=NAME:ROOM:CAMERA[:...] [--out=PATH]` | the capture console (`tools/capture_console.gd`) in a subprocess under `xvfb-run` only; refused without it |
+| `render --view=NAME:ROOM:CAMERA[:...] [--out=PATH]` | the capture console (`tools/capture_console.gd`) in a subprocess under `tools/xvfb.sh` only; refused without `Xvfb` |
 
 Exit codes: 0 done, 1 refused or failed, 2 usage or load error. Scripts name rooms with their prefix. The journal is
 `user://geo-journal/<unix time>-<n>.json` with the script, the entries before and after, the file written, its

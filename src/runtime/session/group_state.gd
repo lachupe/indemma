@@ -768,8 +768,9 @@ func names_besides(id: int) -> PackedStringArray:
 
 func add_word(name: String) -> String:
 	var others: PackedStringArray = names_besides(0)
+	var word: String = command_word(name).to_lower()
 	for player: String in following.players:
-		if player != name:
+		if command_word(player).to_lower() != word:
 			others.append(player)
 	return unique_word(name, others)
 
