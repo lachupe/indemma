@@ -143,3 +143,7 @@ Refix on mapedit/refix-e-1224 @ c159384002. User: "L shaped house in the norther
 ## Sent to House kit, 2026-12-24
 
 The user to the verification session, when asked where the house should stand: "Send the L shaped house ticket to house kit session!" The ticket stays open and is House kit's. Branch mapedit/refix-e-1224 @ c159384002 built two long houses beside 113719, not in the north-west corner of 113720 as the request says: do not take it for MAPEDIT.229. The same commit holds the MAPEDIT.1273 barn.
+
+## Note 2026-12-24
+
+House kit (board 2b5255a39673) reads the place as the north-west corner of 113719: the request was made viewing 113720, but its display position 83,-66 is 113719's cell. This corrects the verification session's 'not beside 113719' above; House kit decides.
