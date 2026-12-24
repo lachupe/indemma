@@ -57,3 +57,7 @@ Cause found by reading, 2026-12-24: storage/topics/sheet-speckle-1467/cause.md. 
 ## Note 2026-12-24
 
 Review: LAND AFTER the murals pack. Branch fix/mural-mipmaps-1470-1224 @ 6932954db8. Pack and data/store.json must land together; push from a checkout with the full mural set; afterwards check on another checkout that a mural's .ctex grew.
+
+## Note 2026-12-24
+
+Branch fix/mural-mipmaps-1470-1224 @ ea09d152e9 has the pack with mipmaps. Bake (24ae8bfcad1d, 2026-12-24) pushed another murals pack for tonight's bake (two east-temple-floor import files). After that bake has landed: merge main, tools/store.sh pull, texture_imports.py fix, push the pack again, then the landing gate.
