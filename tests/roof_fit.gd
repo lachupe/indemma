@@ -371,14 +371,14 @@ static func _flags(place: Dictionary) -> int:
 	var ground: bool = bool(place.get("ground", false))
 	if layer == "walls":
 		flags = flags | WALL
-	if ground and part in ["wall", "wall_half", "base_course"]:
+	if ground and part in ["wall", "wall_half", "base_course", "ashlar", "ashlar_half"]:
 		flags = flags | GROUND_WALL
 	if ground and part == "plinth":
 		flags = flags | PLINTH
 	if layer == "roof":
 		if part == "gable":
 			flags = flags | ROOF_GABLE
-		elif part == "roof_parapet":
+		elif part in ["roof_parapet", "parapet"]:
 			flags = flags | ROOF_PARAPET
 		elif part == "roof_plane":
 			flags = flags | ROOF_PLANE

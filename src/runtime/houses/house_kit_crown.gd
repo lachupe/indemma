@@ -944,6 +944,9 @@ static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB
 			var key := TypedRead.text(piece, "key")
 			if not _home_in(key, fitted).is_empty():
 				continue
+			if TypedRead.text(piece, "shape") == "anchor":
+				pieces.append(piece)
+				continue
 			var box := _storey_box(piece).grow(-HouseKitParts.LEAST)
 			if openings.any(func(gap: AABB) -> bool: return gap.intersects(box)):
 				broken[key.get_base_dir()] = true
