@@ -255,3 +255,7 @@ feat/sound-recordings-1223 @ 467de02fce: 14 sounds, 40 or so takes from Freesoun
 ## The user's third listen, 2026-12-23 (verbatim)
 
 - door.gate.close: keep, 1, 2 - door.portcullis: keep, 1 - place.stable: change, Why birds nly? its a stable - mob.troll.notice: keep, 1,2 - mob.troll.idle: keep, 1 - mob.wolf.notice: keep, 1,2 - mob.beast.idle: keep, 3 - mob.undead.idle: keep - fight.arrow.land: keep, 2, this has the noise of flight, i like that - fight.death_you: change, 3, but this is ONLY deathtrap death - pt.scratching: keep - pt.frogs: keep, 1 - pt.owl: keep, 2 - pt.wolves: change, Keep both, but second has high noise volume
+
+## Note 2026-12-24
+
+2026-12-24: recordings (d651911cf1) and the model's takes (80d5387e17) landed, reviewed LAND. Not heard in the game. Open: own locking of a door (MMapper must mark the player's own click in RoomDoors), mount and dismount, climbing, deep-water splash; the deathtrap scream is unproven in a live death. The worktree setup restores stored sounds over new takes: push the pack before running it.
