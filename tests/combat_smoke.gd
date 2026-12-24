@@ -461,8 +461,6 @@ func crowd_checks() -> void:
 		orcs.append(RoomOccupantsFloor.bearing_of(occupants, occupants.stand_point(id, occupants.mob_of(id))))
 	check(orcs[0] < orcs[1] and orcs[1] < orcs[2] and orcs[2] < orcs[3], "from the eyes the orcs still run left to right: %s" % str(orcs))
 
-	# A soldier and the first orc fight: they stand by each other, facing each other. The second orc fights the
-	# player: it stands at the player's side, in the eyes' view.
 	chars.apply_update({"id": 17, "fighting": 10})
 	chars.apply_update({"id": 10, "fighting": 17})
 	chars.apply_update({"id": 11, "fighting": "you"})
@@ -471,8 +469,8 @@ func crowd_checks() -> void:
 	check(soldier.distance_to(orc) <= 1.6 and soldier.distance_to(orc) >= 1.0, "the two fighting stand by each other: %.2f" % soldier.distance_to(orc))
 	var attacker: Vector3 = occupants.stand_point(11, occupants.mob_of(11)) - viewer
 	attacker.y = 0.0
-	check(attacker.length() <= 2.6 and attacker.angle_to(eyes) <= 0.5,
-		"the orc fighting the player stands at their side, in view: %.2f away, %.2f rad off" % [attacker.length(), attacker.angle_to(eyes)])
+	check(attacker.length() > (orc - viewer).dot(eyes) and attacker.length() <= 5.0 and attacker.angle_to(eyes) <= 0.5,
+		"the orc whom nobody hits stands behind the one who is hit, in view: %.2f away, %.2f rad off" % [attacker.length(), attacker.angle_to(eyes)])
 	await create_timer(RoomOccupants.WALK_MOST + 0.3).timeout
 	var soldier_view: EntityView = occupants.views[17]
 	var facing := Vector3(sin(soldier_view.rotation.y), 0.0, cos(soldier_view.rotation.y))
@@ -1353,9 +1351,9 @@ func exchange_checks() -> void:
 	var everyone: Array = [actor, orc, man, twin]
 	await all_idle(everyone)
 
-	# The man and the second orc start fighting: they turn to each other at once, before any blow.
 	chars.apply_update({"id": 11, "fighting": 12})
 	chars.apply_update({"id": 12, "fighting": "a tall man"})
+	await all_idle(everyone)
 	await create_timer(EntityView.TURN_SECONDS + 0.1).timeout
 	check(facing(man, twin) > 0.95 and facing(twin, man) > 0.95,
 		"fighters face each other once engaged: %.2f, %.2f" % [facing(man, twin), facing(twin, man)])

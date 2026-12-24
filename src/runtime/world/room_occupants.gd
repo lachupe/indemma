@@ -1443,21 +1443,14 @@ func foe_of_is(id: int, other: int) -> bool:
 		return int(fighting) == other
 	return fighting is String and match_name(fighting as String) == who(mob_of(other))
 
-## Which way the figure `figure` turns while it stands at `from` (in this node's space): towards the one it
-## fights while it fights, the player included, and otherwise to looked_at() like everyone else.
-##
-## A mount carrying a rider that fights turns its weapon side to the rider's opponent (turn_to_rest()); this
-## is the way of anyone else, and of the mount once the fight is over.
 func rest_facing(figure: EntityView, from: Vector3) -> Vector3:
 	var foe: int = foe_of(id_of(figure))
-	if foe == RoomChars.PLAYER and player != null and is_instance_valid(player) and player.is_inside_tree() \
-			and is_inside_tree():
-		return to_local(player.bound_for()) - from
+	if foe == RoomChars.PLAYER:
+		var drawn: bool = player != null and is_instance_valid(player) and player.is_inside_tree() and is_inside_tree()
+		return (to_local(player.bound_for()) if drawn else viewer) - from
 	if foe >= 0:
-		# Where the other is going, if it is still on its way there: the two walk to their places at once.
 		var other: EntityView = mover(views[foe])
 		if _fight_point.has(id_of(other)) and other != views[foe]:
-			# A rider: its saddle, not the mount's middle.
 			return _fight_point[id_of(other)] - from
 		return (other.target_position if other.moving() else other.position) - from
 	var unit: int = id_of(mover(figure))

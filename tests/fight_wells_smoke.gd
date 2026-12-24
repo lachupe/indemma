@@ -217,6 +217,7 @@ func join_and_leave() -> void:
 		check(in_well(plain[FIRST]), says("%d fighters: the first would stand in the well" % count))
 	fighters(1)
 	var before: Dictionary[int, Vector3] = lay(true)
+	var lead: int = lead_of(before)
 	for step: int in range(4):
 		var where: String = says("joining and leaving, step %d" % step)
 		if step < 2:
@@ -224,13 +225,18 @@ func join_and_leave() -> void:
 		else:
 			chars.apply_remove(FIRST + step - 2)
 		var found: Dictionary[int, Vector3] = places()
+		var last: int = lead
+		lead = lead_of(found)
 		check(found.size() == [2, 3, 2, 1][step], "%s: %d stand" % [where, found.size()])
 		nobody_in_a_well(found, where)
 		nobody_on_another(found, where)
 		for id: int in found:
-			if before.has(id):
+			if before.has(id) and (id != lead or id == last):
 				check(found[id].is_equal_approx(before[id]), "%s: %d keeps the place it has: %s, was %s" % [where, id, found[id], before[id]])
 		before = found
+
+func lead_of(found: Dictionary[int, Vector3]) -> int:
+	return found.keys().filter(func(id: int) -> bool: return occupants.line.stands_first(id))[0]
 
 func shrinking_fight() -> void:
 	var near: float = RoomOccupantsFight.FULL_REACH
@@ -332,8 +338,8 @@ func pair_formed_anew() -> void:
 	chars.apply_update({"id": 10, "fighting": 12})
 	var found: Dictionary[int, Vector3] = places()
 	var between: Vector3 = found[12] - found[10]
-	check(absf(flat(found[10], found[12]) - RoomOccupants.PAIR_GAP) < 0.01 and absf(between.dot(facing)) < 0.01,
-		"%s: the new pair stands side on at its reach: %s" % [where, between])
+	check(absf(flat(found[10], found[12]) - RoomOccupants.PAIR_GAP) < 0.01 and absf(between.dot(occupants.field.axis)) > RoomOccupants.PAIR_GAP * 0.5,
+		"%s: the new pair stands at its reach, each on its own half: %s" % [where, between])
 	nobody_in_a_well(found, where)
 	nobody_on_another(found, where)
 

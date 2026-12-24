@@ -22,6 +22,8 @@ const DUEL_AHEAD: float = 4.5
 const DENSE_COST: float = 0.05
 const INF_ACROSS: float = 100.0
 const REACH_ASIDE: float = 0.4
+const MOST_ASIDE: float = 0.75
+const STAY_REACH: float = 1.5
 const WRONG_HALF: float = 100.0
 const DECK_EDGE: float = 0.2
 
@@ -92,8 +94,9 @@ class Slots extends RefCounted:
 		near_foe.append(INF)
 		taken.append(0)
 
-	func fold(circle: Vector3, foe: bool) -> void:
-		var own: float = circle.z - 0.001
+	func fold(circle: Vector3, foe_room: float = 0.0) -> void:
+		var foe: bool = foe_room > 0.0
+		var own: float = (minf(circle.z, foe_room) if foe else circle.z) - 0.001
 		for index: int in range(points.size()):
 			var distance: float = Vector2(points[index].x - circle.x, points[index].z - circle.y).length()
 			if distance < own:
@@ -348,8 +351,8 @@ static func edge_needed(occ: RoomOccupants, muster: Muster, field: Field, camp: 
 		var along: float = field.along(spot) * towards
 		slots.add(spot, field.across(spot), along, along)
 	for circle: Vector3 in muster.corpses:
-		slots.fold(circle, false)
-	slots.fold(player_circle(occ), false)
+		slots.fold(circle)
+	slots.fold(player_circle(occ))
 	var edge: float = -INF
 	if camp == Camp.THEIRS:
 		edge = packed(occ, slots, muster.of_camp(Camp.THIRD), edge)
@@ -366,7 +369,7 @@ static func packed(occ: RoomOccupants, slots: Slots, people: Array[int], from: f
 		if index < 0:
 			return NAN
 		edge = maxf(edge, slots.depth[index])
-		slots.fold(circle_of(slots.points[index], room), false)
+		slots.fold(circle_of(slots.points[index], room))
 	return edge
 
 static func circle_of(point: Vector3, room: float) -> Vector3:
@@ -402,11 +405,12 @@ static func place_line(occ: RoomOccupants, muster: Muster, field: Field, stand: 
 
 static func place_all(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, camp: Camp, people: Array[int], first: bool,
 		dense: bool, ideal: Stand, slots: Slots, base: float) -> void:
+	var foe_room: float = FOE_ROOM * occ.spacing()
 	for circle: Vector3 in muster.corpses:
-		slots.fold(circle, false)
-	slots.fold(player_circle(occ), camp != Camp.OURS)
+		slots.fold(circle)
+	slots.fold(player_circle(occ), foe_room if camp != Camp.OURS else 0.0)
 	for unit: int in stand.points:
-		slots.fold(circle_of(stand.points[unit], stand.rooms[unit]), stand.camps[unit] != camp)
+		slots.fold(circle_of(stand.points[unit], stand.rooms[unit]), foe_room if stand.camps[unit] != camp else 0.0)
 	var waiting: Array[int] = []
 	for unit: int in people:
 		var held: RoomOccupants.FightPlace = occ._fight_held.get(unit) if ideal != null else null
@@ -427,7 +431,7 @@ static func place_all(occ: RoomOccupants, muster: Muster, field: Field, stand: S
 		var fits := Callable()
 		if fighting_rider(occ, unit) >= 0:
 			fits = func(at: Vector3) -> bool: return body_stands(occ, unit, at + field.faces(camp, at), at)
-		var index: int = slots.best(room, minf(room, FOE_ROOM * occ.spacing()), want, DENSE_COST if dense else ACROSS_COST, fits)
+		var index: int = slots.best(room, minf(room, foe_room), want, DENSE_COST if dense else ACROSS_COST, fits)
 		if index < 0:
 			stand.missing.append(unit)
 			continue
@@ -439,7 +443,7 @@ static func place_all(occ: RoomOccupants, muster: Muster, field: Field, stand: S
 static func stand_at(occ: RoomOccupants, stand: Stand, slots: Slots, unit: int, camp: Camp, point: Vector3, first: bool, depth: float) -> void:
 	var room: float = occ.fight_rooms[unit]
 	stand.put(unit, camp, point, room)
-	slots.fold(circle_of(point, room), false)
+	slots.fold(circle_of(point, room))
 	if first:
 		stand.deepest[camp] = maxf(stand.deepest.get(camp, 0.0), depth)
 	else:
@@ -460,6 +464,8 @@ static func keeps(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand
 	var partner: Vector3 = partner_point(occ, muster, field, stand, unit)
 	if not held.first or not partner.is_finite() or depth >= 0.6 * occ.spacing():
 		return true
+	if absf(field.across(held.point) - field.across(partner)) > REACH_ASIDE * s:
+		return RoomOccupants.flat_distance(held.point, partner) < STAY_REACH * reach_to(occ, muster, field, unit, partner)
 	return RoomOccupants.flat_distance(in_reach(occ, muster, field, stand, unit, held.camp, held.point, partner), held.point) < 0.1 * s
 
 static func partner_point(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, unit: int) -> Vector3:
@@ -485,9 +491,10 @@ static func reach_to(occ: RoomOccupants, muster: Muster, field: Field, unit: int
 	return fight_gap(occ, unit, muster.foes.get(unit, -1)) * occ.unit()
 
 static func in_reach(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, unit: int, camp: Camp, point: Vector3, partner: Vector3) -> Vector3:
-	if absf(field.across(point) - field.across(partner)) > REACH_ASIDE * occ.unit():
-		return point
-	var at: Vector3 = partner + field.axis * reach_to(occ, muster, field, unit, partner) * (1.0 if camp == Camp.THEIRS else -1.0)
+	var reach: float = reach_to(occ, muster, field, unit, partner)
+	var aside: float = field.across(point) - field.across(partner)
+	aside = 0.0 if absf(aside) <= REACH_ASIDE * occ.unit() else clampf(aside, -MOST_ASIDE * reach, MOST_ASIDE * reach)
+	var at: Vector3 = partner + field.right * aside + field.axis * sqrt(reach * reach - aside * aside) * (1.0 if camp == Camp.THEIRS else -1.0)
 	at.y = point.y
 	if occ.legal(at) and free_at(occ, stand, unit, camp, at) and body_stands(occ, unit, partner, at):
 		return at
@@ -518,6 +525,7 @@ static func ranks_of(occ: RoomOccupants, field: Field, camp: Camp, base: float, 
 	var slots := Slots.new()
 	var file: float = FILE_PITCH * occ.spacing()
 	var half: float = (FRONT_HALF if first else BACK_HALF) * occ.unit()
+	var in_view: int = 0
 	var staggered: int = 0 if first or (camp == Camp.OURS and field.by_player and not field.player_first) else 1
 	for rank: int in range(MOST_RANKS):
 		var depth: float = base + float(rank) * RANK_PITCH * occ.spacing()
@@ -525,16 +533,17 @@ static func ranks_of(occ: RoomOccupants, field: Field, camp: Camp, base: float, 
 		var most: int = floori((half - offset) / file + 0.001)
 		for index: int in range(-most - (1 if offset > 0.0 else 0), most + 1):
 			var x: float = float(index) * file + offset
-			add_slot(occ, field, slots, field.at(x, field.line(camp, depth)), x, depth)
-		if slots.points.size() >= count * 2 + 6:
+			in_view += 1 if add_slot(occ, field, slots, field.at(x, field.line(camp, depth)), x, depth) else 0
+		if in_view >= count * 2 + 6:
 			break
 	return slots
 
-static func add_slot(occ: RoomOccupants, field: Field, slots: Slots, point: Vector3, across: float, depth: float) -> void:
+static func add_slot(occ: RoomOccupants, field: Field, slots: Slots, point: Vector3, across: float, depth: float) -> bool:
 	if not occ.legal(point):
-		return
+		return false
 	var in_view: bool = RoomOccupantsFloor.in_sight(occ, point) if field.by_player else RoomOccupantsFloor.seen(occ, point)
 	slots.add(point, across, depth, depth + (0.0 if in_view else UNSEEN_COST * occ.unit()))
+	return in_view
 
 static func place_flank(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, dense: bool, ideal: Stand) -> void:
 	var ways: Array[float] = [1.0, -1.0]
@@ -575,12 +584,13 @@ static func flank_slots(occ: RoomOccupants, field: Field, stand: Stand, way: flo
 		edge = maxf(edge, field.across(stand.points[unit]) * way)
 	var file: float = FILE_PITCH * occ.spacing()
 	var most: int = floori(FLANK_HALF * occ.unit() / file)
+	var in_view: int = 0
 	for rank: int in range(MOST_RANKS):
 		var depth: float = base + float(rank) * RANK_PITCH * occ.spacing()
 		for index: int in range(-most, most + 1):
 			var aside: float = (float(index) + 0.5 * float(rank % 2)) * file
-			add_slot(occ, field, slots, field.at(way * (edge + FLANK_GAP * occ.unit() + depth), field.middle() + aside), aside, depth)
-		if slots.points.size() >= count * 2 + 6:
+			in_view += 1 if add_slot(occ, field, slots, field.at(way * (edge + FLANK_GAP * occ.unit() + depth), field.middle() + aside), aside, depth) else 0
+		if in_view >= count * 2 + 6:
 			break
 	return slots
 

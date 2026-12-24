@@ -752,7 +752,8 @@ func few_as_ever() -> void:
 				elif act == "pairs":
 					for id: int in range(10, 10 + count, 2):
 						var gap: float = RoomOccupants.flat_distance(stood[id], stood[id + 1])
-						check(absf(gap - RoomOccupants.PAIR_GAP) < SLACK, "%s: a pair fights at its reach: %.2f" % [where, gap])
+						check(absf(gap - RoomOccupants.PAIR_GAP) < SLACK or (count > 8 and gap > RoomOccupants.PAIR_GAP),
+							"%s: a pair fights at its reach, or behind the first in its files: %.2f" % [where, gap])
 				elif act == "standing":
 					for id: int in stood:
 						for other: int in stood:
@@ -794,7 +795,7 @@ func steady_size() -> void:
 		await close(occupants)
 
 func size_eases() -> void:
-	var place := Place.new(Floor.new("a deck 2.0 wide", 2.0, 16.0))
+	var place := Place.new(Floor.new("a deck 1.4 wide", 1.4, 16.0))
 	var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
 	occupants.set_process(false)
 	occupants.bodies_per_frame = 0

@@ -74,6 +74,7 @@ func end() -> void:
 func struck(occ: RoomOccupants, id: int, striker: int) -> void:
 	var unit: int = RoomOccupantsFight.unit_of(occ, id)
 	_hit_until[unit] = now() + HOLD_MSEC
+	_fought_until = maxi(_fought_until, _hit_until[unit])
 	_struck_by[unit] = RoomOccupantsFight.unit_of(occ, striker)
 	_rescued.erase(unit)
 	_stale.erase(striker)
@@ -97,8 +98,16 @@ func rescued(occ: RoomOccupants, saver: int, saved: int) -> void:
 		var ahead: int = RoomOccupantsFight.unit_of(occ, saver)
 		_hit_until[ahead] = now() + HOLD_MSEC
 		_rescued.erase(ahead)
+		if saved != NOBODY:
+			stand_together(ahead, RoomOccupantsFight.unit_of(occ, saved))
 	if refresh(occ):
 		occ.relayout(true)
+
+func stand_together(saver: int, saved: int) -> void:
+	for pair: Vector2i in [Vector2i(saver, saved), Vector2i(saved, saver)]:
+		if camps.has(pair.y) and not camps.has(pair.x):
+			camps[pair.x] = camps[pair.y]
+			_taken_part[pair.x] = true
 
 func refresh(occ: RoomOccupants) -> bool:
 	if occ.chars == null:
@@ -108,8 +117,8 @@ func refresh(occ: RoomOccupants) -> bool:
 	var before_leads: Dictionary[Camp, int] = leads.duplicate()
 	var living: Dictionary[int, bool] = bodies(occ)
 	var blows: Array[Vector2i] = who_fights_whom(occ, living)
-	hold(living, not blows.is_empty())
-	if blows.is_empty() and (camps.is_empty() or now() >= _fought_until):
+	hold(living)
+	if not _fighting and (camps.is_empty() or now() >= _fought_until):
 		end()
 	else:
 		take_sides(occ, living, blows)
@@ -117,7 +126,7 @@ func refresh(occ: RoomOccupants) -> bool:
 			end()
 		else:
 			take_lines(living, blows)
-	set_due(not blows.is_empty())
+	set_due()
 	return camps != before_camps or fronts != before_fronts or leads != before_leads
 
 func bodies(occ: RoomOccupants) -> Dictionary[int, bool]:
@@ -173,6 +182,9 @@ func who_fights_whom(occ: RoomOccupants, living: Dictionary[int, bool]) -> Array
 		_hit_until[unit] = lasting
 		_rescued.erase(unit)
 	_named = named
+	if _fighting or not found.is_empty():
+		_fought_until = lasting
+	_fighting = not found.is_empty()
 	for unit: int in _struck_by.keys():
 		if _hit_until.get(unit, 0) <= now() or not living.has(unit) or not living.has(_struck_by[unit]):
 			_struck_by.erase(unit)
@@ -180,17 +192,14 @@ func who_fights_whom(occ: RoomOccupants, living: Dictionary[int, bool]) -> Array
 			found.append(Vector2i(_struck_by[unit], unit))
 	return found
 
-func hold(living: Dictionary[int, bool], fighting: bool) -> void:
+func hold(living: Dictionary[int, bool]) -> void:
 	for unit: int in _hit_until.keys():
 		if _hit_until[unit] <= now() or not living.has(unit):
 			_hit_until.erase(unit)
-	if fighting or _fighting:
-		_fought_until = now() + HOLD_MSEC
-	_fighting = fighting
 
-func set_due(fighting: bool) -> void:
+func set_due() -> void:
 	_due = 0
-	if not fighting and not camps.is_empty():
+	if not _fighting and not camps.is_empty():
 		_due = _fought_until
 	for unit: int in _hit_until:
 		if not _named.has(unit) and (_due == 0 or _hit_until[unit] < _due):
