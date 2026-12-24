@@ -40,7 +40,7 @@ extends RefCounted
 #                                         with a character in it: no theory mobs, the game's clock over #hour)
 #   #discovery on|off                     the profile's Discovery mode
 #   #doors open|shut                      every door of the rooms built drawn open (each #shot opens those built since)
-#   #hide, #dial, #fine, #water, #grid, #accent, #stats, #dump   diagnostics: tools/lib/capture_looks.gd
+#   #hide, #dial, #fine, #water, #grid, #accent, #gemrow, #stats, #dump   diagnostics: tools/lib/capture_looks.gd
 #
 # Not yet (FEAT.355's later steps): #clock, #anim.
 
@@ -146,6 +146,7 @@ func _run_one(line: String) -> Dictionary:
 		"water": error = looks.water(args)
 		"grid": error = looks.grid(args)
 		"accent": error = looks.accent(args)
+		"gemrow": error = looks.gemrow(args)
 		"stats": await looks.stats(tree, maxi(1, int(args[0])) if not args.is_empty() else 10, reply)
 		"dump":
 			var dumped: Variant = looks.dump(args)

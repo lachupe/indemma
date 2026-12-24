@@ -404,6 +404,7 @@
 			],
 			"enclosure": {"kind": "wall", "inset": 0.8, "height": 1.0, "gate_width": 1.2, "open": []},
 			"settlement": true,
+			"front": {"exit": "3373 north", "gate": "p1_gate_arch", "tower": "p1_tower_intact", "leaf": "iron_gate"},
 			"exits": [
 				{
 					"key": "3373 north",

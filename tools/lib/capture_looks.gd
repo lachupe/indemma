@@ -159,6 +159,32 @@ func grid(args: PackedStringArray) -> String:
 	app.window.set_grid_mode(args[0])
 	return ""
 
+func gemrow(args: PackedStringArray) -> String:
+	if args.is_empty():
+		return "#gemrow takes a gem id"
+	var surface: WorldSurface = app.catalogue.layout.ground.land.surface
+	var hand: Dictionary = {}
+	for gem: Variant in TypedRead.arr(TypedRead.dict_of(JsonFile.fixed("res://data/overlays/gems_hand.json")), "gems"):
+		if TypedRead.text(TypedRead.dict_of(gem), "id") == args[0]:
+			hand = TypedRead.dict_of(gem)
+	for row: Dictionary in surface.sockets:
+		if TypedRead.text(row, "id") != args[0] or hand.is_empty():
+			continue
+		for key: String in ["parts", "curtain", "plug"]:
+			row.erase(key)
+		for key: String in ["settlement", "front", "turn"]:
+			if hand.has(key):
+				row[key] = hand[key]
+		var enclosure := TypedRead.dict(hand, "enclosure").duplicate()
+		var held := TypedRead.dict(row, "enclosure")
+		var reach := TypedRead.num_of(TypedRead.arr(row, "size")[0]) * 0.5 - TypedRead.num(enclosure, "inset")
+		enclosure["lines"] = TypedRead.dict(held, "lines") if held.has("lines") else {"east": reach, "west": reach, "north": reach, "south": reach}
+		enclosure["thick"] = TypedRead.num(held, "thick", 1.0)
+		enclosure["gates"] = TypedRead.arr(held, "gates")
+		row["enclosure"] = enclosure
+		return ""
+	return "no gem %s on the surface" % args[0]
+
 func accent(args: PackedStringArray) -> String:
 	if args.is_empty() or not PropLooks.ACCENT_LOOKS.has(args[0]):
 		return "#accent takes %s" % ", ".join(PackedStringArray(PropLooks.ACCENT_LOOKS.keys()))

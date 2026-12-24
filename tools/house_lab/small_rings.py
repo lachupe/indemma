@@ -22,6 +22,7 @@ KINDS = {
     "palisade": {"height": 3.4, "point": 1.1, "pitch": 0.9, "over": 0.05, "thick": 0.6, "paint": ["plank", ""], "cap": ["plank", ""], "frame": ["plank", ""]},
 }
 TOWER = {"width": 7.0, "height": 8.5, "paint": ["stone", ""], "cap": ["stone", "b8b4aa"]}
+FLANK = 24.0
 GATE = {"height": 2.8}
 LEAF_PAINT = {"iron_gate": ["stone", "7a766c"]}
 LEAF_WOOD = ["plank", ""]
@@ -102,6 +103,14 @@ def leaf_of(edge: dict) -> str | None:
     return leaf
 
 
+def stated_front(edge: dict, outside: list[str], fronts: dict) -> dict | None:
+    for end in edge["key"].split("|"):
+        room, _, side = end.partition(":")
+        if (room, side) in fronts and room in outside:
+            return fronts[(room, side)]
+    return None
+
+
 def covered_ways(frame_rows: dict[str, list], table: list[dict]) -> list[list[str]]:
     found = []
     for edge in table:
@@ -111,7 +120,17 @@ def covered_ways(frame_rows: dict[str, list], table: list[dict]) -> list[list[st
     return sorted(found)
 
 
-def gates_of(course: dict, frame_rows: dict[str, list], held: dict[tuple[str, str], list[dict]]) -> list[dict]:
+def fronts_of(space: str) -> dict[str, dict]:
+    found = {}
+    for row in hand_layers.gems():
+        spec = row.get("front")
+        if row.get("settlement") and str(row["space"]) == space and isinstance(spec, dict):
+            room, _, side = str(spec["exit"]).partition(" ")
+            found[(room, side)] = spec
+    return found
+
+
+def gates_of(course: dict, frame_rows: dict[str, list], held: dict[tuple[str, str], list[dict]], fronts: dict | None = None) -> list[dict]:
     gates = []
     courses = [course]
     for segment in ring_course.wall_segments(course):
@@ -122,14 +141,15 @@ def gates_of(course: dict, frame_rows: dict[str, list], held: dict[tuple[str, st
                 for edge in held.get((room, side), ()):
                     others = [end.partition(":")[0] for end in edge["key"].split("|")]
                     outside = [other for other in others if other != room]
-                    leaf = leaf_of(edge)
-                    if edge.get("kind") in WALKED and outside and seen_open(edge, outside[0]) and leaf is not None:
-                        gates.append({"leaf": leaf, "at": pushed_out(segment, on_line(segment, side, (row[0] + row[2] / 2, row[1] + row[3] / 2))), "side": side, "kind": segment["kind"], "room": room,
+                    front = stated_front(edge, outside, fronts or {})
+                    leaf = front["leaf"] if front else leaf_of(edge)
+                    if edge.get("kind") in WALKED and outside and (front or seen_open(edge, outside[0])) and leaf is not None:
+                        gates.append({**({"front": {"gate": front["gate"], "tower": front["tower"]}} if front else {}), "leaf": leaf, "at": pushed_out(segment, on_line(segment, side, (row[0] + row[2] / 2, row[1] + row[3] / 2))), "side": side, "kind": segment["kind"], "room": room,
                                       "to": outside[0], "inside": outside[0] in frame_rows})
     return gates
 
 
-def ring_of(courses: list[dict], frame_rows: dict[str, list], held: dict, table: list[dict] | None = None) -> dict:
+def ring_of(courses: list[dict], frame_rows: dict[str, list], held: dict, table: list[dict] | None = None, fronts: dict | None = None) -> dict:
     runs, towers, gates = [], [], []
     for course in courses:
         for part in ring_course.parts(course):
@@ -146,7 +166,12 @@ def ring_of(courses: list[dict], frame_rows: dict[str, list], held: dict, table:
         for point in ring_course.towers(course):
             at = metres(point)
             towers.append({"at": pushed_out(segment_at(course, point), at, TOWER["width"] / 2), **TOWER})
-        gates += gates_of(course, frame_rows, held)
+        gates += gates_of(course, frame_rows, held, fronts)
+    for gate in gates:
+        if "front" in gate:
+            for tower in towers:
+                if ((tower["at"][0] - gate["at"][0]) ** 2 + (tower["at"][1] - gate["at"][1]) ** 2) ** 0.5 <= FLANK:
+                    tower["piece"] = gate["front"]["tower"]
     return {"runs": runs, "towers": towers, "gates": [{**gate, **GATE, "frame": KINDS[gate["kind"]]["frame"], "leaf_paint": LEAF_PAINT.get(gate["leaf"], LEAF_WOOD)} for gate in gates], "covered_ways": covered_ways(frame_rows, table or [])}
 
 
@@ -158,7 +183,7 @@ def build() -> dict:
     rings = {}
     for space in settlements(courses):
         if space in courses:
-            rings[space] = ring_of(courses[space], table["frames"][space]["rooms"], held, table["edges"])
+            rings[space] = ring_of(courses[space], table["frames"][space]["rooms"], held, table["edges"], fronts_of(space))
     return {"schema": "small-rings-1", "rings": rings}
 
 

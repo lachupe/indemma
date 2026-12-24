@@ -122,7 +122,10 @@ class SmallTownDataTest(unittest.TestCase):
                 edge = next((each for each in by_key.values() if {end.partition(":")[0] for end in each["key"].split("|")} == {gate["room"], gate["to"]}
                              and each["key"].startswith((gate["room"] + ":", gate["to"] + ":"))), None)
                 self.assertIsNotNone(edge, f"{space} {gate['room']}")
-                self.assertFalse(small_rings.covered_face(edge, gate["to"]), f"{space}: the gate {gate['room']} to {gate['to']} stands on a covered face")
+                if "front" in gate:
+                    self.assertTrue(any(row.get("front") and row["space"] == space for row in hand_layers.gems()), f"{space}: a front the hand row does not state")
+                else:
+                    self.assertFalse(small_rings.covered_face(edge, gate["to"]), f"{space}: the gate {gate['room']} to {gate['to']} stands on a covered face")
                 self.assertTrue(gate["leaf_paint"], space)
                 checked += 1
         self.assertGreater(checked, 0)
@@ -154,6 +157,16 @@ class SmallTownDataTest(unittest.TestCase):
     def test_a_gate_covered_only_on_its_inner_face_is_drawn(self):
         gates = self.made_up_gate({"hidden": True, "secret": True, "covered_a": True, "covered_b": False})
         self.assertEqual(len(gates), 1)
+
+    def test_a_covered_gate_stands_only_where_the_hand_row_states_its_front(self):
+        course = ring_course.read(small_rings.OVERLAYS)[small_blocks.FORNOST][0]
+        edge = {"key": "116913:east|900001:west", "kind": "drawn", "discovery": {"secret": True, "covered_a": False, "covered_b": True}, "closure_a": {"door": True}, "door": {"leaf": "none"}}
+        held = {("116913", "east"): [edge]}
+        rows = {"116913": self.rows["116913"]}
+        self.assertEqual(small_rings.gates_of(course, rows, held), [])
+        front = {("900001", "west"): {"exit": "900001 west", "gate": "g", "tower": "t", "leaf": "iron_gate"}}
+        gates = small_rings.gates_of(course, rows, held, front)
+        self.assertEqual([(gate["leaf"], gate["front"]) for gate in gates], [("iron_gate", {"gate": "g", "tower": "t"})])
 
     def test_a_gate_with_a_shut_door_and_a_leaf_to_draw_carries_its_leaf(self):
         plain = {"hidden": False, "secret": False}

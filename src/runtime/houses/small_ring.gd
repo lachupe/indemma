@@ -9,6 +9,9 @@ const CAP_OVER: float = 0.35
 const POST: float = 1.6
 const LINTEL: float = 1.2
 const LEAF_THICK: float = 0.3
+const FRONT_RATIO: float = 1.2
+const ARCH_OPENING := Vector2(0.54, 0.77)
+const ARCH_LEAF_SHARE: float = 0.92
 const MERLON_PITCH: float = 3.0
 const MERLON_SHARE: float = 0.5
 const MOST_GAP: float = 4.5
@@ -72,6 +75,23 @@ func lay() -> void:
 		stand_gate(TypedRead.dict_of(gate))
 
 
+func front_piece(row: Dictionary) -> Dictionary:
+	var front := TypedRead.dict(row, "front")
+	return NatureKit.entry_of(TypedRead.text(front, "gate")) if not front.is_empty() else {}
+
+
+func front_scale(row: Dictionary) -> float:
+	var entry := front_piece(row)
+	var high := maxf(TypedRead.num(entry, "height", 6.5), 0.01)
+	return TypedRead.num(nearest(point_of(row["at"])), "height", 5.0) * FRONT_RATIO / high
+
+
+func gap_of(row: Dictionary) -> float:
+	if TypedRead.dict(row, "front").is_empty():
+		return gap
+	return TypedRead.num(front_piece(row), "width", 7.0) * front_scale(row) * 0.5
+
+
 func ground(at: Vector2) -> float:
 	return town.lay(at.x, at.y)
 
@@ -88,8 +108,9 @@ func cuts_of(from: Vector2, to: Vector2, gates: Array) -> Array[Vector2]:
 		var at := point_of(TypedRead.dict_of(gate)["at"])
 		var offset := (at - from).dot(along)
 		var aside := absf((at - from).cross(along))
-		if aside <= MEETS and offset >= -gap and offset <= length + gap:
-			cuts.append(Vector2(offset - gap, offset + gap))
+		var half := gap_of(TypedRead.dict_of(gate))
+		if aside <= MEETS and offset >= -half and offset <= length + half:
+			cuts.append(Vector2(offset - half, offset + half))
 	cuts.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
 	return cuts
 
@@ -225,6 +246,11 @@ func block(middle: Vector2, half: Vector2, low: float, high: float, colour: Colo
 
 func stand_tower(row: Dictionary) -> void:
 	var at := point_of(row["at"])
+	if not TypedRead.text(row, "piece").is_empty():
+		var entry := NatureKit.entry_of(TypedRead.text(row, "piece"))
+		var made := TypedRead.num(row, "height") / maxf(TypedRead.num(entry, "height", 14.0), 0.01)
+		town.fronts.append({"piece": TypedRead.text(row, "piece"), "at": at, "yaw": 0.0, "scale": made, "foot": ground(at) - SINK})
+		return
 	var half := TypedRead.num(row, "width") * 0.5
 	var foot := ground(at)
 	for corner: Vector2 in [Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half)]:
@@ -234,9 +260,23 @@ func stand_tower(row: Dictionary) -> void:
 	block(at, Vector2(half + CAP_OVER, half + CAP_OVER), top - tall(CAP_HEIGHT), top, tone(TypedRead.arr(row, "cap")), true)
 
 
+func stand_front(row: Dictionary, at: Vector2, across: bool) -> void:
+	var made := front_scale(row)
+	var yaw: float = {"south": 0.0, "north": PI, "east": PI * 0.5, "west": -PI * 0.5}[TypedRead.text(row, "side")]
+	var foot := ground(at) - SINK
+	town.fronts.append({"piece": TypedRead.text(TypedRead.dict(row, "front"), "gate"), "at": at, "yaw": yaw, "scale": made, "foot": foot})
+	var entry := front_piece(row)
+	var opening := Vector2(TypedRead.num(entry, "width", 7.0), TypedRead.num(entry, "height", 6.5)) * ARCH_OPENING * made
+	var half := Vector2(opening.x * 0.5, LEAF_THICK * 0.5) if across else Vector2(LEAF_THICK * 0.5, opening.x * 0.5)
+	block(at, half, foot, foot + tall(opening.y * ARCH_LEAF_SHARE), tone(TypedRead.arr(row, "leaf_paint")))
+
+
 func stand_gate(row: Dictionary) -> void:
 	var at := point_of(row["at"])
 	var across := TypedRead.text(row, "side") in ["north", "south"]
+	if not TypedRead.dict(row, "front").is_empty():
+		stand_front(row, at, across)
+		return
 	var along := Vector2.RIGHT if across else Vector2.DOWN
 	var thick := TypedRead.num(nearest(at), "thick", 1.6)
 	var foot := ground(at)
