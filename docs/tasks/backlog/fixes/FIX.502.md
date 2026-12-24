@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/502-found-merge-local-1224"
 worktree: "mume3d-bf-502"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-502", "branch": "fix/502-found-merge-local-1224", "started": "2026-12-24T00:12:06Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "478db73fe56d", "verdict": "land", "check": ["found_merge_local_smoke"], "source": "storage/topics/bugfixing-1223/review-502.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.502 — Found rules' keep/cave merge ("one place found in 2 pieces") flips on unrelated hand edits
@@ -77,3 +78,13 @@ then bisecting which claim input the far display change reaches); left for a wor
 ## Note 2026-12-24
 
 2026-12-24: the triage hint (index order in merge_one_places) is refuted by reading; display is read by no rule. Candidates left: S-18's apart set, emit()'s minting order with FoundMatch.match_ids, the hand rooms section reaching _stated. Next: full-map dry runs and a bisect of the hand edits. Findings: storage topics/bugfixing-1223/b5-502-findings.md.
+
+## Independent review 2026-12-24 · 478db73fe56d · independent reviewer
+
+- reviewer: independent reviewer
+- day: 2026-12-24
+- sha: 478db73fe56d
+- verdict: land
+- check: found_merge_local_smoke
+- source: storage/topics/bugfixing-1223/review-502.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
