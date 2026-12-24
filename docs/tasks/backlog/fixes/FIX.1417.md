@@ -12,9 +12,9 @@ fast_check: "a rule test of crossing_shift"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
-branch: "fix/1417-framed-ways-on-path-1224"
+branch: "fix/1417-framed-ways-on-path-b-1224"
 worktree: "mume3d-bf-1417"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1417", "branch": "fix/1417-framed-ways-on-path-1224", "started": "2026-12-24T12:13:05Z"}
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1417", "branch": "fix/1417-framed-ways-on-path-b-1224", "started": "2026-12-24T12:24:33Z"}
 ---
 
 # FIX.1417 — 31 framed ways stand well off their path: crossing_shift() ignores the frames of the two rooms
