@@ -11,7 +11,6 @@ vec3 curved_way(vec3 point, vec3 normal) {
 }
 
 vec3 curved_point(vec3 point) {
-	outward = point.z;
 	if (curve.x <= 0.0) {
 		return vec3(point.x * curve.y, point.y, point.z);
 	}

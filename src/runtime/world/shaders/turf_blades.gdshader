@@ -7,6 +7,7 @@ render_mode cull_disabled;
 varying vec3 way;
 
 void vertex() {
+	outward = VERTEX.z;
 	NORMAL = curved_way(VERTEX, NORMAL);
 	VERTEX = curved_point(VERTEX);
 	way = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);

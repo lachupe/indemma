@@ -22,6 +22,7 @@ float grain(vec2 p) {
 }
 
 void vertex() {
+	outward = VERTEX.z;
 	NORMAL = curved_way(VERTEX, NORMAL);
 	VERTEX = curved_point(VERTEX);
 	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
