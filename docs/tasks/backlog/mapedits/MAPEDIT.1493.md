@@ -188,3 +188,7 @@ Checked by House kit: not done. (1) The dike is dug but its bed and banks are co
 ## House kit, 2026-12-24: the cure narrowed
 
 b3af351791 as written would also draw natural river banks brown in every frame, because they carry the same face. The dike gets a face family of its own on feat/city-miniatures-1224, with a test that natural banks and towns without a dike stay as before. By reading; nothing run yet.
+
+## House kit, 2026-12-24: cure built
+
+Built on feat/city-miniatures-1224 @ 84cee714ba: dry dug dike ground has a face family of its own (dike) and is drawn as bare earth; natural banks unchanged. Python tests pass, the new test fails without the change. No Godot, no picture yet. Needs the land step of the next bake; then pictures at 117068 and 117067.
