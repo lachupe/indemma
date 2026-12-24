@@ -14,10 +14,10 @@ const WeaponKinds = preload("res://src/runtime/data/weapon_kinds.gd")
 
 ## Name, model and height of each body tried.
 const BODIES: Dictionary = {
-	"hunter": ["res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb", 1.7],
+	"hunter": ["res://assets/creatures/meshy/Man_Ranger_Male_Meshy.glb", 1.7],
 	"footman": ["res://assets/creatures/meshy/Man_Soldier_Guard_Male_Meshy.glb", 1.75],
 	"orc": ["res://assets/creatures/meshy/Orc_Warrior_Meshy.glb", 1.8],
-	"hobbit": ["res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb", 1.05],
+	"hobbit": ["res://assets/creatures/meshy/Man_Ranger_Male_Meshy.glb", 1.05],
 	"goblin": ["res://assets/creatures/meshy/Goblin_Warrior_Meshy.glb", 1.2],
 	"troll": ["res://assets/creatures/meshy/Olog_Hai_Warrior_Meshy.glb", 2.9],
 	"woman": ["res://assets/creatures/quaternius/people/Medieval_Woman.gltf", 1.65],
@@ -25,7 +25,7 @@ const BODIES: Dictionary = {
 	"ranger_meshy": ["res://assets/creatures/meshy/Ranger_Meshy.glb", 1.83],
 	"ranger_tripo": ["res://assets/creatures/tripo/Ranger_Tripo.glb", 1.83],
 	# The open hands trial (TODO A.18, 2026-10-09): a Meshy body as made against the same with tools/blender/close_fists.py.
-	"meshy_open": ["res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb", 1.8],
+	"meshy_open": ["res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb", 1.8],
 	"meshy_fist": ["res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb", 1.8],
 	# The finger rig trial (2026-10-22): Tripo's rig v3.0 on the Meshy man as made, and on a Tripo elf made open-handed.
 	"man_fingers": ["res://assets/creatures/tripo/Man_Fingers_Tripo.glb", 1.8],

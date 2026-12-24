@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:hobbit-hole",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "hobbit hole",
+    "hobbit house",
+    "smial",
+    "inn",
+    "haven"
+   ],
+   "picture": "inventory-1223/single-hobbit-haven",
+   "shows": "long hobbit house with green turf roof, round doorway, fences and garden",
+   "source": "meshy/single-hobbit-haven",
+   "verdict": "candidate",
+   "why": "community download remeshed, 41k triangles, ragged thin parts"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

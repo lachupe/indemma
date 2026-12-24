@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:watermill",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Old_Mill.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "watermill",
+    "mill"
+   ],
+   "shows": "an old Mannish watermill of stone and dark timber under a shingle roof, its oak wheel on one gable end, a door in its long wall",
+   "source": "meshy/houses-1123/old-mill.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

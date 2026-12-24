@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:stairs",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "stairs",
+    "dwarven stairs",
+    "stone stair",
+    "steps",
+    "moria"
+   ],
+   "picture": "inventory-1223/moria-stairs-dwarven-stairs",
+   "shows": "straight grey stone stair flight with solid sides and end posts",
+   "source": "meshy/moria/stairs/dwarven-stairs",
+   "verdict": "candidate",
+   "why": "not in the game (asset-provenance: the renderer builds its own flights); looks good"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

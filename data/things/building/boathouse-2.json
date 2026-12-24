@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:boathouse-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Boat_House.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "boathouse",
+    "boat house"
+   ],
+   "shows": "a weathered timber boathouse under a plank roof, a framed plank door in its long wall and a broken jetty on its south end",
+   "source": "meshy/models-1123/boat-house-v2.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

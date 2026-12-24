@@ -330,6 +330,16 @@ class Ends(unittest.TestCase):
         for other in (dry, step):
             self.assertEqual(ground_ends.over_the_water(other, "1", "2", *ends), ends)
 
+    def test_each_end_of_a_way_between_two_waters_stays_in_its_own_room(self):
+        def pool(x, z):
+            return -1.0 if x < 9.0 else 3.0
+        def basin(x, z):
+            return -1.0 if x < 6.0 else 3.0
+        for fall, ends in ((pool, (8.0, 9.0)), (basin, (5.5, 8.0))):
+            laid = laid_out(PAIR, height=fall, held=("1", "2"), floors={"2": 3.0}, water={"1": 1, "2": 2})
+            a, b = ground_ends.over_the_water(laid, "1", "2", (0.0, -1.0, 0.0), (16.0, 3.0, 0.0))
+            self.assertEqual((a, b), ((ends[0], 0.0, 0.0), (ends[1], 3.0, 0.0)), fall.__name__)
+
     def test_a_fall_moves_both_ends_a_cell_aside_across_the_way(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 1, 0)}})
         self.assertEqual(ground_ends.aside_of(laid, "1", "2", 1.0), (ground_ends.CELL, 0.0, 0.0))

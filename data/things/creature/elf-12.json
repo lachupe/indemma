@@ -1,0 +1,33 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-12",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "silvan",
+    "wood elf",
+    "scout",
+    "archer",
+    "man"
+   ],
+   "picture": "inventory-1223/elf-scout-male-meshy",
+   "shows": "fair braided elf man in grey-brown cloak with quiver",
+   "source": "meshy/elven-silvan-figures-elf-scout-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

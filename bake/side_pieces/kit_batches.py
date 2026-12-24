@@ -52,7 +52,7 @@ def encode(tiles, rec, deep, frames, first_kit, sizes, size, memo=None):
                                         ("dimensions", "<f8", 2), ("deep", "<f8")] + [(n, rec.dtype[n]) for n in ("x", "y", "z", "yaw", "w", "h")])
         data["local"] = at - starts[indices]
         r, g, b = selected["rgb"].astype(np.uint32).T
-        material = (selected["mesh"].astype(np.uint32) << 24) | (r << 16) | (g << 8) | b
+        material = (selected["mesh"].astype(np.uint64) << 24) | (r << 16) | (g << 8) | b
         order = np.lexsort((material, selected["edge"], indices))
         split = ((np.diff(indices[order]) != 0) | (np.diff(selected["edge"][order]) != 0) | (np.diff(material[order]) != 0))
         first = np.r_[0, np.flatnonzero(split) + 1]

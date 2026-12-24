@@ -21,7 +21,7 @@ func real_map(map_path: String) -> void:
 	var world := MapCatalogue.new()
 	check(world.load_map(map_path), world.error)
 	if not world.error.is_empty(): return
-	var every: Array = world.rooms.keys()
+	var every: Array = world.room_table.ids()
 	lap("the map read")
 	var identity_ids: Array = every
 	identity(world, identity_ids, "the map")
@@ -33,7 +33,7 @@ func real_map(map_path: String) -> void:
 			if room == id or not world.layout.deathtrap(room):
 				grid.append(room)
 		check(RectIndex.near(world.layout, id, 8, 100000) == grid, "near(%s) is the grid's neighbourhood less its deathtraps" % id)
-		check(pick_agrees(world, id, Vector3i(world.coordinate(id).x - 3, world.coordinate(id).y + 5, 0), ""),
+		check(pick_agrees(world, id, Vector3i(world.room_table.coordinate(id).x - 3, world.room_table.coordinate(id).y + 5, 0), ""),
 			"A point in room %s picks what the old formula picked" % id)
 		sampled += 1
 	print("Identity over %d rooms of %d, windows and picks over %d, in %d ms" % [identity_ids.size(), every.size(), sampled, Time.get_ticks_msec() - started])
@@ -59,7 +59,7 @@ func real_map(map_path: String) -> void:
 	check_rules_real(app.layout)
 	lap("the rules over the map")
 	for place: String in ["117063", "1191", "117078", "117651"]:
-		if not app.catalogue.rooms.has(place):
+		if not app.catalogue.room_table.has(place):
 			check(false, "Room %s is in the map" % place)
 			continue
 		app.navigator.request_room(place, true)
@@ -99,7 +99,7 @@ func real_map(map_path: String) -> void:
 			if app.layout.frame_of(id) != window.active_frame:
 				foreign.append(id)
 			if window.active_frame == MapLayout.WORLD and not app.layout.realised(id) and app.layout.cell_of(id).z == app.layout.mmapper_cell(id).z \
-					and app.layout.rect_of(id).get_center() == Vector2(app.catalogue.coordinate(id).x, app.catalogue.coordinate(id).y) \
+					and app.layout.rect_of(id).get_center() == Vector2(app.catalogue.room_table.coordinate(id).x, app.catalogue.room_table.coordinate(id).y) \
 					and where != Transform3D(Basis.IDENTITY,
 					old_center(app.catalogue, id, window.origin) + Vector3.UP * app.layout.ground.room_floor(id)):
 				misplaced.append(id)
@@ -126,10 +126,10 @@ func real_map(map_path: String) -> void:
 					in_batch, window.horizon.tile_indices.size()])
 		var walks: int = 0
 		for id: String in window.views:
-			for direction: String in app.catalogue.rooms[id]["exits"]:
-				for to: String in ExitRule.of_room(app.catalogue.rooms, id, direction):
+			for direction: String in app.catalogue.room_table.exits(id):
+				for to: String in app.catalogue.room_table.leads(id, direction):
 					walks += 1
-					var moved: bool = app.layout.cell_of(id) != app.catalogue.coordinate(id) or app.layout.cell_of(to) != app.catalogue.coordinate(to)
+					var moved: bool = app.layout.cell_of(id) != app.catalogue.room_table.coordinate(id) or app.layout.cell_of(to) != app.catalogue.room_table.coordinate(to)
 					if app.layout.frame_of(to) == app.layout.frame_of(id) and not app.layout.realised(id) and not app.layout.realised(to) and moved:
 						var side: int = Grid.SIDES.find(direction)
 						var meets: bool = side >= 0 and app.layout.cell_of(to) - app.layout.cell_of(id) == Grid.OFFSETS[side]
@@ -160,7 +160,7 @@ func real_map(map_path: String) -> void:
 func white_square(map: MapCatalogue, visuals: MapOverlay, beside: MapLayout) -> void:
 	var square: StringName = space_holding(beside, "mume:11173232")
 	var door: String = "2420"
-	if beside.space(square).is_empty() or not map.rooms.has(door):
+	if beside.space(square).is_empty() or not map.room_table.has(door):
 		check(false, "White Square (%s) is laid out from the shipped layers: %s" % [square, why_not_laid_out(beside, square, visuals.spaces())])
 		return
 	var entrance: String = SpaceSchema.front_into(beside.space(square))
@@ -399,7 +399,7 @@ func perch_walked_in_place() -> void:
 	var space: StringName = space_holding(app.layout, "mume:14661055")
 	check(app.layout.space_of("12524") == space and app.layout.space_of("12535") == space
 		and app.layout.frame_of("12524") == MapLayout.WORLD and app.layout.frame_of("12535") == MapLayout.WORLD
-		and RectIndex.authored_cell(app.layout, "12524") == app.catalogue.coordinate("12524")
+		and RectIndex.authored_cell(app.layout, "12524") == app.catalogue.room_table.coordinate("12524")
 		and RectIndex.authored_cell(app.layout, "12535") - RectIndex.authored_cell(app.layout, "12524") == Vector3i(-1, 0, 0),
 		"The top of the hill stands beside its foot, which keeps its own cell, on one storey of its own layout, both rooms of the world: %s %s" % [
 			RectIndex.authored_cell(app.layout, "12524"), RectIndex.authored_cell(app.layout, "12535")])

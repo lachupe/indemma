@@ -26,7 +26,7 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 	var wanted: Dictionary[StringName, bool] = {}
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	spaces_waiting.clear()
-	var at_body: StringName = layout.space_of(window.current) if window.catalogue.rooms.has(window.current) else MapLayout.WORLD
+	var at_body: StringName = layout.space_of(window.current) if window.catalogue.room_table.has(window.current) else MapLayout.WORLD
 	for space: StringName in held_spaces(holding):
 		var miniature: bool = layout.miniature_space(space)
 		wanted[space] = true
@@ -52,7 +52,8 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 	_near_held = {}
 	for space: StringName in wanted:
 		_near_held[space] = true
-	for space: StringName in far_spaces():
+	_far_held = far_spaces()
+	for space: StringName in _far_held:
 		if not wanted.has(space):
 			wanted[space] = true
 			want_far(space)
@@ -71,7 +72,7 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 				else:
 					build_side_door(key, id, side, window.active_frame, true)
 	for space: StringName in space_roots.keys():
-		if not wanted.has(space) and not _far_held.has(space):
+		if not wanted.has(space):
 			let_go(space)
 	if not spaces_waiting.is_empty():
 		_spaces_waiting_frame = window.active_frame
@@ -375,7 +376,7 @@ func nearest_first_spaces() -> void:
 
 func ring_of(space: StringName) -> float:
 	var layout: MapLayout = window.catalogue.layout
-	if not window.catalogue.rooms.has(window.current):
+	if not window.catalogue.room_table.has(window.current):
 		return 0.0
 	var rooms: Array[String] = [str(layout.front_way(space).get("room", ""))]
 	if layout.miniature_space(space):
@@ -384,7 +385,7 @@ func ring_of(space: StringName) -> float:
 	var body: Vector2 = layout.centre_of(window.current)
 	var best: float = INF
 	for room: String in rooms:
-		if window.catalogue.rooms.has(room):
+		if window.catalogue.room_table.has(room):
 			var apart: Vector2 = (layout.centre_of(room) - body).abs()
 			best = minf(best, maxf(apart.x, apart.y))
 	return best

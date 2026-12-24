@@ -242,7 +242,7 @@ static func of(layout: MapLayout) -> RuleSettings:
 static func stacks(layout: MapLayout, target: String) -> bool:
 	if layout.built_or_dug(target) or layout.terrain_of(target) in Vocab.terrain("water_and_under"):
 		return true
-	return of(layout).regex("stacked_words").search(str(layout.rooms[target].get("name", "")).to_lower()) != null
+	return of(layout).regex("stacked_words").search(layout.room_table.name_of(target).to_lower()) != null
 
 static func load_file(path: String = PATH) -> RuleSettings:
 	var settings := RuleSettings.new()

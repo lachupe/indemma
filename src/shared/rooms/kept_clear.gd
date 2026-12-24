@@ -73,14 +73,14 @@ const GATE_TOWER: String = "gate_tower"
 static func tower_legs(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 	var kept: Array[Rect2] = []
 	var layout: MapLayout = catalogue.layout
-	if not layout.rooms.has(id) or not WayRecords.held(catalogue):
+	if not layout.room_table.has(id) or not WayRecords.held(catalogue):
 		return kept
 	var active: StringName = layout.frame_of(id)
 	var own := Rect2(Vector2(-Grid.SIZE * 0.5, -Grid.SIZE * 0.5), Vector2(Grid.SIZE, Grid.SIZE))
 	for row: Dictionary in WayRecords.framed(catalogue, GATE_TOWER):
 		var frame: Dictionary = TypedRead.dict(row, "frame")
 		var room: String = TypedRead.text(frame, "room")
-		if not layout.rooms.has(room) or layout.frame_of(room) != active or layout.cell_of(room).z != layout.cell_of(id).z:
+		if not layout.room_table.has(room) or layout.frame_of(room) != active or layout.cell_of(room).z != layout.cell_of(id).z:
 			continue
 		var legs: Dictionary = TypedRead.dict(frame, "legs")
 		var inner: float = TypedRead.num(legs, "inner")
@@ -167,7 +167,7 @@ static func mouth_approaches(layout: MapLayout, room: String) -> Array[Rect2]:
 	return found
 
 static func side_strip(layout: MapLayout, room: String, side: int, along: float, back: float, depth: float, width: float) -> Array[Rect2]:
-	if not layout.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD:
+	if not layout.room_table.has(room) or layout.frame_of(room) != MapLayout.WORLD:
 		return []
 	return [strip_in(RectIndex.room_transform(layout, room, MapLayout.WORLD), side, along, back, depth, width)]
 
@@ -187,7 +187,7 @@ static func strip_in(placed: Transform3D, side: int, along: float, back: float, 
 static func of_buildings(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 	var kept: Array[Rect2] = []
 	var layout: MapLayout = catalogue.layout
-	if not layout.rooms.has(id) or not layout.realised(id) or GroundHeight.building(layout, id):
+	if not layout.room_table.has(id) or not layout.realised(id) or GroundHeight.building(layout, id):
 		return kept
 	var frame: StringName = layout.frame_of(id)
 	var inverse: Transform3D = RectIndex.room_transform(layout, id, frame).affine_inverse()

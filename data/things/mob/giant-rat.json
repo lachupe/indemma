@@ -115,7 +115,16 @@
     "pack": "tripo-studio-beasts-1-2026-10-27"
    },
    "job": "keep/tripo-studio/beasts-1/giant-rat",
+   "judged_by": "source picture",
    "md5": "9e8c6b0e870086a1fa64337a5f57fda2",
+   "names": [
+    "rat",
+    "giant rat",
+    "rodent"
+   ],
+   "picture": "things/mob/giant-rat-model",
+   "shows": "big dark brown rat with long tail",
+   "source": "tripo-studio/beasts-1/giant-rat",
    "verdict": "accepted",
    "when": "2026-10-27",
    "why": "beasts-1: the most-met beasts; also on great rat, vicious rat"

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:rock-steps-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-ways/Way_Rock_Cut_Steps.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "rock steps",
+    "stone stair",
+    "steps"
+   ],
+   "shows": "twelve rough steps hewn in one mass of rock, low rock kerbs either side",
+   "source": "meshy/way-rock-cut-steps",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

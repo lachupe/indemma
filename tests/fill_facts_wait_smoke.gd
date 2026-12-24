@@ -40,15 +40,12 @@ func corridor(discovery: bool = true, unvisited: String = "") -> MapCatalogue:
 			exits["east"] = str(number + 1)
 		LayoutOrder.add_room(map, str(number), Vector3i(number, 0, 0), "CAVERN", exits)
 	for hidden: Array in [["2", "east"], ["3", "west"]]:
-		var entry: Dictionary = map.rooms[hidden[0]]["exits"][hidden[1]]
-		entry["flags"] = ["EXIT", "DOOR"]
-		entry["door_flags"] = ["HIDDEN"]
-		entry["door_name"] = "slab"
+		map.room_table.change_exit(hidden[0], hidden[1], {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab"})
 	check_eq(BakedFixture.layout(map, overlay), "", "the corridor's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the corridor's edges and ways are baked")
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 	policy.configure(map, {}, discovery)
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if discovery and id != unvisited:
 			policy.visit(id)
 	return map
@@ -115,7 +112,7 @@ func flat_facts(walls: RoomWalls) -> String:
 
 func prepared_as_on_demand(fill: RoomFill, map: MapCatalogue, when: String, counted: bool = true) -> void:
 	var produced: int = fill.closures_produced
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		check_eq(flat_facts(fill.shell_facts(map, overlay, id, null)), flat_facts(ShellFacts.of(map, overlay, id, null)),
 			"%s: the walls' facts %s equal the ones made on demand" % [id, when])
 	if counted:

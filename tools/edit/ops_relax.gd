@@ -202,21 +202,14 @@ static func relax_rooms(ops: GeometryOps, group: Array[String], box: Rect2, pins
 	var evidence: String = "relax box %s scale %s" % [" ".join(words), str(OverlayIO.whole_or_float(scale)) if scale > 0.0 else "auto"]
 	return OpsRooms.place_rects(ops, wanted, "Relax %s into the box %s" % [ops.label_of(group), " ".join(words)], sel, evidence, {}, "relax")
 
-## A room's label, or a fixed rectangle's name as relax_problem() gave it, for the relax report.
 static func relax_name(ops: GeometryOps, value: Variant) -> String:
 	var word: String = str(value)
-	return ops.label_of([word]) if ops.catalogue.rooms.has(word) else word
+	return ops.label_of([word]) if ops.catalogue.room_table.has(word) else word
 
 ## How good a relax solve is by the solver's own measure, lower better: overlaps, ways across apart, rooms squeezed.
 static func relax_score(result: Dictionary) -> Vector3i:
 	return Vector3i((result["overlapping"] as Array).size(), (result["not_touching"] as Array).size(), (result["squeezed"] as Array).size())
 
-## One storey band of mrelax (relax_rooms()): the problem gathered for RelaxSolver -- the band's rooms where they
-## stand now, the rooms of the frame's same storey band round the box and a cell beyond it, the footprints' rectangles
-## there (footprints_over(), or the whole cells they claim with `whole_cells`) and the cells a side way's model takes
-## as fixed rectangles, the ways across between the rooms and to those fixed rooms,
-## both ways weighing EXIT_WEIGHT, one way ONE_WAY_WEIGHT, RELAX_SKIPPED_FLAGS left out: the solver, not run yet. A
-## room of the band already over one of the fixed rectangles is held where it stands, added to `held` and `stuck`.
 static func relax_problem(ops: GeometryOps, rooms: Array, storey: int, frame: StringName, box: Rect2, held: Dictionary, members: Dictionary, scale: float, order: float, iterations: int, stuck: Array = [], whole_cells: bool = false) -> RelaxSolver:
 	var solver := RelaxSolver.new()
 	solver.box = box
@@ -239,8 +232,6 @@ static func relax_problem(ops: GeometryOps, rooms: Array, storey: int, frame: St
 		solver.fixed.append(ops.rect_now(other))
 		solver.fixed_ids.append(other)
 		solver.fixed_bands.append(ops.layout.ground.raise_of(other))
-	# A footprint by its rectangle within the reach (R5b P3), not the whole cells it claims, unless `whole_cells` (as
-	# before P3, relax_rooms()'s second solve); a side way's model by its cell.
 	if whole_cells:
 		for cell: Vector3i in RectIndex.rect_cells(reach, storey):
 			if not OpsOccupancy.claim_now(ops, frame, cell).is_empty():
@@ -257,22 +248,17 @@ static func relax_problem(ops: GeometryOps, rooms: Array, storey: int, frame: St
 			solver.fixed.append(RectIndex.cell_rect(cell))
 			solver.fixed_ids.append("the cell %d, %d a way's model takes" % [cell.x, cell.y])
 			solver.fixed_bands.append(NAN)
-	# A room already over a footprint or a side way's model, or over a room round the set, is held where it stands:
-	# place_rects() would refuse to write it there, and moving it out only pushes the rest about.
 	for index: int in range(solver.rooms.size()):
 		if held.has(rooms[index]):
 			continue
 		for k: int in range(solver.fixed.size()):
 			var band: float = float(solver.fixed_bands[k])
-			# A room of another band over it (a loft over a hall round the set) may stay there.
 			if RectIndex.rects_overlap(solver.rooms[index]["rect"], solver.fixed[k]) \
 					and (is_nan(band) or RectIndex.same_band(band, float(solver.rooms[index]["band"]))):
 				solver.rooms[index]["pinned"] = true
 				held[rooms[index]] = true
 				stuck.append(rooms[index])
 				break
-	# So are two rooms of the set that already share area on one band (two rooms on one cell): neither may be written
-	# there, and moving one off breaks its ways across.
 	for i: int in range(solver.rooms.size()):
 		for j: int in range(i + 1, solver.rooms.size()):
 			if RectIndex.rects_overlap(solver.rooms[i]["rect"], solver.rooms[j]["rect"]) \
@@ -288,27 +274,25 @@ static func relax_problem(ops: GeometryOps, rooms: Array, storey: int, frame: St
 			if relax_skipped(ops, room, direction):
 				continue
 			var back_way: String = MapLayout.HORIZONTAL[(side + 2) % 4]
-			for target: String in ExitRule.of_room(ops.catalogue.rooms, room, direction):
+			for target: String in ops.catalogue.room_table.leads(room, direction):
 				if target == room:
 					continue
-				var both_ways: bool = room in ExitRule.of_room(ops.catalogue.rooms, target, back_way) and not relax_skipped(ops, target, back_way)
+				var both_ways: bool = room in ops.catalogue.room_table.leads(target, back_way) and not relax_skipped(ops, target, back_way)
 				var weight: float = RelaxSolver.EXIT_WEIGHT if both_ways else RelaxSolver.ONE_WAY_WEIGHT
 				if index_of.has(target):
-					# A way both ways once, from the room of the lower id.
 					if both_ways and int(target) < int(room):
 						continue
 					solver.exits.append([index_of[room], index_of[target], side, weight])
 				elif fixed_at.has(target) and relax_reachable(box, ops.rect_now(target), side):
 					solver.exits.append([index_of[room], fixed_at[target], side, weight])
-	# A way one way from a fixed room into the band, seen from the band's room.
 	for other: String in outside:
 		for side: int in range(4):
 			var direction: String = MapLayout.HORIZONTAL[side]
 			if relax_skipped(ops, other, direction):
 				continue
 			var back_way: String = MapLayout.HORIZONTAL[(side + 2) % 4]
-			for target: String in ExitRule.of_room(ops.catalogue.rooms, other, direction):
-				if index_of.has(target) and not (other in ExitRule.of_room(ops.catalogue.rooms, target, back_way) and not relax_skipped(ops, target, back_way)) \
+			for target: String in ops.catalogue.room_table.leads(other, direction):
+				if index_of.has(target) and not (other in ops.catalogue.room_table.leads(target, back_way) and not relax_skipped(ops, target, back_way)) \
 						and relax_reachable(box, ops.rect_now(other), (side + 2) % 4):
 					solver.exits.append([index_of[target], fixed_at[other], (side + 2) % 4, RelaxSolver.ONE_WAY_WEIGHT])
 	return solver
@@ -345,9 +329,8 @@ static func relax_reachable(box: Rect2, other: Rect2, side: int) -> bool:
 	var shared: float = minf(other.end[across], box.end[across]) - maxf(other.position[across], box.position[across])
 	return shared >= minf(MapLayout.BESIDE_OVERLAP, other.size[across] * 0.5) - 0.0001
 
-## Whether a room's way across `direction` is one the relax solver leaves out (RELAX_SKIPPED_FLAGS), or none.
 static func relax_skipped(ops: GeometryOps, room: String, direction: String) -> bool:
-	var entry: Variant = (ops.catalogue.rooms[room]["exits"] as Dictionary).get(direction)
+	var entry: Variant = ops.catalogue.room_table.exits(room).get(direction)
 	if not entry is Dictionary:
 		return true
 	for flag: String in RELAX_SKIPPED_FLAGS:

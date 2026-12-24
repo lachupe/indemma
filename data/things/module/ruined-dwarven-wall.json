@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:ruined-dwarven-wall",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven/wall-ruined-b.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ruined dwarven wall",
+    "broken wall",
+    "wall"
+   ],
+   "shows": "grey dwarven block wall, its top course broken away in places",
+   "source": "meshy/kit-dwarven/wall-ruined-b",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

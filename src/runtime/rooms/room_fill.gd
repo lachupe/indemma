@@ -224,7 +224,7 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 		_to_piece.reverse()
 	if prepare_walls:
 		settle_knowledge(catalogue)
-		for id: String in catalogue.rooms:
+		for id: String in catalogue.room_table.ids():
 			_to_close.append(id)
 		_to_close.reverse()
 
@@ -353,7 +353,7 @@ func step(until: int, block: bool = false) -> void:
 	took_ms = Time.get_ticks_msec() - started_ms
 
 func _start_faces(catalogue: MapCatalogue) -> void:
-	for id: Variant in catalogue.rooms:
+	for id: Variant in catalogue.room_table.ids():
 		_face_ids.append(str(id))
 		_face_floors.append(_floor_of(str(id)))
 	_face_made.resize(_face_ids.size())
@@ -522,7 +522,7 @@ func settle_knowledge(catalogue: MapCatalogue) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if _closed_configured != policy.configured_at or _closed_version != catalogue.layout.version:
 		halt_facts()
-		_walls.lay_out(catalogue.rooms)
+		_walls.lay_out(catalogue.room_table.ids())
 		_closed_configured = policy.configured_at
 		_closed_version = catalogue.layout.version
 		_closed_at = policy.map_revision
@@ -596,7 +596,9 @@ func ground_sink(row: int) -> RoomSink:
 		return held
 	var source: RoomSink = _waiting_sink(row)
 	for batch: Dictionary in source.of_part(RoomSink.GROUND):
-		source.floors.append(make_floor(batch))
+		var record: Dictionary = batch["record"]
+		var unseen: bool = bool(record.get("hidden", false)) and not bool(record.get("relief", false))
+		source.floors.append(null if unseen else make_floor(batch))
 	for batch: Dictionary in source.batches:
 		batch["arrays"] = []
 		batch.erase(GroundProducer.INPUTS)

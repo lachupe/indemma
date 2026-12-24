@@ -51,7 +51,15 @@
     "pack": "meshy-amonsul-batch-2026-11-07"
    },
    "job": "amon-sul-ring-segment-low",
+   "judged_by": "render",
    "md5": "51ecb982dd9890a76148859805de4c66",
+   "names": [
+    "ruined wall",
+    "ring wall",
+    "ruins"
+   ],
+   "shows": "mossy stump of a ruined curved stone wall, one segment of Weathertop's ring",
+   "source": "meshy/amon-sul-ring-segment-low",
    "verdict": "accepted",
    "when": "2026-11-07",
    "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated"

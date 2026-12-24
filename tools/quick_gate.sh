@@ -27,8 +27,11 @@ if (( ${#named[@]} && (record_main || ${#extra[@]}) )); then
   echo "quick_gate: named tests cannot be combined with --record-main or --add-test" >&2
   exit 5
 fi
-unknown=0
-for name in "${named[@]}" "${extra[@]}"; do
+unknown=0 named_modules=() named_tests=()
+for name in "${named[@]}"; do
+  if [[ "$name" == test_* && -f "tests/${name%.py}.py" ]]; then named_modules+=("tests.${name%.py}"); else named_tests+=("$name"); fi
+done
+for name in "${named_tests[@]}" "${extra[@]}"; do
   [[ -f "tests/${name%%@*}.gd" ]] || { echo "quick_gate: no test tests/${name%%@*}.gd (nothing was run)" >&2; unknown=1; }
 done
 (( unknown == 0 )) || exit 5
@@ -41,6 +44,7 @@ fi
 began=$(date +%s)
 out="${GATE_OUT_DIR:-$TMPDIR/indemma-gate-$$}"
 mkdir -p "$out"
+(( dry )) || run_record started --kind=gate
 (( dry )) || ready_or_stop "$out/ready.txt"
 if [[ -z "$base" ]]; then
   if (( fetch )) && ! timeout 60 git fetch -q origin main 2> "$out/fetch.err"; then
@@ -265,7 +269,11 @@ if (( ${#named[@]} == 0 )) && [[ -s "$out/changed.txt" ]]; then
   fi
 fi
 
-tests=("${named[@]}")
+if (( ${#named_modules[@]} )); then
+  modules=("${named_modules[@]}")
+  printf '%s\n' "${modules[@]}" > "$out/python-modules.txt"
+fi
+tests=("${named_tests[@]}")
 nightly_left=() landing_left=()
 if (( ${#named[@]} == 0 )); then
   while read -r path; do
@@ -425,6 +433,9 @@ fi
 dirty=(); [[ -z "$(git status --porcelain --untracked-files=no)" ]] || dirty=(--dirty)
 results=()
 if [[ -f "$out/tests/results.txt" ]] && (( ${#tests[@]} )); then results=(--results "$out/tests/results.txt"); fi
+if (( status == 1 && ${#tests[@]} )) && { (( not_ready )) || [[ ! -s "$out/tests/results.txt" ]]; }; then
+  checks_bad=1; bad_checks+=(tests-incomplete)
+fi
 record="$out/record.json"
 if ! python3 tools/gate_results.py record "--kind=$plan_kind" "--main=$main_base" "--named=${named[*]}" "--phase=$phase" \
   "--status=$status" "--wall=$wall" "--line=$tests_line" "${results[@]}" "${dirty[@]}" \

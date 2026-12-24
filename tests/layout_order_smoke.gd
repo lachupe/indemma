@@ -338,7 +338,7 @@ func check_skies() -> void:
 	var dry: Array[String] = []
 	var wrong: Array[String] = []
 	var unsunned: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		var light: String = SkyRule.on(map, overlay).sky(id)
 		var ruled: String = rules.sky_name(id)
 		var raised: String = solver.sky_of(id)

@@ -33,7 +33,7 @@ func run() -> void:
 	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
-	if not app.catalogue.rooms.has("7730") or not app.catalogue.rooms.has("7623"):
+	if not app.catalogue.room_table.has("7730") or not app.catalogue.room_table.has("7623"):
 		skip("the map has no Small Hut (7730) or Base of a Cliff (7623)")
 		return
 	for step: Array in STEPS:
@@ -67,7 +67,7 @@ func arg_value(name: String, fallback: String) -> String:
 func run_survey(count: int) -> void:
 	var layout: MapLayout = app.catalogue.layout
 	var world: Array[String] = []
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if layout.frame_of(id) == MapLayout.WORLD and app.catalogue.drawn(id):
 			world.append(id)
 	world.sort()

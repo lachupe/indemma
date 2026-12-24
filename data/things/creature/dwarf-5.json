@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dwarf-5",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Dwarf_Caster_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "dwarf woman",
+    "caster",
+    "runesmith"
+   ],
+   "picture": "inventory-1223/dwarf-caster-female-meshy",
+   "shows": "stout dwarf with grey braids and beard, blue hooded coat with rune hem, pouches",
+   "source": "meshy/dwarven-figures-dwarf-caster-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

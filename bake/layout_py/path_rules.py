@@ -7,6 +7,7 @@ from bake.layout_py import ground_choice, overlay_reads, rule_views
 from bake.layout_py.godot_values import GodotObject, Vector2i, Vector3i
 from bake.layout_py import map_layout as ml, rect_index as rx
 from bake.layout_py.map_layout import OFFSETS, WORLD
+from bake.room_rules.room_facts.world import is_span, kind_of
 from bake.shared import grid, ground_reach, vec32 as v32, vocab
 
 MOST_FREE = 3
@@ -446,7 +447,7 @@ def is_bridge(ctx, rid):
     found = ml.is_deck(layout, rid)
     if not found:
         for prop in ctx.over.room_props(rid):
-            if overlay_reads.is_span(overlay_reads.kind_of(prop)):
+            if is_span(kind_of(prop)):
                 found = True
                 break
     ctx.bridges[rid] = found

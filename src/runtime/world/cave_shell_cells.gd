@@ -28,14 +28,13 @@ func follow(file: TileStore, frame: String, catalogue: MapCatalogue, inside: boo
 		make(file.frames[frame]["rooms"] as Array, catalogue, policy)
 	return true
 
-## The picture of `rooms`' cells, drawn or not.
 func make(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy) -> void:
 	var cells: Dictionary[Vector3i, bool] = {}
 	var low := Vector3i(1 << 30, 1 << 30, 1 << 30)
 	var high := -low
 	for room: Variant in rooms:
 		var id: String = str(room)
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			continue
 		var cell: Vector3i = catalogue.layout.cell_of(id)
 		cells[cell] = bool(cells.get(cell, false)) or policy.drawn(id)

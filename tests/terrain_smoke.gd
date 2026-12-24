@@ -53,16 +53,16 @@ func vertical_extent(node: Node3D) -> AABB:
 func hill_room() -> String:
 	var best: String = ""
 	var score: int = -1
-	var ids: Array = app.catalogue.rooms.keys()
+	var ids: Array = app.catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		if app.catalogue.field(id, "terrain", "") != "HILLS" or app.catalogue.field(id, "area", "") != "Eregion":
 			continue
-		var cell: Vector3i = app.catalogue.coordinate(id)
+		var cell: Vector3i = app.catalogue.room_table.coordinate(id)
 		var hills: int = 0
 		for dx: int in range(-1, 2):
 			for dy: int in range(-1, 2):
-				for other: String in app.catalogue.cells.get(cell + Vector3i(dx, dy, 0), []):
+				for other: String in app.catalogue.room_table.rooms_at(cell + Vector3i(dx, dy, 0)):
 					if app.catalogue.field(other, "terrain", "") == "HILLS":
 						hills += 1
 		if hills > score:
@@ -74,7 +74,7 @@ func check_ground_edges() -> void:
 	var field: String = ""
 	var wood: String = ""
 	var side: int = -1
-	var ids: Array = app.catalogue.rooms.keys()
+	var ids: Array = app.catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		if app.catalogue.field(id, "terrain", "") != "FIELD" or app.layout.frame_of(id) != MapLayout.WORLD \
@@ -134,7 +134,7 @@ func check_ground_edges() -> void:
 func check_wet_ground() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	for id: String in ["2396", "2397", "2398", "2399", "18128"]:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			print("wet ground: the Rushock Bog is not on this map; not checked")
 			return
 	var bog: PackedColorArray = catalogue.layout.ground.cell_grounds("2397")
@@ -157,14 +157,16 @@ func check_wet_ground() -> void:
 	await settle_scene()
 	for id: String in ["2396", "2398"]:
 		var view: MapRoomView = app.window.views.get(id, null)
-		var surface: MeshInstance3D = view.get_node_or_null("Ground/TerrainSurface") if view != null else null
-		check(surface != null, "%s has a ground" % id)
-		if surface == null:
+		check(view != null and view.floor_laid, "%s has a ground" % id)
+		if view == null or not view.floor_laid:
 			continue
-		var material := surface.material_override as ShaderMaterial
-		var sides: Vector4 = material.get_shader_parameter("land_sides")
+		var sides: Vector4 = view.floor_inputs.get("land_sides", Vector4.ZERO)
 		check(sides.x > 0.5, "%s gives way to the land on its west side along the wandering line: %s" % [id, str(sides)])
-		var points: PackedVector3Array = surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var floor_mesh: ArrayMesh = floor_mesh_of_view(view, app.catalogue, app.overlay)
+		check(floor_mesh != null, "%s's floor mesh is found for the copy check" % id)
+		if floor_mesh == null:
+			continue
+		var points: PackedVector3Array = floor_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var copied: bool = false
 		for point: Vector3 in points:
 			copied = copied or point.is_equal_approx(points[0] - Vector3(0.0, 0.32, 0.0))
@@ -172,13 +174,13 @@ func check_wet_ground() -> void:
 		var skirt: MeshInstance3D = view.get_node_or_null("Ground/" + SoilSkirt.NAME) as MeshInstance3D
 		check(skirt == null or skirt.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 			"and its soil skirt, where it has one, casts no shadow")
-	if catalogue.rooms.has("2465") and catalogue.rooms.has("2434") and layout.cell_of("2434") == layout.cell_of("2466"):
+	if catalogue.room_table.has("2465") and catalogue.room_table.has("2434") and layout.cell_of("2434") == layout.cell_of("2466"):
 		var beside: PackedFloat32Array = MapElevation.controls(catalogue, "2465")
 		check(beside.is_empty() or absf(beside[3]) < 0.5,
 			"The water beside the bridge keeps its level, not the deck's %.1f: %s" % [layout.ground.room_floor("2434") - layout.ground.room_floor("2465"), str(beside)])
-	if catalogue.rooms.has("18121"):
+	if catalogue.room_table.has("18121"):
 		check(RoomFloor.inner_floors(catalogue, "18121", DiscoveryPolicy.of(catalogue)).is_empty(), "A Riverbank's floor stays whole over the smial under it")
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var holes: Array[Rect2] = RoomFloor.inner_floors(catalogue, id, DiscoveryPolicy.of(catalogue))
 		if holes.is_empty():
 			continue
@@ -237,7 +239,7 @@ func check_under_bridge() -> void:
 	var worst: float = 0.0
 	var worst_at: String = ""
 	var off_deck: PackedStringArray = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if LandRead.under_bridge(layout, id).is_empty():
 			continue
 		rivers += 1
@@ -245,7 +247,7 @@ func check_under_bridge() -> void:
 		var bridge: String = LandRead.under_bridge(layout, id)
 		var ends: Array[int] = []
 		for side: int in range(4):
-			if not ExitRule.of_room(layout.rooms, bridge, MapLayout.HORIZONTAL[side]).is_empty():
+			if not layout.room_table.leads(bridge, MapLayout.HORIZONTAL[side]).is_empty():
 				ends.append(side)
 		if not ends.is_empty() and not bank in ends:
 			off_deck.append("%s under %s: side %d, its ways in %s" % [id, bridge, bank, ends])
@@ -262,7 +264,7 @@ func check_under_bridge() -> void:
 	check(rivers > 0 and met > 0, "The map has rivers run under bridges, with water on their courses: %d, %d" % [rivers, met])
 	check(off_deck.is_empty(), "A river's bank side is a way in of the bridge over it, the end its deck runs to (MAPEDIT.1376): %s" % [off_deck])
 	for id: String in ["5375", "5012", "5002", "4989"]:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			print("under a bridge: the Nen-i-Sul bridge is not on this map; not checked")
 			return
 	check(LandRead.under_bridge(layout, "5375") == "5012", "Under the Nen-i-Sul Bridge runs under the bridge")
@@ -288,7 +290,7 @@ func check_lorien() -> void:
 	var terrains: Dictionary = overlay.data.get("terrain", {})
 	var counts: Dictionary[String, int] = {"the Lorien Surroundings": 0, "Lorien": 0}
 	var own_ground: Dictionary[String, int] = {"the Lorien Surroundings": 0, "Lorien": 0}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var area: String = catalogue.field(id, "area", "")
 		if not counts.has(area):
 			continue
@@ -327,7 +329,7 @@ func check_river_banks() -> void:
 	var profiles: Dictionary[String, Dictionary] = {}
 	var nines: Dictionary[String, PackedColorArray] = {}
 	var meshes: Dictionary[String, Array] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if not catalogue.field(id, "terrain", "") in ["WATER", "RAPIDS"] or layout.frame_of(id) != MapLayout.WORLD \
 				or layout.dims_of(id) != Vector2.ONE or not ElevationRead.whole_cells(layout, id):
 			continue
@@ -445,14 +447,14 @@ func check_river_banks() -> void:
 					corner_at = "%s-%s %s (%s and %s, their grounds %s and %s): %.3f against %.3f" % [id, next, Grid.SIDES[side], mine, theirs,
 						str(MapElevation.controls(catalogue, mine)), str(MapElevation.controls(catalogue, theirs)), here, there]
 	print("river banks: %d corners held, %d left out at a bridge's deck over water, %d at a room of a space, worst %.3f" % [pairs, channel_corners, spaced_corners, corner_worst])
-	if catalogue.rooms.has("5003") and catalogue.rooms.has("5002"):
+	if catalogue.room_table.has("5003") and catalogue.room_table.has("5002"):
 		var bend: PackedColorArray = catalogue.layout.ground.cell_grounds("5003")
 		check(bend.size() == 9 and int(bend[1].a + 0.5) - 1 == GroundKinds.TYPES["SHALLOW"] and MapPresentation.water_edges(catalogue, "5002").w > 0.5,
 			"The bend south of the ford draws the ford's shallows as its bank, whose channel reaches it")
-	if catalogue.rooms.has("270") and catalogue.rooms.has("710"):
+	if catalogue.room_table.has("270") and catalogue.room_table.has("710"):
 		var profile: Dictionary = profiles.get("270", {})
 		pass
-	if catalogue.rooms.has("765") and LandRead.under_bridge(layout, "765") == "184":
+	if catalogue.room_table.has("765") and LandRead.under_bridge(layout, "765") == "184":
 		check(catalogue.layout.ground.ground_type("765") == GroundKinds.TYPES["SHALLOW"], "Beneath the Wooden Bridge is drawn as shallows")
 		for river: String in ["284", "285"]:
 			var nine: PackedColorArray = catalogue.layout.ground.cell_grounds(river)
@@ -460,7 +462,7 @@ func check_river_banks() -> void:
 			check(nine.size() == 9 and int(nine[towards].a + 0.5) - 1 == GroundKinds.TYPES["SHALLOW"],
 				"and the Nan Duin at %s draws it so, running on into its channel" % river)
 	var standing: Array = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or not MapLayout.river_under(layout, id).is_empty() or not is_nan(layout.deck_water(id)):
 			continue
 		var spans: bool = false
@@ -482,7 +484,7 @@ func check_river_banks() -> void:
 		var sheet: MeshInstance3D = view.get_node_or_null("Ground/TerrainSurface") if view != null else null
 		if FrameLandFile.land_under_deck(layout, id):
 			under_deck.append(id)
-			if sheet != null:
+			if sheet != null or (view != null and view.floor_laid):
 				sheet_kept.append(id)
 	check(not standing.is_empty(), "The map has bridges over water: %d" % standing.size())
 	check(sheet_kept.is_empty(), "and a bridge over owned land lays no floor under its deck: %s" % [sheet_kept])
@@ -522,14 +524,14 @@ func check_course_fixture() -> void:
 		if not found.is_equal_approx(expected[id]):
 			wrong.append("%s %s, not %s" % [id, str(found), str(expected[id])])
 	check(wrong.is_empty(), "A river's course is told from a pond on a map of its own: %s" % str(wrong))
-	var broken: Array[String] = course_mirror(map, overlay, map.rooms.keys())
+	var broken: Array[String] = course_mirror(map, overlay, map.room_table.ids())
 	check(broken.is_empty(), "and two rooms of a course say so of each other: %s" % str(broken))
 
 func check_rivers_package() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var pools: int = 0
 	var runs: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.layout.frame_of(id) != MapLayout.WORLD or not catalogue.field(id, "terrain", "") in ["WATER", "RAPIDS", "SHALLOW"]:
 			continue
 		var shape: Vector4 = WaterRooms.pool_shape(catalogue, app.overlay, id)
@@ -554,7 +556,7 @@ func check_rivers_package() -> void:
 	check(lowest >= -1.5001 and highest <= 0.0001, "Beside a bank the ground neither dips below it nor humps: %.3f to %.3f" % [lowest, highest])
 	var raised: int = 0
 	var worst_shade: float = 0.0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if raised >= 200 or catalogue.layout.frame_of(id) != MapLayout.WORLD or not ElevationRead.by_cell(catalogue.layout, id):
 			continue
 		var east: Array = catalogue.layout.beside(id, 2)
@@ -576,7 +578,7 @@ func check_review_terrain() -> void:
 	var broken: int = 0
 	var ends: Array = [[0, 2], [0, 1], [1, 3], [2, 3]]
 	var facing: Array = [[1, 3], [2, 3], [0, 2], [0, 1]]
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "terrain", "") != "UNDERWATER":
 			continue
 		for side: int in [2, 3]:
@@ -594,7 +596,7 @@ func check_review_terrain() -> void:
 						break
 	print("T9: %d sides between two rooms under water, %d whose sheets' flows differ by over 0.2 (in proportion to the pace) at an end" % [pairs, broken])
 	check(pairs > 0 and broken <= 5, "The water over rooms under water runs on across their sides: %d of %d break" % [broken, pairs])
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "terrain", "") != "UNDERWATER" or layout.frame_of(id) != MapLayout.WORLD:
 			continue
 		var view := MapRoomView.new()
@@ -641,7 +643,7 @@ func check_courses() -> void:
 	var ids: Array = []
 	var courses: int = 0
 	var started: int = Time.get_ticks_usec()
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) == MapLayout.WORLD and catalogue.layout.ground.ground_type(id) in GroundKinds.WATER_TYPES:
 			ids.append(id)
 			if RoomFloor.course_sides(catalogue, id) != Vector4.ZERO:
@@ -652,21 +654,17 @@ func check_courses() -> void:
 	check(broken.is_empty(), "Two rooms of a course say so of each other: %d not, %s" % [broken.size(), str(broken.slice(0, 5))])
 	var spots: Dictionary = {"5375": Vector4(0, 1, 0, 2), "6283": Vector4(0, 1, 0, 2), "12153": Vector4.ZERO, "104376": Vector4.ZERO}
 	for id: String in spots:
-		if catalogue.rooms.has(id):
+		if catalogue.room_table.has(id):
 			var found: Vector4 = RoomFloor.course_sides(catalogue, id)
 			check(found.is_equal_approx(spots[id]), "%s's course is %s, not %s" % [id, str(found), str(spots[id])])
-	if catalogue.rooms.has("5375") and catalogue.rooms.has("5002"):
+	if catalogue.room_table.has("5375") and catalogue.room_table.has("5002"):
 		app.navigator.confirm_room("5375", true)
 		await settle_scene()
 		var river: MapRoomView = app.window.views.get("5375", null)
-		var surface: MeshInstance3D = river.get_node_or_null("Ground/TerrainSurface") if river != null else null
-		var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
-		check(material != null and (material.get_shader_parameter("course") as Vector4).is_equal_approx(spots["5375"]),
+		check(river != null and river.floor_laid and (river.floor_inputs.get("course", Vector4.ZERO) as Vector4).is_equal_approx(spots["5375"]),
 			"Under the Nen-i-Sul Bridge its floor is told its course")
 		var ford: MapRoomView = app.window.views.get("5002", null)
-		var floor: MeshInstance3D = ford.get_node_or_null("Ground/TerrainSurface") if ford != null else null
-		var lit: ShaderMaterial = floor.material_override as ShaderMaterial if floor != null else null
-		check(lit != null and (lit.get_shader_parameter("bank_lit") == true) == not ford.ground_facts.has_relief(),
+		check(ford != null and ford.floor_laid and (ford.floor_inputs.get("bank_lit") == true) == not ford.ground_facts.has_relief(),
 			"The ford south of it is lit as the land across comes down to it, where its floor is level")
 	print("courses: %d of %d rooms of open water, %.0f ms to tell them all" % [courses, ids.size(), took])
 
@@ -947,7 +945,7 @@ func check_door_hedge() -> void:
 
 func check_dark_wood() -> void:
 	var wood: String = ""
-	var ids: Array = app.catalogue.rooms.keys()
+	var ids: Array = app.catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		if app.catalogue.field(id, "terrain", "") == "FOREST" and app.overlay.region_of(app.catalogue, id) == "mirkwood" \
@@ -993,7 +991,7 @@ func check_dark_wood() -> void:
 	await check_up_a_tree()
 
 func check_up_a_tree() -> void:
-	if not app.catalogue.rooms.has("17221"):
+	if not app.catalogue.room_table.has("17221"):
 		print("up a tree: Lethorien's Tree House is not on this map; not checked")
 		return
 	var said: Array = []
@@ -1001,8 +999,8 @@ func check_up_a_tree() -> void:
 		said.append(RoomFacts.up_a_tree(app.catalogue, app.overlay, id))
 	var beneath: String = ""
 	var forest: String = ""
-	for id: String in app.catalogue.rooms:
-		var name: String = str(app.catalogue.rooms[id]["name"])
+	for id: String in app.catalogue.room_table.ids():
+		var name: String = app.catalogue.room_table.name_of(id)
 		if beneath.is_empty() and name.begins_with("Beneath the Flets"):
 			beneath = id
 		if forest.is_empty() and name == "Dense Forest" and "branches" in MapPresentation.room_text(app.catalogue, id):
@@ -1029,15 +1027,15 @@ func check_raised_tree() -> void:
 	var tops: Array = []
 	var ground: Array = []
 	for id: String in ["762", "114154", "10351"]:
-		if app.catalogue.rooms.has(id):
+		if app.catalogue.room_table.has(id):
 			tops.append(RoomFacts.stands_aloft(app.catalogue, app.overlay, id))
 	for id: String in ["4951", "613", "111542", "20943", "101929"]:
-		if app.catalogue.rooms.has(id):
+		if app.catalogue.room_table.has(id):
 			ground.append(RoomFacts.stands_aloft(app.catalogue, app.overlay, id))
 	check(not tops.has(false) and not ground.has(true),
 		"A tree's top raised up a tree is up a tree, and a wood or a hill raised as a tree's is not: %s %s" % [tops, ground])
 	await check_climbed_tree()
-	if not app.catalogue.rooms.has("1119"):
+	if not app.catalogue.room_table.has("1119"):
 		print("up a tree: Up in a Tree (1119) is not on this map; not checked")
 		return
 	app.navigator.confirm_room("1119", true)
@@ -1061,22 +1059,22 @@ func check_raised_tree() -> void:
 		print("up a tree: 1119 raised %.2f, its tree from %.2f to %.2f, %d faces" % [drop, tree.mesh.get_aabb().position.y, tree.mesh.get_aabb().end.y, faces])
 
 func check_climbed_tree() -> void:
-	if not app.catalogue.rooms.has("106307"):
+	if not app.catalogue.room_table.has("106307"):
 		print("up a tree: A Sinister Junction (106307) is not on this map; not checked")
 		return
 	var climbed: Array = []
 	for id: String in ["106307", "108066", "113498"]:
-		if app.catalogue.rooms.has(id):
+		if app.catalogue.room_table.has(id):
 			climbed.append(RoomFacts.climbed_into_tree(app.catalogue, id)
 				and RoomFacts.stands_aloft(app.catalogue, app.overlay, id))
 	var ground: Array = []
 	for id: String in ["6459", "108016", "112451", "2202"]:
-		if app.catalogue.rooms.has(id):
+		if app.catalogue.room_table.has(id):
 			ground.append(RoomFacts.stands_aloft(app.catalogue, app.overlay, id))
 	check(not climbed.has(false) and not ground.has(true),
 		"A forest room reached by a way up from the forest is up a tree, a crest, a cliff or brambles are not: %s %s"
 			% [climbed, ground])
-	if app.catalogue.rooms.has("112362") and app.catalogue.rooms.has("106098"):
+	if app.catalogue.room_table.has("112362") and app.catalogue.room_table.has("106098"):
 		check(RoomFacts.climbed_into_tree(app.catalogue, "112362")
 			and RoomFacts.said_up_a_tree(app.overlay, "112362") == false
 			and not RoomFacts.stands_aloft(app.catalogue, app.overlay, "112362"),
@@ -1100,7 +1098,7 @@ func check_climbed_tree() -> void:
 	check(view != null and view.aloft and view.has_node("Deck"), "A Sinister Junction stands on planks")
 	if view != null:
 		check_tree_drawn(view, maxf(app.layout.ground.raise_of("106307"), 0.0), "A Sinister Junction")
-	if app.catalogue.rooms.has("106098"):
+	if app.catalogue.room_table.has("106098"):
 		app.navigator.confirm_room("106098", true)
 		await settle_scene()
 		var platform: MapRoomView = app.window.views.get("106098", null)
@@ -1211,9 +1209,9 @@ func check_relief() -> void:
 		- (room.global_position.y + DrawnGround.in_room(room, Vector3(6.5, 0.0, 6.5)))) < 0.001,
 		"The world-space lookup finds the room's ground: %s" % [looked])
 	var met: int = 0
-	var cell: Vector3i = app.catalogue.coordinate(hill)
+	var cell: Vector3i = app.catalogue.room_table.coordinate(hill)
 	for side: int in range(4):
-		for other: String in app.catalogue.cells.get(cell + Grid.OFFSETS[side], []):
+		for other: String in app.catalogue.room_table.rooms_at(cell + Grid.OFFSETS[side]):
 			if not app.window.views.has(other):
 				continue
 			var beside: MapRoomView = app.window.views[other]
@@ -1475,7 +1473,7 @@ func run() -> void:
 	town.index_room({"room_id": "11", "server_id": "101", "map_position_enu": [1, 0, 0], "fields": {"terrain": ["CITY"]}, "exits": {"west": {"flags": ["EXIT"], "outgoing": ["10"]}}})
 	check(MapPresentation.boundary(town, custom, "10", 2)["kind"] == "stone" and MapPresentation.boundary(town, custom, "11", 0)["kind"] == "stone",
 		"A town's door has its stone wall, from either side")
-	fixture.rooms["10"]["exits"]["east"]["flags"] = ["EXIT"]
+	fixture.room_table.change_exit("10", "east", {"flags": ["EXIT"]})
 	check(MapPresentation.boundary(fixture, custom, "10", 2)["kind"] == "none", "Connected outdoor rooms stay open")
 	custom.data["terrain"]["ROAD"] = {"boundaries": {"north": "stone"}, "road_style": "gravel"}
 	custom.data["rooms"]["10"] = {"boundaries": {"south": "rock"}, "road_style": "paved"}
@@ -1508,12 +1506,12 @@ func run() -> void:
 	lap("room 90, check_mask_cells")
 	var expected_level: int = 0
 	var remote_on_level: String = ""
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		var cell: Vector3i = app.layout.cell_of(id)
 		if cell.z == app.layout.cell_of(app.body_view.current).z and app.layout.frame_of(id) == MapLayout.WORLD \
 				and not app.layout.deathtrap(id) and app.layout.storey_in_space(id) == 0:
 			expected_level += 1
-			if absi(cell.x - app.catalogue.coordinate(app.body_view.current).x) > 250 or absi(cell.y - app.catalogue.coordinate(app.body_view.current).y) > 250:
+			if absi(cell.x - app.catalogue.room_table.coordinate(app.body_view.current).x) > 250 or absi(cell.y - app.catalogue.room_table.coordinate(app.body_view.current).y) > 250:
 				remote_on_level = id
 	check(app.window.horizon.indices.size() == expected_level, "Every mapped room on the current level is drawn")
 	check(not remote_on_level.is_empty() and app.window.horizon.indices.has(remote_on_level), "Terrain exists beyond the former 500x500 boundary")
@@ -1529,8 +1527,8 @@ func run() -> void:
 	check(app.window.limit >= window_side * window_side, "Detailed area is %dx%d cells" % [window_side, window_side])
 	var unbuilt: PackedStringArray = []
 	var wanted: int = 0
-	for id: String in app.catalogue.rooms:
-		var delta: Vector3i = app.catalogue.coordinate(id) - app.catalogue.coordinate(app.body_view.current)
+	for id: String in app.catalogue.room_table.ids():
+		var delta: Vector3i = app.catalogue.room_table.coordinate(id) - app.catalogue.room_table.coordinate(app.body_view.current)
 		if delta.z == 0 and absi(delta.x) <= app.window.radius and absi(delta.y) <= app.window.radius \
 				and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.realised(id) and not app.layout.deathtrap(id):
 			wanted += 1
@@ -1546,7 +1544,7 @@ func run() -> void:
 		overlapping.size(), app.window.views.size(), overlapping.slice(0, 8)])
 	var outdoor_wall: bool = false
 	var door_wall: bool = false
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if MapPresentation.is_indoor(app.catalogue, app.overlay, id): continue
 		for side: int in range(4):
 			var b: Dictionary = MapPresentation.boundary(app.catalogue, app.overlay, id, side)
@@ -1573,7 +1571,7 @@ func run() -> void:
 	var trail: Dictionary = MapPresentation.road(app.catalogue, app.overlay, "90", "south")
 	check(not trail.is_empty() and trail["classification"] == "trail", "Non-ROAD terrain with ROAD exit is a trail")
 	var styles: Dictionary[String, bool] = {}
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		for direction: String in MapPresentation.SIDES:
 			var road: Dictionary = MapPresentation.road(app.catalogue, app.overlay, id, direction)
 			if not road.is_empty(): styles[road["style"]] = true
@@ -1634,7 +1632,7 @@ func run() -> void:
 	await settle_scene()
 	check(app.window.views.has(remote_on_level) and app.window.horizon.hidden_ids.has(remote_on_level), "Remote arrival replaces distant floor once its room is built")
 	var other_level: String = ""
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if app.layout.cell_of(id).z != app.window.horizon.level and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.deathtrap(id):
 			other_level = id
 			break
@@ -1642,19 +1640,19 @@ func run() -> void:
 	app.navigator.confirm_room(other_level, true)
 	check(app.window.horizon.multimesh != old_batch, "Level changes replace the terrain batch")
 	var other_count: int = 0
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if app.layout.cell_of(id).z == app.layout.cell_of(other_level).z and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.deathtrap(id) \
 				and app.layout.storey_in_space(id) == 0:
 			other_count += 1
 	check(app.window.horizon.indices.size() == other_count, "All terrain on the destination level is included")
 	var ref: String = ""
-	for id: String in app.catalogue.rooms:
-		if app.catalogue.coordinate(id).distance_to(app.catalogue.coordinate("1")) > 500:
+	for id: String in app.catalogue.room_table.ids():
+		if app.catalogue.room_table.coordinate(id).distance_to(app.catalogue.room_table.coordinate("1")) > 500:
 			ref = id
 			break
 	check(not ref.is_empty(), "Remote relocation sample")
 	app.navigator.confirm_room(ref, true)
-	check(app.window.horizon.level == app.catalogue.coordinate(ref).z and app.window.horizon.indices.has(ref), "Teleport selects the destination level terrain")
+	check(app.window.horizon.level == app.catalogue.room_table.coordinate(ref).z and app.window.horizon.indices.has(ref), "Teleport selects the destination level terrain")
 	await settle_scene()
 	check(app.window.views.has(ref) and app.window.horizon.hidden_ids.has(ref), "Destination detail overrides the distant tile once built")
 	lap("teleports and levels")

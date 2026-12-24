@@ -30,16 +30,16 @@
 				},
 				"mume:1496424 north": {
 					"look": "model",
-					"model": "res://assets/props/meshy-houses/Large_Tent.glb",
+					"model": "res://assets/props/meshy-icons/Tent_Camp_Eregion.glb",
 					"at": [
 						99.0,
 						-83.0
 					],
-					"facing": 180.0,
-					"sized": 11.2
+					"facing": 270.0,
+					"sized": 14.0
 				}
 			},
-			"evidence": "MAPEDIT.1449 (the user, 2026-12-12, at Portals Entrance to the Elven Hunting Camp 1581: \"the village to the north is missing, no icon, no entrance\"): the way north from 1581 drew nothing (look none); it now ends at a tent of the hunting camp on the free cell (99,-83), its door south to 1581, after the room's words \"behind the gate is a fireplace, a couple of tents and a paddock\". The other two ways in stay as MAPEDIT.268 left them. The village icon is model request icon:elven-village. Undo: set this portal's look back to none"
+			"evidence": "MAPEDIT.1449 (the user, 2026-12-12, at Portals Entrance to the Elven Hunting Camp 1581: \"the village to the north is missing, no icon, no entrance\"): the way north from 1581 drew nothing (look none); it now ends at a fenced camp of tents on the free cell (99,-83), the one gap of its fence south to 1581, after the room's words \"behind the gate is a fireplace, a couple of tents and a paddock\". The other two ways in stay as MAPEDIT.268 left them. The village icon is model request icon:elven-village. Undo: set this portal's look back to none"
 		}
 	},
 	"watch": [

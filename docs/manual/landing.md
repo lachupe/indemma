@@ -32,7 +32,8 @@ advisory only. Never stash, reset, `git add -A`, or touch another session's work
 old task views dropped and rebuilt, `tests/architecture_allowlist.json` merged three-way by `tools/merge_allowlist.py`),
 brings what the merge changed into the worktree (`tools/sync_checkout.sh`), gates, writes the CHANGELOG entry, pushes
 fast-forward only, brings the shared checkout along, and with `--cleanup` removes the worktree and branch once the branch
-is on main. The coordinator lands batches through `tools/land_package.sh`, which calls land.sh (skill indemma-run-batch); land.sh
+is on main. After every landing, each branch on GitHub whose tip the landing brought to main is deleted there; a branch
+with newer commits stays, and so do `release` and `ledger`. The coordinator lands batches through `tools/land_package.sh`, which calls land.sh (skill indemma-run-batch); land.sh
 alone is for a single branch or text only.
 
 ```
@@ -129,6 +130,14 @@ takes the smokes and their headers from the index, so a smoke that only lies in 
 is dropped from `tests/tiers.txt` whatever the folder holds, and one tracked but missing from the folder stays listed. The facts table
 reads only `docs/contracts/facts.json` and the page, so it has no such choice. A generator that fails stops the landing (land.sh exit 1,
 before any lock or push; a package fails, naming the generator and `regenerate.log`). It prints one line when it committed.
+
+**After the bake: every test once, then the failed ones alone** (the user, 2026-12-24: "We do bake, we run tests. All tests. Then we see
+which tests failed, we fix them once by one, see if this is a small fix, neglectible or may be postponed. Then we rerun SINGLE TESTS and
+land it"; the checks before the bake stay as they are). A package whose tests failed names them and stops; nothing restarts by itself. Fix
+each, then `tools/land_package.sh --resume NAME fix/BRANCH`: when no bake is needed, `land.sh --gate --retest` reruns only the tests
+that failed in the package's own last whole gate of this same baked world and have not passed since (`tools/gate_retest.py` names them), with the compile test and the lint checks, and lands. `--tests=a,b`
+adds some, `--all-tests` runs every one, `--postpone=TEST:TICKET,...` lands with that test red, only by the user's word. A new bake, or a gate that did not
+finish, means every test again.
 
 **Resume (FEAT.326).** A failed package keeps `land/NAME`, its worktree and its bake (a failed run commits tracked leftovers there as
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting

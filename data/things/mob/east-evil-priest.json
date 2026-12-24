@@ -74,10 +74,27 @@
  "family": "mob",
  "id": "mob:east-evil-priest",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Dark_Cult_Priest_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "evil priest",
+    "priest",
+    "cultist",
+    "man"
+   ],
+   "picture": "inventory-1223/dark-cult-priest-tripo",
+   "shows": "bald goateed priest in maroon sleeveless robe with iron ring pendant",
+   "source": "tripo-studio/tc1222e/finished/E09-evil-priest.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "east evil priest"

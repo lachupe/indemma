@@ -70,10 +70,26 @@
  "family": "mob",
  "id": "mob:tom-bombadil",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Iarwain_Bombadil_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "tom bombadil",
+    "bombadil",
+    "iarwain"
+   ],
+   "picture": "inventory-1223/iarwain-bombadil-tripo",
+   "shows": "jolly red-bearded man with feathered hat, blue coat, yellow boots",
+   "source": "tripo-studio/mobs-e-1119/006-tom-bombadil",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "tom bombadil"

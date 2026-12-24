@@ -93,12 +93,12 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 	var rooms: Dictionary = overlay.rooms()
 	for id: Variant in rooms:
 		var entry: Variant = rooms[id]
-		if entry is Dictionary and (entry as Dictionary).get("waterfall") is Dictionary and map.rooms.has(str(id)):
+		if entry is Dictionary and (entry as Dictionary).get("waterfall") is Dictionary and map.room_table.has(str(id)):
 			found[str(id)] = (entry as Dictionary)["waterfall"]
 	return found
 
 static func is_water(map: MapCatalogue, id: String) -> bool:
-	return map.rooms.has(id) and BakedRooms.water_terrain(map, id, "FIELD") in Vocab.terrain("water_and_under")
+	return map.room_table.has(id) and BakedRooms.water_terrain(map, id, "FIELD") in Vocab.terrain("water_and_under")
 
 func stale(window: MapWindow) -> bool:
 	if _seen.differs(window):
@@ -171,7 +171,7 @@ func rebuild() -> void:
 		fall["rooms"] = [id]
 		by_pair[pair] = fall
 		found.append(fall)
-	var here: Vector3 = window.center(window.current) if window.catalogue.rooms.has(window.current) else Vector3.ZERO
+	var here: Vector3 = window.center(window.current) if window.catalogue.room_table.has(window.current) else Vector3.ZERO
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return (a["lip"] as Vector3).distance_squared_to(here) < (b["lip"] as Vector3).distance_squared_to(here))
 	for k: int in range(found.size()):
@@ -254,7 +254,7 @@ func place(window: MapWindow, field: GroundField, id: String, entry: Dictionary)
 		else:
 			candidates.assign(window.catalogue.known_targets(id, str(VERTICAL[partner])))
 		for other: String in candidates:
-			if other == id or not window.catalogue.rooms.has(other):
+			if other == id or not window.catalogue.room_table.has(other):
 				continue
 			read(other)
 			var measured: Dictionary = measure(window, field, id, other, side, partner, hand_shift(entry, side), corner,

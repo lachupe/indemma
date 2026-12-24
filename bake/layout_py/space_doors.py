@@ -3,6 +3,8 @@
 homes' doors and every space's Portals; with the crossings of a space (SpaceRead.crossings_of())."""
 from __future__ import annotations
 
+import re
+
 import math
 
 from bake.layout_py import godot_math as gm
@@ -14,8 +16,27 @@ from bake.shared import exit_rule, grid, vocab
 
 SIDE_DOOR_TERRAINS = vocab.terrain("indoor")
 SIDE_DOOR_GROUNDS = ("FIELD", "FOREST", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "SHALLOW", "CITY", "WATER", "RAPIDS")
+OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 MARKER = "waymark"
+WALKED = "path"
+WALKED_INTO = ("village",)
+WALKED_GROUNDS = ("FIELD", "FOREST", "HILLS", "MOUNTAINS", "BRUSH", "ROAD")
+WALL_WORDS = re.compile(r"\b(?:breach(?:es|ed)?|walls?)\b", re.IGNORECASE)
 ONE_BUILDING = 2
+
+
+def mark_of(icon, ground, doored, words):
+    walled = WALL_WORDS.search(words) is not None
+    return WALKED if icon in WALKED_INTO and ground in WALKED_GROUNDS and not doored and not walled else MARKER
+
+
+def _doored(layout, ends):
+    return any("DOOR" in layout.rooms.get(room, {}).get("exits", {}).get(direction, {}).get("flags", ()) for room, direction in ends)
+
+
+def _words(layout, room):
+    said = layout.rooms.get(room, {})
+    return " ".join([str(said.get("name", ""))] + [str(line) for line in said.get("fields", {}).get("description", ())])
 
 
 def _find(values, value):
@@ -215,7 +236,8 @@ def place_side_doors(layout):
                 doors.side_cells.setdefault(stands_in, {})[cell] = space
             door = {"space": space, "member": member, "inside": inside, "cell": cell}
             if marker:
-                door["icon"] = MARKER
+                ends = ((outside, str(crossing[1])), (member, OPPOSITE.get(str(crossing[1]), "")))
+                door["icon"] = mark_of(str(record.get("icon", "")), ml.terrain_of(layout, outside), _doored(layout, ends), _words(layout, member))
                 door["marker"] = True
             if hand:
                 door["icon"] = str(hand.get("icon", record.get("icon", "town")))
