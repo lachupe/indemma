@@ -118,3 +118,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: the east exit of 120416 is a gentle grassy slope with bushes; no cliff (120416-side-east).
+
+## Note 2026-12-24
+
+2026-12-24 re-fix on mapedit/refix-i-1224 @ a10ebf993d: cause, 120416 east had no hand face line. Added sides_hand mapedit589-greenway-120416-east (cliff, way up), plus word_cliffs lets hand face lines stand beside walks (needed: 120302 across has walks). Unchecked: no bake, tests or pictures (machine held). Bake: the side facts (step 3) and the land (step 5, word_cliffs) wake, and what reads them. Picture must show a cliff face rising on the east of 120416, and 120302's paths still walkable.
