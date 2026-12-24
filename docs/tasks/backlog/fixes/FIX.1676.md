@@ -61,3 +61,7 @@ The user, 24 December, on the causeway sheet (storage/topics/feat-633/review-43/
 ## House kit, 2026-12-24: cause found, cure written
 
 fix/cave-joins-1676-1224 @ f597c1a2bd, not run yet. One cause for missing walls and square holes: shell_edge() in side_pieces.gd gives a side to the cave shell as soon as one of its two rooms is a cave, so the baked wall and arched doorway are hidden (352 of 700 sides). Commit f99b58ae30 cures that without a bake; f597c1a2bd (broken rock face, ragged opening, ground to the sill) needs the cave shell step of a bake. An unknown hidden exit stands as whole wall. Left: smokes, before and after pictures, review, gate.
+
+## Capture rooms (House kit, 2026-12-24)
+
+Capture rooms: 118667, 118668, 118675, 118683
