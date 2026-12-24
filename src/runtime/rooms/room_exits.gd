@@ -68,9 +68,13 @@ static func marker_label(text: String, point: Vector3, color: Color, parent: Nod
 
 const WAY_MARKER_COLOR: Color = Color("d0c9ae")
 
-static func way_marker(view: MapRoomView, catalogue: MapCatalogue, far: String, point: Vector3, parent: Node3D) -> Label3D:
+const FIXED_ARROWS: Dictionary[String, String] = {"up": "↑", "down": "↓"}
+
+static func way_marker(view: MapRoomView, catalogue: MapCatalogue, far: String, point: Vector3, parent: Node3D,
+		direction: String = "") -> Label3D:
 	var named: String = str((catalogue.rooms[far] as Dictionary).get("name", far)) if catalogue != null and catalogue.rooms.has(far) else far
-	var label: Label3D = marker_label("\u2192 " + (named if not named.is_empty() else "?"), point, WAY_MARKER_COLOR, parent)
+	var label: Label3D = marker_label("", point, WAY_MARKER_COLOR, parent)
+	(label as SteadyLabel).point_out(named if not named.is_empty() else "?", view, FIXED_ARROWS.get(direction, ""))
 	if view != null:
 		view.exit_labels.append(label)
 	return label
@@ -106,7 +110,7 @@ static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, dire
 	var holder := Node3D.new()
 	holder.name = WAY_OUT + direction
 	view.add_child(holder)
-	var label: Label3D = way_marker(view, catalogue, far, point + Vector3.UP * WAY_OUT_LIFT, holder)
+	var label: Label3D = way_marker(view, catalogue, far, point + Vector3.UP * WAY_OUT_LIFT, holder, direction)
 	label.set_meta(SHOWN_WHEN, may_name.bind(catalogue, view.id, direction, far))
 	(label as SteadyLabel).yields = true
 	(label as SteadyLabel).draw_over()

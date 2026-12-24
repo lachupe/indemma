@@ -255,12 +255,17 @@ leaf and "◇ name". With Discovery mode off every door is drawn as found. The l
 (`door_label()`); no reading or room word ever reaches a label or a command.
 
 **A way out of an instance is named** (FEAT.325). Each way from a room of an instance to a room that is neither in that instance
-nor in a place inside it (the world, an outer place or a neighbouring instance) carries a small "→ name" label at its opening
+nor in a place inside it (the world, an outer place or a neighbouring instance) carries a small arrow-and-name label at its opening
 (`RoomExits.build_way_out_label()`), shown only in the player's own room. With Discovery mode on it shows only once the room
 beyond has been visited, and never for a secret way not yet found. A room with no name gets no label, and where the label and
 another exit word crowd, the label gives way. It is drawn over the walls and posts in front of it, so that it reads whole. A miniature entered from the side is not an instance and has none; one entered
 from above or below is drawn as a place of its own and has them. No frame or arch comes with the label
 (`tests/way_out_labels_smoke.gd`).
+
+The arrow before the name points where the way goes on the screen: for a side, from the room's middle through the opening as the
+camera now sees it (the nearest of eight arrows, held a little past a boundary so that it does not flicker; straight ahead reads
+↑), and ↑ or ↓ always for a way up or down. The name stays where it is when the arrow changes (`SteadyLabel.point_out()`). A
+named window's marker (`RoomExits.way_marker()`) turns the same way.
 
 ## Buildings and their lids
 

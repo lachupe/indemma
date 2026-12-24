@@ -28,6 +28,13 @@ const HIDDEN_SCALE: float = 0.0001
 ## The scale the label is drawn at before the crowding (LabelKinds.declutter()): what word_box() measures.
 var _drawn: float = 0.0
 var _seen: Array = []
+const WAYS: Array[String] = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"]
+const WAY_STEP: float = TAU / 8.0
+const WAY_KEEP: float = WAY_STEP * 0.5 + PI / 30.0
+var _way_named: String = ""
+var _way_from: Node3D = null
+var _way_sector: int = -1
+var _way_right := Vector3.ZERO
 
 ## A label reading `text` at `point`, in `colour`, `pixels` tall on the screen. `font` and `world` are
 ## the font size and pixel size it is laid out at before the scale moves it.
@@ -52,6 +59,29 @@ static func warm_drawn() -> Array[Dictionary]:
 func draw_over() -> void:
 	no_depth_test = true
 	render_priority = 2
+
+func point_out(named: String, from: Node3D, fixed: String) -> void:
+	_way_named = named
+	_way_from = from if fixed.is_empty() else null
+	text = (fixed if not fixed.is_empty() else "→") + " " + named
+	horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	offset.x = LabelKinds.font_of(self).get_string_size("→ " + named, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x * 0.5
+
+func turn_way(camera: Camera3D) -> void:
+	if _way_from == null:
+		return
+	var right: Vector3 = camera.global_basis.x
+	if right.is_equal_approx(_way_right):
+		return
+	var out: Vector3 = global_position - _way_from.global_position
+	out.y = 0.0
+	if out.is_zero_approx():
+		return
+	_way_right = right
+	var angle: float = atan2(out.dot(right), out.dot(Vector3.UP.cross(right)))
+	if _way_sector < 0 or absf(angle_difference(float(_way_sector) * WAY_STEP, angle)) > WAY_KEEP:
+		_way_sector = wrapi(roundi(angle / WAY_STEP), 0, WAYS.size())
+		text = WAYS[_way_sector] + " " + _way_named
 
 func _ready() -> void:
 	add_to_group(LabelKinds.WORDS)
@@ -79,6 +109,7 @@ func steady() -> void:
 	var camera: Camera3D = viewport.get_camera_3d() if viewport != null else null
 	if camera == null:
 		return
+	turn_way(camera)
 	var wanted: float = correction(camera, global_position)
 	var share: float = LabelKinds.share(kind, global_position)
 	hidden_by_kind = share <= 0.0
