@@ -122,10 +122,7 @@ class SmallTownDataTest(unittest.TestCase):
                 edge = next((each for each in by_key.values() if {end.partition(":")[0] for end in each["key"].split("|")} == {gate["room"], gate["to"]}
                              and each["key"].startswith((gate["room"] + ":", gate["to"] + ":"))), None)
                 self.assertIsNotNone(edge, f"{space} {gate['room']}")
-                if "front" in gate:
-                    self.assertTrue(any(row.get("front") and row["space"] == space for row in hand_layers.gems()), f"{space}: a front the hand row does not state")
-                else:
-                    self.assertFalse(small_rings.covered_face(edge, gate["to"]), f"{space}: the gate {gate['room']} to {gate['to']} stands on a covered face")
+                self.assertFalse(small_rings.covered_face(edge, gate["to"]), f"{space}: the gate {gate['room']} to {gate['to']} stands on a covered face")
                 self.assertTrue(gate["leaf_paint"], space)
                 checked += 1
         self.assertGreater(checked, 0)
@@ -158,16 +155,6 @@ class SmallTownDataTest(unittest.TestCase):
         gates = self.made_up_gate({"hidden": True, "secret": True, "covered_a": True, "covered_b": False})
         self.assertEqual(len(gates), 1)
 
-    def test_a_covered_gate_stands_only_where_the_hand_row_states_its_front(self):
-        course = ring_course.read(small_rings.OVERLAYS)[small_blocks.FORNOST][0]
-        edge = {"key": "116913:east|900001:west", "kind": "drawn", "discovery": {"secret": True, "covered_a": False, "covered_b": True}, "closure_a": {"door": True}, "door": {"leaf": "none"}}
-        held = {("116913", "east"): [edge]}
-        rows = {"116913": self.rows["116913"]}
-        self.assertEqual(small_rings.gates_of(course, rows, held), [])
-        front = {("900001", "west"): {"exit": "900001 west", "gate": "g", "tower": "t", "leaf": "iron_gate"}}
-        gates = small_rings.gates_of(course, rows, held, front)
-        self.assertEqual([(gate["leaf"], gate["front"]) for gate in gates], [("iron_gate", {"gate": "g", "tower": "t"})])
-
     def test_a_gate_with_a_shut_door_and_a_leaf_to_draw_carries_its_leaf(self):
         plain = {"hidden": False, "secret": False}
         gates = self.made_up_gate(plain, closure_a={"door": True}, closure_b={"door": True}, door={"leaf": "iron_gate"})
@@ -186,31 +173,34 @@ class SmallTownDataTest(unittest.TestCase):
         self.assertEqual(len(self.made_up_gate({"hidden": False, "secret": False})), 1)
 
     def walled_row(self):
-        return next(row for row in hand_layers.gems() if row["id"] == "gem.fornost-town")
+        return next(row for row in hand_layers.gems() if row["id"] == "gem.bree")
 
     def test_the_walled_settlement_row_is_read_and_gets_its_lines_thickness_and_gate(self):
         row = self.walled_row()
         self.assertEqual(hand_layers.gem_fault(row), "")
         self.assertEqual(hand_layers.settlement_fault(row), "")
-        placed = dict(row, centre=[218, -28], half=[7.5, 7.5], turn=0.0, scale=1.0)
+        placed = dict(row, centre=[213, -78], half=[7.5, 7.5], turn=0.0, scale=1.0)
         line = socket_fit.hedge_line(placed)
         self.assertEqual(sorted(line["lines"]), ["east", "north", "south", "west"])
         self.assertGreater(line["thick"], 0.0)
-        gates = socket_bed.gates_of(dict(row, turn=0.0, size=(15.0, 15.0), scale=1.0), {"3373": {"cx": 218, "cy": -29.5}}, (218, -28), ["3373"])
-        self.assertEqual([(gate["side"], gate["room"]) for gate in gates], [("south", "3373")])
+        gates = socket_bed.gates_of(dict(row, turn=0.0, size=(15.0, 15.0), scale=1.0), {"117097": {"cx": 212, "cy": -78}, "117063": {"cx": 214, "cy": -78}}, (213, -78), ["117097", "117063"])
+        self.assertEqual([(gate["side"], gate["room"]) for gate in gates], [("west", "117097"), ("east", "117063")])
 
-    def test_only_a_course_kind_lays_a_baked_ring_so_the_wall_row_lays_none_and_bree_still_does(self):
-        row = self.walled_row()
-        placed = dict(row, centre=[218, -28], half=[7.5, 7.5], turn=0.0, scale=1.0, laid=True, drawn=True, carrier="1")
-        self.assertEqual(city_ring.gem_rings([placed]), [])
-        bree = next(each for each in hand_layers.gems() if each["id"] == "gem.bree")
+    def test_only_a_course_kind_lays_a_baked_ring_so_a_wall_row_lays_none_and_a_hedge_still_does(self):
+        bree = self.walled_row()
+        placed = dict(bree, centre=[213, -78], half=[7.5, 7.5], turn=0.0, scale=1.0, laid=True, drawn=True, carrier="1")
+        self.assertEqual(city_ring.gem_rings([dict(placed, enclosure=dict(bree["enclosure"], kind="wall"))]), [])
         self.assertEqual(bree["enclosure"]["kind"], "hedge")
-        self.assertEqual(city_ring.gem_rings([dict(placed, enclosure=bree["enclosure"])]), [dict(placed, enclosure=bree["enclosure"])])
+        self.assertEqual(city_ring.gem_rings([placed]), [placed])
 
     def test_a_composed_gem_without_parts_or_kit_is_still_refused_unless_it_is_a_settlement(self):
         row = dict(self.walled_row())
+        row.pop("parts", None)
+        row.pop("kit", None)
         row["settlement"] = False
         self.assertEqual(hand_layers.gem_fault(row), "a composed gem names its parts or a kit")
+        row["settlement"] = True
+        self.assertEqual(hand_layers.gem_fault(row), "")
 
 
 if __name__ == "__main__":

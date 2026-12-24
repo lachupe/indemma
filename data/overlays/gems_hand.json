@@ -393,7 +393,7 @@
 				"mume:1685212": "away"
 			},
 			"cells": [[218, -28]],
-			"turn": 0,
+			"turn": 180,
 			"size": [15.0, 15.0],
 			"base": "pad",
 			"level": "way",
@@ -402,9 +402,15 @@
 			"replaces": [
 				"sides"
 			],
-			"enclosure": {"kind": "wall", "inset": 0.8, "height": 1.0, "gate_width": 1.2, "open": []},
-			"settlement": true,
-			"front": {"exit": "3373 north", "gate": "p1_gate_arch", "tower": "p1_tower_intact", "leaf": "iron_gate"},
+			"curtain": {"kit": "numenorean-ashlar", "height": 4.5, "towers": ["ne", "nw"], "tower_height": 6.5, "gate": true, "gate_scale": 1.0},
+			"parts": [
+				{"piece": "fornost_square_well", "at": [2.4, 3.3], "turn": 0, "scale": 0.55},
+				{"piece": "fornost_barracks_roofless", "at": [4.1, -3.3], "turn": 90, "scale": 0.5},
+				{"piece": "fr1128_house_roofless", "at": [-3.8, 3.8], "turn": 0, "scale": 0.6},
+				{"piece": "fr1128_house_roofless", "at": [-4.0, -1.0], "turn": 90, "scale": 0.6},
+				{"piece": "fr1128_house_roofless", "at": [-0.8, -5.0], "turn": 180, "scale": 0.6},
+				{"piece": "amonsul_fallen_blocks", "at": [0.6, -1.4], "turn": 40, "scale": 0.35}
+			],
 			"exits": [
 				{
 					"key": "3373 north",
@@ -415,7 +421,7 @@
 					"main": true
 				}
 			],
-			"reason": "The walled town of Fornost on its own cell north of Before the Gates 3373 (the user, 2026-11-23: two separate gems on the real land, in place of the study's one model), built from parts (the user, 2026-11-24: big places from parts; the parts replace the single town model f1123_fornost_town, which stays installed for another place): the pale Arnor wall kit round the cell, 4.5 m high, two corner towers either side of the front and the kit's arched gate on the line of 3373's road, shut with its iron-banded double gate (\"iron-clad and looks extremely massive\", 3855; the portcullis is not drawn: it is \"usually raised in times of peace\"); inside, the square with the well \"which apparently still serves its purpose\" (At the Well 3890) just within the gate, the roofless barracks of the Royal Guard (\"The roof has fallen in\", The Old Barracks 3999) to the east, and the citadel at the back, \"the even taller tower\" (3851), the tallest thing in the town. The gate faces south onto 3373 (turn 180: the front, north at turn 0, turned south); that way is HIDDEN on the map, so it opens only once found. The Decaying Waystation keeps its own cell to the west. MAPEDIT.1107 step 2 (the user, 2026-11-28: \"old castle is in western room, close to the fornost city, but not inside\"; ADR 0155): the citadel part is gone from the town; the citadel the town's rooms see (3851 \"On its top lies the even taller tower of the citadel\", 3862 \"the high cliff on which the old castle of Fornost is situated\") is the Old Castle on its hill west of the town, gem.fornost-old-castle. Undo: put the part {\"piece\": \"fornost_citadel\", \"at\": [-2.4, -2.3], \"turn\": 0, \"scale\": 0.45} back first in `parts`. Round 2 (the user, 2026-11-29: \"fornost itself is still rather empty\"): three roofless pale Dunedain houses (fr1128_house_roofless at 0.6) and fallen blocks fill the town round its square and barracks. MAPEDIT miniatures (FEAT.691, the user: \"What about the cities miniatures outside? walls, buildings?\"): the town is now Fornost itself (`settlement`): SmallTown draws the small forms of its real houses at their rooms, and its ring course (layout_hand.json ring_course: stone wall, palisade, towers, gates, data/house_kit/small_rings.json) in place of the composed parts and the curtain; the frame is drawn aligned to the world, turn 0. Undo: put the turn 180, the curtain and the parts of the earlier text back and drop `settlement` and `enclosure`.",
+			"reason": "The walled town of Fornost on its own cell north of Before the Gates 3373 (the user, 2026-11-23: two separate gems on the real land, in place of the study's one model), built from parts (the user, 2026-11-24: big places from parts; the parts replace the single town model f1123_fornost_town, which stays installed for another place): the pale Arnor wall kit round the cell, 4.5 m high, two corner towers either side of the front and the kit's arched gate on the line of 3373's road, shut with its iron-banded double gate (\"iron-clad and looks extremely massive\", 3855; the portcullis is not drawn: it is \"usually raised in times of peace\"); inside, the square with the well \"which apparently still serves its purpose\" (At the Well 3890) just within the gate, the roofless barracks of the Royal Guard (\"The roof has fallen in\", The Old Barracks 3999) to the east, and the citadel at the back, \"the even taller tower\" (3851), the tallest thing in the town. The gate faces south onto 3373 (turn 180: the front, north at turn 0, turned south); that way is HIDDEN on the map, so it opens only once found. The Decaying Waystation keeps its own cell to the west. MAPEDIT.1107 step 2 (the user, 2026-11-28: \"old castle is in western room, close to the fornost city, but not inside\"; ADR 0155): the citadel part is gone from the town; the citadel the town's rooms see (3851 \"On its top lies the even taller tower of the citadel\", 3862 \"the high cliff on which the old castle of Fornost is situated\") is the Old Castle on its hill west of the town, gem.fornost-old-castle. Undo: put the part {\"piece\": \"fornost_citadel\", \"at\": [-2.4, -2.3], \"turn\": 0, \"scale\": 0.45} back first in `parts`. Round 2 (the user, 2026-11-29: \"fornost itself is still rather empty\"): three roofless pale Dunedain houses (fr1128_house_roofless at 0.6) and fallen blocks fill the town round its square and barracks.",
 			"author": "the user",
 			"made": "2026-11-23",
 			"request": "FIX.308"

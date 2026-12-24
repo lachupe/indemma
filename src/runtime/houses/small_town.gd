@@ -91,9 +91,6 @@ class Plan:
 	var form: Form
 	var windows: HouseKitCrown.Panes
 	var detail: Form
-	var fronts: Array[Dictionary] = []
-	var town_scale: float = 0.0
-	var front_heart := Vector2.ZERO
 	var drawn: ArrayMesh
 	var drawn_detail: ArrayMesh
 	var task: int = -1
@@ -103,9 +100,6 @@ class Plan:
 		town.settle()
 		form = town.form()
 		detail = town.fine
-		fronts = town.fronts
-		town_scale = town.scale
-		front_heart = town.heart
 		windows = town.panes()
 
 	func start() -> void:
@@ -128,7 +122,7 @@ class Plan:
 	func ready() -> bool:
 		return task < 0 and form != null or drawn != null
 
-	func fill(holder: Node3D, room: MapRoomView = null) -> void:
+	func fill(holder: Node3D) -> void:
 		if drawn == null:
 			if form.vertices.is_empty():
 				return
@@ -152,16 +146,6 @@ class Plan:
 			DrawReach.cast(fine)
 			DrawReach.within(fine, DETAIL_REACH)
 			holder.add_child(fine)
-		if room != null:
-			for front: Dictionary in fronts:
-				var piece: MeshInstance3D = MapProps.kit_piece({"piece": TypedRead.text(front, "piece")}, room)
-				if piece == null:
-					continue
-				var at: Vector2 = front["at"]
-				var made: float = TypedRead.num(front, "scale") * town_scale
-				var basis := Basis(Vector3.UP, TypedRead.num(front, "yaw")) * Basis.from_scale(Vector3(made, made * STEEP, made))
-				piece.transform = Transform3D(basis, Vector3((at.x - front_heart.x) * town_scale, TypedRead.num(front, "foot"), (at.y - front_heart.y) * town_scale))
-				holder.add_child(piece)
 		if not windows.poses.is_empty():
 			var panes := windows.node()
 			DrawReach.within(panes, DETAIL_REACH)
@@ -213,7 +197,6 @@ var across: int = 0
 var down: int = 0
 var ring: Dictionary = {}
 var fine := Form.new()
-var fronts: Array[Dictionary] = []
 var verges := PackedVector2Array()
 var gate_width: float = 0.0
 
@@ -257,7 +240,7 @@ static func stand(map: MapCatalogue, row: Dictionary, room: MapRoomView = null) 
 		if plan.task < 0:
 			plan.make()
 		plan.finish()
-	plan.fill(holder, room)
+	plan.fill(holder)
 	return holder
 
 
@@ -276,7 +259,7 @@ static func arrive(room: MapRoomView, id: int, plan: Plan) -> bool:
 	var holder := instance_from_id(id) as Node3D
 	if holder == null or not room.is_ancestor_of(holder) or holder.is_queued_for_deletion() or holder.get_child_count() > 0:
 		return false
-	plan.fill(holder, room)
+	plan.fill(holder)
 	MaterialLibrary.keep_under(holder)
 	return true
 

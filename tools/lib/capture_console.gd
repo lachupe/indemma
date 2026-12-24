@@ -40,7 +40,7 @@ extends RefCounted
 #                                         with a character in it: no theory mobs, the game's clock over #hour)
 #   #discovery on|off                     the profile's Discovery mode
 #   #doors open|shut                      every door of the rooms built drawn open (each #shot opens those built since)
-#   #hide, #dial, #fine, #water, #grid, #accent, #gemrow, #stats, #dump   diagnostics: tools/lib/capture_looks.gd
+#   #hide, #dial, #fine, #water, #grid, #accent, #stats, #dump   diagnostics: tools/lib/capture_looks.gd
 #
 # Not yet (FEAT.355's later steps): #clock, #anim.
 
@@ -146,7 +146,6 @@ func _run_one(line: String) -> Dictionary:
 		"water": error = looks.water(args)
 		"grid": error = looks.grid(args)
 		"accent": error = looks.accent(args)
-		"gemrow": error = looks.gemrow(args)
 		"stats": await looks.stats(tree, maxi(1, int(args[0])) if not args.is_empty() else 10, reply)
 		"dump":
 			var dumped: Variant = looks.dump(args)
@@ -178,12 +177,11 @@ func _on_event(event: String, data: Dictionary) -> void:
 		if str(hook["event"]) == event:
 			_hooked.append(str(hook["command"]))
 
-## The room a command names: a map id, or a key (mume:<id>, fp:<fingerprint>), "" where there is none.
 func room_of(name: String) -> String:
-	if app.catalogue.rooms.has(name):
+	if app.catalogue.room_table.has(name):
 		return name
 	var id: String = app.catalogue.room_of_key(name)
-	return id if app.catalogue.rooms.has(id) else ""
+	return id if app.catalogue.room_table.has(id) else ""
 
 func _goto(args: PackedStringArray) -> String:
 	if args.is_empty():
@@ -786,10 +784,10 @@ func _secrets_known(found: bool) -> String:
 	if chosen.is_empty():
 		return "no capture profile: %s" % app.profiles.error
 	app.profiles_controller.apply_profile(chosen)
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		app.knowledge.record_visit(app.catalogue, id, "live")
 		if found:
-			for direction: String in TypedRead.dict(app.catalogue.rooms[id], "exits"):
+			for direction: String in app.catalogue.room_table.exits(id):
 				app.knowledge.record_secret(app.catalogue, id, direction, "listed")
 	app.discovery.refresh_discovery(true)
 	events.ui_changed()

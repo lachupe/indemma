@@ -4,8 +4,7 @@ extends "res://tests/test_support.gd"
 
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 const GEMS: String = "res://data/overlays/gems_hand.json"
-const WALLED: String = "gem.fornost-town"
-const BREE: String = "gem.bree"
+const WALLED: String = "gem.bree"
 const TRIANGLE_CEILING: int = 60000
 var failed: bool = false
 
@@ -64,18 +63,7 @@ func run() -> void:
 	check(node != null and node.get_child_count() <= 3, "%s is three draws at most: the body, the fine detail, the window marks" % WALLED)
 	if node != null:
 		node.free()
-	write_ply(made, "fornost-small.ply")
-	var bree := walled_row(BREE)
-	check(not bree.is_empty(), "the hand row of %s is there" % BREE)
-	if not bree.is_empty():
-		var bree_ring := SmallRing.of(StringName(TypedRead.text(bree, "space")))
-		check(not TypedRead.arr(bree_ring, "runs").is_empty(), "Bree has the runs of its course")
-		var bree_began := Time.get_ticks_msec()
-		var bree_town := SmallTown.new(map, bree, HouseKitCrown.town_plans(map, StringName(TypedRead.text(bree, "space"))))
-		bree_town.settle()
-		var bree_form := bree_town.form()
-		print("%s: built in %d ms, %d triangles far, %d fine, scale %.4f" % [BREE, Time.get_ticks_msec() - bree_began, floori(bree_form.vertices.size() / 3.0), floori(bree_town.fine.vertices.size() / 3.0), bree_town.scale])
-		write_ply(bree_form, "bree-small.ply")
+	write_ply(made, "bree-small.ply")
 	end_test(1 if failed else 0)
 
 func walled_row(wanted: String = WALLED) -> Dictionary:

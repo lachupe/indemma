@@ -24,7 +24,7 @@ for f in "${extra[@]}"; do
 done
 for s in "${specs[@]}"; do
   if [[ "$s" == @* ]]; then
-    [[ "$s" =~ ^@(hour|season|weather|hud|open|close|mobs|ground|discovery|doors|grid|hide|gemrow)\ [^[:space:]] ]] || { echo "verify_capture.sh: unknown set-up line: $s" >&2; exit 2; }
+    [[ "$s" =~ ^@(hour|season|weather|hud|open|close|mobs|ground|discovery|doors|grid|hide)\ [^[:space:]] ]] || { echo "verify_capture.sh: unknown set-up line: $s" >&2; exit 2; }
   fi
 done
 gpu=(tools/headless_gpu_run.sh --out="$out/run" --method=forward_plus --gpu=auto --size="${CAPTURE_SIZE:-1280x800}")
