@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
-from bake.side_pieces import gap_rule, side_keys, side_rise
+from bake.side_pieces import gap_rule, side_keys, side_miniature, side_rise
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_rim as rim
@@ -177,6 +177,101 @@ class Words(unittest.TestCase):
                            ("hedgerow", "To the south a hedge blocks the way."),
                            ("hedgerow", "A hedge blocks the view of the distance to the north.")):
             self.assertFalse(rim.says(kind, text, "north"), text)
+
+
+class OpenSide(unittest.TestCase):
+    def side(self, terrain="HILLS", beyond="HILLS", low=FLOOR - 5.0, text="", way=False):
+        side = Side(text=text, beyond=beyond)
+        side.rooms["up"]["terrain"] = terrain
+        side.rooms["low"]["floor"] = low
+        e = side.edges[0]
+        e["stretch"] = [[0.0, 1.0], [0.5, 1.0]]
+        if way:
+            e.update(kind="open", exit_a=True, exit_b=True)
+        side.world = pw.make_world(side.rooms)
+        side.world["plates"] = {}
+        side.doc = sc.compose(side.world, side.edges)
+        return side
+
+    def rests(self, side, ground=drop):
+        return rim.open_sides(sp, side.world, side.edges, side.doc, land(ground))
+
+    def north(self, side, ground=drop):
+        return [(e, rec) for e, rec in self.rests(side, ground) if e["dir_a"] == "north"]
+
+    def test_the_part_of_a_side_no_edge_covers_is_closed_over_a_lower_room(self):
+        side = self.side()
+        (e, rec), = self.north(side)
+        self.assertEqual((e["key"], e["kind"], e["stretch"]), ("rest:north/up#0", "closed", [[0.5, 1.0], [1.0, 1.0]]))
+        self.assertEqual(rec["blocker"], "crag")
+        side.edges.append(e)
+        side.doc["sides"][e["key"]] = rec
+        result = side.run(drop)
+        pieces = result["pieces"][e["key"]]
+        self.assertLess(gap_rule.widest(gap_rule.gaps(sp.blocking_spans(pieces, floor=FLOOR), 0.0, 8.0)), gap_rule.GAP_MOST)
+        self.assertEqual(result["rims"][e["key"]]["kind"], "crag")
+        self.assertFalse(result["failures"]["T0"])
+
+    def test_it_stands_in_the_rooms_own_material(self):
+        self.assertEqual(self.north(self.side(terrain="FIELD"))[0][1]["blocker"], "drystone_wall")
+        self.assertEqual(self.north(self.side(text=HEDGE))[0][1]["blocker"], "hedgerow")
+
+    def test_none_on_a_side_with_a_way(self):
+        self.assertFalse(self.north(self.side(way=True)))
+
+    def test_none_over_water(self):
+        self.assertFalse(self.north(self.side(beyond="WATER")))
+
+    def test_none_where_the_room_across_is_not_an_eye_height_lower(self):
+        self.assertFalse(self.north(self.side(low=FLOOR - SHORT), dipped(1.0)))
+
+    def laid_beside(self, spans, top=FLOOR + 2.0, v=2.0):
+        side = self.side()
+        (e, rec), = self.north(side)
+        side.edges.append(e)
+        side.doc["sides"][e["key"]] = rec
+        c = sp.prepare(side.world, side.edges, side.doc, land(drop))
+        c.over_ways, c.small_gaps = {"over": {}, "twin": {}}, {}
+        g = c.geos[e["key"]]
+        stones = []
+        for lo, hi in spans:
+            p = sp.make(side_geo(8.0), random.Random(1), "boulder_field", "core", 4.0, 2.0, 0.0)
+            (p.x, p.y), p.wr, p.z, p.h = (float(t) for t in g.xy((lo + hi) / 2.0, v)), (hi - lo) / 2.0, top - 3.0, 3.0
+            stones.append(p)
+        c.pieces["standing"] = stones
+        rim.lay_open(sp, c, e["key"], sp.candidates(c, e["key"]), rim.Standing(sp, c.pieces), ())
+        return c, e["key"], g
+
+    def test_it_is_laid_only_where_no_other_course_stands_already(self):
+        c, key, g = self.laid_beside([(0.0, 4.0)])
+        us = [float(g.uv(p.x, p.y)[0]) for p in c.pieces[key] if p.role != "small"]
+        self.assertTrue(us)
+        self.assertGreaterEqual(min(us), 4.0)
+        self.assertNotIn(key, c.held)
+
+    def test_a_stretch_another_course_closes_whole_gets_none(self):
+        c, key, _ = self.laid_beside([(0.0, 4.0), (3.5, 8.0)])
+        self.assertFalse(c.pieces[key])
+        self.assertEqual(c.held[key], "wall")
+
+    def test_a_course_below_the_rim_or_far_from_the_line_is_not_one_that_stands_there(self):
+        for top, v in ((FLOOR - 1.0, 2.0), (FLOOR + 2.0, rim.DEEPEST + 1.0)):
+            c, key, g = self.laid_beside([(0.0, 8.0)], top, v)
+            self.assertLess(min(float(g.uv(p.x, p.y)[0]) for p in c.pieces[key]), 4.0)
+
+    def test_an_edge_of_two_lower_rooms_on_the_same_line_does_not_close_the_upper_one(self):
+        side = self.side()
+        side.world["rooms"]["a"] = dict(side.world["rooms"]["low"], x=-1, y=1)
+        side.edges.append({"a": "a", "b": "low", "dir_a": "north", "dir_b": "south", "kind": "closed", "key": "a:north|low:south",
+                           "stretch": [[0.5, 1.0], [1.0, 1.0]]})
+        self.assertEqual(len(self.north(side)), 1)
+
+    def test_a_miniature_an_eye_height_below_does_not_hold_the_new_edge(self):
+        e = {"a": "up", "rim_only": True}
+        for low, over in ((FLOOR - TALL, True), (FLOOR - SHORT, False)):
+            world = {"rooms": {"up": {"floor": FLOOR}, "hut": {"floor": low}}, "mini_rooms": {"hut": "s"}}
+            self.assertEqual(side_miniature.over_model(world, e, "s"), over)
+            self.assertFalse(side_miniature.over_model(world, {"a": "up"}, "s"))
 
 
 if __name__ == "__main__":

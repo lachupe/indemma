@@ -850,7 +850,8 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
                 piece.h = max(piece.h, FILL_H)
                 add.append(rubble_of(g, rng, piece) if fk == "ruined_wall" else piece)
         add, _ = clear_ways(rim.grown(sys.modules[__name__], g, add, ground if support is None else support), ways, ground)
-        add, _ = stand_across(g, ground if support is None else support, sw.over_water(add, ground), steep=attempt >= FILL_ROUNDS - 3)
+        steep = attempt >= FILL_ROUNDS - 3 or fk == "drystone_wall"
+        add, _ = stand_across(g, ground if support is None else support, sw.over_water(add, ground), steep=steep)
         for p in add:
             p.h = max(p.h, FILL_H) if p.mesh != "block" else p.h
         add = rise.raised(sys.modules[__name__], g, add, ground if support is None else support, over)
@@ -1027,7 +1028,8 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
         if spans is not None:
             entered[key] = rec
             sides[key] = rec = {k: v for k, v in rec.items() if k != "entrance"}; trimmed[key] = spans; counts["mouth_sides_trimmed"] += 1
-        if e and (mouth_laid or knobs) and not rec.get("same_as") and key not in trimmed and not built_wall(rec) and sm.under_mouth(e, mouth_laid, sm.mouth_ends(world, e), ground.west, ground.north, knobs):
+        under = (mouth_laid or knobs) and e and not e.get("rim_only")
+        if under and not rec.get("same_as") and key not in trimmed and not built_wall(rec) and sm.under_mouth(e, mouth_laid, sm.mouth_ends(world, e), ground.west, ground.north, knobs):
             hold = sm.mouth_hold(e, mouth_laid, knobs, sm.mouth_ends(world, e), ground, lambda: geo_of(world, e, rec, runs))
             if hold is None or hold_proofs.holds_cover(*hold):
                 held[key] = sm.KNOB if hold is None else "mouth"; counts["mouth_sides"] += 1
@@ -1411,8 +1413,9 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     rows, given, whole = owners_before(c, stones, {k: first[k]["rec"] for k in first}, ringed, quiet, extras)
     ceded = {k: stretches.spans_of(v) for k, v in rows.items()}
     laid = memo.laid(c, {k: given[k] for k in sorted(first) if k in given and k not in whole and k not in ringed}, candidates) if memo is not None else None
+    opened = [k for k in sorted(first) if c.sides[k].get("rest")]
     for key in sorted(first):
-        if key in whole or key in ringed:
+        if key in whole or key in ringed or key in opened:
             continue
         commit(c, key, (laid[key] if laid is not None else candidates(c, key, given[key])) if key in given else first[key])
     for key in sorted(first):
@@ -1427,6 +1430,9 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
         if key in first and first[key]["stones"] and not pieces.get(key) and key not in whole:
             why.setdefault(key, "gate tower")
     sb.lay_lips(sys.modules[__name__], lips, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role); sb.lay_steps(sys.modules[__name__], steps, ground, counts, pieces, geos, c.by_kind, c.by_role, c.index); sk.lay_posts(sys.modules[__name__], sides, geos, ground, c.index, pieces, c.by_kind, c.by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}, given); cd.lay(sys.modules[__name__], world, edges, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role)
+    standing = rim.Standing(sys.modules[__name__], pieces) if opened else None
+    for key in opened:
+        rim.lay_open(sys.modules[__name__], c, key, first[key], standing, given.get(key, ()))
     counts["kit_drawn_to_support"] += sk.seat(pieces, c.support)
     plan_edges = stretches.edges_of(by_key, dict(pieces, **{k: () for k in ceded}))
     inside_pass = {k: stretches.minus(v, c.to_outside.get(k) or []) for k, v in ceded.items()}
@@ -2211,6 +2217,9 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     edges = side_miniature.unbodied(world, portals.split(world, table, table["edges"], world.setdefault("off", set(doc["off"])), dropped := {}, through := {}))
     edges = [sc.void_way(e) for e in edges]
     ground = support.of_folder(folder)
+    for e, rec in rim.open_sides(sys.modules[__name__], world, edges, doc, ground):
+        edges.append(e)
+        doc["sides"][e["key"]] = rec
     world["landforms"] = {rid: r["landform"] for rid, r in heights["rooms"].items() if r.get("landform")}; world["canyon_walls"] = {rid: r["canyon_walls"] for rid, r in heights["rooms"].items() if r.get("canyon_walls")}
     world["mouth_laid"], world["building_laid"] = sm.mouth_laid_of(out_dir), sm.building_laid_of(out_dir)
     world["takers"] = st.boxes_of(folder, world["rooms"])

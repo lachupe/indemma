@@ -318,6 +318,15 @@ class Closed(unittest.TestCase):
         self.assertGreater(counts["filler_clusters"], 0)
         self.assertLess(left, gap_rule.GAP_MOST)
 
+    def test_t0_a_walls_filler_leaves_no_slot_a_stone_wide_on_a_slope(self):
+        g = sp.Geo("k", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -2.0, 2.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 1.0}, 0.0, 16.0, True)
+        counts = __import__("collections").Counter()
+        for slope in (0.8, 1.0):
+            for seed in range(12):
+                out, _ = sp.close_side(g, random.Random(seed), "drystone_wall", [], sloped(slope), [], counts)
+                free = gap_rule.gaps(sp.blocking_spans(out), 0.0, g.L)
+                self.assertLess(gap_rule.widest(free), ss.STONE_BASE_W[0], (slope, seed, free))
+
     def test_t0_leaves_the_gap_of_a_plates_entrance_and_of_a_secrets_shown_leaf(self):
         # batch D4 (FIX.597): a plate's entrance the bake lays and a secret whose leaf shows (FIX.512, `whole` false) are ways like any
         # (corridor_of()): with none, T0 filled the gap (a fence's filler across its own field gate, a hedge's thicket before Beorn's gate) and a
