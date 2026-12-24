@@ -16,23 +16,21 @@ requests: ["MAPEDIT.1444"]
 # FIX.1623 — Elven gable windows turn into plain grey boards from a short distance
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Elven gable windows turn into plain grey boards from a short distance (vineyard 101335; user, review of 2026-12-23).
+Outcome: the gable light keeps its window frame and pane as a far form, so the pointed arch and dark opening stay seen from 34 m. Other far forms stay as they are.
+Depends on: none
+Constraints: far forms stay cheap (outward faces only); no archway.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: house parts levels (tools/facts.py who house_kit_parts.gd)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In vineyard room 101335, seen from 34 m, the upper gable windows of the middle house keep their pointed arch and dark opening.
+- The near and middle forms of every other part are unchanged.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_house_parts.py (a gable light keeps its window at the far level); tests/house_parts_smoke.gd; pictures of 101335 from 16 m and 34 m on the rented machine.
 
 ## Decisions and evidence
 
