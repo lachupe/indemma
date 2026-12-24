@@ -77,3 +77,7 @@ Look from the south from inside the room at the side passage.
 ## Note 2026-12-24
 
 Pictures of main 4dcbcb31f4 looked at 2026-12-24 (storage/rented/results/pictures-bugfixing-c-1224-1224-031912-526599/pics/r118889-eyes.png, r118889-low.png). At eye height the north mouth stands open from the floor to its full height, its closed wooden door in it (the doors were shut for the picture); no rock lid or overhang hangs before it. Passed.
+
+## Note 2026-12-24
+
+Left to close: one independent review of what landed (rooms.py walking_path(), way_leg(); check tests/test_cave_shell.py), to go with the review of tonight's landed tickets after the bake.
