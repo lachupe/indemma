@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Seen and first lead, 2026-12-24
+
+House kit saw it in the pictures of FEAT.748 (elven hall, views e1n, e1s, e1top, e1top2, e1low): a dark strip about 2 m wide on the floor along one wall, with a straight edge parallel to it; it keeps its place when the camera moves. Unproven lead: the ceiling casts no shadow (room_ceiling.gd build() calls DrawReach.none) while the walls do, so the sun lights the floor of a roofed room and the wall's shadow is the strip. Test: one picture with the sun off, one with the ceiling casting shadows only. The cure reaches every roofed room, so it needs its own look and cost measure.
