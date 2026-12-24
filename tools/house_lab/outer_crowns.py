@@ -207,7 +207,7 @@ def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dic
 
 
 def home_kind(names: list[str], kind: str) -> str:
-    table = homes.TABLE
+    table = homes.table()
     named = next((built for word, built in table["named"].items() if any(word in name for name in names)), "")
     return named or table["kinds"].get(kind, "")
 
@@ -237,7 +237,7 @@ def home_plans(world, spaces: tuple[str, ...], rows: dict) -> dict[str, dict]:
         names = [name for name, _, _ in texts.values()]
         kind = house_census.kind_of(names, [])
         kind = home_kind(names, kind if kind != "other" else house_census.kind_of([], [text for _, _, text in texts.values()]))
-        if record.get("display") != "portal" or record.get("icon") not in ("house", "hut") or kind not in homes.TABLE["types"]:
+        if record.get("display") != "portal" or record.get("icon") not in ("house", "hut") or kind not in homes.table()["types"]:
             raise ValueError(f"{space}: not a home of the open land ({record.get('display')}, {record.get('icon')}, {kind})")
         _, face, _, _ = _entry_of(space, members, rows)
         read = {room: (world.rooms[room]["look"].get("materials") or {}) for room in members}

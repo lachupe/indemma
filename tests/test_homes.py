@@ -34,13 +34,13 @@ def corners_of(row: dict, spec: dict, file: str) -> np.ndarray:
 
 class HomesTest(unittest.TestCase):
     def test_one_seed_makes_one_home_and_many_seeds_make_several(self):
-        for kind in homes.TABLE["types"]:
+        for kind in homes.table()["types"]:
             found = {json.dumps(homes.plan(kind, seed, "south")["placements"]).replace(seed.rpartition(":")[2], "") for seed in SEEDS}
             self.assertGreaterEqual(len(found), 3, kind)
             self.assertEqual(homes.plan(kind, SEEDS[0], "south"), homes.plan(kind, SEEDS[0], "south"))
 
     def test_every_row_finds_its_part_and_material(self):
-        for kind in homes.TABLE["types"]:
+        for kind in homes.table()["types"]:
             for seed in SEEDS:
                 keys = set()
                 for row in homes.plan(kind, seed, "west")["placements"]:
@@ -54,7 +54,7 @@ class HomesTest(unittest.TestCase):
                     self.assertTrue(all(a <= b <= c for a, b, c in zip(low, want, high, strict=True)), (kind, seed, row["part"], want))
 
     def test_the_door_and_its_leaf_face_the_way(self):
-        for kind in homes.TABLE["types"]:
+        for kind in homes.table()["types"]:
             for side, (x, z) in OUT.items():
                 doc = homes.plan(kind, SEEDS[0], side)
                 leaf, = [row for row in doc["placements"] if row["part"] == "door_leaf"]
@@ -63,7 +63,7 @@ class HomesTest(unittest.TestCase):
                 self.assertEqual([round(math.sin(math.radians(leaf["yaw"]))), round(math.cos(math.radians(leaf["yaw"])))], [x, z])
 
     def test_a_closed_side_has_no_window(self):
-        for kind in homes.TABLE["types"]:
+        for kind in homes.table()["types"]:
             for seed in SEEDS:
                 rows = homes.plan(kind, seed, "south", "", ())["placements"]
                 for row in rows:
@@ -71,13 +71,13 @@ class HomesTest(unittest.TestCase):
                         self.assertEqual(row["yaw"], 0.0, (kind, seed))
 
     def test_the_open_leaf_stays_clear_of_the_hall_behind_it(self):
-        for kind in homes.TABLE["types"]:
+        for kind in homes.table()["types"]:
             for side, (east, south) in OUT.items():
                 doc = homes.plan(kind, "test", side)
                 flat = lambda row, east=east, south=south: (row["origin"][0] * south - row["origin"][2] * east, -(row["origin"][0] * east + row["origin"][2] * south))
                 leaf, = [row for row in doc["placements"] if row["part"] == "door_leaf"]
                 (middle, face), wide = flat(leaf), leaf["size"][0]
-                panels = [(hand, wide / 2) for hand in (-1, 1)] if wide > homes.TABLE["one_leaf"] else [(hand, wide) for hand in (-1, 1)]
+                panels = [(hand, wide / 2) for hand in (-1, 1)] if wide > homes.table()["one_leaf"] else [(hand, wide) for hand in (-1, 1)]
                 hall = [row for row in doc["placements"] if row["part"] == "home_dark" and not row["key"].endswith(("roof", "floor"))]
                 self.assertEqual(len(hall), 3)
                 for hand, reach in panels:
@@ -92,7 +92,7 @@ class HomesTest(unittest.TestCase):
                                     self.assertFalse(inside, (kind, side, row["key"], turn))
 
     def test_only_the_foot_reaches_below_the_floor_and_it_goes_deep(self):
-        for kind in homes.TABLE["types"]:
+        for kind in homes.table()["types"]:
             for seed in SEEDS[:6]:
                 deep = {}
                 for row in homes.plan(kind, seed, "south")["placements"]:
