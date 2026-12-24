@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Layout and plots give one answer to whether a room is a building"}
+topic_plan: "self"
+fast_check: "a rule test on a made-up roofed legend home"
+deep_check: "whole-map count of differences is 0; 110127 after the bake"
 ---
 
 # FIX.1657 — The edge table plans a house on a room the layout counts as no building (110127)
