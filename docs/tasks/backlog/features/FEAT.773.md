@@ -16,39 +16,31 @@ deep_check: "none: client HUD only"
 # FEAT.773 — Offline world buttons: a pause and go-on button, and buttons that open their list
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user's words below (2026-12-25).
+Outcome: the row under the minimap (offline play only, `OfflineWorld`) gets a small pause / go-on button, and its three buttons say what a click does.
+Unchanged: the World menu's entries, the two-minute day and changing weather by default, the row's place (MAPEDIT.1525), online play.
+Fact and owner: none new; the offline world's state is `OfflineWorld`'s.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A small button in the row pauses: noon, clear sky, dry ground, no fog, no Darkness; the hour stands still and the weather no longer changes by itself.
+- Pressed again it goes on: the day runs at the chosen length and the weather changes again.
+- Its picture and tooltip say what a press will do. It never disagrees with World > Changing weather or World > Day length.
+- While paused, choosing a time, weather or ground shows that and stays paused.
+- A left click on Time, Weather or Ground opens that list, the present entry ticked, and changes nothing by itself; the button shows the present state and a mark that it opens a list (as "Map ▾").
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: offline_world_smoke
+- check: menu_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The user asked for the button and said the labels are unclear. The assistant decided (reversible): click opens the list instead of stepping to the next entry.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: the worker builds it, then one independent review.
 
 ## The user's words 2026-12-25
 

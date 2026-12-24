@@ -16,39 +16,34 @@ deep_check: "menu_smoke"
 # FEAT.774 — The start window shows and sets the separate MMapper's address and port
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user's words below (2026-12-25); the bracketed proposal is the assistant's, accepted with "And yes, add host and port".
+Outcome: the start window shows and sets the separate MMapper's address and port.
+Unchanged: the saved keys `mmapper_host` and `mmapper_port`, their defaults, `--mmapper=` overriding them for a run, the web export.
+Fact and owner: none new; the explorer's connection settings own the values (`connection_settings()`, `update_connection_settings()`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With MMapper chosen, Address and Port stand under the Proxy picker with the saved values (127.0.0.1 and 4243 as shipped); with the built-in core they are hidden.
+- A change there is the same setting as in Settings > Connection & Proxy: kept, shown there too, and looked for at once. A change in Settings shows here.
+- Play online and Enter use what stands in the fields. While connecting they are held.
+- A failed look names the address tried and says to start MMapper or check the address and port.
+- With `--mmapper=` the fields show the address really used and cannot be edited, with a word why.
+- One name for each choice in the picker, the pill, the menu and Settings: "Separate MMapper" and "Built-in core".
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: start_screen_smoke
+- check: start_pick_smoke
+- check: menu_smoke
+- check: start_service_window_fit_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The user accepted the address and port. The assistant decided (reversible): the names, and read-only fields under `--mmapper=`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: the worker builds it, then one independent review.
 
 ## The user's words 2026-12-25
 
