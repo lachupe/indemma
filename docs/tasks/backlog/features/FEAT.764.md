@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## The user's ask 2026-12-24 (for the House kit track)
+
+The user, 2026-12-24, shown <storage>/verify-queue/plan-1224/MAPEDIT.1116/12112-play-south.png (MAPEDIT.1116, room 12112's south way) and asked whether it reads as a village: "Yes, but send this to house kit to replace with something better. For now, close the ticket". The symbol is TownModel.village (src/runtime/rooms/town_model.gd: houses round a green inside a hedge), drawn for the village family of spaces. From play height it looks like one cross-roofed house in a hedge ring. Replace it with a better village icon from the house kit. Related: MAPEDIT.1116 (closed), FEAT.200 (settlements as icons), FEAT.177 (a village instance's way in). Capture rooms: 12112
