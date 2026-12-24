@@ -79,9 +79,12 @@ static func shape(plot: Vector2, lane: Vector4, profile: Dictionary, loose: bool
 			var edge := flank_edge(profile, lane, across, signf(at[across]), at[2 - across], wide)
 			toe[across] = signf(at[across]) * edge / wide
 			lip[across] = signf(at[across]) * (edge + CURB_WIDTH) / wide
-	at.y = float(ground.call(at))
-	lip.y = float(ground.call(lip))
-	toe.y = float(ground.call(toe))
+	var at_height: float = ground.call(at)
+	var lip_height: float = ground.call(lip)
+	var toe_height: float = ground.call(toe)
+	at.y = at_height
+	lip.y = lip_height
+	toe.y = toe_height
 	if raised and loose:
 		return PackedVector3Array([at, at + Vector3.UP * 0.075, lip + Vector3.UP * 0.05, lip + Vector3.UP * 0.05, toe, toe])
 	var slab := Vector3.UP * (SIDEWALK_HEIGHT if raised else 0.0)
