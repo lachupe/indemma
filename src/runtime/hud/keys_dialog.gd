@@ -199,6 +199,9 @@ func master_column() -> VBoxContainer:
 	list.item_edited.connect(on_item_edited)
 	list.resized.connect(fit_columns)
 	HudStyle.on_theme(list, fit_columns)
+	for part: Node in list.get_children(true):
+		if part is VScrollBar:
+			(part as VScrollBar).visibility_changed.connect(fit_columns)
 	master.add_child(list)
 	count_label.name = "Count"
 	master.add_child(count_label)
@@ -643,7 +646,7 @@ func fill_table() -> void:
 	fit_columns()
 
 func fit_columns() -> void:
-	if list.get_root() == null:
+	if list.get_root() == null or not RATIOS.has(tab):
 		return
 	for at: int in range(list.columns):
 		var ratio: int = int(RATIOS[tab][at])
@@ -654,6 +657,9 @@ func fit_columns() -> void:
 	for at: int in range(list.columns):
 		ratios += int(RATIOS[tab][at])
 	var room: float = list.size.x - list.get_theme_stylebox(&"panel").get_minimum_size().x - (ON_WIDTH if list.columns > ON_COLUMN else 0)
+	for part: Node in list.get_children(true):
+		if part is VScrollBar and (part as VScrollBar).visible:
+			room -= (part as VScrollBar).get_combined_minimum_size().x
 	var names: int = cells_need(0)
 	if names <= room * int(RATIOS[tab][0]) / ratios:
 		return

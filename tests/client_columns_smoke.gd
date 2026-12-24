@@ -26,11 +26,15 @@ func run() -> void:
 		dialog.show_tab(tab)
 		await settle(3)
 		check_columns(dialog, tab)
-	if failed:
-		quit(1)
-		return
-	print("client_columns_smoke: ok")
-	quit(0)
+	dialog.show_tab("slots")
+	await settle(3)
+	dialog.propagate_notification(Control.NOTIFICATION_THEME_CHANGED)
+	await settle(2)
+	app.queue_free()
+	await settle(2)
+	if not failed:
+		print("client_columns_smoke: ok")
+	end_test(1 if failed else 0)
 
 func check_columns(dialog: KeysDialog, tab: String) -> void:
 	var list: Tree = dialog.list
