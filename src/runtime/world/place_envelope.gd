@@ -966,7 +966,7 @@ func take(result_made: Variant, place: String, plan: Dictionary) -> void:
 	var under: bool = bool(plan["under"])
 	var points: PackedVector3Array = result["points"]
 	if not points.is_empty():
-		var apron: MeshInstance3D = mesh_node("Apron", points, result["normals"], result["colours"], apron_material(), under)
+		var apron: MeshInstance3D = mesh_node("Apron", points, result["normals"], result["colours"], toned_material(), under)
 		holder.add_child(apron)
 		aprons[place] = apron
 	var track: Dictionary = result.get("track", {})
@@ -1039,7 +1039,7 @@ static func mesh_node(label: String, points: PackedVector3Array, normals: Packed
 		node.layers = RenderLayers.ROCK_LAYER
 	return node
 
-static func apron_material() -> Material:
+static func toned_material() -> Material:
 	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS)
 
 static func track_material() -> Material:
@@ -1047,9 +1047,6 @@ static func track_material() -> Material:
 
 static func brow_material() -> Material:
 	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF)
-
-static func dressing_material() -> Material:
-	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS)
 
 static func back_node(backs: PackedVector3Array, under: bool) -> MeshInstance3D:
 	var dark := PackedColorArray()
@@ -1119,7 +1116,7 @@ static func batch_of(batch: String, placed: Array, under: bool) -> MultiMeshInst
 		multimesh.set_instance_color(index, placed[index][1])
 	var node: MultiMeshInstance3D = DrawReach.batch(multimesh, FarLevels.bias_of(placed.map(func(one: Array) -> Transform3D: return one[0])))
 	node.name = "Dressing_" + batch
-	node.material_override = dressing_material()
+	node.material_override = toned_material()
 	DrawReach.none(node)
 	DrawReach.camera_end(node, DRESSING_EYE_FAR, 16.0)
 	if under:
@@ -1133,7 +1130,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
 	for batch: String in BATCHES:
 		drawn.append({"piece": batch_of(batch, [[Transform3D.IDENTITY, Color.WHITE]], false)})
-	drawn.append({"piece": mesh_node("Apron", points, ups, colours, apron_material(), false)})
+	drawn.append({"piece": mesh_node("Apron", points, ups, colours, toned_material(), false)})
 	drawn.append({"piece": mesh_node("Track", points, ups, colours, track_material(), false)})
 	drawn.append({"piece": mesh_node("Brows", points, ups, colours, brow_material(), false)})
 	drawn.append({"piece": back_node(points, false)})
