@@ -10,11 +10,12 @@ verification: {"scenario": "Secondary roads are whole lines and marsh water read
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_far_roads tests.test_atlas_wood_cue"
 deep_check: "rented Godot far level smokes"
-implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 stage: "in-progress"
 branch: "bake/atlas-water-roads-186-1223"
 worktree: "mume3d-atlas626"
 assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-atlas626", "branch": "bake/atlas-water-roads-186-1223", "started": "2026-12-23T22:18:17Z"}
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-24", "sha": "411fc4c6ff85", "verdict": "land", "check": ["far_open_water_smoke", "test_atlas_wood_cue.py", "test_far_roads.py"], "remaining": "Lands with its bake (8g, 8f, 9 to 12), never with --defer-bake; pictures of Bree and the towns far out", "source": "storage/topics/bree-finish/1223/bake-186-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
 ---
 
 # BAKE.186 — Atlas look: secondary roads break into dots, and shallow marsh is counted as open water: the baked far levels need whole roads and an open-water share
@@ -62,3 +63,14 @@ Blockers / unverified: must land with its bake, never with `--defer-bake` (far m
 ## Found, 2026-12-23
 
 From FEAT.626, for a later bake. (1) Secondary map roads are drawn 1 pixel wide by bake/land/arda.py and then cut at 0.3 to 0.6 in world_terrain_body.gdshaderinc, so they show as dots when zoomed out, with the atlas on or off (shots/atlas-shots-forward_plus/road-1000-off.png and -auto.png). (2) Pass 2 of the far levels counts SHALLOW as water, so marsh and river cannot be told apart cleanly; an open-water share in its alpha (constant 1.0 today) would. Until then about half of all marsh rooms, and part of the Midgewaters, read as blue water in the atlas. Field, writer, readers and version step: storage/topics/bree-finish/1223/atlas-look.md.
+
+## Independent review 2026-12-24 · 411fc4c6ff85 · fresh indemma-reviewer subagent, wrote no code
+
+- reviewer: fresh indemma-reviewer subagent, wrote no code
+- day: 2026-12-24
+- sha: 411fc4c6ff85
+- verdict: land
+- check: far_open_water_smoke, test_atlas_wood_cue.py, test_far_roads.py
+- remaining: Lands with its bake (8g, 8f, 9 to 12), never with --defer-bake; pictures of Bree and the towns far out
+- source: storage/topics/bree-finish/1223/bake-186-review.md
+- recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
