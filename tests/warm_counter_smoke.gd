@@ -15,6 +15,14 @@ class PlantedRise extends WarmPlayCount:
 		return {"draw": 1, "surface": 0, "canvas": 0}
 
 
+class StillClock extends WorkerClock:
+	func readable() -> bool:
+		return true
+
+	func working() -> bool:
+		return false
+
+
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -36,6 +44,10 @@ func run() -> void:
 	surface_rises_read_apart()
 	a_quiet_kind_is_told()
 	the_walk_waits_for_the_start()
+	only_what_is_seen_is_reached()
+	a_piece_standing_at_the_start_is_not_credited()
+	still_time_restarts_with_the_mark()
+	other_rises_are_told()
 	budget.unshare()
 	if shared_before != null:
 		shared_before.share()
@@ -263,7 +275,131 @@ func the_walk_waits_for_the_start() -> void:
 	warm.total = 7
 	warm.capped = true
 	check(SurfaceRises.start_words(warm, 0).contains("kinds=5/7") and SurfaceRises.start_words(warm, 0).contains("capped=1"),
-		"the start line shows a pass its time cap ended: %s" % SurfaceRises.start_words(warm, 0))
+		"the start line shows a pass that gave up: %s" % SurfaceRises.start_words(warm, 0))
+	warm.free()
+
+
+func reached_by(rises: SurfaceRises, warm: ShaderWarmup, piece: GeometryInstance3D) -> int:
+	for kind: Dictionary in warm.kinds_of(piece):
+		rises.held[ShaderWarmup.kind_id(kind)] = true
+	rises.reached.clear()
+	rises.reach_standing()
+	return rises.reached.size()
+
+
+func only_what_is_seen_is_reached() -> void:
+	var warm := started()
+	var stage := Node3D.new()
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.current = true
+	var rises := SurfaceRises.new()
+	rises.begin(root, warm, "smoke")
+	var piece := boxed(plain(BaseMaterial3D.CULL_BACK, BaseMaterial3D.SHADING_MODE_UNSHADED))
+	stage.add_child(piece)
+	piece.position = Vector3(0.0, 0.0, -5.0)
+	check(reached_by(rises, warm, piece) > 0, "a piece in the camera's view with a mesh is credited")
+	piece.visible = false
+	check_eq(reached_by(rises, warm, piece), 0, "a hidden piece is not credited")
+	piece.visible = true
+	piece.position = Vector3(0.0, 0.0, 5.0)
+	check_eq(reached_by(rises, warm, piece), 0, "a piece behind the camera is not credited")
+	piece.position = Vector3(0.0, 0.0, -5.0)
+	piece.transparency = 1.0
+	check_eq(reached_by(rises, warm, piece), 0, "a fully transparent piece is not credited")
+	piece.transparency = 0.0
+	var batch := MultiMeshInstance3D.new()
+	batch.multimesh = MultiMesh.new()
+	batch.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	batch.multimesh.mesh = BoxMesh.new()
+	batch.multimesh.instance_count = 2
+	batch.multimesh.visible_instance_count = 0
+	batch.material_override = plain(BaseMaterial3D.CULL_FRONT, BaseMaterial3D.SHADING_MODE_UNSHADED)
+	stage.add_child(batch)
+	batch.position = Vector3(0.0, 0.0, -5.0)
+	piece.visible = false
+	check_eq(reached_by(rises, warm, batch), 0, "a batch with no instance shown is not credited")
+	batch.multimesh.visible_instance_count = -1
+	check(reached_by(rises, warm, batch) > 0, "a batch with instances shown in view is credited")
+	piece.visible = true
+	batch.visible = false
+	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	check_eq(reached_by(rises, warm, piece), 0, "a piece that only casts shadows is not credited")
+	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	camera.cull_mask = 2
+	piece.layers = 1
+	check_eq(reached_by(rises, warm, piece), 0, "a piece on a layer the camera does not draw is not credited")
+	camera.cull_mask = 1
+	piece.visibility_range_end = 2.0
+	check_eq(reached_by(rises, warm, piece), 0, "a piece beyond its own visibility range is not credited")
+	piece.visibility_range_end = 0.0
+	check(reached_by(rises, warm, piece) > 0, "and credited again with the range lifted")
+	rises.end()
+	stage.free()
+	warm.free()
+
+
+func a_piece_standing_at_the_start_is_not_credited() -> void:
+	var warm := started()
+	var stage := Node3D.new()
+	root.add_child(stage)
+	var camera := Camera3D.new()
+	stage.add_child(camera)
+	camera.current = true
+	var piece := boxed(plain(BaseMaterial3D.CULL_BACK, BaseMaterial3D.SHADING_MODE_UNSHADED))
+	stage.add_child(piece)
+	piece.position = Vector3(0.0, 0.0, -5.0)
+	for kind: Dictionary in warm.kinds_of(piece):
+		warm.known[ShaderWarmup.kind_id(kind)] = true
+	check(not warm.known.is_empty(), "the standing piece has a kind the warm-up holds")
+	var rises := SurfaceRises.new()
+	rises.begin(root, warm, "smoke")
+	check(rises.reached.is_empty() and not rises.held.is_empty(), "a piece standing in view at the start is held and credits nothing")
+	rises.reach_standing()
+	check(not rises.reached.is_empty(), "it is credited when a leg looks at it later")
+	rises.end()
+	stage.free()
+	warm.free()
+
+
+func still_time_restarts_with_the_mark() -> void:
+	var warm := ShaderWarmup.new()
+	warm.stage = ShaderWarmup.Stage.OFF
+	var rises := SurfaceRises.new()
+	rises.clock = StillClock.new()
+	check(not rises.hung(warm, true, 1000), "a first look starts the time still")
+	check(not rises.hung(warm, true, 2000) and rises.stall.still_ms == 1000, "an unchanged start is still for as long as it stands")
+	warm.shown = 3
+	rises.hung(warm, true, 3000)
+	check_eq(rises.stall.still_ms, 0, "a kind warmed restarts the time")
+	rises.hung(warm, false, 4000)
+	check_eq(rises.stall.still_ms, 0, "a start that settled restarts the time")
+	var late: bool = false
+	for second: int in range(5, 5 + CompileStall.MOST_MS / 1000 + 2):
+		late = late or rises.hung(warm, false, second * 1000)
+	check(late, "nothing at work and nothing moved is a hang by the one stall rule")
+	warm.free()
+
+
+func other_rises_are_told() -> void:
+	var warm := started()
+	var asked: Array[int] = [0]
+	var special: Array[int] = [0]
+	var rises := SurfaceRises.new()
+	rises.mesh_asked = func() -> int: return asked[0]
+	rises.special_asked = func() -> int: return special[0]
+	rises.place = func() -> String: return "p_test"
+	rises.begin(root, warm, "smoke")
+	rises.before_draw()
+	asked[0] = 2
+	special[0] = 4
+	warm.count_play(rise(0, 0, 3), SHORT_MS)
+	rises.before_draw()
+	check_eq(rises.others.get("p_test", Vector3i.ZERO), Vector3i(2, 3, 4), "mesh, canvas and specialization rises are added up by place")
+	check(rises.words().contains("rise_canvas=3") and rises.words().contains("rise_specialization=4"),
+		"the tour's words carry the canvas and specialization rises: %s" % rises.words())
+	rises.end()
 	warm.free()
 
 
