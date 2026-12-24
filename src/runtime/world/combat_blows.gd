@@ -528,7 +528,11 @@ static func release(dir: CombatDirector, view: EntityView, spell: String = "", w
 	dir._released[key] = now
 	if view != null:
 		view.actions.act("cast_break" if Spells.aim_of(spell) == Spells.SELF else "cast_release")
-	dir.play_fx("cast/release", {"caster": view, "who": who, "spell": spell})
+	dir.play_fx("cast/release", {"caster": view, "who": who, "spell": spell, "lands_here": lands_at_release(spell)})
+
+static func lands_at_release(spell: String) -> bool:
+	var named: String = Spells.named(spell)
+	return not named.is_empty() and not named in CombatDirector.SPELLS and not named in CombatFeed.AFFECTS
 
 ## What floats beside the blow: MUME's own words for how hard it landed, "Extremely hard and
 ## shatters it!", or just "Parry", "Block", "Intercept", "Dodge", "Miss"; for a spell with nothing

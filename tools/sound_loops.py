@@ -25,6 +25,7 @@ TAIL = 'areverse,afade=t=in:d=%s,areverse'
 CRY_MOST = 0.6
 SCREAM_MOST = 1.0
 SPELL_MOST = 1.5
+SPELL_LAND_MOST = 2.5
 STEP_MOST = 0.5
 STROKE_MOST = 0.8
 UI_MOST = 0.6
@@ -35,7 +36,7 @@ CALL_MOST = 2.2
 ITEM_MOST = 0.9
 LEAF_MOST = 3.0
 CLAP_MOST = 6.0
-LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST, 'step': STROKE_MOST, 'ui': UI_MOST, 'mob': MOB_MOST, 'skill': MOB_MOST, 'call': CALL_MOST, 'item': ITEM_MOST, 'door': LEAF_MOST, 'weather': CLAP_MOST, 'mob/special_': SPECIAL_MOST, 'step/splash_': SPLASH_MOST}
+LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_LAND_MOST, 'cast': SPELL_MOST, 'step': STROKE_MOST, 'ui': UI_MOST, 'mob': MOB_MOST, 'skill': MOB_MOST, 'call': CALL_MOST, 'item': ITEM_MOST, 'door': LEAF_MOST, 'weather': CLAP_MOST, 'mob/special_': SPECIAL_MOST, 'step/splash_': SPLASH_MOST}
 ADVENTURER = OGA + 'voice-clip-pack-male-adventurer-rpg/unpacked/RPG Male Adventurer/'
 WOMEN = OGA + 'female-rpg-voice-starter-pack/unpacked/RPG Voice Starter Pack/'
 ORC = OGA + 'orc-voice/unpacked/'

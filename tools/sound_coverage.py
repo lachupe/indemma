@@ -12,7 +12,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bake.shared import paths as store_paths
-from tools import reactions, readings_sound, release_set, sound_loops
+from tools import reactions, readings_sound, release_set, sound_loops, sound_spells
 
 ROOT = Path(store_paths.ROOT)
 KINDS = ('direct', 'fallback', 'planned', 'superseded', 'silent', 'dynamic', 'missing')
@@ -54,6 +54,8 @@ def metadata(sounds, events=None):
         if row.get('band') not in (None, 'wide', 'low-mid', 'air', 'mid', 'high'):
             errors.append(f'{sid} unknown frequency band')
         for name in files:
+            if name in sound_spells.files():
+                continue
             recipe = sound_loops.RECIPES.get(name)
             if not recipe or not sound_loops.sources(recipe) or not all(sound_loops.sources(recipe)):
                 errors.append(f'{sid} no build source for {name}')

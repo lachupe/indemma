@@ -13,7 +13,6 @@ func run() -> void:
 	engine.add_child(spells)
 	catalogue_checks(spells)
 	event_checks(spells)
-	size_checks()
 	moment_checks(engine, spells)
 	for mode: String in ["full", "off"]:
 		await spell_feed_checks(mode, "a burly orc", "you")
@@ -34,7 +33,7 @@ func catalogue_checks(spells: SpellSounds) -> void:
 	for group: String in Spells.GROUPS:
 		var id: String = spells.sounds.heard_on(SpellSounds.group_event(facts_of(group, "plain")))
 		check(id == "spell." + group and not spells.sounds.playable(id).is_empty(), "the group %s has its own sound: %s" % [group, id])
-	check(spells.sounds.heard_on(SpellSounds.group_event(facts_of("other", "plain"))) == "spell.other", "a cue of no group has the last one")
+	check(spells.sounds.heard_on(SpellSounds.group_event(facts_of("other", "plain"))) .is_empty(), "a cue of no group has no sound of its own")
 	for voice: String in CasterVoice.voices():
 		var id: String = spells.sounds.heard_on(SpellSounds.cast_event("gather", facts_of("fire", voice)))
 		check(id == "cast." + voice and not spells.sounds.playable(id).is_empty(), "the voice %s murmurs in its own: %s" % [voice, id])
@@ -47,18 +46,10 @@ func event_checks(spells: SpellSounds) -> void:
 	check(spells.spell_id(facts_of("bane", "black", {"spell": "black breath"})) == "spell.black_breath", "a named spell has its own sound")
 	check(spells.spell_id(facts_of("bane", "black", {"spell": "poison"})) == "spell.bane", "any other its group's")
 	check(spells.spell_id(facts_of("ward", "west", {"spell": "dispel evil"})) == "spell.dispel_evil", "dispel evil cries out")
-	check(spells.spell_id(facts_of("fire", "orc", {"spell": "fireball"})) == "spell.fire", "a voice with no row of its own has the group's")
-
-func size_checks() -> void:
-	var small := ShotVoices.Shot.new()
-	var plain := ShotVoices.Shot.new()
-	var great := ShotVoices.Shot.new()
-	SpellSounds.sized(small, 3)
-	SpellSounds.sized(plain, 10)
-	SpellSounds.sized(great, 20)
-	check(small.gain_db < 0.0 and small.pitch > 1.0, "a low spell is smaller and higher")
-	check(plain.gain_db == 0.0 and plain.pitch == 1.0, "a middle one as recorded")
-	check(great.pitch < 1.0, "a great one lower")
+	check(spells.spell_id(facts_of("fire", "orc", {"spell": "fireball"})) == "spell.fireball", "an own sound beats the group's")
+	check(spells.spell_id(facts_of("fire", "orc", {"spell": "flamestrike"})) == "spell.fire", "a spell with no row of its own has the group's")
+	check(spells.landing_id(facts_of("other", "plain", {"spell": "mystery"})) == spells.sounds.heard_on(SpellSounds.LAND), "a spell with no sound at all lands with the generic strike")
+	check(spells.landing_id(facts_of("fire", "plain")).is_empty(), "no spell, no landing")
 
 func ids(made: Array[ShotVoices.Shot]) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -84,22 +75,23 @@ func moment_checks(engine: SoundEngine, spells: SpellSounds) -> void:
 	var strained: Array[ShotVoices.Shot] = spells.moment_shots("gather", at, facts_of("fire", "orc", {"caster_is_player": true, "strained": true}))
 	check(strained[0].pitch < 1.0, "a strained cast is lower")
 	check(spells.moment_shots("release", at, theirs).is_empty() and spells.moment_shots("ended", at, theirs).is_empty()
-		and spells.moment_shots("kill", at, theirs).is_empty(), "release, kill and ended have no sound of their own")
+		and spells.moment_shots("kill", at, theirs).is_empty(), "a carried spell's release, kill and ended have no sound")
 	spells.on_sounded(&"cast/gather", &"gather", null, at, theirs)
 	check(sounding(engine, "cast.orc"), "the murmur sounds while the cast gathers")
 	spells.on_sounded(&"cast/release", &"release", null, at, theirs)
 	check(not sounding(engine, "cast.orc"), "and ends at the release")
 	engine.shots.stop_all()
 	spells.on_sounded(&"spell", &"carrier", null, at, theirs)
-	check(sounding(engine, "spell.fire"), "the carrier sounds the spell's group at the caster")
+	check(engine.shots.sounding() == 0, "the carrier is silent")
 	var landed: Array[ShotVoices.Shot] = spells.moment_shots("impact", Vector3.ZERO, theirs)
-	check(ids(landed) == PackedStringArray(["spell.land.struck", "spell.land.received"]),
-		"a carried spell lands with the strike, and on you with the thump: %s" % [ids(landed)])
-	check(not landed[0].place.placed and not landed[1].place.placed, "on you neither has a place")
+	check(ids(landed) == PackedStringArray(["spell.fireball"]), "a carried spell lands with one sound, its own: %s" % [ids(landed)])
+	check(not landed[0].place.placed, "on you it has no place")
+	var instant: Dictionary = facts_of("mend", "west", {"spell": "cure light", "serial": 9, "lands_here": true})
+	check(ids(spells.moment_shots("release", at, instant)) == PackedStringArray(["spell.cure_light"]), "an instant spell lands at the release")
 	var affect: Array[ShotVoices.Shot] = spells.moment_shots("impact", at, facts_of("mend", "west", {"spell": "cure light", "serial": 9}))
-	check(ids(affect) == PackedStringArray(["spell.mend"]) and affect[0].place.placed, "a spell with no carrier sounds its group where it lands: %s" % [ids(affect)])
+	check(ids(affect) == PackedStringArray(["spell.cure_light"]) and affect[0].place.placed, "a spell with no carrier sounds its own where it lands: %s" % [ids(affect)])
 	var heal: Array[ShotVoices.Shot] = spells.moment_shots("impact", at, facts_of("mend", "west", {"target_is_player": true}))
-	check(ids(heal) == PackedStringArray(["spell.mend"]) and not heal[0].place.placed, "a heal on you stays centred without a hit")
+	check(ids(heal) == PackedStringArray(["spell.mend"]) and not heal[0].place.placed, "a heal on you stays centred")
 	spells.forget()
 	check(spells.murmurs.is_empty(), "leaving forgets the casts")
 	engine.queue_free()
@@ -123,19 +115,12 @@ func spell_feed_checks(mode: String, from: String, to: String) -> void:
 	var received: bool = to == "you"
 	var label: String = "%s to %s (%s)" % [from, to, mode]
 	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "hit", "actor": from, "target": to, "detail": "fireball"})
-	var flight: ShotVoices.Voice = voice_for(shots, "spell.fire")
-	check(flight != null and flight.shot.gain_db == (0.0 if own else -6.0), label + " flight uses caster gain")
-	if caster != null and not own:
-		check(at_figure(flight, caster), label + " flight starts at the caster")
-	else:
-		check(centred(flight), label + " own or unseen flight stays centred")
+	check(shots.sounding() == 0, label + " the flight is silent")
 	await impact(director)
-	var hit: ShotVoices.Voice = voice_for(shots, "spell.land.struck")
+	var hit: ShotVoices.Voice = voice_for(shots, "spell.fireball")
 	check(hit != null and hit.shot.gain_db == (0.0 if own or received else -6.0), label + " impact gain")
 	check(centred(hit) if received else at_figure(hit, target), label + " impact follows target")
-	var felt: ShotVoices.Voice = voice_for(shots, "spell.land.received")
-	check(centred(felt) if received and not own else felt == null, label + " thump only on incoming hits")
-	check(shots.sounding() == (3 if received and not own else 2), label + " one sound per layer")
+	check(shots.sounding() == 1, label + " one sound for the landing")
 	engine.queue_free()
 	await end_fight(room)
 

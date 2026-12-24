@@ -372,9 +372,8 @@ Each played cue is also a record (`FxCue`), drawn or not: `FxPlayer.sounded(cue,
 moments, gather, release, fizzle, backfire, carrier, impact, kill and ended, before the look-up, the Spell effects
 setting and the budget. The cue records `caster_is_player` and `target_is_player` independently where known.
 The cue's `carried` flag links its impact to its flight. Each moment's `positioned` says whether the relevant figure or an explicit point supplies a position.
-An unseen caster stays centred even when the target supplies fallback coordinates. An incoming carrier
-sounds at its visible caster and lands with a centred strike and thump. Self casts and beneficial affects
-have no incoming thump. Visual priority stays separate. Other facts include `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
+An unseen caster stays centred even when the target supplies fallback coordinates. A carrier is silent: a spell lands with one sound at its impact (centred when it lands on the player), or at
+its release when the release's `lands_here` fact is set (`CombatBlows.lands_at_release`: an instant spell that is neither a blow nor an affect). Visual priority stays separate. Other facts include `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
 `lands_at` and `serial` (gather and its ended share one, as do a carrier's moments; `to` at the carrier). A caster with no figure still sounds (`source` null,
 `at` the target, else the caster, else the listener); `CombatDirector.on_unseen_cast()` keeps such casts by name with
 the ring's timeout. Blows and the parry's sparks never sound through it: they are CombatBlows' own. The sound engine
@@ -421,10 +420,10 @@ impact for a hit or a dodge and at the clang for a parry; a miss has no contact.
 
 A spell's sounds hang off `FxPlayer.sounded` alone: only `SpellSounds` (`src/runtime/audio/spell_sounds.gd`, fact
 `sound.world_source`) listens. Its events, found by `SoundCatalogue.heard_on()`: `cast.gather.<voice>.<class>` (a
-murmur, ended at the cast's next moment), `cast.fizzle.<voice>`, `cast.backfire.<voice>`, `spell.group.<group>.<voice>`
-at the carrier (or at the impact of a spell with none), `spell.named.<spell>` first where a spell has its own row,
-`spell.land.<group>` at a carried spell's impact and `spell.received` for one that lands on the player. Files come from
-the `SPELLS` and `CASTS` tables of `tools/sound_loops.py`, none longer than 1.5 s.
+murmur, ended at the cast's next moment), `cast.fizzle.<voice>`, `cast.backfire.<voice>`, `spell.named.<spell>` first where a spell has its own row,
+else `spell.group.<group>.<voice>`, else `spell.land` (`spell.land.struck`), played once where the spell lands. A lost armour, shield or
+sanctuary rings through its `effect.spell.lost.*` reaction. Files come from `tools/sound_spells.py` (landings, none longer than 2.5 s) and the
+`CASTS` and older `SPELLS` tables of `tools/sound_loops.py` (casts, 1.5 s).
 
 The echo of the world sounds is `RoomAcoustics` (`src/runtime/audio/room_acoustics.gd`, fact `sound.acoustics`): the
 class of the listener's room picks a row of `data/audio/acoustics.json`, and one reverb on the World bus glides to it.

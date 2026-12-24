@@ -7,16 +7,10 @@ const BACKFIRE: String = "cast.backfire"
 const SPELL: String = "spell.group"
 const NAMED: String = "spell.named"
 const LAND: String = "spell.land"
-const RECEIVED: String = "spell.received"
-const EVENTS: Array[String] = [GATHER, FIZZLE, BACKFIRE, SPELL, NAMED, LAND, RECEIVED]
+const EVENTS: Array[String] = [GATHER, FIZZLE, BACKFIRE, SPELL, NAMED, LAND]
 const YOURS: int = 2
 const OTHERS: int = 0
 const OTHERS_DB: float = -6.0
-const SMALL_BELOW: int = 7
-const GREAT_FROM: int = 14
-const SMALL_DB: float = -4.0
-const SMALL_PITCH: float = 1.08
-const GREAT_PITCH: float = 0.9
 const STRAINED_PITCH: float = 0.9
 
 var shots: ShotVoices
@@ -53,13 +47,6 @@ static func cast_event(phase: String, facts: Dictionary) -> String:
 static func group_event(facts: Dictionary) -> String:
 	return SPELL + SoundCatalogue.PART + TypedRead.text(facts, "group") + SoundCatalogue.PART + TypedRead.text(facts, "voice")
 
-static func sized(shot: ShotVoices.Shot, level: int) -> void:
-	if level > 0 and level < SMALL_BELOW:
-		shot.gain_db += SMALL_DB
-		shot.pitch *= SMALL_PITCH
-	elif level >= GREAT_FROM:
-		shot.pitch *= GREAT_PITCH
-
 func spell_id(facts: Dictionary) -> String:
 	var named: String = NAMED + SoundCatalogue.PART + word(TypedRead.text(facts, "spell"))
 	return sounds.heard_on(named if sounds.reactions.names(named) else group_event(facts))
@@ -75,13 +62,18 @@ func shot_of(id: String, personal: bool, place: SoundPlace.Place) -> ShotVoices.
 	shot.gain_db = OTHERS_DB if involved == OTHERS else 0.0
 	return shot
 
+func landing_id(facts: Dictionary) -> String:
+	if TypedRead.text(facts, "spell").is_empty():
+		return ""
+	var own: String = spell_id(facts)
+	return own if not own.is_empty() else sounds.heard_on(LAND)
+
 func moment_shots(phase: String, at: Vector3, facts: Dictionary) -> Array[ShotVoices.Shot]:
 	var out: Array[ShotVoices.Shot] = []
 	var own: bool = TypedRead.flag(facts, "caster_is_player")
 	var on_you: bool = TypedRead.flag(facts, "target_is_player")
 	var local: bool = on_you if phase == "impact" and facts.has("target_is_player") else own
 	var place: SoundPlace.Place = SoundPlace.point(at) if not local and TypedRead.flag(facts, "positioned") else SoundPlace.none()
-	var level: int = int(TypedRead.num(facts, "level", 0.0))
 	match phase:
 		"gather", "fizzle", "backfire":
 			var cast: ShotVoices.Shot = shot_of(sounds.heard_on(cast_event(phase, facts)), own, place)
@@ -89,22 +81,11 @@ func moment_shots(phase: String, at: Vector3, facts: Dictionary) -> Array[ShotVo
 				if TypedRead.flag(facts, "strained"):
 					cast.pitch *= STRAINED_PITCH
 				out.append(cast)
-		"carrier":
-			var flight: ShotVoices.Shot = shot_of(spell_id(facts), own, place)
-			if flight != null:
-				sized(flight, level)
-				out.append(flight)
-		"impact":
-			var landed: bool = TypedRead.flag(facts, "carried")
-			var hit: ShotVoices.Shot = shot_of(sounds.heard_on(LAND + SoundCatalogue.PART + TypedRead.text(facts, "group"))
-				if landed else spell_id(facts), own or on_you, place)
-			if hit != null:
-				sized(hit, level)
-				out.append(hit)
-			if landed and on_you and not own:
-				var felt: ShotVoices.Shot = shot_of(sounds.heard_on(RECEIVED), true, SoundPlace.none())
-				if felt != null:
-					out.append(felt)
+		"release", "impact":
+			if phase == "impact" or TypedRead.flag(facts, "lands_here"):
+				var hit: ShotVoices.Shot = shot_of(landing_id(facts), own or on_you, place)
+				if hit != null:
+					out.append(hit)
 	return out
 
 func on_sounded(cue: StringName, phase: StringName, _source: Node3D, at: Vector3, facts: Dictionary) -> void:

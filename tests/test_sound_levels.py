@@ -7,7 +7,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from tools import sound_loops  # noqa: E402
+from tools import sound_loops, sound_spells  # noqa: E402
 
 
 @unittest.skipUnless(shutil.which('ffmpeg'), 'ffmpeg is not installed')
@@ -48,6 +48,24 @@ class SoundLevels(unittest.TestCase):
         if len(missing) == len(sound_loops.RECIPES):
             self.skipTest('the sounds pack is not pulled')
         self.assertEqual(missing, [], 'incomplete sounds pack')
+
+    def test_spell_landings_at_their_peak_and_length(self):
+        made = [name for name in sorted(sound_spells.files()) if os.path.isfile(os.path.join(ROOT, sound_loops.OUT, name))]
+        if not made:
+            self.skipTest('the spell landings are not in the sounds pack yet')
+        self.assertEqual(len(made), len(sound_spells.files()), 'incomplete spell landings')
+        for name in made:
+            path = os.path.join(ROOT, sound_loops.OUT, name)
+            with self.subTest(name=name):
+                self.assertLessEqual(sound_loops.length(path), sound_loops.SPELL_LAND_MOST + 0.05)
+                self.assertLessEqual(abs(sound_loops.loudness(path)[1] - sound_loops.PEAKS['spell']), 1.5)
+
+    def test_spell_recipes_name_every_file(self):
+        files = sound_spells.files()
+        self.assertEqual(len(files), len(set(files)))
+        for name in files.values():
+            with self.subTest(name=name):
+                self.assertIn(name, sound_spells.RECIPES)
 
 
 if __name__ == '__main__':

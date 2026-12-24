@@ -203,6 +203,7 @@ func play(cue: String, facts: Dictionary = {}) -> FxCue:
 	for role: String in ["caster_is_player", "target_is_player"]:
 		if facts.has(role):
 			record.facts[role] = TypedRead.flag(facts, role)
+	record.facts["lands_here"] = record.opening == &"release" and TypedRead.flag(facts, "lands_here")
 	record.facts.merge({"lands_at": record.lands_at, "serial": record.serial, "carried": record.opening == &"carrier",
 		"voice": TypedRead.text(facts, "voice", CasterVoice.PLAIN),
 		"strained": bool(facts.get("strained", false))})
