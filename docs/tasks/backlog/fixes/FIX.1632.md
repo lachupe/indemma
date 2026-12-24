@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "A textured stone wall stands at 11502, 11503 and 11576 where the smooth blocks were"}
+topic_plan: "self"
+fast_check: "test_side_stones"
+deep_check: "trial bake pictures of Tharbad and a field"
 ---
 
 # FIX.1632 — The code-made low wall of smooth round stones (drystone_wall) still stands, round Tharbad's houses and elsewhere: replace it everywhere with a modelled, textured wall
