@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 103155 (the-last-bridge-fortress) no blue strip shows along a wall foot and no blue wedge stands beside the room, from the overview camera.
+- Source of the finding: storage/orga-audit-1221/verify-reopened-1222.md (picture storage/ticket-shots/reopened-1222/fix1243-whole.png). The stepped hole there is FIX.1476, not this ticket.
 
 ## Validation
 
