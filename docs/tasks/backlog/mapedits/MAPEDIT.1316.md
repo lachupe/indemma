@@ -5,15 +5,15 @@ status: "open"
 priority: "P3"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "Mapedit workers session"
 request_id: "0f2b0c9024f1bdb4de68794ec61c77bd"
 requested_at: "2026-11-29T11:40:02Z"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "dca08138-426f-4641-b46f-a10c7f579837"]
-stage: "in-progress"
-branch: "fix/me-1316-unseen-bodies"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits", "dca08138-426f-4641-b46f-a10c7f579837"]
+stage: "handed-over"
+branch: "fix/me-1316-unseen-bodies@116d304ab00380bad930562407ab73c9bc65bd74"
 worktree: "mume3d-take-ticket"
-stage_note: "The lead session takes it for the hand-over; the figure session is finished"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "fix/me-1316-unseen-bodies", "started": "2026-12-24T13:42:14Z"}
+stage_note: "Gate PASSED 7 of 7 (rented, 12-24); the user: Yes, land both"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "fix/me-1316-unseen-bodies@116d304ab00380bad930562407ab73c9bc65bd74", "started": "2026-12-24T13:42:22Z"}
 ---
 
 # MAPEDIT.1316 — something, unseen mobs, need an extra model
