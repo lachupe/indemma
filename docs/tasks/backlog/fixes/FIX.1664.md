@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Each reading layer and data/door_reads.json equals its tool's output and each changed row fits the room words"}
+topic_plan: "self"
+fast_check: "a shipped-file-equals-tool-output test per layer"
+deep_check: "bake and look at changed water, mist, climbs, skies"
 ---
 
 # FIX.1664 — Five reading layers are older than the readings they are made from (materials, water, mist, climbs, skies)
