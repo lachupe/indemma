@@ -14734,6 +14734,56 @@
 			"kit": "bree-line-1223",
 			"item": 15,
 			"what": "the left leaf of Bree's west gate: oak boards, ledges and braces behind, three strap hinges, its hinge on its -X edge; the right leaf is this model mirrored"
+		},
+		"moria_broken_stair": {
+			"path": "res://assets/house_parts/dwarven/broken-stair-near.glb",
+			"lod": [
+				"res://assets/house_parts/dwarven/broken-stair-middle.glb",
+				"res://assets/house_parts/dwarven/broken-stair-far.glb"
+			],
+			"width": 12.99,
+			"depth": 11.96,
+			"height": 20.6,
+			"centre": false,
+			"kit": "dwarven-broken-stair-1224",
+			"item": 1,
+			"what": "the broken stretch of the great winding stair beside Mahal's Way in Durin's Chimney (37489): a flight of twenty treads on one tall wall, a landing 3.2 long, the torn end and the stump past the gap; the room's own floor, its origin the room's middle at the landing's height",
+			"floor": {
+				"line": [
+					[6.759, 4.6, -3.809],
+					[5.572, 4.37, -3.98],
+					[5.222, 4.14, -3.997],
+					[4.872, 3.91, -3.999],
+					[4.523, 3.68, -3.986],
+					[4.174, 3.45, -3.958],
+					[3.827, 3.22, -3.916],
+					[3.481, 2.99, -3.858],
+					[3.139, 2.76, -3.786],
+					[2.8, 2.53, -3.699],
+					[2.465, 2.3, -3.598],
+					[2.134, 2.07, -3.483],
+					[1.809, 1.84, -3.354],
+					[1.49, 1.61, -3.211],
+					[1.177, 1.38, -3.054],
+					[0.871, 1.15, -2.884],
+					[0.572, 0.92, -2.702],
+					[0.282, 0.69, -2.506],
+					[-0.0, 0.46, -2.299],
+					[-0.273, 0.23, -2.08],
+					[-0.536, 0.0, -1.849],
+					[-1.039, 0.0, -1.348],
+					[-1.496, 0.0, -0.805],
+					[-1.904, 0.0, -0.224],
+					[-2.261, 0.0, 0.389],
+					[-2.563, -0.23, 1.032],
+					[-2.691, -0.46, 1.357],
+					[-2.806, -0.46, 1.688]
+				],
+				"half": 1.0,
+				"stand": [4, 27],
+				"foot": 20,
+				"way": "up"
+			}
 		}
 	}
 }

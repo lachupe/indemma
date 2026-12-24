@@ -1,7 +1,9 @@
 import argparse
+import json
 import math
 import os
 import random
+import re
 import sys
 import tempfile
 
@@ -15,7 +17,10 @@ import dwarven_gates as G  # noqa: E402
 
 SIDE, FINE = 1024, 256.0
 RADIUS, MIDDLE, FIRST = 8.2, (5.0, 4.2), math.radians(-4.0)
-STOREY, STEPS, TREAD = 4.6, 20, 0.35
+GRID = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "shared", "core", "grid.gd")
+with open(GRID, encoding="utf-8") as handle:
+    STOREY = float(re.search(r"^const LEVEL_HEIGHT\b[^=]*=\s*([0-9.]+)", handle.read(), re.M)[1])
+STEPS, TREAD = 20, 0.35
 RISE = STOREY / STEPS
 FLIGHT = STEPS * TREAD
 LANDING = 3.2
@@ -673,6 +678,27 @@ def shown(out, names):
         view(name, out, *views[name])
 
 
+def placed(along, across):
+    turn = FIRST + along / RADIUS
+    return MIDDLE[0] - (RADIUS + across) * math.sin(turn), MIDDLE[1] - (RADIUS + across) * math.cos(turn)
+
+
+def floor_line():
+    treads = [((k - 1) * TREAD, STOREY - k * RISE) for k in range(1, STEPS)]
+    start, end = (STEPS - 1) * TREAD, FLIGHT + LANDING
+    flags = [(start + (end - start) * k / 5, 0.0) for k in range(5)]
+    lower = [(end, -RISE), (end + TREAD, -2 * RISE), (end + 2 * TREAD, -2 * RISE)]
+    rows = [(-1.2, STOREY)] + treads + flags + lower
+    line = [[round(placed(s, 0.0)[0], 3), round(y, 3), round(placed(s, 0.0)[1], 3)] for s, y in rows]
+    return {"line": line, "half": 1.0, "stand": [4, len(rows) - 1], "foot": STEPS, "way": "up"}
+
+
+def landing_zone():
+    start, end = (STEPS - 1) * TREAD + 0.1, FLIGHT + LANDING - 0.05
+    sides = [[(start + (end - start) * k / 5, across) for k in range(6)] for across in (0.97, -0.97)]
+    return {"zone": [[round(v, 3) for v in placed(*p)] for p in sides[0] + sides[1][::-1]], "stand": [round(v, 3) for v in placed(FLIGHT + 1.7, -0.25)]}
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description="Models a broken stretch of Moria's great winding stair in the stone of the dwarven kit")
@@ -682,12 +708,14 @@ def main():
     parser.add_argument("--views", default="play,bridge,landing-up,edge,side,break,back")
     args = parser.parse_args(argv)
     os.makedirs(args.out, exist_ok=True)
+    with open(os.path.join(args.out, "floor.json"), "w", encoding="utf-8") as handle:
+        json.dump({"floor": floor_line(), "landing": landing_zone()}, handle)
     for level in args.levels.split(","):
         with tempfile.TemporaryDirectory() as folder:
             material = dressed(folder)
             built(level).joined(material)
             bpy.ops.export_scene.gltf(filepath=os.path.join(args.out, "broken-stair-%s.glb" % level), export_format="GLB", export_apply=True, export_yup=True, use_selection=True,
-                                      export_image_format="JPEG", export_image_quality=88, export_animations=False, export_tangents=True, export_vertex_color="ACTIVE")
+                                      export_image_format="JPEG" if level == "near" else "NONE", export_image_quality=88, export_animations=False, export_tangents=True, export_vertex_color="ACTIVE")
             if args.pictures:
                 os.makedirs(os.path.join(args.pictures, level), exist_ok=True)
                 shown(os.path.join(args.pictures, level), args.views.split(","))
