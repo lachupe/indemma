@@ -11,7 +11,7 @@ func _initialize() -> void:
 func why(catalogue: MapCatalogue, id: String) -> String:
 	var layout: MapLayout = catalogue.layout
 	var ground: GroundHeight = layout.ground
-	if not catalogue.rooms.has(id):
+	if not catalogue.room_table.has(id):
 		return "no such room"
 	if ground == null or not ground.owns_any():
 		return "nothing owned"
@@ -50,7 +50,7 @@ func run() -> void:
 	dump = HeadlessWorld.argument("dump", dump)
 	var retired: Array = []
 	var reasons: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var cell: Vector3i = layout.cell_of(id)
 		if ground != null and ground.owns(Vector2i(cell.x, cell.y)) and ElevationRead.on_grid(layout, id):
 			var reason: String = why(catalogue, id)

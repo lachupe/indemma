@@ -89,7 +89,7 @@ static func bank_across(catalogue: MapCatalogue, id: String, side: int) -> Strin
 	var layout: MapLayout = catalogue.layout
 	for other: Variant in layout.beside(id, side):
 		var bank: String = str(other)
-		if bank == MapLayout.river_under(layout, id) or not ElevationRead.whole_cells(layout, bank) or layout.water(bank) \
+		if bank == MapLayout.river_under(layout, id) or not ElevationRead.whole_cells(layout, bank) or BakedRooms.water_terrain(catalogue, bank) in Vocab.terrain("water") \
 				or not ElevationRead.joined_across(catalogue, id, side, bank):
 			continue
 		if bank in layout.ground.abutting(id, side):

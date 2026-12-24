@@ -267,6 +267,14 @@ its building cluster and lid are dropped and its walls stay, as for a name that 
 *Held by* `tests/test_kit_house.py`, `tests/test_broken_roofs.py`.
 *From* FIX.1526, FEAT.633.
 
+**5.14 A place's own house kit is a row of data.** `places` in `data/props/wall_kits.json` names, for a space, the kit that stands in for a roofed people's kit there and in every space inside it. The nearest space with a row decides, and an empty row keeps
+the people's kit. It is applied last: a hand's kit, an open room, hewn rock, another people's kit and a room whose own words name another material stay as they are; a material that was only derived gives way, and wood in the room's own words is the
+lining of a kit with an inside partner. But a home (a room whose own terrain is INDOORS; the rooms of a larger building, terrain CITY, stay white) whose own words say that it or its walls are built of wood or of living branches stands in wood outside too: the room must name the material itself (stated or described, never derived) and its description must say it is built of it
+(`data/vocab/room_words.json` material_rule.BUILT_OF_WOOD); panels, a growth over the wall, a colour or furniture do not count. The house decides as one, by the building or space whose wear is voted (fact wall.wears): the vote must be wood and more than half of its rooms must say so, so one wooden room never turns a white house.
+The house of a legend's home seen from the street asks the same rules. No code names a place. What the people's kit decides by its name (ruins, gates, battlements) a place's kit takes from `wall_kits.people_kit()`.
+*Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`.
+*From* 0174, FEAT.407.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,
@@ -364,6 +372,7 @@ takes the whole map.
 | `8te` | writes the room tiles as one file | file |
 | `8c` | packs the side pieces that changed into tiles | tile |
 | `8ce` | writes the side tiles as one file | file |
+| `8m` | writes the rooms of the map as one table for the game | file |
 | `9` | lists every file with what it was made from | file |
 | `10` | judges the far view and the list of files, reads every earlier verdict back, and stops the bake on a fault | check |
 | `11` | puts the release into `data/world/` | file |
@@ -388,8 +397,9 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
 | 2.5 | `mountain_block` of `5` holds two clocks; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdict `layout_pieces` of `8y` holds the sum of the piece of `8x`, and every kept verdict holds full paths | FEAT.586 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
+| 2.5 | `map.var` of `8m` holds the hash of the map, by which the game knows whether the file is of the map it reads | BAKE.155 |
 | 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
-| 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g` and `8t` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
+| 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g`, `8t` and `8m` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
 | 3.3 | `world_edges`, `surface_doc`, `world_meta`, `surface_inputs` and the two of `heights_objects` are documents about the whole map, each in one piece | FEAT.586 |
 | 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | BAKE.164 |
 | 3.7 | `6e`, `6c`, `7p`, `7c`, `7s`, `8i`, `8tp` and `8c` have no test of their own, only the rehearsal bake, whose differences warn; `8t` has neither | FEAT.586 |

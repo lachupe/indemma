@@ -10,6 +10,7 @@ const MADE_LOOKS: Array[String] = ["growth", "rock", "ground", "fence", "log", "
 	OverlaySchema.DOOR_LOOK_ROCKDOOR]
 const HEAP_NAMES: String = "(rocks|boulders|rubble|rockslide|rockfall|debris|scree|stones|pebbles|piles?|garbage|bones|detritus|collapse)$|^(rubble|rockslide|rockfall|loose|crumbled)"
 const BANK_LEAVES: Array[String] = ["heap", "boulder"]
+const GATE_LEAVES: Array[String] = ["field_gate", "palisade_gate"]
 const LOG_LENGTH := Vector2(9.0, 11.5)
 const LOG_THICK := Vector2(1.0, 1.35)
 const IRON_KEY: String = "cave_mouth.IRON_WORDS"
@@ -154,10 +155,15 @@ static func leaf_of(facts: Dictionary, by: Dictionary) -> Dictionary:
 		return said
 	if walled:
 		return arch_leaf(facts, made, called, secret, by)
-	if made == "fence" and kind == "fence":
-		var gate_of: int = int(facts.get("palisade", 0))
-		by["leaf"] = "a door built in the country in a fence side%s" % (" (Settlements.palisade_gate() %d)" % gate_of if gate_of > 0 else "")
-		return {"leaf": "palisade_gate" if gate_of > 0 else "field_gate"}
+	var gate_of: int = int(facts.get("palisade", 0))
+	var inside: bool = bool(facts.get("inside_fence", false)) and made.is_empty()
+	if (made == "fence" or inside) and (kind == "fence" or gate_of > 0):
+		var gate_by: String = "the town's model stands on the other face: the gate of this face's own fence" if inside else "a door built in the country in a fence side"
+		by["leaf"] = "%s%s" % [gate_by, " (Settlements.palisade_gate() %d)" % gate_of if gate_of > 0 else ""]
+		var staked: bool = inside and bool(facts.get("gem_palisade", false))
+		if staked:
+			by["leaf"] = "%s, of the palisade this space's gem states" % by["leaf"]
+		return {"leaf": "palisade_gate" if gate_of > 0 or staked else "field_gate"}
 	if kind == "hedge" and bool(facts.get("hedge_gate", false)):
 		by["leaf"] = "a door the side's words call a gate in a hedge (MapPresentation.side_style() gate)"
 		return {"leaf": "field_gate"}
@@ -188,10 +194,10 @@ static func leaf_of(facts: Dictionary, by: Dictionary) -> Dictionary:
 const PICTURE_AREAS: Array[String] = ["moria"]
 
 static func pictured(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return false
 	var rooms: Array = [id]
-	rooms.append_array((catalogue.exits_of(id).get(direction, {}) as Dictionary).get("outgoing", []))
+	rooms.append_array(catalogue.known_outgoing(id, direction))
 	for room: Variant in rooms:
 		var area: String = str(catalogue.field(str(room), "area", "")).to_lower()
 		for named: String in PICTURE_AREAS:
@@ -266,6 +272,8 @@ static func seen_leaf(facts: Dictionary, kind: String, by: Dictionary) -> Dictio
 		"gate":
 			if kind in ["fence", "hedge"] or bool(facts.get("hedge_gate", false)):
 				leaf = "palisade_gate" if int(facts.get("palisade", 0)) > 0 else "field_gate"
+			elif int(facts.get("palisade", 0)) > 0 and not kit_walled(facts):
+				leaf = "palisade_gate"
 			elif kit_walled(facts) and bool(read.get("named", false)):
 				var door: Dictionary = facts.get("door", {})
 				var own: Dictionary = arch_leaf(facts, "", str(door.get("called", door.get("named", ""))), false, by)
@@ -499,23 +507,26 @@ static func found_of(facts: Dictionary, by: Dictionary, leaf: String = "") -> Di
 	if family == "rock" or cover == "rocks":
 		by["found_leaf"] = "D4: a boulder of the bank round it"
 		return {"leaf": "boulder", "material": "rock"}
+	if leaf in GATE_LEAVES:
+		by["found_leaf"] = "D4: a %s is a gate in its fence, no face of rock: found, it stays itself (GATE_LEAVES)" % leaf
+		return {}
 	by["found_leaf"] = "D4: the rock's own face"
 	return {"leaf": "rock", "material": "rock"}
 
 
-static func door_called(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, entry: Dictionary) -> String:
-	var stated: String = MapPresentation.stated_leaf(catalogue, overlay, id, side, entry)
+static func door_called(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, entry: Dictionary, leads: Array) -> String:
+	var stated: String = MapPresentation.stated_leaf(catalogue, overlay, id, side, leads)
 	if not stated.is_empty():
 		return stated
 	var own: String = str(entry.get("door_name", ""))
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return own
 	var direction: String = MapPresentation.SIDES[side]
 	var other: String = RoomWays.far_end(catalogue, id, direction)
 	if other.is_empty():
 		return own
 	var back: Dictionary = catalogue.exits_of(other).get(PathRules.OPPOSITE.get(direction, ""), {})
-	var theirs: String = str(back.get("door_name", "")) if id in back.get("outgoing", []) else ""
+	var theirs: String = str(back.get("door_name", "")) if id in catalogue.known_outgoing(other, PathRules.OPPOSITE.get(direction, "")) else ""
 	if own.is_empty() or theirs.is_empty():
 		return own + theirs
 	return own if id.naturalnocasecmp_to(other) < 0 else theirs
@@ -998,25 +1009,25 @@ static func mouth_of(facts: Dictionary) -> String:
 static func mouth_facts(catalogue: MapCatalogue, layout: MapLayout, record: Dictionary, room: String, direction: String, outside: String, inside: String,
 		closure: Callable) -> Dictionary:
 	var side: int = ["west", "north", "east", "south"].find(direction)
-	var terrain: String = str(catalogue.field(room, "terrain", "")) if catalogue.rooms.has(room) else ""
+	var terrain: String = str(catalogue.field(room, "terrain", "")) if catalogue.room_table.has(room) else ""
 	var names: PackedStringArray = []
 	for id: String in [room, inside]:
-		names.append(RoomWords.joined(catalogue, id) if catalogue.rooms.has(id) else "")
+		names.append(RoomWords.joined(catalogue, id) if catalogue.room_table.has(id) else "")
 	var beside: Array = []
 	var rock_side: bool = false
 	for around: int in 4:
-		for other: Variant in layout.beside(room, around) if layout.rooms.has(room) else []:
+		for other: Variant in layout.beside(room, around) if layout.room_table.has(room) else []:
 			beside.append(str(catalogue.field(str(other), "terrain", "")))
-		if around != side and layout.rooms.has(room) and not terrain in Vocab.terrain("rock_look") and not terrain in ["HILLS", "MOUNTAINS"] and str((closure.call(room, around) as Dictionary).get("kind", "")) in MOUTH_ROCK_SIDES:
+		if around != side and layout.room_table.has(room) and not terrain in Vocab.terrain("rock_look") and not terrain in ["HILLS", "MOUNTAINS"] and str((closure.call(room, around) as Dictionary).get("kind", "")) in MOUTH_ROCK_SIDES:
 			rock_side = true
 	return {"up_down": direction in ["up", "down"], "down": direction == "down", "outside_terrain": terrain,
-		"words_out": RoomWords.joined(catalogue, room) if catalogue.rooms.has(room) else "", "words": " . ".join(names),
+		"words_out": RoomWords.joined(catalogue, room) if catalogue.room_table.has(room) else "", "words": " . ".join(names),
 		"beside_terrains": beside, "rock_side": rock_side}
 
 static func mouth_words(catalogue: MapCatalogue, outside: String, inside: String) -> String:
 	var mouth: PackedStringArray = []
 	for named_room: String in [inside, outside]:
-		mouth.append(str((catalogue.rooms.get(named_room, {}) as Dictionary).get("name", "")))
+		mouth.append(catalogue.room_table.name_of(named_room))
 	for pair: Array in [[outside, inside], [inside, outside]]:
 		mouth.append(str(exit_between(catalogue, str(pair[0]), str(pair[1])).get("door_name", "")))
 	return " ".join(mouth)
@@ -1034,13 +1045,12 @@ static func cave_door(catalogue: MapCatalogue, record: Dictionary, outside: Stri
 	return false
 
 static func exit_between(catalogue: MapCatalogue, from: String, to: String) -> Dictionary:
-	if not catalogue.rooms.has(from):
+	if not catalogue.room_table.has(from):
 		return {}
 	var exits: Dictionary = catalogue.exits_of(from)
 	for side: Variant in exits:
-		var entry: Dictionary = exits[side]
-		if to in (entry.get("outgoing", []) as Array):
-			return entry
+		if to in catalogue.known_outgoing(from, str(side)):
+			return exits[side]
 	return {}
 
 static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:

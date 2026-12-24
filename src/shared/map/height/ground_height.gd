@@ -91,7 +91,7 @@ func land_room_ids() -> Dictionary:
 
 func land_under_lift(id: String) -> bool:
 	var map: MapLayout = layout()
-	if map == null or not owns_any() or not map.rooms.has(id) or map.frame_of(id) != MapLayout.WORLD or map.storey_of(id) != 0:
+	if map == null or not owns_any() or not map.room_table.has(id) or map.frame_of(id) != MapLayout.WORLD or map.storey_of(id) != 0:
 		return false
 	return surface_answer(map.version, "l" + id, func() -> bool:
 		var cell: Vector3i = map.cell_of(id)
@@ -99,7 +99,7 @@ func land_under_lift(id: String) -> bool:
 
 func land_under_deck(id: String) -> bool:
 	var map: MapLayout = layout()
-	if map == null or not owns_any() or not map.rooms.has(id) or map.frame_of(id) != MapLayout.WORLD or map.storey_of(id) != 0:
+	if map == null or not owns_any() or not map.room_table.has(id) or map.frame_of(id) != MapLayout.WORLD or map.storey_of(id) != 0:
 		return false
 	return surface_answer(map.version, "d" + id, func() -> bool:
 		var cell: Vector3i = map.cell_of(id)
@@ -110,7 +110,7 @@ func land_draws(id: String) -> bool:
 
 func plate_rect(id: String) -> Rect2:
 	var map: MapLayout = layout()
-	if map == null or not map.rooms.has(id):
+	if map == null or not map.room_table.has(id):
 		return Rect2()
 	if map.frame_of(id) == MapLayout.WORLD and (map.storey_of(id) != 0 or land_draws(id)):
 		return Rect2()
@@ -121,7 +121,7 @@ func plate_rects(frame: StringName = MapLayout.WORLD, storey: int = 0) -> Dictio
 	var map: MapLayout = layout()
 	if map == null:
 		return result
-	for key: Variant in map.rooms:
+	for key: Variant in map.room_table.ids():
 		var id: String = str(key)
 		if map.frame_of(id) != frame or map.storey_of(id) != storey:
 			continue
@@ -682,7 +682,7 @@ func stand_height(id: String) -> float:
 	return room_floor(id) + (map.storey_of(id) * Grid.LEVEL_HEIGHT if map != null else 0.0)
 
 func ground_under(id: String) -> float:
-	return float(_record(id).get("g", 0.0))
+	return float(_record(id).get("g", room_floor(id)))
 
 func room_floor(id: String) -> float:
 	return float(_record(id).get("f", 0.0))
@@ -823,6 +823,11 @@ func baked_relief(id: String) -> PackedFloat32Array:
 		return PackedFloat32Array()
 	return _floats(id, "rl")
 
+func found_relief(id: String) -> PackedFloat32Array:
+	if building_sockets.has(id):
+		return PackedFloat32Array()
+	return _floats(id, "hr")
+
 func edge(id: String) -> PackedFloat32Array:
 	if building_sockets.has(id):
 		return PackedFloat32Array()
@@ -959,13 +964,13 @@ func _record(id: String) -> Dictionary:
 	if map == null:
 		return {}
 	var record: Dictionary = map.ground_record(id)
-	if record.is_empty() and not _unbaked_told and not map.has_ground_records() and not map.rooms.is_empty():
+	if record.is_empty() and not _unbaked_told and not map.has_ground_records() and not map.room_table.is_empty():
 		_unbaked_told = true
 		push_error("GroundHeight: the baked layout holds no ground records (`grounds`): run the bake")
 	return record
 
 static func floor_ray(layout: MapLayout, active: StringName, start: Vector3, direction: Vector3, origin: Vector3i, room: String) -> Vector3:
-	if absf(direction.y) < 0.00001 or not layout.rooms.has(room):
+	if absf(direction.y) < 0.00001 or not layout.room_table.has(room):
 		return Vector3.INF
 	var on_land: bool = layout.has_land() and active == MapLayout.WORLD
 	var ground: String = room

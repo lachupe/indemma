@@ -24,7 +24,7 @@ func run() -> void:
 	var lids: int = 0
 	var low: int = 0
 	var floating: Array[String] = []
-	for id: String in laid.catalogue.rooms:
+	for id: String in laid.catalogue.room_table.ids():
 		var key: String = index.key_of(id)
 		if key.is_empty() or seen.has(key):
 			continue
@@ -47,7 +47,7 @@ func run() -> void:
 					low += 1
 				if gap > MapRoof.CLEARANCE + TOLERANCE:
 					floating.append("%s %s: room %s %s drawn at %.2f under a lid at %.2f, %.2f over its walls" % [key,
-						laid.catalogue.rooms[key].get("name", ""), room, laid.catalogue.rooms[str(room)].get("name", ""), own, lid_scale, gap])
+						laid.catalogue.room_table.name_of(key), room, laid.catalogue.room_table.name_of(str(room)), own, lid_scale, gap])
 					break
 	print("lids: %d; rooms drawn lower than full size under them: %d; floating over a room's walls: %d" % [lids, low, floating.size()])
 	for line: String in floating:

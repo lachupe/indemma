@@ -498,8 +498,7 @@ static func read_mood(name: String, description: String) -> String:
 static func room_mood(catalogue: MapCatalogue, room_id: String) -> String:
 	if not is_default_wood(trial_wood(room_id)):
 		return ""
-	var room: Dictionary = catalogue.rooms.get(room_id, {})
-	return read_mood(str(room.get("name", "")), MapCatalogue.first_field(room, "description"))
+	return read_mood(catalogue.room_table.name_of(room_id), catalogue.room_table.field(room_id, "description"))
 
 static func trial_leant(wood: Dictionary, room_id: String, base: Array, read: String = "", species: String = "") -> Array:
 	var leant: Array = trial_models(([species] if not species.is_empty() else []) + ((trial_value(wood, "moods", {}) as Dictionary).get(trial_mood(wood, room_id, read), []) as Array))

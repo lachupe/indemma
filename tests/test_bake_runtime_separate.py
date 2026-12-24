@@ -25,6 +25,7 @@ DRAWING_LEFT = {
 FACT_FORMATS = {
     "grid.numbers": "numbers: cell and level sizes",
     "room.key": "format: a room's stable key",
+    "map.room_table": "format: the packed room table (map.var) and its one reader",
     "exit.is_exit": "reader: MMapper's exit flags as the map file writes them",
     "exit.far": "reader: MMapper's exit targets as the map file writes them",
     "door.faces": "reader: MMapper's door flags of the two faces of a side as the map file writes them",

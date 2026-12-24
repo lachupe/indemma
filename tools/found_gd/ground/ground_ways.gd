@@ -17,7 +17,7 @@ const KIND_OF: Dictionary = {"path": "slope", "steps": "stairs", "ladder": "ladd
 	"model": "stairs", "ledge": "slope"}
 
 static func applies(layout: MapLayout, id: String, far: String, laid: bool = false) -> bool:
-	if layout == null or far.is_empty() or far == id or not layout.rooms.has(far) or not layout.rooms.has(id):
+	if layout == null or far.is_empty() or far == id or not layout.room_table.has(far) or not layout.room_table.has(id):
 		return false
 	if layout.frame_of(id) != layout.frame_of(far):
 		return false
@@ -117,6 +117,9 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 		if aside != Vector3.ZERO:
 			a = shifted_end(layout, lo, a, aside)
 			b = shifted_end(layout, hi, b, aside)
+		var spanned: Array[Vector3] = over_the_water(layout, lo, hi, a, b)
+		a = spanned[0]
+		b = spanned[1]
 	var pair: Array = [lo, hi]
 	pair.sort()
 	var result: Dictionary = between(layout, a, b, on_land(layout, lo, hi), hand, not ladder.is_empty() or
@@ -192,7 +195,7 @@ static func passage_open(layout: MapLayout, id: String, far: String, from: Vecto
 	var storey: int = layout.storey_of(id)
 	var frame: StringName = layout.frame_of(id)
 	var cells: Array[Rect2] = []
-	for other: Variant in layout.rooms:
+	for other: Variant in layout.room_table.ids():
 		var key: String = str(other)
 		if key == id or key == far or layout.storey_of(key) != storey or layout.frame_of(key) != frame:
 			continue
@@ -249,6 +252,53 @@ static func shifted_end(layout: MapLayout, id: String, end: Vector3, aside: Vect
 		moved = meet_floor(layout, id, moved)
 	return moved
 
+static func within(layout: MapLayout, rid: String, point: Vector3) -> bool:
+	var rect: Rect2 = layout.rect_of(rid)
+	return point.x >= rect.position.x * Grid.SIZE and point.x <= rect.end.x * Grid.SIZE and point.z >= -rect.end.y * Grid.SIZE and point.z <= -rect.position.y * Grid.SIZE
+
+static func over_the_water(layout: MapLayout, lo: String, hi: String, a: Vector3, b: Vector3) -> Array[Vector3]:
+	var ground: GroundHeight = layout.ground
+	var same: Array[Vector3] = [a, b]
+	if not (ground.reach_of(lo) > 0 and ground.reach_of(hi) > 0 and ground.reach_of(lo) != ground.reach_of(hi)):
+		return same
+	var lo_stand: float = ground.stand_height(lo)
+	var hi_stand: float = ground.stand_height(hi)
+	if absf(lo_stand - hi_stand) < FACE_LEAST:
+		return same
+	var rising: bool = lo_stand < hi_stand
+	var low: Vector3 = a if rising else b
+	var high: Vector3 = b if rising else a
+	var bottom: float = minf(lo_stand, hi_stand)
+	var top: float = maxf(lo_stand, hi_stand)
+	var run: float = Vector2(high.x - low.x, high.z - low.z).length()
+	var count: int = int(floorf(run / SAMPLE))
+	if count < 2:
+		return same
+	var points := PackedVector3Array()
+	var heights := PackedFloat32Array()
+	for i: int in range(count + 1):
+		var p: Vector3 = low.lerp(high, i * SAMPLE / run)
+		points.append(p)
+		heights.append(ground.at(p.x, p.z))
+	var first: int = 0
+	while first < count and heights[first + 1] <= bottom + FLAT:
+		first += 1
+	var last: int = count
+	while last > first + 1 and heights[last - 1] >= top - FLAT:
+		last -= 1
+	var below: String = lo if rising else hi
+	var above: String = hi if rising else lo
+	while first > 0 and not within(layout, below, points[first]):
+		first -= 1
+	while last < count and not within(layout, above, points[last]):
+		last += 1
+	var foot := Vector3(points[first].x, maxf(heights[first], bottom), points[first].z)
+	var head := Vector3(points[last].x, maxf(heights[last], top), points[last].z)
+	var spanned: Array[Vector3] = [foot, head]
+	if not rising:
+		spanned.reverse()
+	return spanned
+
 static func wide_enough(layout: MapLayout, lo: String, hi: String) -> bool:
 	var apart: Vector2 = layout.rect_of(hi).get_center() - layout.rect_of(lo).get_center()
 	var across := Vector2(absf(apart.y), absf(apart.x)).normalized() if apart.length() > 0.001 else Vector2(1.0, 0.0)
@@ -265,7 +315,7 @@ static func drawer(layout: MapLayout, low: String, high: String) -> String:
 
 static func leads(layout: MapLayout, from: String, to: String) -> bool:
 	for direction: String in MapLayout.VERTICAL:
-		if to in ExitRule.of_room(layout.rooms, from, direction):
+		if to in layout.room_table.leads(from, direction):
 			return true
 	return false
 
@@ -325,7 +375,7 @@ static func deck_ladder(layout: MapLayout, deck: String, under: String, side: in
 static func way_end(layout: MapLayout, id: String, far: String) -> Vector3:
 	var ground: GroundHeight = layout.ground
 	var side: int = side_toward(layout, id, far)
-	if not layout.rooms.has(far):
+	if not layout.room_table.has(far):
 		return ground.edge_point(id, side)
 	var rect: Rect2 = layout.rect_of(id)
 	var middle: Vector2 = rect.get_center()

@@ -44,14 +44,14 @@ func _initialize() -> void:
 	var overlay: MapOverlay = loaded["overlay"]
 	var layout: MapLayout = catalogue.layout
 	var lines: PackedStringArray = []
-	for id: Variant in catalogue.rooms:
+	for id: Variant in catalogue.room_table.ids():
 		var room: String = str(id)
 		var frame: StringName = layout.frame_of(room)
 		var space: StringName = layout.space_of(room)
 		var local: Vector3 = layout.local_position(room)
 		var world: Vector3 = RectIndex.frame_in(layout, frame, MapLayout.WORLD) * Vector3(local.x * Grid.SIZE, local.z * Grid.LEVEL_HEIGHT, -local.y * Grid.SIZE)
 		var rect: Rect2 = layout.rect_of(room)
-		lines.append("\t".join(PackedStringArray([OverlayKeys.stable_key(catalogue, room), str(catalogue.rooms[room].get("name", "")),
+		lines.append("\t".join(PackedStringArray([OverlayKeys.stable_key(catalogue, room), catalogue.room_table.name_of(room),
 			str(frame), str(space), str(layout.space(space).get("display", "")) if space != MapLayout.WORLD else "",
 			"%.3f,%.3f,%.3f" % [local.x, local.y, local.z], "%.2f,%.2f,%.2f" % [world.x, world.y, world.z],
 			"%.3f,%.3f,%.3f,%.3f" % [rect.position.x, rect.position.y, rect.size.x, rect.size.y],

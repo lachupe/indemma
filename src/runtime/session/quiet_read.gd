@@ -11,7 +11,7 @@ extends Node
 # docs/current/session-and-protocol.md, "Quiet reads", says when a waiting read goes and which refusals are tried again.
 #
 # FIX.714: a read the client asks for by itself (a `source`, not the player's own) also waits for the session's gate
-# (SessionGate.auto_wait(): no fight in the room, the character and the room known, quiet since the player's last
+# (SessionGate.read_wait(): no fight in the room, the character and the room known, quiet since the player's last
 # command), here and again when its turn comes. The reads owed once (HELD_SOURCES: the login's stat and prac, the
 # level check, the character sheet's info) wait in `held` until the gate opens; any other is dropped (Way.NONE).
 
@@ -141,9 +141,11 @@ func take_over(request: Dictionary) -> bool:
 					end_unsent(owed, "stopped", "asked by the player", false)
 	return taken
 
-## Whether an automatic read may go now (SessionGate.auto_wait()).
 func gate_open() -> bool:
-	return gate == null or gate.auto_wait().is_empty()
+	return gate == null or gate.read_wait().is_empty()
+
+func reading() -> bool:
+	return not out.is_empty()
 
 func allowed() -> bool:
 	return not may_send.is_valid() or bool(may_send.call())

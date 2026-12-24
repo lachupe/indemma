@@ -374,12 +374,65 @@ func check_clear(src: CoverPlan.Source) -> void:
 		var held: Array = CoverPlan.plan_grass_cell(src, c, CoverPlan.DETAIL["normal"], dial, [room])
 		var free: Array = CoverPlan.plan_grass_cell(src, c, CoverPlan.DETAIL["normal"], dial, [])
 		check(held == free, "an open room's area and ways leave the land's grass of cell %s as it grows (%d of %d)" % [c, held.size(), free.size()])
+	check_roofed(src, dial)
+	check_roofed_floor()
 	var doors: Array[Vector3] = [Vector3(8.0, 0.0, 0.0)]
 	var middle_w: Vector2 = CoverPlan.cell_middle(src, Vector2i(0, 0))
 	var walled: PiecePlacer.Clear = PiecePlacer.clear_of(ActiveArea.inside(Rect2(-8.0, -8.0, 16.0, 16.0), doors), middle_w)
 	for r: Array in CoverPlan.plan_grass_cell(src, Vector2i(0, 0), CoverPlan.DETAIL["normal"], dial, [walled]):
 		var local := Vector3((r[1] as Vector2).x - middle_w.x, 0.0, (r[1] as Vector2).y - middle_w.y)
 		check(not walled.area.at_door(local), "no grass at a walled room's door: %s at %s" % [r[0], r[1]])
+
+class RoofProbe extends CoverClutterScript:
+	var middle: Vector2 = Vector2.ZERO
+	var roof: Rect2 = Rect2()
+
+	func cell_open(_window: MapWindow, _cell: Vector2i) -> Array:
+		return [true, [["room", middle]]]
+
+	func roofed_floor(_catalogue: MapCatalogue, _id: String) -> Rect2:
+		return roof
+
+func check_roofed(src: CoverPlan.Source, dial: Dictionary) -> void:
+	var c := Vector2i(1, 1)
+	var probe := RoofProbe.new()
+	var room_middle: Vector2 = CoverPlan.cell_middle(src, c)
+	probe.middle = room_middle
+	var window := MapWindow.new()
+	var under: Callable = func(r: Array) -> bool: return Rect2(-3.0, -3.0, 6.0, 6.0).has_point((r[1] as Vector2) - room_middle)
+	var detail: Dictionary = CoverPlan.DETAIL["normal"]
+	var roofed: Dictionary = {}
+	var open: Dictionary = {}
+	for pair: Array in [[roofed, Rect2(-3.0, -3.0, 6.0, 6.0)], [open, Rect2()]]:
+		probe.roof = pair[1]
+		var clear: Array = probe.clear_of(window, Vector2i(0, 0), 1)
+		var held: Dictionary = pair[0]
+		held["clears"] = clear.size()
+		held["grass"] = CoverPlan.plan_grass_cell(src, c, detail, dial, clear)
+		held["plants"] = CoverPlan.plan_cell(src, c, detail, dial, clear)
+	check_eq(open["clears"], 1, "an open room's list holds its own clear only")
+	check_eq(roofed["clears"], 2, "a roofed room's list holds its own clear and its roof's")
+	check((open["grass"] as Array).filter(under).size() > 0, "grass stands in the square of an open room (%d)" % (open["grass"] as Array).filter(under).size())
+	check_eq((roofed["grass"] as Array).filter(under).size(), 0, "no grass stands under a roofed room's floor")
+	check_eq((roofed["plants"] as Array).filter(under).size(), 0, "no plant or stone stands under a roofed room's floor")
+	window.free()
+	probe.free()
+	var outside: Callable = func(r: Array) -> bool: return not under.call(r)
+	check((roofed["grass"] as Array).filter(outside) == (open["grass"] as Array).filter(outside), "the grass round the roofed floor is as it grew")
+	check((roofed["plants"] as Array).filter(outside) == (open["plants"] as Array).filter(outside), "the plants round the roofed floor stay")
+
+func check_roofed_floor() -> void:
+	var clutter: Node = CoverClutterScript.new()
+	var roofed_map: MapCatalogue = clutter_map("Roofed room")
+	BakedFixture.room_rows(roofed_map, {"1": {"sky": BakedRooms.ROOFED}})
+	var size: Vector2 = roofed_map.layout.dims_of("1") * Grid.SIZE
+	check(size.x > 0.0 and size.y > 0.0, "the roofed room is drawn over some floor (%s)" % [size])
+	check_eq(clutter.roofed_floor(roofed_map, "1"), Rect2(-size * 0.5, size), "a roofed room's floor is its size round its middle")
+	var open_map: MapCatalogue = clutter_map("Open room")
+	BakedFixture.room_rows(open_map, {"1": {"sky": BakedRooms.OPEN}})
+	check(not (clutter.roofed_floor(open_map, "1") as Rect2).has_area(), "an open room has no roofed floor")
+	check(not (clutter.roofed_floor(null, "1") as Rect2).has_area(), "no catalogue, no roofed floor")
+	clutter.free()
 
 func check_grass(noise: Image) -> void:
 	var dial: Dictionary = DistanceDial.numbers()

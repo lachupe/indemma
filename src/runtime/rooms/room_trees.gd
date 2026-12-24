@@ -11,6 +11,12 @@ static func build_deck(view: MapRoomView) -> void:
 	var hole := Rect2()
 	if "down" in view.vertical_exits:
 		hole = RoomExits.stair_hole(view)
+	var deck: MeshInstance3D = deck_node(hole, view.kit_tint, view.kit_saturation)
+	deck.set_meta("opaque_material", deck.material_override)
+	deck.set_meta("decorative", true)
+	view.add_child(deck)
+
+static func deck_node(hole: Rect2, tint: Color, saturation: float) -> MeshInstance3D:
 	var half: float = Grid.SIZE * 0.5 - 0.05
 	var floor_rect := Rect2(-half, -half, half * 2.0, half * 2.0)
 	var surface := SurfaceTool.new()
@@ -23,12 +29,12 @@ static func build_deck(view: MapRoomView) -> void:
 	deck.name = "Deck"
 	deck.mesh = GpuReadback.made(surface)
 	var source: StandardMaterial3D = planks_source()
-	var wood: ShaderMaterial = Palette.shade(source, view.kit_tint * (DECK_TINT if source != null else DECK_WOOD), view.kit_saturation, 0.0,
+	deck.material_override = Palette.shade(source, tint * (DECK_TINT if source != null else DECK_WOOD), saturation, 0.0,
 		Palette.DETAIL_NONE)
-	deck.material_override = wood
-	deck.set_meta("opaque_material", wood)
-	deck.set_meta("decorative", true)
-	view.add_child(deck)
+	return deck
+
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"piece": deck_node(Rect2(), Color.WHITE, Palette.SATURATION)}]
 
 static func deck_pieces(whole: Rect2, hole: Rect2) -> Array[Rect2]:
 	if not hole.has_area():

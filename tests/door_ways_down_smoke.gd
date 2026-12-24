@@ -163,7 +163,7 @@ func run() -> void:
 	DiscoveryPolicy.of(catalogue).visit("12926")
 	await go("12926")
 	var field: MapRoomView = app.window.views["12926"]
-	var darkness: Dictionary = TypedRead.dict(TypedRead.dict(catalogue.rooms["12926"], "exits"), "down")
+	var darkness: Dictionary = catalogue.room_table.exit_of("12926", "down")
 	var described: BakedEdges = BakedEdges.of(catalogue)
 	check_eq(DiscoveryPolicy.of(catalogue).way_unknown(catalogue, "12926", "down"), MapPresentation.secret_door(darkness),
 		"with discovery on, a secret way not found yet is unknown to the game")
@@ -211,14 +211,14 @@ func run() -> void:
 	var quiet: int = 0
 	var layout: MapLayout = catalogue.layout
 	var cache: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var room_exits: Dictionary = catalogue.exits_of(id)
 		for direction: String in ["up", "down"]:
 			var entry: Dictionary = room_exits.get(direction, {})
 			if not MapPresentation.visible_exit(entry):
 				continue
 			var far: String = RoomWays.far_end(catalogue, id, direction)
-			if far.is_empty() or not catalogue.rooms.has(far):
+			if far.is_empty() or not catalogue.room_table.has(far):
 				continue
 			exits += 1
 			var door: bool = "DOOR" in entry.get("flags", [])

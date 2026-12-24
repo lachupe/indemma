@@ -174,11 +174,11 @@ static func detached_link() -> OfflineLink:
 
 static func space_holding(layout: MapLayout, room: String) -> StringName:
 	var id: String = room
-	if not layout.rooms.has(id):
+	if not layout.room_table.has(id):
 		id = MapLayout.resolve_key(layout, room)
 		if id.is_empty() and layout._catalogue_ref != null and layout._catalogue_ref.get_ref() != null:
 			id = (layout._catalogue_ref.get_ref() as MapCatalogue).room_of_key(room)
-	return layout.space_of(id) if layout.rooms.has(id) else &""
+	return layout.space_of(id) if layout.room_table.has(id) else &""
 
 static func floor_mesh_of_view(view: MapRoomView, map: MapCatalogue, overlay: MapOverlay) -> ArrayMesh:
 	var surface := view.get_node_or_null("Ground/TerrainSurface") as MeshInstance3D
@@ -251,6 +251,10 @@ func _own_baked_map(map_path: String) -> BakedMapLoad.Loaded:
 		BakedMapLoad.commit(laid.overlay)
 	return laid
 
+static func room_record(id: String, given: Dictionary) -> Dictionary:
+	return given.merged({"room_id": id, "map_position_enu": [0, 0, 0]})
+
+
 func open_baked_parts(map_path: String) -> Dictionary:
 	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
 	return {"catalogue": laid.catalogue, "overlay": laid.overlay} if laid.error.is_empty() else {"error": laid.error}
@@ -265,14 +269,14 @@ func made_up_catalogue(rooms: Dictionary) -> MapCatalogue:
 	for id: String in rooms:
 		var exits: Dictionary = (rooms[id] as Dictionary).get("exits", {})
 		for direction: String in exits:
-			map.rooms[id]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [str(exits[direction])]}
+			map.room_table.set_exit(id, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [str(exits[direction])]})
 	return map
 
 static func position_at(map: MapCatalogue, id: String, name: String = "test") -> Dictionary:
-	var server: String = str(map.rooms[id].get("server_id", "")) if map != null and map.rooms.has(id) else ""
-	if server.is_empty() and map != null and map.rooms.has(id):
+	var server: String = map.room_table.server_of(id) if map != null and map.room_table.has(id) else ""
+	if server.is_empty() and map != null and map.room_table.has(id):
 		server = str(STAND_IN_SERVER_ID + int(id))
-		map.server_ids[server] = id
+		map.room_table.set_server(id, server)
 	return {"serverId": int(server), "name": name} if not server.is_empty() else {"name": name}
 
 const STAND_IN_SERVER_ID: int = 4200000000

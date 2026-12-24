@@ -15,6 +15,9 @@ const SAME_SUBJECT: String = PLACE_ALONE + "|^(?:and )?(?:\\w+ly )?(?:\\w+ing|" 
 const WHERE: String = "^(?:where|(?:in|on|at|around|along) which)\\b"
 const CLAUSE_EDGE: String = " ,;:!?()-"
 
+const WORD_EDGE: String = CLAUSE_EDGE + ".'\""
+const EACH_WORDS: Array[String] = ["each", "every"]
+
 static var _number_rx: Dictionary[String, RegEx] = _number_regexes()
 
 static func kind_rules() -> Array[RegEx]:
@@ -47,10 +50,20 @@ static func clauses(sentence: String, at: int) -> Array[String]:
 		last += 1
 	return [parts[own], ", ".join(parts.slice(first, last))]
 
-static func place_of(said: String) -> Dictionary:
+static func _names_walls(said: String) -> bool:
+	if WordLists.rx("prop_arrangement.SIDE_WORDS").search(said) != null:
+		return false
+	var words: PackedStringArray = said.to_lower().replace("-", " ").split(" ", false)
+	for index: int in range(words.size()):
+		var word: String = words[index].lstrip(WORD_EDGE).rstrip(WORD_EDGE)
+		if word == "walls" or (word == "wall" and index > 0 and words[index - 1].lstrip(WORD_EDGE).rstrip(WORD_EDGE) in EACH_WORDS):
+			return true
+	return false
+
+static func place_of(said: String, stored: bool = false) -> Dictionary:
 	var kinds: Array[RegEx] = kind_rules()
 	for index: int in range(kinds.size()):
-		if kinds[index].search(said) != null:
+		if kinds[index].search(said) != null or (stored and KINDS[index] == "walls" and _names_walls(said)):
 			var side: RegExMatch = WordLists.rx("prop_arrangement.SIDE_WORDS").search(said) if KINDS[index] == "flank" else null
 			return {"kind": KINDS[index], "toward": side.get_string(1) if side != null else ""}
 	return {"kind": "", "toward": ""}
@@ -151,6 +164,35 @@ static func along_side(each: int, open: bool, wide: bool) -> Array[float]:
 ## The most a room stands, whatever its words count.
 const MOST: int = 12
 
+const PIER_ASIDE: float = 3.2
+const PIER_SWING: float = 1.6
+const PIER_REACH: float = 6.5
+const PIER_LANE: float = 2.0
+
+static func pier_words(told: String, text: String) -> bool:
+	return WordLists.rx("prop_arrangement.PIER_IN_WATER").search(told) != null and WordLists.rx("prop_arrangement.PIER_PLACE").search(text) != null
+
+static func pier(count: int, open: Array[bool], text: String, stretch: Vector2 = Vector2.ONE) -> Array[Dictionary]:
+	var grow := Vector3(maxf(stretch.x, 1.0), 1.0, maxf(stretch.y, 1.0))
+	var along: Vector3 = axis(open)
+	var across := Vector3(along.z, 0.0, along.x)
+	var swing: float = PIER_SWING if WordLists.rx("prop_arrangement.PIER_S").search(text) != null else 0.0
+	var plus: bool = open[2] if along.z != 0.0 else open[3]
+	var minus: bool = open[0] if along.z != 0.0 else open[1]
+	var side: float = -1.0 if plus and not minus else 1.0
+	var found: Array[Dictionary] = []
+	for index: int in range(mini(count, MOST)):
+		var share: float = (index + 0.5) / float(mini(count, MOST))
+		var reach: float = lerpf(-PIER_REACH, PIER_REACH, share)
+		if plus and minus:
+			reach = lerpf(PIER_LANE, PIER_REACH, absf(2.0 * share - 1.0)) * (-1.0 if share < 0.5 else 1.0)
+		var point: Vector3 = along * reach * along.dot(grow) + across * side * (PIER_ASIDE + swing * sin(TAU * share)) * across.dot(grow)
+		found.append({"position": Vector3(point.x / grow.x, 0.0, point.z / grow.z), "yaw": 0.0, "side": -1})
+	return found
+
+static func axis(open: Array[bool]) -> Vector3:
+	return Vector3(0, 0, 1) if (open[1] or open[3]) and not (open[0] and open[2] and not (open[1] and open[3])) else Vector3(1, 0, 0)
+
 ## Where the things of `plan` (read()) stand on a room's floor, in its own frame: {"position", "yaw"} each. `walled`
 ## and `open` say of each side (west, north, east, south; `normals` their outward directions) whether a wall stands
 ## along it and whether a way leads through it; `wide` whether that way is a wide one. A doorway's width is left free
@@ -175,7 +217,7 @@ static func spots(plan: Dictionary, normals: Array[Vector3], walled: Array[bool]
 	if not plural and kind != "centre" and kind != "corners":
 		return []
 	# Along which axis the room runs: the one its ways lie on (north and south before east and west).
-	var along := Vector3(0, 0, 1) if (open[1] or open[3]) and not (open[0] and open[2] and not (open[1] and open[3])) else Vector3(1, 0, 0)
+	var along: Vector3 = axis(open)
 	var across := Vector3(along.z, 0.0, along.x)
 	var long: float = along.dot(grow)
 	var broad: float = across.dot(grow)

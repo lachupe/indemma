@@ -45,7 +45,7 @@ N, PAINT = numbers(DRAWER)
 EDGE, APRON, STEP, SWEEPS, EASE, STEEP, RISE = N["EDGE"], N["APRON"], N["STEP"], int(N["SWEEPS"]), N["EASE"], N["STEEP"], N["RISE"]
 FINEST, WIDEST, DOORSTEP, LIFT, SUNK = N["FINEST"], N["WIDEST"], N["DOORSTEP"], N["LIFT"], N["SUNK"]
 LIP, CREST, STREET = N["LIP"], N["CREST"], N["STREET"]
-HIGH_STREET, GATE_SHARE, ROAD_OUTSIDE = N["HIGH_STREET"], N["GATE_SHARE"], N["ROAD_OUTSIDE"]
+HIGH_STREET, GATE_SHARE = N["HIGH_STREET"], N["GATE_SHARE"]
 EYE, REST_PITCH, REST_AWAY, REST_FOV, SEEN = 1.55, 0.8, 20.0 / (2.0 * math.tan(math.radians(20.0))), 40.0, 0.2
 TURF, FLECK = PAINT["TURF"][0], PAINT["FLECK"][0]
 HILL_STONE, HILL_RIM, HILL_LIGHT, HILL_DOORS = PAINT["HOME_STONE"][0], PAINT["HOME_RIM"][0], PAINT["HOME_LIGHT"][0], PAINT["HOME_DOORS"]
@@ -144,10 +144,7 @@ class Town:
             self.road(turn, across, turn, ez, HIGH_STREET, True)
             self.road(turn, ez, ex, ez, HIGH_STREET, True)
             wide = row["enclosure"]["gate_width"] * GATE_SHARE / 2
-            self.mouths.append((sign, -gate["offset"], ring[side], abs(at - self.heart[0]) * self.k, wide, HIGH_STREET * self.k / 2, False))
-            gaps = [g for g in row["ditch"].get("gaps", ()) if g[0] == side and g[1] <= gate["offset"] <= g[2]]
-            if side not in row["ditch"]["side"] or gaps:
-                self.mouths.append((sign, -gate["offset"], row["half"][0], ring[side], ROAD_OUTSIDE / 2, wide, True))
+            self.mouths.append((sign, -gate["offset"], ring[side], abs(at - self.heart[0]) * self.k, wide, HIGH_STREET * self.k / 2))
 
     @staticmethod
     def middle(p):
@@ -273,9 +270,9 @@ class Town:
                     continue
                 paint = [street if any(r[4] for r in on) else path] * 4 if on else [self.turf(a, b) for a, b in ((xs[i], zs[j + 1]), (xs[i + 1], zs[j + 1]), (xs[i + 1], zs[j]), (xs[i], zs[j]))]
                 out.append((paint, corners))
-        for sign, z, far, near, wide, narrow, bare in self.mouths:
+        for sign, z, far, near, wide, narrow in self.mouths:
             corners = [(sign * far, LIFT, z + wide), (sign * far, LIFT, z - wide), (sign * near, LIFT, z - narrow), (sign * near, LIFT, z + narrow)]
-            out.append(([path if bare else street] * 2 + [street] * 2, corners if sign > 0 else corners[1::-1] + corners[:1:-1]))
+            out.append(([street] * 4, corners if sign > 0 else corners[1::-1] + corners[:1:-1]))
         return out
 
     def houses(self, doc):

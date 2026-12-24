@@ -286,7 +286,7 @@ static func wall_clearance(point: Vector3, normal: Vector3, spans: Array, radius
 
 static func room_faces(room: MapRoomView) -> Array[float]:
 	var catalogue: MapCatalogue = room.catalogue_of()
-	if catalogue == null or catalogue.layout == null or not catalogue.layout.rooms.has(room.id):
+	if catalogue == null or catalogue.layout == null or not catalogue.layout.room_table.has(room.id):
 		return UNIT_FACES
 	return wall_faces(catalogue.layout, room.id)
 
@@ -636,7 +636,7 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 	var radius: float = float(spec.get("footprint", 0.5))
 	var half: float = Grid.SIZE / 2
 	var kinds: Vector4 = BakedRooms.vector(catalogue, room.id, "water_kinds")
-	var terrain: String = catalogue.field(room.id, "terrain", "")
+	var terrain: String = BakedRooms.water_terrain(catalogue, room.id)
 	if terrain in AFLOAT_TERRAINS and room.deck_front.is_empty():
 		var level: float = water_of(layout, room.id) - layout.ground.room_floor(room.id)
 		var banked: bool = terrain != "SHALLOW"
@@ -758,7 +758,7 @@ static func moorings(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 		var across: String = ""
 		var rank: int = 2
 		for other: Variant in layout.beside(id, side):
-			var terrain: String = catalogue.field(str(other), "terrain", "")
+			var terrain: String = BakedRooms.water_terrain(catalogue, str(other))
 			if terrain in AFLOAT_TERRAINS and (across.is_empty() or terrain != "SHALLOW"):
 				across = str(other)
 				rank = 1 if terrain == "SHALLOW" else 0
