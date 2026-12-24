@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"measurement": "hand_receipts.json after the package bake holds one receipt for every line of the six look fields"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_look_receipts tests.test_way_receipts tests.test_hand_field_answers"
 deep_check: "tests/test_hand_receipts_baked.py after the package bake"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1296-look-receipts-1224"
+worktree: "mume3d-refix-h"
+stage_note: "code on branch, unrun: Arch closed for runs"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "fix/1296-look-receipts-1224", "started": "2026-12-24T18:11:08Z"}
 ---
 
 # FIX.1296 — Door and wall look fields answer in the receipt book: door_looks, door_sizes, door_leaves, one_sided_doors, masonry, materials (FIX.832 child 3)
