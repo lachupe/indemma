@@ -59,3 +59,7 @@ The user: "What about the cities miniatures outside? walls, buildings?" State re
 ## Note 2026-12-24
 
 Later, not in this branch: a house level of detail for the miniatures. The far step saves only 9 to 22 percent of triangles because houses are 80 to 90 percent of them. A far house form (walls and roof only, no timber, quoins or marks) past the draw reach is the next saving. Measure Bree and Fornost before and after.
+
+## Note 2026-12-24
+
+Fornost's small town does not land with the Bree branch (coordinator, from the pictures: the new front was a pale toy wall with posts, worse than today's gatehouse at 3373; the user ordered Fornost's exterior at 3373 preserved). The work is kept on feat/fornost-miniature-1224. A second try needs: (1) the old gatehouse as the town's front at today's size, i.e. gem.fornost-town's curtain gate p1_gate_arch (7.38 by 6.5 native, wall height 4.5 m) and both round towers p1_tower_intact at tower_height 6.5 m on the cell's south side, joined to the small wall with no gap, slit or double wall; (2) stone and roofs in the kit's real materials (numenorean-ashlar), not the flat pale grey of the small wall; (3) the Old Castle row gem.fornost-old-castle untouched; (4) the covered-face question at 3373 north falls away: ADR 0504's described-openly function answers no there because the word 'archway' is in neither OPEN_KINDS nor NAMED_OPENINGS, and nothing is changed; (5) a made-up row stood through GemStand for pictures, since the baked world has no settlement row for Fornost until a bake.
