@@ -11048,13 +11048,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/Ladybird_Tripo.glb",
-					"bytes": 209092,
-					"sha256": "ab36ed9bc911fb4ab02dd95c8d989d21ee65d32457050c805c1c271cb345f037"
+					"bytes": 470112,
+					"sha256": "a30956aa38ac5d626daecba52a3e00d0f6245990374c87001a1ab7a34695b237"
 				},
 				{
 					"path": "assets/creatures/tripo/Ladybird_Tripo_Color_ladybird.jpg",
-					"bytes": 48492,
-					"sha256": "2eb8486c9288421b0621bc7cf60436f91599e21df10b3e41600ff57085fa8954"
+					"bytes": 133972,
+					"sha256": "01ee83e45d89b765b08996a1ae13980a663e7075e830840205dcd2dd1309226b"
 				},
 				{
 					"path": "assets/creatures/tripo/Leopard_Tripo.glb",
