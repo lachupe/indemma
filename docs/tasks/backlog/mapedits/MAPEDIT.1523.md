@@ -10,11 +10,12 @@ verification: {"visual": "After the bake 120219 shows the new round tower and lo
 topic_plan: "self"
 fast_check: "tests/test_gate_tower.py"
 deep_check: "tests/space_shell_smoke.gd"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit", "Mapedit workers session"]
 landed: "dcacea7d345f 2026-12-24"
 landed_work: "dcacea7d345f"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit", "Mapedit workers session"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_gate_tower.py", "space_shell_smoke"], "remaining": "height in the game", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "dcacea7d345f 2026-12-24", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: the rest of the work: height in the game"
 ---
 
 # MAPEDIT.1523 — Bree's east gate: the old tower model goes, a tower that fits the kit stands there
@@ -75,3 +76,15 @@ The user, 2026-12-23, on the rendered picture bree-east-tower.png: "1 looks good
 Request (the user, 2026-12-23): "this tower at the east gate, it has to go. I mean the old model we are using does not fit the city anymore. Can you check and replace it?" Rooms 117641 to 117647 (space:guard-tower), seen from the East Gate 120219. Acceptance: the old model Bree_East_Gate_Tower.glb is drawn nowhere; a round stone tower with an open railed top stands over 117644 to 117647 and one low kit guardhouse over 117641 to 117643, its door at 120219 north; the inside of the seven rooms and their ways are unchanged; the tower leaves the gate room free below the eaves. Named check: tests/space_shell_smoke.gd tower_checks() after the bake, with tests/test_gate_tower.py. Review 2026-12-23: land with fixes, all cured on the branch.
 
 Capture rooms: 120219
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: test_gate_tower.py, space_shell_smoke
+- remaining: height in the game
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
