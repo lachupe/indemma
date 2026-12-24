@@ -8,6 +8,7 @@ const RIVER: String = "5375"
 const BRIDGE: String = "5012"
 const WEST: String = "4995"
 const EAST: String = "5024"
+const FISSURE: String = "5110"
 
 var failed: bool = false
 var app: Node3D
@@ -230,6 +231,45 @@ func made_up_under() -> void:
 	check(grounds.size() == 9 and int(grounds[4].a + 0.5) - 1 in GroundKinds.WATER_TYPES, "On, its own ground is the river's: %s" % [grounds])
 	print("under_bridge: made-up A-bridge-B: off sheet %.2f, on sheet %.2f course %s" % [float(off[0]), float(on[0]), on[1]])
 
+func put_meta(source: Mesh, name: StringName, value: Variant) -> void:
+	if value != null:
+		source.set_meta(name, value)
+	elif source.has_meta(name):
+		source.remove_meta(name)
+
+func planned_deck(id: String) -> void:
+	var plans: RoomPlans = app.window.plans
+	var source: Mesh = NatureMeshes.mesh(PropLooks.bridge_model(OverlayKeys.stable_key(app.catalogue, id)))
+	check(source != null, "%s: its bridge has a model" % id)
+	if source == null:
+		return
+	plans.finish_all()
+	var decks: Variant = source.get_meta(DeckJob.KEPT, null)
+	var arrays: Variant = source.get_meta(GpuReadback.KEPT, null)
+	put_meta(source, DeckJob.KEPT, null)
+	var at_once: int = plans.finished_at_once
+	var view: MapRoomView = app.window.ladder.build_planned(id, app.layout.frame_of(id))
+	check(plans.waits(view) and not source.has_meta(DeckJob.KEPT), "%s: the room's shell leaves its deck to the plans' worker" % id)
+	plans.finish_all()
+	var made: Dictionary = source.get_meta(DeckJob.KEPT, {})
+	var carved: int = made.size()
+	check(carved == 1, "%s: the worker carved its deck before the props: %d decks kept" % [id, carved])
+	check(plans.finished_at_once == at_once, "%s: and no room was finished at once on the main thread" % id)
+	put_meta(source, GpuReadback.KEPT, null)
+	app.window.props_piece(view, &"room.props")
+	var read: Array = source.get_meta(GpuReadback.KEPT, [])
+	var reads: int = read.filter(func(surface: Variant) -> bool: return surface is Array).size()
+	check(reads == 0, "%s: the props stage does not read the model to carve it: %d surfaces read" % [id, reads])
+	made = source.get_meta(DeckJob.KEPT, {})
+	check(made.size() == carved, "%s: nor carves a deck of its own: %d kept, %d before" % [id, made.size(), carved])
+	var span := view.find_child("BridgeModel", true, false) as MeshInstance3D
+	check(span != null and made.values().any(func(shapes: Array[Mesh]) -> bool: return span.mesh == shapes[0] and span.mesh != source),
+		"%s: the deck put up is the kept one" % id)
+	print("under_bridge: %s built through the plans: %d deck carved by the worker, %d surfaces read by the props" % [id, carved, reads])
+	put_meta(source, GpuReadback.KEPT, arrays)
+	put_meta(source, DeckJob.KEPT, decks)
+	app.window.retire(view)
+
 func run() -> void:
 	made_up_under()
 	app = load("res://scenes/world.tscn").instantiate()
@@ -411,5 +451,7 @@ func run() -> void:
 	print("under_bridge: down again the actor is '%s'" % app.actor.water)
 	check(view != null and is_instance_valid(view) and bool(view.get_meta("deck_faded", false)), "and the deck is seen through again")
 	await covered_checks()
+	for id: String in [FISSURE, BRIDGE]:
+		planned_deck(id)
 	print("PASS: under the Nen-i-Sul bridge: the deck seen through without shadows, the swimmer floating, the way up onto the deck and the road across it" if not failed else "FAIL: under the bridge")
 	end_test(1 if failed else 0)
