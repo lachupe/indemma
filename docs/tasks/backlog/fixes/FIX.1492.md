@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "mume-9f"
 verification: {"scenario": "On Mobile a figure at a door passes through steps of opacity"}
 topic_plan: "self"
 fast_check: "a smoke of BodyFade's steps"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "in-progress"
-branch: "fix/1492-door-fade-1223"
-worktree: "mume3d-bf-client"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-client", "branch": "fix/1492-door-fade-1223", "started": "2026-12-23T19:54:15Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "81f6d9d9827b", "verdict": "land", "check": ["body_fade_steps_smoke"], "source": "<storage>/topics/bugfixing-1223/review-client.md; the user accepted the Mobile picture 2026-12-24", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
+stage: "handed-over"
+branch: "fix/1492-door-fade-b-1224@81f6d9d9827bfa0f32715a251c73c436f206ac38"
+worktree: "mume3d-bf-client"
+stage_note: "gate PASSED 733 s, figure_states and warm_kinds green, review LAND, the user's yes 2026-12-24; no bake"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-client", "branch": "fix/1492-door-fade-b-1224@81f6d9d9827bfa0f32715a251c73c436f206ac38", "started": "2026-12-24T01:09:18Z"}
 ---
 
 # FIX.1492 — On Mobile and Compatibility, figures do not fade in and out at doors: only Forward+ draws a mesh's transparency
