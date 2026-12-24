@@ -1,19 +1,14 @@
 ---
 id: "MAPEDIT.517"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "a8a369b9d13306dd5f6171553a1b8e3d"
 requested_at: "2026-11-07T17:49:03Z"
 implementers: ["0485f98e-01e9-45dc-905a-9079b73e8a96", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-517"]
-stage: "in-progress"
-branch: "mapedit/me1223-c-sessions"
-worktree: "mume3d-me1223-c"
-stage_note: "fixed for the next map-edit package; in review"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-c", "branch": "mapedit/me1223-c-sessions", "started": "2026-12-23T20:10:35Z"}
 ---
 
 # MAPEDIT.517 — waterfall is missing!
@@ -101,3 +96,7 @@ The cause is not a placement on the map. FEAT.206 covers it; this place is in it
 ## Session 2026-12-23
 
 Cause: nothing draws it. A waterfall was only drawn between two rooms with a ground drop, and 17396's only exit is east; the FEAT.206 'on main' stage note is wrong (commit 4fd965d679 only wrote the ticket). Change: new waterfall partner 'wall' (a fall down a side with no exit, rock face behind, spray and pool) and one hand line for 17396, on its WEST side (the words end the cave opposite its east exit and the stream leaves south through rocks; the one-way stream passage from 95233 comes out there). FEAT.206 said south. Branch claude/mapedit-517-b22053 @ ecb5e45ddc. Not run in Godot: tests waterfalls_smoke, waterfall_addons_smoke; views m517:17396:side:west, m517e:17396:eyes:270.
+
+## Outcome 2026-12-24: met
+
+On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit cb0234abcf, a small waterfall down the closed wall. Waits for a picture.
