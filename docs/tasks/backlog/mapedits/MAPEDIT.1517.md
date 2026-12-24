@@ -13,8 +13,9 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Inspect both baked faces and compare timber fence with the yard words"
 deep_check: "Return from the reverse approach and compare with the supplied camera"
 landed: "cc159cf77cc9 2026-12-22"
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["structure_dial_smoke"], "remaining": "no new picture of the fence", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1517 --session=ID"
+stage_note: "Missing to close: the rest of the work: no new picture of the fence; the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1517 --session=NAME); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1517 — this wall in bree looks a bit strange. which kit is it?
@@ -150,3 +151,15 @@ Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and b
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the wall: 117091-player stands in an open field far outside Bree and shows only the town's skyline, and 117091-overview is a high top-down view of the roofs. The request was taken at eye height in the street facing the stone wall.
 Missing view: room 117091 at eye height in the street facing east toward 117661, the wall/fence the user photographed, and the same wall from 117661 facing west
 Capture plan: 40026049fad43853e14ddd1ce5828c916cca3db938beaac8799be883114044aa
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: structure_dial_smoke
+- remaining: no new picture of the fence
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
