@@ -91,3 +91,7 @@ Review 2026-12-24 at 547ed00c8e: hold. Rework running: 11275 would stand above 1
 - check: test_water_held_updown.py
 - source: <storage>/topics/bugfixing-1223/review-379.md, three rounds
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+Ready for the bake after 2026-12-24's: fix/379-dam-water-step-b-1224 @ 22cdb4efee38d63727692a60dfc939c02f960706, review LAND. Meadow 11409 raised by hand to 0.9 (HS.1087), decided by the Bugfixing session from the user's "This room and western are on one height". The older named check "no water reason in unmet" is replaced by the acceptance of today. Merge: keep both sides in data/overlays/heights_hand.json. What the bake must show and the pictures to take: end of storage/topics/bugfixing-1223/review-379.md. The user has not seen it yet.
