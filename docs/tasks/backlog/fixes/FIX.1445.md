@@ -49,3 +49,7 @@ Implemented: none
 Validation: none
 Next action: one worker after PERF.192 and FIX.1436 land.
 Blockers / unverified: none
+
+## Note 2026-12-24
+
+Parked by the Bugfixing session, 2026-12-24, on the review's advice (close without code). The order is undefined by the GLSL standard, but there is no picture or measurement of harm, and about eleven other shaders have the same order. The tried fix (fix/1445-shell-derivatives-1224 @ 02ed540bdd, not landed) changes the look accepted with FIX.1436 and needs a bake. If harm is ever seen: collect the discard conditions in a bool and discard at the end of fragment() in cave_shell_top.gdshader alone, keep the rock_world gradients, let the test start at the first discard and follow helpers, and measure the cost on a weak chip. Review: storage topics/bugfixing-1223/review-1445.md.
