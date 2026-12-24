@@ -68,8 +68,10 @@ def seats(free: list[tuple[Fraction, Fraction]], length: Fraction) -> list[Fract
     return out
 
 
-def openings(design: kit_house.Design, kind: dict, rooms: dict) -> tuple[Opening, ...]:
-    door, window = door_word(kind), P.FAMILY_PARTS[P.COUNTRY_FAMILY]["window_country"]
+def openings(design: kit_house.Design, kind: dict, rooms: dict, aperture: P.Opening | None = None) -> tuple[Opening, ...]:
+    door = door_word(kind) if aperture is None else P.FAMILY_PARTS[P.COUNTRY_FAMILY]["gate_country"]
+    window = P.FAMILY_PARTS[P.COUNTRY_FAMILY]["window_country"]
+    span = door.length
     corner = P.COUNTRY_HOUSE.corner
     out = []
     for cell, held in rooms.items():
@@ -81,8 +83,8 @@ def openings(design: kit_house.Design, kind: dict, rooms: dict) -> tuple[Opening
             free = [(lo + corner, hi - corner)]
             if face in design.cells[cell]:
                 at = snapped((lo + hi) / 2)
-                out.append(Opening(held.key, side, at, "door", door.length, f"way:{face}:{cell[0]}{cell[1]}"))
-                free = [(lo + corner, at - door.length / 2), (at + door.length / 2, hi - corner)]
+                out.append(Opening(held.key, side, at, "door", span, f"way:{face}:{cell[0]}{cell[1]}", opening=aperture))
+                free = [(lo + corner, at - span / 2), (at + span / 2, hi - corner)]
             if kind["windows"] == 0 or (kind["windows"] == 1 and face == "back" and face not in design.cells[cell]):
                 continue
             out += [Opening(held.key, side, at, "window", window.length, f"win:{face}:{cell[0]}{cell[1]}:{i}") for i, at in enumerate(seats(free, window.length))]
@@ -95,21 +97,22 @@ def lookouts(upper: tuple) -> tuple[Opening, ...]:
                  for r in upper for side in OUTWARD)
 
 
-def fixture_of(design: kit_house.Design) -> plan.Fixture:
+def fixture_of(design: kit_house.Design, held_body: tuple[Fraction, Fraction] | None = None, aperture: P.Opening | None = None,
+               held_ridge: str = "") -> plan.Fixture:
     kind, dress = kit_house.kinds()["types"][design.kind], kit_house.kinds()["walls"][design.wall]
     wide, deep = design.spread()
-    body = tuple(q(str(v)) for v in (sorted(kind["body"], reverse=wide > deep) if wide != deep else kind["body"]))
+    body = held_body or tuple(q(str(v)) for v in (sorted(kind["body"], reverse=wide > deep) if wide != deep else kind["body"]))
     rooms = body_rooms(design, body)
     upper = tuple(replace(r, key=r.key + "u", storey=1) for r in rooms.values() if kind.get("storeys", 1) > 1)
     size = (max(r.x1 for r in rooms.values()), max(r.z1 for r in rooms.values()))
     shared = tuple(Shared(rooms[cell].key, rooms[other].key, "open", source="one house")
                    for cell in rooms for other in ((cell[0] + 1, cell[1]), (cell[0], cell[1] + 1)) if other in rooms)
-    ridge = {"across": "x", "deep": "z"}[kind["ridge"]] if wide == deep else ("x" if wide > deep else "z")
+    ridge = held_ridge or ({"across": "x", "deep": "z"}[kind["ridge"]] if wide == deep else ("x" if wide > deep else "z"))
     covering, pitch, ends = kind["roof"] or ("shingle", 46.0, "gable")
     along = size[0] if ridge == "x" else size[1]
     chimney = (along - q("2.2"), size[1 if ridge == "x" else 0] / 2 - q("1.6"))
     return plan.Fixture(
-        design.name, f"plain {design.kind}", (), (*rooms.values(), *upper), shared, (*openings(design, kind, rooms), *lookouts(upper)), size, ridge,
+        design.name, f"plain {design.kind}", (), (*rooms.values(), *upper), shared, (*openings(design, kind, rooms, aperture), *lookouts(upper)), size, ridge,
         chimney=(chimney if ridge == "x" else chimney[::-1]) if kind["chimney"] else None,
         family=P.COUNTRY_FAMILY, roof_ends=ends, look=Look(pitch=pitch, covering=covering),
         face=Face(pattern="" if dress["infill"] == "stone" else kind["pattern"], infill=dress["infill"], paint=dress["paint"],
@@ -224,8 +227,12 @@ def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, midd
 
 def built(name: str) -> dict:
     design = kit_house.Design.read(name)
+    return built_of(design, fixture_of(design))
+
+
+def built_of(design: kit_house.Design, fixture: plan.Fixture) -> dict:
+    name = design.name
     kind = kit_house.kinds()["types"][design.kind]
-    fixture = fixture_of(design)
     middle = tuple(float(v) / 2 for v in fixture.size)
     doc = plan.build(fixture, 0)
     if doc["diagnostics"]:

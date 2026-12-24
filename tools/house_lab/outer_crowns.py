@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sys
+from fractions import Fraction
 from dataclasses import replace
 from pathlib import Path
 
@@ -9,14 +10,16 @@ ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
+from bake.room_rules.side_records import kit_house
 from bake.ways import way_records
 
 from tools.house_lab import parts as P
-from tools.house_lab import plan
+from tools.house_lab import plain_houses, plan
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
 OUT_PATH = ROOT / "data" / "house_kit" / "outer_crowns.json"
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
+HOUSE_TYPES = json.loads((ROOT / "data" / "house_kit" / "house_types.json").read_text(encoding="utf-8"))
 
 CROWN_PARTS = frozenset((
     "chimney", "chimney_cap", "chimney_pot", "gable_beam", "gable_post",
@@ -25,6 +28,8 @@ CROWN_PARTS = frozenset((
 EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway", "anchor"))
 PLINTH_TOP = 0.25
 PLINTH_DEPTH = 5.60
+PLAIN_SPACES = ("space:house-11404", "space:inside-the-hut", "space:house-1152")
+FACE_OF = {side: face for face, side in plain_houses.WALL_OF.items()}
 
 q = P.q
 
@@ -164,16 +169,12 @@ def _extract_outer(fixture: plan.Fixture, member_rooms: list[str]) -> dict:
     }
 
 
-def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dict) -> dict:
+def _entry_of(space: str, members: list[str], rows: dict) -> tuple[str, dict, dict, list[float]]:
     entries = [(key, face) for key, row in rows.items() if row.get("drawer") == "model:" + space
                for face in row["faces"].values() if face["room"] in members and face.get("exit")]
-    sockets = [o for o in fixture.openings if o.kind == "door"]
-    if len(entries) != 1 or len(sockets) != 1:
-        raise ValueError(f"{space}: expected one exterior way and one door socket")
+    if len(entries) != 1:
+        raise ValueError(f"{space}: expected one exterior way")
     key, face = entries[0]
-    socket = sockets[0]
-    if face["room"] != members[[room.key for room in fixture.rooms].index(socket.room)] or face["dir"] != socket.side:
-        raise ValueError(f"{space}: {key} misses the entrance wall")
     window = face["window"]
     row = rows[key]
     size = [window["width"], window["height"]]
@@ -182,6 +183,18 @@ def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dic
     for end in row["faces"].values():
         if [end["window"]["width"], end["window"]["height"]] != size:
             raise ValueError(f"{space}: {key} has incompatible door openings")
+    return key, face, row, size
+
+
+def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dict) -> dict:
+    key, face, row, size = _entry_of(space, members, rows)
+    sockets = [o for o in fixture.openings if o.kind == "door"]
+    if len(sockets) != 1:
+        raise ValueError(f"{space}: expected one door socket")
+    socket = sockets[0]
+    if face["room"] != members[[room.key for room in fixture.rooms].index(socket.room)] or face["dir"] != socket.side:
+        raise ValueError(f"{space}: {key} misses the entrance wall")
+    window = face["window"]
     host = next(room for room in fixture.rooms if room.key == socket.room)
     x, y = map(q, window["at"])
     along = (host.x0 + host.x1) / 2 + x if socket.side in ("north", "south") else (host.z0 + host.z1) / 2 - y
@@ -195,11 +208,81 @@ def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dic
     return doc
 
 
+def plain_kind(kind: str, area: float, names: list[str]) -> str:
+    table = kit_house.kinds()["outer"]
+    for word, built in table["named"].items():
+        if any(kit_house.says(name.lower(), HOUSE_TYPES["types"][word]) for name in names):
+            return built
+    larger = table["larger"].get(kind)
+    return larger["kind"] if larger and area >= larger["from"] else table["kinds"][kind]
+
+
+def plain_portal_plan(kind: str, wall: str, state: str, footprint: tuple[float, float], space: str, members: list[str], rows: dict) -> dict:
+    key, face, row, size = _entry_of(space, members, rows)
+    side = face["dir"]
+    across, deep = footprint
+    plan_size = (across, deep) if side in ("north", "south") else (deep, across)
+    body = tuple(plain_houses.snapped(Fraction(min(v, float(P.CELL))).limit_denominator(100)) for v in plan_size)
+    cells = {(0, 0): (FACE_OF[side],)}
+    design = kit_house.Design(kind, wall, state, cells, frozenset(), frozenset())
+    along_x = side in ("north", "south")
+    ridge = ("x" if along_x else "z") if kit_house.kinds()["types"][kind]["ridge"] == "across" else ("z" if along_x else "x")
+    aperture = P.Opening(q(size[0]), q(0), q(size[1]))
+    fixture = plain_houses.fixture_of(design, body, aperture, ridge)
+    doc = plain_houses.built_of(design, fixture)
+    middle = tuple(float(v) / 2 for v in fixture.size)
+    door, = [d for d in plan.build(fixture, 0)["doors"] if d["exterior"]]
+    foot = [round(door["foot"][0] - middle[0], 4), door["foot"][1], round(door["foot"][2] - middle[1], 4)]
+    return {
+        "key": doc["key"],
+        "family": fixture.family,
+        "old": doc["old"],
+        "rooms": members,
+        "door_foot": foot,
+        "placements": doc["placements"],
+        "way": key,
+        "door_side": side,
+        "leaf_kind": row["leaf"]["kind"],
+    }
+
+
+def plain_candidates(world, spaces: tuple[str, ...]) -> list[dict]:
+    import house_census
+
+    found = []
+    for space in spaces:
+        record = world.spaces[space]
+        members = [str(room) for room in record.get("claimed") or record["members"]]
+        texts = [world.rooms[room]["text"].partition(" . ") for room in members]
+        kind = house_census.kind_of([name for name, _, _ in texts], [])
+        kind = kind if kind != "other" else house_census.kind_of([], [text for _, _, text in texts])
+        if record.get("display") != "portal" or record.get("icon") not in ("house", "hut") or kind not in kit_house.kinds()["outer"]["kinds"]:
+            raise ValueError(f"{space}: not a house the kit builds outside ({record.get('display')}, {record.get('icon')}, {kind})")
+        size = record["front_fit"]["size"]
+        turned = round(record["front_fit"]["facing"] / 90.0) % 2 == 1
+        footprint = tuple(float(v) * float(P.CELL) for v in ((size[1], size[0]) if turned else size))
+        names = [name for name, _, _ in texts]
+        built = plain_kind(kind, footprint[0] * footprint[1], names)
+        read = {room: (world.rooms[room]["look"].get("materials") or {}) for room in members}
+        said = " ".join(text for _, _, text in texts)
+        wall = kit_house.wall_named(built, said, [r.get("walls") for r in read.values()], "")
+        state = kit_house.state_named(built, {room: r.get("state") for room, r in read.items()},
+                                      {room: kit_house.old_named(name) for room, (name, _, _) in zip(members, texts, strict=True)},
+                                      {room: kit_house.falling_named(name, text) for room, (name, _, text) in zip(members, texts, strict=True)})
+        found.append({"space": space, "members": members, "kind": built, "wall": wall, "state": state, "footprint": footprint})
+    return found
+
+
 def build_outer_crowns() -> dict:
+    sys.path.insert(0, str(ROOT / "tools"))
+    import house_drawers
+
     rows = way_records.read_sides(way_records.path_in(EDGES_PATH.parent))
     spaces = {
         "space:house-15120": portal_plan(_khuzur_fixture(), ["15120", "15121"], "space:house-15120", rows),
     }
+    for held in plain_candidates(house_drawers.Baked(str(ROOT)), PLAIN_SPACES):
+        spaces[held["space"]] = plain_portal_plan(held["kind"], held["wall"], held["state"], held["footprint"], held["space"], held["members"], rows)
     return {"schema": "house-kit-outer-1", "spaces": spaces}
 
 

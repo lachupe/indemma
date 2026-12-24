@@ -89,6 +89,56 @@ class OuterCrownsTest(unittest.TestCase):
                 self.assertIn("points", p)
                 self.assertIn("faces", p)
 
+    @staticmethod
+    def entrance_rows(side: str, width: float = 2.95, height: float = 3.5) -> dict:
+        window = {"at": [0.0, 0.0], "width": width, "height": height}
+        row = {"drawer": "model:test", "states": ["open", "closed"], "leaf": {"kind": "plank", "size": [width, height]}, "faces": {
+            "a": {"room": "street", "dir": "north", "exit": True, "window": dict(window)},
+            "b": {"room": "in", "dir": side, "exit": True, "window": dict(window)}}}
+        return {"way": row}
+
+    def test_plain_house_stands_on_its_footprint_with_the_recorded_door(self):
+        away = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
+        for kind in ("barn", "hut", "cottage", "farmhouse", "cabin"):
+            for side, (nx, nz) in away.items():
+                across, deep = 7.0, 11.0
+                doc = outer.plain_portal_plan(kind, "plank", "kept", (across, deep), "test", ["in"], self.entrance_rows(side))
+                half = (across / 2, deep / 2) if nx == 0 else (deep / 2, across / 2)
+                self.assertEqual(doc["door_side"], side)
+                self.assertAlmostEqual(abs(doc["door_foot"][0]) if nx else abs(doc["door_foot"][2]), half[0] if nx else half[1], delta=0.7)
+                self.assertGreater(doc["door_foot"][0] * nx + doc["door_foot"][2] * nz, 0.0)
+                leaf, = [p for p in doc["placements"] if p["part"] == "door_leaf"]
+                self.assertEqual(leaf["size"][:2], [2.95, 3.5])
+                walls = [p for p in doc["placements"] if p["part"] in ("wall", "wall_half", "plain_end")]
+                for at, held in zip((0, 2), half, strict=True):
+                    self.assertAlmostEqual(max(abs(p["origin"][at]) for p in walls), held, delta=0.7)
+
+    def test_plain_house_refuses_a_door_it_cannot_fit(self):
+        with self.assertRaisesRegex(ValueError, "incompatible"):
+            rows = self.entrance_rows("south")
+            rows["way"]["faces"]["a"]["window"]["width"] = 1.0
+            outer.plain_portal_plan("hut", "plank", "kept", (8.0, 11.0), "test", ["in"], rows)
+        with self.assertRaises(ValueError):
+            outer.plain_portal_plan("hut", "plank", "kept", (8.0, 6.0), "test", ["in"], self.entrance_rows("south"))
+
+    def test_kind_follows_size_and_the_words(self):
+        self.assertEqual(outer.plain_kind("house", 80.0, ["a small house"]), "cottage")
+        self.assertEqual(outer.plain_kind("house", 200.0, ["a big house"]), "farmhouse")
+        self.assertEqual(outer.plain_kind("hut", 60.0, ["a hut"]), "hut")
+        self.assertEqual(outer.plain_kind("hut", 110.0, ["a hut"]), "cabin")
+        self.assertEqual(outer.plain_kind("farm", 90.0, ["inside the barn"]), "barn")
+        self.assertEqual(outer.plain_kind("farm", 90.0, ["a farm"]), "farmhouse")
+
+    def test_the_stored_plain_houses_keep_one_door_of_the_way(self):
+        with open(OUTER_PATH, encoding="utf-8") as handle:
+            spaces = json.load(handle)["spaces"]
+        for space in outer.PLAIN_SPACES:
+            held = spaces[space]
+            leaf, = [p for p in held["placements"] if p["part"] == "door_leaf"]
+            self.assertEqual(leaf["size"][:2], [2.95, 3.5])
+            self.assertEqual(held["leaf_kind"], "plank")
+            self.assertIn(held["door_side"], ("north", "south", "east", "west"))
+
 
 if __name__ == "__main__":
     unittest.main()
