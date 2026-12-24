@@ -510,12 +510,13 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
         layer_stack = overlay_load.shipped()
     positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
 
-    def run_pass(land_in, ends):
+    def run_pass(land_in, ends, framed):
         pass_people = land_in.people if land_in is not None else {}
         pass_front = land_in.front if land_in is not None else {}
         state = layout_load.load(map_path, project, pass_people, bake_folder=land_in.folder if land_in is not None else "",
                                  land=land_in, layers=layer_stack)
         solve.place(state, land_in.surface if land_in is not None else None)
+        ml.put(state.layout, "framed_sides", framed)
         readers = layout_emit.Readers(state.catalogue, state.overlay, state.layout)
         emit = layout_emit.Emit(state.catalogue, state.overlay, readers)
         world = World(rooms, overlay_mod.Overlay(state.overlay.props["data"], state.overlay.props["found"]),
@@ -528,15 +529,18 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
                                                    ground_placed.Ground(), pass_front, ends))
         return made, transform_layout.baked(made)
 
-    made1, baked1 = run_pass(land_in1, ends_pass1)
-    os.makedirs(folder, exist_ok=True)
-    transform_layout.pack_state(baked1, os.path.join(folder, transform_layout.OUT))
-    overlay_bake.write(made1.state.overlay, made1.state.catalogue, folder)
-    world1 = made1.stage_world()
-    made1.readers.attach(world1)
-    rooms_doc = {"schema": transform_rooms.SCHEMA, "rooms": {rid: transform_rooms.one(world1, rid)[0] for rid in world1.catalogue.rooms}}
-    transform_rooms.write(rooms_doc, os.path.join(folder, "rooms.json.gz"))
-    game_rows.write_all(folder)
+    def write_pass(made, baked):
+        os.makedirs(folder, exist_ok=True)
+        transform_layout.pack_state(baked, os.path.join(folder, transform_layout.OUT))
+        overlay_bake.write(made.state.overlay, made.state.catalogue, folder)
+        world = made.stage_world()
+        made.readers.attach(world)
+        rooms_doc = {"schema": transform_rooms.SCHEMA, "rooms": {rid: transform_rooms.one(world, rid)[0] for rid in world.catalogue.rooms}}
+        transform_rooms.write(rooms_doc, os.path.join(folder, "rooms.json.gz"))
+        game_rows.write_all(folder)
+
+    made1, baked1 = run_pass(land_in1, ends_pass1, {})
+    write_pass(made1, baked1)
     bad = [rid for rid in rooms.rooms if not keys_mod.is_valid_int(rid)]
     if bad:
         raise ValueError("the edge step reads MMapper's integer room ids, not %s" % bad[:5])
@@ -559,8 +563,11 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
     transform_edges.checked(step, edge_out.pieces)
     edges_table = per_room.table_of(step, edge_out.pieces)
     fixture_edges.write(edge_pieces.text(edges_table), os.path.join(folder, transform_edges.FILE))
+    framed = edge_pieces.framed_sides(row for (kind, _key), row in edge_out.pieces.items() if kind == edge_pieces.SIDE_ROW)
+    if framed:
+        write_pass(*run_pass(land_in1, ends_pass1, framed))
     land_in2 = land_input.of_step("8s", selected_land, heights_on=story_on, people=people, front=front, shell=shell) if on_land else None
-    made2, baked2 = run_pass(land_in2, None)
+    made2, baked2 = run_pass(land_in2, None, framed)
     world2 = made2.stage_world()
     made2.readers.attach(world2)
     _write_ways_state(baked2, world2, ground, folder)
