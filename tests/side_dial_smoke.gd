@@ -21,6 +21,14 @@ class HeldReader:
 	func take(resolved: String) -> Resource:
 		return ResourceLoader.load(resolved)
 
+class StaleDraw:
+	extends SideDraw
+
+	var stale: bool = false
+
+	func facts_stale(posed: Dictionary) -> bool:
+		return stale or super.facts_stale(posed)
+
 var failed: bool = false
 
 func _initialize() -> void:
@@ -35,6 +43,7 @@ func drawn_y(dial: Dictionary, t: float, pose: Transform3D, custom: Color, y: fl
 func run() -> void:
 	late_model_facts()
 	await late_tile()
+	again_cap()
 	var dial: Dictionary = DistanceDial.numbers()
 	var far: float = DistanceDial.size_far(dial, DistanceDial.LINE)
 	check(far > 0.0 and far <= 1.0, "a LINE piece gets lower, never cut and never taller (size_far %.2f)" % far)
@@ -199,13 +208,54 @@ func layer_values(layer: Dictionary) -> Dictionary:
 	var parts: Dictionary = {}
 	for part: Vector2i in layer["parts"]:
 		var row: Array = layer["parts"][part]
-		parts[part] = [row[0], row[1]]
+		parts[part] = row.duplicate()
+	var array := mesh as ArrayMesh
 	return {
 		"own": layer["own"], "dialled": layer["dialled"], "count": layer["count"], "parts": parts,
 		"stand_in": ModelMeshes.is_stand_in(mesh),
 		"shape": [mesh.get_aabb(), mesh.get_surface_count()] if mesh != null else null,
+		"levels": [FarLevels.without(mesh), array != null and FarLevels.carries_lods(array)] if mesh != null else null,
 		"material": [material.get_class(), material.get("albedo_color"), material.get("shader")] if material != null else null,
 	}
+
+func again_cap() -> void:
+	var pieces := SidePieces.new()
+	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
+	var map: MapCatalogue = SideFillFixture.map_of_folder()
+	if not FileAccess.file_exists(path) or not pieces.read(path) or not SideFillFixture.chunks_here(map):
+		check(false, "the pose limit needs side_pieces.bin and side_chunks.bin")
+		return
+	var draw := StaleDraw.new()
+	draw.catalogue = map
+	draw.take_pieces(pieces)
+	draw.follow_trees()
+	draw.fill_now()
+	check(draw.fill().ready(), "a side fill for the pose limit finishes")
+	var tile: Vector4i = SideFillFixture.densest(draw)
+	check(draw.fill().posed.has(tile), "the pose limit has a tile to pose again")
+	if not draw.fill().posed.has(tile):
+		draw.free()
+		return
+	draw.upload(tile)
+	check(draw.built.has(tile), "the tile of the pose limit is built")
+	var node: Node3D = draw.built.get(tile)
+	var then: Dictionary = draw.posed_of(tile)
+	var waves: int = draw.fill().waves
+	draw.stale = true
+	draw.fill().again(tile)
+	draw.fill_now()
+	check(draw.fill().ready(), "a tile whose facts stay stale ends its poses")
+	check(draw.fill().waves - waves == SideFill.AGAIN_MOST + 1, "a tile is posed %d times for the same facts (%d)" % [SideFill.AGAIN_MOST + 1, draw.fill().waves - waves])
+	check(draw.built.get(tile) == node and node != null and not node.is_queued_for_deletion(), "a tile at the pose limit keeps the tile already built")
+	check(is_same(draw.posed_of(tile), then), "a tile at the pose limit keeps the pose it was built from")
+	draw.free()
+
+func only_lost(layer: Dictionary, lost: PackedStringArray) -> bool:
+	var paths: PackedStringArray = KitLoad.paths_of(layer.get("mesh"))
+	for path: String in paths:
+		if not path in lost:
+			return false
+	return not paths.is_empty()
 
 func late_tile() -> void:
 	var pieces := SidePieces.new()
@@ -279,6 +329,7 @@ func late_tile() -> void:
 	check(polls < POLLS_MOST, "the late side tile settles")
 	check(uploaded.size() == after and waits == waits_then, "after the last model no side tile is uploaded again")
 	check(uploaded.size() <= 2, "a late side tile is built twice at most (%d)" % uploaded.size())
+	print("Side dial: facts of %d posed tiles compared in %d us" % [draw.fill().stale_tiles, draw.fill().stale_usec])
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
 	var late: Dictionary = draw.posed_of(tile)
@@ -295,7 +346,7 @@ func late_tile() -> void:
 				continue
 			var then: Dictionary = layer_values(late["layers"][key])
 			var now: Dictionary = layer_values(early["layers"][key])
-			if not lost.is_empty() and then["stand_in"]:
+			if then["stand_in"] and only_lost(late["layers"][key], lost):
 				continue
 			compared += 1
 			for field: String in now:

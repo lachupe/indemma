@@ -21,6 +21,8 @@ var started_ms: int = -1
 var took_ms: int = -1
 var first_wave_ms: int = -1
 var waves: int = 0
+var stale_usec: int = 0
+var stale_tiles: int = 0
 var _keys: Array[Vector4i] = []
 var _games: Array[Vector4i] = []
 var _at: Dictionary[Vector4i, int] = {}
@@ -34,6 +36,7 @@ var _aim_near := Vector2.ZERO
 var _finished: Array[Vector4i] = []
 var _decoded: Array = []
 var _made: Array = []
+var _stale: Array[bool] = []
 var _facts: Dictionary = {}
 var _dial: Dictionary = {}
 var _looks: Dictionary = {}
@@ -114,6 +117,7 @@ func begin_wave() -> void:
 	_wave_size = mini(_wave_size * 2, WAVE_MOST)
 	_decoded.clear()
 	_made.clear()
+	_stale.clear()
 	_decoded.resize(_wave.size())
 	_made.resize(_wave.size())
 	stage = NAMING
@@ -124,7 +128,8 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 		learn_some(draw, -1 if block else Time.get_ticks_usec() + LEARN_USEC)
 		return false
 	if stage == MAKING:
-		if not make_some(-1 if block else Time.get_ticks_usec() + LEARN_USEC):
+		var until: int = -1 if block else Time.get_ticks_usec() + LEARN_USEC
+		if not make_some(until) or not check_some(draw, until):
 			return false
 		finish_wave(draw)
 		return true
@@ -146,18 +151,36 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 	stage = MAKING
 	return false
 
+func check_some(draw: SideDraw, until: int) -> bool:
+	while _stale.size() < _wave.size():
+		var began: int = Time.get_ticks_usec()
+		_stale.append(draw.facts_stale(_made[_stale.size()]))
+		var now: int = Time.get_ticks_usec()
+		stale_usec += now - began
+		stale_tiles += 1
+		if until >= 0 and now >= until:
+			break
+	return _stale.size() >= _wave.size()
+
 func finish_wave(draw: SideDraw) -> void:
 	for at: int in _wave.size():
-		if draw.facts_stale(_made[at]) and int(_posed_again.get(_wave[at], 0)) < AGAIN_MOST:
-			_posed_again[_wave[at]] = int(_posed_again.get(_wave[at], 0)) + 1
-			_left.append(_wave[at])
-			continue
+		var tile: Vector4i = _games[_wave[at]]
+		var tries: int = int(_posed_again.get(_wave[at], 0))
 		_posed_again.erase(_wave[at])
-		posed[_games[_wave[at]]] = _made[at]
-		_finished.append(_games[_wave[at]])
+		if _stale[at]:
+			if tries < AGAIN_MOST:
+				_posed_again[_wave[at]] = tries + 1
+				_left.append(_wave[at])
+				continue
+			if draw.built.has(tile):
+				continue
+			_made[at]["gen"] = draw.facts_gen
+		posed[tile] = _made[at]
+		_finished.append(tile)
 	_wave.clear()
 	_decoded.clear()
 	_made.clear()
+	_stale.clear()
 	waves += 1
 	if first_wave_ms < 0:
 		first_wave_ms = Time.get_ticks_msec() - started_ms
@@ -204,6 +227,7 @@ func reset(keep_posed: bool = false) -> void:
 	_wave_size = FIRST_WAVE
 	_decoded.clear()
 	_made.clear()
+	_stale.clear()
 	chunks = null
 	took_ms = -1
 	first_wave_ms = -1

@@ -58,9 +58,9 @@ static func keep(cache: Dictionary, key: Variant, make: Callable, replaced: Call
 				mark(each, paths)
 	for path: String in paths:
 		KitLoad.late(path, func(real: Resource) -> void:
-			if real != null and cache.has(key) and is_same(cache[key], made):
+			if cache.has(key) and is_same(cache[key], made):
 				cache.erase(key)
-				if replaced.is_valid():
+				if real != null and replaced.is_valid():
 					replaced.call(key))
 	return made
 
