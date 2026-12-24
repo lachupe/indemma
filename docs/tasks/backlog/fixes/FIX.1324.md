@@ -74,3 +74,7 @@ The user answered A (relayed by the launching session) to: "Dunlending village, 
 ## Capture
 
 Capture rooms: 13233, 13234, 13235
+
+## Change 2026-12-24
+
+Branch fix/1324-huts-1224 @ 20d1d294d7, pushed, not gated, no PLEASE LAND. door_models.standing_for: when no model, family model or kit house has a doorway on every way, ways into other roofed rooms of the same instance are left out and the model is fitted again (asked, family, turned). One rule test added in tests/test_edges_houses.py, the house.front text in facts.json updated. tools/house_waves.py still calls fit() with all ways. Woken steps and cost not worked out (bake.needs needs a prepared worktree). Unrun: tests, imports, gate, bake, screenshots. Also not checked by running: that the round hut gets no kit house.
