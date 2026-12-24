@@ -16,10 +16,10 @@ deep_check: "quick_gate --landing"
 review: {"reviewer": "wave 3 reviewer (fresh read-only agent)", "model": "Sonnet 5.6", "day": "2026-12-24", "sha": "b869df02b1c5", "verdict": "land", "check": ["offline_world_smoke"], "remaining": "The user's look in the game. With no place picture the row can overlap what stands below the minimap, as before this change.", "source": "<storage>/mapedit-batch/1223/reports/review-wave3.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits", "lead session"]
 stage: "handed-over"
-branch: "fix/me-1525-button-row@b869df02b1"
+branch: "fix/me-1525-button-row@87f6f9163f"
 worktree: "mume3d-me1525"
-stage_note: "non-bake train; coordinator decides on the shared warm_kinds red"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1525", "branch": "fix/me-1525-button-row@b869df02b1", "started": "2026-12-24T01:51:42Z"}
+stage_note: "Main merged in; no bake; waits only for perf/18-warm-dressing-1224 (main's own warm_kinds red)"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1525", "branch": "fix/me-1525-button-row@87f6f9163f", "started": "2026-12-24T08:56:54Z"}
 ---
 
 # MAPEDIT.1525 — align the buttons
