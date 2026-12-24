@@ -18,7 +18,14 @@ const LIFT: float = 0.03
 const SUNK: float = -0.03
 const LIP: float = 3.6
 const CREST: float = 1.6
-const VERGE: float = 8.0
+const VERGE: float = 10.0
+const CORE: float = 3.0
+const EDGE_CLIP: float = -0.015
+const WORN: float = 0.5
+const ROAD_RAISE: float = 0.006
+const ROAD_STEP: float = 4.0
+const CURVE: float = 4.0
+const CURVE_STEPS: int = 4
 const STREET: float = 2.8
 const HIGH_STREET: float = 4.0
 const GATE_SHARE: float = 0.5
@@ -58,7 +65,8 @@ class Plot:
 class Road:
 	extends RefCounted
 
-	var rect: Rect2
+	var points := PackedVector2Array()
+	var width: float
 	var paved: bool
 
 
@@ -169,7 +177,7 @@ var field := PackedFloat32Array()
 var across: int = 0
 var down: int = 0
 var ring: Dictionary = {}
-var verges: Array[Rect2] = []
+var verges := PackedVector2Array()
 var gate_width: float = 0.0
 
 
@@ -370,9 +378,10 @@ func dome(plot: Plot, point: Vector2) -> float:
 	return (LIP + CREST * sin(PI * on.x)) * (1.0 - 0.7 * pow(on.y, 4.0))
 
 
-func lay_road(from: Vector2, to: Vector2, width: float, paved: bool) -> void:
+func lay_road(path: Array[Vector2], width: float, paved: bool) -> void:
 	var road := Road.new()
-	road.rect = Rect2(from, Vector2.ZERO).expand(to).grow(width * 0.5)
+	road.points = PackedVector2Array(path)
+	road.width = width
 	road.paved = paved
 	roads.append(road)
 
@@ -386,6 +395,8 @@ func joined_root(links: Dictionary[String, String], id: String) -> String:
 
 func lay_roads(row: Dictionary) -> void:
 	var links: Dictionary[String, String] = {}
+	var degree: Dictionary[String, int] = {}
+	var all: Array[PackedStringArray] = []
 	for plot: Plot in plots:
 		if plot.kind != OPEN:
 			continue
@@ -393,17 +404,47 @@ func lay_roads(row: Dictionary) -> void:
 			for far: String in ExitRule.of_room(catalogue.rooms, plot.id, direction):
 				if not held.has(far) or held[far].kind != OPEN or int(far) <= int(plot.id):
 					continue
-				var other := held[far]
-				var low := joined_root(links, plot.id)
-				var high := joined_root(links, far)
-				if low == high:
-					continue
-				links[low] = high
-				var corner := Vector2(other.rect.get_center().x, plot.rect.get_center().y)
-				var width := minf(STREET, minf(minf(plot.rect.size.x, plot.rect.size.y), minf(other.rect.size.x, other.rect.size.y)))
-				var paved := BakedRooms.word(catalogue, plot.id, "floor_terrain") in PAVED and BakedRooms.word(catalogue, far, "floor_terrain") in PAVED
-				lay_road(plot.rect.get_center(), corner, width, paved)
-				lay_road(corner, other.rect.get_center(), width, paved)
+				all.append(PackedStringArray([plot.id, far]))
+				degree[plot.id] = int(degree.get(plot.id, 0)) + 1
+				degree[far] = int(degree.get(far, 0)) + 1
+	var chosen: Array[PackedStringArray] = []
+	for pair: PackedStringArray in all:
+		var low := joined_root(links, pair[0])
+		var high := joined_root(links, pair[1])
+		if low != high:
+			links[low] = high
+			chosen.append(pair)
+	var entries: Dictionary[String, bool] = {}
+	for gate: Dictionary in gates_of(TypedRead.dict(row, "enclosure")):
+		var near := entry_of(TypedRead.text(gate, "room"))
+		if near == null and gate.has("point"):
+			var spot: Vector2 = gate["point"]
+			near = nearest_open(spot)
+		if near != null:
+			entries[near.id] = true
+	var pruned := true
+	while pruned:
+		pruned = false
+		var used: Dictionary[String, int] = {}
+		for pair: PackedStringArray in chosen:
+			used[pair[0]] = int(used.get(pair[0], 0)) + 1
+			used[pair[1]] = int(used.get(pair[1], 0)) + 1
+		for pair: PackedStringArray in chosen:
+			for end: int in 2:
+				var id := pair[end]
+				if used[id] == 1 and degree[id] > 1 and not entries.has(id):
+					chosen.erase(pair)
+					pruned = true
+					break
+			if pruned:
+				break
+	for pair: PackedStringArray in chosen:
+		var plot := held[pair[0]]
+		var other := held[pair[1]]
+		var corner := Vector2(other.rect.get_center().x, plot.rect.get_center().y)
+		var width := minf(STREET, minf(minf(plot.rect.size.x, plot.rect.size.y), minf(other.rect.size.x, other.rect.size.y)))
+		var paved := BakedRooms.word(catalogue, plot.id, "floor_terrain") in PAVED and BakedRooms.word(catalogue, pair[1], "floor_terrain") in PAVED
+		lay_road([plot.rect.get_center(), corner, other.rect.get_center()], width, paved)
 	var enclosure := TypedRead.dict(row, "enclosure")
 	for gate: Dictionary in gates_of(enclosure):
 		var side := Grid.SIDES.find(TypedRead.text(gate, "side"))
@@ -432,12 +473,11 @@ func lay_roads(row: Dictionary) -> void:
 		var goal := entry.rect.get_center()
 		var inside := door - out * minf(10.0, absf((door - goal).dot(out)))
 		var turn := inside * out.abs() + goal * across_gate
-		lay_road(door, inside, HIGH_STREET, true)
-		lay_road(inside, turn, HIGH_STREET, true)
-		lay_road(turn, goal, HIGH_STREET, true)
+		var path: Array[Vector2] = [door, inside, turn, goal]
+		if gate.has("point") and not TypedRead.flag(gate, "inside"):
+			path.push_front(door + out * (VERGE - 1.0))
+		lay_road(path, HIGH_STREET, true)
 		if gate.has("point"):
-			if not TypedRead.flag(gate, "inside"):
-				lay_road(door, door + out * (VERGE - 1.0), HIGH_STREET, true)
 			continue
 		var line := TypedRead.num(TypedRead.dict(enclosure, "lines"), Grid.SIDES[side])
 		var half_gate := TypedRead.num(enclosure, "gate_width") * GATE_SHARE * 0.5
@@ -463,7 +503,8 @@ func lay_verges() -> void:
 	for run: Variant in TypedRead.arr(ring, "runs"):
 		var points: Array = TypedRead.arr(TypedRead.dict_of(run), "points")
 		for i: int in range(points.size() - 1):
-			verges.append(Rect2(SmallRing.point_of(points[i]), Vector2.ZERO).expand(SmallRing.point_of(points[i + 1])).grow(VERGE))
+			verges.append(SmallRing.point_of(points[i]))
+			verges.append(SmallRing.point_of(points[i + 1]))
 
 
 func lay_mouth(side: int, across_at: float, far: float, near: float, half_far: float, half_near: float) -> void:
@@ -502,10 +543,6 @@ func lines(axis: int) -> PackedFloat32Array:
 			marks.append_array([low, high])
 		elif plot.kind == HOME:
 			marks.append_array([low - EDGE, low + EDGE, lerpf(low, high, 0.25), lerpf(low, high, 0.5), lerpf(low, high, 0.75), high - EDGE, high + EDGE])
-	for road: Road in roads:
-		marks.append_array([road.rect.position[axis], road.rect.end[axis]])
-	for verge: Rect2 in verges:
-		marks.append_array([verge.position[axis], verge.end[axis]])
 	marks.sort()
 	var kept := PackedFloat32Array()
 	for mark: float in marks:
@@ -565,18 +602,15 @@ func heights(xs: PackedFloat32Array, zs: PackedFloat32Array) -> PackedFloat32Arr
 			found[node] = solid[node]
 		elif totals[node] > 0.0:
 			found[node] = sums[node] / totals[node]
-	for road: Road in roads:
-		var cols := span(xs, road.rect.position.x, road.rect.end.x)
-		var rows := span(zs, road.rect.position.y, road.rect.end.y)
+	for k: int in range(0, verges.size() - 1, 2):
+		var reach := Rect2(verges[k], Vector2.ZERO).expand(verges[k + 1]).grow(VERGE)
+		var cols := span(xs, reach.position.x, reach.end.x)
+		var rows := span(zs, reach.position.y, reach.end.y)
 		for j: int in range(rows.x, rows.y + 1):
 			for i: int in range(cols.x, cols.y + 1):
-				found[j * wide + i] = maxf(found[j * wide + i], LIFT)
-	for verge: Rect2 in verges:
-		var cols := span(xs, verge.position.x, verge.end.x)
-		var rows := span(zs, verge.position.y, verge.end.y)
-		for j: int in range(rows.x, rows.y + 1):
-			for i: int in range(cols.x, cols.y + 1):
-				found[j * wide + i] = maxf(found[j * wide + i], LIFT)
+				var away := Geometry2D.get_closest_point_to_segment(Vector2(xs[i], zs[j]), verges[k], verges[k + 1]).distance_to(Vector2(xs[i], zs[j]))
+				var share := clampf((VERGE - away) / (VERGE - CORE), 0.0, 1.0)
+				found[j * wide + i] = maxf(found[j * wide + i], LIFT * share)
 	return found
 
 
@@ -603,22 +637,6 @@ func add_ground(made: Form) -> void:
 	var tall := heights(xs, zs)
 	var ground := PackedInt32Array()
 	ground.resize(tall.size())
-	for road: Road in roads:
-		var cols := span(xs, road.rect.position.x - FINEST, road.rect.end.x + FINEST)
-		var rows := span(zs, road.rect.position.y - FINEST, road.rect.end.y + FINEST)
-		for j: int in range(rows.x, rows.y):
-			for i: int in range(cols.x, cols.y):
-				if road.rect.has_point(Vector2(xs[i] + xs[i + 1], zs[j] + zs[j + 1]) * 0.5):
-					ground[j * wide + i] = maxi(ground[j * wide + i], 2 if road.paved else 1)
-	var worn := PackedByteArray()
-	worn.resize(tall.size())
-	for road: Road in roads:
-		var cols := span(xs, road.rect.position.x - FINEST, road.rect.end.x + FINEST)
-		var rows := span(zs, road.rect.position.y - FINEST, road.rect.end.y + FINEST)
-		for j: int in range(rows.x, rows.y + 1):
-			for i: int in range(cols.x, cols.y + 1):
-				if road.rect.grow(FINEST).has_point(Vector2(xs[i], zs[j])) and not road.rect.grow(-FINEST).has_point(Vector2(xs[i], zs[j])):
-					worn[j * wide + i] = 1
 	var built := standing()
 	for plot: Plot in plots:
 		if not built.has(plot.id):
@@ -643,15 +661,102 @@ func add_ground(made: Form) -> void:
 		for i: int in wide - 1:
 			var kind := ground[j * wide + i]
 			var corners := PackedInt32Array([(j + 1) * wide + i, j * wide + i + 1, (j + 1) * wide + i + 1, (j + 1) * wide + i, j * wide + i, j * wide + i + 1])
-			if kind < 0 or kind == 0 and maxf(maxf(tall[corners[0]], tall[corners[1]]), maxf(tall[corners[2]], tall[corners[4]])) <= 0.0:
+			if kind < 0:
 				continue
-			for corner: int in corners:
-				var x := xs[corner % wide]
-				var z := zs[floori(float(corner) / wide)]
-				var paint := paints[kind] if kind > 0 else (paints[3] if worn[corner] == 1 else turf(x, z))
-				made.point(at(x, tall[corner], z), normals[corner], paint)
+			for half: int in 2:
+				var trio := corners.slice(half * 3, half * 3 + 3)
+				var lowest := minf(minf(tall[trio[0]], tall[trio[1]]), tall[trio[2]])
+				var highest := maxf(maxf(tall[trio[0]], tall[trio[1]]), tall[trio[2]])
+				if kind == 0 and highest <= EDGE_CLIP:
+					continue
+				var points: Array[Vector4] = []
+				for node: int in trio:
+					points.append(Vector4(xs[node % wide], tall[node], zs[floori(float(node) / wide)], float(node)))
+				if kind == 0 and lowest <= EDGE_CLIP:
+					points = clip_ground(points)
+				for corner: Vector4 in points:
+					var node := int(corner.w)
+					var paint := turf(corner.x, corner.z)
+					made.point(at(corner.x, corner.y, corner.z), normals[node], paint)
+	for road: Road in roads:
+		add_road(made, road, xs, zs, tall, paints)
 	for mouth: Mouth in mouths:
 		add_mouth(made, mouth, paints[2])
+
+
+func add_road(made: Form, road: Road, xs: PackedFloat32Array, zs: PackedFloat32Array, tall: PackedFloat32Array, paints: Array[Color]) -> void:
+	var path := rounded(road.points)
+	var samples: Array[Vector2] = []
+	for n: int in path.size() - 1:
+		var steps := maxi(ceili(path[n].distance_to(path[n + 1]) / ROAD_STEP), 1)
+		for step: int in steps:
+			samples.append(path[n].lerp(path[n + 1], float(step) / steps))
+	samples.append(path[path.size() - 1])
+	var half := road.width * 0.5
+	var shares: Array[float] = [-half - WORN, -half, half, half + WORN]
+	var tones: Array[Color] = [paints[3], paints[2] if road.paved else paints[1], paints[2] if road.paved else paints[1], paints[3]]
+	var rows: Array[PackedVector3Array] = []
+	for n: int in samples.size():
+		var before := samples[maxi(n - 1, 0)]
+		var after := samples[mini(n + 1, samples.size() - 1)]
+		var side := (after - before).normalized().rotated(PI * 0.5)
+		var row := PackedVector3Array()
+		for share: float in shares:
+			var spot := samples[n] + side * share
+			row.append(Vector3(spot.x, maxf(ground_at(xs, zs, tall, spot), 0.0) + ROAD_RAISE, spot.y))
+		rows.append(row)
+	for n: int in rows.size() - 1:
+		for strip: int in 3:
+			var corners: Array[Vector3] = [rows[n][strip], rows[n][strip + 1], rows[n + 1][strip + 1], rows[n + 1][strip]]
+			var colours: Array[Color] = [tones[strip], tones[strip + 1], tones[strip + 1], tones[strip]]
+			for k: int in [0, 2, 1, 0, 3, 2]:
+				made.point(at(corners[k].x, corners[k].y, corners[k].z), Vector3.UP, colours[k])
+
+
+func ground_at(xs: PackedFloat32Array, zs: PackedFloat32Array, tall: PackedFloat32Array, spot: Vector2) -> float:
+	var wide := xs.size()
+	var i := clampi(xs.bsearch(spot.x) - 1, 0, wide - 2)
+	var j := clampi(zs.bsearch(spot.y) - 1, 0, zs.size() - 2)
+	var u := clampf((spot.x - xs[i]) / maxf(xs[i + 1] - xs[i], 0.001), 0.0, 1.0)
+	var v := clampf((spot.y - zs[j]) / maxf(zs[j + 1] - zs[j], 0.001), 0.0, 1.0)
+	return lerpf(lerpf(tall[j * wide + i], tall[j * wide + i + 1], u), lerpf(tall[(j + 1) * wide + i], tall[(j + 1) * wide + i + 1], u), v)
+
+
+static func rounded(points: PackedVector2Array) -> PackedVector2Array:
+	var made := PackedVector2Array([points[0]])
+	for n: int in range(1, points.size() - 1):
+		var corner := points[n]
+		var back := (points[n - 1] - corner)
+		var ahead := (points[n + 1] - corner)
+		var reach := minf(CURVE, minf(back.length(), ahead.length()) * 0.5)
+		if reach < 0.01 or absf(back.normalized().cross(ahead.normalized())) < 0.01:
+			made.append(corner)
+			continue
+		var start := corner + back.normalized() * reach
+		var end := corner + ahead.normalized() * reach
+		for step: int in range(0, CURVE_STEPS + 1):
+			var t := float(step) / CURVE_STEPS
+			made.append(start.lerp(corner, t).lerp(corner.lerp(end, t), t))
+	made.append(points[points.size() - 1])
+	return made
+
+
+static func clip_ground(points: Array[Vector4]) -> Array[Vector4]:
+	var kept: Array[Vector4] = []
+	for n: int in points.size():
+		var here := points[n]
+		var next := points[(n + 1) % points.size()]
+		if here.y > EDGE_CLIP:
+			kept.append(here)
+		if (here.y > EDGE_CLIP) != (next.y > EDGE_CLIP):
+			var share := (EDGE_CLIP - here.y) / (next.y - here.y)
+			var cut := here.lerp(next, share)
+			cut.w = here.w if share < 0.5 else next.w
+			kept.append(cut)
+	var fan: Array[Vector4] = []
+	for n: int in range(1, kept.size() - 1):
+		fan.append_array([kept[0], kept[n], kept[n + 1]])
+	return fan
 
 
 static func add_mouth(made: Form, mouth: Mouth, paint: Color) -> void:
