@@ -20,12 +20,10 @@ assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix
 # FIX.1622 — Black sky at noon through the open door of the Lumberjack's Hut (104736 east), the wood outside is dark
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: seen by the Stabilize session in FIX.1485's pictures, 2026-12-23 (note below); not a request of the user.
 Outcome: The sky seen through the open door of 104736 is the sky of the room outside at that hour.
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+About 176 roofed rooms drawn on the land itself see out through a door and change with it (58 huts, 25 towers, houses).
 
 ## Acceptance
 
@@ -36,25 +34,22 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 Capture rooms: 104736
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Named check: lighting_smoke (house_walk_checks: a roofed room standing in the world shows the open sky only if a door leads out);
+red on the old code, green on the fix.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause: `map_lighting.gd` `target()` gave a roofed room the outside's sky, haze and exposure only in an instance frame.
+Four of the rooms border a shaded wood (105509, 105510, 21365, 97154): the sky through their door is the plain open sky, not dimmed
+by the trees. Kept (Bugfixing session, 2026-12-24): houses in their own frame already do so. Rooms the map marks sunless were not counted.
+Review: `storage/topics/bugfixing-1223/review-1622.md`; findings: `b6-1622-findings.md` in the same folder.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-24
+Commit: a65fb7feaf on fix/1622-hut-black-sky-1224
+Implemented: the frame no longer decides; whether a door leads out does.
+Next action: pictures of a hut beside a shaded wood, a tower and the hut at night; then the landing gate.
 
 ## Note 2026-12-23
 
