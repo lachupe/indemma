@@ -150,3 +150,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1273/14881-side-east.png
 - <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1273/14881-overview.png
 - <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1273/14881-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked by the verification session on main 8cbc59f499. Right now: a log building stands east of the room, where "no building" was reported. Still wrong: it is a small cabin whose longer side runs north-south. The words ask for a long rectangular building stretching to the east: turn it and lengthen it.
