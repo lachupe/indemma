@@ -1221,7 +1221,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         family, by = sm.enclosure(world, faces_of(world, e), *enclosure_family(world, e, neighbours), ROCK_WORDS)
         hand = hand_of(world.get("hand_sides"), faces_of(world, e)) if by == HAND_BY else None
         drawn_here = (e.get("portal") or {}).get("piece") == side_miniature.SIDE
-        if drawn_here and by not in ("words", HAND_BY):
+        if drawn_here and by not in ("words", HAND_BY) and not e.get("door"):
             sides[e["key"]] = {"reason": "open_way"}
             reasons["open_way"] += 1
             continue

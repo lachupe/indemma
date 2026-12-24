@@ -184,12 +184,6 @@ static var player_tree: PackedStringArray = [
 ]
 
 const DEVELOPER_TREE: PackedStringArray = [
-	"Settings › Developer › Edit the overlay",
-	"Settings › Developer › Load overlay…",
-	"Settings › Developer › Save overlay as…",
-	"Settings › Developer › Default overlay",
-	"Settings › Developer › Indoor / outdoor",
-	"Settings › Developer › Keep room props",
 	"Settings › Developer › Props in this room…",
 	"Settings › Developer › Follow the game",
 	"Settings › Developer › Time of day › As MUME says",
@@ -363,12 +357,6 @@ const OLD_TO_NEW: Dictionary[String, String] = {
 	"Map › Large map": "View › Large map",
 	"Map › Discovery mode": "Map › Discovery mode",
 	"Exits": "Map › Go through",
-	"Overlay › Edit the overlay": "Developer › Edit the overlay",
-	"Overlay › Load overlay…": "Developer › Overlay › Load overlay…",
-	"Overlay › Save overlay as…": "Developer › Overlay › Save overlay as…",
-	"Overlay › Default overlay": "Developer › Overlay › Default overlay",
-	"Overlay › Indoor / outdoor": "Developer › Overlay › Indoor / outdoor",
-	"Overlay › Keep room props": "Developer › Overlay › Keep room props",
 	"Overlay › Props in this room…": "Developer › Overlay › Props in this room…",
 	"Game › Play online": "Game › Play online",
 	"Game › Large transcript": "View › Large transcript",
@@ -490,7 +478,7 @@ func tree_checks(registry: MenuRegistry) -> void:
 	check(BAR_TREE.size() == 60, "the bar before FEAT.59 is all accounted for: %d" % BAR_TREE.size())
 	for old: String in BAR_TREE:
 		check(still_there(registry, all, moved(old)), "%s is now %s" % [old, moved(old)])
-	check(OLD_TO_NEW.size() == 73, "the older bar's entries are all accounted for: %d" % OLD_TO_NEW.size())
+	check(OLD_TO_NEW.size() == 67, "the older bar's entries are all accounted for: %d" % OLD_TO_NEW.size())
 	for old: String in OLD_TO_NEW:
 		check(still_there(registry, all, moved(OLD_TO_NEW[old])), "%s is now %s" % [old, moved(OLD_TO_NEW[old])])
 	for line: String in all:
@@ -665,6 +653,9 @@ func control_checks(registry: MenuRegistry) -> void:
 	check(runs(registry, &"project.report", func() -> void: hud.menu.report_button.pressed.emit()), "the report flag is Report a map problem…")
 	check(hud.menu.report_button.tooltip_text.contains("#createticket"), "and its tooltip names #createticket: %s" % hud.menu.report_button.tooltip_text)
 	app.commands.prompt.cancel()
+	app.commands.run_typed("#createticket the door is missing")
+	check("\n".join(app.console.lines_of("log")).contains("#createticket: "), "the answer to #createticket is in the Log")
+	texts_name_entries_that_exist(registry, "res://src")
 	var page_entry: MenuRegistry.Entry = registry.find(&"help.map_requests")
 	check(page_entry != null and page_entry.path == SettingsWindow.PATH + "/" + SettingsWindow.DATA and page_entry.label == MapRequestsPage.MENU_WORDS,
 		"How map requests work… is in Settings › Profiles & Data")
@@ -730,6 +721,24 @@ func control_checks(registry: MenuRegistry) -> void:
 	check(DialogStack.top(app.get_tree()) == prompt, "and it is the newest dialog: Close dialog closes it first")
 	prompt.cancel()
 	app.main_menu.settings.close()
+
+func texts_name_entries_that_exist(registry: MenuRegistry, folder: String) -> void:
+	for inner: String in DirAccess.get_directories_at(folder):
+		texts_name_entries_that_exist(registry, folder.path_join(inner))
+	var quoted := RegEx.create_from_string("\"[^\"]*Game [›>] [^\"]*\"")
+	var named := RegEx.create_from_string("Game [›>] ")
+	for file: String in DirAccess.get_files_at(folder):
+		if file.get_extension() != "gd":
+			continue
+		for line: String in FileAccess.get_file_as_string(folder.path_join(file)).split("\n"):
+			if line.strip_edges().begins_with("#"):
+				continue
+			for found: RegExMatch in quoted.search_all(line):
+				for part: RegExMatch in named.search_all(found.get_string()):
+					var rest: String = found.get_string().substr(part.get_end())
+					check(registry.entries("Game").any(func(entry: MenuRegistry.Entry) -> bool:
+						return not entry.label.is_empty() and rest.begins_with(entry.label.trim_suffix("…"))),
+						"%s names a Game menu entry that exists: %s" % [file, found.get_string()])
 
 func runs(registry: MenuRegistry, id: StringName, trigger: Callable) -> bool:
 	var entry: MenuRegistry.Entry = registry.find(id)
@@ -798,8 +807,6 @@ func index_of(popup: PopupMenu, label: String) -> int:
 
 func developer_checks(menu: EdgeMenu, registry: MenuRegistry, keys: InputBindings) -> void:
 	check(not keys.developer, "the developer's keys are dead while the developer options are off")
-	await press(KEY_E, true, true)
-	check(not app.editor.enabled, "Ctrl+Shift+E opens no editor then")
 	check(registry.run(MenuRegistry.DEVELOPER_SWITCH), "%s is chosen" % MenuRegistry.DEVELOPER_PLACE)
 	await settle(3)
 	check(registry.developer and keys.developer, "and the developer's keys answer")
@@ -810,10 +817,7 @@ func developer_checks(menu: EdgeMenu, registry: MenuRegistry, keys: InputBinding
 	check(app.mob_panel.visible, "Ctrl+Shift+B opens the mob panel")
 	await press(KEY_B, true, true)
 	check(not app.mob_panel.visible, "and closes it")
-	await press(KEY_E, true, true)
-	check(app.editor.enabled, "Ctrl+Shift+E opens the overlay editor")
 	registry.run(MenuRegistry.DEVELOPER_SWITCH)
-	check(not app.editor.enabled and not app.editor.panel.visible, "turning the options off closes it")
 	check(not registry.find(&"game.player_scripts").is_ticked(), "Player scripts are off as shipped")
 	registry.run(&"game.player_scripts")
 	check(app.commands.scripts.allowed and bool(app.settings.saved().get("player_scripts", false)), "chosen, they are on and kept in the settings")

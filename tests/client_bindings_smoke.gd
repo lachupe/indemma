@@ -124,9 +124,9 @@ func pure() -> void:
 	# Developer commands answer only with the switch on.
 	resolver.lay([])
 	resolver.developer = false
-	check(resolver.command_for(InputBindings.PLAY, key("Ctrl+Shift+E")).is_empty(), "a developer key is silent with the switch off")
+	check(resolver.command_for(InputBindings.PLAY, key("Ctrl+Shift+B")).is_empty(), "a developer key is silent with the switch off")
 	resolver.developer = true
-	check(resolver.command_for(InputBindings.PLAY, key("Ctrl+Shift+E")) == "#dev editor", "and answers with it on")
+	check(resolver.command_for(InputBindings.PLAY, key("Ctrl+Shift+B")) == "#dev mobs", "and answers with it on")
 
 	# Rule 5: a menu entry shows the key bound exactly to its command; a key bound to an alias shows on none.
 	var aliased := InputProfile.new()
