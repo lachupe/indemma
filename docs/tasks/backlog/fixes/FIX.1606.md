@@ -10,11 +10,12 @@ verification: {"scenario": "A chunk renewed after a late model equals one built 
 topic_plan: "self"
 fast_check: "forest_filler_smoke"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1606-late-tree-facts-1224"
 worktree: "mume3d-bf-1606"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1606", "branch": "fix/1606-late-tree-facts-1224", "started": "2026-12-24T11:42:33Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1606"]
+review: {"reviewer": "fresh reviewer late trees", "day": "2026-12-24", "sha": "7648dba082d7", "verdict": "land", "check": ["filler_dial_smoke", "side_dial_smoke", "kit_load_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1606.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1606 — Forest trees asked for before their model has loaded may keep missing extra trees and dial levels
@@ -55,3 +56,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-24 · 7648dba082d7 · fresh reviewer late trees
+
+- reviewer: fresh reviewer late trees
+- day: 2026-12-24
+- sha: 7648dba082d7
+- verdict: land
+- check: filler_dial_smoke, side_dial_smoke, kit_load_smoke
+- source: <storage>/topics/bugfixing-1223/review-1606.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
