@@ -15,8 +15,8 @@ deep_check: "quick_gate --landing + bake + visual check"
 landed: "53467f21163a 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "remaining": "pictures too dark; the user looks", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "53467f21163a 2026-12-19", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
-stage: "shots"
-stage_note: "Missing to close: the rest of the work: pictures too dark; the user looks; the picture check (the request stores a camera)"
+asked_user: "2026-12-24 53467f21163a 79464c721f0b18c5 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.1473 — this room shall go LOWER to the ground of the lower section S W W W should be all one continuous sec
