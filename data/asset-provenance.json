@@ -32802,28 +32802,28 @@
 			"files": [
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet.glb",
-					"bytes": 1924400,
-					"sha256": "d8e009a95775521883c897d50a6209c61d997bca108b574ec3fd0ad918228e0e"
+					"bytes": 2322596,
+					"sha256": "75bf0b2f7bb4c114292f211e10fa87e2be50e49422ab36c5cb478fc691942132"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_LOD1.glb",
 					"bytes": 54116,
-					"sha256": "84a8b7e98f7fbd53823bdc87d185b706c8911bcb0a7cee6f6b48169b1e24d331"
+					"sha256": "439498f1e62d8f9694ed5d0715db8ffb9a98ea71c366b06212fe3c59a0d3c2ef"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_LOD2.glb",
 					"bytes": 29292,
-					"sha256": "ddabdef51fb41eeda129e67895ae7eaf58244f5c31f556e04041f50c88ed57fb"
+					"sha256": "2b2f4775dc532dd554c08377f6a86945da79bb6f22cdfcfcd4e030a213d2bf1d"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_heather_levels_color.png",
-					"bytes": 629067,
-					"sha256": "ef9fe5f3ac7850316403b34a288ff611170b8134b75b0b63bb49264cef15b41f"
+					"bytes": 954353,
+					"sha256": "07dbc5fd6913d26068f25509a9c189ea88eabe10c4d8c22f8be4e31436f8530a"
 				},
 				{
 					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_heather_levels_normal.png",
-					"bytes": 436288,
-					"sha256": "73e02a43f7c87e6edcd7b4e469e95d1114f4a36559d04696361bd23f0da6ce40"
+					"bytes": 509194,
+					"sha256": "d3966d5988eac2015138024ecc33950317ca1aaa169d729dc0427f7b0ee52b13"
 				}
 			]
 		},
@@ -32982,28 +32982,28 @@
 			"files": [
 				{
 					"path": "assets/props/tevy-plants/Tevy_Clover_Patch.glb",
-					"bytes": 2081684,
-					"sha256": "691b72da86f8368df777d0808b14bc8904ef041841138e485e4d307782629445"
+					"bytes": 2325032,
+					"sha256": "0658178ac56e93bbde005f6eb84abc85c605e5125737759195a5b85563a793bf"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_LOD1.glb",
 					"bytes": 80432,
-					"sha256": "824c381f92a66a0e383db3b04153ac7cdcd77fc8f913a490aaef8df5048cefc6"
+					"sha256": "d76354cb719775421c6ad7209bb4fef9101e0c3297ff8218bf2f95fa2f7df899"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_LOD2.glb",
 					"bytes": 27788,
-					"sha256": "a796672e52ad0067793a8403928daafc9ffc57bb550d939ddb3d59c908d63020"
+					"sha256": "756da6a439eb848e73c1b22dee718ecc6e78006f799516a4d975ab44e6242ab5"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_levels_color.png",
-					"bytes": 1271841,
-					"sha256": "98d52b3f0dd13e7879956ed86cc39dab1551f524c929a4fc39f8284f7bae773d"
+					"bytes": 1454904,
+					"sha256": "7ed22cb14ed7aeed790bc0b652a35fe3d37ea884557e6a1b36b5098b61f6d1a4"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_levels_normal.png",
-					"bytes": 339597,
-					"sha256": "f89c4a486fe1d5639f80a8a15ed7e861ac91f4cb932e6afd7a6a2a96bd256ae1"
+					"bytes": 399887,
+					"sha256": "13e438e6960d840d72342c86d5dd127674a9b78c8796e870fc59c7ca556b94cd"
 				}
 			]
 		},

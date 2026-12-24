@@ -161,7 +161,7 @@ class PlantLevels(unittest.TestCase):
         self.assert_draws(far, normals, flat(64, 90))
 
     def test_two_sparse_card_pictures_each_keep_their_own(self):
-        full, near, far = self.packed(glb("heath", leaves(256), flat(128)), glb("heath_near", twigs(128, 10), flat(64)),
+        full, near, far = self.packed(glb("heath", leaves(256), flat(128)), glb("heath_lod1", twigs(128, 10), flat(64)),
                                       glb("heath_far", twigs(128, 70), flat(64, 90)))
         sheet = full.picture(full.sheet(0, "color"))
         for model, column in ((near, 10), (far, 70)):
