@@ -77,6 +77,10 @@ const PAGED_QUIET_S: float = 360.0
 const PAGED: PackedStringArray = ["shop.list", "shop.pieces", "guild.list", "char.trophies"]
 const COSTLY: PackedStringArray = ["shop.buy", "shop.sell", "shop.mend", "shop.resize", "guild.practise", "inn.rent", "inn.retire"]
 const SERIES: PackedStringArray = ["shop.sell", "guild.practise"]
+## The automatic sources whose request waits for the session to be free rather than being refused (FIX.714, FIX.1645):
+## a trade window's opening list, which the window shows nothing without. The innkeeper card's click and the log off
+## dialog ask once and say why when they may not.
+const HELD_SOURCES: PackedStringArray = [AutoCommands.SOURCE_SHOP, AutoCommands.SOURCE_GUILD, AutoCommands.SOURCE_TROPHIES]
 const CLEAR_STOPS: PackedStringArray = ["closed", "no such thing", "refused", "limit reached"]
 const UNCLEAR_WORDS: Dictionary[String, String] = {
 	"shop.buy": "It may have been bought. Check your purse and inventory.",
@@ -206,18 +210,21 @@ func receive(package: String, payload: Variant) -> void:
 ## Asks MMapper for `action` with `args` and returns the request's id, or "" when it may not be
 ## asked now (last_refusal says why, and operation_changed carries it as a local refusal). With an `auto_source` (one of
 ## AutoCommands' SOURCE_* words) the client asked by itself, not at a click for it: when the request went the Log says
-## so, "· list (auto: shop window)", `said` being the words for it (CommandSink.note_auto()). Such a request is owed
-## (FIX.714 hold-and-retry, FIX.1645): while another request runs or the gate is shut it waits, status `waiting`, and
-## goes when the session is free (send_owed()); the same request asked again while it waits is that one.
+## so, "· list (auto: shop window)", `said` being the words for it (CommandSink.note_auto()). A request of a
+## HELD_SOURCES source is owed (FIX.714 hold-and-retry, FIX.1645): while another request runs or the gate is shut it
+## waits, status `waiting`, and goes when the session is free (send_owed()); the same request asked again while it
+## waits is that one. Any other automatic request is refused while the session's automatic gate is shut (drop).
 func request(action: String, args: Dictionary = {}, auto_source: String = "", said: String = "") -> String:
-	if not auto_source.is_empty():
+	if auto_source in HELD_SOURCES:
 		return owe(action, args, auto_source, said)
 	var reason: String = refusal()
 	if reason.is_empty() and busy():
 		reason = "Waiting for MMapper to finish %s." % label_of(str((operations[current] as Dictionary).get("action", "")))
+	if reason.is_empty() and not auto_source.is_empty() and not sink.auto_refusal().is_empty():
+		reason = "Not now: the room is not quiet (%s)." % sink.auto_refusal()
 	if not reason.is_empty():
 		return refuse(action, reason)
-	return go(next_op(action, args, "", ""))
+	return go(next_op(action, args, auto_source, said))
 
 func refuse(action: String, reason: String) -> String:
 	last_refusal = reason

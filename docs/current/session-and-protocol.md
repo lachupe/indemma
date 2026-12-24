@@ -194,10 +194,11 @@ end, a room change and a delayed action or bash ending. A command the player typ
 (`QuietRead.ask(..., by_player)`). Owed reads wait for it (`QuietRead.HELD_SOURCES`: the login's `stat` and `prac`, the
 level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle`. A trade window's
 opening request (the shop's `list`, the guild's practice table, the trophies) is owed the same way in `TradeState`
-(FIX.1645): `request()` with an automatic source keeps it in `owed`, status `waiting` ("The practice table: waiting
+(FIX.1645, `TradeState.HELD_SOURCES`): `request()` with one of those sources keeps it in `owed`, status `waiting` ("The practice table: waiting
 for a quiet moment to ask…"), while another trade runs, a quiet read is out or the gate is shut, and `send_owed()` sends
 it each frame the session is free; closing the window cancels it. Before, it was refused once and never asked again
-(Info, then Guild at once: "The practice table: refused — busy" for good). Any other automatic command is dropped and
+(Info, then Guild at once: "The practice table: refused — busy" for good). The innkeeper card's click and the log off
+dialog ask once and say why when they may not. Any other automatic command is dropped and
 asked again by its window's own schedule. While a quiet read is out (`QuietRead.reading()`),
 `auto_wait()` also says `command unanswered` (FIX.1644): MMapper's item command tracker calls a reply ambiguous when two
 commands wait for one prompt, so an automatic `equipment` sent behind the login's `prac` took the practice table as its
