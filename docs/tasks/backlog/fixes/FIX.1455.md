@@ -11,7 +11,6 @@ topic_plan: "self"
 fast_check: "A made-up rule test of the land rule that lowers the land inside the room"
 deep_check: "11781 west and 2162 east after a bake and on pictures"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-blocked_on: "user"
 ---
 
 # FIX.1455 — The land falls away inside the room before the side's line at 11781 west and 2162 east
