@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"visual": "After a bake the gates at 111338 west and 112245 east open with their doors and the Blackened Outpost keeps its two"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_gem_leaves"
 deep_check: "bake, then pictures of 112245 east and 111338 west"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1391-second-gates-1224"
+worktree: "mume3d-refix-c"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1391-second-gates-1224", "started": "2026-12-24T18:12:12Z"}
 ---
 
 # FIX.1391 — The gates of a building model used at a second place never open
