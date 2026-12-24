@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+The user, 2026-12-24, on compare/r5110-se.png (FIX.1325), verbatim: "Also there is this cobblestone ground terrain below the bridge, which is unnecessary in indoor instances, unless specified other way around (by descs for example)". Outcome: in an indoor instance no ground is drawn below a bridge room's deck, unless the room's or its neighbours' words, or a hand line, state one there. Evidence: 5110 (INDOORS, Weathertop) is 'a slightly arched bridge' over 'the great underground scar'; room_floors.json gives it flagstones, the stuff of the bridge itself. Candidates counted by <storage>/topics/bugfixing-1223/indoor-bridges.py: 53 indoor and city rows of data/props/bridges.json, of them in Moria with a chasm in the words 37440-37442, 37520, 37521, 37770, 37771; the ones the words do not settle: 96669, 96671, 96685. Kept: water under a bridge, a room that lies below, what the words name. Related: FEAT.146 item I5 (decks over a void in instances). Capture rooms: 5110, 37771, 37441.
