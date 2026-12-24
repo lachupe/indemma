@@ -17968,6 +17968,46 @@
    "state": "open"
   },
   {
+   "id": "fight.side",
+   "sees": "which side of a fight a person stands on: the player's company and whoever is the player's side's (FriendRules.whose) on the player's half, its enemies opposite, somebody of no known side opposite whom they fight, one who trades blows with both sides on a flank; kept until the fight is over",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/friend_rules.gd:whose",
+   "record": "RoomOccupantsLine.camps, for the length of the fight",
+   "readers": [
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/world/room_occupants_line.gd:take_sides"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd battle_lines() (13 against 13 in a room and on a deck 2.0 wide, both views: nobody in the other side's half but for the front rows; a third side beside or beyond both, never between)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
+   "id": "fight.line",
+   "sees": "who stands in his side's front line and who behind: in front whoever somebody's `fighting` names or a blow is aimed at, and 10 s after the last of either, the player by the same rule; behind everybody else, whatever his class and whatever he does; a rescued one goes behind at once and the rescuer to the front; a side where nobody is hit sends one forward (the user, 2026-12-24: \"This is not class dependent. Everyone may be in the backline.\")",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants_line.gd:stands_first",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/world/room_occupants_fight.gd",
+    "src/runtime/world/combat_states.gd:on_rescue",
+    "src/runtime/world/combat_director.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd",
+    "tests/fight_wells_smoke.gd",
+    "tests/combat_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd battle_lines() (everyone hits and only two are hit: those two stand in front; hitting, disengaging and hitting again moves nobody; the hold runs out; a rescue swaps the two; one coming or going moves only whose row changed; on foot and mounted, both views); tests/combat_smoke.gd (a rescue told by MUME's text puts the rescuer between the player and the foe)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
    "id": "tree.aloft_model",
    "sees": "a lone room up a tree (none beside it up a tree on its storey nor stacked over or under it, in the world or in its own space such as a perch reached by a way up, outside the areas data/props/aloft_tree.json keeps: Lorien keeps the mallorn) seen from outside and from the room below as one tree model with a platform in its branches, its deck and the side canopy's leaves not drawn; with the figure in the room the model hides and the deck shows. Every room up a tree has one crown writer: its tree model, or else the bake's side canopy (the game draws no crown of its own); the rim of a way up into such a room stands the same model, its platform at the landing, in place of the bare trunk",
    "stage": "room facts",

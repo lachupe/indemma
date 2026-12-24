@@ -29,6 +29,7 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 | `data/overlays/readings.json`, `data/overlays/regions.json` | Shipped layers: hand readings, region accents |
 | `bake/props/` (`transform_props.py`, `decide.py`, `word_rules.py`), `tools/props_census.py` | Release step `props`: decides every room's props from its reading and the word rules into the store as pieces (FEAT.126, FEAT.606); no props layer is written or committed; counts of props over a map |
 | `tools/figures_ground_probe.gd`, `tools/figures_ground_capture.gd` | Where the room's people stand against the drawn ground |
+| `tools/battle_line_capture.gd` | Pictures of staged fights in lines: 13 against 13 with the player behind, hit and rescued, and three sides |
 
 **Variants (`any`).** A kind's piece may name several models (`any`), one standing per room, slot and piece by a stable hash.
 An entry is a name or `{"piece": NAME, "culture": [...], "state": [...]}`; the item's culture (its own, else its room's things'
@@ -241,13 +242,33 @@ and herb patch, which keep off the player as the camera looks (`GroundItemsView.
 at his counter stays there anywhere in the picture clear of the bottom bars. A click on the player's own figure
 (`FigurePick`) is picked after the heap's pictures and before the heap and the room, and does nothing.
 
-A place once given is kept while its holder stays; whoever moves walks. Fighters stand by their opponents
-(`fight_places()`), each and its mount where `clear_floor()` allows (FIX.1323, FEAT.757): a fighter that had to be moved keeps its place while that is clear and its
-foe has not moved away from it, but one round the player closes in to its reach once everyone left fits the first row
-and a place there is clear (`held_or_nearer()`); else one whose wanted place is clear gets it; any other goes through
-`RoomOccupantsFight.stand_by()`: the place it has against the same foe while that is clear, else the
-nearest clear point round the foe, in view first, at its own reach and then on the rows of `MELEE_ROWS`, else the nearest
-clear floor (`legal_places()`); with none, the whole room is laid at the next level. The player's group stands to one side and the followers on the other, marked with a ring
+A place once given is kept while its holder stays; whoever moves walks.
+
+**The battle line** (FEAT.756, facts `fight.side` and `fight.line`). A fight is laid as lines. `RoomOccupantsLine` decides
+two things about everybody in it, and `RoomOccupantsFight.fight_places()` only finds the places:
+
+- **Side** (`camp_of()`): the player's company and whoever `FriendRules.whose()` says is ours stand on our half, its
+  enemies on the other. Somebody of no known side stands opposite whom he fights; one who trades blows with both sides
+  is the third side, on a flank. People of a known side who take no part stand in their side's back line; people of no
+  side who take no part keep the crowd's places, off the lines. A side once taken is kept until the fight is over.
+- **Line** (`stands_first()`): in front whoever is being hit: somebody's `fighting` names him or a blow is aimed at him,
+  and for `HOLD_MSEC` (10 s) after the last of either. Everybody else stands behind, whatever his class and whatever he
+  does to others. A side where nobody is hit still sends one man forward (`leads`), so that a fight is within reach.
+- **A rescue** (`rescued()`) puts the rescued one behind at once and the rescuer in front. With only one of the two
+  known, that one moves. Whom the rescued one's attackers were still named as fighting does not count until MUME says
+  something new of them. Without the text, `fighting` alone brings the rescuer forward and the rescued one falls back
+  after the hold. A failed or refused rescue moves nobody.
+
+The lines are laid round the player's own place, for he is not walked about: hit, he is part of his front line; not hit,
+his front line stands before him (`field_by_player()`). A fight he has no part in stands near its fighters, side on to
+him (`field_apart()`). The two front lines stand a weapon's reach apart (`FULL_REACH`, `SADDLE_ROW` round a mounted
+player), the back lines `LINE_GAP` behind, in as many files and ranks as the side needs. On a narrow deck
+(`NARROW_WIDTH`) the lines run across it, one side to each end, at least `LEAST_FILES` abreast, a third side beyond the enemy. Somebody whose line and
+side did not change keeps his place (`keeps()`), so hitting, disengaging and one more coming or leaving move only those
+whose row changed. Every place, and that of the mount, passes `clear_floor()`; when somebody finds none
+(`squeeze_in()`), the whole room is laid at the next level.
+
+While nobody fights, the player's group stands to one side and the followers on the other, marked with a ring
 (`party_places()`); a hand's crowd spot puts them in rings round it (`RING_SLOTS`, `RING_RADIUS`). Heights come from the
 drawn ground: `ground_field().stand_y()` (`GroundField`), refreshed by `settle_heights()`; a figure's own stand goes
 through `Placement` with `STAND` (`EntityView`). Figures in water swim at the water's surface.
@@ -277,6 +298,7 @@ through `Placement` with `STAND` (`EntityView`). Figures in water swim at the wa
 | `tests/arrangement_size_smoke.gd` | Column spacing around synthetic walls, rows and rings | fast |
 | `tests/containers_smoke.gd` | Live containers | map |
 | `tests/crowd_smoke.gd`, `tests/group_figures_smoke.gd`, `tests/figure_pool_smoke.gd` | The crowd's places and groups | fast |
+| `tests/crowd_smoke.gd` (`battle_lines()`), `tests/fight_wells_smoke.gd`, `tests/combat_smoke.gd` | Sides, lines, the hold and a rescue | fast, map |
 | `tests/occupant_spots_smoke.gd`, `tests/occupant_bodies_smoke.gd` | One figure to a keeper's spot, bodies | fast |
 | `tests/figures_ground_smoke.gd` | Figures on the drawn ground | map |
 | `tests/test_props_bake.py`, `tests/test_props_step.py` | The props decisions: precedence, closed outcomes, doorways; the step's pieces, freshness and registration | Python, `python3 -m unittest` |

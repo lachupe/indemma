@@ -332,7 +332,7 @@ back and throws sparks. A combo's `_Rec` half recovers the stance.
 ### From the saddle
 
 A rider fights from its mount, which stands quartering: the foe `MOUNT_BEARING` (60 degrees) to the right of its
-heading, `SADDLE_REACH` 1.3 from the saddle, two riders `SADDLES_APART` 1.65. `RoomOccupants.fight_places()` places
+heading, `SADDLE_REACH` 1.3 from the saddle, two riders `SADDLES_APART` 1.65. `RoomOccupantsFight.fight_places()` places
 the mount (`SADDLE_ROW` 1.5 round a mounted player). The rider turns in the saddle (`SaddleLock.aim`, at most
 `AIM_MOST`, held `AIM_HOLD` 3 s); leans go to the trunk, the drive is the mount's surge, a struck rider gives half the
 recoil (`RIDER_RECOIL`) and the mount shies from weight `SHY_FROM` 0.65. One on foot keeps `MOUNT_FLANK` 0.45 off.
