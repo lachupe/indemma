@@ -1314,6 +1314,10 @@ func front_walks() -> void:
 	check(StreetDressing.paving_of(street) == "gravel", "Hill Road's gravel takes precedence over town-wide earth")
 	var gravel := StreetDressing.section(street, Vector3.ZERO, Vector3.RIGHT, true)
 	check(gravel[3].y > gravel[1].y and gravel[4].y > gravel[5].y, "Stone edge blocks stand above the gravel")
+	check(is_equal_approx(StreetDressing.swell(0.0, PackedFloat32Array([0.2, 0.3, 0.1]), 0.4), 0.1) \
+		and StreetDressing.swell(0.0, PackedFloat32Array([0.0, 0.1]), 0.6) == 0.0, "A pavement is lifted over the land that swells between its edges, never let down")
+	check(StreetDressing.village_lane("hobbit", "gravel") and not StreetDressing.village_lane("hobbit", "cobbles") \
+		and not StreetDressing.village_lane("mannish", "gravel"), "A Shire lane of gravel has flowers at its edge and no raised pavement; a town's street keeps its own")
 	var stone := StreetDressing.edge_material("gravel", true) as ShaderMaterial
 	var paving := StreetDressing.edge_material("cobbles", true) as ShaderMaterial
 	check(stone != null and paving != null and stone.get_shader_parameter("tint") != paving.get_shader_parameter("tint"),
