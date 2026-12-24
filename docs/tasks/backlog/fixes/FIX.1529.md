@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "From 117097 or 117063 the miniature of Bree draws both houses 117718 and 119723"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "No code test named; picture check"
+deep_check: "Picture of the miniature after bake nb1233"
 ---
 
 # FIX.1529 — Small Bree draws no house for the taphouse and Mantra's chamber (117718, 119723)
