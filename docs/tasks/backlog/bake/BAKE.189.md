@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## The user's plan, 2026-12-24
+
+'Run pre-bake tests for candidates, when they enter the candidates list. May be batched. Bake once, fix fast, resume fast. Machine is free for this step. Post-bake, as we did last time. Machine is free, run all, fix failed, rerun them. When they succeed, land. This requires implementing hold of the machine'. Brief: storage/bake-review-1221/BRIEF-bake189-hold.md; branch tools/bake-hold-1224; lands after tonight's bake.
