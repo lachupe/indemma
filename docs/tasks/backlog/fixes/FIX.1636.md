@@ -10,12 +10,13 @@ verification: {"measurement": "No carve or model load on the main thread in the 
 topic_plan: "self"
 fast_check: "bridge_arch_smoke, plan_job_smoke"
 deep_check: "timed jump to 5110 with a cold cache"
-stage: "in-progress"
-branch: "fix/1636-deck-plan-off-main-1224"
-worktree: "mume3d-bf-1636"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1636", "branch": "fix/1636-deck-plan-off-main-1224", "started": "2026-12-24T18:34:34Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
 review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "e032e8cb92b3", "verdict": "land", "check": ["architecture_smoke"], "source": "storage/topics/bugfixing-1223/review-1636.md; judged f712432fdc, then two lines: Threads.main() for the thread id, the smoke's public ladder step", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
+stage: "handed-over"
+branch: "fix/1636-deck-plan-off-main-1224@e032e8cb92b34dac3a83b12dcaf95ad6971be2db"
+worktree: "mume3d-bf-1636"
+stage_note: "Review LAND, 5 of 5 smokes, landing gate passed, no bake."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1636", "branch": "fix/1636-deck-plan-off-main-1224@e032e8cb92b34dac3a83b12dcaf95ad6971be2db", "started": "2026-12-24T19:24:28Z"}
 ---
 
 # FIX.1636 — A room finished at once plans its bridge deck on the main thread
