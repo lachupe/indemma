@@ -15220,6 +15220,11 @@
 			"origin": "hand",
 			"portals": {"mume:603054 east": {"at": [270.375, -179.0], "size": [0.25, 0.5]}}
 		},
+		"space:homestead-road": {
+			"evidence": "FEAT.752 (the user, 2026-12-24, on the Beorning village in the Vale of Anduin: \"Start 2 parallel sessions on lorien city and vale city (near beorn)\"): the outer line of Ingrove. Undo: drop this line",
+			"origin": "hand",
+			"ring_course": [{"parts": [{"kind": "palisade", "points": [[513.5, -67.5], [513.5, -62.5], [519.5, -62.5], [519.5, -67.5], [513.5, -67.5]], "assembly": "ingrove", "reason": "The user, 2026-12-24 (FEAT.752): Ingrove inside its living wall. 9548 Inside the Settlement Walls: \"The fortified brush walls of this village\", \"an impenetrable wall of live wood and thorns from the outside\", \"A green wall that thrives with life and vitality\"; 104493 At the Gates of Ingrove: \"when necessity demands more security and prudence, the gates are closed, and it becomes virtually impossible to discern the end of the wall from the start of the gates\"; 9572 Bear's Way: \"a wall of green a bit farther west\"; 9556 Homestead Road: \"Directly to the south, a massive wall of plant life stands as the village's protection\"; 9566 Homestead Road: \"it reaches the northern wall of the village\"; 9563 Training Yard: \"Along the northern wall a range for archery practice\". No room names a wall in the east or a tower on the wall: one closed line round the village, with the watch in the elm"}]}]
+		},
 		"space:house-103449": {
 			"display": "instance",
 			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 103449 A Shelter Cluttered with Goods is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",

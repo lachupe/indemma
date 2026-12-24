@@ -10,6 +10,8 @@ const CROWNS: String = "res://data/house_kit/bree_crowns.json"
 const LOOK: Array = ["", -1.0, "", [1.0, 1.0, 1.0]]
 const SHADE: int = 2
 const EYE: float = 1.7
+const NIGHT_HOUR: float = 23.0
+const NIGHT_MOON: float = 0.8
 
 var stage := Node3D.new()
 var land: Dictionary = {}
@@ -43,6 +45,9 @@ func run() -> void:
 	hang_leaves(TypedRead.arr(doc, "leaves"))
 	stand_houses(TypedRead.arr(doc, "houses"))
 	stand_trees(TypedRead.arr(doc, "trees"))
+	stand_props(TypedRead.arr(doc, "props"))
+	for said: Variant in TypedRead.arr(doc, "lamps"):
+		PropLights.attach_porch(stage, vector_of(said))
 	print("CHECK ring_view triangles %d" % triangles)
 	var camera := Camera3D.new()
 	camera.fov = 52.0
@@ -54,6 +59,8 @@ func run() -> void:
 		await process_frame
 	lighting.process_mode = Node.PROCESS_MODE_DISABLED
 	for view: String in HeadlessWorld.values("view"):
+		if view.ends_with(",night") and lighting.clock == null:
+			await fall_dark(lighting)
 		var said: PackedFloat64Array = view.get_slice(":", 1).split_floats(",")
 		var turned: float = said[5] if said.size() > 5 else 0.0
 		turn_leaves(said[7] if said.size() > 7 else float(HeadlessWorld.argument("open", "62")))
@@ -62,6 +69,9 @@ func run() -> void:
 		eye.y = height(eye) + EYE + (said[6] if said.size() > 6 else 0.0)
 		var to := Vector3(said[2], said[3], said[4])
 		camera.position = eye
+		if lighting.clock != null:
+			lighting.carry(eye)
+			lighting.apply_lamps(1.0)
 		camera.look_at(to, Vector3.UP)
 		lighting.sun.directional_shadow_max_distance = 130.0
 		for _frame: int in 24:
@@ -118,8 +128,23 @@ func lay_land() -> void:
 	stage.add_child(ground)
 
 
+func fall_dark(lighting: MapLighting) -> void:
+	lighting.clock = WorldClock.new()
+	stage.add_child(lighting.clock)
+	lighting.clock.set_preview(NIGHT_HOUR, NIGHT_MOON)
+	lighting.process_mode = Node.PROCESS_MODE_INHERIT
+	for _step: int in 40:
+		lighting.advance(0.25)
+	await process_frame
+	lighting.process_mode = Node.PROCESS_MODE_DISABLED
+
+
 func triple(row: Dictionary, field: String) -> Vector3:
-	var said: Array = TypedRead.arr(row, field)
+	return vector_of(TypedRead.arr(row, field))
+
+
+func vector_of(value: Variant) -> Vector3:
+	var said: Array = value
 	return Vector3(TypedRead.num_of(said[0]), TypedRead.num_of(said[1]), TypedRead.num_of(said[2]))
 
 
@@ -239,11 +264,48 @@ func stand_houses(rows: Array) -> void:
 	var crowns := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(CROWNS)), "crowns")
 	for said: Variant in rows:
 		var row := TypedRead.dict_of(said)
-		var key := TypedRead.text(row, "crown")
-		var plan := TypedRead.dict(crowns, key).duplicate()
+		var file := TypedRead.text(row, "plan")
+		var key: String = file.get_file().get_basename() if not file.is_empty() else TypedRead.text(row, "crown")
+		var plan: Dictionary = TypedRead.dict_of(JsonFile.fixed(file)).duplicate() if not file.is_empty() else TypedRead.dict(crowns, key).duplicate()
+		if plan.is_empty():
+			push_error("ring_view: no house %s" % key)
+			continue
 		plan["placements"] = TypedRead.arr(plan, "placements") + TypedRead.arr(plan, "miniature_ground")
 		var house := MapRoof.new()
-		house.name = "House" + key
+		house.name = "House" + key.validate_node_name()
 		house.position = triple(row, "at")
+		house.scale = Vector3.ONE * TypedRead.num(row, "scale", 1.0)
 		stage.add_child(house)
 		HouseKitCrown.draw_plans(house, key, [{"crown": plan, "shift": Vector3.ZERO}])
+		var each: int = 0
+		for node: MeshInstance3D in house.pieces:
+			each += floori(node.mesh.get_faces().size() / 3.0)
+		triangles += each
+		print("CHECK house %s, %d draws, %d triangles" % [key.left(60), house.pieces.size(), each])
+
+
+func stand_props(rows: Array) -> void:
+	var known := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PIECES)), "pieces")
+	for said: Variant in rows:
+		var row := TypedRead.dict_of(said)
+		var piece := TypedRead.text(row, "piece")
+		var path: String = TypedRead.text(TypedRead.dict(known, piece), "path") if known.has(piece) else "res://assets/%s.glb" % piece
+		var made := load(path) as PackedScene
+		if made == null:
+			push_error("ring_view: no prop %s" % piece)
+			continue
+		var node := made.instantiate() as Node3D
+		var bounds := AABB()
+		var first: bool = true
+		for found: Node in node.find_children("*", "MeshInstance3D", true, false):
+			var part := found as MeshInstance3D
+			var held: AABB = part.transform * part.mesh.get_aabb()
+			bounds = held if first else bounds.merge(held)
+			first = false
+			triangles += floori(part.mesh.get_faces().size() / 3.0)
+		var high: float = TypedRead.num(row, "height")
+		var share: float = high / bounds.size.y if high > 0.0 else 1.0
+		var middle := bounds.get_center() if high > 0.0 else Vector3.ZERO
+		var foot: float = bounds.position.y if high > 0.0 else 0.0
+		node.transform = Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")) * Basis.from_scale(Vector3.ONE * share), triple(row, "at")) * Transform3D(Basis.IDENTITY, -Vector3(middle.x, foot, middle.z))
+		stage.add_child(node)

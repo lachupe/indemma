@@ -10,7 +10,7 @@ import numpy as np
 
 from tools.house_lab.ring_parts import BASE, FRAME, OUTER, TURNED, Part, glb, iron_tone, muted, unit
 
-SHEET, MAT_LONG, MAT_HIGH = 2048, 5.0, 1.25
+SHEET, MAT_LONG, MAT_HIGH = 2048, 16.0 / 3.0, 4.0 / 3.0
 PICTURE, NORMAL = "vale_green.png", "vale_green_normal.png"
 CELLS = {
     "thorn_mat": (0, 0, 2048, 512), "vine_mat": (0, 512, 2048, 512),
@@ -20,13 +20,16 @@ CELLS = {
 }
 BLOSSOMS, SHARES = ("white", "yellow", "violet", "pink"), (6, 4, 3, 2)
 
-RUN = 5.0
+RUN = MAT_LONG
 OUTSIDE = ((0.0, 1.32), (1.15, 1.5), (2.3, 1.45), (3.4, 1.2), (4.2, 0.75))
 INSIDE = ((0.0, -1.15), (1.15, -1.3), (2.3, -1.25), (3.4, -1.0), (4.2, -0.62))
 CREST = 4.6
-TALL, OUT, IN = 5.8, 2.4, -1.95
-GATE_WIDE, LEAF_HALF, LEAF_THICK, LEAF_CREST = 5.2, 1.3, 0.52, 4.35
-SHOULDER, STAND_OFF, LAP, INSET = 1.2, 0.01, 0.045, 0.2
+TALL, OUT, IN = 5.8, 2.175, -2.175
+GATE_WIDE, LEAF_HALF, LEAF_THICK, LEAF_CREST = 4.0, 1.0, 0.52, 4.35
+STAND_OFF, LAP, INSET = 0.01, 0.045, 0.2
+SHOULDER = (RUN - GATE_WIDE) / 4
+BEND_HALF = 2.5
+DECK_HIGH, LADDER_LEAN, LADDER_HALF = 15.0, 1.0, 0.24
 LOGS, STRAW = "vale_timber", "vale_thatch"
 
 HOUSE_X, HOUSE_Z, PLINTH, LOG, STEP = 2.7, 2.15, 0.34, 0.155, 0.285
@@ -123,12 +126,12 @@ class Living(Part):
                 spots = [self.spot(x, f) for x, f in corners]
                 uvs = [(x / MAT_LONG, v0 if f % 2 else v1) for x, f in corners]
                 out = sum(n for _, n in spots)
-                self.face([p for p, _ in spots], uvs, [0.74 * self.tone(p) for p, _ in spots], [n for _, n in spots], out)
+                self.face([p for p, _ in spots], uvs, [0.9 * self.tone(p) for p, _ in spots], [n for _, n in spots], out)
         for way in self.caps:
             for i in range(rows // 2):
                 strip = [self.at(way * (self.half - INSET), f) for f in (i, rows - 1 - i, rows - 2 - i, i + 1)]
                 _, v0, _, v1 = cell_uv("thorn_mat", 6.0)
-                self.face(strip, [((p[2] + 2.5) / MAT_LONG, v0 if (i + k) % 2 else v1) for p, k in zip(strip, (0, 0, 1, 1), strict=True)], [0.6] * 4, [(way, 0.1, 0.0)] * 4, np.array((way, 0.0, 0.0)))
+                self.face(strip, [((p[2] + 2.5) / MAT_LONG, v0 if (i + k) % 2 else v1) for p, k in zip(strip, (0, 0, 1, 1), strict=True)], [0.85] * 4, [(way, 0.1, 0.0)] * 4, np.array((way, 0.0, 0.0)))
 
     def cut(self, corners):
         for way in (-1.0, 1.0):
@@ -141,7 +144,7 @@ class Living(Part):
             corners = kept
         return corners
 
-    def card(self, root, aim, out, size, cell, tone, aspect=1.0, low=0.62, whole=True):
+    def card(self, root, aim, out, size, cell, tone, aspect=1.0, low=0.78, whole=True):
         aim, out = unit(aim), unit(out)
         side = np.cross(aim, out)
         side = unit(side) if np.linalg.norm(side) > 1e-6 else np.array((1.0, 0.0, 0.0))
@@ -236,7 +239,7 @@ class Living(Part):
                 root, _ = self.spot(x, f)
                 self.card((x, -0.03, root[2] + way * rng.uniform(0.02, 0.34)), (rng.uniform(-0.25, 0.25), 1.0, way * rng.uniform(0.1, 0.5)), (0.0, 0.35, way), rng.uniform(0.38, 0.72), "tuft", rng.uniform(0.62, 0.92))
 
-    def tube(self, path, radii, tone, sides=3, along=0.45):
+    def tube(self, path, radii, tone, sides=5, along=0.45):
         u0, v0, u1, v1 = cell_uv("bark")
         path, rows, far = [np.asarray(p, float) for p in path], [], self.rng.random()
         for i, (at, reach) in enumerate(zip(path, radii, strict=True)):
@@ -294,7 +297,7 @@ class Living(Part):
             for t in np.linspace(0.0, 1.0, 7):
                 spot, out = self.spot(np.clip(x + hand * 0.35 * math.sin(4.0 * t) * self.dense, -self.half, self.half), last - 3.4 + 3.4 * t)
                 path.append(spot + out * (0.2 + 0.07 * math.sin(9.0 * t + x)))
-            self.tube(path, [rng.uniform(0.016, 0.03)] * 7, 0.95)
+            self.tube(path, [rng.uniform(0.016, 0.03)] * 7, 0.95, 3)
 
     def stems(self):
         rng, last = self.rng, len(OUTSIDE) + len(INSIDE)
@@ -309,6 +312,24 @@ class Living(Part):
 
 def wall_run(name):
     return Living(name, RUN / 2)
+
+
+class Corner(Living):
+    """The living wall round a corner of its line: a run bent through a quarter turn about the line's corner, its two ends the ends of a run. Outside
+    looks to +z where it starts, at -x, and to +x where it ends."""
+
+    def arrays(self):
+        rows, order = super().arrays()
+        turn = (rows[:, 0] / self.half + 1.0) * math.pi / 4
+        far, sine, cosine = rows[:, 2] - IN, np.sin(turn), np.cos(turn)
+        rows[:, 0], rows[:, 2] = IN + far * sine, IN + far * cosine
+        across, ahead = rows[:, 3].copy(), rows[:, 5].copy()
+        rows[:, 3], rows[:, 5] = across * cosine + ahead * sine, ahead * cosine - across * sine
+        return rows, order
+
+
+def corner(name):
+    return Corner(name, BEND_HALF)
 
 
 def gate_thin(x):
@@ -405,7 +426,7 @@ def guard_house(name):
             log(made, (way * HOUSE_X, y, -half), (way * HOUSE_X, y, half), LOG)
         y += STEP
     for z, y in ((0.0, EAVE + RISE - 0.28), (HOUSE_Z * 0.55, EAVE + RISE * 0.45 - 0.2), (-HOUSE_Z * 0.55, EAVE + RISE * 0.45 - 0.2)):
-        log(made, (-HOUSE_X - 0.42, y, z), (HOUSE_X + 0.42, y, z), 0.12, 7, 0.78)
+        log(made, (-HOUSE_X - 0.36, y, z), (HOUSE_X + 0.36, y, z), 0.11, 7, 0.7)
     face = HOUSE_X + 0.02
     for k in range(5):
         a, b = DOOR[0] + k * 0.2 + 0.005, DOOR[0] + (k + 1) * 0.2 - 0.005
@@ -461,10 +482,11 @@ def guard_roof(name):
             for k in range(rows):
                 made.turned([made.vertex(p, (face, 0.0, 0.0), (t, t * 0.96, t * 0.86), BASE, 3.0, 0.1) for p, t in ((at(i, k), 0.86), (at(i, k + 1), 0.86), (at(i, k + 1, True), 0.6), (at(i, k, True), 0.6))], np.array((face, 0.0, 0.0)))
         combs = 23
+        marks = [-hx - 0.05 + (2 * hx + 0.1) * (c + (rng.uniform(-0.28, 0.28) if 0 < c < combs else 0.0)) / combs for c in range(combs + 1)]
         for c in range(combs):
-            a, b = -hx - 0.05 + (2 * hx + 0.1) * c / combs, -hx - 0.05 + (2 * hx + 0.1) * (c + 1) / combs
+            a, b = marks[c], marks[c + 1]
             line = lambda x, s, d: (np.array((x, EAVE + RISE * (1.0 - s) - 0.1 * (1.0 - min(1.0, (x / hx) ** 2)) * (1.0 - s / down), HOUSE_Z * s)) + flat * (THICK + d)) * grow
-            low = 0.3 + rng.uniform(-0.015, 0.015)
+            low = 0.3 + rng.uniform(-0.05, 0.05)
             ring = [line(a, 0.0, 0.12), line(b, 0.0, 0.12), line(b, low - 0.05, 0.17), line((a + b) / 2, low, 0.17), line(a, low - 0.05, 0.17)]
             tone = wood(rng, 0.82, 0.05)
             made.turned([made.vertex(p, flat * grow, tone, BASE, 4.0) for p in ring], flat * grow)
@@ -492,10 +514,25 @@ def platform(name):
     return made
 
 
+def ladder(name):
+    """The way up the elm: two spliced poles with rungs, its foot at z 0, its head LADDER_LEAN nearer the trunk at the deck's height."""
+    made = Part(name)
+    rng, head = made.rng, DECK_HIGH + 0.9
+    at = lambda y, x: (x, y, LADDER_LEAN * y / DECK_HIGH)
+    for x in (-LADDER_HALF, LADDER_HALF):
+        for k in range(4):
+            low, high = max(-0.3, head * k / 4 - 0.35), head * (k + 1) / 4
+            log(made, at(low, x + 0.05 * (k % 2)), at(high, x + 0.05 * (k % 2)), 0.055, 5, 0.62)
+    for i in range(1, round(head / 0.42)):
+        y = i * 0.42 + rng.uniform(-0.03, 0.03)
+        log(made, at(y, -LADDER_HALF - 0.12), at(y + rng.uniform(-0.03, 0.03), LADDER_HALF + 0.16), 0.032, 4, 0.7)
+    return made
+
+
 PARTS = {
-    "wall-a": (wall_run, None), "wall-b": (wall_run, None), "wall-c": (wall_run, None),
+    "wall-a": (wall_run, None), "wall-b": (wall_run, None), "wall-c": (wall_run, None), "corner": (corner, None),
     "gate-leaf": (leaf, None), "gate-shoulder-left": (shoulder(-1.0), None), "gate-shoulder-right": (shoulder(1.0), None),
-    "guard-house": (guard_house, LOGS), "guard-roof": (guard_roof, STRAW), "guard-platform": (platform, LOGS),
+    "guard-house": (guard_house, LOGS), "guard-roof": (guard_roof, STRAW), "guard-platform": (platform, LOGS), "guard-ladder": (ladder, LOGS),
 }
 
 

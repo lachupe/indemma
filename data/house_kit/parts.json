@@ -132,7 +132,17 @@
   "home_chimney": {"files": ["home/home-chimney"], "made": [1.6, 12.3, 1.1], "hold": [0.0, 0.0, 0.0], "size": [[1.6, 9.0, 1.1], [1.6, 17.0, 1.1]],
     "takes": ["home_chimney"]},
   "home_wood_stack": {"files": ["home/wood-stack"], "made": [2.2, 2.4, 0.8], "hold": [0.0, 0.0, 0.0], "size": [[2.2, 2.4, 0.8], [2.2, 2.4, 0.8]],
-    "takes": ["home_wood_stack"]}
+    "takes": ["home_wood_stack"]},
+  "vale_log": {"files": ["vale_village/log-a", "vale_village/log-b", "vale_village/log-c"], "made": [4.0, 0.56, 0.56], "hold": [0.0, 0.0, 0.0], "size": [[0.2, 0.45, 0.45], [9.5, 0.7, 0.7]], "along": true, "takes": ["vale_log"]},
+  "vale_thatch_couple": {"files": ["vale_village/thatch-couple"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_couple"]},
+  "vale_thatch_traveller": {"files": ["vale_village/thatch-traveller"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_traveller"]},
+  "vale_thatch_simple": {"files": ["vale_village/thatch-simple"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_simple"]},
+  "vale_thatch_stables": {"files": ["vale_village/thatch-stables"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_stables"]},
+  "vale_thatch_stately": {"files": ["vale_village/thatch-stately"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_stately"]},
+  "vale_thatch_warrior": {"files": ["vale_village/thatch-warrior"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_warrior"]},
+  "vale_thatch_hag": {"files": ["vale_village/thatch-hag"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_hag"]},
+  "vale_thatch_cosy": {"files": ["vale_village/thatch-cosy"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_cosy"]},
+  "vale_thatch_chieftain": {"files": ["vale_village/thatch-chieftain"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_chieftain"]}
  },
  "stacks": {
   "chimney": {

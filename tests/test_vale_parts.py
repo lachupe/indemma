@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from bake.inputs import gate_assembly
+from bake.inputs import gate_assembly, ring_course
 from tools.house_lab import vale_parts, vale_view
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,7 +23,7 @@ class ValeParts(unittest.TestCase):
             boxes.append(np.round([rows[:, :3].min(0), rows[:, :3].max(0)], 3).tolist())
         self.assertEqual(boxes[0], boxes[1])
         self.assertEqual(boxes[0], boxes[2])
-        self.assertAlmostEqual(boxes[0][1][0] - boxes[0][0][0], vale_parts.RUN, places=3)
+        self.assertAlmostEqual(boxes[0][1][0] - boxes[0][0][0], vale_parts.RUN, delta=0.002)
 
     def test_the_sprays_across_a_joint_meet_their_other_halves_on_it(self):
         def on_the_joint(name, way):
@@ -61,15 +61,47 @@ class ValeParts(unittest.TestCase):
             for other, (x2, y2, wide2, high2) in cells[i + 1:]:
                 self.assertFalse(x < x2 + wide2 and x2 < x + wide and y < y2 + high2 and y2 < y + high, (name, other))
 
+    def test_the_corner_starts_and_ends_as_a_run_does_so_the_ring_stays_shut(self):
+        rows = range(len(vale_parts.OUTSIDE) + len(vale_parts.INSIDE) + 1)
+        want = np.array([built("wall-a").at(vale_parts.RUN / 2, f)[1:] for f in rows])
+        bend = built("corner")
+        for way in (-1, 1):
+            np.testing.assert_allclose([bend.at(way * bend.half, f)[1:] for f in rows], want, atol=1e-6)
+        points = bend.arrays()[0][:, :3]
+        for section in (points[np.abs(points[:, 0] - vale_parts.IN) < 1e-3][:, [2, 1]], points[np.abs(points[:, 2] - vale_parts.IN) < 1e-3][:, [0, 1]]):
+            for y, z in want:
+                self.assertLess(np.min(np.hypot(section[:, 0] - z, section[:, 1] - y)), 1e-3)
+
+    def test_the_wall_and_its_corner_stand_about_their_middle_line(self):
+        for name in (*vale_view.RUNS, "corner"):
+            low, high = built(name).arrays()[0][:, 2].min(), built(name).arrays()[0][:, 2].max()
+            self.assertAlmostEqual(low + high, 0.0, places=3, msg=name)
+
+    def test_shut_the_whole_gate_is_one_run_of_the_wall(self):
+        self.assertAlmostEqual(vale_parts.GATE_WIDE + 4 * vale_parts.SHOULDER, vale_parts.RUN)
+
     def test_the_scene_stands_the_gate_as_the_assembly_does_and_names_only_made_parts(self):
-        doc = vale_view.scene()
-        at = {row["file"].rsplit("/", 1)[1]: row["at"][0] for row in reversed(doc["pieces"])}
-        self.assertLessEqual(set(at), set(vale_parts.PARTS))
         with open(gate_assembly.FILE, encoding="utf-8") as handle:
             row = json.load(handle)["assemblies"]["ingrove"]
-        self.assertEqual([at["gate-shoulder-left"], at["gate-shoulder-right"]], [row["parts"][side]["position"][0] for side in ("shoulder_left", "shoulder_right")])
+        for side, way in (("shoulder_left", -1), ("shoulder_right", 1)):
+            self.assertAlmostEqual(row["parts"][side]["position"][0], way * vale_view.SHOULDER_AT, places=3)
         self.assertEqual(row["leaves"]["right"]["hinge"][0], vale_parts.GATE_WIDE / 2)
         self.assertEqual(row["leaves"]["offset"][0], vale_parts.LEAF_HALF)
+        doc = vale_view.scene()
+        self.assertLessEqual({piece["file"].rsplit("/", 1)[1] for piece in doc["pieces"]}, set(vale_parts.PARTS))
+
+    def test_the_ring_of_the_scene_is_closed_and_holds_every_room(self):
+        rooms, plots = vale_view.frame()
+        self.assertEqual(len(plots), 9)
+        for room, row in rooms.items():
+            x, _, z = vale_view.spot(row)
+            half = (row[2] * vale_view.CELL / 2, row[3] * vale_view.CELL / 2)
+            self.assertTrue(vale_view.LINE["west"] <= x - half[0] and x + half[0] <= vale_view.LINE["east"] and vale_view.LINE["north"] <= z - half[1] and z + half[1] <= vale_view.LINE["south"], room)
+        with open(os.path.join(ROOT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
+            course = json.load(handle)["spaces"][vale_view.SPACE]["ring_course"]
+        self.assertEqual(ring_course.fault(course), "")
+        corners = {((x - vale_view.HEART[0]) * vale_view.CELL, (vale_view.HEART[1] - y) * vale_view.CELL) for x, y in ring_course.chained(course[0])}
+        self.assertEqual(corners, {(vale_view.LINE[x], vale_view.LINE[z]) for x in ("west", "east") for z in ("north", "south")})
 
 
 if __name__ == "__main__":

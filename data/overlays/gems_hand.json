@@ -590,6 +590,77 @@
 			"request": "MAPEDIT.1298"
 		},
 		{
+			"id": "gem.ingrove",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "composed:ingrove",
+			"space": "space:homestead-road",
+			"rooms": {
+				"mume:4091363": "away"
+			},
+			"cells": [
+				[
+					499,
+					-75
+				]
+			],
+			"turn": 0,
+			"size": [
+				15.0,
+				15.0
+			],
+			"base": "pad",
+			"level": "way",
+			"height_class": "city",
+			"share": "auto",
+			"replaces": [
+				"sides"
+			],
+			"enclosure": {
+				"kind": "hedge",
+				"inset": 0.9,
+				"height": 0.9,
+				"gate_width": 1.0,
+				"open": []
+			},
+			"parts": [
+				{
+					"piece": "vale_guard_house",
+					"at": [
+						-4.9,
+						-2.2
+					],
+					"turn": 270,
+					"scale": 0.2
+				},
+				{
+					"piece": "vale_guard_roof",
+					"at": [
+						-4.9,
+						-2.2
+					],
+					"turn": 270,
+					"scale": 0.2
+				}
+			],
+			"settlement": true,
+			"exits": [
+				{
+					"key": "104493 east",
+					"side": "W",
+					"way": "gate",
+					"size": "large",
+					"leaf": "double",
+					"main": true,
+					"at": 0.0
+				}
+			],
+			"reason": "FEAT.752 (the user, 2026-12-24: \"go on and reshape all houses, forts, villages out there\"): Ingrove as itself in small on its own cell east of its gates 104493, in place of the village icon. 104493 \"The Old Forest Road comes to an abrupt end at this large wall of brush\": the green wall runs round the cell, a little over the houses' walls, so that the thatch is seen over it; the guardroom 9549 stands north of the gate. The houses are the village's own (`settlement`). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-24",
+			"request": "FEAT.752"
+		},
+		{
 			"id": "gem.bree",
 			"socket": "land",
 			"gem": "instance_front",

@@ -243,9 +243,14 @@ courses and tones of `gate_tower.py`. All but the hedge carry no picture: they w
 
 Ingrove, the Beorning village of the Vale, has its own line in `assets/house_parts/vale_village/` (gate assembly `ingrove`): `blender -b -P tools/blender/vale_green.py -- --out assets/house_parts/vale_village`
 draws the one picture (thorn and ivy mats, sprays, four blossoms, moss, grass, bark) and its normals, with the leaf stage of `bree_line.py`; `python3 -m tools.house_lab.vale_parts --out assets/house_parts/vale_village`
-models the parts. The living wall is a closed body about 3 m deep, thorns and briars outside, ivy, moss and flowers inside; its three 5 m runs share one end section and one box, so any two meet, and
-the sprays across a joint are cut on it from one shared seed, each neighbour drawing the other half. The gate has no posts: two shoulders narrow the wall to the depth of its leaves, and a leaf is living wall on both faces. The guardroom 9549 is a house of notched logs
-under thatch; the platform of the watchtower 9550 stands in the crown of the installed elm `trees_1119_elm`, where the fewest lines of sight from the ground reach it.
+models the parts. The living wall is a closed body about 3 m deep, thorns and briars outside, ivy, moss and flowers inside; its three runs of 16/3 m (three to a cell's side) share one end section and one box, so any two meet, and
+the sprays across a joint are cut on it from one shared seed, each neighbour drawing the other half. `corner` is the same body bent through a quarter turn and stands as the assembly's `tower`. The gate is as wide as one run, so that one run hides it. It has no posts: two shoulders narrow the wall to the depth of its leaves, and a leaf is living wall on both faces. The guardroom 9549 is a house of notched logs
+under thatch; the platform of the watchtower 9550 stands in the crown of the installed elm `trees_1119_elm`, where the fewest lines of sight from the ground reach it; `guard-ladder` leads up to it.
+`python3 -m tools.house_lab.ingrove_props` makes what stands in the streets, each with its own picture: the round stones of Bear's Way with the black bear of 9572 laid in them, the fountain's basin, the
+bear trap, the training ring, the archery range, a clothes line and flower beds. They stand where the hand's rows of `data/overlays/readings.json` say.
+The houses of the Beornings are the plot houses in logs: `data/house_kit/log_houses.json` gives each house its roof's axis, ends, pitch, wear and the sides that see no open air; `tools/house_lab/log_houses.py` puts
+notched logs (`vale_log`), a field-stone foot, shutters and gables in the place of the timber frame, and `tools/house_lab/log_parts.py` models the logs and one thatch a house (`vale_thatch_*`), each with a middle and a far level.
+After a change run `python3 -m tools.house_lab.log_parts` and `python3 -m tools.house_lab.plot_houses NAME...`. A design that is not in the table gets the table's `plain` look and needs its thatch modelled.
 `python3 -m tools.house_lab.vale_view --out tools/house_lab/vale_ring_view.json` writes the scene `ring_view.gd` draws (`--scene=res://tools/house_lab/vale_ring_view.json`). The eighth number of a view turns the
 gate's leaves, `trees` stands installed trees with the game's own levels, and `CHECK piece` prints the triangles of every level.
 
