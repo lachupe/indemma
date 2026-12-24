@@ -83,3 +83,7 @@ Look at: room 72, floor and stair in 72-player.png
 Pictures:
 - <storage>/verify-queue/deepseek-1224/b09/FIX.1275/72-player.png
 - <storage>/verify-queue/deepseek-1224/b09/FIX.1275/72-overview.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: the large dark disc in the middle of 72's floor is gone. Still wrong: a translucent arc and torn dark shards remain round the floor's rim (72-player).
