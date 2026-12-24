@@ -73,3 +73,7 @@ Branch fix/1553-doorway-shelf-1224 @ 36f7979798, pushed, not offered for landing
 ## Note 2026-12-24, the user's word
 
 Asked whether a closed side may lay its own wall behind a neighbour's gate (exception to ADR 0505), the user answered: "Align with house kit session". House kit asked over the board; its answer decides the cure. Not in the bake of 12-24.
+
+## Note 2026-12-24, Rivendell
+
+The user: "rivendell is being reshaped anyway". House kit asked whether its reshaping removes the 17 Rivendell sides (7991 included); the other 25 sides stay open.
