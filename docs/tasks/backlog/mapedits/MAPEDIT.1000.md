@@ -94,3 +94,8 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): all four pictures are nearly black (mean brightness 3-6 of 255), so the room's contents cannot be judged in the dark; whether countless bones and skills are present cannot be seen
+Missing view: room 115709 (Sinister Burrow), the burrow interior/floor at eye height, brightly lit so the bones and skills are visible

@@ -9,8 +9,9 @@ owner: "unassigned"
 request_id: "e55f98bc2dc1fff0c8a8e083e435e488"
 requested_at: "2026-11-17T13:37:52Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+visual_proof: {"landed": "0b5f16233bb8 2026-12-19", "scope": "582642016d2f373920b4629ea64d9c59da3c89332e4c942d9b9d9bdeb9acc887", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.906/2026-12-24-21821-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.906/2026-12-24-21821-play-south.png", "<keep>/finds/after-pictures/MAPEDIT.906/2026-12-24-21821-overview.png", "<keep>/finds/after-pictures/MAPEDIT.906/2026-12-24-21821-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the city icon at the centre of room 21821 is a detailed walled circular grove city with pale trees, gate and fence, seen in 21821-play-north and 21821-close, and from the south in 21821-play-south and as the pale central marker in 21821-overview"}
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.906 — a better, much better icon of the city is needed!
@@ -106,3 +107,11 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - Existing models checked: request list row icon:caras-galadhon-city (placed 2026-11-17, looked at in stills: good against its picture); hand spec hand_20261118_lorien_room.json on main; not checked in keep/
 - Verdict: READY/placed: a better icon was made and placed after the user asked. Judge the placed look first (FIX.797 verification). If the user still finds it poor, that is a place-study-first request for a new gem model of the city, to be asked then (not a row now).
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.906/2026-12-24-21821-play-north.png
+- <keep>/finds/after-pictures/MAPEDIT.906/2026-12-24-21821-play-south.png
+- <keep>/finds/after-pictures/MAPEDIT.906/2026-12-24-21821-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.906/2026-12-24-21821-close.png
