@@ -18,6 +18,7 @@ stage: "in-progress"
 branch: "mapedit/1507-road-1224"
 worktree: "mume3d-refix-i"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-i", "branch": "mapedit/1507-road-1224", "started": "2026-12-24T18:22:51Z"}
+track: "House kit track"
 ---
 
 # MAPEDIT.1507 — The worst city gate ever, i guess

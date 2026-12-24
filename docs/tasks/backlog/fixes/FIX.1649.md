@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.1649 — Tharbad's old zigzag wall in 28 hand-placed pieces and three gems still wear the old module and its smeared stone

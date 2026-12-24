@@ -15,6 +15,7 @@ stage: "in-progress"
 branch: "fix/field-wall-model-1632-1224"
 worktree: "mume3d-roadbree"
 assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-roadbree", "branch": "fix/field-wall-model-1632-1224", "started": "2026-12-24T09:01:07Z"}
+track: "House kit track"
 ---
 
 # FIX.1632 — The code-made low wall of smooth round stones (drystone_wall) still stands, round Tharbad's houses and elsewhere: replace it everywhere with a modelled, textured wall

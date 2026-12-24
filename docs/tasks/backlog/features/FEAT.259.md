@@ -10,6 +10,7 @@ verification: {"visual": "Ground detail and natural slopes continue beyond stree
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "Round-trip mixed ground and compare a slope with a retaining wall in the mesh fixture"
 deep_check: "Rebake and compare street edges, footing, storeys and fallback in both cities"
+track: "House kit track"
 ---
 
 # FEAT.259 — City terrain between rooms and beyond streets in Tharbad and Ost-in-Edhil

@@ -10,6 +10,7 @@ verification: {"visual": "Water meets shaped banks without stairs or seams and p
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "Check the mesh along a diagonal bank and a straight quay"
 deep_check: "Check all baked water bodies, both bridge levels, falls and moving water through zoom"
+track: "House kit track"
 ---
 
 # FEAT.260 — Continuous city rivers and shaped banks in Ost-in-Edhil, Tharbad and Rivendell

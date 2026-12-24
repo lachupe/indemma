@@ -15,6 +15,7 @@ landed: "1f264223cd0c 2026-12-22"
 landed_work: "1f264223cd0c"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 From inside each house whose model draws the way, a shut door shows one leaf and blocks, an open door shows the same leaf swung and lets the body pass, and both sides agree after crossing and returning"
+track: "House kit track"
 ---
 
 # FIX.1327 — A house's own door is neither drawn nor blocking from inside (84 ways, Tharbad sentry first)
