@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+Branch fix/1472-rubble-not-garbage-1224 @ 078d8af649, pushed. bake/props/decide.py heap_matter(): a rubble item whose words name refuse and no stone draws bones (where named) or nothing. Unrun: tests (new one in tests/test_props_bake.py), quick_gate, handover_check, bake, screenshots, review. By a read-only count, 38 prop items change (6 to bones), feature rows not counted. No facts row (unchecked_ceiling full). Not covered: heaps of scraps, wood or weapons without a refuse word still draw stone.
