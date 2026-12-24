@@ -14,6 +14,10 @@ branch: "fix/1118-rocky-hills-blocks-1224"
 worktree: "mume3d-bf-1118"
 stage_note: "Sonnet worker solves; the Bugfixing session reviews"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1118", "branch": "fix/1118-rocky-hills-blocks-1224", "started": "2026-12-24T22:47:50Z"}
+verification: {"visual": "113543 west shows no flat grey blocks"}
+topic_plan: "self"
+fast_check: "a rule test at the builder"
+deep_check: "capture 113543"
 ---
 
 # FIX.1118 — A cave crystal formation stands on open ground at Rocky Hills (113543); flat untextured stone blocks to its west
