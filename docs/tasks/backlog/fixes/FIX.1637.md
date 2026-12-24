@@ -10,38 +10,24 @@ verification: {}
 ---
 
 # FIX.1637 — Land grass grows through the floor of a small hut standing on the land (104736)
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Seen in FIX.1622's pictures (2026-12-24): inside hut 104736, long grass stands on the wooden hut's floor. The hut is drawn small on
+the land itself (scale 0.4375, world frame). By reading code, not proven: `cover_clutter.gd` `clear_of` and `cell_open` ask
+`rooms_at(WORLD, cell)` with the land's cell; the hut's room is at coord (506,-77,-1), so its floor is not a cleared cell.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No land grass or land plant stands inside a roofed room drawn on the land; the grass around it stays.
+- The rule holds for every such house, not for 104736 alone.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 104736
+
+Focused check: a smoke of the clearing rule with a small house on the land.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Findings: `storage/topics/bugfixing-1223/b6-1622-findings.md`. Pictures: the after picture named there, 104736 east at eye height.
