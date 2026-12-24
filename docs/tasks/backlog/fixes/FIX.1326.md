@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no hand road style of the map draws nothing without a receipt saying why"}
+topic_plan: "self"
+fast_check: "test_hand_receipts"
+deep_check: "landing gate"
 ---
 
 # FIX.1326 — A hand's paved road style at 5635 and 5637 draws nothing: no exit of either room is a road
