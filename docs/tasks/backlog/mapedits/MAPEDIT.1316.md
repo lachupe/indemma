@@ -109,3 +109,7 @@ It waits for a decision of the user. 3930: "something, unseen mobs, need an extr
 ## User's decision 2026-12-24
 
 Asked: "Shall every 'Something' be drawn as one dim, see-through grey figure?" The user: "Yes, grey figure, but quality one".
+
+## The user's look, 2026-12-24
+
+On the pictures of the solid grey hooded figure (close up, beside a farmer, in a dark cave): "Yes, land it". Known and accepted for later: an unseen mount or beast gets the same figure; lying dead it is a flat heap; a body hand-picked for a revealed Something would apply to every Something.
