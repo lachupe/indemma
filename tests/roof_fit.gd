@@ -59,7 +59,7 @@ static func home_lid(catalogue: MapCatalogue, root: LocalSpaceRoot, roof: MapRoo
 	if roof.pieces.is_empty() or not roof.is_visible_in_tree() or not lid.has_surface():
 		return {}
 	return {"key": key, "space": str(root.space), "anchor": roof.anchor_id, "home": true, "lid": lid, "span": roof.global_transform.basis.get_scale(),
-		"stand": FootRead.footprint_rect(catalogue.layout, root.space), "name": str((catalogue.rooms.get(roof.anchor_id, {}) as Dictionary).get("name", "")),
+		"stand": FootRead.footprint_rect(catalogue.layout, root.space), "name": catalogue.room_table.name_of(roof.anchor_id),
 		"scale": maxf(roof.global_transform.basis.get_scale().y, 0.001), "rooms": [] as Array[String], "sides": [0.0, 0.0, 0.0, 0.0] as Array[float],
 		"gap": NAN, "faults": [] as Array[String], "base": roof.base, "covering": roof.covering, "walls": NAN, "grounded": false, "panes": 0, "planned": false}
 
@@ -111,7 +111,7 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 		for room: String in built:
 			centres.append(layout.centre_of(room))
 		return {"key": key, "space": space, "anchor": roof.anchor_id, "bare": true, "centres": centres, "floors": floors,
-			"name": str((catalogue.rooms.get(roof.anchor_id, {}) as Dictionary).get("name", "")), "scale": scale, "rooms": built,
+			"name": catalogue.room_table.name_of(roof.anchor_id), "scale": scale, "rooms": built,
 			"sides": [0.0, 0.0, 0.0, 0.0] as Array[float], "gap": NAN, "faults": [] as Array[String], "base": roof.base,
 			"covering": roof.covering, "walls": NAN, "grounded": false, "panes": 0, "planned": true}
 	var sides: Array[float] = edge_gaps(lid, floors, true_scale(drawn, roof.pieces[0].scale, planned))
