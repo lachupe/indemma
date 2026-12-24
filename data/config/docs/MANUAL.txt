@@ -56,7 +56,7 @@ The kept files stand in the same list, to go back to. Where the `.bak` cannot be
   comments, blank lines and the order of everything else stay. A new rule goes to a last section, `# Added in the editor`.
 - Settings > Client Settings names each rule's file under **From**. Choose one file to see it in its own order under
   its section headings, or sort all files by name or by file. **Show overridden** adds the rules another file replaces,
-  struck through. A new rule can be put in any section of the file, and **Open file** opens the file as text.
+  struck through. A new rule can be put in any section of the file, and **Copy file path** shows the file's path and copies it, for your own text editor.
 - A file changed in a text editor meanwhile keeps those changes when the game saves. Where both changed the same rule,
   the game's stands and the file as it was is kept as `.bak`, with a notice.
 - A shipped rule is never changed: Save puts your own over it, in the character's file unless you choose Core.

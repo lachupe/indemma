@@ -27,11 +27,9 @@ func run() -> void:
 	var game_mobs: String = FileAccess.get_md5(MobDatabase.DEFAULT_PATH)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_OVERLAY))
 	stage_checks()
-	await entry_checks()
 	var app: Node3D = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
-	app.set_meta("demo_studio", true)
 	root.add_child(app)
 	var studio: DemoStudio = DemoStudioScript.new()
 	studio.overlay = TEST_OVERLAY
@@ -46,7 +44,6 @@ func run() -> void:
 	check(not app.discovery.discovery_enabled(), "discovery is off: every stage is drawn")
 	check(app.mob_db.path == DemoStudioScript.MOBS, "the mob panel saves to the studio's own file: " + app.mob_db.path)
 	check(app.hud.menu.popup_of(DemoStudioScript.MENU) != null and app.hud.menu.registry.developer, "the game menu has the studio's submenu, and the developer options are on")
-	check(not menu_has(app, MenuRegistry.DEVELOPER, "Demo studio…"), "the studio does not offer itself again")
 	for id: String in DemoStage.kind_ids():
 		check(studio.go_to(id), "the studio goes to the %s stage" % id)
 		await await_frames_until(func() -> bool: return app.window.drawn_whole())
@@ -92,24 +89,6 @@ func preview_checks(app: Node3D) -> void:
 	check(app.world_clock.previewing() and app.weather.previewing() and app.ground_cover.previewing(),
 		"the studio's own hour, sky and ground stay when the developer options go off")
 	registry.set_developer(true)
-
-func menu_has(app: Node3D, menu: String, label: String) -> bool:
-	var popup: PopupMenu = app.hud.menu.popup_of(menu)
-	for index: int in popup.item_count:
-		if popup.get_item_text(index) == label:
-			return true
-	return false
-
-func entry_checks() -> void:
-	var game: Node3D = load("res://scenes/world.tscn").instantiate()
-	game.auto_load = false
-	game.persist_settings = false
-	root.add_child(game)
-	await process_frame
-	game.hud.menu.registry.set_developer(true)
-	check(menu_has(game, MenuRegistry.DEVELOPER, "Demo studio…"), "the Developer page offers the demo studio")
-	game.queue_free()
-	await process_frame
 
 func frames(count: int) -> void:
 	for frame: int in range(count):

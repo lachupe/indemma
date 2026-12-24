@@ -469,9 +469,7 @@
 			"res://src/runtime/session/weather_state.gd": 2,
 			"res://src/runtime/session/world_clock.gd": 4
 		},
-		"tools_from_src": {
-			"res://src/runtime/features/demo_entry.gd": 1
-		},
+		"tools_from_src": {},
 		"misfiled": {},
 		"hud_colour_literal": {
 			"res://src/runtime/hud/account_screen.gd": 4,
@@ -863,9 +861,7 @@
 			"res://src/runtime/rooms/room_ceiling.gd": "Counted from ARCH.18 on: the file moved from src/world/ into src/rooms/, where room_meta is counted; the count is what it held at the move (ARCH.15's FloorRecord cuts it).",
 			"res://src/runtime/rooms/shaped_rooms.gd": "Counted from ARCH.18 on: the file moved from src/world/ into src/rooms/, where room_meta is counted; the count is what it held at the move (ARCH.15's FloorRecord cuts it)."
 		},
-		"tools_from_src": {
-			"res://src/runtime/features/demo_entry.gd": "The demo starts tools/demo_studio.gd as a subprocess (`--script res://tools/demo_studio.gd`): a dev-only launcher, not a load in the running game, so an export without tools/ only loses the demo. Cut it by moving the studio into src/demo."
-		},
+		"tools_from_src": {},
 		"blocking_load": {
 			"res://src/runtime/bodies/body_model.gd": "PERF.3 S3 (figures): a body's model, rig or animation library read as the body is made; moves to KitLoad.late() with the silhouette at once and the libraries on the loading screen.",
 			"res://src/runtime/bodies/retargeted_body.gd": "PERF.3 S3 (figures): a body's model, rig or animation library read as the body is made; moves to KitLoad.late() with the silhouette at once and the libraries on the loading screen.",
