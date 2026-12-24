@@ -186,8 +186,7 @@ func floor_line() -> void:
 	for hinge_left: bool in [true, false]:
 		for size: Vector3 in [Vector3(1.475, 3.5, 0.1), Vector3(1.0, 2.4, 0.1), Vector3(2.0, 3.0, 0.1)]:
 			var leaf := HouseKitParts.leaf(row("d", "door_leaf", Vector3.ZERO, size), size, hinge_left, kit)
-			var alone: Array[HouseKitParts.Laid] = [leaf]
-			check(leaf != null and is_equal_approx(box_of(alone).position.y, -size.y * 0.5), "A leaf stands exactly on the floor line")
+			check(not leaf.is_empty() and is_equal_approx(box_of(leaf).position.y, -size.y * 0.5), "A leaf stands exactly on the floor line")
 	var frame := HouseKitParts.fill({"placements": [row("d/anchor", "door", Vector3.ZERO, Vector3(4, 0, 0), {"shape": "anchor", "role": "anchor"}),
 		row("d/lintel", "door", Vector3(0, 3.65, 0.1), Vector3(2.95, 0.3, 0.5)), row("d/jamb-left", "door", Vector3(-1.6, 1.9, 0.1), Vector3(0.3, 3.8, 0.5)),
 		row("d/jamb-right", "door", Vector3(1.6, 1.9, 0.1), Vector3(0.3, 3.8, 0.5))]})

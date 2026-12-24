@@ -88,6 +88,32 @@ class Designs(unittest.TestCase):
                 else:
                     self.assertFalse(own & keys)
 
+    def test_the_cottage_is_laid_in_field_stone_and_dressed_only_where_a_mason_would_dress_it(self):
+        rows = stored("ruin-stone-cottage-0.0.front")["placements"]
+        walls = [row for row in rows if row["key"].startswith(("wall/", "cap/"))]
+        self.assertTrue(walls)
+        self.assertEqual({row["material"] for row in walls}, {"rubble"})
+        dressed = {row["key"].split("/")[0] for row in rows if row.get("material") == "stone"}
+        self.assertLessEqual(dressed, {"jamb", "lintel", "quoin", "sill", "head", "reveal", "stack", "shoulder", "breast", "soot"})
+        door = next(row for row in rows if row["part"] == "door_leaf")["origin"]
+        for row in rows:
+            if row["key"].startswith("cap/"):
+                at = [sum(p[i] for p in row["points"]) / len(row["points"]) + row["origin"][i] for i in range(3)]
+                self.assertGreater(math.hypot(at[0] - door[0], at[2] - door[2]), 1.5)
+
+    def test_the_cottage_table_is_round_and_the_east_window_has_sill_lintel_and_a_broken_frame(self):
+        rows = stored("ruin-stone-cottage-0.0.front")["placements"]
+        top = next(row for row in rows if row["key"].startswith("table/top"))
+        self.assertGreaterEqual(len(top["points"]) // 2, 20)
+        east = {row["key"].split("/")[0] for row in rows if row["key"].endswith(tuple("/east/%d" % n for n in range(6))) or "/east/" in row["key"]}
+        self.assertLessEqual({"sill", "head", "reveal"}, east)
+        self.assertEqual(len([row for row in rows if row["key"].startswith("head/east")]), 2)
+
+    def test_the_cottage_leaves_a_strip_of_plaster_and_a_roof_timber_in_its_gable(self):
+        keys = {row["key"].split("/")[0] + "/" + row["key"].split("/")[1] for row in stored("ruin-stone-cottage-0.0.front")["placements"]}
+        self.assertTrue(any(key.startswith("plaster/") for key in keys))
+        self.assertIn("timber/purlin", keys)
+
     def test_the_cottage_has_the_ruined_leaf_of_its_door_and_the_chooser_never_names_a_cottage(self):
         doc = stored("ruin-stone-cottage-0.0.front")
         self.assertEqual(doc["doorways"], ["front"])
