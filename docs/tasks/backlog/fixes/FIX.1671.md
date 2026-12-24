@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"scenario": "a winding stair that turns the other way keeps its faces outward"}
 topic_plan: "self"
 fast_check: "landing gate"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/1671-black-spiral-stairs-1224"
+worktree: "mume3d-bf-1671"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1671", "branch": "fix/1671-black-spiral-stairs-1224", "started": "2026-12-24T20:26:03Z"}
 ---
 
 # FIX.1671 — Grey Havens: the spiral stairs at 1642, 1611 and 5615 are drawn black
