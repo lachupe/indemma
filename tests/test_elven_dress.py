@@ -96,6 +96,12 @@ class ElvenDress(unittest.TestCase):
         self.assertFalse([row for row in aside if row["part"] in ("leaf_column", "front_arch")])
         self.assertEqual(opened(aside), {"south"})
 
+    def test_every_front_arch_springs_from_a_column(self):
+        rows = dressed(("north", "south"), [D.Front("south", 0.0)])
+        stands = [row["origin"][0] for row in rows if row["part"] == "leaf_column"]
+        ends = [row["origin"][0] + hand * row["size"][0] / 2 for row in rows if row["part"] == "front_arch" for hand in (-1, 1)]
+        self.assertTrue(ends and all(min(abs(end - stand) for stand in stands) < 0.13 for end in ends))
+
     def test_a_wall_of_planks_or_grey_stone_gets_no_leaf_columns(self):
         kits = D.walls_of([{"a": "1", "dir_a": "south", "kit_a": {"kit": "mannish"}, "b": "2", "dir_b": "north", "kit_b": {"kit": OWN_WALL}}])
         self.assertEqual(kits, {"1": {("south", "mannish")}, "2": {("north", OWN_WALL)}})
