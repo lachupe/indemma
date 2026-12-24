@@ -155,3 +155,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: nothing reads as a slab jutting north over a charred valley; north of 111518 a level sandy path runs on between mounds into trees (111518-side-north). The user also asked whether the slab is above them: answer that with the fix.
+
+## Note 2026-12-24
+
+Re-fix, mapedit/refix-j-1224 @ 89ae94ff20 (pushed, not landed). Answer to 'Is it above me?': no, you stand on the slab. The room's words are 'juts from a mountainside to the north': the mountainside (walked exit to 111517) is north, so the slab hangs SOUTH over Burned Valley 111657. The Rework's and Verification's 'jutting north' conflicts with this; look south. Cause: the valley directly below was only 2.5 lower. Change: HS.1086 by_at_least 2.5 -> 7.0; 111518 ground is bare rock, no growth. UNCHECKED: tests, gate, bake, height solve (111658 must follow HS.1061), pictures. A picture must show, from 111518's south edge looking down, a rock slab and a deep drop to the charred valley.
