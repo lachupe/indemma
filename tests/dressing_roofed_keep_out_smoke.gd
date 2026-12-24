@@ -16,8 +16,8 @@ const HOUSE_X: float = 10.0
 func _initialize() -> void:
 	call_deferred("run")
 
-func tree_at(x: float, z: float, spread: float = 1.0) -> Transform3D:
-	return Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * spread), Vector3(x, 0.0, z))
+func tree_at(x: float, z: float, spread: float = 1.0, y: float = 0.0) -> Transform3D:
+	return Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * spread), Vector3(x, y, z))
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i) -> void:
 	map.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [cell.x, cell.y, cell.z],
@@ -74,6 +74,11 @@ func run() -> void:
 
 	var tall: float = NatureKit.height_of(BIRCH, false)
 	check(tall > 3.0 * 2.4, "A birch is tall enough for the spans below to mean something (%.2f m)" % [tall])
+	var perched: DressingKeepOuts = DressingKeepOuts.of(town(5.0, 0.0), "here", [], {})
+	for settled: float in [0.0, -2.4]:
+		var slope: Dictionary[String, Array] = {BIRCH: [tree_at(HOUSE_X, 0.0, 1.0, settled)]}
+		perched.apply(slope, false)
+		check((slope[BIRCH] as Array).is_empty() == (settled < 0.0), "A tree on a slope below the room's floor is judged at its settled height (y %.1f)" % [settled])
 	for case: Array in [["a tree 2.4 m below a house at the same place goes", -2.4, 0.0, true], ["a tree 20 m below a house stays", -20.0, 0.0, false],
 			["a house 20 m below the tree stays", 0.0, -20.0, false]]:
 		var other: DressingKeepOuts = DressingKeepOuts.of(town(float(case[1]), float(case[2])), "here", [], {})

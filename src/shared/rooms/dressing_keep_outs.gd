@@ -67,11 +67,16 @@ func apply(groups: Dictionary[String, Array], light: bool) -> void:
 	drop_under_roofs(groups, light)
 
 func drop_under_roofs(groups: Dictionary[String, Array], light: bool) -> void:
-	if roofed.is_empty():
-		return
 	for group: String in groups:
-		if is_tree(group, light):
-			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool: return not under_a_roof(group, pose, light))
+		groups[group] = standing_under_roofs(group, groups[group], light).map(func(i: int) -> Transform3D: return groups[group][i])
+
+func standing_under_roofs(group: String, poses: Array, light: bool) -> Array[int]:
+	var out: Array[int] = []
+	var judged: bool = not roofed.is_empty() and is_tree(group, light)
+	for i: int in range(poses.size()):
+		if not judged or not under_a_roof(group, poses[i], light):
+			out.append(i)
+	return out
 
 func under_a_roof(group: String, at: Transform3D, light: bool) -> bool:
 	var crown: float = PiecePlacer.footprint(group, maxf(at.basis.x.length(), at.basis.z.length()), light)
