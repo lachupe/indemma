@@ -740,7 +740,7 @@ def verify_secret_faces(w, expect):
     expect(not faults, told("a door hidden from one face only has its faces laid", faults), "secret_faces", len(faults))
 
 
-SIDE_HOLDERS = frozenset(("pieces", "land", "twin", "wall", "ring", "model", "mouth", "bridge", "stretch", "knob", "over_wall"))
+SIDE_HOLDERS = frozenset(("pieces", "land", "twin", "wall", "ring", "model", "mouth", "bridge", "stretch", "knob", "over_wall", "house"))
 
 
 def verify_side_rows(w, expect):

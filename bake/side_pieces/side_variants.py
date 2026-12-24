@@ -17,7 +17,7 @@ from bake.shared import code_ran, side_key
 from bake.side_pieces import side_fallen
 
 PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "props", "side_families.json")
-NOWHERE = {"desolation": {}, "people": {}, "hand": {}}
+NOWHERE = {"desolation": {}, "people": {}, "hand": {}, "housed": {}}
 
 
 class UnknownModel(ValueError):
@@ -40,7 +40,7 @@ def linear():
 
 def places_of(desolation, people, overlays_dir):
     """The places the rules read: the world's desolation record {room: (state, ...)}, the people of each room {MMapper id: people}
-    (place.people) and the hand lines' models {(room, side): model}. Raises UnknownModel on a hand model no family draws."""
+    (place.people) and the hand lines' models {(room, side): model} and the sides a house fills {(room, side): line name}. Raises UnknownModel on a hand model no family draws."""
     from bake.side_plan import side_hand
     drawn = {model for row in families().values() for model in row["models"]}
     hand = {}
@@ -48,7 +48,8 @@ def places_of(desolation, people, overlays_dir):
         if model not in drawn:
             raise UnknownModel("sides_hand.json line %r: model %r is in no family of %s" % (name, model, os.path.basename(PATH)))
         hand[(str(rid), side)] = model
-    return {"desolation": dict(desolation or {}), "people": {str(k): v for k, v in (people or {}).items()}, "hand": hand}
+    return {"desolation": dict(desolation or {}), "people": {str(k): v for k, v in (people or {}).items()}, "hand": hand,
+            "housed": {(str(rid), side): name for (rid, side), name in side_hand.held_sides(overlays_dir).items()}}
 
 
 def _pick(models, text):

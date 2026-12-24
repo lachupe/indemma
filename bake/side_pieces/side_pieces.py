@@ -43,6 +43,7 @@ from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT
 from bake.shared import gate_tower, side_key, walk_opening
+from bake.side_plan import side_hand
 from bake.side_pieces import closer_band
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import hold_proofs
@@ -872,7 +873,8 @@ def opened_keys(edges, opened, letters):
 
 
 GEM_HELD = "gem"
-OUTSIDE_HELD = ("model", st.ICON, GEM_HELD)
+HOUSE_HELD = "house"
+OUTSIDE_HELD = ("model", st.ICON, GEM_HELD, HOUSE_HELD)
 
 
 KIT_COURSE = {"natural": "crag", "worked": "building_back"}
@@ -975,8 +977,13 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     courses = sm.course_lines(world["rooms"], [by_key[k] for k, r in sides.items()
                                                if k in by_key and not r.get("same_as") and ("blocker" in r or "enclosure" in r or sb.body_of(r))])
     together = stretches.drawn_together(world)
+    housed = (world.get("places") or {}).get("housed") or {}
+    face_key = {face: k for k in by_key for face in side_key.sides_of(k)}
+    side_hand.check_housed(housed, world["rooms"], by_key, face_key)
     for key, rec in list(sides.items()):
         e = by_key.get(key)
+        if housed and e and not rec.get("same_as") and (faces := side_key.sides_of(key)) and all(f in housed for f in faces):
+            held[key] = HOUSE_HELD; counts["house_sides_held"] += 1; continue
         if key in city and e and not rec.get("same_as") and ("blocker" in rec or "entrance" in rec or sb.body_of(rec)):
             counts["city_sides_without_pieces"] += 1; continue
         if key in deck and e and not rec.get("same_as") and ("blocker" in rec or "entrance" in rec or sb.body_of(rec)):
@@ -1807,7 +1814,7 @@ def flat_of(out_dir, edges):
     return opened_keys(edges, opened, letters)
 
 
-MODEL_HELD = ("model", side_miniature.HELD, st.ICON, GEM_HELD)
+MODEL_HELD = ("model", side_miniature.HELD, st.ICON, GEM_HELD, HOUSE_HELD)
 LAND_HELD = ("mouth", sm.KNOB, "water")
 CLOSING_OFF = frozenset(stretches.WAY_ROLES) | frozenset(fr.FRAME_ROLES)
 
