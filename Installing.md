@@ -20,7 +20,7 @@ and draws the room you are in. Between the two sits a mapper core, which reads M
 room you are in, who is there and what is happening. You can use the core built into Indemma or a separate MMapper.
 
 ```text
-Integrated MMapper core (default):
+Built-in core (default):
 
   MUME server  <-- internet, TLS -->  Indemma, with the core inside
 
@@ -37,7 +37,7 @@ Separate MMapper (optional):
 | **MUME** | Runs the game at `mume.org`, port 4242. Your account and characters are kept there. | To play online |
 | **Launcher** | Downloads the game, checks the files, keeps them up to date and starts the game. | Yes |
 | **Indemma** | Shows the text, the interface and the 3D world. It has its own map of MUME. | Yes, installed by the launcher |
-| **Integrated MMapper core** | Connects to MUME from inside Indemma and reads its text. | Included in the game |
+| **Built-in core** | Connects to MUME from inside Indemma and reads its text. | Included in the game |
 | **Separate MMapper** | A mapping program with its own window. It connects to MUME in place of the core and can serve another MUD client too. | Only if you want to use MMapper or another client alongside Indemma |
 
 Indemma draws the world from its own map in both cases. A separate MMapper supplies your position and the game's

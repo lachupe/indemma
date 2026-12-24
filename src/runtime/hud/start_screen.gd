@@ -66,7 +66,7 @@ func _init() -> void:
 	column.add_child(HudStyle.rule())
 	column.add_child(offline_choice)
 	HudStyle.window_button(log_in_button, "Play online", &"primary", func() -> void:
-		commit_address()
+		commit_typed()
 		log_in_pressed.emit())
 	HudStyle.window_button(offline_button, "Play offline", &"", func() -> void: offline_pressed.emit())
 	offline_choice.add_child(choice_head(offline_button, OFFLINE_OUTCOME))
@@ -120,7 +120,9 @@ func _init() -> void:
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_row.add_child(status)
-	HudStyle.window_button(try_again_button, "Try again", &"", func() -> void: try_again_pressed.emit())
+	HudStyle.window_button(try_again_button, "Try again", &"", func() -> void:
+		commit_typed()
+		try_again_pressed.emit())
 	try_again_button.visible = false
 	try_again_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	status_row.add_child(try_again_button)
@@ -214,6 +216,10 @@ func show_address(host: String, port: int, fixed: bool) -> void:
 	mmapper_at = "%s:%d" % [host, port]
 	address_fixed = fixed
 	refresh()
+
+func commit_typed() -> void:
+	address_port.apply()
+	commit_address()
 
 func commit_address() -> void:
 	if _filling or address_fixed or phase != "choose":

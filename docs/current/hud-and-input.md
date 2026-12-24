@@ -525,7 +525,7 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 `in`, `offline_list`, `offline`.
 
 1. `StartScreen` offers **Play online** and **Play offline**. The online transport is either the
-   integrated core or a separate MMapper. Only the latter needs a local proxy.
+   built-in core or a separate MMapper. Only the latter needs a local proxy.
    See [playing through a separate MMapper](../../Installing.md#play-through-a-separate-mmapper).
    While the shaders compile, Play online (and every other way to connect) waits: the window and one line in the text
    output say "The connection to MUME waits until the shaders are ready. It is made by itself.", and a text client on

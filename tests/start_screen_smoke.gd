@@ -3,9 +3,11 @@ extends "res://tests/test_support.gd"
 
 class FakeProbe extends MmapperProbe:
 	var asked: int = 0
+	var asked_url: String = ""
 
-	func probe(_url: String) -> void:
+	func probe(url: String) -> void:
 		asked += 1
+		asked_url = url
 		state = "probing"
 
 var failed: bool = false
@@ -237,6 +239,12 @@ func run() -> void:
 		"a failed look names the address tried: '%s'" % screen.status.text)
 	check(LinkStatus.PROBE_WORDS["absent"][0] == "MMapper not running" and app.hud.link.reading() == LinkStatus.PROBE_WORDS["absent"],
 		"the top line keeps its short words")
+	screen.address_host.text = "10.8.8.8"
+	screen.address_port.get_line_edit().text = "4555"
+	screen.try_again_button.pressed.emit()
+	await settle()
+	check(probe.asked_url == "ws://10.8.8.8:4555" and app.connection_settings()["mmapper_port"] == 4555,
+		"Try again looks at the address and port that stand in the fields: %s" % probe.asked_url)
 	screen.address_host.grab_focus()
 	await settle()
 	check(screen.typing(), "the address field holds the focus")
@@ -252,6 +260,7 @@ func run() -> void:
 	await settle()
 	check(link.opened == opened and start.phase == "choose", "Enter in the address field does not log in")
 	screen.address_host.text = "10.9.9.9"
+	screen.address_port.get_line_edit().text = "4300"
 	screen.log_in_button.pressed.emit()
 	await settle()
 	check(app.mmapper_url == "ws://10.9.9.9:4300" and app.connection_settings()["mmapper_host"] == "10.9.9.9",
