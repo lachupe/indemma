@@ -8,6 +8,8 @@ const ABOUT: String = "#drive WHAT [ARGS]: works the client as hands do, for tes
 const ASK: String = "Indemma.Do"
 const ANSWER: String = "Indemma.Answer"
 const FLOW: String = "Indemma.Flow"
+const WIRE: String = "Indemma.Wire"
+const FLOWS: Dictionary[String, Array] = {"": [FLOW], "on": [FLOW], "mume": [WIRE], "all": [FLOW, WIRE], "off": []}
 const HOLD_MOST_S: float = 10.0
 const WALK_STEP_S: float = 8.0
 const PROMPT_S: float = 25.0
@@ -31,7 +33,6 @@ var for_client: int = 0
 var asks: Array[Dictionary] = []
 var words: Dictionary[String, Callable] = {}
 var _visited: bool = false
-var _telling: bool = false
 var _held_s: float = 0.0
 var _holding: bool = false
 var _busy: bool = false
@@ -140,18 +141,30 @@ func hear(package: String, body: String) -> void:
 func pass_on(entry: Dictionary) -> void:
 	port.tell(FLOW, entry)
 
+func pass_wire(entry: Dictionary) -> void:
+	port.tell(WIRE, entry)
+
 func tell_flow(rest: String) -> Dictionary:
-	var on: bool = rest != "off"
-	if on and not port.connected():
+	if not FLOWS.has(rest):
+		return failed("flow on, mume, all or off")
+	var wanted: Array = FLOWS[rest]
+	if not wanted.is_empty() and not port.connected():
 		return failed("the flow is told to a client that connected and takes GMCP")
-	if on != _telling:
-		_telling = on
-		if on:
-			inspector.flowed.connect(pass_on)
-		else:
-			inspector.flowed.disconnect(pass_on)
-		inspector.start_recording(on, &"client")
-	return {"flow": on}
+	var no_wire: String = ports.session.link_now().no_wire() if WIRE in wanted else ""
+	if rest == "mume" and not no_wire.is_empty():
+		return failed(no_wire)
+	for pair: Array in [[FLOW, inspector.flowed, pass_on], [WIRE, inspector.wired, pass_wire]]:
+		var told: Signal = pair[1]
+		var heard: Callable = pair[2]
+		if pair[0] in wanted and not told.is_connected(heard):
+			told.connect(heard)
+		elif not pair[0] in wanted and told.is_connected(heard):
+			told.disconnect(heard)
+	inspector.start_recording(not wanted.is_empty(), &"client")
+	var answer: Dictionary = {"flow": not wanted.is_empty(), "told": wanted}
+	if not no_wire.is_empty():
+		answer["no_wire"] = no_wire
+	return answer
 
 func show_token(rest: String) -> Dictionary:
 	if own_token.is_empty() or rest != own_token:
