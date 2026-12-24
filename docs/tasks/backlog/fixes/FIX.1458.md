@@ -17,6 +17,7 @@ branch: "fix/1458-family-asks-the-sky-1224@aa0714c1a9ac04cae042a043aea4c30a1061e
 worktree: "mume3d-bf-1458"
 stage_note: "Review LAND, landing gate passed, needs a bake. Merges cleanly with fix/bugfixing-bake-b-1224."
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1458", "branch": "fix/1458-family-asks-the-sky-1224@aa0714c1a9ac04cae042a043aea4c30a1061eec9", "started": "2026-12-24T18:50:52Z"}
+track: "Bugfixing"
 ---
 
 # FIX.1458 — Four callers still ask the default masonry family without the room's sky (finish_of_room, wall_depths, frames.py, legend_house)
