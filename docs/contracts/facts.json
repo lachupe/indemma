@@ -13902,7 +13902,7 @@
   },
   {
    "id": "ticket.rooms",
-   "sees": "the rooms a ticket names: its captured request's viewed or current room, then the rooms of its title (a room's context, or a bare 4-6 digit id of the map); at most six, once each. The verifier's brief takes them, and the status page shows a #goto chip for each",
+   "sees": "the rooms a ticket names: its captured request's viewed or current room, then the rooms of its title (a room's context, or a bare 4-6 digit id of the map that is no measure: a model number, a count, a comparison, a coordinate); at most six, once each. The verifier's brief takes them, and the status page shows a #goto chip for each",
    "stage": "status board",
    "owner": "tools/verify_tickets.py:rooms_of",
    "record": "",
