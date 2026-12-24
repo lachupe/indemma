@@ -244,8 +244,8 @@ func planned_deck(id: String) -> void:
 	if source == null:
 		return
 	plans.finish_all()
-	var decks: Variant = source.get_meta(DeckJob.KEPT, null)
-	var arrays: Variant = source.get_meta(GpuReadback.KEPT, null)
+	var decks: Variant = TypedRead.meta(source, DeckJob.KEPT)
+	var arrays: Variant = TypedRead.meta(source, GpuReadback.KEPT)
 	put_meta(source, DeckJob.KEPT, null)
 	var at_once: int = plans.finished_at_once
 	var view: MapRoomView = app.window.ladder.build_planned(id, app.layout.frame_of(id))

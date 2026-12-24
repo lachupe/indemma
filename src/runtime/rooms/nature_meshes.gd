@@ -167,8 +167,8 @@ const BUSH_PIXELS_FROM_MIDDLE: Array[float] = [1.0 / 0.024]
 const FAR: StringName = &"far_copy"
 const GROWN: StringName = &"grown"
 const LEVEL_PIXELS: Array[float] = [200.0, 66.0, 25.0]
-const FLAT_SHARE: float = 0.5
 const PIXELS_FROM_MIDDLE: Array[float] = [130.0, 50.0]
+const FLAT_SHARE: float = 0.5
 
 static func _is_field_source(source: String) -> bool:
 	if source == FieldFoliage.TUSSOCK_FILE or source == FieldFoliage.LARGE_TUFT_FILE \

@@ -4,8 +4,6 @@ extends "res://tests/test_support.gd"
 const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
 
 
-const HEIGHT_LEAST: float = 0.01
-
 var failed: bool = false
 var props: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_KEY]
 
@@ -189,29 +187,33 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	var materials: Array[Material] = []
 	for surface: int in range(full.get_surface_count()):
 		materials.append(full.surface_get_material(surface))
-	var box: AABB = first_level_box(made)
+	var box := AABB()
+	var started: bool = false
 	var coarse: int = 0
 	var placed: float = NatureKit.height_of(piece, true)
-	var measure: float = NatureMeshes.level_size(full.get_aabb().size * (placed / NatureKit.height_of(piece, false)))
+	var modelled: float = placed + NatureKit.base_of(piece, true)
+	var size: float = NatureMeshes.level_size(Vector3(NatureMeshes.drawn_width_of(piece), modelled, NatureMeshes.drawn_depth_of(piece)))
 	for surface: int in range(made.get_surface_count()):
+		for point: Vector3 in NatureMeshes.full_points(GpuReadback.arrays(made, surface)):
+			box = box.expand(point) if started else AABB(point, Vector3.ZERO)
+			started = true
 		var kept: Dictionary = (made.get_meta(GpuReadback.WHOLE) as Array)[surface]
 		var keys: Array = kept.keys()
 		keys.sort()
 		check(keys.size() == levels.size() - 1, "%s: every further level is there and no other (%d of %d)" % [piece, keys.size(), levels.size() - 1])
 		for index: int in range(mini(keys.size(), NatureMeshes.PIXELS_FROM_MIDDLE.size())):
-			var pixels: float = DrawReach.lod_pixels() * measure / float(keys[index])
+			var pixels: float = DrawReach.lod_pixels() * size / float(keys[index])
 			check(absf(pixels - NatureMeshes.PIXELS_FROM_MIDDLE[index]) < pixels * 0.02, "%s: the made tree changes at %.0f px of its placed size, not %.1f"
 				% [piece, NatureMeshes.PIXELS_FROM_MIDDLE[index], pixels])
 		coarse += (kept[keys[-1]] as PackedInt32Array).size() / 3
 		check(materials.has(made.surface_get_material(surface)), "%s: the light kit's levels wear the full model's material" % piece)
-	var plant: bool = NatureKit.drawn_height(piece, true) > 0.0
-	var base: float = NatureKit.base_of(piece, true)
-	var tall: float = box.end.y - base if plant else box.size.y
-	var leeway: float = maxf(placed * (LOWER_LEVEL_SHARE if plant else 0.05), HEIGHT_LEAST)
-	var foot_leeway: float = maxf(placed * 0.03, HEIGHT_LEAST)
-	var footed: bool = box.position.y < base + foot_leeway if plant else absf(box.position.y) < foot_leeway
-	check(absf(tall - placed) < leeway and footed,
-		"%s: it stands as tall as the light kit places it (%.2f of %.2f, foot at %.2f)" % [piece, tall, placed, box.position.y])
+	var drawn_first: AABB = NatureMeshes.geometry_of(levels[0]).get_aabb()
+	var grown: float = modelled / full.get_aabb().size.y
+	var stands: float = drawn_first.size.y * grown
+	var foot: float = (drawn_first.position.y - full.get_aabb().position.y) * grown
+	check(absf(box.size.y - stands) < placed * 0.05 and absf(box.position.y - foot) < placed * 0.03,
+		"%s: its first level stands as the light kit places the model (%.3f of %.3f tall, foot at %.3f of %.3f)"
+		% [piece, box.size.y, stands, box.position.y, foot])
 	var wide: float = maxf(box.size.x, box.size.z) * 0.5
 	check(absf(wide - NatureMeshes.drawn_radius_of(piece)) < wide * 0.1, "%s: what is kept clear is as wide as what is drawn (%.2f, %.2f)"
 		% [piece, NatureMeshes.drawn_radius_of(piece), wide])
