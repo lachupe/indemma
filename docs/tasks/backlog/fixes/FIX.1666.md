@@ -12,10 +12,10 @@ fast_check: "overlay_layers_smoke"
 deep_check: "landing gate"
 review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "e3140d7e8387", "verdict": "land", "check": ["scripts_compile_smoke"], "source": "storage/topics/bugfixing-1223/review-1666.md; judged 7339091621, then only FEAT.765's reviewed tip merged", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1666-editor-leftovers-1224@e3140d7e8387a98699f6b68211f0437fe7d78ba5"
 worktree: "mume3d-bf-1666"
-stage_note: "On top of FEAT.765. Review LAND, landing gate passed 16 of 16, needs a bake (8g, 8t)."
+stage_note: "package nb1224c"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1666", "branch": "fix/1666-editor-leftovers-1224@e3140d7e8387a98699f6b68211f0437fe7d78ba5", "started": "2026-12-24T19:21:54Z"}
 ---
 

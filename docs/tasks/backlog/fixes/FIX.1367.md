@@ -12,10 +12,10 @@ fast_check: "test_aloft_land.py"
 deep_check: "tools/quick_gate.sh --landing"
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "b2e4ce73c243", "verdict": "land", "check": ["test_building_fronts.py"], "source": "<storage>/topics/bugfixing-1223/review-1367.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Bug fix tickets", "Mapedits", "Sonnet worker of the Bugfixing session", "mume-9f"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
 worktree: "mume3d-bf-1367"
-stage_note: "In the joint branch for the next bake with 17 other Bugfixing tickets. Gate on this tip (gate-joint-e.log): 16 of 16 smokes passed; red only test_door_fit (Bree's gate, House kit) and test_gate_lists (red on main too). After the bake: storage/topics/bugfixing-1223/joint-bake-branch.md."
+stage_note: "package nb1224c"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1367", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:31:15Z"}
 ---
 

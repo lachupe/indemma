@@ -12,9 +12,10 @@ fast_check: "test_side_families and side_draw_smoke"
 deep_check: "captures of rooms 112897 and 8081 and frame_cost_probe"
 review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-24", "sha": "b4da168601", "verdict": "land", "check": ["test_side_families.py", "side_draw_smoke"], "source": "storage/topics/vegetation-1221/review-merge-plants.md", "topic": {}, "recorded_by": "75206043-e4f5-53a8-be5c-65f53e58dfd9"}
 implementers: ["17b171e7-3661-40a1-8b39-4734e9f4cfaa", "75206043-e4f5-53a8-be5c-65f53e58dfd9", "Vegetation"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/border-reeds-1224"
 worktree: "mume3d"
+stage_note: "package nb1224c"
 assignment: {"session": "75206043-e4f5-53a8-be5c-65f53e58dfd9", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/border-reeds-1224", "started": "2026-12-24T20:01:16Z"}
 ---
 

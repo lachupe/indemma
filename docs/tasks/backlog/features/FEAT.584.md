@@ -8,9 +8,10 @@ renamed_from: []
 owner: "mume-d5"
 landed: "80d5387e1789 2026-12-24"
 implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
-stage: "in-progress"
+stage: "baking"
 branch: "feat/spell-sounds-1224"
 worktree: "mume3d-sound"
+stage_note: "package nb1224c"
 assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/spell-sounds-1224", "started": "2026-12-24T22:04:18Z"}
 ---
 

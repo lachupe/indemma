@@ -12,10 +12,10 @@ fast_check: "a rule test of the ground room"
 deep_check: "landing gate"
 review: {"reviewer": "fresh reviewer ground room", "day": "2026-12-24", "sha": "f1efd0d7b0a6", "verdict": "land", "check": ["test_bake_spaces.py"], "source": "<storage>/topics/bugfixing-1223/review-1457.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1457"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
 worktree: "mume3d-bf-1457"
-stage_note: "In the joint branch for the next bake with 17 other Bugfixing tickets. Gate on this tip (gate-joint-e.log): 16 of 16 smokes passed; red only test_door_fit (Bree's gate, House kit) and test_gate_lists (red on main too). After the bake: storage/topics/bugfixing-1223/joint-bake-branch.md."
+stage_note: "package nb1224c"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1457", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:30:43Z"}
 ---
 

@@ -12,10 +12,10 @@ fast_check: "test_edges_door_look.py, test_leaf_seat.py"
 deep_check: "landing gate"
 review: {"reviewer": "fresh reviewer FIX.1522", "day": "2026-12-24", "sha": "dc15b13954bd", "verdict": "land", "check": ["test_leaf_seat.py", "test_edges_door_look.py"], "source": "storage/topics/bugfixing-1223/review-1522.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1522"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
 worktree: "mume3d-bf-1522"
-stage_note: "In the joint branch for the next bake with 17 other Bugfixing tickets. Gate on this tip (gate-joint-e.log): 16 of 16 smokes passed; red only test_door_fit (Bree's gate, House kit) and test_gate_lists (red on main too). After the bake: storage/topics/bugfixing-1223/joint-bake-branch.md."
+stage_note: "package nb1224c"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1522", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:31:34Z"}
 ---
 

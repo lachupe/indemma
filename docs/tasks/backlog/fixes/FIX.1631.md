@@ -12,10 +12,10 @@ topic_plan: "self"
 fast_check: "indoor_bridge_ground_smoke"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
 worktree: "mume3d"
-stage_note: "In the joint branch for the next bake with 17 other Bugfixing tickets; same gate."
+stage_note: "package nb1224c"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:32:26Z"}
 ---
 

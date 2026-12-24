@@ -12,12 +12,12 @@ fast_check: "test_room_facts, test_layout_facts, masonry_rule_smoke"
 deep_check: "landing gate"
 review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "aa0714c1a9ac", "verdict": "land", "check": ["masonry_rule_smoke"], "source": "storage/topics/bugfixing-1223/review-1458.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
-stage: "handed-over"
+track: "Bugfixing"
+stage: "baking"
 branch: "fix/1458-family-asks-the-sky-1224@aa0714c1a9ac04cae042a043aea4c30a1061eec9"
 worktree: "mume3d-bf-1458"
-stage_note: "Review LAND, landing gate passed, needs a bake. Merges cleanly with fix/bugfixing-bake-b-1224."
+stage_note: "package nb1224c"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1458", "branch": "fix/1458-family-asks-the-sky-1224@aa0714c1a9ac04cae042a043aea4c30a1061eec9", "started": "2026-12-24T18:50:52Z"}
-track: "Bugfixing"
 ---
 
 # FIX.1458 — Four callers still ask the default masonry family without the room's sky (finish_of_room, wall_depths, frames.py, legend_house)
