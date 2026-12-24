@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Vaeification screenshot rendering"
 verification: {"test": "tests/test_verify_tickets.py passes"}
 topic_plan: "self"
 fast_check: "tests/test_verify_tickets.py"
 deep_check: "tool only; the five verify test files"
+implementers: ["320ea2a0-1d90-43ea-a16d-311497934b40", "Vaeification screenshot rendering"]
+stage: "in-progress"
+branch: "fix/verify-night-and-checks-1224"
+worktree: "mume3d-verifyfix"
+assignment: {"session": "320ea2a0-1d90-43ea-a16d-311497934b40", "name": "Vaeification screenshot rendering", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-verifyfix", "branch": "fix/verify-night-and-checks-1224", "started": "2026-12-24T10:32:28Z"}
 ---
 
 # FIX.1635 — Ticket pictures: a night plan sets the hour to night, and the judge does not see the ticket's newest check
