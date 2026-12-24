@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "1fd4fb564cf379afa84069ae424040ca"
 requested_at: "2026-11-09T23:07:38Z"
 verification: {"visual": "12855 south shows the palisade gate with a wooden leaf and a single palisade"}
 topic_plan: "self"
 fast_check: "tests of its branch"
 deep_check: "bake verification of the landing package"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+stage: "in-progress"
+branch: "fix/me1223-palisade-gates"
+worktree: "mume3d-take-ticket"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "fix/me1223-palisade-gates", "started": "2026-12-24T01:52:10Z"}
 ---
 
 # MAPEDIT.552 — the is no exit to the north
