@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No gable in Bree or Fornost passes into a neighbour's room one storey up"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Tests not named, not decided"
+deep_check: "Rooms to look at not decided"
 ---
 
 # FIX.1501 — Gables in Bree and Fornost pass into a neighbour's room one storey up
