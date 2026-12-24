@@ -51,6 +51,7 @@ func run() -> void:
 static func dump(catalogue: MapCatalogue, overlay: MapOverlay, only: Array[String]) -> Dictionary:
 	var cache: Dictionary = {}
 	var result: Dictionary = {}
+	var records: Dictionary = WayRecords.of(catalogue).rooms if WayRules.records_apply(catalogue) else {}
 	var ids: Array = catalogue.room_table.ids() if only.is_empty() else only
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
 	for key: Variant in ids:
@@ -68,8 +69,31 @@ static func dump(catalogue: MapCatalogue, overlay: MapOverlay, only: Array[Strin
 		for direction: String in vertical:
 			var anchor: Dictionary = places.get("exit:" + direction, {})
 			if not anchor.is_empty():
-				result["%s:%s" % [id, direction]] = row(direction, anchor, channelled(catalogue, id))
+				var out: Dictionary = row(direction, anchor, channelled(catalogue, id))
+				var seat: Dictionary = seating(records, id, direction)
+				if not seat.is_empty():
+					out["bake"] = seat
+				result["%s:%s" % [id, direction]] = out
 	return result
+
+static func seating(records: Dictionary, id: String, direction: String) -> Dictionary:
+	var own: Dictionary = TypedRead.dict(TypedRead.dict(records, id), direction)
+	if own.is_empty():
+		return {}
+	var far: Dictionary = TypedRead.dict(TypedRead.dict(records, str(own.get("far", ""))), "down" if direction == "up" else "up")
+	var out: Dictionary = {}
+	for pair: Array in [["seated_by", own], ["far_seated_by", far]]:
+		var record: Dictionary = pair[1]
+		if record.has("seated_by"):
+			out[pair[0]] = record["seated_by"]
+	var up: Dictionary = own if direction == "up" else far
+	if str(up.get("seated_by", "")) == "shell" and up.has(WayShape.FLOOR_RISE):
+		out["shell_rise"] = up[WayShape.FLOOR_RISE]
+	var place: Variant = JSON.to_native(own.get("place", {}))
+	if place is Dictionary and (place as Dictionary).has("at"):
+		var at: Array = (place as Dictionary)["at"]
+		out["unseated_at"] = [snappedf(float(at[0]), 0.01), snappedf(float(at[1]), 0.01)]
+	return out
 
 static func rect(r: Rect2) -> Array:
 	return [snappedf(r.position.x, 0.01), snappedf(r.position.y, 0.01), snappedf(r.end.x, 0.01), snappedf(r.end.y, 0.01)]
