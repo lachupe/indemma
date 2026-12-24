@@ -7,6 +7,9 @@ const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
+const DETAIL_NEAR: int = 0
+const DETAIL_MIDDLE: int = 1
+const DETAIL_WHOLE: int = 2
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
@@ -513,6 +516,8 @@ class Pour:
 	var plain: Dictionary[String, SurfaceTool] = {}
 	var middle: Dictionary[String, SurfaceTool] = {}
 	var far: Dictionary[String, SurfaceTool] = {}
+	var only_near: Dictionary[String, SurfaceTool] = {}
+	var near_middle: Dictionary[String, SurfaceTool] = {}
 	var parts: Dictionary[String, Array] = {}
 	var kinds: Dictionary[String, PackedStringArray] = {}
 	var materials: Dictionary[String, Material] = {}
@@ -595,7 +600,7 @@ class Sheet:
 	var levels: Dictionary = {}
 
 	func _init(pour: Pour, key: String) -> void:
-		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key)):
+		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key) or pour.only_near.has(key) or pour.near_middle.has(key)):
 			arrays = pour.tools[key].commit_to_arrays()
 		else:
 			layer(pour, key)
@@ -633,9 +638,15 @@ class Sheet:
 		return PackedInt32Array([0, 0, 0]) if index.is_empty() else index
 
 	func layer(pour: Pour, key: String) -> void:
-		var near := boxes(pour.tools, key)
-		var middle := near.duplicate()
-		var far := near.duplicate()
+		var whole := boxes(pour.tools, key)
+		var held_middle := boxes(pour.near_middle, key)
+		var held_near := boxes(pour.only_near, key)
+		var near := whole.duplicate()
+		near.append_array(held_middle)
+		near.append_array(held_near)
+		var middle := whole.duplicate()
+		middle.append_array(held_middle)
+		var far := whole.duplicate()
 		var held: Array = pour.parts.get(key, [])
 		for laid: HouseKitParts.Laid in held:
 			var from := vertices.size()
@@ -759,6 +770,12 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 				_append_relief(pour.tool_of(mat_name, colour, pour.far), sz, pose, false)
 				continue
 			held = pour.far if filled.taken[at] == HouseKitParts.Level.FAR else pour.plain
+		else:
+			match TypedRead.int_of(p, "detail", DETAIL_WHOLE):
+				DETAIL_NEAR:
+					held = pour.only_near
+				DETAIL_MIDDLE:
+					held = pour.near_middle
 		_emit_piece(pour.tool_of(mat_name, colour, held), p, part, kind, sz, pose, stock)
 
 

@@ -54,17 +54,18 @@ class Designs(unittest.TestCase):
                 self.assertEqual(model_doors.standing_house(kit_house.FOLDER + name + ".json"), {k: kept[k] for k in ("size", "faces", "doorways")})
                 self.assertEqual(building_size.model_size(kit_house.FOLDER + name + ".json"), tuple(kept["size"]))
 
-    def test_a_ruin_stands_in_stone_with_a_gable_a_hearth_and_timber_and_closes_round_the_person_inside(self):
+    def test_a_ruin_stands_in_stone_with_a_gable_and_timber_and_closes_round_the_person_inside(self):
         for name in (n for n in STORED if n.startswith("ruin-")):
             with self.subTest(name=name), open(os.path.join(ROOT, "data", "house_kit", "plain", name + ".json"), encoding="utf-8") as handle:
                 rows = json.load(handle)["placements"]
                 parts = {row["part"] for row in rows}
-                self.assertLessEqual({"wall", "chimney", "log", "rubble", "tuft"}, parts)
+                self.assertLessEqual({"wall", "log", "rubble", "tuft"}, parts)
                 keys = {row["key"].split("/")[0] for row in rows}
-                self.assertLessEqual({"cap", "stack", "breast", "hearth", "timber", "flag", "heap"}, keys)
+                self.assertLessEqual({"cap", "timber", "flag", "heap", "jamb", "sill"}, keys)
                 tops = sorted((max(p[1] + r["origin"][1] for p in r["points"]) for r in rows if r["key"].startswith("wall/")), reverse=True)
                 self.assertGreater(tops[0] - tops[-1], 1.5)
-                self.assertGreater(tops[len(tops) // 2], 0.9)
+                self.assertGreater(tops[0], 2.5)
+                self.assertGreater(tops[len(tops) // 2], 0.4)
                 for side in ("south", "north", "east", "west"):
                     wall = [r for r in rows if r["key"] == "wall/%s/0" % side or r["key"].startswith("wall/%s/" % side)]
                     self.assertTrue(wall, side)
@@ -77,10 +78,35 @@ class Designs(unittest.TestCase):
                 self.assertEqual(faces, {f for f, held in doc["faces"].items() if held["leaves"]})
                 self.assertFalse([r for r in doc["placements"] if r["key"].startswith(("trap", "hatch", "stair"))])
 
-    def test_the_ruin_without_a_gap_in_its_south_wall_has_the_leaf_of_its_door(self):
-        doc = json.load(open(os.path.join(ROOT, "data", "house_kit", "plain", "ruin-stone-old-0.0.front.json"), encoding="utf-8"))
+    def test_the_general_ruin_has_no_stack_hearth_table_or_mantel_and_only_the_cottage_has_them(self):
+        for name in (n for n in STORED if n.startswith("ruin-")):
+            with self.subTest(name=name):
+                keys = {row["key"].split("/")[0] for row in stored(name)["placements"]}
+                own = {"stack", "hearth", "table", "mantel", "breast"}
+                if kit_house.Design.read(name).state == "cottage":
+                    self.assertLessEqual(own, keys)
+                else:
+                    self.assertFalse(own & keys)
+
+    def test_the_cottage_has_the_ruined_leaf_of_its_door_and_the_chooser_never_names_a_cottage(self):
+        doc = stored("ruin-stone-cottage-0.0.front")
         self.assertEqual(doc["doorways"], ["front"])
         self.assertEqual(doc["faces"]["front"]["leaves"], ["leaf/front/00"])
+        self.assertEqual([row.get("role") for row in doc["placements"] if row["part"] == "door_leaf"], ["ruined"])
+        for name in STORED:
+            if kit_house.Design.read(name).state != "cottage":
+                self.assertFalse([row for row in stored(name)["placements"] if row["part"] == "door_leaf" and row.get("role") == "ruined"])
+        self.assertIn("cottage", kit_house.STATES)
+
+    def test_a_row_names_its_level_of_detail_and_each_level_holds_fewer_triangles(self):
+        for name in (n for n in STORED if n.startswith("ruin-")):
+            with self.subTest(name=name):
+                rows = stored(name)["placements"]
+                self.assertLessEqual({row.get("detail", 2) for row in rows}, {0, 1, 2})
+                count = {level: sum(len(row.get("faces", ())) for row in rows if row.get("detail", 2) >= level) for level in (0, 1, 2)}
+                self.assertGreater(count[0], count[1])
+                self.assertGreater(count[1], count[2])
+                self.assertGreater(count[2], 0)
 
     def test_a_house_has_a_leaf_in_its_outer_wall_on_every_way_that_shuts_and_none_elsewhere(self):
         for name in STORED:

@@ -16,7 +16,7 @@ class Part:
     def __init__(self, name, seed=1):
         self.name = name
         self.rng = random.Random("%s|%d" % (name, seed))
-        self.verts, self.faces, self.slots, self.uvs, self.tones, self.fine = [], [], [], [], [], []
+        self.verts, self.faces, self.slots, self.uvs, self.tones, self.fine, self.tints = [], [], [], [], [], [], []
         self.names = []
 
     def slot(self, name):
@@ -24,7 +24,7 @@ class Part:
             self.names.append(name)
         return self.names.index(name)
 
-    def add(self, bm, surface, grain="x", tone=1.0, shade=None, move=None, fine=False):
+    def add(self, bm, surface, grain="x", tone=1.0, shade=None, move=None, fine=False, tint=None):
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         shift = (self.rng.uniform(0, 3), self.rng.uniform(0, 3))
         tone *= self.rng.uniform(0.87, 1.0)
@@ -43,6 +43,7 @@ class Part:
             self.faces.append([start + v.index for v in face.verts])
             self.slots.append(slot)
             self.fine.append(fine)
+            self.tints.append(tint)
             self.uvs.append([(plain[v.index][axes[0]] + shift[0], plain[v.index][axes[1]] + shift[1]) for v in face.verts])
             self.tones.append([min(1.0, tone * (shade(placed[v.index], normal) if shade else 1.0)) for v in face.verts])
         bm.free()
@@ -310,6 +311,55 @@ def door_leaf(hinge, w=0.6, h=1.3, boards=5, name="door-leaf"):
     part.add(ring, "body", tone=0.2, fine=True)
     return part
 
+GOLD = (1.0, 0.72, 0.22)
+
+
+def door_leaf_ruined(hinge, w=0.6, h=1.3, boards=5, name="door-leaf-ruined"):
+    part = Part("%s-%s" % (name, "left" if hinge < 0 else "right"))
+    rng = part.rng
+    step = 2 * w / boards
+    cuts = [-w] + [-w + step * i + rng.uniform(-0.16, 0.16) * step for i in range(1, boards)] + [w]
+    gone, snapped = 1, 3
+    for i, (a, b) in enumerate(pairwise(cuts)):
+        if i == gone:
+            continue
+        top = h - (rng.uniform(1.1, 1.5) if i == snapped else (0.3 if i == 0 else 0.0))
+        low = -h + (0.12 if i == 2 else 0.0)
+        part.add(block((a + 0.002, low, -0.03), (b - 0.002, top, 0.03 - rng.uniform(0, 0.005)), 0.01, "long", "y"), "body", "y", rng.uniform(0.7, 0.95))
+    ledge = h - 0.35
+    for y, span in ((-ledge, 1.0), (0.0, 0.62)):
+        lo, hi = (-w + 0.04, w - 0.04) if hinge > 0 else (-w + 0.04, w - 0.04)
+        cut = (hi - lo) * (1.0 - span)
+        lo, hi = (lo + cut, hi) if hinge < 0 else (lo, hi - cut)
+        part.add(block((lo, y - 0.075, -0.062), (hi, y + 0.075, -0.028), 0.0), "body", tone=0.8)
+    rise, run = ledge - 0.15, 2 * w - 0.3
+    turn = Matrix.Rotation(-hinge * math.atan2(rise, run), 4, "Z")
+    half = math.hypot(rise, run) / 2
+    part.add(block((-half, -0.055, -0.058), (half, 0.055, -0.028)), "body", tone=0.78, fine=True,
+             move=lambda co: turn @ co + Vector((0, -ledge + ledge / 2, 0)))
+    y = -ledge + 0.05
+    root, tip = hinge * (w + 0.004), -hinge * w * 0.5
+    low, high = sorted((root, tip))
+    part.add(block((low, y - 0.042, 0.026), (high, y + 0.042, 0.04), 0.004, "face"), "body", tone=0.2, fine=True)
+    at = -hinge * (w - 0.16)
+    for side in (1, -1):
+        front = 0.026 if side > 0 else -0.026
+        plate = block((at - 0.035, -0.12, min(front, front + side * 0.011)), (at + 0.035, 0.12, max(front, front + side * 0.011)))
+        part.add(plate, "body", "y", 1.0, fine=True, tint=GOLD)
+        ring = bmesh.new()
+        turns, sides = 10, 4
+        grid = [[ring.verts.new(Vector((at + (0.062 + 0.009 * math.cos(math.tau * j / sides)) * math.sin(math.tau * i / turns),
+                                        -0.06 + (0.062 + 0.009 * math.cos(math.tau * j / sides)) * math.cos(math.tau * i / turns),
+                                        side * (0.05 + 0.009 * math.sin(math.tau * j / sides))))) for j in range(sides)] for i in range(turns)]
+        for i in range(turns):
+            for j in range(sides):
+                ring.faces.new((grid[i][j], grid[(i + 1) % turns][j], grid[(i + 1) % turns][(j + 1) % sides], grid[i][(j + 1) % sides]))
+        part.add(ring, "body", tone=1.0, fine=True, tint=GOLD)
+    for v in part.verts:
+        free = max(0.0, (-hinge * v.x + w) / (2 * w))
+        v.z += 0.012 * free
+    return part
+
 
 def stones(part, y0, y1, half, turn, proud, surface="body"):
     x, z = half
@@ -448,6 +498,8 @@ PARTS = {
     "door-frame": door_frame,
     "door-leaf-left": lambda: door_leaf(-1),
     "door-leaf-right": lambda: door_leaf(1),
+    "door-leaf-ruined-left": lambda: door_leaf_ruined(-1),
+    "door-leaf-ruined-right": lambda: door_leaf_ruined(1),
     "door-leaf-wide-left": lambda: door_leaf(-1, 1.3, 1.6, 9, "door-leaf-wide"),
     "door-leaf-wide-right": lambda: door_leaf(1, 1.3, 1.6, 9, "door-leaf-wide"),
     "chimney-base": chimney_base,
@@ -464,11 +516,12 @@ def object_of(part):
         mesh.materials.append(bpy.data.materials.get(name) or bpy.data.materials.new(name))
     layer = mesh.uv_layers.new(name="UVMap")
     colour = mesh.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
-    for face, slot, uvs, tones, fine in zip(mesh.polygons, part.slots, part.uvs, part.tones, part.fine, strict=False):
+    for face, slot, uvs, tones, fine, tint in zip(mesh.polygons, part.slots, part.uvs, part.tones, part.fine, part.tints, strict=False):
         face.material_index = slot
         for loop, uv, tone in zip(face.loop_indices, uvs, tones, strict=False):
             layer.data[loop].uv = uv
-            colour.data[loop].color = (tone, tone, tone, 0.0 if fine else 1.0)
+            red, green, blue = (tone, tone, tone) if tint is None else (tone * tint[0], tone * tint[1], tone * tint[2])
+            colour.data[loop].color = (red, green, blue, 0.0 if fine else 1.0)
     mesh.validate(verbose=False)
     thing = bpy.data.objects.new(part.name, mesh)
     bpy.context.scene.collection.objects.link(thing)
