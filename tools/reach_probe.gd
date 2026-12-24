@@ -287,16 +287,13 @@ func hidden_cost() -> void:
 					window.views.size(), window.resting_pool.resting.size(), window.cache.rooms_held, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
 					"turning" if turning else "still", median(frames), median(frames, 0.9), median(works), median(works, 0.9), HeadlessWorld.load_average()])
 
-## Where a room's build spends the main thread's time (RoomPhases), round each of `places` ("name:room"): the window
-## relocated there with the reach off and let build what it draws, then the mean of each phase over those rooms, the
-## dearest three with their own phases, and the room named built once more by itself.
 func phases(places: PackedStringArray) -> void:
 	var window: MapWindow = app.window
 	window.reach_preload.reach_enabled = false
 	for place: String in places:
 		var name: String = place.get_slice(":", 0)
 		var id: String = place.get_slice(":", 1)
-		if not app.catalogue.rooms.has(id):
+		if not app.catalogue.room_table.has(id):
 			print("PHASES %s %s: no room %s" % [label, name, id])
 			continue
 		window.resting_pool.flush_resting()
@@ -377,9 +374,8 @@ func reach_words() -> String:
 func building_ahead() -> bool:
 	return not app.window.reach_preload.reach_settled()
 
-## The room a step from `from` leads to: the map's exit, the room the game's own step takes; "" for none.
 func step_from(from: String, direction: String) -> String:
-	var targets: Array[String] = ExitRule.of_room(app.catalogue.rooms, from, direction)
+	var targets: Array[String] = app.catalogue.room_table.leads(from, direction)
 	for target: String in targets:
 		if not MapPresentation.is_deathtrap(app.catalogue, target):
 			return target
@@ -401,8 +397,6 @@ func line_legs(line: String) -> Array:
 		legs.append(rooms)
 	return legs
 
-## The legs of a route: from each stop to the next by the shortest way; a leg is what one would type at once, so each
-## run of steps one way is a leg.
 func route_legs(stops: PackedStringArray) -> Array:
 	var path: Array[String] = []
 	for index: int in range(1, stops.size()):
@@ -413,7 +407,7 @@ func route_legs(stops: PackedStringArray) -> Array:
 	for id: String in path:
 		var taken: String = ""
 		for direction: String in DIRECTIONS:
-			if id in ExitRule.of_room(app.catalogue.rooms, at, direction):
+			if id in app.catalogue.room_table.leads(at, direction):
 				taken = direction
 				break
 		if taken != way or legs.is_empty():
@@ -481,11 +475,9 @@ static func median(values: PackedFloat64Array, share: float = 0.5) -> float:
 
 func walk(name: String, start: String, legs: Array) -> void:
 	var window: MapWindow = app.window
-	if not app.catalogue.rooms.has(start):
+	if not app.catalogue.room_table.has(start):
 		print("WALK %s %s: no room %s" % [label, name, start])
 		return
-	# What the rooms built from here on cost the main thread, each (RoomPhases): a room built in steps counts what the
-	# main thread did of it when it was begun; what laying its plan cost is `fill`'s (the frames' owners).
 	var timer := RoomPhases.new()
 	timer.keep_rooms = true
 	window.room_phases = timer
@@ -498,7 +490,6 @@ func walk(name: String, start: String, legs: Array) -> void:
 		await process_frame
 	var stand_ms: int = Time.get_ticks_msec() - stood_at
 	var stand_built: int = window.created_count + ahead_built() - built_before
-	# The idle frame: the lower quarter of the frames standing, so that a frame that still built something is left out.
 	var idle: PackedFloat64Array = []
 	for index: int in range(40):
 		await process_frame
@@ -528,13 +519,11 @@ func walk(name: String, start: String, legs: Array) -> void:
 	var all_frames: PackedFloat64Array = []
 	var over_33: int = 0
 	for leg: Array[String] in legs:
-		# The leg's moves typed at once, as the game hears of them (CommandSink.send() tells the navigator
-		# of every line sent; its MoveQueue gives the window the rooms of their line).
 		if hint:
 			var from: String = app.body_view.body_room
 			for id: String in leg:
 				for direction: String in DIRECTIONS:
-					if id in ExitRule.of_room(app.catalogue.rooms, from, direction):
+					if id in app.catalogue.room_table.leads(from, direction):
 						app.navigator.move_sent(direction)
 						break
 				from = id
@@ -542,17 +531,14 @@ func walk(name: String, start: String, legs: Array) -> void:
 			steps += 1
 			var stood: bool = stands(id)
 			arrived_built += int(stood)
-			# The step: taken as the frame begins (this resumes on process_frame), so the frame it is in is the step's.
 			var created: int = window.created_count + ahead_built()
 			var began: int = Time.get_ticks_usec()
 			app.navigator.request_room(id)
 			var took: float = (Time.get_ticks_usec() - began) / 1000.0
 			var wanted: int = window.desired.size()
 			var there: int = 0
-			# Built: drawn, or at rest and about to be taken back as it is (the window wakes those a few a frame).
 			for room: String in window.desired:
 				there += int((window.views.has(room) and not window._stale.has(room)) or window.resting_pool.resting.has(room))
-			# The room stepped into is built by the step where it did not stand: it does not count as ready.
 			if not stood:
 				there -= 1
 			var due: int = began / 1000 + step_ms

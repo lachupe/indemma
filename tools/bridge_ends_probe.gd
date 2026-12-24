@@ -45,7 +45,7 @@ func census() -> void:
 	var layout: MapLayout = app.catalogue.layout
 	var counts: Dictionary = {"decks": 0, "off_length": 0, "unknown_crossing": 0}
 	var examples: Array[String] = []
-	for id: Variant in app.catalogue.rooms:
+	for id: Variant in app.catalogue.room_table.ids():
 		var room: String = str(id)
 		var spans: bool = false
 		for prop: String in app.overlay.room_props(app.catalogue, room):
@@ -53,18 +53,17 @@ func census() -> void:
 		if not spans:
 			continue
 		counts["decks"] += 1
-		var ns: bool = not ExitRule.of_room(app.catalogue.rooms, room, "north").is_empty() or not ExitRule.of_room(app.catalogue.rooms, room, "south").is_empty()
-		var ew: bool = not ExitRule.of_room(app.catalogue.rooms, room, "east").is_empty() or not ExitRule.of_room(app.catalogue.rooms, room, "west").is_empty()
+		var ns: bool = not app.catalogue.room_table.leads(room, "north").is_empty() or not app.catalogue.room_table.leads(room, "south").is_empty()
+		var ew: bool = not app.catalogue.room_table.leads(room, "east").is_empty() or not app.catalogue.room_table.leads(room, "west").is_empty()
 		var dims: Vector2 = layout.dims_of(room)
 		var scale: float = clampf(layout.scale_of(room), 0.01, 1.0)
 		if ns == ew:
 			counts["unknown_crossing"] += 1
 		var along: float = dims.y if ns and not ew else dims.x if ew and not ns else maxf(dims.x, dims.y)
-		# Kept to its shape the deck is drawn `scale` cells long whatever the room's length along its crossing.
 		if absf(scale - along) > 0.02:
 			counts["off_length"] += 1
 			if examples.size() < 25:
-				examples.append("%s %s dims %s scale %.2f crossing %s" % [room, app.catalogue.rooms[room].get("name", ""), dims, scale, "NS" if ns and not ew else "EW" if ew and not ns else "?"])
+				examples.append("%s %s dims %s scale %.2f crossing %s" % [room, app.catalogue.room_table.name_of(room), dims, scale, "NS" if ns and not ew else "EW" if ew and not ns else "?"])
 	print("CENSUS deck rooms %d, drawn off the room's length along the crossing when kept to shape %d (crossing unclear %d)" % [counts["decks"], counts["off_length"], counts["unknown_crossing"]])
 	for line: String in examples:
 		print("  off " + line)
@@ -100,7 +99,7 @@ func deck_report(room: String, kind: String, holder: Node3D, own: MapRoomView) -
 	along = Vector3(along.x, 0.0, along.z).normalized()
 	var dims: Vector2 = layout.dims_of(room)
 	print("== %s %s %s dims %s scale %.3f deck drawn %.2f long (room %.2f along it) walk %.2f mesh box y %.2f..%.2f size %s look %s model %s" % [room,
-		app.catalogue.rooms[room].get("name", ""), kind, dims, layout.scale_of(room), length,
+		app.catalogue.room_table.name_of(room), kind, dims, layout.scale_of(room), length,
 		(dims.x if absf(along.x) >= absf(along.z) else dims.y) * ObjectBridges.DECK_LENGTH,
 		walk, box.position.y, box.end.y, box.size, holder.get_meta("appearance", ""), holder.get_node_or_null("BridgeModelDeck") != null])
 	var profile: PackedStringArray = []

@@ -42,7 +42,7 @@ from bake.room_rules import model_doors
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT
-from bake.shared import gate_tower, walk_opening
+from bake.shared import gate_tower, side_key, walk_opening
 from bake.side_pieces import closer_band
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import hold_proofs
@@ -68,6 +68,7 @@ from bake.side_pieces import side_takers as st
 from bake.side_pieces import side_stretches as stretches
 from bake.side_pieces import side_one_wall as one_wall
 from bake.side_pieces import side_rise as rise
+from bake.side_pieces import side_strewn as strewn
 from bake.inputs.spaces import VACATED_IN, drawn_floors, faces_vacated
 
 PLAN_SHIFT = CELL / 2.0
@@ -323,7 +324,7 @@ def geo_of(world, e, rec, runs):
 class Piece:
     """r is the footing radius (the hull T1 tests: the contact patch, half the visible radius of a round stand-in), wr the visible radius (corridor
     tests, the file), ar the half length along the side's line (the gap tests)."""
-    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "cap", "k", "shut", "most", "deep")
+    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "cap", "k", "shut", "most", "deep", "held_up", "moved")
 
     def __init__(self, g, mesh, role, u, v, r, ar, h, yaw, col, blo, bhi, kind, lift=0.0, wr=None):
         self.mesh, self.role, self.u, self.v, self.r, self.ar, self.h, self.yaw, self.tint = mesh, role, u, v, r, ar, h, yaw, col
@@ -335,6 +336,8 @@ class Piece:
         self.k, self.shut = 1.0, False
         self.most = rise.most_of(g, kind, mesh, role)
         self.deep = 1.0
+        self.held_up = False
+        self.moved = 0.0
 
 
 def piece_height(kind, w, scale=1.0):
@@ -964,12 +967,15 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     made_fine, landed, held, why, lone, inside, unreached, laid_inside = set(), set(), {}, {}, {}, {}, set(), set()
     over = world.get("over") or sm.model_rooms(world, edges)
     buildings = world.get("buildings") or {}
-    knobs = world.get("mouth_knobs") or set()
+    knobs = world.get("mouth_knobs") or {}
     model_boxes = sm.model_boxes(world, over, edges)
     mouth_laid, trimmed, entered = world.get("mouth_laid") or {}, {}, {}
     sides.update(sm.untwinned(sides, by_key, over, world.get("rooms"), world.get("mini_storeys")))
     closed_lines = stretches.closed_lines(world["rooms"], [e for e in edges if e.get("kind") in ("closed", "void") and not (e.get("exit_a") or e.get("exit_b"))])
     over_wall = {k: k for k, rec in sides.items() if rec.get("over_wall")}
+    courses = sm.course_lines(world["rooms"], [by_key[k] for k, r in sides.items()
+                                               if k in by_key and not r.get("same_as") and ("blocker" in r or "enclosure" in r or sb.body_of(r))])
+    together = stretches.drawn_together(world)
     for key, rec in list(sides.items()):
         e = by_key.get(key)
         if key in city and e and not rec.get("same_as") and ("blocker" in rec or "entrance" in rec or sb.body_of(rec)):
@@ -1023,7 +1029,8 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
             laid_inside.add(key); counts["model_sides_laid_inside"] += 1
         elif key in unreached and model_taken and not sm.inside_kit(rec):
             taken[key] = model_taken
-        spans = sm.face_spans(e, rec, mouth_laid, ground, lambda: geo_of(world, e, rec, runs), gap_rule.GAP_MOST) if e and not rec.get("same_as") else None
+        spans = sm.face_spans(e, rec, mouth_laid, ground, lambda: geo_of(world, e, rec, runs), gap_rule.GAP_MOST, knobs,
+                              lambda e: sm.line_kept(world["rooms"], courses, e, together)) if e and not rec.get("same_as") else None
         if spans is not None:
             entered[key] = rec
             sides[key] = rec = {k: v for k, v in rec.items() if k != "entrance"}; trimmed[key] = spans; counts["mouth_sides_trimmed"] += 1
@@ -1426,7 +1433,8 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     for key in sorted(c.tower_gate | set(c.towered)):
         if key in first and first[key]["stones"] and not pieces.get(key) and key not in whole:
             why.setdefault(key, "gate tower")
-    sb.lay_lips(sys.modules[__name__], lips, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role); sb.lay_steps(sys.modules[__name__], steps, ground, counts, pieces, geos, c.by_kind, c.by_role, c.index); sk.lay_posts(sys.modules[__name__], sides, geos, ground, c.index, pieces, c.by_kind, c.by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}, given); cd.lay(sys.modules[__name__], world, edges, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role)
+    sb.lay_lips(sys.modules[__name__], lips, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role); sb.lay_steps(sys.modules[__name__], steps, ground, counts, pieces, geos, c.by_kind, c.by_role, c.index); counts["crest_corners"] += sk.meet_runs(sides, geos, pieces); sk.lay_posts(sys.modules[__name__], sides, geos, ground, c.index, pieces, c.by_kind, c.by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}, given); cd.lay(sys.modules[__name__], world, edges, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role)
+    strewn.lay(sys.modules[__name__], world, edges, c.support, [*c.ways.values(), *bridges, *beside], pieces, geos, counts)
     counts["kit_drawn_to_support"] += sk.seat(pieces, c.support)
     plan_edges = stretches.edges_of(by_key, dict(pieces, **{k: () for k in ceded}))
     inside_pass = {k: stretches.minus(v, c.to_outside.get(k) or []) for k, v in ceded.items()}
@@ -1436,7 +1444,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     census.mark(sys.modules[__name__], world, by_key, sides, pieces)
     interface, city, made_fine, landed = c.interface, c.city, c.made_fine, c.landed
     gate_cuts = {k: r["cut"] for k, r in (R.get("rows") or {}).items() if r.get("gate") and r.get("cut") and (k in ringed or k in (R["result"].get("apart") or {}))}
-    arches = sorted(k for k, e in by_key.items() if pieces.get(k) and k in geos and fr.arch_stands(e, pieces[k], geos[k].L / 2.0))
+    arches = sorted(k for k, e in by_key.items() if pieces.get(k) and k in geos and fr.arch_stands(e, pieces[k], geos[k].L / 2.0, sides.get(k)))
     scales = {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}
     return {"line_owners": sorted(c.line_owners & set(c.ways)), "offered": sorted(k for k in c.offered if not pieces.get(k)), "arches": arches, "rims": c.rims, "gate_cuts": gate_cuts, "past_stretch": past_stretch(pieces, geos, scales), "line_spans": {k: line_span(geos[k], scales[k]) for k in pieces if k in geos}, "open_gaps": open_gaps(c, ground, memo), "pieces": pieces, "ring": ring, "over_ways": c.over_ways["over"], "twin_ways": c.over_ways["twin"], "sides": sides, "geos": geos, "ways": c.ways, "index": c.index, "counts": counts, "failures": c.failures, "by_kind": c.by_kind, "by_role": c.by_role,
             "bodies": c.bodies, "materials": c.materials, "land": sorted({k for k, e in by_key.items() if k not in city and e.get("kind") in ("closed", "void") and str(e.get("coarse") or "").split(":")[0] in sb.LAND and k not in made_fine and why.get(k) != "foot_unlaid"} | landed), "held": {**held, **stretches.twin_holds(world, sides, by_key, city, pieces, c.lone, held, ceded)}, "ceded": ceded, "over_wall": c.over_wall, "ceded_to": c.ceded_to, "why": why, "interface": sorted(k for k in interface if by_key.get(k, {}).get("kind") in ("closed", "void", "opening", "drawn")), "bridges": list(bridges), "wall_extra": c.wall_extra, "bridge_sides": c.bridge_sides, "entrances": sm.room_units(world, sb.entrances_of(dict(sides, **c.entered), pieces, world.get("models") or frozenset(), {k for k, e in by_key.items() if side_miniature.course_gate(e)})), "lone": c.lone, "inside": sm.seen_inside(world, sm.whole_buildings(c.inside, c.buildings), c.laid_inside), "model_unreached": sorted(c.unreached), "plot_spans": c.plot_spans, "unproven": c.unproven, "handed": c.handed, "joined": c.joined}
@@ -1899,9 +1907,7 @@ def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0
     if str(face.get("room", "")) in shell_rooms:
         return {"of": "shell"}
     if wall == "kit":
-        faces = rec.get("faces") or {}
-        kit = str((faces.get(f) or {}).get("kit") or next((str(x.get("kit")) for x in faces.values() if isinstance(x, dict) and x.get("kit")), ""))
-        return {"of": "kit", "family": family or "worked", "kit": kit, "reach": list(reach)}
+        return kit_cover(f, family, rec, reach)
     kind = wall.split(":", 1)[1] if wall.startswith("course:") else ""
     spec = SPEC.get(kind)
     if spec:
@@ -1913,14 +1919,68 @@ def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None, reach=(0
     return {"of": "leaf"}
 
 
-def kit_across(rec, key, g, direction):
-    """Where the kit wall of side record `rec` stands across the way for the face that looks `direction` over side `g`, all from side_kits.wall_span():
-    how deep the wall goes on past the side's line (`depth`), how far the doorway's piece, or the bare wall, stands into this face's room and into the
-    other (`reach`), how far into this room a leaf shut in it has its face (`near`, under 0 past the line) and the wall's whole depth (`through`)."""
+def kit_cover(f, family, rec, reach):
+    faces = rec.get("faces") or {}
+    kit = str((faces.get(f) or {}).get("kit") or next((str(x.get("kit")) for x in faces.values() if isinstance(x, dict) and x.get("kit")), ""))
+    return {"of": "kit", "family": family or "worked", "kit": kit, "reach": list(reach)}
+
+
+def own_bays(key, faces, pieces, recs, home, entrances):
+    bays = {}
+    for f, face in faces.items():
+        room = str(face.get("room", ""))
+        for k in (key, "%s:%s|" % (room, face.get("dir", ""))):
+            rec, gap = recs.get(k) or {}, entrances.get(k)
+            g = ((home.get(k) or {}).get("geos") or {}).get(k)
+            walls = [p.h for p in pieces.get(k, ()) if p.role == "kit_wall"]
+            if not (walls and gap and g is not None and rec.get("blocker") == sk.KIT):
+                continue
+            own = "a" if side_key.rooms_of(k)[0] == room else "b"
+            family = str(((rec.get("faces") or {}).get(own) or {}).get("family") or rec.get("family") or "")
+            bays[f] = dict(kit_cover(own, family, rec, kit_across(rec, k, g, face["dir"], sk.moved_in(pieces[k]))["reach"]), width=round(float(gap[1]), 3), height=round(max(walls), 3))
+            break
+    return bays
+
+
+def looks_in(face, geo):
+    side = pw.SIDES[face["dir"]]
+    return side[0] * geo.nx + side[1] * geo.ny < 0
+
+
+def ring_covers(faces, answers, gates, bays):
+    if not concealing(faces):
+        return
+    for f, info in gates.items():
+        if not info["row"].get("cover_wall") or (answers[f].get("cover") or {}).get("of") == "shell":
+            continue
+        cover = dict(info["row"]["cover_wall"])
+        near, far = cover["span"]
+        turned = looks_in(faces[f], info["geo"])
+        span = [-far, -near] if turned else [near, far]
+        answers[f]["cover"] = dict(cover, of="ring", turned=turned, span=span)
+        if f in bays and not (span[0] <= -bays[f]["reach"][0] and span[1] >= 0.0):
+            answers[f]["cover"]["bay"] = bays[f]
+
+
+def ring_gate(faces, gates):
+    if any(not info["row"].get("hung") for info in gates.values()):
+        return None
+    hung = [dict(info["row"]["hung"]) for info in gates.values()]
+    out = [(one.pop("out"), one.pop("foot")) for one in hung]
+    stands = {f: {"out": -at if looks_in(faces[f], info["geo"]) else at, "foot": foot, "turned": looks_in(faces[f], info["geo"])}
+              for (f, info), (at, foot) in zip(gates.items(), out, strict=True)}
+    return dict(hung[0], stands=stands)
+
+
+def concealing(faces):
+    return any(face.get("secret") and face.get("covered") for face in faces.values())
+
+
+def kit_across(rec, key, g, direction, moved):
     span = sk.wall_span(rec, key)
     out = pw.SIDES[direction]
     f, o = ("a", "b") if out[0] * g.nx + out[1] * g.ny > 0 else ("b", "a")
-    reach, jambs = sk.reach_of(rec, key) or span, sk.jambs_of(rec, key) or span
+    reach, jambs = sk.reach_of(rec, key, moved) or span, sk.jambs_of(rec, key, moved) or span
     return {"depth": span[o], "reach": [reach[f], reach[o]], "near": jambs[f], "through": span["a"] + span["b"]}
 
 
@@ -2027,11 +2087,11 @@ def plot_doorways(plots, rows):
 def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset(), house_doorways=frozenset()):
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
-    pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home, shown = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}, {}
+    pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}
+    shown = sm.shown_in(passes)
     tower_gate = {k for r in passes for k in (r.get("ring") or {}).get("tower_gate") or ()}
+    course_face, ring_recs, ring_depth, ring_info, frame_ways = {}, {}, {}, {}, {}
     for r in passes:
-        for k, rooms in (r.get("inside") or {}).items():
-            shown.setdefault(k, set()).update(str(x) for x in rooms)
         over.update(r.get("over_wall") or {})
         over.update(r.get("ceded_to") or {})
         for k, ps in (r.get("pieces") or {}).items():
@@ -2049,11 +2109,32 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         by_city.update(gate_cuts, **((r.get("ring") or {}).get("apart") or {}))
         land.update(r.get("land") or ())
         city.update(r.get("interface") or ())
+        ring = r.get("ring") or {}
+        apart, plan = ring.get("apart") or {}, ring.get("plan") or {}
+        for k, ring_key in sorted(apart.items()):
+            crow = plan.get(k) or {}
+            if not crow.get("course") or not crow.get("gate"):
+                continue
+            info = {"key": ring_key, "row": crow, "geo": r["geos"][ring_key], "gate": next((g for g, way in (ring.get("gate_ways") or {}).items() if way == k), "")}
+            course_face[k] = info
+            ring_info[ring_key] = info
+            ring_depth[ring_key] = float((crow.get("ring_wall") or ("", "", 0.0, 0.6))[3])
+            if crow.get("ring_kit"):
+                ring_recs[ring_key] = {"blocker": sk.KIT, "family": "worked",
+                                       "faces": {f: {"kit": crow["ring_kit"], "family": "worked"} for f in ("a", "b")}}
+
+    def ring_answer(info):
+        if info["row"].get("ring_kit"):
+            return "kit", "worked", info["key"]
+        return "course:" + sb.WALL_MAIN[info["row"]["kind"]], "worked", info["key"]
 
     def wall_of(row, f, other):
         face = (row.get("faces") or {}).get(f) or {}
         fk = "%s:%s|" % (face.get("room", ""), face.get("dir", ""))
         keys = [row["key"], fk] if not row["key"].endswith("|") else [row["key"]]
+        stood_ring = course_face.get(fk) or (course_face.get(row["key"]) if not face.get("leafless") else None)
+        if stood_ring:
+            return ring_answer(stood_ring)
         if fk in through:
             far = ((row.get("faces") or {}).get(other) or {}).get("frame") or face.get("frame") or "world"
             return "model:" + str(far), "worked", None
@@ -2086,13 +2167,26 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         faces = row.get("faces") or {}
         if not faces:
             continue
-        concealed = [face for face in faces.values() if face.get("secret") and face.get("covered")]
-        if concealed and any(p.role in fr.FRAME_ROLES for p in pieces.get(key, ())):
+        own_gates = {f: course_face.get("%s:%s|" % (face.get("room", ""), face.get("dir", ""))) or course_face.get(key) for f, face in faces.items()}
+        gate = next((info for info in own_gates.values() if info), None)
+        gates = {f: info or gate for f, info in own_gates.items() if not faces[f].get("leafless")} if gate else {}
+        ways_through = {info["gate"] for info in gates.values()} - {""}
+        frame_ways.update(dict.fromkeys(ways_through, key))
+        concealed = concealing(faces)
+        if concealed and ways_through:
+            concealed_frames[key] = []
+        elif concealed and any(p.role in fr.FRAME_ROLES for p in pieces.get(key, ())):
             concealed_frames[key] = sorted({str(face.get("room", "")) for face in faces.values()
                                             if face.get("room") and face.get("exit") and not (face.get("secret") and face.get("covered"))})
         walls, fams, own = {}, {}, {}
         for f in faces:
             walls[f], fams[f], own[f] = wall_of(row, f, "b" if f == "a" else "a")
+        ring_faces = [f for f in faces if own[f] in ring_info]
+        if ring_faces:
+            first = ring_faces[0]
+            for f in faces:
+                if walls[f] == "none" and not faces[f].get("leafless"):
+                    walls[f], fams[f], own[f] = walls[first], fams[first], own[first]
         hinge = None
         if leaf_row(row):
             word = ((edges_by_key.get(key) or {}).get("door") or {}).get("face")
@@ -2116,16 +2210,32 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         stands = {}
         for f in faces:
             rec, g = recs.get(own[f] or "") or {}, ((home.get(own[f] or "") or {}).get("geos") or {}).get(own[f])
-            if walls[f] == "kit" and rec.get("blocker") == sk.KIT and g is not None:
-                stands[f] = kit_across(rec, own[f], g, faces[f]["dir"])
+            if (own[f] or "") in ring_depth:
+                depth = ring_depth[own[f]]
+                stands[f] = {"depth": depth, "reach": [depth / 2.0] * 2, "through": depth}
+            elif walls[f] == "kit" and rec.get("blocker") == sk.KIT and g is not None:
+                stands[f] = kit_across(rec, own[f], g, faces[f]["dir"], sk.moved_in(pieces[own[f]]))
             else:
                 depth = way_records.depth_of(walls[f], fams[f])
                 stands[f] = {"depth": depth, "reach": [depth / 2.0] * 2, "through": depth}
         spans = {f: covered_span(row, faces[f], own[f] or key, pieces, recs, home) for f in faces}
         answers[key] = {"faces": {f: {"wall": walls[f], "depth": stands[f]["depth"], **({"near": stands[f]["near"]} if "near" in stands[f] else {}),
-                                      "cover": cover_of(faces[f], f, walls[f], fams[f], recs.get(own[f] or "") or {}, shell_rooms, own[f] or "",
+                                      "cover": cover_of(faces[f], f, walls[f], fams[f], ring_recs.get(own[f] or "") or recs.get(own[f] or "") or {}, shell_rooms, own[f] or "",
                                                         max(flanked[f]) if flanked.get(f) else None, stands[f]["reach"], lower.get(f), spans.get(f))} for f in faces},
                         "hinge": hinge}
+        if ring_faces:
+            view_frame = str(faces[ring_faces[0]].get("frame") or "")
+            for f in faces if view_frame else ():
+                if f not in ring_faces and not faces[f].get("leafless"):
+                    answers[key]["faces"][f]["frame"] = view_frame
+        if ring_faces and str(((row.get("frame") or {}).get("kind")) or "") == "gate_towers":
+            answers[key]["frame"] = {"kind": "none", "file": "", "piece": ""}
+        ring_covers(faces, answers[key]["faces"], gates, own_bays(key, faces, pieces, recs, home, entrances) if gates else {})
+        hung = ring_gate(faces, gates) if gates and (row.get("leaf") or {}).get("kind", "none") not in ("none", "") else None
+        if hung:
+            answers[key]["hung"] = hung
+        if gates:
+            answers[key]["ring_gate"] = True
         for f, flanks in flanked.items():
             answers[key]["faces"][f]["flanks"] = flanks
             answers[key]["framed"] = framed
@@ -2133,12 +2243,13 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             got = model_faces.of(key, faces[f]) if model_faces is not None and walls[f].startswith("model:") else None
             if got:
                 answers[key]["faces"][f]["model"] = got
-        if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")):
+        keys = [key] + ["%s:%s|" % (face.get("room", ""), face.get("dir", "")) for face in faces.values()]
+        if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")) or (gates and any(k in gate_cuts for k in keys)):
             through_wall = max(a["through"] for a in stands.values())
             cut = house_doorway(row, through_wall) if key in house_doorways else cut_of(row, entrances, pieces, through_wall, gate_cuts)
             if cut:
                 answers[key]["opening"] = cut
-    result["concealed_frames"] = concealed_frames
+    result["concealed_frames"], result["frame_ways"] = concealed_frames, frame_ways
     return answers, unseated, unlaid
 
 
@@ -2202,7 +2313,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     sk.use(table)
     from bake.sockets import gem_fronts
     gem_fronts.after_fit(table["edges"], world_io.surface_of(folder))
-    world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), landform_field.hill_of(out_dir))
+    world = pw.load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
     world["plates"] = sc.load_plates(map_path, world)
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}
     world["way_sides"] = way_records.sides(table)

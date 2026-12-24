@@ -108,7 +108,7 @@ func check_doors() -> void:
 		"3": {"cell": Vector3i(-1, 0, 1), "exits": {"east": "1"}},
 	})
 	map.layout.take_grounds({"1": {}, "2": {}, "3": {}})
-	map.rooms["1"]["exits"]["east"]["flags"] = ["EXIT", "DOOR"]
+	map.room_table.change_exit("1", "east", {"flags": ["EXIT", "DOOR"]})
 	BakedFixture.room_rows(map, {"1": {"sky": BakedRooms.ROOFED}, "2": {"sky": BakedRooms.OPEN}})
 	var engine := made_engine(map)
 	var ports := engine.beds.ports

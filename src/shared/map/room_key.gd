@@ -72,9 +72,9 @@ static func is_room_key(text: String) -> bool:
 
 static func every_key(catalogue: MapCatalogue, id: String) -> PackedStringArray:
 	var keys: PackedStringArray = []
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return keys
-	var server_id: String = str(catalogue.rooms[id].get("server_id", ""))
+	var server_id: String = catalogue.room_table.server_of(id)
 	if not server_id.is_empty():
 		keys.append(server(server_id))
 	if catalogue.lineage_state == "same":
@@ -95,11 +95,8 @@ static func server_id_of(key: String) -> String:
 static func memory(server_id: String, id: String) -> String:
 	return SERVER_PREFIX + server_id if not server_id.is_empty() else id
 
-## The key of room `id` of `catalogue` for `purpose` (the Purpose values above). PORTABLE is what a file keys the
-## room by and what its procedural appearance is seeded from (OverlayKeys.stable_key()): `mume:<server id>`, else
-## MapCatalogue.unserved_key() (MapCatalogue.stable_key() is the one maker; FIX.915: never the map file's hash).
 static func of(catalogue: MapCatalogue, id: String, purpose: Purpose) -> String:
-	var server_id: String = str(catalogue.rooms[id].get("server_id", "")) if catalogue.rooms.has(id) else ""
+	var server_id: String = catalogue.room_table.server_of(id) if catalogue.room_table.has(id) else ""
 	match purpose:
 		Purpose.PORTABLE:
 			return catalogue.stable_key(id)
@@ -113,24 +110,20 @@ static func profile_id(key: String) -> String:
 	var id: String = key.trim_prefix(LOCAL_PREFIX)
 	return "" if id.contains(":") else id
 
-## The map id `key` names in `catalogue`, or "". `local:` is the profile's (`local:<map id>`) for PROFILE; for PORTABLE and
-## MEMORY it is the overlay's old `local:<hash>:<id>`, which names nothing now (MapCatalogue.room_of_key() says so).
-## `mm:<map id>` is the overlay's, resolved by the catalogue as `source` binds it (MapCatalogue.room_of_key()). A bare key
-## is a map id for MEMORY and PORTABLE, and names nothing for PROFILE.
 static func resolve(catalogue: MapCatalogue, key: String, purpose: Purpose = Purpose.PORTABLE, source: Source = Source.SHIPPED) -> String:
 	if catalogue == null:
 		return ""
 	match kind_of(key):
 		Kind.SERVER:
-			return str(catalogue.server_ids.get(key.trim_prefix(SERVER_PREFIX), ""))
+			return catalogue.room_table.by_server(key.trim_prefix(SERVER_PREFIX))
 		Kind.LINEAGE:
 			return catalogue.room_of_key(key, source) if purpose != Purpose.PROFILE else ""
 		Kind.LOCAL:
 			if purpose == Purpose.PROFILE:
 				var id: String = profile_id(key)
-				return id if catalogue.rooms.has(id) else ""
+				return id if catalogue.room_table.has(id) else ""
 			return catalogue.room_of_key(key)
 		Kind.MAP_WORD:
 			var named: String = key.trim_prefix(MAP_PREFIX)
-			return named if catalogue.rooms.has(named) else ""
-	return key if purpose != Purpose.PROFILE and catalogue.rooms.has(key) else ""
+			return named if catalogue.room_table.has(named) else ""
+	return key if purpose != Purpose.PROFILE and catalogue.room_table.has(key) else ""

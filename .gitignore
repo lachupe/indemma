@@ -92,6 +92,7 @@ data/mapedit_requests/
 /data/world/land_inputs.bin
 /data/world/landform_groups.json
 /data/world/layout.var
+/data/world/map.var
 /data/world/massifs.var
 /data/world/mouth_seats.var
 /data/world/overlay.var

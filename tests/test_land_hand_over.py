@@ -68,7 +68,7 @@ class HandOver(unittest.TestCase):
                 pickle.dump({"mode": "release"}, handle)
             ctx = context("--tile-pieces", finished={"receipts": {"rows": []}})
             ctx.args.out, ctx.planes_dump = out, dump
-            ctx.side_ground = side_ground.ground_of({"1": 2.0, "2": 3.0}, {"1": "crown"}, {"2"}, set())
+            ctx.side_ground = side_ground.ground_of({"1": 2.0, "2": 3.0}, {"1": "crown"}, {"2"}, set(), {"2": {"terrain": "FIELD", "ground": "land"}})
             edges = {"edges": [{"key": "1|2", "kind": "closed", "coarse": "wood"}, {"key": "2|3", "kind": "open"}]}
             with mock.patch.dict(os.environ, {STORE_ENV: path}), mock.patch.object(world_bake, "write_twins"), mock.patch.object(world_bake, "log"), \
                     mock.patch.object(world_io, "edge_table", return_value=edges):
@@ -78,7 +78,7 @@ class HandOver(unittest.TestCase):
             store = Store(path)
             self.addCleanup(store.close)
             held = store.reader()
-            self.assertEqual(side_ground.read(held), ({"1": {"floor": 2.0, "landform": "crown"}, "2": {"floor": 3.0, "hill": True}}, {"1|2": {"coarse": "wood"}}))
+            self.assertEqual(side_ground.read(held), ({"1": {"floor": 2.0, "landform": "crown"}, "2": {"floor": 3.0, "hill": True, "dry": {"terrain": "FIELD", "ground": "land"}}}, {"1|2": {"coarse": "wood"}}))
             self.assertEqual(constraint_pieces.inputs_of(held, "world"), {"mode": "release"})
             self.assertEqual(hand_receipts.book_of(held, "world"), {"rows": []})
             for name in (world_io.META, world_io.SURFACE):

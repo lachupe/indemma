@@ -50,6 +50,11 @@ def merge_entry(meta, fields):
     return meta
 
 
+def site_roads(meta, fields):
+    """The roads into the sites the paint drew (bake/paint/site_roads.py worn()): of its `fields` where they are not merged yet, else world.json `meta`'s."""
+    return (meta["surface"]["paint"] if fields is None else fields)["site_roads"]
+
+
 def put_entry(store, stage, fields):
     """The paint's world.json fields of world bake stage `stage` as one piece, raw JSON in the paint's order (world.json keeps it), the paint
     step's (release step 7p); the cover step (7c), world.json's writer, merges them."""

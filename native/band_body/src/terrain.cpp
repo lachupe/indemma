@@ -11,6 +11,7 @@ constexpr int BANK_AT = 9;
 constexpr int BANK_MASK = (1 << 4) - 1;
 constexpr int WAY_AT = 13;
 constexpr int WAY_MASK = (1 << 4) - 1;
+constexpr int BUILT_AT = 17;
 constexpr double RELIEF_FLAT = 4.4;
 constexpr double RELIEF_FULL = 7.6;
 constexpr double KNOLL_SHARE = 0.6;
@@ -42,6 +43,13 @@ constexpr double SHOULDER_REACH = 6.0;
 const double SHOULDER_PLAY_X = f32(PLAY_RADIUS), SHOULDER_PLAY_Y = f32(PLAY_RADIUS + 2.0);
 constexpr double LEVEL_MIDDLE = 4.4;
 constexpr int ABUTMENT_CODE = 4;
+constexpr int STRAIGHT_CODE = 8;
+constexpr int RAMP_CODE = 16;
+constexpr double LINE_LEVEL = 0.875;
+constexpr double RAMP_LEVEL = 0.375;
+constexpr double RAMP_CHEEK = 0.125;
+constexpr double RAMP_REACH = 5.0;
+constexpr double WALL_REACH = 1.0;
 
 double lattice(double x, double y) {
 	return godot::Math::fposmod(std::sin(x * 127.1 + y * 311.7) * 43758.5453, 1.0);
@@ -163,6 +171,15 @@ double piece_height(double from, double to, double middle, double at_from, doubl
 	return hermite(middle, end, limited_slope(middle - at_from, at_to - middle) * outward, end - middle, t);
 }
 
+double straight_height(double from, double to, double middle, double at_from, double at_to, double along) {
+	double centre = (from + to) * 0.5;
+	double t = std::fabs(along - centre) / gmax((to - from) * 0.5, 0.0001);
+	if (t <= LINE_LEVEL) {
+		return middle;
+	}
+	return glerp(middle, along >= centre ? at_to : at_from, gmin((t - LINE_LEVEL) / (1.0 - LINE_LEVEL), 1.0));
+}
+
 bool held_side(const Floats &relief, int base, int side) {
 	int64_t k = base + 10;
 	while (k + 5 < relief.size()) {
@@ -181,6 +198,9 @@ double side_lift(const Floats &relief, int base, int side, double along) {
 	while (k + 5 < relief.size()) {
 		int64_t coded = (int64_t)relief[k];
 		if (coded % ABUTMENT_CODE == side && at >= relief[k + 1] - 0.001 && at <= relief[k + 2] + 0.001) {
+			if (coded >= STRAIGHT_CODE) {
+				return straight_height(relief[k + 1], relief[k + 2], relief[k + 3], relief[k + 4], relief[k + 5], along);
+			}
 			if (coded >= ABUTMENT_CODE) {
 				double t = gclamp((at - relief[k + 1]) / gmax(relief[k + 2] - relief[k + 1], 0.0001), 0.0, 1.0);
 				return glerp(relief[k + 4], relief[k + 5], gsmooth(0.0, 1.0, t));
@@ -301,9 +321,44 @@ double lift_lie(const Floats &relief, Vector2 local) {
 	return lift + bank_lift(relief, local, banks);
 }
 
+bool built_floor(const Floats &relief) {
+	return relief.size() > LAND_AT && (((int64_t)relief[LAND_AT] >> BUILT_AT) & 1) == 1;
+}
+
+double ramp_height(const Floats &relief, int64_t k, Vector2 local) {
+	int side = (int)((int64_t)relief[k] % ABUTMENT_CODE);
+	double middle = relief[k + 3];
+	double toward = side == 0 ? -(double)local.x : side == 1 ? -(double)local.y : side == 2 ? (double)local.x : (double)local.y;
+	double along = side % 2 == 0 ? (double)local.y : (double)local.x;
+	double reach = gclamp(std::ceil(2.0 * middle - 0.001), WALL_REACH, RAMP_REACH);
+	double rise = gclamp(1.0 - (GRID * 0.5 - toward) / reach, 0.0, 1.0);
+	double t = std::fabs(along - ((double)relief[k + 1] + (double)relief[k + 2]) * 0.5) / gmax(((double)relief[k + 2] - (double)relief[k + 1]) * 0.5, 0.0001);
+	return middle * rise * gclamp((RAMP_LEVEL + RAMP_CHEEK - t) / RAMP_CHEEK, 0.0, 1.0);
+}
+
+double built_lift(const Floats &relief, int base, Vector2 local) {
+	bool east = local.x >= 0.0f;
+	bool south = local.y >= 0.0f;
+	double u = gclamp(1.0 - (GRID * 0.5 - std::fabs((double)local.x)) / WALL_REACH, 0.0, 1.0);
+	double v = gclamp(1.0 - (GRID * 0.5 - std::fabs((double)local.y)) / WALL_REACH, 0.0, 1.0);
+	double corner = relief[base + (east ? (south ? 7 : 6) : (south ? 8 : 5))];
+	double lift = u * side_lift(relief, base, east ? 2 : 0, local.y) + v * side_lift(relief, base, south ? 3 : 1, local.x) - u * v * corner;
+	int64_t k = base + 10;
+	while (k + 5 < relief.size()) {
+		if ((int64_t)relief[k] >= RAMP_CODE) {
+			lift = gmax(lift, ramp_height(relief, k, local));
+		}
+		k += 6;
+	}
+	return lift;
+}
+
 double lift_height(const Floats &relief, Vector2 local) {
 	if (relief.size() < LIFT_AT + 9) {
 		return 0.0;
+	}
+	if (built_floor(relief)) {
+		return built_lift(relief, LIFT_AT, local);
 	}
 	double lift = lift_lie(relief, local);
 	int ways = way_bits(relief);

@@ -149,7 +149,7 @@ static func labels(entries: Array) -> PackedStringArray:
 
 func feed(room: String, objects: Array, entered: bool = true) -> void:
 	var payload: Dictionary = {"seen": true, "entered": entered, "objects": objects}
-	var server: String = str(app.catalogue.rooms[room].get("server_id", ""))
+	var server: String = app.catalogue.room_table.server_of(room)
 	if server.is_valid_int():
 		payload["serverId"] = int(server)
 	link.receive("MMapper.Room.Contents " + JSON.stringify(payload))
@@ -165,7 +165,7 @@ func go(room: String) -> void:
 	await settle()
 
 func plain_room() -> String:
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if app.catalogue.field(id, "contents").strip_edges().is_empty() and not "chest" in app.overlay.room_props(app.catalogue, id) \
 				and not MapPresentation.is_deathtrap(app.catalogue, id):
 			return id

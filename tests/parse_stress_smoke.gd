@@ -30,23 +30,17 @@ func run() -> void:
 		DirAccess.copy_absolute(file, path.path_join(MapSeed.ROOMS_FOLDER).path_join(file.get_file()))
 	var serial := MapCatalogue.new()
 	check(serial.load_map(path, Callable(), false), "The prefix reads serially: " + serial.error)
-	var expected: int = serial.rooms.size()
+	var expected: int = serial.room_table.size()
 	var started: int = Time.get_ticks_msec()
 	var good: int = 0
 	for round_index: int in range(rounds):
-		# The class compiled again in place (the same GDScript object, fresh bytecode): every operator cache empty.
 		ResourceLoader.load("res://src/shared/map/map_seed.gd", "", ResourceLoader.CACHE_MODE_IGNORE)
 		ResourceLoader.load("res://src/shared/map/map_catalogue.gd", "", ResourceLoader.CACHE_MODE_IGNORE)
 		var catalogue := MapCatalogue.new()
-		if catalogue.load_map(path, Callable(), true) and catalogue.rooms.size() == expected:
+		if catalogue.load_map(path, Callable(), true) and catalogue.room_table.size() == expected:
 			good += 1
 	check(good == rounds, "Every round read the part in parallel, %d rooms as serially: %d of %d" % [expected, good, rounds])
 	print("%d parallel parses on cold bytecode in %d ms, no crash" % [rounds, Time.get_ticks_msec() - started])
-	# Loads side by side (FIX.855): whole readings on several pool threads at once, each round on cold bytecode, as
-	# found_equivalence_smoke's lay_beside() loads the map twice at once (a pool thread reads whole: it may not fan out).
-	# Started as that test starts them, through Workers.start() under one key, fresh each round as the bytecode is: the
-	# key's first reading runs alone and the others after it. Started straight on the pool instead, this crashed (signal
-	# 11 in read_nodes(), godot#124010) as found_equivalence_smoke did now and then.
 	var beside: int = mini(4, maxi(2, OS.get_processor_count() - 1))
 	started = Time.get_ticks_msec()
 	good = 0
@@ -60,7 +54,7 @@ func run() -> void:
 		for k: int in range(beside):
 			var work: Callable = func() -> void:
 				var catalogue := MapCatalogue.new()
-				counts[k] = catalogue.rooms.size() if catalogue.load_map(path, Callable(), false) else -1
+				counts[k] = catalogue.room_table.size() if catalogue.load_map(path, Callable(), false) else -1
 			var task: int = Workers.start(work, key, false, "parse_stress_smoke beside")
 			if task == -1:
 				Workers.wait_first(key)

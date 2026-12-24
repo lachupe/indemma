@@ -48,10 +48,9 @@ func run() -> void:
 	var window := MapWindow.new()
 	window.catalogue = catalogue
 	window.overlay = overlay
-	# By town: [rooms, drawn with the town], and the room lines.
 	var towns: Dictionary = {}
 	var lines: Dictionary = {}
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
 	for key: Variant in ids:
 		var id: String = str(key)

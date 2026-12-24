@@ -43,8 +43,8 @@ func check_chunks() -> void:
 		var chunked := MapCatalogue.new()
 		var read_chunked: bool = chunked.load_map(path, Callable(), true)
 		var same: bool = read_whole == read_chunked and whole.error == chunked.error \
-			and var_to_bytes([whole.rooms, whole.cells, whole.markers, whole.mob_marks, whole.warnings, whole.xml_version,
-				whole.source_hash, whole.fingerprint_census]) == var_to_bytes([chunked.rooms, chunked.cells, chunked.markers,
+			and var_to_bytes([whole.room_table.records(), whole.markers, whole.mob_marks, whole.warnings, whole.xml_version,
+				whole.source_hash, whole.fingerprint_census]) == var_to_bytes([chunked.room_table.records(), chunked.markers,
 				chunked.mob_marks, chunked.warnings, chunked.xml_version, chunked.source_hash, chunked.fingerprint_census])
 		check(same and read_whole == (name == "plain"), "the parallel reading of %s is the serial one's: %s %s" % [name,
 			"read" if read_whole else "fails", whole.error])
@@ -75,7 +75,7 @@ func differing(a: LayoutPipeline.LayoutResult, b: LayoutPipeline.LayoutResult) -
 	for id: StringName in SpaceRead.space_ids(a.layout):
 		if found.size() < 6 and str(a.layout.frame_transform(id)) != str(b.layout.frame_transform(id)):
 			found.append("space %s %s / %s" % [id, a.layout.frame_transform(id).origin, b.layout.frame_transform(id).origin])
-	for key: Variant in a.catalogue.rooms:
+	for key: Variant in a.catalogue.room_table.ids():
 		var id: String = str(key)
 		if found.size() >= 6:
 			break
@@ -190,7 +190,7 @@ func check_serial(map_path: String, first: LayoutPipeline.LayoutResult) -> void:
 
 func check_memo_owner(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var id: String = ""
-	for key: Variant in map.rooms:
+	for key: Variant in map.room_table.ids():
 		id = str(key)
 		break
 	if id.is_empty():
@@ -221,10 +221,10 @@ func loaded_bytes(result: LayoutPipeline.LayoutResult) -> Dictionary:
 	var ground: GroundInput = GroundInput.of(result.catalogue, result.layout, result.overlay)
 	var water: Dictionary = layout.get_meta("water_flow", {}) if layout.has_meta("water_flow") else {}
 	var ground_under: PackedFloat64Array = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		ground_under.append(layout.ground.ground_under(id))
 	return {
-		"rooms": var_to_bytes(map.rooms), "cells": var_to_bytes(map.cells), "server_ids": var_to_bytes(map.server_ids),
+		"rooms": var_to_bytes(map.room_table.records()),
 		"markers": var_to_bytes(map.markers), "mob_marks": var_to_bytes(map.mob_marks), "warnings": var_to_bytes(map.warnings),
 		"xml_version": var_to_bytes(map.xml_version), "source_hash": var_to_bytes(map.source_hash),
 		"fingerprints_carried": var_to_bytes(map.fingerprints_carried), "census": var_to_bytes(map.fingerprint_census),
@@ -247,7 +247,7 @@ func table_bytes(table: GroundTable) -> Array:
 
 func keys_of(map: MapCatalogue) -> PackedStringArray:
 	var keys: PackedStringArray = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		keys.append(map.stable_key(id))
 	return keys
 
@@ -270,11 +270,11 @@ func check_baked_decks(map_path: String) -> void:
 		return
 	var layout: MapLayout = baked.layout
 	var decks: Dictionary[String, bool] = {}
-	for id: String in baked.catalogue.rooms:
+	for id: String in baked.catalogue.room_table.ids():
 		var deck: String = layout.ground.deck_over(id)
 		if deck.is_empty():
 			continue
-		var valid: bool = deck != id and layout.rooms.has(deck) and layout.has_ground_record(deck)
+		var valid: bool = deck != id and layout.room_table.has(deck) and layout.has_ground_record(deck)
 		check(valid, "room %s names a distinct baked deck room (%s)" % [id, deck])
 		if valid:
 			decks[deck] = true
