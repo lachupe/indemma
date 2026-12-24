@@ -10,11 +10,12 @@ verification: {"scenario": "The path runs through the middle of the opening from
 topic_plan: "self"
 fast_check: "room_materials_smoke"
 deep_check: "room_materials_smoke and side_draw_smoke on the baked world"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 stage: "in-progress"
 branch: "fix/fornost-alley-1659-1224"
 worktree: "mume3d-alley-1659"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-alley-1659", "branch": "fix/fornost-alley-1659-1224", "started": "2026-12-24T16:22:39Z"}
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+review: {"reviewer": "agent a7846d7eff992ca32", "day": "2026-12-24", "sha": "d6ec7546e8", "verdict": "land", "check": ["lane_bend_smoke", "room_materials_smoke"], "source": "storage/topics/feat-633/review-43/claude-1221/review-1659-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1659 — Fornost alley (rooms 3894/3918): the doorway opening misses the path, which runs beside it
@@ -65,3 +66,13 @@ Finding so far (no fix yet, fixer window spent on reading). Layout (1223 bake, w
 ## Note 2026-12-24
 
 Cause: not the bake. The bake's opening and way_crossing both stand at the middle of the shared stretch. The narrow lane (data/house_kit/street_widths.json) was drawn round its own room's middle by StreetDressing.lane_edge and the floor shader. Same cause for 3894-3918, 3918-3919 and 117664-117665. Cure: StreetDressing.lane_bend()/flank_edge() on the roads' own curve; no bake step needed. 34 lane ends on the map, 7 move: 3918 north and south 4 m, 117665 south 4 m, 117076 north, 117621 east, 117664 north and 117666 south 2 m; the other 27 stay. Follow-up, not fixed here: eight open-country road ends are drawn at the side's middle while the opening stands 2 to 8 m off (3260 north, 3263 north, 4920 west 8 m; 7492 north, 11446 north 5.25 m; 2475 east 5 m; 3506 west 4 m; 8344 north 2 m). Six of them because bake/layout_py/ground_model.py road_records gives rooms off the cell grid no offset; 7492 and 11446 not traced.
+
+## Independent review 2026-12-24 · d6ec7546e8 · agent a7846d7eff992ca32
+
+- reviewer: agent a7846d7eff992ca32
+- day: 2026-12-24
+- sha: d6ec7546e8
+- verdict: land
+- check: lane_bend_smoke, room_materials_smoke
+- source: storage/topics/feat-633/review-43/claude-1221/review-1659-1224.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
