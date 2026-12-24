@@ -5,13 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["Graphics"]
+owner: "Graphics"
 review: {"reviewer": "Exit line reviewer, 2026-12-24", "model": "sonnet", "day": "2026-12-24", "sha": "3bc80cd34c1f", "verdict": "land", "check": ["lighting_smoke"], "source": "<storage>/topics/sheet-speckle-1467/review-lines.md, Final look; its two leftovers judged acceptable", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
 verification: {"scenario": "Walking 7360 to 7366 and back, the land outside keeps the wood's darkness without a step"}
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "walk through the door both ways"
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+stage: "handed-over"
+branch: "fix/flat-surfaces-1467-1224"
+worktree: "mume3d-flat1467"
+assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-flat1467", "branch": "fix/flat-surfaces-1467-1224", "started": "2026-12-24T17:14:16Z"}
 ---
 
 # FIX.1607 — From a house beside a gloomy wood the land outside is drawn too bright and steps at the door
