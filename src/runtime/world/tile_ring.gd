@@ -49,6 +49,8 @@ var _renewed: Dictionary[Vector2i, Vector2i] = {}
 var _taken: Dictionary[Vector2i, Variant] = {}
 var _upload: Upload = null
 var layers_a_frame: int = 0
+var last_pushed: int = 0
+var pushed_total: int = 0
 var keeps: bool = true
 var wanted: Callable
 var _task: int = -1
@@ -196,10 +198,13 @@ func _push(upload: Upload) -> bool:
 	var tile: Vector2i = upload.tile
 	var base: int = base_layer + slot_index(tile) * pictures
 	var left: int = layers_a_frame if layers_a_frame > 0 else pictures
+	last_pushed = 0
 	while upload.next < upload.last and left > 0:
 		texture.update_layer(upload.images[upload.next], base + upload.next)
 		upload.next += 1
 		left -= 1
+		last_pushed += 1
+		pushed_total += 1
 	if upload.next < upload.last:
 		return false
 	_upload = null
