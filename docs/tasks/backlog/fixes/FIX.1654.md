@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-24
 
 Found by FIX.1569 and its review, 2026-12-24. No step, gate or landing tool runs tools/place_culture.py, so nothing is lost today; a run by hand would undo the 14 rows corrected by FIX.1569. Wanted: either the tool writes the file as it stands from its inputs, with the corrections as an input, or the file is declared hand kept and the GENERATED line and the writing half of the tool go.
+
+## Note 2026-12-24
+
+Decided by the Bugfixing session, 2026-12-24: hand kept, tools/place_culture.py deleted; its rule and the user's two sentences of November stand in the file's header. No test pins the corrected rows: no tool can overwrite them any more, and a pin would only refuse honest edits.
