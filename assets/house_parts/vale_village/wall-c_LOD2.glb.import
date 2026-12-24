@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://co81qg0ek24a0"
-path="res://.godot/imported/guard-ladder.glb-6223f8192fcd2ae0ce12fd951c2cc0fa.scn"
+uid="uid://cxvur0ym5cyvy"
+path="res://.godot/imported/wall-c_LOD2.glb-e291dc7afbf8e0258d9fa032580152da.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/vale_village/guard-ladder.glb"
-dest_files=["res://.godot/imported/guard-ladder.glb-6223f8192fcd2ae0ce12fd951c2cc0fa.scn"]
+source_file="res://assets/house_parts/vale_village/wall-c_LOD2.glb"
+dest_files=["res://.godot/imported/wall-c_LOD2.glb-e291dc7afbf8e0258d9fa032580152da.scn"]
 
 [params]
 

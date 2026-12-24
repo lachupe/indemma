@@ -316,7 +316,7 @@ class InstalledLevels(unittest.TestCase):
             if not row.get("lod") or not all(os.path.isfile(path) for path in paths):
                 continue
             seen += 1
-            full, *levels = [plant_levels.Model(pathlib.Path(path).read_bytes()) for path in paths]
+            full, *levels = [plant_levels.Model(pathlib.Path(path).read_bytes(), os.path.dirname(path)) for path in paths]
             names = {material["name"] for material in full.doc["materials"]}
             for path, level in zip(row["lod"], levels, strict=True):
                 self.assertFalse(level.doc.get("images"), "%s: %s holds a picture; install it with tools/plant_levels.py" % (piece, path))

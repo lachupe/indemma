@@ -204,8 +204,8 @@ class Needed(NamedTuple):
     fitted: set[str]
 
 
-def needed() -> Needed:
-    """The designs the next bake asks for: every house of the layout solved now over the hand's rows, plot houses by name and fitted houses by file."""
+def planned() -> tuple[list[dict], dict, set[str]]:
+    """The plot houses of the layout solved now over the hand's rows, the frames they stand in, and the files of its fitted houses."""
     from bake.edges import houses
     from bake.layout_py import map_buildings
     from bake.room_rules.side_records import door_models, kit_house
@@ -244,7 +244,13 @@ def needed() -> Needed:
                 parts[entrance] = {"plot": plot}
     needed_frames = {world.layout.frame_of(room) for room in parts} | legend_frames
     frames, sides = laid_town.laid_out(tuple(sorted(needed_frames)))
-    return Needed({plot["design"] for plot in plots.table(houses.plots(parts), frames, list(sides.values()))}, fitted)
+    return plots.table(houses.plots(parts), frames, list(sides.values())), frames, fitted
+
+
+def needed() -> Needed:
+    """The designs the next bake asks for: every house of the layout solved now over the hand's rows, plot houses by name and fitted houses by file."""
+    rows, _, fitted = planned()
+    return Needed({plot["design"] for plot in rows}, fitted)
 
 
 def stored(folder: Path) -> set[str]:

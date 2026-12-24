@@ -18,7 +18,7 @@ from tools.house_lab import vale_parts
 from tools.house_lab.log_parts import Shape, unit
 
 FOLDER = ROOT / "assets" / "house_parts" / "vale_village"
-SHEET, CELL = "ingrove_sheet.png", 512
+SHEET, CELL, SHARP = "ingrove_sheet.png", 512, 1024
 CELLS = {"granite": (0, 0), "iron": (1, 0), "wood": (0, 1), "straw": (1, 1)}
 PX, SETT, ROUND = 96, 0.27, 0.142
 DEEP = 0.05
@@ -324,12 +324,34 @@ def paved(name, long, wide):
     return made
 
 
+def pressed(picture, path):
+    """Writes `picture` as the game's files are: a colour picture of 256 tones, or a normal picture (.jpg) with full colour detail and at most SHARP pixels a side."""
+    if path.suffix != ".jpg":
+        method = Image.Quantize.FASTOCTREE if picture.mode == "RGBA" else Image.Quantize.MEDIANCUT
+        picture.quantize(256, method=method, dither=Image.Dither.FLOYDSTEINBERG).save(path, optimize=True)
+        return
+    picture = picture.convert("RGB")
+    share = min(1.0, SHARP / max(picture.size))
+    picture.resize([round(side * share) for side in picture.size], Image.Resampling.LANCZOS).save(path, quality=92, subsampling=0)
+
+
+def green(drawn, out):
+    """The leaf pictures as tools/blender/vale_green.py draws them into the folder `drawn`, pressed into `out`."""
+    for name in (vale_parts.PICTURE, vale_parts.NORMAL):
+        pressed(Image.open((drawn / name).with_suffix(".png")), out / name)
+
+
 def main():
     ask = argparse.ArgumentParser(description="Models what stands and lies in the streets of Ingrove: the stones of Bear's Way with the black bear, the fountain's basin, the bear trap, the training ring, the archery range, a clothes line and flower beds (docs/current/house-parts.md)")
     ask.add_argument("--out", default=str(FOLDER))
-    out = Path(ask.parse_args().out)
+    ask.add_argument("--green", type=Path, help="folder with the leaf pictures vale_green.py has drawn: press them into --out and do nothing else")
+    said = ask.parse_args()
+    out = Path(said.out)
     out.mkdir(parents=True, exist_ok=True)
-    sheet().save(out / SHEET)
+    if said.green:
+        green(said.green, out)
+        return
+    pressed(sheet(), out / SHEET)
     for name, make in THINGS.items():
         made = make(name)
         look = {"name": name, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.85}}
@@ -337,10 +359,10 @@ def main():
         print(f"ingrove_props: {name} {len(made.faces)} triangles")
     for name, ((long, wide), bear) in PAVED.items():
         colour, bump = setts(name, long, wide, bear)
-        colour.save(out / f"{name}.png", optimize=True)
-        bump.save(out / f"{name}_normal.png", optimize=True)
+        pressed(colour, out / f"{name}.png")
+        pressed(bump, out / f"{name}_normal.jpg")
         look = {"name": name, "alphaMode": "MASK", "alphaCutoff": 0.5, "normalTexture": {"index": 1}, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.9}}
-        (out / f"{name}.glb").write_bytes(paved(name, long, wide).glb(look, (f"{name}.png", f"{name}_normal.png")))
+        (out / f"{name}.glb").write_bytes(paved(name, long, wide).glb(look, (f"{name}.png", f"{name}_normal.jpg")))
         print(f"ingrove_props: {name} {colour.size}")
     rows, order = Bloom("flower-bed").arrays()
     (out / "flower-bed.glb").write_bytes(vale_parts.glb("flower-bed", "leaves", rows, order, (vale_parts.PICTURE, vale_parts.NORMAL)))

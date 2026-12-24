@@ -39,6 +39,7 @@
   "mume:5498344": {"type": "barracks", "room": "5094", "why": "Its name says only 'old stone building'. The text: rotten cots with rusted spears beside them, in a castle's yard."},
   "mume:3509168": {"type": "house", "room": "3884", "why": "Its name says 'meeting room', a room. The text: 'This is where Fornost's magistrates gather, debate, and sometimes even come to a decision', north of Market Square (3885)."},
   "mume:2111468": {"type": "house", "room": "3898", "why": "Its name names a guild, not a building. The text: 'This is the place where martial skills are learned and perfected' and 'A staircase leads up to a room', a house of its own."},
+  "mume:13882077": {"type": "hut", "room": "9549", "why": "Its name says only 'guardroom', a room. The text: 'Hanging from the ceiling of this Spartan room is its only decoration', beside the village gate, with the way up into the watchtower's elm (9550): the watch's own small house."},
   "mume:8932689": {"type": "house", "room": "102588", "why": "Its name names a palace, not a house. The text: 'The inside of this palace also looks unfinished ... the main rooms are further south'."}
  },
  "open": {

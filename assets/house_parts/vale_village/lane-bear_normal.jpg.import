@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ufb5x3eu0x7r"
-path.s3tc="res://.godot/imported/vale_green_normal.png-372e52d287baa59cfbdd4e4db6119fc1.s3tc.ctex"
+uid="uid://dhopehd71ouoi"
+path.s3tc="res://.godot/imported/lane-bear_normal.jpg-02a0b6ad9ed34156c4f5c922c0fcf62b.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/house_parts/vale_village/vale_green_normal.png"
-dest_files=["res://.godot/imported/vale_green_normal.png-372e52d287baa59cfbdd4e4db6119fc1.s3tc.ctex"]
+source_file="res://assets/house_parts/vale_village/lane-bear_normal.jpg"
+dest_files=["res://.godot/imported/lane-bear_normal.jpg-02a0b6ad9ed34156c4f5c922c0fcf62b.s3tc.ctex"]
 
 [params]
 

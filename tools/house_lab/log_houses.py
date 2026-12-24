@@ -53,12 +53,10 @@ def houses() -> dict[str, dict]:
 
 
 def look_of(name: str) -> dict:
-    held = houses().get(name, {})
-    return {**table()["plain"], "name": "", "blind": [], "loft": [], **held}
-
-
-def roof_name(design: str) -> str:
-    return look_of(design)["name"] or hashlib.sha256(design.encode()).hexdigest()[:8]
+    held = houses().get(name)
+    if held is None:
+        raise ValueError(f"no log house of the design {name}: give it a row in {TABLE.relative_to(ROOT)}, then python3 -m tools.house_lab.log_parts and python3 -m tools.house_lab.plot_houses")
+    return {**table()["plain"], "blind": [], "loft": [], **held}
 
 
 @dataclass(frozen=True)
@@ -134,7 +132,7 @@ def bounds(rows: list[dict]) -> tuple[float, float, float, float]:
 
 def roof_of(crown: dict, design: str) -> Roof:
     look = look_of(design)
-    return Roof(*(round(v, 4) for v in bounds(crown["placements"])), crown["wall_top"] if not storeys_in(crown) else storeys_in(crown)[1], look["axis"], tuple(look["ends"]), look["pitch"], look["wear"], roof_name(design))
+    return Roof(*(round(v, 4) for v in bounds(crown["placements"])), crown["wall_top"] if not storeys_in(crown) else storeys_in(crown)[1], look["axis"], tuple(look["ends"]), look["pitch"], look["wear"], look["name"])
 
 
 def storeys_in(crown: dict) -> tuple[float, float] | tuple:

@@ -20,7 +20,7 @@ CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_ri
         "home_thatch_half_narrow": 950, "home_thatch_half_wide": 1150, "home_timber": 44, "home_log_wall": 320, "home_log_corner": 300, "home_log_gable": 300,
         "home_log_gable_half": 200, "home_board_wall": 170, "home_board_gable": 430, "home_board_gable_half": 470, "home_lap_wall": 180, "home_lap_gable": 240,
         "home_lap_gable_half": 150, "home_foot": 240, "home_foot_corner": 150, "home_window": 350, "home_door_frame": 300, "home_barn_door_frame": 340,
-        "home_hatch": 300, "home_porch": 820, "home_dormer": 810, "home_chimney": 950, "home_wood_stack": 730}
+        "home_hatch": 300, "home_porch": 820, "home_dormer": 810, "home_chimney": 950, "home_wood_stack": 730, "vale_log": 100}
 
 
 def files_of(name: str, spec: dict) -> list[str]:
@@ -28,7 +28,9 @@ def files_of(name: str, spec: dict) -> list[str]:
 
 
 def slots() -> dict:
-    return {**TABLE["bays"]["slots"], **TABLE["pieces"], **TABLE["stacks"]}
+    """Every part the kits put together. A thatch made whole for one house (tools/house_lab/log_parts.py) is no such part: tests/test_log_houses.py holds its rules."""
+    found = {**TABLE["bays"]["slots"], **TABLE["pieces"], **TABLE["stacks"]}
+    return {name: spec for name, spec in found.items() if not name.startswith("vale_thatch_")}
 
 
 class HouseParts(unittest.TestCase):

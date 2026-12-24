@@ -1,25 +1,24 @@
 from __future__ import annotations
 
 import argparse
-import gzip
+import functools
 import json
 import math
 import random
 from pathlib import Path
 
-from tools.house_lab import vale_parts
+from tools.house_lab import plot_houses, vale_parts
 
 PARTS = "house_parts/vale_village/"
 RUNS = ("wall-a", "wall-b", "wall-c")
 SHOULDER_AT = vale_parts.GATE_WIDE / 2 + vale_parts.SHOULDER + vale_parts.STAND_OFF
 ROOT = Path(__file__).resolve().parents[2]
-SMITHY = "res://data/house_kit/plain/farmhouse-plank-kept-0.0.front-1.0.json"
 CELL, SPACE, HEART = 16.0, "space:homestead-road", (517.0, -65.0)
 LINE = {"west": -56.0, "east": 40.0, "north": -40.0, "south": 40.0}
 WALL_OUT = vale_parts.OUT
 ELM = "trees_1119_elm"
 TRUNK = (-0.69, 0.75)
-TOWER_ELM, TOWER_HIGH, DECK, HOUSE, LADDER = (-13.6, 0.1), 21.5, (-15.7, -0.9), (-13.4, -4.75), (-13.6, -1.62)
+WATCH, WATCH_TREE, TREE_HIGH, TREE_DECK, SINK, DECK_TOP, STOREY_HIGH = "9550", "tree_platform_eriador", 15.0, 7.06, 0.3, 0.13, 4.6
 ELMS = ((12.0, 23.0, 2.1, 12.5), (20.5, 10.8, 0.9, 14.0), (6.4, -37.0, 3.2, 12.0), (-6.3, -26.5, 4.4, 11.0))
 KEYS = {"9548": "mume:4451917", "9551": "mume:9019252", "9556": "mume:11097505", "9558": "mume:12975040", "9559": "mume:15320102", "9563": "mume:5239464", "9566": "mume:16695686",
         "9569": "mume:13718106", "9570": "mume:3827442", "9571": "mume:7297459", "9572": "mume:2126015", "9573": "mume:7949030"}
@@ -35,9 +34,11 @@ VIEWS = (
     "couple-near:-37,3.5,-24,2.4,16,-150,0,%d" % OPEN,
     "stately-near:9.5,3.2,30,4.4,-3,%d,0,%d" % (EVENING, OPEN),
     "park:4.5,9.0,24,1.6,21,%d,0,%d" % (EVENING, OPEN),
-    "guardroom:-42,-4.5,-54,3.4,-13,%d,0,%d" % (MORNING, OPEN),
+    "guardroom:-41,2.5,-51,4.2,-15,%d,0,%d" % (EVENING, OPEN),
+    "smithy:-31,3.5,-36,2.8,-14,%d,0,%d" % (EVENING, OPEN),
     "yard:25.6,-9.6,34,1.2,-20,%d,0,%d" % (EVENING, OPEN),
     "above:-62,58,-6,0,2,%d,48,%d" % (EVENING, OPEN),
+    "wall-far:-150,24,-30,2.0,0,%d,5,%d" % (EVENING, SHUT),
     "bear:-16,8.5,-16.2,0,0,%d,8,%d" % (EVENING, OPEN),
     "night-square:-13.5,5.5,4,3.0,-3.5,%d,0.4,%d,night" % (EVENING, SHUT),
     "night-gate:-70,6,-56,2.6,-2,%d,0,%d,night" % (EVENING, SHUT),
@@ -59,10 +60,12 @@ def elm(at, turn, high):
     return {"piece": ELM, "at": [round(at[0] - x * math.cos(turn) - z * math.sin(turn), 3), -0.15, round(at[1] + x * math.sin(turn) - z * math.cos(turn), 3)], "turn": turn, "height": high}
 
 
+@functools.lru_cache(maxsize=1)
 def frame():
-    with gzip.open(ROOT / "data" / "world" / "edges.json.gz", "rt", encoding="utf-8") as handle:
-        doc = json.load(handle)
-    return doc["frames"][SPACE]["rooms"], [row for row in doc["plots"] if set(row["rooms"]) & set(doc["frames"][SPACE]["rooms"])]
+    """The rooms and plot houses of the village as the next bake lays them."""
+    rows, frames, _ = plot_houses.planned()
+    rooms = frames[SPACE]["rooms"]
+    return rooms, [row for row in rows if set(row["rooms"]) & set(rooms)]
 
 
 def spot(row):
@@ -102,6 +105,12 @@ def stood(line, middle):
     return prop(line["pieces"][0], (middle[0] - CELL / 2 + line["off"], middle[2] - CELL / 2 + line["along"] * CELL), line["height"], 90.0 - line["facing"], line["up"], line["tint"])
 
 
+def watch(row):
+    """The tree with the platform and the ladder of a lone room up a tree, its planks at the room's floor (RoomTrees.model_placed())."""
+    x, _, z = spot(row)
+    return {"piece": WATCH_TREE, "at": [x, -SINK, z], "turn": 0.6, "height": round(TREE_HIGH * (row[4] * STOREY_HIGH + DECK_TOP + SINK) / TREE_DECK, 3)}
+
+
 def things(rooms):
     """What the hand's readings stand in the village's rooms, and the lamps the game has there already."""
     said = json.loads((ROOT / "data" / "overlays" / "readings.json").read_text(encoding="utf-8"))["rooms"]
@@ -112,7 +121,7 @@ def things(rooms):
 def soil_at(x, z, lot):
     away = min(math.hypot(max(0.0, abs(x + 20.0) - 64.0), max(0.0, abs(z) - 2.4)), math.hypot(max(0.0, abs(x) - 1.9), max(0.0, abs(z) - 38.0)))
     yard = math.hypot(max(0.0, abs(x - 32.0) - 4.5), max(0.0, abs(z + 21.0) - 13.0))
-    doors = min(math.hypot(max(0.0, abs(x - a) - 0.6), max(0.0, abs(z - b) - 2.0)) for a, b in ((-32.0, 5.0), (-32.0, -5.0), (-20.0, -5.0)))
+    doors = min(math.hypot(max(0.0, abs(x - a) - 0.6), max(0.0, abs(z - b) - 2.0)) for a, b in ((-32.0, 5.0), (-52.0, -5.0), (-36.0, -5.0), (-20.0, -5.0)))
     return round(9 * min(1.0, max(0.0, 1.0 - (away - 0.3) / 1.4, 1.0 - yard / 2.5, 1.0 - doors / 1.2)) * lot.uniform(0.72, 1.0))
 
 
@@ -121,11 +130,8 @@ def scene():
     pieces = wall_ring()
     west = -math.pi / 2
     pieces += [piece(name, at_gate((way * SHOULDER_AT, 0.0)), west) for name, way in (("gate-shoulder-left", -1), ("gate-shoulder-right", 1))]
-    pieces += [piece("guard-house", at_gate(HOUSE), west), piece("guard-roof", at_gate(HOUSE), west), piece("guard-platform", at_gate(DECK), west + 0.3, vale_parts.DECK_HIGH), piece("guard-ladder", at_gate(LADDER), west)]
-    trees = [elm(at_gate(TOWER_ELM), 0.0, TOWER_HIGH), *(elm((x, z), turn, high) for x, z, turn, high in ELMS)]
+    trees = [watch(rooms[WATCH]), *(elm((x, z), turn, high) for x, z, turn, high in ELMS)]
     houses = [{"plan": "res://data/house_kit/plots/%s.json" % row["design"], "at": spot(rooms[row["rooms"][0]])} for row in plots]
-    smithy = [(a + b) / 2 for a, b in zip(spot(rooms["9552"]), spot(rooms["103304"]), strict=True)]
-    houses.append({"plan": SMITHY, "at": smithy, "scale": 0.5})
     wide, lot = 2 * int(EXTENT / SPACING) + 1, random.Random("vale-ground")
     axis = [-EXTENT, SPACING, wide]
     soil = [soil_at(-EXTENT + i * SPACING, -EXTENT + j * SPACING, lot) for j in range(wide) for i in range(wide)]

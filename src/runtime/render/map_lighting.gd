@@ -995,11 +995,10 @@ func apply_lamps(weight: float) -> void:
 		if lamp == null or not lamp.is_inside_tree():
 			continue
 		var wanted: float = float(lamp.get_meta("energy", 0.0)) * (1.0 if bool(lamp.get_meta("whole_place", false)) else lamp_share(lamp.global_position))
-		if bool(lamp.get_meta("prop_lamp", false)):
-			if not prop_lights_on:
-				wanted = 0.0
-			elif bool(lamp.get_meta("night_only", false)):
-				wanted *= night
+		if bool(lamp.get_meta("prop_lamp", false)) and not prop_lights_on:
+			wanted = 0.0
+		elif bool(lamp.get_meta("night_only", false)):
+			wanted *= night
 		if bool(lamp.get_meta("daylight", false)):
 			wanted *= _daylight * outside
 			lamp.light_color = _daylight_color

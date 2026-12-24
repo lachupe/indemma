@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://rgy4360prj0x"
-path="res://.godot/imported/guard-roof.glb-4d47b6694a9bd58559907bb7e0e76fb8.scn"
+uid="uid://ct0tix1711h3r"
+path="res://.godot/imported/wall-b_LOD2.glb-7fbaf5f7edcfd176683f9958d63d22a5.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/vale_village/guard-roof.glb"
-dest_files=["res://.godot/imported/guard-roof.glb-4d47b6694a9bd58559907bb7e0e76fb8.scn"]
+source_file="res://assets/house_parts/vale_village/wall-b_LOD2.glb"
+dest_files=["res://.godot/imported/wall-b_LOD2.glb-7fbaf5f7edcfd176683f9958d63d22a5.scn"]
 
 [params]
 

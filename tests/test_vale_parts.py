@@ -8,11 +8,11 @@ from bake.inputs import gate_assembly, ring_course
 from tools.house_lab import vale_parts, vale_view
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GREEN = [name for name, (_, finish) in vale_parts.PARTS.items() if finish is None]
+GREEN = list(vale_parts.PARTS)
 
 
-def built(name):
-    return vale_parts.PARTS[name][0](name)
+def built(name, level=0):
+    return vale_parts.PARTS[name](name, level)
 
 
 class ValeParts(unittest.TestCase):
@@ -24,6 +24,18 @@ class ValeParts(unittest.TestCase):
         self.assertEqual(boxes[0], boxes[1])
         self.assertEqual(boxes[0], boxes[2])
         self.assertAlmostEqual(boxes[0][1][0] - boxes[0][0][0], vale_parts.RUN, delta=0.002)
+
+    def test_every_part_has_a_middle_and_a_far_body_that_ends_as_the_near_one_does(self):
+        with open(os.path.join(ROOT, "data", "props", "imported_pieces.json"), encoding="utf-8") as handle:
+            pieces = json.load(handle)["pieces"]
+        for name in GREEN:
+            counts = [len(built(name, level).arrays()[1]) for level in range(len(vale_parts.SPRAYS))]
+            self.assertTrue(counts[0] > 2 * counts[1] > 4 * counts[2] > 0 and counts[-1] <= 300, (name, counts))
+            near, far = built(name), built(name, 2)
+            for f in range(len(vale_parts.OUTSIDE) + len(vale_parts.INSIDE) + 1):
+                np.testing.assert_allclose(far.at(far.half, f), near.at(near.half, f), atol=1e-9)
+            row = pieces["vale_" + name.replace("-", "_")]
+            self.assertEqual([path.rsplit("/", 1)[1] for path in row["lod"]], [vale_parts.file_of(name, level) + ".glb" for level in (1, 2)])
 
     def test_the_sprays_across_a_joint_meet_their_other_halves_on_it(self):
         def on_the_joint(name, way):
@@ -91,8 +103,7 @@ class ValeParts(unittest.TestCase):
         self.assertLessEqual({piece["file"].rsplit("/", 1)[1] for piece in doc["pieces"]}, set(vale_parts.PARTS))
 
     def test_the_ring_of_the_scene_is_closed_and_holds_every_room(self):
-        rooms, plots = vale_view.frame()
-        self.assertEqual(len(plots), 9)
+        rooms, _ = vale_view.frame()
         for room, row in rooms.items():
             x, _, z = vale_view.spot(row)
             half = (row[2] * vale_view.CELL / 2, row[3] * vale_view.CELL / 2)

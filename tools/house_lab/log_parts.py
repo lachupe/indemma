@@ -45,7 +45,12 @@ class Shape:
         p = [np.array(self.rows[i][:3]) for i in ids]
         n = sum((np.cross(b - p[0], c - p[0]) for b, c in pairwise(p[1:])), np.zeros(3))
         ids = ids if n @ np.asarray(out, float) > 0 else ids[::-1]
-        self.faces += [(ids[0], b, c) for b, c in pairwise(ids[1:])]
+        self.faces += [self.outward(ids[0], b, c) for b, c in pairwise(ids[1:])]
+
+    def outward(self, a, b, c) -> tuple[int, int, int]:
+        """The triangle wound to the side its corners' normals look to: a bent quad's halves can lean apart."""
+        p, q, r = (np.array(self.rows[i][:3]) for i in (a, b, c))
+        return (a, b, c) if np.cross(q - p, r - p) @ sum(np.array(self.rows[i][3:6]) for i in (a, b, c)) >= 0 else (a, c, b)
 
     def flat(self, points, out, tone, level, uvs) -> None:
         self.face([self.vertex(p, out, tone, level, uv) for p, uv in zip(points, uvs, strict=True)], out)
@@ -78,9 +83,9 @@ def packed(name: str, blocks: list, look: dict, more: dict) -> bytes:
     return struct.pack("<III", 0x46546C67, 2, 12 + len(chunks)) + chunks
 
 
-def tube(made: Shape, marks, sides: int, level: float, share: float, bend, wave, tones, capped: bool) -> None:
+def tube(made: Shape, marks, sides: int, level: float, share: float, bend, wave, tones) -> None:
     reach, start = LOG_WIDE / 2 * share, made.rng.uniform(0.0, 3.0)
-    rings = []
+    rings, lines = [], []
     for x in marks:
         ring = []
         for k in range(sides + 1):
@@ -90,14 +95,12 @@ def tube(made: Shape, marks, sides: int, level: float, share: float, bend, wave,
             tone = tones(x, turn)
             ring.append(made.vertex((x, bend(x) + out[1] * thick, out[2] * thick), out, (tone, tone, tone), level, (x + LOG_LONG / 2 + start, reach * turn + start)))
         rings.append(ring)
+        lines.append([tuple(made.rows[at][:3]) for at in ring[:-1]])
     for low, high in pairwise(rings):
         for k in range(sides):
             mid = math.tau * (k + 0.5) / sides
             made.face([low[k], low[k + 1], high[k + 1], high[k]], (0.0, math.sin(mid), math.cos(mid)))
-    if not capped:
-        return
-    for x, way in ((marks[0], -1.0), (marks[-1], 1.0)):
-        points = [(x, bend(x) + math.sin(math.tau * k / sides) * reach * 0.97, math.cos(math.tau * k / sides) * reach * 0.97) for k in range(sides)]
+    for points, way in ((lines[0], -1.0), (lines[-1], 1.0)):
         made.flat(points, (way, 0.0, 0.0), (0.78, 0.72, 0.62), level, [(p[1] * 0.4, p[2]) for p in points])
 
 
@@ -109,9 +112,9 @@ def log(name: str) -> Shape:
     bend = lambda x: bow * math.cos(math.pi * x / LOG_LONG)
     wave = lambda x, turn: 0.045 * math.sin(2 * turn + x * 0.9 + bow * 90) + 0.03 * math.sin(3 * turn - x * 1.7) + sum(0.07 * math.exp(-((x - at) / 0.18) ** 2 - (math.remainder(turn - way, math.tau) / 0.5) ** 2) for at, way in knots)
     tones = lambda x, turn: 0.93 + 0.07 * math.sin(turn + 0.4) - 0.34 * max(0.0, -math.sin(turn)) ** 2
-    tube(made, np.linspace(-half, half, 4), 9, FINE, 1.0, bend, wave, tones, True)
-    tube(made, (-half + 0.01, half - 0.01), 6, MIDDLE, 0.94, bend, wave, tones, True)
-    tube(made, (-half + 0.03, half - 0.03), 4, CORE, 0.74, bend, wave, tones, False)
+    tube(made, np.linspace(-half, half, 4), 9, FINE, 1.0, bend, wave, tones)
+    tube(made, (-half + 0.01, half - 0.01), 6, MIDDLE, 0.94, bend, wave, tones)
+    tube(made, (-half + 0.03, half - 0.03), 4, CORE, 0.74, bend, wave, tones)
     return made
 
 

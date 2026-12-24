@@ -674,7 +674,8 @@ class LegendHomes(unittest.TestCase):
         people_of = {room: people for room in rooms}
         return SimpleNamespace(layout=layout, catalogue=catalogue, resolve=lambda rid: {"materials": materials or {}},
                                sky=SimpleNamespace(look_sky=lambda rid: (skies or {}).get(rid, "roofed")),
-                               people=SimpleNamespace(of=lambda rid: people_of.get(rid, people), kit_culture=lambda rid: people_of.get(rid, people)))
+                               people=SimpleNamespace(of=lambda rid: people_of.get(rid, people), kit_culture=lambda rid: people_of.get(rid, people)),
+                               up_a_tree=lambda rid: False)
 
     def cell_row(self, x, y, **facts):
         return row(x - 0.5, y - 0.5, **facts)
@@ -804,14 +805,14 @@ class Check(unittest.TestCase):
 
 
 class Footing(unittest.TestCase):
-    def world(self, views, people="mannish", skies=None, ups=None):
-        layout = SimpleNamespace(of=lambda room: views[room], scale_of=lambda room: views[room].get("scale", 1.0), floor=lambda room: views[room].get("floor", 0.0),
+    def world(self, views, people="mannish", skies=None, ups=None, trees=()):
+        layout = SimpleNamespace(of=lambda room: {"centre": (float(room), 0.0), **views[room]}, scale_of=lambda room: views[room].get("scale", 1.0), floor=lambda room: views[room].get("floor", 0.0),
                                  frame_of=lambda room: FRAME, frame_rooms=lambda frame: list(views), authored_storey=lambda room: views[room].get("storey", 0),
                                  house_facing=lambda room: {})
         exits = {room: view.get("exits", {}) for room, view in views.items()}
         catalogue = SimpleNamespace(rooms=views, keys={}, targets=lambda room, side: exits[room].get(side, []), field=lambda room, name: "INDOORS")
         return SimpleNamespace(layout=layout, catalogue=catalogue, resolve=lambda room: {}, sky=SimpleNamespace(look_sky=lambda room: (skies or {}).get(room, "roofed")),
-                               people=SimpleNamespace(of=lambda room: people, kit_culture=lambda room: people))
+                               people=SimpleNamespace(of=lambda room: people, kit_culture=lambda room: people), up_a_tree=lambda room: room in trees)
 
     def asked(self, name, own_plans=(), views=None, **facts):
         views = views or {"1": {"exits": {"east": ["2"]}}, "2": {}}
@@ -825,6 +826,17 @@ class Footing(unittest.TestCase):
     def test_a_whole_or_half_room_is_a_plot_and_a_squeezed_one_is_fitted(self):
         for view, want in (({}, "plot"), ({"size": (0.5, 1.0)}, "plot"), ({"size": (0.4, 1.0)}, ""), ({"size": (0.4, 0.8), "scale": 0.7}, "fitted"), ({"size": (0.5, 1.0), "scale": 0.5}, "fitted")):
             self.assertEqual(self.asked("A Barn", views={"1": {"exits": {"east": ["2"]}, **view}, "2": {}}), want, view)
+
+    def test_a_perch_up_a_tree_is_no_roof_walk_of_the_house_below_it(self):
+        views = {"1": {"exits": {"south": ["2"], "up": ["3"]}}, "2": {}, "3": {"storey": 2}}
+        for trees, want in (((), ""), (("3",), "plot")):
+            self.assertEqual(self.asked("A Barn", views=views, skies={"3": "open"}, trees=trees), want, trees)
+
+    def test_rooms_at_full_height_that_fill_one_cell_together_are_one_plot(self):
+        half = {"size": (0.5, 1.0)}
+        for east, scale, want in ((0.5, 1.0, "plot"), (0.5, 0.7, "fitted"), (0.75, 1.0, "fitted")):
+            w = self.world({"1": {**half, "centre": (0.0, 0.0), "scale": scale}, "2": {**half, "centre": (east, 0.0), "scale": scale}})
+            self.assertEqual(plot_house.footing(w, ["1", "2"]), want, (east, scale))
 
     def test_rooms_on_two_floors_or_on_no_grid_are_no_plot(self):
         whole = {"1": {"exits": {"east": ["2"]}}, "2": {"exits": {"west": ["1"]}}}

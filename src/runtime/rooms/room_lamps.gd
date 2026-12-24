@@ -93,9 +93,10 @@ static func settings(sky: String, lamp: Variant, roofed: Dictionary, roofed_heig
 		return {"energy": float(roofed["energy"]), "color": roofed["color"], "position": Vector3(0, roofed_height, 0),
 			"range": roofed_range, "attenuation": 1.6}
 	var kind: Dictionary = KINDS[str(lamp["kind"])]
+	var colour: Color = Color.html(str(lamp["tint"])) if (lamp as Dictionary).has("tint") else kind["color"]
 	if own:
 		return {"energy": maxf(float(roofed["energy"]), float(kind["energy"])),
-			"color": (roofed["color"] as Color).lerp(kind["color"] as Color, ROOFED_BLEND),
+			"color": (roofed["color"] as Color).lerp(colour, ROOFED_BLEND),
 			"position": Vector3(0, roofed_height, 0), "range": roofed_range, "attenuation": 1.6}
 	var where: String = str(lamp.get("from", ""))
 	var across: Vector2 = (FROM.get(where, Vector2.ZERO) as Vector2) * float(kind["inset"])
@@ -109,8 +110,9 @@ static func settings(sky: String, lamp: Variant, roofed: Dictionary, roofed_heig
 	if sky == BakedRooms.UNDERGROUND:
 		energy *= UNDER_ROCK_ENERGY
 	var at := Vector3(across.x, height, across.y)
-	return {"energy": energy, "color": kind["color"], "position": at, "range": minf(range_, reach(at)),
-		"attenuation": float(kind["attenuation"]), "whole_place": bool(kind.get("whole_place", false))}
+	return {"energy": energy, "color": colour, "position": at, "range": minf(range_, reach(at)),
+		"attenuation": float(kind["attenuation"]), "whole_place": bool(kind.get("whole_place", false)),
+		"night_only": bool(lamp.get("night", false))}
 
 ## Marks a room's lamp for MapLighting.apply_lamps(): its full strength (`energy`), and whether it is lit wherever the character is
 ## in the place (`whole_place`, a floor that lights a shaft) or fades with distance as every other room lamp.
@@ -118,6 +120,8 @@ static func mark(lamp: Light3D, settings: Dictionary) -> void:
 	lamp.set_meta("energy", float(settings["energy"]))
 	if bool(settings.get("whole_place", false)):
 		lamp.set_meta("whole_place", true)
+	if bool(settings.get("night_only", false)):
+		lamp.set_meta("night_only", true)
 
 ## How far a lamp at `at` (room-local, over a floor at 0) may reach and still stop short of the four diagonal
 ## neighbours' floors, the nearest corner of which is Grid.SIZE / 2 from the middle on both axes.

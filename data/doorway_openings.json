@@ -43,6 +43,24 @@
    "shape": "arch",
    "width": 1.4
   },
+  "house_parts/vale_village/gate-leaf": {
+   "depth": 3.12,
+   "height": 5.31,
+   "shape": "arch",
+   "width": 2.09
+  },
+  "house_parts/vale_village/gate-leaf_LOD1": {
+   "depth": 3.69,
+   "height": 5.38,
+   "shape": "arch",
+   "width": 2.09
+  },
+  "house_parts/vale_village/gate-leaf_LOD2": {
+   "depth": 4.27,
+   "height": 5.7,
+   "shape": "arch",
+   "width": 2.09
+  },
   "wallkits/dwarven/door-leaf": {
    "depth": 0.25,
    "height": 2.69,

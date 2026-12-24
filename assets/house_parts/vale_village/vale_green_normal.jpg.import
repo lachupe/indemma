@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bt04logh5esbt"
-path.s3tc="res://.godot/imported/lane-b_normal.png-ea34118b9902c888894d9b04630d53d8.s3tc.ctex"
+uid="uid://cu2foef3tv7t2"
+path.s3tc="res://.godot/imported/vale_green_normal.jpg-d8ad3c98f40380fa3dad83ec8d2076b5.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/house_parts/vale_village/lane-b_normal.png"
-dest_files=["res://.godot/imported/lane-b_normal.png-ea34118b9902c888894d9b04630d53d8.s3tc.ctex"]
+source_file="res://assets/house_parts/vale_village/vale_green_normal.jpg"
+dest_files=["res://.godot/imported/vale_green_normal.jpg-d8ad3c98f40380fa3dad83ec8d2076b5.s3tc.ctex"]
 
 [params]
 

@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bsecpce76wpdv"
-path.s3tc="res://.godot/imported/square_normal.png-81b5f9d066181aa050c366605186f100.s3tc.ctex"
+uid="uid://dcxknfewiiov8"
+path.s3tc="res://.godot/imported/square_normal.jpg-67d9418fe8844e9dff4b58bb304ffdb9.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/house_parts/vale_village/square_normal.png"
-dest_files=["res://.godot/imported/square_normal.png-81b5f9d066181aa050c366605186f100.s3tc.ctex"]
+source_file="res://assets/house_parts/vale_village/square_normal.jpg"
+dest_files=["res://.godot/imported/square_normal.jpg-67d9418fe8844e9dff4b58bb304ffdb9.s3tc.ctex"]
 
 [params]
 

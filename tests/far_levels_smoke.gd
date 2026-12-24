@@ -36,6 +36,7 @@ func run() -> void:
 		if mesh != null:
 			checked += check_mesh(piece, mesh, missing)
 	check_authored_levels()
+	check_built_levels()
 	if checked == 0:
 		skip("no kit or prop model installed")
 		return
@@ -154,6 +155,17 @@ func box_scene(size: Vector3) -> PackedScene:
 	scene.pack(holder)
 	holder.free()
 	return scene
+
+func check_built_levels() -> void:
+	for piece: String in ImportedPieces.column("lod"):
+		var path: String = NatureMeshes.path_of(piece)
+		if not path.begins_with("res://assets/house_parts/") or not ResourceLoader.exists(path):
+			continue
+		var drawn: Mesh = CaveKit.loaded("far_levels_smoke/" + piece, path)
+		var wanted: Array = NatureMeshes.mesh(piece).get_meta(GpuReadback.WHOLE)
+		var got: Array = drawn.get_meta(GpuReadback.WHOLE, [])
+		check(got.size() == wanted.size() and (got[0] as Dictionary).keys() == (wanted[0] as Dictionary).keys(),
+			"%s: a wall line and a gate draw the levels its row names" % piece)
 
 func check_level_size() -> void:
 	var measures: Dictionary[Vector3, float] = {Vector3(2.0, 0.1, 1.0): 2.0, Vector3(1.0, 0.1, 2.0): 2.0,

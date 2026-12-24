@@ -940,8 +940,9 @@ def valid_lamp(value):
     if not isinstance(value, dict) or not among(value.get("kind", ""), LAMP_KINDS):
         return False
     for part, said in value.items():
-        if part not in ("kind", "from", "dark", "origin", "evidence") or (part == "from" and not among(said, LAMP_FROM)) \
-                or (part == "dark" and not isinstance(said, bool)) or (part in ("origin", "evidence") and not isinstance(said, str)):
+        if part not in ("kind", "from", "dark", "night", "tint", "origin", "evidence") or (part == "from" and not among(said, LAMP_FROM)) \
+                or (part == "tint" and not (isinstance(said, str) and len(said) == 7 and said[0] == "#" and all(c in HEX for c in said[1:]))) \
+                or (part in ("dark", "night") and not isinstance(said, bool)) or (part in ("origin", "evidence") and not isinstance(said, str)):
             return False
     return True
 

@@ -1636,6 +1636,9 @@
 			"position": {"at": [66.75, -84, 0.0], "evidence": "MAPEDIT.58 L17 (SPEC.md decisions 2, the user, 2026-10-17): \"Farm Courtyard 110450 (Grey Havens, -1): a map mistake; to a squeeze, miniature or instance next to its western room\": Orchard 110445, the western room of the courtyard, the west half of its cell (67,-84) (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch)", "origin": "hand", "was": [67.0, -84.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.58 L17 (SPEC.md decisions 2, the user, 2026-10-17); the size its position's evidence gives (tools/place_by_hand.py, layout-batch)", "origin": "hand"}
 		},
+		"mume:11097505": {
+			"lamp": {"evidence": "FEAT.752 (the user, 2026-12-24, on the Beorning village: \"go on and reshape all houses, forts, villages out there\"): 9556, \"At night, small lanterns reflect light off the foliage, bathing this cove in a green glow\"; from the south, where the green wall stands. Undo: drop this line", "from": "south", "kind": "lamp", "night": true, "origin": "hand", "tint": "#7fd873"}
+		},
 		"mume:11103264": {
 			"elevation": 2.3
 		},
@@ -3173,6 +3176,11 @@
 			"local": {"at": [318.75, -67.5, 1.0], "evidence": "MAPEDIT.16: The Second Floor (5639) of the gatehouse a storey up over the west halves of the Ruined Gatehouse (5579) and the Guard Room (5580), its arrow slits in the west wall, west of The Gatehouse's Armoury (5638) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [317.0, -64.0, 0.0]},
 			"size": {"cells": [0.5, 2.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
 		},
+		"mume:13072133": {
+			"local": {"at": [514.75, -62.0, 0.0], "evidence": "FEAT.752 (the user, 2026-12-24, on the Beorning village: \"go on and reshape all houses, forts, villages out there\"): the Blacksmith's Home 9552 is the west half of its cell at full height (`scale` 1), so the smithy and its storage 103304 make one log house of one cell. Undo: drop this line", "origin": "hand", "space": "space:blacksmith-s-home", "was": [515.0, -62.0, 0.0]},
+			"scale": 1,
+			"size": {"cells": [0.5, 1.0], "evidence": "FEAT.752; the size its position's evidence gives", "in": "local", "origin": "hand"}
+		},
 		"mume:13072912": {
 			"local": {"at": [367.0, -129.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [368.0, -129.0, -2.0]}
 		},
@@ -3701,6 +3709,10 @@
 		},
 		"mume:13874884": {
 			"position": {"at": [252.0, -80.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Path Going Down 4622 one north (252,-81) to (252,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [252.0, -81.0, 0.0]}
+		},
+		"mume:13882077": {
+			"local": {"at": [514.0, -64.25, 0.0], "evidence": "FEAT.752 (the user, 2026-12-24, on the Beorning village: \"go on and reshape all houses, forts, villages out there\"): the Guardroom 9549 is a small house beside the gate, on the south half of its cell, 4 m clear of the wall and of the smithy: \"this Spartan room\"; the tree of the Watchtower 9550 stands free behind it. Undo: drop this line", "origin": "hand", "space": "space:homestead-road", "was": [514.0, -64.0, 0.0]},
+			"size": {"cells": [0.5, 0.5], "evidence": "FEAT.752; the size its position's evidence gives", "in": "local", "origin": "hand"}
 		},
 		"mume:13882942": {
 			"local": {"at": [391.0, -29.0, -1.0], "evidence": "104123 Balcony of the Sunset 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [393.0, -29.0, -1.0]}
@@ -5732,6 +5744,11 @@
 		},
 		"mume:16613407": {
 			"position": {"at": [401.0, -61.0, 0.0], "evidence": "Trail to the Mountains (7686) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [402.0, -61.0, 0.0]}
+		},
+		"mume:16624242": {
+			"local": {"at": [515.25, -62.0, 0.0], "evidence": "FEAT.752 (the user, 2026-12-24, on the Beorning village: \"go on and reshape all houses, forts, villages out there\"): A Cramped Storage 103304 is the east half of the smith's cell at full height (`scale` 1), one house with 9552. Undo: drop this line", "origin": "hand", "space": "space:blacksmith-s-home", "was": [516.0, -62.0, 0.0]},
+			"scale": 1,
+			"size": {"cells": [0.5, 1.0], "evidence": "FEAT.752; the size its position's evidence gives", "in": "local", "origin": "hand"}
 		},
 		"mume:16627158": {
 			"local": {"at": [214.25, -17.25, 0.0], "evidence": "FIX.64 (the user, 2026-10-04: close the jump inside A Long Hallway by squeezes, not by stretching): Graug's Armoury (102535), with the kitchen's wing moved two rows south, so that the Kitchen stands straight north of A Long Hallway (102530), which MMapper drew three rows apart; south of the Training Room, squeezed into the south-east quarter of its cell (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:a-long-hallway", "was": [214.0, -16.0, 0.0]},
@@ -9215,6 +9232,9 @@
 			"elevation": 2.3,
 			"local": {"at": [93.0, -192.5, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (93, -192.5) at -9.2 to (93, -192.5) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:22177]", "origin": "reading", "space": "space:moria", "was": [93.0, -192.5, -2.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:6612013": {
+			"local": {"at": [514.0, -63.75, 2.0], "evidence": "FEAT.752 (the user, 2026-12-24, on the Beorning village: \"go on and reshape all houses, forts, villages out there\"): the Watchtower 9550 stands two storeys up in its own elm behind the Guardroom 9549, over the guardroom's roof and not in it: \"Climbing through the leaves and branches of this elm tree\"; 9544: \"the topmost part of a man-made structure\". Undo: drop this line", "origin": "hand", "space": "space:homestead-road", "was": [514.0, -64.0, 1.0]}
 		},
 		"mume:6621143": {
 			"position": {"at": [249.0, -67.25, 0.0], "evidence": "MAPEDIT.755 (the user, 2026-11-14, at Hilltop 4735: \"this and eastern rooms may be squeezed into the southern rooms, to make place for the northern rooms\"): Hilltop 4735 squeezed into the south half of its cell, over Gentle Slope 4711 (its way south) and beside Hilltop 5380 east. Undo: drop this line (the user, 2026-11-14 and 2026-11-17 (MAPEDIT.755, 925, 926, 928, 929; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-weather-hills-tower)", "origin": "hand", "was": [249.0, -67.0, 0.0]},
@@ -14935,6 +14955,11 @@
 			"model": "res://assets/props/meshy-p1/Tower_Intact.glb",
 			"origin": "hand",
 			"portals": {"mume:2836638 south": {"evidence": "MAPEDIT.81 (the user, 2026-10-20: \"18516 1n of it are the gates of isengard / 1w n is the entrace to its guardtower or so / We need an isengard tower model\"): the guardpost is one tower, drawn at 18525 north; its back door from Mountainside 18826 stays a plain way. Undo: drop this line (spec mapedit-20261221-models-ui)", "look": "none"}, "mume:734416 north": {"size": [0.35, 0.35]}}
+		},
+		"space:guardroom": {
+			"evidence": "FEAT.752 (the user, 2026-12-24, on the Beorning village: \"go on and reshape all houses, forts, villages out there\"): the rule drew the Guardroom 9549 with the Watchtower 9550 right over it as one tower; rejected, the guardroom is a log house beside the gate and the watchtower stands up its own elm. Undo: drop this entry and the two rooms' lines",
+			"origin": "hand",
+			"state": "rejected"
 		},
 		"space:guards-office": {
 			"evidence": "the rules' space of Rivendell's legend homes turned down: each home is its own legend home (legend:hand:<first room>), the rooms round them rooms of Rivendell (the user, 2026-10-18: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\") (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",

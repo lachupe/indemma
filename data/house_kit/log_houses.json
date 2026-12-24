@@ -26,11 +26,17 @@
   "house-plank-old-beorning-1.0.1.0.1-s1-100x100-0.0.w275x340.xs-s_in.held0to1600": {
    "name": "hag", "rooms": "9565", "axis": "z", "ends": ["half", "half"], "pitch": 43.0, "wear": 1.0, "blind": ["north"],
    "why": "\"The overwhelming stench of rotten food and mildew\"; 9566: \"the fronts of two small homes face the street\", at \"the northern wall of the village\""},
-  "house-plank-kept-beorning-1.2.3.0.1-s1-100x100-0.0.e275x340.xs-s_in.held0to800.corner0-w_corner1600": {
+  "house-plank-kept-beorning-0.2.1.1.0-s1-100x100-0.0.e275x340.xs-s_in.held0to800.corner0-w_in.corner1600": {
    "name": "cosy", "rooms": "9567", "axis": "x", "ends": ["half", "gable"], "pitch": 42.0, "wear": 0.2, "blind": ["north"], "loft": ["east"],
    "why": "\"Small and quaint, this cosy abode\"; it stands at \"the northern wall of the village\""},
   "house-plank-kept-beorning-0.1.2.1.0-s1-50x100-0.0.s275x340.xnw.he275x340-n_in.held0to800-w_in.held0to1600": {
    "name": "chieftain", "rooms": "9568", "axis": "z", "ends": ["half", "half"], "pitch": 47.0, "wear": 0.9, "blind": ["east"], "small_window": "south",
-   "why": "9569: \"A small, ill-kept house in the west\"; 9570: \"a small, unimpressive hut\"; \"A small window with tattered curtains looks out onto the street\"; the cage stands against its east wall"}
+   "why": "9569: \"A small, ill-kept house in the west\"; 9570: \"a small, unimpressive hut\"; \"A small window with tattered curtains looks out onto the street\"; the cage stands against its east wall"},
+  "house-plank-kept-beorning-1.1.3.1.0-s1-50x100-0.0.s150x270-1.0.xe-n_corner1600-e_in.held0to1600.corner0": {
+   "name": "smith", "rooms": "9552, 103304", "axis": "x", "ends": ["gable", "half"], "pitch": 42.0, "wear": 0.2, "chimney": [-3.4, -3.0], "loft": ["west"],
+   "why": "\"this modest home\", where \"a ten foot tall shining bronze sculpture scrapes the ceiling\", with the smith's tools and his storage; 103304: \"Near the southern window\""},
+  "hut-plank-kept-beorning-1.0.1.1.1-s1-50x50-0.0.s275x340": {
+   "name": "guard", "rooms": "9549", "axis": "z", "ends": ["half", "gable"], "pitch": 44.0, "wear": 0.2, "blind": ["west"],
+   "why": "\"this Spartan room\" under the watchtower's tree, beside the gate; the green wall stands against its west side"}
  }
 }

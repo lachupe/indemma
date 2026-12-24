@@ -599,14 +599,16 @@ PARTS = {"wall-a": (wall, MASONRY), "wall-b": (wall, MASONRY), "wall-c": (wall, 
          "palisade-a": (palisade, TIMBER), "palisade-b": (palisade, TIMBER), "gate-frame": (gate_frame, TIMBER), "gate-leaf": (gate_leaf, TIMBER), "timber-post": (post, TIMBER)}
 
 
-def glb(name, finish, rows, order, pictures=()):
+def glb(name, finish, rows, order, pictures=(), level=False):
     """The part as one GLB of one surface. Its material's name is its `finish` (data/house_kit/materials.json "pieces"), and the last two columns of `rows` its slot and
-    seed; with `pictures`, a colour and a normal picture beside the file, it is a two-sided cut-out and those columns are its coordinates."""
+    seed; with `pictures`, a colour and a normal picture beside the file, it is a two-sided cut-out and those columns are its coordinates; a `level` is a
+    cut-out that brings no picture, the game draws it with those of the whole part."""
+    cut = bool(pictures) or level
     blocks = [("POSITION", rows[:, 0:3].astype("<f4"), 5126, "VEC3", {"min": rows[:, 0:3].min(0).tolist(), "max": rows[:, 0:3].max(0).tolist()}),
               ("NORMAL", rows[:, 3:6].astype("<f4"), 5126, "VEC3", {}),
               ("COLOR_0", np.round(rows[:, 6:10] * 255).astype("u1"), 5121, "VEC4", {"normalized": True}),
-              ("TEXCOORD_0" if pictures else "TEXCOORD_1", rows[:, 10:12].astype("<f4"), 5126, "VEC2", {})]
-    if not pictures:
+              ("TEXCOORD_0" if cut else "TEXCOORD_1", rows[:, 10:12].astype("<f4"), 5126, "VEC2", {})]
+    if not cut:
         blocks.append(("TEXCOORD_0", np.zeros((len(rows), 2), "<f4"), 5126, "VEC2", {}))
     blocks.append(("", order.astype("<u4").reshape(-1), 5125, "SCALAR", {}))
     data, views, accessors = b"", [], []
@@ -617,9 +619,10 @@ def glb(name, finish, rows, order, pictures=()):
     look = {"name": finish, "pbrMetallicRoughness": {"baseColorFactor": [0.32, 0.27, 0.21, 1.0], "metallicFactor": 0.0, "roughnessFactor": 0.92}}
     doc = {"asset": {"version": "2.0", "generator": "Indemma tools/house_lab"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": name}],
            "meshes": [{"name": name, "primitives": [{"attributes": {said: i for i, (said, *_) in enumerate(blocks) if said}, "indices": len(blocks) - 1, "material": 0}]}]}
+    if cut:
+        look = {"name": finish, "alphaMode": "MASK", "alphaCutoff": 0.5, "doubleSided": True, "pbrMetallicRoughness": {"metallicFactor": 0.0, "roughnessFactor": 0.92}}
     if pictures:
-        look = {"name": finish, "alphaMode": "MASK", "alphaCutoff": 0.5, "doubleSided": True, "normalTexture": {"index": 1},
-                "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.92}}
+        look["normalTexture"], look["pbrMetallicRoughness"]["baseColorTexture"] = {"index": 1}, {"index": 0}
         doc |= {"images": [{"name": os.path.splitext(p)[0], "uri": p} for p in pictures], "textures": [{"source": i} for i in range(len(pictures))]}
     doc |= {"materials": [look], "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(data)}]}
     text = json.dumps(doc, separators=(",", ":")).encode()

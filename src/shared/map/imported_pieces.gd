@@ -29,3 +29,10 @@ static func rows() -> Dictionary:
 
 static func way_head(piece: String) -> bool:
 	return not piece.is_empty() and bool(value(piece, "way_head", false))
+
+static func leveled_row(path: String) -> Dictionary:
+	var paths: Dictionary = column("path")
+	for piece: String in column("lod"):
+		if paths.get(piece) == path:
+			return row(piece)
+	return {}

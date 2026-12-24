@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://0hthyys2ilov"
-path="res://.godot/imported/guard-house.glb-a515115e2b602eb89facb30b3976e2df.scn"
+uid="uid://dwx7numn5mg8p"
+path="res://.godot/imported/thatch-guard.glb-5b1046a5ba380adec991c1c261cb53a1.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/vale_village/guard-house.glb"
-dest_files=["res://.godot/imported/guard-house.glb-a515115e2b602eb89facb30b3976e2df.scn"]
+source_file="res://assets/house_parts/vale_village/thatch-guard.glb"
+dest_files=["res://.godot/imported/thatch-guard.glb-5b1046a5ba380adec991c1c261cb53a1.scn"]
 
 [params]
 

@@ -1,4 +1,5 @@
 import json
+import re
 import unittest
 
 import numpy as np
@@ -9,6 +10,13 @@ from tools.house_lab import log_houses, log_parts, plot_houses
 DESIGNS = list(log_houses.table()["houses"])
 
 
+def covered(corners, x, z):
+    """Whether one of the triangles `corners` lies over the spot (x, z) of the plan."""
+    a, b, c = (corners[:, i, ::2] - (x, z) for i in range(3))
+    turns = [p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0] for p, q in ((a, b), (b, c), (c, a))]
+    return bool((np.all([t >= -1e-9 for t in turns], axis=0) | np.all([t <= 1e-9 for t in turns], axis=0)).any())
+
+
 def made(design):
     return json.loads((plot_houses.OUT / f"{design}.json").read_text(encoding="utf-8"))
 
@@ -17,6 +25,12 @@ class LogHouses(unittest.TestCase):
     def test_every_house_of_the_table_stands_as_its_file_says(self):
         for design in DESIGNS:
             self.assertEqual(json.loads(json.dumps(plot_houses.built(design))), made(design), design)
+
+    def test_a_house_that_is_not_in_the_table_is_refused_by_its_name(self):
+        other = re.sub(r"beorning-[\d.]+", "beorning-0.0.0.0.0", DESIGNS[0])
+        self.assertNotIn(other, DESIGNS)
+        with self.assertRaisesRegex(ValueError, "beorning-0.0.0.0.0"):
+            plot_houses.built(other)
 
     def test_no_house_shows_a_window_to_a_neighbour_that_holds_its_wall_or_to_a_side_the_table_calls_blind(self):
         for design in DESIGNS:
@@ -53,6 +67,20 @@ class LogHouses(unittest.TestCase):
             marks = np.array([min(level[i] for i in face) for face in part.faces])
             near, middle, far = len(marks), int((marks > 0.5).sum()), int((marks > 0.9).sum())
             self.assertTrue(near > 2 * middle > 2 * far > 0, (name, near, middle, far))
+
+    def test_a_whole_roof_covers_its_plan_at_every_level_and_turns_no_face_away(self):
+        for name, roof in log_parts.roofs().items():
+            made = log_parts.Thatch(f"thatch-{name}", roof).build()
+            rows, faces = np.array([row[:10] for row in made.rows]), np.array(made.faces)
+            corners, normals, marks = rows[faces][:, :, :3], rows[faces][:, :, 3:6], rows[faces][:, :, 9].min(axis=1)
+            flat = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+            self.assertFalse((np.einsum("ij,ij->i", flat, normals.sum(axis=1)) < -1e-9).any(), name)
+            low, high = corners[:, :, ::2].reshape(-1, 2).min(axis=0) + 0.35, corners[:, :, ::2].reshape(-1, 2).max(axis=0) - 0.35
+            for least in (0.0, 0.5, 0.9):
+                shown = corners[(marks > least) & (flat[:, 1] > 1e-9)] if least else corners[(marks <= 0.5) & (flat[:, 1] > 1e-9)]
+                for x in np.linspace(low[0], high[0], 9):
+                    for z in np.linspace(low[1], high[1], 9):
+                        self.assertTrue(covered(shown, x + 0.013, z + 0.017), (name, least, x, z))
 
     def test_the_coarse_sheets_of_a_thatch_lie_within_its_straw(self):
         for name, roof in log_parts.roofs().items():

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://citxdnhdiljk"
-path="res://.godot/imported/guard-platform.glb-13d4035f13da876e61e3ad746740b8c4.scn"
+uid="uid://drikx54xuixre"
+path="res://.godot/imported/gate-shoulder-right_LOD1.glb-61f9521b97a52368160e368b9e84bb6f.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/vale_village/guard-platform.glb"
-dest_files=["res://.godot/imported/guard-platform.glb-13d4035f13da876e61e3ad746740b8c4.scn"]
+source_file="res://assets/house_parts/vale_village/gate-shoulder-right_LOD1.glb"
+dest_files=["res://.godot/imported/gate-shoulder-right_LOD1.glb-61f9521b97a52368160e368b9e84bb6f.scn"]
 
 [params]
 

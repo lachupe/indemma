@@ -55,13 +55,17 @@ def lies_over(w, upper, lower):
         all(abs(a[0][axis] - b[0][axis]) < (a[1][axis] + b[1][axis]) / 2 - LEVEL for axis in (0, 1))
 
 
+def roof_walk(w, over):
+    return w.sky.look_sky(over) == OPEN and not w.up_a_tree(over)
+
+
 def under_a_roof_walk(w, rooms):
-    return any(w.sky.look_sky(over) == OPEN and lies_over(w, over, room) for over in w.layout.frame_rooms(w.layout.frame_of(rooms[0]))
+    return any(roof_walk(w, over) and lies_over(w, over, room) for over in w.layout.frame_rooms(w.layout.frame_of(rooms[0]))
                if over in w.catalogue.rooms and over not in rooms for room in rooms)
 
 
 def walked_over(w, rooms):
-    return under_a_roof_walk(w, rooms) or any(w.sky.look_sky(to) == OPEN and w.layout.frame_of(to) == w.layout.frame_of(room)
+    return under_a_roof_walk(w, rooms) or any(roof_walk(w, to) and w.layout.frame_of(to) == w.layout.frame_of(room)
                for room in rooms for to in w.catalogue.targets(room, "up") if to in w.catalogue.rooms)
 
 
@@ -105,10 +109,17 @@ def one_footing(grounds):
     return all(abs(ground.scale - FULL) <= LEVEL and abs(ground.floor - grounds[0].floor) <= LEVEL for ground in grounds) and fill_one_rectangle([ground.rect for ground in grounds])
 
 
+def fill_one_cell(w, ground):
+    grounds = [ground_of(w, room) for room in ground]
+    return one_footing(grounds) and sum(one.rect[2] * one.rect[3] for one in grounds) <= FULL + LEVEL
+
+
 def footing(w, ground, joined=False):
     layout = w.layout
     if joined and len(ground) > 1:
         return PLOT if one_footing([ground_of(w, room) for room in ground]) else FITTED
+    if len(ground) > 1 and fill_one_cell(w, ground):
+        return PLOT
     sizes = [layout.of(room).get("size", (FULL, FULL)) for room in ground]
     if any(abs(layout.scale_of(room) - FULL) > LEVEL or abs(layout.floor(room) - layout.floor(ground[0])) > LEVEL for room in ground):
         return FITTED

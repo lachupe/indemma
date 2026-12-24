@@ -754,9 +754,11 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			if not value is Dictionary or not str((value as Dictionary).get("kind", "")) in LAMP_KINDS:
 				return false
 			for part: Variant in value:
-				if not part in ["kind", "from", "dark", "origin", "evidence"] \
+				if not part in ["kind", "from", "dark", "night", "tint", "origin", "evidence"] \
 						or (part == "from" and not str(value[part]) in LAMP_FROM) \
-						or (part == "dark" and not value[part] is bool) \
+						or (part == "tint" and not (value[part] is String and str(value[part]).length() == 7 and str(value[part]).begins_with("#") \
+							and Color.html_is_valid(value[part]))) \
+						or (part in ["dark", "night"] and not value[part] is bool) \
 						or (part in ["origin", "evidence"] and not value[part] is String):
 					return false
 			return true
