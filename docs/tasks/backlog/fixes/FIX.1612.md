@@ -10,11 +10,12 @@ verification: {"scenario": "CodeKey passes under a simulated 4 ms clock"}
 topic_plan: "self"
 fast_check: "test_bake_manifest"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1612-code-key-clock-1224"
 worktree: "mume3d-bf-1612"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1612", "branch": "fix/1612-code-key-clock-1224", "started": "2026-12-24T09:58:51Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1612"]
+review: {"reviewer": "fresh reviewer b6-small", "day": "2026-12-24", "sha": "b99291f62565", "verdict": "land", "check": ["test_bake_manifest.py"], "source": "storage/topics/bugfixing-1223/review-b6-small.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1612 — test_bake_manifest CodeKey fails now and then on the rented machine: two same-size writes in one clock tick
@@ -57,3 +58,13 @@ Blockers / unverified: <explicit, or none>
 ## Finding 2026-12-23
 
 CodeKey.test_an_imported_file_changes_the_key_and_another_does_not failed once in the rented gate of fix/road-into-bree-1223 @ 87b343a3b7; quick_gate filed it as waiting for the bake, which it is not. The test writes deep.py twice with the same size; when both writes fall into one tick of the file clock, the file's stamp is the same and the key does not change. The review reproduced it with a simulated 4 ms clock (264 of 300 runs fail), 0 of 200 on arch; that the rented machine has such a clock is inferred, not measured. Wanted: the test does not depend on the clock (another size, or an explicit time stamp), and a look at whether a real bake could keep an old key after a same-size edit within one tick. Source: storage/topics/bree-finish/1223/road-into-bree-review-2.md.
+
+## Independent review 2026-12-24 · b99291f62565 · fresh reviewer b6-small
+
+- reviewer: fresh reviewer b6-small
+- day: 2026-12-24
+- sha: b99291f62565
+- verdict: land
+- check: test_bake_manifest.py
+- source: storage/topics/bugfixing-1223/review-b6-small.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
