@@ -141,6 +141,11 @@ func setup_link() -> void:
 	if not ports.persist():
 		collector.restore(false)
 	collector.load_stores(ports.persist())
+	var unknown_rooms := UnknownRooms.new()
+	unknown_rooms.persist = ports.persist()
+	unknown_rooms.load_file()
+	ports.ui.add_node(unknown_rooms)
+	map_match.unknown_rooms = unknown_rooms
 	ports.ui.add_node(collector)
 	collector.listen(room_chars, mob_db, ports.session.link_now())
 	collector.status_changed.connect(console.set_side_status)
@@ -1139,7 +1144,6 @@ func return_to_game() -> void:
 	show_body()
 	if from_void and not ports.session.last_position().is_empty() and ports.map.catalogue() != null and not ports.map.loading():
 		apply_remote_position()
-	if not from_void: ports.ui.tell("In the game.")
 	ports.ui.update_room_details()
 
 func show_body() -> void:
@@ -1220,10 +1224,12 @@ func apply_remote_position() -> bool:
 	var how: String = str(placed["how"])
 	var id: String = str(placed["room"])
 	if how == MapMatch.SEARCHING:
+		var searched: bool = ports.body_view.body_how == MapMatch.SEARCHING
 		ports.body_view.place_synced(MapMatch.SEARCHING)
 		update_body_look()
 		ports.ui.update_room_details()
-		ports.ui.tell("Position unknown: MMapper is searching (%s)." % ("%d rooms fit" % TypedRead.int_of(placed, "count") if TypedRead.int_of(placed, "count") > 0 else "no room fits"))
+		if not searched:
+			ports.ui.tell("Position unknown: MMapper is searching (%s)." % ("%d rooms fit" % TypedRead.int_of(placed, "count") if TypedRead.int_of(placed, "count") > 0 else "no room fits"))
 		return false
 	if id.is_empty():
 		var described: String = str(ports.session.last_position().get("name", "an unknown room"))
@@ -1237,14 +1243,11 @@ func apply_remote_position() -> bool:
 	ports.body_view.place_synced(how)
 	update_body_look()
 	var stood: bool = id == ports.body_view.body_room
-	if navigator.confirm_room(id):
+	if navigator.confirm_room(id) and was != how:
 		if how == MapMatch.GUESS:
 			ports.ui.tell("Position guessed: %d rooms fit; the likeliest is shown." % TypedRead.int_of(placed, "count"))
-		elif how == MapMatch.TRACKED:
-			if was != how:
-				ports.ui.tell("Position tracked by MMapper (no room id).")
 		else:
-			ports.ui.tell("Live position from MMapper.")
+			ports.ui.tell("Position tracked by MMapper (no room id)." if how == MapMatch.TRACKED else "Live position from MMapper.")
 	if stood and how == MapMatch.CONFIRMED:
 		discovery.note_visit(id, id)
 	return true
