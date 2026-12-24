@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import time
 
 import soundfile
 import torch
@@ -26,8 +27,24 @@ log = {}
 for name, (prompt, seconds, takes) in SOUNDS.items():
     for take in range(takes):
         seed = 200 + take
-        audio = pipe(prompt, negative_prompt=NEGATIVE, num_inference_steps=150, audio_end_in_s=seconds, guidance_scale=6.0,
-                     generator=torch.Generator("cuda").manual_seed(seed)).audios[0].T.float().cpu().numpy()
+        audio = None
+        for attempt in range(40):
+            try:
+                with torch.no_grad():
+                    latents = pipe(prompt, negative_prompt=NEGATIVE, num_inference_steps=150, audio_end_in_s=seconds, guidance_scale=6.0,
+                                   generator=torch.Generator("cuda").manual_seed(seed), output_type="latent").audios
+                    rate = pipe.vae.sampling_rate
+                    frames = int((seconds + 1.0) * rate / pipe.vae.hop_length) + 1
+                    audio = pipe.vae.decode(latents[:, :, :frames]).sample[0, :, :int(seconds * rate)].T.float().cpu().numpy()
+                break
+            except torch.OutOfMemoryError:
+                print("card full, waiting", name, take, flush=True)
+            latents = None
+            torch.cuda.empty_cache()
+            time.sleep(30)
+        if audio is None:
+            sys.exit("the card stayed full")
+        torch.cuda.empty_cache()
         peak = float(abs(audio).max())
         path = "%s_%d.wav" % (name, take + 1)
         soundfile.write(os.path.join(out, path), audio * (0.7 / max(peak, 1e-6)), pipe.vae.sampling_rate, subtype="FLOAT")
