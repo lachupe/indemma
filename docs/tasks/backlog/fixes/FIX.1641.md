@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "No black slit at 105603's opening"}
 topic_plan: "self"
 fast_check: "a test of the shell mesh's edges"
 deep_check: "bake"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1641-shell-rim-slits-1224"
+worktree: "mume3d-bf-1641"
+stage_note: "Sonnet worker solves; the Bugfixing session reviews"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1641", "branch": "fix/1641-shell-rim-slits-1224", "started": "2026-12-24T19:29:12Z"}
 ---
 
 # FIX.1641 — Dark slits in the rock at the rim of a cave shell's way down (105603)
