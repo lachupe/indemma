@@ -1227,7 +1227,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	rim.resize((RIM_STEPS + 1) * (RIM_STEPS + 1))
 	var drawn: Array[Dictionary] = []
 	for terrain_type: int in RoomAttach.WARM_FLOORS:
-		var held: Dictionary = FootNumbers.held_with(terrain_type, Color.WHITE, Vector3i.ZERO, FootNumbers.PLAIN)
+		var held: Dictionary = FootNumbers.held_with(terrain_type, Color.WHITE, Vector3i.ZERO, FootNumbers.plain())
 		drawn.append({"piece": ground_piece(Vector3i.ZERO, held)})
 		drawn.append({"piece": ground_piece(Vector3i.ZERO, held, null, null, Rect2(), rim)})
 	return drawn
