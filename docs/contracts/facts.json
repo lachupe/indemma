@@ -12962,6 +12962,47 @@
    "state": "settled"
   },
   {
+   "id": "machine.lease",
+   "sees": "which package has the test machine from the start of its bake until it has landed, and that anybody else's slot jobs and Python tests end with 75 and other packages wait meanwhile; it ends 30 minutes after its last sign of work unless its package runs, and with the boot; the user's game never looks at it (BAKE.189)",
+   "stage": "machine tools",
+   "owner": "tools/machine_lease.py",
+   "record": "<storage>/machine-lease.json",
+   "readers": [
+    "tools/godot_slot.sh",
+    "tools/py_tests.sh",
+    "tools/package_locks.sh",
+    "tools/land_package.sh",
+    "tools/land.sh",
+    "tools/landing_queue.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_machine_lease.py"
+   ],
+   "drawn_check": "tests/test_machine_lease.py test_the_lease_begins_with_the_bake_survives_a_red_package_and_its_red_resume_and_ends_with_the_landing",
+   "ticket": "BAKE.189",
+   "state": "settled"
+  },
+  {
+   "id": "machine.bake_candidates",
+   "sees": "which branches are meant for the next bake, at which commit, and whether the landing gate was green at exactly that commit (BAKE.189)",
+   "stage": "machine tools",
+   "owner": "tools/bake_candidates.py",
+   "record": "<storage>/bake-candidates.json",
+   "readers": [
+    "tools/land_package.sh"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_bake_candidates.py"
+   ],
+   "drawn_check": "tests/test_bake_candidates.py test_a_moved_branch_is_not_tested_until_it_is_added_again",
+   "ticket": "BAKE.189",
+   "state": "settled"
+  },
+  {
    "id": "machine.package_live",
    "sees": "whether a landing package runs now, and its name: the lock on godot-slots/package.live that the package's own godot_slot.sh --package holds for its whole run, whoever asks and from whatever pid namespace; never judged by a pid, never removed by a reader (ADR 0323)",
    "stage": "machine tools",

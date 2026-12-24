@@ -8,7 +8,8 @@ exec 7>>"$bake_lock" || { echo "package_locks.sh: cannot open $bake_lock" >&2; e
 waiting_mark="$(dirname "$bake_lock")/package-waiting"
 echo "$$ $(date +%s) $*" > "$waiting_mark"
 trap '[[ "$(cut -d" " -f1 "$waiting_mark" 2>/dev/null)" == "$$" ]] && rm -f "$waiting_mark"' EXIT
-if ! flock -n 7; then
+take_bake_lock() {
+  flock -n 7 && return 0
   echo "package_locks.sh: waiting for the bake lock $bake_lock (a bake runs; the package is not live yet, nothing held meanwhile)" >&2
   if ! flock -w "$wait_s" 7; then
     refused="the bake lock was not free within $wait_s s"
@@ -19,7 +20,15 @@ if ! flock -n 7; then
     fi
     exit 75
   fi
-fi
+}
+take_bake_lock "$@"
+said=""
+while lease_line="$(python3 -B tools/machine_lease.py check)"; (( $? == 75 )); do
+  flock -u 7
+  [[ -n "$said" ]] || { echo "package_locks.sh: waiting without the bake lock: $lease_line" >&2; said=1; }
+  sleep "${MACHINE_LEASE_POLL:-15}"
+  take_bake_lock "$@"
+done
 rm -f "$waiting_mark"; trap - EXIT
 export BAKE_LOCK_HELD=1
 exec "$@"
