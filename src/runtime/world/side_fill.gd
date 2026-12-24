@@ -11,6 +11,7 @@ const MISSING: int = 6
 const LEARN_USEC: int = 6000
 const FIRST_WAVE: int = 16
 const WAVE_MOST: int = 256
+const AGAIN_MOST: int = 3
 
 var chunks: SideChunks = null
 var pieces: SidePieces = null
@@ -23,6 +24,7 @@ var waves: int = 0
 var _keys: Array[Vector4i] = []
 var _games: Array[Vector4i] = []
 var _at: Dictionary[Vector4i, int] = {}
+var _posed_again: Dictionary[int, int] = {}
 var _facts_gen: int = 0
 var _left: Array[int] = []
 var _wave: Array[int] = []
@@ -146,9 +148,11 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 
 func finish_wave(draw: SideDraw) -> void:
 	for at: int in _wave.size():
-		if draw.facts_stale(_made[at]):
+		if draw.facts_stale(_made[at]) and int(_posed_again.get(_wave[at], 0)) < AGAIN_MOST:
+			_posed_again[_wave[at]] = int(_posed_again.get(_wave[at], 0)) + 1
 			_left.append(_wave[at])
 			continue
+		_posed_again.erase(_wave[at])
 		posed[_games[_wave[at]]] = _made[at]
 		_finished.append(_games[_wave[at]])
 	_wave.clear()
@@ -194,6 +198,7 @@ func reset(keep_posed: bool = false) -> void:
 	_keys.clear()
 	_games.clear()
 	_at.clear()
+	_posed_again.clear()
 	_left.clear()
 	_wave.clear()
 	_wave_size = FIRST_WAVE

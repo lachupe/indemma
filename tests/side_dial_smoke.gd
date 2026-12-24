@@ -267,10 +267,11 @@ func late_tile() -> void:
 		var busy: bool = KitLoad.pending() > 0 or KitLoad.in_flight() > 0 or draw.fill().filling()
 		if busy:
 			quiet = 0
-			after = uploaded.size()
-			waits_then = int(draw.stream_stats()["side_mesh_waits"])
 		else:
 			quiet += 1
+		if quiet <= 1:
+			after = uploaded.size()
+			waits_then = int(draw.stream_stats()["side_mesh_waits"])
 		polls += 1
 	var waits: int = int(draw.stream_stats()["side_mesh_waits"])
 	print("Side dial: late tile %s uploads %d (%d when the last model came), side_mesh_waits %d (%d), polls %d, failing %s" % [
@@ -281,11 +282,13 @@ func late_tile() -> void:
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
 	var late: Dictionary = draw.posed_of(tile)
+	print("Side dial: late tile settled, posing the same tile with the models in")
 	var fresh: SideDraw = SideFillFixture.filled(map, pieces)
+	print("Side dial: the model-in tile is posed")
 	check(fresh != null, "a side fill with the models in finishes")
 	if fresh != null:
 		var early: Dictionary = fresh.posed_of(tile)
-		check_eq((late["layers"] as Dictionary).keys(), (early["layers"] as Dictionary).keys(), "a late tile has the layers of one posed with the models in")
+		check((late["layers"] as Dictionary).keys() == (early["layers"] as Dictionary).keys(), "a late tile has the layers of one posed with the models in")
 		var compared: int = 0
 		for key: String in early["layers"]:
 			if not late["layers"].has(key):
@@ -295,9 +298,11 @@ func late_tile() -> void:
 			if not lost.is_empty() and then["stand_in"]:
 				continue
 			compared += 1
-			check_eq(then, now, "a late tile's layer %s equals one posed with the models in (rows, mesh, material, dial levels)" % key)
+			for field: String in now:
+				check(then[field] == now[field], "a late tile's layer %s has the model-in tile's %s" % [key, field])
 		check(compared > 0, "a late tile has layers to compare")
-		check_eq(late["lines"], early["lines"], "a late tile's lines equal the model-in tile's")
-		check_eq(late["edges"], early["edges"], "a late tile's edges equal the model-in tile's")
+		check(late["lines"] == early["lines"], "a late tile's lines equal the model-in tile's")
+		check(late["edges"] == early["edges"], "a late tile's edges equal the model-in tile's")
+		print("Side dial: late tile compared %d layers" % compared)
 		fresh.free()
 	draw.free()
