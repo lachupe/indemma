@@ -216,6 +216,9 @@ class LeanCtx:
         self._modelled = modelled
         self._column = column or {}
 
+    def frame(self, rid):
+        return rs.UNIT
+
     def far(self, rid, direction):
         return "2"
 

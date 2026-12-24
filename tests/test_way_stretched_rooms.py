@@ -32,6 +32,10 @@ def back_in_plan(direction, spot, frame):
     return centre[0] + frame.shape(offset[0]), centre[1] - frame.shape(offset[2])
 
 
+def landing(kind, frame):
+    return frame.shape(rs.LANDING) if kind in rs.RUNS else 0.0
+
+
 def wall_gap(point, side, depth, frame):
     normal = rs.NORMALS[side]
     wall = frame.dims[side % 2] * (ws.GRID_SIZE / 2.0 - depth)
@@ -48,7 +52,7 @@ class BackOnTheWall(unittest.TestCase):
                         if not spot:
                             continue
                         gap = wall_gap(back_in_plan(direction, spot, frame), side, DEPTHS[side], frame)
-                        self.assertAlmostEqual(gap, 0.0, delta=TOLERANCE, msg=(frame.dims, frame.scale, kind, direction, side))
+                        self.assertAlmostEqual(gap, landing(kind, frame), delta=TOLERANCE, msg=(frame.dims, frame.scale, kind, direction, side))
 
     def test_a_way_in_a_corner_has_its_back_on_the_drawn_wall(self):
         for frame in FRAMES:
@@ -56,7 +60,7 @@ class BackOnTheWall(unittest.TestCase):
                 for back, beside in ((0, 1), (2, 1), (1, 0), (3, 2)):
                     spot = rs.place_in_corner("stairs", direction, back, beside, DEPTHS, frame)
                     gap = wall_gap(back_in_plan(direction, spot, frame), back, DEPTHS[back], frame)
-                    self.assertAlmostEqual(gap, 0.0, delta=TOLERANCE, msg=(frame.dims, frame.scale, direction, back, beside))
+                    self.assertAlmostEqual(gap, landing("stairs", frame), delta=TOLERANCE, msg=(frame.dims, frame.scale, direction, back, beside))
 
     def test_the_support_a_way_names_stands_on_the_drawn_wall(self):
         for frame in FRAMES:
