@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "reach_preload_smoke green three times"}
+topic_plan: "self"
+fast_check: "reach_preload_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1497 — reach_preload_smoke is red on main: plans, frame switch, rooms built in steps
