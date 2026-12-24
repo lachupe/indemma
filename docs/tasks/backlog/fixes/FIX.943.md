@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 landed: "f0273c15be46 2026-12-18"
 verification: {"measurement": "FLOW pairs of a channel that rise downstream, before and after"}
 topic_plan: "self"
 fast_check: "test_water_rules"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/943-flow-channel-only-1224"
+worktree: "mume3d-bf-943"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-943", "branch": "fix/943-flow-channel-only-1224", "started": "2026-12-24T18:49:11Z"}
 ---
 
 # FIX.943 — Nine river FLOW pairs rise downstream in the solve's final heights: the knowledge layer's area solves and the canyons' sink and clamps undo the channel cut
