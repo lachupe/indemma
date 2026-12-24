@@ -10,10 +10,10 @@ landed: "71de9c00796a 2026-12-18"
 requests: ["2e3a7c805e1a6f95ff0fca86c96a06fe", "54dfc7fff1e4ae72e65c42f198a7f8de", "e15803eac2c2ab63cc319f4c1816ffed", "9e406d9044df48739ef3f5965cf7a3de", "cfa23f1ed536e42c301cefbefeacdf40", "51087d2a39f3b01a9a19a9dd5d57f515", "cfb5f365e6d2bc422a07ea31ba706045", "6df15fc75811adb6f3284ff911a10c16", "b37e93378c46673ab796f44b93bf4900", "fec4fb2dcd695288ff52be43ff48639c"]
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 stage: "in-progress"
-branch: "feat/rivendell-homes-1444-1223"
+branch: "main"
 worktree: "mume3d-homes-1444"
-stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "feat/rivendell-homes-1444-1223", "started": "2026-12-24T21:47:42Z"}
+stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:03Z"}
 ---
 
 # FIX.793 — One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; root cause 2026-12-02)
