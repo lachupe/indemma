@@ -387,11 +387,18 @@ static func _append_primitive(tool: SurfaceTool, arrays: Array, xform: Transform
 		tool.add_vertex(xform * verts[k])
 
 
+const HEAD_DEEP: float = 0.32
+const HEAD_BACK: float = 0.18
+
+
 static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
 	var any := false
+	var gable := TypedRead.num(roof.wall_head, "deep")
+	var deep := gable if gable > 0.0 else HEAD_DEEP
+	var back := 0.0 if gable > 0.0 else HEAD_BACK
 	var plan := TypedRead.dict(BuildingIndex.resolved(roof.map_catalogue, "crowns"), roof.anchor_id)
 	for i: int in roof.rooms.size():
 		var ground := BuildingIndex.room_rect(plan, roof.rooms[i])
@@ -410,8 +417,8 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 			var out := MapRoof.offset(step).normalized()
 			var middle := Vector3(ground.get_center().x, 0.0, -ground.get_center().y) * Grid.SIZE if planned else MapRoof.offset(roof.cells[i] - anchor)
 			middle.y = (roof.base + foot) * 0.5
-			middle += out * ((plot.x if step.x else plot.y) * 0.5 - 0.18)
-			var size := Vector3(0.32, roof.base - foot, plot.y) if step.x else Vector3(plot.x, roof.base - foot, 0.32)
+			middle += out * ((plot.x if step.x else plot.y) * 0.5 - back)
+			var size := Vector3(deep, roof.base - foot, plot.y) if step.x else Vector3(plot.x, roof.base - foot, deep)
 			_append_box(tool, size, Transform3D(Basis.IDENTITY, middle))
 			any = true
 	return GpuReadback.made(tool) if any else null

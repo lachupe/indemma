@@ -172,7 +172,8 @@ that hangs high over a hill path stays. The houses of men (`bree_crowns.py`, `ci
 face meets such a room stands plain, without its window or timber frame. A plot house carries the higher floor of each side in its design name (`bake/edges/plots.py`, `bake/edges/plots_beside.py:higher_sides`),
 so `tools/house_lab/plot_houses.py` builds the roof that respects it. The name knows the side, not the stretch: a room that meets a part of that side, or its corner alone, counts for all of it. A room over the house itself is no matter of this rule but of `capped`.
 `tools/roofs_through_floors.py` names every house of the baked map, of any people, whose roof still stands over such a floor.
-The roof sits on the highest wall under it. Where a side stands lower (the next room is smaller, the ground falls), the gap is closed in the plan's `wall_head`, the plaster of the gables;
+The roof sits on the highest wall under it. Where a side stands lower (the next room is smaller, the ground falls), the gap is closed in the plan's `wall_head`, the plaster of the gables, as `deep` as they are, so the gable's foot reaches down to the wall. A corner post taller
+than its walls does not count as the side's wall (`SidePieces.own_wall_top()`): the roof rests on the post, and the head closes the slot over the walls between;
 a plan without one is timber framed and gets a beam. A building's wall keeps its full height beside a terrace: the parapet belongs to the terrace's open sides (`LOWERED` in `bake/edges/kit_face.py`).
 An eave is a `profile` row: the model near by, and from about 30 m its own outline (`points`, `faces`), which stays under the tiles.
 `python3 -m tools.house_lab.elven_roofs` writes `elven_roofs.json`, one row list a room with the rooms its ridge runs on to. Run it after a bake that moves

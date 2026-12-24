@@ -71,6 +71,11 @@ func wall_top_by_bake(id: String, side: int) -> float:
 		return 0.0
 	return pieces.wall_top(pieces.wall_layout(pieces.key_of(ways, id, side)), SpaceRead.floor_in_frame(layout, id, layout.frame_of(id)))
 
+func own_top_by_bake(id: String, side: int) -> float:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	return pieces.own_wall_top(id, pieces.key_of(ways, id, side), SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))) if pieces != null else 0.0
+
 ## Begins room `view`'s build of `catalogue` and `overlay` (its `room_build`, null without a map), and keeps the bake's facts of its four sides in
 ## `view.bake_sides` (bake_sides()): the passes that run after the build ends, when `room_build` is gone, read them there (side()).
 static func begin(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> RoomBuild:

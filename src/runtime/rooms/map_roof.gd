@@ -627,7 +627,8 @@ func seat_on_plan(building: RoomBuild) -> void:
 		var heights := PackedFloat32Array()
 		for side: int in facts.size():
 			var top := RoomBuild.raised_top(facts[side], RectIndex.side_normal(side), relief)
-			heights.append(top if RoomFaces.full_wall(facts[side], true) else 0.0)
+			var post: float = maxf(TypedRead.num(facts[side], "top") - building.own_top_by_bake(room, side), 0.0) if not facts[side].has("storey_top") else 0.0
+			heights.append(top - post if RoomFaces.full_wall(facts[side], true) else 0.0)
 			if top > 0.0:
 				supported.append(top)
 		bearings[room] = heights
