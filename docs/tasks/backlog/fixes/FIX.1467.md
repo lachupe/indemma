@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["Graphics"]
+review: {"reviewer": "Exit line reviewer, 2026-12-24", "model": "sonnet", "day": "2026-12-24", "sha": "3bc80cd34c1f", "verdict": "land", "check": ["exit_lines_smoke", "named_house_lid_smoke"], "remaining": "A room wider than about three cells can still be crossed at its far end; cost of the turf picture on a Shire view not measured.", "source": "<storage>/topics/sheet-speckle-1467/review-lines.md, Final look", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
 ---
 
 # FIX.1467 — A large smooth untextured grey-green sheet stands west of 2226 beside a turf-roofed stone house, and a thin white line runs through a small house north-west of it
@@ -69,3 +71,15 @@ The white bar at 17700 was the exit line 2180-2173 drawn through the house betwe
 ## Note 2026-12-24
 
 Exit line part reviewed (<storage>/topics/sheet-speckle-1467/review-lines.md), findings answered at fix/flat-surfaces-1467-1224 @ b10f48523a; proving test exit_lines_smoke. Left: merge main after nb1233, landing gate, PLEASE LAND.
+
+## Independent review 2026-12-24 · 3bc80cd34c1f · Exit line reviewer, 2026-12-24
+
+- reviewer: Exit line reviewer, 2026-12-24
+- model: sonnet
+- day: 2026-12-24
+- sha: 3bc80cd34c1f
+- verdict: land
+- check: exit_lines_smoke, named_house_lid_smoke
+- remaining: A room wider than about three cells can still be crossed at its far end; cost of the turf picture on a Shire view not measured.
+- source: <storage>/topics/sheet-speckle-1467/review-lines.md, Final look
+- recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
