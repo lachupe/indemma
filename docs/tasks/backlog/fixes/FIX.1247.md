@@ -5,14 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"visual": "Upper rooms in stacked towers (115506, 11593) do not have the lower room's model tearing through or storeys disappearing"}
 topic_plan: "self"
 fast_check: "Focused multi-storey shell/roof visibility smoke test"
 deep_check: "quick_gate --landing + visual check"
-implementers: ["agy-ca702afd"]
 landed: "e3f10bb67424 2026-12-19"
 requests: ["63b7e970ec0c8add78278086d7593d87", "MAPEDIT.1472"]
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "agy-ca702afd"]
+stage: "in-progress"
+branch: "fix/1247-refix-1224"
+worktree: "mume3d-refix-i"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-i", "branch": "fix/1247-refix-1224", "started": "2026-12-24T17:56:59Z"}
 ---
 
 # FIX.1247 — Going up, the model of the room below tears through the upper room, and storeys disappear (115506 Guard Tower; 11593, MAPEDIT.1472)
