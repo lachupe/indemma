@@ -57,3 +57,7 @@ FEAT.760 lists the bridges with a side way that should look like the one at 5110
 ## The broken stair, 24 December 2026
 
 The user, with a picture of a painted model of the broken stair of Khazad-dum (keep/reference/moria-stairs/user-broken-stair-1224.webp, private, for the idea only, nothing copied): "This moria stair - do we know where it might be? Can we also have it?" Where, by the room texts: the great central stair round the pillar in Durin's Chimney. Best match 37489 Precarious Stair, down from the bridge 37452: "This small remnant of the great central stair quickly comes to an end. The dizzying abyss below is no longer accessible by this route" (a dead end, only way up). Second 37813 Remnant of Central Stair, a real way between the bridges 37771 (up) and 37521 (down; "truncated remains of a mighty stone bridge", a makeshift plank bridge): "desperately clinging to the masonry and refusing to break free". 37217 sees the rest: "only shattered ruins remain". 37567 has a stair that is now "an uneven pile of broken rock". Durin's Bridge itself is 34275. The user's rule on archways holds until they say otherwise for Moria: supports as piers, no open arches.
+
+## Sample at 37489
+
+The user, 2026-12-24, asked whether to build the Precarious Stair (37489) as a single sample: "If you can, lets try". Started on feat/moria-broken-stair-1224: own design in dwarven stone, broken edges, solid piers, no arch; nothing placed in the world before the user has seen it. The long study of Moria's big stairs stays as noted.
