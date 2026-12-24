@@ -12,11 +12,12 @@ verification: {"visual": "From 117093 and inside 117690, show timber grain, visi
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check structure_dial_smoke and house_entry_probe 117093 north, open and closed"
 deep_check: "Return from the reverse approach and compare with the supplied camera"
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "89cca6448a11 2026-12-22"
 landed_work: "e545d9f8942c"
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_house_framing.py"], "remaining": "richness is the user's call", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "89cca6448a11 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-stage_note: "landed 2026-12-22: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+stage_note: "Missing to close: the rest of the work: richness is the user's call; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1519 — the doors are way too plain. the windows and walls as well
@@ -156,3 +157,15 @@ Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and b
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows a door, window or wall up close: 117093-player is a distant view of the town from the fields outside it, and 117093-overview is a top-down view of roofs. The request was at eye height before the green house's open double door.
 Missing view: room 117093 at eye height facing the green house's double door and window, and inside 117690 facing its door and windows
 Capture plan: 5be996e2023b2077bdb68238b3e46d1efaa84fec9a2713c41a4b20c864848bbc
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: test_house_framing.py
+- remaining: richness is the user's call
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
