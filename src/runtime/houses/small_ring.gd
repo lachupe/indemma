@@ -125,7 +125,7 @@ func slab(row: Dictionary, from: Vector2, to: Vector2) -> void:
 		var cap_a := top_a - tall(CAP_HEIGHT)
 		var cap_b := top_b - tall(CAP_HEIGHT)
 		prism(a, b, side, half, low_a, low_b, cap_a, cap_b, body)
-		prism(a, b, side, half + TypedRead.num(row, "over", CAP_OVER), cap_a, cap_b, top_a, top_b, cap)
+		prism(a, b, side, half + TypedRead.num(row, "over", CAP_OVER), cap_a, cap_b, top_a, top_b, cap, true)
 		if TypedRead.num(row, "merlon") > 0.0:
 			crenel(row, a, b, side, half, top_a, top_b, tall(TypedRead.num(row, "merlon")), cap)
 		if TypedRead.num(row, "point") > 0.0:
@@ -179,7 +179,7 @@ func crenel_into(row: Dictionary, a: Vector2, b: Vector2, side: Vector2, half: f
 		prism(a.lerp(b, first), a.lerp(b, last), side, half, low_a, low_b, low_a + rise, low_b + rise, colour)
 
 
-func prism(a: Vector2, b: Vector2, side: Vector2, half: float, low_a: float, low_b: float, high_a: float, high_b: float, colour: Color) -> void:
+func prism(a: Vector2, b: Vector2, side: Vector2, half: float, low_a: float, low_b: float, high_a: float, high_b: float, colour: Color, underside: bool = false) -> void:
 	var over := side * half
 	var a_out := town.at((a + over).x, 0.0, (a + over).y)
 	var a_in := town.at((a - over).x, 0.0, (a - over).y)
@@ -190,7 +190,8 @@ func prism(a: Vector2, b: Vector2, side: Vector2, half: float, low_a: float, low
 	quad([a_out + Vector3.UP * low_a, b_out + Vector3.UP * low_b, b_out + Vector3.UP * high_b, a_out + Vector3.UP * high_a], out_face, colour)
 	quad([a_in + Vector3.UP * low_a, b_in + Vector3.UP * low_b, b_in + Vector3.UP * high_b, a_in + Vector3.UP * high_a], -out_face, colour)
 	quad([a_out + Vector3.UP * high_a, b_out + Vector3.UP * high_b, b_in + Vector3.UP * high_b, a_in + Vector3.UP * high_a], Vector3.UP, colour)
-	quad([a_out + Vector3.UP * low_a, b_out + Vector3.UP * low_b, b_in + Vector3.UP * low_b, a_in + Vector3.UP * low_a], Vector3.DOWN, colour)
+	if underside:
+		quad([a_out + Vector3.UP * low_a, b_out + Vector3.UP * low_b, b_in + Vector3.UP * low_b, a_in + Vector3.UP * low_a], Vector3.DOWN, colour)
 	quad([a_out + Vector3.UP * low_a, a_in + Vector3.UP * low_a, a_in + Vector3.UP * high_a, a_out + Vector3.UP * high_a], -along, colour)
 	quad([b_out + Vector3.UP * low_b, b_in + Vector3.UP * low_b, b_in + Vector3.UP * high_b, b_out + Vector3.UP * high_b], along, colour)
 
@@ -202,7 +203,7 @@ func quad(corners: Array[Vector3], outward: Vector3, colour: Color) -> void:
 	form.fan(held, colour)
 
 
-func block(middle: Vector2, half: Vector2, low: float, high: float, colour: Color) -> void:
+func block(middle: Vector2, half: Vector2, low: float, high: float, colour: Color, underside: bool = false) -> void:
 	var corners: Array[Vector2] = [middle + Vector2(-half.x, -half.y), middle + Vector2(half.x, -half.y), middle + Vector2(half.x, half.y), middle + Vector2(-half.x, half.y)]
 	for i: int in 4:
 		var a := corners[i]
@@ -217,7 +218,8 @@ func block(middle: Vector2, half: Vector2, low: float, high: float, colour: Colo
 		roof.append(town.at(corner.x, high, corner.y))
 		floor_corners.append(town.at(corner.x, low, corner.y))
 	quad(roof, Vector3.UP, colour)
-	quad(floor_corners, Vector3.DOWN, colour)
+	if underside:
+		quad(floor_corners, Vector3.DOWN, colour)
 
 
 func stand_tower(row: Dictionary) -> void:
@@ -228,7 +230,7 @@ func stand_tower(row: Dictionary) -> void:
 		foot = minf(foot, ground(at + corner))
 	var top := foot + tall(TypedRead.num(row, "height"))
 	block(at, Vector2(half, half), foot - SINK, top - tall(CAP_HEIGHT), tone(TypedRead.arr(row, "paint")))
-	block(at, Vector2(half + CAP_OVER, half + CAP_OVER), top - tall(CAP_HEIGHT), top, tone(TypedRead.arr(row, "cap")))
+	block(at, Vector2(half + CAP_OVER, half + CAP_OVER), top - tall(CAP_HEIGHT), top, tone(TypedRead.arr(row, "cap")), true)
 
 
 func stand_gate(row: Dictionary) -> void:
@@ -244,7 +246,7 @@ func stand_gate(row: Dictionary) -> void:
 	for way: float in [-1.0, 1.0]:
 		block(at + along * way * (gap + POST * 0.5), post + depth, foot - SINK, shut, frame)
 	var span := (Vector2(gap + POST, 0.0) if across else Vector2(0.0, gap + POST)) + depth
-	block(at, span, shut, shut + tall(LINTEL), frame)
+	block(at, span, shut, shut + tall(LINTEL), frame, true)
 	var top := foot + tall(TypedRead.num(nearest(at), "height", 9.0)) - tall(CAP_HEIGHT)
 	if top > shut + tall(LINTEL):
 		block(at, span, shut + tall(LINTEL), top, tone(TypedRead.arr(nearest(at), "paint")))
