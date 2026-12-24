@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "House kit"
 request_id: "0ccc4c3e9ce3179c18badec7b2e08609"
 requested_at: "2026-12-17T21:45:26Z"
 follows: "MAPEDIT.1302"
@@ -13,12 +13,12 @@ verification: {"visual": "Verify requested layout/visual fix in reported room af
 topic_plan: "self"
 fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "aacc0cba-5f5b-458b-88db-99450d2a6606", "agy-ca702afd", "mapedit-1466"]
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "4f28f4b5-6acd-4b5f-81db-6cff9796a321", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit", "Mapedits", "aacc0cba-5f5b-458b-88db-99450d2a6606", "agy-ca702afd", "mapedit-1466"]
 stage: "in-progress"
-branch: "feat/take-ticket-skill"
-worktree: "mume3d-take-ticket"
-stage_note: "House kit's ruin designs are on main now; looking whether the cottage can be built"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "feat/take-ticket-skill", "started": "2026-12-24T19:29:53Z"}
+branch: "feat/house-kit-all-1223"
+worktree: "mume3d-fornost-walls-1223"
+stage_note: "Assigned to House kit by the user, 2026-12-24; not started; branch and worktree are placeholders for House kit to change"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-fornost-walls-1223", "branch": "feat/house-kit-all-1223", "started": "2026-12-24T19:34:14Z"}
 ---
 
 # MAPEDIT.1466 — This doesn't really work. This likely has to be an actual full ruined cottage, built using new kit
