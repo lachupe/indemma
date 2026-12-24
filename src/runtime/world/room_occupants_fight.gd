@@ -394,7 +394,9 @@ static func edge_needed(occ: RoomOccupants, muster: Muster, field: Field, camp: 
 	return (packed(occ, field, slots, camp, muster, edge) + behind) * towards
 
 static func has_front(muster: Muster, field: Field, camp: Camp) -> bool:
-	return (camp == Camp.OURS and field.player_first) or not muster.members(camp, true).is_empty()
+	if (camp == Camp.OURS and field.player_first) or not muster.members(camp, true).is_empty():
+		return true
+	return muster.fixed.keys().any(func(unit: int) -> bool: return muster.line.camp_of(unit) == camp and muster.line.stands_first(unit))
 
 static func packed(occ: RoomOccupants, field: Field, slots: Slots, camp: Camp, muster: Muster, from: float) -> float:
 	var edge: float = from
