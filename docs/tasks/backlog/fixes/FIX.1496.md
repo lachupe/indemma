@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "No Rivendell roof stands through the room above in 8048, 1709 and the rooms listed"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Tests not named, not decided"
+deep_check: "Pictures inside 8048 looking east and 1709 looking west"
 ---
 
 # FIX.1496 — Roofs in Rivendell stand up through the rooms above them (8015 and 8056 to 8057, 103176, 105212; 114395, 114396; 1638)
