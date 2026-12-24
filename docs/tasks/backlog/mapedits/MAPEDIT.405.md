@@ -10,6 +10,10 @@ request_id: "2ff19b5f1b4bb7ec6b297712c26298c5"
 requested_at: "2026-11-07T01:12:21Z"
 covered_by: "FIX.379"
 implementers: ["db4100ef-af00-4bec-9d3f-636144b5ce6f", "mapedit-405"]
+landed: "75eaca60e239 2026-12-25"
+landed_work: "7b89bb9e8399"
+stage: "live"
+stage_note: "Missing to close: finished work (status blocked); an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.405 — this and eastern rooms are somehow up / down. I guess this is a bridge and below the bridge relastio

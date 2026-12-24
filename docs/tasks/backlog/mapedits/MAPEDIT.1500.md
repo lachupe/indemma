@@ -12,8 +12,11 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare half-width bounds to the west wall and fade state."
 deep_check: "Revisit 103261 at the reported camera and from adjacent rooms after exit and return. The west wall encloses the back room."
-landed: "cc159cf77cc9 2026-12-22"
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "7c4a451e-0873-4d92-a545-1ee16629f816", "House kit", "Mapedits"]
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "7c4a451e-0873-4d92-a545-1ee16629f816", "House Kit", "House kit", "Mapedits", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+landed: "75eaca60e239 2026-12-25"
+landed_work: "7b89bb9e8399"
+stage: "shots"
+stage_note: "landed 2026-12-25: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1500 — The wall to the west disappeared

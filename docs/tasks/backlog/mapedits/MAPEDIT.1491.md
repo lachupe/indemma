@@ -1,23 +1,22 @@
 ---
 id: "MAPEDIT.1491"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 request_id: "f15e3bb3569f0b41f10dcb88c8b19f56"
 requested_at: "2026-12-19T23:41:10Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Identify which surface owns the distant ground and compare near and far material selection."
 deep_check: "Revisit 117075 at the reported camera and from adjacent rooms after exit and return. Terrain keeps visible material variation at the reported distance and to the south-east. Preserve paths and gate clearance."
-landed: "89cca6448a11 2026-12-22"
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "98eadd96-ad25-5797-8023-ee0843e66119", "House Kit", "House kit", "Tickets Verification", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-stage: "in-progress"
-branch: "mapedit/refix-a-1224"
-worktree: "mume3d-refix-a"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-a", "branch": "mapedit/refix-a-1224", "started": "2026-12-24T16:07:22Z"}
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House Kit", "House kit", "Tickets Verification", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+landed: "75eaca60e239 2026-12-25"
+landed_work: "7b89bb9e8399"
+stage: "shots"
+stage_note: "landed 2026-12-25: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1491 — This terrain looks very plain from far away. As well as the on S E

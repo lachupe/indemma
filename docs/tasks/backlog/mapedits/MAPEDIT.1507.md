@@ -1,25 +1,23 @@
 ---
 id: "MAPEDIT.1507"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 request_id: "93f903a778d37124cacba7c62f90d17d"
 requested_at: "2026-12-19T23:51:14Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare spans and alignment from both approaches before proposing a gate design."
 deep_check: "Revisit 11602 at the reported camera and from adjacent rooms after exit and return. The south gate reads as a coherent entrance joined to the city walls and road."
-landed: "89cca6448a11 2026-12-22"
 track: "House kit track"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House Kit", "House kit", "Tickets Verification", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-stage: "in-progress"
-branch: "feat/tharbad-rest-1224"
-worktree: "mume3d-tharbad-rest"
-stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-tharbad-rest", "branch": "feat/tharbad-rest-1224", "started": "2026-12-24T21:47:26Z"}
+landed: "75eaca60e239 2026-12-25"
+landed_work: "7b89bb9e8399"
+stage: "shots"
+stage_note: "landed 2026-12-25: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1507 — The worst city gate ever, i guess
