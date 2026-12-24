@@ -68,3 +68,7 @@ Split from FIX.752 because drawn_ground.gd is held by house kit branches. The cr
 - check: bridge_arch_smoke
 - source: <storage>/topics/bugfixing-1223/review-tasks2.md; review started by the Bugfixing session, which led the builder
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+The user, 2026-12-24, on the before/after pictures: "On the screenshots the bridges have different material. Also there is this cobblestone ground terrain below the bridge, which is unnecessary in indoor instances, unless specified other way around (by descs for example)". So: not landed as is; the arm takes the bridge's own material.
