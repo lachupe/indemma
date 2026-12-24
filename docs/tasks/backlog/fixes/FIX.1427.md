@@ -1,23 +1,22 @@
 ---
 id: "FIX.1427"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 worker_size: "small"
 verification: {"test": "A Bridge Street laid on another room warns once in both languages"}
 topic_plan: "self"
 fast_check: "test_shared_place.py"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "3ba8f5ad5738", "verdict": "land", "check": ["test_layout_spaces.py"], "source": "<storage>/topics/bugfixing-1223/review-1427.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
-stage: "handed-over"
-branch: "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5"
-worktree: "mume3d-bf-1427"
-stage_note: "In the Bugfixing group for the next bake, handed to Bake. Reviewed LAND."
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1427", "branch": "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5", "started": "2026-12-23T23:56:46Z"}
+landed: "0fea387d4f3d 2026-12-24"
+landed_work: "c1f8fc92f97a"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "3ba8f5ad5738", "verdict": "land", "check": ["test_layout_spaces.py"], "source": "<storage>/topics/bugfixing-1223/review-1427.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "0fea387d4f3d 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: camera unclear: the text of FIX.1427 names FIX.1353; say whose request it is with task_index.py set FIX.1427 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.1427 — The shared-cell warning stops excusing rooms by the word bridge in their names

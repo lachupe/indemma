@@ -1,21 +1,20 @@
 ---
 id: "FIX.1382"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 verification: {"scenario": "A made-up mouth under a one-way drop from a bank 4.5 high is laid"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
-stage: "in-progress"
-branch: "fix/me1223-ways"
-worktree: "mume3d-me1223-ways"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-ways", "branch": "fix/me1223-ways", "started": "2026-12-23T16:07:19Z"}
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
-review: {"reviewer": "independent Opus review of the corrections, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "663aeeb65ae9", "verdict": "land", "check": ["test_mouth_land.py"], "remaining": "bake must confirm 16026 east", "source": "<storage>/mapedit-batch/1223/reports/review3-corrections.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
+landed: "6d3b6b144b13 2026-12-24"
+review: {"reviewer": "independent Opus review of the corrections, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "663aeeb65ae9", "verdict": "land", "check": ["test_mouth_land.py"], "remaining": "bake must confirm 16026 east", "source": "<storage>/mapedit-batch/1223/reports/review3-corrections.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "6d3b6b144b13 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: bake must confirm 16026 east \u00b7 planned: scenario \u00b7 A made-up mouth under a one-way drop from a bank 4.5 high is laid"
 ---
 
 # FIX.1382 — A cave mouth in a stream bank is refused, and a loose rock stands there instead

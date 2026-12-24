@@ -1,12 +1,15 @@
 ---
 id: "FIX.1608"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "d7b61a05b2c8 2026-12-24"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1608 --session=ID"
 ---
 
 # FIX.1608 — Eight gates between two separately built areas still wear the cave arch: each side needs its own arch

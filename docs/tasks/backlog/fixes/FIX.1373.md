@@ -1,21 +1,20 @@
 ---
 id: "FIX.1373"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 verification: {"scenario": "A made-up road in a bed narrower than itself has no paint on the walls"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
-stage: "in-progress"
-branch: "fix/me1223-paint-hills"
-worktree: "mume3d-me1223-paint"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-paint", "branch": "fix/me1223-paint-hills", "started": "2026-12-23T16:05:58Z"}
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
-review: {"reviewer": "independent Opus review of the corrections, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "663aeeb65ae9", "verdict": "land", "check": ["test_paint_walls.py"], "remaining": "bake, pictures 116968, 116014, 8639, 16312", "source": "<storage>/mapedit-batch/1223/reports/review3-corrections.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
+landed: "8e97f4194e1e 2026-12-24"
+review: {"reviewer": "independent Opus review of the corrections, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "663aeeb65ae9", "verdict": "land", "check": ["test_paint_walls.py"], "remaining": "bake, pictures 116968, 116014, 8639, 16312", "source": "<storage>/mapedit-batch/1223/reports/review3-corrections.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "8e97f4194e1e 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: bake, pictures 116968, 116014, 8639, 16312 \u00b7 planned: scenario \u00b7 A made-up road in a bed narrower than itself has no paint on the walls"
 ---
 
 # FIX.1373 — Road paint climbs the walls of a narrow pass

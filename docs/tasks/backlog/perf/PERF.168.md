@@ -1,22 +1,21 @@
 ---
 id: "PERF.168"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Claude fixer PERF.168"
+owner: "unassigned"
 verification: {"measurement": "Heap and map stage before and after, every room equal to the seed"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "A test over every room of the shipped map"
 deep_check: "The next shared bake and the map tests"
 worker_size: "large"
-stage: "handed-over"
-branch: "perf/168-room-table-packed"
-worktree: "mume3d-roomtable"
-assignment: {"session": "worker-fixer-PERF.168-f385f1c5", "name": "Claude fixer PERF.168", "machine": "archalpha", "worktree": "mume3d-roomtable", "branch": "perf/168-room-table-packed", "started": "2026-12-23T17:11:56Z"}
 implementers: ["322bf818-f7b5-4065-90c1-64f059a67986", "4f4a5afe-0022-41a6-8fa0-daefc59ac77b", "Claude fixer PERF.168", "a536ce7e-3d90-481f-becc-8c64663e9101", "worker-fixer-PERF.168-16169cfb", "worker-fixer-PERF.168-a91bff25", "worker-fixer-PERF.168-f385f1c5"]
-review: {"reviewer": "sonnet-reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "3c41f5e466cf", "verdict": "land", "check": ["room_table_smoke", "room_table_parts_smoke", "test_map_table.py", "test_room_table_readers.py"], "measured": "map stage 497/525 to 378/348 ms and load peak 400 to 75 MB against main 89cca6448a", "remaining": "Needs a bake (step 8m) and the landing gate; topic lines (six tips, Mobile East of Bree walk, hand check) are outside this slice; map.var carries no rules version (manual rerun of 8m after a parser or door-rule change, a bake reruns it); the _far_held fix has no deterministic test", "source": "<storage>/perf/world-store-1221/perf168/review-land.md", "topic": {}, "recorded_by": "worker-reviewer-PERF.168-3d6bddbe"}
+landed: "725d1e55eda9 2026-12-24"
+review: {"reviewer": "sonnet-reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "3c41f5e466cf", "verdict": "land", "check": ["room_table_smoke", "room_table_parts_smoke", "test_map_table.py", "test_room_table_readers.py"], "measured": "map stage 497/525 to 378/348 ms and load peak 400 to 75 MB against main 89cca6448a", "remaining": "Needs a bake (step 8m) and the landing gate; topic lines (six tips, Mobile East of Bree walk, hand check) are outside this slice; map.var carries no rules version (manual rerun of 8m after a parser or door-rule change, a bake reruns it); the _far_held fix has no deterministic test", "source": "<storage>/perf/world-store-1221/perf168/review-land.md", "topic": {}, "recorded_by": "worker-reviewer-PERF.168-3d6bddbe", "landed": "725d1e55eda9 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Needs a bake (step 8m) and the landing gate; topic lines (six tips, Mobile East of Bree walk, hand check) are outside this slice; map.var carries no rules version (manual rerun of 8m after a parser or door-rule change, a bake reruns it); the _far_held fix has no deterministic test; a review of what landed (17 commit(s) with changes after the judged 3c41f5e466cf) \u00b7 planned: measurement \u00b7 Heap and map stage before and after, every room equal to the seed"
 ---
 
 # PERF.168 — The room table as one packed file behind the typed readers (ADR world store, step 2)

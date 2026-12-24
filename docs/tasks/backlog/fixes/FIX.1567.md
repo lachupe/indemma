@@ -1,21 +1,21 @@
 ---
 id: "FIX.1567"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Graphics"
+owner: "unassigned"
 verification: {"test": "no frame land as drawn stands over a room's floor as drawn, on every frame with a land"}
 topic_plan: "self"
 fast_check: "instance_floors_smoke"
 deep_check: "frame_land_made_up_smoke"
-stage: "in-progress"
-branch: "fix/land-over-floors-1567-1223"
-worktree: "mume3d-land1567"
-assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-land1567", "branch": "fix/land-over-floors-1567-1223", "started": "2026-12-23T16:43:49Z"}
 implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
-review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-23", "sha": "b2c047bd5d", "verdict": "land", "check": ["instance_floors_smoke"], "source": "storage/topics/bree-finish/1223/land-over-floors-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
+landed: "b2c047bd5dfa 2026-12-24"
+landed_work: "cbf62e313cba"
+review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-23", "sha": "b2c047bd5d", "verdict": "land", "check": ["instance_floors_smoke"], "source": "storage/topics/bree-finish/1223/land-over-floors-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "landed": "b2c047bd5dfa 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: camera unclear: the text of FIX.1567 names FEAT.716; say whose request it is with task_index.py set FIX.1567 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.1567 — Instance rooms larger than one cell: the frame's land stands above the room's relief floor and cuts it in smooth curves (Bree 117669, 117090, 117663, 117660, 117077)

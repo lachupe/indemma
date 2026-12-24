@@ -1,21 +1,20 @@
 ---
 id: "FIX.1358"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "unassigned"
 verification: {"visual": "13133 shows rubble and broken wood of a ruined house, its ways clear"}
 topic_plan: "self"
 fast_check: "ruined-house rule tests"
 deep_check: "bake verification of the landing package"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits"]
-stage: "handed-over"
-branch: "claude/me-546-ruin-a78657@f99f526405"
-worktree: "me-546-ruin-a78657"
-stage_note: "in tonight's bake (Bake d36bb3b76711)"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-546-ruin-a78657", "branch": "claude/me-546-ruin-a78657@f99f526405", "started": "2026-12-24T01:51:37Z"}
+landed: "f99f5264053e 2026-12-24"
+landed_work: "f99f5264053e"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1358 — A ruined house has whole furniture and no ruin props

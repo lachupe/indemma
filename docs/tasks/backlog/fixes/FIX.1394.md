@@ -1,22 +1,21 @@
 ---
 id: "FIX.1394"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "unassigned"
 verification: {"visual": "boulders lie on the slope past 15161 south and 106332 north"}
 topic_plan: "self"
 fast_check: "redhorn smoke"
 deep_check: "pictures after the bake"
-review: {"reviewer": "wave 2b reviewer (read-only agent, wrote none of the code)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "aa7dcdc0a350", "verdict": "land", "check": ["test_side_strewn.py"], "remaining": "Picture of 15161 south after the bake. First review held at da75c39d2b; its four faults are met.", "source": "<storage>/mapedit-batch/1223/reports/review-relook-1224.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits", "me-1394-boulders"]
-stage: "handed-over"
-branch: "claude/me-1394-boulders-227f2d@aa7dcdc0a3"
-worktree: "mume3d-take-ticket"
-stage_note: "PLEASE LAND sent; Bake takes it on d4658ffea7's green gate, joined tree gated again after the bake"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "claude/me-1394-boulders-227f2d@aa7dcdc0a3", "started": "2026-12-24T00:51:24Z"}
+landed: "da75c39d2bd2 2026-12-24"
+landed_work: "aa7dcdc0a350"
+review: {"reviewer": "wave 2b reviewer (read-only agent, wrote none of the code)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "aa7dcdc0a350", "verdict": "land", "check": ["test_side_strewn.py"], "remaining": "Picture of 15161 south after the bake. First review held at da75c39d2b; its four faults are met.", "source": "<storage>/mapedit-batch/1223/reports/review-relook-1224.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "da75c39d2bd2 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Picture of 15161 south after the bake. First review held at da75c39d2b; its four faults are met."
 ---
 
 # FIX.1394 — Boulders named on a slope stop at the room's edge and do not lie on the land beyond

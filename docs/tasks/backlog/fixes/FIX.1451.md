@@ -1,22 +1,20 @@
 ---
 id: "FIX.1451"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 verification: {"test": "Rock words or no floor words give a road room no ruts, track words keep them"}
 topic_plan: "self"
 fast_check: "test_road_ruts.py"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "10679a01e50d", "verdict": "land", "check": ["test_road_ruts.py"], "source": "<storage>/topics/bugfixing-1223/review-1451.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
-stage: "handed-over"
-branch: "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5"
-worktree: "mume3d-bf-1451"
-stage_note: "In the Bugfixing group for the next bake, handed to Bake. Reviewed LAND."
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1451", "branch": "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5", "started": "2026-12-23T23:56:49Z"}
+landed: "10679a01e50d 2026-12-24"
+landed_work: "c1f8fc92f97a"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "10679a01e50d", "verdict": "land", "check": ["test_road_ruts.py"], "source": "<storage>/topics/bugfixing-1223/review-1451.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "10679a01e50d 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1451 — 68 Moria road rooms whose words name rock or no floor keep cart ruts

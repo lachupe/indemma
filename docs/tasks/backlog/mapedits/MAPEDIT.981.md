@@ -1,20 +1,19 @@
 ---
 id: "MAPEDIT.981"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "b96575265296ae67ab3d9abb8281cf59"
 requested_at: "2026-11-18T21:18:54Z"
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-stage_note: "fixed on the map-edit package; waits for its gate, the landing, a bake and a picture"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:09:48Z"}
 implementers: ["37f7f222-2881-44e8-99bb-5bc440550733", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-981"]
-review: {"reviewer": "independent Opus review, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "8cc60566ed1a", "verdict": "land", "check": ["way_records_smoke"], "remaining": "bake, then a picture of 17932 east: one door, the castle's own", "source": "<storage>/mapedit-batch/1223/sessions/review-c.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
+landed: "8cc60566ed1a 2026-12-24"
+landed_work: "fd3899faa2c9"
+review: {"reviewer": "independent Opus review, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "8cc60566ed1a", "verdict": "land", "check": ["way_records_smoke"], "remaining": "bake, then a picture of 17932 east: one door, the castle's own", "source": "<storage>/mapedit-batch/1223/sessions/review-c.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "8cc60566ed1a 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: bake, then a picture of 17932 east: one door, the castle's own; a review of what landed (11 commit(s) with changes after the judged 8cc60566ed1a)"
 ---
 
 # MAPEDIT.981 — there should be no second entrance, this house entrance may go

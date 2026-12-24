@@ -1,20 +1,20 @@
 ---
 id: "FIX.1572"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"scenario": "roofless-temple:8015:orbit:0:0.9:40 shows the white tile slopes with no dark wedges"}
 topic_plan: "self"
 fast_check: "hard_edges_smoke, elven_roof_smoke, tests/test_meshy_install.py"
 deep_check: "picture check in the next capture round"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "fix/roofs-1572-1223"
-worktree: "mume3d-roofs-1572"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-roofs-1572", "branch": "fix/roofs-1572-1223", "started": "2026-12-23T16:48:51Z"}
+landed: "cfe57df2bee4 2026-12-24"
+landed_work: "b5c060398d0a"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 roofless-temple:8015:orbit:0:0.9:40 shows the white tile slopes with no dark wedges"
 ---
 
 # FIX.1572 — Elven hipped roofs: long dark streaks across the south slopes (8015 and the row north of it)

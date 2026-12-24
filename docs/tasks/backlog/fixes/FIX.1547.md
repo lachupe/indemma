@@ -1,22 +1,20 @@
 ---
 id: "FIX.1547"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Laptop Stabilization"
+owner: "unassigned"
 verification: {"scenario": "8552 east keeps its hand-lined pieces"}
 topic_plan: "self"
 fast_check: "test_side_hand.py"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "fix/1547-hand-sides-lay-1223@fc231f8afc"
-worktree: "mume3d"
-stage_note: "PLEASE LAND sent; needs a bake"
-assignment: {"session": "144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1547-hand-sides-lay-1223@fc231f8afc", "started": "2026-12-23T20:09:26Z"}
 implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "Laptop Stabilization"]
-review: {"reviewer": "fresh review subagent of 2026-12-23, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "fc231f8afc64", "verdict": "land", "check": ["test_side_hand.py"], "source": "storage/topics/stabilize-1223/review-1547-1548.md, started by the session that built it", "topic": {}, "recorded_by": "unregistered"}
+landed: "bbbd9ad9918d 2026-12-24"
+landed_work: "fc231f8afc64"
+review: {"reviewer": "fresh review subagent of 2026-12-23, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "fc231f8afc64", "verdict": "land", "check": ["test_side_hand.py"], "source": "storage/topics/stabilize-1223/review-1547-1548.md, started by the session that built it", "topic": {}, "recorded_by": "unregistered", "landed": "bbbd9ad9918d 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1547 — A hand-lined side becomes the twin of a held bridge side and loses its pieces (8552 east, 10 pieces to 0)

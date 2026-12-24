@@ -1,20 +1,19 @@
 ---
 id: "MAPEDIT.1246"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "e96f89a985900b0c336ee5ccc5e2d219"
 requested_at: "2026-11-26T22:12:20Z"
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-stage_note: "fixed on the map-edit package; waits for its gate, the landing, a bake and a picture"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:09:59Z"}
 implementers: ["205ca015-f25c-4f32-b490-3234ef155d95", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-1246"]
-review: {"reviewer": "independent Opus review, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "516108910cb1", "verdict": "land", "check": ["test_overlay_check.py"], "remaining": "bake, then a picture: one rock with two openings, as the user asked", "source": "<storage>/mapedit-batch/1223/sessions/review-c.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
+landed: "516108910cb1 2026-12-24"
+landed_work: "fd3899faa2c9"
+review: {"reviewer": "independent Opus review, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "516108910cb1", "verdict": "land", "check": ["test_overlay_check.py"], "remaining": "bake, then a picture: one rock with two openings, as the user asked", "source": "<storage>/mapedit-batch/1223/sessions/review-c.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "516108910cb1 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: bake, then a picture: one rock with two openings, as the user asked; a review of what landed (14 commit(s) with changes after the judged 516108910cb1)"
 ---
 
 # MAPEDIT.1246 — wrong cave used for the entrance - it should be that one cave with two openings

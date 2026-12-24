@@ -1,20 +1,19 @@
 ---
 id: "MAPEDIT.1449"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "unassigned"
 request_id: "fc62b0b90fd0661dd20896a57ca833ab"
 requested_at: "2026-12-12T10:36:37Z"
-review: {"reviewer": "wave 3 reviewer (fresh read-only agent)", "model": "Sonnet 5.6", "day": "2026-12-24", "sha": "65474de0b2ad", "verdict": "land", "check": ["test_camp_way.py"], "remaining": "Picture of 1581 north after the bake; the user's word on a men's camp model at an elven camp.", "source": "<storage>/mapedit-batch/1223/reports/review-wave3.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits", "fbe85791-e9c8-4068-b274-8c96a6170361", "me-1449-camp"]
-stage: "handed-over"
-branch: "mapedit/me1449-camp@65474de0b2"
-worktree: "mume3d-take-ticket"
-stage_note: "in tonight's bake (Bake 18ecd23432fe)"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "mapedit/me1449-camp@65474de0b2", "started": "2026-12-24T01:51:17Z"}
+landed: "65474de0b2ad 2026-12-24"
+landed_work: "65474de0b2ad"
+review: {"reviewer": "wave 3 reviewer (fresh read-only agent)", "model": "Sonnet 5.6", "day": "2026-12-24", "sha": "65474de0b2ad", "verdict": "land", "check": ["test_camp_way.py"], "remaining": "Picture of 1581 north after the bake; the user's word on a men's camp model at an elven camp.", "source": "<storage>/mapedit-batch/1223/reports/review-wave3.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "65474de0b2ad 2026-12-24"}
+stage: "shots"
+stage_note: "landed 2026-12-24; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Picture of 1581 north after the bake; the user's word on a men's camp model at an elven camp.; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1449 — Not sure if duplicate - the village to the north is missing, no icon, no entrance

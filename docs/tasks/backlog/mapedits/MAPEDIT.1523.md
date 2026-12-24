@@ -1,21 +1,20 @@
 ---
 id: "MAPEDIT.1523"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "unassigned"
 verification: {"visual": "After the bake 120219 shows the new round tower and low guardhouse, not the old model"}
 topic_plan: "self"
 fast_check: "tests/test_gate_tower.py"
 deep_check: "tests/space_shell_smoke.gd"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit", "Mapedit workers session"]
-stage: "handed-over"
-branch: "feat/bree-east-tower-1223@dcacea7d34"
-worktree: "mume3d-take-ticket"
-stage_note: "In merge/next-bake-1224-housekit; closes on a picture of 120219 after the bake"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "feat/bree-east-tower-1223@dcacea7d34", "started": "2026-12-24T08:25:06Z"}
+landed: "dcacea7d345f 2026-12-24"
+landed_work: "dcacea7d345f"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1523 — Bree's east gate: the old tower model goes, a tower that fits the kit stands there

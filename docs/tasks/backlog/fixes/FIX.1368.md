@@ -1,21 +1,19 @@
 ---
 id: "FIX.1368"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "unassigned"
 verification: {"scenario": "A made-up front on water with another room's land behind it is seated in its own water room"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits"]
-stage: "handed-over"
-branch: "mapedit/hythe-boathouse-1223"
-worktree: "mume3d-hythe"
-stage_note: "in the next bake (merge/next-bake-1224)"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-hythe", "branch": "mapedit/hythe-boathouse-1223", "started": "2026-12-23T22:08:31Z"}
+landed: "c526d13d126b 2026-12-24"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A made-up front on water with another room's land behind it is seated in its own water room"
 ---
 
 # FIX.1368 — A house over the water stands on its side line and over the lawn behind, not inside its water room

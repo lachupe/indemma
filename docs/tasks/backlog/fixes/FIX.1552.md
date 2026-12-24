@@ -1,11 +1,11 @@
 ---
 id: "FIX.1552"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Vegetation"
+owner: "unassigned"
 verification: {"scenario": "No rule names lily_large or lily_small; lilies and the pool stand the white water lily bed, its pads read green in the game's colours, and a flat plant changes level by its longest side"}
 worker_size: "medium"
 topic_plan: "self"
@@ -13,11 +13,9 @@ fast_check: "props_smoke"
 deep_check: "far_levels_smoke"
 requests: ["FEAT.113"]
 implementers: ["Vegetation"]
-stage: "handed-over"
-branch: "fix/1552-water-lilies-1223"
-worktree: "mume3d-trees-a"
-stage_note: "PLEASE LAND f0ec6e9cd0 in the next bake (message a45dd50d9ff6). The user, 2026-12-23: Yes, hand over."
-assignment: {"session": "Vegetation", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-trees-a", "branch": "fix/1552-water-lilies-1223", "started": "2026-12-23T11:34:29Z"}
+landed: "0236f2a8a3b0 2026-12-24"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 No rule names lily_large or lily_small; lilies and the pool stand the white water lily bed, its pads read green in the game's colours, and a flat plant changes level by its longest side"
 ---
 
 # FIX.1552 — Water lilies are toy trays: replace both with a real lily bed

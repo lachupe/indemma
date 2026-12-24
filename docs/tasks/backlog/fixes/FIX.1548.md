@@ -1,22 +1,20 @@
 ---
 id: "FIX.1548"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Laptop Stabilization"
+owner: "unassigned"
 verification: {"scenario": "5047 north shows its hand-lined pieces"}
 topic_plan: "self"
 fast_check: "test_side_hand.py"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "fix/1547-hand-sides-lay-1223@fc231f8afc"
-worktree: "mume3d"
-stage_note: "PLEASE LAND sent; needs a bake"
-assignment: {"session": "144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "name": "Laptop Stabilization", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1547-hand-sides-lay-1223@fc231f8afc", "started": "2026-12-23T20:09:38Z"}
 implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "Laptop Stabilization"]
-review: {"reviewer": "fresh review subagent of 2026-12-23, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "fc231f8afc64", "verdict": "land", "check": ["test_side_pieces.py"], "source": "storage/topics/stabilize-1223/review-1547-1548.md, started by the session that built it", "topic": {}, "recorded_by": "unregistered"}
+landed: "9a78ed4b4c4f 2026-12-24"
+landed_work: "fc231f8afc64"
+review: {"reviewer": "fresh review subagent of 2026-12-23, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "fc231f8afc64", "verdict": "land", "check": ["test_side_pieces.py"], "source": "storage/topics/stabilize-1223/review-1547-1548.md, started by the session that built it", "topic": {}, "recorded_by": "unregistered", "landed": "9a78ed4b4c4f 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1548 — A hand-lined side near a town footprint is left bare by the interface rule (5047 north, the old castle's ruined wall)

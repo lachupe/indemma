@@ -1,20 +1,20 @@
 ---
 id: "FIX.1574"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"scenario": "After a bake the picture t11540.png shows one floor in the gatehouse passage with no ragged patches and no hole"}
 topic_plan: "self"
 fast_check: "tests/test_model_floor.py"
 deep_check: "bake of the side pieces, picture t11540.png"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "fix/gatehouse-1574-1223"
-worktree: "mume3d-gatehouse-1574"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-gatehouse-1574", "branch": "fix/gatehouse-1574-1223", "started": "2026-12-23T17:07:30Z"}
+landed: "1efb2b493e5e 2026-12-24"
+landed_work: "1efb2b493e5e"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 After a bake the picture t11540.png shows one floor in the gatehouse passage with no ragged patches and no hole"
 ---
 
 # FIX.1574 — Tharbad gatehouse 11540: the model's slabs and the room's cobbles lie at one height and show through each other

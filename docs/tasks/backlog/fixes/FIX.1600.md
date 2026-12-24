@@ -1,23 +1,22 @@
 ---
 id: "FIX.1600"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "FIX.1579 1600 ladder and fence arch"
+owner: "unassigned"
 verification: {"scenario": "3028 east has no arch in the side plan and exits whose words name one keep theirs"}
 topic_plan: "self"
 fast_check: "test_side_compose"
 deep_check: "old and new side plan of the whole map compared"
 requests: ["MAPEDIT.1384"]
-review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "e218f31a205a", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "a bake, then a look in the game at the five ways", "source": "reviewer agent's report in session fix-1579-1600-43ced8, 2026-12-23", "topic": {}, "recorded_by": "5c706dba-8892-4335-afe1-17812ce98dea"}
 implementers: ["5c706dba-8892-4335-afe1-17812ce98dea", "FIX.1579 1600 ladder and fence arch"]
-stage: "handed-over"
-branch: "fix/1600-fence-arch-1223@e218f31a205a53835408055c26517dab80a8d01e"
-worktree: "fix-1579-1600-43ced8"
-stage_note: "PLEASE LAND sent"
-assignment: {"session": "5c706dba-8892-4335-afe1-17812ce98dea", "name": "FIX.1579 1600 ladder and fence arch", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1579-1600-43ced8", "branch": "fix/1600-fence-arch-1223@e218f31a205a53835408055c26517dab80a8d01e", "started": "2026-12-23T20:38:42Z"}
+landed: "e218f31a205a 2026-12-24"
+landed_work: "e218f31a205a"
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "e218f31a205a", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "a bake, then a look in the game at the five ways", "source": "reviewer agent's report in session fix-1579-1600-43ced8, 2026-12-23", "topic": {}, "recorded_by": "5c706dba-8892-4335-afe1-17812ce98dea", "landed": "e218f31a205a 2026-12-24"}
+stage: "shots"
+stage_note: "landed 2026-12-24; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: a bake, then a look in the game at the five ways; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 3028 east has no arch in the side plan and exits whose words name one keep theirs"
 ---
 
 # FIX.1600 — An exit through a fence gets the jambs of an arch nobody named (3028 east)

@@ -1,22 +1,20 @@
 ---
 id: "FIX.1385"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "FIX.1385: a hill in a room's name lifts the room"
+owner: "unassigned"
 verification: {"measurement": "before/after floor solve of all rooms: 120824 has no lift and stands above 120823 and 120825 by a walked step"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_land_compile tests.test_land_reading_first tests.test_crest_compile"
 deep_check: "none: the before/after solve of all rooms covers the real map"
-stage: "handed-over"
-branch: "fix/1385-beside-a-hill-1223@ede953d5e6"
-worktree: "happy-chaum-46033a"
-stage_note: "Replaces the withdrawn dde5120e61. Stands on FIX.1347's cured tip 4350ccc8f3, so it lands with or after that; needs that bake, with branch A (mapedit/me1223-a-land-water). Gate on ede953d5e6 RED only on room_windows_smoke, the three known walls of FIX.1551, the same three as on 4350ccc8f3; 132 Python modules, 10 of 11 Godot tests and RealMap pass; handover_check refuses for that red alone. Review LAND at ede953d5e6. After the bake look at 120824 from the south and at the rooms of FIX.1584."
-assignment: {"session": "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf", "name": "FIX.1385: a hill in a room's name lifts the room", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "happy-chaum-46033a", "branch": "fix/1385-beside-a-hill-1223@ede953d5e6", "started": "2026-12-23T20:37:20Z"}
 implementers: ["FIX.1385: a hill in a room's name lifts the room", "FIX.1385: rooms beside a hill", "d0f1cc0d-f01c-47e5-88c2-500c15d4c1bf"]
-review: {"reviewer": "Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)", "model": "opus", "day": "2026-12-23", "sha": "ede953d5e618", "verdict": "land", "check": ["test_land_compile.py"], "source": "subagent report to session FIX.1385, 2026-12-23: LAND for ede953d5e6, subject to its gate; restored after a pickup cleared the field", "topic": {}, "recorded_by": "unregistered"}
+landed: "84fd77540f97 2026-12-24"
+landed_work: "ede953d5e618"
+review: {"reviewer": "Independent review of FIX.1385 (indemma-reviewer a8822681450f163f1)", "model": "opus", "day": "2026-12-23", "sha": "ede953d5e618", "verdict": "land", "check": ["test_land_compile.py"], "source": "subagent report to session FIX.1385, 2026-12-23: LAND for ede953d5e6, subject to its gate; restored after a pickup cleared the field", "topic": {}, "recorded_by": "unregistered", "landed": "84fd77540f97 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1385 — A room whose name only mentions a hill is lifted as the hill itself

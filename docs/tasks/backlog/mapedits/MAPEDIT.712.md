@@ -1,19 +1,18 @@
 ---
 id: "MAPEDIT.712"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "1f2682ff2a83d0ff81f008132ca25b7d"
 requested_at: "2026-11-14T10:16:27Z"
 implementers: ["9202837a-7f98-4ace-89b0-73fb3700c7aa", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits", "mapedit-712"]
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-stage_note: "fixed on the map-edit package; waits for its gate, the landing, a bake and a picture"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T19:47:05Z"}
+landed: "c143702180a0 2026-12-24"
+landed_work: "fd3899faa2c9"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.712 — exit to the north is just plain, non numenorean archway, without wall.

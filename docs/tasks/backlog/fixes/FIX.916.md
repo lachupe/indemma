@@ -1,17 +1,16 @@
 ---
 id: "FIX.916"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
-stage: "in-progress"
-branch: "fix/916-deck-ends-read-back-1224"
-worktree: "mume3d-bf-916"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-916", "branch": "fix/916-deck-ends-read-back-1224", "started": "2026-12-24T00:12:12Z"}
+owner: "unassigned"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session"]
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "f924287deb", "verdict": "land", "check": ["test_statement_intent.py"], "remaining": "after the next bake: a count band for deck_end_sides", "source": "<storage>/topics/bugfixing-1223/review-916.md; review started by the Bugfixing session", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+landed: "5766f654bf30 2026-12-24"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "f924287deb", "verdict": "land", "check": ["test_statement_intent.py"], "remaining": "after the next bake: a count band for deck_end_sides", "source": "<storage>/topics/bugfixing-1223/review-916.md; review started by the Bugfixing session", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "5766f654bf30 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: after the next bake: a count band for deck_end_sides; camera unclear: the text of FIX.916 names FIX.798; say whose request it is with task_index.py set FIX.916 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.916 — Deck ends: settle.deck_ends() rule read back from the final floors as a story guarantee; unmet list reported; bank's other sides checked

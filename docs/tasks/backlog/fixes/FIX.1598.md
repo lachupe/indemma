@@ -1,22 +1,21 @@
 ---
 id: "FIX.1598"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "unassigned"
 verification: {"visual": "the way in stands on the pond bed under the surface at 3166 east"}
 topic_plan: "self"
 fast_check: "cave_mouths_smoke"
 deep_check: "pictures after the bake"
-review: {"reviewer": "wave 2 reviewer (fresh read-only agent)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "a6ac31c8d48e", "verdict": "land", "check": ["test_wayin_drawn.py", "cave_mouths_smoke"], "remaining": "The review was ordered by the ticket's lead session; the reviewer wrote none of the code. Pictures of 3157 N, 3166 E and 14674 E after the bake; the secret leaf 18161 N stands at the water level (follow-up). After the review one line changed: the height goes through Placement (c8be64efc7), read by the lead.", "source": "reports/review-wave2.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits", "me-1598-pond"]
-stage: "handed-over"
-branch: "claude/me-1598-pond-59ea94@bb2bcc57de"
-worktree: "mume3d-take-ticket"
-stage_note: "gate PASSED at bb2bcc57de, PLEASE LAND sent"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "claude/me-1598-pond-59ea94@bb2bcc57de", "started": "2026-12-24T00:30:29Z"}
+landed: "fb7375b9462f 2026-12-24"
+landed_work: "bb2bcc57de04"
+review: {"reviewer": "wave 2 reviewer (fresh read-only agent)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "a6ac31c8d48e", "verdict": "land", "check": ["test_wayin_drawn.py", "cave_mouths_smoke"], "remaining": "The review was ordered by the ticket's lead session; the reviewer wrote none of the code. Pictures of 3157 N, 3166 E and 14674 E after the bake; the secret leaf 18161 N stands at the water level (follow-up). After the review one line changed: the height goes through Placement (c8be64efc7), read by the lead.", "source": "reports/review-wave2.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "fb7375b9462f 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: The review was ordered by the ticket's lead session; the reviewer wrote none of the code. Pictures of 3157 N, 3166 E and 14674 E after the bake; the secret leaf 18161 N stands at the water level (follow-up). After the review one line changed: the height goes through Placement (c8be64efc7), read by the lead.; a review of what landed (1 commit(s) with changes after the judged a6ac31c8d48e)"
 ---
 
 # FIX.1598 — A way in from an underwater room stands on the pond's surface instead of under it (3166 east)

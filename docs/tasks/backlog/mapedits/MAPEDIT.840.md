@@ -1,21 +1,19 @@
 ---
 id: "MAPEDIT.840"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "unassigned"
 verification: {"visual": "The elven boathouse stands smaller, in the middle of the eastern side of 21446"}
 topic_plan: "self"
 fast_check: "tests of its branch"
 deep_check: "bake verification of the landing package"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits"]
-stage: "handed-over"
-branch: "mapedit/hythe-boathouse-1223@79881bbbed"
-worktree: "mume3d-take-ticket"
-stage_note: "in tonight's bake with FIX.1368; picture of 21446 east after it"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "mapedit/hythe-boathouse-1223@79881bbbed", "started": "2026-12-24T01:49:19Z"}
+landed: "9b32ae4627dc 2026-12-24"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.840 — 21446 east: the miniature has no walls, make it an instance; its place is right

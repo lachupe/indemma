@@ -1,22 +1,20 @@
 ---
 id: "FIX.1344"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 verification: {"test": "A made-up NO_EXIT row gets no way record and the three kinds are hard rules"}
 topic_plan: "self"
 fast_check: "test_way_rules.py"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "ba6102c9cbf3", "verdict": "land", "check": ["test_way_records_contract.py"], "source": "<storage>/topics/bugfixing-1223/review-1344.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
-stage: "handed-over"
-branch: "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5"
-worktree: "mume3d-bf-1344"
-stage_note: "In the Bugfixing group for the next bake, handed to Bake. Reviewed LAND."
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1344", "branch": "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5", "started": "2026-12-23T23:56:43Z"}
+landed: "8ca5fd1204da 2026-12-24"
+landed_work: "c1f8fc92f97a"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "ba6102c9cbf3", "verdict": "land", "check": ["test_way_records_contract.py"], "source": "<storage>/topics/bugfixing-1223/review-1344.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "8ca5fd1204da 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1344 — Ways up and down recorded where the map holds no exit, two lids off the land, six return ways of another kind

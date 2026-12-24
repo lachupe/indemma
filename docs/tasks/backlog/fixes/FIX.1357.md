@@ -1,20 +1,19 @@
 ---
 id: "FIX.1357"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "unassigned"
 verification: {"scenario": "13163 has worked walls, the same room under a hill stays a cave, and the changed rooms are listed"}
 topic_plan: "self"
 fast_check: "unit rule test"
 deep_check: "bake and picture"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session"]
-stage: "in-progress"
-branch: "fix/me1223-cellar"
-worktree: "mume3d-me1223-cellar"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-cellar", "branch": "fix/me1223-cellar", "started": "2026-12-23T16:15:19Z"}
+landed: "bdc2a9f3ea2e 2026-12-24"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 13163 has worked walls, the same room under a hill stays a cave, and the changed rooms are listed"
 ---
 
 # FIX.1357 — An underground room under a house reads as a cave, not a cellar

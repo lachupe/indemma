@@ -1,22 +1,21 @@
 ---
 id: "FIX.1452"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 verification: {"test": "Marsh words beside a river give marsh, river words stay river"}
 topic_plan: "self"
 fast_check: "test_marsh_words.py"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "9140a7a13c7e", "verdict": "land", "check": ["test_marsh.py"], "source": "<storage>/topics/bugfixing-1223/review-1452.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
-stage: "handed-over"
-branch: "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5"
-worktree: "mume3d-bf-1452"
-stage_note: "In the Bugfixing group for the next bake, handed to Bake. Reviewed LAND."
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1452", "branch": "fix/bugfixing-bake-1224@c1f8fc92f97a207eb6070ddd837dace134eeeaa5", "started": "2026-12-23T23:56:52Z"}
+landed: "e39023e2ee01 2026-12-24"
+landed_work: "c1f8fc92f97a"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "9140a7a13c7e", "verdict": "land", "check": ["test_marsh.py"], "source": "<storage>/topics/bugfixing-1223/review-1452.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "e39023e2ee01 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: camera unclear: the text of FIX.1452 names FIX.1347; say whose request it is with task_index.py set FIX.1452 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.1452 — Wet land beside 11897 is drawn as open river (11904, 11906, 11907, 11892, 12588, 1057, 101607, 118834)

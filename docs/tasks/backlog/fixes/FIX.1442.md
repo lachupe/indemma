@@ -1,22 +1,20 @@
 ---
 id: "FIX.1442"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "FIX.1442, 1446: const table, damaged game files"
+owner: "unassigned"
 verification: {"scenario": "MapInfoGlyphs.shape() gives parts for every kind the map info names and no read-only error"}
 topic_plan: "self"
 fast_check: "tests/map_info_glyphs_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "Fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "c9e9a715a46f", "verdict": "land", "check": ["map_info_glyphs_smoke"], "source": "storage/topics/stabilize-1223/review-1442-1446.md", "topic": {}, "recorded_by": "862c21b6-ee0a-4aad-bbcc-c475b95e7ddd"}
 implementers: ["862c21b6-ee0a-4aad-bbcc-c475b95e7ddd", "FIX.1442, 1446: const table, damaged game files", "fix-1534-drag"]
-stage: "handed-over"
-branch: "fix/1442-1446-client-1223@c9e9a715a4"
-worktree: "strange-wright-b66be2"
-stage_note: "ready for coordinator; needs the bake after tonight's (8f, 8g, 8t)"
-assignment: {"session": "862c21b6-ee0a-4aad-bbcc-c475b95e7ddd", "name": "FIX.1442, 1446: const table, damaged game files", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "strange-wright-b66be2", "branch": "fix/1442-1446-client-1223@c9e9a715a4", "started": "2026-12-23T19:27:50Z"}
+landed: "c9e9a715a46f 2026-12-24"
+landed_work: "c9e9a715a46f"
+review: {"reviewer": "Fresh Opus reviewer", "model": "opus", "day": "2026-12-23", "sha": "c9e9a715a46f", "verdict": "land", "check": ["map_info_glyphs_smoke"], "source": "storage/topics/stabilize-1223/review-1442-1446.md", "topic": {}, "recorded_by": "862c21b6-ee0a-4aad-bbcc-c475b95e7ddd", "landed": "c9e9a715a46f 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1442 — map_info_glyphs fills a const dictionary, which is read-only at run time

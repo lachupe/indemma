@@ -1,21 +1,20 @@
 ---
 id: "FIX.1376"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 verification: {"scenario": "The made-up bed round a sunken room has no straight run of 6 or more points at the cell's border"}
 topic_plan: "self"
 fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
-stage: "in-progress"
-branch: "fix/me1223-sea"
-worktree: "mume3d-me1223-sea"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-sea", "branch": "fix/me1223-sea", "started": "2026-12-23T16:05:39Z"}
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
-review: {"reviewer": "independent Opus review of the corrections, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "663aeeb65ae9", "verdict": "land", "check": ["test_under_water_rooms.py"], "remaining": "bake, picture 110683", "source": "<storage>/mapedit-batch/1223/reports/review3-corrections.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
+landed: "6eb598ab46c4 2026-12-24"
+review: {"reviewer": "independent Opus review of the corrections, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "663aeeb65ae9", "verdict": "land", "check": ["test_under_water_rooms.py"], "remaining": "bake, picture 110683", "source": "<storage>/mapedit-batch/1223/reports/review3-corrections.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "6eb598ab46c4 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: bake, picture 110683 \u00b7 planned: scenario \u00b7 The made-up bed round a sunken room has no straight run of 6 or more points at the cell's border"
 ---
 
 # FIX.1376 — The sea bed over a sunken room is cut as a square pit

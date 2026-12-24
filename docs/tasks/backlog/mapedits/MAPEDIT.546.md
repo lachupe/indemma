@@ -1,19 +1,17 @@
 ---
 id: "MAPEDIT.546"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "unassigned"
 request_id: "9637b369eac80f8c38f5f4999354f6a0"
 requested_at: "2026-11-09T23:01:29Z"
 implementers: ["64dfbb69-b41f-4636-b974-8cd4f224a9dc", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits"]
-stage: "handed-over"
-branch: "claude/me-546-ruin-a78657@f99f526405"
-worktree: "mume3d-take-ticket"
-stage_note: "in tonight's bake (Bake d36bb3b76711)"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "claude/me-546-ruin-a78657@f99f526405", "started": "2026-12-24T01:51:31Z"}
+landed: "9b32ae4627dc 2026-12-24"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.546 — this room needs more props of a ruined house and room below is a cellar, not a cave

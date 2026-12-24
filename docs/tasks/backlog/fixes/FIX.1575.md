@@ -1,20 +1,20 @@
 ---
 id: "FIX.1575"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"scenario": "With the wallkits and texture_variants packs pushed, the picture elf-arch.png shows one plaster from corner to corner"}
 topic_plan: "self"
 fast_check: "tests/test_shared_plaster.py"
 deep_check: "picture elf-arch.png, no bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "fix/gatehouse-1574-1223"
-worktree: "mume3d-gatehouse-1574"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-gatehouse-1574", "branch": "fix/gatehouse-1574-1223", "started": "2026-12-23T17:07:34Z"}
+landed: "490a177244ac 2026-12-24"
+landed_work: "1efb2b493e5e"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 With the wallkits and texture_variants packs pushed, the picture elf-arch.png shows one plaster from corner to corner"
 ---
 
 # FIX.1575 — Elven wall beside an arch (13338 south): outer panels plain and flat next to textured ones, a visible seam

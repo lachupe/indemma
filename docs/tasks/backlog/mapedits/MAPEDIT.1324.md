@@ -1,20 +1,19 @@
 ---
 id: "MAPEDIT.1324"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "unassigned"
 request_id: "3b16411b46e12b2fc15fa8e4a76effad"
 requested_at: "2026-12-01T22:40:04Z"
-review: {"reviewer": "wave 2b reviewer (read-only agent, wrote none of the code)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "b9a8766d3c", "verdict": "land", "check": ["test_side_small.py"], "remaining": "Its one finding, four doubled sides (106628 E, 111354 W, 115363 E, 14674 E), is met in fc4958d134, read by the lead; no other side changes against b9a8766d3c. Pictures after the bake.", "source": "<storage>/mapedit-batch/1223/reports/review-wave2b.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 implementers: ["426e9bd6-253d-46f2-a8c4-108215e52207", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits", "db435289-2b2c-4487-84a3-18a69660c81f", "mapedit-1324", "me-793-walls"]
-stage: "handed-over"
-branch: "claude/me-793-walls-0939a7@fc4958d134"
-worktree: "mume3d-take-ticket"
-stage_note: "in tonight's bake (Bake cee9fdc72d9f)"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "claude/me-793-walls-0939a7@fc4958d134", "started": "2026-12-24T01:19:01Z"}
+landed: "fc4958d1341c 2026-12-24"
+landed_work: "fc4958d1341c"
+review: {"reviewer": "wave 2b reviewer (read-only agent, wrote none of the code)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "b9a8766d3c", "verdict": "land", "check": ["test_side_small.py"], "remaining": "Its one finding, four doubled sides (106628 E, 111354 W, 115363 E, 14674 E), is met in fc4958d134, read by the lead; no other side changes against b9a8766d3c. Pictures after the bake.", "source": "<storage>/mapedit-batch/1223/reports/review-wave2b.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "fc4958d1341c 2026-12-24"}
+stage: "shots"
+stage_note: "landed 2026-12-24; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Its one finding, four doubled sides (106628 E, 111354 W, 115363 E, 14674 E), is met in fc4958d134, read by the lead; no other side changes against b9a8766d3c. Pictures after the bake.; a review of what landed (1 commit(s) with changes after the judged b9a8766d3c); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1324 — Still no walls covering space left and right from this entrance into the cave

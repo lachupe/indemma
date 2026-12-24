@@ -1,21 +1,20 @@
 ---
 id: "FIX.1516"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"test": "tests/test_step_folders.py: a failed step with an early FAIL line has it in the runner's message"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_step_folders"
 deep_check: "the next red package's land.log"
-stage: "in-progress"
-branch: "fix/1516-failed-checks-named-b-1223"
-worktree: "mume3d-bf-land"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-land", "branch": "fix/1516-failed-checks-named-b-1223", "started": "2026-12-23T17:07:57Z"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a worker led by the Bugfixing session"]
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "aa19513cbdca", "verdict": "land", "check": ["test_step_folders.py", "test_land_package.py"], "source": "<storage>/topics/bugfixing-1223/review-land.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+landed: "aa19513cbdca 2026-12-24"
+landed_work: "aa19513cbdca"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "aa19513cbdca", "verdict": "land", "check": ["test_step_folders.py", "test_land_package.py"], "source": "<storage>/topics/bugfixing-1223/review-land.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "aa19513cbdca 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1516 — A failed verify step shows only its last lines in the package log, so a second red is missed

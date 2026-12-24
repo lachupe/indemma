@@ -1,17 +1,16 @@
 ---
 id: "FIX.1133"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
-stage: "in-progress"
-branch: "fix/1133-props-shown-one-rule-1224"
-worktree: "mume3d-bf-1133"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1133", "branch": "fix/1133-props-shown-one-rule-1224", "started": "2026-12-24T00:12:02Z"}
+owner: "unassigned"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "7a798eea9c5d", "verdict": "land", "check": ["test_overlay_inheritance.py"], "source": "<storage>/topics/bugfixing-1223/review-1133.md; the one line the review asked for (bake/folders.json) is added and test_bake_folders is green", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+landed: "7a798eea9c5d 2026-12-24"
+landed_work: "7a798eea9c5d"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "7a798eea9c5d", "verdict": "land", "check": ["test_overlay_inheritance.py"], "source": "<storage>/topics/bugfixing-1223/review-1133.md; the one line the review asked for (bake/folders.json) is added and test_bake_folders is green", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7a798eea9c5d 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1133 — One owner of which props a room shows: overlay_reads.collect_items and room_facts world.items_of repeat the selection

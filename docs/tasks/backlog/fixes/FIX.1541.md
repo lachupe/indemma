@@ -1,23 +1,22 @@
 ---
 id: "FIX.1541"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Tests role: wrap up and land"
+owner: "unassigned"
 verification: {"test": "drawn_ground_smoke is green on the baked world: no point of the land is cut with nothing drawn (14 places with a model); tests/test_ground_owners.py holds the rule on the made-up map"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_ground_owners tests.test_land_inputs"
 deep_check: "drawn_ground_smoke on the world of the next bake"
-review: {"reviewer": "indemma-reviewer ae7316d081d062ffb", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "5b6f7efd7d", "verdict": "land", "check": ["test_ground_owners.py", "drawn_ground_smoke"], "remaining": "drawn_ground_smoke must be green on the world of the next bake; the reviewer did not see its result", "source": "side-session note fix1541-review-1223.md (report of the review agent)", "topic": {}, "recorded_by": "819225f0-1274-4b78-b599-2859edf6bafd"}
 implementers: ["819225f0-1274-4b78-b599-2859edf6bafd", "Tests role: wrap up and land"]
-stage: "handed-over"
-branch: "fix/1541-land-under-place-models-1223@cdb2cb0ed243"
-worktree: "tests-role-0992ac"
-stage_note: "gate PASSED 12-23 23:13, handover check ok; for merge/next-bake-1224; drawn_ground_smoke must be green on the baked world"
-assignment: {"session": "819225f0-1274-4b78-b599-2859edf6bafd", "name": "Tests role: wrap up and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "tests-role-0992ac", "branch": "fix/1541-land-under-place-models-1223@cdb2cb0ed243", "started": "2026-12-23T22:17:13Z"}
+landed: "5b6f7efd7d4a 2026-12-24"
+landed_work: "cdb2cb0ed243"
+review: {"reviewer": "indemma-reviewer ae7316d081d062ffb", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "5b6f7efd7d", "verdict": "land", "check": ["test_ground_owners.py", "drawn_ground_smoke"], "remaining": "drawn_ground_smoke must be green on the world of the next bake; the reviewer did not see its result", "source": "side-session note fix1541-review-1223.md (report of the review agent)", "topic": {}, "recorded_by": "819225f0-1274-4b78-b599-2859edf6bafd", "landed": "5b6f7efd7d4a 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: drawn_ground_smoke must be green on the world of the next bake; the reviewer did not see its result; a review of what landed (1 commit(s) with changes after the judged 5b6f7efd7d)"
 ---
 
 # FIX.1541 — The land is cut under a room that a tree or tower model hides: nothing is drawn there (22618, the big oak)

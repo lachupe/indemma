@@ -1,22 +1,20 @@
 ---
 id: "FIX.1483"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "FIX.1483, 1462: gaps in tests, broken ground smoke"
+owner: "unassigned"
 verification: {"test": "waterfront_smoke is red with water_sides taken out of the baked records and with no ship member off storey 0; a failed made-up bake leaves no folder"}
 topic_plan: "self"
 fast_check: "waterfront_smoke"
 deep_check: "none: test code only, the planted faults are the proof"
-review: {"reviewer": "Fresh Opus reviewer for FIX.1483 and FIX.1462", "model": "opus", "day": "2026-12-23", "sha": "63cdd82a6712", "verdict": "land", "check": ["waterfront_smoke", "world_readonly_smoke"], "source": "reviewer's two reports to the session Fix 1483 1462 tests, 2026-12-23 (first a hold at 4bc7da4bfa, met)", "topic": {}, "recorded_by": "831f49c8-e68b-4b24-ac67-fa1bd734af9f"}
 implementers: ["831f49c8-e68b-4b24-ac67-fa1bd734af9f", "FIX.1483, 1462: gaps in tests, broken ground smoke", "Fix 1483 1462 tests"]
-stage: "handed-over"
-branch: "fix/1483-1462-tests-1223@63cdd82a6712f581ae076b15a88dd73f26342e1d"
-worktree: "strange-mirzakhani-3ffbf4"
-stage_note: "gate passed, review land; needs the bake after tonight's"
-assignment: {"session": "831f49c8-e68b-4b24-ac67-fa1bd734af9f", "name": "FIX.1483, 1462: gaps in tests, broken ground smoke", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "strange-mirzakhani-3ffbf4", "branch": "fix/1483-1462-tests-1223@63cdd82a6712f581ae076b15a88dd73f26342e1d", "started": "2026-12-23T17:43:34Z"}
+landed: "63cdd82a6712 2026-12-24"
+landed_work: "63cdd82a6712"
+review: {"reviewer": "Fresh Opus reviewer for FIX.1483 and FIX.1462", "model": "opus", "day": "2026-12-23", "sha": "63cdd82a6712", "verdict": "land", "check": ["waterfront_smoke", "world_readonly_smoke"], "source": "reviewer's two reports to the session Fix 1483 1462 tests, 2026-12-23 (first a hold at 4bc7da4bfa, met)", "topic": {}, "recorded_by": "831f49c8-e68b-4b24-ac67-fa1bd734af9f", "landed": "63cdd82a6712 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1483 — Three gaps in tests: the bulwarks' expected sides, a ship's lower storeys, and the made-up world's folder after a failed bake
