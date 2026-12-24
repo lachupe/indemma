@@ -82,3 +82,7 @@ Landed 2026-12-17: 589c48a028. In docs/contracts/facts.json `label.screen_size` 
 - check: room_chars_smoke
 - source: storage/topics/bugfixing-1223/sweep-oldest-50.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Sweep 2026-12-24
+
+Fixed on main by 589c48a028: label_kinds.gd:265 is the only projection among the readers and the fact's list of known copies is empty. The before and after pictures of labels were never made. <storage>/topics/bugfixing-1223/sweep-oldest-50.md
