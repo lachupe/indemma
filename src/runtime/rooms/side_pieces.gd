@@ -3,7 +3,7 @@ extends RefCounted
 
 const FILE: String = BakeFolder.SIDE_PIECES
 const RECORD: int = 22
-const SCHEMA: int = 3
+const SCHEMA: int = 4
 const CLOSES_BIT: int = 0x80
 const ROLE_MASK: int = 0x7f
 const TILE: float = 64.0

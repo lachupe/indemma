@@ -15,7 +15,7 @@ import struct
 
 import numpy as np
 
-SCHEMA = 3
+SCHEMA = 4
 RECORD = np.dtype([("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"),
                    ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4"),
                    ("variant", "u1")])

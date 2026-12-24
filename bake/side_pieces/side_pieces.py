@@ -595,10 +595,11 @@ def columns(ps):
             "yaw": np.array([p.yaw for p in ps]), "along": np.array([p.mesh in ALONG_MESHES for p in ps], bool)}
 
 
-def stand(ground, ps, on_cut=False, fell=None, steep=False):
+def stand(ground, ps, on_cut=False, fell=None, steep=False, side=None):
     """T1 placement of a list of pieces: sets z (and the shrunk r, h), returns the pieces that stand and the count dropped. `on_cut`: the lip crags of a
     ridge (lay_lip) stand beside their cut's face by design, so the sheer-cut test is made on the middle only (the footing T1 is the same).
-    A cut lower than CLOSE_H closes no side (gap_rule.land_closed()), so it carries what does (FIX.375)."""
+    A cut lower than CLOSE_H closes no side (gap_rule.land_closed()), so it carries what does (FIX.375). `side`: the Geo the pieces were laid on; a wall
+    module of it that fails its footing is laid again in short pieces at their own heights (FIX.1632), whichever course or room laid it, and is not in `fell`."""
     if not ps:
         return [], 0
     c = columns(ps)
@@ -611,7 +612,7 @@ def stand(ground, ps, on_cut=False, fell=None, steep=False):
             ring_x[c["along"]] = c["x"][c["along"], None] + t * np.cos(c["yaw"][c["along"]])[:, None]
             ring_y[c["along"]] = c["y"][c["along"], None] + t * np.sin(c["yaw"][c["along"]])[:, None]
         ok &= ~(gap_rule.sheer(ground, ring_x, ring_y) | sw.over_pit(ground, ring_x, ring_y)).any(axis=1) | np.array([p.kind == "canopy" for p in ps], bool)
-    keep = []
+    keep, lost = [], []
     for i, p in enumerate(ps):
         if ok[i]:
             if r[i] != p.r:
@@ -622,9 +623,28 @@ def stand(ground, ps, on_cut=False, fell=None, steep=False):
             top = rise.fence_top(ground, p)
             p.h = p.h if top is None else top - p.z
             keep.append(p)
+        elif side is not None and relayable(p):
+            lost.append(p)
         elif fell is not None:
             fell.append(p)
-    return keep, len(ps) - len(keep)
+    again = relay(side, ground, keep, lost, steep) if lost else []
+    return keep + again, len(ps) - len(keep) - len(lost)
+
+
+def relayable(p):
+    return p.mesh in ss.LONG_MODULES and p.role not in ("frame", "lintel", "mouth") and p.lift <= 0
+
+
+def relay(g, ground, keep, lost, steep):
+    """The stretches of the wall modules `lost` to their footing laid again in short pieces of the same height, each stood at its own height, the
+    wall already standing beside a stretch reaching into a sliver of it (side_stones.short_run()). The one place the rule lives (FIX.1632)."""
+    out = []
+    for p in sorted(lost, key=lambda q: q.u):
+        a, b = max(0.0, p.u - p.ar), min(g.L, p.u + p.ar)
+        rng = random.Random(seed_of(g.key, "relay", round(p.u, 2)))
+        laid = ss.model_run(sys.modules[__name__], g, rng, p.kind, p.role, p.mesh, a, b, p.h, True, wall_beside(keep + out, a, b))
+        out.extend(stand(ground, laid, steep=steep)[0])
+    return out
 
 
 SHIFTS = (0.75, -0.75, 1.5, -1.5, 2.5, -2.5, 3.5, -3.5)
@@ -636,7 +656,7 @@ def stand_across(g, ground, ps, counts=None, steep=False):
     band, nearest first, to where the ground carries it, before it is dropped (as sw.nudge_dry() moves one out of the water). Laid on a floor
     level, such pieces stood half in the step's face; on the support they fell and opened the side (FIX.792: 21902|21915, 112027|112028)."""
     fell = []
-    keep, _ = stand(ground, ps, fell=fell, steep=steep)
+    keep, _ = stand(ground, ps, fell=fell, steep=steep, side=g)
     for p in fell:
         if p.mesh not in STEP_MOVERS or p.role in ("frame", "lintel", "mouth") or p.lift > 0:
             continue
@@ -655,7 +675,7 @@ def stand_across(g, ground, ps, counts=None, steep=False):
         else:
             p.v = v0
             p.x, p.y = g.xy(p.u, p.v)
-    return keep, len(ps) - len(keep)
+    return keep, max(0, len(ps) - len(keep))
 
 
 def clear_ways(ps, ways, ground, by=None):
@@ -836,18 +856,24 @@ def wall_beside(ps, a, b):
 def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, support=None, over=None, beside=()):
     """T0 on one side: fillers into every gap of 0.9 or more, up to FILL_ROUNDS times, stood on `support` (else `ground`), eye high over the room's floor `over`
     (side_rise.raised()). `beside`: other rooms' ways this side's course does not clear (side_small.in_way()): no filler goes into one while there is
-    room across the band. Returns (pieces, widest gap left)."""
+    room across the band. A wall with a screen of bramble behind it is filled where the wall itself has a gap, whatever the screen closes
+    (FIX.1632). Returns (pieces, widest gap left)."""
     clear = list(ways) + list(beside)
     band = rise.behind(sys.modules[__name__], g) if rise.screened(g, kind) else g
+    wall, screened = kind, band is not g and kind in WALL_BOX_KINDS
     kind = sparse.closer_of(kind) if band is g else rise.SCREEN
     for attempt in range(FILL_ROUNDS):
-        free, bridge, left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, attempt >= 2, whole, band)
+        free, bridge, left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, wall, False, whole, g, True) if screened else ([], [], 0.0)
+        bare = left >= gap_rule.GAP_MOST
+        here, at = (wall, g) if bare else (kind, band)
+        if not bare:
+            free, bridge, left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, attempt >= 2, whole, band)
         small = 0.6 ** attempt
         wide = [(a, b) for a, b in free if b - a >= gap_rule.GAP_MOST]
         if not wide and not bridge:
             return ps, left
         counts["filler_clusters"] += len(wide) + bool(bridge)
-        fk = kind if attempt < 2 or SPEC[kind][5] is False or kind == "drystone_wall" or (kind == "ruined_wall" and attempt < FILL_ROUNDS - 2) else DEFAULT_KIND
+        fk = here if attempt < 2 or SPEC[here][5] is False or here == "drystone_wall" or (here == "ruined_wall" and attempt < FILL_ROUNDS - 2) else DEFAULT_KIND
         add = [off_ways(g, ground, clear, make(g, rng, fk if fk not in WALL_BOX_KINDS else DEFAULT_KIND, "filler", u, max(0.5, small), sw.dry_v(g, ground, u, v))) for u, v in bridge]
         for piece in add:
             piece.h = max(piece.h, FILL_H)
@@ -859,7 +885,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
             step = (b - a) / n
             for i in range(n):
                 uc = a + step * (i + 0.5)
-                piece = off_ways(g, ground, clear, inside_gap(g, make(g, rng, fk, "filler", uc, max(0.35, step + 0.6 * small), sw.dry_v(g, ground, uc, line(band, kind, uc))), a, b))
+                piece = off_ways(g, ground, clear, inside_gap(g, make(g, rng, fk, "filler", uc, max(0.35, step + 0.6 * small), sw.dry_v(g, ground, uc, line(at, here, uc))), a, b))
                 piece.h = max(piece.h, FILL_H)
                 add.append(rubble_of(g, rng, piece) if fk in WALL_BOX_KINDS else piece)
         add, _ = clear_ways(rim.grown(sys.modules[__name__], g, add, ground if support is None else support), ways, ground)

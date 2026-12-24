@@ -23,8 +23,19 @@ def ground_of(shape, rise):
 
 def closed_side(kind, shape, rise, seed):
     g, rng, ground = side_geo(LENGTH), random.Random(seed), ground_of(shape, rise)
-    ps, _ = sp.stand(ground, side_rim.grown(sp, g, sp.lay_course(g, rng, kind, 0.0, LENGTH), ground))
+    ps, _ = sp.stand_across(g, ground, side_rim.grown(sp, g, sp.lay_course(g, rng, kind, 0.0, LENGTH), ground))
     return sp.close_side(g, rng, kind, side_rise.raised(sp, g, ps, ground), ground, [], Counter())
+
+
+SCREENED = {"open": True, "shut": True, "named": ()}
+
+
+def screened_side(rise, seed, relay=True):
+    g, rng, ground = side_geo(LENGTH).seen(SCREENED), random.Random(seed), ground_of("slope", rise)
+    ps = side_rim.grown(sp, g, sp.lay_course(g, rng, "drystone_wall", 0.0, LENGTH), ground)
+    ps, _ = sp.stand_across(g, ground, ps, Counter())
+    ps = side_rise.raised(sp, g, ps, ground)
+    return sp.close_side(g, rng, "drystone_wall", ps, ground, [], Counter())
 
 
 def share(ps, meshes):
@@ -86,6 +97,26 @@ class DryStoneOnASlope(unittest.TestCase):
         self.assertEqual(cols["bhi"][1], 0.6)
 
 
+class AScreenedWallOnASlope(unittest.TestCase):
+    def test_a_module_the_footing_drops_is_laid_again_in_short_pieces_where_a_bramble_row_closes_the_side(self):
+        for rise in (0.2, 0.35, 0.5):
+            for seed in range(12):
+                with self.subTest(slope=rise, seed=seed):
+                    ps, left = screened_side(rise, seed)
+                    self.assertLess(left, gap_rule.GAP_MOST)
+                    self.assertGreaterEqual(share(ps, WALL_MESHES), 0.9)
+
+    def test_the_rule_is_the_footings_not_the_fillers(self):
+        g, ground = side_geo(LENGTH), ground_of("slope", 0.5)
+        long_piece = sp.Piece(g, "field_wall", "core", 8.0, 0.0, 3.0, 3.0, 1.5, 0.0, 0x9a9486, 0.1, 0.6, "drystone_wall", wr=3.0)
+        alone, _ = sp.stand(ground, [long_piece])
+        self.assertEqual(alone, [])
+        again, _ = sp.stand(ground, [long_piece], side=g)
+        self.assertTrue(again)
+        self.assertEqual({p.mesh for p in again}, {"field_wall_short"})
+        self.assertGreater(len({round(p.z, 1) for p in again}), 1)
+
+
 class RuinOnASlope(unittest.TestCase):
     def test_it_is_not_thicket_up_to_a_slope_of_one_half(self):
         for rise in SLOPES[:3]:
@@ -113,7 +144,7 @@ class TheOpeningsStayWhereTheyWere(unittest.TestCase):
                             uc, w = sp.entrance_gap(g, rec)
                             ground = land(lambda X, Y: 10.0 + rise * X)
                             rng = random.Random(seed)
-                            ps, _ = sp.stand(ground, sf.lay_enclosure(sp, g, rng, rec))
+                            ps, _ = sp.stand_across(g, ground, sf.lay_enclosure(sp, g, rng, rec))
                             ps, _ = sp.close_side(g, rng, kind, ps, ground, [sp.corridor_of(g, rec)], Counter())
                             inside = [p for p in ps if p.mesh in WALL_MESHES + ("rubble",) and min(p.u + p.ar, uc + w / 2.0) - max(p.u - p.ar, uc - w / 2.0) > 0.3]
                             self.assertEqual(inside, [])

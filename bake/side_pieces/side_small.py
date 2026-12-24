@@ -1080,7 +1080,7 @@ def emptied(P, g, rec, kind, ground, counts, floor=None, k=1.0):
         return []
     rng = random.Random(P.seed_of(g.key, "emptied"))
     ps = P.sw.nudge_dry(g, P.lay_course(g, rng, rec.get("fine") or kind if (rec.get("fine") or kind) in P.SPEC else P.DEFAULT_KIND, 0.0, g.L), ground, counts)
-    ps, _ = P.stand(ground, ps)
+    ps, _ = P.stand(ground, ps, side=g)
     ps, _ = P.sw.out_of_water(P.rise.raised(P, g, ps, ground, floor, k), ground)
     counts["small_emptied_relaid"] += 1 if ps else 0
     return ps

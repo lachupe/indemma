@@ -216,16 +216,19 @@ def hop(g, cols, land, exempt):
     return [(p[0] + (q[0] - p[0]) * (t + 0.5) / steps, p[1] + (q[1] - p[1]) * (t + 0.5) / steps) for t in range(steps)]
 
 
-def gaps_of(sp, g, ps, ground, ways, extra=(), kind=None, bridge_first=False, whole=False, band=None):
+def gaps_of(sp, g, ps, ground, ways, extra=(), kind=None, bridge_first=False, whole=False, band=None, along=False):
     """(free, bridge, widest) of a side as T0 fills it: the free spans of the pieces' shadow on its line (blocking_spans()); with `kind`, FIX.496b:
     where the shadow closes but the closing pieces make no barrier (a scatter staggered in depth), the course line's gaps of GAP_MOST or more
     (`kind`'s line: side_pieces.line(), on `band` where the closing course stands behind the side's own: side_rise.behind()), or where there are none the points to bridge the break (bridge()); and the widest gap as the census
-    measures it."""
+    measures it. `along`: the free spans of the stone wall's own pieces alone (a wall with a screen of bramble behind it has gaps the screen closes, FIX.1632)."""
     us = np.arange(0.25, g.L, 0.5)
     vs = np.arange(g.lo, g.hi + 0.01, 0.5)
     land = [] if len(vs) < 2 else gap_rule.land_closed(getattr(ground, "land_of", ground), g.xy, us, vs) if g.floor is None \
         else side_rim.land_over(ground, g.xy, us, vs, g.floor)
     ex = exempt_spans(g, ways) + list(extra)
+    if along:
+        free = gap_rule.gaps([(p.u - p.ar, p.u + p.ar) for p in ps if p.mesh in sp.ALONG_MESHES + ("rubble",) and p.h > 0], 0.0, g.L, land, ex)
+        return free, [], gap_rule.widest(free)
     free = gap_rule.gaps(sp.blocking_spans(ps, floor=g.floor), 0.0, g.L, land, ex)
     cols = with_ways(g, closing(sp, ps, floor=g.floor), ways)
     if kind is None or gap_rule.widest(free) >= gap_rule.GAP_MOST or barrier(g, cols := cols if whole else with_water(g, cols, ground), land, ex)[0]:

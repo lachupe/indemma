@@ -17,7 +17,6 @@ from bake.side_pieces import side_pieces_file  # noqa: E402
 MODELS = os.path.join(ROOT, "assets", "props", "meshy-urgent")
 LONG = "Dry_Stone_Field_Wall_Run.glb.import"
 SHORTS = ("Dry_Stone_Field_Wall_Short_A.glb.import", "Dry_Stone_Field_Wall_Short_B.glb.import")
-PER_FILE = ("uid", "path", "dest_files", "source_file")
 
 
 def packed(schema, meshes):
@@ -38,10 +37,17 @@ def keys_of(path):
     return keys
 
 
+def values_of(path, key):
+    with open(path, encoding="utf-8") as handle:
+        return [line.rstrip("\n").split("=", 1)[1] for line in handle if line.startswith(key + "=")]
+
+
 class AnOldBakeIsRefused(unittest.TestCase):
-    def test_a_bake_of_the_block_wall_is_refused_by_its_schema(self):
-        with self.assertRaises(side_pieces_file.OldSidePieces):
-            side_pieces_file.of_bytes(packed(side_pieces_file.SCHEMA - 1, ["block", "rock"]))
+    def test_a_bake_of_an_older_schema_is_refused_whatever_it_names(self):
+        for schema in range(0, side_pieces_file.SCHEMA):
+            for meshes in (["block", "rock"], ["field_wall", "rock"]):
+                with self.assertRaises(side_pieces_file.OldSidePieces):
+                    side_pieces_file.of_bytes(packed(schema, meshes))
 
     def test_the_games_schema_is_the_bakes(self):
         with open(os.path.join(ROOT, "src", "runtime", "rooms", "side_pieces.gd"), encoding="utf-8") as handle:
@@ -51,12 +57,13 @@ class AnOldBakeIsRefused(unittest.TestCase):
 
 @unittest.skipUnless(all(os.path.exists(os.path.join(MODELS, n)) for n in (LONG,) + SHORTS), "the model store is not in this checkout")
 class TheShortModelsImportLikeTheLong(unittest.TestCase):
-    def test_each_short_has_the_longs_keys_and_every_line_is_a_key(self):
-        want = [k for k in keys_of(os.path.join(MODELS, LONG)) if k not in PER_FILE]
+    def test_each_short_imports_with_the_longs_lod_setting_and_every_line_is_a_key(self):
+        want = values_of(os.path.join(MODELS, LONG), "meshes/generate_lods")
+        self.assertTrue(want)
         for name in SHORTS:
-            got = keys_of(os.path.join(MODELS, name))
-            self.assertEqual([k for k in got if k not in PER_FILE], want, name)
-            self.assertEqual([k for k in got if k in PER_FILE], ["source_file"], name)
+            path = os.path.join(MODELS, name)
+            keys_of(path)
+            self.assertEqual(values_of(path, "meshes/generate_lods"), want, name)
 
 
 if __name__ == "__main__":

@@ -1627,7 +1627,7 @@ def lay_course(P, e, g, kind, out, off, ground, line=None, mounds=True, height=N
     line = P.Geo(g.key, p, q, out, -half, half, P.sc.run_course(g.key + "#ring" + tag, 1, P.ENCLOSURE_BAND))
     rng = random.Random(zlib.crc32((g.key + "|ring" + tag).encode()))
     ps = P.sb.lay_hedge(P, line, rng, e, mounds, height or P.sb.HEDGE_H) if kind in ("hedge", "hedgerow") else P.lay_course(line, rng, COURSE.get(kind, kind), 0.0, line.L)
-    ps, _ = P.stand(ground, ps)
+    ps, _ = P.stand(ground, ps, side=line)
     ps, _ = P.sw.out_of_water(ps, ground)
     return ps
 

@@ -8,6 +8,7 @@ from bake.side_pieces import side_variants
 
 WALL_MESH = "field_wall"
 BROKEN_MESH = "wall_broken"
+LONG_MODULES = (WALL_MESH, BROKEN_MESH)
 SQUASH = 0.5
 RISEN = 0.25
 STAND_SHARE = 0.4
