@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Combat"
 verification: {"test": "44 in the room, 12 leave: all 32 left have a figure; a look with nothing changed moves nobody; the count of the undrawn shows and goes"}
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke"
 deep_check: "fight_wells, room_chars, creature_entrances, riding, group_figures, occupant_spots smokes"
+implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Combat"]
+stage: "in-progress"
+branch: "fix/1640-everyone-drawn"
+worktree: "mume3d-combat"
+assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Combat", "machine": "archalpha", "worktree": "mume3d-combat", "branch": "fix/1640-everyone-drawn", "started": "2026-12-24T14:39:53Z"}
 ---
 
 # FIX.1640 — Figures past the 36th stay invisible after others leave; a look makes the crowd forget its places
