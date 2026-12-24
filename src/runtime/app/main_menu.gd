@@ -79,7 +79,6 @@ func find_rooms() -> void:
 		for hit: Array in found:
 			add_search_result(str(hit[2]))
 			if ports.ui.results.item_count >= 50: break
-	ports.ui.tell("%d matches (up to 50). Pick one and Show: the view goes there, your character stays." % ports.ui.results.item_count)
 
 func add_search_result(id: String) -> void:
 	if not ports.map.catalogue().mapped(id):
@@ -304,7 +303,6 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add_separator(gameplay, 95, "Offline mode")
 	entries.add_check(&"game.theory_mobs", gameplay, "Mobs where they belong", func() -> void:
 		ports.ui.set_theory_mobs(not ports.ui.theory_mobs())
-		ports.ui.tell("Mobs where they belong: %s." % ("on" if ports.ui.theory_mobs() else "off"))
 		ports.ui.remember_settings(),
 		func() -> bool: return ports.ui.theory_mobs(), 100).when(offline_only, "Available in offline mode only.")
 	entries.add_check(&"developer.doors_block", gameplay, "Offline doors stop steps", func() -> void:

@@ -101,11 +101,9 @@ func choose_profile_at_start(arguments: PackedStringArray) -> void:
 				apply_profile(found)
 				return
 			ports.ui.tell("No profile called %s: choose one." % wanted)
-			ports.ui.console.write_notice(ports.ui.notice(), "#c4a000")
 	if ports.session.race_table().sides.is_empty() or ports.session.race_table().races.is_empty():
 		var why: String = ports.session.race_table().error if not ports.session.race_table().error.is_empty() else "the race table lists no races"
 		ports.ui.tell("No profile: %s." % why)
-		ports.ui.console.write_notice(ports.ui.notice(), "#c4a000")
 		return
 	loader_view_mode = ports.start.start_view_mode()
 	ports.start.set_start_view_mode(&"")
@@ -320,7 +318,6 @@ func apply_profile(chosen: Dictionary) -> void:
 	ports.ui.viewport().get_window().title = "%s · %s" % [str(ProjectSettings.get_setting("application/config/name", "MUME")), ProfileStore.label_of(ports.session.profile())]
 	main_menu.keys_for_profile()
 	check_observed()
-	ports.ui.tell("Playing as %s." % ProfileStore.label_of(ports.session.profile()))
 
 func on_profile_edited(saved: Dictionary) -> void:
 	if saved.get("slug", "") != ports.session.profile().get("slug", ""):

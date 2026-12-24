@@ -667,6 +667,10 @@ func control_checks(registry: MenuRegistry) -> void:
 	app.commands.prompt.cancel()
 	app.commands.run_typed("#createticket the door is missing")
 	check("\n".join(app.console.lines_of("log")).contains("#createticket: "), "the answer to #createticket is in the Log")
+	app.contexts.ui.tell("Could not save overlay.")
+	check("\n".join(app.console.lines_of("log")).contains("Could not save overlay."), "a told failure is in the Log")
+	check(hud.notice().shown_text() == "Could not save overlay." and hud.notice().is_visible_in_tree(),
+		"and on the line above the bars, with no game connected: '%s'" % hud.notice().shown_text())
 	texts_name_entries_that_exist(registry, "res://src")
 	var page_entry: MenuRegistry.Entry = registry.find(&"help.map_requests")
 	check(page_entry != null and page_entry.path == SettingsWindow.PATH + "/" + SettingsWindow.DATA and page_entry.label == MapRequestsPage.MENU_WORDS,

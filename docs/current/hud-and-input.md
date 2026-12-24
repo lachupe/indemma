@@ -361,7 +361,9 @@ the character leaves. `SendCap` holds the one cap on what actions, timers and sc
 **Output zones** (`OutputZones`): `#show ZONE [TEXT]` shows TEXT (in an action with none, the matched line) in `log`
 (the Log, a line of the client's own), `comms`, `combat`, `group`, `info` (the console's sorted tabs; their strip is
 hidden, the full reader shows them), `notice` (beside the player frame, `HighlightNotice`), `banner` (over the fight
-band, `GroupCalls.show_banner()`), `status` (the menu bar's status line, `StatusNotice`). `bubble` (over the speaker)
+band, `GroupCalls.show_banner()`), `status` (the client's status words, `StatusNotice`:
+failures, results, data collection and position, never a confirmation of a view or mode; they go to the Log, a repeat of the
+last ones left out, and show for `ActionNotice.STATUS_SECONDS` in the `ActionNotice` line in the text colour, also with no game connected). `bubble` (over the speaker)
 has no place yet. A zone only shows.
 
 `CommandRunner.add(name, about, handler, group, label)` is the one registry of the game's built-ins; help pages
@@ -657,6 +659,9 @@ shows its main action and two alternatives as three cells under the minimap whil
 actions is ticked (off as shipped, `quick_strip` false): its one face. A right click on a cell, the fight line's Flee
 and Rescue or the order row's Assist arms an action not possible yet; a second one on the cell takes it back. A
 blocked press is said by `ActionNotice` above the action block.
+That line, just above the bottom bars, also shows the client's status words (`ui.tell()`, `#show status`) for
+`ActionNotice.STATUS_SECONDS` in the plain text colour, with or without a game connected; a block's reason shows only in
+play.
 
 ## Lower right: effects, modes and figures
 

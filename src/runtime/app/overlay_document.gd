@@ -80,7 +80,6 @@ func save_overlay_beside(path: String) -> void:
 	disk_changed = {"time": stamp.get("time", 0), "size": stamp.get("size", 0), "md5": FileAccess.get_md5(path)}
 	ports.ui.tell("The overlay file changed on disk since the game read it, so it was not written over. %s The editor's File section offers Reload from disk and Keep mine." % (
 		("The game's version is in " + beside + ".") if wrote else "The game's version could not be written beside it either."))
-	ports.ui.console.write_notice(ports.ui.notice(), "#c4a000")
 	push_warning(ports.ui.notice())
 	editor.refresh()
 
@@ -134,7 +133,6 @@ func watch_overlay(delta: float) -> void:
 		return
 	disk_changed = {"time": now["time"], "size": now["size"], "md5": md5}
 	ports.ui.tell("The overlay file changed on disk, and there are unsaved changes here: the editor's File section offers Reload from disk and Keep mine.")
-	ports.ui.console.write_notice(ports.ui.notice(), "#c4a000")
 	editor.refresh()
 
 func take_overlay_from_disk() -> bool:
@@ -142,7 +140,6 @@ func take_overlay_from_disk() -> bool:
 	editor.forget()
 	note_overlay_on_disk()
 	ports.ui.tell("The changes here were dropped; the map shows the file on disk after the next bake.")
-	ports.ui.console.write_notice(ports.ui.notice())
 	return true
 
 func reload_overlay_from_disk() -> void:
@@ -155,7 +152,6 @@ func keep_unsaved_overlay() -> void:
 	_overlay_on_disk = stamp
 	disk_changed = {}
 	ports.ui.tell("Kept the changes here; the next save writes over the overlay file on disk.")
-	ports.ui.console.write_notice(ports.ui.notice())
 	editor.refresh()
 
 func keep_room_props() -> void:

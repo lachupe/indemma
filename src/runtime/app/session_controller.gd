@@ -1146,7 +1146,6 @@ func return_to_game() -> void:
 	show_body()
 	if from_void and not ports.session.last_position().is_empty() and ports.map.catalogue() != null and not ports.map.loading():
 		apply_remote_position()
-	if not from_void: ports.ui.tell("In the game.")
 	ports.ui.update_room_details()
 
 func show_body() -> void:
@@ -1247,11 +1246,8 @@ func apply_remote_position() -> bool:
 	if navigator.confirm_room(id):
 		if how == MapMatch.GUESS:
 			ports.ui.tell("Position guessed: %d rooms fit; the likeliest is shown." % TypedRead.int_of(placed, "count"))
-		elif how == MapMatch.TRACKED:
-			if was != how:
-				ports.ui.tell("Position tracked by MMapper (no room id).")
-		else:
-			ports.ui.tell("Live position from MMapper.")
+		elif was != how:
+			ports.ui.tell("Position tracked by MMapper (no room id)." if how == MapMatch.TRACKED else "Live position from MMapper.")
 	if stood and how == MapMatch.CONFIRMED:
 		discovery.note_visit(id, id)
 	return true

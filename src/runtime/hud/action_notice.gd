@@ -29,6 +29,7 @@ extends Label
 # (ActionModel.tick(), a few times a second): a bash that ran out, a refusal grown old.
 
 const SHOW_SECONDS: float = 2.5
+const STATUS_SECONDS: float = 5.0
 const FADE_SECONDS: float = 0.5
 const REPORTED_SECONDS: float = 1.2
 const REPORTED_TEXT: String = "reported"
@@ -48,6 +49,7 @@ var gate: SessionGate
 ## Seconds from anywhere; a test sets it.
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var until: float = -INF
+var unconnected: bool = false
 var _ticked: float = -INF
 
 func _init() -> void:
@@ -74,9 +76,9 @@ func now() -> float:
 func on_noticed(_action: StringName, answer: Dictionary) -> void:
 	say(str(answer.get("line", "")))
 
-## Shows `words` for `seconds`, in place of whatever the line said. `color` is what they are drawn in: the
-## warning's for a block's reason (the default), the plain text's for a toggle's confirmed state (ModeLetters).
-func say(words: String, seconds: float = SHOW_SECONDS, color: Color = HudStyle.ink(null, &"warning")) -> void:
+func say(words: String, seconds: float = SHOW_SECONDS, color: Color = HudStyle.ink(null, &"warning"), status: bool = false) -> void:
+	unconnected = status
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if status else Control.MOUSE_FILTER_STOP
 	text = words
 	add_theme_color_override("font_color", color)
 	until = now() + seconds if not words.is_empty() else -INF
@@ -95,7 +97,7 @@ func _gui_input(event: InputEvent) -> void:
 
 ## Reports the block the line shows (the last one the model noticed); true when there was one.
 func report() -> bool:
-	if model == null or shown_text().is_empty() or text == REPORTED_TEXT or model.report_last().is_empty():
+	if model == null or unconnected or shown_text().is_empty() or text == REPORTED_TEXT or model.report_last().is_empty():
 		return false
 	say(REPORTED_TEXT, REPORTED_SECONDS)
 	return true
@@ -103,7 +105,7 @@ func report() -> bool:
 func refresh() -> void:
 	var left: float = until - now()
 	var playing: bool = gate == null or gate.playing()
-	visible = left > 0.0 and playing
+	visible = left > 0.0 and (unconnected or playing)
 	if not visible:
 		return
 	modulate.a = clampf(left / FADE_SECONDS, 0.0, 1.0)
