@@ -107,6 +107,51 @@ static func derived(source: Mesh, make: Callable) -> Mesh:
 	KitLoad.note_stand_ins(KitLoad.paths_of(source))
 	return made
 
+static func named_as(source: Mesh, made: ArrayMesh) -> ArrayMesh:
+	made.resource_name = source.resource_name
+	for key: StringName in source.get_meta_list():
+		if not GpuReadback.own_meta(key) and key != FarLevels.MADE:
+			made.set_meta(key, source.get_meta(key))
+	return made
+
+static func mirrored(source: Mesh) -> Mesh:
+	var made := ArrayMesh.new()
+	for surface: int in range(source.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(source, surface)
+		if arrays.is_empty():
+			continue
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i: int in range(vertices.size()):
+			vertices[i].x = -vertices[i].x
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array:
+			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			for i: int in range(normals.size()):
+				normals[i].x = -normals[i].x
+			arrays[Mesh.ARRAY_NORMAL] = normals
+		if arrays[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
+			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+			for i: int in range(0, tangents.size(), 4):
+				tangents[i] = -tangents[i]
+				tangents[i + 3] = -tangents[i + 3]
+			arrays[Mesh.ARRAY_TANGENT] = tangents
+		var index: PackedInt32Array
+		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array and not (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			index = arrays[Mesh.ARRAY_INDEX]
+		else:
+			index = PackedInt32Array()
+			index.resize(vertices.size())
+			for i: int in range(vertices.size()):
+				index[i] = i
+		for i: int in range(0, index.size() - 2, 3):
+			var keep: int = index[i + 1]
+			index[i + 1] = index[i + 2]
+			index[i + 2] = keep
+		arrays[Mesh.ARRAY_INDEX] = index
+		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
+	return named_as(source, made)
+
 const LOCAL_RENEWAL: StringName = &"local_mesh_renewal"
 
 static func under(node: Node, include_local: bool = true) -> PackedStringArray:
