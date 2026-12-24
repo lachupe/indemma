@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+stage: "in-progress"
+branch: "fix/873-1225"
+worktree: "mume3d-refix-d"
+assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "fix/873-1225", "started": "2026-12-24T23:16:12Z"}
 ---
 
 # FIX.873 — Cover kinds of amount many or littered thin far through PiecePlacer.thinning(), as props do (Fable's ruling on FIX.754)
