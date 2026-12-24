@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Scope and evidence, 2026-12-24
+
+From FEAT.757: figures keep to the playable area, but an outdoor room without a record in data/world/play_zones.json uses a 4.0 circle round the stand point and strips to the exits, not the drawn ground. Of 18,539 such land rooms on the ground grid, 461 have ground more than 1.5 off the room's floor inside the circle (the game's own limit), 1,082 more than 1.0. There somebody can still stand off a ramp or ledge. Wanted: a measured zone for those rooms. Needs one bake step reusing bake/play_zones.py and one bake. Not decided: the user was asked on 2026-12-24 whether to wait until he has fought with the battle lines (recommended); build nothing before his word. Evidence: storage/topics/crowd-review-1224/feat-757.md part F, review-757.md finding 1.
