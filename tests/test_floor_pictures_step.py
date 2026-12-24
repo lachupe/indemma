@@ -149,9 +149,8 @@ class Drawing(Step):
 
     def test_a_missing_renderer_fails_with_a_clear_sentence(self):
         self.put({"1": road()})
-        with mock.patch.object(renderer.C, "CDLL", side_effect=OSError("no")):
-            with self.assertRaisesRegex(renderer.NoSoftwareRenderer, "Mesa's software renderer"):
-                self.run_step()
+        with mock.patch.object(renderer.C, "CDLL", side_effect=OSError("no")), self.assertRaisesRegex(renderer.NoSoftwareRenderer, "Mesa's software renderer"):
+            self.run_step()
 
 
 HELDS = [road(), road((2576.0, 912.0)), road((2560.0, 912.0), (0.0, 3.6, 0.0, 3.6)), road((2560.0, 928.0), (0.0, 3.6, 0.0, 3.6))]

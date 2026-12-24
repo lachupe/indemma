@@ -22,14 +22,16 @@ import io
 import json
 import os
 import sys
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
-from bake.shared import noise as lattice  # noqa: E402
 import fbm_tile  # noqa: E402
+
+from bake.shared import noise as lattice  # noqa: E402
 
 LOOK_RANGE = 2.0
 ALBEDO = "assets/floors/floor_albedo_height.webp"
@@ -876,10 +878,7 @@ def rock(sp, x, y, pixel):
     bevel = smoothstep(0.03, 0.14, edge)
     broad = rock_term(sp, x, y, "broad", 0.45, (4.1, 9.3))[0] if not sp.wrapped else 0.5
     strata_x, strata_y = x * 1.3 + wx * 0.5, y * 2.4 + wy * 0.5
-    if sp.wrapped:
-        strata = rock_term_xy(sp, x, y, 1.3, 2.4, (3.7 + wx * 0.5, 11.2 + wy * 0.5))
-    else:
-        strata = fbm_tile.fbm_at(strata_x + 3.7, strata_y + 11.2, fbm_tile.SECOND)[0]
+    strata = rock_term_xy(sp, x, y, 1.3, 2.4, (3.7 + wx * 0.5, 11.2 + wy * 0.5)) if sp.wrapped else fbm_tile.fbm_at(strata_x + 3.7, strata_y + 11.2, fbm_tile.SECOND)[0]
     medium = rock_term(sp, x, y, "medium", 3.6, (11.7, 2.9))
     fine = rock_term(sp, x, y, "fine", 10.5, (1.3, 6.4))
     micro = medium[0] * 0.65 + fine[0] * 0.35
@@ -1022,11 +1021,8 @@ def folded(entry):
             g = g * stain_population(n)
         for n in p["colour_stains"]:
             c = c * stain_population(n)
-        if any(n in PER_CHANNEL for n in p["ground_stains"]):
-            ground = [round(float(p["ground"] * v), 4) for v in g]
-        else:
-            ground = round(float(p["ground"] * g.mean()), 4)
-        out[key] = {"ground": ground, "colour": [round(float(a * v), 5) for a, v in zip(p["colour"], c)]}
+        ground = [round(float(p["ground"] * v), 4) for v in g] if any(n in PER_CHANNEL for n in p["ground_stains"]) else round(float(p["ground"] * g.mean()), 4)
+        out[key] = {"ground": ground, "colour": [round(float(a * v), 5) for a, v in zip(p["colour"], c, strict=False)]}
     return out
 
 
@@ -1039,8 +1035,8 @@ def lines(albedo=None, normals=None):
             for key in ("base", "tint"):
                 part = rows[name][key]
                 grounds = part["ground"] if isinstance(part["ground"], list) else [part["ground"]] * 3
-                part["ground"] = [round(float(g * s), 4) for g, s in zip(grounds, scale)]
-                part["colour"] = [round(float(c * s), 5) for c, s in zip(part["colour"], scale)]
+                part["ground"] = [round(float(g * s), 4) for g, s in zip(grounds, scale, strict=False)]
+                part["colour"] = [round(float(c * s), 5) for c, s in zip(part["colour"], scale, strict=False)]
     return rows
 
 
@@ -1336,7 +1332,7 @@ def pack(layers, texels):
     sheets[1][..., 3] = 255
     for index, layer in enumerate(layers):
         r, c = divmod(index, COLUMNS)
-        for sheet, part in zip(sheets, layer):
+        for sheet, part in zip(sheets, layer, strict=False):
             sheet[r * texels:(r + 1) * texels, c * texels:(c + 1) * texels] = part
     return sheets
 
@@ -1464,7 +1460,7 @@ def main() -> int:
     for rel, data in files.items():
         path = os.path.join(ROOT, rel)
         if args.check:
-            same = os.path.exists(path) and (open(path, "rb").read() == data if not rel.endswith(".webp") else
+            same = os.path.exists(path) and (Path(path).read_bytes() == data if not rel.endswith(".webp") else
                                               np.array_equal(np.asarray(committed(rel)), {ALBEDO: albedo, NORMALS: normals, STAIN: stain}[rel]))
             if not same:
                 stale.append(rel)

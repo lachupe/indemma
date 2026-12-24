@@ -41,7 +41,7 @@ def unpack_row(layout, row):
 
 def pack_file(rows, pictures, layout=None):
     layout = layout or kinds.layout()
-    ordered = sorted(zip(rows, pictures), key=lambda pair: pair[0][0])
+    ordered = sorted(zip(rows, pictures, strict=False), key=lambda pair: pair[0][0])
     table_end = layout["header_size"] + len(ordered) * layout["row_size"]
     table, blobs, length = [], [], 0
     for (digest, width, height, flags, mips, slots), blob in ordered:

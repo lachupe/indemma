@@ -43,8 +43,8 @@ class Renderer:
         os.environ["GALLIUM_DRIVER"] = "llvmpipe"
         try:
             self.epoxy = C.CDLL("libepoxy.so.0")
-        except OSError:
-            raise failure("libepoxy is missing")
+        except OSError as error:
+            raise failure("libepoxy is missing") from error
         for entry in CALLS.split():
             name, result, args = entry.split(":")
             setattr(self, name, self.function("gl" + name, result, args))
@@ -59,8 +59,8 @@ class Renderer:
             context = self.function("eglCreateContext", "P", "PPPP")(handle, None, None, C.addressof(attributes))
             if not context or not self.function("eglMakeCurrent", "I", "PPPP")(handle, None, None, context):
                 raise failure("EGL could not make a context")
-        except AttributeError:
-            raise failure("EGL is missing")
+        except AttributeError as error:
+            raise failure("EGL is missing") from error
         self.renderer = self.GetString(GL_RENDERER).decode()
         self.version = self.GetString(GL_RELEASE).decode()
         if "llvmpipe" not in self.renderer.lower():

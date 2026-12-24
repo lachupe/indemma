@@ -37,7 +37,7 @@ def ground_kinds(p):
 
 
 def road_styles(p):
-    used = {int(x) for x, w in zip(p.get("road_styles", []), p.get("road_widths", [])) if w > 0}
+    used = {int(x) for x, w in zip(p.get("road_styles", []), p.get("road_widths", []), strict=False) if w > 0}
     return used | {int(x) for x in p.get("road_partner_styles", []) if x >= 0}
 
 

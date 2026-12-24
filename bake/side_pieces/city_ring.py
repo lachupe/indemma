@@ -55,7 +55,7 @@ from bake.coarse_plan import plan_world as pw
 from bake.edges import doorway_openings
 from bake.inputs import side_words, town_hedge
 from bake.inputs.curtain_spec import WALL_KITS
-from bake.inputs.town_ring import CITY, COURSE, LOW_WALL, NO_EXIT, PALISADE, RUINED, STONE, WATERFRONT, WAY_KINDS, Outside, outlined, text_of, why_none
+from bake.inputs.town_ring import COURSE, LOW_WALL, NO_EXIT, PALISADE, RUINED, STONE, WATERFRONT, WAY_KINDS, Outside, outlined, text_of, why_none
 from bake.room_rules import wall_kits
 from bake.room_rules.side_records.city_way import fenced_inside
 from bake.shared import meet

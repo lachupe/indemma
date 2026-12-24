@@ -10,8 +10,10 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from tools import door_fit  # noqa: E402
-from tools import doorway_openings  # noqa: E402
+from tools import (
+    door_fit,  # noqa: E402
+    doorway_openings,  # noqa: E402
+)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -259,6 +261,7 @@ class NoLeafInNothing(unittest.TestCase):
 
     def test_a_doors_way_is_never_the_interfaces(self):
         from unittest import mock
+
         from bake.side_pieces import side_city
         edges = [{"key": "1:east|2:west", "exit_a": True, "door": {"leaf": "thicket"}}, {"key": "3:east|4:west", "exit_a": True}]
         with mock.patch.object(side_city, "near_keys", return_value={"1:east|2:west", "3:east|4:west"}), \
@@ -325,6 +328,7 @@ class Cut(unittest.TestCase):
 
     def test_set_walls_writes_the_cut_once_and_the_leaf_fits_it(self):
         import copy
+
         from bake.ways import way_records
         doc = {"sides": {"rows": {self.ROW["key"]: copy.deepcopy(self.ROW)}}}
         cut = {"width": 4.0, "height": 4.15, "shape": "open", "depth": 0.6}
@@ -358,6 +362,7 @@ class Ratchet(unittest.TestCase):
 class Opening(unittest.TestCase):
     def made(self, x, y, role=0x80 | 1, edge=0):
         import numpy as np
+
         from bake.side_pieces import side_pieces_file
         rec = np.zeros(1, side_pieces_file.RECORD)
         rec["x"], rec["y"], rec["role"], rec["edge"] = int(x / 64.0 * 65535), int(y / 64.0 * 65535), role, edge
@@ -381,6 +386,7 @@ class Opening(unittest.TestCase):
 
     def laid(self, leaf, scale=1.0, h=0.08):
         import numpy as np
+
         from bake.side_pieces import side_pieces as sp
         g = sp.Geo("18548:south|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}, 0.0, 16.0, True)
         rec = {"entrance": {"at": [8.0 + sp.PLAN_SHIFT, sp.PLAN_SHIFT], "width": 2.6, "type": "door", "state": "closed"}}
@@ -594,6 +600,7 @@ class RingGateLeaf(unittest.TestCase):
 
     def test_the_ring_cuts_the_form_of_the_leaf_model_it_hangs(self):
         from types import SimpleNamespace
+
         from bake.edges import doorway_openings
         from bake.side_pieces import city_ring
         for name, measured in doorway_openings.leaves().items():
@@ -634,12 +641,14 @@ class LeafOutline(unittest.TestCase):
 
     def test_a_flat_top_with_one_uneven_row_is_square(self):
         import numpy as np
+
         from tools import doorway_openings
         tris = np.concatenate([self.board(0.0, 2.6, 0.0, 4.8), self.board(0.0, 0.7, 4.8, 4.9)])
         self.assertEqual(doorway_openings.leaf_outline(tris)["shape"], "square")
 
     def test_a_closing_crown_is_arched(self):
         import numpy as np
+
         from tools import doorway_openings
         body = [self.board(0.0, 2.0, 0.0, 3.0)]
         crown = [self.board(0.095 * (i + 1), 2.0 - 0.095 * (i + 1), 3.0 + 0.1 * i, 3.1 + 0.1 * i) for i in range(10)]

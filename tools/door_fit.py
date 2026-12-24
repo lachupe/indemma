@@ -48,7 +48,7 @@ def drawn(row):
     model = seat.get("model") if kind == "kit" else None
     own = str((leaf.get("hung") or {}).get("path", ""))
     if own.startswith("res://assets/") and own.endswith(".glb"):
-        name, pair = own[len("res://assets/"):-len(".glb")], len((leaf["hung"].get("leaves") or [])) == 2
+        name, pair = own[len("res://assets/"):-len(".glb")], len(leaf["hung"].get("leaves") or []) == 2
     elif model and model.get("file"):
         name = str(model["file"]).replace("res://assets/", "")
         name = name[:-4] if name.endswith(".glb") else name
@@ -231,6 +231,7 @@ def leaf_offsets(rows, edges, limit=OFFSET_LIMIT):
 
 def crossed(rows, ways, head, rec):
     import numpy as np
+
     from bake.side_pieces import side_pieces_file
     at = side_pieces_file.placed(head, rec)
     keys = head["edges"]
