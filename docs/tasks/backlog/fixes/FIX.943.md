@@ -11,12 +11,13 @@ verification: {"measurement": "FLOW pairs of a channel that rise downstream, bef
 topic_plan: "self"
 fast_check: "test_water_rules"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "handed-over"
 branch: "fix/943-flow-channel-only-1224@16f4a5bfeae9c5b4c2fabcf33a4b43235491097d"
 worktree: "mume3d-bf-943"
 stage_note: "Review LAND; on top of fix/bugfixing-bake-b-1224; its gate shows only that branch's two known reds. Needs a bake."
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-943", "branch": "fix/943-flow-channel-only-1224@16f4a5bfeae9c5b4c2fabcf33a4b43235491097d", "started": "2026-12-24T19:11:40Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
+review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "16f4a5bfeae9", "verdict": "land", "check": ["test_floor_guarantees.py"], "remaining": "after the bake: no channel pair rises; look at 116451|11873 and 11862|11877", "source": "storage/topics/bugfixing-1223/review-943.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.943 — Nine river FLOW pairs rise downstream in the solve's final heights: the knowledge layer's area solves and the canyons' sink and clamps undo the channel cut
@@ -143,3 +144,14 @@ Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: f0273c15b
 ## Note 2026-12-24
 
 The user's rule of 17 December is on main (670ce80bb9): none of the ticket's nine pairs rises, 7431 over 7457 is a dry bank. Two pairs were left, Glanduin Delta into Marsh (11861 to 11862 by 0.625, 11856 to 116451 by 0.375), because a room named marsh was no channel; the branch takes it in. After the next bake: recount from the floors, look at 116451 to 11873 (walked step 0.34 becomes about 0.71) and 11862 beside 11877.
+
+## Independent review 2026-12-24 · 16f4a5bfeae9 · fresh Opus reviewer, 24 Dec
+
+- reviewer: fresh Opus reviewer, 24 Dec
+- day: 2026-12-24
+- sha: 16f4a5bfeae9
+- verdict: land
+- check: test_floor_guarantees.py
+- remaining: after the bake: no channel pair rises; look at 116451|11873 and 11862|11877
+- source: storage/topics/bugfixing-1223/review-943.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
