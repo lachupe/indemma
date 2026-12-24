@@ -548,7 +548,7 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 	if not (layout.has_elevation() or layout.has_land()) or (miniature and not open):
 		return [result, []]
 	var own: float = layout.ground.open_lift(id) if open else layout.ground.raise_of(id)
-	if ElevationRead.on_grid(layout, id) and not open:
+	if (ElevationRead.on_grid(layout, id) or layout.ground.on_slope(id)) and not open:
 		return [result, []]
 	for side: int in range(4):
 		var step: Dictionary = catalogue.layout.ground.across(id, side).duplicate()

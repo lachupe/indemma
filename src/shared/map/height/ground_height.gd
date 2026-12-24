@@ -833,6 +833,10 @@ func edge(id: String) -> PackedFloat32Array:
 		return PackedFloat32Array()
 	return _floats(id, "ed")
 
+func on_slope(id: String) -> bool:
+	var map: MapLayout = layout()
+	return map != null and map.frame_of(id) != MapLayout.WORLD and edge(id).size() == ReliefMaths.GRID_SIZE
+
 func plain_relief(id: String) -> PackedFloat32Array:
 	if building_sockets.has(id):
 		return PackedFloat32Array()

@@ -1,0 +1,133 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const SpaceFixture = preload("res://tests/space_fixture.gd")
+const PER: int = 8
+const RISE: float = 2.2
+const FLOOR: float = 5.0
+const HIGH: String = "t-high"
+const LOW: String = "t-low"
+
+class HillRoom extends Node3D:
+	var id: String = HIGH
+	var ground_facts := RoomGroundFacts.new()
+	var _catalogue: MapCatalogue = null
+
+var failed: bool = false
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	check_statement()
+	check_land_beside_the_lane()
+	var map := made_up_map()
+	check_shown_storey(map)
+	check_walked_floor(map)
+	print("town hillside smoke %s" % ("FAILED" if failed else "OK"))
+	end_test(1 if failed else 0)
+
+func statement(more: Dictionary = {}) -> Dictionary:
+	return {"storey": 0, "area": [0.0, 0.0, 2.0, 4.0], "lines": [{"x": 0.0, "points": [[0.0, 0.0], [4.0, 9.2]]}], "rooms": ["mume:1"],
+		"ramps": {"mume:2": [[0.0, 4.6], [1.0, 9.2]]}, "over": ["mume:3"], "evidence": "made up"}.merged(more, true)
+
+func check_statement() -> void:
+	check(OverlaySchema.valid_hillside(statement()), "a whole statement is read")
+	var wrong: Array[Dictionary] = [{"storey": 0.5}, {"evidence": " "}, {"area": [0.0, 0.0, 0.0, 1.0]}, {"lines": []}, {"rooms": []}, {"over": ["mume:1"]},
+		{"slope": 1.0}, {"lines": [{"x": 0.0, "points": [[1.0, 0.0], [0.0, 1.0]]}]}, {"ramps": {"mume:2": [[0.0, 1.0]]}},
+		{"lines": [{"x": 1.0, "points": [[0.0, 0.0], [1.0, 1.0]]}, {"x": 0.0, "points": [[0.0, 0.0], [1.0, 1.0]]}]}]
+	for more: Dictionary in wrong:
+		check(not OverlaySchema.valid_hillside(statement(more)), "refused: %s" % [more])
+
+func slope_edge(rise: float) -> PackedFloat32Array:
+	var edge := PackedFloat32Array([0.0, 0.0, FLOOR])
+	for row: int in range(ReliefMaths.GRID_COUNT):
+		for _column: int in range(ReliefMaths.GRID_COUNT):
+			edge.append(-float(row - ReliefMaths.GRID_REACH) / 8.0 * rise)
+	return edge
+
+func flat_relief() -> PackedFloat32Array:
+	var relief := PackedFloat32Array()
+	relief.resize(12)
+	return relief
+
+func check_land_beside_the_lane() -> void:
+	var frame := {"wide": 3, "deep": 3, "west": -1, "north": 1}
+	var side: int = 3 * PER
+	var rect := Rect2(-4.0, -8.0, 8.0, 16.0)
+	var spacing: float = Grid.SIZE / PER
+	var heights := PackedFloat32Array()
+	var kinds := PackedByteArray()
+	for row: int in range(side):
+		for column: int in range(side):
+			var at := Vector2(column + 0.5, row + 0.5) * spacing - Vector2.ONE * 24.0
+			heights.append(FLOOR - at.y / 8.0 * RISE)
+			kinds.append(FrameLand.ROOM if rect.has_point(at) else FrameLand.OPEN)
+	var waters := PackedByteArray()
+	waters.resize(side * side)
+	var corners := PackedFloat32Array()
+	corners.resize((side + 1) * (side + 1))
+	corners.fill(NAN)
+	var plot := {"rect": rect, "floor": FLOOR, "drawn_relief": [flat_relief(), slope_edge(RISE)]}
+	FrameLand.under_floors(heights, frame, PER, Vector3i.ZERO, [plot], kinds)
+	FrameLand.join_slope(corners, heights, kinds, waters, plot, frame, PER, Vector3i.ZERO)
+	var offset: float = SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	for row: int in range(PER, 2 * PER):
+		var far: float = row * spacing + spacing - 24.0
+		check(heights[row * side + side / 2] <= FLOOR - far / 8.0 * RISE + offset + 0.001, "the land under the lane is under its floor in row %d" % row)
+		check(heights[row * side + side / 2] >= FLOOR - far / 8.0 * RISE - 1.0, "and rises with it")
+	for row: int in range(PER, 2 * PER + 1):
+		for column: int in [side / 2 - 2, side / 2 + 2]:
+			var expected: float = FLOOR - (row * spacing - 24.0) / 8.0 * RISE + offset
+			check(is_equal_approx(corners[row * (side + 1) + column], expected), "the bank meets the lane's floor in row %d" % row)
+	check(is_nan(corners[(side / 2) * (side + 1) + side / 2]), "the ground in the middle of the lane is left under it")
+	heights[PER * side + side / 2 - 3] += 9.0
+	corners.fill(NAN)
+	FrameLand.join_slope(corners, heights, kinds, waters, plot, frame, PER, Vector3i.ZERO)
+	check(is_nan(corners[PER * (side + 1) + side / 2 - 2]), "a cliff beside the lane stays a cliff")
+	check(not FrameLand.slopes({"rect": rect, "floor": FLOOR}), "a level floor is no slope")
+
+func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary) -> void:
+	var built: Dictionary = {}
+	for direction: String in exits:
+		built[direction] = {"flags": ["EXIT"], "outgoing": [str(exits[direction])], "door_name": "", "door_flags": [], "fields": {}}
+	map.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [cell.x, cell.y, cell.z],
+		"fields": {"terrain": ["ROAD"], "description": [""]}, "exits": built})
+
+func made_up_map() -> MapCatalogue:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i.ZERO, {"east": LOW})
+	add_room(map, LOW, Vector3i(10, 0, 0), {"west": "1", "north": HIGH})
+	add_room(map, HIGH, Vector3i(10, 1, 0), {"south": LOW, "up": "t-loft"})
+	add_room(map, "t-loft", Vector3i(10, 1, 1), {"down": HIGH, "up": "t-top"})
+	add_room(map, "t-top", Vector3i(10, 1, 2), {"down": "t-loft"})
+	var positions: Dictionary = {}
+	for row: Array in [[LOW, [0, 0, 0]], [HIGH, [0, 1, 0]], ["t-loft", [0, 1, 1]], ["t-top", [0, 1, 2]]]:
+		positions[row[0]] = {"local": {"space": "town", "at": row[1], "origin": "hand"}}
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"town": {"rooms": [LOW, HIGH, "t-loft", "t-top"], "front": "1 east", "origin": "hand",
+		"display": "instance", "name": "town"}}), null, positions)
+	return map
+
+func check_shown_storey(map: MapCatalogue) -> void:
+	var window := MapWindow.new()
+	window.catalogue = map
+	map.layout.grounds[LOW] = {"f": FLOOR}
+	check_eq(window.shown_storey(LOW), 0, "a level room draws its own storey, whatever its height")
+	for row: Array in [[0.4, 0], [FLOOR, 1], [9.3, 2], [40.0, 2]]:
+		map.layout.grounds[HIGH] = {"f": row[0], "ed": slope_edge(RISE)}
+		check_eq(window.shown_storey(HIGH), row[1], "%.1f up the slope the storeys under it are drawn" % row[0])
+	window.free()
+
+func check_walked_floor(map: MapCatalogue) -> void:
+	map.layout.grounds[HIGH] = {"f": FLOOR, "ed": slope_edge(6.0)}
+	var room := HillRoom.new()
+	room._catalogue = map
+	room.ground_facts.relief = flat_relief()
+	room.ground_facts.land_edge = slope_edge(6.0)
+	for z: float in [-7.0, 0.0, 7.0]:
+		var drawn: float = -z / 8.0 * 6.0
+		check(ShapedRooms.beside_floor(room, Vector3(0.0, drawn, z)) < 0.05, "a walker on the slope is on its floor at %.0f" % z)
+	check(ShapedRooms.beside_floor(room, Vector3(0.0, 12.0, 0.0)) > Grid.LEVEL_HEIGHT, "one a storey over it is not")
+	room.id = LOW
+	check(ShapedRooms.beside_floor(room, Vector3(0.0, 5.25, -7.0)) > Grid.LEVEL_HEIGHT, "a room of no slope is measured from its own level")
+	room.free()
