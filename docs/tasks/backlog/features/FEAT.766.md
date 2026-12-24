@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"measurement": "Frame time of town, valley and yard on the branch against main in one job", "visual": "Roofs, gables and walls of the rooms in Capture rooms read as the user's pictures"}
 topic_plan: "self"
 fast_check: "tests.test_elven_dress tests.test_house_drawers_ratchet"
 deep_check: "rented tests and shots of the branch"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/rivendell-palette-1224"
+worktree: "mume3d-house-tickets"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-house-tickets", "branch": "feat/rivendell-palette-1224", "started": "2026-12-24T23:34:13Z"}
 ---
 
 # FEAT.766 — Rivendell: the elven look of the user's pictures on every house (shingles, patina, open gables, leaf columns)
