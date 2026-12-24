@@ -71,21 +71,25 @@ vec2 hs_pom(vec2 uv, vec2 dir, float depth, float slice_index) {
 }
 
 #ifdef HOUSE_WALL
+float hs_joint(vec2 p) {
+	return fract(43.7 * fract(dot(p, vec2(0.7548777, 0.5698403))));
+}
+
 vec4 hs_block(vec2 at) {
 	float row = floor(at.y / blocks.y);
-	float start = 0.5 * mod(row, 2.0) + 0.16 * hs_hash(vec2(row, 3.0));
+	float start = 0.5 * mod(row, 2.0) + 0.16 * hs_joint(vec2(row, 3.0));
 	float wide = at.x / blocks.x + start;
 	float column = floor(wide);
-	float left = column + 0.24 * (hs_hash(vec2(column, row)) - 0.5);
-	float right = column + 1.0 + 0.24 * (hs_hash(vec2(column + 1.0, row)) - 0.5);
+	float left = column + 0.24 * (hs_joint(vec2(column, row)) - 0.5);
+	float right = column + 1.0 + 0.24 * (hs_joint(vec2(column + 1.0, row)) - 0.5);
 	if (wide < left) {
 		right = left;
 		column -= 1.0;
-		left = column + 0.24 * (hs_hash(vec2(column, row)) - 0.5);
+		left = column + 0.24 * (hs_joint(vec2(column, row)) - 0.5);
 	} else if (wide > right) {
 		left = right;
 		column += 1.0;
-		right = column + 1.0 + 0.24 * (hs_hash(vec2(column + 1.0, row)) - 0.5);
+		right = column + 1.0 + 0.24 * (hs_joint(vec2(column + 1.0, row)) - 0.5);
 	}
 	vec2 before = vec2((wide - left) * blocks.x, at.y - row * blocks.y);
 	vec2 behind = vec2((right - wide) * blocks.x, (row + 1.0) * blocks.y - at.y);
@@ -133,7 +137,7 @@ void fragment() {
 	}
 	bool coursed = piece && blocks.x > 0.0 && UV2.x > 0.2 && UV2.x < 0.4;
 	vec4 block = coursed ? hs_block(UV) : vec4(0.0);
-	at_grain += vec3(1.7, 2.9, 2.3) * floor(hs_hash(block.zw + 5.0) * 8.0);
+	at_grain += vec3(1.7, 2.9, 2.3) * floor(hs_joint(block.zw + 5.0) * 8.0);
 #endif
 	vec3 w = hs_weights(n);
 	float slice_index = layer;
@@ -252,7 +256,7 @@ void fragment() {
 		vec2 groove = (1.0 - smoothstep(vec2(0.007), vec2(0.007) + max(spread, vec2(0.006)), reach)) * min(vec2(1.0), 0.014 / spread);
 		vec2 worn = (1.0 - smoothstep(vec2(0.012), vec2(0.045), reach)) * min(vec2(1.0), 0.03 / spread);
 		bent = normalize(bent + (along_u * sign(block.x) * worn.x + along_v * sign(block.y) * worn.y) * 0.55);
-		colour *= (0.89 + 0.2 * hs_hash(block.zw)) * (1.0 - 0.62 * max(groove.x, groove.y));
+		colour *= (0.89 + 0.2 * hs_joint(block.zw)) * (1.0 - 0.62 * max(groove.x, groove.y));
 	}
 	if (piece) {
 		bent = own * bent;
