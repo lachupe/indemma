@@ -160,7 +160,7 @@ class Step(World):
         far = kinds.group(self.catalogue.field(edge["b"], "terrain", "")) if edge["b"] else ""
         edge["class_pair"] = "%s>%s/none" % (kinds.group(self.catalogue.field(edge["a"], "terrain", "")), far)
         hand = "none" if boundary.hand_none(self, edge["a"], side, self.layout.beside(edge["a"], side)) else ""
-        pierced = bool(edge["b"]) and edge["closure_a"]["opening"] and edge["closure_b"]["opening"] and boundary.flight_beside(self, edge["a"], [edge["b"]])
+        pierced = bool(edge["b"]) and edge["closure_a"]["opening"] and boundary.flight_beside(self, edge["a"], [edge["b"]])
         edge["kind"], edge["kind_by"] = kinds.kind_from(hand=hand, flight=pierced)
         edge["doorway_prop"] = doors.doorway_prop(edge)
 

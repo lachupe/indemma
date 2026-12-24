@@ -171,10 +171,12 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String, overl
 			gather(catalogue, other, opposite, candidates)
 	var door: bool = "DOOR" in flags
 	var result: Dictionary = {"door": door}
-	var only_asides: bool = candidates.all(func(candidate: Dictionary) -> bool: return bool(candidate["aside"]))
-	if not candidates.is_empty() and not (only_asides and (door or "CLIMB" in flags or not deck.is_empty())):
-		var best: Dictionary = candidates[0]
-		for candidate: Dictionary in candidates:
+	var spoken: Array[Dictionary] = candidates.filter(func(candidate: Dictionary) -> bool: return not bool(candidate["aside"]))
+	if spoken.is_empty() and not (door or "CLIMB" in flags or not deck.is_empty()):
+		spoken = candidates
+	if not spoken.is_empty():
+		var best: Dictionary = spoken[0]
+		for candidate: Dictionary in spoken:
 			if better(candidate, best):
 				best = candidate
 		var sentence: String = str(best["sentence"])
