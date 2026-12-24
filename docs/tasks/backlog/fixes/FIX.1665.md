@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"test": "play_updates_smoke passes"}
 topic_plan: "self"
 fast_check: "play_updates_smoke"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/1665-play-updates-orc-1224"
+worktree: "mume3d-bf-1665"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1665", "branch": "fix/1665-play-updates-orc-1224", "started": "2026-12-24T17:52:07Z"}
 ---
 
 # FIX.1665 — play_updates_smoke is red on main: its made-up orc has a made-for body since the new creature bodies
