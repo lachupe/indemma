@@ -156,7 +156,7 @@ def flows_let_down(specs, flows):
 
 def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, sea=None, held=None, offsets=None, reach_levels=None):
     """The floors of the rooms of water the surface plates (not realised on storey 0 but on their ground, no deathtrap, no marsh by its name): each no higher than its
-    reach's level as the water stage finds it (water_levels(); a fall's top is raised there, never here, its foot let down its drop). `sea` (FIX.271):
+    reach's level as the water stage finds it (water_levels(); a fall's top is raised there, its floor with it here (HAND_RISE at the most), its foot let down its drop). `sea` (FIX.271):
     {rooms (the hand's rooms of the sea), level, held (rooms never moved), water, raised}: the reaches of the sea stand at its level
     (sea_rules.sea_reaches()), their rooms go into `water`, and the land beside them is raised over the sea (sea_shore_floors(),
     {room: the floor it had} into `raised`). `held`: the rooms the hand's floors hold (no reach takes them down, room_reaches()).
@@ -200,8 +200,9 @@ def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, 
                                      (sea["rooms"], sea["level"]) if sea else None, sea_water, drops, held)
     if reach_levels is not None:
         reach_levels.update(levels)
+    tops = {top for top, _ in pairs}
     for i, level in levels.items():
-        if level < by_id[i]["f"]:
+        if level < by_id[i]["f"] or (i in tops and level > by_id[i]["f"]):
             by_id[i]["f"] = level
             moved += 1
     if sea is not None:

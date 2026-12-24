@@ -108,6 +108,22 @@ def story_step(room_a, room_b):
     return max(steps) if steps else STORY_STEP_DEFAULT
 
 
+def story_updown_need(upper, lower):
+    """(need, words) of the way up or down between two rooms: the step their words give (story_step()), and STORY_UPDOWN_LEAST where the two
+    stand outdoors side by side and say less (`words` the step they said, else None)."""
+    need = story_step(upper, lower)
+    if upper.get("terrain") not in STORY_INDOOR and lower.get("terrain") not in STORY_INDOOR and rects_touch(rect_of(upper), rect_of(lower)) and need < STORY_UPDOWN_LEAST:
+        return STORY_UPDOWN_LEAST, need
+    return need, None
+
+
+def story_updown_held(upper, lower):
+    """The rise heights.json `unmet` asks of the way between two rooms: story_updown_need()'s, less STORY_UPDOWN_GIVE where it is the least
+    and never under the words' own step (as story_finish() reads it, before a hand's elevation words raise it)."""
+    need, words = story_updown_need(upper, lower)
+    return need if words is None else max(words, need - STORY_UPDOWN_GIVE)
+
+
 def story_links(rooms, world, way_in=None):
     """The ways up and down between rooms of the world frame, one for each (upper, lower) pair: [{"upper", "lower", "exit"
     (the first exit that says it), "from", "to"}], sorted by the ids. A one-way exit counts as the pair as much as a pair of exits.
@@ -587,12 +603,10 @@ def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_k
     for link in enforced:
         key = (link["upper"], link["lower"])
         if key not in cycle:
-            needs[key] = {"need": story_step(rooms[key[0]], rooms[key[1]]), "origin": ["exit"], "link": link}
-            upper, lower = rooms[key[0]], rooms[key[1]]
-            if (upper.get("terrain") not in STORY_INDOOR and lower.get("terrain") not in STORY_INDOOR
-                    and rects_touch(rect_of(upper), rect_of(lower)) and needs[key]["need"] < STORY_UPDOWN_LEAST):
-                needs[key]["words"] = needs[key]["need"]
-                needs[key]["need"] = STORY_UPDOWN_LEAST
+            need, words = story_updown_need(rooms[key[0]], rooms[key[1]])
+            needs[key] = {"need": need, "origin": ["exit"], "link": link}
+            if words is not None:
+                needs[key]["words"] = words
                 needs[key]["origin"].append("updown_least")
     link_of = {(l["upper"], l["lower"]): l for l in links}
     for clue in clue_rows:
