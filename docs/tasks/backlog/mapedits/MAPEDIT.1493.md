@@ -18,6 +18,7 @@ stage: "in-progress"
 branch: "mapedit/refix-b-1224"
 worktree: "mume3d-refix-b"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "mapedit/refix-b-1224", "started": "2026-12-24T16:08:33Z"}
+track: "House kit track"
 ---
 
 # MAPEDIT.1493 — Where is the dike, though?
