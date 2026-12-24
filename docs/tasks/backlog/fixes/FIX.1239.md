@@ -84,3 +84,7 @@ the request's words, room and day are this ticket's own; the intake held it for 
 ## Verification 2026-12-24: failed (the user)
 
 The user, 2026-12-24, on the off-screen picture 116313-side-west.png (main 8cbc59f499, <storage>/verify-queue/plan-1224): "This screen shows 1 failure and one possible failure: The rock is kinda small for a door, does not cover most of the opening. May be the opening is too big". The square shape of the opening is the separate ticket on natural cave openings.
+
+## Note 2026-12-24
+
+2026-12-24 (116313 west): branch fix/1239-refix-1224 @ 981153f783, pushed, not landed. Cause: the cave shell carves and sizes an arch for a rock door (2.8 wide x 4.99 tall at 116313 west), but the runtime asked for it only on leaf kind plug; the way row says boulder, so a 2.7x3.4 rounded boulder hung in it. Change: plug, boulder and heap leaves fill the shell's arch with its rubble fall (way_looks.gd); where the shell measured no hollow, the row's opening stands; rule added to tests/door_leaf_fit_smoke.gd. Reaches every boulder/heap side inside a cave shell (about 260). Unrun: Godot, tests, gate, picture. Not covered: kit and slab leaves in shell arches; boulder sides outside a shell (8567, 117114); the 6921 face of this door keeps its framed 2.7x3.4 boulder; 'no wall around the door' (MAPEDIT.1361) and MAPEDIT.1382; the square outline is FEAT.754. Picture must show at 116313 west: the rock fall covers the arch side to side and floor to top, no daylight past it, then open and the gap clear; also 116313 south and 100838 north.
