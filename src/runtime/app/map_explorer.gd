@@ -185,15 +185,11 @@ func prioritize_play(budget: FrameBudget) -> void:
 	budget.pacing.update(Time.get_ticks_usec(), link.is_open(), facts.enemy_here == ActionFacts.YES, fight, known, budget.delays)
 	FrameBudget.end(&"session.present")
 
-const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
-
 func render_snapshot() -> Dictionary:
 	var context: Dictionary = startup.memory_now()
-	if world_terrain != null and world_terrain.land_bake != null:
-		var land := world_terrain.land_bake as LandBakeScript
-		if land != null:
-			context["terrain"] = {"idle": land.idle(), "tiles": land.stats["chunks"], "passes": land.stats["passes"],
-				"texels": land.texels, "detail": world_terrain.land_detail}
+	if world_terrain != null and world_terrain.place != null:
+		var land := world_terrain.place as LandPlace
+		context["terrain"] = {"idle": land.settled(), "layers": land.tiles.pushed_total, "detail": GraphicsSettings.live_land_detail()}
 	context.merge(RenderSnapshot.preferences(get_window()))
 	context.merge(RenderSnapshot.scene_settings(lighting.environment, lighting.sun))
 	context.merge({"room": window.current, "settled": startup.is_settled(),

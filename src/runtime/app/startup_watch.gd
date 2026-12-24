@@ -4,7 +4,6 @@ extends RefCounted
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
-const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 
 var ports: Contexts
 var map_match: MapMatch
@@ -416,14 +415,15 @@ func watch_startup() -> void:
 		if _load_held:
 			_load_held = false
 			Watchdog.done(&"load")
-		warmup.start_settled(ports.map.terrain == null or ports.map.terrain.land_bake == null or (ports.map.terrain.land_bake as LandBakeScript).idle())
+		warmup.start_settled(land_compiled())
 	startup.poll()
 
 static func first_view_built(rooms_whole: bool, land_done: bool) -> bool:
 	return rooms_whole and land_done
 
 func land_compiled() -> bool:
-	return LandBakeScript.compiled_for(ports.map.terrain)
+	var terrain: WorldTerrainScript = ports.map.terrain
+	return terrain == null or terrain.place == null or terrain.place.settled()
 
 func mask_skipped() -> String:
 	if ports.map.world_surface() == null or not ports.map.world_surface().loaded or ports.map.catalogue() == null or not MapBake.fits(ports.map.world_surface(), ports.map.catalogue()):

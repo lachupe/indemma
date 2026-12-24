@@ -56,7 +56,7 @@ func write_death(method: String, minimum: bool) -> void:
 	var found: Dictionary = StartLadder.read(record)
 	found["open"] = StartLadder.entry(StartLadder.WORLD_FRAME, StartLadder.BY_GAME, {"adapter": OTHER, "time": "t0"},
 		{"method": method, "minimum": minimum, "warm": StartLadder.WARM_ON,
-		"land": "off" if minimum else "medium"})
+		"land": "off" if minimum else "on"})
 	StartLadder.write(record, found)
 
 
@@ -169,7 +169,7 @@ func check_writes_through_the_owners() -> void:
 	var panel: LauncherGraphics = state(OTHER)
 	panel.choose("renderer", "gl_compatibility")
 	panel.choose("warm_up", "off")
-	panel.choose("land", "low")
+	panel.choose("land", "on")
 	panel.choose("scale", 0.7)
 	panel.choose("fps", 60)
 	panel.choose("vsync", false)
@@ -178,7 +178,7 @@ func check_writes_through_the_owners() -> void:
 	panel.choose("full_textures", true)
 	check(panel.apply().is_empty(), "the panel's rows are written")
 	check(RendererChoice.configured_in(cfg) == "gl_compatibility" and GraphicsSettings.warm_up_in(cfg) == "off"
-		and GraphicsSettings.land_detail_in(cfg) == "low" and is_equal_approx(RendererChoice.scale_in(cfg), 0.7)
+		and GraphicsSettings.land_detail_in(cfg) == "on" and is_equal_approx(RendererChoice.scale_in(cfg), 0.7)
 		and RendererChoice.fps_in(cfg) == 60 and GraphicsSettings.model_textures_in(cfg) == "low"
 		and GraphicsSettings.character_textures_in(cfg) == "high" and GraphicsSettings.full_textures_in(cfg),
 		"read back through the owners the game and its dialog read with")

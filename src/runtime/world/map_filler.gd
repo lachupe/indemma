@@ -169,7 +169,6 @@ func prepare(policy: DiscoveryPolicy) -> void:
 		var made: ForestBand = ForestBand.for_map(catalogue, overlay)
 		if all:
 			made.light_all()
-			ground_of(catalogue, made)
 		_made = made
 	if threaded:
 		_task = Workers.start(work, null, true, "forest band")
@@ -196,13 +195,12 @@ func install(policy: DiscoveryPolicy) -> void:
 		return
 	if band.lit.size() < band.seeds.size():
 		band.light_all()
-		ground_of(_catalogue, band)
 	var all: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in band.cells:
 		all[cell] = true
 	for cell: Vector2i in band.lit:
 		all[cell] = true
-	grown(all, false)
+	grown(all)
 
 func lit(seeds: Array) -> Dictionary[Vector2i, bool]:
 	var touched: Dictionary[Vector2i, bool] = band.light(seeds)
@@ -221,7 +219,7 @@ func entered_seeds(policy: DiscoveryPolicy) -> Array:
 				break
 	return found
 
-func grown(touched: Dictionary[Vector2i, bool], ground: bool = true) -> void:
+func grown(touched: Dictionary[Vector2i, bool]) -> void:
 	if touched.is_empty():
 		return
 	var stale: Dictionary[Vector2i, bool] = {}
@@ -240,15 +238,6 @@ func grown(touched: Dictionary[Vector2i, bool], ground: bool = true) -> void:
 	for chunk: Vector2i in stale:
 		_pieces.erase(chunk)
 		free_chunk(chunk)
-	if ground:
-		ground_of(_catalogue, band)
-
-static func ground_of(catalogue: MapCatalogue, made: ForestBand) -> void:
-	if catalogue == null or made == null or not catalogue.layout.has_land():
-		return
-	var settled := SettledLand.of(catalogue.layout)
-	if settled != null:
-		settled.set_forest(made.cells, made.specs)
 
 static func chunk_of(cell: Vector2i) -> Vector2i:
 	return Vector2i(floori(cell.x / float(CHUNK)), floori(cell.y / float(CHUNK)))
