@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "holes whose opening lies outside their plate, before and after"}
+topic_plan: "self"
+fast_check: "test_way_stretched_rooms"
+deep_check: "landing gate"
 ---
 
 # FIX.1674 — A hole's plate is searched as if every room were one cell: in a 1x2 room the opening lies 3 m outside its plate (3191 Old Forest)
