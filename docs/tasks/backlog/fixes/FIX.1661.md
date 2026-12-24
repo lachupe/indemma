@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Diagnosis 2026-12-24 (from FIX.1497)
+
+reach_preload_smoke, 40 typed steps at 200 ms: in 4 of 10 old walks 3 rooms were not built before the step (steps 31, 33, 34: 17344, 17372, 17351), machine load 26 to 38; in 5 walks at load 13 to 23 none, but leads of 0 and 44 ms at 250 ms a step. Measured: MapWindow's pending held up to 101 rooms on that leg, so build_next_ahead(), which runs only when pending is empty, advanced 0 places. By reading: order_along() sorts by distance to every second room of the line, so the next steps' rooms get no precedence; critical_waiting() does not count rooms in pending. Step 33 is not explained. Contract: world-streaming.md, the first CRITICAL_STEPS = 4 steps whatever the budget; ADR 0532. Proposed, untested: in MapWindow.refresh, after order_along() and beside_first(), put the line's next 4 rooms found in pending to the front, behind the body's room, and count them in critical_waiting(). Cost: a few lookups a step. Proof needs a run with the cure on and off, several walks each, under load. Touches the same order as PERF.206, whose wants_ahead refuses rooms in wanted. Evidence: storage/topics/bugfixing-1223/b6-1497-findings.md; the strict check stands on fix/1497-reach-preload-red-1224 @ f031a292e2.
