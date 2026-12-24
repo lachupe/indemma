@@ -81,3 +81,7 @@ Pictures of main 4dcbcb31f4 looked at 2026-12-24 (storage/rented/results/picture
 ## Note 2026-12-24
 
 Left to close: one independent review of what landed (rooms.py walking_path(), way_leg(); check tests/test_cave_shell.py), to go with the review of tonight's landed tickets after the bake.
+
+## Sweep 2026-12-24
+
+Fixed on main: the pictures of 2026-12-24 passed, and an independent reading of walking_path() and way_leg() in bake/cave_shell/rooms.py found no defect (tests.test_cave_shell, 80 tests OK). <storage>/topics/bugfixing-1223/sweep-oldest-50.md
