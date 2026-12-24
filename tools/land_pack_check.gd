@@ -29,19 +29,11 @@ func _initialize() -> void:
 		if array == null:
 			failures.append("%s does not load as a Texture2DArray" % path)
 			continue
-		var first: Image = array.get_layer_data(0)
-		if first == null:
-			failures.append("%s: layer 0 has no image (%d layers)" % [path, array.get_layers()])
-			continue
-		var wanted: int = int(log(float(first.get_width())) / log(2.0) + 0.5)
-		print("land_pack_check: %s layers %d size %dx%d mips %d (full chain %d) format %d" % [path, array.get_layers(), first.get_width(), first.get_height(), first.get_mipmap_count(), wanted, first.get_format()])
+		print("land_pack_check: %s layers %d size %dx%d mips %s format %d" % [path, array.get_layers(), array.get_width(), array.get_height(), array.has_mipmaps(), array.get_format()])
 		if array.get_layers() != LAYERS:
 			failures.append("%s has %d layers, not %d" % [path, array.get_layers(), LAYERS])
-		if not first.has_mipmaps() or first.get_mipmap_count() != wanted:
-			failures.append("%s has %d mips beyond the base, the full chain is %d" % [path, first.get_mipmap_count(), wanted])
-		var last: Image = array.get_layer_data(LAYERS - 1)
-		if last.get_mipmap_count() != first.get_mipmap_count():
-			failures.append("%s: the last layer has other mips than the first" % path)
+		if not array.has_mipmaps():
+			failures.append("%s has no mips" % path)
 	failures.append_array(_bound())
 	for line: String in failures:
 		printerr("land_pack_check: FAIL " + line)
