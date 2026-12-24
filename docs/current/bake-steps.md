@@ -616,7 +616,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **8u** (`bake/floor_pictures/produce.py`): reads only the store kind `room_tiles.floor_numbers`, its own GLSL (`land.*`, `water.*`), the
   material table `data/render/floor_tiles.json` (`kinds`, `road_styles`, `beds`, `worn`, `mean`) and `data/floor_pictures_layout.json`. One row per digest of
   the numbers in the store kind `floor_picture` (a picture or "needs none"; a sea bottom, terrain 7, has no row). A row's stamp holds the
-  GLSL, the drawing code (with `produce.py`, which decides what needs a picture, and the layout file), the Python and numpy versions, the table rows its grounds and road styles use and the Mesa version; a digest whose stamp is the kept one is not
+  GLSL, the layout file, the code of the step with everything it imports and the Python and numpy versions (`manifest.code_key()`), the table rows its grounds and road styles use and the Mesa version; a digest whose stamp is the kept one is not
   drawn, a row no room uses any more goes. The drawing is Mesa's software renderer through EGL (no graphics chip, no Godot); a missing
   renderer, a ground kind or a road style the table lacks stops the step with a sentence. The pieces go to workers forked by
   `bake/shared/piece_runner.py` (`as_done`; rule 3.5): the parent never holds a GL context (the Mesa version is learnt in a worker) and each

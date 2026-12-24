@@ -14,9 +14,8 @@ LAYOUT = os.path.join("data", "floor_pictures_layout.json")
 MATERIALS = os.path.join("data", "render", "floor_tiles.json")
 FOLDER = os.path.join("bake", "floor_pictures")
 SHADERS = tuple(os.path.join(FOLDER, name) for name in ("land.vert", "land.frag", "water.vert", "water.frag"))
-DRAWING = tuple(os.path.join(FOLDER, name) for name in ("room.py", "materials.py", "picture.py", "renderer.py", "floor_numbers.py", "noise_picture.py",
-                                                         "produce.py", "kinds.py"))
-WRITING = tuple(os.path.join(FOLDER, name) for name in ("export.py", "file.py", "picture.py", "kinds.py"))
+DRAWN_BY = "bake.floor_pictures.produce"
+WRITTEN_BY = "bake.floor_pictures.export"
 
 
 def layout():
@@ -28,19 +27,15 @@ def forced():
     return common.env("MUME_BAKE_CALL_CACHE") == "off"
 
 
-def stamp_of(files, root):
-    out = {rel: manifest.code_sha(os.path.join(root, rel)) for rel in (*files, LAYOUT)}
-    out["versions"] = manifest.versions()
-    return out
+def key_of(entry, files, root):
+    parts = [manifest.code_key(entry, root=root, stop=manifest.NO_BYTES)]
+    parts += ["%s=%s" % (rel, manifest.code_sha(os.path.join(root, rel))) for rel in files]
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()
 
 
-def code_stamp(root=common.PROJECT):
-    return stamp_of((*SHADERS, *DRAWING), root)
+def drawing_key(root=common.PROJECT):
+    return key_of(DRAWN_BY, (*SHADERS, LAYOUT), root)
 
 
-def export_stamp(root=common.PROJECT):
-    return stamp_of(WRITING, root)
-
-
-def code_key(stamp):
-    return hashlib.sha256("".join("%s=%s\n" % item for item in sorted(stamp.items())).encode()).hexdigest()
+def writing_key(root=common.PROJECT):
+    return key_of(WRITTEN_BY, (LAYOUT,), root)

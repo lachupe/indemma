@@ -35,7 +35,7 @@ def run(store, world, say=print):
     out = os.path.join(world, kinds.OUT)
     with store.tx() as tx:
         held = tx.get(kinds.EXPORT, kinds.OUT)
-        code = kinds.code_key(kinds.export_stamp())
+        code = kinds.writing_key()
         if not kinds.forced() and held and held.get("code") == code and "seen" in held and not tx.changed(INPUTS, held["seen"]) and os.path.isfile(out) and file_sha(out) == held["file"]:
             say("floor pictures: %s is the rows' file already" % out)
             return False

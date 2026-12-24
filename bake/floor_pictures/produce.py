@@ -112,7 +112,7 @@ def workers_default():
 def run(store, workers=1, say=print, limit=None):
     began = time.time()
     mesa = mesa_version()
-    code = kinds.code_key(kinds.code_stamp())
+    code = kinds.drawing_key()
     table = materials.table()
     tx = store.reader()
     entries = wanted(tx)

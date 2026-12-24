@@ -3,9 +3,11 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.floor_pictures import kinds, produce  # noqa: E402
+from bake.shared import manifest  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIDES = [1.0, 0.0, 0.0, 0.0]
@@ -28,13 +30,14 @@ class Stamps(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.root, True)
-        for rel in (*kinds.SHADERS, *kinds.DRAWING, *kinds.WRITING, kinds.LAYOUT):
+        code = {os.path.relpath(path, ROOT) for entry in (kinds.DRAWN_BY, kinds.WRITTEN_BY) for path in manifest.code_files(entry, stop=manifest.NO_BYTES)}
+        for rel in (*sorted(code), *kinds.SHADERS, kinds.LAYOUT):
             target = os.path.join(self.root, rel)
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copy(os.path.join(ROOT, rel), target)
 
     def key(self):
-        return kinds.code_key(kinds.code_stamp(self.root)), kinds.code_key(kinds.export_stamp(self.root))
+        return kinds.drawing_key(self.root), kinds.writing_key(self.root)
 
     def append(self, rel, text):
         with open(os.path.join(self.root, rel), "a", encoding="utf-8") as handle:
@@ -54,9 +57,17 @@ class Stamps(unittest.TestCase):
         self.append(os.path.join(kinds.FOLDER, "file.py"), "\nEXTRA = 1\n")
         self.assertNotEqual(self.key()[1], before[1])
 
+    def test_the_picture_stamp_follows_the_reader_of_the_numbers(self):
+        before = self.key()
+        self.append(os.path.join("bake", "shared", "game_file.py"), "\nEXTRA = 1\n")
+        self.assertNotEqual(self.key()[0], before[0])
+
     def test_both_stamps_hold_the_versions(self):
-        self.assertIn("versions", kinds.code_stamp(self.root))
-        self.assertIn("versions", kinds.export_stamp(self.root))
+        before = self.key()
+        with mock.patch.object(manifest, "versions", return_value="another numpy"), mock.patch.object(manifest, "_KEYS", {}):
+            after = self.key()
+        self.assertNotEqual(after[0], before[0])
+        self.assertNotEqual(after[1], before[1])
 
 
 if __name__ == "__main__":
