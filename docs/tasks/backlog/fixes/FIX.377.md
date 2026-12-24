@@ -70,3 +70,7 @@ Look from the south at the ledge up the goat trail.
 MAPEDIT.348, 110245 east, is this ticket's room; nothing was changed by hand. The user, 2026-11-07: "there is like zig, but zag goes exactly same way back up".
 
 Capture lines: `m348:110245:side:east`
+
+## Sweep 2026-12-24
+
+The fault is gone in today's data: data/world/ledges.json (bake 2026-12-24 00:30) has 110245 to 110346 as one lane rising 6.321 to 9.883, and none of the 121 courses falls on its way up (rule test 34a0e8dd9e; the cause went with FIX.1305). Left: a look at 110245 east. <storage>/topics/bugfixing-1223/sweep-oldest-50.md
