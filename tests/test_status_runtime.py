@@ -40,6 +40,19 @@ class Runtime(unittest.TestCase):
         self.assertEqual(observed["status"], "working")
         self.assertEqual(observed["observed_jobs"], ["gate"])
 
+    def test_what_a_session_said_it_does_fades_after_some_hours_and_a_new_saying_replaces_it_whole(self):
+        events = [self.event(state="working", doing="bake", next="land")]
+        one = status_runtime.sessions(events, "test", [], NOW)[0]
+        self.assertEqual((one["doing"], one["next"]), ("bake", "land"))
+        events.append(dict(self.event(doing="review"), at="2026-12-15T11:59:30Z"))
+        one = status_runtime.sessions(events, "test", [], NOW)[0]
+        self.assertEqual((one["doing"], one.get("next")), ("review", None))
+        later = NOW + datetime.timedelta(hours=status_runtime.SAID_HOURS + 1)
+        one = status_runtime.sessions(events, "test", [], later, [{"session": "s", "name": "gate"}])[0]
+        self.assertEqual(one["status"], "working")
+        self.assertNotIn("doing", one)
+        self.assertNotIn("doing", status_runtime.sessions([], "test", [{"id": "s", "status": "busy", "doing": "old"}], NOW)[0])
+
     def test_recent_metadata_cannot_renew_expired_work(self):
         now = NOW + datetime.timedelta(hours=1)
         native = [{"id": "s", "updated": now.timestamp(), "status": "unknown"}]

@@ -23,9 +23,9 @@ class PreviewBake(unittest.TestCase):
         self.map = self.use("<map/>\n")
         self.slots = self.tmp / "slots"
         self.slots.mkdir()
-        clean = {k: v for k, v in os.environ.items() if not k.startswith(("GODOT_SLOT", "BAKE_LOCK", "LANDING_QUEUE"))}
+        clean = {k: v for k, v in os.environ.items() if not k.startswith(("GODOT_SLOT", "BAKE_LOCK", "LANDING_QUEUE", "MUME_RUN_RECORDS"))}
         self.env = dict(clean, SCRATCH=str(self.tmp / "scratch"), GODOT_SLOT_DIR=str(self.slots), JOBS_DIR=str(self.tmp / "jobs"),
-                        BAKE_LOCK=str(self.tmp / "bake.lock"), PREVIEW_PACKAGE_WAIT="0")
+                        BAKE_LOCK=str(self.tmp / "bake.lock"), PREVIEW_PACKAGE_WAIT="0", MUME_RUN_RECORDS_DIR=str(self.tmp / "run-records"))
         self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
 
     def use(self, xml):
