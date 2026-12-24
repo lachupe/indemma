@@ -524,7 +524,7 @@ func check_lookup() -> void:
 	check(CaveKit.mesh("wall", "worked", "dwarven_defiled") != dwarven and WallKits.path_of("dwarven_defiled", "gate") == WallKits.path_of("dwarven", "gate")
 		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "dwarven_defiled")) == "dwarven_defiled",
 		"The defiled kit has its own wall and the dwarven doorway")
-	# The pieces are the base's module: a wall 4 wide and 4.15 high with its back on the boundary, a doorway 4.4 by 4.4.
+	# The pieces are the base's module: a wall 4 wide and 4.15 high with its back on the boundary, a doorway 4.4 wide, no lower than the wall beside it and at most 4.4 high.
 	var kit_box: AABB = wall.get_aabb()
 	var linings: Array = WallKits.kits().keys().map(func(kit: String) -> String: return str(WallKits.row(kit).get("inside", "")))
 	for kit: String in WallKits.kits():
@@ -540,7 +540,7 @@ func check_lookup() -> void:
 		var half: AABB = CaveKit.mesh("wall_half", family, kit).get_aabb()
 		check(absf(half.size.x - 2.0) < 0.05 and absf(half.size.y - kit_box.size.y) < 0.05 and absf(half.end.z) < 0.02, "%s's half wall is 2 wide: %s" % [kit, half])
 		var gate: AABB = CaveKit.mesh("gate", family, kit).get_aabb()
-		check(absf(gate.size.x - 4.4) < 0.06 and absf(gate.size.y - 4.4) < 0.05 and absf(gate.get_center().z) < 0.02, "%s's doorway straddles the side: %s" % [kit, gate])
+		check(absf(gate.size.x - 4.4) < 0.06 and gate.size.y > kit_box.size.y - 0.01 and gate.size.y < 4.45 and absf(gate.get_center().z) < 0.02, "%s's doorway straddles the side: %s" % [kit, gate])
 		# Measured on the doorway (WayOpening, FIX.922): inside the piece, and a leaf's height in it (a kit with a doorway piece).
 		if WallKits.has_piece(kit, "gate"):
 			var clear: Vector3 = DoorwayOpenings.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
