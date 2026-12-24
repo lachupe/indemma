@@ -9,8 +9,6 @@ const ASKED: StringName = &"wall_surface"
 const PACKED: Dictionary[String, String] = {"scan_albedo_height": "albedo", "scan_normal_rough": "normals"}
 const MAP: String = "surface_map"
 
-static var _mapped: Array[ShaderMaterial] = []
-
 static func table() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.fixed(TABLE))
 
@@ -33,14 +31,13 @@ static func dressed(material: ShaderMaterial) -> ShaderMaterial:
 	if name.is_empty():
 		return material
 	material.set_meta(ASKED, name)
-	_mapped.append(material)
 	if GraphicsSettings.live_ground_fine():
 		_ask(material)
 	return material
 
 static func follow_ground_fine() -> void:
 	var on: bool = GraphicsSettings.live_ground_fine()
-	for material: ShaderMaterial in _mapped:
+	for material: ShaderMaterial in Palette.marked(ASKED):
 		if on and material.shader == Palette.SHADER:
 			_ask(material)
 		elif not on and material.shader == Palette.SCAN_SHADER:

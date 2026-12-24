@@ -187,6 +187,13 @@ static func with_relief(material: ShaderMaterial) -> ShaderMaterial:
 	material.set_shader_parameter("relief", WALL_RELIEF)
 	return material
 
+static func marked(name: StringName) -> Array[ShaderMaterial]:
+	var found: Array[ShaderMaterial] = []
+	for key: Variant in _materials:
+		if _materials[key].has_meta(name):
+			found.append(_materials[key])
+	return found
+
 static func lay_scan(material: ShaderMaterial, values: Dictionary[String, Variant]) -> void:
 	_scan(material, SCAN_SHADER, values)
 	for twin_cut: ShaderMaterial in _cuts_of(material):
