@@ -344,8 +344,8 @@ static func patch_mesh() -> ArrayMesh:
 	for k: int in range(RIM):
 		var a: int = 1 + k
 		var b: int = 1 + (k + 1) % RIM
-		indices.append_array([0, b, a])
-		indices.append_array([a, b, a + RIM, b, b + RIM, a + RIM])
+		indices.append_array([0, a, b])
+		indices.append_array([a, a + RIM, b, b, a + RIM, b + RIM])
 	var normals := PackedVector3Array()
 	normals.resize(points.size())
 	normals.fill(Vector3.UP)
