@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.937"
 kind: "mapedit"
-status: "blocked"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -105,3 +105,7 @@ One part belongs to FIX.1193; see its note of 2026-12-21.
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.1193 (an exit opens its side). space:hidden-valley-2 mouth Rock_Entrance_Free_Dark; side 8301:north held "knob", 0 pieces
+
+## Outcome 2026-12-24: met
+
+Entrance piece and door data are on main (mapedit_20261221_moria_pass). Needs a picture: 8301 north.
