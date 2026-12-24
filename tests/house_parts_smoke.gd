@@ -175,10 +175,10 @@ func gable_light() -> void:
 		for level: float in keys:
 			sizes.append((own[level] as PackedInt32Array).size())
 		if pour.kinds[key][0] == "glass":
-			check(sizes.is_empty() or sizes.back() == (pour.parts[key][0] as HouseKitParts.Laid).index.size(), "The pane of a gable light is whole at the far level: %s" % [sizes])
+			check(sizes.size() == 1 and sizes[0] > 3 and sizes[0] < (pour.parts[key][0] as HouseKitParts.Laid).index.size(), "The pane of a gable light shows only its outward faces at the far level: %s" % [sizes])
 			drawn += 1
 		else:
-			check(sizes.size() == 2 and sizes.back() == 3, "The frame of a gable light leaves the far level to its pane: %s" % [sizes])
+			check(sizes.size() == 2 and sizes[1] > 3 and sizes[1] < sizes[0], "The frame of a gable light keeps its outward faces at the far level: %s" % [sizes])
 	check_eq(drawn, 1, "The gable light's pane is drawn")
 
 

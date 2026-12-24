@@ -295,6 +295,23 @@ static func in_sight(shape: Dictionary, field: String, back: bool, ends: bool) -
 	return kept
 
 
+static func facing_out(shape: Dictionary) -> PackedInt32Array:
+	if not shape.has("outward"):
+		var vertices: PackedVector3Array = shape["vertices"]
+		var normals: PackedVector3Array = shape["normals"]
+		var index: PackedInt32Array = shape["bold"]
+		var kept := PackedInt32Array()
+		for i: int in range(0, index.size(), 3):
+			var from := vertices[index[i]]
+			var way := (vertices[index[i + 1]] - from).cross(vertices[index[i + 2]] - from).normalized()
+			if way.dot(normals[index[i]]) < 0.0:
+				way = -way
+			if way.z > FLUSH:
+				kept.append_array(index.slice(i, i + 3))
+		shape["outward"] = kept
+	return shape["outward"]
+
+
 static func within(size: Vector3, limits: Array) -> bool:
 	if limits.size() != 2:
 		return false
@@ -462,7 +479,7 @@ static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary, st
 		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
 		laid.alone = TypedRead.text(row, "shape") == "anchor"
 		if far_surfaces.has(shape["surface"]):
-			laid.far = laid.index
+			laid.far = facing_out(shape)
 		out.keep(laid, given)
 
 
