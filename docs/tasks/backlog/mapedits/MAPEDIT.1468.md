@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1468"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,8 +15,8 @@ deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
 landed: "4d0c9836cb13 2026-12-20"
 visual_proof: {"landed": "4d0c9836cb13 2026-12-20", "scope": "089f6cf3945adb5a66e4151f5889a03e5cd6012491582faf7f3a52d4930263f5", "cameras": ["37201|1625.25:193.48:2763.25:2.4:54.1"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1468/12058842e72b6ca666c6096c89a1a223eaa50c3ffac8aafa7b65f751483f9918-2026-12-24-37201-player.png", "<keep>/finds/after-pictures/MAPEDIT.1468/6dd8d48e97de938b8de44cf004705014af8332634a95794f7f1fbe9a5de03ff1-2026-12-24-37201-overview.png"], "condition": "Reported room is normal size", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: room 37201 is now normal size: 37201-player and 37201-overview show the lit room the player stands in as one square cell with its walls all round (top right of each picture), about the width of the stub room south of the long hall, where the request picture had the player in a long hall many cells long (D to A). The walls and floor of the lit room read clearly in both pictures although the cave around is dark."}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1468 — this room MUST be of normal size, at least not much
@@ -141,3 +141,9 @@ Outcome / batch / undo / visual acceptance: pending.
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1468/12058842e72b6ca666c6096c89a1a223eaa50c3ffac8aafa7b65f751483f9918-2026-12-24-37201-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1468/6dd8d48e97de938b8de44cf004705014af8332634a95794f7f1fbe9a5de03ff1-2026-12-24-37201-overview.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

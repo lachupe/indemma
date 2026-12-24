@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1351"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,8 +13,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "c3fd92fc1460f6be206038239013e744cb7355f1a064e2e39527de04d740587a", "cameras": ["112685|1084.67:65.69:353.27:1.7:51.3"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-player.png", "<keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-play-west.png", "<keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-side-west.png", "<keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the road two cells west of room 112685 now runs straight north-south as a broad cobbled road instead of the diagonal twisting track of the request picture (112685-player, left of centre; 112685-play-west; 112685-overview)."}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1351 — Fix the road 2w, it twists unexpectedly
@@ -140,3 +140,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-side-west.png
 - <keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.1351/2026-12-24-112685-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

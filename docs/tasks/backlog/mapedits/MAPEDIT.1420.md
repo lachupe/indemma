@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1420"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "ce3cac435d9fa2ac0cccbc363ee87319e9fce57d9e870390a3057aa8bd0cdc89", "cameras": ["985|733.06:17.57:562.06:297.4:23.2"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1420/2026-12-24-985-player.png", "<keep>/finds/after-pictures/MAPEDIT.1420/2026-12-24-985-play-west.png", "<keep>/finds/after-pictures/MAPEDIT.1420/2026-12-24-985-side-west.png", "<keep>/finds/after-pictures/MAPEDIT.1420/2026-12-24-985-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1420/2026-12-24-985-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the way west from Plains 985 into Old Ruins 1020 is open: the ruin's east wall facing 985 is broken into two parts with a wide gap between them, and the ground beyond shows through it (985-close, 985-side-west, 985-play-west); the request picture's doorway frame filled with stone is gone"}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1420 — also no exit west
@@ -145,3 +145,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1420/2026-12-24-985-side-west.png
 - <keep>/finds/after-pictures/MAPEDIT.1420/2026-12-24-985-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.1420/2026-12-24-985-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.350"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,8 @@ request_id: "4dd33713a553ccec1493289eb0dcbe85"
 requested_at: "2026-11-07T00:28:24Z"
 landed: "369596246582 2026-12-21"
 visual_proof: {"landed": "369596246582 2026-12-21", "scope": "00fe00d6d8258be0e5f62ef1fbe9f6e911958686604738e629afdc2492cf34ea", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-play-east.png", "<keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-side-east.png", "<keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-overview.png", "<keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the east exit's stone portal is set against a rocky hill and a green hill rises behind it to the east (120256-play-east, 120256-side-east)"}
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.350 — room east is named in the hill, but there is no hill to the east somehow
@@ -108,3 +108,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-side-east.png
 - <keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.350/2026-12-24-120256-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

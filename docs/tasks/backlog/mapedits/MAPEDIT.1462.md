@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1462"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,8 @@ deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
 landed: "5f8d848e743f 2026-12-20"
 visual_proof: {"landed": "5f8d848e743f 2026-12-20", "scope": "9b1be64eab71fd3466fc3fe432999e6a96b11b3c1227d80192b9fe4abf75525c", "cameras": ["5704|4913.15:57.02:613.61:324.8:33.5"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1462/f60630cc0e0e772b565bc3ca7bfc9c1d8a9c594a7627182799f82ddc22f8ec4b-2026-12-24-5704-player.png", "<keep>/finds/after-pictures/MAPEDIT.1462/13e1865e86a50b0f5670b42cf85ca5c2f3ecc3417d57cf0e52d6ff742e30a573-2026-12-24-5704-overview.png"], "condition": "Roofs at 5704 match building style instead of generic normal house roofs", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the long plain brown pitched house roofs of the request are gone \u2014 5704-player.png shows the temple under one flat grey cross-shaped roof with two round brown domes, and 5704-overview.png shows the same cross-shaped flat roof with the two domes, matching the domed temple and not normal house roofs."}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1462 — Roofs are still the same as normal houses use
@@ -144,3 +144,9 @@ Outcome / batch / undo / visual acceptance: pending.
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1462/f60630cc0e0e772b565bc3ca7bfc9c1d8a9c594a7627182799f82ddc22f8ec4b-2026-12-24-5704-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1462/13e1865e86a50b0f5670b42cf85ca5c2f3ecc3417d57cf0e52d6ff742e30a573-2026-12-24-5704-overview.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

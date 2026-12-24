@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1419"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "1074882dbd37fb3d0effda90d5ce9367dd01ede6870a1628273a8b96f3b4cc4c", "cameras": ["1021|692.86:27.67:582.73:349.3:42.7"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-player.png", "<keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-side-north.png", "<keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: Old Ruins 1020 north of Plains 1021 now has a tall open doorway in the wall facing 1021, with the ground and sky seen through it, and the ruin is open, not the sealed cottage of the request picture (1021-side-north, 1021-close, 1021-player)"}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1419 — no exit north. its fully sealed. Who intalled who model
@@ -143,3 +143,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-side-north.png
 - <keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

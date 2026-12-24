@@ -1,7 +1,7 @@
 ---
 id: "FIX.953"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "houses/models"
 renamed_from: []
@@ -10,8 +10,8 @@ landed: "a233975447 2026-12-06"
 requests: []
 dropped_requests: ["FIX.922", "FIX.934"]
 visual_proof: {"landed": "a233975447 2026-12-06", "scope": "e9fa48183ea03f5769683f0fc259aed77345c3cf03aed1ffd674341f3eceb2d1", "cameras": [], "pictures": ["<keep>/finds/after-pictures/FIX.953/2026-12-24-105224-play-north.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-105224-side-north.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-105224-overview.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-105224-close.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-110118-play-north.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-110118-side-north.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-110118-overview.png", "<keep>/finds/after-pictures/FIX.953/2026-12-24-110118-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: no bare brown box stands behind 105224's north arch any more, and 110118 is drawn as a building: 105224-play-north (high orbit over the north side) shows plain grass behind the whole north wall with nothing box-like, and 105224-side-north (eye height toward north) shows the elven wall with the closed elven gate and open sky above it; 110118 Chamber of Lightning is drawn with its elven kit walls, plank floor, coffered ceiling, rug, chest and bed (110118-close, 110118-side-north), standing on its own (110118-overview), not as a mass with an olive top."}
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # FIX.953 — Legend home 110118 (Chamber of Lightning) drawn as a bare brown box behind 105224's north arch
@@ -90,3 +90,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.953/2026-12-24-110118-side-north.png
 - <keep>/finds/after-pictures/FIX.953/2026-12-24-110118-overview.png
 - <keep>/finds/after-pictures/FIX.953/2026-12-24-110118-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

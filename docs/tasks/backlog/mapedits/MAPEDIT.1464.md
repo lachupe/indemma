@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1464"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,8 @@ deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
 landed: "19ba8d97231d 2026-12-20"
 visual_proof: {"landed": "19ba8d97231d 2026-12-20", "scope": "ca74bb7baec2fcf9bc7a21b17d2dae271b734cdb5f6a20b647faa54a157646c0", "cameras": ["5625|4828.22:23.77:481.7:65.8:77.3"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1464/0f55259e28e76e876a59e9ef824826e3561f53b6265d4ff32e6d9edfb5f680df-2026-12-24-5625-player.png", "<keep>/finds/after-pictures/MAPEDIT.1464/7a7b897053f029ac9cc8dd693d7acdb52db3fdf98d56c485570910b71fc97a8f-2026-12-24-5625-down.png", "<keep>/finds/after-pictures/MAPEDIT.1464/81d5d7a06613ad72ec1634004005e3b3cb04707da247d1204f5142de3ed2af52-2026-12-24-5625-overview.png"], "condition": "Down exit at 5625 into round stairwell is round", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the exit down at 5625 is now round \u2014 5625-down.png shows the floor opening as a circular stone-rimmed hole leading into the round stairwell with its spiral steps, and 5625-player.png shows the same round opening from the player's view."}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1464 — Can we make this exit down round, if it leads into the round stairwell?
@@ -146,3 +146,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1464/0f55259e28e76e876a59e9ef824826e3561f53b6265d4ff32e6d9edfb5f680df-2026-12-24-5625-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1464/7a7b897053f029ac9cc8dd693d7acdb52db3fdf98d56c485570910b71fc97a8f-2026-12-24-5625-down.png
 - <keep>/finds/after-pictures/MAPEDIT.1464/81d5d7a06613ad72ec1634004005e3b3cb04707da247d1204f5142de3ed2af52-2026-12-24-5625-overview.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

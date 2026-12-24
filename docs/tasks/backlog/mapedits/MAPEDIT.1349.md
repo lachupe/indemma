@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1349"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "434835b80879e11a2364fa658b574e4ba2bc665bf72f07f5caf5a6a7f53fb048", "cameras": ["8437|6974.85:79.16:285.91:2.4:59.2"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-player.png", "<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-play-west.png", "<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-side-north.png", "<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-side-west.png", "<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the cave entrance is now an arched opening in the big grey north cliff wall of room 8437, and the rock pile that stood in the room's middle in the request picture is gone (8437-player, 8437-play-north, 8437-side-north, 8437-close, 8437-overview)."}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1349 — move the entrance into the room to the north. Room to the north must be part of the much bigger clif
@@ -142,3 +142,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-side-west.png
 - <keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.1349/2026-12-24-8437-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

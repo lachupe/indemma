@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1465"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,8 @@ deep_check: "visual capture of room 1647 looking east after bake"
 implementers: ["873b9f1d-310f-45ef-867d-815f00dfdacd", "agy-ca702afd"]
 landed: "29638f99f894 2026-12-20"
 visual_proof: {"landed": "29638f99f894 2026-12-20", "scope": "da6c9f60e65bad6d15a384d56359513cd144a0ccc7a0d53ef30433425773c558", "cameras": ["1647|-188.67:85.67:856.47:91.3:14.3"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1465/f017ac100b3fa7079127fe572abbec88cca7cfc37effe96833fa4bbfba67a73a-2026-12-24-1647-player.png", "<keep>/finds/after-pictures/MAPEDIT.1465/b2fff539c8792cad39de4097476c246b2f3948c537b1fcd0695758c9c86e0daf-2026-12-24-1647-side-east.png", "<keep>/finds/after-pictures/MAPEDIT.1465/4d9be889a8e63aec16f0bf70f2dda921b839451b0ab3c0976e27908e2629f607-2026-12-24-1647-overview.png"], "condition": "Looking east from room 1647 in the Grey Havens shows land rather than sea", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: looking east from room 1647 the sea is replaced by land \u2014 1647-side-east shows the paved town quay and buildings east of the room, and 1647-player/1647-overview show continuous beige land east of the harbour where the request picture had open sea with the city writings over it"}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1465 — Why the hell east is a sea? There is land! see the writings - thats cities!
@@ -148,3 +148,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1465/f017ac100b3fa7079127fe572abbec88cca7cfc37effe96833fa4bbfba67a73a-2026-12-24-1647-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1465/b2fff539c8792cad39de4097476c246b2f3948c537b1fcd0695758c9c86e0daf-2026-12-24-1647-side-east.png
 - <keep>/finds/after-pictures/MAPEDIT.1465/4d9be889a8e63aec16f0bf70f2dda921b839451b0ab3c0976e27908e2629f607-2026-12-24-1647-overview.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1470"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,8 +15,8 @@ deep_check: "visual capture of room 60842 after bake"
 implementers: ["agy-ca702afd"]
 landed: "0d6d74ced3ac 2026-12-20"
 visual_proof: {"landed": "0d6d74ced3ac 2026-12-20", "scope": "8fbcf8df78ab6ef2711019508e8a2488def5c3a88674c13a98d2605c0d267c26", "cameras": ["60842|5197.78:7.12:2470.66:140.1:33.4"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1470/8453e7db0051e278627609fff6c6f2b2d0ac29c620f7c98ebc7e674a2b6ddec6-2026-12-24-60842-player.png", "<keep>/finds/after-pictures/MAPEDIT.1470/dbcd6b2e31f39e39e945bcd60d48d5112b2b64f0d519bfcfa2f8a75006cf9eb8-2026-12-24-60842-down.png", "<keep>/finds/after-pictures/MAPEDIT.1470/ca076665f5853e1064dd8058cb1c3aacfc4f2575852192b7e6258ba8986ecbf7-2026-12-24-60842-overview.png"], "condition": "Chasm trail room 60842 keeps an open chasm side along the ledge rather than a closed cave wall with windows", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: room 60842 is a chasm trail with the chasm open along the side of the ledge all along \u2014 60842-player shows the descending trail along the cliff with the open black chasm on its right the full length to the DEATH FALL bridge, 60842-down shows the drop over the ledge, 60842-overview shows the trail ledge rimmed by the chasm"}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1470 — this is broken now :(( This is a chasm trail, trail going down like on the ledge. Right now it looks
@@ -152,3 +152,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1470/8453e7db0051e278627609fff6c6f2b2d0ac29c620f7c98ebc7e674a2b6ddec6-2026-12-24-60842-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1470/dbcd6b2e31f39e39e945bcd60d48d5112b2b64f0d519bfcfa2f8a75006cf9eb8-2026-12-24-60842-down.png
 - <keep>/finds/after-pictures/MAPEDIT.1470/ca076665f5853e1064dd8058cb1c3aacfc4f2575852192b7e6258ba8986ecbf7-2026-12-24-60842-overview.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

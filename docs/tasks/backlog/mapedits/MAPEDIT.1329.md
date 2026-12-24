@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1329"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "c76365e9742572065091e0db391ead2756edfb8bae811fe1bd813562883a5a42", "cameras": ["3975|2878.19:16.57:-359.52:357.2:32.9"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1329/2026-12-24-3975-player.png", "<keep>/finds/after-pictures/MAPEDIT.1329/2026-12-24-3975-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1329/2026-12-24-3975-play-south.png", "<keep>/finds/after-pictures/MAPEDIT.1329/2026-12-24-3975-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1329/2026-12-24-3975-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: ruin props are visible around room 3975 on all sides of the player: broken columns and fallen drums, rubble heaps, slab piles, low wall and foundation stubs, and a stone ring/foundation (3975-close, 3975-player, 3975-play-north, 3975-play-south)"}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1329 — there could be more ruins
@@ -143,3 +143,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1329/2026-12-24-3975-play-south.png
 - <keep>/finds/after-pictures/MAPEDIT.1329/2026-12-24-3975-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.1329/2026-12-24-3975-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

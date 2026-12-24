@@ -1,7 +1,7 @@
 ---
 id: "FIX.1200"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "25a9a192a484 2026-12-20"
 requests: ["MAPEDIT.1409"]
 dropped_requests: ["FIX.1192"]
 visual_proof: {"landed": "25a9a192a484 2026-12-20", "scope": "2315907c9d79288b7ce1a2fe94ebf125518395bce6c9faee13b416ed35cf66e4", "cameras": ["110713|421.75:8.39:815:232.5:8"], "pictures": ["<keep>/finds/after-pictures/FIX.1200/31c1ac7705947b58787c3c2197944c557b876e053ae76cbd0bc81d8effa589d5-2026-12-24-110713-player.png", "<keep>/finds/after-pictures/FIX.1200/4c639c7aa2c7d679fce8ce17fc7232c02596ddc76e592e4f5d75e4de5874c180-2026-12-24-110713-down.png", "<keep>/finds/after-pictures/FIX.1200/d1eee9108cb766589aaf94dc0a08161b98c4e31dab20b7d6372284bd65c89339-2026-12-24-110713-overview.png"], "condition": "110713 shows a ladder beside the pier, no stair well under it into the water", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: 110713 shows a ladder beside the pier going down into the water and no stair well or concrete square block under or through the deck (110713-player, 110713-down, 110713-overview)"}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # FIX.1200 — A pier's way down is the ladder its words name beside the deck, never a stair well hanging under it into the water
@@ -114,3 +114,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.1200/31c1ac7705947b58787c3c2197944c557b876e053ae76cbd0bc81d8effa589d5-2026-12-24-110713-player.png
 - <keep>/finds/after-pictures/FIX.1200/4c639c7aa2c7d679fce8ce17fc7232c02596ddc76e592e4f5d75e4de5874c180-2026-12-24-110713-down.png
 - <keep>/finds/after-pictures/FIX.1200/d1eee9108cb766589aaf94dc0a08161b98c4e31dab20b7d6372284bd65c89339-2026-12-24-110713-overview.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

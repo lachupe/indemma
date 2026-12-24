@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.999"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,8 @@ request_id: "afef8e4cf4f0225c458075617e86c43f"
 requested_at: "2026-11-18T22:23:59Z"
 landed: "0b5f16233bb8 2026-12-19"
 visual_proof: {"landed": "0b5f16233bb8 2026-12-19", "scope": "f4587a43820389d0b028227cd30f96a2715dbc9285d5740ccdc64ec172da5c73", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.999/2026-12-24-115363-play-east.png", "<keep>/finds/after-pictures/MAPEDIT.999/2026-12-24-115363-side-east.png", "<keep>/finds/after-pictures/MAPEDIT.999/2026-12-24-115363-overview.png", "<keep>/finds/after-pictures/MAPEDIT.999/2026-12-24-115363-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "both asks: the east side of room 115363 now has a tall dark literal rock-spire model with a carved doorway at the end of the stone walkway, in 115363-play-east, 115363-side-east, 115363-overview and 115363-close"}
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.999 — ok, i got it. to the east is actually a literal rockspire, we need to replace the model
@@ -132,3 +132,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.999/2026-12-24-115363-side-east.png
 - <keep>/finds/after-pictures/MAPEDIT.999/2026-12-24-115363-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.999/2026-12-24-115363-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

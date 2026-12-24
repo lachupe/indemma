@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1455"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,8 @@ deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
 landed: "0a09419d7406 2026-12-20"
 visual_proof: {"landed": "0a09419d7406 2026-12-20", "scope": "14b64d8a4a9b78b16871aecec419e0e02d56783e9e4eb8dd7a7349bf4f687648", "cameras": ["3029|2549.8:6.92:692.66:208.8:14.3"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1455/8d2b5e236c0367144bc8207fdbb61c89faef569fd5756e80208d23cf0c895f4b-2026-12-24-3029-player.png", "<keep>/finds/after-pictures/MAPEDIT.1455/7096527850f593cacf3bcc08c7603e97522b02793818573b00f81c4cf463dd8b-2026-12-24-3029-overview.png"], "condition": "House at 3029 sized appropriately", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the farm house at 3029 is now at full size \u2014 3029-player.png (same pose as the request) shows the thatched cottage much wider than before, about 1.7 times its old width and taller than the player, and 3029-overview.png shows the enlarged house in its farm plot."}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1455 — The house is too small
@@ -142,3 +142,9 @@ Outcome / batch / undo / visual acceptance: pending.
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1455/8d2b5e236c0367144bc8207fdbb61c89faef569fd5756e80208d23cf0c895f4b-2026-12-24-3029-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1455/7096527850f593cacf3bcc08c7603e97522b02793818573b00f81c4cf463dd8b-2026-12-24-3029-overview.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

@@ -1,15 +1,15 @@
 ---
 id: "FIX.977"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5810bab2ce 2026-12-17"
 visual_proof: {"landed": "5810bab2ce 2026-12-17", "scope": "85d11fb6f5e10ee9bbb70d0c173b0e7a428f88f0328d7f4e9a389b256351aeb0", "cameras": [], "pictures": ["<keep>/finds/after-pictures/FIX.977/2026-12-24-111584-play-north.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-111584-play-south.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-111584-overview.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-111584-close.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-120813-play-north.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-120813-play-south.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-120813-overview.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-120813-close.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-9610-play-north.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-9610-play-south.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-9610-overview.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-9610-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: all three rooms show the front stair held on its room's flat plate at the face, the plate reaching the face and the stair staying on it"}
-stage: "live"
-stage_note: "Missing to close: the answer to its open question; an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # FIX.977 — A front stair at a face: the plate should reach the face, the stair does not leave it
@@ -155,3 +155,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.977/2026-12-24-9610-play-south.png
 - <keep>/finds/after-pictures/FIX.977/2026-12-24-9610-overview.png
 - <keep>/finds/after-pictures/FIX.977/2026-12-24-9610-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

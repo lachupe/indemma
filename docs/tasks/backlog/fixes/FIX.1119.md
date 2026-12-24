@@ -1,7 +1,7 @@
 ---
 id: "FIX.1119"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 landed: "4249cb7e7845 2026-12-19"
 requests: ["fe1fb12acd407c53afd20a5e0947c15b"]
 visual_proof: {"landed": "4249cb7e7845 2026-12-19", "scope": "4ae0b6e3ec6ee576a82a888c2b2eae91db66420cb42514157b0ffa6b79c4358e", "cameras": ["2043|1410.15:35.67:900.28:329.8:31.4"], "pictures": ["<keep>/finds/after-pictures/FIX.1119/2026-12-24-2043-player.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: 2043-player, from the same camera as the request picture at Far Downs (2043), shows the open field covered evenly in fine low grass with no square blocks of tall grass and no grid; the request picture's blocks are gone across the whole field round the player."}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # FIX.1119 — Grass cover drawn in square blocks over the fields at Far Downs (2043), new
@@ -91,3 +91,9 @@ the request's words, room and day are this ticket's own; the intake held it for 
 
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.1119/2026-12-24-2043-player.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

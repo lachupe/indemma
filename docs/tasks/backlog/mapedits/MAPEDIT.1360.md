@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1360"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "3a8313cf18a189d879b61b54f7f1a9e410de64b910eac0e5ee67d5357fb0cd70", "cameras": ["6923|5039.78:25.87:705.99:359.3:33.6"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-player.png", "<keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-side-north.png", "<keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: room 6923 is now rendered as part of the cave instance of its 1n - its north side is the rock face and stone-framed passage of Very Steep Passage 119854, the lower cave room's terrain lies against its west side, and the instance's entry way is labelled 'tangle' at the north-east; the request picture showed the room alone in the void with the cave arch far off to the north (6923-side-north, 6923-player, 6923-overview, 6923-play-north)."}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1360 — and this room should be part of the instance 1n of it
@@ -140,3 +140,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-side-north.png
 - <keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.1360/2026-12-24-6923-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

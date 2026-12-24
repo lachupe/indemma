@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1463"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,8 +15,8 @@ deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
 landed: "68715f704e61 2026-12-20"
 visual_proof: {"landed": "68715f704e61 2026-12-20", "scope": "21ccd2fd70129cb3f37461508960027f2e8b0436c0c9d9a36a7b978dbac3eea9", "cameras": ["5705|4833.06:19.75:658.97:294.1:8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1463/51e8b010d2ea4bcbda206fc455a07b1216430a2ebedc0b71d5091b1a96e845f0-2026-12-24-5705-player.png", "<keep>/finds/after-pictures/MAPEDIT.1463/491f0076d6bdcf2186624c63c212fcf447cfd9634e223b9407e2625a7a39dad4-2026-12-24-5705-side-north.png", "<keep>/finds/after-pictures/MAPEDIT.1463/ccf6180982d51e01235c82e99ecc06222b0b720208c22f570d5732dfff5e6f18-2026-12-24-5705-overview.png"], "condition": "Second hill layer removed at 5705 and north icon/room aligned", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: both asks hold \u2014 the tall second stone tier of the hill above the cave is removed and the north icon/room is raised level with room 5705 (5705-player.png, 5705-side-north.png, 5705-overview.png)."}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1463 — This whole second layer of the hill is NOT needed. THe icon to the north and room to the north shoul
@@ -152,3 +152,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1463/51e8b010d2ea4bcbda206fc455a07b1216430a2ebedc0b71d5091b1a96e845f0-2026-12-24-5705-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1463/491f0076d6bdcf2186624c63c212fcf447cfd9634e223b9407e2625a7a39dad4-2026-12-24-5705-side-north.png
 - <keep>/finds/after-pictures/MAPEDIT.1463/ccf6180982d51e01235c82e99ecc06222b0b720208c22f570d5732dfff5e6f18-2026-12-24-5705-overview.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

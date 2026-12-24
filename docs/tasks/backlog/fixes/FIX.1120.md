@@ -1,7 +1,7 @@
 ---
 id: "FIX.1120"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 landed: "7e020ce61d33 2026-12-20"
 requests: ["05102f786e267069f47e6a8f43737688"]
 visual_proof: {"landed": "7e020ce61d33 2026-12-20", "scope": "9a20377bf177a3dc65b7002f78d35f932412f28c2b0994f99f60ebb9defbcbbb", "cameras": ["1158|617.3:2.42:622.28:114.9:-2.4"], "pictures": ["<keep>/finds/after-pictures/FIX.1120/2026-12-24-1158-player.png", "<keep>/finds/after-pictures/FIX.1120/2026-12-24-1158-play-north.png", "<keep>/finds/after-pictures/FIX.1120/2026-12-24-1158-play-south.png", "<keep>/finds/after-pictures/FIX.1120/2026-12-24-1158-overview.png", "<keep>/finds/after-pictures/FIX.1120/2026-12-24-1158-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: at Sandy Ground (1158) the big tree now has a rounded canopy seated on and around its trunk, not a stretched flat slab floating off to one side (1158-player, 1158-play-south, 1158-overview)"}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # FIX.1120 — A tree's canopy stretched flat and floating over Sandy Ground (1158): the flying platform
@@ -163,3 +163,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.1120/2026-12-24-1158-play-south.png
 - <keep>/finds/after-pictures/FIX.1120/2026-12-24-1158-overview.png
 - <keep>/finds/after-pictures/FIX.1120/2026-12-24-1158-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

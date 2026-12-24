@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1474"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,8 +15,8 @@ deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
 landed: "01bdd0946b37 2026-12-19"
 visual_proof: {"landed": "01bdd0946b37 2026-12-19", "scope": "28345e3dc4e8956cdaa16a41d4074c74a4cd4236dcabb491122d43cb7ef45e9a", "cameras": ["606|153.3:38.01:386.25:30.9:37"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1474/0118578f84d734e36ae6784493892b201faee9738e0f4edae027e83fa00931b2-2026-12-24-606-player.png", "<keep>/finds/after-pictures/MAPEDIT.1474/ac149dcde0753d8374dc8a5c07b3020d614d049102b2bcb2a2138b6bf45f85f6-2026-12-24-606-down.png", "<keep>/finds/after-pictures/MAPEDIT.1474/0d69e0696069d6db94418c180f488b09a083809868e457f81a9d9693ab41d2f5-2026-12-24-606-overview.png"], "condition": "Room below 606 placed as an instance", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the exit down is a clean stone-framed rectangular hatch in intact ground with the down-arrow marker, with the brown interior of the room below visible through it (606-player, 606-down); the torn terrain patch from the request picture is gone (606-overview shows the hatch at centre)"}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1474 — exit down is tearing the terrain. For one, this is a bug. For other, room below should likely be an 
@@ -153,3 +153,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1474/0118578f84d734e36ae6784493892b201faee9738e0f4edae027e83fa00931b2-2026-12-24-606-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1474/ac149dcde0753d8374dc8a5c07b3020d614d049102b2bcb2a2138b6bf45f85f6-2026-12-24-606-down.png
 - <keep>/finds/after-pictures/MAPEDIT.1474/0d69e0696069d6db94418c180f488b09a083809868e457f81a9d9693ab41d2f5-2026-12-24-606-overview.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

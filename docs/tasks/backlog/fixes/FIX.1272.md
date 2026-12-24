@@ -1,7 +1,7 @@
 ---
 id: "FIX.1272"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["agy-ca702afd"]
 landed: "568bf8b6a059 2026-12-19"
 requests: ["6c448bea8d8bba87af0d53f833b3b216"]
 visual_proof: {"landed": "568bf8b6a059 2026-12-19", "scope": "19a36e3eda757f54c3cda3399601649751da854739d2f8e14f118877815beab0", "cameras": ["120219|3532.31:16.69:1284.39:1.9:38.1"], "pictures": ["<keep>/finds/after-pictures/FIX.1272/f5468f60c4079a517bc85fdb4553021d2310e343487492e513f7baf91b3c1966-2026-12-24-120219-player.png", "<keep>/finds/after-pictures/FIX.1272/62e3a91174b3fdb9d0ebbe373ba8af25ad1ac04b4865cebbad6fcbcdad560d89-2026-12-24-120219-side-north.png", "<keep>/finds/after-pictures/FIX.1272/71a83fc67da6347adfa74c3bae90a8d17886117611d4b18f5cfcd27f2e7385da-2026-12-24-120219-side-east.png", "<keep>/finds/after-pictures/FIX.1272/d266a55cc29353932eb35ede36a023ac94879a91dd1e001599a1b50e078fc688-2026-12-24-120219-overview.png"], "condition": "North door at East Gate of Bree (120219) is unobstructed by terrain mounding", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: 120219-side-north shows the north doorway fully clear with open ground in front, the earth mound that blocked the door in the request picture is gone, and 120219-player shows the doorway clear as well"}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # FIX.1272 — Earth mound blocks north door at East Gate of Bree (120219)
@@ -74,3 +74,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.1272/62e3a91174b3fdb9d0ebbe373ba8af25ad1ac04b4865cebbad6fcbcdad560d89-2026-12-24-120219-side-north.png
 - <keep>/finds/after-pictures/FIX.1272/71a83fc67da6347adfa74c3bae90a8d17886117611d4b18f5cfcd27f2e7385da-2026-12-24-120219-side-east.png
 - <keep>/finds/after-pictures/FIX.1272/d266a55cc29353932eb35ede36a023ac94879a91dd1e001599a1b50e078fc688-2026-12-24-120219-overview.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

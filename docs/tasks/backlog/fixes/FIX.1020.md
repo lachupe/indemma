@@ -1,7 +1,7 @@
 ---
 id: "FIX.1020"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,8 +10,8 @@ landed: "d2d40f61e2 2026-12-17"
 requests: []
 dropped_requests: ["FIX.922", "FIX.934"]
 visual_proof: {"landed": "d2d40f61e2 2026-12-17", "scope": "404f8fe13cc7fb1772ec063aafb8de45951ba1c5934450769e87ceda658b1c46", "cameras": [], "pictures": ["<keep>/finds/after-pictures/FIX.1020/2026-12-24-18534-play-south.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18534-side-south.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18534-overview.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18534-close.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-play-south.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-side-south.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-overview.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: room 18534's south way has its door leaf sitting below the ceiling/lid with stone wall visible above the arch, not poking through the roof (18534-side-south; also 18534-overview, 18534-close, 18534-play-south show no leaf above the wall/lid)"}
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # FIX.1020 — Door 18534 south: its leaf reaches 4.05 into the lid of its building
@@ -144,3 +144,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-side-south.png
 - <keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-overview.png
 - <keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

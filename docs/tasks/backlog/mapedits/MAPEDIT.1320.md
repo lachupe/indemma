@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1320"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
 visual_proof: {"landed": "0b5f16233bb8 2026-12-19", "scope": "dcf6d202c6062dc656dd0c3ef993935b3e3298b8534f979cb7ea74cc44dcc61a", "cameras": [], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-play-west.png", "<keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-side-west.png", "<keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the room is now a low, wide stone building rather than a tall, tiny tower in the middle; the interior shows a low beamed ceiling and stone walls (93651-side-west), the overhead views show the room clear of any tower standing in the middle (93651-play-west, 93651-close), and the west wall carries a stone-framed wooden entrance door (93651-side-west)"}
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1320 — 93651 Inside a Small Stone Building (the sentry box on the Road to Tharbad): Stonewatch_Tower, not a timbered house
@@ -63,3 +63,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-side-west.png
 - <keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.1320/2026-12-24-93651-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1368"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "4518dfa2bfc0f00129e87978273869e9008d2ea3854ecb15e66a5192c8be5318", "cameras": ["6807|5727.68:202.81:647.69:0:45.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1368/2026-12-24-6807-player.png", "<keep>/finds/after-pictures/MAPEDIT.1368/2026-12-24-6807-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1368/2026-12-24-6807-side-north.png", "<keep>/finds/after-pictures/MAPEDIT.1368/2026-12-24-6807-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1368/2026-12-24-6807-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the river now runs continuously north from the south pool up the new channel and under the stone bridge at the top into the dark northern river, as shown in 6807-player, 6807-play-north and the top-down 6807-overview. The eye-level 6807-side-north view looks at the near bank's grass and trees, while the connected river north is shown in the play, player and overview views."}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1368 — the river north did not connect
@@ -136,3 +136,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1368/2026-12-24-6807-side-north.png
 - <keep>/finds/after-pictures/MAPEDIT.1368/2026-12-24-6807-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.1368/2026-12-24-6807-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

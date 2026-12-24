@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1366"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "01aa548c1391d2df467815753897f3f2c7097e162d5fea75bed1444f7aae9478", "cameras": ["8343|6977.16:98.55:375.41:356.8:60"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-player.png", "<keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-play-west.png", "<keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-side-west.png", "<keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-down.png", "<keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: both asks - the Animal Pen (thatched hut and stone-walled pen, room 8343) is placed a quarter cell further west/left, farther off the cliff drop on its east side, with flat snowy ground now between the pen and the brink (8343-player, 8343-close, 8343-overview)."}
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close the tickets that passed verification.", "day": "2026-12-24", "source": "the user to the verification session, after its report of the tickets that passed the screenshot check", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1366 — this small room should be placed a bit more to the west or left. It is almost on the brink of fallin
@@ -146,3 +146,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-down.png
 - <keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-overview.png
 - <keep>/finds/after-pictures/MAPEDIT.1366/2026-12-24-8343-close.png
+
+## Closed by the user, 2026-12-24
+
+> Close the tickets that passed verification.
+
+Source: the user to the verification session, after its report of the tickets that passed the screenshot check. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.
