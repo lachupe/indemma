@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Evidence 2026-12-22
 
 Found by the review of FIX.1305 (REVIEW-9.md finding 2 in <storage>/topics/stabilize-1221), read at walker.gd:1031 and computed on the preview world4: on the climb of a steep path the figure ignores the ledge's course and walks the path's straight line; its side brushes the rock for 1.8 of 13.5 units, its middle never. The ladder drawn there before was not walked either, so nothing gets worse with FIX.1305. Wanted: the figure takes the drawn climb, as it does on a way between two rooms. walker.gd is held by House Kit branches today.
+
+## Note 2026-12-24
+
+Branch fix/1411-refix-1224 @ 1f06c0996f: walker.path_points now walks the drawn ledge/ladder piece (WayShape.walked) in place of the path line at its crossing, both ways; ladder faces play the climb (shared face_spans/climb_later). Added a check in tests/path_climbs_smoke.gd and a sentence in docs/current/ground-and-ways.md. UNRUN: no Godot, tests, lint or gate, no look at 8695-8749; the joins between the path line and the piece's ends are unverified. Not closed.
