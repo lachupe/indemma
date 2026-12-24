@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 
 const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 const WEST: int = 0
 const NORTH: int = 10
@@ -215,12 +216,53 @@ func run() -> void:
 	check_grass(noise)
 	check_meadow(noise)
 	check_wheat(noise)
+	check_water_edge_reeds()
 	check_bushes()
 	check_budget()
 	check_tables_texture()
 	print("Cover plan smoke: %d checks" % checks_run)
 	end_test(0)
 
+
+func check_water_edge_reeds() -> void:
+	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
+	surface.west = -4
+	surface.south = -4
+	surface.east = 3
+	surface.north = 3
+	surface.width = 8
+	surface.height = 8
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
+	surface.fine = Image.create_empty(surface.width * per, surface.height * per, false, Image.FORMAT_RH)
+	surface.fine.fill(Color(1.0, 0.0, 0.0))
+	BakedFixture.whole_land(surface)
+	surface.loaded = true
+	surface.water_levels = PackedFloat32Array([0.0, 0.0])
+	var runs := PackedInt32Array()
+	for j: int in range(surface.height * per):
+		runs.append_array([j, 0, surface.width * per, 1])
+	surface.water_chunks = {Vector2i.ZERO: runs}
+	var layout := MapLayout.new(MapCatalogue.new())
+	layout.ground = GroundHeight.new()
+	layout.ground.land = GroundLand.of_surface(surface)
+	var looks: Dictionary = CoverSettle.look_table()
+	var settle := CoverSettle.new("cover", layout, {}, surface, [null, Vector2i.ZERO], Vector3i.ZERO, Vector3.ZERO, false, looks, {})
+	var low: float = CoverPlan.height_of("reed", 0.0)
+	var high: float = CoverPlan.height_of("reed", 1.0)
+	var turned: int = 0
+	var outside: Array[float] = []
+	for i: int in range(24):
+		var p := Vector2(i * 0.37 - 4.0, i * 0.23 - 3.0)
+		var made: Array = settle.settle_row(["marsh_blades", p, i * 0.9, CoverPlan.height_of("marsh_blades", 0.5), Color.WHITE, 0.0, 0.0, 1.0])
+		var unit: Array = settle.settle_row(["reed", p, i * 0.9, 1.0, Color.WHITE, 0.0, 0.0, 1.0])
+		if made.is_empty() or unit.is_empty() or str(made[CoverSettle.KIND]) != "reed":
+			continue
+		turned += 1
+		var tall: float = (made[CoverSettle.POSE] as Transform3D).basis.get_scale().y / (unit[CoverSettle.POSE] as Transform3D).basis.get_scale().y
+		if tall < low - 0.001 or tall > high + 0.001:
+			outside.append(tall)
+	check(turned == 24, "marsh grass at the water's edge settles as reeds: %d of 24" % turned)
+	check(outside.is_empty(), "a reed out of marsh grass takes a reed's height (%.2f to %.2f), not the grass's: %s" % [low, high, outside])
 
 func check_placer() -> void:
 	var dial: Dictionary = DistanceDial.numbers()

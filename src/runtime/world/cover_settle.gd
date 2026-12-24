@@ -224,8 +224,10 @@ func all(rows: Array) -> Array:
 func settle_row(row: Array) -> Array:
 	var piece: String = row[0]
 	var p: Vector2 = row[1]
+	var height: float = float(row[3])
 	if piece == "marsh_blades" and not is_nan(layout.ground.water_near(p.x, p.y, WET_REACH)):
 		piece = "reed"
+		height = CoverPlan.height_of(piece, CoverPlan.hash_at(p, 96))
 	var trail: String = path_layer(piece, row, layer)
 	var distance: float
 	if trail == "wheat":
@@ -234,7 +236,6 @@ func settle_row(row: Array) -> Array:
 		distance = 1.0
 	else:
 		distance = path_distance(p, west, north, paint, paint_origin, trail)
-	var height: float = float(row[3])
 	if layer == "grass" and piece != "fine_worn" and distance < WORN_EDGE:
 		var adjusted: Array = adjust_row(piece, row, layer, distance)
 		if adjusted.is_empty():

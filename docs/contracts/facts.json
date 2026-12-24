@@ -5083,12 +5083,14 @@
   {
    "id": "plant.drawn_height",
    "sees": "how high a small plant stands wherever a room's prop or the ground cover draws it: the `drawn` height in metres of its own row, over the rule's height and widest; in the cover it varies round that height as the cover row's range does",
-   "stage": "game runtime",
+   "stage": "bake (room tiles step) and the game",
    "owner": "src/shared/rooms/nature_kit.gd:drawn_height",
    "record": "data/props/imported_pieces.json pieces.*.drawn",
    "readers": [
     "src/runtime/rooms/map_props.gd",
-    "src/runtime/world/cover_settle.gd"
+    "src/runtime/world/cover_settle.gd",
+    "src/shared/rooms/nature_kit.gd:ordinary_reed",
+    "src/shared/rooms/terrain_placing.gd"
    ],
    "mirrors": [],
    "forbid": [],
