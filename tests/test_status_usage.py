@@ -75,6 +75,14 @@ class TokenUsage(unittest.TestCase):
         self.assertIn("&lt;script&gt;", page)
         self.assertNotIn("private", page)
 
+    def test_the_header_keeps_the_board_tabs_and_a_back_link(self):
+        page = usage.render(self.day, [], [], "", status_page.nav({}, True, "usage"))
+        header = page.split("<header>", 1)[1].split("</header>", 1)[0]
+        self.assertIn("data-back>", header)
+        for name, _ in status_page.TABS:
+            self.assertIn(f'href="/#{name}"', header)
+        self.assertIn('href="/usage" aria-selected="true"', header)
+
     def test_usage_route_on_demand(self):
         source = status_page.Source(collect=lambda: {}, say=lambda: None)
         server = status_page.server(source, "127.0.0.1", 0)
@@ -87,4 +95,4 @@ class TokenUsage(unittest.TestCase):
                 self.addCleanup(client.close)
                 client.request("GET", path)
                 self.assertEqual(client.getresponse().status, code)
-            render.assert_called_once_with(self.day, status_page.STYLE)
+            render.assert_called_once_with(self.day, status_page.STYLE, mock.ANY)

@@ -131,9 +131,13 @@ def main(argv):
     with open(map_path, encoding="utf-8") as handle:
         mapping = json.load(handle)
     flat = flatten(mapping)
-    for old, new in mapping.items():
-        if not os.path.exists(os.path.join(args.root, old)) and not os.path.exists(os.path.join(args.root, new)):
-            sys.exit(f"{old}: neither it nor {new} exists")
+    gone = [(old, new) for old, new in mapping.items()
+            if not os.path.exists(os.path.join(args.root, old)) and not os.path.exists(os.path.join(args.root, new))]
+    if gone and not args.dry_run:
+        old, new = gone[0]
+        sys.exit(f"{old}: neither it nor {new} exists")
+    for old, new in gone:
+        print(f"skip {old}: neither it nor {new} exists")
     counts, moves = (plan if args.dry_run else apply)(args.root, flat, only)
     if not args.dry_run and flat != mapping:
         with open(map_path, "w", encoding="utf-8") as handle:
