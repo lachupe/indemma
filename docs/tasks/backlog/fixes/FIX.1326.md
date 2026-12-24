@@ -10,11 +10,12 @@ verification: {"scenario": "no hand road style of the map draws nothing without 
 topic_plan: "self"
 fast_check: "test_hand_receipts"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1326-hand-road-style-1224"
 worktree: "mume3d-bf-1326"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1326", "branch": "fix/1326-hand-road-style-1224", "started": "2026-12-24T13:26:58Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1326"]
+review: {"reviewer": "fresh reviewer FIX.1326", "day": "2026-12-24", "sha": "fe89a73e2b63", "verdict": "land", "check": ["test_hand_receipts.py"], "source": "<storage>/topics/bugfixing-1223/review-1326.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1326 — A hand's paved road style at 5635 and 5637 draws nothing: no exit of either room is a road
@@ -61,3 +62,13 @@ Found by the stabilization batch of 2026-12-21; evidence and the adviser's readi
 ## Who, why and the decision 2026-12-24
 
 The two road_style lines came with MAPEDIT.16 (spec tools/place_by_hand/lastbridge_fort.json, commits aed458f614 and da78cf46be). No user word found asks for paving; it was a session's reading. 5635's words name boards as the floor, 5637's name none. Both rooms' ways lead only to indoor rooms without a road, so the style is never read; removed from spec, layer and applied list on fix/1326-hand-road-style-1224 @ fe89a73e2b. Decided by the Bugfixing session. Review: LAND by reading. NOT RUN yet: the rented machine lacks the packs of land/nb1233. To run: test_hand_receipts, test_hand_receipts_baked (after the bake), test_specs_apply, test_place_by_hand, hand_lines_fresh_smoke.
+
+## Independent review 2026-12-24 · fe89a73e2b63 · fresh reviewer FIX.1326
+
+- reviewer: fresh reviewer FIX.1326
+- day: 2026-12-24
+- sha: fe89a73e2b63
+- verdict: land
+- check: test_hand_receipts.py
+- source: <storage>/topics/bugfixing-1223/review-1326.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
