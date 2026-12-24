@@ -248,6 +248,9 @@ def gem_fault(row):
         why = settlement_fault(row)
         if why:
             return why
+    if "seen_only" in row and (not isinstance(row["seen_only"], bool) or row["seen_only"] and (
+            set(row["rooms"].values()) != {"away"} or row.get("exits") or row.get("space") or not _number(row.get("level")))):
+        return "seen_only is not true or false on a row of away rooms with a number level and no exits or space"
     if "exits" in row:
         why = exits_fault(row["exits"])
         if why:

@@ -292,6 +292,21 @@ def constraints(inputs):
             "portal_sides": dict(C.portal_sides), "rooms": dict(C.rooms)}
 
 
+class SeenOnly(unittest.TestCase):
+    """A gem that is only seen: in view of its AWAY room, with no way to it."""
+
+    def test_it_lays_no_way_and_no_arrow(self):
+        inputs = camp(table=False)
+        s = dict(inputs["sockets"][0], rooms={"42": "away"}, seen_only=True, level=-5.0)
+        C = constraints(dict(inputs, sockets=[s]))
+        row = C["rows"][0]
+        self.assertTrue(row["laid"] and row["drawn"], row.get("reason"))
+        self.assertEqual((row["approaches"], row["ways_in"], row["climbs"]), ([], [], []))
+        self.assertEqual(row["carrier"], "42", "the room it is seen from draws it")
+        self.assertEqual(row["level"], -5.0)
+        self.assertEqual(C["beds"][row["bed"]]["exits"], [])
+
+
 class OwnPlate(unittest.TestCase):
     """An AWAY gem's bed is a plate of its own (FEAT.349), at the lowest walked way in; the entering rooms keep their plates and floors."""
 
