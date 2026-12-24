@@ -1,22 +1,20 @@
 ---
 id: "FIX.1671"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "a winding stair that turns the other way keeps its faces outward"}
 topic_plan: "self"
 fast_check: "landing gate"
 deep_check: "landing gate"
-review: {"reviewer": "fresh reviewer 1671", "day": "2026-12-24", "sha": "73dcc41317fc", "verdict": "land", "check": ["stairs_smoke"], "source": "storage/topics/bugfixing-1223/review-1671.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1671"]
-stage: "baking"
-branch: "fix/1671-black-spiral-stairs-1224@73dcc41317fc0c011bf4bb933b05467cdbb19b64"
-worktree: "mume3d-bf-1671"
-stage_note: "package wide1224k"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1671", "branch": "fix/1671-black-spiral-stairs-1224@73dcc41317fc0c011bf4bb933b05467cdbb19b64", "started": "2026-12-24T20:48:23Z"}
+landed: "0907316f555f 2026-12-24"
+landed_work: "73dcc41317fc"
+review: {"reviewer": "fresh reviewer 1671", "day": "2026-12-24", "sha": "73dcc41317fc", "verdict": "land", "check": ["stairs_smoke"], "source": "storage/topics/bugfixing-1223/review-1671.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "0907316f555f 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1671 — Grey Havens: the spiral stairs at 1642, 1611 and 5615 are drawn black
