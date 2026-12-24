@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "bb463b0f55b5379c496c1e2cf3c9e74e"
 requested_at: "2026-11-14T15:30:31Z"
+implementers: ["Mapedits", "b446d415-911a-46d9-82ec-4f1f56cff2ff"]
+stage: "in-progress"
+branch: "claude/me-719-village-a0f4d1"
+worktree: "me-719-village-a0f4d1"
+assignment: {"session": "b446d415-911a-46d9-82ec-4f1f56cff2ff", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-719-village-a0f4d1", "branch": "claude/me-719-village-a0f4d1", "started": "2026-12-24T01:12:46Z"}
 ---
 
 # MAPEDIT.719 — we need a path or a valley leading to a proper icon of a village on the other side, replacing curren
