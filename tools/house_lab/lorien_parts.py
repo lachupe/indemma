@@ -5,6 +5,7 @@ import json
 import math
 import os
 import random
+import re
 import struct
 from itertools import pairwise
 from pathlib import Path
@@ -13,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from bake.shared import grid
+from tools import plant_levels
 from tools.house_lab import part_mesh
 from tools.house_lab.ring_parts import BASE, OUTER, TURNED, Part, glb, unit
 
@@ -1067,8 +1069,8 @@ PARTS = {"flet-deck": (deck, FLET), "flet-arms": (arms, BARK), "flet-rail": (rai
          **{"lawn-" + kind: (lawn, BLADES) for kind in ("grass", "elanor", "niphredil")}}
 
 
-def pictured(name, surfaces):
-    """One GLB of a mesh whose surfaces [(rows, order, picture, finish)] each wear a picture beside the file; leaves are a two-sided cut-out."""
+def pictured(name, surfaces, pictures=""):
+    """One GLB of a mesh whose surfaces [(rows, order, picture, finish)] each wear a picture beside the file, or of the folder `pictures` inside it; leaves are a two-sided cut-out."""
     doc = {"asset": {"version": "2.0", "generator": "Indemma tools/house_lab"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": name}],
            "meshes": [{"name": name, "primitives": []}], "materials": [], "images": [], "textures": [], "accessors": [], "bufferViews": []}
     data = b""
@@ -1082,7 +1084,13 @@ def pictured(name, surfaces):
             data += values.tobytes()
             held[said] = len(doc["accessors"]) - 1
         doc["meshes"][0]["primitives"].append({"indices": held.pop(""), "attributes": held, "material": i})
-        doc["images"].append({"name": Path(picture).stem, "uri": picture})
+        if pictures:
+            shot = (Path(pictures) / picture).read_bytes()
+            doc["bufferViews"].append({"buffer": 0, "byteOffset": len(data), "byteLength": len(shot)})
+            data += shot + b"\0" * (-len(shot) % 4)
+            doc["images"].append({"name": re.split("[-_]", Path(picture).stem)[-1], "mimeType": "image/png", "bufferView": len(doc["bufferViews"]) - 1})
+        else:
+            doc["images"].append({"name": Path(picture).stem, "uri": picture})
         doc["textures"].append({"source": i})
         look = {"name": finish, "pbrMetallicRoughness": {"baseColorTexture": {"index": i}, "metallicFactor": 0.0, "roughnessFactor": 0.8}}
         doc["materials"].append(look | ({"doubleSided": True, "alphaMode": "MASK", "alphaCutoff": 0.45} if finish == LEAVES else {}))
@@ -1090,6 +1098,14 @@ def pictured(name, surfaces):
     text = json.dumps(doc, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
     return struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(data)) + struct.pack("<II", len(text), 0x4E4F534A) + text + struct.pack("<II", len(data), 0x004E4942) + data
+
+
+def woods_tree(folder):
+    """The mallorn of the game's woods with its two distance levels, as the game takes a plant's levels (tools/plant_levels.py)."""
+    for level, data in enumerate(plant_levels.pack([pictured("mallorn-tree", whole_tree(level), folder) for level in range(3)])):
+        (Path(folder) / ("mallorn-tree%s.glb" % ("_LOD%d" % level if level else ""))).write_bytes(data)
+    for name, data in plant_levels.Model((Path(folder) / "mallorn-tree.glb").read_bytes()).picture_files().items():
+        (Path(folder) / ("mallorn-tree_" + name)).write_bytes(data)
 
 
 def main():
@@ -1103,12 +1119,13 @@ def main():
             handle.write(glb(name, finish, rows, order))
         print("lorien_parts: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 2).tolist(), np.round(rows[:, :3].max(0), 2).tolist()))
     shown = {name: [(rows, order, picture, LEAVES)] for name, (rows, order, picture) in leafy_parts().items()}
-    shown |= {"mallorn-tree" + ("-lod%d" % level if level else ""): whole_tree(level) for level in range(3)}
+    shown["mallorn-light"] = whole_tree(1)
     for name, surfaces in shown.items():
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
             handle.write(pictured(name, surfaces))
         spots = np.concatenate([rows[:, :3] for rows, *_ in surfaces])
         print("lorien_parts: %s %d triangles %s %s" % (name, sum(len(order) for _, order, *_ in surfaces), np.round(spots.min(0), 2).tolist(), np.round(spots.max(0), 2).tolist()))
+    woods_tree(args.out)
 
 
 if __name__ == "__main__":

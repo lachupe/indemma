@@ -8568,8 +8568,8 @@
 		"trees_1119_mallorn": {
 			"path": "res://assets/house_parts/lorien/mallorn-tree.glb",
 			"lod": [
-				"res://assets/house_parts/lorien/mallorn-tree-lod1.glb",
-				"res://assets/house_parts/lorien/mallorn-tree-lod2.glb"
+				"res://assets/house_parts/lorien/mallorn-tree_LOD1.glb",
+				"res://assets/house_parts/lorien/mallorn-tree_LOD2.glb"
 			],
 			"width": 19.841,
 			"depth": 15.0539,
@@ -9196,10 +9196,7 @@
 			"tree": true
 		},
 		"m1121l_tree_mallorn": {
-			"path": "res://assets/house_parts/lorien/mallorn-tree-lod1.glb",
-			"lod": [
-				"res://assets/house_parts/lorien/mallorn-tree-lod2.glb"
-			],
+			"path": "res://assets/house_parts/lorien/mallorn-light.glb",
 			"width": 19.8247,
 			"depth": 15.3726,
 			"height": 30,

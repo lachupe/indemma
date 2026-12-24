@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bem2kyll01fx4"
-path="res://.godot/imported/mallorn-tree-lod2.glb-5c968585c2378c089333bf1cbf9810c2.scn"
+path="res://.godot/imported/mallorn-tree_LOD2.glb-d43b2b03f25b6294f26aeb1856b2cd94.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/lorien/mallorn-tree-lod2.glb"
-dest_files=["res://.godot/imported/mallorn-tree-lod2.glb-5c968585c2378c089333bf1cbf9810c2.scn"]
+source_file="res://assets/house_parts/lorien/mallorn-tree_LOD2.glb"
+dest_files=["res://.godot/imported/mallorn-tree_LOD2.glb-d43b2b03f25b6294f26aeb1856b2cd94.scn"]
 
 [params]
 
