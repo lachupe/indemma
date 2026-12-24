@@ -69,3 +69,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## The ledge's place
 
 The user, 2026-12-24: "What I dont quite understand is this area, the ledge below the house. I cannot figure out where it is on the game layout and why it belongs to the west of the bridge". The room texts (104152, 104154, 104156, 111186, 111189) put the ledge walk south of and below the house, ending west of the pier. The drawing west of the bridge is withdrawn; a new drawing goes to the user before anything is built.
+
+## The raised lane
+
+The user, 2026-12-24: "I like the idea of raising that ground. Please try to slope it. Try to find a solution for this." So the vineyard lane rises on sloped ground, no steps. On 8029 and 8030: "Not sure about 8029 and 8030. Make one an instance in the end? Which rooms its that?"; proposed instead: 8045 from six cells to four, waiting for the user's word.
