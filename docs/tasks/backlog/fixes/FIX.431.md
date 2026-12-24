@@ -5,7 +5,12 @@ status: "open"
 priority: "P3"
 area: "props/murals"
 renamed_from: []
-owner: "unassigned"
+owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+stage: "in-progress"
+branch: "fix/431-1225"
+worktree: "mume3d-refix-j"
+assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-j", "branch": "fix/431-1225", "started": "2026-12-24T23:15:36Z"}
 ---
 
 # FIX.431 — Too many murals at 5532 and 5533: the words say a few, barely visible
