@@ -270,6 +270,21 @@ class Compose(unittest.TestCase):
         rec = result["sides"]["a:east|b:west"]
         self.assertTrue(sc.fits(rec["blocker"], sc.room_for(world, closed("a", "east", "b", "west")), 0.0, False))
 
+    def test_a_course_one_edge_names_is_not_laid_as_a_stretch_on_the_runs_other_edges(self):
+        """FIX.1371: a built kind only one edge's words name was a stretch of the whole run, so the natural edges beside it laid a wall."""
+        spread = 0
+        for x0 in range(0, 60, 3):
+            rooms = {"g%d" % x: room(x0 + x, 0, "HILLS") for x in range(8)}
+            rooms["g3"]["text"] = "A stone wall runs along the north side."
+            edges = [closed(r, "north") for r in rooms]
+            world, result = run(rooms, edges)
+            spread += sum(1 for r in result["runs"].values() for st in r["stretches"] if st["kind"] in sc.COURSES)
+            for e in edges:
+                weights, _ = sc.candidates(world, e, drop=0.0)
+                laid = {st["kind"] for st in result["sides"][e["key"]]["secondary"]}
+                self.assertEqual({k for k in laid if k in sc.COURSES and k not in weights}, set(), (x0, e["key"]))
+        self.assertGreater(spread, 0)
+
     def test_courses_main_kind_and_secondaries(self):
         rooms, edges = field_with_border(n=30)
         world, result = run(rooms, [e for e in edges if e["dir_a"] == "north"])
@@ -616,6 +631,19 @@ class Entrances(unittest.TestCase):
         if neighbour["family"] != "fence":
             self.assertTrue(joined)
             self.assertGreater(joined[0]["units"], 0.0)
+
+    def test_a_rock_side_takes_no_built_join_but_a_green_or_flat_side_keeps_it(self):
+        """FIX.1371: a fence hung on a rock side at an opening's corner stands in the air; a bramble or shore side keeps the corner course so no gap opens."""
+        rooms = {"a": room(0, 0, "HILLS"), "b": room(1, 0, "HILLS"), "c": room(0, 1, "HILLS")}
+        edges = [dict(opening("a", "east", "b", "west", way="gate"), closure_a={"kind": "fence", "named": True}),
+                 closed("a", "north", "c", "south"), closed("b", "north")]
+        world, result = run(rooms, edges)
+        neighbour = result["sides"]["b:north|"]
+        for blocker, kept in (("cliff_face", False), ("boulder_field", False), ("ridge", False), ("steep_hillside", False), ("bramble", True), ("shore", True), ("forest_edge", True)):
+            self.assertEqual(sc.closes_corner(blocker), not kept, blocker)
+        taken = sc.small.join_kind(neighbour["blocker"], "fence", sc.JOIN_COURSES)
+        joined = [j for j in neighbour.get("joins", []) if j["opening"] == "a:east|b:west"]
+        self.assertEqual(bool(joined), not sc.closes_corner(neighbour["blocker"]) or taken not in sc.JOIN_COURSES or taken == "hedgerow")
 
     def test_a_secret_is_drawn_as_its_enclosure_with_a_leaf_secret(self):
         world, result = self.setup(way="door", discovery={"secret": True, "hidden": True})
