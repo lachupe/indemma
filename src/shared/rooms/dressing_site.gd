@@ -107,7 +107,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	var zone: Dictionary = PlayZone.of(catalogue, room)
 	site.play_area = play_area_of(catalogue, room, zone, anchors, site.roads, site.terrain, all_sides)
 	site.area = site.play_area.laid()
-	site.keep_outs = DressingKeepOuts.of(catalogue, room, site.kept_clear, site.roads)
+	site.keep_outs = DressingKeepOuts.of(catalogue, room, site.kept_clear, site.roads, site.relief_scale)
 	if site.terrain == "HILLS" or site.terrain == "MOUNTAINS":
 		site.massif = layout.ground != null and not layout.ground.massif_style(room).is_empty()
 		for side_index: int in range(4):
