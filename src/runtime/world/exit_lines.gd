@@ -23,6 +23,7 @@ const FADE_RATE: float = 8.0
 const PREPARE: StringName = &"exit_lines.prepare"
 const STEP_REACH: int = 3
 const WALL: float = 0.25
+const ALONG: float = 4.0
 const NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 const OPPOSITE: Dictionary = {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}
 
@@ -256,13 +257,13 @@ func rebuild() -> void:
 				drawn[key] = true
 			var line: Dictionary = {"from": id, "direction": direction, "to": to, "two_way": two_way,
 				"fall": bool(way["fall"]), "joined": inside.has(to)}
-			shape(window, line, body)
+			shape(window, line, body, inside)
 			lines.append(line)
 	draw()
 	build_count += 1
 	build_ms = (Time.get_ticks_usec() - started) / 1000.0
 
-func shape(window: MapWindow, line: Dictionary, body: Vector3 = Vector3.INF) -> void:
+func shape(window: MapWindow, line: Dictionary, body: Vector3, inside: Dictionary[String, bool]) -> void:
 	var from: String = line["from"]
 	var to: String = line["to"]
 	var direction: String = line["direction"]
@@ -294,20 +295,41 @@ func shape(window: MapWindow, line: Dictionary, body: Vector3 = Vector3.INF) -> 
 		var kept: Array = keep_low(points, alphas, body, Grid.SIZE * 0.5, body.y + LIFT)
 		points = kept[0]
 		alphas = kept[1]
-	var hidden: Array = hide_inside_rooms(window, points, alphas, [from, to])
+	var hidden: Array = hide_inside_rooms(window, points, alphas, [from, to], inside)
 	line["points"] = hidden[0]
 	line["alphas"] = hidden[1]
 
-func hide_inside_rooms(window: MapWindow, points: PackedVector3Array, alphas: PackedFloat32Array, ends: Array[String]) -> Array:
-	var layout: MapLayout = window.catalogue.layout
-	var frame: StringName = layout.frame_of(ends[0])
-	for id: String in window.desired:
-		if id in ends or layout.frame_of(id) != frame or not BakedRooms.indoor(_catalogue, id):
+func hide_inside_rooms(window: MapWindow, points: PackedVector3Array, alphas: PackedFloat32Array, ends: Array[String],
+		inside: Dictionary[String, bool]) -> Array:
+	for id: String in rooms_along(window, points, ends):
+		if not inside.has(id) or not BakedRooms.indoor(_catalogue, id):
 			continue
 		var cut: Array = hide_inside(points, alphas, window.placement(id), Grid.SIZE * 0.5)
 		points = cut[0]
 		alphas = cut[1]
 	return [points, alphas]
+
+static func rooms_along(window: MapWindow, points: PackedVector3Array, ends: Array[String]) -> Array[String]:
+	var layout: MapLayout = window.catalogue.layout
+	var frame: StringName = layout.frame_of(ends[0])
+	var index: Dictionary = layout.index_of(frame)
+	var into: Transform3D = (Transform3D(Basis.IDENTITY, -RectIndex.units(window.origin)) * RectIndex.frame_in(layout, frame, window.active_frame)).affine_inverse()
+	var first: int = layout.cell_of(ends[0]).z
+	var last: int = layout.cell_of(ends[1]).z
+	var seen: Dictionary[String, bool] = {ends[0]: true, ends[1]: true}
+	var found: Array[String] = []
+	for at: int in range(1, points.size()):
+		var from: Vector3 = into * points[at - 1]
+		var to: Vector3 = into * points[at]
+		var steps: int = maxi(1, ceili(from.distance_to(to) / ALONG))
+		for step: int in range(steps + 1):
+			var spot: Vector3 = from.lerp(to, float(step) / float(steps)) / Grid.SIZE
+			for storey: int in range(mini(first, last), maxi(first, last) + 1):
+				for id: String in index.get(RectIndex.cell_at(Vector2(spot.x, -spot.z), storey), MapLayout.NOBODY):
+					if not seen.has(id):
+						seen[id] = true
+						found.append(id)
+	return found
 
 static func hide_inside(points: PackedVector3Array, alphas: PackedFloat32Array, room: Transform3D, half: float) -> Array:
 	var local: Transform3D = room.affine_inverse()
