@@ -29,6 +29,7 @@ demo_studio_smoke fast
 doors_smoke fast
 doorway_openings_smoke fast
 hidden_house_side_smoke fast
+lane_bend_smoke fast
 fornost_crowns_smoke fast
 unknown_house_smoke fast
 house_ways_smoke fast
@@ -163,6 +164,7 @@ account_pager_smoke fast
 account_select_smoke fast
 account_profiles_smoke fast
 free_travel_smoke fast
+reconnect_header_smoke fast
 login_dialog_smoke fast
 start_screen_smoke fast
 offline_start_smoke fast
@@ -567,11 +569,13 @@ prop_tooltip_pointer_smoke fast
 far_levels_smoke fast
 prop_variants_smoke fast
 kit_darken_smoke fast
+plant_colour_smoke fast
 side_dressing_wood_smoke fast
 deck_one_walk_smoke fast
 land_way_out_smoke fast
 arrival_spots_smoke fast
 arrival_off_wells_smoke fast
+prop_place_walls_smoke fast
 gem_leaves_smoke fast
 house_door_smoke fast
 play_zone_smoke fast
@@ -582,7 +586,6 @@ complex_rule_smoke fast
 dressing_rule_smoke map
 chest_looks_smoke fast
 map_doors_smoke fast
-editor_kind_search_smoke fast
 stones_lean_smoke fast
 instance_hand_floors_smoke map
 typed_read_smoke fast
@@ -806,7 +809,7 @@ dressing_field_variety_smoke fast
 side_rock_faces_smoke fast
 foot_ground_owned_smoke fast
 storey_rendering_smoke fast
-rock_floor_detail_smoke capture
+rock_floor_detail_smoke capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 info_window_smoke fast
 door_leaf_fit_smoke fast
 named_house_lid_smoke fast
@@ -828,8 +831,9 @@ house_roof_detail_smoke fast
 named_trees_smoke map
 house_parts_smoke fast own
 small_town_smoke map
-overlay_disk_guard_smoke fast
 client_scripts_smoke fast
+room_table_parts_smoke fast
+room_table_smoke map
 crowd_wells_smoke fast
 fight_wells_smoke fast
 plot_house_smoke fast
@@ -851,6 +855,7 @@ filler_idle_smoke fast
 wall_idle_smoke fast
 land_idle_smoke fast
 thing_sounds_smoke fast
+way_out_labels_smoke fast
 room_around_smoke fast
 rules_roundtrip_smoke fast
 water_front_cover_smoke fast
@@ -862,3 +867,7 @@ dry_bridge_floor_smoke fast
 figure_states_smoke fast
 drag_release_smoke fast
 capture_setup_smoke fast
+window_light_smoke map
+body_fade_steps_smoke fast
+client_columns_smoke fast
+quit_pool_smoke fast timeout=120

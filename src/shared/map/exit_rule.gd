@@ -24,26 +24,11 @@ static func exit_of(entry: Dictionary) -> bool:
 static func unlisted(flags: Array) -> bool:
 	return flags.has(NO_MATCH)
 
-static func targets(entry: Dictionary, rooms: Dictionary) -> Array[String]:
-	var result: Array[String] = []
-	if not exit_of(entry):
-		return result
-	for target: Variant in entry.get("outgoing", []):
-		if rooms.has(str(target)):
-			result.append(str(target))
-	return result
-
-static func of_room(rooms: Dictionary, id: String, direction: String) -> Array[String]:
-	var exits: Dictionary = (rooms[id] as Dictionary).get("exits", {})
-	return targets(exits.get(direction, {}), rooms)
-
-static func far(entry: Dictionary, id: String, direction: String, rooms: Dictionary) -> String:
-	var found: Array[String] = targets(entry, rooms)
+static func far(rooms: RoomTable, found: Array[String], id: String, direction: String) -> String:
 	if found.size() > 1:
 		var back: String = str(BACK.get(direction, ""))
 		for target: String in found:
-			var way: Dictionary = ((rooms[target] as Dictionary).get("exits", {}) as Dictionary).get(back, {})
-			if not back.is_empty() and id in targets(way, rooms):
+			if not back.is_empty() and id in rooms.leads(target, back):
 				return target
 	return found[0] if not found.is_empty() else ""
 
@@ -54,8 +39,8 @@ static func side_door(near_flags: Array, near_leads: bool, far_flags: Array, far
 		return near_flags.has(DOOR)
 	return far_leads and far_flags.has(DOOR)
 
-static func door_face(rooms: Dictionary, id: String, direction: String) -> bool:
-	var own: Dictionary = ((rooms.get(id, {}) as Dictionary).get("exits", {}) as Dictionary).get(direction, {})
+static func door_face(rooms: RoomTable, id: String, direction: String) -> bool:
+	var own: Dictionary = rooms.exit_of(id, direction)
 	if not exit_of(own) or not (own.get("flags", []) as Array).has(DOOR):
 		return false
 	if (own.get("fields", {}) as Dictionary).has("door_kept"):
@@ -63,23 +48,24 @@ static func door_face(rooms: Dictionary, id: String, direction: String) -> bool:
 	var back: String = str(BACK.get(direction, ""))
 	if back.is_empty():
 		return true
-	for target: String in targets(own, rooms):
-		var way: Dictionary = ((rooms[target] as Dictionary).get("exits", {}) as Dictionary).get(back, {})
-		if exit_of(way) and (way.get("outgoing", []) as Array).has(id) and not side_door(own.get("flags", []), true, way.get("flags", []), true):
+	for target: String in rooms.leads(id, direction):
+		var way: Dictionary = rooms.exit_of(target, back)
+		if id in rooms.leads(target, back) and not side_door(own.get("flags", []), true, way.get("flags", []), true):
 			return false
 	return true
 
-static func finish_doors(rooms: Dictionary) -> int:
+static func finish_doors(rooms: RoomTable) -> int:
 	var none: Array[Array] = []
-	for id: String in rooms:
-		var exits: Dictionary = (rooms[id] as Dictionary).get("exits", {})
+	for id: String in rooms.ids():
+		var exits: Dictionary = rooms.exits(id)
 		for direction: String in exits:
 			if ((exits[direction] as Dictionary).get("flags", []) as Array).has(DOOR) and not door_face(rooms, id, direction):
 				none.append([id, direction])
 	for face: Array in none:
-		var entry: Dictionary = rooms[face[0]]["exits"][face[1]]
+		var entry: Dictionary = rooms.exit_record(face[0], face[1])
 		(entry["flags"] as Array).erase(DOOR)
 		entry[MAP_DOOR] = true
+		rooms.set_exit(face[0], face[1], entry)
 	return none.size()
 
 static func map_door(entry: Dictionary) -> bool:

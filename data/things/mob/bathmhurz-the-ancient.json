@@ -63,10 +63,25 @@
  "family": "mob",
  "id": "mob:bathmhurz-the-ancient",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "warrior"
+   ],
+   "picture": "inventory-1223/troll-warrior-male-monstrous-tripo",
+   "shows": "huge bare-chested grey troll with iron collar",
+   "source": "tripo-studio/player-bodies/pb33",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "bathmhurz the ancient"

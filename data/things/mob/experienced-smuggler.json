@@ -93,10 +93,27 @@
  "family": "mob",
  "id": "mob:experienced-smuggler",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Old_Boatman_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "boatman",
+    "old smuggler",
+    "man",
+    "sailor"
+   ],
+   "picture": "inventory-1223/old-boatman-tripo",
+   "shows": "stout old bald man in green shirt and brown vest with coil of rope",
+   "source": "tripo-studio/tc1222g/finished/G06-old-boatman.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "experienced smuggler"

@@ -95,7 +95,7 @@ func made_up() -> void:
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var layout: MapLayout = catalogue.layout
 	var overlay: MapOverlay = loaded["overlay"]
-	check(catalogue.rooms.size() == 32, "32 rooms: %d" % catalogue.rooms.size())
+	check(catalogue.room_table.size() == 32, "32 rooms: %d" % catalogue.room_table.size())
 	check(SpaceRead.space_ids(layout) == [&"hut:a", &"hut:b", &"loop:d", &"shed:c"], "The four spaces of the overlay are laid out: %s" % [SpaceRead.space_ids(layout)])
 	check(layout.cell_of("19") == Vector3i(16, 0, 0) and layout.cell_of("18") == Vector3i(16, 0, 0), "The lean-to stands in the last room's cell")
 	check(layout.cell_of("7") == Vector3i(6, 0, 0) and layout.cell_of("11") == Vector3i(9, 0, 0), "The two streets stay where they were drawn")
@@ -149,7 +149,7 @@ func made_up() -> void:
 		and "(50, 50, 0)" in str(moved[0]["text"]) and int(report["totals"]["base_moved"]) == 1,
 		"The one hand position whose base moved: %s" % [moved])
 	var area_of: Dictionary[String, String] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		area_of[id] = MapMeasures.room_area(catalogue, id)
 	var dead: Array[Dictionary] = MapMeasures.dead_items(catalogue, layout, [{"room": "1", "reason": "names space:gone"},
 		{"key": "mume:999999", "reason": "no such room"}, "a line of its own"], area_of)

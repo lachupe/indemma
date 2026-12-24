@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:ghoul-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Ghoul_Undead_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ghoul",
+    "undead",
+    "corpse",
+    "zombie"
+   ],
+   "picture": "inventory-1223/ghoul-undead-meshy",
+   "shows": "gaunt grey-green undead with bare skull-like head, ragged tunic, iron shoulder spikes, tooth necklace",
+   "source": "meshy/angmar-figures-ghoul-undead",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

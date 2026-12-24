@@ -106,7 +106,15 @@
     "pack": "meshy-mumedb-weapons-2026-10-10"
    },
    "job": "things-weapons-heavy-warhammer",
+   "judged_by": "render",
    "md5": "63761a6fa5637b7f6faf4d731c134172",
+   "names": [
+    "warhammer",
+    "war hammer",
+    "hammer"
+   ],
+   "shows": "heavy war hammer, a square iron head on a leather-bound haft",
+   "source": "meshy/things-weapons-heavy-warhammer",
    "verdict": "accepted",
    "when": "2026-10-10"
   }

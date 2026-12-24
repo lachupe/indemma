@@ -24,8 +24,10 @@ func planned(map_data: MapCatalogue, plans: Dictionary) -> Dictionary:
 		var key: String = TypedRead.text(keys, anchor)
 		var members: Array = TypedRead.arr(TypedRead.dict(candidates, anchor), "rooms")
 		if key.is_empty():
-			if members.size() == 1 and members[0] == anchor and map_data != null and map_data.rooms.has(anchor):
+			if members.size() == 1 and members[0] == anchor and map_data != null and map_data.room_table.has(anchor):
 				register_hillside_home(anchor)
+				if not planned_clusters.has(anchor):
+					register_planned_home(anchor)
 			continue
 		if not members.all(func(id: Variant) -> bool: return TypedRead.text(keys, str(id)) == key):
 			var joined := join_planned_rooms(members, keys, clusters)
@@ -200,7 +202,7 @@ func approaches(sockets: Dictionary) -> Dictionary:
 			var face := TypedRead.dict(TypedRead.dict(row, "faces"), str(pair[1]))
 			var far := TypedRead.text(face, "far")
 			var side := Grid.SIDES.find(TypedRead.text(face, "dir"))
-			if side < 0 or sockets.has(far) or catalogue.side_concealed(row) or not layout.rooms.has(far) or layout.frame_of(far) != layout.frame_of(id):
+			if side < 0 or sockets.has(far) or catalogue.side_concealed(row) or not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(id):
 				continue
 			if layout.storey_of(far) != layout.storey_of(id) or not is_equal_approx(layout.scale_of(far), 1.0) or layout.ground.surfaced(far):
 				continue
@@ -224,7 +226,7 @@ func add_found_ramps(sockets: Dictionary, result: Dictionary) -> void:
 	var near: Dictionary[String, bool] = {}
 	for key: String in secrets:
 		var id := key.get_slice(":", 0)
-		if not layout.rooms.has(id):
+		if not layout.room_table.has(id):
 			continue
 		near[id] = true
 		for other: String in layout.beside(id, secrets[key]):
@@ -462,7 +464,7 @@ static func refused(map_data: MapCatalogue, plans: Dictionary, in_use: Dictionar
 	var accepted := TypedRead.dict(in_use, "crowns")
 	var left: Array[String] = []
 	for anchor: String in plans:
-		if not accepted.has(anchor) and map_data.rooms.has(anchor) and map_data.drawn(anchor):
+		if not accepted.has(anchor) and map_data.room_table.has(anchor) and map_data.drawn(anchor):
 			left.append(anchor)
 	return left
 
@@ -489,7 +491,7 @@ static func hillside_ways(map_data: MapCatalogue, room: String) -> Array[Array]:
 		if edge == null:
 			continue
 		var outside := edge.far_of(room)
-		if outside.is_empty() or not map_data.rooms.has(outside) or layout.frame_of(outside) != layout.frame_of(room):
+		if outside.is_empty() or not map_data.room_table.has(outside) or layout.frame_of(outside) != layout.frame_of(room):
 			continue
 		if RectIndex.authored_cell(layout, outside) != cell + Grid.OFFSETS[side]:
 			continue
@@ -505,6 +507,22 @@ func register_hillside_home(room: String) -> void:
 	var house := {"rooms": [room], "front": front_of(roof, [cell])}
 	planned_clusters[room] = {"anchor": room, "rooms": [room], "cells": [cell], "capped": [false],
 			"ridge_x": true, "eaves": [[true, true, true, true]], "house": house, "roof": roof}
+	planned_keys[room] = room
+
+func register_planned_home(room: String) -> void:
+	var cell := RectIndex.authored_cell(catalogue.layout, room)
+	var edges := BakedEdges.of(catalogue)
+	var ways: Array[Array] = []
+	for side: int in Grid.SIDES.size():
+		var edge := edges.record_at(room, side)
+		if edge == null or TypedRead.flag(edge.discovery, "hidden"):
+			continue
+		var outside := edge.far_of(room)
+		if catalogue.room_table.has(outside):
+			ways.append([cell, side, outside, not edge.door.is_empty(), room])
+	var roof := {"ways": ways, "house": {}}
+	planned_clusters[room] = {"anchor": room, "rooms": [room], "cells": [cell], "capped": [false],
+			"ridge_x": true, "eaves": [[true, true, true, true]], "house": {"rooms": [room], "front": front_of(roof, [cell])}, "roof": roof}
 	planned_keys[room] = room
 
 func connect_hillsides() -> void:

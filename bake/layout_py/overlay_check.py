@@ -90,7 +90,7 @@ ROOF_STATES = ("whole", "holed", "half", "gone")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
               "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing")
 SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make")
-RAIL_MAKES = ("rivendell_rail", "havens_rail")
+RAIL_MAKES = ("rivendell_rail", "havens_rail", "rivendell_dark_rail")
 SIDE_HEIGHTS = ("low", "high")
 SIDE_ALONG = ("west half", "east half", "north half", "south half", "west end", "east end", "north end", "south end")
 SLOTS = ("floor_nw", "floor_ne", "floor_sw", "floor_se", "floor_center", "edge_north", "edge_south", "edge_east", "edge_west")

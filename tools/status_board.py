@@ -20,6 +20,7 @@ import status_landings
 import status_messages  # noqa: E402
 import status_store  # noqa: E402
 import status_reconcile
+import status_run_records
 import status_runtime
 import task_index  # noqa: E402
 import ticket_ids  # noqa: E402
@@ -27,7 +28,7 @@ import verify_tickets  # noqa: E402
 from bake.shared import code_ran  # noqa: E402
 
 KINDS = {name: kind.many for name, kind in ticket_ids.KINDS.items()}
-COLUMNS = ["open", *task_index.STAGES, "closed"]
+COLUMNS = ["open", "assigned", *task_index.STAGES, "closed"]
 IN_WORK = task_index.WORK_STAGES
 SILENT_HOURS = 24
 ADRIFT_DAYS = 3
@@ -41,10 +42,6 @@ LANDED_SHOWN = 5
 TAKEN = ("planned", "handed over", "in a package")
 BACKLOG_SHOWN = 3
 TICKETS_SHOWN = 6
-JOB_KINDS = (("landing", ("land_package", "land.sh")),
-             ("bake", ("release.sh", "release_bake", "preview_bake", "props_bake", "bake.sh")),
-             ("screenshots", ("capture", "verify_tickets", "shot")),
-             ("tests", ("quick_gate", "run_all", "unittest", "pytest", "test")))
 LANDING_DAYS = 14
 LANDING_TOGETHER = 5400
 LANDING_CLOSE = 900
@@ -209,12 +206,20 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
             "created": created,
             "events": held.events(status_store.read_events(store)) if ready else [],
             "machines": status_store.read_machines(store) if ready else []})
+    board["track_map"] = track_of(board)
+    for row in board["records"]:
+        row["assigned_track"] = board["track_map"].get(row["id"], "")
     board["unlanded"] = unlanded_at(root)
     board["landed"] = landed_of(root, status_landings.commits_to_check(board))
     try:
         board["landing_kinds"] = landing_kinds(root, board)
     except Exception:
         board["landing_kinds"] = {}
+    try:
+        import status_timeline_git
+        board["timeline_extra"] = status_timeline_git.extra(root, board)
+    except Exception:
+        board["timeline_extra"] = {}
     return board
 
 
@@ -335,10 +340,14 @@ def tracks(goals: str, records: list[dict]) -> list[dict]:
         bold = re.search(r"\*\*(.+?)\*\*", said[key])
         name = (bold.group(1) if bold else said[key]).split("(")[0].strip(" :*")
         ids = state.all_current(TICKET.findall(ticket_ids.spelled(said.get("tickets", ""))))
+        tickets = []
+        for ident in ids:
+            row = state.get(ident, {})
+            label = task_index.assigned_track(row, {ident: name}) if ident in state else ""
+            tickets.append({**row, "id": ident, "column": column(row, {ident: name}) if ident in state else "unknown",
+                            "title": row["title"] if ident in state else "", "track": label})
         found.append({"level": level, "name": name, "who": said.get("owner") or said.get("who") or "",
-                      "state": said.get("state", ""), "next": said.get("next", ""),
-                      "tickets": [{**state.get(i, {}), "id": i, "column": column(state[i]) if i in state else "unknown",
-                                   "title": state[i]["title"] if i in state else ""} for i in ids]})
+                      "state": said.get("state", ""), "next": said.get("next", ""), "tickets": tickets})
         if level == "goal" and said.get("#") and said.get("tickets", "").casefold() == "the list below":
             parents[said["#"]] = found[-1]
         if level == "topic" and parent is not None:
@@ -347,44 +356,58 @@ def tracks(goals: str, records: list[dict]) -> list[dict]:
     return found
 
 
-def column(row: dict) -> str:
+def column(row: dict, tracked: dict | None = None) -> str:
     if row["status"] in task_index.FINAL:
         return "closed"
     stage = task_index.canonical_stage(row.get("stage"))
-    return stage if stage in task_index.STAGES else "open"
+    if stage in task_index.STAGES:
+        return stage
+    track = row.get("assigned_track") or (tracked or {}).get(row.get("id", ""), "") or task_index.assigned_track(row)
+    return "assigned" if row["status"] == "open" and track else "open"
 
 
-def in_stage(records: list[dict], stages: tuple[str, ...]) -> list[dict]:
-    found = [{**row, "column": column(row)} for row in records
-             if row["status"] not in task_index.FINAL and column(row) in stages]
+def in_stage(records: list[dict], stages: tuple[str, ...], tracked: dict | None = None) -> list[dict]:
+    found = [{**row, "column": column(row, tracked)} for row in records
+             if row["status"] not in task_index.FINAL and column(row, tracked) in stages]
     return sorted(found, key=ranked)
 
 
-def in_flight(row: dict) -> bool:
-    return column(row) in task_index.STAGES
+def in_flight(row: dict, tracked: dict | None = None) -> bool:
+    return column(row, tracked) in task_index.STAGES
 
 
-def counts(records: list[dict]) -> dict[str, dict[str, int]]:
+def counts(records: list[dict], tracked: dict | None = None) -> dict[str, dict[str, int]]:
     table = {kind: dict.fromkeys(COLUMNS, 0) for kind in KINDS}
     for row in records:
-        table[row["kind"]][column(row)] += 1
+        table[row["kind"]][column(row, tracked)] += 1
     return table
 
 
-def not_started(records: list[dict]) -> dict[str, list[dict]]:
+def not_started(records: list[dict], tracked: dict | None = None) -> dict[str, list[dict]]:
     found = {kind: [] for kind in KINDS}
     for row in records:
-        if column(row) == "open" and row["status"] == "open":
+        if column(row, tracked) == "open" and row["status"] == "open":
             found[row["kind"]].append({**row, "column": "open"})
     return {kind: sorted(rows, key=ranked) for kind, rows in found.items()}
 
 
-def set_aside(records: list[dict]) -> dict[str, int]:
+def set_aside(records: list[dict], tracked: dict | None = None) -> dict[str, int]:
     found = dict.fromkeys(KINDS, 0)
     for row in records:
-        if column(row) == "open" and row["status"] not in ("open", *task_index.FINAL):
+        if column(row, tracked) == "open" and row["status"] not in ("open", *task_index.FINAL):
             found[row["kind"]] += 1
     return found
+
+
+def assigned_by_track(records: list[dict], tracked: dict | None = None) -> dict[str, list[dict]]:
+    found: dict[str, list[dict]] = {}
+    for row in records:
+        if column(row, tracked) != "assigned":
+            continue
+        track = row.get("assigned_track") or (tracked or {}).get(row.get("id", ""), "") or task_index.assigned_track(row)
+        if track:
+            found.setdefault(track, []).append({**row, "column": "assigned", "assigned_track": track})
+    return {track: sorted(rows, key=ranked) for track, rows in sorted(found.items(), key=lambda pair: pair[0].casefold())}
 
 
 def waits_on_user(records: list[dict]) -> dict[str, list[dict]]:
@@ -502,11 +525,11 @@ def ranked(row: dict) -> tuple:
     return (row.get("priority") or "P9", COLUMNS.index(row["column"]) if row.get("column") in COLUMNS else len(COLUMNS), row["id"])
 
 
-def owners_of(records: list[dict]) -> dict[str, list[dict]]:
+def owners_of(records: list[dict], tracked: dict | None = None) -> dict[str, list[dict]]:
     found: dict[str, list[dict]] = {}
     for row in records:
         if row["status"] not in task_index.FINAL and (owner := plain(row.get("owner", ""))):
-            found.setdefault(owner, []).append({**row, "column": column(row)})
+            found.setdefault(owner, []).append({**row, "column": column(row, tracked)})
     return found
 
 
@@ -590,8 +613,29 @@ def board_sessions(events: list[dict], records: list[dict], machines: list[dict]
     return found
 
 
-def topic_reports(board: dict, now: datetime.datetime) -> list[dict]:
+def with_assigned(listed: list[dict], board: dict) -> list[dict]:
+    """A topic also holds the open tickets that no goals row lists when they are assigned to its track (record track,
+    pick-up, owner)."""
+    named = {ticket["id"] for row in listed for ticket in row["tickets"]}
+    state = task_index.by_id(board["records"])
+    for row in listed:
+        key = plain(row["name"])
+        for record in board["records"]:
+            ident = record["id"]
+            if ident in named or record["status"] in task_index.FINAL:
+                continue
+            if plain(record.get("assigned_track") or board.get("track_map", {}).get(ident, "")) == key:
+                named.add(ident)
+                held = state.get(ident, record)
+                row["tickets"].append({**held, "id": ident, "column": column(held, {ident: row["name"]}), "title": held["title"],
+                                       "track": row["name"], "added": "assigned"})
+    return listed
+
+
+def topic_reports(board: dict, now: datetime.datetime, assigned: bool = False) -> list[dict]:
     listed = tracks(board.get("goals", ""), board["records"])
+    if assigned:
+        listed = with_assigned(listed, board)
     found = {row["name"].casefold(): dict(row) for row in listed}
     sessions = current_sessions(sessions_of(board, now))
     aliases = topic_aliases(listed)
@@ -642,7 +686,7 @@ def attention(board: dict, now: datetime.datetime) -> list[dict]:
     for machine in board["machines"]:
         if live_machine(machine, now):
             continue
-        work = any(machine.get(key) for key in ("jobs", "package", "queue", "godots"))
+        work = any(machine.get(key) for key in ("jobs", "package", "queue", "runs"))
         if work or machine.get("service") or machine.get("place") == "the test machine":
             found.append({"source": machine["machine"] + machine["at"], "title": f"{machine.get('place') or machine['machine']} is not reporting",
                           "text": "Check the last recorded workload." if work else "Check the board service."})
@@ -655,7 +699,7 @@ def attention(board: dict, now: datetime.datetime) -> list[dict]:
         if latest.get("kind") == "topic" and (reason := blocker(latest)):
             found.append({"source": "topic:" + report["name"] + latest["at"], "title": report["name"], "text": reason})
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
-    messages = status_messages.Messages(board["events"])
+    messages = status_messages.threads_of(board["events"])
     for entry in messages.pending_requests():
         if entry.get("resolution", {}).get("state") == "blocked" and not entry.get("reconciliation"):
             issue = request_summary(entry)
@@ -738,16 +782,10 @@ def session_name(one: dict) -> str:
     return brief((topics[0] if topics else one.get("role") or "Session") + " · " + one.get("id", "")[:8], 80)
 
 
-def session_agent(one: dict) -> str:
-    harness = one.get("harness", "")
-    agent = {"codex": "Codex", "claude": "Claude", "generic": ""}.get(harness, harness)
-    return " · ".join(part for part in (agent, one.get("model")) if part)
-
-
 def session_lines(one: dict, shown: int = BACKLOG_SHOWN) -> list[str]:
     items = [f"{t['id']} {t.get('priority', '?')} {stage_label(t['column'])}: {ticket_title(t)}" for t in one["backlog"]]
     rest = len(items) - shown
-    label = " · ".join(filter(None, (session_name(one), session_agent(one))))
+    label = session_name(one)
     return ([f"{label} ({one.get('status', '?')}), on {one['place']} ({one['machine']})",
              f"  topic: {one['topic']}", f"  now: {one['current']}",
              f"  backlog: {len(items)} (linked by {one['link']})" if one["link"] != "unknown" else "  backlog: unknown"]
@@ -759,17 +797,36 @@ def stage_label(stage: str) -> str:
 
 
 def kind_of(command: str) -> str:
-    return next((kind for kind, words in JOB_KINDS if any(word in command for word in words)), "other")
+    return status_run_records.command_kind(command)
+
+
+def canonical_track(name: str, names: set[str]) -> str:
+    if not name or name in names:
+        return name
+    key = plain(name)
+    return next((candidate for candidate in sorted(names) if plain(candidate) == key), name)
 
 
 def track_of(board: dict) -> dict[str, str]:
+    raw = task_index.table_track_map(board.get("goals", ""), board.get("bake_track", ""))
+    names = {one["name"] for one in tracks(board.get("goals", ""), [])} | {"bake track"}
     found: dict[str, str] = {}
-    for one in tracks(board.get("goals", ""), board["records"]):
-        for ticket in one["tickets"]:
-            found.setdefault(ticket["id"], one["name"])
-    for ident in task_index.by_id(board["records"]).all_current(TICKET.findall(board.get("bake_track", ""))):
-        found.setdefault(ident, "bake track")
+    for row in board.get("records", []):
+        ident = row["id"]
+        if track := task_index.explicit_track(row):
+            found[ident] = canonical_track(track, names)
+        elif ident in raw:
+            found[ident] = raw[ident]
+        elif track := task_index.owner_track(row):
+            found[ident] = canonical_track(track, names)
     return found
+
+
+def with_tracks(board: dict) -> dict:
+    tracked = track_of(board)
+    records = [{**row, "assigned_track": tracked.get(row.get("id", ""), task_index.assigned_track(row))}
+               for row in board.get("records", [])]
+    return {**board, "track_map": tracked, "records": records}
 
 
 def who(event: dict | None, names: dict[str, str]) -> str:
@@ -802,7 +859,7 @@ def job_groups(jobs):
             job = {**job, "what": launcher["what"], "session": job.get("session") or launcher.get("session", "")}
         if job.get("phase"):
             job = {**job, "what": job["phase"] + " · " + job["what"]}
-        service = {"gate-queue": "Test gate queue watcher", "codex-queue": "Codex job queue watcher"}.get(name)
+        service = {"gate-queue": "Test gate queue watcher", "codex-queue": "Job queue watcher"}.get(name)
         if re.search(r"(?:^|/)status[.]py (?:serve|wait|beat|watch)(?: |$)", what):
             service = "Status board service or listener"
         if service:
@@ -1105,7 +1162,7 @@ def topics_of(events: list[dict]) -> dict[str, dict]:
 
 def notes_of(events: list[dict]) -> dict[str, list[dict]]:
     found: dict[str, list[dict]] = {}
-    for event in reversed(status_messages.Messages(events).reports()):
+    for event in reversed(status_messages.threads_of(events).reports()):
         if event["kind"] == "note" and event.get("topic") and event.get("actor") != "tool":
             found.setdefault(event["topic"], []).append(event)
     return found
@@ -1163,11 +1220,13 @@ def brief(text: str, limit: int = 78) -> str:
 
 
 def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
+    import status_machine
+    board = with_tracks(board)
     out = [f"Indemma status, {now.astimezone().strftime('%Y-%m-%d %H:%M')}; main {board['main']}"]
     out += [f"  NOTE: {note}" for note in board["notes"]]
     waits = waits_on_user(board["records"])
     out.append("\n== waits on you")
-    questions = [e for e in status_messages.Messages(board["events"]).open_questions()
+    questions = [e for e in status_messages.threads_of(board["events"]).open_questions()
                  if status_messages.waits_on_user(e)]
     out.append(f"  communication questions: {len(questions)}")
     for question in questions[:rows]:
@@ -1179,15 +1238,22 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
             out.extend(f"      {question}" for question in row.get("asked", []))
         if len(found) > rows:
             out.append(f"    and {len(found) - rows} more")
-    out.append("\n== tickets (in-progress = picked up, handed-over = ready to land, package = queued, user = awaiting acceptance, closed = done or superseded)")
-    columns = ["open", "aside", *COLUMNS[1:]]
+    out.append("\n== tickets (assigned = open and owned by a track, in-progress = picked up, handed-over = ready to land, package = queued, user = awaiting acceptance, closed = done or superseded)")
+    columns = ["open", "assigned", "aside", *COLUMNS[2:]]
     widths = [max(8, len(c) + 1) for c in columns]
     out.append(f"  {'':10}" + "".join(f"{stage_label(c):>{w}}" for c, w in zip(columns, widths)))
-    aside = set_aside(board["records"])
-    for kind, row in counts(board["records"]).items():
+    aside = set_aside(board["records"], board.get("track_map"))
+    for kind, row in counts(board["records"], board.get("track_map")).items():
         row["aside"] = aside[kind]
         row["open"] -= row["aside"]
         out.append(f"  {KINDS[kind]:10}" + "".join(f"{row[c]:>{w}}" for c, w in zip(columns, widths)))
+    assigned = assigned_by_track(board["records"], board.get("track_map"))
+    for track, members in assigned.items():
+        out.append(f"  assigned to {track}: {len(members)}")
+        for row in members[:rows]:
+            out.append(f"    {row['id']} {row.get('priority', '')} · {brief(ticket_title(row), 50)}")
+        if len(members) > rows:
+            out.append(f"    and {len(members) - rows} more")
     for label, stages in (("in progress", ("in-progress",)), ("handed over", ("handed-over",))):
         members = in_stage(board["records"], stages)
         if members:
@@ -1209,12 +1275,8 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
         age = f"seen {seen}"
         out.append(f"  {snapshot['machine']} ({snapshot.get('place') or 'unknown'}): {age}; {snapshot.get('memory_free_gb', '?')} GB memory and "
                    f"{snapshot.get('disk_free_gb', '?')} GB disk free; up since {clock(snapshot['boot']) if snapshot.get('boot') else '?'}")
-        if snapshot.get("package"):
-            out.append(f"    package: {brief(snapshot['package'], 100)}")
-        out += [f"    queue: {brief(line, 100)}" for line in snapshot.get("queue", [])]
-        for job in job_groups(snapshot.get("jobs", []))[0][:rows]:
-            state = "waiting" if job.get("waiting") else "job"
-            out.append(f"    {state} {job['name']} ({job['minutes']} min): {job.get('what', '')}")
+        out += status_machine.lines(board, snapshot)
+        out += [f"    landing queue: {brief(line, 100)}" for line in snapshot.get("queue", [])]
     if not board["machines"]:
         out.append("  no machine has written a snapshot yet (tools/status.py beat)")
     out.append("\n== landings and queue")

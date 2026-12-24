@@ -74,7 +74,7 @@ static func piece_spec(piece: String, drawn: float, ground: Color = Color.WHITE)
 	var height: float = accent_height(drawn)
 	var scale: float = NatureKit.scale_for(piece, height)
 	var vary: float = clampf(inverse_lerp(ACCENT_DRAWN.x, ACCENT_DRAWN.y, drawn), 0.0, 1.0) * 2.0 - 1.0
-	return {"place": "edge", "footprint": NatureKit.radius_of(piece) * scale,
+	return {"place": "edge", "footprint": NatureMeshes.drawn_radius_of(piece) * scale,
 		"pieces": [{"piece": piece, "height": height, "ground": ground.to_html(false), "vary": vary}]}
 
 ## The colour an accent is toned towards: the room's ground as the room draws it, lifted towards
@@ -96,18 +96,13 @@ const BRIDGE_KINDS: Array[String] = ["bridge", "bridge_cross"]
 # "a slender stone bridge" from the trail beside it.
 # (the list: data/vocab/room_words.json, "prop_looks.OWN_WOOD")
 
-## The look of the bridge in room `id` as the rooms it leads to name it, "" where none does (a wooden deck): "The
-## gorge narrows to the east where a sturdy stone bridge passes over it", the Redhorn Pass (15264) of the Bridge in
-## the Pass (15265), whose own words name no material and which was drawn of planks (TODO FIX.84). The rooms across
-## its exits along the ground, in the order of the sides; the first that names a material decides. Not where its own
-## words speak of wood (OWN_WOOD).
 static func banks_look(catalogue: MapCatalogue, id: String) -> String:
 	if WordLists.rx("prop_looks.OWN_WOOD").search(BakedRooms.word(catalogue, id, "text")) != null:
 		return ""
 	var pattern := WordLists.rx("prop_looks.BANKS_LOOK")
 	for direction: String in MapLayout.HORIZONTAL:
-		for bank: String in ExitRule.of_room(catalogue.rooms, id, direction):
-			if bank == id or not catalogue.rooms.has(bank):
+		for bank: String in catalogue.room_table.leads(id, direction):
+			if bank == id or not catalogue.room_table.has(bank):
 				continue
 			var found: RegExMatch = pattern.search(BakedRooms.word(catalogue, bank, "text"))
 			if found != null:
@@ -200,17 +195,13 @@ static func bridge_room(key: String) -> Dictionary:
 # natural bridge". A fallen trunk is no such thing (it is a log, whose build is its own).
 # (the list: data/vocab/room_words.json, "prop_looks.NATURAL_BRIDGE")
 
-## Whether the bridge of room `id` is a natural span of rock by its words, its own or those of the rooms it leads to along the
-## ground or up and down: 8088 A Sloping Bridge, whose own words are silent, and 8207 under it ("a large block of granite that
-## has been sloughed off by the mountain -- it forms a natural bridge crossing the shallow gorge"). The model follows the
-## reading: this reading is natural, so no deck with rails.
 static func natural_bridge(catalogue: MapCatalogue, id: String) -> bool:
 	var pattern: RegEx = WordLists.rx("prop_looks.NATURAL_BRIDGE")
 	var not_rock: RegEx = WordLists.rx("prop_looks.NOT_ROCK_BRIDGE")
 	var texts: Array[String] = [BakedRooms.word(catalogue, id, "text")]
 	for direction: String in ["west", "north", "east", "south", "up", "down"]:
-		for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
-			if other != id and catalogue.rooms.has(other):
+		for other: String in catalogue.room_table.leads(id, direction):
+			if other != id and catalogue.room_table.has(other):
 				texts.append(BakedRooms.word(catalogue, other, "text"))
 	for text: String in texts:
 		if pattern.search(text) != null and not_rock.search(text) == null:
@@ -229,14 +220,11 @@ static func culture_appearance(spec: Dictionary, said: String, culture: String) 
 		return culture
 	return said
 
-## The look of a kind with `facets` in the room: faceted() of the room's own words (its description and what the map
-## lists in it), its culture (MapRoomView.culture: the readings' builder, else its area's or its region's people) and
-## the state of the place (the readings' `materials.state`), by the room's stable key.
 static func facet_appearance(spec: Dictionary, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, key: String) -> String:
 	var text: String = ""
 	var state: String = ""
 	var area: String = ""
-	if catalogue != null and catalogue.rooms.has(room.id):
+	if catalogue != null and catalogue.room_table.has(room.id):
 		text = catalogue.field(room.id, "description", "") + " " + catalogue.field(room.id, "contents", "")
 		area = catalogue.field(room.id, "area", "")
 		if overlay != null:

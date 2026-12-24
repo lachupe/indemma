@@ -263,7 +263,7 @@ func check_readers() -> void:
 			and NatureKit.is_kit_tree(str(NatureKit.trial_trees("1", 0, own)[0])),
 			"trees %s: a wood outside the hand woods draws the kit's trees (the trial's `default`)" % word)
 	var light_models: Dictionary = PropNames.model_set()["light_of"]
-	for full: String in ["trees_1119_broad_oak", "m1121_thicket_dense", "m1121_boulder"]:
+	for full: String in ["trees_1119_ancient_giant", "m1121_thicket_dense", "m1121_boulder"]:
 		if not NatureKit.has(str(light_models[full])):
 			continue
 		ProjectSettings.set_setting(trees, "full")
@@ -792,7 +792,7 @@ func check_menu() -> void:
 		"the model texture row stores Low")
 	var original_quality: Variant = ProjectSettings.get_setting("indemma/model_textures", null)
 	ProjectSettings.set_setting("indemma/model_textures", "low")
-	var player: String = "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Male_Meshy.glb"
+	var player: String = "res://assets/creatures/meshy/players/Black_Numenorean_Warrior_Male_Meshy.glb"
 	var original_tier: Variant = ProjectSettings.get_setting("indemma/character_texture_tier", null)
 	ProjectSettings.set_setting("indemma/character_texture_tier", "low")
 	check(BodyModel.texture_variant(player) == player, "a player-race body keeps its 1024 px under Model textures Low (FEAT.102)")

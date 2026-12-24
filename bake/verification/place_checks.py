@@ -245,7 +245,7 @@ def plot_faults(plots, frames, sides, houses):
     for made in plots:
         rooms = made["rooms"]
         home = plot_table.home_frame_of(frames, rooms)
-        if not home:
+        if not home or str(frames[home].get("entrance") or "") not in rooms:
             continue
         parent, row = plot_table.legend_cell(frames, home, rooms[0])
         legend_at[rooms[0]] = (home, parent)

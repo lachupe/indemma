@@ -49,7 +49,7 @@
     "red_brick": {"layer": "medieval_red_brick", "metres": 2.0, "tint": "f0dcd0", "rough": 0.95, "bump": 1.1, "coat": 0.4},
     "shutter": {"layer": "old_planks_02", "metres": 1.4, "tint": "5c6e52", "rough": 0.85, "bump": 0.9, "coat": 0.5},
     "white_tile": {"layer": "roof_slates_03", "metres": 6.0, "tint": "f4f1ea", "gain": 1.6, "rough": 0.8, "bump": 1.1, "coat": 0.15, "courses": true},
-    "weathered_shingle": {"layer": "roof_slates_02", "metres": 3.4, "tint": "ffffff", "gain": 0.98, "rough": 0.95, "bump": 1.2, "coat": 0.4, "courses": true},
+    "weathered_shingle": {"layer": "roof_slates_02", "metres": 3.4, "tint": "ffffff", "gain": 0.98, "rough": 0.95, "bump": 0.8, "coat": 0.4, "courses": true, "scatter": 1.0},
     "patina_wood": {"layer": "rough_wood", "metres": 1.4, "tint": "ffffff", "rough": 0.7, "bump": 0.5, "coat": 0.8},
     "white_plaster": {"layer": "worn_mossy_plasterwall", "metres": 3.0, "tint": "f0ede6", "rough": 0.9, "bump": 0.2, "coat": 0.96},
     "even_plaster": {"layer": "worn_mossy_plasterwall", "metres": 3.0, "tint": "e7e4df", "gain": 1.25, "rough": 0.8, "bump": 0.1, "coat": 1.0, "even": 0.85},

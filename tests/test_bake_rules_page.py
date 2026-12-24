@@ -33,6 +33,7 @@ FILE_FORMATS = {
     ("bake/land_inputs/land_inputs.py", "VERSION"): "land_inputs.bin",
     ("bake/layout_py/overlay_bake.py", "VERSION"): "overlay.var",
     ("bake/layout_py/world_surface.py", "ROWS_VERSION"): "the row files",
+    ("bake/rooms/map_table.py", "VERSION"): "map.var",
     ("bake/shared/game_file.py", "ROWS_VERSION"): "the row files",
     ("bake/shared/glb.py", "VERSION"): "GLB models",
     ("bake/side_chunks/export.py", "VERSION"): "side_chunks.bin",

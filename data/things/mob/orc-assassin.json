@@ -82,10 +82,26 @@
  "family": "mob",
  "id": "mob:orc-assassin",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Headscarf_Stabber_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "orc assassin",
+    "assassin"
+   ],
+   "picture": "inventory-1223/headscarf-stabber-tripo",
+   "shows": "orc assassin with grey headscarf, dark light clothes",
+   "source": "tripo-studio/tc1223/finished/G13.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "orc assassin"

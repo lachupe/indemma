@@ -29,6 +29,7 @@ const HOME_RIM := Color("b8b1a2")
 const HOME_LIGHT := Color("f2cc73")
 const HOME_DOORS: Array[Color] = [Color("40603a"), Color("36506a"), Color("6e3b2c")]
 const PAVING: Array[String] = ["rubble", "a39a8c"]
+const SAME_WINDOW: float = 0.6
 const PAVED: Array[String] = ["CITY", "ROAD"]
 
 
@@ -92,6 +93,7 @@ class Plan:
 		task = Workers.start(func() -> void:
 			own.make()
 			(func() -> void: own.finish()).call_deferred(), null, false, "SmallTown plan")
+		Workers.owe(task)
 
 	func finish() -> void:
 		if task >= 0:
@@ -208,7 +210,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	plan.form = Form.new()
 	plan.form.fan(PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.FORWARD]), TURF)
 	plan.windows = HouseKitCrown.Panes.new("", false)
-	plan.windows.add(Transform3D.IDENTITY)
+	plan.windows.add(Transform3D.IDENTITY, {})
 	var holder := Node3D.new()
 	plan.fill(holder)
 	return [{"piece": holder}]
@@ -244,7 +246,7 @@ func candidates() -> Array[String]:
 	var found := SpaceRead.members_of(layout, space)
 	for anchor: String in crowns:
 		for room: String in TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms"):
-			if not found.has(room) and layout.rooms.has(room):
+			if not found.has(room) and layout.room_table.has(room):
 				found.append(room)
 	return found
 
@@ -260,7 +262,7 @@ func read_plots() -> void:
 		var frame := layout.frame_of(id)
 		if frame != space and not (owned.has(id) and SpaceRead.within(layout, frame, space)):
 			continue
-		if not catalogue.rooms.has(id) or layout.cell_of(id).z != 0:
+		if not catalogue.room_table.has(id) or layout.cell_of(id).z != 0:
 			continue
 		var sky := BakedRooms.sky(catalogue, id)
 		var ways := BuildingIndex.hillside_ways(catalogue, id)
@@ -373,7 +375,7 @@ func lay_roads(row: Dictionary) -> void:
 		if plot.kind != OPEN:
 			continue
 		for direction: String in Grid.SIDES:
-			for far: String in ExitRule.of_room(catalogue.rooms, plot.id, direction):
+			for far: String in catalogue.room_table.leads(plot.id, direction):
 				if not held.has(far) or held[far].kind != OPEN or int(far) <= int(plot.id):
 					continue
 				var other := held[far]
@@ -420,7 +422,7 @@ func lay_mouth(side: int, across_at: float, far: float, near: float, half_far: f
 func entry_of(outside: String) -> Plot:
 	for plot: Plot in plots:
 		for direction: String in Grid.SIDES:
-			if plot.kind == OPEN and ExitRule.of_room(catalogue.rooms, plot.id, direction).has(outside):
+			if plot.kind == OPEN and catalogue.room_table.leads(plot.id, direction).has(outside):
 				return plot
 	return null
 
@@ -617,6 +619,20 @@ func add_houses(made: Form) -> void:
 			made.fan(corners, tones[TypedRead.int_val(face[0])])
 
 
+static func pane_pose(pane: Array) -> Transform3D:
+	var turned := Basis(Vector3.UP, deg_to_rad(TypedRead.num_of(pane[5])))
+	var size := Vector3(TypedRead.num_of(pane[3]), TypedRead.num_of(pane[4]), 0.02)
+	var corner := Vector3(TypedRead.num_of(pane[0]), TypedRead.num_of(pane[1]), TypedRead.num_of(pane[2]))
+	return Transform3D(turned * Basis.from_scale(size), corner + turned * (size * 0.5))
+
+
+static func pane_row(crown: Dictionary, own: Transform3D) -> Dictionary:
+	for row: Dictionary in TypedRead.arr(crown, "placements"):
+		if HouseKitParts.is_pane(row) and HouseKitParts.point(row, "origin").distance_to(own.origin) < SAME_WINDOW:
+			return row
+	return {"origin": [own.origin.x, own.origin.y, own.origin.z], "yaw": rad_to_deg(own.basis.get_euler().y)}
+
+
 func panes() -> HouseKitCrown.Panes:
 	var made := HouseKitCrown.Panes.new(str(space), false)
 	for anchor: String in crowns:
@@ -624,11 +640,11 @@ func panes() -> HouseKitCrown.Panes:
 		if not stands(crown):
 			continue
 		var pose := pose_of(crown)
+		made.house = WindowLight.house_name(crown, anchor)
+		made.use = WindowLight.use_of(catalogue, TypedRead.arr(crown, "rooms"))
 		for pane: Array in TypedRead.arr(TypedRead.dict(crown, "small"), "panes"):
-			var turned := Basis(Vector3.UP, deg_to_rad(TypedRead.num_of(pane[5])))
-			var size := Vector3(TypedRead.num_of(pane[3]), TypedRead.num_of(pane[4]), 0.02)
-			var corner := Vector3(TypedRead.num_of(pane[0]), TypedRead.num_of(pane[1]), TypedRead.num_of(pane[2]))
-			made.add(pose * Transform3D(turned * Basis.from_scale(size), corner + turned * (size * 0.5)))
+			var own := pane_pose(pane)
+			made.add(pose * own, pane_row(crown, own))
 	return made
 
 

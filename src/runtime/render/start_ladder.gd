@@ -216,7 +216,7 @@ static func decide(record: Dictionary, seen: Dictionary, mode: String) -> Dictio
 		MOBILE, COMPATIBILITY:
 			found["rows"] = {HELD_KEY: RUNG_METHODS[rung]}
 	found["sentence"] = "Indemma: the last start stopped %s, so this one uses %s%s." % [STAGE_WORDS[stage], RUNG_WORDS[rung],
-		"; Game > Graphics can change it back" if rung != AGAIN else ""]
+		"; Settings › Graphics can change it back" if rung != AGAIN else ""]
 	return found
 
 

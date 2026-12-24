@@ -9,8 +9,9 @@ import numpy as np
 from bake.room_rules import model_doors
 from bake.shared import exit_rule, way_shape
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
-from bake.ways import way_records
+from bake.ways import wall_pieces, way_records
 from bake.ways.deck_ends import LADDER_HALF, LADDER_LEAST, LADDER_OUT
+from bake.ways.ground_faces import CLIMB_RISE_LEAST
 from bake.ways.way_encode import ARRIVE_MOST, decode
 from bake.ways.way_heights import BY_HAND, BY_LAND, BY_PLANE, BY_SHELL, BY_SPOT, LEAST, MOST_STOREYS, samples
 from bake.ways.way_lean import CLIMBS, HANGING, SUPPORT_REACH
@@ -102,9 +103,16 @@ def kind_faults(edges, ends):
     return faults
 
 
-def ground_faults(ends, rects, land_at):
-    """A way over the ground whose ends are not its two rooms', whose rise is not its ends', whose end stands off its own room or off the land."""
-    out, points, named = [], [], []
+def waterside(way, surfaces):
+    """Whether ground way `way` climbs from one water to another, so an end over the bed stands on the water: `surfaces` {room: (reach, level)}."""
+    low, high = surfaces.get(str(way.get("lo"))), surfaces.get(str(way.get("hi")))
+    return bool(low and high and low[0] != high[0] and abs(low[1] - high[1]) >= CLIMB_RISE_LEAST)
+
+
+def ground_faults(ends, rects, land_at, surfaces=None):
+    """A way over the ground whose ends are not its two rooms', whose rise is not its ends', whose end stands off its own room or off the land;
+    a way between two waters (waterside()) ends on its room's water where the land lies under it."""
+    out, points, named, waters = [], [], [], []
     for room, direction, end in rows(ends):
         way = way_records.ground_way(end) if end.get("ground") else None
         if not way:
@@ -131,10 +139,12 @@ def ground_faults(ends, rects, land_at):
         if way.get("land"):
             points.append(here)
             named.append(name)
+            waters.append(surfaces[room][1] if waterside(way, surfaces or {}) else None)
     if points:
-        for name, point, land in zip(named, points, land_at(np.asarray(points, np.float64)), strict=True):
-            if abs(point[1] - land) > SNAP:
-                out.append("%s: ends at %.2f, the land at %.2f" % (name, point[1], land))
+        for name, point, land, water in zip(named, points, land_at(np.asarray(points, np.float64)), waters, strict=True):
+            under = water is not None and land < water
+            if abs(point[1] - (water if under else land)) > SNAP:
+                out.append("%s: ends at %.2f, the %s at %.2f" % (name, point[1], *(("water", water) if under else ("land", land))))
     return out
 
 
@@ -315,6 +325,30 @@ def yardless(row):
     return out
 
 
+def ring_restored(decided, carried):
+    """`carried` with the fields a town ring's own gate may write (wall_pieces.COURSE_GATE_BY) set back to `decided`, each only where its new value is
+    the gate's: a window's or the leaf's size that equals the row's opening, watch towers gone where the ring hung its own leaf, a face's frame that is
+    the frame `decided` names on the other face. Any other value stays and counts as drift."""
+    if (carried.get("by") or {}).get("ring_gate") != wall_pieces.COURSE_GATE_BY:
+        return carried
+    out = json.loads(json.dumps(carried))
+    cut = out.get("opening") or {}
+    size = [cut.get("width"), cut.get("height")]
+    was, now = decided.get("leaf") or {}, out.get("leaf") or {}
+    if None not in size and "size" in was and now.get("size") == size:
+        now["size"] = was["size"]
+    if now.get("hung") and (decided.get("frame") or {}).get("kind") == "gate_towers" and (out.get("frame") or {}).get("kind") == "none":
+        out["frame"] = decided["frame"]
+    before = decided.get("faces") or {}
+    for f, face in (out.get("faces") or {}).items():
+        old, window = before.get(f) or {}, face.get("window") or {}
+        if None not in size and [window.get("width"), window.get("height")] == size and {"width", "height"} <= (old.get("window") or {}).keys():
+            window.update(width=old["window"]["width"], height=old["window"]["height"])
+        if face.get("frame") != old.get("frame") and face.get("frame") in [row.get("frame") for g, row in before.items() if g != f]:
+            face["frame"] = old.get("frame")
+    return out
+
+
 def house_cut(carried):
     """Whether a face meets a standing house's own doorway: way_records.set_walls() gives the way that doorway's opening."""
     return any(model_doors.standing_opening(face["model"]) for face in (carried.get("faces") or {}).values() if face.get("model"))
@@ -381,7 +415,7 @@ def drifted(decided, carried, shells=()):
         if a[key] == b[key]:
             continue
         cut, free = cut_of(a[key]) or house_cut(b[key]), free_framed(b[key])
-        was, now = unstaged(a[key], cut, shells, free), unstaged(b[key], cut, shells, free)
+        was, now = unstaged(a[key], cut, shells, free), unstaged(ring_restored(a[key], b[key]), cut, shells, free)
         if plain(was) != plain(now) and not gem_drawn(was, now) and not yard_gated(was, now):
             out.append(key)
     return sorted(out)

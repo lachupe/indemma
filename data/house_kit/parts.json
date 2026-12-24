@@ -72,17 +72,24 @@
    "far": ["body", "accent"],
    "surfaces": {"body": {"material": "carved_wood", "colour": "e4dfd2"}, "accent": {"material": "glass"}}
   },
+  "look_eave": {
+   "files": ["rivendell_look/look-eave"], "made": [2.0, 0.5, 1.56], "hold": [0.05, 0.1, 0.1], "size": [[1.2, 0.5, 1.56], [2.3, 0.5, 2.16]], "takes": ["look_eave"]
+  },
+  "look_window": {
+   "files": ["rivendell_look/look-window"], "made": [1.56, 2.2, 0.35], "hold": [0.1, 0.1, 0.05], "size": [[1.56, 2.2, 0.35], [1.56, 4.2, 0.35]], "takes": ["look_window"], "far": ["body", "accent"],
+   "surfaces": {"body": {"material": "carved_wood", "colour": "efe2c6"}, "accent": {"material": "glass"}}
+  },
   "crest_bud": {
-   "files": ["rivendell_look/crest-bud"], "made": [3.0, 0.46, 0.34], "hold": [0.05, 0.1, 0.05], "size": [[0.2, 0.46, 0.34], [3.4, 0.46, 0.34]], "takes": ["crest_bud"]
+   "files": ["rivendell_look/crest-bud"], "made": [3.0, 0.9, 0.34], "hold": [0.05, 0.1, 0.05], "size": [[0.2, 0.9, 0.34], [3.4, 0.9, 0.34]], "takes": ["crest_bud"]
   },
   "crest_wave": {
-   "files": ["rivendell_look/crest-wave"], "made": [3.0, 0.46, 0.34], "hold": [0.05, 0.1, 0.05], "size": [[0.2, 0.46, 0.34], [3.4, 0.46, 0.34]], "takes": ["crest_wave"]
+   "files": ["rivendell_look/crest-wave"], "made": [3.0, 0.9, 0.34], "hold": [0.05, 0.1, 0.05], "size": [[0.2, 0.9, 0.34], [3.4, 0.9, 0.34]], "takes": ["crest_wave"]
   },
   "finial_bud": {
-   "files": ["rivendell_look/finial-bud"], "made": [0.5, 2.0, 0.5], "hold": [0.05, 0.1, 0.05], "size": [[0.5, 2.0, 0.5], [0.6, 2.4, 0.6]], "takes": ["finial_bud"]
+   "files": ["rivendell_look/finial-bud"], "made": [0.7, 2.8, 0.7], "hold": [0.05, 0.1, 0.05], "size": [[0.7, 2.8, 0.7], [0.84, 3.2, 0.84]], "takes": ["finial_bud"]
   },
   "finial_knot": {
-   "files": ["rivendell_look/finial-knot"], "made": [0.6, 2.0, 0.44], "hold": [0.05, 0.1, 0.05], "size": [[0.5, 2.0, 0.44], [0.6, 2.4, 0.6]], "takes": ["finial_knot"]
+   "files": ["rivendell_look/finial-knot"], "made": [0.84, 2.8, 0.62], "hold": [0.05, 0.1, 0.05], "size": [[0.7, 2.8, 0.62], [0.84, 3.2, 0.84]], "takes": ["finial_knot"]
   },
   "strut": {
    "files": ["rivendell_look/strut"], "made": [0.16, 1.7, 1.75], "hold": [0.05, 0.1, 0.05], "size": [[0.16, 1.0, 0.9], [0.16, 1.8, 1.9]], "takes": ["strut"]

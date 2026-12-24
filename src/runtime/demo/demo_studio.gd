@@ -2,32 +2,22 @@ class_name DemoStudio
 extends Node
 
 
-const OVERLAY: String = "user://demo-studio/overlay.json"
 const MENU: String = EdgeMenu.GAME + "/Studio"
 const MOBS: String = "user://demo-studio/mobs.json"
 
 var app: MapExplorer
 var stage: String = ""
-var overlay: String = OVERLAY
 
-static func ensure_overlay(path: String = OVERLAY) -> void:
-	if FileAccess.file_exists(path):
-		return
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
-	AtomicFile.write_text(path, JsonFile.text(OverlaySchema.empty(), JsonFile.Style.TAB, false))
-
-static func load_result(path: String = OVERLAY) -> Dictionary:
+static func load_result() -> Dictionary:
 	var heights: String = TreeHeights.refused()
 	if not heights.is_empty():
 		push_error(heights)
 		return {"error": heights}
-	ensure_overlay(path)
 	var map: MapCatalogue = DemoStage.catalogue()
 	var overlay := MapOverlay.new()
 	overlay.seeding = RoomSeeding.seeded_items
-	if not OverlayEdits.read_layer(overlay, path, map):
-		return {"error": "The studio's overlay could not be read: " + overlay.error}
-	return StartupWatch.load_result(map, overlay, "", path)
+	overlay.bound_to = map
+	return StartupWatch.load_result(map, overlay, "", "")
 
 const PROPOSALS: String = "res://data/demo/smob_proposals.json"
 const SPECIALS: String = "res://data/demo/specials.json"
@@ -71,7 +61,7 @@ func _ready() -> void:
 
 func go_to(id: String) -> bool:
 	var room: String = DemoStage.room_of(id)
-	if app.catalogue == null or not app.catalogue.rooms.has(room):
+	if app.catalogue == null or not app.catalogue.room_table.has(room):
 		return false
 	send([ProtocolFrames.room_chars_set([])], false)
 	if not app.navigator.confirm_room(room, true):
@@ -89,9 +79,6 @@ func _process(_delta: float) -> void:
 	FrameBudget.end(&"demo.demo_studio")
 
 func process_frame_work(_delta: float) -> void:
-	if app.catalogue != null and not app.loading and str(app.overlay_path) == OverlaySchema.GAME_OVERLAY:
-		app.flash("The studio keeps its props in its own file; back to " + overlay)
-		app.document.load_overlay(overlay)
 	if app.mob_db.path != MOBS:
 		app.mob_db.path = MOBS
 	var here: String = str(app.body_view.current)

@@ -10,7 +10,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String = "
 	map.index_room({"room_id": id, "server_id": str(100 + int(id)), "name": "Cave " + id, "map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": {}})
 
 func link(map: MapCatalogue, id: String, direction: String, target: String) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]})
 
 ## A picture through the capture console (FEAT.355): the view read afresh where the body stands, taken once settled, no sleep.
 var console: CaptureConsole
@@ -53,9 +53,9 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	for y: int in range(3):
 		for x: int in range(3): add_room(map, str(y * 3 + x), Vector3i(x, y, 0))
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		for side: int in range(4):
-			var neighbors: Array = map.cells.get(map.coordinate(id) + MapPresentation.OFFSETS[side], [])
+			var neighbors: Array = map.room_table.rooms_at(map.room_table.coordinate(id) + MapPresentation.OFFSETS[side])
 			if not neighbors.is_empty(): link(map, id, MapPresentation.SIDES[side], str(neighbors[0]))
 	for side: int in range(4):
 		check(MapPresentation.boundary(map, BakedFixture.baking(overlay), "4", side)["kind"] == "none", "Connected cave center has no internal walls")
@@ -74,26 +74,26 @@ func run() -> void:
 	hand.set_room_entry("1", {})
 	hand.set_room_entry("2", {})
 	check(MapPresentation.boundary(fields, BakedFixture.baking(hand), "1", 2)["kind"] != "hedge", "Taking the entry out undoes it")
-	map.rooms["5"]["exits"].erase("west")
+	map.room_table.drop_exit("5", "west")
 	BakedFixture.rooms(map, overlay)
 	check(ExitSigns.warning(map, "4", "east") == "ONE WAY", "Directed connection warns at departure")
 	check(ExitSigns.warning(map, "5", "west") == "NO RETURN", "Incoming-only opening warns against reverse movement")
 	check(MapPresentation.boundary(map, BakedFixture.baking(overlay), "5", 0)["kind"] == "none", "One-way opening is physically shared")
-	check(ExitRule.of_room(map.rooms, "5", "west").is_empty(), "Visual opening does not invent a reverse exit")
+	check(map.room_table.leads("5", "west").is_empty(), "Visual opening does not invent a reverse exit")
 	add_room(map, "10", Vector3i(3, 2, 0))
 	link(map, "8", "east", "10")
 	link(map, "10", "west", "8")
-	map.rooms["8"]["exits"]["east"].merge({"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "moonstone"}, true)
+	map.room_table.change_exit("8", "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "moonstone"})
 	link(map, "10", "down", "8")
-	map.rooms["10"]["exits"]["down"].merge({"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "stonehatch"}, true)
+	map.room_table.change_exit("10", "down", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "stonehatch"})
 	check(MapPresentation.secret_door(MapPresentation.door_entry(map, "10", 0)), "Mapped secret door style is shared from both sides")
 	add_room(map, "11", Vector3i(3, 1, 0))
-	map.rooms["11"]["fields"]["loadflag"] = ["TREASURE", "DEATHTRAP"]
+	map.room_table.set_field("11", "loadflag", ["TREASURE", "DEATHTRAP"])
 	link(map, "5", "east", "11")
 	BakedFixture.rooms(map, overlay)
 	check(ExitSigns.warning(map, "5", "east") == "DEATH", "Death warning takes priority over one way")
 	add_room(map, "12", Vector3i(9, 9, 0))
-	map.rooms["7"]["exits"]["west"]["outgoing"].push_front("12")
+	map.room_table.change_exit("7", "west", {"outgoing": ["12", "6"]})
 	check(MapPresentation.ranked_targets(map, "7", "west") == ["6", "12"], "The room with a way back comes first")
 	check(MapPresentation.step_target(map, "7", "west") == "6" and not MapPresentation.step_tied(map, "7", "west"),
 		"and a step takes it without asking")
@@ -105,9 +105,9 @@ func run() -> void:
 	check(MapPresentation.exit_manner({"flags": ["EXIT", "CLIMB", "FALL", "DAMAGE"]}) == "climb, may fall", "and a climb one may fall from")
 	check(MapPresentation.exit_manner({"flags": ["EXIT"]}) == "" and MapPresentation.exit_manner({"flags": ["CLIMB"]}) == "",
 		"but not a walk, nor a way that is no exit")
-	map.rooms["1"]["exits"]["east"]["flags"].append("CLIMB")
-	map.rooms["3"]["exits"]["east"]["flags"].append("FALL")
-	map.rooms["2"]["exits"]["down"] = {"flags": ["EXIT", "NO_MATCH", "UNMAPPED"], "door_flags": [], "door_name": "", "outgoing": []}
+	map.room_table.change_exit("1", "east", {"flags": map.room_table.exit_of("1", "east")["flags"] + ["CLIMB"]})
+	map.room_table.change_exit("3", "east", {"flags": map.room_table.exit_of("3", "east")["flags"] + ["FALL"]})
+	map.room_table.set_exit("2", "down", {"flags": ["EXIT", "NO_MATCH", "UNMAPPED"], "door_flags": [], "door_name": "", "outgoing": []})
 	BakedFixture.rooms(map, overlay)
 	check(ExitSigns.warning(map, "2", "down") == "NOT MAPPED", "A way nobody has mapped is named as such")
 	check(ExitSigns.flag_words(map, "2", "down") == PackedStringArray(["unmapped"]),
@@ -118,8 +118,8 @@ func run() -> void:
 	check("oneway" in ExitSigns.flag_words(map, "4", "east"), "a way with no way back oneway")
 	check(ExitSigns.flag_words(map, "8", "east").has("hidden"), "and a secret door hidden")
 	check(ExitSigns.flag_words(map, "7", "west").has("2 rooms"), "and an exit the map gives two rooms says so")
-	map.rooms["0"]["fields"]["ridable"] = ["RIDABLE"]
-	map.rooms["1"]["fields"]["ridable"] = ["NOT_RIDABLE"]
+	map.room_table.set_field("0", "ridable", ["RIDABLE"])
+	map.room_table.set_field("1", "ridable", ["NOT_RIDABLE"])
 	BakedFixture.rooms(map, overlay)
 	check(ExitSigns.flag_words(map, "0", "east").has("noride") and not ExitSigns.flag_words(map, "1", "west").has("noride"),
 		"From a room a horse is ridden in to one it is not: noride; the other way round, nothing")
@@ -200,13 +200,13 @@ func run() -> void:
 		app.navigator.confirm_room("5", true)
 		app.camera_controller.focus_room()
 		await capture(CaptureDir.path("presentation-death.png"))
-	for id: String in map.rooms: map.rooms[id]["fields"]["terrain"] = ["FOREST"]
+	for id: String in map.room_table.ids(): map.room_table.set_field(id, "terrain", ["FOREST"])
 	check(is_equal_approx(MapPresentation.biome_density(map, "4", "FOREST"), 1.0), "Forest interior has maximum neighborhood density")
 	check(MapPresentation.biome_density(map, "0", "FOREST") < 1.0, "Forest edge has lower density")
-	for id: String in map.rooms: map.rooms[id]["fields"]["terrain"] = ["WATER"]
+	for id: String in map.room_table.ids(): map.room_table.set_field(id, "terrain", ["WATER"])
 	check(MapPresentation.water_edges(map, "4") == Vector4.ONE, "Contiguous water has no internal bank")
 	check(MapPresentation.water_edges(map, "0").x == 0.0, "Land-facing water has a shoreline")
-	map.rooms["4"]["exits"]["east"]["flags"].append("FLOW")
+	map.room_table.change_exit("4", "east", {"flags": map.room_table.exit_of("4", "east")["flags"] + ["FLOW"]})
 	WaterFlow.forget(map)
 	check(MapPresentation.water_flow(map, "4").normalized().is_equal_approx(Vector2.RIGHT), "Flow flag determines current direction")
 	check(MapPresentation.water_flow(map, "3").x > 0.0 and MapPresentation.water_flow(map, "5").x > 0.0,
@@ -228,13 +228,13 @@ func run() -> void:
 	check(WaterFlow.corners(map, "4")[1].is_equal_approx(WaterFlow.corners(map, "5")[0]),
 		"Two rooms meet the same flow at the corner they share")
 	check(MapPresentation.water_kind(map, "4") == "swim", "A body swims in a river")
-	map.rooms["8"]["fields"]["terrain"] = ["UNDERWATER"]
+	map.room_table.set_field("8", "terrain", ["UNDERWATER"])
 	check(MapPresentation.water_kind(map, "8") == "dive", "and dives at the bottom of it")
 	check(str(RoomWays.derive(map, "10", "down", null)["kind"]) == "water", "The way down from a river to its bottom is open water")
 	check(not WayShape.hole({"way": "water"}).has_area(), "which cuts no hole in the water")
-	map.rooms["0"]["exits"].erase("north")
-	map.rooms["3"]["exits"].erase("south")
-	map.rooms["3"]["fields"]["terrain"] = ["FIELD"]
+	map.room_table.drop_exit("0", "north")
+	map.room_table.drop_exit("3", "south")
+	map.room_table.set_field("3", "terrain", ["FIELD"])
 	check(MapPresentation.boundary(map, BakedFixture.baking(overlay), "0", 1)["kind"] == "hedge", "A river's bank by a field is a hedge")
 	print("PASS: open caves, actual/secret doors, one-way topology, exits with several rooms, climbs and falls, deathtrap navigation, distance fading and biome/water context and flow" if not failed else "FAIL: presentation")
 	end_test(1 if failed else 0)

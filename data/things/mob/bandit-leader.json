@@ -77,10 +77,27 @@
  "family": "mob",
  "id": "mob:bandit-leader",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Road_Captain_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "chief thug",
+    "red fist",
+    "man",
+    "enforcer"
+   ],
+   "picture": "inventory-1223/road-captain-tripo",
+   "shows": "big bald black-bearded man in studded coat and dark cloak with sword",
+   "source": "tripo-studio/tc1222g/finished/G09-road-captain.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "bandit leader"

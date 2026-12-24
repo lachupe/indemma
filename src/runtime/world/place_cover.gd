@@ -26,12 +26,12 @@ extends WindowHook
 ## The drawn families: "look" patch or bit, the colours (one picked per piece by its hash), the size range in units at
 ## full size, how many to a room at the normal amount, and for a patch its material's roughness and opacity.
 const FAMILIES: Dictionary = {
-	"snow": {"look": "patch", "colours": [Color(0.84, 0.85, 0.86), Color(0.80, 0.82, 0.84)], "size": [1.6, 3.2], "count": 9, "rough": 0.9, "alpha": 0.9},
-	"frost": {"look": "patch", "colours": [Color(0.76, 0.80, 0.83), Color(0.72, 0.77, 0.80)], "size": [1.2, 2.4], "count": 7, "rough": 0.5, "alpha": 0.55},
+	"snow": {"look": "patch", "colours": [Color(0.84, 0.85, 0.86), Color(0.80, 0.82, 0.84)], "size": [1.6, 3.2], "count": 9, "rough": 0.9, "alpha": 0.33},
+	"frost": {"look": "patch", "colours": [Color(0.76, 0.80, 0.83), Color(0.72, 0.77, 0.80)], "size": [2.2, 4.2], "count": 7, "rough": 0.5, "alpha": 0.3},
 	"puddle": {"look": "patch", "colours": [Color(0.24, 0.27, 0.29), Color(0.28, 0.30, 0.31)], "size": [0.9, 2.0], "count": 5, "rough": 0.12, "alpha": 0.75},
 	"mud": {"look": "patch", "colours": [Color(0.27, 0.22, 0.17), Color(0.31, 0.25, 0.19)], "size": [1.2, 2.6], "count": 7, "rough": 0.6, "alpha": 0.85},
 	"slime": {"look": "patch", "colours": [Color(0.29, 0.31, 0.24), Color(0.25, 0.27, 0.22)], "size": [0.7, 1.6], "count": 5, "rough": 0.3, "alpha": 0.7},
-	"ash": {"look": "patch", "colours": [Color(0.21, 0.20, 0.19), Color(0.26, 0.25, 0.24)], "size": [1.2, 2.6], "count": 7, "rough": 1.0, "alpha": 0.8},
+	"ash": {"look": "patch", "colours": [Color(0.21, 0.20, 0.19), Color(0.26, 0.25, 0.24)], "size": [1.2, 2.6], "count": 7, "rough": 1.0, "alpha": 0.55},
 	"earth": {"look": "patch", "colours": [Color(0.41, 0.33, 0.25), Color(0.36, 0.29, 0.22)], "size": [1.2, 2.6], "count": 6, "rough": 1.0, "alpha": 0.75},
 	"dust": {"look": "patch", "colours": [Color(0.62, 0.57, 0.48), Color(0.57, 0.53, 0.45)], "size": [1.2, 2.6], "count": 6, "rough": 1.0, "alpha": 0.55},
 	"blood": {"look": "patch", "colours": [Color(0.29, 0.12, 0.10), Color(0.24, 0.11, 0.09)], "size": [0.4, 1.0], "count": 4, "rough": 0.5, "alpha": 0.8},
@@ -96,8 +96,6 @@ func process_frame_work() -> void:
 		rebuild()
 	visible = shown and window.details_shown
 
-## Every room's drawable cover, from the overlay's own room entries: rooms not on the map, of water, or with no drawn
-## `family` (tools/readings_ground.py) left out.
 static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[String, Dictionary]:
 	var found: Dictionary[String, Dictionary] = {}
 	if map == null or overlay == null:
@@ -108,7 +106,7 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 		if not entry is Dictionary or not (entry as Dictionary).get("ground_cover") is Dictionary:
 			continue
 		var key: String = str(id)
-		if not map.rooms.has(key) or BakedRooms.water_terrain(map, key, "FIELD") in NO_COVER_TERRAINS:
+		if not map.room_table.has(key) or BakedRooms.water_terrain(map, key, "FIELD") in NO_COVER_TERRAINS:
 			continue
 		var cover: Dictionary = (entry as Dictionary)["ground_cover"]
 		var family: String = str(cover.get("family", ""))
@@ -146,7 +144,6 @@ func built_count(window: MapWindow) -> int:
 			count += 1
 	return count
 
-## Lays the cover of the window's nearest covered rooms as the window stands now.
 func rebuild() -> void:
 	var window: MapWindow = attached
 	if window == null or window.catalogue == null:
@@ -166,7 +163,7 @@ func rebuild() -> void:
 	_cover_rooms = cover_rooms_of(window.desired)
 	covered.clear()
 	skipped.clear()
-	var here: Vector3 = window.center(window.current) if window.catalogue.rooms.has(window.current) else Vector3.ZERO
+	var here: Vector3 = window.center(window.current) if window.catalogue.room_table.has(window.current) else Vector3.ZERO
 	var near: Array[String] = []
 	for id: String in _cover_rooms:
 		if not policy.mapped(id):
@@ -344,8 +341,8 @@ static func patch_mesh() -> ArrayMesh:
 	for k: int in range(RIM):
 		var a: int = 1 + k
 		var b: int = 1 + (k + 1) % RIM
-		indices.append_array([0, b, a])
-		indices.append_array([a, b, a + RIM, b, b + RIM, a + RIM])
+		indices.append_array([0, a, b])
+		indices.append_array([a, a + RIM, b, b, a + RIM, b + RIM])
 	var normals := PackedVector3Array()
 	normals.resize(points.size())
 	normals.fill(Vector3.UP)

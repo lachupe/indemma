@@ -66,7 +66,7 @@ static func fits(layout: MapLayout, room: String, plan: Dictionary) -> bool:
 
 
 static func stands_on(layout: MapLayout, room: String) -> bool:
-	return layout.rooms.has(room) and is_equal_approx(layout.scale_of(room), 1.0) and fits(layout, room, plan_of(room))
+	return layout.room_table.has(room) and is_equal_approx(layout.scale_of(room), 1.0) and fits(layout, room, plan_of(room))
 
 
 static func lies_under(layout: MapLayout, room: String, top: String) -> bool:
@@ -80,7 +80,7 @@ static func roofed(layout: MapLayout, room: String) -> bool:
 	if stands_on(layout, room):
 		return true
 	var building := TypedRead.text(TypedRead.dict(layout.buildings, "keys"), room)
-	if building.is_empty() or not layout.rooms.has(room) or not is_equal_approx(layout.scale_of(room), 1.0):
+	if building.is_empty() or not layout.room_table.has(room) or not is_equal_approx(layout.scale_of(room), 1.0):
 		return false
 	var own := TypedRead.dict(TypedRead.dict(layout.buildings, "clusters"), building)
 	return TypedRead.arr(own, "rooms").any(func(top: Variant) -> bool: return lies_under(layout, room, str(top)))

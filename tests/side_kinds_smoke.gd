@@ -37,13 +37,12 @@ func run() -> void:
 	await sea_cliff_checks()
 	end_test(1 if failed else 0)
 
-## The sea cliffs: the side open, the face there from the floor's edge down to the sea.
 func sea_cliff_checks() -> void:
 	var layout: MapLayout = app.catalogue.layout
 	for pair: Array in SEA_CLIFFS:
 		var id: String = pair[0]
 		var side: int = Grid.SIDES.find(str(pair[1]))
-		if not app.catalogue.rooms.has(id) or not app.navigator.request_room(id, true):
+		if not app.catalogue.room_table.has(id) or not app.navigator.request_room(id, true):
 			check(false, "sea cliff %s is built" % id)
 			continue
 		await FiguresProbe.settle(self, app)
@@ -57,8 +56,6 @@ func sea_cliff_checks() -> void:
 		gather(view, side, batches)
 		check(batches.is_empty(), "sea cliff %s %s: no border stands up from the top (%d)" % [id, pair[1], batches.size()])
 		var holder: Node3D = view.wall_groups[side].find_child("SeaCliff", true, false) as Node3D
-		# The rocky edge along the top (the user, 2026-10-04: "there are rocks"): rocks on the floor near the edge, in
-		# clumps, none out over the face.
 		var edge: Array[Node] = []
 		if holder != null:
 			edge.assign(holder.find_children("EdgeRock*", "MeshInstance3D", false, false))
@@ -75,7 +72,6 @@ func sea_cliff_checks() -> void:
 			continue
 		var placed: Transform3D = view.global_transform.affine_inverse() * rock.global_transform
 		var box: AABB = placed * rock.mesh.get_aabb()
-		# The floor along the edge, its lowest and highest.
 		var tangent := Vector3(-view.normals[side].z, 0.0, view.normals[side].x)
 		var floor_y: float = INF
 		var floor_top: float = -INF
@@ -83,7 +79,6 @@ func sea_cliff_checks() -> void:
 			var at: float = DrawnGround.in_room(view, view.normals[side] * (Grid.SIZE * 0.5 - 0.3) + tangent * along)
 			floor_y = minf(floor_y, at)
 			floor_top = maxf(floor_top, at)
-		# The sea beside it, read on its own: the rooms of water across in the world, the frame's sea in an instance.
 		var sea: float = NAN
 		var frame: StringName = layout.frame_of(id)
 		if frame != MapLayout.WORLD:

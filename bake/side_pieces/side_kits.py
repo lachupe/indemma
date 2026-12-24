@@ -113,6 +113,7 @@ PROPS: dict = {}
 ELVEN_LOW = "elven_low"
 CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
           "rivendell_rail": ("../house_parts/rivendell/balustrade-run", 1.0, 1.0),
+          "rivendell_dark_rail": ("../house_parts/rivendell/balustrade-dark", 1.0, 1.0),
           "havens_rail": ("../house_parts/grey_havens/balustrade-run", 1.0, 1.0),
           ELVEN_LOW: ("low_walls/low-wall-elven", 1.0, 1.0)}
 RAILS = frozenset(CRESTS) - {"earth"}
@@ -1234,6 +1235,6 @@ def table(kit_meshes):
 def mesh_index(ps, fixed):
     """The file's mesh number of each piece: `fixed` (side_pieces.MESHES) first, then the kit meshes (names()), as the header lists them."""
     order = {name: i for i, name in enumerate(list(fixed) + names(ps))}
-    if len(order) > 256:
-        raise SystemExit("side pieces: %d mesh names, the file's mesh is a byte" % len(order))
-    return np.array([order[p.mesh] for p in ps], np.uint8)
+    if len(order) > 65536:
+        raise SystemExit("side pieces: %d mesh names, the file's mesh is two bytes" % len(order))
+    return np.array([order[p.mesh] for p in ps], np.uint16)

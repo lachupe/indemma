@@ -103,7 +103,16 @@
     "pack": "tripo-studio-beasts-1-2026-10-27"
    },
    "job": "keep/tripo-studio/beasts-1/huge-black-wolf",
+   "judged_by": "source picture",
    "md5": "add43b6f3f88fa29f568fa5ef1025f8d",
+   "names": [
+    "wolf",
+    "black wolf",
+    "huge wolf"
+   ],
+   "picture": "things/mob/huge-black-wolf-model",
+   "shows": "huge black wolf, standing",
+   "source": "tripo-studio/beasts-1/huge-black-wolf",
    "verdict": "accepted",
    "when": "2026-10-27",
    "why": "beasts-1: the most-met beasts; also on huge, black wolf, black wolf, demon wolf, line:a great wolf with a sable coat glares around with red eyes"

@@ -46,7 +46,7 @@ func sample(tag: String, deep: bool = false) -> void:
 		"loading": app.loading if app != null else null,
 		"warm_stage": ShaderWarmup.Stage.keys()[w.stage] if w != null else "",
 		"warm": "%d/%d skip %d" % [w.shown, w.total, w.skipped] if w != null else "",
-		"rooms": app.catalogue.rooms.size() if app != null and app.catalogue != null else -1}
+		"rooms": app.catalogue.room_table.size() if app != null and app.catalogue != null else -1}
 	print("MEM821 " + JSON.stringify(rec))
 	if deep:
 		print("MEM821-SMAPS " + tag + "\n" + sh("cat /proc/%d/smaps_rollup" % pid))

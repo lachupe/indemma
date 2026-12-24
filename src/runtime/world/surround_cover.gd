@@ -137,7 +137,8 @@ func tuft_material(source: StandardMaterial3D, tint: Color) -> Material:
 	return material
 
 static func tuft_shading(source: StandardMaterial3D, tint: Color, focus: Vector3) -> ShaderMaterial:
-	var base: ShaderMaterial = Palette.shade(source, tint, 0.45)
+	var plant: bool = PlantColours.natural(source)
+	var base: ShaderMaterial = Palette.shade(source, tint * Palette.COUNTRY if plant else tint, Palette.SATURATION if plant else 0.45)
 	var material := ShaderMaterial.new()
 	material.shader = TUFT_SHADER
 	for uniform: Dictionary in base.shader.get_shader_uniform_list():

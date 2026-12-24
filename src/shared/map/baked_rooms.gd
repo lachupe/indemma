@@ -59,6 +59,10 @@ func take(table: WorldRows) -> void:
 	if rows != null:
 		rows.keep(TABLE, KEPT)
 
+static func holds(catalogue: MapCatalogue, id: String) -> bool:
+	var held: BakedRooms = of(catalogue)
+	return held != null and held.rows != null and held.rows.has(TABLE, id)
+
 func look(id: String) -> Dictionary:
 	return TypedRead.dict_of(rows.value(TABLE, id, "look")) if rows != null else {}
 
@@ -69,7 +73,7 @@ static func looks(catalogue: MapCatalogue) -> Callable:
 func baked(catalogue: MapCatalogue) -> bool:
 	if rows != null:
 		return true
-	if not _unbaked_told and not catalogue.rooms.is_empty():
+	if not _unbaked_told and not catalogue.room_table.is_empty():
 		_unbaked_told = true
 		push_error("BakedRooms: the map holds no baked room rows (rooms.json.gz): run the bake (a made-up map: BakedFixture.rooms()); every room fact answers its type's empty value")
 	return false

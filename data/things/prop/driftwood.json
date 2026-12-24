@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:driftwood",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "driftwood",
+    "branch",
+    "log"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-timeless-driftwood",
+   "shows": "bare crooked driftwood bough",
+   "source": "meshy/shortlist-2026-10-07/timeless-driftwood",
+   "take_of": "meshy/single-timeless-driftwood",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

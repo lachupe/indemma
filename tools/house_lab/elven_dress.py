@@ -27,6 +27,7 @@ class Wearer:
     name: str = ""
     fronts: tuple[Front, ...] = ()
     walls: frozenset[tuple[str, str]] = frozenset()
+    backed: frozenset[str] = frozenset()
 
 
 def along_of(side: str, spot: list[float]) -> float:
@@ -135,6 +136,8 @@ class Dress:
             if side in self.cover.over:
                 self.finial(side)
                 self.verge_struts(side)
+            elif self.cover.cell.whole and self.half == CELL_UNITS / 2.0 and side not in self.wearer.backed:
+                self.blind_gable(side)
         if not self.cover.ridge and not any(side in self.cover.over for side in self.cover.gables):
             self.top_finial()
         for side in opened:
@@ -142,6 +145,8 @@ class Dress:
         for side in self.cover.over:
             if side not in self.cover.gables:
                 self.eave_struts(side)
+        for row in self.rows:
+            row["part"] = self.said["own_parts"].get(row["part"], row["part"])
         return self.rows
 
     def door(self, side: str) -> float | None:
@@ -168,7 +173,7 @@ class Dress:
             step = reach / count
             for i in range(count):
                 size = (step + 0.05, high, deep)
-                self.put(f"ridge/{side}-{i}", self.choice("crest"), side, 0.0, self.height(0.0) + 0.12, (i + 0.5) * step, size, (size[0], 0.2, 0.3), (0.0, -0.12, 0.0), 90.0)
+                self.put(f"ridge/{side}-{i}", self.choice("crest"), side, 0.0, self.height(0.0) + high / 2 - 0.11, (i + 0.5) * step, size, (size[0], 0.45, 0.16), (0.0, -0.2, 0.0), 90.0)
 
     def finial(self, side: str) -> None:
         self.rows[:] = [row for row in self.rows if row["key"] != f"spire/{side}/anchor"]
@@ -179,7 +184,7 @@ class Dress:
 
     def stand_finial(self, key: str, side: str, out: float) -> None:
         wide, high, deep = self.said["sizes"]["finial"]
-        self.put(key, self.choice("finial"), side, 0.0, self.height(0.0) + high / 2 - 0.05, out, (wide, high, deep), (0.1, high * 0.8, 0.1), (0.0, -high * 0.1, 0.0))
+        self.put(key, self.choice("finial"), side, 0.0, self.height(0.0) + high / 2 - 0.05, out, (wide, high, deep), (0.18, high * 0.8, 0.18), (0.0, -high * 0.1, 0.0))
 
     def strut(self, key: str, side: str, along: float, top: float, out: float, deep: float) -> None:
         wide, high, long = self.said["sizes"]["strut"]
@@ -230,6 +235,22 @@ class Dress:
         self.put(f"lantern/{side}", "gable_lantern", side, 0.0, beam - 0.9, reach - 0.6, (0.48, 1.2, 0.42), (0.2, 0.3, 0.2), (0.0, -0.3, 0.0))
         self.arcade(side, self.door(side) or 0.0)
 
+    def blind_gable(self, side: str) -> None:
+        line = self.cover.cell.reach(side) + self.said["gable"]["blind"]
+        size, seat = self.look["sizes"]["verge_run"], self.look["seat"]["verge_run"]
+        d = B.SIDES[side]
+        self.plain.rows = []
+        for fall in B.ACROSS["x" if side in ("east", "west") else "z"]:
+            f = B.SIDES[fall]
+            for i, (t0, t1) in enumerate(itertools.pairwise(self.plain.breaks)):
+                ends = [(d[0] * line + f[0] * t, self.height(t), d[1] * line + f[1] * t) for t in (t0, t1)]
+                self.plain.chord(f"verge/{side}-{fall}-{i}", self.look["verge"], *ends, seat, size[1], size[2], out=d, extra=0.06)
+        self.rows += self.plain.rows
+        tie = self.choice("posts")[-1] + 0.2
+        beam = self.under(tie) - 0.14
+        self.put(f"tie/{side}", "gable_tie", side, 0.0, beam - 0.1, line, (2 * tie, 0.2, 0.12))
+        self.tracery(side, beam, line, tie)
+
     def of_front(self, row: dict, side: str) -> bool:
         kind, _, rest = row["key"].partition("/")
         if kind == "gable" and rest.startswith(side + "-"):
@@ -237,7 +258,7 @@ class Dress:
         if kind == "light" and rest.startswith(side + "-"):
             x, z = B.SIDES[side]
             deep = self.said["gable"]["deep"]
-            row["origin"] = [round(row["origin"][0] - x * deep, B.ROUND), row["origin"][1], round(row["origin"][2] - z * deep, B.ROUND)]
+            row["origin"] = [B.neat(row["origin"][0] - x * deep), row["origin"][1], B.neat(row["origin"][2] - z * deep)]
         return False
 
     def back_wall(self, key: str, side: str, spots: list[tuple[float, float]], out: float) -> None:
@@ -257,7 +278,7 @@ class Dress:
 
     def arcade(self, side: str, door: float) -> None:
         said, reach = self.said["arcade"], self.cover.cell.reach(side)
-        if abs(door) > CENTRED or (side, said["wall"]) not in self.wearer.walls:
+        if abs(door) > CENTRED or not any((side, wall) in self.wearer.walls for wall in said["walls"]):
             return
         spots, foot, out = said["columns"], said["foot"], reach + said["out"]
         top = self.profile.wall_top
@@ -273,14 +294,14 @@ class Dress:
 
 
 def seen(size: tuple[float, float, float], at: tuple[float, float, float] = (0.0, 0.0, 0.0)) -> dict:
-    points = [[round(at[i] + size[i] * (corner[i] - 0.5), B.ROUND) for i in range(3)] for corner in itertools.product((0, 1), repeat=3)]
+    points = [[B.neat(at[i] + size[i] * (corner[i] - 0.5)) for i in range(3)] for corner in itertools.product((0, 1), repeat=3)]
     return {"points": points, "faces": [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]}
 
 
 def rows_of(cover: B.Cover, profile: B.Profile, look: dict, inner: set[tuple[str, str]] = frozenset(), wearer: Wearer = Wearer()) -> list[dict]:
     if "dress" not in look:
         return B.rows_of(cover, profile, look, inner)
-    deep = round(profile.eave + look["root"] + LIP, B.ROUND)
+    deep = B.neat(profile.eave + look["root"] + LIP)
     sizes = {**look["sizes"], "eave_run": [*look["sizes"]["eave_run"][:2], deep], "eave_corner": [deep, look["sizes"]["eave_corner"][1], deep]}
     own = {**coloured(look, wearer.name), "sizes": sizes}
     return Dress(cover, profile, own, wearer, B.rows_of(cover, profile, own, inner)).build()

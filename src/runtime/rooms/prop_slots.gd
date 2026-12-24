@@ -178,7 +178,7 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 			continue
 		var reach: float = 1.0
 		if NatureKit.has(kind):
-			reach = NatureKit.radius_of(kind)
+			reach = NatureMeshes.drawn_radius_of(kind)
 		elif batch.name == "CavePillars":
 			reach = 1.3
 		var placements: Array = BatchPoses.of(batch)
@@ -217,7 +217,7 @@ static func clear_scatter(room: MapRoomView, circles: Array[Vector3]) -> void:
 		if batch == null or not bool(batch.get_meta("decorative", false)) or bool(batch.get_meta("overhead", false)):
 			continue
 		var kind: String = scatter_kind(batch)
-		var reach: float = NatureKit.radius_of(kind) if NatureKit.has(kind) else 1.0
+		var reach: float = NatureMeshes.drawn_radius_of(kind) if NatureKit.has(kind) else 1.0
 		var placements: Array = BatchPoses.of(batch)
 		for i: int in range(placements.size()):
 			var pose: Transform3D = placements[i]
@@ -283,7 +283,7 @@ static func wall_clearance(point: Vector3, normal: Vector3, spans: Array, radius
 
 static func room_faces(room: MapRoomView) -> Array[float]:
 	var catalogue: MapCatalogue = room.catalogue_of()
-	if catalogue == null or catalogue.layout == null or not catalogue.layout.rooms.has(room.id):
+	if catalogue == null or catalogue.layout == null or not catalogue.layout.room_table.has(room.id):
 		return UNIT_FACES
 	return wall_faces(catalogue.layout, room.id)
 

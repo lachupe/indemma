@@ -38,6 +38,7 @@ uniform bool piece_turns = false;
 #endif
 
 uniform bool roof_courses = false;
+uniform float scatter = 0.0;
 varying vec3 course_position;
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -161,6 +162,12 @@ void fragment() {
 		at.y = whole_fall ? hs_whole_courses(at.y) : at.y;
 		a = texture(albedo_height, vec3(at, slice_index));
 		m = texture(normal_rough, vec3(at, slice_index));
+		if (scatter > 0.0) {
+			vec2 apart = at + vec2(0.43, 0.0);
+			float other = scatter * smoothstep(0.35, 0.65, hs_noise(courses / vec2(2.3, 5.1) + 31.0));
+			a = mix(a, texture(albedo_height, vec3(apart, slice_index)), other);
+			m = mix(m, texture(normal_rough, vec3(apart, slice_index)), other);
+		}
 		vec3 detail = hs_unpack(m, strength);
 		bent = normalize(eave * detail.x - down * detail.y + n * detail.z);
 	} else {

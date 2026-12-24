@@ -57,7 +57,7 @@ const LID_KITS: Dictionary = {
 		"single": {"piece": "rv1129_roof_square", "ridge_share": 0.71},
 	},
 	"weathered_shingle": {
-		"own_colour": true, "slates": true,
+		"own_colour": true, "shingled": true,
 		"span": {"piece": "rv1129_roof_span"},
 		"end": {"piece": "rv1129_roof_gable_end", "ridge": "z", "out": 1, "ridge_share": 0.66},
 		"single": {"piece": "rv1129_roof_square", "ridge_share": 0.71},
@@ -70,6 +70,7 @@ const LID_KITS: Dictionary = {
 	},
 }
 const KIT_SHADE: float = 0.2
+const CLEAR_OF_EDGES := Vector2(4.0, 4.0)
 const ELVEN_SAG: float = 0.6
 const ELVEN_KICK: float = 0.4
 const ELVEN_STEPS: int = 8
@@ -95,6 +96,7 @@ func holds(room: String) -> bool:
 	return room in rooms or room in capped_by or room in drawn_with
 var covering: String = "thatch"
 var elven_look: String = ""
+static var shingle_materials: Dictionary[String, Material] = {}
 var kit: String = ""
 var rise: float = RISE
 var anchor_id: String = ""
@@ -171,7 +173,7 @@ func read(cluster: Dictionary) -> void:
 				covered.append(cell)
 		if catalogue != null:
 			for room: String in rooms:
-				for over: String in ExitRule.of_room(catalogue.rooms, room, "up") if catalogue.rooms.has(room) else []:
+				for over: String in catalogue.room_table.leads(room, "up") if catalogue.room_table.has(room) else []:
 					if not over in rooms and not over in capped_by:
 						capped_by.append(over)
 		set_meta(CAPPED_BY, capped_by)
@@ -190,7 +192,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 		return
 	if framed and catalogue != null and overlay != null:
 		for i: int in range(mini(cells.size(), rooms.size())):
-			if catalogue.rooms.has(rooms[i]) and catalogue.layout.realised(rooms[i]):
+			if catalogue.room_table.has(rooms[i]) and catalogue.layout.realised(rooms[i]):
 				eaves[cells[i]] = drawn_eaves(catalogue, rooms[i], cells[i], present)
 	if covering == "turf":
 		build_turf(covered, present, eaves, anchor, look, catalogue)
@@ -269,8 +271,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		return
 	if not fronted:
 		var edges := Smial.exterior_edges(specs)
-		add_mesh(Smial.hill_mesh(specs, edges, level),
-			Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
+		add_mesh(Smial.hill_mesh(specs, edges, level), Smial.turf_material(look.get("turf", Smial.TURF)), "Turf")
 		if TypedRead.flag(roof_facts, "wall_entrances"):
 			var stack := Smial.hillside_chimney(specs, edges, anchor_id, level)
 			if stack != null:
@@ -302,7 +303,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		var box := AABB(Vector3(rect.position.x, level, rect.position.y), Vector3(rect.size.x, Smial.TOP_HEIGHT, rect.size.y))
 		turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
 	turf_colour = shown.get("turf", Smial.TURF)
-	if not named_model.is_empty() and not outside.is_empty() and catalogue != null and overlay != null and catalogue.rooms.has(outside):
+	if not named_model.is_empty() and not outside.is_empty() and catalogue != null and overlay != null and catalogue.room_table.has(outside):
 		turf_colour = catalogue.layout.ground.ground_colour(outside)
 	if model_over and (turf_open.is_empty() or not named_model.is_empty()) and build_turf_model(specs, normal, level):
 		adopt_door(catalogue, door_side)
@@ -408,10 +409,11 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 	if pool.is_empty():
 		return false
 	var start: int = absi(anchor_id.hash()) % pool.size()
+	var use: WindowLight.Use = WindowLight.use_of(map_catalogue, HouseKitCrown.house_under(self, anchor_id))
 	for i: int in range(pool.size()):
 		var name: String = pool[(start + i) % pool.size()]
 		var plan: Dictionary = JsonFile.fixed(name) if HouseKitCrown.is_plan(name) else {}
-		var house: HouseDraft = HouseDraft.ready_for(draft, anchor_id, HouseKitCrown.plan_walls(plan), false) if not plan.is_empty() else null
+		var house: HouseDraft = HouseDraft.ready_for(draft, anchor_id, HouseDraft.used_as(HouseKitCrown.plan_walls(plan), use), false) if not plan.is_empty() else null
 		var parts: Array[Array] = HouseKitCrown.plan_parts(plan, house.pour) if house != null \
 			else SmialModel.parts(name) if named_model.is_empty() else file_parts(name)
 		var low: Vector3
@@ -467,7 +469,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
 		var apron: bool = not keeps_inside and dug_in and not on_land()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),
-			Palette.shade(null, turf, 1.0, 0.0, Palette.DETAIL_NONE), "TurfApron")
+			Smial.turf_material(turf), "TurfApron")
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
 			Palette.DETAIL_NONE), "TurfWorn")
 		set_meta("turf_model", name)
@@ -485,7 +487,7 @@ func dress_windows(seat: Transform3D) -> void:
 	var catalogue: MapCatalogue = map_catalogue
 	if named_model.is_empty() or catalogue == null or not rooms.any(func(id: String) -> bool: return RoomWindows.inhabited(catalogue, id)):
 		return
-	window_panes = ModelWindows.dress(self, named_model, seat, anchor_id, RoomWindows.room_text(catalogue, anchor_id))
+	window_panes = ModelWindows.dress(self, named_model, seat, anchor_id, WindowLight.use_of(catalogue, rooms))
 	show_windows()
 
 func show_windows() -> void:
@@ -577,10 +579,10 @@ func entrance(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictio
 		set_meta(FRONT_GUESSED, true)
 	if catalogue != null and not named:
 		for room: String in rooms:
-			if not catalogue.rooms.has(room):
+			if not catalogue.room_table.has(room):
 				continue
 			for way: String in ["up", "down"]:
-				for target: String in ExitRule.of_room(catalogue.rooms, room, way):
+				for target: String in catalogue.room_table.leads(room, way):
 					if not target in rooms:
 						return []
 	for cell: Vector3i in covered:
@@ -798,6 +800,9 @@ func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		var built: ArrayMesh = GpuReadback.made(surfaces[piece])
 		if built == null or built.get_surface_count() == 0:
 			continue
+		if bool(slots.get("shingled", false)):
+			add_mesh(coursed(built), shingles(kit_name), "Roof")
+			continue
 		add_mesh(built, slated(meshes[piece], kit_name) if bool(slots.get("slates", false))
 			else kit_material(look, meshes[piece].surface_get_material(0) as StandardMaterial3D,
 			float(slots.get("saturation", -1.0)) if own_colour else -1.0), "Roof")
@@ -813,6 +818,31 @@ func kit_material(look: Dictionary, source: StandardMaterial3D, saturation: floa
 		return covering_material(look, source)
 	var tint: Color = Color.WHITE.lerp(look.get("tint", Palette.COUNTRY) as Color, KIT_SHADE) * weathering()
 	return Palette.both(Palette.shade(source, tint, saturation, 0.0, Palette.DETAIL_NONE))
+
+static func coursed(mesh: ArrayMesh) -> ArrayMesh:
+	var arrays: Array = GpuReadback.arrays(mesh, 0).duplicate()
+	var count := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var plain := PackedVector2Array()
+	plain.resize(count)
+	var marks := plain.duplicate()
+	marks.fill(CLEAR_OF_EDGES)
+	arrays[Mesh.ARRAY_TEX_UV] = plain
+	arrays[Mesh.ARRAY_TEX_UV2] = marks
+	arrays[Mesh.ARRAY_COLOR] = null
+	var made := ArrayMesh.new()
+	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return made
+
+func shingles(look_name: String) -> Material:
+	var looks := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ELVEN_LOOKS_PATH)), "looks")
+	var covering_row := TypedRead.dict(TypedRead.dict(looks, look_name), "covering")
+	var tones := TypedRead.arr(covering_row, "tones")
+	var tone := TypedRead.text(covering_row, "colour") if tones.is_empty() else str(tones[absi(("shingle:" + anchor_id).hash()) % tones.size()])
+	var kind := TypedRead.text(covering_row, "material")
+	var key := "%s|%s" % [kind, tone]
+	if not shingle_materials.has(key):
+		shingle_materials[key] = HouseKitCrown.crown_material(kind, tone)
+	return shingle_materials[key]
 
 func slated(mesh: Mesh, look_name: String) -> ShaderMaterial:
 	return Palette.both(Palette.as_colour(mesh, 0, slate_tone(look_name) * weathering(), Palette.DETAIL_NONE))
@@ -906,7 +936,7 @@ static func cluster_is_stone(cluster: Dictionary, catalogue: MapCatalogue, overl
 			check_rooms = [place]
 	for room: Variant in check_rooms:
 		var id: String = str(room)
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			continue
 		var materials: Variant = overlay.resolve(catalogue, id).get("materials")
 		if not materials is Dictionary:
@@ -929,7 +959,7 @@ static func elven_lid_look(cluster: Dictionary, catalogue: MapCatalogue, overlay
 		return ""
 	var pavilion: RegEx = WordLists.rx("map_roof.PAVILION_NAMES")
 	for id: Variant in cluster.get("rooms", []):
-		if catalogue.rooms.has(str(id)) and pavilion.search(str((catalogue.rooms[str(id)] as Dictionary).get("name", ""))) != null:
+		if catalogue.room_table.has(str(id)) and pavilion.search(catalogue.room_table.name_of(str(id))) != null:
 			return PAVILION_LOOK
 	return stated
 
@@ -949,7 +979,7 @@ static func place_of(cluster: Dictionary, catalogue: MapCatalogue) -> String:
 	var place: String = str(cluster.get("place", ""))
 	if place.is_empty():
 		place = str(cluster.get("anchor", ""))
-	return place if catalogue != null and catalogue.rooms.has(place) else ""
+	return place if catalogue != null and catalogue.room_table.has(place) else ""
 
 static func cluster_is_elven(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
 	if str(cluster.get("culture", "")) in ELVEN_CULTURES:
@@ -970,7 +1000,7 @@ static func cluster_is_elven(cluster: Dictionary, catalogue: MapCatalogue, overl
 static func flank_place(catalogue: MapCatalogue, overlay: MapOverlay, flank: Array) -> String:
 	var first: String = ""
 	for room: Variant in flank:
-		if catalogue == null or not catalogue.rooms.has(str(room)):
+		if catalogue == null or not catalogue.room_table.has(str(room)):
 			continue
 		if is_elven(catalogue, overlay, str(room)):
 			return str(room)
@@ -979,7 +1009,7 @@ static func flank_place(catalogue: MapCatalogue, overlay: MapOverlay, flank: Arr
 	return first
 
 static func is_elven(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	if catalogue == null or overlay == null or not catalogue.rooms.has(id):
+	if catalogue == null or overlay == null or not catalogue.room_table.has(id):
 		return false
 	return BakedRooms.word(catalogue, id, "culture") in ELVEN_CULTURES
 
@@ -1304,7 +1334,7 @@ func add_domes(covered: Array, anchor: Vector3i, look: Dictionary) -> void:
 	add_surface(cap, Palette.both(Palette.shade(null, stone.darkened(0.12), 1.0, 0.0, Palette.DETAIL_NONE)), "Dome")
 
 func room_rect(room: String, cell: Vector3i) -> Rect2:
-	if map_catalogue == null or map_catalogue.layout == null or not map_catalogue.rooms.has(room):
+	if map_catalogue == null or map_catalogue.layout == null or not map_catalogue.room_table.has(room):
 		return RectIndex.cell_rect(cell)
 	var rect: Rect2 = RectIndex.authored_rect(map_catalogue.layout, room) if framed else map_catalogue.layout.rect_of(room)
 	return rect if rect.has_area() else RectIndex.cell_rect(cell)

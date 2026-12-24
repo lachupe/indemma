@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dwarf-7",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Dwarf_Scout_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "dwarf woman",
+    "scout",
+    "traveller"
+   ],
+   "picture": "inventory-1223/dwarf-scout-female-meshy",
+   "shows": "dwarf with red braids, pointed brown hood, large backpack and bedroll",
+   "source": "meshy/dwarven-figures-dwarf-scout-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

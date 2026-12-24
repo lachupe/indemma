@@ -17,7 +17,7 @@ CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_ri
         "chimney": 700, "inn_sign": 850, "eave_run": 500, "eave_corner": 250, "ridge_run": 300, "hip_run": 200, "valley_run": 200, "verge_run": 250,
         "verge_foot_left": 250, "verge_foot_right": 250, "spire": 200, "gable_light": 500, "crest_bud": 240, "crest_wave": 240, "finial_bud": 240, "finial_knot": 240,
         "strut": 160, "gable_rail": 340, "gable_post": 180, "gable_arch": 340, "gable_tracery_tree": 580, "gable_tracery_star": 580, "gable_tracery_lancet": 580,
-        "leaf_column": 190, "front_arch": 280, "gable_lantern": 230}
+        "leaf_column": 190, "front_arch": 280, "gable_lantern": 230, "look_eave": 500, "look_window": 500}
 
 
 def files_of(name: str, spec: dict) -> list[str]:

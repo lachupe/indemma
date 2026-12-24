@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:hobbit-12",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "warrior",
+    "halfling"
+   ],
+   "picture": "player-bodies-1224/hobbit-warrior-male-2-tripo",
+   "shows": "smiling young hobbit man with short curly auburn hair, blue-grey eyes and rosy cheeks, green cloak, leather shoulder pieces, waistcoat, rolled brown breeches, barefoot",
+   "source": "tripo-studio/player-bodies/pb20",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

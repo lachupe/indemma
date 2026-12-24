@@ -27,13 +27,13 @@ func run() -> void:
 	var built_spaces: int = 0
 	var laid_floors: int = 0
 	var floorless: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) == MapLayout.WORLD:
 			continue
 		instance_rooms += 1
 		var floor: String = PlaceFloor.terrain_of(catalogue, id, "")
 		if floor.is_empty():
-			floorless.append("%s %s" % [id, catalogue.rooms[id].get("name", "")])
+			floorless.append("%s %s" % [id, catalogue.room_table.name_of(id)])
 		if candidates.has(id):
 			if PlaceFloor.built_space(catalogue, id):
 				built_spaces += 1
@@ -43,7 +43,7 @@ func run() -> void:
 				continue
 			natural_floors += 1
 			if PlaceFloor.natural_terrain(catalogue, id) != str(candidates[id]):
-				floorless.append("%s %s (natural floor %s hidden by its frame)" % [id, catalogue.rooms[id].get("name", ""), candidates[id]])
+				floorless.append("%s %s (natural floor %s hidden by its frame)" % [id, catalogue.room_table.name_of(id), candidates[id]])
 	print("instance_floors_smoke: %d instance rooms, %d natural floors, %d built by their building's space, %d on a laid floor, %d floorless %s" % [
 		instance_rooms, natural_floors, built_spaces, laid_floors, floorless.size(), floorless.slice(0, 12)])
 	check(instance_rooms > 0, "the map has instance rooms to check")
@@ -229,7 +229,7 @@ func check_water_rooms(catalogue: MapCatalogue, layout: MapLayout) -> void:
 	var sheet_rooms: int = 0
 	var lost_without: int = 0
 	var wrong: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var frame: StringName = layout.frame_of(id)
 		if frame == MapLayout.WORLD or not land.has_frame(frame) or catalogue.layout.ground.ground_type(id) < GroundKinds.TYPES["WATER"]:
 			continue
@@ -244,7 +244,7 @@ func check_water_rooms(catalogue: MapCatalogue, layout: MapLayout) -> void:
 		sheet_rooms += 1
 		var floor: float = RectIndex.room_transform(layout, id, frame, Vector3i.ZERO).origin.y
 		if not own or absf(float(body.get("level", 0.0)) - floor) > WATER_OFF:
-			wrong.append("%s %s (body %s level %.2f, floor %.2f)" % [id, catalogue.rooms[id].get("name", ""), body.get("id", "-"),
+			wrong.append("%s %s (body %s level %.2f, floor %.2f)" % [id, catalogue.room_table.name_of(id), body.get("id", "-"),
 				float(body.get("level", NAN)), floor])
 	print("instance_floors_smoke: %d rooms of water in frames with a land, %d drawn by their body's sheet; %d would have neither floor nor water by the old rule, %d wrong %s" % [
 		water_rooms, sheet_rooms, lost_without, wrong.size(), wrong.slice(0, 12)])

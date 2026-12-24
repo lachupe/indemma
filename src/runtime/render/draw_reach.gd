@@ -16,7 +16,6 @@ const STEP: float = 4.0
 const EYE_DEFAULT: float = 29.0
 const TREE_SHADOW_NEAR: float = 20.0
 const TREE_SHADOW_TWIN: String = "TreeShadow"
-const LOD_PIXELS: Dictionary[String, float] = {"near": 6.0, "normal": 1.0, "far": 1.0}
 const WINDOW_CELLS: Dictionary[String, int] = {"near": 5, "normal": 8, "far": 8}
 const WHOLE_STOREY: Dictionary[String, bool] = {"near": false, "normal": true, "far": true}
 const FAR_CELLS: Dictionary[String, int] = {"near": 7, "normal": 12, "far": 15}
@@ -49,7 +48,7 @@ static func casts(size: float) -> bool:
 	return size > SHADOW_LEAST
 
 static func lod_pixels(detail: String = "") -> float:
-	return float(LOD_PIXELS[word(detail)])
+	return GraphicsSettings.LOD_PIXELS[word(detail)]
 
 static func hold(detail: String = "") -> float:
 	return float(HOLD[word(detail)])

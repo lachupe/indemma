@@ -58,7 +58,7 @@ class LandingQueue(unittest.TestCase):
         return {"JOBS_DIR": str(Path(self.tmp.name) / "jobs"), "GODOT_SLOT_DIR": str(Path(self.tmp.name) / "slots"), "GODOT_SLOT_LOAD": "0",
                 "GODOT_SLOT_GB": "0", "GODOT_SLOT_MEM_GB": "6", "GODOT_SLOT_MEMINFO": str(Path(self.tmp.name) / "meminfo"),
                 "GODOT_SLOT_THERMAL_DIR": self.tmp.name, "GODOT_SLOT_PRESSURE": "/nonexistent", "GODOT_SLOT_PLAYER": "0",
-                "LANDING_HOLD_POLL": "0.2"}
+                "LANDING_HOLD_POLL": "0.2", "MUME_RUN_RECORDS_DIR": str(Path(self.tmp.name) / "run-records")}
 
     def memory(self, gb):
         fresh = Path(self.tmp.name) / "meminfo.new"

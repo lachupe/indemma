@@ -5,6 +5,7 @@ import json
 import unittest
 from pathlib import Path
 
+from bake.room_rules import wall_kits
 from tools.house_lab import block_roof as B
 from tools.house_lab import elven_dress as D
 from tools.house_lab import elven_roofs, part_mesh
@@ -18,9 +19,9 @@ RIVENDELL, HAVENS = "space:rivendell-2", "space:the-grey-havens"
 SHAPE = elven_roofs.shape_of(LOOKS, LOOKS["places"][RIVENDELL]["shape"])
 PROFILE = B.Profile(**SHAPE["profile"])
 LOOK = elven_roofs.finish_of(LOOKS, SHAPE, "weathered_shingle")
-NEAR_MOST, FAR_OVER_ROOF = 20000, 1500
+NEAR_MOST, MIDDLE_MOST, FAR_OVER_ROOF = 20000, 20000 / 3, 1500
 SPEC = {part: spec for spec in PARTS.values() for part in spec.get("takes", [])}
-OWN_WALL = LOOK["dress"]["arcade"]["wall"]
+OWN_WALL, *LATER_WALLS = LOOK["dress"]["arcade"]["walls"]
 OWN_WALLS = frozenset((side, OWN_WALL) for side in B.SIDES)
 MESHES: dict[str, tuple[int, int]] = {}
 
@@ -29,9 +30,9 @@ def way(room: str, side: str, at: list[float], **said) -> dict:
     return {"faces": {"a": {"room": room, "dir": side, "exit": True, "window": {"at": at}, **said}}}
 
 
-def dressed(gables: tuple[str, ...], fronts=(), name: str = "one", walls=OWN_WALLS, **said) -> list[dict]:
+def dressed(gables: tuple[str, ...], fronts=(), name: str = "one", walls=OWN_WALLS, backed=frozenset(), **said) -> list[dict]:
     cover = B.Cover(B.Cell("1", 0, 0, *said.pop("size", (1.0, 1.0))), (), gables, said.pop("over", tuple(B.SIDES)), (), **said)
-    return D.rows_of(cover, PROFILE, LOOK, wearer=D.Wearer(name, tuple(fronts), walls))
+    return D.rows_of(cover, PROFILE, LOOK, wearer=D.Wearer(name, tuple(fronts), walls, backed))
 
 
 def opened(rows: list[dict]) -> set[str]:
@@ -42,13 +43,15 @@ def places(frame: str) -> list[tuple[str, dict]]:
     return [(room, plan) for section in ("roofs", "homes") for room, plan in ROOFS[section].items() if plan["frame"] == frame and plan["placements"]]
 
 
-def cost(rows: list[dict]) -> tuple[int, int]:
-    near = far = 0
+def cost(rows: list[dict]) -> tuple[int, int, int]:
+    near = middle = far = 0
     for row in rows:
         drawn = sum(len(face) - 2 for face in row.get("faces", [])) or 12
-        near += made(SPEC[row["part"]]["files"][0])[0] if row["part"] in SPEC and row["shape"] != "hull" else drawn
+        modelled = row["part"] in SPEC and row["shape"] != "hull"
+        near += made(SPEC[row["part"]]["files"][0])[0] if modelled else drawn
+        middle += made(SPEC[row["part"]]["files"][0])[1] if modelled else drawn
         far += made(SPEC[row["part"]]["files"][0])[1] if row["shape"] == "anchor" else drawn
-    return near, far
+    return near, middle, far
 
 
 def made(file: str) -> tuple[int, int]:
@@ -59,6 +62,10 @@ def made(file: str) -> tuple[int, int]:
 
 
 class ElvenDress(unittest.TestCase):
+    def test_a_value_on_a_half_rounds_alike_whatever_the_machines_last_bit(self):
+        for half in (0.00005, 1.23455, -3.70005, 7.99995):
+            self.assertEqual(len({B.neat(half + step * 1e-14) for step in (-1, 0, 1)}), 1, half)
+
     def test_a_gable_opens_only_over_a_way_out_everyone_sees(self):
         way_out = D.fronts_of([way("1", "south", [0.0, -8.0])])["1"]
         self.assertEqual(opened(dressed(("north", "south"), way_out)), {"south"})
@@ -77,6 +84,18 @@ class ElvenDress(unittest.TestCase):
         self.assertEqual(opened(dressed(gables, way_out, over=("north", "east", "west"))), set())
         self.assertEqual(opened(dressed(gables, way_out, met=("south",))), set())
         self.assertEqual(opened(dressed(gables, way_out, size=(0.5, 1.0))), set())
+
+    def test_a_gable_against_a_neighbour_is_dressed_and_has_no_window(self):
+        def of(rows: list[dict], part: str) -> list[str]:
+            return [row["key"] for row in rows if row["part"].startswith(part) and "south" in row["key"]]
+
+        closed = {"over": ("north", "east", "west")}
+        rows = dressed(("north", "south"), **closed)
+        self.assertTrue(of(rows, "verge_board") and of(rows, "gable_tie") and of(rows, "gable_tracery"))
+        self.assertFalse(of(rows, "look_window") + of(rows, "gable_light"))
+        self.assertEqual(rows, dressed(("north", "south"), [D.Front("south", 0.0)], **closed))
+        backed = dressed(("north", "south"), backed=frozenset({"south"}), **closed)
+        self.assertFalse(of(backed, "gable_tie") + of(backed, "gable_tracery"))
 
     def test_an_open_gable_stands_on_the_houses_own_ground(self):
         rows = dressed(("north", "south"), [D.Front("south", 0.0)])
@@ -110,6 +129,12 @@ class ElvenDress(unittest.TestCase):
             self.assertFalse([row for row in rows if row["part"] in ("leaf_column", "front_arch")])
             self.assertEqual(opened(rows), {"south"})
 
+    def test_leaf_columns_stay_when_the_bake_names_the_places_own_wall(self):
+        self.assertIn(wall_kits.placed_kits([RIVENDELL])["elven_house"], LATER_WALLS)
+        for wall in LATER_WALLS:
+            rows = dressed(("north", "south"), [D.Front("south", 0.0)], walls=frozenset({("south", wall)}))
+            self.assertEqual(rows, dressed(("north", "south"), [D.Front("south", 0.0)]))
+
     def test_no_strut_stands_before_the_middle_of_a_wall(self):
         for row in dressed(("east", "west")):
             if row["part"] == "strut" and row["key"].startswith(("strut/north", "strut/south")):
@@ -132,11 +157,12 @@ class ElvenDress(unittest.TestCase):
                     self.assertTrue(all(a - 1e-3 <= v <= b + 1e-3 for a, v, b in zip(low, row["size"], high, strict=True)), (room, row["key"], row["size"]))
 
     def test_the_houses_of_rivendell_keep_to_their_triangles(self):
-        plain = {"roof_plane", "gable", "hip_run", "valley_run", "eave_run", "eave_corner", "verge_board", "gable_light"}
+        plain = {"roof_plane", "gable", "hip_run", "valley_run", "look_eave", "eave_corner", "verge_board", "look_window"}
         for room, plan in places(RIVENDELL):
-            near, _ = cost(plan["placements"])
+            near, middle, _ = cost(plan["placements"])
             self.assertLessEqual(near, NEAR_MOST, room)
-            _, far = cost([row for row in plan["placements"] if row["part"] not in plain])
+            self.assertLessEqual(middle, MIDDLE_MOST, room)
+            *_, far = cost([row for row in plan["placements"] if row["part"] not in plain])
             self.assertLessEqual(far, FAR_OVER_ROOF, room)
 
     def test_the_houses_of_rivendell_differ(self):

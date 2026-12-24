@@ -153,7 +153,7 @@ static func chosen_model(view: MapRoomView, kind: String, direction: String, mat
 	return pick_model(pieces, kind, WayShape.reach_of(anchor, direction), WayShape.size_of(anchor), words, "%s|%s" % [view.id, direction])
 
 static func room_words(view: MapRoomView) -> String:
-	if view._catalogue == null or not view._catalogue.rooms.has(view.id):
+	if view._catalogue == null or not view._catalogue.room_table.has(view.id):
 		return ""
 	return RoomWords.joined(view._catalogue, view.id)
 
@@ -184,7 +184,7 @@ static func climb_fits(way: Dictionary, kind: String, h: float, size: Vector2) -
 	return steep > 0.0 and steep <= wanted * 2.0 and wanted <= steep * 2.0
 
 static func hand_model(view: MapRoomView, direction: String) -> String:
-	if view._overlay == null or view._catalogue == null or not view._catalogue.rooms.has(view.id):
+	if view._overlay == null or view._catalogue == null or not view._catalogue.room_table.has(view.id):
 		return ""
 	return str((view._overlay.resolve(view._catalogue, view.id).get("way_models", {}) as Dictionary).get(direction, ""))
 
@@ -255,7 +255,7 @@ static func space_head(view: MapRoomView, direction: String) -> bool:
 	if view._catalogue == null or view._catalogue.layout == null:
 		return false
 	var layout: MapLayout = view._catalogue.layout
-	for target: Variant in (view._catalogue.exits_of(view.id).get(direction, {}) as Dictionary).get("outgoing", []):
+	for target: Variant in view._catalogue.known_outgoing(view.id, direction):
 		var space: StringName = layout.space_of(str(target))
 		var front: Dictionary = layout.front_way(space)
 		if not str(layout.space(space).get("stairwell_model", "")).is_empty() and str(front.get("room", "")) == view.id \
@@ -327,17 +327,21 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 		return node
 	var bottom: float = float(way.get("bottom_angle", -90.0))
 	var turn_by: float = float(way.get("turn", 360.0))
-	var mirror: float = 1.0
-	if turn_by < 0.0:
-		mirror = -1.0
+	var mirror: bool = turn_by < 0.0
+	if mirror:
 		bottom = -bottom
 		turn_by = -turn_by
 	var start: float = bottom if up else bottom + turn_by
 	var spread: float = 1.5 / (NatureKit.width_of(piece) * 0.5)
-	var key: String = "model|%s|%s" % [piece, up]
-	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return turned(NatureMeshes.mesh(piece), deg_to_rad(start + 90.0) * mirror))
-	node.scale = Vector3(spread, tall, spread * mirror)
+	var key: String = "model|%s|%s|%s" % [piece, up, NatureMeshes.made_for()]
+	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return spiral_mesh(NatureMeshes.mesh(piece), deg_to_rad(start + 90.0), mirror))
+	node.scale = Vector3(spread, tall, spread)
 	return node
+
+static func spiral_mesh(whole: Mesh, angle: float, mirror: bool) -> Mesh:
+	if not mirror:
+		return turned(whole, angle)
+	return turned(ModelMeshes.mirrored(whole), angle + PI)
 
 static func turned(whole: Mesh, angle: float) -> ArrayMesh:
 	var turn := Basis(Vector3.UP, angle)

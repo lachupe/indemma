@@ -16,7 +16,7 @@ static func hollow_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 
 static func said_a_cave(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	var description: String = catalogue.field(id, "description", "").replace("\n", " ")
-	if WordLists.rx("masonry_rule.INDOOR_CAVE").search(str(catalogue.rooms[id].get("name", ""))) != null:
+	if WordLists.rx("masonry_rule.INDOOR_CAVE").search(catalogue.room_table.name_of(id)) != null:
 		return true
 	if WordLists.rx("complex_rule.CAVE_NAMES").search(description) != null or WordLists.rx("complex_rule.NATURAL_WORDS").search(description) != null:
 		return true
@@ -32,7 +32,7 @@ static func said_a_cave(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 
 static func house_above(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	var terrain: String = catalogue.field(id, "terrain", "")
-	var name: String = str(catalogue.rooms[id].get("name", ""))
+	var name: String = catalogue.room_table.name_of(id)
 	if applies_to(terrain) or WordLists.rx("masonry_rule.INDOOR_CAVE").search(name) != null or WordLists.rx("cellar.NO_HOUSE").search(name) != null:
 		return false
 	if terrain != "INDOORS" and (WordLists.rx("cellar.HOUSE_NAMES").search(name) == null or WordLists.rx("cellar.OUTSIDE_NAMES").search(name) != null):
@@ -42,10 +42,9 @@ static func house_above(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	return SkyRule.on(catalogue, overlay).sky(id) != SkyRule.UNDERGROUND
 
 static func cellar_house(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
-	if not catalogue.rooms.has(id) or not applies_to(catalogue.field(id, "terrain", "")):
+	if not catalogue.room_table.has(id) or not applies_to(catalogue.field(id, "terrain", "")):
 		return ""
-	var up: Dictionary = (catalogue.rooms[id].get("exits", {}) as Dictionary).get("up", {})
-	for target: String in ExitRule.targets(up, catalogue.rooms):
+	for target: String in catalogue.room_table.leads(id, "up"):
 		if not house_above(catalogue, overlay, target):
 			continue
 		if said_a_cave(catalogue, overlay, id) or RoomFacts.up_a_tree(catalogue, overlay, id):

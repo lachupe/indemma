@@ -50,7 +50,7 @@ func run() -> void:
 		return
 	enter_the_game()
 	var only: String = HeadlessWorld.argument("only", "")
-	for each: Callable in [place_buttons, event_rules, timers, setup_page, overridden_aliases, starter_choice]:
+	for each: Callable in [place_buttons, event_rules, timers, setup_page, overridden_aliases, starter_choice, key_columns]:
 		if only.is_empty() or only == String(each.get_method()):
 			await each.call()
 	for line: String in missing:
@@ -83,9 +83,8 @@ func stand_in(id: String) -> void:
 		await process_frame
 
 func be_placed(id: String) -> void:
-	var room: Dictionary = app.catalogue.rooms[id]
-	var server: int = str(room.get("server_id", "")).to_int()
-	link.feed([[Protocol.MMAPPER_MAP_POSITION, {"serverId": server, "name": str(room.get("name", ""))}]])
+	var server: int = app.catalogue.room_table.server_of(id).to_int()
+	link.feed([[Protocol.MMAPPER_MAP_POSITION, {"serverId": server, "name": app.catalogue.room_table.name_of(id)}]])
 
 func typed(line: String) -> void:
 	app.console.submit(line)
@@ -98,7 +97,7 @@ func said(words: String) -> bool:
 	return words in "\n".join(app.console.lines_of("main"))
 
 func place_buttons() -> void:
-	var lever: String = str(app.catalogue.server_ids.get(LEVER_ROOM, ""))
+	var lever: String = app.catalogue.room_table.by_server(LEVER_ROOM)
 	need(not lever.is_empty(), "the room %s is on the map" % LEVER_ROOM)
 	if lever.is_empty():
 		return
@@ -113,7 +112,7 @@ func neighbour() -> String:
 	var here: String = app.body_view.body_room
 	for direction: String in CommandRunner.STEPS:
 		for target: String in app.catalogue.known_targets(here, direction):
-			if target != here and not str(app.catalogue.rooms[target].get("server_id", "")).is_empty():
+			if target != here and not app.catalogue.room_table.server_of(target).is_empty():
 				return target
 	return ""
 
@@ -178,6 +177,18 @@ func starter_choice() -> void:
 	need(screen.creation.is_visible_in_tree() and screen.template_class.is_visible_in_tree(), "the new profile's form offers a starter")
 	screen.queue_free()
 	app.hud.gate.set_in_game(true)
+
+func key_columns() -> void:
+	var before: Vector2i = root.size
+	root.size = Vector2i(1280, 720)
+	app.commands.open_dialog()
+	var page: KeysDialog = app.commands.dialog
+	for tab: String in ["bindings", "aliases", "actions"]:
+		page.show_tab(tab)
+		await take("key-columns-" + tab)
+	need(page.is_visible_in_tree(), "Client Settings is open")
+	app.main_menu.settings.visible = false
+	root.size = before
 
 func take(name: String, frames: int = 30) -> void:
 	for _frame: int in range(frames):
