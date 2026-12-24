@@ -117,3 +117,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1162/112121-play-south.png
 - <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1162/112121-overview.png
 - <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1162/112121-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked twice (reviewer and verification session) on main 8cbc59f499. Already right: thick trees and thorny bushes close the room's north side and its east and west edges (112121-close top, 112121-play-north). A few young conifers now stand in the open part (112121-play-south). Still wrong: the floor where the player stands is open grey rock with one small bush (112121-close centre), exactly the user's 'only on the sides, does not really cover'. Look at: FIX.798 step 3. The read thicket (whole) and thorns (patches) reach only the ground paint and the side barriers. Standing undergrowth must cover the floor (a standing vegetation kind or a cover rule that plants across the floor).
