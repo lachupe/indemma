@@ -78,3 +78,7 @@ opening (course4); a closed side beside an open end tapers toward that corner, s
 way: fix it as a rule (hold the bank to the joined corner, or measure R6 without the joined stretch), never by dodging
 per course. (2) The course's water lies in a narrow steep cut through flat land, like a trench: gentler banks may be
 wanted once several rivers have courses.
+
+## Design for step 4, 2026-12-25
+
+The user on 2026-12-25, asked about the Lhun's hard water edge at 104303 (FIX.1220): the water runs on along the painted river, it does not fade out. The design is in storage/topics/feat-197/design-water-runs-on-1225.md: course_joins.join_ends() follows the far river's line on to a room, the sea, another course or the paint's end; the level comes from course_stretches(), which never raises banks; new are the trace and a width per point. About 150-250 lines. 40 of 42 course ends meet painted river: 6 under 10 cells, 12 of 10-35, 22 of 50 and more (14 touch the sea). Proposed order: RV.12 (Lhun) alone first, pictures, then the rest.
