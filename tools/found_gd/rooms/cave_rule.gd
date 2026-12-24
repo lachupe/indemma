@@ -52,8 +52,12 @@ static func cellar_house(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 		return target
 	return ""
 
-static func default_family(terrain: String, sky: String = "", up_a_tree: bool = false) -> String:
+static func default_family(terrain: String, sky: String, up_a_tree: bool) -> String:
 	return "natural" if hollow(terrain, sky, up_a_tree) else "worked"
+
+static func family_of(patch: Dictionary, terrain: String, up_a_tree: bool) -> String:
+	var sky: String = str(patch.get("look_sky", patch.get("sky", "")))
+	return str(patch.get("masonry", default_family(terrain, sky, applies_to(terrain) and up_a_tree)))
 
 static func masonry_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, patch: Dictionary) -> String:
 	return str(patch.get("masonry", "natural" if hollow_room(catalogue, overlay, id) else "worked"))

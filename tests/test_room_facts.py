@@ -266,6 +266,17 @@ class Rules(unittest.TestCase):
             self.assertEqual(look.hollow(*asked), case["hollow"], case)
             self.assertEqual(look.default_family(*asked), "natural" if case["hollow"] else "worked", case)
 
+    def test_a_room_says_its_stone_by_its_own_sky(self):
+        from bake.room_rules.room_facts import look
+        self.assertEqual(look.family_of({"look_sky": "roofed"}, "CAVERN", False), "worked")
+        self.assertEqual(look.family_of({"sky": "roofed"}, "TUNNEL", False), "worked")
+        self.assertEqual(look.family_of({"look_sky": "roofed"}, "TUNNEL", True), "natural")
+        self.assertEqual(look.family_of({"look_sky": "open"}, "CAVERN", False), "natural")
+        self.assertEqual(look.family_of({"look_sky": "roofed", "masonry": "natural"}, "CAVERN", False), "natural")
+        self.assertEqual(look.family_of({"look_sky": "underground"}, "FIELD", False), "worked")
+        with self.assertRaises(TypeError):
+            look.default_family("CAVERN")
+
     def test_a_tunnel_up_a_tree_is_hollow_under_any_look(self):
         from bake.room_rules.room_facts import facts, presentation
         rooms = {
