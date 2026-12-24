@@ -1861,8 +1861,7 @@
 		},
 		"mume:11447388": {
 			"boundaries": {"east": "stone", "west": "stone"},
-			"local": {"at": [318.75, -68, 2.0], "evidence": "MAPEDIT.16: the Western Battlements (5635) two storeys up, the west wall's walk \"from the southwestern tower to the roof of a massive gatehouse\", over the south half of The Second Floor (5639) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -63.0, 1.0]},
-			"road_style": "paved",
+			"local": {"at": [318.75, -68, 2.0], "evidence": "MAPEDIT.16: the Western Battlements (5635) two storeys up, the west wall's walk \"from the southwestern tower to the roof of a massive gatehouse\", over the south half of The Second Floor (5639) (no road_style: no exit of the room is a road, so a paved style draws nothing; its floor is boards in the words) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -63.0, 1.0]},
 			"side_kinds": {"east": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "west": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"},
 			"vegetation": 0.0
@@ -3580,8 +3579,7 @@
 		},
 		"mume:13677323": {
 			"boundaries": {"east": "stone", "north": "stone", "south": "stone"},
-			"local": {"at": [319.25, -67, 2.0], "evidence": "MAPEDIT.16: The Gatehouse's Roof (5637) two storeys up, straight over The Gatehouse's Armoury (5638) its way down leads to, the gatehouse three storeys high over the Ruined Gatehouse (5579) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -62.0, 1.0]},
-			"road_style": "paved",
+			"local": {"at": [319.25, -67, 2.0], "evidence": "MAPEDIT.16: The Gatehouse's Roof (5637) two storeys up, straight over The Gatehouse's Armoury (5638) its way down leads to, the gatehouse three storeys high over the Ruined Gatehouse (5579) (no road_style: no exit of the room is a road, so a paved style draws nothing; its words give the roof no paving) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -62.0, 1.0]},
 			"side_kinds": {"east": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "north": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "south": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"},
 			"vegetation": 0.0
