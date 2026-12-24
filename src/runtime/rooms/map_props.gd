@@ -1080,16 +1080,16 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 	if piece.has("height"):
 		scale = NatureKit.scale_for(name, float(piece["height"]))
 	elif piece.has("width"):
-		var reach: float = NatureKit.radius_of(name)
+		var reach: float = NatureMeshes.drawn_radius_of(name)
 		scale = (float(piece["width"]) * 0.5) / reach if reach > 0.0 else 1.0
 	var widest: float = float((piece.get("widest_of", {}) as Dictionary).get(name, piece.get("widest", 0.0)))
-	if widest > 0.0 and NatureKit.radius_of(name) > 0.0:
-		scale = minf(scale, (widest * 0.5) / NatureKit.radius_of(name))
+	if widest > 0.0 and NatureMeshes.drawn_radius_of(name) > 0.0:
+		scale = minf(scale, (widest * 0.5) / NatureMeshes.drawn_radius_of(name))
 	var hung: bool = piece.has("hang") and PropSlots.model_hangs(name)
 	if hung and piece.has("drop"):
 		scale = NatureKit.scale_for(name, float(piece["drop"]))
-		if widest > 0.0 and NatureKit.radius_of(name) > 0.0:
-			scale = minf(scale, (widest * 0.5) / NatureKit.radius_of(name))
+		if widest > 0.0 and NatureMeshes.drawn_radius_of(name) > 0.0:
+			scale = minf(scale, (widest * 0.5) / NatureMeshes.drawn_radius_of(name))
 	if piece.has("tallest") and NatureKit.height_of(name) > 0.0 and not hung:
 		scale = minf(scale, float(piece["tallest"]) / NatureKit.height_of(name))
 	var node := MeshInstance3D.new()

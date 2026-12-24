@@ -16547,13 +16547,39 @@
    "sees": "which installed model represents a kit piece at the selected graphics detail",
    "stage": "prop rules",
    "owner": "data/props/rules.json:model_set",
-   "record": "model_set.replaced maps kit roles to installed pieces and model_set.light_of maps full pieces to their light variants",
+   "record": "model_set.replaced maps kit roles to installed pieces and model_set.light_of maps full pieces to their light variants; a full piece with own levels is drawn from its middle level at its light variant's height and at its own width (NatureMeshes.drawn_width_of(), drawn_depth_of(), drawn_radius_of())",
    "readers": [
     "src/shared/rooms/model_set.gd:entry",
-    "src/shared/rooms/nature_kit.gd:entry_of"
+    "src/shared/rooms/nature_kit.gd:entry_of",
+    "src/runtime/rooms/nature_meshes.gd:light_from_own_levels"
    ],
    "mirrors": [],
    "forbid": [
+    {
+     "pattern": "NatureKit\\.radius_of\\(",
+     "paths": [
+      "src/runtime/*.gd",
+      "src/runtime/*/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.728 (how wide a piece is drawn is NatureMeshes.drawn_radius_of(); NatureKit.radius_of() is the width the baked places are made for)",
+     "sample": [
+      "reach = NatureKit.radius_of(kind)"
+     ]
+    },
+    {
+     "pattern": "NatureKit\\.(width|depth)_of\\(",
+     "paths": [
+      "src/runtime/rooms/tree_stand.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.728 (a named tree is fitted by the crown that is drawn, NatureMeshes.drawn_width_of() and drawn_depth_of())",
+     "sample": [
+      "widest / NatureKit.width_of(name)"
+     ]
+    },
     {
      "pattern": "const\\s+(REPLACED|LIGHT_OF)\\b",
      "paths": [
@@ -16643,7 +16669,7 @@
   },
   {
    "id": "room.build_kit",
-   "sees": "which models a room is built with: the Trees kit (full or light, data/props/rules.json model_set.light_of) and whether the land features the room words name are drawn; GraphicsSettings.room_build() is the one read for the room window's stamp (MapWindow.stamp(), a cached frame of another build discarded), the resting rooms, the side draw, the map filler and the dressing job, so a change redraws the room in view and every cached room at once (FIX.1201); a dressing is handed its kit (DressingSite.light, set by the dressing job and the bake's emit of each kit) and passes it to every NatureKit size and model lookup it makes; a lookup handed no kit reads the setting (GraphicsWords.light(), the default of NatureKit's lookups and of the placing helpers runtime code calls); nothing writes the setting but the Graphics dialog",
+   "sees": "which models a room is built with: the Trees kit (full or light, data/props/rules.json model_set.light_of) and whether the land features the room words name are drawn; GraphicsSettings.room_build() is the one read for the room window's stamp (MapWindow.stamp(), a cached frame of another build discarded), the resting rooms, the side draw, the map filler and the dressing job, with the level-of-detail threshold the kit's levels are made for (level_pixels, FEAT.728), so a change redraws the room in view and every cached room at once (FIX.1201); a dressing is handed its kit (DressingSite.light, set by the dressing job and the bake's emit of each kit) and passes it to every NatureKit size and model lookup it makes; a lookup handed no kit reads the setting (GraphicsWords.light(), the default of NatureKit's lookups and of the placing helpers runtime code calls); nothing writes the setting but the Graphics dialog",
    "stage": "game runtime",
    "owner": "src/runtime/render/graphics_settings.gd:room_build",
    "record": "",
