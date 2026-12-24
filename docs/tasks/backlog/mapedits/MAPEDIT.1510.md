@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1510"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ fast_check: "Check available depth, adjoining plots and the absence of a north w
 deep_check: "Revisit 11514 at the reported camera and from adjacent rooms after exit and return. A north frontage fits the street without inventing a north exit or blocking real ways."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
 landed: "cc159cf77cc9 2026-12-22"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "close", "day": "2026-12-24", "source": "the verification session: the user's answer to whether to close the 15 passes the tool refused", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1510 — Add a house N?
@@ -147,3 +147,9 @@ Painted house. The shipped lower wall ends at 4.15 m and the upper starts at 4.6
 ## Note 2026-12-21
 
 DeepSeek review and independent Godot mesh check on prototype ed272faa163e. Room 11514 has continuous slab 4.15–4.60 m. All 156 samples hit across 4 faces, 3 heights and 13 offsets. Actual generated data matches generator. Evidence storage/topics/feat-633/review-43/check-slabs.txt and face-final.txt. Keep pending matched view and acceptance.
+
+## Closed by the user, 2026-12-24
+
+> close
+
+Source: the verification session: the user's answer to whether to close the 15 passes the tool refused. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

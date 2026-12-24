@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1508"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ fast_check: "Check available depth, adjoining plots and the absence of a north w
 deep_check: "Revisit 11506 at the reported camera and from adjacent rooms after exit and return. A north frontage fits the street without inventing a north exit or blocking real ways."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
 landed: "cc159cf77cc9 2026-12-22"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "close", "day": "2026-12-24", "source": "the verification session: the user's answer to whether to close the 15 passes the tool refused", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1508 — Add a house N?
@@ -154,3 +154,9 @@ DeepSeek review and independent Godot mesh check on prototype ed272faa163e. Room
 ## Note 2026-12-22
 
 Cause found 2026-12-22, storage topics/feat-633/review-43/claude-1221/partial-reports.md. The dark seams at the front corners are a 6 cm slit in the exported house. Being fixed on fix/partial-reports-1222.
+
+## Closed by the user, 2026-12-24
+
+> close
+
+Source: the verification session: the user's answer to whether to close the 15 passes the tool refused. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

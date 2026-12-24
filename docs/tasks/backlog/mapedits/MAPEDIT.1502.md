@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1502"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,8 +13,8 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check street dressing against actual frontage and way spans."
 deep_check: "Revisit 3923 at the reported camera and from adjacent rooms after exit and return. The pavement fits the street without an isolated fragment."
 landed: "cc159cf77cc9 2026-12-22"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1502 --session=ID"
+user_word: {"quote": "close", "day": "2026-12-24", "source": "the verification session: the user's answer to whether to close the 15 passes the tool refused", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1502 — This piece of pedestrian walk way is placed wrongly. and only partially
@@ -141,3 +141,9 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Note 2026-12-21
 
 Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: walks run along the fronts, but slabs cross the street's east end. A chimney hides the rest of this view.
+
+## Closed by the user, 2026-12-24
+
+> close
+
+Source: the verification session: the user's answer to whether to close the 15 passes the tool refused. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

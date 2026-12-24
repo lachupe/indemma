@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1505"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "01a290a3-bbc2-75e1-8f13-df40e1108778"
+owner: "unassigned"
 request_id: "b08697bf6591c1bc58423286ee6c40e1"
 requested_at: "2026-12-19T23:50:41Z"
 topic_plan: "docs/plan/house-kit-track.md"
@@ -14,8 +14,8 @@ fast_check: "Identify the owners of the projecting west section and broken south
 deep_check: "Inspect west, south and east at eye level, then the overview. Walk the causeway in both directions. Do not add exits to match compass sides."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "cc159cf77cc9 2026-12-22"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "close", "day": "2026-12-24", "source": "the verification session: the user's answer to whether to close the 15 passes the tool refused", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1505 — Get rid of the stupid walls kit around this rooms W, S and E exits. They are useless here. Make the 
@@ -212,3 +212,9 @@ Prototype ed272faa163e. Keep the L and the raised causeway in the open SE quarte
 ## Note 2026-12-21
 
 The lone arch correction landed afb65a4885. This bake rejects Tharbad at final terrain check R6 and draws old icons. Followup fix/tharbad-bed-1221 f371428d87 finds 34 valid dry points where all five centre/quarter probes cross river or notch. 129 tests green. Await coordinator and verify drawn in final surface, then outside captures.
+
+## Closed by the user, 2026-12-24
+
+> close
+
+Source: the verification session: the user's answer to whether to close the 15 passes the tool refused. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

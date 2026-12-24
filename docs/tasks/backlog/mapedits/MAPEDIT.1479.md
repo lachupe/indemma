@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1479"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,8 +13,8 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Identify the shown material and compare UV density, filtering and mip levels with an adjacent wall."
 deep_check: "Compare matched indoor and outdoor views at two distances and after re-entry. Verify the whole room separately from motion."
 landed: "cc159cf77cc9 2026-12-22"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1479 --session=ID"
+user_word: {"quote": "close", "day": "2026-12-24", "source": "the verification session: the user's answer to whether to close the 15 passes the tool refused", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1479 — Why are the walls so pixelated?
@@ -146,3 +146,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. The new room-facing finishes and shared materials need near and distant comparisons. Keep individual visual acceptance pending.
+
+## Closed by the user, 2026-12-24
+
+> close
+
+Source: the verification session: the user's answer to whether to close the 15 passes the tool refused. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

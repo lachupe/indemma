@@ -1,7 +1,7 @@
 ---
 id: "FIX.1242"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,10 +12,9 @@ fast_check: "Focused floor/land texture material smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
 landed: "3d2243f89ab0 2026-12-19"
-stage: "shots"
-branch: "fix/1242-5615-floor-detail-1219@3d2243f89ab0b97f4b9cf7bca2454dbfc3cf1d56"
-stage_note: "Verifier \u00b7 visual \u00b7 Floors and land display full-detail textures (5615, 5702) without staying washed-out or flat \u00b7 capture --queue"
 requests: ["320238a85ceaa446f84804f3d600b319", "8fd101c9e770c3b83f271262373a474c"]
+user_word: {"quote": "close", "day": "2026-12-24", "source": "the verification session: the user's answer to whether to close the 15 passes the tool refused", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # FIX.1242 — Floor and land textures never show: a room's floor stays a washed-out blur as if loading and the land is flat colour (5615 On a Landing, 5702 Forested Slope)
@@ -69,3 +68,9 @@ A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabili
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 320238a85ceaa446f84804f3d600b319, 8fd101c9e770c3b83f271262373a474c)
+
+## Closed by the user, 2026-12-24
+
+> close
+
+Source: the verification session: the user's answer to whether to close the 15 passes the tool refused. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

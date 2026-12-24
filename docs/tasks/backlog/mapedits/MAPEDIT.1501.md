@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1501"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,8 +13,8 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check the prototype facade against the actual baked opening."
 deep_check: "Revisit 3911 at the reported camera and from adjacent rooms after exit and return. The west entrance to 3929 is visible and usable from both sides."
 landed: "cc159cf77cc9 2026-12-22"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1501 --session=ID"
+user_word: {"quote": "close", "day": "2026-12-24", "source": "the verification session: the user's answer to whether to close the 15 passes the tool refused", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1501 — entrance west is missing
@@ -147,3 +147,9 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Note 2026-12-21
 
 Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: the west entrance is there, but a slit is open between the lower and the upper storey.
+
+## Closed by the user, 2026-12-24
+
+> close
+
+Source: the verification session: the user's answer to whether to close the 15 passes the tool refused. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

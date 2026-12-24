@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1516"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ fast_check: "Measure wall offsets relative to both adjoining segments."
 deep_check: "Revisit 11546 at the reported camera and from adjacent rooms after exit and return. The corner wall follows the room without an oversized empty strip."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
 landed: "cc159cf77cc9 2026-12-22"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "close", "day": "2026-12-24", "source": "the verification session: the user's answer to whether to close the 15 passes the tool refused", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1516 — And this distance between city walls and the room - it's real bad
@@ -151,3 +151,9 @@ User still sees distance to the wall in Tharbad. Local 9ea4415e26 fits oversize 
 ## The user's look, 2026-12-24
 
 On pictures of 11546, 11544 and 11502 (rented run feat-tharbad-finish-1224-1224-093800-3246102): "The rest on the pictures was good though - the wall is attached to the city, there is pedestrian zone and dirt on the road". So the distance between wall and street is accepted. What the user still faults on the same wall is its look (zigzag shadow on top, unreal blocks, smeared gate tower), in work on feat/tharbad-finish-1224.
+
+## Closed by the user, 2026-12-24
+
+> close
+
+Source: the verification session: the user's answer to whether to close the 15 passes the tool refused. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

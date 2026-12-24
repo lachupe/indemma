@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1512"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ fast_check: "Compare deck endpoints with 11531 and 11523."
 deep_check: "Revisit 11530 at the reported camera and from adjacent rooms after exit and return. Both ends of the bridge meet the approaches without a vertical gap."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
 landed: "cc159cf77cc9 2026-12-22"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "close", "day": "2026-12-24", "source": "the verification session: the user's answer to whether to close the 15 passes the tool refused", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.1512 — The bridge does not connect N and S sides, it is below
@@ -145,3 +145,9 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Note 2026-12-21
 
 Checked actual stone deck mesh in Godot. North and south both reach 1.25 m into their approaches, 0.012 m below street at each end. The deck walk in both directions passed. 39 checks across both bridges. See storage/topics/feat-633/review-43/bridge_height-run.txt. Await visual verification.
+
+## Closed by the user, 2026-12-24
+
+> close
+
+Source: the verification session: the user's answer to whether to close the 15 passes the tool refused. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.

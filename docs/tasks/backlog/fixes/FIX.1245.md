@@ -1,7 +1,7 @@
 ---
 id: "FIX.1245"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,10 +12,9 @@ fast_check: "Focused stair/land/green-sheet smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
 landed: "8a0d7eb5ef5d 2026-12-19"
-stage: "shots"
-branch: "fix/1245-great-gates-green-sheet-1219@8a0d7eb5ef5d6a7ca5b1f1a3cc9d3ee7cf7a78f0"
-stage_note: "Verifier \u00b7 visual \u00b7 No green sheet appears beside the stair at The Great Gates (17903) \u00b7 capture --queue"
 requests: ["f0a14e9202c065148853bf92ec2593f6"]
+user_word: {"quote": "close", "day": "2026-12-24", "source": "the verification session: the user's answer to whether to close the 15 passes the tool refused", "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # FIX.1245 — The green sheet next to the stair at The Great Gates (17903) is back
@@ -61,3 +60,9 @@ Blockers / unverified: the pictures only; nothing measured yet.
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests f0a14e9202c065148853bf92ec2593f6)
+
+## Closed by the user, 2026-12-24
+
+> close
+
+Source: the verification session: the user's answer to whether to close the 15 passes the tool refused. Recorded by 98eadd96-ad25-5797-8023-ee0843e66119.
