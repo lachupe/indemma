@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Combat"
 verification: {"test": "26 on a deck 2.0 wide and a ramp 3 wide: nobody off the floor or inside another, standing and fighting; size and zoom return"}
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke"
 deep_check: "bridge_deck_crowd_smoke"
+implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Combat"]
+stage: "in-progress"
+branch: "feat/757-one-floor-for-fighters"
+worktree: "mume3d-combat2"
+assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Combat", "machine": "archalpha", "worktree": "mume3d-combat2", "branch": "feat/757-one-floor-for-fighters", "started": "2026-12-24T18:29:11Z"}
 ---
 
 # FEAT.757 — One floor for fighters: nobody off the playable area; crowd size and camera zoom fit everyone
