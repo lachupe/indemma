@@ -229,6 +229,9 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			var rgb: Array = facts["own"]
 			tint = Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
 			saturation = 1.0
+		var stone: String = WallKits.stone_of_file(TypedRead.text(facts, "path"))
+		if not stone.is_empty():
+			return RockMass.shared_material(Palette.drawn(Palette.mean_colour(mesh), tint * step * tone, saturation), stone)
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
 		for surface: int in range(mesh.get_surface_count()):
 			var candidate := mesh.surface_get_material(surface) as StandardMaterial3D

@@ -37,9 +37,9 @@ def room(name, terrain, exits, sky=None):
 class NaturalPlaces(unittest.TestCase):
     def test_the_bake_reads_the_clients_table(self):
         rooms = {"1": room("Animal Pen", "INDOORS", []), "2": room("Hills", "HILLS", []), "7658": room("A Washed-out Trail", "SHALLOW", [])}
-        self.assertEqual(attach_natural(rooms, {"natural": {"1": "HILLS", "7658": "FIELD", "999": "FIELD"}, "dry_beds": []}), 2, "a room the map lacks is left")
+        self.assertEqual(attach_natural(rooms, {"natural": {"1": "HILLS", "7658": "FIELD", "999": "FIELD"}, "dry": {}}), 2, "a room the map lacks is left")
         self.assertEqual(natural_places(rooms), {"1": "HILLS", "7658": "FIELD"})
-        self.assertEqual((rooms["1"]["terrain"], rooms["7658"]["terrain"]), ("INDOORS", "FIELD"), "only the water a natural place dries is laid as its land")
+        self.assertEqual((rooms["1"]["terrain"], rooms["7658"]["terrain"]), ("INDOORS", "SHALLOW"), "a natural place is no line that states a room dry")
         self.assertEqual(attach_natural({}, None), 0)
 
     def test_no_copy_of_the_rule(self):

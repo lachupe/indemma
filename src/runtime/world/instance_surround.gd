@@ -462,6 +462,10 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				if sockets.has(id) or (sky == ROOFED and not hole.has("relief") and not BakedRooms.flag(catalogue, id, "aloft")):
 					hole["socket"] = true
 					hole["storey"] = layout.storey_of(id)
+			if bool(state["land"]):
+				var drawn: Array[PackedFloat32Array] = RoomFloor.drawn_relief(catalogue, id)
+				if not drawn.is_empty():
+					hole["drawn_relief"] = drawn
 			if not bool(state["land"]) and BakedRooms.flag(catalogue, id, "open_water"):
 				hole["sea"] = true
 				state["has_sea"] = true

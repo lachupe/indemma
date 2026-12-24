@@ -8,7 +8,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake.land import sea_rules, settle, side_ground, water_levels, water_rules  # noqa: E402
+from bake.land import knowledge, sea_rules, settle, side_ground, water_levels, water_rules  # noqa: E402
 from bake.land.fine import attach_natural  # noqa: E402
 from bake.land.knowledge import LAYER_DEFAULTS  # noqa: E402
 from bake.land.room_heights import room_heights  # noqa: E402
@@ -39,7 +39,7 @@ def ford():
 
 
 def settled(natural, beds=()):
-    return {"natural": natural, "dry_beds": list(beds)}
+    return {"natural": natural, "dry": {rid: "bed" if rid in beds else "land" for rid in natural}}
 
 
 def settling(rooms):
@@ -82,6 +82,23 @@ class Settled(unittest.TestCase):
         self.assertEqual((laid["2"]["terrain"], laid["2"]["dry_ground"], own), ("FIELD", "bed", before))
         self.assertEqual(dry_ground.laid({2: dict(own["2"])}, record)[2]["terrain"], "FIELD", "whole-number ids too")
 
+    def test_water_over_a_natural_place_on_land_that_no_line_states_dry_keeps_its_terrain(self):
+        rooms = ford()
+        settle_document = {"natural": {"2": "FIELD"}, "dry": {}}
+        attach_natural(rooms, settle_document)
+        self.assertEqual((rooms["2"]["terrain"], rooms["2"]["natural"], dry_ground.record_of(rooms)), ("SHALLOW", "FIELD", {}))
+        self.assertFalse(water_rules.water_room(rooms["2"]))
+        world = {2: Room(2, "k2", "Ford", "A", 0, {}, None, None, None, "SHALLOW", 0, 0)}
+        self.assertEqual(land_compile.dry_laid(world, settle_document), (world, {}))
+
+    def test_a_relief_reading_of_a_room_dried_since_still_fits_the_map(self):
+        rooms = ford()
+        attach_natural(rooms, settled({"2": "FIELD"}))
+        read = {"height": 1.0, "at": [0, 0], "name": "Dried-up Ford", "terrain": "SHALLOW"}
+        reading = {"area": "a", "rooms": {"k2": read}, "ring": []}
+        self.assertEqual(knowledge.relief_problem(reading, "r", "a", {"k2": rooms["2"]}), "")
+        self.assertIn("k2 terrain", knowledge.relief_problem(dict(reading, rooms={"k2": dict(read, terrain="FIELD")}), "r", "a", {"k2": rooms["2"]}))
+
     def test_an_old_settle_input_stops_the_bake(self):
         with self.assertRaises(ValueError):
             attach_natural(ford(), {"natural": {"2": "FIELD"}})
@@ -89,14 +106,14 @@ class Settled(unittest.TestCase):
 
 class SettleDocument(unittest.TestCase):
     def test_the_document_tells_a_bed_from_land_and_drops_the_dry_room_from_the_sea(self):
-        rooms = {"1": {"name": "The Sea"}, "2": {"name": "Beach by the Sea"}, "3": {"name": "Dry Bed"}}
-        terrain = {"1": "WATER", "2": "SHALLOW", "3": "WATER"}
+        rooms = {"1": {"name": "The Sea"}, "2": {"name": "Beach by the Sea"}, "3": {"name": "Dry Bed"}, "4": {"name": "A Washed-out Trail"}}
+        terrain = {"1": "WATER", "2": "SHALLOW", "3": "WATER", "4": "SHALLOW"}
         catalogue = SimpleNamespace(rooms=rooms, field=lambda rid, key, unsaid="": terrain[rid] if key == "terrain" else "The sea and its waves.")
         layout = {rid: {"frame": "", "cell": [0, 0, 0]} for rid in rooms}
         facts = {"1": {"look": {}}, "2": {"natural_terrain": "FIELD", "look": {"water_dry": {"ground": "land"}}},
-                 "3": {"natural_terrain": "FIELD", "look": {"water_dry": {"ground": "bed"}}}}
+                 "3": {"natural_terrain": "FIELD", "look": {"water_dry": {"ground": "bed"}}}, "4": {"natural_terrain": "FIELD", "look": {}}}
         made = settle_input.build(catalogue, layout, facts, dict.fromkeys(settle_input.STOREY_SECTIONS), dict.fromkeys(settle_input.LAND_SECTIONS), "map")
-        self.assertEqual((made["natural"], made["dry_beds"], made["sea_rooms"]), ({"2": "FIELD", "3": "FIELD"}, ["3"], ["1"]))
+        self.assertEqual((made["natural"], made["dry"], made["sea_rooms"]), ({"2": "FIELD", "3": "FIELD", "4": "FIELD"}, {"2": "land", "3": "bed"}, ["1"]))
 
 
 def at(x, y):

@@ -1,6 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const WayFixture = preload("res://tests/way_fixture.gd")
+const MOUTH_BAKE: String = "user://door_leaf_fit_mouth"
+
 var failed: bool = false
 
 func leaf_piece_bounds(way: WayObject) -> AABB:
@@ -135,6 +138,74 @@ func check_mouth_openings() -> void:
 		"117114 opening_of reads model cave mouth 3.6 x 2.915 (%s)" % [open_117114])
 	way_8567.free()
 	way_117114.free()
+
+func made_up_way(to: String, dir: String, back: String, at: Array) -> Dictionary:
+	var side: Dictionary = {"cover": null, "covered": false, "secret": false, "exit": true}
+	var near_face: Dictionary = side.merged({"room": "90", "dir": dir, "far": to, "frame": "world", "wall": "land",
+		"window": {"at": at, "width": 2.0, "height": 3.65, "depth": 1.2}})
+	var far_face: Dictionary = side.merged({"room": to, "dir": back, "far": "90", "frame": "space:tunnel", "wall": "kit",
+		"window": {"at": [-float(at[0]), -float(at[1])], "width": 2.0, "height": 3.65, "depth": 0.0}})
+	return {"key": "90:%s|%s:%s" % [dir, to, back], "drawer": WayObject.DRAWER, "kind": "portal", "states": ["open", "closed"],
+		"faces": {"a": near_face, "b": far_face},
+		"frame": {"file": "cavekit/gate-rock", "kind": "kit_gate", "laid": true, "piece": "gate_rock"},
+		"leaf": {"kind": "kit", "material": "timber", "hinge": "a", "pivot": "left", "size": [2.0, 3.65],
+			"opening": {"depth": 1.85, "height": 3.65, "width": 2.0}}}
+
+func made_up_mouth_map() -> MapCatalogue:
+	DirAccess.make_dir_recursive_absolute(MOUTH_BAKE)
+	var seats := FileAccess.open_compressed(WorldPack.twin_of(MOUTH_BAKE.path_join(BakeFolder.MOUTH_SEATS)), FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
+	seats.store_var({"drawn": {"90:east": {"drawn": "pocket"}}, "seats": {"90:east": [2.9, 0.0]},
+		"frames": {"90:east": {"model": "p1_natural_rock_arch", "scale": [1.091, 0.88, 1.091]}}})
+	seats.close()
+	var map := MapCatalogue.new()
+	map.bake_folder = MOUTH_BAKE
+	for id: String in ["90", "91", "92"]:
+		map.rooms[id] = {"name": "Made-up room %s" % id}
+	var records := WayRecords.new()
+	for row: Dictionary in [made_up_way("91", "east", "west", [8.0, 0.0]), made_up_way("92", "west", "east", [-8.0, 0.0])]:
+		records.side_rows[str(row["key"])] = row
+	map.set_meta(WayRecords.HELD, records)
+	return map
+
+func leaf_in_way(way: WayObject, leaf: MeshInstance3D) -> AABB:
+	return way.global_transform.affine_inverse() * leaf.global_transform * leaf.mesh.get_aabb()
+
+func check_mouth_door_as_hung() -> void:
+	if CaveKit.door_leaf() == null:
+		print("Door leaf fit smoke: no cave kit here, the hung mouth door is not checked")
+		return
+	var map: MapCatalogue = made_up_mouth_map()
+	var view := MapRoomView.new()
+	view.id = "90"
+	root.add_child(view)
+	WayObject.hang_all(view, "90", map)
+	var doors := WayFixture.FakeDoors.new()
+	var mouth: WayObject = WayFixture.way_on(view, Grid.SIDES.find("east"), doors)
+	var wall: WayObject = WayFixture.way_on(view, Grid.SIDES.find("west"), doors)
+	check(WayObject.of_view(view).size() == 2 and mouth != null and wall != null, "one way hangs on each side")
+	if mouth == null or wall == null:
+		view.free()
+		doors.free()
+		return
+	var in_mouth: Array[MeshInstance3D] = WayObject.hung_leaves(mouth)
+	var in_wall: Array[MeshInstance3D] = WayObject.hung_leaves(wall)
+	check(in_mouth.size() == 1 and in_wall.size() == 1, "one leaf hangs in the mouth and one in the wall (%d, %d)" % [in_mouth.size(), in_wall.size()])
+	check(mouth.get_node_or_null(WayObject.FRAME_NODE) == null, "the mouth's arch is the only frame: the way draws none of its own")
+	if in_mouth.size() == 1 and in_wall.size() == 1:
+		var at_mouth: AABB = leaf_in_way(mouth, in_mouth[0])
+		var at_wall: AABB = leaf_in_way(wall, in_wall[0])
+		check(absf(at_mouth.position.z) <= 0.1, "a mouth's leaf starts at the arch's front, not in the air before it (%s)" % [at_mouth])
+		check(absf(at_wall.position.z + 1.85 * 0.5) <= 0.1, "a wall's leaf keeps its opening's half depth toward the room (%s)" % [at_wall])
+		var shut: Transform3D = in_mouth[0].transform
+		doors.open(WayFixture.DoorStateScript.key_of(map, "90"), "east", true)
+		var door: Door = Door.of(in_mouth[0])
+		if door.tween != null and door.tween.is_valid():
+			door.tween.custom_step(Door.SWING_SECONDS * 2.0)
+		check(door.open and not in_mouth[0].transform.is_equal_approx(shut), "the mouth's leaf turns when its exit opens")
+		check(not Door.of(in_wall[0]).open, "the other side's leaf stays shut")
+	root.remove_child(view)
+	view.free()
+	doors.free()
 
 func check_knob_leaves() -> void:
 	for word: String in ["knob", "water_rock", "free_rock"]:
@@ -290,6 +361,7 @@ func check_field_wall_gate() -> void:
 
 func run() -> void:
 	check_mouth_openings()
+	check_mouth_door_as_hung()
 	check_knob_leaves()
 	check_boulder_fits()
 	check_rolled_clear()
