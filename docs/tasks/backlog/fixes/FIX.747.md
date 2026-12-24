@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"measurement": "cave shell rooms whose stated floor is not drawn, before and after"}
 topic_plan: "self"
 fast_check: "test_room_floors"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/747-shell-floors-stated-1224"
+worktree: "mume3d-bf-747"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-747", "branch": "fix/747-shell-floors-stated-1224", "started": "2026-12-24T18:51:30Z"}
 ---
 
 # FIX.747 — The cave shell lays no floor its words state: 123 shell rooms draw raw rock under stated flagstones, planks or tiles (119135, 119136, 2454)
