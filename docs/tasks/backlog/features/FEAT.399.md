@@ -272,3 +272,7 @@ storage/topics/untextured-models-1224/census.md, last section first. Side trees 
 ## Note 2026-12-24
 
 Cave walls: the user, 2026-12-24: 'Align with house kit session, this would be its next topic after all the cities'. Read as: House kit takes the old cavekit walls after its cities; first step is to count what is visible. Graphics does not start on it.
+
+## Note 2026-12-24
+
+House kit confirmed (board 49105e53f15c, 2026-12-24): the cave walls are its topic after the cities, not started; first step a count of what is visible, with distance levels and frame cost.
