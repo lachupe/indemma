@@ -10,11 +10,12 @@ verification: {"scenario": "A run books its peak plus 5 percent and one that doe
 topic_plan: "self"
 fast_check: "tests/test_slot_charge.py"
 deep_check: "tests/test_godot_slot.py"
-implementers: ["6d2c645e-82cd-5782-bf61-bb64d6b953c1", "mume-3b"]
 stage: "in-progress"
 branch: "fix/slot-margin-1224"
 worktree: "mume3d-slot-margin-1224"
 assignment: {"session": "6d2c645e-82cd-5782-bf61-bb64d6b953c1", "name": "mume-3b", "machine": "archalpha", "worktree": "mume3d-slot-margin-1224", "branch": "fix/slot-margin-1224", "started": "2026-12-24T00:21:39Z"}
+implementers: ["6d2c645e-82cd-5782-bf61-bb64d6b953c1", "mume-3b"]
+review: {"reviewer": "indemma-reviewer", "model": "claude-opus-5-5", "day": "2026-12-24", "sha": "07f86c092b0d", "verdict": "land", "check": ["test_slot_charge.py", "test_godot_slot.py"], "source": "review subagent of session 6d2c645e, 2026-12-24", "topic": {}, "recorded_by": "6d2c645e-82cd-5782-bf61-bb64d6b953c1"}
 ---
 
 # FIX.1628 — Godot slots book 15 percent over a run's peak and runs wait while memory is free
@@ -42,3 +43,14 @@ Constraints: the memory rules of `tools/godot_slot.sh` (docs/manual/store-and-ma
   5 %, above by more than 1 GB 362 -> 473; rented machine (1232 runs) 6.6 % -> 9.9 %, above 1 GB 49 -> 56. The second rule
   (available memory less what holders still owe) is unchanged.
 - Not done: raising the budget (two whole-map runs were already killed for memory there).
+
+## Independent review 2026-12-24 · 07f86c092b0d · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: claude-opus-5-5
+- day: 2026-12-24
+- sha: 07f86c092b0d
+- verdict: land
+- check: test_slot_charge.py, test_godot_slot.py
+- source: review subagent of session 6d2c645e, 2026-12-24
+- recorded_by: 6d2c645e-82cd-5782-bf61-bb64d6b953c1
