@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import colorsys
 import itertools
 import math
+import random
 from dataclasses import dataclass
 from itertools import pairwise
 
@@ -17,6 +19,30 @@ RUN = 2.0
 ROUND = 4
 VALLEY = 2.0
 NEAR = 0.01
+CREST_PARTS = ("hip_run", "ridge_run", "spire")
+
+
+def finish_of_part(look: dict, part: str) -> dict:
+    if part == "roof_plane":
+        return look["covering"]
+    if part == "gable":
+        return look["gable"]
+    if part in CREST_PARTS and "crest" in look:
+        return look["crest"]
+    return look["trim"]
+
+
+def colour_of(finish: dict, key: str, part: str) -> str:
+    colour = finish.get("colour", "")
+    spread = finish.get("spread", 0.0)
+    if not colour or not spread or part != "roof_plane":
+        return colour
+    rng = random.Random(key)
+    hue, sat, val = colorsys.rgb_to_hsv(*(int(colour[i:i + 2], 16) / 255 for i in (0, 2, 4)))
+    hue = (hue + rng.uniform(-spread, spread) * 0.12) % 1.0
+    sat = min(1.0, sat * (1.0 + rng.uniform(-spread, spread)))
+    val = min(1.0, val * (1.0 + rng.uniform(-spread, spread)))
+    return "%02x%02x%02x" % tuple(round(c * 255) for c in colorsys.hsv_to_rgb(hue, sat, val))
 
 
 @dataclass(frozen=True)
@@ -296,11 +322,11 @@ class Rows:
     def base(self, key: str, part: str, shape: str, finish: dict) -> dict:
         row = {"key": key, "part": part, "shape": shape, "role": "cutaway", "layer": "roof", "material": finish["material"]}
         if finish.get("colour"):
-            row["colour"] = finish["colour"]
+            row["colour"] = colour_of(finish, key, part)
         return row
 
     def piece(self, key: str, part: str, origin: tuple, size: tuple, yaw: float, roll: float = 0.0, shape: str = "box") -> None:
-        row = {**self.base(key, part, shape, self.look["trim"]), "origin": [round(v, ROUND) for v in origin],
+        row = {**self.base(key, part, shape, finish_of_part(self.look, part)), "origin": [round(v, ROUND) for v in origin],
                "size": [round(v, ROUND) for v in (size if shape != "anchor" else (0.0, 0.0, 0.0))], "yaw": round(yaw % 360.0, ROUND), "pitch": 0.0}
         if roll:
             row["roll"] = round(roll, ROUND)

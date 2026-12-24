@@ -40,6 +40,13 @@
       "covering": {"material": "white_tile", "colour": "dcdedb"},
       "trim": {"material": "carved_wood", "colour": "e4dfd2"},
       "gable": {"material": "even_plaster", "colour": "e3dfd6"}
+    },
+    "weathered_shingle": {
+      "covering": {"material": "weathered_shingle", "colour": "bad9c4", "spread": 0.1},
+      "trim": {"material": "carved_wood", "colour": "d9d6c8"},
+      "gable": {"material": "even_plaster", "colour": "e3dfd6"},
+      "crest": {"material": "patina_wood", "colour": "5e8a70"},
+      "rail": {"tone": [0.4, 0.55, 0.45]}
     }
   }
 }

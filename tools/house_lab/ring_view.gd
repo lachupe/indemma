@@ -10,11 +10,14 @@ const CROWNS: String = "res://data/house_kit/bree_crowns.json"
 const LOOK: Array = ["", -1.0, "", [1.0, 1.0, 1.0]]
 const SHADE: int = 2
 const EYE: float = 1.7
+const NIGHT_HOUR: float = 23.0
+const NIGHT_MOON: float = 0.8
 
 var stage := Node3D.new()
 var land: Dictionary = {}
 var draw := SideKitDraw.new()
 var triangles: int = 0
+var hung: Array[Dictionary] = []
 
 
 func _initialize() -> void:
@@ -41,6 +44,10 @@ func run() -> void:
 	stand_pieces(TypedRead.arr(doc, "pieces"))
 	hang_leaves(TypedRead.arr(doc, "leaves"))
 	stand_houses(TypedRead.arr(doc, "houses"))
+	stand_trees(TypedRead.arr(doc, "trees"))
+	stand_props(TypedRead.arr(doc, "props"))
+	for said: Variant in TypedRead.arr(doc, "lamps"):
+		PropLights.attach_porch(stage, vector_of(said))
 	print("CHECK ring_view triangles %d" % triangles)
 	var camera := Camera3D.new()
 	camera.fov = 52.0
@@ -52,13 +59,19 @@ func run() -> void:
 		await process_frame
 	lighting.process_mode = Node.PROCESS_MODE_DISABLED
 	for view: String in HeadlessWorld.values("view"):
+		if view.ends_with(",night") and lighting.clock == null:
+			await fall_dark(lighting)
 		var said: PackedFloat64Array = view.get_slice(":", 1).split_floats(",")
 		var turned: float = said[5] if said.size() > 5 else 0.0
+		turn_leaves(said[7] if said.size() > 7 else float(HeadlessWorld.argument("open", "62")))
 		lighting.sun.rotation_degrees = Vector3(-38.0, turned, 0.0)
 		var eye := Vector3(said[0], 0.0, said[1])
 		eye.y = height(eye) + EYE + (said[6] if said.size() > 6 else 0.0)
 		var to := Vector3(said[2], said[3], said[4])
 		camera.position = eye
+		if lighting.clock != null:
+			lighting.carry(eye)
+			lighting.apply_lamps(1.0)
 		camera.look_at(to, Vector3.UP)
 		lighting.sun.directional_shadow_max_distance = 130.0
 		for _frame: int in 24:
@@ -115,8 +128,23 @@ func lay_land() -> void:
 	stage.add_child(ground)
 
 
+func fall_dark(lighting: MapLighting) -> void:
+	lighting.clock = WorldClock.new()
+	stage.add_child(lighting.clock)
+	lighting.clock.set_preview(NIGHT_HOUR, NIGHT_MOON)
+	lighting.process_mode = Node.PROCESS_MODE_INHERIT
+	for _step: int in 40:
+		lighting.advance(0.25)
+	await process_frame
+	lighting.process_mode = Node.PROCESS_MODE_DISABLED
+
+
 func triple(row: Dictionary, field: String) -> Vector3:
-	var said: Array = TypedRead.arr(row, field)
+	return vector_of(TypedRead.arr(row, field))
+
+
+func vector_of(value: Variant) -> Vector3:
+	var said: Array = value
 	return Vector3(TypedRead.num_of(said[0]), TypedRead.num_of(said[1]), TypedRead.num_of(said[2]))
 
 
@@ -131,11 +159,16 @@ func stand_pieces(rows: Array) -> void:
 			name += ":cut:%.3f:%.3f" % [TypedRead.num(row, "width"), TypedRead.num(row, "cut")]
 		elif TypedRead.flag(row, "mirror"):
 			name += ":m"
+		var tone: Array = TypedRead.arr(row, "tone")
+		if not tone.is_empty():
+			name += ":tone:%.3f:%.3f:%.3f" % [TypedRead.num_of(tone[0]), TypedRead.num_of(tone[1]), TypedRead.num_of(tone[2])]
 		if not laid.has(name):
 			laid[name] = []
 			facts[name] = {"path": "res://assets/%s.glb" % file, "own": [1.0, 1.0, 1.0], "mirror": TypedRead.flag(row, "mirror")}
 			if row.has("cut"):
 				facts[name].merge({"cut": row["cut"], "width": row["width"], "height": row["height"]})
+			if not tone.is_empty():
+				facts[name]["tone"] = tone
 		laid[name].append(Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")), triple(row, "at"))
 				* Transform3D(Basis.from_scale(triple(row, "scale")), triple(row, "mid")))
 	for name: String in laid:
@@ -152,17 +185,19 @@ func stand_pieces(rows: Array) -> void:
 			many.set_instance_transform(i, stand)
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = many
-		node.material_override = draw.material_of(mesh, name, LOOK, SHADE, facts[name])
+		var look: Array = LOOK.duplicate()
+		if facts[name].has("tone"):
+			look[3] = facts[name]["tone"]
+		node.material_override = draw.material_of(mesh, name, look, SHADE, facts[name])
 		stage.add_child(node)
 		var each: int = floori(mesh.get_faces().size() / 3.0)
 		triangles += each * laid[name].size()
-		print("CHECK piece %s x%d, %d triangles, %s" % [name, laid[name].size(), each, (node.material_override as ShaderMaterial).shader.resource_path.get_file()])
+		print("CHECK piece %s x%d, %d triangles, levels %s, %s" % [name, laid[name].size(), each, levels_of(mesh), (node.material_override as ShaderMaterial).shader.resource_path.get_file()])
 
 
 func hang_leaves(rows: Array) -> void:
 	var gates := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(GATES)), "assemblies")
 	var known := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PIECES)), "pieces")
-	var open: float = deg_to_rad(float(HeadlessWorld.argument("open", "62")))
 	for said: Variant in rows:
 		var row := TypedRead.dict_of(said)
 		var leaves := TypedRead.dict(TypedRead.dict(gates, TypedRead.text(row, "gate")), "leaves")
@@ -179,21 +214,119 @@ func hang_leaves(rows: Array) -> void:
 			node.material_override = WayObject.ring_material(mesh, SHADE, true)
 			var hinge := triple(leaf, "hinge")
 			hinge.z = 0.0
-			node.transform = frame * Transform3D(Basis(triple(leaf, "axis"), open) * Basis.from_scale(triple(leaf, "stretch")), hinge) \
-					* Transform3D(Basis.IDENTITY, triple(leaves, "offset"))
+			hung.append({"node": node, "frame": frame, "hinge": hinge, "axis": triple(leaf, "axis"), "stretch": triple(leaf, "stretch"), "offset": triple(leaves, "offset")})
 			stage.add_child(node)
 			triangles += floori(mesh.get_faces().size() / 3.0)
+		print("CHECK leaf %s, levels %s" % [path.get_file(), levels_of(mesh)])
+
+
+func turn_leaves(degrees: float) -> void:
+	for leaf: Dictionary in hung:
+		var node: MeshInstance3D = leaf["node"]
+		var frame: Transform3D = leaf["frame"]
+		var hinge: Vector3 = leaf["hinge"]
+		var axis: Vector3 = leaf["axis"]
+		var stretch: Vector3 = leaf["stretch"]
+		var offset: Vector3 = leaf["offset"]
+		node.transform = frame * Transform3D(Basis(axis, deg_to_rad(degrees)) * Basis.from_scale(stretch), hinge) * Transform3D(Basis.IDENTITY, offset)
+
+
+func levels_of(mesh: Mesh) -> String:
+	var said: PackedStringArray = []
+	for surface: int in mesh.get_surface_count():
+		var facts: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), surface)
+		var wide: int = 2 if TypedRead.int_of(facts, "vertex_count") <= 65536 else 4
+		said.append("full %d" % floori(TypedRead.int_of(facts, "index_count") / 3.0))
+		for level: Dictionary in TypedRead.arr(facts, "lods"):
+			var order: PackedByteArray = level["index_data"]
+			said.append("%d at %.3f m" % [floori(order.size() / (3.0 * wide)), TypedRead.num(level, "edge_length")])
+	return ", ".join(said)
+
+
+func stand_trees(rows: Array) -> void:
+	var told: Dictionary[String, bool] = {}
+	var colours: Array = Palette.for_room({})
+	var tint: Color = colours[0]
+	for said: Variant in rows:
+		var row := TypedRead.dict_of(said)
+		var piece := TypedRead.text(row, "piece")
+		var mesh: Mesh = NatureMeshes.mesh(piece)
+		if mesh == null:
+			push_error("ring_view: no tree %s" % piece)
+			continue
+		var node := MeshInstance3D.new()
+		node.mesh = mesh
+		for surface: int in mesh.get_surface_count():
+			var own: ShaderMaterial = Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, tint, TypedRead.num_of(colours[1]))
+			node.set_surface_override_material(surface, TreeStand.crown_material(own, "", mesh, surface))
+		var share: float = TypedRead.num(row, "height") / mesh.get_aabb().size.y
+		node.transform = Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")) * Basis.from_scale(Vector3.ONE * share), triple(row, "at"))
+		stage.add_child(node)
+		triangles += floori(mesh.get_faces().size() / 3.0)
+		if not told.has(piece):
+			told[piece] = true
+			print("CHECK tree %s, levels %s" % [piece, levels_of(mesh)])
 
 
 func stand_houses(rows: Array) -> void:
 	var crowns := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(CROWNS)), "crowns")
 	for said: Variant in rows:
 		var row := TypedRead.dict_of(said)
-		var key := TypedRead.text(row, "crown")
-		var plan := TypedRead.dict(crowns, key).duplicate()
+		var file := TypedRead.text(row, "plan")
+		var key: String = file.get_file().get_basename() if not file.is_empty() else TypedRead.text(row, "crown")
+		var plan: Dictionary = TypedRead.dict(row, "inline").duplicate() if row.has("inline") else TypedRead.dict_of(JsonFile.fixed(file)).duplicate() if not file.is_empty() else TypedRead.dict(crowns, key).duplicate()
+		key = TypedRead.text(row, "name", key)
+		if plan.is_empty():
+			push_error("ring_view: no house %s" % key)
+			continue
 		plan["placements"] = TypedRead.arr(plan, "placements") + TypedRead.arr(plan, "miniature_ground")
 		var house := MapRoof.new()
-		house.name = "House" + key
+		house.name = "House" + key.validate_node_name()
 		house.position = triple(row, "at")
+		house.scale = Vector3.ONE * TypedRead.num(row, "scale", 1.0)
 		stage.add_child(house)
 		HouseKitCrown.draw_plans(house, key, [{"crown": plan, "shift": Vector3.ZERO}])
+		var each: int = 0
+		for node: MeshInstance3D in house.pieces:
+			each += floori(node.mesh.get_faces().size() / 3.0)
+		triangles += each
+		print("CHECK house %s, %d draws, %d triangles" % [key.left(60), house.pieces.size(), each])
+
+
+func stand_props(rows: Array) -> void:
+	var known := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PIECES)), "pieces")
+	for said: Variant in rows:
+		var row := TypedRead.dict_of(said)
+		var piece := TypedRead.text(row, "piece")
+		var path: String = TypedRead.text(TypedRead.dict(known, piece), "path") if known.has(piece) else "res://assets/%s.glb" % piece
+		var made := load(path) as PackedScene
+		if made == null:
+			push_error("ring_view: no prop %s" % piece)
+			continue
+		var node := made.instantiate() as Node3D
+		var bounds := AABB()
+		var first: bool = true
+		for found: Node in node.find_children("*", "MeshInstance3D", true, false):
+			var part := found as MeshInstance3D
+			var held: AABB = part.transform * part.mesh.get_aabb()
+			bounds = held if first else bounds.merge(held)
+			first = false
+			dye(part, TypedRead.text(row, "tint"))
+			triangles += floori(part.mesh.get_faces().size() / 3.0)
+		var high: float = TypedRead.num(row, "height")
+		var share: float = high / bounds.size.y if high > 0.0 else 1.0
+		var middle := bounds.get_center() if high > 0.0 else Vector3.ZERO
+		var foot: float = bounds.position.y if high > 0.0 else 0.0
+		node.transform = Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")) * Basis.from_scale(Vector3.ONE * share), triple(row, "at")) * Transform3D(Basis.IDENTITY, -Vector3(middle.x, foot, middle.z))
+		stage.add_child(node)
+
+
+func dye(part: MeshInstance3D, tint: String) -> void:
+	if not tint.begins_with("#"):
+		return
+	for surface: int in part.mesh.get_surface_count():
+		var own := part.mesh.surface_get_material(surface) as BaseMaterial3D
+		if own != null:
+			var dyed := own.duplicate() as BaseMaterial3D
+			dyed.albedo_color = Color(tint)
+			part.set_surface_override_material(surface, dyed)
