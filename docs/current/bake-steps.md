@@ -46,7 +46,7 @@ begin (the map, overlays, readings into the store)
   5                                       the land, laid once
   6e 6c 6w                                asked of the land: edge answers, cave shell members, way ends
   7 7p 7v 7c 7y 7s 7sy 7k 7ky             what stands on it: answered edges, paint, cover, sides, cave shell, and their verifies
-  8s 8w 8 8o 8i 8x 8y 8g 8f 8t 8tp 8te    on the final world: ways, layout, ground, far levels, room tiles
+  8s 8w 8 8o 8i 8x 8y 8g 8f 8t 8tp 8te 8u 8ue    on the final world: ways, layout, ground, far levels, room tiles, floor pictures
   9 10 11 12                              manifest, verify, place into data/world, store push
 ```
 
@@ -201,6 +201,8 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features | store `room_tiles.in`, `.ground`, `.trees`, `.floor_numbers`, `.file` |
 | 8tp | room tiles packed | Python | 38 s | store room tile kinds | store `room_tiles.tile`, `.tile_of` |
 | 8te | room tiles export | Python | 1 s | store room tile kinds | `room_tiles.bin` **E** |
+| 8u | floor pictures | Python, Mesa software renderer | not timed | store `room_tiles.floor_numbers`, its GLSL, `data/render/floor_tiles.json` | store `floor_picture` |
+| 8ue | floor pictures export | Python | not timed | store `floor_picture` | `floor_pictures.bin` **E** |
 | 9 | manifest | Python | 7 s | every release file | `manifest.json` **E** |
 | 10 | verify | Python | 18 s | every release file, 9; store every earlier verdict, edges, layout, far tiles | `verified.json` **E**; verdict pieces |
 | 11 | place | Python | small | every release file, 9, 10 | `data/world/` |
@@ -506,13 +508,29 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   picture (road, border, shore or a water floor of terrain 4 to 6; a sea bottom needs none unless a shore asks), the numbers `FloorNumbers` (`src/shared/rooms/floor_numbers.gd`) takes from
   the ground record before any dressing, with the kind the floor is drawn with (`numbers_as_drawn`: a floor the room's words name makes land CITY, `RoomFloors.drawn_kind()`, the rule `RoomMaterials.dress_floor()` uses too; the names come to the step as the store pieces `room_floor` (key the room, value the name), put by step 5 from `room_floors.json`, whose writer `bake/rooms/room_floors.py` is the only one; a changed name wakes that room alone), their SHA-256 digest (the game computes
   it by the same code), the ground's own asks of the player's knowledge, and one more entry per single other answer that
-  changes the numbers. Relief is not in the numbers: its light stays in the shader. No step reads the kind yet: `8u` reads it
-  next (rule 1.5 of [the rules of the bake](../contracts/bake-rules.md) lists the gap).
+  changes the numbers. Relief is not in the numbers: its light stays in the shader. `8u` reads the kind.
 - **8tp** (`bake/room_tiles/packed.py`): packs only the tiles that hold a changed room.
 - **8te** (`bake/room_tiles/export.py`): `room_tiles.bin`, written only when the pieces' digest changed.
 - **Traps**: 8t reads the props only inside 8's `overlay.var` (no bridge). It is to become Python (FEAT.586, rule 1.6 of
   [the rules of the bake](../contracts/bake-rules.md)). The file format: appendix.
 - **Tickets**: PERF.36, FEAT.603.
+
+### 8u, 8ue: the floor pictures
+
+- **8u** (`bake/floor_pictures/produce.py`): reads only the store kind `room_tiles.floor_numbers`, its own GLSL (`land.*`, `water.*`), the
+  material table `data/render/floor_tiles.json` (`kinds`, `road_styles`, `mean`) and `data/floor_pictures_layout.json`. One row per digest of
+  the numbers in the store kind `floor_picture` (a picture or "needs none"; a sea bottom, terrain 7, has no row). A row's stamp holds the
+  GLSL, the drawing code, the table rows its grounds and road styles use and the Mesa version; a digest whose stamp is the kept one is not
+  drawn, a row no room uses any more goes. The drawing is Mesa's software renderer through EGL (no graphics chip, no Godot); a missing
+  renderer, a ground kind or a road style the table lacks stops the step with a sentence. Workers are spawned processes with one BLAS
+  thread each, so 1 and 8 workers give the same bytes; each picture is saved as it is drawn, so a stopped run goes on. A picture that
+  differs by at most one step from the kept one keeps its old bytes.
+- **8ue** (`bake/floor_pictures/export.py`): `floor_pictures.bin` (`FLP1`, rows sorted by digest, one zstd frame per picture: all mips of
+  `where`, then of `shade`; the layout is `data/floor_pictures_layout.json`, written by `bake/floor_pictures/file.py` alone), only when
+  the rows changed.
+- **Traps**: the culture stone floor and road style 3 on a culture floor need `floor_kind` and `culture_floor`, which the numbers do not hold
+  yet. A water room of terrain 4 to 6 has bed as slot 0 and bank as slot 1, `where.a` the shore margin; the 4 water rooms that cut land
+  keep the land share in `where.b` (flag 16).
 
 ### 9, 10, 11, 12: manifest, verify, place, push
 

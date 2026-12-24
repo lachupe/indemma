@@ -61,10 +61,10 @@ class FloorNumbersKind(unittest.TestCase):
 
 
 class FloorNumbersRecipe(unittest.TestCase):
-    def test_step_8t_writes_the_kind_and_no_step_reads_it_yet(self):
+    def test_step_8t_writes_the_kind_and_8u_reads_it(self):
         self.assertIn(("store", kinds.NUMBERS), recipe.RELEASE_STEPS["8t"].writes)
-        for tag, step in recipe.RELEASE_STEPS.items():
-            self.assertNotIn(("store", kinds.NUMBERS), step.reads, tag)
+        readers = [tag for tag, step in recipe.RELEASE_STEPS.items() if ("store", kinds.NUMBERS) in step.reads]
+        self.assertEqual(readers, ["8u"])
 
     def test_the_numbers_script_wakes_8t(self):
         self.assertIn(kinds.NUMBERS_CODE, kinds.code_stamp())
