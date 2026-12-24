@@ -112,3 +112,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b26/MAPEDIT.198/108350-play-south.png
 - <storage>/verify-queue/deepseek-1224/b26/MAPEDIT.198/108350-overview.png
 - <storage>/verify-queue/deepseek-1224/b26/MAPEDIT.198/108350-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: 108350's floor is bare rock with a few flat black shapes and one small bone pile. The words say littered with decaying corpses of animals and bones; the user called this very important.
