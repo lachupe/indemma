@@ -61,3 +61,7 @@ Review HOLD (storage/topics/sheet-speckle-1467/review.md): a faded miniature hil
 ## Note 2026-12-24
 
 Pictures 2026-12-24 (storage/topics/sheet-speckle-1467/pairs): the flat sheet at 2226 no longer stands, House kit's newer cottage models replaced it; the rule fix covers the hills that still take the old path. The white line is a bright bar inside 17700, along its north wall, wider than the house model; cause being traced. fix/flat-surfaces-1467-1224 @ c86f1fdd09 needs merge/next-bake-1224-housekit on main first (Smial.turf_material), so gate and hand-over follow that landing.
+
+## Note 2026-12-24
+
+The white bar at 17700 was the exit line 2180-2173 drawn through the house between them; fixed on fix/flat-surfaces-1467-1224 @ 616d50286a (the stretch inside an indoor room that is neither end is left out). exit_lines_smoke, far_ways_smoke, architecture_smoke pass on the rented machine; pictures <storage>/topics/sheet-speckle-1467/line-fix.png. Review running. Landing after nb1233.
