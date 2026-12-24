@@ -47,3 +47,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Goal and acceptance 2026-12-24
+
+Request: "I like the idea of raising that ground. Please try to slope it. Try to find a solution for this." (the user, 2026-12-24). No steps in the lane. Outcome: a town may state a `hillside` (points x, y, height; the rooms that stand on it). Its outdoor rooms, the land round them, their fences and rails, the home doors and the drawn storeys read that one height. First user: the vineyard lane of Rivendell. Acceptance: (1) two rooms on the hillside have one height along their shared line, no step and no trough; (2) no path over 17 percent; (3) the bank is planted slope, no open face over 30 degrees outside home plots; (4) a town without a hillside is byte for byte as before, Bree and Moria by name; (5) on the lane every storey of the house is drawn; (6) a walker finds the floor from end to end of the long climbs; (7) the three ways 105212-105219, 115621-105227-105225, 8020-101335 meet where their floors meet.
