@@ -45,8 +45,10 @@ const DOOR_LOOK_ROCKDOOR: String = "rockdoor"
 const INLAID_LOOKS: Array[String] = [DOOR_LOOK_INLAY, DOOR_LOOK_ROCKDOOR]
 const DOOR_LOOKS: Array[String] = ["growth", "rock", "ground", "fence", "wall", "stone", DOOR_LOOK_INLAY, DOOR_LOOK_ROCKDOOR]
 const DOOR_SIZE_RANGE := Vector2(0.25, 2.0)
-const KEYED_FIELDS: Array[String] = ["boundaries", "door_leaves", "door_looks", "door_sizes", "one_sided_doors", "side_kinds", "place", "fingerprints", "portals"]
+const KEYED_FIELDS: Array[String] = ["boundaries", "door_leaves", "door_looks", "door_sizes", "doorway_kits", "one_sided_doors", "side_kinds", "place", "fingerprints", "portals"]
 const ITEM_KINDS: Array[String] = ["baked", "reading", "list", "hand", "seed", "exit", "spot", "slot"]
+
+const WATER_DRY: Array[String] = ["land", "bed", "water"]
 
 const TERRAINS: Array[String] = [
 	"FIELD", "FOREST", "HILLS", "WATER", "ROAD", "MOUNTAINS", "INDOORS", "CITY",
@@ -76,6 +78,7 @@ const FIELDS: Dictionary = {
 	"door_looks": "door_looks",
 	"door_sizes": "door_sizes",
 	"one_sided_doors": "one_sided_doors",
+	"doorway_kits": "doorway_kits",
 	"side_kinds": "side_kinds",
 	"tree_scale": "scale",
 	"vegetation": "scale",
@@ -112,6 +115,7 @@ const FIELDS: Dictionary = {
 	"scale": "room_scale",
 	"relief_scale": "relief_scale",
 	"water_pace": "water_pace",
+	"water_dry": "water_dry",
 	"waterfall": "waterfall",
 	"mist": "mist",
 	"lamp": "lamp",
@@ -296,6 +300,9 @@ static func valid_portals(value: Variant) -> bool:
 						return false
 				"claim":
 					if not (given is bool and given and said.has("size")):
+						return false
+				"over_line":
+					if not across or not finite_number(given) or float(given) <= 0.0 or float(given) > FOOTPRINT_REACH or not said.has("size"):
 						return false
 				"look":
 					if not given in PORTAL_LOOKS:
@@ -577,7 +584,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 		"door_sizes":
 			return per_side(value, func(scale: Variant) -> bool: return finite_number(scale) \
 					and float(scale) >= DOOR_SIZE_RANGE.x and float(scale) <= DOOR_SIZE_RANGE.y)
-		"door_leaves", "one_sided_doors":
+		"door_leaves", "one_sided_doors", "doorway_kits":
 			return per_side(value, func(word: Variant) -> bool: return word is String and not (word as String).strip_edges().is_empty())
 		"side_kinds":
 			if not value is Dictionary:
@@ -701,7 +708,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			return valid_materials(value)
 		"waterfall":
 			if not value is Dictionary or not value.get("side", "") in ["", "west", "north", "east", "south"] \
-					or not value.get("partner", "across") in ["across", "down", "up"] \
+					or not value.get("partner", "across") in ["across", "down", "up", "wall"] \
 					or not value.get("role", "") in ["", "top", "foot"]:
 				return false
 			if value.get("partner", "across") != "across" and str(value.get("side", "")).is_empty():
@@ -741,6 +748,13 @@ static func valid_value(kind: String, value: Variant) -> bool:
 						return false
 				value = (value as Dictionary).get("pace")
 			return finite_number(value) and float(value) >= 0.0 and float(value) <= 4.0
+		"water_dry":
+			if not value is Dictionary or not (value as Dictionary).get("ground") is String or not (value as Dictionary)["ground"] in WATER_DRY:
+				return false
+			for part: Variant in value:
+				if not part in ["ground", "origin", "evidence"] or not value[part] is String:
+					return false
+			return true
 		"landmark":
 			if not value is Dictionary or not value.get("family") is String:
 				return false

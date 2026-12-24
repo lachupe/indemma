@@ -16,6 +16,7 @@
     "bake.shared.cover_codecs",
     "bake.shared.ctx",
     "bake.shared.dirty",
+    "bake.shared.dry_ground",
     "bake.shared.gzip_io",
     "bake.shared.exit_rule",
     "bake.shared.fault",
@@ -735,7 +736,7 @@
     "bake.coarse_plan.ridge_raise"
    ],
    "imports": {
-    "bake.land.landform_field": "the land step's interface: the hill rooms of its compiled objects (hill_of) and the land files the plan's kept key holds (land_files)",
+    "bake.land.landform_field": "the land step's interface: the hill rooms and the stated-dry rooms of its compiled objects (hill_and_dry) and the land files the plan's kept key holds (land_files)",
     "bake.rooms.drawn_sides": "the rooms' one drawn-side rule (across): a one-faced side a drawn room touches is joined to it",
     "bake.surface.desolation": "the coarse bodies read the desolate rooms by the surface step's one desolation rule",
     "bake.water.marsh": "the one marsh rule (marsh_rooms): reeds and pools close their sides, not rock"
@@ -1255,8 +1256,8 @@
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, used to find a frame's ways out",
     "bake.edges.edge_pieces": "the edges' interface (SCHEMA): the side pieces' small rooms read the edge table's pieces",
     "bake.land.face_line": "the face line's rule (toward, bounded, WANDER): a frame's land lays its faces by the land's one face-line rule",
-    "bake.land.landform_field": "the hill rooms of the land step's compiled objects (hill_of)",
-    "bake.land.side_ground": "the rooms' ground the side plan stands on (ground_of): the floors, the landforms and the hill rooms as the land step hands them over",
+    "bake.land.landform_field": "the hill rooms and the stated-dry rooms of the land step's compiled objects (hill_and_dry)",
+    "bake.land.side_ground": "the rooms' ground the side plan stands on (ground_of): the floors, the landforms, the hill rooms and the stated-dry rooms as the land step hands them over",
     "bake.land.pits": "the pits' held mask (held_mask): the side land keeps the notches off the plates' middles by the land's pit rule",
     "bake.people.people_pieces": "the people of each room (ids_of, stored_ids; place.people): the fence variants are chosen by the people the room's people step decided",
     "bake.planes.building_fronts": "the building front's rule (beyond, size_of): what lies past a house's front and how big its model stands, as the planes lay the front",
@@ -1444,6 +1445,7 @@
    "modules": [
     "bake.paint.paint_stage",
     "bake.paint.paint_tiles",
+    "bake.paint.site_roads",
     "bake.paint.surface_paint"
    ],
    "imports": {
@@ -1472,7 +1474,7 @@
     "bake.land_inputs.land_inputs"
    ],
    "imports": {
-    "bake.ground_owners.ground_owners": "the land's plates are the rooms the ground owner's rule says the land does not draw (read, land_draws, plain)",
+    "bake.ground_owners.ground_owners": "the land's plates are the rooms the ground owner's rule says the land does not draw, and the rooms it keeps until their floor draws (read, land_draws, land_waits, world_cells_laid, plain)",
     "bake.layout.baked_layout": "the layout step's interface: the land inputs read the baked layout's frames, rects, places and cells"
    },
    "code": {

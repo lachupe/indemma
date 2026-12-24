@@ -379,6 +379,7 @@ water_sheet_smoke fast
 sea_beyond_smoke fast
 place_floor_smoke fast
 way_style_smoke fast
+dry_ground_smoke fast
 arrangement_size_smoke fast
 big_places_smoke map
 building_fronts_smoke map
@@ -849,6 +850,11 @@ land_idle_smoke fast
 thing_sounds_smoke fast
 room_around_smoke fast
 rules_roundtrip_smoke fast
+water_front_cover_smoke fast
+compressed_file_smoke fast
+map_info_glyphs_smoke fast
+fill_facts_wait_smoke fast
+dry_bridge_floor_smoke fast
 figure_states_smoke fast
 drag_release_smoke fast
 capture_setup_smoke fast

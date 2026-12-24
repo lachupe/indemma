@@ -50,6 +50,8 @@ func run() -> void:
 	check(floorless.is_empty(), "Every instance room has its floor terrain; no natural floor is hidden by its frame: %s" % [floorless.slice(0, 12)])
 	check_land_under_floors(layout)
 	check_water_rooms(catalogue, layout)
+	BuildingIndex.new().configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts)
+	check_land_under_drawn_floors(result)
 	end_test(1 if failed else 0)
 
 func check_land_under_floors(layout: MapLayout) -> void:
@@ -106,6 +108,117 @@ func highest_in(heights: PackedFloat32Array, kinds: PackedByteArray, e: Dictiona
 			if kinds[k] == FrameLandFile.ROCK or kinds[k] == FrameLandFile.SHELL:
 				continue
 			most = maxf(most, heights[k])
+	return most
+
+func check_land_under_drawn_floors(world: BakedMapLoad.Loaded) -> void:
+	var catalogue: MapCatalogue = world.catalogue
+	var layout: MapLayout = world.layout
+	var land: FrameLandFile = FrameLandFile.of(catalogue)
+	if not land.loaded:
+		return
+	var window := MapWindow.new()
+	var per: int = TypedRead.int_of(land.header, "per", 8)
+	var frames: int = 0
+	var rooms: int = 0
+	var shaped: int = 0
+	var covered: Array[String] = []
+	var made_most: int = 0
+	var made_frame: String = ""
+	for name: String in TypedRead.dict(land.header, "frames"):
+		var frame := StringName(name)
+		var e: Dictionary = land.entry(frame)
+		frames += 1
+		var storeys: Array = e["storeys"]
+		for shown: int in range(int(str(storeys[0])), int(str(storeys[1])) + 1):
+			var state: Dictionary = InstanceSurround.gather_begin(catalogue, world.overlay, window, frame, shown, "land census")
+			InstanceSurround.gather_some(state, -1)
+			var known: Dictionary = InstanceSurround.gather_end(state)
+			if known.is_empty():
+				continue
+			var values: Dictionary = known["land"]
+			var grounds: Array = values["grounds"]
+			var floors: Array = values["floors"]
+			var started: int = Time.get_ticks_usec()
+			var made: Dictionary = FrameLand.make(land, frame, Vector3i.ZERO, grounds, shown, floors)
+			var took: int = Time.get_ticks_usec() - started
+			if took > made_most:
+				made_most = took
+				made_frame = "%s storey %d" % [frame, shown]
+			var corner := Vector2(FrameLand.window_x(e, per, Vector3i.ZERO, 0), FrameLand.window_z(e, per, Vector3i.ZERO, 0))
+			var plates: Dictionary[String, Rect2] = {}
+			var columns: Dictionary[Vector2i, PackedVector3Array] = {}
+			for id: String in SpaceRead.members_at(layout, frame, shown):
+				if layout.frame_of(id) != frame or not catalogue.drawn(id) or BakedRooms.flag(catalogue, id, "bridge") \
+						or layout.ground.surfaced(id) or FrameLandFile.sheet_room(layout, id):
+					continue
+				var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), Vector3i.ZERO)
+				plates[id] = rect
+				for column: Vector2i in columns_of(rect, corner, per):
+					columns[column] = PackedVector3Array()
+			var ground: Array = made["ground"]
+			var points: PackedVector3Array = ground[0]
+			tops_by_column(columns, points, corner, per)
+			for id: String in plates:
+				rooms += 1
+				var relief := PackedFloat32Array()
+				var edge := PackedFloat32Array()
+				if not layout.ground.relief(id).is_empty():
+					var laid: RoomFloor = RoomFloor.of(catalogue, world.overlay, id, WayKnowledge.new())
+					relief = laid.facts.relief
+					edge = laid.facts.land_edge
+				shaped += 0 if relief.is_empty() else 1
+				var level: float = RectIndex.room_transform(layout, id, frame, Vector3i.ZERO).origin.y
+				var most: float = land_over(plates[id], level, relief, edge, columns, corner, per)
+				if most > 0.001:
+					covered.append("%s %s (land %.2f over its drawn floor)" % [frame, id, most])
+	window.free()
+	print("instance_floors_smoke: land as drawn over %d frames, %d rooms (%d with relief), %d covered %s; the longest land %s, %.0f ms" % [
+		frames, rooms, shaped, covered.size(), covered.slice(0, 12), made_frame, made_most / 1000.0])
+	check(rooms > 0, "Some frame with a land draws a room's floor")
+	check(covered.is_empty(), "No frame land as drawn stands over a room's floor as drawn: %s" % [covered.slice(0, 12)])
+
+func columns_of(area: Rect2, corner: Vector2, per: int) -> Array[Vector2i]:
+	var from := Vector2i(((area.position - corner) * per / Grid.SIZE + Vector2.ONE * 0.001).floor())
+	var to := Vector2i(((area.end - corner) * per / Grid.SIZE - Vector2.ONE * 0.001).ceil())
+	var found: Array[Vector2i] = []
+	for j: int in range(from.y, to.y):
+		for i: int in range(from.x, to.x):
+			found.append(Vector2i(i, j))
+	return found
+
+func tops_by_column(columns: Dictionary[Vector2i, PackedVector3Array], points: PackedVector3Array, corner: Vector2, per: int) -> void:
+	for k: int in range(0, points.size(), 3):
+		var a := Vector2(points[k].x, points[k].z)
+		var b := Vector2(points[k + 1].x, points[k + 1].z)
+		var c := Vector2(points[k + 2].x, points[k + 2].z)
+		var area := Rect2(a, Vector2.ZERO).expand(b).expand(c)
+		if absf((b - a).cross(c - a)) < 0.001 or area.size.x > Grid.SIZE or area.size.y > Grid.SIZE:
+			continue
+		for column: Vector2i in columns_of(area, corner, per):
+			if columns.has(column):
+				columns[column].append_array(points.slice(k, k + 3))
+
+func land_over(rect: Rect2, level: float, relief: PackedFloat32Array, edge: PackedFloat32Array, columns: Dictionary[Vector2i, PackedVector3Array],
+		corner: Vector2, per: int) -> float:
+	var steps := Vector2i((rect.size * 0.5).ceil()) + Vector2i.ONE
+	if not relief.is_empty():
+		steps = steps.maxi(16)
+	var heights: Dictionary = {}
+	var most: float = -INF
+	for j: int in range(steps.y + 1):
+		for i: int in range(steps.x + 1):
+			var share := (Vector2(i, j) / Vector2(steps)).clampf(0.002, 0.998)
+			var at := rect.position + rect.size * share
+			var floor: float = level
+			if not relief.is_empty():
+				floor += SoilSkirt.drawn(relief, edge, heights, (share - Vector2.ONE * 0.5) * Grid.SIZE)
+			var column := Vector2i(((at - corner) * per / Grid.SIZE).floor())
+			var tops: PackedVector3Array = columns.get(column, PackedVector3Array())
+			for k: int in range(0, tops.size(), 3):
+				var hit: Variant = Geometry3D.ray_intersects_triangle(Vector3(at.x, 1000.0, at.y), Vector3.DOWN, tops[k], tops[k + 1], tops[k + 2])
+				if hit is Vector3:
+					var top: Vector3 = hit
+					most = maxf(most, top.y - floor)
 	return most
 
 func check_water_rooms(catalogue: MapCatalogue, layout: MapLayout) -> void:

@@ -2243,7 +2243,7 @@
   },
   {
    "id": "way.gate_piece",
-   "sees": "a way through a gem's palisade ring gate drawn by the gem (its drawer model:gem:<space>)",
+   "sees": "a way through a gem's palisade ring gate, or on an exit its model has a leaf of its own, drawn by the gem (its drawer model:gem:<space>)",
    "stage": "3 bake Python",
    "owner": "bake/ways/gate_pieces.py:put",
    "record": "piece way_gate, key the side row (bake/shared/store.py); laid by way_records.lay_gates()",
@@ -2497,7 +2497,7 @@
   },
   {
    "id": "way.style",
-   "sees": "what a way between two rooms is drawn as (trail, dirt with ruts, gravel, paved) and how wide: the hand's line first (the side's `trodden`, the room's `road_style`), then paved in a room under a roof or in rock whose words lay a stone floor (flagstones, cobbles, tiles, marble, broken: LAID_STONE), then the terrain's own; under the open sky the terrain decides, whatever the floor. Paved over laid stone shows the bare floor only because the shader says so: terrain_body.gdshaderinc floor_is_street() answers true for every kind of LAID_STONE and a paved way there draws the ground itself; a kind left out of it would lay setts on that floor (tests/test_way_style.py works the shader's own expressions out for every kind). The floor it reads is the room's resolved materials.floor, which must be the floor room_floors.json lays (verify rule way_floors)",
+   "sees": "what a way between two rooms is drawn as (trail, dirt with ruts, gravel, paved) and how wide: the hand's line first (the side's `trodden`, the room's `road_style`), then paved in a room under a roof or in rock whose words lay a stone floor (flagstones, cobbles, tiles, marble, broken: LAID_STONE), then the terrain's own; under the open sky the terrain decides, whatever the floor. A ROAD room under a roof or in rock whose resolved materials.floor is rock or not stated, and whose words name no cart track or rut (map_presentation.CART_TRACK_WORDS), is a trail, the one style the shader draws without ruts (tests/test_road_ruts.py). Paved over laid stone shows the bare floor only because the shader says so: terrain_body.gdshaderinc floor_is_street() answers true for every kind of LAID_STONE and a paved way there draws the ground itself; a kind left out of it would lay setts on that floor (tests/test_way_style.py works the shader's own expressions out for every kind). The floor it reads is the room's resolved materials.floor, which must be the floor room_floors.json lays (verify rule way_floors)",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/room_facts/presentation.py:way_style",
    "record": "data/world/rooms.json.gz rooms.*.exits.*.road and rooms.*.roads (style, width, edge_width, partner_style), and its twin rooms.var",
@@ -2517,12 +2517,34 @@
    ],
    "forbid": [],
    "guards": [
+    "tests/test_road_ruts.py",
     "tests/test_way_style.py",
     "tests/way_style_smoke.gd",
     "bake/verification/place_checks.py"
    ],
    "drawn_check": "tests/test_way_style.py DrawnFloor (what the shader's own expressions draw for a way of each style over each floor kind: a paved way over every laid stone is the floor, a dirt one a track); bake/verification/place_checks.py way_floor_faults() on the shipped rooms",
    "ticket": "FIX.1408",
+   "state": "settled"
+  },
+  {
+   "id": "way.into_town",
+   "sees": "where a road that leads into a town or site drawn as a miniature beside its rooms ends on the land, and that it is the most used road there: every way the map marks ROAD, that is not HIDDEN, from a room of the land into a laid site whose opening is proven (a gate of its enclosure, the exit entry's `at`, or a door measured on its model) runs on, unbroken and at its whole width, to the opening in the site's outer line, or onto the outer lip of a ditch that runs whole before it, under the bridge's end and wider than it. The place is worked out from the site's own row, so a changed miniature moves the road's end. A way into a `settlement` is worn deeper than an earth road of the country (road_surfaces.used_most()), in the cells of the road and the town alone (way_cells()); an unmarked walk, a secret way and an unproven opening get no road",
+   "stage": "3 bake Python",
+   "owner": "bake/paint/site_roads.py:roads_into",
+   "record": "data/world/world.json surface.paint.site_roads (the room, the town's cell, whether it is a town: paint_files.site_roads()); drawn by paint.bin and paint_ways.bin, the wear by the cover's road surface",
+   "readers": [
+    "bake/paint/surface_paint.py",
+    "bake/paint/paint_stage.py",
+    "bake/surface/road_surfaces.py",
+    "bake/surface/cover_stage.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_town_roads.py"
+   ],
+   "drawn_check": "tests/test_town_roads.py Shipped (the painted line and the bytes of paint.bin of every such road over the shipped sites: no gap, whole width, no grass up to the entrance)",
+   "ticket": "FIX.1591",
    "state": "settled"
   },
   {
@@ -2740,7 +2762,7 @@
   },
   {
    "id": "land.coast_stands_back",
-   "sees": "where the sea may stand beside the rooms of the world: never inside the rectangle of a room on storey 0 that keeps no water (keeps_water(): a room of water, a deck over the water, a settle floor: bridges and decks keep theirs); round a room the sea stood in the land reaches out into the sea with a wandering, soft outline (STAND_BACK), never into the rectangle of a room that keeps its water; lakes and rivers are not the sea's and are left",
+   "sees": "where the sea may stand beside the rooms of the world: never inside the rectangle of a room on storey 0 that keeps no water (keeps_water(): a room of water, a deck over the water, a settle floor: bridges and decks keep theirs); round a room the sea stood in the land reaches out into the sea with a wandering, soft outline (STAND_BACK), never into the rectangle of a room that keeps its water and never across a side the hand lists as open sea (FIX.1375); lakes and rivers are not the sea's and are left",
    "stage": "5 land",
    "owner": "bake/land/land_blend.py:stand_back",
    "record": "classes.bin's water (blue) as the land stage leaves it, read by bake/land/sea.py into sea_mask.bin; the land stage's report `coast_stands_back`",
@@ -2843,7 +2865,7 @@
       "bake/ways/way_records.py"
      ],
      "known": [],
-     "removed_by": "FIX.794: a way's drawer is chosen by WaySides.drawer_of(), and for a way through a gem's palisade ring gate by bake/sockets/socket_bed.py gates_of() alone, written into the carried rows by bake/ways/way_records.py ring_gates() (the Coordinator, 2026-12-03)"
+     "removed_by": "FIX.794: a way's drawer is chosen by WaySides.drawer_of(), and for a way through a gem's palisade ring gate or model leaf by bake/sockets/socket_bed.py gates_of() and leaves_of() alone, written into the carried rows by bake/ways/way_records.py ring_gates() (the Coordinator, 2026-12-03)"
     },
     {
      "pattern": "WaySides\\.rows\\(",
@@ -3682,7 +3704,9 @@
    "readers": [
     "src/runtime/world/building_front.gd",
     "src/runtime/rooms/room_exits.gd",
-    "src/runtime/rooms/cave_mouth.gd"
+    "src/runtime/rooms/cave_mouth.gd",
+    "src/shared/rooms/kept_clear.gd",
+    "bake/side_pieces/side_takers.py"
    ],
    "game_reads": [
     "along",
@@ -4643,7 +4667,7 @@
   },
   {
    "id": "room.water",
-   "sees": "whether a room is water, and which kind: still, deep, wadeable, under (S3)",
+   "sees": "which terrains are water, and which kind: still, deep, wadeable, under (S3); whether one room keeps its water is room.floor_laid's (its water_terrain), the layout alone reads MUME's terrain for it",
    "stage": "1-2 hand and found layer",
    "owner": "data/vocab/terrain_kinds.json",
    "record": "data/vocab/terrain_kinds.json (water, water_and_under, water_still, open_water, water_deep_and_under)",
@@ -4685,6 +4709,76 @@
       "src/shared/map/space_schema.gd"
      ],
      "removed_by": "FIX.800 step 5 widened to the water tuples; a set that differs on purpose gets a named set in terrain_kinds.json (afloat, banked, shores, no_cover)"
+    },
+    {
+     "pattern": "(field\\([^()\\n]*[\"']terrain[\"'][^()\\n]*\\)|terrain_of\\([^()\\n]*\\)|[^_\\w]terrain\\(\\w+, \\w+\\))\\)? *(not in|in|==|!=) [\"']?\\(?(p\\.|RoomHedges\\.|vocab\\.terrain\\([\"']|Vocab\\.terrain\\([\"'])?(WATER|WET|HEDGE_WET|AFLOAT|BANKED|SWUM|REACH_T|SHALLOW|RAPIDS|wet\\b|water|open_water)",
+     "allow": [
+      "bake/room_rules/room_facts/floor.py",
+      "bake/room_rules/settle_input.py",
+      "tools/found_gd/rooms/place_floor.gd",
+      "bake/layout_py/map_layout.py",
+      "bake/layout_py/elevation_read.py",
+      "bake/layout_py/room_positions.py",
+      "bake/layout_py/water_flow.py",
+      "src/shared/map/map_layout.gd",
+      "src/shared/map/height/elevation_read.gd",
+      "tools/found_gd/layout/rule_settings.gd",
+      "tools/found_gd/layout/space_elevation.gd",
+      "tools/found_gd/ground/water_flow.gd",
+      "src/runtime/map/flee_risk.gd",
+      "bake/layout_py/layout_facts.py",
+      "tools/found_gd/layout/storeys.gd"
+     ],
+     "known": [
+      "bake/edges/frames.py",
+      "bake/ways/deck_ends.py",
+      "bake/ways/kinds.py",
+      "src/runtime/ground/drawn_ground.gd",
+      "tools/found_gd/ground/sea_level.gd",
+      "tools/found_gd/ways/room_ways.gd",
+      "tools/rim_rocks_census.gd",
+      "tools/room_mobs.gd",
+      "tools/sky_capture.gd",
+      "tools/water_depth_probe.gd"
+     ],
+     "removed_by": "FIX.1347 (Floors.water_terrain, PlaceFloor.water_terrain, BakedRooms.water_terrain); the layout and what the player is told of MUME's own terrain are allowed",
+     "sample": [
+      "\tif catalogue.field(id, \"terrain\", \"\") in Vocab.terrain(\"water\"):",
+      "    if terrain(w, rid) in WATERY:"
+     ]
+    },
+    {
+     "pattern": "(\\.get\\(['\"]terrain['\"][^()\\n]*\\)|\\[['\"]terrain['\"]\\]) *(not in|in|==|!=) [\"']?\\(?(p\\.|RoomHedges\\.|vocab\\.terrain\\([\"']|Vocab\\.terrain\\([\"'])?(WATER|WET|HEDGE_WET|AFLOAT|BANKED|SWUM|REACH_T|SHALLOW|RAPIDS|wet\\b|water|open_water)",
+     "paths": [
+      "bake/planes/instance_rules.py",
+      "bake/planes/side_kinds.py",
+      "bake/props/*.py",
+      "bake/inputs/*.py",
+      "bake/side_pieces/*.py",
+      "bake/side_plan/*.py",
+      "bake/coarse_plan/*.py",
+      "bake/surface/cover_stage.py",
+      "bake/water/marsh.py"
+     ],
+     "allow": [
+      "bake/planes/side_kinds.py",
+      "bake/surface/cover_stage.py",
+      "bake/water/marsh.py",
+      "bake/coarse_plan/plan_world.py",
+      "bake/coarse_plan/coarse_bodies.py",
+      "bake/side_pieces/city_ring.py",
+      "bake/side_pieces/side_compose.py",
+      "bake/side_pieces/side_rim.py"
+     ],
+     "known": [
+      "bake/inputs/readings_sides.py",
+      "bake/planes/instance_rules.py",
+      "bake/props/decide.py"
+     ],
+     "removed_by": "FIX.1347: a reader of the map file asks dry_ground.laid() for its rooms (the allowed ones do)",
+     "sample": [
+      "    if room.get('terrain') in WATER:"
+     ]
     }
    ],
    "guards": [],
@@ -5077,6 +5171,22 @@
    ],
    "drawn_check": "tests/test_plant_levels.py (each level's UVs, read from the full model's sheet, give the picture the level was made with; no installed level holds a picture or a name of its own, and each covers the full model's outline) and tests/far_levels_smoke.gd (each piece with authored levels as the game builds it: its authored levels and no other)",
    "ticket": "FIX.1395",
+   "state": "settled"
+  },
+  {
+   "id": "plant.level_switch",
+   "sees": "at what sizes on the screen a plant with authored distance levels changes level: by its height, and by its longest side where it lies flat (lower than half that side), so a flat bed is not at its far card while it is still large on the screen",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/nature_meshes.gd:level_size",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/far_levels_smoke.gd"
+   ],
+   "drawn_check": "tests/far_levels_smoke.gd check_level_size (a flat shape is measured by its longest side whichever way it lies, a standing one by its height)",
+   "ticket": "FIX.1552",
    "state": "settled"
   },
   {
@@ -6347,7 +6457,7 @@
   },
   {
    "id": "prop.arch",
-   "sees": "an arch prop (an archway, a portcullis, a grown or root arch) stands only as a side's opening, `kind@side` in that side's wall: over the way where the side has a way out, as a blind arch where it has none (bake/edges/kit_face.py blind(): the kit's gate piece, laid by bake/side_pieces/side_kits.py blind_of() with wall across its gap, the user 2026-12-18 \"Blind arch in wall\"); one with no side is never placed, and no ring of arches nor hand gem arch stands free (ADR 0427, the user 2026-12-17: \"Never put a single archway anywhere. Never\"; 2026-12-18: \"thats archway with a wall, not without it\"); the way's frame only with wall on both sides (side.frame); the client's edge arch only where bake/side_pieces/side_frame.py arch_stands() finds wall course on both sides of the side's middle, written as side_pieces.bin's header `arches` (side_pieces.run(), side_frames.encode) and only read by room_arches.gd through RoomBuild.arch_stands",
+   "sees": "an arch prop (an archway, a portcullis, a grown or root arch) stands only as a side's opening, `kind@side` in that side's wall: over the way where the side has a way out, as a blind arch where it has none (bake/edges/kit_face.py blind(): the kit's gate piece, laid by bake/side_pieces/side_kits.py blind_of() with wall across its gap, the user 2026-12-18 \"Blind arch in wall\"); one with no side is never placed, and no ring of arches nor hand gem arch stands free (ADR 0427, the user 2026-12-17: \"Never put a single archway anywhere. Never\"; 2026-12-18: \"thats archway with a wall, not without it\"); the way's frame only with wall on both sides (side.frame); the client's edge arch only where bake/side_pieces/side_frame.py arch_stands() finds wall course on both sides of the side's middle, written as side_pieces.bin's header `arches` (side_pieces.run(), side_frames.encode) and only read by room_arches.gd through RoomBuild.arch_stands; in a fence, a hedge or a wood only where the words, a room's name or a door name an arch or a doorway or a wall kit carries the way (bake/side_pieces/side_compose.py unnamed_arch(), FIX.1600), else the way is a plain gap in its course",
    "stage": "props bake",
    "owner": "bake/props/decide.py:one",
    "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props, an arch kind always `kind@side`",
@@ -7888,6 +7998,25 @@
    "drawn_check": "tests/room_tiles_smoke.gd checks actual PropSlots.find_slot results after a room tile round trip, with occupied space, an edited corner and a changed opening",
    "ticket": "PERF.36",
    "state": "open"
+  },
+  {
+   "id": "prop.afloat",
+   "sees": "where a floating prop (a rules.json kind with `floats`, the water lilies) lies: at the drawn water's surface and only where its whole footprint is over water that is level under it; a room with no such place draws none",
+   "stage": "runtime props",
+   "owner": "src/runtime/rooms/prop_slots.gd:floating_slot",
+   "record": "water_sheet.bin and water.bin (the world's water), frame_land.bin (a frame's water); the bake searches no place for a floating kind",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "bake/room_tiles/room_emit.gd:prop_plan"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/props_placed_smoke.gd"
+   ],
+   "drawn_check": "tests/props_placed_smoke.gd check_floating() (every floating prop of the built map lies at its water's surface, its footprint over water)",
+   "ticket": "FIX.1552",
+   "state": "settled"
   },
   {
    "id": "prop.wall_back",
@@ -10551,7 +10680,7 @@
   },
   {
    "id": "ground.owner",
-   "sees": "who draws the ground at every point of a frame's storey (the world's land storey, every storey of a frame): the land, a frame's surround, a room's own floor, a place's footprint ground or a place's model, exactly one in every state (a room seen or not, its floor drawn or hidden under a house model, a place shown or not, the body inside a place that stands a model over its rooms or not); a cut is made only where the record names another drawer, so nothing is cut for a drawer that does not draw; a room whose building's lid may stand a house model over it (roof `model_over`, fact house.model_over) owns its rect only while its floor draws (`floor:<room>`), the land or the surround otherwise",
+   "sees": "who draws the ground at every point of a frame's storey (the world's land storey, every storey of a frame): the land, a frame's surround, a room's own floor, a place's footprint ground or a place's model, exactly one in every state (a room seen or not, its floor drawn or hidden under a house model, a place shown or not, the body inside a place that stands a model over its rooms or not); a cut is made only where the record names another drawer, so nothing is cut for a drawer that does not draw; a room whose building's lid may stand a house model over it (roof `model_over`, fact house.model_over) owns its rect only while its floor draws (`floor:<room>`), the land or the surround otherwise; a room under a place's own model (`inside:<place>`) owns its rect only while the body is inside the place, and the place's footprint ground, or the land where the place lays none, otherwise",
    "stage": "bake (after found land, release step 8)",
    "owner": "bake/ground_owners/ground_owners.py:compose",
    "record": "data/world/ground_owners.json.gz#frames",
@@ -10752,6 +10881,28 @@
    "drawn_check": "tests/test_land_mask.py (a ragged mask on steep made-up land written through write() leaves no new needle or pit, the held points and bounds hold, a point with no new height keeps its own; the drain on made-up land under the 1-unit rule; Contract: no raw masked write of the land outside the ratchet tests/land_mask_ratchet.json)",
    "ticket": "FEAT.517 (needles: the masked writes)",
    "state": "open"
+  },
+  {
+   "id": "land.hill_member",
+   "sees": "which rooms are the hill itself and are lifted with it: a room whose name says it is on a hill, ridge or slope, or whose own words read as one; a name that puts the room beside a hill (foot of, below, between, along some hills) leaves the hill out of its name, so only its own words can still put it on one (or on the top of a cliff or a plateau, where the name's hill counts), and the hand can take a room out",
+   "stage": "3 bake Python",
+   "owner": "bake/surface/land_hills.py:members_of",
+   "record": "landform_groups.json hill[].members; the words are data/vocab/landform_words.json hill_forms and hill_beside (bake/shared/lexicon.py beside_hill), the hand's rooms data/overlays/land_hand.json not_hill",
+   "readers": [
+    "bake/land/landform_field.py:hill_rooms",
+    "bake/surface/land_sides.py:room_rows",
+    "bake/surface/land_edges.py:word_label",
+    "bake/surface/land_crest.py:crests"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_compile.py",
+    "tests/test_land_reading_first.py"
+   ],
+   "drawn_check": "tests/test_land_compile.py checks the members. After baking look at 120824 from the south: the path falls gently to the east and south.",
+   "ticket": "FIX.1385",
+   "state": "settled"
   },
   {
    "id": "land.summit",
@@ -11934,7 +12085,7 @@
   },
   {
    "id": "house.model_over",
-   "sees": "which rooms a house model may stand over and hide (their ground, walls and ceiling while the body is outside, MapWindow.turf_walled()): the rooms of a building whose roof is a Shire smial or names a house model; the lid only tries a model there (MapRoof.build_turf_model(): a named file, or a smial model picked from the pool when one fits), and the ground owner record holds the land under exactly these rooms until their floor draws (fact ground.owner `floor:<room>`), so a pool pick that fails or succeeds at run time leaves no hole either way",
+   "sees": "which rooms a house model may stand over and hide (their ground, walls and ceiling while the body is outside, MapWindow.turf_walled()): the rooms of a building whose roof is a Shire smial or names a house model; the lid only tries a model there (MapRoof.build_turf_model(): a named file, or a smial model picked from the pool when one fits), and the ground owner record holds the land under these rooms until their floor draws (fact ground.owner `floor:<room>`), so a pool pick that fails or succeeds at run time leaves no hole either way",
    "stage": "bake (layout: the buildings' roof facts)",
    "owner": "tools/found_gd/rooms/map_buildings.gd:model_over",
    "record": "data/world/layout.var buildings.clusters[key].roof.model_over (MapBuildings.roof_facts)",
@@ -11947,7 +12098,7 @@
    "guards": [
     "tests/test_ground_owners.py"
    ],
-   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: the held rooms, exactly these on the world's land, leave no point cut with nothing drawn with their floors hidden or drawn)",
+   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: the held rooms, these among them, leave no point cut with nothing drawn with their floors hidden or drawn)",
    "ticket": "FIX.998",
    "state": "settled"
   },
@@ -12593,7 +12744,7 @@
   },
   {
    "id": "layout.shared_place",
-   "sees": "which two rooms of one frame and storey may stand in one place by design, so that the layout does not warn of it and the editor lists no clash: a bridge or a deck with any room, a river with the bridge over it, and a dry room inside a water room's rectangle, smaller than it, with a way down to it (a pier over half its shallows, FIX.1353). Dry and water are MUME's terrain of the room (map_layout.water()), never the water the land draws: a water room the readings or a hand state dry is still water here. The layout's warning also excuses a room with bridge in its name; that is the warning's own and no part of this rule",
+   "sees": "which two rooms of one frame and storey may stand in one place by design, so that the layout does not warn of it and the editor lists no clash: a bridge or a deck with any room, a river with the bridge over it, and a dry room inside a water room's rectangle, smaller than it, with a way down to it (a pier over half its shallows, FIX.1353). Dry and water are MUME's terrain of the room (map_layout.water()), never the water the land draws: a water room the readings or a hand state dry is still water here.",
    "stage": "3l",
    "owner": "bake/layout_py/land_read.py:shares_by_design",
    "record": "",
@@ -13648,7 +13799,7 @@
   },
   {
    "id": "land.owned_cells",
-   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut. Only a plate whose room draws its own ground whenever it is seen is cut in the bake (ground_owners.drawn_when() `seen:<room>`); a room a house model may hide (`floor:<room>`: its building's roof `model_over`) is held: the land keeps its cells, land_inputs.bin `held_rooms` names it, and the game cuts it through the detail mask only while the room's own floor draws (GroundTextures.left_to_land(), MapRoomView.floor_drawn(): its Ground/TerrainSurface visible), never through the 16-rect cut list; in a frame with land the same holds per frame: land_inputs.bin `held_rooms` names that frame's modelled rooms (`floor:<room>` with no shell standing over them) and InstanceSurround keeps the frame's land under such a room until its floor draws (InstanceSurround.left_to_land(), claimed_cut(), FrameLand.floors_of()), rebuilding when a floor's state changes, never by layout membership; a land_inputs.bin of another version stops the map load with a message (BakedMapLoad.open_map)",
+   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut. Only a plate whose room draws its own ground whenever it is seen is cut in the bake (ground_owners.drawn_when() `seen:<room>`); a room a house model may hide (`floor:<room>`: its building's roof `model_over`) is held: the land keeps its cells, land_inputs.bin `held_rooms` names it, and the game cuts it through the detail mask only while the room's own floor draws (GroundTextures.left_to_land(), MapRoomView.floor_drawn(): its Ground/TerrainSurface visible), never through the 16-rect cut list; a room under a place's own model (`inside:<place>`) is held the same way where the place lays no ground of its own over it (ground_owners.land_waits(): a tree or tower that stands on the land), since its floor is hidden while the model stands; in a frame with land the same holds per frame: land_inputs.bin `held_rooms` names that frame's modelled rooms (`floor:<room>` with no shell standing over them) and InstanceSurround keeps the frame's land under such a room until its floor draws (InstanceSurround.left_to_land(), claimed_cut(), FrameLand.floors_of()), rebuilding when a floor's state changes, never by layout membership; a land_inputs.bin of another version stops the map load with a message (BakedMapLoad.open_map)",
    "stage": "3 bake step land_inputs",
    "owner": "bake/land_inputs/land_inputs.py:owned_image",
    "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin (version 3) with `plate_cuts` and `held_rooms` per frame (\"\" the world)",
@@ -13671,7 +13822,7 @@
     "tests/instance_surround_smoke.gd"
    ],
    "drawn_check": "tests/drawn_ground_smoke.gd (map tier: no land point under a plate cut with nothing drawn; a held room cut only while its floor draws, by GroundTextures.left_to_land(), with the held floors hidden and drawn)",
-   "ticket": "PERF.62 (piece A, inputs baked); FIX.998 (rooms a house model may hide: the land keeps them until their floor draws); FIX.1070 (the same hold in frames with land)",
+   "ticket": "PERF.62 (piece A, inputs baked); FIX.998 (rooms a house model may hide: the land keeps them until their floor draws); FIX.1070 (the same hold in frames with land); FIX.1541 (rooms under a place's own model that stands on the land)",
    "state": "open"
   },
   {
@@ -14467,30 +14618,36 @@
   },
   {
    "id": "room.floor_laid",
-   "sees": "whether a room indoors stands on a laid floor or on the land (its natural terrain, a place's ground): a room whose materials name a floor look (the hand's or the reading's floor_look) stands on that laid floor in any space, never the land; else the place-floor reading (its name, its neighbours' terrain, a built space)",
-   "stage": "1 layout (GDScript)",
-   "owner": "tools/found_gd/rooms/place_floor.gd:natural_terrain",
-   "record": "data/world/rooms.json.gz rooms.*.floor_terrain, natural_terrain, natural_ground",
+   "sees": "what ground a room is laid as: a built floor, the land (its natural terrain, a place's ground), or the land beside it where MUME calls it water and its words or the hand state it dry (water_dry: land, or a river's dry bed); a room whose materials name a floor look (the hand's or the reading's floor_look) stands on that laid floor in any space, never the land; else the place-floor reading (its name, its neighbours' terrain, a built space)",
+   "stage": "3 bake Python",
+   "owner": "bake/room_rules/room_facts/floor.py:natural_terrain",
+   "record": "data/world/rooms.json.gz rooms.*.floor_terrain, natural_terrain, natural_ground; data/world/heights.json dry_ground (the dry rooms, for the bake's readers of the map file)",
    "readers": [
     "tools/found_gd/rooms/room_look.gd",
     "bake/layout_rooms/layout_emit.py",
     "bake/room_rules/settle_input.py",
     "tools/found_gd/ground/ground_choice.gd",
-    "src/runtime/rooms/map_room_view.gd"
+    "src/runtime/rooms/map_room_view.gd",
+    "src/shared/map/baked_rooms.gd",
+    "bake/shared/dry_ground.py",
+    "bake/land/fine.py",
+    "bake/surface/land_compile.py"
    ],
    "mirrors": [
     {
-     "file": "bake/room_rules/room_facts/floor.py",
-     "of": "tools/found_gd/rooms/place_floor.gd",
+     "file": "tools/found_gd/rooms/place_floor.gd",
+     "of": "bake/room_rules/room_facts/floor.py",
      "parity": "tests/test_laid_floors.py"
     }
    ],
    "forbid": [],
    "guards": [
     "tests/place_floor_smoke.gd",
-    "tests/test_laid_floors.py"
+    "tests/test_laid_floors.py",
+    "tests/test_dry_ground.py",
+    "tests/dry_ground_smoke.gd"
    ],
-   "drawn_check": "tests/place_floor_smoke.gd (builds the made-up instance rooms and reads the terrain type their floor is drawn as)",
+   "drawn_check": "tests/place_floor_smoke.gd (builds the made-up instance rooms and reads the terrain type their floor is drawn as); tests/dry_ground_smoke.gd (a stated-dry room is walked as land, the river beside it is waded)",
    "ticket": "MAPEDIT.1436",
    "state": "open"
   },

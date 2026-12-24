@@ -39,8 +39,12 @@ src/runtime/world/waterfalls.gd, which draws a sheet and a spray only where the 
   - A quote that only hears the water ("the roar of a waterfall can be heard") places nothing; a hand layer's
     `waterfall` wins.
 
+The dry rooms (FIX.1347): data/world/readings/water_dry.json lists the rooms of water whose own words say dry ground, each with its quote.
+  Each gets a `water_dry` {"ground": "land" | "bed", "origin": "reading", "evidence"} and no `water_pace`; a quote the room's words do not
+  hold, a room the map lacks and a room that is no water stop the tool. A hand layer's `water_dry` wins ("water" takes a reading back).
+
   python3 tools/readings_water.py [--map=$MUME_MAP] [--out=data/overlays/readings_water.json]
-      [--report=<file.json>] [--dry-run]
+      [--dry-rooms-only] [--report=<file.json>] [--dry-run]
 """
 import argparse
 import collections
@@ -52,9 +56,11 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.inputs import room_reading as rr  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402
+from bake.shared import dry_ground  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared import vocab  # noqa: E402
 
+DRY = os.path.join(rr.ROOT, 'data', 'world', 'readings', 'water_dry.json')
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_water.json')
 PACE = {'RAPIDS': 1.8, 'WATER': 1.0, 'SHALLOW': 0.55, 'UNDERWATER': 0.45}
 READ = {'still': 0.15, 'slow': 0.6, 'fast': 1.4, 'torrent': 2.0}
@@ -223,6 +229,40 @@ def hand_paces(paths, field='water_pace'):
     return out
 
 
+def spoken(text):
+    return ' '.join(str(text).split())
+
+
+def dry_rooms(mm, keys, stated, hand):
+    index = {k: i for i, k in keys.items()}
+    out, faults = {}, []
+    for key, row in sorted(stated.items()):
+        room, quote = mm.get(index.get(key)), spoken(row.get('quote', ''))
+        if room is None:
+            faults.append('%s: no room of this map' % key)
+        elif room.get('terrain') not in dry_ground.WATERS:
+            faults.append('%s: %s is no water' % (key, room.get('terrain')))
+        elif row.get('ground') not in dry_ground.DRY:
+            faults.append('%s: ground %r is none of %s' % (key, row.get('ground'), ', '.join(dry_ground.DRY)))
+        elif not quote or quote not in spoken('%s. %s' % (room.get('name', ''), room.get('desc', ''))):
+            faults.append('%s: its words do not say %r' % (key, quote))
+        elif key not in hand:
+            out[key] = {'ground': row['ground'], 'origin': 'reading', 'evidence': 'reading (tools/readings_water.py, FIX.1347): "%s"' % quote}
+    if faults:
+        raise ValueError('water_dry.json: %s' % '; '.join(faults))
+    return out
+
+
+def lay_dry(rooms, dry):
+    kept = {key: {field: value for field, value in entry.items() if field != dry_ground.FIELD} for key, entry in rooms.items()}
+    out = {key: entry for key, entry in kept.items() if entry}
+    for key, value in dry.items():
+        entry = out.setdefault(key, {})
+        entry.pop('water_pace', None)
+        entry[dry_ground.FIELD] = value
+    return out
+
+
 def plan(mm, keys, readings, hand, hand_falls=None):
     """The layer's rooms and the report. `keys`: room id -> overlay key; `readings`: overlay key -> stored reading;
     `hand`: hand_paces(); `hand_falls`: hand_paces(..., 'waterfall')."""
@@ -362,6 +402,7 @@ def layer(rooms, report):
             'along the water. The direction is never the reading\'s: FLOW exits and solve() decide it.',
             'Waterfalls (TODO Y.15): per room whose quoted `water.feature` says waterfall a `waterfall` {side, partner, '
             'role, basis}: where its sheet and spray stand; src/runtime/world/waterfalls.gd draws them only over a drawn drop.',
+            'Dry rooms (FIX.1347): `water_dry` {ground land or bed} of data/world/readings/water_dry.json; the room is laid as land, never water.',
             'Rooms: %d.' % report['rooms written'],
         ],
         rooms=rooms,
@@ -372,19 +413,29 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--map', default=store_paths.map_path())
     ap.add_argument('--readings', default=rr.READINGS)
+    ap.add_argument('--dry', default=DRY, help='the rooms read as dry (water_dry.json)')
+    ap.add_argument('--dry-rooms-only', action='store_true', help='lay the dry rooms into the layer as it stands; paces and falls stay')
     ap.add_argument('--out', default=LAYER)
     ap.add_argument('--report', default='', help='also write the report to this JSON file')
     ap.add_argument('--dry-run', action='store_true', help='print the report only')
     a = ap.parse_args()
     mm = rr.load(a.map)
     keys, _ = rr.by_key(mm)
-    readings = rr.stored_readings([a.readings])
     overlays = os.path.join(rr.ROOT, 'data', 'overlays')
-    hand = hand_paces([os.path.join(overlays, n) for n in sorted(os.listdir(overlays))
-                       if n.endswith('.json') and os.path.join(overlays, n) != os.path.abspath(a.out)])
-    hand_falls = hand_paces([os.path.join(overlays, n) for n in sorted(os.listdir(overlays))
-                             if n.endswith('.json') and os.path.join(overlays, n) != os.path.abspath(a.out)], 'waterfall')
-    rooms, report = plan(mm, keys, readings, hand, hand_falls)
+    layers = [path for path in (os.path.join(overlays, n) for n in sorted(os.listdir(overlays))) if path.endswith('.json') and path != LAYER]
+    with open(a.dry, encoding='utf-8') as handle:
+        dry = dry_rooms(mm, keys, json.load(handle)['rooms'], hand_paces(layers, dry_ground.FIELD))
+    if a.dry_rooms_only:
+        with open(LAYER, encoding='utf-8') as handle:
+            document = json.load(handle)
+        document['rooms'] = lay_dry(document['rooms'], dry)
+        with open(a.out, 'w', encoding='utf-8') as handle:
+            handle.write(json.dumps(document, ensure_ascii=False, indent=1) + '\n')
+        print('wrote', a.out, '(%d rooms, %d of them dry)' % (len(document['rooms']), len(dry)))
+        return
+    rooms, report = plan(mm, keys, rr.stored_readings([a.readings]), hand_paces(layers), hand_paces(layers, 'waterfall'))
+    rooms = lay_dry(rooms, dry)
+    report.update({'rooms written': len(rooms), 'stated dry (FIX.1347)': {key: value['ground'] for key, value in dry.items()}})
     print(json.dumps(report, ensure_ascii=False, indent=1))
     if a.report:
         with open(a.report, 'w', encoding='utf-8') as f:

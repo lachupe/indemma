@@ -54,6 +54,7 @@ PATCH_VALUES = {
     "door_sizes": ({"west": 0.25}, {"west": 2.5}),
     "door_leaves": ({"south": "oak"}, {"south": " "}),
     "one_sided_doors": ({"north": "in"}, {"north": 1.0}),
+    "doorway_kits": ({"north": "numenorean"}, {"up": "numenorean"}),
     "side_kinds": ({"north": {"kind": "fence", "gate": True, "seen": True}}, {"north": {"kind": "cliff", "gate": True}}),
     "ways": ({"up": WAY}, {"up": "no such way"}),
     "house_model": (MODEL, "res://nothing/here.glb"),
@@ -77,6 +78,7 @@ PATCH_VALUES = {
     "envelope": (ENVELOPE, dict(ENVELOPE, reach=100.0)),
     "lamp": ({"kind": "torch", "from": "above"}, {"kind": "torch", "from": "inside"}),
     "water_pace": ({"pace": 1.0, "origin": "x"}, 5.0),
+    "water_dry": ({"ground": "bed", "origin": "reading", "evidence": "x"}, {"ground": "marsh"}),
     "landmark": ({"family": "x", "slot": "edge_north"}, {"family": "x", "slot": "middle"}),
 }
 
@@ -115,12 +117,17 @@ SPACE_VALUES = {
     "space_walls": ("dungeon", "stone"),
     "space_land": ("seat", "land"),
     "way": ("12 north", "12 inside"),
-    "portals": ({"front": {"at": [1.0, 2.0], "icon": "gate", "sized": 4.0, "sink": 1.0}, "4 up": {"look": "door"}},
+    "portals": ({"front": {"at": [1.0, 2.0], "icon": "gate", "sized": 4.0, "sink": 1.0, "size": [0.5, 0.25], "over_line": 4.0},
+                 "4 up": {"look": "door"}},
                 {"4 up": {"icon": "gate"}}),
 }
 
 
 class PatchChecks(unittest.TestCase):
+    def test_a_front_stands_over_its_line_only_by_a_sized_front_and_a_real_distance(self):
+        for said in ({"over_line": 4.0}, {"size": [0.5, 0.25], "over_line": 0.0}, {"size": [0.5, 0.25], "over_line": "4"}):
+            self.assertFalse(oc.valid_portals({"front": said}), said)
+
     def test_every_patch_kind_takes_a_good_value_and_refuses_a_bad_one(self):
         self.assertEqual(set(PATCH_VALUES), set(oc.FIELDS.values()))
         for kind, (good, bad) in PATCH_VALUES.items():
@@ -134,6 +141,10 @@ class PatchChecks(unittest.TestCase):
         self.assertFalse(oc.valid_value("house_model", "res://src/runtime/houses/sentry_box.gd"))
         self.assertFalse(oc.valid_value("house_model", "res://src/runtime/houses/unregistered.tscn"))
         self.assertFalse(oc.valid_value("house_model", "res://scenes/world.tscn"))
+
+    def test_a_waterfall_down_a_wall_names_its_side(self):
+        self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall"}))
+        self.assertFalse(oc.valid_waterfall({"side": "", "partner": "wall"}))
 
     def test_an_unknown_kind_is_refused(self):
         self.assertFalse(oc.valid_value("weather", "rain"))

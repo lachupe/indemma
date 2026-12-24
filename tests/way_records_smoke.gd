@@ -28,6 +28,7 @@ func run() -> void:
 	moved["shell_cut"] = true
 	check(WayShape.shell_cut(WayRecords.decode(moved, "down")) and not WayShape.shell_cut(back), "The cave shell's cut is read off the record")
 	mouth_checks(anchor)
+	ground_mouth_checks()
 	check(not WayRules.rules_on(), "The game reads the records: the rules' mode is a bake step's alone")
 	var made_up := MapCatalogue.new()
 	check(not WayRules.records_apply(made_up), "A catalogue of made-up rooms is no map the bake saw: the rules stand its ways")
@@ -81,6 +82,19 @@ func mouth_checks(anchor: Dictionary) -> void:
 		var was: Vector3 = WayShape.in_room(direction, back, WayShape.mouth(back))
 		check(is_equal_approx(moved.x - was.x, 1.0) and absf(moved.z - was.z) < 0.02,
 			"%s: an arrow the bake moved one unit east stands one unit east of where it was: %s" % [direction, moved - was])
+
+func ground_mouth_checks() -> void:
+	var route := PackedVector3Array([Vector3(-5, 4, 0), Vector3(2.5, 0, 0)])
+	for case: Array in [["up", 270.0, 2.5, 0.0, route, 1.0], ["down", 90.0, -5.0, 4.0, route, -1.0]]:
+		var direction: String = case[0]
+		var record: Dictionary = WayRecords.encode(direction, {"at": [case[2], 0.0, case[3]], "facing": case[1], "size": [1.6, 2.0], "way": "stairs",
+			"placed_by": "ground", "ground_way": {"piece": "steps"}, "ground_route": case[4]})
+		var back: Dictionary = WayRecords.decode(JSON.parse_string(JSON.stringify(record)), direction)
+		for local: Vector3 in [WayShape.mouth(back), WayShape.arrive(back)]:
+			var spot: Vector3 = WayShape.in_room(direction, back, local)
+			check((spot.x - float(case[2])) * float(case[5]) > 1.0 and absf(spot.z) < 0.02,
+				"%s: a traveller of a way over the ground arrives past its end, not on the way: %s" % [direction, spot])
+
 
 
 func deck_ladder_checks() -> void:

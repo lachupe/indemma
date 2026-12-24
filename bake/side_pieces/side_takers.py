@@ -43,7 +43,7 @@ YARD_OF = {"wood": "hedgerow", "rock": "drystone_wall", "bank": "drystone_wall",
 KEEP_FAMILIES = ("water",)
 
 
-def front_box(rect, side, along, width, depth, inside=False):
+def front_box(rect, side, along, width, depth, inside=False, gap=0.0):
     """(west, south, east, north) world units of a building front's model box: its front on side `side` of room rectangle `rect` (lattice
     cells, side_small.rect_cells()), `along` units off the side's middle, `width` across, `depth` beyond the line (inside the room, its back
     BACK_IN short of the line, for an `inside` row). Pure."""
@@ -51,7 +51,7 @@ def front_box(rect, side, along, width, depth, inside=False):
     nx, ny = NORMAL[side]
     cx, cy = (w + e) / 2.0, (s + n) / 2.0
     line = (e if nx > 0 else w) if nx else (n if ny > 0 else s)
-    out0, out1 = (-BACK_IN - depth, -BACK_IN) if inside else (0.0, depth)
+    out0, out1 = (-BACK_IN - depth, -BACK_IN) if inside else (gap, gap + depth)
     if nx:
         x0, x1 = sorted((line + nx * out0, line + nx * out1))
         return (x0, cy + along - width / 2.0, x1, cy + along + width / 2.0)
@@ -144,7 +144,7 @@ def boxes_of(world_dir, rooms):
             if room not in rooms or side not in NORMAL or row.get("unlaid") or row.get("no_ground") or row.get("with"):
                 continue
             box = front_box(sm.rect_cells(rooms[room]), side, float(row.get("along", 0.0)), float(row.get("width", 0.0)),
-                            float(row.get("depth", 0.0)), bool(row.get("inside")))
+                            float(row.get("depth", 0.0)), bool(row.get("inside")), float(row.get("gap", 0.0)))
             out.append((box, "front " + key))
     surface = world_io.surface_of(world_dir)
     if surface is not None:
