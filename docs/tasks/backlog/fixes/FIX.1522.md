@@ -10,11 +10,12 @@ verification: {"visual": "4602 north shows a door in the rock at the foot of the
 topic_plan: "self"
 fast_check: "test_edges_door_look.py, test_leaf_seat.py"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1522-rock-door-in-the-land-1224"
 worktree: "mume3d-bf-1522"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1522", "branch": "fix/1522-rock-door-in-the-land-1224", "started": "2026-12-24T14:54:10Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1522"]
+review: {"reviewer": "fresh reviewer FIX.1522", "day": "2026-12-24", "sha": "dc15b13954bd", "verdict": "land", "check": ["test_leaf_seat.py", "test_edges_door_look.py"], "source": "storage/topics/bugfixing-1223/review-1522.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1522 — A hand's rock door between two rooms of the land has no rock face: 4602 In Front of a Big Cliff
@@ -61,3 +62,13 @@ Blockers / unverified: whether more than these three places need a change
 ## Note 2026-12-24
 
 Capture rooms: 4602
+
+## Independent review 2026-12-24 · dc15b13954bd · fresh reviewer FIX.1522
+
+- reviewer: fresh reviewer FIX.1522
+- day: 2026-12-24
+- sha: dc15b13954bd
+- verdict: land
+- check: test_leaf_seat.py, test_edges_door_look.py
+- source: storage/topics/bugfixing-1223/review-1522.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
