@@ -95,13 +95,13 @@ func run() -> void:
 		check(sound, "the wall's normals are unit")
 		var held: Array = GpuReadback.surfaces_of(wall as ArrayMesh)
 		var levels: Array = (held[0] as Dictionary).get("lods", []) as Array
-		print("SIDE_WALL_LOD0 ", levels.size(), " ", type_string(typeof(levels[0])) if not levels.is_empty() else "", " ", str(levels[0]).substr(0, 80) if not levels.is_empty() else "")
 		var width: int = 2 if wall.surface_get_array_len(0) < 65536 else 4
-		print("SIDE_WALL_SURFACE ", held.size(), " ", (held[0] as Dictionary).keys())
 		var counts: Array[int] = [wall.surface_get_array_index_len(0) / 3]
-		for level: Variant in levels:
-			counts.append(((level as Dictionary)["index_data"] as PackedByteArray).size() / width / 3 if level is Dictionary else -1)
-		print("SIDE_WALL_LODS triangles per level, nearest first: ", counts)
+		var edges: Array[float] = []
+		for at: int in range(0, levels.size() - 1, 2):
+			edges.append(float(levels[at]))
+			counts.append((levels[at + 1] as PackedByteArray).size() / width / 3)
+		print("SIDE_WALL_LODS triangles per level, nearest first: ", counts, " edge lengths ", edges)
 		check(not levels.is_empty(), "the wall model keeps distance levels through the copy the side drawer makes: %s" % str(counts))
 	draw.free()
 	check_lips()
