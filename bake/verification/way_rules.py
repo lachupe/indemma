@@ -9,7 +9,7 @@ import numpy as np
 from bake.room_rules import model_doors
 from bake.shared import exit_rule, way_shape
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
-from bake.ways import way_records
+from bake.ways import wall_pieces, way_records
 from bake.ways.deck_ends import LADDER_HALF, LADDER_LEAST, LADDER_OUT
 from bake.ways.way_encode import ARRIVE_MOST, decode
 from bake.ways.way_heights import BY_HAND, BY_LAND, BY_PLANE, BY_SHELL, BY_SPOT, LEAST, MOST_STOREYS, samples
@@ -316,10 +316,10 @@ def yardless(row):
 
 
 def ring_restored(decided, carried):
-    """`carried` with the fields a town ring's own gate may write (way_records.COURSE_GATE_BY) set back to `decided`, each only where its new value is
+    """`carried` with the fields a town ring's own gate may write (wall_pieces.COURSE_GATE_BY) set back to `decided`, each only where its new value is
     the gate's: a window's or the leaf's size that equals the row's opening, watch towers gone where the ring hung its own leaf, a face's frame that is
     the frame `decided` names on the other face. Any other value stays and counts as drift."""
-    if (carried.get("by") or {}).get("ring_gate") != way_records.COURSE_GATE_BY:
+    if (carried.get("by") or {}).get("ring_gate") != wall_pieces.COURSE_GATE_BY:
         return carried
     out = json.loads(json.dumps(carried))
     cut = out.get("opening") or {}

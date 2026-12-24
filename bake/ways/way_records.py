@@ -366,7 +366,6 @@ YARD_GATE_BY = "a built board in a yard's low course: its field gate (way_record
 FREE_FRAME = "posts"
 FREE_FRAME_BY = "no course stands either side of the leaf's window on any face: a free-standing frame of posts and a lintel (way_records.free_frame(), ADR 0297)"
 OWN_STANDING = UNFRAMED_LEAVES + ("thicket", "branches", "burrow")
-COURSE_GATE_BY = "a gate of a town ring's own course: its cut is the way's opening, its frame the faces' (side_pieces.face_walls())"
 WALLS_BY = "bake/side_pieces/side_pieces.py:face_walls"
 
 
@@ -542,8 +541,6 @@ def set_walls(doc, answers):
                 face["model"] = {"file": str(model["file"]), "face": str(model.get("face", ""))}
                 if model.get("leaf"):
                     own = own or wall
-        if ans.get("ring_gate"):
-            row.setdefault("by", {})["ring_gate"] = COURSE_GATE_BY
         hinge = ans.get("hinge")
         leaf = row.get("leaf")
         if own and isinstance(leaf, dict) and leaf.get("kind", "none") != "none" and row.get("drawer", "way_object") == "way_object":

@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.verification import way_rules  # noqa: E402
 from bake.verification.way_rules import gem_drawn, unstaged, yard_gated  # noqa: E402,F401
-from bake.ways import way_records  # noqa: E402
+from bake.ways import wall_pieces, way_records  # noqa: E402
 
 
 class Carried(unittest.TestCase):
@@ -65,7 +65,7 @@ class Carried(unittest.TestCase):
         self.assertEqual(drifted("res://a/hut.glb"), ["k"])
 
     def test_a_ring_gate_may_write_only_its_own_cut_and_frame(self):
-        def drifted(change=None, by=way_records.COURSE_GATE_BY):
+        def drifted(change=None, by=wall_pieces.COURSE_GATE_BY):
             decided = dict(self.ROW, by={"window": "the doorway piece's opening"}, frame={"kind": "gate_towers", "file": "", "piece": "low"})
             row = json.loads(json.dumps(decided))
             row.update(by={"ring_gate": by}, opening={"width": 4.0, "height": 6.0}, frame={"kind": "none", "file": "", "piece": ""})
@@ -82,6 +82,13 @@ class Carried(unittest.TestCase):
                       lambda row: row["frame"].update(kind="kit_gate"), lambda row: row["faces"]["b"].update(frame="space:h"),
                       lambda row: row["leaf"].update(kind="field_gate"), lambda row: row.pop("opening")):
             self.assertEqual(drifted(wrong), ["k"])
+
+    def test_the_side_stages_answer_marks_only_a_ring_gates_row(self):
+        rows = {key: {"key": key, "faces": {"a": {"room": key, "window": {}}}, "leaf": {"kind": "none"}} for key in ("1", "2")}
+        doc = {"sides": {"schema": 1, "rows": rows}}
+        wall = {"faces": {"a": {"wall": "kit", "depth": 0.6}}}
+        self.assertEqual(wall_pieces.lay(doc, mock.Mock(all=lambda kind: {"1": dict(wall, ring_gate=True), "2": wall})), 2)
+        self.assertEqual([row.get("by") for row in rows.values()], [{"ring_gate": wall_pieces.COURSE_GATE_BY}, None])
 
     def test_only_the_shell_moves_a_window_along_its_side(self):
         def moved(row):
