@@ -1,18 +1,14 @@
 ---
 id: "MAPEDIT.1343"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "ff97811e37aa116e7485b14449fb887c"
 requested_at: "2026-12-01T22:05:34Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:25:17Z"}
 ---
 
 # MAPEDIT.1343 — East is actually more or less mapped. It should be at least an instance entrance
@@ -126,3 +122,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1365 (An exit known but not mapped cannot stand as an entrance), and this ticket waits for it.
+
+## Outcome 2026-12-24: met
+
+Its cause was FIX.1365, whose fix is on main (package nb1233 or before, checked 2026-12-24). Waits for a picture of this place.
