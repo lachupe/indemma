@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "tools/roofs_through_floors.py names neither home"}
 worker_size: "medium"
-fast_check: "tests/test_roofs_through_floors.py"
-deep_check: "roofs_through_floors over the baked map"
 requests: ["MAPEDIT.1444"]
+verification: {"test": "tests/test_fornost_cliff.py proves that no room or home of the town lies under the sewer"}
+topic_plan: "self"
+fast_check: "tests/test_fornost_cliff.py"
+deep_check: "tests/waterfalls_smoke.gd, and pictures of the capture rooms after the bake"
 ---
 
 # FIX.1614 — Two Fornost homes push their roofs through the sewer rooms over them (119733 under 4018, 119734 beside 4019 and 4020)
