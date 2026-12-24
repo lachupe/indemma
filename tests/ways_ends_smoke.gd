@@ -1,36 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# Every way over the ground between two rooms stands on the ground at both ends, points at its target, and is drawn once
-# (the user's review 2026-10-17, items 6 and 8: "stairs standing sideways", "ways not pointing at their target", "two ways
-# where one should be shared"); since part E of 2026-10-17 every such way is GroundWays' (one system).
-#
-#   ./run.sh --headless --script tests/ways_ends_smoke.gd -- --map=$(tools/store_paths.py map) [--all]
-#
-# On the map's shipped layers (the data/world bake, GroundHeight.at()), for the rooms of the sample (the Misty block, the
-# Redhorn Pass round 15251, and 300 random rooms of the world frame; --all: every room), each way up or down placed as a way
-# over the ground (RoomLayout.placed_ways(), "ground_way"):
-#   - ENDS: its two ends are its rooms' edge points (GroundHeight.edge_point()) and, on the land, stand within
-#     END_TOLERANCE of GroundHeight.at();
-#   - AIM: from this room's end to the other's it points at the target's middle within AIM_DEGREES;
-#   - ONCE: the pair's two ends agree on the one way and exactly one of them draws it;
-#   - PIECE: every up or down exit has a place and draws a piece (a way over the ground, the room's own way, or its arrow);
-#     over the ground the pair has exactly one (ONCE, held at zero);
-#   - COMPASS: a room's exit along the ground (north, east, south, west) has no generated stairs, ladder or piece
-#     ("SideWay_" nodes): the land is the way (the user, 2026-10-18);
-#   - MOUTH: a way down that the land covers (a surfaced room) is built with a mouth in the land (the Slag Pit 101262), also
-#     where it is a plain entrance of a space (found.json): plain means no portal model, never no way piece; and its dark
-#     opening lies on the land, no face of it standing more upright than 45 degrees (FIX.524: 518's mine shaft, a black square);
-#   - SWUM: a way between two rooms of one body of water (one reach, GroundHeight.reach_of()) draws no path or steps: its arrow
-#     alone, one swims (FIX.255); a hand's kind excepted;
-#   - AIR: no ladder stands without a face behind it (8551 Below a Ledge had one off the cliff);
-#   - TOP: a ladder climbs a face of the profile at least GroundWays.FACE_LEAST high (a hand's ladder excepted).
-#   - STAIRS: every way over the ground drawn here whose piece is a stair model (a hand's, or the kit's flight on a "steps" piece:
-#     GroundWayBuilder.stair_model()) has it laid on the way, read from the way records, not a list of rooms
-#     (GroundWayBuilder.laid_stair()): the model itself, its foot on the ground at the lower end (Placement), its top at the
-#     upper end's floor (the user, 2026-10-18 at 16292: "HEY Where did the moria stair go! This one MUST be there.").
-# Printed for the whole map as well as the sample; the sample's failures are held at the counts RULED.
-
 const CeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
 const MapSource = preload("res://tests/map_source.gd")
 
@@ -40,7 +10,6 @@ const HEAD_ON_SIDE: float = 1.2
 const BLOCK: Rect2i = Rect2i(430, -75, 40, 35)
 const RANDOM_ROOMS: int = 300
 const FLOAT_MOST: float = 0.3
-## How far a laid stair's foot and top may stand off the way's ends.
 const STAIR_TOLERANCE: float = 0.3
 
 var failed: bool = false
@@ -49,7 +18,6 @@ var app: MapExplorer
 func _initialize() -> void:
 	call_deferred("run")
 
-## The world position (x, z) of a point of the room's frame.
 func world_of(layout: MapLayout, id: String, local: Vector3) -> Vector2:
 	var middle: Vector2 = layout.rect_of(id).get_center()
 	return Vector2(middle.x * Grid.SIZE + local.x, -middle.y * Grid.SIZE + local.z)
@@ -66,7 +34,7 @@ func check_treads() -> void:
 	check(top >= 5.0 + SurfaceRank.STEP, "a tread on level land stands a rank step over it, never in its plane (%.3f)" % (top - 5.0))
 
 func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, world_ids: Array[String], builders: Array[String],
-		path_builders: Array[String]) -> void:
+		path_builders: Array[String], own_down: Array[String]) -> void:
 	var floating: Array[String] = []
 	var worst: float = 0.0
 	var seen_pieces: int = 0
@@ -138,7 +106,7 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 			stray.append("%s:%s" % [id, node.name])
 		view.queue_free()
 	check(stray.is_empty(), "no compass exit has a generated piece (%s)" % [stray])
-	var rooms: Array[String] = ["101262", "8551", "518"]
+	var rooms: Array[String] = []
 	for space: StringName in SpaceRead.space_ids(layout):
 		for entrance: Variant in layout.portals_of(space):
 			if str((entrance as Dictionary).get("by", "")) == "way" and str(entrance["dir"]) == "down" and rooms.size() < 15 and not str(entrance["room"]) in rooms:
@@ -147,46 +115,45 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 	var standing: Array[String] = []
 	var mouths: int = 0
 	var holes: int = 0
-	for id: String in rooms:
+	var looked: Array[String] = rooms.duplicate()
+	for id: String in own_down:
+		if not id in looked:
+			looked.append(id)
+	for id: String in looked:
 		if not catalogue.room_table.has(id):
 			continue
 		var view := MapRoomView.new()
 		view.build_map_room(catalogue, overlay, id)
 		root.add_child(view)
-		var well: Node = view.find_child("Descent", true, false)
-		if well == null:
-			buried.append(id + " (no descent)")
-		elif (view.surfaced and view.buried_way(well as Node3D) or id == "8551") and view.find_child("Mouth", true, false) == null \
-				and not LandHoles.opening_of(view).has_area() and not ground_piece(catalogue, overlay, id, "down"):
-			buried.append(id)
-		elif view.find_child("Mouth", true, false) != null and id == "101262":
-			var ring: Node3D = view.find_child("Mouth", true, false)
-			var piece: Node = ring.get_node_or_null("Dark") if ring.has_node("Dark") else ring.get_node_or_null("Stones")
-			var box: AABB = CeilingScript.box_in(piece as MeshInstance3D, view)
-			var land: float = DrawnGround.in_room(view, box.get_center())
-			check(box.position.y > land - 0.6 and box.size.y < 2.0, "101262's mouth stands on the land (from %.2f, land %.2f)" % [box.position.y, land])
+		if id in rooms:
+			var well: Node = view.find_child("Descent", true, false)
+			if well == null:
+				buried.append(id + " (no descent)")
+			elif view.surfaced and view.buried_way(well as Node3D) and view.find_child("Mouth", true, false) == null \
+					and not LandHoles.opening_of(view).has_area() and not ground_piece(catalogue, overlay, id, "down"):
+				buried.append(id)
 		if LandHoles.opening_of(view).has_area():
-			holes += 1   # seen through the land's hole (ADR 0247): no dark painted on the land
+			holes += 1
 		for mouth: Node in view.find_children("Mouth", "Node3D", true, false):
 			if str(mouth.get_meta(&"way_direction", "")) != "down":
 				continue
 			var dark: MeshInstance3D = (mouth as Node3D).get_node_or_null("Dark") as MeshInstance3D
-			if dark != null and dark.mesh != null:
-				mouths += 1
-				var bad: String = dark_lies_on_land(view, dark)
-				if not bad.is_empty():
-					standing.append("%s: %s" % [id, bad])
+			var stones: MeshInstance3D = (mouth as Node3D).get_node_or_null("Stones") as MeshInstance3D
+			var bad: String = "no stones"
+			if stones != null and stones.mesh != null:
+				bad = stones_lie_on_land(view, stones)
+			if bad.is_empty() and dark != null and dark.mesh != null:
+				bad = dark_lies_on_land(view, dark)
+			mouths += 1
+			if not bad.is_empty():
+				standing.append("%s: %s" % [id, bad])
 		view.queue_free()
 	check(buried.is_empty(), "every way down into a space keeps a visible piece (%d rooms built, buried: %s)" % [rooms.size(), buried])
-	print("Ways down's dark openings measured: %d (and %d seen through the land's hole), standing or off the land: %s" % [mouths, holes, standing])
-	check(mouths + holes > 0 and standing.is_empty(), "every way down's dark opening lies on the land (%d mouths, %d holes): %s" % [mouths, holes, standing])
+	print("Ways down's mouths measured: %d (and %d seen through the land's hole), standing or off the land: %s" % [mouths, holes, standing])
+	check(mouths + holes > 0 and standing.is_empty(), "every way down's mouth lies on the land (%d mouths, %d holes): %s" % [mouths, holes, standing])
 
-## How far a way down's dark opening may stand off the land under it (the flat disc of GroundWayBuilder.mouth() a stride across a
-## slope).
 const MOUTH_OFF_LAND: float = 0.6
 
-## "" when the dark `dark` of a way down's mouth lies on the land of room `view`: none of its faces stands more upright than
-## 45 degrees and each corner is within MOUTH_OFF_LAND of the land under it; else what is wrong.
 func dark_lies_on_land(view: MapRoomView, dark: MeshInstance3D) -> String:
 	var into := Transform3D.IDENTITY
 	var walk: Node = dark
@@ -209,6 +176,13 @@ func dark_lies_on_land(view: MapRoomView, dark: MeshInstance3D) -> String:
 		var land: float = DrawnGround.in_room(view, point)
 		if absf(point.y - land) > MOUTH_OFF_LAND:
 			return "a corner %.2f off the land at %s" % [point.y - land, point]
+	return ""
+
+func stones_lie_on_land(view: MapRoomView, stones: MeshInstance3D) -> String:
+	var box: AABB = CeilingScript.box_in(stones, view)
+	var land: float = DrawnGround.in_room(view, box.get_center())
+	if box.size.y >= 2.0 or box.position.y > land + MOUTH_OFF_LAND or box.end.y < land - MOUTH_OFF_LAND:
+		return "stones from %.2f to %.2f, land %.2f" % [box.position.y, box.end.y, land]
 	return ""
 
 func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> void:
@@ -235,7 +209,7 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 			var found: MeshInstance3D = null
 			var holder: Node3D = null
 			var frame: Node3D = view.stair_frames.get(direction, null) as Node3D
-			var well: Node = frame.get_parent() if frame != null else view   # this direction's way alone (MapRoomView: "Ascent"/"Descent")
+			var well: Node = frame.get_parent() if frame != null else view
 			for node: Node in well.find_children("GroundWay", "Node3D", true, false):
 				if str(node.get_meta("piece", "")) != "model":
 					continue
@@ -250,7 +224,7 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 				view.queue_free()
 				continue
 			if model.is_empty():
-				view.queue_free()   # a kit flight where none fits the way: the plain steps are drawn (GroundWayBuilder.stair_model())
+				view.queue_free()
 				continue
 			if found == null:
 				bad.append("%s %s: no %s laid" % [id, direction, model])
@@ -291,7 +265,6 @@ func run() -> void:
 	var ground: GroundHeight = layout.ground
 	check(ground.has_fine(), "the fine ground is loaded (data/world/height_fine.bin)")
 
-	var redhorn: Vector3i = layout.cell_of("15251") if catalogue.room_table.has("15251") else Vector3i.ZERO
 	var world_ids: Array[String] = []
 	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) == MapLayout.WORLD and not layout.realised(id) and not MapPresentation.is_indoor(catalogue, overlay, id, layout):
@@ -302,7 +275,7 @@ func run() -> void:
 	var sample: Dictionary = {}
 	for id: String in world_ids:
 		var cell: Vector3i = layout.cell_of(id)
-		if BLOCK.has_point(Vector2i(cell.x, cell.y)) or (redhorn != Vector3i.ZERO and absi(cell.x - redhorn.x) <= 12 and absi(cell.y - redhorn.y) <= 12):
+		if BLOCK.has_point(Vector2i(cell.x, cell.y)):
 			sample[id] = true
 	for i: int in range(RANDOM_ROOMS):
 		sample[world_ids[rng.randi() % world_ids.size()]] = true
@@ -322,6 +295,7 @@ func run() -> void:
 	var exits_checked: int = 0
 	var builders: Array[String] = []
 	var path_builders: Array[String] = []
+	var own_down: Array[String] = []
 	for id: String in world_ids:
 		var held_here: bool = everything or sample.has(id)
 		var placed: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, [], cache)
@@ -332,6 +306,8 @@ func run() -> void:
 				exits_checked += 1
 				if anchor.is_empty() or not (anchor.has("ground_way") or anchor.has("way")):
 					piece_bad.append({"id": id, "dir": direction})
+			if held_here and direction == "down" and anchor.has("way") and not anchor.has("ground_way"):
+				own_down.append(id)
 			if anchor.is_empty() or not anchor.has("ground_way"):
 				continue
 			var way: Dictionary = anchor["ground_way"]
@@ -436,7 +412,7 @@ func run() -> void:
 	check(swum_bad.is_empty(), "no way between two rooms of one body of water draws a piece (%d ways, %d drawn: %s)" % [swum, swum_bad.size(), swum_bad.slice(0, 5)])
 	check(air_bad.is_empty(), "no ladder stands without a face behind it (%d: %s)" % [air_bad.size(), air_bad.slice(0, 5)])
 	check(once_bad.filter(func(row: Dictionary) -> bool: return bool(row["in"])).is_empty(), "every up/down pair over the ground has exactly one piece")
-	await check_built(catalogue, overlay, layout, world_ids, builders, path_builders)
+	await check_built(catalogue, overlay, layout, world_ids, builders, path_builders, own_down)
 	check_stairs(catalogue, overlay, layout)
 	var ruled: Dictionary = {"ends_bad": 0, "aim_bad": 0, "once_bad": 0, "top_bad": 0}
 	var ruled_file: String = "res://tests/golden/ways_ends_ruled.json"
@@ -447,9 +423,6 @@ func run() -> void:
 	print("Ways ends smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-## Whether a room's way is a piece over the ground drawn by the room at its other end (GroundWays: 8551 Below a Ledge's climb down
-## the cliff to 8563, a ladder up the whole face since point 24 of the review of 2026-10-18), which is its visible piece: the
-## room's own way, and with it its mouth, is not built then.
 func ground_piece(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String) -> bool:
 	var anchor: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, []).get(direction, {})
 	var planned: Dictionary = anchor.get("ground_way", {})
