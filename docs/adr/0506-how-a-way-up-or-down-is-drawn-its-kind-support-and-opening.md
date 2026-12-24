@@ -45,8 +45,9 @@ Note: Accepted (merges accepted decisions; no new decision).
 
 **In caves**
 - Two cave rooms side by side with no passage in the rock, on two storeys, or on one storey where the floors differ and the way is closed (a
-  one-way, a ladder, a climb; a door keeps its ground way): a ladder against the lower room's wall up through its ceiling, and the arrow in the
-  upper room (`branch: "climb at side"`). Never steps in rock. A hand naming a kind that is no climb keeps its plain way. (from 0228)
+  one-way, a ladder, a climb, a door): a ladder against the lower room's wall up through its ceiling, and the arrow in the
+  upper room (`branch: "climb at side"`). Never steps in rock. A hand naming a kind that is no climb keeps its plain way. Where the way is behind a door and the words name a slope, a
+  sloping side passage runs behind the closed door instead, where its line stays clear. (from 0228)
 - A way up opens the rock ceiling over its own footprint, as a way down opens the floor. A hidden one stays uncut. The bake writes the spot;
   the game searches for none and cuts no second hole. A hand's place, a way over the ground and an off-deck way keep the game's path. (from
   0185)
