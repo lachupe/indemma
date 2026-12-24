@@ -86,7 +86,7 @@ func write_ply(made: SmallTown.Form) -> void:
 	file.store_line("element face %d\nproperty list uchar int vertex_indices\nend_header" % floori(made.vertices.size() / 3.0))
 	for i: int in made.vertices.size():
 		var colour := made.colours[i]
-		file.store_line("%f %f %f %d %d %d" % [made.vertices[i].x, made.vertices[i].y, -made.vertices[i].z, colour.r8, colour.g8, colour.b8])
+		file.store_line("%f %f %f %d %d %d" % [made.vertices[i].x, -made.vertices[i].z, made.vertices[i].y, colour.r8, colour.g8, colour.b8])
 	for i: int in floori(made.vertices.size() / 3.0):
 		file.store_line("3 %d %d %d" % [i * 3, i * 3 + 1, i * 3 + 2])
 	file.close()
