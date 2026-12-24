@@ -277,7 +277,7 @@ func shell_gap(edge: int, frame: int, catalogue: MapCatalogue) -> bool:
 	return shell_edge(_shells, edge, frames[frame] if frame >= 0 and frame < frames.size() else "", catalogue)
 
 func rock_wall(shells: TileStore, edge: int, catalogue: MapCatalogue) -> bool:
-	if catalogue == null or shells == null or kit_edges[edge] == 0 or room_a[edge].is_empty() or room_b[edge].is_empty():
+	if catalogue == null or shells == null or edge < 0 or edge >= kit_edges.size() or kit_edges[edge] == 0 or room_a[edge].is_empty() or room_b[edge].is_empty():
 		return false
 	var rock_first: bool = shells.owns(room_a[edge])
 	if rock_first == shells.owns(room_b[edge]) or catalogue.layout.frame_of(room_a[edge]) != catalogue.layout.frame_of(room_b[edge]):

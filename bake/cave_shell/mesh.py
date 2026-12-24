@@ -913,7 +913,7 @@ def jambs(f, seed=SEED, wall=None):
         framed = framed_side(f, side, built)
 
         def back(along, h):
-            return np.zeros(np.shape(along)) if framed else joins.relief(line, along, h, seed, joins.solid_depth(f, line, along))
+            return np.zeros(np.shape(along)) if framed or not ways else joins.relief(line, along, h, seed, joins.solid_depth(f, line, along))
 
         def rows_to(bottom, top):
             return max(1, int(np.ceil(float((top - bottom).max()) / HIGH_STEP)))

@@ -20,6 +20,8 @@ LIP_PAST = 0.5
 COLLAR_LEAST, COLLAR_MOST, COLLAR_SUNK = 0.35, 1.1, 0.08
 SILL_STEP, SILL_IN, SILL_OUT, SILL_UNDER, SILL_LAP = 0.5, 1.4, 0.12, 0.02, 0.4
 SILL_LEVEL = 0.4
+SILL_RISE = 0.3
+SILL_DROP = 0.6
 
 
 class Side:
@@ -151,6 +153,9 @@ def sill(line, gap, ground_at, level):
     n = len(along)
     out = D.reshape(-1) < 0.0
     h[out] = np.where(np.abs(h[out] - level) < SILL_LEVEL, np.minimum(h[out], level - SILL_UNDER), h[out])
+    inside = (A.reshape(-1) >= gap[0]) & (A.reshape(-1) <= gap[1]) & (D.reshape(-1) >= 0.0)
+    kept = h[inside] if inside.any() else h
+    h = np.clip(h, float(kept.min()) - SILL_DROP, float(kept.max()) + SILL_RISE)
     k = (np.arange(len(deep) - 1)[:, None] * n + np.arange(n - 1)[None, :]).reshape(-1)
     tri = np.stack([k, k + 1, k + n, k + 1, k + n + 1, k + n], axis=1).reshape(-1, 3)
     v = np.stack([x, h, -y], axis=1)

@@ -92,6 +92,17 @@ class Joins(unittest.TestCase):
             self.assertGreaterEqual(float((side + v[:, 2])[np.abs(v[:, 0] - middle) < 7.0].min()), 0.0, "%s: rock before the doorway" % said)
             self.assertGreaterEqual(width_open(parts, middle, side, 1.2), FRAMED["width"], said)
 
+    def test_the_sill_never_climbs_the_rock_beside_the_opening(self):
+        from bake.cave_shell import joins
+
+        def ground(x, y):
+            return np.where(np.abs(x - 6.0) < 1.0, 0.0, 3.0 * (np.abs(x - 6.0) - 1.0))
+
+        line = joins.Side((0.0, 0.0, 12.0, 0.0), (0.0, 1.0))
+        v, _tri = joins.sill(line, (5.0, 7.0), ground, 0.0)
+        self.assertLess(float(v[:, 1].max()), joins.SILL_RISE + 1e-6)
+        self.assertGreater(float(v[:, 1].min()), -joins.SILL_DROP - joins.SILL_UNDER - 1e-6)
+
 
 if __name__ == "__main__":
     unittest.main()

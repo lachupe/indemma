@@ -161,6 +161,9 @@ func abandon() -> void:
 func current_land() -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(_gathered, key), "land")
 
+func current_holes() -> Array:
+	return TypedRead.dict(_gathered, key).get("holes", [])
+
 func holds_hole_left_to_land(id: String) -> bool:
 	var known: Dictionary = _gathered.get(key, {})
 	var rect: Rect2 = SurroundMesh.window_rect(_catalogue.layout.rect_of(id), map_window.origin)
