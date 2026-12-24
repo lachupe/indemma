@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://303p78r8x7du"
-path="res://.godot/imported/elm-tower.glb-d90cc192d7840d2ddb82e132bae0539f.scn"
+uid="uid://v3vv2vxujhrf"
+path="res://.godot/imported/gate-shoulder-left.glb-515352b698f1659aa82154da9bbdbca5.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/vale_village/elm-tower.glb"
-dest_files=["res://.godot/imported/elm-tower.glb-d90cc192d7840d2ddb82e132bae0539f.scn"]
+source_file="res://assets/house_parts/vale_village/gate-shoulder-left.glb"
+dest_files=["res://.godot/imported/gate-shoulder-left.glb-515352b698f1659aa82154da9bbdbca5.scn"]
 
 [params]
 

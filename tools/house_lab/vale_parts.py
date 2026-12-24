@@ -8,355 +8,500 @@ from itertools import pairwise
 
 import numpy as np
 
-from tools.house_lab import vale_sheet as sheet
-from tools.house_lab.ring_parts import BASE, OUTER, TURNED, Part, glb, iron_tone, muted, oak, unit
+from tools.house_lab.ring_parts import BASE, FRAME, OUTER, TURNED, Part, glb, iron_tone, muted, unit
 
-LONG, HIGH = 5.0, 5.0
-SCALE = LONG / 4.0
-OVER = 0.25
-FACE_IN, FACE_OUT = -0.55, 0.72
-TIMBER, THATCH = "vale_timber", "vale_thatch"
-GATE_OPEN, GATE_HIGH = 4.8, 4.4
-LEAF_HALF = 1.25
-WALL_TOP, WALL_IN, WALL_OUT = 5.5, -1.6, 2.1
-LEAF_LIMIT = LEAF_HALF
-POST_HALF, POST_HIGH = 0.3, 6.0
+SHEET, MAT_LONG, MAT_HIGH = 2048, 5.0, 1.25
+PICTURE, NORMAL = "vale_green.png", "vale_green_normal.png"
+CELLS = {
+    "thorn_mat": (0, 0, 2048, 512), "vine_mat": (0, 512, 2048, 512),
+    "thorn_a": (0, 1024, 512, 512), "thorn_b": (512, 1024, 512, 512), "vine_a": (1024, 1024, 512, 512), "vine_b": (1536, 1024, 512, 512),
+    "white": (0, 1536, 256, 256), "yellow": (256, 1536, 256, 256), "violet": (0, 1792, 256, 256), "pink": (256, 1792, 256, 256),
+    "bark": (512, 1536, 512, 512), "tuft": (1024, 1536, 512, 512), "moss": (1536, 1536, 512, 512),
+}
+BLOSSOMS, SHARES = ("white", "yellow", "violet", "pink"), (6, 4, 3, 2)
+
+RUN = 5.0
+OUTSIDE = ((0.0, 1.32), (1.15, 1.5), (2.3, 1.45), (3.4, 1.2), (4.2, 0.75))
+INSIDE = ((0.0, -1.15), (1.15, -1.3), (2.3, -1.25), (3.4, -1.0), (4.2, -0.62))
+CREST = 4.6
+TALL, OUT, IN = 5.8, 2.4, -1.95
+GATE_WIDE, LEAF_HALF, LEAF_THICK, LEAF_CREST = 5.2, 1.3, 0.52, 4.35
+SHOULDER, STAND_OFF, LAP, INSET = 1.2, 0.01, 0.045, 0.12
+LOGS, STRAW = "vale_timber", "vale_thatch"
+
+HOUSE_X, HOUSE_Z, PLINTH, LOG, STEP = 2.7, 2.15, 0.34, 0.155, 0.285
+COURSES = 8
+EAVE, RISE, HANG, THICK = 2.62, 2.5, 0.55, 0.36
+DOOR, DOOR_TOP = (-0.5, 0.5), 2.2
+SIDE_WINDOW, FRONT_WINDOW, SILL, HEAD = (-0.55, 0.55), (-1.6, -0.95), 1.2, 1.95
 
 
-class Green(Part):
-    def uv(self, name, fu, fv):
-        u0, v0, u1, v1 = sheet.cell_uv(name)
-        return u0 + (u1 - u0) * fu, v0 + (v1 - v0) * fv
+def cell_uv(name, inset=2.0):
+    x, y, wide, high = CELLS[name]
+    return (x + inset) / SHEET, (y + inset) / SHEET, (x + wide - inset) / SHEET, (y + high - inset) / SHEET
 
-    def tube(self, path, radii, tone, cell="bark", sides=5, along=0.2):
-        rows = []
-        path = [np.asarray(p, float) for p in path]
-        for i, (point, reach) in enumerate(zip(path, radii, strict=True)):
-            ahead = unit(path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)])
-            east = unit(np.cross(ahead, (0.0, 1.0, 0.0)) if abs(ahead[1]) < 0.95 else np.cross(ahead, (1.0, 0.0, 0.0)))
-            north = np.cross(east, ahead)
-            row = []
-            for k in range(sides + 1):
-                turn = math.tau * k / sides
-                out = east * math.cos(turn) + north * math.sin(turn)
-                u, v = self.uv(cell, 0.04 + 0.4 * k / sides, (i * along) % 0.9)
-                row.append(self.vertex(point + out * reach, out, tone, u, v))
-            rows.append(row)
-        for low, high in pairwise(rows):
-            for k in range(sides):
-                self.faces += [(low[k], low[k + 1], high[k + 1]), (low[k], high[k + 1], high[k])]
 
-    def card(self, root, aim, out, size, cell, tone, aspect=1.0, limit=LONG / 2):
+def smooth(share):
+    share = min(1.0, max(0.0, share))
+    return share * share * (3.0 - 2.0 * share)
+
+
+class Living(Part):
+    """A stretch of the living wall from -`half` to `half`: a thorn face outside (+z), a vine face inside. Every end has the section its neighbour has, and
+    the sprays across a joint are cut on it, each neighbour drawing the other half. `caps` are the ends a gate opens at, `lap` how far they reach
+    into the next; `thin` and `crest` give the share of the depth and the height along it."""
+
+    def __init__(self, name, half, caps=(), thin=lambda x: 1.0, crest=lambda x: CREST, rough=1.0, lap=0.0):
+        super().__init__(name)
+        rng = self.rng
+        self.half, self.caps, self.thin, self.crest, self.rough, self.reach = half, caps, thin, crest, rough, half + lap
+        self.waves = [(rng.uniform(0.9, 2.4), rng.uniform(0.5, 1.6), rng.uniform(0, math.tau), rng.uniform(0.08, 0.16)) for _ in range(5)]
+        self.bumps = [(rng.uniform(-0.75, 0.75) * half, rng.uniform(0.35, 0.8), way * rng.uniform(0.5, 0.95)) for way in (1.0, -1.0, 1.0)]
+        self.dense = half / (RUN / 2)
+        self.hull()
+        self.thorns()
+        self.vines()
+        self.top()
+        for way in (-1.0, 1.0):
+            self.joint(way)
+        for way in caps:
+            self.end(way)
+        self.foot()
+        self.briars()
+        self.ropes()
+        self.stems()
+        self.rows = [(min(self.reach, max(-self.reach, x)), min(TALL, max(0.0, y)), min(OUT, max(IN, z)), *rest) for x, y, z, *rest in self.rows]
+
+    def many(self, count):
+        return max(1, round(count * self.dense))
+
+    def held(self, x):
+        return smooth((self.half - abs(x)) / 0.9)
+
+    def height(self, x):
+        own = sum(tall * math.exp(-((x - at) / wide) ** 2) for at, wide, tall in self.bumps)
+        return self.crest(x) + self.held(x) * self.rough * own
+
+    def outline(self, x):
+        lift = self.height(x) / CREST
+        rows = [*OUTSIDE, (CREST, 0.05), *reversed(INSIDE)]
+        return [(y * (1.0 + (lift - 1.0) * smooth(y / CREST)), z) for y, z in rows]
+
+    def at(self, x, f):
+        rows = self.outline(x)
+        i = min(int(f), len(rows) - 2)
+        y, z = (a + (b - a) * (f - i) for a, b in zip(rows[i], rows[i + 1], strict=True))
+        side = 1.0 if f <= len(OUTSIDE) else -1.0
+        swell = sum(a * math.sin(p * x + q * y + r + side) for p, q, r, a in self.waves) * self.held(x) * self.rough
+        return np.array((x, y, (z + swell * min(1.0, abs(z))) * self.thin(x)))
+
+    def spot(self, x, f):
+        last = len(OUTSIDE) + len(INSIDE)
+        x0, x1, f0, f1 = max(x - 0.1, -self.half), min(x + 0.1, self.half), max(f - 0.2, 0.0), min(f + 0.2, last)
+        along = self.at(x1, f) - self.at(x0, f) if x0 < x < x1 else np.array((1.0, 0.0, 0.0))
+        out = unit(np.cross(along, self.at(x, f1) - self.at(x, f0)))
+        middle = np.array((x, 1.6, 0.0))
+        at = self.at(x, f)
+        return at, out if out @ (at - middle) > 0 else -out
+
+    def tone(self, at):
+        wave = sum(math.sin(p * at[0] * 1.3 + q * at[1] + r) for p, q, r, _ in self.waves[:3]) / 3
+        return 0.88 + 0.12 * wave * self.held(at[0]) - 0.14 * math.exp(-max(at[1], 0.0) / 0.5)
+
+    def face(self, points, uvs, tones, normals, out):
+        self.turned([self.vertex(p, n, (t, t, t), *uv) for p, uv, t, n in zip(points, uvs, tones, normals, strict=True)], out)
+
+    def hull(self):
+        columns = max(4, round(self.half * 2 / 0.56))
+        xs = np.linspace(-self.half + INSET * (-1.0 in self.caps), self.half - INSET * (1.0 in self.caps), columns + 1)
+        rows = len(OUTSIDE) + len(INSIDE) + 1
+        for i in range(rows - 1):
+            name = "thorn_mat" if i < len(OUTSIDE) else "vine_mat"
+            _, v0, _, v1 = cell_uv(name, 6.0)
+            for a, b in pairwise(xs):
+                corners = ((a, i), (b, i), (b, i + 1), (a, i + 1))
+                spots = [self.spot(x, f) for x, f in corners]
+                uvs = [(x / MAT_LONG, v0 if f % 2 else v1) for x, f in corners]
+                out = sum(n for _, n in spots)
+                self.face([p for p, _ in spots], uvs, [0.74 * self.tone(p) for p, _ in spots], [n for _, n in spots], out)
+        for way in self.caps:
+            for i in range(rows // 2):
+                strip = [self.at(way * (self.half - INSET), f) for f in (i, rows - 1 - i, rows - 2 - i, i + 1)]
+                _, v0, _, v1 = cell_uv("thorn_mat", 6.0)
+                self.face(strip, [((p[2] + 2.5) / MAT_LONG, v0 if (i + k) % 2 else v1) for p, k in zip(strip, (0, 0, 1, 1), strict=True)], [0.6] * 4, [(way, 0.1, 0.0)] * 4, np.array((way, 0.0, 0.0)))
+
+    def cut(self, corners):
+        for way in (-1.0, 1.0):
+            kept = []
+            for a, b in zip(corners, corners[1:] + corners[:1], strict=True):
+                in_a, in_b = a[0] * way <= self.reach, b[0] * way <= self.reach
+                kept += [a] if in_a else []
+                if in_a != in_b:
+                    kept.append(a + (b - a) * (way * self.reach - a[0]) / (b[0] - a[0]))
+            corners = kept
+        return corners
+
+    def card(self, root, aim, out, size, cell, tone, aspect=1.0, low=0.62, whole=True):
         aim, out = unit(aim), unit(out)
         side = np.cross(aim, out)
         side = unit(side) if np.linalg.norm(side) > 1e-6 else np.array((1.0, 0.0, 0.0))
-        base = root - aim * size * 0.12
+        base = np.asarray(root, float) - aim * size * 0.12
         half = side * size * aspect / 2
         corners = [base - half, base + half, base + half + aim * size, base - half + aim * size]
-        if any(abs(c[0]) > limit for c in corners):
-            return
-        corners = [np.array((c[0], max(c[1], 0.0), c[2])) for c in corners]
-        u0, v0, u1, v1 = sheet.cell_uv(cell)
-        soft = unit(out * 0.7 + np.array((0.0, 0.35, 0.0)))
-        ids = [self.vertex(p, soft + side * d, np.asarray(tone) * share, u, v) for p, (u, v), d, share in zip(corners, ((u0, v1), (u1, v1), (u1, v0), (u0, v0)), (-0.3, 0.3, 0.3, -0.3), (0.6, 0.6, 1.0, 1.0), strict=True)]
-        self.fan(ids)
+        if whole:
+            slide = max(0.0, max(c[0] for c in corners) - self.reach) - max(0.0, -self.reach - min(c[0] for c in corners))
+            corners = [c - np.array((slide, 0.0, 0.0)) for c in corners]
+        u0, v0, u1, v1 = cell_uv(cell)
+        soft = unit(out * 0.8 + np.array((0.0, 0.3, 0.0)))
+        rows = [np.array((*c, *uv, t, *(soft + side * d))) for c, uv, t, d in zip(corners, ((u0, v1), (u1, v1), (u1, v0), (u0, v0)), (tone * low, tone * low, tone, tone), (-0.3, 0.3, 0.3, -0.3), strict=True)]
+        rows = rows if whole else self.cut(rows)
+        if len(rows) > 2:
+            self.face([p[:3] for p in rows], [p[3:5] for p in rows], [p[5] for p in rows], [p[6:9] for p in rows], out)
 
-    def slab(self, section, x0, x1, tone, cell="bark"):
-        for (az, ay), (bz, by) in pairwise(section):
-            n = unit((0.0, bz - az, -(by - ay)))
-            mid = np.array(((az + bz) / 2, (ay + by) / 2))
-            n = n if n[2] * (mid[0] - 0.1) + n[1] * (mid[1] - 2.0) > 0 else -n
-            quad = [(x0, ay, az), (x1, ay, az), (x1, by, bz), (x0, by, bz)]
-            uvs = [self.uv(cell, 0.05 + 0.3 * (i % 2), 0.05 + 0.3 * (i // 2)) for i in (0, 1, 3, 2)]
-            self.turned([self.vertex(p, n, tone, *uv) for p, uv in zip(quad, uvs, strict=True)], n)
+    def joint(self, way):
+        gate, middle, last = way in self.caps, len(OUTSIDE), len(OUTSIDE) + len(INSIDE)
+        lot = random.Random("vale-gate-joint" if gate else "vale-joint")
+        count = 58
+        for i in range(count):
+            f = 0.1 + (last - 0.2) * (i + lot.random()) / count
+            root, out = self.spot(way * self.half, f)
+            shift, proud = lot.uniform(-0.38, 0.38), lot.random()
+            top = abs(f - middle) < 0.9
+            aim = np.array((lot.uniform(-1.0, 1.0), lot.uniform(0.4, 1.2) if top else lot.uniform(-0.9, 0.7), 0.0)) + out * lot.uniform(0.2, 0.7)
+            cell, size = lot.choice(("thorn_a", "thorn_b") if f < middle + 0.35 else ("vine_a", "vine_b")), lot.uniform(0.7, 1.0)
+            for hand in (1.0, -1.0) if gate else (1.0,):
+                turn = np.array((hand, 1.0, 1.0))
+                self.card(root + out * 0.16 * proud + np.array((shift * hand, 0.0, 0.0)), aim * turn, out, size, cell, 0.74 + 0.28 * proud, whole=False)
+
+    def scattered(self, count, low, high):
+        rng, columns = self.rng, max(2, round(math.sqrt(count * self.half * 2 / 4.5)))
+        rows = max(1, round(count / columns))
+        for i in range(columns):
+            for k in range(rows):
+                x = -self.half + (i + rng.random()) * 2 * self.half / columns
+                yield self.spot(x, low + (k + rng.random()) * (high - low) / rows)
+
+    def thorns(self):
+        rng = self.rng
+        for root, out in self.scattered(self.many(225), 0.1, 4.7):
+            aim = np.array((rng.uniform(-1.0, 1.0), rng.uniform(-0.75, 0.9), 0.0)) + out * rng.uniform(0.2, 0.95)
+            proud = rng.random()
+            self.card(root + out * 0.16 * proud, aim, out, rng.uniform(0.66, 1.0), rng.choice(("thorn_a", "thorn_b")), self.tone(root) * (0.72 + 0.3 * proud))
+
+    def vines(self):
+        rng, first, last = self.rng, len(OUTSIDE), len(OUTSIDE) + len(INSIDE)
+        for root, out in self.scattered(self.many(178), first + 0.5, last - 0.1):
+            aim = np.array((rng.uniform(-0.8, 0.8), rng.uniform(-1.1, 0.35), 0.0)) + out * rng.uniform(0.12, 0.5)
+            proud = rng.random()
+            self.card(root + out * 0.14 * proud, aim, out, rng.uniform(0.6, 0.92), rng.choice(("vine_a", "vine_b")), self.tone(root) * (0.76 + 0.28 * proud))
+        for i, (root, out) in enumerate(self.scattered(self.many(30), first + 1.0, last - 0.2)):
+            aim = np.array((rng.uniform(-0.6, 0.6), rng.uniform(-0.2, 0.9), 0.0)) + out * 0.35
+            self.card(root + out * 0.24, aim, out, rng.uniform(0.34, 0.54), rng.choices(BLOSSOMS, SHARES)[0], 1.0, low=0.85)
+        for root, out in self.scattered(self.many(12), last - 2.6, last - 0.1):
+            self.card(root + out * 0.17, (rng.uniform(-0.5, 0.5), 1.0, 0.0), out, rng.uniform(0.5, 0.95), "moss", rng.uniform(0.8, 1.0), 1.2, 0.9)
+
+    def top(self):
+        rng, middle = self.rng, len(OUTSIDE)
+        count = self.many(84)
+        for i in range(count):
+            x = -self.half + (i + rng.random()) * 2 * self.half / count
+            f = middle + rng.uniform(-1.05, 1.05)
+            root, out = self.spot(x, f)
+            wild = rng.random() ** 3
+            aim = np.array((rng.uniform(-0.7, 0.7), rng.uniform(0.7, 1.2), (0.55 if f < middle else -0.55) * rng.uniform(0.1, 1.2)))
+            face = unit(out * 0.6 + np.array((rng.uniform(-0.4, 0.4), 0.2, 1.0 if f < middle else -1.0)))
+            cell = rng.choice(("thorn_a", "thorn_b") if f < middle + 0.35 else ("vine_a", "vine_b"))
+            self.card(root - np.array((0.0, 0.12, 0.0)), aim, face, 0.62 + 0.62 * wild * (0.4 + 0.6 * self.rough), cell, self.tone(root) * rng.uniform(0.8, 1.04))
+
+    def end(self, way):
+        rng = self.rng
+        for i in range(40):
+            y = 0.1 + (i + rng.random()) * (self.height(way * self.half) - 0.2) / 40
+            z = rng.uniform(-0.9, 0.95) * 1.2 * self.thin(way * self.half) * (1.0 - 0.45 * smooth((y - 2.8) / 1.8))
+            aim = (way * rng.uniform(0.05, 0.35), rng.uniform(-0.9, 0.9), rng.uniform(-0.9, 0.9))
+            self.card((way * (self.half - INSET + 0.03), y, z), aim, (way, 0.1, 0.0), rng.uniform(0.6, 0.85), rng.choice(("thorn_a", "thorn_b") if z > 0 else ("vine_a", "vine_b")), rng.uniform(0.7, 0.95))
+
+    def foot(self):
+        rng, last = self.rng, len(OUTSIDE) + len(INSIDE)
+        count = self.many(13)
+        for f, way in ((0.0, 1.0), (last, -1.0)):
+            for i in range(count):
+                x = -self.half + (i + rng.random()) * 2 * self.half / count
+                root, _ = self.spot(x, f)
+                self.card((x, -0.03, root[2] + way * rng.uniform(0.02, 0.34)), (rng.uniform(-0.25, 0.25), 1.0, way * rng.uniform(0.1, 0.5)), (0.0, 0.35, way), rng.uniform(0.38, 0.72), "tuft", rng.uniform(0.62, 0.92))
+
+    def tube(self, path, radii, tone, sides=3, along=0.45):
+        u0, v0, u1, v1 = cell_uv("bark")
+        path, rows, far = [np.asarray(p, float) for p in path], [], self.rng.random()
+        for i, (at, reach) in enumerate(zip(path, radii, strict=True)):
+            ahead = unit(path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)])
+            east = unit(np.cross(ahead, (0.0, 0.0, 1.0) if abs(ahead[2]) < 0.9 else (1.0, 0.0, 0.0)))
+            north = np.cross(ahead, east)
+            v = v0 + (v1 - v0) * abs((far + i * along) % 2.0 - 1.0)
+            row = []
+            for k in range(sides + 1):
+                out = east * math.cos(math.tau * k / sides) + north * math.sin(math.tau * k / sides)
+                row.append((self.vertex(at + out * reach, out, (tone, tone, tone), u0 + (u1 - u0) * k / sides, v), out))
+            rows.append(row)
+        for low, high in pairwise(rows):
+            for k in range(sides):
+                self.turned([low[k][0], low[k + 1][0], high[k + 1][0], high[k][0]], low[k][1] + low[k + 1][1])
+
+    def spike(self, root, aim, ahead, long, reach):
+        u0, v0, u1, v1 = cell_uv("bark")
+        across, tip = unit(np.cross(aim, ahead)), root + unit(aim) * long
+        ring = [root + across * reach, root - across * reach * 0.5 + ahead * reach * 1.5, root - across * reach * 0.5 - ahead * reach * 1.5]
+        for k in range(3):
+            a, b = ring[k], ring[(k + 1) % 3]
+            out = unit((a + b) / 2 - root)
+            self.turned([self.vertex(p, out + unit(aim) * 0.3, tone, (u0 + u1) / 2, (v0 + v1) / 2) for p, tone in ((a, (0.8, 0.66, 0.52)), (b, (0.8, 0.66, 0.52)), (tip, (1.0, 0.97, 0.86)))], out)
+
+    def briars(self):
+        rng, middle = self.rng, len(OUTSIDE)
+        for i in range(self.many(11)):
+            over = i % 3 == 0
+            x = rng.uniform(-0.92, 0.92) * self.half
+            root, out = self.spot(x, middle - rng.uniform(0.1, 0.9) if over else rng.uniform(0.4, 3.9))
+            hand = -1.0 if x > 0 else 1.0
+            span, bow = hand * rng.uniform(0.8, 2.0) * min(1.0, self.half / 2.0), rng.uniform(0.4, 0.62) if over else rng.uniform(0.3, 0.5)
+            fall = rng.uniform(-1.5, -0.6)
+            path = []
+            for t in np.linspace(0.0, 1.0, 8):
+                at = float(np.clip(x + span * t, -self.half, self.half))
+                y = root[1] + (0.75 if over else 0.45) * math.sin(math.pi * min(1.0, t * 1.35)) + fall * t * t
+                rows = self.outline(at)[:middle + 1]
+                skin = float(np.interp(y, [r[0] for r in rows], [r[1] for r in rows])) * self.thin(at)
+                path.append(np.array((at, y, skin + bow * math.sin(math.pi * t) ** 0.7 - 0.05)))
+            reach = rng.uniform(0.042, 0.066)
+            self.tube(path, [reach * (1.0 - 0.6 * t) for t in np.linspace(0.0, 1.0, 8)], rng.uniform(0.8, 1.0))
+            for _ in range(11):
+                k = rng.randrange(0, 7)
+                ahead = unit(path[k + 1] - path[k])
+                side = np.cross(ahead, (0.0, 0.0, 1.0)) * rng.choice((-1, 1)) + np.array((0.0, 0.0, rng.uniform(0.0, 0.9)))
+                self.spike(path[k] + (path[k + 1] - path[k]) * rng.random(), unit(side) + ahead * 0.25, ahead, rng.uniform(0.17, 0.29), 0.026)
+
+    def ropes(self):
+        rng, last = self.rng, len(OUTSIDE) + len(INSIDE)
+        for _ in range(self.many(7)):
+            x, hand = rng.uniform(-0.9, 0.9) * self.half, rng.choice((-1, 1))
+            path = []
+            for t in np.linspace(0.0, 1.0, 7):
+                spot, out = self.spot(np.clip(x + hand * 0.35 * math.sin(4.0 * t) * self.dense, -self.half, self.half), last - 3.4 + 3.4 * t)
+                path.append(spot + out * (0.2 + 0.07 * math.sin(9.0 * t + x)))
+            self.tube(path, [rng.uniform(0.016, 0.03)] * 7, 0.95)
+
+    def stems(self):
+        rng, last = self.rng, len(OUTSIDE) + len(INSIDE)
+        for f, way in ((0.0, 1.0), (last, -1.0)):
+            for _ in range(self.many(3)):
+                x = rng.uniform(-0.85, 0.85) * self.half
+                z = self.at(x, f)[2]
+                lean, reach = rng.uniform(-0.45, 0.45), rng.uniform(0.07, 0.13)
+                path = [(x, 0.0, z + way * 0.1), (x + lean * 0.2, 0.35, z + way * 0.2), (x + lean * 0.7, 1.0, z + way * 0.24), (x + lean, 1.75, z + way * 0.08)]
+                self.tube(path, (reach * 1.7, reach, reach * 0.85, reach * 0.5), rng.uniform(0.7, 0.95), 5, 0.7)
 
 
-def hold(x):
-    return min(1.0, max(0.0, (LONG / 2 - abs(x)) / 1.0))
+def wall_run(name):
+    return Living(name, RUN / 2)
 
 
-def living_wall(name):
-    made = Green(name)
-    made.hold = (LONG / 2, 1e6)
+def gate_thin(x):
+    return LEAF_THICK + (1.0 - LEAF_THICK) * smooth((x + SHOULDER) / (2 * SHOULDER))
+
+
+def shoulder(way):
+    def make(name):
+        side = lambda x: x * way
+        return Living(name, SHOULDER, (-way,), lambda x: gate_thin(side(x)), lambda x: LEAF_CREST + (CREST - LEAF_CREST) * smooth((side(x) + SHOULDER) / (2 * SHOULDER)), 0.4)
+    return make
+
+
+def leaf(name):
+    return Living(name, LEAF_HALF, (-1.0, 1.0), lambda x: LEAF_THICK, lambda x: LEAF_CREST, 0.4, LAP)
+
+
+def wood(rng, light=0.86, spread=0.1):
+    return muted(rng, light, spread, 0.07)
+
+
+def foot_soil(reach, most=0.8, base=0.08):
+    return lambda p: max(base, most * math.exp(-max(p[1], 0.0) / reach))
+
+
+def log(made, start, end, reach, sides=8, light=0.86):
+    rng, start, end = made.rng, np.asarray(start, float), np.asarray(end, float)
+    wave = [1.0 + rng.uniform(-0.05, 0.05) for _ in range(sides)]
+    other = [w + rng.uniform(-0.03, 0.03) for w in wave]
+    slot = BASE if abs(unit(end - start)[1]) > 0.7 else TURNED
+    big, small = (1.05, 0.94) if rng.random() < 0.5 else (0.94, 1.05)
+    made.round([(start, reach * big, wave), ((start + end) / 2 + np.array((0.0, rng.uniform(-0.008, 0.008), 0.0)), reach, other), (end, reach * small, wave)],
+               wood(rng, light), slot, rng.uniform(0.0, 8.0), sides, rng.uniform(0, 1), None, (0.0, 0.0, 1.0) if abs(unit(end - start)[2]) < 0.9 else (1.0, 0.0, 0.0), True)
+
+
+def pierced(low, high, holes):
+    spans, at = [], low
+    for a, b in sorted(holes):
+        spans.append((at, a))
+        at = b
+    return [*spans, (at, high)]
+
+
+def window(made, put, low, high, sill, head):
     rng = made.rng
-    section = [(FACE_IN, 0.0), (FACE_IN + 0.05, 3.4), (0.0, 3.8), (FACE_OUT - 0.15, 3.5), (FACE_OUT, 0.0)]
-    made.slab(section, -LONG / 2, LONG / 2, (0.45, 0.42, 0.36))
-    made.slab([(FACE_IN, 0.0), (FACE_OUT, 0.0)], -LONG / 2, LONG / 2, (0.45, 0.42, 0.36))
-    for row, z in (("in", FACE_IN + 0.08), ("out", FACE_OUT - 0.1)):
-        for i in range(int(LONG / 0.5) + 1):
-            x = -LONG / 2 + 0.5 * i
-            lot = random.Random("stake-%s-%.1f" % (row, x))
-            top = 4.2 + lot.uniform(0.0, 0.7)
-            bow = lot.uniform(-0.05, 0.05)
-            lean = lot.uniform(0.05, 0.22) * (1 if row == "out" else -0.5)
-            path = [(x + bow * k, top * k / 3, z + lean * (k / 3) ** 2) for k in range(4)]
-            made.tube(path, [0.1 * (1 - 0.35 * k / 3) for k in range(4)], [c * lot.uniform(0.8, 1.05) for c in (0.95, 0.9, 0.85)], "bark", 6, 0.28)
-            if row == "in" or lot.random() < 0.5:
-                made.card((x + bow * 3, top, z + lean), (lot.uniform(-0.3, 0.3), 1.0, 0.4 if row == "out" else -0.4), (0.0, 0.3, 1.0 if row == "out" else -1.0), 0.8, "thorn" if row == "out" else "vine", (0.8, 0.8, 0.8))
-    for face, z0, way in (("out", FACE_OUT + 0.02, 1),):
-        for j in range(7):
-            y = 0.5 + 0.62 * j + (0.2 if face == "out" else 0.0)
-            phase = j * 1.7
-            path = [(x, y + 0.05 * math.sin(x * 3 + phase), z0 + way * 0.07 * math.sin(math.tau * x / 1.0 + phase)) for x in np.linspace(-LONG / 2 - 0.05, LONG / 2 + 0.05, 11)]
-            made.tube(path, [0.033] * 11, (0.4, 0.34, 0.28), "bark", 4, 0.1)
-    for i in range(int(34 * SCALE)):
-        x = rng.uniform(-LONG / 2 - 0.1, LONG / 2 + 0.1)
-        y0 = rng.uniform(0.2, 3.8)
-        reach = rng.uniform(0.35, 1.05) * (0.4 + 0.6 * hold(x))
-        sag = rng.uniform(-0.5, 0.35)
-        along = rng.uniform(-1.1, 1.1)
-        path = [(max(-2.1, min(2.1, x + along * t)), y0 + sag * t + 0.35 * math.sin(t * 3 + x), FACE_OUT + 0.05 + reach * t) for t in np.linspace(0.0, 1.0, 6)]
-        made.tube(path, [0.048 * (1.0 - 0.7 * t) for t in np.linspace(0.0, 1.0, 6)], [c * rng.uniform(0.75, 1.0) for c in (0.8, 0.75, 0.7)], "bark", 4, 0.2)
-    for i in range(int(9 * SCALE)):
-        x = rng.uniform(-LONG / 2, LONG / 2)
-        start = np.array((x, 4.0 + rng.uniform(0, 0.5), FACE_OUT - 0.3))
-        path = [start + np.array((rng.uniform(-0.6, 0.6) * t, 0.55 * math.sin(t * 2.2) - 1.25 * t * t, 1.4 * t)) for t in np.linspace(0.0, 1.0, 7)]
-        made.tube(path, [0.06 * (1.0 - 0.75 * t) for t in np.linspace(0.0, 1.0, 7)], (0.75, 0.7, 0.62), "bark", 5, 0.2)
-    for i in range(int(440 * SCALE)):
-        x = rng.uniform(-LONG / 2 - 0.1, LONG / 2 + 0.1)
-        y = rng.uniform(0.0, 4.6)
-        z = FACE_OUT + rng.uniform(0.0, 0.2) + (0.35 if y > 3.8 else 0.0)
-        aim = (rng.uniform(-0.9, 0.9), rng.uniform(-0.7, 0.6), rng.uniform(0.15, 0.8))
-        made.card((x, y, z), aim, (0.0, 0.25, 1.0), rng.uniform(0.7, 1.15), "thorn" if rng.random() < 0.55 else "thorn_b", [c * rng.uniform(0.7, 1.0) for c in (0.82, 0.8, 0.78)])
-    for i in range(int(300 * SCALE)):
-        x = rng.uniform(-LONG / 2 - 0.1, LONG / 2 + 0.1)
-        y = rng.uniform(0.0, 4.9)
-        aim = (rng.uniform(-0.8, 0.8), rng.uniform(-1.0, 0.5), rng.uniform(-0.8, -0.1))
-        made.card((x, y, FACE_IN - rng.uniform(0.0, 0.25)), aim, (0.0, 0.25, -1.0), rng.uniform(0.65, 1.05), "vine" if rng.random() < 0.5 else "vine_b", [c * rng.uniform(0.8, 1.05) for c in (0.9, 0.92, 0.82)])
-    for i in range(int(150 * SCALE)):
-        x = rng.uniform(-LONG / 2, LONG / 2)
-        z = rng.uniform(FACE_IN, FACE_OUT)
-        outer = z > 0.1
-        made.card((x, rng.uniform(3.3, 4.5), z), (rng.uniform(-0.5, 0.5), 1.0, rng.uniform(0.1, 0.7) if outer else rng.uniform(-0.7, -0.1)), (0.0, 1.0, 0.5 if outer else -0.5), rng.uniform(0.8, 1.2), (("thorn", "thorn_b") if outer else ("vine", "vine_b"))[i % 2], [c * rng.uniform(0.75, 1.0) for c in (0.85, 0.85, 0.8)])
-    for i in range(int(14 * SCALE)):
-        x = -LONG / 2 + (i + rng.random()) * LONG / int(14 * SCALE)
-        top = rng.uniform(3.4, 4.9)
-        path = [(x + 0.18 * math.sin(t * 5 + i), top - 3.2 * t * rng.uniform(0.55, 1.0), FACE_IN - 0.05 - 0.2 * math.sin(math.pi * t)) for t in np.linspace(0.0, 1.0, 7)]
-        made.tube(path, [0.02] * 7, (0.55, 0.5, 0.3), "twig", 4, 0.15)
-    for i in range(int(42 * SCALE)):
-        x = rng.uniform(-LONG / 2 + 0.05, LONG / 2 - 0.05)
-        y = rng.uniform(0.1, 3.7)
-        kind = ("white", "yellow", "violet", "pink")[rng.choices(range(4), (5, 4, 3, 2))[0]]
-        made.card((x, y, FACE_IN - 0.08), (rng.uniform(-0.2, 0.2), 0.5, -0.9), (0.0, 0.3, -1.0), rng.uniform(0.5, 0.8), kind, (1.0, 1.0, 1.0))
-    for i in range(int(26 * SCALE)):
-        x = rng.uniform(-LONG / 2, LONG / 2)
-        y = rng.choice([rng.uniform(0.0, 0.6), rng.uniform(0.0, 4.5)])
-        made.card((x, y, FACE_IN - 0.12), (0.0, 0.2, -1.0), (0.0, 0.1, -1.0), rng.uniform(0.35, 0.7), "moss" if rng.random() < 0.5 else "moss_b", (1.0, 1.0, 1.0))
-    made.rows = [(x, min(max(y, 0.0), WALL_TOP), min(max(z, WALL_IN), WALL_OUT), *rest) for x, y, z, *rest in made.rows]
-    return made
-
-
-def blob(made, centre, radii, tone, slot, seed, sides=8, rings=5, rough=0.06, east=(1.0, 0.0, 0.0), aim=(0.0, 1.0, 0.0)):
-    rng = made.rng
-    aim, east = unit(aim), unit(east)
-    layout = []
-    for i in range(rings + 1):
-        t = math.pi * i / rings
-        middle = np.asarray(centre, float) + aim * radii[1] * math.cos(t) * -1.0
-        radius = max(math.sin(t), 0.0)
-        wave = [1.0 + rng.uniform(-rough, rough) for _ in range(sides)]
-        layout.append((middle, radius, wave))
-    scaled = []
-    for middle, radius, wave in layout:
-        scaled.append((middle, radius * max(radii[0], radii[2]), wave))
-    made.round(scaled, tone, slot, seed, sides, 0.0, None, tuple(east))
-
-
-def bear(made, at, size, tone, face):
-    x, y, z = at
-    head = (x, y + 0.12 * size, z + 0.05 * size * face)
-    blob(made, (x, y - 0.5 * size, z - 0.05 * size * face), (0.38 * size, 0.46 * size, 0.34 * size), tone, BASE, 1.2, 9, 5, 0.09)
-    blob(made, head, (0.27 * size, 0.24 * size, 0.27 * size), tone, BASE, 2.2, 9, 5, 0.07)
-    blob(made, (x, y + 0.0 * size, z + 0.34 * size * face), (0.13 * size, 0.1 * size, 0.2 * size), [c * 0.9 for c in tone], BASE, 3.3, 7, 4, 0.05, aim=(0.0, 0.0, face))
-    blob(made, (x, y + 0.05 * size, z + 0.56 * size * face), (0.05 * size, 0.04 * size, 0.05 * size), (0.12, 0.1, 0.09), OUTER, 0.5, 6, 3, 0.02)
-    for way in (-1, 1):
-        blob(made, (x + way * 0.2 * size, y + 0.38 * size, z), (0.07 * size, 0.07 * size, 0.045 * size), tone, BASE, 4.4, 7, 3, 0.05)
-
-
-def gate_post(name):
-    made = Part(name)
-    made.hold = (0.42, 0.45)
-    rng = made.rng
-    made.dirt = lambda p: max(0.1, 0.8 * math.exp(-max(p[1], 0.0) / 0.5))
-    tone, seed = oak(rng), 4.4
-    made.beam((0.0, 0.0, 0.0), (0.0, POST_HIGH, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), POST_HALF, POST_HALF, tone, BASE, seed, 8, 0.07, 0.012)
-    for y in (0.9, 3.4):
-        made.box((-POST_HALF - 0.05, y, -POST_HALF - 0.05), (POST_HALF + 0.05, y + 0.12, POST_HALF + 0.05), iron_tone(rng), OUTER, 0.2, 0.012)
-    for k in (-1, 0, 1):
-        made.box((k * 0.1 - 0.018, 4.0, POST_HALF - 0.003), (k * 0.1 + 0.018, 5.3, POST_HALF + 0.02), (0.25, 0.2, 0.15), BASE, 2.0, 0.008)
-    made.box((-POST_HALF - 0.08, POST_HIGH - 0.02, -POST_HALF - 0.08), (POST_HALF + 0.08, POST_HIGH + 0.14, POST_HALF + 0.08), oak(rng), TURNED, 1.1, 0.03)
-    bear(made, (0.0, POST_HIGH + 0.95, 0.0), 1.7, [c * 1.5 for c in tone], 1)
-    return made
-
-
-def leaf_blade(name):
-    made = Green(name)
-    made.hold = (LEAF_HALF, 1e6)
-    rng = made.rng
-    count = 5
-    edges = np.linspace(-LEAF_HALF, LEAF_HALF, count + 1)
-    for a, b in pairwise(edges):
-        mid, half = (a + b) / 2, (b - a) / 2
-        lot = random.Random("log-%.2f" % mid)
-        for dz, (lo, hi) in ((0.0, (0.05, GATE_HIGH - lot.uniform(0.0, 0.2))),):
-            path = [(mid + lot.uniform(-0.01, 0.01), lo + (hi - lo) * k / 4, dz) for k in range(5)]
-            made.tube(path, [half * 0.96] * 5, [c * lot.uniform(0.85, 1.05) for c in (0.95, 0.88, 0.8)], "bark", 8, 0.22)
-    for y in (0.6, 2.2, 3.8):
-        made.tube([(-LEAF_HALF - 0.04, y, -0.2), (0.0, y, -0.2), (LEAF_HALF + 0.04, y, -0.2)], [0.075] * 3, (0.8, 0.75, 0.68), "bark", 6, 0.3)
-    for y in (0.6, 2.2, 3.8):
-        made.tube([(-LEAF_HALF - 0.04, y + 0.28, 0.3), (0.0, y + 0.28, 0.3), (LEAF_HALF + 0.04, y + 0.28, 0.3)], [0.06] * 3, (0.8, 0.75, 0.68), "bark", 6, 0.3)
-    for i in range(16):
-        x = rng.uniform(-LEAF_HALF, LEAF_HALF)
-        y0 = rng.uniform(0.2, GATE_HIGH - 0.4)
-        path = [(x + rng.uniform(-0.5, 0.5) * t, y0 + rng.uniform(-0.4, 0.4) * t, 0.3 + 0.5 * math.sin(t * 1.8)) for t in np.linspace(0.0, 1.0, 5)]
-        made.tube(path, [0.04 * (1.0 - 0.6 * t) for t in np.linspace(0.0, 1.0, 5)], (0.75, 0.7, 0.62), "bark", 4, 0.2)
-    for i in range(170):
-        x = rng.uniform(-LEAF_HALF - 0.05, LEAF_HALF + 0.05)
-        y = rng.uniform(0.0, GATE_HIGH)
-        aim = (rng.uniform(-0.9, 0.9), rng.uniform(-0.7, 0.6), rng.uniform(0.15, 0.8))
-        made.card((x, y, 0.35 + rng.uniform(0.0, 0.25)), aim, (0.0, 0.25, 1.0), rng.uniform(0.7, 1.1), "thorn" if rng.random() < 0.55 else "thorn_b", [c * rng.uniform(0.7, 1.0) for c in (0.82, 0.8, 0.78)], 1.0, LEAF_LIMIT)
-    for i in range(70):
-        x = rng.uniform(-LEAF_HALF, LEAF_HALF)
-        y = rng.uniform(0.0, GATE_HIGH - 0.2)
-        made.card((x, y, -0.3), (rng.uniform(-0.8, 0.8), rng.uniform(-1.0, 0.4), -0.5), (0.0, 0.25, -1.0), rng.uniform(0.6, 0.95), "vine" if rng.random() < 0.5 else "vine_b", (0.9, 0.92, 0.82), 1.0, LEAF_LIMIT)
-    for i in range(9):
-        x, y = rng.uniform(-LEAF_HALF, LEAF_HALF), rng.uniform(0.2, 3.2)
-        kind = ("white", "yellow", "violet", "pink")[i % 4]
-        made.card((x, y, -0.32), (0.0, 0.5, -0.9), (0.0, 0.3, -1.0), rng.uniform(0.5, 0.7), kind, (1.0, 1.0, 1.0), 1.0, LEAF_LIMIT)
-    return made
+    block = lambda a, b, y0, y1, d0, d1, slot, tone: made.hexa(
+        [put(a, y0, d1), put(b, y0, d1), put(b, y0, d0), put(a, y0, d0), put(a, y1, d1), put(b, y1, d1), put(b, y1, d0), put(a, y1, d0)], tone, slot, rng.uniform(0, 8), 0.012)
+    middle = (low + high) / 2
+    pane = [put(low, sill, 0.02), put(high, sill, 0.02), put(high, head, 0.02), put(low, head, 0.02)]
+    out = np.array(put(0, 0, 1.0)) - np.array(put(0, 0, 0.0))
+    made.turned([made.vertex(p, out, (1.0, 1.0, 1.0), -2.25, 0.0) for p in pane], out)
+    for a, b, slot in ((low - 0.1, low + 0.03, BASE), (high - 0.03, high + 0.1, BASE), (middle - 0.025, middle + 0.025, BASE)):
+        block(a, b, sill - 0.04, head + 0.04, 0.0, 0.2 if b - a > 0.06 else 0.07, slot, wood(rng, 0.78))
+    for y0, y1, over, deep in ((sill - 0.14, sill, 0.18, 0.29), (head, head + 0.13, 0.18, 0.24), ((sill + head) / 2 - 0.022, (sill + head) / 2 + 0.022, 0.0, 0.07)):
+        block(low - over, high + over, y0, y1, 0.0, deep, TURNED, wood(rng, 0.78))
+    wide = (high - low) / 2
+    for hand, edge in ((-1, low - 0.12), (1, high + 0.12)):
+        for k in range(3):
+            a, b = sorted((edge + hand * wide * k / 3, edge + hand * (wide * (k + 1) / 3 - 0.012)))
+            block(a, b, sill - 0.02 + rng.uniform(-0.01, 0.01), head + 0.02, 0.17, 0.205, BASE, wood(rng, 0.95))
+        a, b = sorted((edge + hand * 0.02, edge + hand * (wide - 0.03)))
+        for y in (sill + 0.1, head - 0.16):
+            block(a, b, y, y + 0.07, 0.2, 0.235, TURNED, wood(rng, 0.8))
 
 
 def guard_house(name):
     made = Part(name)
     rng = made.rng
-    made.dirt = lambda p: max(0.12, 0.9 * math.exp(-max(p[1], 0.0) / 0.6))
-    wide, deep, high, r = 6.4, 4.8, 3.0, 0.19
-    courses = int(high / (2 * r * 0.93))
-    for c in range(courses):
-        y = r + c * 2 * r * 0.93
-        over = 0.3 if c % 2 == 0 else 0.0
-        for (a, b, fixed, along, face) in ((-wide / 2 - over * (c % 2 == 0), wide / 2 + over * (c % 2 == 0), -deep / 2, "x", "south"), (-wide / 2 - over * (c % 2 == 0), wide / 2 + over * (c % 2 == 0), deep / 2, "x", "north")):
-            spans = [(a, b)]
-            if face == "south":
-                door = (-0.6, 0.4)
-                if y < 2.15:
-                    spans = [(a, door[0]), (door[1], b)]
-            for lo, hi in spans:
-                lot = random.Random("log-%s-%d-%.1f" % (face, c, lo))
-                tone = [c * 1.5 for c in oak(lot)]
-                made.round([((lo, y, fixed), r * lot.uniform(0.95, 1.05), [1.0 + lot.uniform(-0.06, 0.06) for _ in range(8)]), (((lo + hi) / 2, y + lot.uniform(-0.01, 0.01), fixed), r, [1.0 + lot.uniform(-0.06, 0.06) for _ in range(8)]), ((hi, y, fixed), r * 0.97, [1.0] * 8)], tone, BASE, lot.uniform(0, 8), 8, 0.0, None, (0.0, 1.0, 0.0), True)
-        for fixed, over2 in ((-wide / 2, 0.3 if c % 2 else 0.0), (wide / 2, 0.3 if c % 2 else 0.0)):
-            lot = random.Random("end-%d-%.1f" % (c, fixed))
-            tone = [c * 1.5 for c in oak(lot)]
-            window = abs(fixed - wide / 2) < 1e-6 and 1.1 < y < 1.9
-            spans = [(-deep / 2 - over2, deep / 2 + over2)] if not window else [(-deep / 2 - over2, -0.5), (0.5, deep / 2 + over2)]
-            for lo, hi in spans:
-                made.round([((fixed, y, lo), r, [1.0] * 8), ((fixed, y, (lo + hi) / 2), r, [1.0 + lot.uniform(-0.06, 0.06) for _ in range(8)]), ((fixed, y, hi), r * 0.97, [1.0] * 8)], tone, BASE, lot.uniform(0, 8), 8, 0.0, None, (0.0, 1.0, 0.0), True)
-    top = courses * 2 * r * 0.93
-    for fixed in (-wide / 2, wide / 2):
-        for k in range(6):
-            half = deep / 2 * (1 - k / 6.5)
-            y0 = top + k * 0.37
-            made.box((fixed - 0.07, y0, -half), (fixed + 0.07, y0 + 0.37, half), oak(rng), BASE, rng.uniform(0, 8), 0.012)
-    made.box((-0.6, 0.0, -deep / 2 - 0.03), (0.4, 2.1, -deep / 2 + 0.05), oak(rng), TURNED, 2.0, 0.02)
-    for y in (0.5, 1.5):
-        made.box((-0.58, y, -deep / 2 - 0.05), (0.38, y + 0.07, -deep / 2 - 0.03), iron_tone(rng), OUTER, 0.2, 0.01)
-    for sx in (-0.5, 0.5):
-        made.box((wide / 2 + r - 0.02, 1.1, sx - 0.05), (wide / 2 + r + 0.06, 1.9, sx + 0.05), oak(rng), TURNED, 1.0, 0.01)
-    for fixed in (-1, 1):
-        made.box((-wide / 2 - 0.55, 0.0, fixed * (deep / 2) - 0.2), (-wide / 2 - 0.2, 0.0 + 0.3, fixed * (deep / 2) + 0.2), (0.45, 0.43, 0.4), 1.0, 0.0, 0.02)
+    made.dirt = foot_soil(0.35)
+    for way, axis in ((-1, "x"), (1, "x"), (-1, "z"), (1, "z")):
+        long, deep = (HOUSE_X, HOUSE_Z) if axis == "x" else (HOUSE_Z, HOUSE_X)
+        put = (lambda u, v, d, way=way: (u * way, v, (HOUSE_Z + d) * way)) if axis == "x" else (lambda u, v, d, way=way: ((HOUSE_X + d) * way, v, -u * way))
+        at, count = -long - 0.16, max(4, round(long * 2 / 0.62))
+        for i in range(count):
+            step = (2 * long + 0.32) / count
+            a, b, top = at + step * i + 0.012, at + step * (i + 1) - 0.012, PLINTH + (STEP / 2 if axis == "z" else 0.0) + rng.uniform(-0.03, 0.03)
+            made.hexa([put(a, -0.5, 0.2), put(b, -0.5, 0.2), put(b, -0.5, -0.15), put(a, -0.5, -0.15), put(a, top, 0.15 + rng.uniform(0, 0.04)), put(b, top, 0.15 + rng.uniform(0, 0.04)), put(b, top, -0.15), put(a, top, -0.15)],
+                      muted(rng, 0.8, 0.14), FRAME, rng.uniform(0, 8), 0.045, skip=("under",))
+    top = PLINTH + LOG + STEP * (COURSES - 1)
+    for c in range(COURSES):
+        y = PLINTH + LOG + STEP * c
+        for way in (-1, 1):
+            holes = [SIDE_WINDOW] if way < 0 and SILL - 0.1 < y < HEAD + 0.1 else []
+            for i, (a, b) in enumerate(spans := pierced(-HOUSE_X, HOUSE_X, holes)):
+                log(made, (a - (0.3 + rng.uniform(-0.05, 0.05)) * (i == 0), y, way * HOUSE_Z), (b + (0.3 + rng.uniform(-0.05, 0.05)) * (i == len(spans) - 1), y, way * HOUSE_Z), LOG)
+            y2 = y + STEP / 2
+            holes = [] if way < 0 else [h for h, low, high in ((DOOR, 0.0, DOOR_TOP), (FRONT_WINDOW, SILL - 0.1, HEAD + 0.1)) if low < y2 < high]
+            for i, (a, b) in enumerate(spans := pierced(-HOUSE_Z, HOUSE_Z, holes)):
+                log(made, (way * HOUSE_X, y2, a - (0.3 + rng.uniform(-0.05, 0.05)) * (i == 0)), (way * HOUSE_X, y2, b + (0.3 + rng.uniform(-0.05, 0.05)) * (i == len(spans) - 1)), LOG)
+    y = top + STEP * 1.5
+    while y < EAVE + RISE - 0.35:
+        half = (EAVE + RISE - 0.22 - y) / RISE * (HOUSE_Z + 0.1)
+        for way in (-1, 1):
+            log(made, (way * HOUSE_X, y, -half), (way * HOUSE_X, y, half), LOG)
+        y += STEP
+    for z, y in ((0.0, EAVE + RISE - 0.28), (HOUSE_Z * 0.55, EAVE + RISE * 0.45 - 0.2), (-HOUSE_Z * 0.55, EAVE + RISE * 0.45 - 0.2)):
+        log(made, (-HOUSE_X - 0.62, y, z), (HOUSE_X + 0.62, y, z), 0.12, 7, 0.78)
+    face = HOUSE_X + 0.02
+    for k in range(5):
+        a, b = DOOR[0] + k * 0.2 + 0.005, DOOR[0] + (k + 1) * 0.2 - 0.005
+        made.box((face - 0.05, PLINTH + 0.02, a), (face + 0.03 + rng.uniform(0, 0.012), DOOR_TOP, b), wood(rng, 0.94, 0.08), BASE, rng.uniform(0, 8), 0.012)
+    for z in DOOR:
+        made.box((face - 0.12, PLINTH - 0.04, z - 0.1 if z < 0 else z - 0.02), (face + 0.19, DOOR_TOP + 0.02, z + 0.02 if z < 0 else z + 0.1), wood(rng, 0.76), BASE, rng.uniform(0, 8), 0.02)
+    made.box((face - 0.12, DOOR_TOP, DOOR[0] - 0.24), (face + 0.24, DOOR_TOP + 0.2, DOOR[1] + 0.24), wood(rng, 0.76), TURNED, 1.4, 0.03)
+    for y in (0.72, 1.75):
+        made.box((face + 0.035, y, DOOR[0] + 0.02), (face + 0.058, y + 0.065, DOOR[1] - 0.2), iron_tone(rng), OUTER, 0.2, 0.008)
+    made.box((face + 0.035, 1.2, DOOR[1] - 0.16), (face + 0.085, 1.36, DOOR[1] - 0.11), iron_tone(rng), OUTER, 0.4, 0.01)
+    made.box((face + 0.06, -0.4, DOOR[0] - 0.22), (face + 0.72, 0.17, DOOR[1] + 0.2), muted(rng, 0.84, 0.05), FRAME, 2.0, 0.05, skip=("under",))
+    made.box((face - 0.1, -0.4, DOOR[0] - 0.05), (face + 0.36, PLINTH, DOOR[1] + 0.05), muted(rng, 0.84, 0.05), FRAME, 5.0, 0.04, skip=("under",))
+    window(made, lambda u, v, d: (u, v, -(HOUSE_Z + d)), *SIDE_WINDOW, SILL, HEAD)
+    window(made, lambda u, v, d: (HOUSE_X + d, v, u), *FRONT_WINDOW, SILL, HEAD)
     return made
 
 
 def guard_roof(name):
     made = Part(name)
     rng = made.rng
-    wide, deep = 6.4, 4.8
-    eave, rise, over = 3.05, 2.5, 0.7
-    hx, hz, thick = wide / 2 + over, deep / 2 + over, 0.34
-    ridge = eave + rise
+    made.dirt = lambda p: 0.1 + 0.34 * smooth((EAVE + 0.5 - p[1]) / 0.9)
+    hx, down, columns, rows = HOUSE_X + 0.72, (HOUSE_Z + HANG) / HOUSE_Z, 20, 7
+    flat = unit((0.0, HOUSE_Z, RISE))
     for way in (1, -1):
-        for i in range(8):
-            a, b = -hx + 2 * hx * i / 8, -hx + 2 * hx * (i + 1) / 8
-            lot = random.Random("thatch-%d-%d" % (way, i))
-            lift = lot.uniform(-0.05, 0.05)
-            tone = muted(lot, 0.78, 0.08, 0.05)
-            pts = [(a + 0.01, eave - 0.1, way * hz), (b - 0.01, eave - 0.1, way * hz), (b - 0.01, ridge + 0.1 + lift, 0.0), (a + 0.01, ridge + 0.1 + lift, 0.0)]
-            made.hexa([(a + 0.01, eave - 0.1 - thick, way * hz), (b - 0.01, eave - 0.1 - thick, way * hz), (b - 0.01, ridge - thick * 0.6, way * 0.05), (a + 0.01, ridge - thick * 0.6, way * 0.05), pts[0], pts[1], pts[2], pts[3]], tone, BASE, lot.uniform(0, 8), 0.03, 0.15)
-    made.box((-hx - 0.12, ridge + 0.02, -0.14), (hx + 0.12, ridge + 0.26, 0.14), (0.86, 0.8, 0.62), BASE, 3.0, 0.05, 0.2)
-    return made
+        grow = np.array((1.0, 1.0, way))
+        hump = {(i, k): rng.uniform(-0.022, 0.022) for i in range(columns + 1) for k in range(rows + 1)}
+        lip = [rng.uniform(-0.022, 0.022) for _ in range(columns + 1)]
 
+        def at(i, k, under=False):
+            x, s = -hx + 2 * hx * i / columns, k / rows * down
+            s += lip[i] * (k == rows)
+            sag = 0.1 * (1.0 - (x / hx) ** 2) * (1.0 - s / down)
+            base = np.array((x, EAVE + RISE * (1.0 - s) - sag, HOUSE_Z * s))
+            swell = 0.1 * math.sin(math.pi * min(1.0, k / rows)) + hump[i, k] - 0.12 * (k == rows)
+            edge = -0.07 * (i in (0, columns)) * (k > 0)
+            return (base + flat * ((THICK + swell + edge) if not under else 0.0)) * grow
 
-def elm_tower(name):
-    made = Green(name)
-    rng = made.rng
-    trunk = [(0.12 * math.sin(k), k * 1.5, 0.1 * math.cos(k * 1.3)) for k in range(0, 5)]
-    made.tube(trunk, [0.78, 0.66, 0.58, 0.5, 0.42], (0.95, 0.9, 0.85), "bark", 10, 0.5)
-    limbs = []
-    for k in range(5):
-        a = math.tau * k / 5 + rng.uniform(-0.3, 0.3)
-        start = np.array(trunk[-1]) + np.array((0.0, -0.4, 0.0))
-        out = np.array((math.cos(a), 0.0, math.sin(a)))
-        path = [start + out * 0.9 * t + np.array((0.0, 2.2 * t - 0.5 * t * t, 0.0)) for t in np.linspace(0.0, 3.2, 5)]
-        made.tube(path, [0.3 - 0.045 * i for i in range(5)], (0.95, 0.9, 0.85), "bark", 7, 0.4)
-        limbs.append(path)
-        for s in range(2):
-            fork = np.array(path[2 + s])
-            aim = unit(out * rng.uniform(0.6, 1.3) + np.array((rng.uniform(-0.4, 0.4), 1.0, rng.uniform(-0.4, 0.4))))
-            tip = [fork + aim * t for t in np.linspace(0.0, 2.8, 4)]
-            made.tube(tip, [0.16 - 0.035 * i for i in range(4)], (0.92, 0.88, 0.8), "bark", 5, 0.4)
-            limbs.append(tip)
-    for k in range(10):
-        a = rng.uniform(0, math.tau)
-        made.card((0.55 * math.cos(a), rng.uniform(0.2, 1.8), 0.55 * math.sin(a)), (0.0, 0.5, 0.0), (math.cos(a), 0.0, math.sin(a)), rng.uniform(0.5, 0.9), "moss" if k % 2 else "moss_b", (1.0, 1.0, 1.0))
-    for i in range(900):
-        path = limbs[rng.randrange(len(limbs))]
-        t = rng.uniform(0.2, 1.0) * (len(path) - 1)
-        p = np.array(path[min(int(t), len(path) - 1)]) * (1 - t % 1) + np.array(path[min(int(t) + 1, len(path) - 1)]) * (t % 1)
-        spread = np.array((rng.gauss(0, 1.3), rng.gauss(0, 0.6), rng.gauss(0, 1.3)))
-        root = p + spread
-        outward = unit(np.array((root[0], max(root[1] - 5.5, 0.1) * 0.5, root[2])))
-        aim = unit(outward * 0.6 + np.array((rng.uniform(-0.7, 0.7), rng.uniform(-0.2, 0.8), rng.uniform(-0.7, 0.7))))
-        made.card(root, aim, outward, rng.uniform(0.7, 1.25), "elm" if rng.random() < 0.4 else "elm_b", [c * rng.uniform(0.55, 0.9) for c in (0.8, 0.9, 0.7)], 1.1)
+        def lean(i, k):
+            a, b = at(min(i + 1, columns), k) - at(max(i - 1, 0), k), at(i, min(k + 1, rows)) - at(i, max(k - 1, 0))
+            n = unit(np.cross(a, b))
+            n = n if n[1] > 0 else -n
+            return unit(n + np.array((0.0, -0.3, 0.6 * way)) * (k == rows) + np.array((0.5 if i == columns else -0.5 if i == 0 else 0.0, 0.0, 0.0)))
+
+        tones = [wood(rng, 0.9, 0.06) for _ in range(columns + 1)]
+        grid = {(i, k): made.vertex(at(i, k), lean(i, k), [c * (0.97 + 0.03 * math.sin(3 * i + k)) for c in tones[i]], BASE, 0.0) for i in range(columns + 1) for k in range(rows + 1)}
+        for i in range(columns):
+            for k in range(rows):
+                made.turned([grid[i, k], grid[i + 1, k], grid[i + 1, k + 1], grid[i, k + 1]], flat * grow)
+            drop = np.array((0.0, -0.5, way))
+            made.turned([made.vertex(p, drop, (t, t * 0.96, t * 0.86), BASE, 1.0, 0.2) for p, t in ((at(i, rows), 0.8), (at(i + 1, rows), 0.8), (at(i + 1, rows, True), 0.5), (at(i, rows, True), 0.5))], drop)
+            made.turned([made.vertex(p, -flat * grow, (0.5, 0.47, 0.4), BASE, 2.0) for p in (at(i, 0, True), at(i + 1, 0, True), at(i + 1, rows, True), at(i, rows, True))], -flat * grow)
+        for i, face in ((0, -1.0), (columns, 1.0)):
+            for k in range(rows):
+                made.turned([made.vertex(p, (face, 0.0, 0.0), (t, t * 0.96, t * 0.86), BASE, 3.0, 0.1) for p, t in ((at(i, k), 0.86), (at(i, k + 1), 0.86), (at(i, k + 1, True), 0.6), (at(i, k, True), 0.6))], np.array((face, 0.0, 0.0)))
+        combs = 11
+        for c in range(combs):
+            a, b = -hx - 0.05 + (2 * hx + 0.1) * c / combs, -hx - 0.05 + (2 * hx + 0.1) * (c + 1) / combs
+            line = lambda x, s, d: (np.array((x, EAVE + RISE * (1.0 - s) - 0.1 * (1.0 - min(1.0, (x / hx) ** 2)) * (1.0 - s / down), HOUSE_Z * s)) + flat * (THICK + d)) * grow
+            low = 0.3 + rng.uniform(-0.015, 0.015)
+            ring = [line(a, 0.0, 0.12), line(b, 0.0, 0.12), line(b, low - 0.09, 0.2), line((a + b) / 2, low, 0.2), line(a, low - 0.09, 0.2)]
+            tone = wood(rng, 0.82, 0.05)
+            made.turned([made.vertex(p, flat * grow, tone, BASE, 4.0) for p in ring], flat * grow)
+            for p, q, s, t in ((ring[2], ring[3], line(b, low - 0.09, 0.04), line((a + b) / 2, low, 0.04)), (ring[3], ring[4], line((a + b) / 2, low, 0.04), line(a, low - 0.09, 0.04))):
+                made.turned([made.vertex(v, (0.0, -0.4, way), [c * 0.6 for c in tone], BASE, 4.0) for v in (p, q, t, s)], np.array((0.0, -0.4, way)))
+        for s, d in ((0.09, 0.2), (0.19, 0.215), (0.82, 0.12)):
+            made.round([(line(x, s, d), 0.016, [1.0] * 4) for x in np.linspace(-hx, hx, 6)], (0.72, 0.68, 0.6), OUTER, 0.3, 4)
+    made.round([((x, EAVE + RISE + THICK * 1.02 - 0.1 * (1.0 - min(1.0, (x / hx) ** 2)), 0.0), 0.17, [1.0 + rng.uniform(-0.06, 0.06) for _ in range(7)]) for x in np.linspace(-hx - 0.07, hx + 0.07, 9)], (0.84, 0.8, 0.7), BASE, 5.0, 7, 0.0, None, (0.0, 1.0, 0.0), True)
     return made
 
 
 def platform(name):
     made = Part(name)
-    rng = made.rng
-    y, radius = 6.9, 1.9
-    for i in range(12):
-        a, b = math.tau * i / 12, math.tau * (i + 1) / 12
-        p = [(0.5 * math.cos(a), y, 0.5 * math.sin(a)), (radius * math.cos(a), y, radius * math.sin(a)), (radius * math.cos(b), y, radius * math.sin(b)), (0.5 * math.cos(b), y, 0.5 * math.sin(b))]
-        made.hexa([(q[0], y - 0.09, q[2]) for q in p] + [(q[0], y + 0.03, q[2]) for q in p], oak(rng), BASE, rng.uniform(0, 8), 0.012, 0.2)
-        if i % 2 == 0:
-            ax, az = radius * math.cos(a), radius * math.sin(a)
-            made.beam((ax, y, az), (ax, y + 1.1, az), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), 0.05, 0.05, oak(rng), TURNED, rng.uniform(0, 8), 3, 0.01, 0.005)
-    for i in range(12):
-        a, b = math.tau * i / 12, math.tau * (i + 1) / 12
+    rng, half, y = made.rng, 1.3, 0.0
+    for z in (-0.8, 0.8):
+        log(made, (-half - 0.35, y - 0.24, z), (half + 0.35, y - 0.24, z), 0.13, 6, 0.55)
+    for i in range(10):
+        x = -half + (i + 0.5) * 2 * half / 10
+        log(made, (x, y - 0.04, -half + rng.uniform(-0.12, 0.05)), (x, y - 0.04, half + rng.uniform(-0.05, 0.12)), 0.128, 6, 0.6)
+    posts = [(sx * (half - 0.05), sz * (half - 0.1)) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for (x, z), (x2, z2) in zip(posts, posts[1:] + posts[:1], strict=True):
+        log(made, (x, y - 0.3, z), (x + rng.uniform(-0.04, 0.04), y + 1.12, z), 0.07, 5, 0.58)
         for h in (0.55, 1.0):
-            made.beam((radius * math.cos(a), y + h, radius * math.sin(a)), (radius * math.cos(b), y + h, radius * math.sin(b)), (0.0, 1.0, 0.0), (math.cos((a + b) / 2), 0.0, math.sin((a + b) / 2)), 0.035, 0.035, oak(rng), TURNED, rng.uniform(0, 8), 2, 0.01, 0.004)
-    for k in range(1, 12):
-        made.beam((0.45, k * 0.58, 0.5), (0.45, k * 0.58, -0.5), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), 0.04, 0.04, oak(rng), TURNED, rng.uniform(0, 8), 2, 0.01, 0.004)
+            log(made, (x, y + h, z), (x2, y + h + rng.uniform(-0.05, 0.05), z2), 0.045, 5, 0.58)
     return made
 
 
 PARTS = {
-    "wall-a": (living_wall, None), "wall-b": (living_wall, None), "wall-c": (living_wall, None),
-    "gate-leaf": (leaf_blade, None), "elm-tower": (elm_tower, None),
-    "gate-post": (gate_post, TIMBER), "guard-house": (guard_house, TIMBER), "guard-platform": (platform, TIMBER), "guard-roof": (guard_roof, THATCH),
+    "wall-a": (wall_run, None), "wall-b": (wall_run, None), "wall-c": (wall_run, None),
+    "gate-leaf": (leaf, None), "gate-shoulder-left": (shoulder(-1.0), None), "gate-shoulder-right": (shoulder(1.0), None),
+    "guard-house": (guard_house, LOGS), "guard-roof": (guard_roof, STRAW), "guard-platform": (platform, LOGS),
 }
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Models the parts of Ingrove, the Beorning village's living wall, gate and guardroom under its elm (docs/current/house-parts.md)")
+    parser = argparse.ArgumentParser(description="Models the parts of Ingrove, the Beorning village: its living wall, the gate in it, the guardroom and the platform in the elm (docs/current/house-parts.md); the leaves are drawn by tools/blender/vale_green.py")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
     for name, (make, finish) in PARTS.items():
         rows, order = make(name).arrays()
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
-            handle.write(glb(name, finish or "leaves", rows, order, (sheet.PICTURE, sheet.NORMAL) if finish is None else ()))
+            handle.write(glb(name, finish or "leaves", rows, order, (PICTURE, NORMAL) if finish is None else ()))
         print("vale_parts: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 2).tolist(), np.round(rows[:, :3].max(0), 2).tolist()))
 
 

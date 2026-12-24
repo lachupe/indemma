@@ -3,52 +3,69 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
+
+from tools.house_lab import vale_parts
 
 PARTS = "house_parts/vale_village/"
 RUNS = ("wall-a", "wall-b", "wall-c")
-HALF_GATE = 2.5
-RUN = 5.0
 SIDE_RUNS = 5
-BACK_RUNS = 4
-POST_AT = 2.85
-OUTER_FACE = 2.1
-EXTENT = 60.0
-SPACING = 2.0
+SHOULDER_AT = vale_parts.GATE_WIDE / 2 + vale_parts.SHOULDER + vale_parts.STAND_OFF
+ELM = "trees_1119_elm"
+TOWER_ELM, TOWER_HIGH, DECK = (-9.6, 0.1), 21.5, (-11.7, -0.9, 15.0)
+TRUNK = (-0.69, 0.75)
+HOUSE = (-9.4, -3.75)
+ELMS = ((8.2, -0.5, 2.1, 15.5), (17.6, 0.5, 4.4, 17.5), (-20.6, -0.3, 0.9, 16.5), (26.8, -0.4, 5.6, 15.0), (-27.4, 0.3, 3.2, 17.0), (12.6, -9.0, 3.6, 14.0))
+EXTENT, SPACING = 80.0, 1.0
+SHUT, OPEN, MORNING, EVENING = 0, 84, 140, 20
 VIEWS = (
-    "gate-out:0,17,0,2.6,0,0,0",
-    "wall-out:-17,11,-6,2.4,0,0,0",
-    "wall-near:6.5,7.5,6.5,2.2,0,0,0",
-    "gate-in:1,-13,0,2.6,0,0,0",
-    "house-in:-3,-16,9,2.4,-4,0,0",
-    "wall-in:-17,-6,-6,2.2,0,0,0",
-    "tower-in:22,-15,11,6.0,-4,0,0",
-    "above:8,22,6,0,-3,0,24",
+    "shut-out:2.5,17,0,2.7,0,%d,0,%d" % (EVENING, SHUT),
+    "open-out:2.5,17,0,2.7,0,%d,0,%d" % (EVENING, OPEN),
+    "road-out:16,27,-5,6.5,0,%d,0,%d" % (EVENING, OPEN),
+    "wall-near:11,6.2,7.5,2.3,0,%d,0,%d" % (EVENING, SHUT),
+    "shut-in:2,-16,-0.5,2.7,0,%d,0,%d" % (MORNING, SHUT),
+    "open-in:2,-16,-0.5,2.7,0,%d,0,%d" % (MORNING, OPEN),
+    "guardroom:0.5,-11.5,-7.6,2.8,-2.5,%d,0,%d" % (MORNING, OPEN),
+    "above:9,30,-2,1,-2,%d,20,%d" % (EVENING, OPEN),
 )
 
 
-def piece(name, at, turn=0.0):
-    return {"file": PARTS + name, "at": [round(at[0], 3), -0.02, round(at[1], 3)], "turn": round(turn, 4), "mid": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]}
+def piece(name, at, turn=0.0, high=0.0):
+    return {"file": PARTS + name, "at": [round(at[0], 3), round(high, 3), round(at[1], 3)], "turn": round(turn, 4), "mid": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]}
+
+
+def elm(at, turn, high):
+    share = high / 16.0
+    x, z = TRUNK[0] * share, TRUNK[1] * share
+    return {"piece": ELM, "at": [round(at[0] - x * math.cos(turn) - z * math.sin(turn), 3), -0.15, round(at[1] + x * math.sin(turn) - z * math.cos(turn), 3)], "turn": turn, "height": high}
+
+
+def soil_at(x, z, lot):
+    bend = 0.9 * math.sin(z / 9.0) * min(1.0, abs(z) / 10.0)
+    road = 1.0 - max(0.0, abs(x - bend) - 1.7) / 1.5
+    away = math.hypot(max(0.0, abs(x + 3.4) - 3.4), z + 3.75)
+    path = 1.0 - max(0.0, away - 0.7) / 1.3
+    return round(9 * min(1.0, max(0.0, road, path if z < 0 else 0.0)) * lot.uniform(0.72, 1.0))
 
 
 def scene():
-    pieces = []
+    pieces, start = [], vale_parts.RUN
     for i in range(SIDE_RUNS):
-        far = HALF_GATE + RUN * (i + 0.5)
-        pieces.append(piece(RUNS[i % 3], (far, 0.0)))
-        pieces.append(piece(RUNS[(i + 1) % 3], (-far, 0.0)))
-    end = HALF_GATE + RUN * SIDE_RUNS
-    for side, turn in ((-1, -math.pi / 2), (1, math.pi / 2)):
-        for i in range(BACK_RUNS):
-            pieces.append(piece(RUNS[(i + 2) % 3], (side * (end - OUTER_FACE), -RUN * (i + 0.5) + OUTER_FACE), turn))
-    pieces += [piece("gate-post", (-POST_AT, 0.0)), piece("gate-post", (POST_AT, 0.0))]
-    pieces += [piece("guard-house", (9.0, -4.3)), piece("guard-roof", (9.0, -4.3)), piece("elm-tower", (14.4, -3.6)), piece("guard-platform", (14.4, -3.6))]
-    wide = int(EXTENT / SPACING)
-    land = {"x": [-EXTENT, SPACING, 2 * wide + 1], "z": [-EXTENT, SPACING, 2 * wide + 1], "height": [0] * (2 * wide + 1) ** 2, "soil": [0] * (2 * wide + 1) ** 2}
-    return {"origin": [0.0, 0.0], "pieces": pieces, "leaves": [{"gate": "ingrove", "at": [0.0, -0.02, 0.0], "turn": 0.0, "ahead": 0.0}], "houses": [], "land": land}
+        far = start + vale_parts.RUN * (i + 0.5)
+        pieces += [piece(RUNS[i % 3], (far, 0.0)), piece(RUNS[(i + 1) % 3], (-far, 0.0))]
+    end = start + vale_parts.RUN * SIDE_RUNS + vale_parts.SHOULDER
+    pieces += [piece("gate-shoulder-left", (-SHOULDER_AT, 0.0)), piece("gate-shoulder-right", (SHOULDER_AT, 0.0))]
+    pieces += [piece("gate-shoulder-left", (end, 0.0)), piece("gate-shoulder-right", (-end, 0.0))]
+    pieces += [piece("guard-house", HOUSE), piece("guard-roof", HOUSE), piece("guard-platform", DECK[:2], 0.3, DECK[2])]
+    trees = [elm(TOWER_ELM, 0.0, TOWER_HIGH), *(elm((x, z), turn, high) for x, z, turn, high in ELMS)]
+    wide, lot = 2 * int(EXTENT / SPACING) + 1, random.Random("vale-ground")
+    axis = [-EXTENT, SPACING, wide]
+    soil = [soil_at(-EXTENT + i * SPACING, -EXTENT + j * SPACING, lot) for j in range(wide) for i in range(wide)]
+    return {"origin": [0.0, 0.0], "pieces": pieces, "trees": trees, "leaves": [{"gate": "ingrove", "at": [0.0, 0.0, 0.0], "turn": 0.0, "ahead": 0.0}], "houses": [], "land": {"x": axis, "z": axis, "height": [0] * wide ** 2, "soil": soil}}
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Writes the scene of Ingrove's wall, gate and guardroom for tools/house_lab/ring_view.gd")
+    parser = argparse.ArgumentParser(description="Writes the scene of Ingrove's wall, gate, guardroom and elm for tools/house_lab/ring_view.gd")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     with open(args.out, "w", encoding="utf-8") as handle:

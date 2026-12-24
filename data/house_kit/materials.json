@@ -50,6 +50,8 @@
     "shutter": {"layer": "old_planks_02", "metres": 1.4, "tint": "5c6e52", "rough": 0.85, "bump": 0.9, "coat": 0.5},
     "white_tile": {"layer": "roof_slates_03", "metres": 3.0, "tint": "f4f1ea", "gain": 1.3, "rough": 0.75, "bump": 0.8, "coat": 0.85, "courses": true},
     "white_plaster": {"layer": "worn_mossy_plasterwall", "metres": 3.0, "tint": "f0ede6", "rough": 0.9, "bump": 0.2, "coat": 0.96},
+    "log": {"layer": "rough_wood", "metres": 1.2, "tint": "ffdfb5", "gain": 1.22, "rough": 0.9, "bump": 1.1, "coat": 0.35},
+    "straw": {"layer": "ThatchedRoof002A", "metres": 2.8, "tint": "fff4d1", "gain": 1.34, "rough": 1.0, "bump": 1.0, "coat": 0.4, "courses": true},
     "carved_wood": {"layer": "weathered_brown_planks", "metres": 1.8, "tint": "e4dfd2", "rough": 0.8, "bump": 0.5, "coat": 0.6},
     "glass": {"colour": "3a4a58", "rough": 0.08, "metal": 0.2},
     "lead": {"colour": "707880", "rough": 0.6, "metal": 0.3},
@@ -61,8 +63,8 @@
   "pieces": {
     "bree_masonry": {"base": {"material": "ashlar"}, "outer": {"material": "wrought_iron"}},
     "bree_timber": {"base": {"material": "timber"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "ashlar"}},
-    "vale_timber": {"base": {"material": "timber"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "rock"}},
-    "vale_thatch": {"base": {"material": "thatch"}}
+    "vale_timber": {"base": {"material": "log"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "rock"}},
+    "vale_thatch": {"base": {"material": "straw"}, "outer": {"material": "log"}}
   },
   "variation": {"house": 0.07},
   "shades": {

@@ -33392,8 +33392,8 @@
 		},
 		{
 			"id": "house-parts-vale-village",
-			"name": "Ingrove, the Beorning village: living wall, gate leaf and post, guardroom, thatch roof, watchtower platform and elm",
-			"author": "modelled by the project with tools/house_lab/vale_parts.py; the leaf, blossom, moss and bark picture drawn by tools/house_lab/vale_sheet.py",
+			"name": "Ingrove, the Beorning village: living wall, gate leaf and shoulders, guardroom, thatch roof and watch platform",
+			"author": "modelled by the project with tools/house_lab/vale_parts.py; the leaf, blossom, moss and bark picture modelled and rendered by tools/blender/vale_green.py (Blender 5.2.2)",
 			"url": "",
 			"license": "Indemma: the user's own work",
 			"attribution_required": false,
@@ -33405,7 +33405,7 @@
 			],
 			"added": "2026-12-24",
 			"notes": [
-				"Every leaf, blossom and bark is drawn by the script, no picture of another pack. The wall, gate leaf and elm carry the picture vale_green.png and its normal; the post, guardroom, platform and roof carry none and wear the scans of the houses (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.vale_sheet --out assets/house_parts/vale_village; python3 -m tools.house_lab.vale_parts --out assets/house_parts/vale_village"
+				"Every leaf, blossom and bark is modelled and rendered by the script, no picture of another pack. The wall, gate leaf and shoulders carry the picture vale_green.png and its normal; the guardroom, platform and roof carry none and wear the scans of the houses (data/house_kit/materials.json, pieces). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/vale_green.py -- --out assets/house_parts/vale_village; python3 -m tools.house_lab.vale_parts --out assets/house_parts/vale_village"
 			]
 		},
 		{

@@ -241,11 +241,13 @@ lengths, whose leaves reach over each joint; `blender -b -P tools/blender/bree_l
 courses and tones of `gate_tower.py`. All but the hedge carry no picture: they wear the scans of the houses (Materials, below).
 `tools/house_lab/ring_view.gd` stands the parts beside Bree's houses in the game's light and ground and takes pictures; `bree_ring_view.json` holds the places.
 
-Ingrove, the Beorning village of the Vale, has its own line in `assets/house_parts/vale_village/` (gate assembly `ingrove`): `python3 -m tools.house_lab.vale_sheet --out assets/house_parts/vale_village`
-draws the one picture (bark, thorn and vine sprays, four blossoms, moss, elm leaves) and its normal; `python3 -m tools.house_lab.vale_parts --out assets/house_parts/vale_village` models the three 5 m runs of
-the living wall (thorns and withies outside, vines, moss and flowers inside, one size and exactly 5 m so the runs swap), the gate leaf of logs under thorn brush (shut it is the wall), the oak gate post with its carved bear,
-the guardroom 9549 of notched logs with its thatch roof, and the elm of the watchtower 9550 with its platform. `python3 -m tools.house_lab.vale_view --out tools/house_lab/vale_ring_view.json` writes the scene `ring_view.gd`
-draws (`--scene=res://tools/house_lab/vale_ring_view.json`).
+Ingrove, the Beorning village of the Vale, has its own line in `assets/house_parts/vale_village/` (gate assembly `ingrove`): `blender -b -P tools/blender/vale_green.py -- --out assets/house_parts/vale_village`
+draws the one picture (thorn and ivy mats, sprays, four blossoms, moss, grass, bark) and its normals, with the leaf stage of `bree_line.py`; `python3 -m tools.house_lab.vale_parts --out assets/house_parts/vale_village`
+models the parts. The living wall is a closed body about 3 m deep, thorns and briars outside, ivy, moss and flowers inside; its three 5 m runs share one end section and one box, so any two meet, and
+the sprays across a joint are cut on it from one shared seed, each neighbour drawing the other half. The gate has no posts: two shoulders narrow the wall to the depth of its leaves, and a leaf is living wall on both faces. The guardroom 9549 is a house of notched logs
+under thatch; the platform of the watchtower 9550 stands in the crown of the installed elm `trees_1119_elm`, where the fewest lines of sight from the ground reach it.
+`python3 -m tools.house_lab.vale_view --out tools/house_lab/vale_ring_view.json` writes the scene `ring_view.gd` draws (`--scene=res://tools/house_lab/vale_ring_view.json`). The eighth number of a view turns the
+gate's leaves, `trees` stands installed trees with the game's own levels, and `CHECK piece` prints the triangles of every level.
 
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase

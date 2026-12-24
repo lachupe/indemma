@@ -15,6 +15,7 @@ var stage := Node3D.new()
 var land: Dictionary = {}
 var draw := SideKitDraw.new()
 var triangles: int = 0
+var hung: Array[Dictionary] = []
 
 
 func _initialize() -> void:
@@ -41,6 +42,7 @@ func run() -> void:
 	stand_pieces(TypedRead.arr(doc, "pieces"))
 	hang_leaves(TypedRead.arr(doc, "leaves"))
 	stand_houses(TypedRead.arr(doc, "houses"))
+	stand_trees(TypedRead.arr(doc, "trees"))
 	print("CHECK ring_view triangles %d" % triangles)
 	var camera := Camera3D.new()
 	camera.fov = 52.0
@@ -54,6 +56,7 @@ func run() -> void:
 	for view: String in HeadlessWorld.values("view"):
 		var said: PackedFloat64Array = view.get_slice(":", 1).split_floats(",")
 		var turned: float = said[5] if said.size() > 5 else 0.0
+		turn_leaves(said[7] if said.size() > 7 else float(HeadlessWorld.argument("open", "62")))
 		lighting.sun.rotation_degrees = Vector3(-38.0, turned, 0.0)
 		var eye := Vector3(said[0], 0.0, said[1])
 		eye.y = height(eye) + EYE + (said[6] if said.size() > 6 else 0.0)
@@ -156,13 +159,12 @@ func stand_pieces(rows: Array) -> void:
 		stage.add_child(node)
 		var each: int = floori(mesh.get_faces().size() / 3.0)
 		triangles += each * laid[name].size()
-		print("CHECK piece %s x%d, %d triangles, %s" % [name, laid[name].size(), each, (node.material_override as ShaderMaterial).shader.resource_path.get_file()])
+		print("CHECK piece %s x%d, %d triangles, levels %s, %s" % [name, laid[name].size(), each, levels_of(mesh), (node.material_override as ShaderMaterial).shader.resource_path.get_file()])
 
 
 func hang_leaves(rows: Array) -> void:
 	var gates := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(GATES)), "assemblies")
 	var known := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PIECES)), "pieces")
-	var open: float = deg_to_rad(float(HeadlessWorld.argument("open", "62")))
 	for said: Variant in rows:
 		var row := TypedRead.dict_of(said)
 		var leaves := TypedRead.dict(TypedRead.dict(gates, TypedRead.text(row, "gate")), "leaves")
@@ -179,10 +181,57 @@ func hang_leaves(rows: Array) -> void:
 			node.material_override = WayObject.ring_material(mesh, SHADE, true)
 			var hinge := triple(leaf, "hinge")
 			hinge.z = 0.0
-			node.transform = frame * Transform3D(Basis(triple(leaf, "axis"), open) * Basis.from_scale(triple(leaf, "stretch")), hinge) \
-					* Transform3D(Basis.IDENTITY, triple(leaves, "offset"))
+			hung.append({"node": node, "frame": frame, "hinge": hinge, "axis": triple(leaf, "axis"), "stretch": triple(leaf, "stretch"), "offset": triple(leaves, "offset")})
 			stage.add_child(node)
 			triangles += floori(mesh.get_faces().size() / 3.0)
+		print("CHECK leaf %s, levels %s" % [path.get_file(), levels_of(mesh)])
+
+
+func turn_leaves(degrees: float) -> void:
+	for leaf: Dictionary in hung:
+		var node: MeshInstance3D = leaf["node"]
+		var frame: Transform3D = leaf["frame"]
+		var hinge: Vector3 = leaf["hinge"]
+		var axis: Vector3 = leaf["axis"]
+		var stretch: Vector3 = leaf["stretch"]
+		var offset: Vector3 = leaf["offset"]
+		node.transform = frame * Transform3D(Basis(axis, deg_to_rad(degrees)) * Basis.from_scale(stretch), hinge) * Transform3D(Basis.IDENTITY, offset)
+
+
+func levels_of(mesh: Mesh) -> String:
+	var said: PackedStringArray = []
+	for surface: int in mesh.get_surface_count():
+		var facts: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), surface)
+		var wide: int = 2 if TypedRead.int_of(facts, "vertex_count") <= 65536 else 4
+		said.append("full %d" % floori(TypedRead.int_of(facts, "index_count") / 3.0))
+		for level: Dictionary in TypedRead.arr(facts, "lods"):
+			var order: PackedByteArray = level["index_data"]
+			said.append("%d at %.3f m" % [floori(order.size() / (3.0 * wide)), TypedRead.num(level, "edge_length")])
+	return ", ".join(said)
+
+
+func stand_trees(rows: Array) -> void:
+	var told: Dictionary[String, bool] = {}
+	var colours: Array = Palette.for_room({})
+	var tint: Color = colours[0]
+	for said: Variant in rows:
+		var row := TypedRead.dict_of(said)
+		var piece := TypedRead.text(row, "piece")
+		var mesh: Mesh = NatureMeshes.mesh(piece)
+		if mesh == null:
+			push_error("ring_view: no tree %s" % piece)
+			continue
+		var node := MeshInstance3D.new()
+		node.mesh = mesh
+		for surface: int in mesh.get_surface_count():
+			node.set_surface_override_material(surface, Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, tint, TypedRead.num_of(colours[1])))
+		var share: float = TypedRead.num(row, "height") / mesh.get_aabb().size.y
+		node.transform = Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")) * Basis.from_scale(Vector3.ONE * share), triple(row, "at"))
+		stage.add_child(node)
+		triangles += floori(mesh.get_faces().size() / 3.0)
+		if not told.has(piece):
+			told[piece] = true
+			print("CHECK tree %s, levels %s" % [piece, levels_of(mesh)])
 
 
 func stand_houses(rows: Array) -> void:
