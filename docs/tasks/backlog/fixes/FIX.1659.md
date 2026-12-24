@@ -12,10 +12,9 @@ fast_check: "room_materials_smoke"
 deep_check: "room_materials_smoke and side_draw_smoke on the baked world"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 stage: "in-progress"
-branch: "feat/rivendell-homes-1444-1223"
-worktree: "mume3d-homes-1444"
-stage_note: "Starts after nb1233 lands"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "feat/rivendell-homes-1444-1223", "started": "2026-12-24T14:23:29Z"}
+branch: "fix/fornost-alley-1659-1224"
+worktree: "mume3d-alley-1659"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-alley-1659", "branch": "fix/fornost-alley-1659-1224", "started": "2026-12-24T16:22:39Z"}
 ---
 
 # FIX.1659 — Fornost alley (rooms 3894/3918): the doorway opening misses the path, which runs beside it
