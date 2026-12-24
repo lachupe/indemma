@@ -10,11 +10,12 @@ verification: {"scenario": "late side tile equals a tile posed with the models i
 topic_plan: "self"
 fast_check: "side_dial_smoke"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1650-late-side-tiles-1224"
 worktree: "mume3d-bf-1650"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1650", "branch": "fix/1650-late-side-tiles-1224", "started": "2026-12-24T12:21:33Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1650"]
+review: {"reviewer": "fresh reviewer FIX.1650", "day": "2026-12-24", "sha": "ecc0f2fc8bba", "verdict": "land", "check": ["side_dial_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1650.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1650 — A side piece posed before its model came keeps the stand-in's shape and facts, and its tile may be uploaded again and again
@@ -56,3 +57,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-24 · ecc0f2fc8bba · fresh reviewer FIX.1650
+
+- reviewer: fresh reviewer FIX.1650
+- day: 2026-12-24
+- sha: ecc0f2fc8bba
+- verdict: land
+- check: side_dial_smoke
+- source: <storage>/topics/bugfixing-1223/review-1650.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
