@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "On long typed walks under load the room stepped into already stands at every step"}
 topic_plan: "self"
 fast_check: "reach_preload_smoke: 40 typed steps at 200 ms, the room stepped into stands"
 deep_check: "several walks each with the change on and off, under load, counting rooms not built before the step"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1661-refix-1224"
+worktree: "mume3d-refix-h"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "fix/1661-refix-1224", "started": "2026-12-24T18:34:22Z"}
 ---
 
 # FIX.1661 — On a long typed walk the room stepped into may not stand yet: the next steps' rooms have no place of their own in the window's build queue
