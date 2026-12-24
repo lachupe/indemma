@@ -594,10 +594,10 @@ def gate_pillar(name, level=NEAR):
             groove = 1.0 - abs(across) / (math.pi / STRANDS)
             value = (0.42 + 0.58 * min(1.0, groove * 1.6)) * (0.8 + 0.3 * noise(y * 1.7, strand + 3))
             colour.append((value, value * 0.985, value * 0.96))
-        grid.append([row[i] for i in range(sides, -1, -1)][::-1])
+        grid.append(row)
         tones.append(colour)
     points = np.asarray(grid)
-    sheet(made, points[:, ::-1], [t[::-1] for t in tones], BASE, 3.3, closed=True)
+    sheet(made, points, tones, BASE, 3.3, closed=True)
     head = points[-1]
     middle = head[:-1].mean(0) - np.array((0.0, 0.75, 0.0))
     for i in range(sides):

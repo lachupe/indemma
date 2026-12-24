@@ -103,6 +103,7 @@ func lay_land() -> void:
 	var soil: Array = land["soil"]
 	var litter: Array = TypedRead.arr(land, "litter")
 	var mud: Array = TypedRead.arr(land, "mud")
+	var ash: Array = TypedRead.arr(land, "ash")
 	var wide := TypedRead.int_val(x[2])
 	var long := TypedRead.int_val(z[2])
 	var points := PackedVector3Array()
@@ -113,7 +114,7 @@ func lay_land() -> void:
 			var at: int = j * wide + i
 			points.append(Vector3(TypedRead.num_of(x[0]) + i * TypedRead.num_of(x[1]), TypedRead.num_of(deep[at]) / 100.0, TypedRead.num_of(z[0]) + j * TypedRead.num_of(z[1])))
 			tones.append(Color(TypedRead.num_of(soil[at]) / 9.0, TypedRead.num_of(litter[at]) / 9.0 if at < litter.size() else 0.0,
-					TypedRead.num_of(mud[at]) / 9.0 if at < mud.size() else 0.0))
+					TypedRead.num_of(mud[at]) / 9.0 if at < mud.size() else 0.0, 1.0 - (TypedRead.num_of(ash[at]) / 9.0 if at < ash.size() else 0.0)))
 			if i > 0 and j > 0:
 				order.append_array([at - wide - 1, at - wide, at, at - wide - 1, at, at - 1])
 	var tool := SurfaceTool.new()

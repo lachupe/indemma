@@ -134,7 +134,7 @@ def smooth(value):
 
 def land():
     wide, long = int((EAST_END - WEST) / STEP) + 1, int((SOUTH - NORTH) / STEP) + 1
-    height, soil, litter, mud = [], [], [], []
+    height, soil, litter, mud, ash = [], [], [], [], []
     for j in range(long):
         z = NORTH + STEP * j
         for i in range(wide):
@@ -146,8 +146,10 @@ def land():
             height.append(int(round(lift(x, z))))
             soil.append(9)
             litter.append(int(round(9 * smooth((deep + 4.5) / 5.0) * (1.0 - trail))))
-            mud.append(int(round(9 * max(0.9 * trail, wall, tower))))
-    return {"x": [WEST, STEP, wide], "z": [NORTH, STEP, long], "height": height, "soil": soil, "litter": litter, "mud": mud}
+            mud.append(int(round(9 * max(0.9 * trail, wall, tower, 0.45 if z < -1.0 and deep < 0.0 else 0.3))))
+            burnt = 0.62 if z > 0.0 else 0.45
+            ash.append(int(round(9 * max(burnt * trail, 0.42 if deep < 0.0 else 0.3, 0.5 * tower))))
+    return {"x": [WEST, STEP, wide], "z": [NORTH, STEP, long], "height": height, "soil": soil, "litter": litter, "mud": mud, "ash": ash}
 
 
 def main():

@@ -42,7 +42,7 @@ void fragment() {
 	bump = mix(mix(bump, picture(gs_normal_map, 5.0, patch_).rgb, litter), picture(gs_normal_map, 8.0, patch_).rgb, mud);
 	vec3 bare = mix(grass.rgb * vec3(0.82, 0.84, 0.72), earth.rgb * vec3(0.72, 0.69, 0.64), soil);
 	bare = mix(mix(bare, fallen.rgb, litter), mire.rgb, mud);
-	ALBEDO = bare * (0.8 + 0.2 * grain(at.xz / 11.0) + 0.2 * grain(at.xz / 1.9));
+	ALBEDO = bare * COLOR.a * (0.8 + 0.2 * grain(at.xz / 11.0) + 0.2 * grain(at.xz / 1.9));
 	ROUGHNESS = mix(0.96, 0.62, mud * smoothstep(0.45, 0.8, grain(at.xz / 1.3)));
 	vec2 lean = bump.xy * 2.0 - 1.0;
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
