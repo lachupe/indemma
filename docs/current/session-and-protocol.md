@@ -372,8 +372,11 @@ Each played cue is also a record (`FxCue`), drawn or not: `FxPlayer.sounded(cue,
 moments, gather, release, fizzle, backfire, carrier, impact, kill and ended, before the look-up, the Spell effects
 setting and the budget. The cue records `caster_is_player` and `target_is_player` independently where known.
 The cue's `carried` flag links its impact to its flight. Each moment's `positioned` says whether the relevant figure or an explicit point supplies a position.
-An unseen caster stays centred even when the target supplies fallback coordinates. A carrier is silent: a spell lands with one sound at its impact (centred when it lands on the player), or at
-its release when the release's `lands_here` fact is set (`CombatBlows.lands_at_release`: an instant spell that is neither a blow nor an affect). Visual priority stays separate. Other facts include `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
+An unseen caster stays centred even when the target supplies fallback coordinates. A carrier and a release are silent: a spell lands with one sound at its impact (centred when it lands on the player).
+The impact is the carrier's or the affect line's where there is one (a `refresh` or `resisted` affect line sounds nothing). For any other
+cast whose spell is not in `CombatDirector.SPELLS`, `CombatDirector.on_element()` takes the prompt that follows the `done`, and
+`CombatBlows.land_spells()` plays `cast/land` unless an affect line since the last prompt told that spell (`spell_told()`; the cure
+spells count as `heal`). `done` names no target, so `cast/land` is placed at the caster. Visual priority stays separate. Other facts include `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
 `lands_at` and `serial` (gather and its ended share one, as do a carrier's moments; `to` at the carrier). A caster with no figure still sounds (`source` null,
 `at` the target, else the caster, else the listener); `CombatDirector.on_unseen_cast()` keeps such casts by name with
 the ring's timeout. Blows and the parry's sparks never sound through it: they are CombatBlows' own. The sound engine

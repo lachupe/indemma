@@ -291,6 +291,7 @@ func setup_link() -> void:
 		room_event_feed.stealth.connect(func(phase: String, who: String, detail: String, _event: Dictionary) -> void: combat.acts.on_stealth(phase, who, detail))
 	ports.ui.add_node(combat)
 	combat.bind(combat_feed, vitals, room_chars, occupants, actor)
+	xml_stream.element_received.connect(combat.on_element)
 	combat.voices.profile = ports.session.profile
 	combat.acts.door_way = door_named
 	combat.notice.connect(hud.reaction_places.tell)

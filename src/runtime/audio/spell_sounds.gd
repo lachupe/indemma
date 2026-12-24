@@ -81,11 +81,10 @@ func moment_shots(phase: String, at: Vector3, facts: Dictionary) -> Array[ShotVo
 				if TypedRead.flag(facts, "strained"):
 					cast.pitch *= STRAINED_PITCH
 				out.append(cast)
-		"release", "impact":
-			if phase == "impact" or TypedRead.flag(facts, "lands_here"):
-				var hit: ShotVoices.Shot = shot_of(landing_id(facts), own or on_you, place)
-				if hit != null:
-					out.append(hit)
+		"impact":
+			var hit: ShotVoices.Shot = shot_of(landing_id(facts), own or on_you, place)
+			if hit != null:
+				out.append(hit)
 	return out
 
 func on_sounded(cue: StringName, phase: StringName, _source: Node3D, at: Vector3, facts: Dictionary) -> void:

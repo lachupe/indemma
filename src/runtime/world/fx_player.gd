@@ -17,7 +17,7 @@ const PLAIN_LEVEL: float = 8.0
 const PLAIN_AFTER: float = 0.5
 const NEUTRAL_COLOUR: String = "#c9d4e4"
 const CAST_PHASES: Array[StringName] = [&"gather", &"release", &"fizzle", &"backfire"]
-const OPENS: Dictionary[String, StringName] = {"cast/gather": &"gather", "cast/release": &"release",
+const OPENS: Dictionary[String, StringName] = {"cast/gather": &"gather", "cast/release": &"release", "cast/land": &"impact",
 	"cast/fizzle": &"fizzle", "cast/backfire": &"backfire", "spell": &"carrier", "affect": &"impact", "area": &"impact"}
 
 var mode: String = "full"
@@ -203,7 +203,6 @@ func play(cue: String, facts: Dictionary = {}) -> FxCue:
 	for role: String in ["caster_is_player", "target_is_player"]:
 		if facts.has(role):
 			record.facts[role] = TypedRead.flag(facts, role)
-	record.facts["lands_here"] = record.opening == &"release" and TypedRead.flag(facts, "lands_here")
 	record.facts.merge({"lands_at": record.lands_at, "serial": record.serial, "carried": record.opening == &"carrier",
 		"voice": TypedRead.text(facts, "voice", CasterVoice.PLAIN),
 		"strained": bool(facts.get("strained", false))})

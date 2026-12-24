@@ -391,12 +391,15 @@ static func on_afflicted(dir: CombatDirector, who: String, state: String, _event
 	view.marks.set_affect(state, true)
 	CombatBlows.say(dir, view, str(HARM_WORDS.get(state, state.capitalize())), CombatDirector.INCOMING if view == dir.actor else CombatDirector.BYSTANDER)
 
-static func on_affect(dir: CombatDirector, who: String, effect: String, phase: String, _event: Dictionary) -> void:
+static func on_affect(dir: CombatDirector, who: String, effect: String, phase: String, event: Dictionary) -> void:
 	var view: EntityView = dir.figure(who)
 	if effect.is_empty():
 		return
+	if not effect in CombatFeed.HARMS and phase in ["up", "refresh", "resisted"]:
+		CombatBlows.spell_told(dir, effect)
 	if not effect in CombatFeed.HARMS and (phase == "up" or (phase == "refresh" and effect == "heal")):
-		dir.play_fx(FxPlayer.affect_cue(effect), {"target": view, "target_name": who})
+		var strength: String = Spells.named(str(event.get("effect", ""))) if effect == "heal" else ""
+		dir.play_fx(FxPlayer.affect_cue(effect), {"target": view, "target_name": who, "spell": strength})
 	if view == null:
 		return
 	if phase != "down" and dir._casts.has(view.get_instance_id()) and Spells.aim_of(effect) == Spells.SELF:

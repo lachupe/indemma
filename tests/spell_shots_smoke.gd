@@ -20,6 +20,7 @@ func run() -> void:
 		await spell_feed_checks(mode, "a burly orc", "a tall man")
 		await spell_feed_checks(mode, "you", "you")
 		await spell_feed_checks(mode, "a hidden mage", "you")
+	await landing_checks()
 	print("spell shots smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -86,12 +87,12 @@ func moment_checks(engine: SoundEngine, spells: SpellSounds) -> void:
 	var landed: Array[ShotVoices.Shot] = spells.moment_shots("impact", Vector3.ZERO, theirs)
 	check(ids(landed) == PackedStringArray(["spell.fireball"]), "a carried spell lands with one sound, its own: %s" % [ids(landed)])
 	check(not landed[0].place.placed, "on you it has no place")
-	var instant: Dictionary = facts_of("mend", "west", {"spell": "cure light", "serial": 9, "lands_here": true})
-	check(ids(spells.moment_shots("release", at, instant)) == PackedStringArray(["spell.cure_light"]), "an instant spell lands at the release")
+	check(spells.moment_shots("release", at, facts_of("mend", "west", {"spell": "cure light", "serial": 9})).is_empty(),
+		"a release has no sound of its own")
 	var affect: Array[ShotVoices.Shot] = spells.moment_shots("impact", at, facts_of("mend", "west", {"spell": "cure light", "serial": 9}))
 	check(ids(affect) == PackedStringArray(["spell.cure_light"]) and affect[0].place.placed, "a spell with no carrier sounds its own where it lands: %s" % [ids(affect)])
-	var heal: Array[ShotVoices.Shot] = spells.moment_shots("impact", at, facts_of("mend", "west", {"target_is_player": true}))
-	check(ids(heal) == PackedStringArray(["spell.mend"]) and not heal[0].place.placed, "a heal on you stays centred")
+	var heal: Array[ShotVoices.Shot] = spells.moment_shots("impact", at, facts_of("light", "west", {"spell": "heal", "target_is_player": true}))
+	check(ids(heal) == PackedStringArray(["spell.heal"]) and not heal[0].place.placed, "a heal on you stays centred")
 	spells.forget()
 	check(spells.murmurs.is_empty(), "leaving forgets the casts")
 	engine.queue_free()
@@ -136,3 +137,82 @@ func centred(voice: ShotVoices.Voice) -> bool:
 func at_figure(voice: ShotVoices.Voice, view: EntityView) -> bool:
 	return voice != null and voice.spot != null and voice.spot.bus == SoundMix.WORLD and view != null \
 		and voice.shot.place.at.is_equal_approx(FxShow.chest_of(view))
+
+func cast_done(feed: CombatFeed, who: String, spell: String) -> void:
+	feed.receive("MMapper.Combat.Event", cast_event("started", who))
+	feed.receive("MMapper.Combat.Event", cast_event("done", who, {"detail": spell}))
+
+func affect_line(feed: CombatFeed, who: String, effect: String, phase: String = "up", strength: String = "") -> void:
+	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": phase, "actor": who, "detail": effect, "effect": strength})
+
+func expect_landed(director: CombatDirector, landed: Array[String], wanted: Array[String], label: String) -> void:
+	director.on_element({"tag": "prompt"})
+	check(landed == wanted, "%s: %s" % [label, landed])
+	landed.clear()
+	director.forget()
+
+func landing_checks() -> void:
+	var engine := SoundEngine.new(SoundSettings.new(PATH, false), true)
+	root.add_child(engine)
+	var shots := ShotVoices.new(engine)
+	engine.add_child(shots)
+	shots.set_process(false)
+	var spells := SpellSounds.new(shots)
+	engine.add_child(spells)
+	var room: Dictionary = await fight_room(["a burly orc", "a tall man"])
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	var vitals: CharVitals = room["vitals"]
+	var landed: Array[String] = []
+	var placed: Array[bool] = []
+	director.fx.sounded.connect(func(_cue: StringName, phase: StringName, _source: Node3D, at: Vector3, facts: Dictionary) -> void:
+		for shot: ShotVoices.Shot in spells.moment_shots(String(phase), at, facts):
+			if shot.id.begins_with("spell."):
+				landed.append(shot.id)
+				placed.append(shot.place.placed))
+
+	cast_done(feed, "you", "cure light")
+	check(landed.is_empty(), "nothing lands before the lines have all come: %s" % [landed])
+	expect_landed(director, landed, ["spell.cure_light"], "your cure light lands once")
+
+	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
+	affect_line(feed, "you", "heal", "up", "cure light")
+	feed.receive("MMapper.Combat.Event", cast_event("done", "you", {"detail": "cure light"}))
+	expect_landed(director, landed, ["spell.cure_light"], "a cure with its own line sounds once")
+
+	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
+	affect_line(feed, "you", "protection from evil")
+	feed.receive("MMapper.Combat.Event", cast_event("done", "you", {"detail": "protection from evil"}))
+	expect_landed(director, landed, ["spell.protection_from_evil"], "a self spell with its own line sounds once")
+
+	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
+	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "miss", "actor": "you", "target": "a burly orc", "detail": "fireball"})
+	feed.receive("MMapper.Combat.Event", cast_event("done", "you", {"detail": "fireball"}))
+	await impact(director)
+	expect_landed(director, landed, [], "a missed fireball is silent")
+
+	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
+	affect_line(feed, "you", "bless", "refresh")
+	feed.receive("MMapper.Combat.Event", cast_event("done", "you", {"detail": "bless"}))
+	expect_landed(director, landed, [], "a refreshed blessing is silent")
+
+	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
+	vitals.receive("Char.Vitals", {"waiting": true})
+	vitals.receive("Char.Vitals", {"waiting": false})
+	feed.receive("MMapper.Combat.Event", cast_event("done", "you", {"detail": "cure light"}))
+	expect_landed(director, landed, ["spell.cure_light"], "the waiting flag ending first keeps the landing")
+
+	for spell: String in ["armour", "bless"]:
+		cast_done(feed, "you", spell)
+		director.on_element({"tag": "prompt"})
+		check(landed.size() == 1, "%s on another lands with no line of its own: %s" % [spell, landed])
+		landed.clear()
+		director.forget()
+
+	placed.clear()
+	cast_done(feed, "a tall man", "cure critic")
+	affect_line(feed, "you", "heal", "up", "cure critic")
+	expect_landed(director, landed, ["spell.cure_critic"], "another's cure on you sounds once")
+	check(placed == [false], "on you, not from the caster: %s" % [placed])
+	engine.queue_free()
+	await end_fight(room)
