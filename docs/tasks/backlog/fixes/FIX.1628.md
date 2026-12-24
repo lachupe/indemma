@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-3b"
 verification: {"scenario": "A run books its peak plus 5 percent and one that does not fit still waits"}
 topic_plan: "self"
 fast_check: "tests/test_slot_charge.py"
 deep_check: "tests/test_godot_slot.py"
+implementers: ["6d2c645e-82cd-5782-bf61-bb64d6b953c1", "mume-3b"]
+stage: "in-progress"
+branch: "fix/slot-margin-1224"
+worktree: "mume3d-slot-margin-1224"
+assignment: {"session": "6d2c645e-82cd-5782-bf61-bb64d6b953c1", "name": "mume-3b", "machine": "archalpha", "worktree": "mume3d-slot-margin-1224", "branch": "fix/slot-margin-1224", "started": "2026-12-24T00:21:39Z"}
 ---
 
 # FIX.1628 — Godot slots book 15 percent over a run's peak and runs wait while memory is free
