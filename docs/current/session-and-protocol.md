@@ -193,7 +193,10 @@ the character's vitals and the room's people are known; until MUME has answered 
 end, a room change and a delayed action or bash ending. A command the player typed or pressed a button for is never held
 (`QuietRead.ask(..., by_player)`). Owed reads wait for it (`QuietRead.HELD_SOURCES`: the login's `stat` and `prac`, the
 level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle`; any other automatic
-command is dropped and asked again by its window's own schedule. While a quiet read is out (`QuietRead.reading()`),
+command is dropped and asked again by its window's own schedule. The request a shop, guild or trophies window makes
+as it opens is owed while the gate is shut or MMapper runs an operation (`TradeState.held_back()`): the window says it
+waits and `TradeWindows.ask_opening()` asks once when free; closing the window drops it (FIX.1645). While a quiet read is
+out (`QuietRead.reading()`),
 `auto_wait()` also says `command unanswered` (FIX.1644): MMapper's item command tracker calls a reply ambiguous when two
 commands wait for one prompt, so an automatic `equipment` sent behind the login's `prac` took the practice table as its
 reply. `QuietRead` asks `read_wait()`, the same gate without its own read, so the reads behind it keep their queue.

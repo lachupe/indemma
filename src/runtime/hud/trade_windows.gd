@@ -42,6 +42,7 @@ var _purse_doubted: bool = false
 const PAYING_DEALS: PackedStringArray = ["buy", "sell", "mend", "resize"]
 ## How often an open shop redraws its receipts' countdowns and the purse, in seconds.
 const REDRAW_S: float = 1.0
+const WAITING_TO_ASK: String = "Waiting for a quiet moment to ask…"
 
 ## What is read of the explorer, typed; set by its add_feature() through bind_contexts(), before
 ## _ready(). Null for windows standing on their own, which then ask nothing of the explorer.
@@ -65,6 +66,7 @@ var room_key: String = ""
 ## Who asked an item's question (offer(), repair()), by the request's id: told the keeper's words.
 var _answers: Dictionary = {}
 var _session: int = 0
+var _owed: Dictionary[Control, Callable] = {}
 ## MMapper's room flags of a shop (as the minimap and the map's labels read them).
 const SHOP_FLAGS: PackedStringArray = ["SHOP", "FOOD_SHOP", "WEAPON_SHOP", "ARMOUR_SHOP", "PET_SHOP"]
 ## The windows in the order they were opened, the last on top: Escape closes the last.
@@ -201,7 +203,7 @@ func open_shop(keeper: String) -> void:
 	var flags: Array = room_flags()
 	target.open_for(keeper, trade_of(flags), "WEAPON_SHOP" in flags or "ARMOUR_SHOP" in flags)
 	on_top(target)
-	target.list_by("", AutoCommands.SOURCE_SHOP, "list")
+	ask_opening(target, func() -> void: target.list_by(target.query, AutoCommands.SOURCE_SHOP, "list"))
 	start_redraw()
 
 func open_guild(keeper: String) -> void:
@@ -209,7 +211,7 @@ func open_guild(keeper: String) -> void:
 	room_key = current_room()
 	target.open_for(keeper)
 	on_top(target)
-	target.ask("guild.list", {}, AutoCommands.SOURCE_GUILD, "prac")
+	ask_opening(target, func() -> void: target.ask("guild.list", {}, AutoCommands.SOURCE_GUILD, "prac"))
 
 func open_inn(keeper: String) -> void:
 	var target: InnDialogScript = ensure_inn()
@@ -222,7 +224,16 @@ func open_trophies() -> void:
 	target.open()
 	on_top(target)
 	if state.trophies.is_empty():
-		target.ask("char.trophies", {}, AutoCommands.SOURCE_TROPHIES, "trop")
+		ask_opening(target, func() -> void: target.ask("char.trophies", {}, AutoCommands.SOURCE_TROPHIES, "trop"))
+
+func ask_opening(window: Control, asking: Callable) -> void:
+	if state.held_back():
+		_owed[window] = asking
+		window.call("say", WAITING_TO_ASK)
+		set_process(true)
+	else:
+		_owed.erase(window)
+		asking.call()
 
 func trophies_open() -> bool:
 	return trophies != null and trophies.visible
@@ -238,11 +249,12 @@ func close(window: Control) -> void:
 		return
 	window.visible = false
 	opened.erase(window)
+	_owed.erase(window)
 	if state.busy() and (window.get("mine") as Dictionary).has(state.current):
 		state.cancel(state.current)
 	if window == shop and ctx != null and ctx.session.quiet != null:
 		ctx.session.quiet.cancel_pending(shop)
-	if shop == null or not shop.visible:
+	if (shop == null or not shop.visible) and _owed.is_empty():
 		set_process(false)
 
 func close_all() -> void:
@@ -574,8 +586,13 @@ func _process(delta: float) -> void:
 	FrameBudget.end(&"hud.trade_windows")
 
 func process_frame_work(delta: float) -> void:
-	if shop == null:
-		set_process(false)
+	if not _owed.is_empty() and not state.held_back():
+		var window: Control = _owed.keys()[0]
+		var asking: Callable = _owed[window]
+		_owed.erase(window)
+		asking.call()
+	if shop == null or not shop.visible:
+		set_process(not _owed.is_empty())
 		return
 	_since_redraw += delta
 	if _since_redraw >= REDRAW_S:

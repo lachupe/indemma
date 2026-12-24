@@ -678,6 +678,27 @@ func bare_explorer() -> void:
 	await compact_guild(guild)
 	app.room_chars.occupant_removed.emit(7, {"name": "Erestor"})
 	check(not guild.visible, "the guild closes when its master leaves")
+	var waits: Array[String] = ["command unanswered"]
+	var auto_wait: Callable = trade.sink.auto_wait
+	trade.sink.auto_wait = func() -> String: return waits[0]
+	var held_from: int = link.frames.size()
+	feature.open_guild("Erestor")
+	feature.process_frame_work(0.0)
+	check(requests(held_from).is_empty() and guild.status.text == TradeWindows.WAITING_TO_ASK,
+		"opened right after a read: the window says it waits: %s" % guild.status.text)
+	waits[0] = ""
+	feature.process_frame_work(0.0)
+	feature.process_frame_work(0.0)
+	check(requests(held_from).size() == 1 and last_request().get("action") == "guild.list", "and asks once when free: %s" % [requests(held_from)])
+	finish()
+	waits[0] = "too soon"
+	held_from = link.frames.size()
+	feature.open_guild("Erestor")
+	feature.close(guild)
+	waits[0] = ""
+	feature.process_frame_work(0.0)
+	check(requests(held_from).is_empty(), "a window closed while waiting asks nothing")
+	trade.sink.auto_wait = auto_wait
 
 	# -- The inn --
 	answers.clear()

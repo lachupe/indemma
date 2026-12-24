@@ -269,6 +269,9 @@ func refusal() -> String:
 func busy() -> bool:
 	return not current.is_empty() and operations.has(current)
 
+func held_back() -> bool:
+	return supported and sink != null and sink.driving() and (busy() or not sink.auto_refusal().is_empty())
+
 ## The operation `id`, or an empty Dictionary.
 func operation(id: String) -> Dictionary:
 	return operations.get(id, {})
