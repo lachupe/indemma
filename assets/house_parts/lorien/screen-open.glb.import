@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bdwh528uj7ip"
-path="res://.godot/imported/flet-limbs.glb-6e452a6e1b696cd8f555446380adf640.scn"
+uid="uid://63nuap334suv"
+path="res://.godot/imported/screen-open.glb-01c6d079a3f7a7ddb969b8d8e2b6c3cd.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/lorien/flet-limbs.glb"
-dest_files=["res://.godot/imported/flet-limbs.glb-6e452a6e1b696cd8f555446380adf640.scn"]
+source_file="res://assets/house_parts/lorien/screen-open.glb"
+dest_files=["res://.godot/imported/screen-open.glb-01c6d079a3f7a7ddb969b8d8e2b6c3cd.scn"]
 
 [params]
 

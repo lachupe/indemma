@@ -248,7 +248,7 @@ static func piece_material(mesh: Mesh, turns: bool = false) -> ShaderMaterial:
 		values[slot + "_paint"] = scan.get_shader_parameter("painted_coat")
 	values["piece"] = true
 	values["piece_turns"] = turns
-	return MaterialLibrary.shaded_with(Palette.HOUSE_WALL, values)
+	return MaterialLibrary.shaded_with(Palette.HOUSE_WALL if TypedRead.flag(finish, "every_slot") else RELIEF_SHADER, values)
 
 
 static func mean_tone(kind: String, painted: String = "") -> Color:

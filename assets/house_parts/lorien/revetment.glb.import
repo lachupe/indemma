@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://br4ysgg3k3ib"
-path="res://.godot/imported/flet-gallery.glb-376b35a9f2f48b0e70f1a6a287de74c4.scn"
+uid="uid://cupidtp0fcsw6"
+path="res://.godot/imported/revetment.glb-469dd7c11a551691b74664a0c3ec9ea8.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/lorien/flet-gallery.glb"
-dest_files=["res://.godot/imported/flet-gallery.glb-376b35a9f2f48b0e70f1a6a287de74c4.scn"]
+source_file="res://assets/house_parts/lorien/revetment.glb"
+dest_files=["res://.godot/imported/revetment.glb-469dd7c11a551691b74664a0c3ec9ea8.scn"]
 
 [params]
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c3cpujny4xl0"
-path="res://.godot/imported/flet-mid.glb-e5b82f4a1523867fd1d7adfba64ff665.scn"
+uid="uid://cuhjr6e23sbrf"
+path="res://.godot/imported/hall-celeborn.glb-fda49a8fc8653d5feec30665cfab57f3.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/lorien/flet-mid.glb"
-dest_files=["res://.godot/imported/flet-mid.glb-e5b82f4a1523867fd1d7adfba64ff665.scn"]
+source_file="res://assets/house_parts/lorien/hall-celeborn.glb"
+dest_files=["res://.godot/imported/hall-celeborn.glb-fda49a8fc8653d5feec30665cfab57f3.scn"]
 
 [params]
 

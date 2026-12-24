@@ -73,6 +73,23 @@ def leaf_mass():
     return canvas.done()
 
 
+def bark(side=512):
+    """Smooth silver-grey bark, a tile: long fine furrows upward, soft clouds, pale."""
+    rng = np.random.default_rng(12)
+    far = np.fft.fftfreq(side) * side
+    v, u = np.meshgrid(far, far, indexing="ij")
+
+    def cloud(along, across, seed_scale=1.0):
+        noise = np.fft.fft2(rng.normal(size=(side, side)))
+        out = np.real(np.fft.ifft2(noise * np.exp(-((u / across) ** 2 + (v / along) ** 2) * seed_scale)))
+        return out / np.abs(out).max()
+
+    furrows, fine, broad = cloud(5.0, 46.0), cloud(24.0, 150.0), cloud(3.0, 4.0)
+    light = 0.71 + 0.13 * broad + 0.2 * np.minimum(furrows, 0.18) + 0.06 * fine
+    tone = np.array((0.985, 1.0, 0.985)) + 0.03 * broad[..., None] * np.array((1.0, 0.2, -1.2))
+    return np.clip(light[..., None] * tone, 0.0, 1.0)
+
+
 def greyed():
     """The tree's own picture with its bark in the pale grey of the great bole; the leaves keep their colour."""
     whole = Image.open(PICTURE).convert("RGB")
@@ -150,7 +167,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     tree = greyed()
     colour, facing = trees(tree)
-    for name, pixels in (("mallorn-leaves", leaves()), ("mallorn-mass", leaf_mass()), ("mallorn-far", colour), ("mallorn-far-normal", facing)):
+    for name, pixels in (("mallorn-leaves", leaves()), ("mallorn-mass", leaf_mass()), ("mallorn-bark", bark()), ("mallorn-far", colour), ("mallorn-far-normal", facing)):
         Image.fromarray((np.clip(pixels, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)).save(Path(args.out) / (name + ".png"), optimize=True)
 
 

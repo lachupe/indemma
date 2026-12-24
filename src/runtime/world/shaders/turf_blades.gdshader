@@ -2,14 +2,20 @@ shader_type spatial;
 render_mode cull_disabled;
 
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
+#include "res://src/runtime/world/shaders/curved_run.gdshaderinc"
 
 varying vec3 way;
 
 void vertex() {
+	NORMAL = curved_way(VERTEX, NORMAL);
+	VERTEX = curved_point(VERTEX);
 	way = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
 void fragment() {
+	if (cut_away()) {
+		discard;
+	}
 	vec3 tone = srgb_tone(COLOR.rgb);
 	ALBEDO = tone;
 	BACKLIGHT = tone * 0.5;

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bqe37fhtl8pl"
-path="res://.godot/imported/flet-step-straight.glb-c43acc4a0b5a5fb1e4688e414299aeb4.scn"
+uid="uid://dtc5av1lkbkji"
+path="res://.godot/imported/stone-basin.glb-47096bda96d01cdcb371fc3aa8e6f820.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/lorien/flet-step-straight.glb"
-dest_files=["res://.godot/imported/flet-step-straight.glb-c43acc4a0b5a5fb1e4688e414299aeb4.scn"]
+source_file="res://assets/house_parts/lorien/stone-basin.glb"
+dest_files=["res://.godot/imported/stone-basin.glb-47096bda96d01cdcb371fc3aa8e6f820.scn"]
 
 [params]
 

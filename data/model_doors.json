@@ -943,6 +943,8 @@
   "props/meshy-trees-1119/Tree_Fir": {"doorways": [], "faces": {}, "size": [4.35, 14.0, 4.6]},
   "props/meshy-trees-1119/Tree_Holly": {"doorways": [], "faces": {}, "size": [5.07, 6.0, 3.75]},
   "props/meshy-trees-1119/Tree_Mallorn": {"doorways": [], "faces": {}, "size": [19.84, 30.0, 15.05]},
+  "props/meshy-trees-1119/Tree_Mallorn_LOD1": {"doorways": [], "faces": {}, "size": [19.82, 30.02, 15.37]},
+  "props/meshy-trees-1119/Tree_Mallorn_LOD2": {"doorways": [], "faces": {}, "size": [19.77, 30.26, 15.48]},
   "props/meshy-trees-1119/Tree_Pine": {"doorways": [], "faces": {}, "size": [10.31, 16.0, 6.48]},
   "props/meshy-trees-1119/Tree_Willow": {"doorways": [], "faces": {}, "size": [11.03, 10.0, 9.03]},
   "props/meshy-trees-test/Tree_Ancient_Forest_Giant": {"doorways": [], "faces": {}, "size": [23.49, 20.0, 12.33]},

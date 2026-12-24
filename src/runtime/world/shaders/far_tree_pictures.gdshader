@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode world_vertex_coords, cull_disabled, shadows_disabled, diffuse_burley;
 
-#include "res://tools/house_lab/ring_haze.gdshaderinc"
+#include "res://src/runtime/world/shaders/far_haze.gdshaderinc"
 
 uniform sampler2D colours : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D facings : filter_linear_mipmap, repeat_disable;

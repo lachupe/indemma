@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import os
 import random
+import struct
 from itertools import pairwise
 from pathlib import Path
 
@@ -16,22 +18,23 @@ from tools.house_lab.ring_parts import BASE, OUTER, TURNED, Part, glb, unit
 FLET, BARK, TURF, BLADES, LEAVES = "lorien_flet", "lorien_mallorn", "lorien_turf", "lorien_blades", "lorien_leaves"
 TREE = Path("assets/props/meshy-trees-1119/Tree_Mallorn.glb")
 PICTURE = TREE.with_name("Tree_Mallorn_Image_0.jpg")
-MASS_PICTURE, SPRAY_PICTURE = "mallorn-mass.png", "mallorn-leaves.png"
+BARK_PICTURE, MASS_PICTURE, SPRAY_PICTURE = "mallorn-bark.png", "mallorn-mass.png", "mallorn-leaves.png"
 MASS_SPAN = 2.4
 TREE_SCALE = 1.6
 TREE_AXIS = (0.6, -0.6)
 BOLE_HIGH, BOLE_WIDE = (0.0, 1.6, 3.4, 6.0, 12.0, 22.0, 34.0), (3.9, 3.3, 2.95, 2.8, 2.65, 2.5, 0.0)
+HIGH, STAIR_STEPS, BRIDGE_RISE = 18.0, 100, 0.9
 DECK_HALF, DECK_CUT, BOARD, BORDER = 7.9, 3.0, 0.3, 0.26
 CELL = 16.0
-GALLERY_HALF, GALLERY_IN, GALLERY_OUT, GALLERY_TURN = 2.8, 2.45, 4.6, math.radians(50.0)
 STEP_RISE, STEP_TURN, STEP_IN, STEP_OUT = 0.18, math.radians(4.5), 2.5, 4.5
 RAIL_LONG = 2.0
-WALL_LONG, WALL_TOP, FOSSE_DEEP = 16.0, 7.4, 3.4
-EDGE_IN, EDGE_OUT = -7.2, 16.6
-PROFILE = ((-9.2, -0.2), (-9.0, 0.03), (-7.2, 0.03), (-6.2, 0.12), (-5.7, 0.6), (-4.9, 2.3), (-4.1, 4.3), (-3.3, 6.3), (-2.9, 7.1), (-2.5, 7.52), (-2.05, 7.56), (-1.7, 7.4), (-1.0, 7.33), (0.0, 7.3), (0.85, 7.35),
-           (1.25, 7.55), (1.5, 8.05), (1.8, 8.36), (2.2, 8.42), (2.6, 8.25), (2.9, 7.75), (3.2, 7.0), (4.0, 4.8), (4.8, 2.6), (5.4, 0.95), (5.85, 0.3), (6.6, 0.08), (7.3, -0.15),
-           (7.9, -0.9), (8.7, -2.1), (9.5, -3.0), (10.2, -3.4), (11.4, -3.55), (12.6, -3.4), (13.3, -3.0), (14.2, -1.9), (15.0, -0.75), (15.7, -0.12), (16.6, 0.03), (18.4, 0.03), (18.6, -0.2))
-WATER_LEVEL = -3.22
+WALL_LONG = 16.0
+WALK, OUTSIDE = 4.5, -3.1
+EDGE_IN, EDGE_OUT = -8.6, 24.0
+PROFILE = ((-9.1, -0.3), (-8.95, 0.02), (-8.6, 0.12), (-8.35, 0.9), (-8.15, 2.4), (-7.95, 3.6), (-7.65, 4.2), (-7.1, 4.45), (-5.0, 4.5), (5.6, 4.5), (6.0, 4.55), (6.35, 4.75), (6.65, 5.25), (6.95, 5.54), (7.4, 5.62),
+           (7.85, 5.45), (8.2, 4.9), (8.9, 3.4), (9.8, 1.4), (10.7, -0.6), (11.4, -2.0), (11.9, -2.75), (12.6, -3.05), (13.6, -3.2), (14.5, -3.6), (15.3, -4.5), (16.2, -5.7), (17.0, -6.3), (18.4, -6.55), (19.8, -6.35), (20.7, -5.8),
+           (21.6, -4.7), (22.4, -3.7), (23.1, -3.25), (24.0, -3.07), (25.6, -3.07), (25.8, -3.3))
+WATER_LEVEL, FOSSE_AT, STREAM_HALF = -6.12, 18.4, 1.75
 CORE, SPRAYS, SPRAY_LONG = 0.8, 5600, (1.0, 1.65)
 LEAF_UP, RIM_SHARE, RIM_TURN = 0.2, 0.36, math.cos(math.radians(38.0))
 GROVE_SPRAYS, GROVE_LONG = 800, (1.1, 1.8)
@@ -158,55 +161,20 @@ def deck(name):
     return made
 
 
-def gallery_reach(z):
-    back = -z
-    ring = 0.0
-    if 0.0 < back < GALLERY_OUT:
-        ring = min(math.sqrt(GALLERY_OUT ** 2 - back ** 2), back * math.tan(GALLERY_TURN))
-    straight = GALLERY_HALF if back >= 3.55 else 0.0
-    return max(ring, straight)
-
-
-def gallery(name):
+def arms(name):
+    """Two limbs that carry one deck: from the bole at the corner of its cell out under it, the deck on Y = 0 to +X +Z."""
     made = Fine(name)
     rng = made.rng
-    far, near = CELL - DECK_HALF - 0.02, GALLERY_OUT * math.cos(GALLERY_TURN) * 0.62
-    rows = round((far - near) / BOARD)
-    for i in range(rows):
-        z0, z1 = -far + (far - near) * i / rows, -far + (far - near) * (i + 1) / rows
-        r0, r1 = gallery_reach(z0), gallery_reach(z1)
-        h0, h1 = (math.sqrt(max(GALLERY_IN ** 2 - z * z, 0.0)) if -z < GALLERY_IN else 0.0 for z in (z0, z1))
-        if h0 > 0.0 or h1 > 0.0:
-            boards(made, z0, z1, [((-r0, -h0), (-r1, -h1)), ((h0, r0), (h1, r1))])
-        else:
-            boards(made, z0, z1, [((-r0, r0), (-r1, r1))])
-    for way in (-1, 1):
-        a, b = np.array((way * GALLERY_HALF, -0.12, -far)), np.array((way * GALLERY_HALF, -0.12, -3.6))
-        made.beam(a, b, (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), 0.09, 0.15, pale(rng, 0.98, 0.03), BASE, rng.uniform(0, 9), 2, 0.025, 0.003)
-        for low in (-0.035, -0.205):
-            made.stick(a + (way * 0.093, 0.12 + low, 0.0), b + (way * 0.093, 0.12 + low, 0.0), 0.006, 0.009, silver(rng), OUTER, 0.4)
-        c, d = (np.array((way * r * math.sin(GALLERY_TURN), -0.12, -r * math.cos(GALLERY_TURN))) for r in (GALLERY_IN, GALLERY_OUT))
-        made.beam(c, d, unit(np.cross(d - c, (0.0, 1.0, 0.0))), (0.0, 1.0, 0.0), 0.05, 0.1, pale(rng), TURNED, rng.uniform(0, 9), 1, 0.015, 0.0)
-        made.beam((way * 1.6, -0.27, -far), (way * 1.6, -0.27, -2.2), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), 0.12, 0.16, pale(rng, 0.88), BASE, rng.uniform(0, 9), 2, 0.035, 0.006)
-        made.beam((way * 1.6, -0.4, -6.4), (way * 1.1, -2.9, -2.35), (1.0, 0.0, 0.0), (0.0, 0.5, 0.8), 0.1, 0.12, pale(rng, 0.88), BASE, rng.uniform(0, 9), 3, 0.03, 0.004)
-    return made
-
-
-def limbs(name):
-    made = Fine(name)
-    rng = made.rng
-    for x, z, low in ((-4.6, -12.2, -5.2), (4.6, -12.2, -5.8), (-4.9, -19.6, -4.0), (4.9, -19.6, -4.4)):
-        start = np.array((x * 0.2, low - 0.9, -0.2))
-        end = np.array((x, -0.5, z))
+    for x, z, low in ((10.6, 4.2, -5.2), (4.2, 10.6, -5.8)):
+        start, end = np.array((x * 0.05, low - 0.9, z * 0.05)), np.array((x, -0.62, z))
         path = []
-        for t in np.linspace(0.0, 1.0, 22) ** 1.5:
+        for t in np.linspace(0.0, 1.0, 16) ** 1.4:
             at = start + (end - start) * t
-            at[1] = low + (-0.5 - low) * (1.0 - (1.0 - t) ** 1.7)
-            at[0] += 0.22 * math.sin(5.0 * t + x)
+            at[1] = low + (end[1] - low) * (1.0 - (1.0 - t) ** 1.7)
             path.append(at)
-        wave = [[rng.uniform(0.92, 1.08) for _ in range(12)] for _ in path]
-        thick = collar(path, 0.6 - 0.4 * (np.linspace(0.0, 1.0, 22) ** 1.5) ** 0.7)
-        made.round([(p, r, w) for p, r, w in zip(path, thick, wave, strict=True)], (0.95, 0.95, 0.95), BASE, rng.uniform(0, 9), 12, capped=True)
+        wave = [[rng.uniform(0.92, 1.08) for _ in range(9)] for _ in path]
+        thick = collar(path, 0.55 - 0.37 * np.linspace(0.0, 1.0, 16) ** 0.8)
+        made.round([(p, r, w) for p, r, w in zip(path, thick, wave, strict=True)], (0.95, 0.95, 0.95), BASE, rng.uniform(0, 9), 9, capped=True)
     return made
 
 
@@ -287,35 +255,27 @@ def rail_post(name):
     return made
 
 
-def step(name, straight=False):
+def step(name):
     made = Fine(name)
     rng = made.rng
     half = STEP_TURN / 2
-    run = 3.7 * STEP_TURN
     tone = pale(rng, 0.97, 0.03)
 
     def at(r, share, y):
-        if straight:
-            return np.array((r, y, -share * run))
         turn = 2 * half * share
         return np.array((r * math.cos(turn), y, -r * math.sin(turn)))
 
-    low, high = STEP_IN if not straight else 2.8, STEP_OUT
+    low, high = STEP_IN, STEP_OUT
     corners = [at(low, -0.62, -0.06), at(high, -0.62, -0.06), at(high, 0.55, -0.06), at(low, 0.55, -0.06)]
     made.hexa(corners + [c + (0.0, 0.06, 0.0) for c in corners], tone, TURNED, 1.0, 0.016)
     made.stick(at(high - 0.03, -0.64, -0.03), at(low, -0.64, -0.03), 0.005, 0.01, silver(rng), OUTER, 0.4)
-    for r, wide, tall, drop in ((high - 0.07, 0.035, 0.13, -0.17),) + (((low + 0.08, 0.035, 0.13, -0.17),) if straight else ()):
+    for r, wide, tall, drop in ((high - 0.07, 0.035, 0.13, -0.17),):
         made.stick(at(r, -0.5, drop - STEP_RISE / 2), at(r, 0.5, drop + STEP_RISE / 2), wide, tall, pale(rng, 0.92, 0.0), TURNED, 2.0)
-    if not straight:
-        made.stick(at(2.5, 0.0, -0.75), at(high - 0.1, 0.0, -0.1), 0.045, 0.055, pale(rng, 0.88, 0.0), TURNED, 3.0)
+    made.stick(at(2.5, 0.0, -0.75), at(high - 0.1, 0.0, -0.1), 0.045, 0.055, pale(rng, 0.88, 0.0), TURNED, 3.0)
     made.stick(at(high - 0.07, 0.0, -0.05), at(high - 0.07, 0.0, 0.88), 0.015, 0.015, tone, BASE, 4.0, (1.0, 0.0, 0.0))
     made.stick(at(high - 0.07, -0.5, 0.9 - STEP_RISE / 2), at(high - 0.07, 0.5, 0.9 + STEP_RISE / 2), 0.04, 0.03, tone, TURNED, 5.0)
     made.stick(at(high - 0.07, -0.5, 0.934 - STEP_RISE / 2), at(high - 0.07, 0.5, 0.934 + STEP_RISE / 2), 0.01, 0.006, silver(rng), OUTER, 0.4)
     return made
-
-
-def step_straight(name):
-    return step(name, True)
 
 
 def lamp(name):
@@ -384,10 +344,10 @@ def crest_lift(x, tables, dips):
 
 def rampart_point(x, z, y, s, tables, dips, slope):
     keep = max(0.0, min(1.0, (z - EDGE_IN) / 0.9, (EDGE_OUT - z) / 0.9))
-    walk = 0.25 if -2.0 < z < 1.0 and y > 7.0 else 1.0
+    walk = 0.25 if -7.5 < z < 6.0 and y > 4.2 else 1.0
     swell = (0.3 * lumps(tables[0], x, s, 5.0) + 0.13 * lumps(tables[1], x, s, 2.3)) * keep * walk
-    if 1.0 < z < 3.6 and y > 6.0:
-        y += crest_lift(x, tables, dips) * min(1.0, (z - 1.0) / 0.5, (3.6 - z) / 0.7)
+    if 6.0 < z < 8.6 and y > 4.4:
+        y += crest_lift(x, tables, dips) * min(1.0, (z - 6.0) / 0.5, (8.6 - z) / 0.7)
     return np.array((x, y + swell * slope[1], z + swell * slope[0]))
 
 
@@ -419,8 +379,8 @@ def rampart(name, columns=52, step=0.8):
             before[0], after[0] = grid[i, j, 0] - WALL_LONG / columns, grid[i, j, 0] + WALL_LONG / columns
             normal = unit(np.cross(grid[i, min(j + 1, len(line) - 1)] - grid[i, max(j - 1, 0)], after - before))
             worn = max(0.0, 1.0 - abs(z + 0.35 + 0.3 * lumps(tables[0], grid[i, j, 0], 60.0, 5.0)) / 1.25)
-            bed = max(0.0, 1.0 - abs(z - 11.4) / 1.9)
-            bare = max(0.0, 1.7 * lumps(tables[1], grid[i, j, 0], along[j], 2.3) - 0.95) if 0.3 < y < 7.0 or y < -0.6 else 0.0
+            bed = max(0.0, 1.0 - abs(z - FOSSE_AT) / 2.4)
+            bare = max(0.0, 1.7 * lumps(tables[1], grid[i, j, 0], along[j], 2.3) - 0.95) if 0.3 < y < 4.2 or y < OUTSIDE - 0.4 or -2.6 < y < -0.6 else 0.0
             ids[i, j] = made.vertex(grid[i, j], normal, (min(1.0, 1.1 * worn + 0.9 * bed + bare), min(1.0, 1.2 * bed), max(0.0, min(1.0, max(EDGE_IN + 1.0 - z, z - EDGE_OUT + 1.0)))), BASE, 0.0)
     for i in range(columns):
         for j in range(len(line) - 1):
@@ -448,9 +408,9 @@ def blades(name, count=5200):
         u, v = rng.random(), rng.random()
         p = ground[i, j] * (1 - u) * (1 - v) + ground[i + 1, j] * u * (1 - v) + ground[i, j + 1] * (1 - u) * v + ground[i + 1, j + 1] * u * v
         out = unit(np.cross(ground[i, j + 1] - ground[i, j], ground[i + 1, j] - ground[i, j]))
-        if (abs(p[2] + 0.35) < 1.0 and p[1] > 7.0) or p[1] < WATER_LEVEL + 0.05:
+        if (-7.6 < p[2] < 6.1 and p[1] > 4.2) or p[1] < WATER_LEVEL + 0.05:
             continue
-        tall = rng.choice((0.18, 0.24, 0.32, 0.46)) * (1.25 if p[1] < -1.0 or p[1] > 7.7 else 1.0)
+        tall = rng.choice((0.18, 0.24, 0.32, 0.46)) * (1.25 if p[1] < OUTSIDE - 0.3 or p[1] > 4.7 else 1.0)
         dry = rng.random()
         tone = np.array((0.2, 0.27, 0.075)) * (1 - dry * 0.6) + np.array((0.4, 0.36, 0.15)) * dry * 0.6
         for _ in range(min(left, rng.randint(6, 13))):
@@ -717,52 +677,334 @@ def lawn(name):
 
 
 
-def flet(name):
-    """The whole flet without its crown as one mesh of one material: base is the pale wood, outer the bark."""
-    fine = name.endswith("mid")
+def deck_whole(name):
+    """A deck without boards, seen from 48 m: slab, stringers and limbs; the outer slot is the bark."""
+    made = Fine(name)
+    wood, up = (0.93, 0.92, 0.9), np.array((0.0, 1.0, 0.0))
+    ring = deck_outline()
+    for y, way, lit in ((0.03, up, 1.0), (-0.45, -up, 0.85)):
+        made.turned([made.vertex((x, y, z), way, [c * lit for c in wood], BASE, 0.0) for x, z in ring], way)
+    for (xa, za), (xb, zb) in pairwise([*ring, ring[0]]):
+        out = unit(np.array(((xa + xb) / 2, 0.0, (za + zb) / 2)))
+        made.turned([made.vertex(p, out, wood, BASE, 0.0) for p in ((xa, 0.03, za), (xb, 0.03, zb), (xb, -0.45, zb), (xa, -0.45, za))], out)
+    return made
+
+
+def bole_whole(name):
+    """The bole of the great mallorn with its stair, seen from 48 m."""
     made = Fine(name)
     wood, bark, up = (0.93, 0.92, 0.9), (0.95, 0.95, 0.94), np.array((0.0, 1.0, 0.0))
-    ring = [(x, z - CELL) for x, z in deck_outline()]
-    for y, way, lit in ((0.03, up, 1.0), (-0.5, -up, 0.85)):
-        made.turned([made.vertex((x, y, z), way, [c * lit for c in wood], BASE, 0.0) for x, z in ring], way)
-    around = [*ring, ring[0]]
-    for (xa, za), (xb, zb) in pairwise(around):
-        out = unit(np.array(((xa + xb) / 2, 0.0, (za + zb) / 2 + CELL)))
-        made.turned([made.vertex(p, out, wood, BASE, 0.0) for p in ((xa, 0.03, za), (xb, 0.03, zb), (xb, -0.5, zb), (xa, -0.5, za))], out)
-        a, b = (np.array((x * 0.98, 0.88, (z + CELL) * 0.98 - CELL)) for x, z in ((xa, za), (xb, zb)))
-        made.stick(a, b, 0.05, 0.045, wood, BASE, 0.0)
-        count = max(1, round(float(np.linalg.norm(b - a)) / 2.0))
-        if fine:
-            made.stick(a - 0.72 * up, b - 0.72 * up, 0.035, 0.03, wood, BASE, 0.0)
-            for i in range(count):
-                p, q = a + (b - a) * i / count, a + (b - a) * (i + 1) / count
-                made.stick(p - 0.9 * up, p + 0.16 * up, 0.05, 0.05, wood, BASE, 0.0, (1.0, 0.0, 0.0))
-                for low, high in ((p, q), (q, p)):
-                    made.stick(low - 0.72 * up, high, 0.016, 0.016, wood, BASE, 0.0)
-    for low, high in ((0.02, 1.0), (-0.3, -1.0)):
-        corners = [(-GALLERY_HALF, -DECK_HALF - 0.2), (GALLERY_HALF, -DECK_HALF - 0.2), (GALLERY_HALF, -2.0), (-GALLERY_HALF, -2.0)]
-        made.turned([made.vertex((x, low, z), up * high, wood, BASE, 0.0) for x, z in corners], up * high)
-    sides = 10 if fine else 6
-    levels = (-18.1, -16.5, -14.6, -12.0, -6.0, 0.0, 6.0, 12.0) if fine else (-18.1, -15.8, -10.0, 8.0)
-    wide = [bole_grow(y + 18.1) for y in levels]
-    made.round([((0.0, y, 0.0), r, [1.0] * sides) for y, r in zip(levels, wide, strict=True)], bark, OUTER, 0.0, sides)
-    for x, z, low in ((-4.6, -12.2, -5.2), (4.6, -12.2, -5.8), (-4.9, -19.6, -4.0), (4.9, -19.6, -4.4)):
-        start, end = np.array((x * 0.2, low - 0.9, -0.2)), np.array((x, -0.5, z))
-        path = [start + (end - start) * t + up * (-0.4 - low) * ((1.0 - (1.0 - t) ** 1.7) - t) for t in np.linspace(0.0, 1.0, 5 if fine else 3)]
-        made.curve(path, np.linspace(0.62, 0.2, len(path)), bark, OUTER, 0.0, 6 if fine else 3)
-    each = 4 if fine else 12
-    for first, count, way in ((math.radians(50.0), 89, 1), (-math.radians(50.0), 46, -1)):
-        marks = [*range(0, count, each), count]
+    levels = (0.0, 1.6, 3.5, 6.0, 12.0, 18.0, 24.0, 30.0)
+    made.round([((0.0, y, 0.0), bole_grow(y), [1.0] * 10) for y in levels], bark, OUTER, 0.0, 10)
+    if name.endswith("stair"):
+        marks = [*range(0, STAIR_STEPS, 4), STAIR_STEPS]
         for i, j in pairwise(marks):
-            (a, b), (c, d) = ([np.array((r * math.cos(t), y, r * math.sin(t))) for r in (STEP_IN, STEP_OUT)] for t, y in ((first + way * k * STEP_TURN - math.pi / 2 if way < 0 else first + k * STEP_TURN - math.pi / 2, -way * k * STEP_RISE) for k in (i, j)))
+            (a, b), (c, d) = ([np.array((r * math.cos(k * STEP_TURN), HIGH - k * STEP_RISE, r * math.sin(k * STEP_TURN))) for r in (STEP_IN, STEP_OUT)] for k in (i, j))
             for normal in (up, -up):
                 made.turned([made.vertex(p + normal * 0.07, normal, wood, BASE, 0.0) for p in (a, b, d, c)], normal)
-            out = unit((b + d) / 2 * np.array((1.0, 0.0, 1.0)))
-            made.turned([made.vertex(p, out, wood, BASE, 0.0) for p in (b + 0.07 * up, d + 0.07 * up, d - 0.3 * up, b - 0.3 * up)], out)
-            if fine:
-                made.stick(b * (0.985, 1, 0.985) + 0.9 * up, d * (0.985, 1, 0.985) + 0.9 * up, 0.04, 0.035, wood, BASE, 0.0)
-                made.stick(b * (0.985, 1, 0.985), b * (0.985, 1, 0.985) + 0.9 * up, 0.02, 0.02, wood, BASE, 0.0, (1.0, 0.0, 0.0))
     return made
+
+
+def revetment(name):
+    """The carved timber that closes a cut end of the rampart: its face to +X, its foot in the fosse."""
+    made = Fine(name)
+    rng = made.rng
+    line = PROFILE
+    z = line[1][0]
+    while z < 24.6:
+        wide = min(rng.uniform(0.27, 0.36), 24.7 - z)
+        top = max(float(np.interp(z + wide * k, [p[0] for p in line], [p[1] for p in line])) for k in (0.0, 0.5, 1.0)) + 0.22
+        foot = min(-0.4, top - 1.4)
+        made.beam((0.05, foot, z + wide / 2), (0.05, top, z + wide / 2), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), rng.uniform(0.07, 0.09), wide / 2 - 0.006, pale(rng, 0.86, 0.08), TURNED, rng.uniform(0, 9), 1, 0.012, 0.0)
+        z += wide
+    top_at = lambda z: float(np.interp(z, [p[0] for p in line], [p[1] for p in line])) + 0.2
+    for a, b in pairwise(np.linspace(-9.0, 12.6, 25)):
+        made.stick((0.12, top_at(a) + 0.03, a), (0.12, top_at(b) + 0.03, b), 0.16, 0.06, pale(rng, 1.0, 0.02), TURNED, 1.0)
+    for level in (0.9, 3.3):
+        made.stick((0.17, level, -8.6), (0.17, level, 8.9 if level > 2.0 else 10.0), 0.05, 0.11, pale(rng, 0.98, 0.02), TURNED, 2.0)
+        made.stick((0.225, level, -8.5), (0.225, level, 8.8 if level > 2.0 else 9.9), 0.004, 0.016, silver(rng), OUTER, 0.4)
+    for z in np.arange(-6.6, 8.0, 3.3):
+        sign(made, np.array((0.16, 2.1, z)))
+    if name.endswith("west"):
+        made.rows = [(-row[0], *row[1:3], -row[3], *row[4:]) for row in made.rows]
+        made.faces = [tuple(reversed(face)) for face in made.faces]
+    return made
+
+
+def sign(made, middle, size=0.62):
+    """The silver sign of the house: a star of eight rays over a leaf."""
+    rng = made.rng
+    ahead = np.array((1.0, 0.0, 0.0))
+    for k in range(8):
+        turn = math.tau * k / 8
+        long = size * (1.0 if k % 2 == 0 else 0.55)
+        way, side = np.array((0.0, math.cos(turn), math.sin(turn))), np.array((0.0, -math.sin(turn), math.cos(turn)))
+        made.turned([made.vertex(p, ahead + 0.3 * way, silver(rng), OUTER, 0.4) for p in (middle + ahead * 0.03, middle + way * long * 0.35 + side * 0.055, middle + way * long, middle + way * long * 0.35 - side * 0.055)], ahead)
+
+
+def gate(name):
+    """The gate's frame: two carved posts and a level beam, across Z, open 6.4 m wide and 4.9 m high."""
+    made = Fine(name)
+    rng = made.rng
+    for way in (-1, 1):
+        z = way * 3.75
+        made.beam((0.0, -0.4, z), (0.0, 6.1, z), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), 0.42, 0.42, pale(rng, 0.97, 0.02), TURNED, rng.uniform(0, 9), 8, 0.07, 0.008)
+        for y in (0.35, 2.4, 4.5):
+            made.round([((0.0, y, z), 0.62, [1.0] * 10), ((0.0, y + 0.12, z), 0.62, [1.0] * 10)], silver(rng), OUTER, 0.4, 10, capped=True)
+        for face in (-1, 1):
+            for turn in (-1, 1):
+                made.curve([(face * 0.45, y, z + turn * 0.2 * math.sin(3.0 * y)) for y in np.linspace(0.6, 4.4, 15)], [0.03] * 15, silver(rng), OUTER, 0.4, 4)
+        made.round([((0.0, y, z), r, [1.0] * 8) for y, r in ((6.05, 0.34), (6.3, 0.5), (6.6, 0.42), (7.3, 0.0))], silver(rng), OUTER, 0.4, 8)
+        made.beam((0.0, -0.4, way * 5.6), (0.0, 4.6, way * 5.6), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), 0.2, 1.45, pale(rng, 0.9, 0.03), TURNED, rng.uniform(0, 9), 4, 0.04, 0.006)
+    made.beam((0.0, 5.32, -5.4), (0.0, 5.32, 5.4), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), 0.36, 0.4, pale(rng, 1.0, 0.02), TURNED, rng.uniform(0, 9), 8, 0.06, 0.006)
+    for face in (-1, 1):
+        for level in (5.02, 5.62):
+            made.stick((face * 0.37, level, -5.3), (face * 0.37, level, 5.3), 0.006, 0.02, silver(rng), OUTER, 0.4)
+        for z in (-2.2, 0.0, 2.2):
+            for k in range(8):
+                turn = math.tau * k / 8
+                way, side = np.array((0.0, math.cos(turn), math.sin(turn))), np.array((0.0, -math.sin(turn), math.cos(turn)))
+                long, middle = 0.27 if k % 2 == 0 else 0.15, np.array((face * 0.385, 5.32, z))
+                made.turned([made.vertex(p, (face, 0.0, 0.0), silver(rng), OUTER, 0.4) for p in (middle, middle + way * long * 0.35 + side * 0.03, middle + way * long, middle + way * long * 0.35 - side * 0.03)], np.array((face, 0.0, 0.0)))
+    return made
+
+
+def chain(name):
+    """Two metres of the armourers' rail: a black iron post at its west end and a hanging silver chain."""
+    made = Fine(name)
+    rng = made.rng
+    made.round([((-1.0, y, 0.0), r, [1.0] * 8) for y, r in ((-0.02, 0.1), (0.04, 0.09), (0.08, 0.038), (0.86, 0.034), (0.9, 0.06), (0.95, 0.055), (1.0, 0.0))], (1.0, 1.0, 1.0), BASE, 1.0, 8)
+    for high, sag in ((0.84, 0.2), (0.5, 0.14)):
+        spots = [np.array((-1.0 + 2.0 * t, high - sag * 4.0 * t * (1.0 - t), 0.0)) for t in np.linspace(0.0, 1.0, 21)]
+        for i, (a, b) in enumerate(pairwise(spots)):
+            grown = 0.012 * unit(b - a)
+            made.stick(a - grown, b + grown, 0.026 if i % 2 else 0.008, 0.008 if i % 2 else 0.026, silver(rng), OUTER, 0.4)
+    return made
+
+
+def bridge(name):
+    """A span of white stone, 16 m, its deck one rising curve and solid below; no pier, no opening."""
+    made = Fine(name)
+    rng = made.rng
+    half, wide, count = CELL / 2, 2.5, 24
+    top = lambda x: BRIDGE_RISE * math.cos(math.pi * x / CELL) ** 2
+    low = lambda x: top(x) - 0.75 - 0.5 * (abs(x) / half) ** 2
+    stone = lambda light=0.96: pale(rng, light, 0.03)
+    for a, b in pairwise(np.linspace(-half, half, count + 1)):
+        slope = unit(np.array((top(a) - top(b), b - a, 0.0)))
+        cuts = np.linspace(-wide, wide, 5) + (0.0 if round(a * 3) % 2 else 0.4) * np.array((0, 1, 1, 1, 0))
+        for za, zb in pairwise(cuts):
+            tone = stone(0.95)
+            made.turned([made.vertex(p, slope, tone, BASE, 1.0) for p in ((a + 0.012, top(a), za + 0.01), (b - 0.012, top(b), za + 0.01), (b - 0.012, top(b), zb - 0.01), (a + 0.012, top(a), zb - 0.01))], slope)
+        made.turned([made.vertex(p, slope, (0.62, 0.62, 0.6), BASE, 1.0) for p in ((a, top(a) - 0.012, -wide), (b, top(b) - 0.012, -wide), (b, top(b) - 0.012, wide), (a, top(a) - 0.012, wide))], slope)
+        made.turned([made.vertex(p, -slope, (0.8, 0.8, 0.79), BASE, 1.0) for p in ((a, low(a), -wide), (b, low(b), -wide), (b, low(b), wide), (a, low(a), wide))], -slope)
+        for way in (-1, 1):
+            out = np.array((0.0, 0.0, float(way)))
+            made.turned([made.vertex(p, out, stone(0.94), BASE, 2.0) for p in ((a, top(a), way * wide), (b, top(b), way * wide), (b, low(b), way * wide), (a, low(a), way * wide))], out)
+            made.stick((a, top(a) + 0.06, way * (wide - 0.12)), (b, top(b) + 0.06, way * (wide - 0.12)), 0.17, 0.1, stone(), BASE, 3.0)
+            made.stick((a, top(a) + 0.92, way * (wide - 0.12)), (b, top(b) + 0.92, way * (wide - 0.12)), 0.11, 0.055, stone(1.0), BASE, 3.0)
+            for level in (0.985, -0.22):
+                made.stick((a, top(a) + level, way * (wide - 0.12 if level > 0 else wide + 0.008)), (b, top(b) + level, way * (wide - 0.12 if level > 0 else wide + 0.008)), 0.014, 0.009, silver(rng), OUTER, 0.4)
+    for i in range(count * 2 + 1):
+        x = -half + 0.1 + (CELL - 0.2) * i / (count * 2)
+        for way in (-1, 1):
+            z = way * (wide - 0.12)
+            if i % 8 == 0:
+                made.round([((x, top(x) + y, z), r, [1.0] * 8) for y, r in ((0.1, 0.15), (0.8, 0.12), (0.98, 0.17), (1.08, 0.17), (1.12, 0.06), (1.22, 0.1), (1.34, 0.0))], stone(1.0), BASE, 4.0, 8)
+            else:
+                lean = 0.16 * (1 if i % 2 else -1)
+                made.curve([(x - lean, top(x) + 0.12, z), (x + 0.4 * lean, top(x) + 0.5, z), (x + lean, top(x) + 0.9, z)], [0.03, 0.024, 0.03], silver(rng), OUTER, 0.4, 4)
+    return made
+
+
+def still(made, y, r, sides=24):
+    made.turned([made.vertex((r * math.cos(math.tau * i / sides), y, r * math.sin(math.tau * i / sides)), (0.0, 1.0, 0.0), (0.42, 0.55, 0.6), OUTER, 0.4) for i in range(sides)], np.array((0.0, 1.0, 0.0)))
+
+
+def bowl(made, y, r, deep, tone, sides=24, slot=BASE):
+    made.round([((0.0, y + dy, 0.0), k, [1.0] * sides) for dy, k in ((-deep, 0.22), (-deep * 0.8, r * 0.45), (-deep * 0.3, r * 0.85), (0.0, r), (0.05, r), (0.05, r * 0.92), (0.01, r * 0.9))], tone, slot, 1.0, sides)
+    still(made, y + 0.02, r * 0.91, sides)
+
+
+def fountain(name):
+    made = Fine(name)
+    rng = made.rng
+    white = pale(rng, 0.99, 0.01)
+    made.round([((0.0, y, 0.0), r, [1.0] * 32) for y, r in ((-0.1, 3.5), (0.12, 3.5), (0.14, 3.3), (0.5, 3.24), (0.56, 3.36), (0.64, 3.34), (0.64, 2.92), (0.5, 2.9))], white, BASE, 1.0, 32)
+    still(made, 0.52, 2.92, 32)
+    made.round([((0.0, y, 0.0), r, [1.0] * 32) for y, r in ((0.655, 3.2), (0.662, 3.14), (0.655, 3.08))], silver(rng), OUTER, 0.4, 32)
+    made.round([((0.0, y, 0.0), r, [1.0] * 14) for y, r in ((0.1, 0.62), (0.4, 0.4), (1.0, 0.24), (1.5, 0.3), (2.3, 0.17), (2.7, 0.2), (3.3, 0.08))], white, BASE, 1.0, 14)
+    bowl(made, 1.72, 1.45, 0.42, white)
+    bowl(made, 2.86, 0.8, 0.3, white)
+    made.round([((0.0, y, 0.0), r, [1.0] * 10) for y, r in ((3.25, 0.06), (3.35, 0.16), (3.55, 0.12), (3.8, 0.0))], silver(rng), OUTER, 0.4, 10)
+    for i in range(8):
+        turn = math.tau * i / 8
+        leaf = [np.array((r * math.cos(turn + d), y, r * math.sin(turn + d))) for r, y, d in ((0.3, 1.5, 0.0), (0.34, 1.05, 0.22), (0.5, 0.45, 0.0), (0.34, 1.05, -0.22))]
+        out = np.array((math.cos(turn), 0.2, math.sin(turn)))
+        made.turned([made.vertex(p, out, silver(rng), OUTER, 0.4) for p in leaf], out)
+    return made
+
+
+def basin(name):
+    """The mirror: a wide shallow silver basin on a low pedestal cut like a branching tree."""
+    made = Fine(name)
+    rng = made.rng
+    white = pale(rng, 0.99, 0.01)
+    made.round([((0.0, y, 0.0), r, [1.0] * 12) for y, r in ((-0.05, 0.75), (0.08, 0.72), (0.14, 0.4), (0.4, 0.2), (0.62, 0.17), (0.72, 0.3))], white, BASE, 1.0, 12)
+    for i in range(7):
+        turn = math.tau * i / 7
+        made.curve([(r * math.cos(turn + d), y, r * math.sin(turn + d)) for r, y, d in ((0.12, 0.3, 0.0), (0.2, 0.52, 0.15), (0.42, 0.68, 0.25), (0.7, 0.8, 0.3))], [0.07, 0.055, 0.04, 0.025], white, BASE, 2.0, 6)
+    bowl(made, 0.95, 0.95, 0.22, silver(rng), 28, OUTER)
+    return made
+
+
+def bench(name):
+    made = Fine(name)
+    rng = made.rng
+    white = pale(rng, 0.99, 0.01)
+    made.beam((-0.95, 0.46, 0.0), (0.95, 0.46, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0), 0.24, 0.045, white, BASE, 1.0, 3, 0.02, 0.002)
+    for x in (-0.7, 0.7):
+        made.beam((x, -0.05, 0.0), (x, 0.42, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), 0.08, 0.19, white, BASE, 2.0, 2, 0.02, 0.002)
+    made.stick((-0.93, 0.46, 0.243), (0.93, 0.46, 0.243), 0.012, 0.004, silver(rng), OUTER, 0.4)
+    return made
+
+
+def shingles(made, rings, tone, slot, sides, course=0.34):
+    """A roof of overlapping shingle courses: `rings` are (y, reach x, reach z) from the eave up."""
+    rng = made.rng
+    for (ya, xa, za), (yb, xb, zb) in pairwise(rings):
+        steps = max(1, round(math.hypot(yb - ya, max(xa - xb, za - zb)) / course))
+        for i in range(steps):
+            s, t = i / steps, (i + 1) / steps
+            low, high = [(ya + (yb - ya) * k, xa + (xb - xa) * k, za + (zb - za) * k) for k in (s, t)]
+            for k in range(sides):
+                a, b = math.tau * k / sides, math.tau * (k + 1) / sides
+                quad = [np.array((x * math.cos(u), y + lift, z * math.sin(u))) for (y, x, z), u, lift in ((low, a, 0.07), (low, b, 0.07), (high, b, 0.0), (high, a, 0.0))]
+                out = unit(np.cross(quad[1] - quad[0], quad[3] - quad[0]))
+                out = out if out[1] > 0 else -out
+                lit = tone * rng.uniform(0.86, 1.06)
+                made.turned([made.vertex(p, out, np.minimum(lit, 1.0), slot, 1.0) for p in quad], out)
+                made.turned([made.vertex(p, (math.cos(a), -0.2, math.sin(a)), lit * 0.6, slot, 1.0) for p in (quad[0], quad[1], quad[1] - (0, 0.07, 0), quad[0] - (0, 0.07, 0))], np.array((math.cos((a + b) / 2), 0.0, math.sin((a + b) / 2))))
+
+
+DOME = ((0.0, 1.0), (0.3, 0.86), (0.56, 0.66), (0.78, 0.42), (0.92, 0.2), (1.0, 0.0))
+
+
+def hall(name):
+    """A light round house of carved pale posts: the hall under gold, the pavilion with its windows open to the lawn, the forge without walls."""
+    made = Fine(name)
+    rng = made.rng
+    kind = name.split("-")[1]
+    across, along, posts, high = {"celeborn": (7.0, 6.2, 16, 3.5), "pavilion": (6.0, 6.0, 8, 3.0), "forge": (4.4, 4.4, 4, 2.9)}[kind]
+    spot = lambda k, r=1.0, first=0.0: np.array((across * r * math.cos(math.tau * (k + first) / posts), 0.0, along * r * math.sin(math.tau * (k + first) / posts)))
+    first = 0.5
+    door = {"celeborn": (3, 4), "pavilion": (1, 3, 5), "forge": tuple(range(4))}[kind]
+    for k in range(posts):
+        a, b = spot(k, 1.0, first), spot(k + 1, 1.0, first)
+        made.round([((a[0], y, a[2]), r, [1.0] * 8) for y, r in ((-0.05, 0.24), (0.2, 0.2), (0.34, 0.13), (high - 0.5, 0.11), (high - 0.2, 0.2), (high, 0.22))], pale(rng, 1.0, 0.02), BASE, 1.0, 8)
+        made.round([((a[0], y, a[2]), 0.145, [1.0] * 8) for y in (0.36, 0.43)], silver(rng), OUTER, 0.4, 8, capped=True)
+        made.beam(a + (0, high + 0.12, 0), b + (0, high + 0.12, 0), unit(np.cross(b - a, (0, 1, 0))), (0.0, 1.0, 0.0), 0.14, 0.15, pale(rng, 0.98, 0.02), TURNED, 1.0, 2, 0.03, 0.003)
+        out = unit((a + b) / 2)
+        made.stick(a + out * 0.15 + (0, high + 0.12, 0), b + out * 0.15 + (0, high + 0.12, 0), 0.006, 0.03, silver(rng), OUTER, 0.4)
+        if k in door:
+            continue
+        for side, light in ((1.0, 1.0), (-1.0, 0.9)):
+            made.turned([made.vertex(p + out * side * 0.04, out * side, pale(rng, 0.9 * light, 0.03), TURNED, 1.0) for p in (a, b, b + (0, 0.95, 0), a + (0, 0.95, 0))], out * side)
+        made.stick(a + (0, 0.98, 0), b + (0, 0.98, 0), 0.08, 0.04, pale(rng, 1.0, 0.02), TURNED, 2.0)
+        panes = 4
+        for i in range(panes + 1):
+            p = a + (b - a) * i / panes
+            made.stick(p + (0, 1.0, 0), p + (0, high, 0), 0.03, 0.03, pale(rng, 1.0, 0.02), BASE, 3.0, (1.0, 0.0, 0.0))
+        glass = ((0.62, 0.75, 0.5), (0.45, 0.6, 0.72), (0.85, 0.7, 0.36)) if kind == "pavilion" else ((0.34, 0.5, 0.33), (0.72, 0.78, 0.8), (0.42, 0.56, 0.36))
+        for i in range(panes):
+            for j in range(3):
+                p, q = a + (b - a) * i / panes, a + (b - a) * (i + 1) / panes
+                y0, y1 = (1.0 + (high - 1.0) * n / 3 for n in (j, j + 1))
+                tone = glass[(i + j + k) % 3]
+                for side in (1.0, -1.0):
+                    made.turned([made.vertex(v + out * side * 0.012, out * side, tone, OUTER, 0.4) for v in (p + (0, y0, 0), q + (0, y0, 0), q + (0, y1, 0), p + (0, y1, 0))], out * side)
+                made.stick(p + (0, y1, 0), q + (0, y1, 0), 0.02, 0.018, pale(rng, 1.0, 0.02), BASE, 3.0)
+    gold = {"celeborn": np.array((1.0, 0.8, 0.36)), "pavilion": np.array((0.86, 0.84, 0.78)), "forge": np.array((0.82, 0.8, 0.75))}[kind]
+    eave, peak = high + 0.2, high + {"celeborn": 4.4, "pavilion": 3.6, "forge": 2.2}[kind]
+    grown = 0.75
+    rings = [(eave - 0.12 + rise * (peak - eave + 0.12), max(0.12, (across + grown) * share), max(0.12, (along + grown) * share)) for rise, share in DOME]
+    shingles(made, rings, gold, BASE, max(posts, 8) * 2)
+    made.round([((0.0, y, 0.0), r, [1.0] * 10) for y, r in ((peak - 0.15, 0.2), (peak + 0.05, 0.24), (peak + 0.4, 0.08), (peak + 0.7, 0.16), (peak + 1.5, 0.0))], silver(rng), OUTER, 0.4, 10)
+    return made
+
+
+def tower(name):
+    """The small round tower over the gate: pale staves, narrow open windows at the height of the waist, a low cone."""
+    made = Fine(name)
+    rng = made.rng
+    sides, reach, high = 32, 4.6, 3.4
+    for k in range(sides):
+        a, b = math.tau * k / sides, math.tau * (k + 1) / sides
+        open_ = k % 4 == 1
+        door = k in (7, 8, 9)
+        for low, top in (((0.0, 0.95), (2.4, high)) if open_ and not door else (() if door else ((0.0, high),))):
+            for r, way in ((reach, 1.0), (reach - 0.16, -1.0)):
+                quad = [np.array((r * math.cos(u), y, r * math.sin(u))) for u, y in ((a, low), (b, low), (b, top), (a, top))]
+                out = np.array((math.cos((a + b) / 2), 0.0, math.sin((a + b) / 2))) * way
+                made.turned([made.vertex(p, out, pale(rng, 0.96, 0.03), TURNED, 1.0) for p in quad], out)
+        for y in (0.06, 0.95, 2.4, high):
+            if not door or y > 3.0:
+                p, q = (np.array((reach * math.cos(u), y, reach * math.sin(u))) for u in (a, b))
+                made.stick(p, q, 0.13, 0.06, pale(rng, 1.0, 0.01), BASE, 2.0)
+                made.stick(p * (1.03, 1, 1.03), q * (1.03, 1, 1.03), 0.005, 0.014, silver(rng), OUTER, 0.4)
+    shingles(made, [(high + 0.02 + 2.6 * rise, max(0.1, (reach + 0.45) * share), max(0.1, (reach + 0.45) * share)) for rise, share in DOME], np.array((0.88, 0.89, 0.9)), OUTER, 24)
+    made.round([((0.0, y, 0.0), r, [1.0] * 8) for y, r in ((high + 2.5, 0.16), (high + 2.8, 0.2), (high + 3.9, 0.0))], silver(rng), OUTER, 0.4, 8)
+    return made
+
+
+def screen(name):
+    """A carved screen of 5 m: closed with narrow slits for the archers' platforms, open work for the library under the boughs."""
+    made = Fine(name)
+    rng = made.rng
+    archers = name.endswith("slits")
+    high, half = (1.75, 2.5) if archers else (2.7, 2.5)
+    for x in np.linspace(-half, half, 5):
+        made.round([((x, y, 0.0), r, [1.0] * 8) for y, r in ((-0.03, 0.1), (0.12, 0.085), (high, 0.07), (high + 0.08, 0.12), (high + 0.3, 0.0))], pale(rng, 1.0, 0.02), BASE, 1.0, 8)
+    for y in (0.1, 0.72, high):
+        made.stick((-half, y, 0.0), (half, y, 0.0), 0.05, 0.05, pale(rng, 1.0, 0.02), TURNED, 1.0)
+        made.stick((-half, y, 0.053), (half, y, 0.053), 0.012, 0.004, silver(rng), OUTER, 0.4)
+    if archers:
+        for i in range(20):
+            x = -half + (i + 0.5) * 2 * half / 20
+            top = high - 0.02 if i % 5 != 2 else 0.72
+            made.beam((x, 0.1, 0.0), (x, top, 0.0), (0.0, 0.0, 1.0), (1.0, 0.0, 0.0), 0.022, half / 20 - 0.004, pale(rng, 0.92, 0.05), TURNED, rng.uniform(0, 9), 1, 0.006, 0.0)
+        return made
+    for i in range(20):
+        x = -half + (i + 0.5) * 2 * half / 20
+        made.beam((x, 0.1, 0.0), (x, 0.7, 0.0), (0.0, 0.0, 1.0), (1.0, 0.0, 0.0), 0.02, half / 20 - 0.004, pale(rng, 0.93, 0.04), TURNED, rng.uniform(0, 9), 1, 0.006, 0.0)
+        for turn in (-1, 1):
+            made.curve([(x + turn * (0.28 * math.sin(math.pi * t) - 0.02), 0.74 + (high - 0.76) * t, 0.01 * turn) for t in np.linspace(0.0, 1.0, 7)], [0.016] * 7, pale(rng, 1.0, 0.02), BASE, 3.0, 4)
+    return made
+
+
+def wrapped(points, normals, faces, metres=2.6):
+    """The wood of a tree with the bark picture laid round it in metres."""
+    corners = points[faces]
+    turn = np.arctan2(corners[:, :, 2], corners[:, :, 0])
+    turn[:, 1:] += math.tau * np.round((turn[:, :1] - turn[:, 1:]) / math.tau)
+    reach = np.clip(np.hypot(corners[:, :, 0], corners[:, :, 2]).mean(1), 0.5, 2.0)
+    count = np.maximum(1.0, np.round(math.tau * reach / metres))[:, None]
+    coords = np.stack([turn / math.tau * count, corners[:, :, 1] / (2.0 * metres)], axis=2).reshape(-1, 2)
+    rows = np.concatenate([corners.reshape(-1, 3), normals[faces].reshape(-1, 3), np.ones((len(coords), 4)), coords], axis=1)
+    kept, order = np.unique(np.round(rows, 4), axis=0, return_inverse=True)
+    return kept.astype(np.float32), order.reshape(-1, 3).astype(np.uint32)
+
+
+def whole_tree(level):
+    """The mallorn of the game's woods in the city's bark and leaves, at the size and in the forms of the installed one."""
+    if level:
+        points, normals, _, faces, wood = far_tree(level)
+    else:
+        points, normals, _, faces, owner, stem = tree()
+        points, wood = points / TREE_SCALE, owner == stem
+    shift = np.array((TREE_AXIS[0], 0.0, TREE_AXIS[1]))
+    bark, leaves = wrapped(points, normals, faces[wood]), mass(points[faces[~wood]])
+    return [(rows + np.array((*shift, *([0.0] * 9)), np.float32), order, picture, finish) for (rows, order), picture, finish in ((bark, BARK_PICTURE, "mallorn_bark"), (leaves, MASS_PICTURE, LEAVES))]
 
 
 def bark_seen(coords):
@@ -813,26 +1055,40 @@ def leafy_parts():
             "mallorn-wood-crown": (*mass(points[faces[~wood]]), MASS_PICTURE)}
 
 
+STONE = "lorien_stone"
 RAMPARTS = ("rampart-a", "rampart-b", "rampart-c", "rampart-d")
-PARTS = {"flet-deck": (deck, FLET), "flet-gallery": (gallery, FLET), "flet-rail": (rail, FLET), "flet-rail-post": (rail_post, FLET), "flet-step": (step, FLET), "flet-step-straight": (step_straight, FLET),
-         "flet-lamp": (lamp, FLET), "flet-crystal": (crystal, "lorien_crystal"), "flet-chime": (chime, FLET), "flet-limbs": (limbs, BARK), "flet-boughs": (boughs, BARK), "mallorn-bole": (bole, BARK), "mallorn-grove-trunk": (grove_trunk, BARK), "mallorn-wood-trunk": (wood_trunk, BARK),
-         "flet-mid": (flet, "lorien_far"), "flet-far": (flet, "lorien_far"), **{name: (rampart, TURF) for name in RAMPARTS}, **{name.replace("-", "-blades-"): (blades, BLADES) for name in RAMPARTS},
-         **{name + "-far": (far_rampart, TURF) for name in RAMPARTS}, **{"lawn-" + kind: (lawn, BLADES) for kind in ("grass", "elanor", "niphredil")}}
+PARTS = {"flet-deck": (deck, FLET), "flet-arms": (arms, BARK), "flet-rail": (rail, FLET), "flet-rail-post": (rail_post, FLET), "flet-chain": (chain, "lorien_chain"), "flet-step": (step, FLET),
+         "flet-lamp": (lamp, FLET), "flet-crystal": (crystal, "lorien_crystal"), "flet-chime": (chime, FLET), "flet-boughs": (boughs, BARK), "deck-far": (deck_whole, "lorien_far"),
+         "mallorn-bole": (bole, BARK), "bole-far": (bole_whole, "lorien_far"), "bole-far-stair": (bole_whole, "lorien_far"), "mallorn-grove-trunk": (grove_trunk, BARK), "mallorn-wood-trunk": (wood_trunk, BARK),
+         **{name: (rampart, TURF) for name in RAMPARTS}, **{name.replace("-", "-blades-"): (blades, BLADES) for name in RAMPARTS}, **{name + "-far": (far_rampart, TURF) for name in RAMPARTS},
+         "revetment": (revetment, FLET), "revetment-west": (revetment, FLET), "gate-frame": (gate, FLET), "stone-bridge": (bridge, STONE), "stone-fountain": (fountain, STONE), "stone-basin": (basin, STONE), "stone-bench": (bench, STONE),
+         "hall-celeborn": (hall, FLET), "hall-pavilion": (hall, FLET), "hall-forge": (hall, FLET), "tower": (tower, FLET), "screen-slits": (screen, FLET), "screen-open": (screen, FLET),
+         **{"lawn-" + kind: (lawn, BLADES) for kind in ("grass", "elanor", "niphredil")}}
 
 
-def leaf_glb(name, rows, order, picture):
-    import json
-    import struct
-    data = glb(name, LEAVES, rows, order, ("leaves.png", "leaves_normal.png"))
-    size = struct.unpack_from("<I", data, 12)[0]
-    doc = json.loads(data[20:20 + size])
-    doc["images"] = [{"name": Path(picture).stem, "uri": picture}]
-    doc["textures"] = [{"source": 0}]
-    doc["materials"] = [{"name": LEAVES, "doubleSided": True, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.8}, "alphaMode": "MASK", "alphaCutoff": 0.45}]
+def pictured(name, surfaces):
+    """One GLB of a mesh whose surfaces [(rows, order, picture, finish)] each wear a picture beside the file; leaves are a two-sided cut-out."""
+    doc = {"asset": {"version": "2.0", "generator": "Indemma tools/house_lab"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": name}],
+           "meshes": [{"name": name, "primitives": []}], "materials": [], "images": [], "textures": [], "accessors": [], "bufferViews": []}
+    data = b""
+    for i, (rows, order, picture, finish) in enumerate(surfaces):
+        held = {}
+        for said, values, kind, shape, more in (("POSITION", rows[:, 0:3].astype("<f4"), 5126, "VEC3", {"min": rows[:, 0:3].min(0).tolist(), "max": rows[:, 0:3].max(0).tolist()}), ("NORMAL", rows[:, 3:6].astype("<f4"), 5126, "VEC3", {}),
+                                                ("COLOR_0", np.round(np.clip(rows[:, 6:10], 0.0, 1.0) * 255).astype("u1"), 5121, "VEC4", {"normalized": True}), ("TEXCOORD_0", rows[:, 10:12].astype("<f4"), 5126, "VEC2", {}),
+                                                ("", order.astype("<u4").reshape(-1), 5125, "SCALAR", {})):
+            doc["bufferViews"].append({"buffer": 0, "byteOffset": len(data), "byteLength": values.nbytes, "target": 34962 if said else 34963})
+            doc["accessors"].append({"bufferView": len(doc["bufferViews"]) - 1, "componentType": kind, "count": len(values), "type": shape, **more})
+            data += values.tobytes()
+            held[said] = len(doc["accessors"]) - 1
+        doc["meshes"][0]["primitives"].append({"indices": held.pop(""), "attributes": held, "material": i})
+        doc["images"].append({"name": Path(picture).stem, "uri": picture})
+        doc["textures"].append({"source": i})
+        look = {"name": finish, "pbrMetallicRoughness": {"baseColorTexture": {"index": i}, "metallicFactor": 0.0, "roughnessFactor": 0.8}}
+        doc["materials"].append(look | ({"doubleSided": True, "alphaMode": "MASK", "alphaCutoff": 0.45} if finish == LEAVES else {}))
+    doc["buffers"] = [{"byteLength": len(data)}]
     text = json.dumps(doc, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
-    rest = data[20 + size:]
-    return struct.pack("<III", 0x46546C67, 2, 20 + len(text) + len(rest)) + struct.pack("<II", len(text), 0x4E4F534A) + text + rest
+    return struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(data)) + struct.pack("<II", len(text), 0x4E4F534A) + text + struct.pack("<II", len(data), 0x004E4942) + data
 
 
 def main():
@@ -845,10 +1101,13 @@ def main():
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
             handle.write(glb(name, finish, rows, order))
         print("lorien_parts: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 2).tolist(), np.round(rows[:, :3].max(0), 2).tolist()))
-    for name, (rows, order, picture) in leafy_parts().items():
+    shown = {name: [(rows, order, picture, LEAVES)] for name, (rows, order, picture) in leafy_parts().items()}
+    shown |= {"mallorn-tree" + ("-lod%d" % level if level else ""): whole_tree(level) for level in range(3)}
+    for name, surfaces in shown.items():
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
-            handle.write(leaf_glb(name, rows, order, picture))
-        print("lorien_parts: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 2).tolist(), np.round(rows[:, :3].max(0), 2).tolist()))
+            handle.write(pictured(name, surfaces))
+        spots = np.concatenate([rows[:, :3] for rows, *_ in surfaces])
+        print("lorien_parts: %s %d triangles %s %s" % (name, sum(len(order) for _, order, *_ in surfaces), np.round(spots.min(0), 2).tolist(), np.round(spots.max(0), 2).tolist()))
 
 
 if __name__ == "__main__":

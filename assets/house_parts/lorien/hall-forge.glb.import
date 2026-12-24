@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cq1vllhj6njt"
-path="res://.godot/imported/flet-far.glb-2cccde5df2677f54803ddfe13d8043b2.scn"
+uid="uid://c7gmeflnyn3wo"
+path="res://.godot/imported/hall-forge.glb-f624c41d1c6f09f6bdf851d95b3841b7.scn"
 
 [deps]
 
-source_file="res://assets/house_parts/lorien/flet-far.glb"
-dest_files=["res://.godot/imported/flet-far.glb-2cccde5df2677f54803ddfe13d8043b2.scn"]
+source_file="res://assets/house_parts/lorien/hall-forge.glb"
+dest_files=["res://.godot/imported/hall-forge.glb-f624c41d1c6f09f6bdf851d95b3841b7.scn"]
 
 [params]
 

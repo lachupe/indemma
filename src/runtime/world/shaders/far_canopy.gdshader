@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode shadows_disabled;
 
-#include "res://tools/house_lab/ring_haze.gdshaderinc"
+#include "res://src/runtime/world/shaders/far_haze.gdshaderinc"
 
 varying vec3 at;
 
