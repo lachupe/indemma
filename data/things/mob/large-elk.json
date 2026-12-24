@@ -104,7 +104,17 @@
     "pack": "tripo-studio-beasts-1-2026-10-27"
    },
    "job": "keep/tripo-studio/beasts-1/large-elk",
+   "judged_by": "source picture",
    "md5": "972dc6ae2a82a1cc43be9281da13703e",
+   "names": [
+    "elk",
+    "wapiti",
+    "stag",
+    "deer"
+   ],
+   "picture": "things/mob/large-elk-model",
+   "shows": "elk or wapiti stag with big antlers, dark neck",
+   "source": "tripo-studio/beasts-1/large-elk",
    "verdict": "accepted",
    "when": "2026-10-27",
    "why": "beasts-1: the most-met beasts; also on "

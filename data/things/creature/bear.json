@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:bear",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Bruin_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "bear",
+    "brown bear"
+   ],
+   "picture": "creatures/night/bear",
+   "shows": "brown bear standing, faceted low-detail look",
+   "source": "meshy/creatures-night/bear",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

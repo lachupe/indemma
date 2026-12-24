@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:great-dark-spider",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Great_Dark_Weaver_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "great dark spider",
+    "black spider",
+    "spider",
+    "giant spider"
+   ],
+   "picture": "inventory-1223/great-dark-weaver-tripo",
+   "shows": "huge black hairy spider with open fanged red mouth",
+   "source": "tripo-studio/tc1221/finished/053-great-dark-spider.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

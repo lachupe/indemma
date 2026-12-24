@@ -545,17 +545,20 @@ func shadow_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapO
 	check(rising, "perf: the reach never shrinks as the camera pulls back")
 	lighting.frame(20.0)
 	check(not catalogue.layout.ground.relief("12").is_empty(), "perf: the fixture hill has baked relief")
+	var seen: int = 0
 	for id: String in ["1", "2", "3", "4", "12"]:
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.transform = RectIndex.room_transform(catalogue.layout, id)
 		view.build_map_room(catalogue, overlay, id)
 		var floors: Array[Node] = view.find_children("TerrainSurface", "GeometryInstance3D", true, false)
-		check(not floors.is_empty(), "perf: room %s has a floor" % id)
+		check(floors.is_empty() == view.floor_undrawn and view.floor_laid, "perf: room %s has a floor node exactly when its floor is drawn" % id)
+		seen += floors.size()
 		for ground: Node in floors:
 			check((ground as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 				"perf: the floor of room %s casts no shadow" % id)
 		view.queue_free()
+	check(seen > 0, "perf: at least one floor was seen (%d)" % seen)
 	await process_frame
 
 func world_floor_checks(world: MapCatalogue, world_overlay: MapOverlay) -> void:
@@ -570,17 +573,20 @@ func world_floor_checks(world: MapCatalogue, world_overlay: MapOverlay) -> void:
 		elif terrain in ["FIELD", "CITY", "ROAD", "FOREST"] and flat.size() < 4:
 			flat.append(id)
 		if hills.size() >= 3 and flat.size() >= 4: break
+	var seen: int = 0
 	for id: String in hills + flat:
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.transform = RectIndex.room_transform(world.layout, id)
 		view.build_map_room(world, world_overlay, id)
 		var floors: Array[Node] = view.find_children("TerrainSurface", "GeometryInstance3D", true, false)
-		check(not floors.is_empty(), "perf: room %s has a floor" % id)
+		check(floors.is_empty() == view.floor_undrawn and view.floor_laid, "perf: room %s has a floor node exactly when its floor is drawn" % id)
+		seen += floors.size()
 		for ground: Node in floors:
 			check((ground as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 				"perf: the floor of room %s (%s) casts no shadow" % [id, world.field(id, "terrain", "")])
 		view.queue_free()
+	check(seen > 0, "perf: at least one world floor was seen (%d)" % seen)
 	await process_frame
 
 func gloom_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:

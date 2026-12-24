@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Find installed models by what they are (skill indemma-curate-rooms, "Match a picture to our assets"): reuse first.
-The pieces part of `tools/assets.py find` (ADR 0197), which adds the library's files, things, requests and keep/ jobs.
+The pieces part of `tools/assets.py find` (ADR 0197), which adds everything generated, the library's files, things and requests.
 
 A curator reading a scene picture or a room's words lists the things in it ("a long feast table", "a wall lantern"), then
 asks which models we already have for each, and looks at their pictures beside the new one before asking for a model.
 
     python3 tools/asset_find.py feast table                 every installed piece whose name, kit or `what` has all words
     python3 tools/asset_find.py lantern --culture dwarven   only kits of that culture (a catalogue's `culture`)
-    python3 tools/asset_find.py throne --sheet OUT.jpg      also a contact sheet of the hits' source pictures
+    python3 tools/assets.py find throne --sheet=OUT.jpg     also a contact sheet of the hits
     python3 tools/asset_find.py tongs --deep                 also search the models' prompts (thing records)
 
 Each hit: the piece key (what a hand line or rules.json names), its kit and culture, the kinds and looks of
@@ -25,6 +25,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import plain_words  # noqa: E402
 
 from bake.shared import paths  # noqa: E402
 ROOT = paths.ROOT
@@ -89,60 +91,55 @@ def pictures_by_asset():
     return out
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('words', nargs='+')
-    ap.add_argument('--culture', help="only kits of this culture (dwarven, elven, mannish, orcish ...)")
-    ap.add_argument('--limit', type=int, default=40)
-    ap.add_argument('--deep', action='store_true', help='also search the models\' prompts (thing records); every prompt of a\n'
-                    'culture shares its style words, so ask for the object\'s own words')
-    ap.add_argument('--sheet', help='write a contact sheet of the hits\' source pictures here')
-    a = ap.parse_args(argv)
+def search(words, culture='', deep=False):
+    """[{piece, kit, culture, drawn_by, what, picture}] of the installed pieces that have all the words."""
     data = load('data/props/imported_pieces.json')
     pieces = data.get('pieces', data)
     cultures = kit_cultures()
     draws = drawn_by(load('data/props/rules.json')['kinds'])
     pics = pictures_by_asset()
-    words = [w.lower() for w in a.words]
     hits = []
     for key, p in pieces.items():
         if not isinstance(p, dict):
             continue
         kit = str(p.get('kit', ''))
-        culture = cultures.get(kit, '')
-        asset = str(p.get('path', '')).replace('res://', '')
-        pic, prompts = pics.get(asset, ('', ''))
-        text = ' '.join([key, kit, str(p.get('what', '')), prompts if a.deep else '']).lower().replace('_', ' ')
-        if not all(re.search(r'\b' + re.escape(w), text) for w in words):
+        made_in = cultures.get(kit, '')
+        pic, prompts = pics.get(str(p.get('path', '')).replace('res://', ''), ('', ''))
+        text = ' '.join([key, kit, str(p.get('what', '')), prompts if deep else ''])
+        if not plain_words.says(text, words) or (culture and made_in != culture):
             continue
-        if a.culture and culture != a.culture:
-            continue
-        hits.append((key, kit, culture, draws.get(key, []), str(p.get('what', '')), pic))
-    for key, kit, culture, by, what, pic in hits[:a.limit]:
-        print(f"{key}  [{kit}{'/' + culture if culture else ''}]  drawn by: {', '.join(by) or 'NOTHING (unplaced)'}")
-        if what:
-            print(f'    {what[:160]}')
-        if pic:
-            print(f'    picture: {pic}')
-    print(f'{len(hits)} hits' + (f' (first {a.limit})' if len(hits) > a.limit else ''))
-    if a.sheet and hits:
-        from PIL import Image, ImageDraw
-        images = paths.store('images')
-        shown = [h for h in hits[:a.limit] if h[5]]
-        size, cols = 256, 6
-        sheet = Image.new('RGB', (cols * size, max(1, (len(shown) + cols - 1) // cols) * (size + 18)), 'white')
-        draw = ImageDraw.Draw(sheet)
-        for n, (key, *_rest, pic) in enumerate(shown):
-            found = [f for f in glob.glob(os.path.join(images, pic + '.*')) if f.endswith(('.png', '.jpg', '.jpeg', '.webp'))]
-            if not found:
-                continue
-            im = Image.open(found[0]).convert('RGB')
-            im.thumbnail((size, size))
-            x, y = (n % cols) * size, (n // cols) * (size + 18)
-            sheet.paste(im, (x, y + 18))
-            draw.text((x + 3, y + 3), key, fill='black')
-        sheet.save(a.sheet, quality=85)
-        print(f'sheet: {a.sheet} ({len(shown)} pictures)')
+        hits.append({'piece': key, 'kit': kit, 'culture': made_in, 'drawn_by': draws.get(key, []), 'what': str(p.get('what', '')),
+                     'picture': str(p.get('picture') or pic)})
+    return hits
+
+
+def show(hits, limit=40):
+    print(f'pieces ({len(hits)}):')
+    for h in hits[:limit]:
+        culture = '/' + h['culture'] if h['culture'] else ''
+        print(f"{h['piece']}  [{h['kit']}{culture}]  drawn by: {', '.join(h['drawn_by']) or 'NOTHING (unplaced)'}")
+        if h['what']:
+            print(f"    {h['what'][:160]}")
+        if h['picture']:
+            print(f"    picture: {h['picture']}")
+    if len(hits) > limit:
+        print(f'... and {len(hits) - limit} more')
+
+
+def picture_path(images, picture):
+    found = [f for f in glob.glob(os.path.join(images, glob.escape(picture) + '.*')) if f.endswith(('.png', '.jpg', '.jpeg', '.webp'))] if picture else []
+    return found[0] if found else ''
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('words', nargs='+')
+    ap.add_argument('--culture', default='', help="only kits of this culture (dwarven, elven, mannish, orcish ...)")
+    ap.add_argument('--limit', type=int, default=40)
+    ap.add_argument('--deep', action='store_true', help='also search the models\' prompts (thing records); every prompt of a\n'
+                    'culture shares its style words, so ask for the object\'s own words')
+    a = ap.parse_args(argv)
+    show(search(a.words, a.culture, a.deep), a.limit)
     return 0
 
 

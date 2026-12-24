@@ -94,10 +94,27 @@
  "family": "mob",
  "id": "mob:chief-of-smugglers",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/River_Master_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "bandit leader",
+    "road captain",
+    "man",
+    "highwayman"
+   ],
+   "picture": "inventory-1223/river-master-tripo",
+   "shows": "grey-haired man in brigandine, mail and dark cloak with sword",
+   "source": "tripo-studio/tc1222g/finished/G08-river-master.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "chief of smugglers"

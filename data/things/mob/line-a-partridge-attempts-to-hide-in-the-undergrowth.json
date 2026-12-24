@@ -90,7 +90,17 @@
     "pack": "tripo-studio-beasts-1-2026-10-27"
    },
    "job": "keep/tripo-studio/beasts-1/line-a-partridge-attempts-to-hide-in-the-undergrowth",
+   "judged_by": "source picture",
    "md5": "da9135cc6d5ea57321b78c9a8a13f8af",
+   "names": [
+    "partridge",
+    "quail",
+    "bird",
+    "grouse"
+   ],
+   "picture": "things/mob/line-a-partridge-attempts-to-hide-in-the-undergrowth-model",
+   "shows": "grey partridge, orange face, barred flanks",
+   "source": "tripo-studio/beasts-1/line-a-partridge-attempts-to-hide-in-the-undergrowth",
    "verdict": "accepted",
    "when": "2026-10-27",
    "why": "beasts-1: the most-met beasts; also on line:a partridge attempts to hide in the undergrowth"

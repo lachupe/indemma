@@ -411,8 +411,8 @@ func find_alt() -> void:
 	var paths: PackedStringArray = HeadlessWorld.argument("alt-shader", "").split(",", false)
 	var alts: Dictionary = {}
 	if not paths.is_empty():
-		alts["res://src/runtime/world/shaders/terrain.gdshader"] = load(paths[0])
-		alts["res://src/runtime/world/shaders/terrain_land.gdshader"] = load(paths[0])
+		for floor_shader: Shader in [RoomAttach.LAND_FLOOR, RoomAttach.WATER_FLOOR, RoomAttach.BOTTOM_FLOOR]:
+			alts[floor_shader.resource_path] = load(paths[0])
 	if not HeadlessWorld.argument("alt-land", "").is_empty():
 		alts["res://src/runtime/world/shaders/world_terrain_sampled.gdshader"] = load(HeadlessWorld.argument("alt-land"))
 	var stack: Array[Node] = [root]

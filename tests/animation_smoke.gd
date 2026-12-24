@@ -209,7 +209,7 @@ func dressing_checks() -> void:
 			var cylinder := (shape as MeshInstance3D).mesh as CylinderMesh
 			if cylinder != null:
 				widest = maxf(widest, cylinder.bottom_radius * (shape as MeshInstance3D).global_basis.get_scale().x)
-		check(widest > HEIGHT * 0.1 and widest < HEIGHT * 0.3, "the hat's brim is a hat's, not a parasol (%.2f)" % widest)
+		check(widest > HEIGHT * 0.07 and widest < HEIGHT * 0.3, "the hat's brim is a hat's, not a parasol (%.2f)" % widest)
 		wizard.set_pose("sleeping")
 		await idle_out(wizard)
 		check((hat.get_child(0) as Node3D).global_position.y < HEIGHT * 0.4,

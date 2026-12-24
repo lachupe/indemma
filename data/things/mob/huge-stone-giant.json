@@ -95,7 +95,22 @@
  "family": "mob",
  "id": "mob:huge-stone-giant",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Crag_Colossus_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "giant",
+    "stone giant"
+   ],
+   "picture": "things/mob/huge-stone-giant-model",
+   "shows": "huge stone giant, grey bald, hide kilt",
+   "source": "tripo-studio/people-1/huge-stone-giant",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-1",
@@ -106,7 +121,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "huge stone giant"

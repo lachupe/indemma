@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:spectre",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Spectre_Knight_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "spectre",
+    "spectre knight",
+    "undead knight",
+    "knight",
+    "wraith"
+   ],
+   "picture": "inventory-1223/spectre-knight-male-meshy",
+   "shows": "armoured undead knight with skull face in closed helm and ragged grey-blue cloak",
+   "source": "meshy/angmar-figures-spectre-knight-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

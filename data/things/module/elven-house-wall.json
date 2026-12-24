@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-house-wall",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/elven_house/wall.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elven house wall",
+    "window wall",
+    "wall"
+   ],
+   "shows": "tall white elven house wall panel with one narrow pointed window",
+   "source": "meshy/elven-house-wall",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

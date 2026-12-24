@@ -97,10 +97,26 @@
  "family": "mob",
  "id": "mob:great-werewolf",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Werewolf_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "werewolf",
+    "wolf",
+    "warg"
+   ],
+   "picture": "tripo/werewolf-p1/model-rendered.webp",
+   "shows": "black-grey shaggy snarling wolf",
+   "source": "tripo/werewolf-p1",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "great werewolf"

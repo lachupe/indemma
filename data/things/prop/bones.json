@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bones",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "bones",
+    "bone heap",
+    "skulls"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-human-bones-heap",
+   "shows": "big heap of skulls and bones on dark rubble",
+   "source": "meshy/shortlist-2026-10-07/human-bones-heap",
+   "take_of": "meshy/single-bones-heap",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

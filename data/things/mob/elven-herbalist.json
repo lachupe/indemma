@@ -97,10 +97,41 @@
  "family": "mob",
  "id": "mob:elven-herbalist",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "cleric",
+    "priest"
+   ],
+   "picture": "inventory-1223/elf-caster-male-tripo",
+   "shows": "elf man in white robes with wide sleeves and leaf embroidery",
+   "source": "tripo-studio/player-bodies/pb15",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Elf_Cleric_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "cleric",
+    "priest"
+   ],
+   "picture": "inventory-1223/elf-cleric-male-tripo",
+   "shows": "elf man in white robes with wide sleeves and leaf embroidery",
+   "source": "tripo-studio/player-bodies/pb15",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "elven herbalist"

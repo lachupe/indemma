@@ -106,10 +106,26 @@
  "family": "mob",
  "id": "mob:vulture",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Hunched_Vulture_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "vulture",
+    "bird",
+    "carrion bird"
+   ],
+   "picture": "inventory-1223/hunched-vulture-tripo",
+   "shows": "vulture perched, bare head, brown feathers",
+   "source": "tripo-studio/tc1223/finished/P3.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "vulture"

@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:black-numenorean-7",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Black_Numenorean_Warrior_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black numenorean",
+    "warrior",
+    "woman"
+   ],
+   "picture": "inventory-1223/black-numenorean-warrior-female-meshy",
+   "shows": "woman with hair in a topknot, grey mail, black cloak with red lining",
+   "source": "meshy/black-numenorean-figures-black-numenorean-warrior-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}
