@@ -513,7 +513,7 @@ def line_kept(rooms, lines, e, together):
 def face_spans(e, rec, laid, ground, geo, least, knobs=(), kept=lambda e: False):
     face = mouth_face(e, laid)
     rock = face is None and knob_face(e, knobs) == KNOB
-    if face is None and not rock or "enclosure" not in rec or rock and kept(e):
+    if (face is None and not rock) or "enclosure" not in rec or (rock and kept(e)):
         return None
     g = geo()
     if g is None:
@@ -660,9 +660,9 @@ def untwinned(sides, by_key, over, rooms=None, storeys=None):
     miniature). Only a side with a course or wall to lay (`blocker`): a reason's stays the twin."""
     rooms = rooms or {}
     return {k: {x: v for x, v in rec.items() if x != "same_as"} for k, rec in sides.items() if rec.get("same_as") and k in by_key and "blocker" in rec
-            and rec["same_as"] in by_key and (over and under_model(by_key[rec["same_as"]], sides.get(rec["same_as"]) or {}, over)
-                                              and not under_model(by_key[k], rec, over) or (below(rooms, by_key[k], by_key[rec["same_as"]])
-                                                                                            or twin_unseen(storeys, by_key[k], by_key[rec["same_as"]])) and not aired(rooms, by_key[k]))}
+            and rec["same_as"] in by_key and ((over and under_model(by_key[rec["same_as"]], sides.get(rec["same_as"]) or {}, over)
+                                              and not under_model(by_key[k], rec, over)) or ((below(rooms, by_key[k], by_key[rec["same_as"]])
+                                                                                            or twin_unseen(storeys, by_key[k], by_key[rec["same_as"]])) and not aired(rooms, by_key[k])))}
 
 
 def aired(rooms, e):

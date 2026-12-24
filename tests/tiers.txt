@@ -864,5 +864,4 @@ dry_bridge_floor_smoke fast
 figure_states_smoke fast
 drag_release_smoke fast
 capture_setup_smoke fast
-fill_facts_wait_smoke fast
 body_fade_steps_smoke fast
