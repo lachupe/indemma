@@ -36,7 +36,7 @@ func run() -> void:
 	var made := town.form()
 	var triangles := floori(made.vertices.size() / 3.0) + floori(town.fine.vertices.size() / 3.0)
 	var houses := town.standing()
-	print("%s: %d houses standing, %d gates, scale %.4f, %d triangles" % [WALLED, houses.size(), town.roads.size(), town.scale, triangles])
+	print("%s: %d houses standing, %d roads, scale %.4f, %d triangles" % [WALLED, houses.size(), town.roads.size(), town.scale, triangles])
 	check(not houses.is_empty(), "%s stands houses of its own rooms: %d" % [WALLED, houses.size()])
 	check(town.mouths.is_empty() and (TypedRead.arr(ring, "gates").is_empty() or not town.roads.is_empty()), "a town with a drawn gate has a road to it and no mouth past the turf: %d roads, %d mouths" % [town.roads.size(), town.mouths.size()])
 	check(triangles <= TRIANGLE_CEILING, "%s stays under %d triangles: %d" % [WALLED, TRIANGLE_CEILING, triangles])
@@ -58,7 +58,7 @@ func run() -> void:
 			outside += 1
 	check(outside == 0, "%s keeps all it draws inside its rim (%d points)" % [WALLED, outside])
 	var node := SmallTown.stand(map, row)
-	check(node != null and node.get_child_count() <= 2, "%s is two draws at most" % WALLED)
+	check(node != null and node.get_child_count() <= 3, "%s is three draws at most: the body, the fine detail, the window marks" % WALLED)
 	if node != null:
 		node.free()
 	write_ply(made, "fornost-small.ply")

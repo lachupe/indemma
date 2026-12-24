@@ -487,8 +487,14 @@ func lay_roads(row: Dictionary) -> void:
 		var turn := inside * out.abs() + goal * across_gate
 		var path: Array[Vector2] = [door, inside, turn, goal]
 		if gate.has("point") and not TypedRead.flag(gate, "inside"):
-			var limit := rim.end if out.x + out.y > 0.0 else rim.position
-			path.push_front(door + out * clampf(absf((limit - door).dot(out)) - 0.5, 0.0, VERGE - 1.0))
+			var bed := bed_entry(enclosure, TypedRead.text(gate, "side"), door)
+			if bed.is_finite():
+				var elbow := door * across_gate + bed * out.abs()
+				path.push_front(elbow)
+				path.push_front(bed)
+			else:
+				var limit := rim.end if out.x + out.y > 0.0 else rim.position
+				path.push_front(door + out * clampf(absf((limit - door).dot(out)) - 0.5, 0.0, VERGE - 1.0))
 		lay_road(path, HIGH_STREET, true)
 		if gate.has("point"):
 			continue
@@ -509,6 +515,18 @@ func bed_door(gate: Dictionary) -> Vector2:
 	var spot := heart + across_gate * along / scale
 	var edge := rim.end if out.x + out.y > 0.0 else rim.position
 	return edge * out.abs() + spot * across_gate
+
+
+func bed_entry(enclosure: Dictionary, side: String, door: Vector2) -> Vector2:
+	var best := Vector2(INF, INF)
+	for way: Variant in TypedRead.arr(enclosure, "gates"):
+		var row := TypedRead.dict_of(way)
+		if TypedRead.text(row, "side") != side:
+			continue
+		var spot := bed_door(row)
+		if not best.is_finite() or spot.distance_to(door) < best.distance_to(door):
+			best = spot
+	return best
 
 
 func covered_way(low: String, high: String) -> bool:

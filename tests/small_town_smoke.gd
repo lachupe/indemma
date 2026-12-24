@@ -9,7 +9,7 @@ const REST_UNITS: float = 20.0
 const REST_PITCH: float = 0.8
 const LEAST_PIXELS: float = 4.0
 const PLAN_SECONDS: float = 60.0
-const GATE_MEET: float = 24.0
+const GATE_MEET: float = 1.0
 
 var failed: bool = false
 
@@ -95,7 +95,7 @@ func town_rules(map: MapCatalogue, row: Dictionary) -> void:
 	var ring := Rect2(-TypedRead.num(lines, "west"), -TypedRead.num(lines, "north"), 0, 0).expand(Vector2(TypedRead.num(lines, "east"), TypedRead.num(lines, "south")))
 	check(ring.encloses(inside), "%s stands inside the hedge the bake laid: %s in %s" % [name, inside, ring])
 	var node := SmallTown.stand(map, row)
-	check(node != null and node.get_child_count() <= 2, "%s is two draws at most" % name)
+	check(node != null and node.get_child_count() <= 3, "%s is three draws at most: the body, the fine detail, the window marks" % name)
 	if node != null:
 		var pixels := inside.get_area() * pow(REST_LINES / REST_UNITS, 2.0) * sin(REST_PITCH)
 		check(triangles * LEAST_PIXELS <= pixels, "%s: a triangle covers %.0f pixels or more at the resting view: %d in %d" % [name, LEAST_PIXELS, triangles, int(pixels)])
@@ -106,21 +106,22 @@ func entry_meets_gate(map: MapCatalogue, row: Dictionary) -> void:
 	var town := SmallTown.new(map, row, HouseKitCrown.town_plans(map, TypedRead.text(row, "space")))
 	town.settle()
 	var enclosure := TypedRead.dict(row, "enclosure")
-	var gates: Array[Dictionary] = []
+	var ends: Array[Vector2] = []
+	for road: SmallTown.Road in town.roads:
+		ends.append(road.points[0])
+		ends.append(road.points[road.points.size() - 1])
+	var sides: Dictionary[String, bool] = {}
 	for gate: Variant in TypedRead.arr(town.ring, "gates"):
-		var made := TypedRead.dict_of(gate).duplicate()
-		made["point"] = SmallRing.point_of(made["at"])
-		gates.append(made)
+		sides[TypedRead.text(TypedRead.dict_of(gate), "side")] = true
 	for bed: Variant in TypedRead.arr(enclosure, "gates"):
 		var way := TypedRead.dict_of(bed)
 		var door := town.bed_door(way)
-		var nearest := INF
-		for gate: Dictionary in gates:
-			if TypedRead.text(gate, "to") == TypedRead.text(way, "room"):
-				var point: Vector2 = gate["point"]
-				nearest = minf(nearest, point.distance_to(door))
-		print("%s: the bed's door for %s is at %s, the drawn gate of that way %s" % [name, TypedRead.text(way, "room"), door, "none (a closed wall)" if is_inf(nearest) else "%.1f away" % nearest])
-		check(is_inf(nearest) or nearest <= GATE_MEET, "%s: the way in from %s meets its drawn gate within %.0f: %.1f" % [name, TypedRead.text(way, "room"), GATE_MEET, nearest])
+		var reached := INF
+		for end: Vector2 in ends:
+			reached = minf(reached, end.distance_to(door))
+		var gated := sides.has(TypedRead.text(way, "side"))
+		print("%s: the bed's door for %s at %s: a gate stands on its side %s, nearest road end %.1f" % [name, TypedRead.text(way, "room"), door, gated, reached])
+		check(not gated or reached <= GATE_MEET, "%s: the road from the bed's door for %s runs to the drawn gate of its side: %.1f off" % [name, TypedRead.text(way, "room"), reached])
 
 func through_gem_stand(map: MapCatalogue, row: Dictionary) -> void:
 	var name := TypedRead.text(row, "id")
