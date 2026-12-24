@@ -13,9 +13,10 @@ fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
 review: {"reviewer": "Opus reviewer subagent", "day": "2026-12-24", "sha": "df46e1acc9", "verdict": "land", "check": ["reconnect_header_smoke"], "source": "subagent a879cc9f0f021d2ae", "topic": {}, "recorded_by": "04e012fb-be8c-5c49-bc41-615bb09e7e19"}
 implementers: ["04e012fb-be8c-5c49-bc41-615bb09e7e19", "Online testing", "play testing"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1647-reconnect-header-1224@df46e1acc9"
 worktree: "mume3d-f1647"
+stage_note: "package wide1224b"
 assignment: {"session": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "name": "Online testing", "machine": "archalpha", "worktree": "mume3d-f1647", "branch": "fix/1647-reconnect-header-1224@df46e1acc9", "started": "2026-12-24T12:55:41Z"}
 ---
 

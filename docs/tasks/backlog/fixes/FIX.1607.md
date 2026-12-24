@@ -12,9 +12,10 @@ topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "walk through the door both ways"
 implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/flat-surfaces-1467-1224"
 worktree: "mume3d-flat1467"
+stage_note: "package wide1224b"
 assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-flat1467", "branch": "fix/flat-surfaces-1467-1224", "started": "2026-12-24T17:14:16Z"}
 ---
 

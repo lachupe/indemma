@@ -12,10 +12,10 @@ fast_check: "room_ladder_smoke"
 deep_check: "landing gate"
 review: {"reviewer": "fresh reviewer b6-small", "day": "2026-12-24", "sha": "194178507df7", "verdict": "land", "check": ["room_ladder_smoke"], "source": "storage/topics/bugfixing-1223/review-b6-small.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1597"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/bugfixing-batch6-b-1224@9c6abc1de00a4f1160aa4babaf4b34dd613cb743"
 worktree: "mume3d-bf-1597"
-stage_note: "In the joint branch of five (1597 1616 1612 1127 1611), landing gate green 2026-12-24 on the rented machine, no bake needed."
+stage_note: "package wide1224b"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1597", "branch": "fix/bugfixing-batch6-b-1224@9c6abc1de00a4f1160aa4babaf4b34dd613cb743", "started": "2026-12-24T10:34:33Z"}
 ---
 

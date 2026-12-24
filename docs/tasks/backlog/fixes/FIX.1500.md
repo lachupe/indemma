@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "far_levels_smoke"
 deep_check: "cover_plan_smoke"
 implementers: ["Laptop trees"]
-stage: "in-progress"
+stage: "baking"
 branch: "fix/1500-bush-switch-1222"
 worktree: "mume3d-laptoptrees"
+stage_note: "package wide1224b"
 assignment: {"session": "Laptop trees", "name": "Laptop trees", "machine": "archalpha", "worktree": "mume3d-laptoptrees", "branch": "fix/1500-bush-switch-1222", "started": "2026-12-22T10:55:16Z"}
 ---
 

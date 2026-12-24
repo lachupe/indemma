@@ -12,10 +12,10 @@ fast_check: "deck_one_owner_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 review: {"reviewer": "fresh reviewer of the ramp's speed", "model": "opus", "day": "2026-12-24", "sha": "35e54070dd21", "verdict": "land", "check": ["under_bridge_smoke", "bridge_arch_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1325-c.md; rooms finished at once are a ticket of their own, FIX.1636", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "Opus worker of the Bugfixing session", "worker FIX.1325"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1325-ramp-of-the-bridge-1224@35e54070dd219936faec95a29aa8cdb2dbda1242"
 worktree: "mume3d-bf-tasks"
-stage_note: "Landing gate green 2026-12-24 on the rented machine, reviewed, look accepted by the user, no bake needed."
+stage_note: "package wide1224b"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-tasks", "branch": "fix/1325-ramp-of-the-bridge-1224@35e54070dd219936faec95a29aa8cdb2dbda1242", "started": "2026-12-24T10:57:21Z"}
 ---
 

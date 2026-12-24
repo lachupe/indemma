@@ -14,10 +14,10 @@ fast_check: "place_cover_smoke"
 deep_check: "quick_gate --landing"
 review: {"reviewer": "fresh review agent", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "397b94796dca", "verdict": "land", "check": ["place_cover_smoke"], "remaining": "Patches can reach up to about 3 units past their room, hang over drops, and be drawn for rooms hidden under a miniature's shell; the glacier look of 119318 is not done", "source": "storage/mapedit-batch/1223/reports/review-1524.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "MAPEDIT.1524 session", "Mapedit workers session", "Mapedits", "ef7026b0-e5cf-4325-81eb-8e74d7d84378"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/me-1524-ground-patches@8fb5433e509be43455c9f3374baa5214e159e025"
 worktree: "mume3d-me1524"
-stage_note: "Same tree as 397b94796d (gate PASSED 5 of 5, review LAND, look approved by the user), plus an empty commit with the Fixes: line package wide1224 missed. No bake. After landing the ice floor at 119318 is still to do."
+stage_note: "package wide1224b"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1524", "branch": "fix/me-1524-ground-patches@8fb5433e509be43455c9f3374baa5214e159e025", "started": "2026-12-24T16:42:11Z"}
 ---
 
