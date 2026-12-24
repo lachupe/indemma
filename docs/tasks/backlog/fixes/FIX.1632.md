@@ -68,3 +68,7 @@ The user, 2026-12-24, on a Tharbad picture: "On you last screenshot - I thought 
 ## The user's decision 2026-12-24, Tharbad
 
 On 'the model is a rough field wall. That suits farmland, but Tharbad is a city of cut stone ... A cut-stone version for towns would need a new model' the user, 2026-12-24: 'Let House kit session choose what to draw there then'. So House kit names the wall for Tharbad; Graphics lays the field wall elsewhere and gives the bake one place where a town's wall model is named.
+
+## Performance and looks, the user 2026-12-24
+
+The user, 2026-12-24: 'When replacing such models, keep performance in mind. We need LODs, we need looks'. Every replacement records triangles near and far, instances and draw calls before and after, and has working distance levels.
