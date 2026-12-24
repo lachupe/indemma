@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Seen and first lead, 2026-12-24
 
 House kit saw it in the pictures of FEAT.748 (elven hall, views e1n, e1s, e1top, e1top2, e1low): a dark strip about 2 m wide on the floor along one wall, with a straight edge parallel to it; it keeps its place when the camera moves. Unproven lead: the ceiling casts no shadow (room_ceiling.gd build() calls DrawReach.none) while the walls do, so the sun lights the floor of a roofed room and the wall's shadow is the strip. Test: one picture with the sun off, one with the ceiling casting shadows only. The cure reaches every roofed room, so it needs its own look and cost measure.
+
+## Judged 2026-12-25 by the session that ran the worker
+
+Bugfixing read the whole diff of 8741807a34 and would land it once tests/room_shade_smoke.gd.uid (written by Godot, being fetched) is committed and the landing gate passes. A roofed room flagged NO_SUNDEATH gets one shadow-only sheet over its footprint (1,103 rooms; the user: 1496 is covered enough that trolls do not sun-die, roofed rooms differ). 720 roofed rooms without the flag stay as they are. New smoke red without the rule; buildings_smoke and upper_storey_town_smoke fail with the same 30 and 2 lines as main 220527f020. Pictures of 1496 before and after: storage/topics/bugfixing-1224b/1667-before-after.png. At landing use one changelog line: 'Rooms with a whole roof no longer show a dark strip of shadow on the floor.' An independent review is still missing. No bake.
