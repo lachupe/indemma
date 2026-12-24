@@ -72,3 +72,7 @@ Split from FIX.752 because drawn_ground.gd is held by house kit branches. The cr
 ## Note 2026-12-24
 
 The user, 2026-12-24, on the before/after pictures: "On the screenshots the bridges have different material. Also there is this cobblestone ground terrain below the bridge, which is unnecessary in indoor instances, unless specified other way around (by descs for example)". So: not landed as is; the arm takes the bridge's own material.
+
+## Note 2026-12-24
+
+2026-12-24: reworked at fix/1325-ramp-of-the-bridge-1224 @ d666919b39100f446b3be21da9ce6e72b69aeb8f (the ramp is half of the bridge's own model); review LAND (review-1325.md), rented gate PASSED 108 s. HELD by the lead: BridgeModel.make() takes about 180 ms on the main thread at every build of 5110 with the ramp (0.1 ms without; rented machine, probe/1325-cost-1224). To be cured before it lands. The user's look is asked.
