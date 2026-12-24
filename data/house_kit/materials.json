@@ -59,6 +59,7 @@
     "prancing_pony": {"picture": "res://assets/house_parts/sign-prancing-pony.webp", "colour": "7c8272", "rough": 0.85}
   },
   "pieces": {
+    "old_stone": {"base": {"material": "ashlar", "colour": "d6cfc2"}},
     "bree_masonry": {"base": {"material": "ashlar"}, "outer": {"material": "wrought_iron"}},
     "bree_timber": {"base": {"material": "timber"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "ashlar"}}
   },

@@ -33373,6 +33373,23 @@
 			]
 		},
 		{
+			"id": "house-parts-old-stone",
+			"name": "The old stone of the Dunedain's forts: wall bay, half bay, slit window, broken bay, gate, corner pier, battlement whole and ruined",
+			"author": "modelled by the project with tools/house_lab/old_stone_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/old_stone",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.old_stone_parts --out assets/house_parts/old_stone"
+			]
+		},
+		{
 			"id": "house-parts-bree-line",
 			"name": "Bree's outer line: the great hedge, the stone wall with its arch, pier and iron leaf, the palisade with its timber gate and post",
 			"author": "modelled by the project with tools/house_lab/ring_parts.py and hedge_parts.py; the leaf pictures drawn with tools/blender/bree_line.py (Blender 5.2.2)",
