@@ -113,8 +113,8 @@ A gate is always an opening in a block or a wall, and a hidden way is never draw
 | Shape | Triangles near, middle, far |
 |---|---|
 | `ranger-house` | 10,336, 6,616, 568 |
-| `lone-lands-walls`, `-keep`, `-yard` | 55,778, 28,852, 8,200 together |
-| `river-fort` | 18,036, 9,728, 2,972 |
+| `lone-lands-walls`, `-keep`, `-yard` | 55,882, 28,964, 9,080 together |
+| `river-fort` | 18,036, 9,728, 3,140 |
 
 `tools/house_lab/old_stone_parts.py --out assets/house_parts/old_stone` models the stone of the rooms: `wall` 298 triangles, `wall-half` 130, `wall-slit` 568, `wall-broken` 740, `gate` 1,076, `corner` 294, `battlement` 488, `battlement-ruined` 620.
 The kits `old_stone` (windows only where a side looks at the open), `old_stone_blind` and `old_stone_ruined` in `data/props/wall_kits.json` name them, and `stand_ins` says which old kits they replace in a place ([bake rule 5.14](../contracts/bake-rules.md)).

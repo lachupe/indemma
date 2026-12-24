@@ -256,7 +256,7 @@ def crown(part, frame, y, thick, merlon, gap, breast, tall, s0=0.0, s1=None, gon
         marks = [y + breast - 0.01, y + breast + high] if not cap else [y + breast - 0.01, y + breast + high * 0.5, y + breast + high]
         for low, up in pairwise(marks):
             tint = stained(part, rng.choice(GREY), rng.uniform(0.7, 1.0), 9.0, 0.5)
-            slab(part, frame, (p, q), (low - 0.015, up), (-thick + 0.01, proud), level=MIDDLE, tones=(times(tint, 0.72), tint), inset=0.02, jitter=0.018, tops=slope if up == marks[-1] else (0.0, 0.0))
+            slab(part, frame, (p, q), (low - 0.015, up), (-thick + 0.01, proud), level=MIDDLE if broken else CORE, tones=(times(tint, 0.72), tint), inset=0.02, jitter=0.018, tops=slope if up == marks[-1] else (0.0, 0.0))
         if cap and not broken:
             tint = stained(part, rng.choice(GREY), rng.uniform(0.85, 1.0), 9.0, 0.5)
             slab(part, frame, (p - 0.04, q + 0.04), (y + breast + high - 0.03, y + breast + high + 0.08), (-thick - 0.04, proud + 0.05), level=FINE, tones=(tint, tint), inset=0.02, jitter=0.012)
@@ -851,7 +851,7 @@ def fallen_roof(part, at, half, y, pitch, x, z, wide, deep):
         u = x - wide / 2 + wide * (i + 0.5) / 6
         near, far = z + hand * deep * 0.5 * rng.uniform(0.75, 1.05), z - hand * deep * 0.55 * rng.uniform(0.0, 1.0)
         points = [(u + a, height(w) + up, w) for up in (0.02, 0.13) for w, a in ((near, -0.05), (near, 0.05), (far, 0.05), (far, -0.05))]
-        part.solid(points, HEXA, "accent", MIDDLE, times((0.75, 0.62, 0.5), rng.uniform(0.6, 1.0)))
+        part.solid(points, HEXA, "accent", CORE, times((0.75, 0.62, 0.5), rng.uniform(0.6, 1.0)))
 
 
 def lodge(part, spec):
@@ -918,6 +918,10 @@ def castle_ground(part, spec):
         ivy(part, side_of(spec["ivy"]["box"], name, 0.012), s, 0.1, wide, high, count, 0.16)
     line = spec["path"]
     centre, ring = line["round"][:2], line["round"][2]
+    worn = (0.62, 0.6, 0.42)
+    part.box((line["x"] - 0.95, 0.0, line["from"] - 0.2), (line["x"] + 0.95, 0.085, centre[1] - ring - 0.5), "accent", CORE, worn)
+    part.box((line["x"] - 0.95, 0.0, centre[1] + ring + 0.5), (line["x"] + 0.95, 0.085, line["to"]), "accent", CORE, worn)
+    disc(part, centre, ring + 0.7, (0.0, 0.09), worn, 20, "accent")
     spots = []
     z = line["from"]
     while z < line["to"]:
@@ -935,7 +939,7 @@ def castle_ground(part, spec):
                 tuft(part, (x, 0.05, z), rng.uniform(0.12, 0.24), 2)
             continue
         tint = times(rng.choice(((1.0, 0.92, 0.84), (0.84, 0.78, 0.72), (0.95, 0.8, 0.7))), rng.uniform(0.7, 1.0))
-        part.box((x - 0.24, 0.0, z - 0.24), (x + 0.24, 0.1 + rng.uniform(0.0, 0.03), z + 0.24), "accent", MIDDLE, tint, (0.5, 1.0), 0.014, (0.0, turn, 0.0))
+        part.box((x - 0.24, 0.0, z - 0.24), (x + 0.24, 0.12 + rng.uniform(0.0, 0.03), z + 0.24), "accent", MIDDLE, tint, (0.5, 1.0), 0.014, (0.0, turn, 0.0))
 
 
 def fortress(part, spec):

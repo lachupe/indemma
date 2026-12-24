@@ -77,11 +77,11 @@
   },
   "fort_lone_lands_walls": {
    "files": ["fort/lone-lands-walls"], "made": [29.506, 9.927, 30.016], "hold": [0.0, 0.0, 0.0], "size": [[29.506, 9.927, 30.016], [29.506, 9.927, 30.016]], "takes": ["fort_lone_lands_walls"],
-   "surfaces": {"body": {"material": "ashlar", "colour": "a5a298"}, "trim": {"material": "ashlar", "colour": "8f9a5e"}, "accent": {"material": "timber"}}
+   "surfaces": {"body": {"material": "ashlar", "colour": "c6c2b4"}, "trim": {"material": "ashlar", "colour": "8f9a5e"}, "accent": {"material": "timber"}}
   },
   "fort_lone_lands_keep": {
    "files": ["fort/lone-lands-keep"], "made": [27.086, 10.155, 38.404], "hold": [0.0, 0.0, 0.0], "size": [[27.086, 10.155, 38.404], [27.086, 10.155, 38.404]], "takes": ["fort_lone_lands_keep"],
-   "surfaces": {"body": {"material": "ashlar", "colour": "a5a298"}, "trim": {"material": "slate"}, "accent": {"material": "timber"}}
+   "surfaces": {"body": {"material": "ashlar", "colour": "c6c2b4"}, "trim": {"material": "slate"}, "accent": {"material": "timber"}}
   },
   "fort_lone_lands_yard": {
    "files": ["fort/lone-lands-yard"], "made": [22.574, 4.387, 29.656], "hold": [0.0, 0.0, 0.0], "size": [[22.574, 4.387, 29.656], [22.574, 4.387, 29.656]], "takes": ["fort_lone_lands_yard"],
@@ -89,7 +89,7 @@
   },
   "fort_river_fort": {
    "files": ["fort/river-fort"], "made": [8.523, 1.746, 6.754], "hold": [0.0, 0.0, 0.0], "size": [[8.523, 1.746, 6.754], [8.523, 1.746, 6.754]], "takes": ["fort_river_fort"],
-   "surfaces": {"body": {"material": "ashlar_small", "colour": "a39e92"}, "trim": {"material": "ashlar_small", "colour": "858f58"}, "accent": {"material": "timber"}}
+   "surfaces": {"body": {"material": "ashlar_small", "colour": "c2bcae"}, "trim": {"material": "ashlar_small", "colour": "858f58"}, "accent": {"material": "timber"}}
   },
   "door_leaf": {
    "files": ["door-leaf-left", "door-leaf-right"], "made": [1.2, 2.6, 0.1], "hold": [0.05, 0.3, 0.04], "size": [[0.7, 1.7, 0.08], [1.8, 4.0, 0.2]],

@@ -13,8 +13,8 @@ PLACES = ROOT / "data" / "house_kit" / "forts.json"
 OUT = ROOT / "data" / "house_kit" / "outer" / "forts.json"
 FOLDER = ROOT / "assets" / "house_parts" / "fort"
 
-FOOT = {"material": "ashlar", "colour": "a5a298"}
-OAK = {"material": "oak", "colour": "7a5c40"}
+FOOT = {"material": "ashlar", "colour": "c6c2b4"}
+OAK = {"material": "oak", "colour": "b08c66"}
 DEEP = 1.4
 ROUND = 16
 PANE_BACK, PANE_DEEP = 0.27, 0.08
