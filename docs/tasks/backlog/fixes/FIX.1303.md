@@ -1,22 +1,21 @@
 ---
 id: "FIX.1303"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 verification: {"scenario": "The hold smoke fails when a hand line of a receipt field has no receipt"}
 topic_plan: "self"
 fast_check: "hand_edits_hold_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "61a3baa8c588", "verdict": "land", "check": ["hand_edits_hold_smoke"], "source": "<storage>/topics/bugfixing-1223/review-edit.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
-stage: "baking"
-branch: "fix/1578-1303-trailer-1224@914a8cad94303141a9f7e08479d02dfabf3f71c3"
-worktree: "mume3d-bf-edit"
-stage_note: "package nb1228"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1578-1303-trailer-1224@914a8cad94303141a9f7e08479d02dfabf3f71c3", "started": "2026-12-24T00:28:45Z"}
+landed: "914a8cad9430 2026-12-24"
+landed_work: "914a8cad9430"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "61a3baa8c588", "verdict": "land", "check": ["hand_edits_hold_smoke"], "source": "<storage>/topics/bugfixing-1223/review-edit.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "914a8cad9430 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 61a3baa8c588, the work is 914a8cad9430) \u00b7 planned: scenario \u00b7 The hold smoke fails when a hand line of a receipt field has no receipt"
 ---
 
 # FIX.1303 — hand_edits_hold_smoke reads the receipts for the fields it does not measure itself (FIX.832 child 10, acceptance 3)

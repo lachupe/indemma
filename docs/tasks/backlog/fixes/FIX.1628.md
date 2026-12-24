@@ -1,22 +1,20 @@
 ---
 id: "FIX.1628"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-3b"
+owner: "unassigned"
 verification: {"scenario": "A run books its peak plus 5 percent and one that does not fit still waits"}
 topic_plan: "self"
 fast_check: "tests/test_slot_charge.py"
 deep_check: "tests/test_godot_slot.py"
-review: {"reviewer": "indemma-reviewer", "model": "claude-opus-5-5", "day": "2026-12-24", "sha": "07f86c092b0d", "verdict": "land", "check": ["test_slot_charge.py", "test_godot_slot.py"], "source": "review subagent of session 6d2c645e, 2026-12-24", "topic": {}, "recorded_by": "6d2c645e-82cd-5782-bf61-bb64d6b953c1"}
 implementers: ["6d2c645e-82cd-5782-bf61-bb64d6b953c1", "mume-3b"]
-stage: "baking"
-branch: "fix/slot-margin-1224@07f86c092b"
-worktree: "mume3d-slot-margin-1224"
-stage_note: "package nb1228"
-assignment: {"session": "6d2c645e-82cd-5782-bf61-bb64d6b953c1", "name": "mume-3b", "machine": "archalpha", "worktree": "mume3d-slot-margin-1224", "branch": "fix/slot-margin-1224@07f86c092b", "started": "2026-12-24T00:32:41Z"}
+landed: "07f86c092b0d 2026-12-24"
+landed_work: "07f86c092b0d"
+review: {"reviewer": "indemma-reviewer", "model": "claude-opus-5-5", "day": "2026-12-24", "sha": "07f86c092b0d", "verdict": "land", "check": ["test_slot_charge.py", "test_godot_slot.py"], "source": "review subagent of session 6d2c645e, 2026-12-24", "topic": {}, "recorded_by": "6d2c645e-82cd-5782-bf61-bb64d6b953c1", "landed": "07f86c092b0d 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1628 — Godot slots book 15 percent over a run's peak and runs wait while memory is free
