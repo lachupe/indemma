@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request and finding 2026-12-24
+
+Found while building FIX.1614 (the user, 24 Dec, of the sewer over this place: "you are allowed to fix such things, report though"); its own ticket by the coordinator of FIX.1614. The room, 3852 Small Pond under the Cliff: "This pond lies just below the base of the cliff. A small, decorative stream of water flows through a hole in the side of the cliff a dozen or so feet above the surface, and gently plunges down into the pond." Its contents: "A placid pond is here, inviting you to take a refreshing drink." Now: the room is CITY on the map, so its floor is town paving. No pond is drawn. The only water is the small pool of the wall fall that FIX.1614 adds under the stream (about 2.5 m wide). Cause: bake/room_rules/room_facts/water.py pool_shape() gives a pond floor only where the ground type is one of water or shallow; a CITY room is refused before its name is read, although the name matches POND_WORDS. Wanted: a small pond at the foot of the cliff, on the west side where the stream falls, with an irregular bank and paving or grass round it; a player still walks through from 3851, 3861 and the stable 119734, so it is a pond in a part of the room, not a room of water. Take the cause generally: list first which other rooms of a dry terrain are named a pond or a pool and would change with the rule. The stream, its hole and the climb beside it (FIX.1614) stay.
