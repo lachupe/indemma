@@ -99,12 +99,30 @@ func lift_veil() -> void:
 
 func looked(look: Material) -> Material:
 	var plain := look as BaseMaterial3D
-	if plain == null or (plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and drawn_step() >= 1.0):
+	if plain != null and plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and drawn_step() >= 1.0:
 		return look
-	return MaterialLibrary.see_through(plain, _laid, false, _veiled and plain.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+	return look_at_opacity(look, _laid, _veiled)
+
+static func look_at_opacity(look: Material, opacity: float, veiled: bool) -> Material:
+	var plain := look as BaseMaterial3D
+	if plain == null:
+		return look
+	return MaterialLibrary.see_through(plain, opacity, false, veiled and plain.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+
+static func veiled_look(look: Material) -> Material:
+	var plain := look as BaseMaterial3D
+	if plain != null and plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+		return look
+	return look_at_opacity(look, 1.0 - VEIL, true)
+
+static func faded_look(look: Material) -> Material:
+	return look_at_opacity(look, 0.5, false)
 
 static func warm_drawn() -> Array[Dictionary]:
-	return [{"look": veiled_look, "on": [ShaderWarmup.ON_FIGURES]}]
+	var looks: Array[Dictionary] = [{"look": veiled_look, "on": [ShaderWarmup.ON_FIGURES]}]
+	if RenderPath.method() != "forward_plus":
+		looks.append({"look": faded_look, "on": [ShaderWarmup.ON_FIGURES]})
+	return looks
 
 ## Whether the body has a clip that shows `pose` lying on the floor: a death clip for "die", any clip at all the
 ## pose resolves to for the others (bind_clips() has followed POSE_FALLBACK already).

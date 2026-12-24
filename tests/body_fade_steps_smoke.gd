@@ -71,7 +71,24 @@ func veiled() -> void:
 		check(look.next_pass != null, "a veiled opaque material carries the depth pass of its nearest layer (materials %s)" % by_materials)
 		view.free()
 
+func warmed() -> void:
+	var names: Array[String] = []
+	for entry: Dictionary in BodyFade.warm_drawn():
+		names.append((entry.look as Callable).get_method())
+	check("veiled_look" in names, "the veil's look is compiled before play")
+	check_eq("faded_look" in names, RenderPath.method() != "forward_plus", "the fade's look is compiled before play where materials carry it")
+	var view := figure()
+	view.fader.by_materials = true
+	var plain: Material = mesh_of(view).material_override
+	view.fader.apply(0.5)
+	check(mesh_of(view).material_override == BodyFade.faded_look(plain), "the look compiled for the fade is the one a half faded figure wears")
+	view.fader.apply(0.0)
+	view.fader.veil(true)
+	check(mesh_of(view).material_override == BodyFade.veiled_look(plain), "the look compiled for the veil is the one a veiled figure wears")
+	view.free()
+
 func run() -> void:
+	warmed()
 	on_materials()
 	on_transparency()
 	veiled()
