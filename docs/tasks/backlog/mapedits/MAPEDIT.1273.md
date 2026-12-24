@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 request_id: "d1c4ab2d33c46f36ae93254c94684c85"
 requested_at: "2026-11-28T00:46:07Z"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "mapedit/refix-e-1224"
+worktree: "mume3d-refix-e"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-e", "branch": "mapedit/refix-e-1224", "started": "2026-12-24T16:05:51Z"}
 ---
 
 # MAPEDIT.1273 — the building to the east is long, rectangular, stretches to the east
