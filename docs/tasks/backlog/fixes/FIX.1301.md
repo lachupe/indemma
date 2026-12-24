@@ -51,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+Branch fix/1301-climb-receipts-1224 @ 6c7f566603, pushed, on top of the unlanded fix/1296-look-receipts-1224. The brief's found.gd hand section is stale: the elevation solve is bake/layout_py/space_elevation.py. It now keeps land.hand_stands (per room: the lift applied, the climb pair's standing rise); step 8w answers climb lines and the elevation lines the story leaves waiting (bake/ways/frame_receipts.py). UNRUN: everything (no tests, gate, bake; arch closed). Steps woken: 3l, 8s, 8w, 8 and their readers. Outputs that change: the layout/land piece and final layout gain hand_stands; hand_receipts.json climb and space elevation receipts. Unverified: whether the vertical seat moves floors after the solve, so a receipt states the solve's rise, not the final one. tests/hand_field_answers_ratchet.json not lowered (siblings share it). Ticket route set by me to let pickup run (verify, fast, deep).
