@@ -38,7 +38,7 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
         self.assertLessEqual(base[0][0], -WIDTH / 2.0 + 0.01)
         self.assertGreaterEqual(base[-1][1], WIDTH / 2.0 - 0.01)
         self.assertTrue(all(b[0] <= a[1] + 0.01 for a, b in zip(base, base[1:])), "the base course leaves no gap across the window: %s" % base)
-        self.assertAlmostEqual(max(s[3] + s[6] for s in stones), 1.79, delta=0.3)
+        self.assertAlmostEqual(max(s[3] + s[6] for s in stones), 1.79, delta=0.03)
         self.assertTrue(all(s[3] == 0.0 and s[6] <= 1.79 + 1e-6 for s in stones), "the cover stands on the ground and no higher than the wall beside it: %s" % stones)
 
     def test_a_cover_is_laid_by_the_courses_own_laying(self):
