@@ -6,10 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"measurement": "The land on the way 8746 to 8747 no longer rises above both rooms, now 124.2 between floors of 113.4 and 116.5"}
+verification: {"measurement": "the solved land on the way from 8746 to 8747 stays between the two floors, give or take a step"}
 topic_plan: "self"
-fast_check: "Read the solved land along the way from 8746 to 8747 and name what raises it"
-deep_check: "After the bake the land along the way stays between the two rooms' floors, give or take a step"
+fast_check: "a test of the named cause"
+deep_check: "landing gate"
 ---
 
 # FIX.1620 — A hump of land stands across the way from 8746 east to 8747
