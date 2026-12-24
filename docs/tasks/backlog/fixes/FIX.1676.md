@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-24
 
 Seen in the pictures for MAPEDIT.1236 (storage/topics/feat-633/review-43/claude-1221/causeway-1236/today/): one looks out of 118667 and 118668 into the neighbouring caves, and the torches hang in the air. In 118675 dark slits stand between the wall pieces. 118664 beside them is lit very bright white. All of it is on main today, not from the causeway.
+
+## Cause, read from code and baked data (24 Dec, not proven by a run)
+
+Rooms 118667 west and 118668 east: nobody draws these two walls. src/runtime/rooms/side_pieces.gd:279-287 (shell_edge()) hands a side to the cave as soon as one of its two rooms belongs to the cave, so the room's own wall is not drawn. The cave closes a built room's side only where a way crosses it (bake/cave_shell/field.py:368, closing_rows()) or behind ruined kits (bake/cave_shell/rooms.py:675, closing_sides()). Not cured on feat/walkway-causeway-1236-1224. Related, same place: the baked cave floor stops 0.1 to 0.5 m short of the room's side at 118676, 118680 and 118664 (likely bake/cave_shell/field.py:996, not proven); that branch lays a strip of rock under it.
