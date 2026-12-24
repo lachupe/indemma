@@ -44,6 +44,8 @@ Area: props. Priority: asked again twice.
 ## Validation
 
 A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture rooms: 119278
+
 Capture lines:
 
 ```
