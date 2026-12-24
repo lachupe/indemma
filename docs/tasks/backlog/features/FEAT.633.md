@@ -777,3 +777,7 @@ Three outer homes were built from the house kit and photographed beside the boug
 ## Rivendell plan: go, 2026-12-24
 
 The user on the second plan (one river, short vineyard lane, pictures rivendell-plan-0 to 9), asked whether the small house 123230/123231 may be half as deep: > Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on So: the house may be half as deep, placements in Rivendell that only followed the exits may be changed, building starts by the sets of moves in rivendell-plan-1224.md. The user does not fully understand the plan yet: a simple 3D view is made, and pictures from the game are shown before landing.
+
+## Outer homes: go on, 2026-12-24
+
+The user, after hearing that our three samples look worse than the bought models and that the track was parked: > Houses outside - go on1 So the track runs again. Goal: homes in the land that look better than the models standing there now; the bought models stay until ours win side by side.
