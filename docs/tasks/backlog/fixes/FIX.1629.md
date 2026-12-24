@@ -54,3 +54,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+Branch fix/1629-cave-steps-1224 @ 31df85be2f, pushed; it merges FIX.1453's unlanded branch (37b5b2a6d3), so land that first or together. Cause: closed_step() left door pairs out and floor_step() refuses doors, so the plain steps stayed in the rock. Change: door pairs climb at the side; a door pair whose way kind is a slope takes the sloping side passage behind the door, climb if its line is not clear (Python and GD mirror, facts row, ADR 0506, test cases). UNRUN: all tests, smoke, gate, bake, pictures (limits). Unverified: the kinds the five pairs derive (109557/109560 assumed slope), whether 109557's passage line is clear (else a ladder, against the acceptance), door leaf beside the passage or climb, a climbing word at 9361 and 115081. Not gated, no PLEASE LAND sent, no Fixes trailer.
