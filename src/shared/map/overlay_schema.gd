@@ -190,6 +190,7 @@ const SPACE_FIELDS: Dictionary = {
 	"town_gate": "town_gate",
 	"earthworks": "earthworks",
 	"ring_course": "ring_course",
+	"wood_round": "wood_round",
 	"frame": "frame", "parent": "space_parent",
 	"number": "space_number",
 	"aliases": "aliases",
@@ -452,6 +453,8 @@ static func valid_space_value(kind: String, value: Variant) -> bool:
 			return valid_earthworks(value)
 		"ring_course":
 			return valid_ring_courses(value)
+		"wood_round":
+			return valid_wood_round(value)
 		"way":
 			return valid_way(value)
 		"portals":
@@ -1192,6 +1195,19 @@ static func valid_item_id(item: String) -> bool:
 			return rest.strip_edges() == rest and not rest.contains(" ")
 	var ordinal: String = rest.get_slice("#", 1)
 	return rest.contains("#") and ordinal.is_valid_int() and int(ordinal) >= 0 and not rest.get_slice("#", 0).is_empty()
+
+static func valid_wood_round(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var said: Dictionary = value
+	for key: Variant in said:
+		if not str(key) in ["clear", "band", "evidence"]:
+			return false
+	for part: Array in [["clear", 0, 3], ["band", 1, 5]]:
+		var number: Variant = said.get(part[0])
+		if not finite_number(number) or not is_equal_approx(float(number), roundf(float(number))) or float(number) < part[1] or float(number) > part[2]:
+			return false
+	return int(said["clear"]) + int(said["band"]) <= 5 and said.get("evidence") is String and not str(said["evidence"]).strip_edges().is_empty()
 
 static func valid_earthworks(value: Variant) -> bool:
 	if not value is Dictionary:

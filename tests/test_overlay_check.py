@@ -112,6 +112,7 @@ SPACE_VALUES = {
     "space_flag": (False, "yes"),
     "town_gate": ("great", "small"),
     "earthworks": ({"bank": {"line": [[0.0, 0.0], [1.0, 1.0]], "top": 2.0}, "storey": 1.0}, {"bank": {"line": [[0.0, 0.0]], "top": 2.0}}),
+    "wood_round": ({"clear": 1, "band": 4, "evidence": "quoted"}, {"clear": 2, "band": 4, "evidence": "quoted"}),
     "ring_course": ([{"parts": [{"kind": "stone", "points": [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]],
                                  "reason": "quoted"}], "towers": [{"at": [0.0, 0.0], "reason": "stated"}]}],
                     [{"parts": [{"kind": "stone", "points": [[0.0, 0.0]], "reason": "quoted"}]}]),

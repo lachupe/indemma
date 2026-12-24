@@ -55,7 +55,7 @@ SPACE_FIELDS = {
     "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids", "model": "model", "below": "below",
     "model_height": "model_height", "model_scale": "model_scale", "model_shift": "model_shift", "stairwell_model": "model",
     "footing": "space_footing", "model_rim": "model_rim", "model_ruins": "space_flag", "house_model": "space_flag",
-    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "ring_course": "ring_course", "frame": "frame",
+    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "ring_course": "ring_course", "wood_round": "wood_round", "frame": "frame",
     "parent": "space_parent", "number": "space_number", "aliases": "aliases", "walls": "space_walls", "members": "keys",
     "land": "space_land",
 }
@@ -388,6 +388,8 @@ def valid_space_value(kind, value):
         return valid_earthworks(value)
     if kind == "ring_course":
         return valid_ring_course(value)
+    if kind == "wood_round":
+        return valid_wood_round(value)
     if kind == "way":
         return valid_way(value)
     if kind == "portals":
@@ -771,6 +773,17 @@ def valid_filler(value):
         if not ok:
             return False
     return True
+
+
+def valid_wood_round(value):
+    """A space's ring of its region's own trees (FEAT.769): `clear` cells stay open round its rooms, `band` cells of wood follow, five at most together."""
+    if not isinstance(value, dict) or any(key not in ("clear", "band", "evidence") for key in value):
+        return False
+    for key, least, most in (("clear", 0, 3), ("band", 1, 5)):
+        number = value.get(key)
+        if not finite_number(number) or float(number) != round(float(number)) or not least <= number <= most:
+            return False
+    return value["clear"] + value["band"] <= 5 and isinstance(value.get("evidence"), str) and bool(value["evidence"].strip())
 
 
 def valid_earthworks(value):

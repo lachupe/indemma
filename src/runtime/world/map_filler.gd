@@ -28,6 +28,7 @@ var _catalogue: MapCatalogue
 var _task: int = -1
 var _made: ForestBand
 var _made_for: Array = []
+var _place: StringName = MapLayout.WORLD
 var _overlay: MapOverlay
 var _version: int = -1
 var _discovered: int = -1
@@ -80,7 +81,7 @@ func process_frame_work() -> void:
 	if band == null:
 		visible = false
 		return
-	visible = shown and window.details_shown and window.active_frame == MapLayout.WORLD
+	visible = shown and window.details_shown and stands_in(window)
 	if visible:
 		_levels.follow(window, DistanceDial.numbers(_catalogue))
 	if visible and not window.budget.yield_scenery():
@@ -89,6 +90,18 @@ func process_frame_work() -> void:
 			return
 		build_near(window, ASKED_AT_ONCE)
 		cover_beyond(window)
+
+func stands_in(window: MapWindow) -> bool:
+	return window.active_frame == MapLayout.WORLD
+
+func place_of(_window: MapWindow) -> StringName:
+	return MapLayout.WORLD
+
+func band_of(catalogue: MapCatalogue, overlay: MapOverlay, _of: StringName) -> ForestBand:
+	return ForestBand.for_map(catalogue, overlay)
+
+func lay_ground(catalogue: MapCatalogue, made: ForestBand) -> void:
+	ground_of(catalogue, made)
 
 func detail_now() -> Dictionary:
 	return DETAIL.get(_detail_word(), DETAIL["normal"])
@@ -106,14 +119,15 @@ func refresh(window: MapWindow) -> void:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 		if is_same(_made_for[0], window.catalogue) and is_same(_made_for[1], window.overlay) and int(_made_for[2]) == layout.version \
-				and bool(_made_for[3]) == not policy.enabled:
+				and bool(_made_for[3]) == not policy.enabled and _made_for[4] == place_of(window):
 			band = _made
 			forget_meshes()
 			install(policy)
 		else:
 			_version = -1
 	if not is_same(window.catalogue, _catalogue) or not is_same(window.overlay, _overlay) or layout.version != _version \
-			or (band != null and policy.enabled != _discovery_on):
+			or place_of(window) != _place or (band != null and policy.enabled != _discovery_on):
+		_place = place_of(window)
 		_catalogue = window.catalogue
 		_overlay = window.overlay
 		_version = layout.version
@@ -161,14 +175,15 @@ func prepare(policy: DiscoveryPolicy) -> void:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 	var all: bool = not policy.enabled
-	_made_for = [_catalogue, _overlay, _version, all]
+	_made_for = [_catalogue, _overlay, _version, all, _place]
+	var place: StringName = _place
 	var catalogue: MapCatalogue = _catalogue
 	var overlay: MapOverlay = OverlayCopies.reading_copy(_overlay) if threaded else _overlay
 	var work: Callable = func() -> void:
-		var made: ForestBand = ForestBand.for_map(catalogue, overlay)
+		var made: ForestBand = band_of(catalogue, overlay, place)
 		if all:
 			made.light_all()
-			ground_of(catalogue, made)
+			lay_ground(catalogue, made)
 		_made = made
 	if threaded:
 		_task = Workers.start(work, null, true, "forest band")
@@ -195,7 +210,7 @@ func install(policy: DiscoveryPolicy) -> void:
 		return
 	if band.lit.size() < band.seeds.size():
 		band.light_all()
-		ground_of(_catalogue, band)
+		lay_ground(_catalogue, band)
 	var all: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in band.cells:
 		all[cell] = true
@@ -240,7 +255,7 @@ func grown(touched: Dictionary[Vector2i, bool], ground: bool = true) -> void:
 		_pieces.erase(chunk)
 		free_chunk(chunk)
 	if ground:
-		ground_of(_catalogue, band)
+		lay_ground(_catalogue, band)
 
 static func ground_of(catalogue: MapCatalogue, made: ForestBand) -> void:
 	if catalogue == null or made == null or not catalogue.layout.has_land():
@@ -399,15 +414,7 @@ func pose_now(chunk: Vector2i, wanted: Dictionary, cached: bool = true) -> Dicti
 	return posed
 
 func chunk_job(chunk: Vector2i, wanted: Dictionary, cached: bool) -> Dictionary:
-	var layout: MapLayout = _catalogue.layout
-	var settled := SettledLand.of(layout) if layout.has_land() else null
-	var ground: GroundHeight = null
-	var classes: Image = null
-	var box: Array = [0, 0, 1]
-	if settled != null and settled.surface.loaded:
-		ground = layout.ground.frozen()
-		classes = settled.surface.classes
-		box = [settled.surface.west, settled.surface.north, settled.surface.width]
+	var stand: Dictionary = ground_under()
 	var density: Dictionary = ForestStand.numbers()
 	var rows: Array = []
 	var cells: Array = (_by_chunk.get(chunk, []) as Array).duplicate()
@@ -424,8 +431,16 @@ func chunk_job(chunk: Vector2i, wanted: Dictionary, cached: bool) -> Dictionary:
 		rows.append([cell, entry.duplicate(), beyond, (band.specs.get(region, {}) as Dictionary).duplicate(true),
 			FillerRanks.trees_of(density, region, seed_name(entry[3]))])
 	return {"chunk": chunk, "cells": rows, "tier": wanted.duplicate(), "dial": DistanceDial.numbers(_catalogue).duplicate(true),
-		"looks": _looks.duplicate(true), "word": _detail_word(), "ground": ground, "classes": classes, "surface": box,
+		"looks": _looks.duplicate(true), "word": _detail_word(), "ground": stand["ground"], "classes": stand["classes"], "surface": stand["surface"],
 		"facts": _facts.duplicate(true), "pieces": _pieces.get(chunk) if cached else null}
+
+func ground_under() -> Dictionary:
+	var layout: MapLayout = _catalogue.layout
+	var settled := SettledLand.of(layout) if layout.has_land() else null
+	if settled == null or not settled.surface.loaded:
+		return {"ground": null, "classes": null, "surface": [0, 0, 1]}
+	return {"ground": layout.ground.frozen(), "classes": settled.surface.classes,
+		"surface": [settled.surface.west, settled.surface.north, settled.surface.width]}
 
 func learn(names: PackedStringArray) -> void:
 	for fact: String in names:
