@@ -9,6 +9,7 @@ table = {}
 for name in names:
     facts = np.load(os.path.join(d, name + "_facts.npz"))
     roads = facts["roads"]
+    variants = [v for v in sys.argv[2].split(",") if os.path.exists(os.path.join(d, "%s_0.25_%s.png" % (name, v)))]
     for scale, windows in WINDOWS.items():
         s = float(scale)
         old = load(d, "%s_%s_old" % (name, scale)) @ LUMA

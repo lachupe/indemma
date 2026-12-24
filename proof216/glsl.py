@@ -3,12 +3,13 @@ import togl
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def flat(name, defs=()):
+def flat(name, defs=(), base=None, renderer=2):
     def read(path):
         own = os.path.join(ROOT, "proof216", os.path.basename(path))
-        text = open(own if os.path.exists(own) else os.path.join(ROOT, path)).read() + "\n"
+        first = base and os.path.join(ROOT, "proof216", base, os.path.basename(path))
+        text = open(first if first and os.path.exists(first) else own if os.path.exists(own) else os.path.join(ROOT, path)).read() + "\n"
         return re.sub(r'#include\s+"res://([^"]+)"', lambda m: read(m[1]), text)
-    told = ["-DRENDERER_COMPATIBILITY=0", "-DRENDERER_MOBILE=1", "-DRENDERER_FORWARD_PLUS=2", "-DCURRENT_RENDERER=2"] + ["-D" + d for d in defs]
+    told = ["-DRENDERER_COMPATIBILITY=0", "-DRENDERER_MOBILE=1", "-DRENDERER_FORWARD_PLUS=2", "-DCURRENT_RENDERER=%d" % renderer] + ["-D" + d for d in defs]
     done = subprocess.run(["cpp", "-P", "-undef", "-nostdinc", "-w"] + told, input=read(name), capture_output=True, text=True)
     if not done.stdout:
         raise SystemExit("cpp: " + done.stderr)
@@ -49,8 +50,8 @@ def swap(text, pairs):
     return text
 
 
-def program(g, name, pairs=(), defs=(), keep=None):
-    text = swap(flat(name, defs), pairs)
+def program(g, name, pairs=(), defs=(), keep=None, base=None):
+    text = swap(flat(name, defs, base), pairs)
     scene = {"px": 1, "set": {}}
     v = togl.convert(text, scene, "v")
     f = togl.convert(text, scene, "f")

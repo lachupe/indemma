@@ -2,13 +2,15 @@ import json, os, sys, time
 import numpy as np
 from PIL import Image
 from gl import GL
-import data, glsl, tiles
+import contract_look, data, glsl, tiles
 from data import cc
 from places import PLACES
 where, out, names = sys.argv[1], sys.argv[2], sys.argv[3].split(",")
 SIDE = float(os.environ.get("PROOF_SIDE", 96))
 SCALES = [float(x) for x in os.environ.get("PROOF_SCALES", "0.03125,0.09375,0.25").split(",")]
-VARIANTS = os.environ.get("PROOF_VARIANTS", "spec2,near2,near1,live2,live1").split(",")
+ALL = os.environ.get("PROOF_VARIANTS", "spec2,near2,near1,live2,live1").split(",")
+VARIANTS = [v for v in ALL if not v.startswith("new")]
+NEW = [v for v in ALL if v.startswith("new")]
 NEAR_TEXEL = float(os.environ.get("PROOF_TONE", 0.0625))
 os.makedirs(out, exist_ok=True)
 g = GL(where)
@@ -57,22 +59,30 @@ TOLD = """	vec3 told = bake_pass == 5 ? vec3(gp.light, snowy, max(cover.litter, 
 		if (cal_way.x == COVER_ROAD_FLAGSTONES || cal_way.x == COVER_ROAD_SETTS) { told = 0.25 * look_cal.rgb; }
 		if (cal_way.x == COVER_ROAD_DWARVEN_TILES) { told = 0.25 * mix(vec3(1.0), look_cal.rgb, 0.55); }
 	}
+	if (bake_pass == 30) { told = vec3(crop_told[0], crop_told[1], crop_told[2]); }
+	if (bake_pass == 31) { told = vec3(crop_told[3], crop_told[4], surf_told); }
 	if (bake_pass > 4) { ALBEDO = to_output(told); ALPHA = 1.0; }
 """
 painter = glsl.program(g, PAINTER, [
-    (r"uniform int bake_pass = 0;", "uniform int bake_pass = 0;\nuniform float land_tone = 0.0;\nuniform ivec2 cal_way = ivec2(0);\nuniform int told_kinds[24];"),
+    (r"uniform int bake_pass = 0;", "uniform int bake_pass = 0;\nuniform float land_tone = 0.0;\nuniform float tone_clean = 0.0;\nuniform ivec2 cal_way = ivec2(0);\nuniform int told_kinds[24];"),
     (r"(float mask = smoothstep\(cut - COVER_MASK_EDGE, cut \+ COVER_MASK_EDGE, n\));", "float mask = smoothstep(cut - COVER_MASK_EDGE, cut + COVER_MASK_EDGE, n) * (1.0 - accents_off);"),
     (r"(vec3 cover_accents\(vec3 c, CoverMix m, vec2 xz\) \{)", "uniform float crowns_flat = 0.0;\nuniform float hollow_flat = -1.0;\nuniform float accents_off = 0.0;\nuniform float accents_probe = 0.0;\nvec3 cover_accents(vec3 c, CoverMix m, vec2 xz) {\n\tif (accents_probe > 0.5) { return c * 0.5; }"),
     (r"float crowns = texture\(noise_map, world_xz / 11\.0\)\.g;", "float crowns = crowns_flat > 0.0 ? crowns_flat : texture(noise_map, world_xz / 11.0).g;"),
     (r"float hollow = smoothstep\(0\.38, 0\.78, near\.g \* 0\.65 \+ far\.b \* 0\.35\);", "float hollow = hollow_flat >= 0.0 ? hollow_flat : smoothstep(0.38, 0.78, near.g * 0.65 + far.b * 0.35);"),
     (r"show \*= mix\(1\.0, 0\.8, rockish\);", "show *= mix(1.0, 0.8, rockish) * (1.0 - land_tone);"),
+    (r"CoverMix cover_read\(vec2 xz\) \{", "float crop_told[5];\nfloat surf_told = 0.0;\nCoverMix cover_read(vec2 xz) {\n\tcrop_told = float[5](0.0, 0.0, 0.0, 0.0, 0.0);"),
+    (r"float ridge = cover_ridge\(kind, rows, xz, px\);", "if (kind >= COVER_CROP_FIRST && kind <= COVER_CROP_LAST) { crop_told[kind - COVER_CROP_FIRST] += w; }\n\t\t\tfloat ridge = cover_ridge(kind, rows, xz, px);"),
+    (r"color = mix\(color, SEA_CAP, sea_surf\(world_xz, 1\.0 - sea_kind, land_clock, mix\(SEA_CALM, SEA_STRONG, ocean\)\) \* surf_near\);",
+     "surf_told = sea_surf(world_xz, 1.0 - sea_kind, land_clock, mix(SEA_CALM, SEA_STRONG, ocean)) * surf_near;\n\t\tcolor = mix(color, SEA_CAP, surf_told * (1.0 - tone_clean));"),
+    (r"color = mix\(color, laid\.rgb, laid\.a \* 0\.95 \* road_share\);", "color = mix(color, laid.rgb, laid.a * 0.95 * road_share * (1.0 - tone_clean));"),
     (r"(?<=\n)\s*ALPHA = bake_pass == 0 \?[^;]*;", "ALPHA = 1.0;\n" + TOLD)])
 display = glsl.program(g, DISPLAY, [(r"ALBEDO = to_output\(look\.colour\);", "ALBEDO = to_output(color);")])
+display_lit = glsl.program(g, DISPLAY)
 fresh = glsl.program(g, "land_proof.gdshader")
 plain = {}
 for n in (PAINTER, DISPLAY, "land_proof.gdshader"):
     plain.update(data.colours(glsl.flat(n)))
-w.vals = dict(plain, **dict(w.vals, accents_off=0.0, accents_probe=0.0, crowns_flat=0.0, hollow_flat=-1.0, land_tone=0.0))
+w.vals = dict(plain, **dict(w.vals, accents_off=0.0, accents_probe=0.0, crowns_flat=0.0, hollow_flat=-1.0, land_tone=0.0, tone_clean=0.0))
 made = {}
 for v in VARIANTS:
     key = "land" if v.startswith("land") else 1
@@ -153,6 +163,8 @@ noise_g, noise_b = [np.frombuffer(open(os.path.join(data.IN, "noise.bin"), "rb")
 hollows = np.clip((noise_g * 0.65 + noise_b.mean() * 0.35 - 0.38) / 0.4, 0, 1)
 HOLLOW = float((hollows * hollows * (3 - 2 * hollows)).mean())
 print("crowns", CROWN_MEAN, CROWN, "hollows", HOLLOW)
+
+contract = contract_look.Contract(g, w, painter, NEW, dict(flat=flat, grass=grass, meadow=meadow, cover_colour=cover_colour, base_row=base_row, fixed=FIXED, crowns=(CROWN_MEAN, CROWN), hollow=HOLLOW)) if NEW else None
 
 
 def far_roads(cx, cy):
@@ -241,6 +253,7 @@ def place(name):
                          place_tone=g.tex(ton, **edge), place_facts=facts_tex, floor_look=m.tex, land_tile=pad(m.rows, 64),
                          accents_live=float(live), edge_shift=(4.0 if units < 1 else 5.0) * float(v.startswith("edge")), ground_seep=0.0 if v.startswith("even") else 1.5, crowns_mean=CROWN_MEAN, hollow_mean=HOLLOW, accent_kinds=acc if live else [0] * 24, accent_stone=stone if live else [(0, 0, 0, 0)] * 24,
                          place_accents=g.tex(byte(acc_tex), **edge) if live else facts_tex, way_tile=[m.stone[k] for k in range(60)] + [0] * 4, face_tile=m.names.index("rock face"), face_up=m.face_up)
+    laid = contract.place(name, cx, cy, here, p0, dict(crown=crown, dip=dip, reach=reach, reach_close=reach_close, state=state, words=words), report, out) if NEW else {}
     size = {s: int(round((2 * SIDE if s > 0.2 and SIDE >= 96 else SIDE) / s)) for s in SCALES}
     for s in SCALES:
         level = max(s, 0.03125)
@@ -258,10 +271,18 @@ def place(name):
             near_tex = g.tex(near, wrap="repeat", mips=False)
             old = glsl.draw(g, display, dict(here, **far_off, bake_near_levels=near_tex, bake_rect=[(-units / 2, -units / 2, units, tex), (0, 0, 0, 0), (0, 0, 0, 0)], bake_layer=(0, 0, 0),
                                              bake_row=(0, 0, 0), bake_chunks=(1, 1, 1), bake_held=[1] * 96, split_on=1, ring0_step=0.5, orthographic=0), (-view / 2, -view / 2, view), n, eye=eye)[0]
+            if way and s < 0.05 and NEW:
+                lit = glsl.draw(g, display_lit, dict(here, **far_off, **contract_look.LIGHT, bake_near_levels=near_tex, bake_rect=[(-units / 2, -units / 2, units, tex), (0, 0, 0, 0), (0, 0, 0, 0)], bake_layer=(0, 0, 0),
+                                                     bake_row=(0, 0, 0), bake_chunks=(1, 1, 1), bake_held=[1] * 96, split_on=1, ring0_step=0.5, orthographic=0), (-view / 2, -view / 2, view), n, eye=eye)[0]
+                png("%s_%g_oldlit" % (name, s), lit)
+                png("%s_%g_newhalflit" % (name, s), contract.draw(laid["newhalf"], (-view / 2, -view / 2, view), n, eye, far_off, lit=True))
             g.free(near_tex)
             png("%s_%g_old%s" % (name, s, "" if way else "_noway"), old)
-            for v in VARIANTS:
-                new = glsl.draw(g, fresh, dict(setups[v], split_on=1, ring0_step=0.5, ways_shown=float(way)), (-view / 2, -view / 2, view), n, eye=eye)[0]
+            for v in VARIANTS + list(laid):
+                if v in laid:
+                    new = contract.draw(laid[v], (-view / 2, -view / 2, view), n, eye, far_off, way=way)
+                else:
+                    new = glsl.draw(g, fresh, dict(setups[v], split_on=1, ring0_step=0.5, ways_shown=float(way)), (-view / 2, -view / 2, view), n, eye=eye)[0]
                 png("%s_%g_%s%s" % (name, s, v, "" if way else "_noway"), new)
                 if not way:
                     continue
@@ -274,6 +295,8 @@ def place(name):
     np.savez_compressed(os.path.join(out, name + "_facts.npz"), facts=byte(f1), tone=byte(tone[..., :3]), tone_close=byte(tone_close[..., :3]), pools=byte(pools[..., :3]),
                         paint=np.stack(w.paint_here)[:, 256:512, 256:512],
                         roads=far_roads(cx, cy))
+    for v in laid.values():
+        g.free(v["land_place"])
     json.dump(report, open(os.path.join(out, name + ".json"), "w"), indent=1)
     print(json.dumps(report), flush=True)
 

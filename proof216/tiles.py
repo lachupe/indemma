@@ -143,20 +143,22 @@ def stone_program(g):
 class Stones:
     def __init__(self, g, w):
         p = stone_program(g)
-        self.chain, self.period, self.kind = [], [], {}
+        self.chain, self.lean, self.period, self.kind = [], [], [], {}
         for name, (kind, unit, count, grain) in STONE_KINDS.items():
             for condition, wear in STONE_WEARS.items():
                 if condition == "worn" and name in ("street_flags", "setts", "flags"):
                     wear = (0.27, 0.10, 0.016)
                 self.kind[name, condition] = len(self.chain)
-                period, levels, size = unit * count, [], SIZE
+                period, levels, leans, size = unit * count, [], [], SIZE
                 while size:
                     pixel = period / size
                     v = dict(w.vals, stone_period=period, stone_pixel=pixel * 1.4142, stone_kind=kind, stone_wear=(*wear, 0), stone_grain=grain)
                     a, b = glsl.draw(g, p, v, (0.0, 0.0, 1.0), size, step=0.25, targets=2)
                     levels.append(np.dstack([np.clip(a[..., :3] * 4 * 127.5, 0, 255), np.clip(b[..., 2] * 255, 0, 255)]).round().astype(np.uint8))
+                    leans.append(np.dstack([np.clip(b[..., :2] / 6.4 * 255 + 127.5, 0, 255), b[..., :2] * 0]).round().astype(np.uint8))
                     size //= 2
                 self.chain.append(levels)
+                self.lean.append(leans)
                 self.period.append(period)
         print("stone layers", {k: round(float(np.std(self.chain[i][0][..., :3] / 127.5 @ LUMA)), 3) for k, i in self.kind.items()}, "means at 1, 8, 16 texels",
               {k: [np.round(self.chain[i][m][..., :3].mean() / 127.5, 3) for m in (0, 3, 4)] for k, i in self.kind.items()}, flush=True)
