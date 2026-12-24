@@ -13,11 +13,12 @@ deep_check: "quick_gate --landing + visual check"
 landed: "db056fd04385 2026-12-19"
 requests: ["11a326afc443f2b094d41791ff5dc51a", "15d0d61b64fb4cd75615dc24029e1cbb", "MAPEDIT.1407"]
 dropped_requests: ["FIX.1008"]
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "agy-ca702afd", "refix-1233"]
 stage: "in-progress"
 branch: "fix/1233-refix-1224"
 worktree: "mume3d-refix-c"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "refix-1233", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1233-refix-1224", "started": "2026-12-24T17:56:59Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "agy-ca702afd", "refix-1233"]
+review: {"reviewer": "verify-reviewer-1224", "model": "sonnet", "day": "2026-12-24", "sha": "a64dadc7a9e5", "verdict": "land", "check": ["test_cave_shell_ways.py"], "remaining": "rule test over the bake's way records for every arrow-only way down (acceptance 2); cave shell bake; picture of 104838", "source": "<storage>/verify-queue/review-green-1224.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1233 — A way down whose climb is drawn in the room below shows no opening in its own floor (118101 Top of an Enormous Yew, MAPEDIT.1407)
@@ -114,3 +115,15 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 2026-12-24 refix (branch fix/1233-refix-1224 @ a64dadc7a9, pushed, not landed). Cause of 104838: the patch of the hidden way east (104838:east) is drawn in place of the tiles and was meshed without the vertical ways' cut and lining, so it laid floor back over the way down's shaft, which the shipped tiles do cut. Change: new ways.opened() (cut + lining), used by step.built_parts() and secrets.patches(); patches ease their floor into the cave's before the cut; new test test_a_hidden_ways_patch_keeps_the_shaft_beside_it_open in tests/test_cave_shell_ways.py. Unrun: that test and all others, gate, bake, screenshots (arch closed for runs). Takes effect with the next cave shell bake (7k). Picture must show: in 104838 a round dark opening with rock-lined sides in the floor beside the down arrow (arrow 1.25 units west of the opening's middle). Not changed: patches still do not leave a void's column open (mesh.open_voids is applied to tiles only).
+
+## Independent review 2026-12-24 · a64dadc7a9e5 · verify-reviewer-1224
+
+- reviewer: verify-reviewer-1224
+- model: sonnet
+- day: 2026-12-24
+- sha: a64dadc7a9e5
+- verdict: land
+- check: test_cave_shell_ways.py
+- remaining: rule test over the bake's way records for every arrow-only way down (acceptance 2); cave shell bake; picture of 104838
+- source: <storage>/verify-queue/review-green-1224.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
