@@ -260,3 +260,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: feat/retire-kits-399b
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Performance and looks, the user 2026-12-24
+
+The user, 2026-12-24: 'When replacing such models, keep performance in mind. We need LODs, we need looks'. Every replacement records triangles near and far, instances and draw calls before and after, and has working distance levels.
