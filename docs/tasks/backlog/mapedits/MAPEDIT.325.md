@@ -78,3 +78,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01)
 ## Note 2026-12-24
 
 The user, 2026-12-24: all Moria tickets belong to the House kit session.
+
+## Parked 2026-12-24
+
+Parked (status unchanged: waiting on the user's look). 16435 stands at 79 as asked, 18.6 over the Threshold 16350 (measured). Look at the gate against the rock behind it. FEAT.209 is needed only if the user still wants 80 percent. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
