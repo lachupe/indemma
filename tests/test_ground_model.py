@@ -6,6 +6,7 @@ import os
 import sys
 import types
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -88,31 +89,34 @@ class BehindRooms(unittest.TestCase):
         self.assertEqual(ground_model.secret_sides(catalogue, "1"), 0b1001)
 
 
+def watch_layout(case):
+    return types.SimpleNamespace(
+        doors=types.SimpleNamespace(front_ways={space["id"]: space["front"] for space in case["spaces"] if space["front"]}),
+        frames=types.SimpleNamespace(spaces={space["id"]: {"members": space["members"]} for space in case["spaces"]}, groups={}))
+
+
 class Watchers(unittest.TestCase):
-    @staticmethod
-    def layout(fronts, members):
-        spaces = {space: {"members": held} for space, held in members.items()}
-        return types.SimpleNamespace(doors=types.SimpleNamespace(front_ways=fronts),
-                                     frames=types.SimpleNamespace(spaces=spaces, groups={}))
+    def test_the_lists_are_the_ones_the_game_makes(self):
+        for case in read_fixture()["foot_watch"]:
+            with self.subTest(case["name"]):
+                found = ground_model.watchers(types.SimpleNamespace(rooms=rooms({rid: {} for rid in case["rooms"]})),
+                                              watch_layout(case), {space["id"]: [] for space in case["spaces"]})
+                self.assertEqual({space: list(held) for space, held in found.items()}, case["watch"])
 
-    def test_a_space_is_watched_by_the_room_its_way_leaves_and_the_one_it_enters(self):
-        layout = self.layout({"s": {"room": "1", "to": "2"}}, {"s": ["9"]})
-        found = ground_model.watchers(types.SimpleNamespace(rooms=rooms({"1": {}, "2": {}})), layout, {"s": []})
-        self.assertEqual(found, {"s": ["1", "2"]})
-
-    def test_a_space_whose_front_room_is_not_in_the_map_is_watched_by_its_members_too(self):
-        layout = self.layout({"s": {"room": "0", "to": "2"}}, {"s": ["7", "8"]})
-        found = ground_model.watchers(types.SimpleNamespace(rooms=rooms({"2": {}})), layout, {"s": []})
-        self.assertEqual(found, {"s": ["0", "2", "7", "8"]})
-
-    def test_a_space_with_no_front_way_is_watched_by_its_members(self):
-        layout = self.layout({}, {"s": ["7"]})
-        self.assertEqual(ground_model.watchers(types.SimpleNamespace(rooms={}), layout, {"s": []}), {"s": ["7"]})
-
-    def test_a_room_watching_two_spaces_is_listed_in_each(self):
-        layout = self.layout({"a": {"room": "1", "to": ""}, "b": {"room": "1", "to": ""}}, {})
-        found = ground_model.watchers(types.SimpleNamespace(rooms=rooms({"1": {}})), layout, {"a": [], "b": []})
-        self.assertEqual(found, {"a": ["1"], "b": ["1"]})
+    def test_the_feet_the_bake_writes_carry_them(self):
+        case = read_fixture()["foot_watch"][0]
+        layout = watch_layout(case)
+        layout.claimed = types.SimpleNamespace(cells={ground_model.ml.WORLD: {(0, 0, 0): "s"}})
+        catalogue = types.SimpleNamespace(rooms=rooms({rid: {} for rid in case["rooms"]}))
+        rule = {"rects": [], "blend": False, "paint": True, "colour": None, "kind": 0}
+        with mock.patch.object(ground_model.ground_edges, "stands_on_land", return_value=False), \
+                mock.patch.object(ground_model.foot_read, "under_land", return_value=False), \
+                mock.patch.object(ground_model.layout_land, "ground_cells", side_effect=lambda _l, _s, cells: cells), \
+                mock.patch.object(ground_model.foot_read, "beside_rooms", return_value=[]), \
+                mock.patch.object(ground_model, "foot_rule", return_value=rule), \
+                mock.patch.object(ground_model, "foot_hidden", return_value=False):
+            made = ground_model.feet(catalogue, layout, {})
+        self.assertEqual(list(made["s"]["watch"]), ["1", "2"])
 
 
 if __name__ == "__main__":

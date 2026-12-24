@@ -33,12 +33,7 @@ static func listed_storey(layout: MapLayout, id: String) -> int:
 static func feet(catalogue: MapCatalogue, layout: MapLayout, behind: Dictionary[String, bool]) -> Dictionary:
 	var found: Array = spaces_index(catalogue)
 	var claims: Dictionary = found[0]
-	var watch: Dictionary = {}
-	for id: String in found[1]:
-		for space: StringName in found[1][id]:
-			if not watch.has(space):
-				watch[space] = PackedStringArray()
-			(watch[space] as PackedStringArray).append(id)
+	var watch: Dictionary = watch_lists(found[1])
 	var result: Dictionary = {}
 	for space: StringName in claims:
 		var cells: Array = claims[space]
@@ -146,7 +141,6 @@ static func behind_rooms(rooms: Dictionary) -> Dictionary[String, bool]:
 static func spaces_index(catalogue: MapCatalogue) -> Array:
 	var layout: MapLayout = catalogue.layout
 	var space_claims: Dictionary[StringName, Array] = {}
-	var space_watch: Dictionary = {}
 	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	var on_land: Dictionary[StringName, bool] = {}
 	for cell: Vector3i in claims:
@@ -169,19 +163,35 @@ static func spaces_index(catalogue: MapCatalogue) -> Array:
 				space_claims.erase(space)
 			else:
 				space_claims[space] = kept
-	for space: StringName in space_claims:
-		var front: Dictionary = layout.front_way(space)
+	var space_watch: Dictionary = space_watchers(space_claims.keys(), layout.front_way,
+		func(space: StringName) -> Array: return TypedRead.arr(layout.space(space), "members"),
+		func(id: String) -> bool: return catalogue.rooms.has(id))
+	return [space_claims, space_watch]
+
+static func space_watchers(spaces: Array, front_of: Callable, members_of: Callable, known: Callable) -> Dictionary:
+	var space_watch: Dictionary = {}
+	for space: Variant in spaces:
+		var front: Dictionary = front_of.call(space)
 		var from: String = str(front.get("room", ""))
 		var watched: Array = [from, str(front.get("to", ""))]
-		if from.is_empty() or not catalogue.rooms.has(from):
-			watched.append_array(layout.space(space).get("members", []))
+		if from.is_empty() or not known.call(from):
+			watched.append_array(members_of.call(space))
 		for id: Variant in watched:
 			if str(id).is_empty():
 				continue
 			if not space_watch.has(str(id)):
 				space_watch[str(id)] = []
 			(space_watch[str(id)] as Array).append(space)
-	return [space_claims, space_watch]
+	return space_watch
+
+static func watch_lists(space_watch: Dictionary) -> Dictionary:
+	var watch: Dictionary = {}
+	for id: String in space_watch:
+		for space: StringName in space_watch[id]:
+			if not watch.has(space):
+				watch[space] = PackedStringArray()
+			(watch[space] as PackedStringArray).append(id)
+	return watch
 
 static func foot_rule(layout: MapLayout, space: StringName, cells: Array) -> Dictionary:
 	var record: Dictionary = layout.space(space)
