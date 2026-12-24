@@ -99,3 +99,7 @@ The user, 2026-12-24, on the before/after pictures: "On the screenshots the brid
 - check: under_bridge_smoke, bridge_arch_smoke
 - source: <storage>/topics/bugfixing-1223/review-1325-c.md; rooms finished at once are a ticket of their own, FIX.1636
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+The user, 2026-12-24, on the pictures of 5110: "This new ramp is perfect. Land." and "land for sure"; also: "We need the same in some other places, i think. Moria?"
