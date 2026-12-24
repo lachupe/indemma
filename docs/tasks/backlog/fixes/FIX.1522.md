@@ -49,3 +49,7 @@ Implemented: nothing
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: whether more than these three places need a change
+
+## Note 2026-12-24
+
+Capture rooms: 4602
