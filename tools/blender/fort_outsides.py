@@ -425,6 +425,97 @@ def disc(part, at, reach, y, tint, sides=20, surface="body", level=CORE):
     part.solid(points, faces, surface, level, tint)
 
 
+def watchtower(part, spec):
+    rng = part.rng
+    reach, high, door = spec["across"] / 2, spec["high"], spec["door"]
+    drum = Drum((0.0, 0.0), reach, 0.045)
+    hole = Hole(0.0, door["wide"] + 0.06, 0.0, door["tall"] + 0.04)
+    first, last = -drum.long / 2, drum.long / 2
+    mass(part, drum, 1.05, high, 1.0, first, last, [hole])
+    courses(part, drum, high, 0.4, 0.92, first, last, 0.52, [hole, *spec_frame(hole, 0.42)], proud=0.055, foot=0.8, keep=0.42)
+    foot = Drum((0.0, 0.0), reach + 0.13, 0.02)
+    widened = Hole(0.0, hole.half * 2 + 0.05, 0.0, hole.high)
+    courses(part, foot, 0.56, 0.56, 1.15, first, last, 0.0, [widened], proud=0.09, joint=0.05, foot=0.8, keep=0.9, deep=0.25)
+    band(part, drum, high - 0.02, 0.2, 0.2, 0.85, first, last)
+    crown(part, drum, high + 0.16, 0.45, 0.86, 0.6, 0.42, 0.62, first, last, gone=0.16, proud=0.1)
+    gone_from = spec["hatch"]
+    y = -reach + 0.35
+    while y < reach - 0.35:
+        z0, z1 = y, y + rng.uniform(0.5, 0.62)
+        half = math.sqrt(max(0.0, (reach - 0.35) ** 2 - max(abs(z0), abs(z1)) ** 2))
+        x = -half
+        while x < half - 0.2:
+            x1 = min(half, x + rng.uniform(0.8, 1.5))
+            x1 = half if half - x1 < 0.4 else x1
+            spans = [(x, x1)]
+            reach_in = 0.95 ** 2 - max(0.0, abs((z0 + z1) / 2 - gone_from[1])) ** 2
+            if reach_in > 0:
+                cut = math.sqrt(reach_in) + rng.uniform(-0.08, 0.12)
+                spans = [(p, q) for p, q in ((x, min(x1, gone_from[0] - cut)), (max(x, gone_from[0] + cut), x1)) if q - p > 0.12]
+            for p, q in spans:
+                tint = stained(part, rng.choice(GREY), rng.uniform(0.72, 0.95), 9.0, 0.5)
+                part.box((p + 0.012, high - 0.22, z0 + 0.012), (q - 0.012, high + 0.05 + rng.uniform(-0.015, 0.02), z1 - 0.012), "body", CORE, tint, (0.5, 0.95), 0.006)
+            x = x1
+        y = z1
+    disc(part, (0.0, 0.0), reach - 0.9, (-0.02, 0.04), (0.5, 0.42, 0.32))
+    for i in range(9):
+        turn = 0.6 + i * 0.13
+        out = reach - 1.75 + rng.uniform(-0.25, 0.25)
+        part.box((gone_from[0] - 0.5, 0.08 + i * 0.05, gone_from[1] - 0.2 + i * 0.03), (gone_from[0] + 0.45, 0.28 + i * 0.05, gone_from[1] + 0.18 + i * 0.03), "body", FINE, rng.choice(GREY), (0.6, 0.95), 0.02,
+                 (rng.uniform(-0.5, 0.5), turn * 3 + out, rng.uniform(-0.4, 0.4)))
+    plane = Flat((-reach, drum.at(hole.half, 0.0, 0.0)[2]), (reach, drum.at(hole.half, 0.0, 0.0)[2]), (0.0, -1.0), 0.045)
+    entry = Hole(reach, hole.half * 2, 0.0, hole.high)
+    relief = Hole(reach, hole.half * 2 + 0.5, hole.high + 0.34, hole.high + 0.78, hole.high + 0.34)
+    surround(part, plane, entry, 0.36, (-0.6, 0.13), rise=0.42, wet=0.7)
+    surround(part, plane, relief, 0.3, (-0.3, 0.12), 9, jambs=False)
+    prism(part, plane, [(s, y) for s, y in relief.arch(8)], (-0.3, 0.02), level=MIDDLE, tones=(0.6, 0.57, 0.5))
+    part.box((-0.95, -0.04, plane.start[2] - 0.5), (0.95, 0.03, plane.start[2] + 0.7), "body", CORE, (0.86, 0.84, 0.78), (0.6, 1.0), 0.008)
+    part.box((-1.25, -0.04, plane.start[2] - 0.95), (1.1, 0.02, plane.start[2] - 0.5), "body", MIDDLE, (0.76, 0.75, 0.68), (0.6, 0.95), 0.012)
+    for hand in (-1, 1):
+        prism(part, plane, [(reach + hand * hole.half, 0.0), (reach + hand * hole.half, hole.high), (reach + hand * (hole.half + 0.3), hole.high), (reach + hand * (hole.half + 0.3), 0.0)], (-1.05, -0.02), tones=(0.42, 0.4, 0.36))
+    verge(part, foot, 0.42, 0.24, 0.75, first, last, [Hole(0.0, 2.6, 0.0, 2.0)])
+    for turn, count in ((2.2, 5), (4.0, 4), (5.3, 3)):
+        rubble(part, (math.sin(turn) * (reach + 0.75), -math.cos(turn) * (reach + 0.75)), 0.6, 0.0, count, (0.3, 0.55), FINE, 0.07)
+
+
+def fort_leaf(part, wide, tall, hinge):
+    rng, boards = part.rng, 5
+    pitch = wide / boards
+    for i in range(boards):
+        x = -wide / 2 + pitch * i
+        tint = times(rng.choice(((1.0, 0.95, 0.88), (0.86, 0.84, 0.8), (0.95, 0.86, 0.74))), rng.uniform(0.72, 1.0))
+        points = [(u, y, z) for z in (-0.035, 0.035) for u, y in ((x + 0.004, -tall / 2), (x + pitch - 0.004, -tall / 2), (x + pitch - 0.004, tall / 2), (x + 0.004, tall / 2))]
+        part.solid(points, HEXA, "body", CORE, [times(tint, 0.62)] * 2 + [tint] * 2 + [times(tint, 0.62)] * 2 + [tint] * 2)
+    iron = (0.2, 0.19, 0.2)
+    for face in (-1, 1):
+        flat = lambda a, b: sorted((face * a, face * b))
+        for y, high in ((-tall * 0.32, 0.085), (0.02, 0.07), (tall * 0.33, 0.085)):
+            z = flat(0.033, 0.055)
+            ends = sorted((hinge * wide * 0.498, -hinge * wide * 0.4))
+            part.box((ends[0], y - high / 2, z[0]), (ends[1], y + high / 2, z[1]), "body", MIDDLE, iron, (0.8, 1.0), 0.003)
+            for i in range(0, boards, 2):
+                u = -wide / 2 + pitch * (i + 0.5)
+                z = flat(0.05, 0.074)
+                part.box((u - 0.02, y - 0.02, z[0]), (u + 0.02, y + 0.02, z[1]), "body", FINE, (0.34, 0.31, 0.3), (0.8, 1.0))
+        u, y = -hinge * wide * 0.36, -tall * 0.06
+        z = flat(0.033, 0.05)
+        part.box((u - 0.07, y - 0.1, z[0]), (u + 0.07, y + 0.1, z[1]), "body", MIDDLE, iron, (0.8, 1.0))
+        rim = [(u + math.cos(math.tau * i / 8) * reach, y - 0.05 + math.sin(math.tau * i / 8) * reach) for reach in (0.075, 0.052) for i in range(8)]
+        points = [(a, b, face * z) for z in (0.052, 0.074) for a, b in rim]
+        faces = [(i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i) for i in range(8)]
+        faces += [tuple(v + 16 for v in reversed(f)) for f in faces]
+        for ring in (0, 8):
+            for i in range(8):
+                j = (i + 1) % 8
+                walls = (ring + i, ring + j, ring + j + 16, ring + i + 16)
+                faces.append(tuple(reversed(walls)) if ring == 0 else walls)
+        part.solid(points, faces, "body", FINE, (0.4, 0.37, 0.36))
+
+
+def spec_frame(hole, wide):
+    return [Hole(hole.middle, hole.half * 2 + wide, hole.low, hole.high + wide * 0.9)]
+
+
 def hipped(part, half, eave, y, pitch, step, wide, thick=0.07, at=(0.0, 0.0), keep=1.0, tone=0.5):
     rng = part.rng
     reach = (half[0] + eave, half[1] + eave)
@@ -962,7 +1053,7 @@ def fortress(part, spec):
             part.box((u - 0.7, high * 0.25, w - 0.35), (u + 0.7, high * 0.25 + 0.5, w + 0.35), "body", CORE, rng.choice(GREY), (0.55, 0.95), 0.05, (tilt, turn, tilt * 0.6))
 
 
-KINDS = {"outpost": outpost, "castle_walls": castle_walls, "castle_houses": castle_houses, "castle_ground": castle_ground, "fortress": fortress}
+KINDS = {"watchtower": watchtower, "outpost": outpost, "castle_walls": castle_walls, "castle_houses": castle_houses, "castle_ground": castle_ground, "fortress": fortress}
 
 
 def object_of(part):
@@ -1001,7 +1092,7 @@ def written(part, folder):
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    parser = argparse.ArgumentParser(description="Models the outsides of the forts from data/house_kit/forts.json (docs/current/house-parts.md), one GLB per shape")
+    parser = argparse.ArgumentParser(description="Models the outsides of the forts from data/house_kit/forts.json (docs/current/house-parts.md), one GLB per shape and two per planked door")
     parser.add_argument("--out", required=True)
     parser.add_argument("--only", action="append")
     args = parser.parse_args(argv)
@@ -1016,6 +1107,11 @@ def main():
         KINDS[shape["kind"]](part, shape)
         part.verts = [Vector((v[0], max(v[1], -part.root - SUNK), v[2])) * shape.get("drawn", 1.0) for v in part.verts]
         written(part, args.out)
+        for hand, hinge in (("left", -1), ("right", 1)) if shape.get("door", {}).get("leaf") else ():
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            part = Fort("%s-door-%s" % (shape["file"], hand))
+            fort_leaf(part, shape["door"]["wide"], shape["door"]["tall"], hinge)
+            written(part, args.out)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,20 @@
 {
 	"about": "Forts and towers of the open land. tools/blender/fort_outsides.py models each shape into assets/house_parts/fort/, python3 -m tools.house_lab.forts places them in outer/forts.json, parts.json gives them their stone. Metres, x east, z south from the front; `plinth` is what reaches under the ground; `from` quotes the rooms. Secret ways are named nowhere here.",
 	"places": {
+		"space:old-watchtower": {
+			"rooms": ["4655"],
+			"old": true,
+			"door_foot": [0.0, 0.0, -2.75],
+			"from": [
+				"an old round arthedain watchtower. five yards tall it is still intact a thousand years after it was raised",
+				"no arrow slits or windows adorn the walls",
+				"the hole where the stairs entered the roof",
+				"4662: with the door looking this way"
+			],
+			"shapes": [
+				{"file": "old-watchtower", "kind": "watchtower", "plinth": [{"at": [0.0, 0.0], "across": 5.3}], "across": 5.2, "high": 4.57, "door": {"wide": 1.25, "tall": 2.2, "leaf": true}, "hatch": [0.55, 0.5]}
+			]
+		},
 		"space:ranger-outpost": {
 			"rooms": ["2163"],
 			"old": false,
