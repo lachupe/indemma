@@ -70,3 +70,7 @@ Fixed on fix/1622-hut-black-sky-1224 @ a65fb7feaf, in review. The grass on the h
 - check: lighting_smoke
 - source: <storage>/topics/bugfixing-1223/review-1622.md; its two changes were to the ticket's text and are made
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+Pictures at the fix, all right: /home/aza/mume/storage/rented/results/fix-1622-hut-black-sky-1224-1224-114359-787053/pics (hut 104736 at night, hut 105509 beside the shaded wood at noon, tower 97493 at noon and night, the wood 105508 itself, whose own sky is open and bright too).
