@@ -64,3 +64,7 @@ Cause not established; no code changed, nothing run (no Godot, tests, bake or sc
 ## Note 2026-12-24
 
 The user, 2026-12-24: all Moria tickets belong to the House kit session.
+
+## Parked 2026-12-24
+
+Parked. Cause unknown, its screenshot not found, no picture of today shows a band up there; 34276 is no cave and by the code has no open band (see Investigation). Stage 1a: stand in 34276 first person looking up east, west, north, south, then close or build at the cause. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
