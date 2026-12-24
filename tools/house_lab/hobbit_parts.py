@@ -135,7 +135,7 @@ class Solid:
                 normal = normal / size if size > 1e-12 else np.array((0.0, 1.0, 0.0))
                 if normal @ way[f] <= 0:
                     normal = way[f] if area[f] > 1e-12 else normal
-                key = (v, tuple(np.round(normal, 3)), round(along.get(v, 0.0), 3))
+                key = (v, tuple(np.round(normal, 3)), round(along.get(v, -1.0), 3))
                 if key not in found:
                     found[key] = len(rows)
                     p = points[v]
@@ -360,12 +360,14 @@ def loaf(block, openings, turf, coarse=False):
     over.append(ring(deep, 0.0))
     made.loft([*under, *over])
     if not turf:
-        eave = np.array([made.points[v] for v in over[0]])[:, [0, 2]]
-        steps = np.linalg.norm(np.roll(eave, -1, axis=0) - eave, axis=1)
+        steps = 1.0
+        for ring_ids in (over[0], over[len(over) // 3]):
+            girth = np.array([made.points[v] for v in ring_ids])[:, [0, 2]]
+            steps = steps * np.sqrt(np.linalg.norm(np.roll(girth, -1, axis=0) - girth, axis=1))
         made.about = STRAW * round(steps.sum() / STRAW)
         starts = np.concatenate([[0.0], np.cumsum(steps)[:-1]]) * made.about / steps.sum()
-        for ring_ids in over:
-            made.laid |= {v: (starts[k], made.marks[v][1]) for k, v in enumerate(ring_ids)}
+        for ring_ids, hang in ((under[0], 0.95), (under[1], 0.4), (under[2], 0.16), *((ring_ids, 0.0) for ring_ids in over)):
+            made.laid |= {v: (starts[k], made.marks[v][1] + hang) for k, v in enumerate(ring_ids)}
     return made
 
 

@@ -74,6 +74,17 @@ class HobbitParts(unittest.TestCase):
                     self.assertIn((name.replace("door", "leaf"), at), rows, house)
             self.assertTrue(any(name.startswith("door") for name, _ in rows), house)
 
+    def test_straw_lies_down_the_slope_without_a_smear(self):
+        for mesh in (each for name, held in self.meshes.items() if name.endswith("-roof") for each in held if {"trim"} & {other["surface"] for other in held} and each["surface"] == "body"):
+            corners, coords = mesh["vertices"][mesh["triangles"]], mesh["coords"][mesh["triangles"]]
+            flat = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+            area = np.linalg.norm(flat, axis=1)
+            seen = (area > 0.1) & (flat[:, 1] > 0.2 * area)
+            one, two = coords[seen][:, 1] - coords[seen][:, 0], coords[seen][:, 2] - coords[seen][:, 0]
+            share = np.abs(one[:, 0] * two[:, 1] - one[:, 1] * two[:, 0]) / area[seen]
+            self.assertGreater(share.min(), 0.25)
+            self.assertLess(share.max(), 5.0)
+
     def test_the_knob_is_in_the_middle_of_the_door(self):
         for name in ("leaf-round", "leaf-carved"):
             knob = next(each for each in self.meshes[name] if each["surface"] == "accent")
