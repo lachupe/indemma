@@ -67,3 +67,7 @@ Request: "I like the idea of raising that ground. Please try to slope it. Try to
 ## Built 2026-12-24
 
 Steps 1 to 4 are on feat/town-hillside-1224; ADR 0543, bake rule 5.15. ROOM_SIZE_MAX stays 6: 101335 did not need more, 8020 grew north instead (1x1 to 1x3.5). Moved placements: 8020; 105227 (0.5x5, the garden path); 8064 and 8062 to half a cell; the homes 95144 (whole plot west of 8020's upper end, not the half plot) and 110004 (397,-22); 99001 pinned where it stood. Grades: west 13.75, east 14.9, garden path 14.4 percent; open bank under 30 degrees; a wall of about 3 m stands behind the northern part. Every other frame's land is byte for byte as at 8ebc05772a (621 of 622, Bree and Moria by name). A landing needs a found refresh by its writer: the layers changed. From 101332 the great house's highest ridges stand 1.4 to 2.0 m over the eye; a lane 2.1 m higher would clear them at 16.4 and 16.9 percent (proposal). Only a bake shows the rooms, fences and ways.
+
+## The town two cells narrower 2026-12-24
+
+The plan branch's applied layer (8bd3c230b4) is merged and the hillside's points moved with it. Climbs: west 13.75 percent, east 14.9 percent. The lines of 8020 and 8064 sit in the plan's own specs. Ground stated below its storey's floor now lies at its stated height, so that the same statement can carry a ledge under the town. Rented tests at d6dffe17a3: 16 of 17 passed; the red one, two cases of test_land_ways, is red on the base too and fixed on main.
