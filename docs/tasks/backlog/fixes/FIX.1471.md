@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "At 103155 no blue strip shows along a wall foot and no blue wedge beside the room, from the overview camera"}
 topic_plan: "self"
 fast_check: "covering tests of the changed files"
 deep_check: "look at 103155 in the game after the next bake or import"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1471-wall-foot-strips-1224"
+worktree: "mume3d-refix-h"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "fix/1471-wall-foot-strips-1224", "started": "2026-12-24T18:17:39Z"}
 ---
 
 # FIX.1471 — 103155: blue strips at the wall feet and a blue wedge
