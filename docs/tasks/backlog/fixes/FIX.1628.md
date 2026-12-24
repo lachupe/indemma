@@ -12,36 +12,25 @@ verification: {}
 # FIX.1628 — Godot slots book 15 percent over a run's peak and runs wait while memory is free
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-23, "I guess slots need to be optimized a bit", then "Ok, do it" to lowering the booking margin.
+Outcome: a Godot run books its largest recent peak plus 5 % (was 15 %). The budget, the slot count, the failed-run rule
+and the bake pools' own margin (`bake/shared/pool_size.py`) stay.
+Constraints: the memory rules of `tools/godot_slot.sh` (docs/manual/store-and-machine.md, Godot slots and memory).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The charge is peak x 1.05 rounded up to a tenth of a GB; a command never measured is still charged `GODOT_SLOT_GB`.
+- A command that no longer fits beside the holders still waits.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_slot_charge.py`, `tests/test_godot_slot.py`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- Rented machine, 2026-12-23: about 80 % of the head-of-queue wait messages said the booking budget was full; 53 GB booked
+  while 26-36 GB was in use.
+- Passed runs above their booking, replayed over `godot-slots/runs.log`: test machine (20696 runs) 5.0 % at 15 %, 7.6 % at
+  5 %, above by more than 1 GB 362 -> 473; rented machine (1232 runs) 6.6 % -> 9.9 %, above 1 GB 49 -> 56. The second rule
+  (available memory less what holders still owe) is unchanged.
+- Not done: raising the budget (two whole-map runs were already killed for memory there).
