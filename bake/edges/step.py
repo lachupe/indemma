@@ -175,8 +175,8 @@ def emitted(held, edge):
         if edge["door"] and edge["passage"] != "vertical":
             kept["door"] = held.doors.looked(edge, covers)
             held.portals.course(edge, str(kept["door"].get("leaf", "")))
-        held.portals.bare_arch(edge)
         kit_face.annotate(held.step, kept)
+        held.portals.bare_arch(edge, kept.get("doorway"))
         kept["runs_a"] = runs.segments(held.step, held.doors, edge["a"], edge["dir_a"])
         if edge["b"]:
             kept["runs_b"] = runs.segments(held.step, held.doors, edge["b"], edge["dir_b"])

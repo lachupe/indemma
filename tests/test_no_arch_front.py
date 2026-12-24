@@ -6,8 +6,10 @@ import gzip
 import json
 import os
 import unittest
+from unittest import mock
 
 from bake.edges import portals
+from bake.edges import step
 from bake.planes import building_fronts as bf
 from bake.planes import entrance_fronts as ef
 from bake.room_rules import model_pool
@@ -65,6 +67,27 @@ class NoArchFront(unittest.TestCase):
                       {"piece": "tower"}):
             said = decided(**given)["portal"]
             self.assertEqual((said["piece"], said["look"]), (given.get("piece", "gate"), "model"), given)
+
+    def test_a_gate_standing_in_a_built_wall_course_keeps_its_front(self):
+        edge = way()
+        portals.no_lone_arch(edge["portal"], "", {"file": "wallkits/numenorean/gate"})
+        self.assertEqual((edge["portal"]["piece"], edge["portal"]["look"]), ("gate", "model"))
+
+    def test_a_house_front_or_a_cave_mouth_is_no_wall_course(self):
+        for file in ("house_parts/elven/gate-wide", "cavekit/gate"):
+            edge = way(entrance_model="ruin", entrance_piece="single_arch_stone_mossy")
+            portals.no_lone_arch(edge["portal"], "", {"file": file})
+            self.assertEqual((edge["portal"]["piece"], edge["portal"]["entrance_piece"]), ("side", ""), file)
+
+    def test_the_step_knows_the_wall_course_before_it_judges_the_arch(self):
+        edge = dict(way(), door=None, discovery=None, b="")
+        held = mock.MagicMock()
+        held.doors.covers.return_value = {}
+        held.portals.bare_arch.side_effect = lambda e, doorway: portals.no_lone_arch(e["portal"], "", doorway)
+        stands = mock.patch.object(step.kit_face, "annotate", lambda _step, kept: kept.update(doorway={"file": "wallkits/numenorean/gate"}))
+        with stands, mock.patch.object(step.runs, "segments", return_value=[]):
+            kept = step.emitted(held, edge)
+        self.assertEqual(kept["portal"]["piece"], "gate")
 
 
 class SideDrawnWay(unittest.TestCase):

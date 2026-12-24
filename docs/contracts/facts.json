@@ -3310,7 +3310,7 @@
   },
   {
    "id": "wayin.arch",
-   "sees": "no way into a place stands an arch model alone: a gate whose only model is an arch is drawn by its side, the course its words or the gate's own room name with the way through it, else the open path or ford (ADR 0427)",
+   "sees": "no way into a place stands an arch model alone: a gate whose only model is an arch is drawn by its side unless it stands in a built wall course, the course its words or the gate's own room name with the way through it, else the open path or ford (ADR 0427)",
    "stage": "3 bake Python",
    "owner": "bake/edges/portals.py:no_lone_arch",
    "record": "edges.json.gz portal `piece` \"side\" and `told`",

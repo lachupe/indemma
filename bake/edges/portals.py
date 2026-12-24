@@ -13,6 +13,7 @@ UNPLACED_TERRAIN = "FIELD"
 MOUTH_HIGH_TERRAINS = ("HILLS", "MOUNTAINS")
 ROW_KEYS = ("space", "look", "icon", "model", "by")
 ENTERED = "entered"
+WALL_COURSE = "wallkits/"
 GATE_TOLD = re.compile(r"\b(?:gates?|gateways?|wickets?|arch(?:es|ed|way|ways)?)\b")
 
 
@@ -32,17 +33,23 @@ def unmodelled(edge):
     return bool(edge["portal"]) and str(edge["portal"].get("look", "")) == "none" and edge["passage"] != "vertical"
 
 
-def no_lone_arch(portal, told):
+def in_wall_course(doorway):
+    """Whether the way's own doorway is a piece of a built wall course (a wall kit's gate), so a wall stands beside its gate. Pure."""
+    return str((doorway or {}).get("file", "")).startswith(WALL_COURSE)
+
+
+def no_lone_arch(portal, told, doorway=None):
     """No way in stands an arch model: the model is the whole side of its way, so no wall would stand beside it (ADR 0427). A way loses
     the arch picked for it; a gate's way with no other model than an arch (its look's pick, or the gate looks' of building_fronts.GATE_LOOK, all
-    arches) is drawn by its side (PIECE_SIDE): the course the words name, with the gap, and `told`, what the entered room says of its gate."""
+    arches) is drawn by its side (PIECE_SIDE): the course the words name, with the gap, and `told`, what the entered room says of its gate. A gate standing in a built wall course (in_wall_course()) keeps its
+    front."""
     if portal.get("look") != "model" or portal.get("piece") == "window":
         return
     arch = model_pool.is_arch(str(portal.get("entrance_piece", "")))
     bare = arch or not portal.get("entrance_model")
     if arch:
         portal["entrance_model"] = portal["entrance_piece"] = ""
-    if portal["piece"] == "gate" and bare and portal.get("by") != "hand" and not portal.get("model"):
+    if portal["piece"] == "gate" and bare and portal.get("by") != "hand" and not portal.get("model") and not in_wall_course(doorway):
         portal["piece"], portal["look"], portal["told"] = portal_look.PIECE_SIDE, "none", told
 
 
@@ -217,7 +224,7 @@ class Portals:
         portal["by_space"] = {str(entry["space"]): portal_look.portal_of(self.facts(edge, entry)) for entry in portal.get("spaces", ())}
         portal["hole"] = self.hobbit_house(edge)
 
-    def bare_arch(self, edge):
+    def bare_arch(self, edge, doorway):
         portal = edge["portal"]
         if not portal or edge["dir_a"] not in SIDES:
             return
@@ -226,12 +233,12 @@ class Portals:
         c = self.step.catalogue
         told = gate_sentences(words.room_words(c, into)["description"]) if into in c.rooms else ""
         given = dict(portal)
-        no_lone_arch(portal, told)
+        no_lone_arch(portal, told, doorway)
         for entry in portal.get("spaces", ()):
             own = portal.get("by_space", {}).get(str(entry["space"]))
             if own is not None:
                 merged = dict(given, **own)
-                no_lone_arch(merged, told)
+                no_lone_arch(merged, told, doorway)
                 own.update({key: merged[key] for key in ("piece", "entrance_model", "entrance_piece") if key in own})
 
     def course(self, edge, leaf):
