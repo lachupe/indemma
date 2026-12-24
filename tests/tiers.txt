@@ -41,6 +41,8 @@ exit_marks_smoke fast
 death_post_smoke fast
 sign_kit_smoke fast
 eye_height_smoke fast
+far_open_water_smoke capture
+far_open_water_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 far_ways_smoke fast
 storeys_below_smoke fast
 floors_smoke fast

@@ -82,6 +82,23 @@ def wet_cues(code, rgb, water, opened, marsh):
     return names
 
 
+def share_given(code, name, cover):
+    """What fragment() hands atlas_colour() as `name` where the baked cover reads `cover`."""
+    words = [word.split()[-1] for word in re.search(r"vec3 atlas_colour\(([^)]*)\)", code).group(1).split(",")]
+    call = code[code.index("atlas_colour(", code.index("void fragment()")) + len("atlas_colour("):]
+    given, depth = [""], 0
+    for letter in call:
+        if letter == ")" and depth == 0:
+            break
+        depth += (letter == "(") - (letter == ")")
+        if letter == "," and depth == 0:
+            given.append("")
+        else:
+            given[-1] += letter
+    names = {"baked_cover": types.SimpleNamespace(**dict(zip("rgba", cover))), "max": max, "min": min}
+    return float(eval(given[words.index(name)].strip(), {"__builtins__": {}}, names))
+
+
 def room_share(code, kind, marsh, texel):
     """room_open_water(): the open share one watery room of the raster gives a texel."""
     pull = PULL.search(code)
@@ -179,6 +196,13 @@ class AtlasWaterShare(unittest.TestCase):
                 self.assertEqual(wet_cues(code, rgb, water, water, 0.0)["wet"], 0.0, colour)
                 marsh = wet_cues(code, rgb, water, 0.0, 0.0)
                 self.assertEqual(marsh["wet"], marsh["covered"], colour)
+
+    def test_the_game_reads_the_open_share_the_far_tiles_hold(self):
+        code = shader_code()
+        rgb = [channel / 255.0 for channel in LEVEL_GRASS]
+        greens = [float(wet_cues(code, rgb, 1.0, share_given(code, "atlas_open", (1.0, 0.0, 1.0, alpha)), 0.0)["wet"]) for alpha in (0.0, 1.0)]
+        self.assertGreater(greens[0], 0.9, "water with no open share is a marsh")
+        self.assertEqual(greens[1], 0.0, "open water is none")
 
     def test_the_raster_s_byte_carries_a_shallow_s_marshiness_to_the_shader(self):
         code = land.shader_code()

@@ -23,7 +23,8 @@ CLASS_UNITS = 8.0
 FAR_TEXELS = (2, 8, 32)
 NEAR_TEXEL = 0.5
 NEAR_LIMITS = (0.3, 0.6)
-SEEN = 0.19
+READER = os.path.join(ROOT, "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc")
+ATLAS_ROAD = re.compile(r"smoothstep\(([\d.]+), ([\d.]+), atlas_road\)")
 GAPS_AT_MOST = 0.01
 WIDTH_AT_MOST = {2: 10.0, 8: 14.0, 32: 40.0}
 STEP_IN_WIDTH_AT_MOST = 2.0
@@ -41,6 +42,16 @@ def smoothstep(low, high, value):
 def shader_code():
     with open(SHADER, encoding="utf-8") as handle:
         return handle.read()
+
+
+def half_drawn():
+    """The road share the atlas draws at half its strength: below it a road counts as gone."""
+    with open(READER, encoding="utf-8") as handle:
+        low, high = ATLAS_ROAD.search(handle.read()).groups()
+    return (float(low) + float(high)) / 2.0
+
+
+SEEN = half_drawn()
 
 
 def baked_classes():
