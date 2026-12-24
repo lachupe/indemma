@@ -20,6 +20,11 @@ class RealGateLists(unittest.TestCase):
         self.assertLessEqual(sum(1 for name, _ in land if name.endswith(".py")), 40)
         self.assertLessEqual(sum(1 for name, _ in land if name.endswith("_smoke")), 10)
 
+    def test_a_map_edit_wakes_the_stale_readings_test(self):
+        for path in ("data/map/rooms/000.txt", "data/world/readings/eregion.jsonl.gz"):
+            picked, _ = gate_lists.select([path], "quick", "python", REAL)
+            self.assertIn("tests.test_readings_stale", picked, path)
+
     def test_quick_gate_never_calls_pick_tests(self):
         script = (REAL / "tools/quick_gate.sh").read_text(encoding="utf-8")
         self.assertNotIn("pick_tests", script)
