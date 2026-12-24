@@ -1,7 +1,7 @@
 ---
 id: "FIX.1183"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "clock_through holds with every slot busy"}
 topic_plan: "self"
 fast_check: "shader_warmup_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Opus worker of the Bugfixing session", "mume-9f"]
 landed: "b25f4462c689 2026-12-24"
 landed_work: "b25f4462c689"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "a89bd6cd3124", "verdict": "land", "check": ["shader_warmup_smoke"], "source": "<storage>/topics/bugfixing-1223/review-tasks2.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "b25f4462c689 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged a89bd6cd3124, the work is b25f4462c689) \u00b7 planned: scenario \u00b7 clock_through holds with every slot busy"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Opus worker of the Bugfixing session", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "0786aa6219ee", "verdict": "land", "check": ["shader_warmup_smoke"], "source": "<storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session", "landed": "b25f4462c689 2026-12-24", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+closed: "2026-12-24"
 ---
 
 # FIX.1183 — shader_warmup_smoke clock_through: through() turned true while every worker was in one long run (gate red, intermittent)
@@ -67,4 +66,15 @@ Blockers / unverified: whether it also reds on main under load is unverified
 - verdict: land
 - check: shader_warmup_smoke
 - source: <storage>/topics/bugfixing-1223/review-tasks2.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Independent review 2026-12-24 · 0786aa6219ee · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-24
+- sha: 0786aa6219ee
+- verdict: land
+- check: shader_warmup_smoke
+- source: <storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
