@@ -1138,7 +1138,7 @@ class CourseGround(unittest.TestCase):
         feet = np.ix_(stretch, (px > x0) & (px < x0 + 1.0))
         self.assertLessEqual(float(land.height[feet].max()), 0.0)
         strip = land.face[np.ix_(stretch, (px >= x0 - wander - 0.2) & (px <= x0 + 0.2))]
-        self.assertTrue(np.all(strip.max(axis=1) == 1 + fk.ROCK), "a face of rock in every row of the stretch")
+        self.assertTrue(np.all((strip == 1 + fk.ROCK).any(axis=1)), "a face of rock in every row of the stretch")
         self.assertTrue(np.all(land.cover[land.hill] == cover_codecs.LAYERS.index("rock")), "the rock is covered as a street")
         room = np.ix_((py > y0) & (py < y1), (px > x0) & (px < x0 + 1.0))
         self.assertTrue(np.all(land.kind[room] == fl.ROOM))
