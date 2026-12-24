@@ -1103,7 +1103,7 @@ func walk_climb(walk: Dictionary, path: PathRecord, from: String, crossings: Arr
 	if piece_kind != "ladder":
 		return
 	var climbs: Array[Dictionary] = walk["climbs"]
-	for span: Vector2i in face_spans(way.get("faces", []), not leaving_host, route.size()):
+	for span: Vector2i in face_spans(TypedRead.arr(way, "faces"), not leaving_host, route.size()):
 		var up: Vector3 = route[span.y] - route[span.x]
 		if up.y < 0.0:
 			up = -up
