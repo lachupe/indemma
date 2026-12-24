@@ -1296,6 +1296,25 @@
    "state": "settled"
   },
   {
+   "id": "bridge.chasm_bed",
+   "sees": "what lies under a bridge room's deck where the bridge catalogue says `under: chasm` (and the room is a bridge): the ground bed is the drop of RoomFloor.CHASM_DROP in black, and ChasmWell lines the room's open sides with rock down to that drop, with a sill for the deck's width at the floor's level where an open side has no chasm room beside it; no per-room statement in code",
+   "stage": "game runtime",
+   "owner": "src/shared/rooms/bridge_catalogue.gd:over_chasm",
+   "record": "data/props/bridges.json rooms.*.under",
+   "readers": [
+    "src/shared/rooms/room_floor.gd",
+    "src/runtime/rooms/chasm_well.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/bridge_air_rules_smoke.gd"
+   ],
+   "drawn_check": "tests/bridge_air_rules_smoke.gd (the bed and the well on made-up rooms put over a chasm by the catalogue's own rows)",
+   "ticket": "MAPEDIT.1236",
+   "state": "settled"
+  },
+  {
    "id": "bridge.arch",
    "sees": "how far a held bridge's deck over a river rises in its middle (its bank cannot rise to it): toward BRIDGE_CLEARANCE over the water's surface (its reach's level), a low arc of its span at most, and at least to bridge.passage's floor; a deck its banks rise to does not arch (it stands level at its passage)",
    "stage": "3 bake Python",
