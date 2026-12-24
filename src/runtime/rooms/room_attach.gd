@@ -272,6 +272,7 @@ static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: b
 			params = params.merged(maps)
 			if yard and RenderPath.method() != "gl_compatibility":
 				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
+				params["has_frontage"] = true
 	var land := MaterialLibrary.of_shader(shader, FloorSlots.inputs_for(params, picture)) as ShaderMaterial
 	land.set_meta(FloorSlots.FACTS_META, FloorSlots.facts_of(params))
 	if picture != null:

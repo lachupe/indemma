@@ -27,11 +27,18 @@ uniform float groove = 0.35;
 uniform bool relief_in_uv2 = false;
 uniform bool own_sloped = false;
 uniform bool has_frontage = false;
-uniform vec4 house_fronts[4];
+uniform bool grass_floor = false;
+uniform float feet_layer = 0.0;
+uniform vec4 wall_runs[4];
+uniform vec4 wall_feet = vec4(0.0);
 uniform vec4 entry_centres = vec4(0.0);
 uniform vec4 entry_half_widths = vec4(0.0);
 uniform vec4 street_widths = vec4(0.0);
 uniform vec4 wall_grime_sides = vec4(0.0);
+uniform bool wall_grime = false;
+#ifdef FLOOR_CUT
+uniform vec4 land_sides = vec4(0.0);
+#endif
 uniform vec4 cover = vec4(0.0);
 uniform bool culture_on = false;
 uniform sampler2D culture_floor_picture : filter_linear_mipmap, repeat_enable, hint_default_white;
@@ -62,6 +69,8 @@ const float SHADE_SPAN = 255.0 / 128.0;
 const float STONE_DEPTH = 0.045;
 const float FINE_REACH = 30.0;
 const vec3 BARE = vec3(0.133, 0.121, 0.1);
+const float LAND_FADE = 4.0;
+const float LAND_WANDER = 1.5;
 
 void vertex() {
 	local_point = VERTEX.xz;
@@ -100,7 +109,7 @@ struct Ground {
 	vec4 wetting;
 };
 
-void lay(int slot, float share, float hidden, vec2 p, vec2 shift, vec2 dx, vec2 dy, inout Ground ground) {
+void lay(int slot, float share, float hidden, float fade, vec2 p, vec2 shift, vec2 dx, vec2 dy, inout Ground ground) {
 	if (share <= 0.0 || hidden >= 1.0) {
 		return;
 	}
@@ -118,7 +127,7 @@ void lay(int slot, float share, float hidden, vec2 p, vec2 shift, vec2 dx, vec2 
 		stain = textureGrad(floor_stain, vec3(p / STAIN_SPAN, tile.w), dx / STAIN_SPAN, dy / STAIN_SPAN);
 		float span = STAIN_SPAN * STAIN_REACH;
 		vec3 second = textureGrad(floor_stain, vec3(STAIN_TURN * p / span + 0.37, more.x), STAIN_TURN * dx / span, STAIN_TURN * dy / span).rgb;
-		stain.rgb = 0.5 + (stain.rgb + second - 1.0) * 0.72;
+		stain.rgb = mix(vec3(0.5), 0.5 + (stain.rgb + second - 1.0) * 0.72, mix(1.0, fade, more.z));
 	}
 	vec3 colour = (base.rgb * (1.0 - lean.b) + tint.rgb * look.rgb * LOOK_SPAN) * stain.rgb * 2.0;
 	float moss = stain.a * (1.0 - smoothstep(0.28, 0.58, look.a)) * 0.42;
@@ -136,39 +145,64 @@ float side_of(vec4 v, int side) {
 	return side == 0 ? v.x : side == 1 ? v.y : side == 2 ? v.z : v.w;
 }
 
-vec2 front_wear(vec2 real, vec2 p, float broad) {
+float kerb_foot(int side, float along, vec2 extent) {
+	float foot = side_of(wall_feet, side);
+	if (foot <= 0.0 || street_widths.y <= 0.0 || side % 2 != int(street_widths.w)) {
+		return foot;
+	}
+	bool upright = side % 2 == 0;
+	float t = min(abs(along) / (upright ? extent.y : extent.x), 1.0);
+	float end = along < 0.0 ? street_widths.x : street_widths.z;
+	float open_end = max(street_widths.y * 0.5, (upright ? extent.x : extent.y) - 1.79);
+	float edge = end > 0.0 ? mix(street_widths.y, end, t) * 0.5 : mix(street_widths.y * 0.5, open_end, smoothstep(0.0, 1.0, t));
+	return foot - (edge - street_widths.y * 0.5);
+}
+
+vec3 trodden(vec2 real, vec4 feet) {
 	vec2 extent = 8.0 * room_scale;
 	vec4 depths = vec4(extent + real, extent - real);
-	float margin = 0.0;
-	float steps = 0.0;
-	float variation = (broad - 0.5) * 0.56 + (cover_noise_at(p * 4.1) - 0.5) * 0.21;
+	float fine = feet.g - 0.5;
+	float drift = feet.r - 0.5;
+	float reach = 0.5 + 2.6 * smoothstep(0.28, 0.68, feet.b * 0.3 + feet.r * 0.7);
+	float apron_reach = 1.4 + 3.6 * smoothstep(0.30, 0.66, feet.b * 0.45 + feet.r * 0.55);
+	float dirt = 0.0;
+	float trail = 0.0;
+	float apron = 0.0;
 	for (int side = 0; side < 4; side++) {
-		vec4 runs = house_fronts[side];
+		vec4 runs = wall_runs[side];
 		float depth = side_of(depths, side);
-		if (runs.y <= runs.x || depth > 5.5) {
+		float width = side_of(entry_half_widths, side);
+		bool stands = runs.y > runs.x;
+		if (depth > 8.5 || !(stands || width > 0.0)) {
 			continue;
 		}
 		float along = side % 2 == 0 ? real.y : real.x;
-		float outside = min(max(runs.x - along, along - runs.y), max(runs.z - along, along - runs.w));
-		float width = side_of(entry_half_widths, side);
-		float reach = 1.0 - smoothstep(-0.3, 0.0, outside);
-		float edge = 1.0 - smoothstep(0.05, 0.95, depth + variation);
-		if (width > 0.0) {
-			float across = abs(along - side_of(entry_centres, side)) + variation;
-			float fan = width + 0.27 * depth;
-			steps = max(steps, reach * (1.0 - smoothstep(fan * 0.48, fan + 0.38, across)) * (1.0 - smoothstep(0.65, 5.1, depth + variation)));
-			edge *= smoothstep(width, width + 0.48, across);
+		float outside = min(max(runs.x - along, along - runs.y), runs.w > runs.z ? max(runs.z - along, along - runs.w) : 1e4);
+		float foot = stands ? 1.0 - smoothstep(-0.9, 0.3, outside + drift * 2.4) : 0.0;
+		float kerb = kerb_foot(side, along, extent);
+		if (stands) {
+			float beside = 1.0 - smoothstep(-1.8, 0.8, outside + drift * 2.0);
+			apron = max(apron, beside * (1.0 - smoothstep(0.0, 1.0, (depth - kerb + fine * 1.6) / apron_reach)));
 		}
-		margin = max(margin, reach * edge);
+		if (width != 0.0) {
+			float across = abs(along - side_of(entry_centres, side));
+			foot *= smoothstep(abs(width) - 0.2, abs(width) + 0.5, across + drift * 0.8);
+			if (width > 0.0) {
+				float inside = (side % 2 == 0 ? extent.y : extent.x) - abs(along);
+				float fan = 1.15 - max(across / (width + 0.2 + 0.42 * depth), depth / 6.5) + drift + fine * 0.3;
+				trail = max(trail, smoothstep(0.12, 0.75, fan) * (1.0 - smoothstep(5.5, 8.5, depth)) * mix(1.0, smoothstep(0.0, 1.2, inside - feet.r), smoothstep(0.0, 1.0, depth)));
+			}
+		}
+		dirt = max(dirt, foot * (1.0 - smoothstep(0.0, 1.0, (depth - kerb + fine * 0.6) / reach)));
 	}
-	return vec2(margin, steps);
+	return vec3(dirt, trail, apron);
 }
 
-float grime_at(vec2 real, float broad) {
+float grime_at(vec2 real, vec2 p) {
 	vec2 extent = 8.0 * room_scale;
 	vec4 apart = mix(vec4(100.0), vec4(extent + real, extent - real), wall_grime_sides);
 	float nearest = min(min(apart.x, apart.y), min(apart.z, apart.w));
-	return 1.0 - smoothstep(0.05, 1.35, nearest + (broad - 0.5) * 0.45);
+	return 1.0 - smoothstep(0.05, 1.35, nearest + (cover_noise_at(p * 0.72 + vec2(3.1, 8.7)) - 0.5) * 0.45);
 }
 
 vec3 street_soil(vec2 real, vec2 p) {
@@ -212,10 +246,14 @@ void fragment() {
 	vec2 dx = dFdx(p);
 	vec2 dy = dFdy(p);
 	vec4 where = where_at(local_point);
+	float wear = 1.0;
 #ifdef FLOOR_CUT
 	if (has_where && where[cut_channel] < 0.5) {
 		discard;
 	}
+	vec2 extent = 8.0 * room_scale;
+	vec4 reach = mix(vec4(1e4), vec4(extent + real, extent - real), step(0.5, land_sides));
+	wear = smoothstep(LAND_WANDER, LAND_WANDER + LAND_FADE, min(min(reach.x, reach.y), min(reach.z, reach.w)));
 #endif
 	float open_water = water_floor ? (has_where ? smoothstep(-0.25, 0.15, where.a * 10.0 - 2.0) : 1.0) : 0.0;
 	vec3 eye = CAMERA_POSITION_WORLD - (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -236,7 +274,7 @@ void fragment() {
 	vec4 shares = vec4(1.0, where.r, main_road, partner);
 	vec4 hidden = vec4(max(grown, where.r), grown, partner, 0.0);
 	for (int slot = 0; slot < 4; slot++) {
-		lay(slot, side_of(shares, slot), side_of(hidden, slot), p, shift, dx, dy, ground);
+		lay(slot, side_of(shares, slot), side_of(hidden, slot), wear, p, shift, dx, dy, ground);
 	}
 	vec3 albedo = ground.colour;
 	vec2 slope = ground.slope;
@@ -256,13 +294,25 @@ void fragment() {
 		albedo *= slope_light(normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz));
 	}
 	albedo *= shade.rgb * mix(vec3(1.0), vec3(0.81, 0.79, 0.78), rut);
-	float broad = has_frontage || wall_grime_sides != vec4(0.0) ? cover_noise_at(p * 0.72) : 0.5;
 	float paved = wetting.z;
+	vec4 feet = vec4(0.5);
+	vec3 tread = vec3(0.0);
+	float earth = 0.0;
+	if (has_frontage) {
+		feet = textureGrad(floor_stain, vec3(p / STAIN_SPAN, feet_layer), dx / STAIN_SPAN, dy / STAIN_SPAN);
+		tread = trodden(real, feet);
+		if (grass_floor) {
+			float used = max(tread.y, tread.z) * (1.0 - road) * (1.0 - ground.rocky) * wear;
+			earth = smoothstep(0.42, 0.90, used + (feet.r - 0.5) * 0.5 + (feet.g - 0.5) * 0.4) * smoothstep(0.0, 0.2, used);
+			albedo *= mix(vec3(1.0), vec3(1.08, 1.0, 0.84), used);
+			albedo = mix(albedo, vec3(0.43, 0.375, 0.285) * (0.88 + feet.g * 0.24), earth * 0.6);
+		}
+	}
 	if (street_widths.y > 0.0) {
 		albedo *= mix(street_soil(real, p), vec3(1.0), road);
 	}
-	if (wall_grime_sides != vec4(0.0)) {
-		float grime = grime_at(real, broad);
+	if (wall_grime) {
+		float grime = grime_at(real, p);
 		float silt = grime * 0.52 * paved * (1.0 - smoothstep(0.18, 0.67, stone_height));
 		albedo = mix(albedo, vec3(0.32, 0.265, 0.19), silt) * mix(vec3(1.0), vec3(0.76, 0.78, 0.73), grime * 0.65);
 	}
@@ -275,14 +325,17 @@ void fragment() {
 	float polish = crowns * wetting.z;
 	float roughness = mix(0.95, 0.67 - 0.19 * polish, crowns);
 	float specular = mix(0.18, 0.34, crowns);
-	vec2 wear = vec2(0.0);
-	if (has_frontage && near > 0.0) {
-		wear = front_wear(real, p, broad) * near;
-		float grain = cover_noise_at(p * 9.0);
-		albedo *= 1.0 - wear.x * (1.0 - wear.y) * (0.32 + grain * 0.18);
-		albedo = mix(albedo, vec3(0.39, 0.32, 0.22) * (0.75 + grain * 0.5), wear.y * (1.0 - paved) * (1.0 - ground.rocky) * 0.73);
-		albedo *= 1.0 + wear.y * paved * (0.10 + grain * 0.08);
-		roughness = mix(roughness, 0.40, wear.y * polish * 0.7);
+	float caked = 0.0;
+	if (has_frontage) {
+		float bare = 1.0 - ground.rocky;
+		float grit = smoothstep(-0.3, 0.3, tread.x * 1.3 - stone_height * 0.8) * smoothstep(0.0, 0.12, tread.x) * mix(0.56, 0.78, paved) * bare;
+		float mud = smoothstep(-0.25, 0.3, tread.y * 1.15 - stone_height * 0.8) * smoothstep(0.0, 0.1, tread.y) * 0.75 * bare;
+		vec3 dirt = mix(vec3(0.275, 0.238, 0.18), vec3(0.275, 0.285, 0.195), smoothstep(0.45, 0.65, feet.a) * 0.7);
+		albedo = mix(albedo, dirt * (0.82 + 0.36 * feet.g), grit);
+		albedo = mix(albedo, vec3(0.42, 0.36, 0.27) * (0.84 + 0.32 * feet.g), mud);
+		caked = max(grit, mud);
+		roughness = mix(roughness, 0.95, caked);
+		specular = mix(specular, 0.18, caked);
 	}
 	float puddle = 0.0;
 	float lying = 0.0;
@@ -314,22 +367,21 @@ void fragment() {
 		float total = dot(amounts, vec4(1.0));
 		if (yard_sample.x > 0.0) {
 			vec2 inward = 8.0 * room_scale - abs(real);
-			float earthy = smoothstep(0.3, 0.7, cover_noise_at(p * 0.27));
-			float yard = smoothstep(0.0, 1.6, min(inward.x, inward.y)) * (1.0 - standing) * (1.0 - road) * (1.0 - ground.rocky) * (1.0 - smoothstep(0.075, 0.21, pixel));
-			albedo *= mix(vec3(1.0), mix(vec3(0.81, 0.85, 0.72), vec3(1.04, 0.95, 0.86), earthy), yard);
-			float lawn = yard * (1.0 - earthy);
+			float yard = smoothstep(0.0, 1.2, min(inward.x, inward.y) - feet.r * 1.8) * (1.0 - standing) * (1.0 - road) * (1.0 - ground.rocky) * (1.0 - smoothstep(0.075, 0.21, pixel));
+			albedo *= mix(vec3(1.0), mix(vec3(0.81, 0.85, 0.72), vec3(1.04, 0.95, 0.86), earth), yard);
+			float lawn = yard * (1.0 - earth);
 			total += lawn;
 			if (lawn > amount) {
 				chosen = yard_sample;
 				tile = 4.2;
 				amount = lawn;
 			}
-			if (yard * earthy > amount) {
+			if (yard * earth > amount) {
 				chosen = earth_sample;
 				tile = 3.2;
-				amount = yard * earthy;
+				amount = yard * earth;
 			}
-			total += yard * earthy;
+			total += yard * earth;
 		}
 		floor_picture(p + shift, dx, dy, chosen, tile, min(total, 1.0), albedo, grain_slope);
 	}
@@ -357,7 +409,7 @@ void fragment() {
 #ifdef FLOOR_GRAIN
 	slope += grain_slope * 0.62 * (1.0 - lying) * (1.0 - puddle);
 #endif
-	slope *= (1.0 - standing) * (1.0 - lying) * (1.0 - puddle * 0.92);
+	slope *= (1.0 - standing) * (1.0 - lying) * (1.0 - puddle * 0.92) * (1.0 - caked * 0.8);
 	vec3 lifted = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz + vec3(slope.x, 0.0, slope.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(lifted, 0.0)).xyz);
 	if (puddle > 0.0) {
