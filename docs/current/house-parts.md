@@ -384,7 +384,7 @@ street already name a sign, since that one stands in the street, or call the hou
 ## Materials
 
 `data/house_kit/materials.json` holds them, `assets/house_materials/README.md` the pictures and how each is made. A row says its layer, metres a tile, tint,
-roughness, relief and `coat`: how much of the picture a paint hides (0.35 leaves the boards or the stains to be seen). `courses` lays a covering along its
+roughness, relief and `coat`: how much of the picture a paint hides (0.35 leaves the boards or the stains to be seen). `even` calms a coat: at 1 no blotch, stain, wear or shade from house to house is left, at 0 (every material that names none) all of them. The elven gables wear `even_plaster`, tinted to the stone of the bays under them. `courses` lays a covering along its
 roof. `shades` darkens the foot and the head of a wall part by its height in its storey, on the corners the box has already. `variation.house` is how much lighter or darker one house is than the next.
 
 A roof has a cap over its ridge. Thatch has cut straw blocks there, scalloped along their lower edge and held by hazel spars, and a cut lip under its eaves, all of

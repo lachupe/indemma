@@ -200,9 +200,9 @@ void fragment() {
 	float patch_tone = 0.94 + 0.12 * hs_noise(roof_courses ? course_position.xz / 4.5 : vec2(floor(world_position.x / 6.0) + floor(world_position.z / 6.0), floor(world_position.y / 3.0)));
 #endif
 	float age = clamp(house_age, 0.0, 1.0);
-	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5);
+	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5 + 0.5 * even);
 	vec3 base = mix(a.rgb, vec3(grain), paint);
-	vec3 colour = base * pigment * patch_tone * (0.84 + 0.28 * macro) * (0.93 + 0.14 * micro) * (1.0 + house_shade * 1.6);
+	vec3 colour = base * pigment * mix(patch_tone * (0.84 + 0.28 * macro) * (0.93 + 0.14 * micro) * (1.0 + house_shade * 1.6), 1.0, even);
 #ifdef HOUSE_WALL
 	float along = world_position.x + world_position.z;
 	float blur = max(fwidth(along), 0.002);
@@ -261,7 +261,7 @@ void fragment() {
 	colour = mix(colour, vec3(grey) * vec3(0.97, 0.95, 0.9), age * 0.35) * (1.0 - age * 0.18);
 	float cavity = mix(1.0, smoothstep(0.0, 0.65, a.a), clamp(0.72 * strength, 0.0, 1.0));
 	ALBEDO = colour * COLOR.rgb;
-	AO = m.b * cavity;
+	AO = mix(m.b * cavity, 1.0, even);
 	AO_LIGHT_AFFECT = 0.78;
 	ROUGHNESS = clamp(mix(m.a, roughness, 0.18) + age * 0.08 + (1.0 - macro) * 0.06 + (0.5 - micro) * 0.08, 0.0, 1.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);

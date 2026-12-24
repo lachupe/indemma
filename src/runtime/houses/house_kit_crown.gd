@@ -215,6 +215,7 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 			mat.set_shader_parameter("rough", _as_float(entry.get("rough", 0.9), 0.9))
 			mat.set_shader_parameter("bump", _as_float(entry.get("bump", 1.0), 1.0))
 			mat.set_shader_parameter("painted_coat", _as_float(entry.get("coat")) if not painted.is_empty() else 0.0)
+			mat.set_shader_parameter("even", TypedRead.num(entry, "even"))
 			return mat
 	if BOARDS.has(kind):
 		return MaterialLibrary.textured(kind, BOARDS[kind])
@@ -260,7 +261,7 @@ static func mean_tone(kind: String, painted: String = "") -> Color:
 	var tint := Color(painted if not painted.is_empty() else TypedRead.text(entry, "tint", "ffffff")).srgb_to_linear()
 	var mean := Color(TypedRead.text(TypedRead.dict_of(TypedRead.arr(spec, "layers")[layer]), "mean")).srgb_to_linear()
 	if not painted.is_empty():
-		var grain := lerpf(mean.r * 0.299 + mean.g * 0.587 + mean.b * 0.114, 0.78, 0.5)
+		var grain := lerpf(mean.r * 0.299 + mean.g * 0.587 + mean.b * 0.114, 0.78, 0.5 + 0.5 * TypedRead.num(entry, "even"))
 		mean = mean.lerp(Color(grain, grain, grain), TypedRead.num(entry, "coat"))
 	return (mean * tint).linear_to_srgb()
 
