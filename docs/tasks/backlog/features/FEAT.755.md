@@ -61,3 +61,7 @@ The user, with a picture of a painted model of the broken stair of Khazad-dum (k
 ## Sample at 37489
 
 The user, 2026-12-24, asked whether to build the Precarious Stair (37489) as a single sample: "If you can, lets try". Started on feat/moria-broken-stair-1224: own design in dwarven stone, broken edges, solid piers, no arch; nothing placed in the world before the user has seen it. The long study of Moria's big stairs stays as noted.
+
+## Sample 2026-12-24
+
+Precarious Stair 37489: sample model on feat/moria-broken-stair-1224 @ 1b7f9a319e, nothing placed. Notes storage/topics/feat-633/review-43/claude-1221/moria-stair-1224.md, sheet moria-stair-1224/sheet-today-sample.png. Trial branch tmp/moria-stair-shots-1224 never lands. Waits for the user's look.
