@@ -134,7 +134,7 @@ func bodies(occ: RoomOccupants) -> Dictionary[int, bool]:
 	_riders.clear()
 	var own: EntityView = occ.own_mount_view()
 	for id: int in occ.chars.order:
-		if not occ.views.has(id) or occ._dead.has(id) or occ.views[id] == own:
+		if not occ.views.has(id) or occ.is_dead(id) or occ.views[id] == own:
 			continue
 		var unit: int = RoomOccupantsFight.unit_of(occ, id)
 		living[unit] = true
@@ -150,7 +150,7 @@ func who_fights_whom(occ: RoomOccupants, living: Dictionary[int, bool]) -> Array
 	var named: Dictionary[int, bool] = {}
 	var own: EntityView = occ.own_mount_view()
 	for id: int in occ.chars.order:
-		if occ._dead.has(id) or (own != null and occ.views.get(id) == own):
+		if occ.is_dead(id) or (own != null and occ.views.get(id) == own):
 			continue
 		var foe: int = RoomOccupantsFight.engaged_foe(occ, id)
 		if foe == NOBODY:
@@ -168,7 +168,7 @@ func who_fights_whom(occ: RoomOccupants, living: Dictionary[int, bool]) -> Array
 			found.append(Vector2i(unit, target))
 	player_foe = NOBODY
 	var opponent: int = occ.targets.opponent_id() if occ.targets != null else NOBODY
-	if opponent >= 0 and occ.views.has(opponent) and not occ._dead.has(opponent):
+	if opponent >= 0 and occ.views.has(opponent) and not occ.is_dead(opponent):
 		player_foe = RoomOccupantsFight.unit_of(occ, opponent)
 		if _stale.get(PLAYER, NOBODY) != player_foe:
 			_stale.erase(PLAYER)
@@ -212,8 +212,7 @@ func camps_standing() -> int:
 	return found.size()
 
 func is_company(occ: RoomOccupants, unit: int) -> bool:
-	return unit == PLAYER or occ._party_players.has(unit) or occ._party_followers.has(unit) \
-		or (_riders.has(unit) and (occ._party_players.has(_riders[unit]) or occ._party_followers.has(_riders[unit])))
+	return unit == PLAYER or RoomOccupantsParty.party_role(occ, unit) != RoomOccupants.Party.NONE
 
 func known(occ: RoomOccupants, unit: int) -> Camp:
 	if is_company(occ, unit):

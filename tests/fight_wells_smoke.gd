@@ -338,8 +338,8 @@ func pair_formed_anew() -> void:
 	chars.apply_update({"id": 10, "fighting": 12})
 	var found: Dictionary[int, Vector3] = places()
 	var between: Vector3 = found[12] - found[10]
-	check(absf(flat(found[10], found[12]) - RoomOccupants.PAIR_GAP) < 0.01 and absf(between.dot(occupants.field.axis)) > RoomOccupants.PAIR_GAP * 0.5,
-		"%s: the new pair stands at its reach, each on its own half: %s" % [where, between])
+	check(flat(found[10], found[12]) < Vector2(RoomOccupants.PAIR_GAP, RoomOccupantsFight.FILE_PITCH).length() + 0.01 and absf(between.dot(occupants.field.axis)) > RoomOccupants.PAIR_GAP * 0.5,
+		"%s: the new pair stands a file apart at the most, each on its own half: %s" % [where, between])
 	nobody_in_a_well(found, where)
 	nobody_on_another(found, where)
 

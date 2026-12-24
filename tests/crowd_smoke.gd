@@ -1032,11 +1032,12 @@ func third_on_a_flank(place: Place, from_eyes: bool) -> void:
 
 func comes_and_goes(place: Place, from_eyes: bool) -> void:
 	var fight: Battle = await battle(place, from_eyes, soldiers(OURS_FROM, 9, 200) + soldiers(THEIRS_FROM, 9, 100), "one coming and going")
+	var hit: Array[int] = [100, 200]
 	for from: int in [OURS_FROM, THEIRS_FROM]:
 		var before: Dictionary[int, Vector3] = by_id(fight.occupants)
 		fight.occupants.chars.apply_add(soldiers(from + 50, 1, 300 - from)[0])
 		same_places(fight, before, [], "one joining")
-		two_lines(fight, [100, 200])
+		two_lines(fight, hit)
 		fight.occupants.chars.apply_remove(from + 50)
 		same_places(fight, before, [], "one leaving")
 		var gone: int = from + 4
@@ -1046,7 +1047,8 @@ func comes_and_goes(place: Place, from_eyes: bool) -> void:
 		before = by_id(fight.occupants)
 		fight.say(300 - from + 6, from + 5)
 		same_places(fight, before, [from + 5], "one hit for the first time")
-		two_lines(fight, [100, 105, 200] if from == OURS_FROM else [100, 105, 200, 205])
+		hit.append(from + 5)
+		two_lines(fight, hit)
 	stands_rightly(fight.occupants, place, fight.where)
 	await close(fight.occupants)
 
