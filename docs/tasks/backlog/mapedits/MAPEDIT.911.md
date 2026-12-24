@@ -111,3 +111,7 @@ Local 1cd2c7a5eb joins the two halves of the measured garden threshold across a 
 - check: test_city_ring.py
 - source: <storage>/verify-queue/review-accept-1224.md
 - recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
+
+## Note 2026-12-24
+
+The user to the verification session, 2026-12-24, asked whether to reopen it: "Actually send it to the house kit session, this is important to fix. The house should be within the city walls, likely squeezed in. It is actually a legendhome, but let it take its 1/3 of the room within the city or something".
