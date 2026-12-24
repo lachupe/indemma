@@ -1530,6 +1530,9 @@ func let_go(id: int) -> void:
 	else:
 		walk_to(view, spot)
 
+func in_fight(id: int) -> bool:
+	return _fight_at.has(id)
+
 func is_dead(id: int) -> bool:
 	return _dead.has(id)
 

@@ -88,7 +88,7 @@ static func party_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 			continue
 		var at: Vector3 = occ._party_at[id]
 		var room: float = occ.fight_rooms[id]
-		if occ._fight_at.has(id):
+		if occ.in_fight(id):
 			continue
 		if RoomOccupants.room_free(at, taken, room) and RoomOccupantsFloor.clear_floor(occ, at):
 			taken.append(Vector3(at.x, at.z, room))
@@ -96,7 +96,7 @@ static func party_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 			occ._party_at.erase(id)
 			occ._party_as.erase(id)
 	for id: int in laid:
-		if not roles.has(id) or occ._party_at.has(id) or occ._fight_at.has(id):
+		if not roles.has(id) or occ._party_at.has(id) or occ.in_fight(id):
 			continue
 		var room: float = occ.fight_rooms[id]
 		var at: Vector3 = party_place(occ, roles[id], taken, room)
@@ -201,4 +201,4 @@ static func party_seen(occ: RoomOccupants, point: Vector3) -> bool:
 ## Whether the one with the place `id` stands in the party's formation by the player, and so faces the way the
 ## player does: not one at a hand's group spot, who faces the player as the room does.
 static func in_formation(occ: RoomOccupants, id: int) -> bool:
-	return occ._party_at.has(id) and not occ._fight_at.has(id) and not (occ.group_anchored and occ._party_as.get(id, RoomOccupants.Party.NONE) == RoomOccupants.Party.PLAYER)
+	return occ._party_at.has(id) and not occ.in_fight(id) and not (occ.group_anchored and occ._party_as.get(id, RoomOccupants.Party.NONE) == RoomOccupants.Party.PLAYER)

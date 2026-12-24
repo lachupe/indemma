@@ -36,6 +36,7 @@ class Field extends RefCounted:
 	var deck: Deck
 	var by_player: bool = false
 	var player_first: bool = false
+	var dense: bool = false
 
 	func _init(at: Vector3, towards: Vector3) -> void:
 		origin = at
@@ -170,12 +171,23 @@ static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 	var spill: bool = not occ.crowd_strict or occ.crowd_level >= RoomOccupantsCrowd.TIGHT_LEVEL
 	var best: Stand = null
 	var on: Field = null
-	for shift: int in range(MOST_SHIFTS + 1 if by_player and deck == null else 1):
+	var best_dense: bool = false
+	var packings: Array[bool] = [false]
+	if deck != null:
+		var held_dense: bool = occ.field != null and occ.field.dense and not relevelled
+		packings = [held_dense, not held_dense]
+	var tries: int = 1
+	if deck != null and by_player and spill:
+		tries = 2
+	elif deck == null and by_player:
+		tries = MOST_SHIFTS + 1
+	for turn: int in range(tries):
 		for way: Vector3 in ways:
-			var field: Field = field_by_player(occ, muster, deck, way, shift) if by_player else field_apart(occ, muster, deck, base, way)
+			var field: Field = field_by_player(occ, muster, deck, way, turn) if by_player else field_apart(occ, muster, deck, base, way)
 			if field == null:
 				continue
-			for dense: bool in ([false, true] if deck != null else [false]):
+			for dense: bool in packings:
+				field.dense = dense
 				var stand: Stand = lay_lines(occ, muster, field, dense, null)
 				if stand.missing.is_empty():
 					if not relevelled and not occ._fight_held.is_empty():
@@ -186,6 +198,7 @@ static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 				if best == null or stand.missing.size() < best.missing.size():
 					best = stand
 					on = field
+					best_dense = dense
 	if not spill:
 		return false
 	if best == null:
@@ -194,6 +207,7 @@ static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 		on.gap = RoomOccupants.PAIR_GAP * occ.unit()
 		on.deck = deck
 		best = lay_lines(occ, muster, on, true, null)
+	on.dense = best_dense
 	squeeze_in(occ, muster, on, best)
 	take_stand(occ, muster, on, best, taken)
 	return best.missing.is_empty()
@@ -259,7 +273,7 @@ static func first_fixed(occ: RoomOccupants, muster: Muster) -> int:
 			return unit
 	return -1
 
-static func field_by_player(occ: RoomOccupants, muster: Muster, deck: Deck, way: Vector3, shift: int) -> Field:
+static func field_by_player(occ: RoomOccupants, muster: Muster, deck: Deck, way: Vector3, turn: int) -> Field:
 	var s: float = occ.unit()
 	var field := Field.new(occ.viewer, way)
 	field.by_player = true
@@ -271,11 +285,15 @@ static func field_by_player(occ: RoomOccupants, muster: Muster, deck: Deck, way:
 	else:
 		var ranks: int = ceili(float(muster.members(Camp.OURS, true).size()) / (2.0 * FRONT_HALF / FILE_PITCH + 1.0))
 		field.front = LINE_GAP * s + float(maxi(0, ranks - 1)) * RANK_PITCH * occ.spacing()
-	field.front += float(shift) * FILE_PITCH * occ.spacing()
 	if deck == null:
+		field.front += float(turn) * FILE_PITCH * occ.spacing()
 		return field
 	keep_front(occ, field)
-	return field if fit_on_deck(occ, muster, field) else null
+	var least: float = -INF
+	if turn == 0 and not field.player_first:
+		var files: int = floori((deck.high - deck.low) / occ.spacing() + 0.001) + 1
+		least = occ.person_room() + float(ceili(float(muster.members(Camp.OURS, true).size()) / float(files)) - 1) * occ.spacing()
+	return field if fit_on_deck(occ, muster, field, least) else null
 
 static func field_apart(occ: RoomOccupants, muster: Muster, deck: Deck, base: Vector3, way: Vector3) -> Field:
 	var gap: float = RoomOccupants.PAIR_GAP * occ.unit()
@@ -296,7 +314,7 @@ static func field_apart(occ: RoomOccupants, muster: Muster, deck: Deck, base: Ve
 	if deck == null:
 		return field
 	keep_front(occ, field)
-	return field if fit_on_deck(occ, muster, field) else null
+	return field if fit_on_deck(occ, muster, field, -INF) else null
 
 static func keep_front(occ: RoomOccupants, field: Field) -> void:
 	var held: Field = occ.field
@@ -336,8 +354,8 @@ static func duel_ground(occ: RoomOccupants, muster: Muster, near: Vector3, half:
 			return found
 	return Vector3(NAN, NAN, NAN)
 
-static func fit_on_deck(occ: RoomOccupants, muster: Muster, field: Field) -> bool:
-	var least: float = edge_needed(occ, muster, field, Camp.OURS)
+static func fit_on_deck(occ: RoomOccupants, muster: Muster, field: Field, from: float) -> bool:
+	var least: float = maxf(from, edge_needed(occ, muster, field, Camp.OURS))
 	var most: float = edge_needed(occ, muster, field, Camp.THEIRS) - field.gap
 	if is_nan(least) or is_nan(most) or least > most + 0.001:
 		return false

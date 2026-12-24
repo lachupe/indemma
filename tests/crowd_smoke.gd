@@ -850,6 +850,12 @@ class Battle:
 				found.append(id)
 		return found
 
+	func told() -> String:
+		var rows: PackedStringArray = ["player %.2f" % ahead(RoomChars.PLAYER)]
+		for id: int in ids(OURS_FROM) + ids(THEIRS_FROM) + ids(WILD_FROM):
+			rows.append("%d%s %.2f/%.2f" % [id, " first" if occupants.line.stands_first(id) else "", ahead(id), aside(id)])
+		return "front %.2f, dense %s, spacing %.2f, %s" % [occupants.field.front, occupants.field.dense, occupants.crowd_pitch, " ".join(rows)]
+
 	func say(id: int, foe: Variant) -> void:
 		occupants.chars.apply_update({"id": id, "fighting": foe})
 
@@ -912,8 +918,8 @@ func two_lines(fight: Battle, hit: Array[int], player: bool = true) -> void:
 			continue
 		var last_first: float = first.map(func(id: int) -> float: return fight.ahead(id) * towards).min()
 		for id: int in behind:
-			check(fight.ahead(id) * towards < last_first - 0.2, "%s: %d, whom nobody hits, stands behind the ones who are hit: %.2f against %.2f" % [
-				fight.where, id, fight.ahead(id) * towards, last_first])
+			check(fight.ahead(id) * towards < last_first - 0.2, "%s: %d, whom nobody hits, stands behind the ones who are hit: %.2f against %.2f; %s" % [
+				fight.where, id, fight.ahead(id) * towards, last_first, fight.told()])
 
 func same_places(fight: Battle, before: Dictionary[int, Vector3], but: Array[int], what: String) -> void:
 	var moved: Array[int] = []
@@ -921,7 +927,7 @@ func same_places(fight: Battle, before: Dictionary[int, Vector3], but: Array[int
 	for id: int in before:
 		if now.has(id) and not id in but and not now[id].is_equal_approx(before[id]):
 			moved.append(id)
-	check(moved.is_empty(), "%s: %s moves nobody else: %s" % [fight.where, what, moved])
+	check(moved.is_empty(), "%s: %s moves nobody else: %s; %s" % [fight.where, what, moved, fight.told()])
 
 func all_hit_two_are_hit(place: Place, from_eyes: bool) -> void:
 	var fight: Battle = await battle(place, from_eyes, soldiers(OURS_FROM, 13, 200) + soldiers(THEIRS_FROM, 13, 100), "13 on 13, one of each hit")
@@ -1069,7 +1075,7 @@ func small_fight(place: Place, from_eyes: bool) -> void:
 		var near: float = RoomOccupants.flat_distance(fight.at(THEIRS_FROM), fight.occupants.viewer)
 		check(absf(near - RoomOccupantsFight.FULL_REACH) < SLACK, "%s: the first stands at its reach: %.2f" % [fight.where, near])
 		for id: int in fight.ids(THEIRS_FROM):
-			check(RoomOccupantsFloor.seen(fight.occupants, fight.at(id)), "%s: %d is in view" % [fight.where, id])
+			check(RoomOccupantsFloor.in_sight(fight.occupants, fight.at(id)), "%s: %d is in view" % [fight.where, id])
 		await close(fight.occupants)
 	var beside: Battle = await battle(place, from_eyes, soldiers(OURS_FROM, 1, 200) + soldiers(THEIRS_FROM, 1, "you"), "two against one")
 	check(absf(beside.ahead(100) - beside.ahead(200)) > 1.0 and beside.ahead(100) < beside.ahead(200), "%s: the helper stands on the player's side" % beside.where)
