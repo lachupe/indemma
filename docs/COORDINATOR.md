@@ -22,7 +22,7 @@ run follows this checklist and exits after reporting progress, leaving long work
 
 Before landing, check that each `Fixes:` ticket holds its review and named check (`tools/ticket_review.py closing ID`).
 After a landing `tools/ticket_review.py closing` lists what each open ticket lacks. Group those without a review for a
-fresh reviewer using [indemma-review](../.claude/skills/indemma-review/SKILL.md). Check `tools/status.py capacity`.
+fresh reviewer using [indemma-review](../.claude/skills/indemma-review/SKILL.md).
 Keep a pending review visible if no reviewer can run. Avoid launching a second run for work already claimed.
 For optional external review of non-visual changes, ask first with `tools/ext_review.py propose --ask` and keep work moving while awaiting a reply ([ADR 0437](adr/0437-third-party-reviews-use-a-paste-and-download-bundle-and-always-ask-the.md)).
 Use [the ticket procedure](agents/issue-tracker.md#when-a-ticket-closes) for the closing rule and individual next actions.
