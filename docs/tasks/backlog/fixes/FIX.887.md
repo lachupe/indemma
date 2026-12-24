@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/887-under-bridge-dip-1224"
 worktree: "mume3d-bf-887"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-887", "branch": "fix/887-under-bridge-dip-1224", "started": "2026-12-24T00:12:09Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "17163155bc3c", "verdict": "land", "check": ["path_walk_smoke"], "remaining": "No 0.5 s delta test and no 10 repeated under_bridge runs: the test reads the whole walk line instead, which holds at every frame length. The new point was not seen on the real bridge 5012.", "source": "storage/topics/bugfixing-1223/review-887.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.887 — A walking figure dips 0.11 under a bridge deck at a long frame (under_bridge_smoke red 1 run in 4, bake1204)
@@ -91,3 +92,14 @@ on today's main (the step at the deck's end, from the road of 5024). Not a clien
 ## Note 2026-12-24
 
 Cause proved 2026-12-24 on the rented machine: Walker.ground_path() sampled the ground at 7 points at the walk's start; one fell into the bank's notch at the bridge's end (3.890 against the deck's 4.086), so the line ran up to 0.16 under the deck. A long frame only changed where the smoke sampled it. The notch itself (0.2) is bake work, not done: raise the bank's drawn relief edge to the deck's end level on the side facing a bridge.
+
+## Independent review 2026-12-24 · 17163155bc3c · independent reviewer
+
+- reviewer: independent reviewer
+- day: 2026-12-24
+- sha: 17163155bc3c
+- verdict: land
+- check: path_walk_smoke
+- remaining: No 0.5 s delta test and no 10 repeated under_bridge runs: the test reads the whole walk line instead, which holds at every frame length. The new point was not seen on the real bridge 5012.
+- source: storage/topics/bugfixing-1223/review-887.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
