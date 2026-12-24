@@ -44,3 +44,7 @@ quick_gate on the branch; the census numbers before/after in this record; pictur
 ## Note 2026-12-24
 
 The user, 2026-12-24: all Moria tickets belong to the House kit session.
+
+## Moria plan, House kit, 24 December (parked)
+
+One plan over all Moria tickets: storage/topics/feat-633/review-43/claude-1221/moria-plan-1224.md. Recommendation, not decided by the user: keep today's layout and mend it; FEAT.140 and FEAT.153 fold in here. New faults without a ticket: dirt tracks on 68 level floors, 13 ways with a stair into lava, one stair width everywhere. Moria's turn comes after the cities, the Blue Mountains and the outdoor places (the user, 24 December).
