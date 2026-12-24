@@ -12,23 +12,22 @@ verification: {}
 # FIX.1472 — 103155: about twenty stone rubble heaps where the words say garbage, bones and rags
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: 103155: about twenty stone rubble heaps where the words say garbage, bones and rags (ticket title).
+Outcome: a heap the reading calls rubble draws as stone only where its words allow stone; refuse draws its bones where named, else nothing.
+Depends on: none.
+Constraints: bake rules (docs/contracts/bake-rules.md); no new models.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: what a rubble heap is made of, bake/props/decide.py:heap_matter; no registry row, because unchecked_ceiling is full and no drawn check reads it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 103155 The Guardroom draws no stone rubble heaps; its floor shows the bones the words name.
+- A rubble item whose words name only refuse draws no stone heap in any room.
+- A rubble item whose words name stone still draws rubble.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_props_bake.py Reread.test_rubble_is_stone_and_a_mess_of_refuse_is_not (written, unrun). After a props bake, look at 103155 in the game.
 
 ## Decisions and evidence
 
