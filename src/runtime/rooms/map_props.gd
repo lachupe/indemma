@@ -745,7 +745,7 @@ const MOUNTED_OFF: float = 0.25
 
 static func mounted(holder: Node3D) -> bool:
 	var extent: AABB = holder.get_meta("extent", AABB())
-	return extent.size.y > 0.0 and (extent.position.y >= MOUNTED_OFF or bool(holder.get_meta("seated", false)))
+	return extent.size.y > 0.0 and (extent.position.y >= MOUNTED_OFF or holder.has_meta("seated"))
 
 static func standing(kind_spec: Dictionary, placed: Dictionary) -> Dictionary:
 	if kind_spec.get("standing") is Dictionary:
@@ -1002,7 +1002,8 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 				paths.append_array(missing)
 	var extent: AABB = extent_of(holder, true)
 	holder.set_meta("extent", extent)
-	holder.set_meta("seated", bool(spec.get("seated", false)))
+	if bool(spec.get("seated", false)):
+		holder.set_meta("seated", true)
 	holder.set_meta("bed", BED_STONE if stone else BED_PLANT if plant else "")
 	holder.set_meta("pieces", laid)
 	holder.set_meta("tint", tint)
