@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:swan-haven",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/town/meshy-elven/Valinor_Swan_Haven.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "swan haven",
+    "alqualonde",
+    "valinor"
+   ],
+   "shows": "white harbour town of rounded halls and a domed tower on a low quay, the Swan Haven of Valinor",
+   "source": "meshy/outside-valinor-haven",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

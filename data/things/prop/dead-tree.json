@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:dead-tree",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "dead tree",
+    "swamp tree",
+    "huorn"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-a-realistic-highly-de",
+   "shows": "gnarled dead tree hung with moss on a mossy mound",
+   "source": "meshy/shortlist-2026-10-07/a-realistic-highly-de",
+   "verdict": "candidate",
+   "why": "raw download of 2.8 million triangles"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

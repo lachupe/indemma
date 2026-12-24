@@ -95,10 +95,26 @@
  "family": "mob",
  "id": "mob:giant-termite",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Termite_Bug_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "termite",
+    "ant",
+    "insect"
+   ],
+   "picture": "tripo-studio/mobs-b-1119/termite/termite-render-front.png",
+   "shows": "pale brown termite with big head",
+   "source": "tripo-studio/mobs-b-1119/termite",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "giant termite"

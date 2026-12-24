@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:dwarven-wall-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "dwarven wall",
+    "knot band wall",
+    "wall"
+   ],
+   "picture": "inventory-1223/kit-dwarven-wall-knot-band",
+   "shows": "grey dwarven wall with a band of knotwork",
+   "source": "meshy/kit-dwarven/wall-knot-band",
+   "verdict": "rejected",
+   "why": "a square meander where interlace was asked; made again the same day and replaced (data/asset-provenance.json)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

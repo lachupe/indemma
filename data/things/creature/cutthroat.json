@@ -1,0 +1,33 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:cutthroat",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "cutthroat",
+    "brigand",
+    "bandit",
+    "rogue",
+    "dunlending",
+    "man"
+   ],
+   "picture": "inventory-1223/brigand-cutthroat-male-meshy",
+   "shows": "hooded bearded man in dark patched leathers and brown cloak",
+   "source": "meshy/dunlending-figures-brigand-cutthroat-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

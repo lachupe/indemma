@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:black-numenorean-8",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Black_Numenorean_Warrior_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black numenorean",
+    "warrior",
+    "knight",
+    "man"
+   ],
+   "picture": "inventory-1223/black-numenorean-warrior-male-meshy",
+   "shows": "bearded man in mail coif, black and gold armour, black cloak",
+   "source": "meshy/black-numenorean-figures-black-numenorean-warrior-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

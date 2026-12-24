@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-12",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "troll woman",
+    "slender troll"
+   ],
+   "picture": "inventory-1223/troll-warrior-slender-female-meshy",
+   "shows": "slender dark troll woman in ragged cloak, front and back views",
+   "source": "meshy/troll-figures-troll-warrior-slender-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

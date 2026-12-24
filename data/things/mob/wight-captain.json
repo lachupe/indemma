@@ -87,10 +87,28 @@
  "family": "mob",
  "id": "mob:wight-captain",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Mound_Captain_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "wight",
+    "barrow-wight",
+    "wight captain",
+    "undead",
+    "mummy"
+   ],
+   "picture": "inventory-1223/mound-captain-tripo",
+   "shows": "withered grey wight in bronze helm, ringed cuirass and rotting cloth",
+   "source": "tripo-studio/tc1222e/finished/E05-wight-captain.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "wight captain"

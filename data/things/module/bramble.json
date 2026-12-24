@@ -1,0 +1,44 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:bramble",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "bramble",
+    "hedge",
+    "barrier",
+    "bush"
+   ],
+   "picture": "inventory-1223/models1121-028-light-barrier-bramble",
+   "shows": "dark green low mound with a few purple canes",
+   "source": "meshy/models1121-028-light-barrier-bramble",
+   "verdict": "candidate",
+   "why": "reads as a mound"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "bramble",
+    "hedge",
+    "barrier",
+    "bush"
+   ],
+   "picture": "inventory-1223/models1121-028-light-barrier-bramble-300",
+   "shows": "dark green low mound with a few purple canes",
+   "source": "meshy/models1121-028-light-barrier-bramble-300",
+   "take_of": "meshy/models1121-028-light-barrier-bramble",
+   "verdict": "candidate",
+   "why": "duplicate take of meshy/models1121-028-light-barrier-bramble"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

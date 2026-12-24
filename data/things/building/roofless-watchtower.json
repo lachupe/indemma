@@ -76,7 +76,15 @@
    "bytes": 2830696,
    "file": "model.glb",
    "job": "rejected/n1trial-roofless-ruined-watchtower",
+   "judged_by": "render",
    "md5": "033b5ab2e8508abbf1544be3a402054b",
+   "names": [
+    "ruined watchtower",
+    "watchtower",
+    "tower"
+   ],
+   "shows": "square roofless grey stone watchtower with ivy and an arched door",
+   "source": "meshy/rejected/n1trial-roofless-ruined-watchtower",
    "verdict": "rejected",
    "when": "2026-11-05",
    "why": "meshy-t2.5 with Meshy 7 paint: crisp grey ashlar, ivy, a stone top; the N1 paint was paler and smeared the top. Later rejected: it reads as an intact keep, crisp battlements and almost no ivy (coordinator review of final.jpg, 2026-11-05)."

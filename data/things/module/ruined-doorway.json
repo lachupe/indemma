@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:ruined-doorway",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven/gate-ruined.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ruined doorway",
+    "doorway",
+    "opening"
+   ],
+   "shows": "worn grey dwarven stone doorway with cracked and chipped blocks",
+   "source": "meshy/kit-dwarven/doorway-ruined",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

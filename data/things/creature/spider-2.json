@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:spider-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "spider",
+    "white spider",
+    "pale spider",
+    "frychra"
+   ],
+   "picture": "tripo/frychra-p1/model-rendered.webp",
+   "shows": "bone-white spider with long legs and several eyes",
+   "source": "tripo/frychra-p1",
+   "verdict": "candidate",
+   "why": "good but not installed: the installed Frychra_Tripo.glb is a different model"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

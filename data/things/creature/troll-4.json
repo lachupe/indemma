@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-4",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Troll_Blue_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "blue troll",
+    "ogre"
+   ],
+   "picture": "inventory-1223/troll-blue-meshy",
+   "shows": "fat blue-skinned troll with tusks and pointed ears, loincloth",
+   "source": "meshy/creature-troll",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

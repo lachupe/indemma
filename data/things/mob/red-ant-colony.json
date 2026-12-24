@@ -93,10 +93,27 @@
  "family": "mob",
  "id": "mob:red-ant-colony",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Red_Anthill_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ants",
+    "red ants",
+    "ant hill",
+    "ant colony"
+   ],
+   "picture": "inventory-1223/red-anthill-tripo",
+   "shows": "heap of earth with big red ants",
+   "source": "tripo-studio/tc1223/finished/F8.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "red ant colony"
