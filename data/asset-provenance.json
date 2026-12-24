@@ -33820,6 +33820,105 @@
 			]
 		},
 		{
+			"id": "wall-surfaces-2026-12-23",
+			"name": "Wall surfaces: 3 CC0 surface sets of ambientCG and the maps that lay them on the wall kits",
+			"author": "ambientCG (Lennart Demes); maps made by the project with tools/wall_surfaces.py",
+			"url": "https://docs.ambientcg.com/license/",
+			"license": "CC0 1.0 Universal",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/wall_surfaces",
+			"imported_formats": [
+				"webp"
+			],
+			"added": "2026-12-23",
+			"sources": [
+				{
+					"id": "Rock004",
+					"url": "https://ambientcg.com/view?id=Rock004",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-23",
+					"files": [
+						{
+							"name": "Rock004_1K-JPG_AmbientOcclusion.jpg",
+							"sha256": "13dcfa7e5c2126e082d98db3c699e96550cb222246f0d3755297b5e726f87f9d"
+						},
+						{
+							"name": "Rock004_1K-JPG_Color.jpg",
+							"sha256": "28bbf39aa36566e78e2a85c8fb89d67f1b643f0774c9a03252569e0418c601ab"
+						},
+						{
+							"name": "Rock004_1K-JPG_Displacement.jpg",
+							"sha256": "70e80753fcea011c7715397bd4a88ed8a0fd33ea8afa3746cf5d10eb219ea52e"
+						},
+						{
+							"name": "Rock004_1K-JPG_NormalGL.jpg",
+							"sha256": "45d00a217c98f9787a8f1652994954c403c82501f9d09df1f82a9deca02c7a3e"
+						},
+						{
+							"name": "Rock004_1K-JPG_Roughness.jpg",
+							"sha256": "b97a5dcc8309533959baaec46fb9028f3baaad5013dc1bad48044af691bbafbb"
+						}
+					]
+				},
+				{
+					"id": "Rock054",
+					"url": "https://ambientcg.com/view?id=Rock054",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-23",
+					"files": [
+						{
+							"name": "Rock054_1K-JPG_AmbientOcclusion.jpg",
+							"sha256": "bc554ad02e32f1671d1d6d60ab25584ddf4a1552bd36825799f46e0ba7209fc3"
+						},
+						{
+							"name": "Rock054_1K-JPG_Color.jpg",
+							"sha256": "da4507440a11374b449820eb0f0f6ed852ce51e18c27b3257806d51de8ecc0ee"
+						},
+						{
+							"name": "Rock054_1K-JPG_Displacement.jpg",
+							"sha256": "2fbc5364644408e52958c44892e9d2f668045783dff0e8efc0a8b443e753d480"
+						},
+						{
+							"name": "Rock054_1K-JPG_NormalGL.jpg",
+							"sha256": "6642f78cc6073976697879db37b4df8e822f73151af1560548fd68a9c3bbb518"
+						},
+						{
+							"name": "Rock054_1K-JPG_Roughness.jpg",
+							"sha256": "d44a8e66267ea2e6002be7b7b6e4a761851f0064e8e50c080731b6d3729ecefb"
+						}
+					]
+				},
+				{
+					"id": "Plaster001",
+					"url": "https://ambientcg.com/view?id=Plaster001",
+					"licence": "https://docs.ambientcg.com/license/",
+					"fetched": "2026-12-23",
+					"files": [
+						{
+							"name": "Plaster001_1K-JPG_Color.jpg",
+							"sha256": "d3fe43282859ab7293ad41f2fa3c29f02df077e5bc326cf90a65cc588a4ac5a4"
+						},
+						{
+							"name": "Plaster001_1K-JPG_Displacement.jpg",
+							"sha256": "e022a44a2c2ce246de96594f0b7c75371ddd9f68a308d2bcb433131df76a278e"
+						},
+						{
+							"name": "Plaster001_1K-JPG_NormalGL.jpg",
+							"sha256": "ea293c335a0b9243f0a825573b81304b8f99e60b2c067e493d0792adf96dfc72"
+						},
+						{
+							"name": "Plaster001_1K-JPG_Roughness.jpg",
+							"sha256": "6028dbe3cb2ea250eacf3fb87d2c4e5ae8c2a7ff10ecad7883c27d721f2f8e88"
+						}
+					]
+				}
+			],
+			"notes": [
+				"Packed and graded by tools/wall_surfaces.py from the 1K JPG sets (FEAT.743). The maps are made from the wall kits' own models and pictures."
+			]
+		},
+		{
 			"id": "house-signs-2026-12-22",
 			"name": "The painted board of the Prancing Pony",
 			"author": "picture rendered with the local Codex CLI's image tool from Indemma's prompt",
