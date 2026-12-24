@@ -17,8 +17,8 @@ class WireError(ValueError):
 
 
 class Splitter:
-    def __init__(self):
-        self.pending = b""
+    def __init__(self, most=MAX_PENDING):
+        self.pending, self.most = b"", most
 
     def feed(self, data):
         buf = self.pending + data
@@ -63,8 +63,8 @@ class Splitter:
                 at += 2
         flush()
         self.pending = buf[at:]
-        if len(self.pending) > MAX_PENDING:
-            raise WireError("a telnet block of over %d bytes never ended" % MAX_PENDING)
+        if len(self.pending) > self.most:
+            raise WireError("a telnet block of over %d bytes never ended" % self.most)
         return out
 
 
@@ -136,8 +136,9 @@ def describe(kind, value):
 class Record:
     KEEP = 4000
 
-    def __init__(self, path=None):
+    def __init__(self, path=None, exact=None):
         self.entries, self.count, self.path, self.listener = [], 0, path, None
+        self.exact = exact
         self.handle = None
         if path:
             self.handle = os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8")
@@ -155,6 +156,14 @@ class Record:
             self.listener(entry)
         return entry
 
+    def connected(self):
+        if self.exact:
+            self.exact.connected()
+
+    def passed(self, way, data, shown=None):
+        if self.exact:
+            self.exact.add(way, data, shown)
+
     def since(self, number, limit=200, who="", holds=""):
         found = [e for e in self.entries if e["n"] > number and (not who or e["from"] == who)
                  and (not holds or holds.lower() in json.dumps(e, ensure_ascii=False).lower())]
@@ -164,3 +173,5 @@ class Record:
         if self.handle:
             self.handle.close()
             self.handle = None
+        if self.exact:
+            self.exact.close()

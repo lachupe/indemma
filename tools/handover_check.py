@@ -189,8 +189,7 @@ def check_facts(root: Path) -> str | None:
 def landing_note(root: Path) -> str:
     import datetime
     import landing_kind  # noqa: PLC0415
-    branch = git("rev-parse", "--abbrev-ref", "HEAD", root=root)
-    one = landing_kind.of_branch(root, git("rev-parse", "HEAD", root=root), branch)
+    one = landing_kind.of_branch(root, git("rev-parse", "HEAD", root=root))
     alone = "; lands alone (R3)" if one["alone"] else ""
     window = f"; bake window {landing_kind.window(datetime.datetime.now(datetime.timezone.utc))['label']}" if one["bake"] else ""
     return f"LANDING: {one['label']}{alone}{window}"

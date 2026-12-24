@@ -14,6 +14,7 @@ const CLASSES: Dictionary[StringName, Dictionary] = {
 const LEAST_ROWS: int = 6
 
 const BOTTOM_BAND: StringName = &"hud_bottom_band"
+const TOP_BAND: StringName = &"hud_top_band"
 const FILL: StringName = &"hud_window_fill"
 const FULL_HEIGHT: StringName = &"hud_window_full_height"
 
@@ -90,6 +91,15 @@ static func set_bottom_band(height: float) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree != null:
 		tree.root.set_meta(BOTTOM_BAND, maxf(height, 0.0))
+
+static func top_band() -> float:
+	var tree := Engine.get_main_loop() as SceneTree
+	return float(tree.root.get_meta(TOP_BAND, 0.0)) if tree != null else 0.0
+
+static func set_top_band(edge: float) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null:
+		tree.root.set_meta(TOP_BAND, maxf(edge, 0.0))
 
 static func lift(panel: Control, by: float) -> void:
 	panel.set_meta(LIFT, by)

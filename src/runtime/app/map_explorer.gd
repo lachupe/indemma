@@ -96,8 +96,8 @@ var session_controller: SessionController = SessionController.new(readers, conte
 var error_ring: ErrorRing = ErrorRing.new()
 var _error_ring_added: bool = false
 var inspector := Inspector.new(contexts)
-var inspector_attach := InspectorAttach.new(contexts, inspector)
 var client_port := ClientPort.new()
+var game_hands := GameHands.new(contexts, inspector, client_port)
 var world_hover := WorldHover.new()
 var mob_db: MobDatabase = readers.mob_db
 var combat_feed: CombatFeed = readers.combat_feed
@@ -411,6 +411,7 @@ func _ready() -> void:
 	FrameBudget.end(&"boot.ui")
 	FrameBudget.begin(&"boot.link")
 	session_controller.setup_link()
+	lifecycle.on_session_state(SessionLifecycle.Stage.CONTROL, startup_watch.note_session)
 	FrameBudget.end(&"boot.link")
 	editor.bind_contexts(contexts)
 	editor.recovery_path = OverlayEditor.RECOVERY if persist_settings else ""
@@ -443,6 +444,7 @@ func _ready() -> void:
 		elif MapSeed.is_seed(map_path):
 			startup_watch.begin_load(map_path, overlay_path)
 		else:
+			startup_watch.no_load()
 			contexts.ui.tell("Map not found. Type #loadmap to choose a map folder.")
 	FrameBudget.begin(&"boot.profiles")
 	profiles_controller.start_profiles()
@@ -878,6 +880,7 @@ func process_frame_work(delta: float) -> void:
 		worker = null
 		startup_watch.finish_load(result)
 	startup_watch.watch_startup()
+	session_controller.watch_held_connect()
 	walker.fit_to_room(delta)
 	FrameBudget.begin(&"explorer.camera")
 	input_controller.watch_holds()
@@ -1027,8 +1030,8 @@ func setup_ui() -> void:
 	hud.menu.registry.developer_changed.connect(hud.info.set_developer)
 	add_child(inspector)
 	commands.use_inspector(inspector)
-	add_child(inspector_attach)
 	add_child(client_port)
+	add_child(game_hands)
 	hud.info.dossier_source = func() -> Dictionary: return _attach_art(RoomDossier.build(dossier_sources(), body_view.current), body_view.current)
 	session_controller.friends.changed.connect(refresh_present)
 	session_controller.friends.changed.connect(func() -> void:
@@ -1082,6 +1085,9 @@ func _notification(what: int) -> void:
 			while KitLoad.reading():
 				await get_tree().process_frame
 			QuitClock.mark("the model reader stopped")
+			while QuitExit.planned() and startup_watch.warmup.keeps_compiled():
+				await get_tree().process_frame
+			QuitClock.mark("the shader warm-up's pipelines are kept")
 			get_tree().quit()
 		editor.confirm_discard(leave, "quit")
 	elif what == NOTIFICATION_PREDELETE:
@@ -1097,4 +1103,5 @@ func _notification(what: int) -> void:
 		if main_menu != null: main_menu.release()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		input_controller.cancel_holds()
+		rig.lose_pointer()
 

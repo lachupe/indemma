@@ -3,8 +3,13 @@
 # one package, run and land it"; "all landings should happen over scripts"). The coordinator's tool; arch runs it.
 #
 #   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--sides-probe=warn:REASON] [--rehearsal=warn:REASON] BRANCH [BRANCH ...]
-#   tools/land_package.sh --resume NAME [--dry-run] [--bake-from=TAG [--bake-manual]] [--sides-probe=warn:REASON] [--rehearsal=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
-#                         its bake stay; origin/main (when it moved) and the listed branches' new commits (the fixes) are merged on top; --bake-manual
+#   tools/land_package.sh --resume NAME [--dry-run] [--drop=BRANCH ...] [--bake-from=TAG [--bake-manual]] [--sides-probe=warn:REASON] [--rehearsal=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
+#                         its bake stay; --drop=BRANCH (FIX.1213) puts a merged branch back to its session: the rest merge again in a
+#                         worktree of their own (<storage>/packages/NAME/drop-aside), from the main land/NAME holds and at the commits they were merged at (merged-tips);
+#                         a refusal, a conflict (exit 1, the files named) or a kill there leaves the package as it was. Only the whole result is switched to
+#                         (drop-switch/; a switch that was killed is finished at the start of the next --resume), every phase runs again and so do the kept
+#                         bake's steps whose inputs the drop moved (--bake-manual is refused with it). Refused when a kept branch is built on the dropped one.
+#                         origin/main (when it moved) and the listed branches' new commits (the fixes) are merged on top; --bake-manual
 #                         is refused when main brings commits; the run starts at the
 #                         first phase not done (FIX.1074: <storage>/packages/NAME/phases); when the merge brought new commits, the
 #                         phases after the merge run again. land.sh merges main if it moved, bake/needs.py decides whether that needs
@@ -62,13 +67,14 @@ case "${1:-}" in
 esac
 [[ $# -ge $(( resume || continuing ? 1 : 2 )) ]] || { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
 name="$1"; shift
-changelogs=() orders=() alone=0 allow_stale=0 sides_warn="" rehearsal_warn="" bake_from="" bake_manual=""
+changelogs=() orders=() drop_branches=() alone=0 allow_stale=0 sides_warn="" rehearsal_warn="" bake_from="" bake_manual=""
 branches=()
 for argument in "$@"; do
   case "$argument" in
     --changelog-file=*) changelogs+=("$(realpath "${argument#--changelog-file=}")") ;;
     --spec-order=*) orders+=("$(realpath "${argument#--spec-order=}")") ;;
     --alone) alone=1 ;;
+    --drop=?*) drop_name="${argument#--drop=}"; drop_name="${drop_name#refs/remotes/origin/}"; drop_branches+=("${drop_name#origin/}") ;;
     --dry-run) dry=1 ;;
     --allow-stale-tools) allow_stale=1 ;;
     --bake-from=*) bake_from="${argument#--bake-from=}" ;;
@@ -87,6 +93,7 @@ for argument in "$@"; do
 done
 (( ! continuing || ${#branches[@]} == 0 )) || { echo "land_package.sh: --continue takes no branch" >&2; exit 5; }
 (( ${#branches[@]} || resume || continuing )) || { echo "land_package.sh: name at least one branch" >&2; exit 5; }
+(( ! ${#drop_branches[@]} || resume )) || { echo "land_package.sh: --drop=BRANCH goes with --resume" >&2; exit 5; }
 (( ! dry || resume )) || { echo "land_package.sh: --dry-run goes with --resume" >&2; exit 5; }
 [[ -z "$bake_manual" || -n "$bake_from" ]] || { echo "land_package.sh: --bake-manual goes with --bake-from=TAG" >&2; exit 5; }
 [[ -z "$bake_from" ]] || (( resume || continuing )) || { echo "land_package.sh: --bake-from=TAG goes with --resume (a plain start bakes fresh)" >&2; exit 5; }
@@ -107,12 +114,14 @@ if (( dry )); then
   tip="$(git -C "$here" rev-parse --short "land/$name")"
   echo "dry run: --resume $name in $wt (land/$name at $tip)"
   [[ -d "$wt" ]] || echo "  (the worktree $wt is missing: a real run stops there)"
+  [[ ! -d "$log_dir/drop-switch" ]] || echo "  0. finish the switch of an earlier --drop that was stopped (drop-switch/)"
   echo "  1. keep land/$name; abort a half merge; commit tracked leftovers as WIP; remove untracked leftovers except data/world/"
   for b in "${branches[@]}"; do
     git -C "$here" rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null || { echo "  2. origin/$b: NOT FOUND (a real run refuses)"; continue; }
     echo "  2. merge origin/$b: $(git -C "$here" rev-list --count "land/$name..origin/$b") new commit(s), touching $(git -C "$here" diff --name-only "land/$name...origin/$b" | wc -l) file(s)"
   done
   (( ${#branches[@]} )) || echo "  2. no branch listed: only what main brought"
+  (( ! ${#drop_branches[@]} )) || echo "  2. --drop: the rest merge again beside land/$name, which then switches to the result without: ${drop_branches[*]} (merged now: $(awk '!seen[$0]++' "$log_dir/merged" 2>/dev/null | paste -sd' '))"
   [[ -z "$bake_manual" ]] || git -C "$here" merge-base --is-ancestor origin/main "land/$name" || echo "  2. --bake-manual: REFUSED, origin/main brings commits (a real run exits 5)"
   echo "  3. then land/$name's own tools/land_package.sh goes on, at the first phase not done:"
   echo "     done: $(paste -sd' ' "$phases_file" 2>/dev/null || echo none)"
@@ -250,6 +259,25 @@ fail_or_no_slot() {
   (( $1 == 75 )) && no_slot "${*:2}"
   fail "${*:2}"
 }
+aside_gone() {
+  [[ -e "$log_dir/drop-aside" ]] || return 0
+  git -C "$here" worktree remove -f -f "$log_dir/drop-aside" 2>/dev/null
+  rm -rf "$log_dir/drop-aside"
+}
+drop_clear() {
+  aside_gone
+  rm -rf "$log_dir/drop-switch.new" "$log_dir/drop-switch.done"
+}
+drop_ends() {
+  cd "$here"
+  drop_clear
+  step "$2"
+  say "coordinator: package $name --resume --drop $2 ($(date +%H:%M))."
+  next_package
+  exit "$1"
+}
+refuse_drop() { drop_ends 1 "REFUSED: $* (nothing was changed; the run stays as it was)"; }
+stop=fail
 fail() {
   rm -f "$log_dir/no-slot"
   keep_for_resume failed
@@ -259,12 +287,13 @@ fail_all() {
   (( ${#faults[@]} )) || return 0
   local all="${faults[0]}" fault
   for fault in "${faults[@]:1}"; do all+="; $fault"; done
-  fail "$all"
+  "$stop" "$all"
 }
 merge_one() {
-  local ref="$1" conflicted remaining f resolved=1
+  local ref="$1" subject=() conflicted remaining f resolved=1
   resolved_by="" conflict_list=""
-  if git -c rerere.enabled=false -c rerere.autoupdate=false merge -q --no-edit "$ref" > "$log_dir/merge.log" 2>&1; then return 0; fi
+  [[ -z "${2:-}" ]] || subject=(-m "$2")
+  if git -c rerere.enabled=false -c rerere.autoupdate=false merge -q --no-edit "${subject[@]+"${subject[@]}"}" "$ref" > "$log_dir/merge.log" 2>&1; then return 0; fi
   mapfile -t conflicted < <(git diff --name-only --diff-filter=U)
   if (( ${#conflicted[@]} == 0 )); then
     git merge --abort 2>/dev/null || true
@@ -291,9 +320,171 @@ regenerate_lists() {
   said="$(regenerate_shared_lists "$log_dir/regenerate.log")" && rc=0 || rc=$?
   case "$rc" in
     0) [[ -z "$said" ]] || step "$said" ;;
-    1) fail "regenerating the shared lists: $said; see regenerate.log: a file that generator reads is broken, this is no merge conflict" ;;
-    *) fail "regenerating the shared lists: $said (regenerate.log)" ;;
+    1) "$stop" "regenerating the shared lists: $said; see regenerate.log: a file that generator reads is broken, this is no merge conflict" ;;
+    *) "$stop" "regenerating the shared lists: $said (regenerate.log)" ;;
   esac
+}
+state="$log_dir"
+merge_subject() { echo "Merge remote-tracking branch 'origin/$1' into land/$name"; }
+branches_exist() {
+  local b
+  for b in "${branches[@]}"; do
+    git rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null \
+      || faults+=("branch origin/$b does not exist (check the branch name or push it first)")
+  done
+  fail_all
+}
+merge_main() {
+  local main rc
+  main="$(git rev-parse origin/main)"
+  ! git merge-base --is-ancestor "$main" HEAD || return 0
+  merge_one "$main" "Merge remote-tracking branch 'origin/main' into land/$name" && rc=0 || rc=$?
+  case "$rc" in
+    0) base="$(git merge-base HEAD "$main")"
+       step "merged origin/main ($(git rev-parse --short "$main")) into land/$name first${resolved_by:+ (resolved by script: $resolved_by)}" ;;
+    1) "$stop" "resume: origin/main has unresolved conflicts in $conflict_list" ;;
+    *) "$stop" "merge of origin/main failed without conflicts (merge.log)" ;;
+  esac
+}
+merge_branches() {
+  local b tip rc untrailed untrailed_rc
+  for b in "${branches[@]}"; do
+    tip="$(git rev-parse "refs/remotes/origin/$b")"
+    untrailed="$(python3 tools/land_stages.py untrailed --base=origin/main "--head=$tip" "--branch=$b" 2>> "$log_dir/trailers.log")" && untrailed_rc=0 || untrailed_rc=$?
+    if (( untrailed_rc == 3 )); then
+      step "DROPPED $b: $untrailed"
+      echo "$b" >> "$state/dropped"; continue
+    elif (( untrailed_rc != 0 )); then
+      faults+=("$b: untrailed check failed (exit $untrailed_rc, trailers.log)"); continue
+    fi
+    merge_one "$tip" "$(merge_subject "$b")" && rc=0 || rc=$?
+    if (( rc == 0 )); then echo "$tip $b" >> "$state/merged-tips"; echo "$b" >> "$state/merged"; step "merged $b${resolved_by:+ (resolved by script: $resolved_by)}"; continue; fi
+    if (( rc != 1 )); then
+      { echo "== origin/$b"; cat "$log_dir/merge.log"; } >> "$log_dir/merge-failed.log"
+      faults+=("merge of origin/$b failed without conflicts (merge-failed.log)"); continue
+    fi
+    if (( resume )); then
+      faults+=("resume branch $b has unresolved conflicts in $conflict_list"); continue
+    fi
+    step "DROPPED $b: conflicts in $conflict_list"
+    echo "$b" >> "$state/dropped"
+  done
+}
+holds() { git merge-base --is-ancestor "$1" "$2" 2>/dev/null; }
+merged_tips() {
+  local parents subject tip b
+  tips=()
+  while IFS=$'\t' read -r parents subject; do
+    [[ "$subject" == "Merge remote-tracking branch 'origin/"*"' into land/$name" ]] || continue
+    b="${subject#"Merge remote-tracking branch 'origin/"}"
+    tips["${b%"' into land/$name"}"]+="${parents#* } "
+  done < <(git log --first-parent --merges --reverse --format='%P%x09%s' "$1..$2")
+  while read -r tip b; do
+    [[ -n "$b" && " ${tips[$b]:-}" != *" $tip "* ]] || continue
+    ! holds "$tip" "$2" || tips["$b"]+="$tip "
+  done < <(cat "$log_dir/merged-tips" 2>/dev/null)
+}
+stacked_under() {
+  local low="$1" tip on=1
+  for tip in ${tips[$2]}; do
+    ! holds "$tip" "$low" || return 1
+    ! holds "$low" "$tip" || on=0
+  done
+  return "$on"
+}
+judge_drop() {
+  local b d tip c under carriers
+  local -A after=()
+  for b in "${was_merged[@]}"; do
+    [[ -n "${tips[$b]:-}" ]] || faults+=("the commit $b was merged at is not recorded (merged-tips) and land/$name has no merge of it, so the rest cannot be merged again as they were; start the package plain without the dropped branch")
+  done
+  fail_all
+  for b in "${rest[@]}"; do after["$b"]="${tips[$b]:-}"; done
+  for b in "${branches[@]}"; do after["$b"]+="$(git rev-parse "refs/remotes/origin/$b") "; done
+  for d in "${drop_branches[@]}"; do
+    under=()
+    for b in "${rest[@]}"; do for tip in ${after[$b]}; do ! stacked_under "$tip" "$d" || under+=("$tip"); done; done
+    while read -r c; do
+      carriers=""
+      for b in "${rest[@]}"; do
+        for tip in ${after[$b]}; do ! holds "$c" "$tip" || { carriers+="${carriers:+, }$b"; break; }; done
+      done
+      [[ -n "$carriers" ]] || continue
+      faults+=("--drop=$d: its commit $(git rev-parse --short "$c") is still in land/$name without it, brought by $carriers; drop that branch too or list $d for the next package")
+      break
+    done < <(git rev-list ${tips[$d]} --not "$1" origin/main "${under[@]+"${under[@]}"}")
+  done
+  fail_all
+}
+remake_without_the_dropped() {
+  local old from b tip rc new="$log_dir/drop-switch.new" left d
+  local -A tips
+  stop=refuse_drop phase=merge faults=()
+  old="$(git rev-parse "refs/heads/land/$name")"
+  from="$(git merge-base "$old" origin/main)"
+  branches_exist
+  merged_tips "$from" "$old"
+  judge_drop "$from"
+  step "DROPPING on request: ${drop_branches[*]}; land/$name $(git rev-parse --short "$old") stays while the rest merge again beside it from $(git rev-parse --short "$from"): ${rest[*]}"
+  trap 'code=$?; cd "$here"; aside_gone; job_end "$code"' EXIT
+  git worktree add -q -f -f --detach "$log_dir/drop-aside" "$from" 2> "$log_dir/drop-aside.log" || refuse_drop "no worktree for the new merge (drop-aside.log)"
+  mkdir -p "$new" && cd "$log_dir/drop-aside" || refuse_drop "no folder for the new merge"
+  : > "$new/merged"; : > "$new/merged-tips"
+  { cat "$log_dir/dropped" 2>/dev/null; printf '%s\n' "${drop_branches[@]}"; } > "$new/dropped"
+  rm -f "$log_dir/merge-failed.log"
+  for b in "${was_merged[@]}"; do
+    [[ " ${drop_branches[*]} " != *" $b "* ]] || continue
+    for tip in ${tips[$b]}; do
+      merge_one "$tip" "$(merge_subject "$b")" && rc=0 || rc=$?
+      if (( rc == 0 )); then echo "$tip $b" >> "$new/merged-tips"; continue; fi
+      if (( rc == 1 )); then faults+=("$b at $(git rev-parse --short "$tip") has unresolved conflicts in $conflict_list"); break; fi
+      { echo "== $b $tip"; cat "$log_dir/merge.log"; } >> "$log_dir/merge-failed.log"
+      faults+=("merge of $b at $(git rev-parse --short "$tip") failed without conflicts (merge-failed.log)"); break
+    done
+    echo "$b" >> "$new/merged"
+  done
+  fail_all
+  merge_main
+  state="$new"
+  merge_branches
+  state="$log_dir"
+  fail_all
+  [[ -s "$new/merged" ]] || refuse_drop "--drop=${drop_branches[*]}: no branch would be left to land ($(awk '!seen[$0]++' "$new/dropped" | paste -sd' ') dropped)"
+  regenerate_lists
+  awk '!seen[$0]++' "$new/merged" > "$new/merged.once" && mv -f "$new/merged.once" "$new/merged" \
+    && git rev-parse HEAD > "$new/head" && echo "$old" > "$new/old" && printf '%s\n' "${drop_branches[@]}" > "$new/gone" || refuse_drop "the new state could not be written"
+  cd "$wt" || refuse_drop "landing worktree"
+  aside_gone
+  left="$(git -c user.email=lachupe@gmail.com stash create "leftovers of the package $name before a drop")"
+  step "the rest merge without ${drop_branches[*]}: land/$name switches from $(git rev-parse --short "$old") to $(git rev-parse --short "$(< "$new/head")")${left:+; uncommitted leftovers: git show $(git rev-parse --short "$left")}"
+  mv -T "$new" "$log_dir/drop-switch" || refuse_drop "the new state could not be recorded"
+}
+switch_to_the_remade() {
+  local from="$log_dir/drop-switch" now f
+  now="$(git rev-parse "refs/heads/land/$name")"
+  [[ "$now" == "$(< "$from/old")" || "$now" == "$(< "$from/head")" ]] \
+    || drop_ends 1 "STOPPED: land/$name moved to $(git rev-parse --short "$now") after a drop had begun to switch it; delete $from to keep it as it is"
+  git checkout -q -f -B "land/$name" "$(< "$from/head")" 2> "$log_dir/drop-switch.log" \
+    || drop_ends 1 "STOPPED in the switch to the package without $(paste -sd' ' "$from/gone") (drop-switch.log); the next --resume finishes it"
+  for f in merged-tips merged dropped; do
+    cp "$from/$f" "$log_dir/$f.new" && mv -f "$log_dir/$f.new" "$log_dir/$f" \
+      || drop_ends 1 "STOPPED in the switch to the package without $(paste -sd' ' "$from/gone") ($f not written); the next --resume finishes it"
+  done
+  rm -f "$phases_file"
+  mv -T "$from" "$log_dir/drop-switch.done" \
+    || drop_ends 1 "STOPPED at the end of the switch to the package without $(paste -sd' ' "$from/gone") ($from cannot be moved away); the next --resume finishes it"
+  rm -rf "$log_dir/drop-switch.done"
+  step "land/$name is at $(git rev-parse --short HEAD), without the dropped branch(es)"
+}
+finish_a_stopped_switch() {
+  local b still=()
+  [[ -d "$log_dir/drop-switch" ]] || return 0
+  step "a --drop of $(paste -sd' ' "$log_dir/drop-switch/gone") was stopped in its switch: finished now"
+  for b in "${drop_branches[@]+"${drop_branches[@]}"}"; do grep -qxF -- "$b" "$log_dir/drop-switch/gone" || still+=("$b"); done
+  drop_branches=("${still[@]+"${still[@]}"}") dropping=1
+  (cd "$wt" && git merge --abort 2>/dev/null)
+  cd "$wt" && switch_to_the_remade
+  (( ${#drop_branches[@]} )) || stop=fail
 }
 room_print() { tools/room_prints.sh "$1" "$2" >> "$log_dir/room-prints.log" 2>&1; }
 room_prints_before() {
@@ -325,9 +516,16 @@ if (( ! continuing )); then
   fi
   [[ -z "${LAND_PACKAGE_STALE_TOOLS:-}" ]] || step "--allow-stale-tools: ran with stale landing tools ($LAND_PACKAGE_STALE_TOOLS)"
   (( resume )) || step "STARTED $name (${#branches[@]} branches)"
-  phase=fetch
-  cd "$here" && git fetch -q origin || fail "fetch"
-  if (( resume )) && [[ ! -d "$wt" ]]; then fail "resume: no landing worktree $wt"; fi
+  phase=fetch dropping=0 remade=0
+  drop_clear
+  if (( resume )); then
+    (( ! ${#drop_branches[@]} )) || { stop=refuse_drop dropping=1; }
+    [[ -d "$wt" ]] || "$stop" "resume: no landing worktree $wt"
+    finish_a_stopped_switch
+  else
+    rm -rf "$log_dir/drop-switch"
+  fi
+  cd "$here" && git fetch -q origin || "$stop" "fetch"
   if [[ ! -d "$wt" ]]; then
     source "$here/tools/lib/disk_floor.sh"
     disk_floor_ok "$here" "package $name (its landing worktree)" || fail "disk floor: under DISK_FLOOR_GB free"
@@ -337,13 +535,35 @@ if (( ! continuing )); then
   git merge --abort 2>/dev/null
   git config rerere.enabled true; git config rerere.autoupdate true
   if (( resume )); then
-    if [[ -n "$bake_manual" ]] && ! git merge-base --is-ancestor origin/main "land/$name"; then
-      step "REFUSED: --bake-manual with a resume whose merge of origin/main brings commits (the kept bake steps are not checked against them); run --resume without --bake-manual"
-      say "coordinator: package $name --resume REFUSED: --bake-manual, origin/main brings commits ($(date +%H:%M))."
+    if [[ -n "$bake_manual" ]] && { (( dropping )) || ! git merge-base --is-ancestor origin/main "land/$name"; }; then
+      step "REFUSED: --bake-manual with a resume whose merge of origin/main brings commits or that drops a branch (the kept bake steps are not checked against them); run --resume without --bake-manual"
+      say "coordinator: package $name --resume REFUSED: --bake-manual, origin/main brings commits or a branch is dropped ($(date +%H:%M))."
       next_package
       exit 5
     fi
-    git status --porcelain --untracked-files=no | grep -q . && git -c user.email=lachupe@gmail.com commit -qam "WIP: leftovers of the failed package $name, kept by --resume"
+    if (( ${#drop_branches[@]} )); then
+      mapfile -t was_merged < <(awk '!seen[$0]++' "$log_dir/merged" 2>/dev/null)
+      faults=()
+      for b in "${drop_branches[@]}"; do
+        [[ " ${was_merged[*]} " == *" $b "* ]] || faults+=("--drop=$b: not a merged branch of this package (merged: ${was_merged[*]}; dropped: $(awk '!seen[$0]++' "$log_dir/dropped" 2>/dev/null | paste -sd' '))")
+        [[ " ${branches[*]} " != *" $b "* ]] || faults+=("--drop=$b is also listed to merge")
+      done
+      rest=()
+      for b in "${was_merged[@]}" "${branches[@]}"; do
+        [[ " ${drop_branches[*]} ${rest[*]} " == *" $b "* ]] || rest+=("$b")
+      done
+      (( ${#rest[@]} )) || faults+=("--drop=${drop_branches[*]}: no branch would be left to land")
+      if (( ${#faults[@]} )); then
+        step "REFUSED: ${faults[*]} (nothing was changed; the run stays as it was)"
+        say "coordinator: package $name --resume --drop REFUSED: ${faults[*]} ($(date +%H:%M))."
+        next_package
+        exit 5
+      fi
+      remake_without_the_dropped
+      switch_to_the_remade
+      stop=fail remade=1
+    fi
+    grep -q . <(git status --porcelain --untracked-files=no) && git -c user.email=lachupe@gmail.com commit -qam "WIP: leftovers of the failed package $name, kept by --resume"
     git clean -fdq -e data/world/
     git checkout -q "land/$name" || fail "resume: branch land/$name (checked out in another worktree?)"
     last="$(cat "$log_dir/failed-phase" 2>/dev/null || echo land)"
@@ -351,10 +571,11 @@ if (( ! continuing )); then
     rm -f "$log_dir/failed-phase"
     drops=no
     (( ${#branches[@]} )) || drops="$(sed -n 's/^drops //p' "$log_dir/no-slot" 2>/dev/null)"
+    (( ! remade )) || branches=()
     base="$(git merge-base HEAD origin/main)"
   else
     drops=yes
-    rm -f "$log_dir/no-slot" "$log_dir/bake-kept" "$phases_file" "$log_dir/merged" "$log_dir/dropped" "$log_dir/specs-applied"
+    rm -f "$log_dir/no-slot" "$log_dir/bake-kept" "$phases_file" "$log_dir/merged" "$log_dir/merged-tips" "$log_dir/dropped" "$log_dir/specs-applied"
     last=""
     was="$(git rev-parse HEAD)"
     git reset -q --hard
@@ -366,42 +587,11 @@ if (( ! continuing )); then
   premerge="$(git rev-parse HEAD)"
   phase=merge
   faults=()
-  for b in "${branches[@]}"; do
-    git rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null \
-      || faults+=("branch origin/$b does not exist (check the branch name or push it first)")
-  done
-  fail_all
-  if (( resume )) && ! git merge-base --is-ancestor origin/main HEAD; then
-    merge_one origin/main && rc=0 || rc=$?
-    case "$rc" in
-      0) base="$(git merge-base HEAD origin/main)"
-         step "merged origin/main ($(git rev-parse --short origin/main)) into land/$name first${resolved_by:+ (resolved by script: $resolved_by)}" ;;
-      1) fail "resume: origin/main has unresolved conflicts in $conflict_list" ;;
-      *) fail "merge of origin/main failed without conflicts (merge.log)" ;;
-    esac
-  fi
+  branches_exist
+  (( ! resume )) || merge_main
   branchbase="$(git rev-parse HEAD)"
   rm -f "$log_dir/merge-failed.log"
-  for b in "${branches[@]}"; do
-    untrailed="$(python3 tools/land_stages.py untrailed --base=origin/main "--head=origin/$b" "--branch=$b" 2>> "$log_dir/trailers.log")" && untrailed_rc=0 || untrailed_rc=$?
-    if (( untrailed_rc == 3 )); then
-      step "DROPPED $b: $untrailed"
-      echo "$b" >> "$log_dir/dropped"; continue
-    elif (( untrailed_rc != 0 )); then
-      faults+=("$b: untrailed check failed (exit $untrailed_rc, trailers.log)"); continue
-    fi
-    merge_one "origin/$b" && rc=0 || rc=$?
-    if (( rc == 0 )); then echo "$b" >> "$log_dir/merged"; step "merged $b${resolved_by:+ (resolved by script: $resolved_by)}"; continue; fi
-    if (( rc != 1 )); then
-      { echo "== origin/$b"; cat "$log_dir/merge.log"; } >> "$log_dir/merge-failed.log"
-      faults+=("merge of origin/$b failed without conflicts (merge-failed.log)"); continue
-    fi
-    if (( resume )); then
-      faults+=("resume branch $b has unresolved conflicts in $conflict_list"); continue
-    fi
-    step "DROPPED $b: conflicts in $conflict_list"
-    echo "$b" >> "$log_dir/dropped"
-  done
+  merge_branches
   fail_all
   [[ -s "$log_dir/merged" ]] || (( resume )) || fail "no branch merged"
   [[ -z "$(git diff --name-only --diff-filter=U)" ]] || fail "unmerged paths"
@@ -496,11 +686,12 @@ phase_specs() {
 map="$(python3 tools/store_paths.py map)"
 found() { tools/godot_slot.sh ./run.sh --headless --no-header --script tools/found.gd -- "$@"; }
 phase_found() {
-  local raw_triggers triggers=()
+  local raw_triggers found_edits triggers=()
   raw_triggers="$(python3 -m bake.layout_py.found_fresh --authoring-paths)" || fail "found authoring paths"
   [[ -n "$raw_triggers" ]] || fail "found authoring paths: empty list"
   mapfile -t triggers <<< "$raw_triggers"
-  if ! git diff --name-only "$found_base"...HEAD -- "${triggers[@]}" | grep -q .; then
+  found_edits="$(git diff --name-only "$found_base"...HEAD -- "${triggers[@]}")" || fail "found: git diff of the authoring paths"
+  if [[ -z "$found_edits" ]]; then
     step "found left alone: no map edits and no change to its exports or its rules in the package"
     return 0
   fi
@@ -568,7 +759,7 @@ feed_tied() {
   while IFS= read -r line; do step "report: $line"; done < "$log_dir/feed-report.txt"
 }
 drop_red_branches() {
-  local record reds rest=() drop=() b orig
+  local record reds rest=() drop=() tips=() b orig
   record="$(git rev-parse --git-common-dir)/gate-results/$(git rev-parse HEAD).json"
   [[ -f "$record" && -f tools/package_culprit.py ]] || return 0
   reds="$(python3 -c 'import json, sys; print(",".join(json.load(open(sys.argv[1])).get("new_reds") or []))' "$record" 2>/dev/null)"
@@ -580,6 +771,7 @@ drop_red_branches() {
   orig="$(git rev-parse HEAD)"
   git reset -q --hard "$base"
   for b in "${rest[@]}"; do
+    tips+=("$(git rev-parse "origin/$b") $b")
     merge_one "origin/$b" && rc=0 || rc=$?
     if (( rc != 0 )); then
       git reset -q --hard "$orig"
@@ -589,12 +781,32 @@ drop_red_branches() {
   done
   regenerate_lists
   merged=("${rest[@]}") dropped+=("${drop[@]}") phase=merge
+  printf '%s\n' "${tips[@]}" > "$log_dir/merged-tips"
   printf '%s\n' "${merged[@]}" > "$log_dir/merged"
   printf '%s\n' "${dropped[@]}" > "$log_dir/dropped"
   rm -f "$phases_file"
   python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" resume "$name" --no-start >> "$log_dir/culprit.log" 2>&1
   step "DROPPED for the gate red ($reds): ${drop[*]} (culprit.log); land/$name merged again with the rest, --resume $name next: ${rest[*]}"
   say "coordinator: package $name: gate red $reds belongs to ${drop[*]}: DROPPED, back to its session; the other ${#rest[@]} branch(es) go on (--resume $name, first in the queue)."
+}
+name_wake_culprits() {
+  local kept tag woken who wakes_rc
+  kept="$(cat "$log_dir/bake-kept" 2>/dev/null)"
+  [[ -f "$kept/failed.json" ]] && grep -qF "$kept" "$log_dir/land.log" || return 0
+  tag="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["tag"])' "$kept/failed.json" 2>> "$log_dir/culprit.log")" || return 0
+  woken="$(python3 -m bake.needs "--wakes=$tag" 2>> "$log_dir/culprit.log" | paste -sd,; exit "${PIPESTATUS[0]}")" && wakes_rc=0 || wakes_rc=$?
+  if (( wakes_rc != 0 && wakes_rc != 2 && wakes_rc != 3 )); then
+    step "bake step $tag failed: bake/needs.py did not answer (exit $wakes_rc, culprit.log), so the branch that woke it is unknown"
+    return 0
+  fi
+  if (( wakes_rc )); then
+    step "bake step $tag failed: the world's bake manifest holds no record of it (bake/needs.py exit $wakes_rc), so the branch that woke it is unknown"
+    return 0
+  fi
+  [[ -n "$woken" ]] || { step "bake step $tag failed: no file of its record moved (bake/needs.py), so no branch is named"; return 0; }
+  who="$(python3 tools/package_culprit.py "--base=$base" "--woken=$woken" "${merged[@]}" 2>> "$log_dir/culprit.log" | paste -sd' ')"
+  step "bake step $tag failed; the files that woke it are changed by: ${who:-none of the merged branches (main's, or the bake's own)}${who:+; the package can resume without one: --resume $name --drop=BRANCH}"
+  say "coordinator: package $name: bake step $tag failed; woken by files of: ${who:-none of the merged branches}."
 }
 phase_land() {
   step "land.sh --gate --bake (merged: ${merged[*]}${dropped:+; dropped: ${dropped[*]}})"
@@ -618,6 +830,7 @@ phase_land() {
     while IFS= read -r line; do step "$line"; say "coordinator: package $name: $line"; done < <(grep -F 'land.sh: RED: ' "$log_dir/land.log")
     code=0
   fi
+  (( code == 0 || code == 75 )) || name_wake_culprits
   (( code == 0 )) || fail_or_no_slot "$code" "land.sh exit $code (land.log)"
 }
 

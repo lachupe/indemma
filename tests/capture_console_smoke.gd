@@ -108,6 +108,7 @@ func run() -> void:
 	await check_discovery(console)
 	await check_settle(console)
 	await check_features(console)
+	await check_live(console)
 	var goto_at: int = events.find("goto_done")
 	var rooms_at: int = events.find("rooms_ready")
 	check(goto_at >= 0 and rooms_at > goto_at, "The goto's events in order, goto_done before rooms_ready: %s" % [events])
@@ -128,12 +129,17 @@ func check_hidden(console: CaptureConsole) -> void:
 	var drawn: Array[Node] = drawn_parts()
 	check(not drawn.is_empty(), "The figure stands drawn before #hide")
 	check(bool((await console.run("#hide figure,particles,boats"))["ok"]), "#hide figure,particles,boats ends ok")
+	var left_out: Callable = func() -> bool:
+		return drawn_parts().is_empty() and app.actor.visible and not sparks.visible and not app.weather_view.visible and not boat.visible
 	for shot: int in range(2):
-		console.looks.apply()
-		check(drawn_parts().is_empty() and app.actor.visible, "Shot %d leaves out every drawn part of the figure, not the figure: %s" % [shot + 1, drawn_parts()])
-		check(not sparks.visible and not app.weather_view.visible and not boat.visible, "and the particles, the weather and the boats afloat")
-		console.looks.show_all()
+		var frames: Array[bool] = await shot_frames(console, left_out)
+		check(frames.size() >= 4 and not false in frames,
+			"Shot %d leaves out the figure's drawn parts, the particles, the weather and the boats in every frame it draws: %s" % [shot + 1, frames])
 		check(drawn_parts() == drawn and sparks.visible and app.weather_view.visible and boat.visible, "and puts each back after it")
+	var come_back: Callable = func() -> void: sparks.visible = true
+	console.frame_drawn.connect(come_back)
+	check(false in await shot_frames(console, left_out), "A layer that comes back within a shot's frames is seen")
+	console.frame_drawn.disconnect(come_back)
 	console.looks.apply()
 	check(bool((await console.run("#hide none"))["ok"]) and console.looks.hidden.is_empty(), "#hide none ends ok and names no layer")
 	check(drawn_parts() == drawn and sparks.visible and app.weather_view.visible and boat.visible, "#hide none brings every layer back")
@@ -142,6 +148,14 @@ func check_hidden(console: CaptureConsole) -> void:
 	console.looks.show_all()
 	sparks.queue_free()
 	boat.queue_free()
+
+func shot_frames(console: CaptureConsole, holds: Callable, reply: Dictionary = {}) -> Array[bool]:
+	var seen: Array[bool] = []
+	var look: Callable = func() -> void: seen.append(holds.call())
+	console.frame_drawn.connect(look)
+	await console.take_picture(reply)
+	console.frame_drawn.disconnect(look)
+	return seen
 
 func check_clutter(console: CaptureConsole) -> void:
 	var layers: Array[CoverClutter] = console.looks.clutter_layers()
@@ -154,13 +168,11 @@ func check_clutter(console: CaptureConsole) -> void:
 		return
 	check(shown_layers(layers) == 2, "Both clutter layers are shown before #hide cover")
 	check(bool((await console.run("#hide cover"))["ok"]), "#hide cover ends ok")
-	console.looks.apply()
-	for frame: int in range(3):
-		await process_frame
-	check(shown_layers(layers) == 0 and layers.all(func(hook: CoverClutter) -> bool: return not hook.visible) and drawn_clutter(layers).is_empty(),
-		"A shot after #hide cover leaves out every clutter piece of both layers: %s" % [drawn_clutter(layers)])
-	check_clutter_report(console.looks.clutter())
-	console.looks.show_all()
+	var reply: Dictionary = {}
+	var frames: Array[bool] = await shot_frames(console, func() -> bool: return shown_layers(layers) == 0 and drawn_clutter(layers).is_empty(), reply)
+	check(frames.size() >= 4 and not false in frames.slice(1),
+		"A shot after #hide cover leaves out every clutter piece of both layers from its second frame on: %s" % [frames])
+	check_clutter_report(TypedRead.dict(reply, "clutter"))
 	check(shown_layers(layers) == 2, "and the shot puts both layers' shown back")
 	check(bool((await console.run("#hide figure"))["ok"]), "#hide figure ends ok")
 	console.looks.apply()
@@ -296,6 +308,34 @@ func check_features(console: CaptureConsole) -> void:
 	app.lighting.refresh_lighting()
 	await settle_features(console)
 	check(restored and console.events.features_idle() and str(FeatureGroups.live_words()[key]) == before, "The choice is put back to %s and nothing is held" % before)
+
+func check_live(console: CaptureConsole) -> void:
+	var hour: Dictionary = await console.run("#hour 22")
+	var rain: Dictionary = await console.run("#weather rain")
+	check(bool(hour["ok"]) and bool(rain["ok"]), "#hour and #weather end ok before #live")
+	check_eq(console.unmet("#hour 22"), "", "A preview that took is not unmet")
+	check_eq(console.unmet("#weather rain"), "", "and neither is a weather that took")
+	check(console.unmet("#hour 3") != "", "An hour the clock does not read is unmet")
+	check(console.unmet("#weather snow") != "", "and a weather the sky does not show")
+	check(console.unmet("#weather rain light") != "", "and a fog the weather does not hold")
+	check(console.unmet("#weather rain none grow") != "", "and a darkness the weather does not hold")
+	var dense: Dictionary = await console.run("#weather rain dense grow")
+	check(bool(dense["ok"]) and console.unmet("#weather rain dense grow") == "", "A fog and a darkness that took are not unmet")
+	var mobs: Dictionary = await console.run("#mobs off")
+	check(bool(mobs["ok"]) and console.unmet("#mobs off") == "", "Mobs turned off are not unmet")
+	check(console.unmet("#mobs theory") != "", "and mobs asked for are unmet while they are off")
+	app.rig.follow_enabled = true
+	check(console.unmet("#cam overview") != "", "An overview with the camera still following the body is unmet")
+	app.rig.follow_enabled = false
+	check_eq(console.unmet("#cam overview"), "", "and met once the camera left the body")
+	await console.run("#weather rain")
+	check(app.world_clock.previewing() and app.weather.previewing(), "The clock and the weather are on their previews")
+	var live: Dictionary = await console.run("#live")
+	check(bool(live["ok"]), "#live ends ok")
+	check(not app.world_clock.previewing() and not app.weather.previewing(), "#live ends both previews")
+	check(app.world_clock.is_processing(), "and the clock runs again")
+	check_eq(console.unmet("#live"), "", "and nothing is left on a preview")
+	check(console.unmet("#season nonsense") != "", "A season the clock does not hold is unmet")
 
 func settle_features(console: CaptureConsole) -> void:
 	var until: int = Time.get_ticks_msec() + 130000

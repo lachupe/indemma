@@ -823,7 +823,7 @@ def sheet_arrays(final, doc):
 def sheet_beds(h, final, doc, origin=(0, 0), pieces=None):
     """Lowers the bed (h, in place) under the sheet where it ramps under the reach's level, and wherever it stands short of SHEET_BED under it; returns the points lowered. `origin`: the
     point (row, column) of the whole grid where h and final begin (a part of it, a multiple of TILE from its corner: the same blocks, and
-    nothing changes outside the labels; planes_faces.write_world(), BAKE.10); the steps' points are the whole grid's."""
+    nothing changes outside the labels; tile_laying.beds(), BAKE.10); the steps' points are the whole grid's."""
     model = SheetModel(doc)
     lowered = 0
     tiles = SheetPieces(pieces, doc, model, origin) if pieces is not None else None

@@ -2,7 +2,6 @@ extends RefCounted
 
 const Avatars = preload("res://src/runtime/profile/avatar_catalogue.gd")
 const ContainerView = preload("res://src/runtime/features/container_view.gd")
-const WeaponProps = preload("res://src/runtime/bodies/weapon_props.gd")
 const FIGURE: String = ShaderWarmup.ON_FIGURES
 const CATALOGUE: String = ShaderWarmup.ON_KITS
 const WALK: String = ShaderWarmup.ON_WALKED
@@ -27,6 +26,7 @@ var unread: PackedStringArray = []
 var warmed: Dictionary[String, String] = {}
 var _bare: Dictionary[String, bool] = {}
 var _carried: Dictionary[String, bool] = {}
+var _worn: Dictionary[String, bool] = {}
 
 
 static func shipped_of(source: String) -> Array[Dictionary]:
@@ -113,7 +113,7 @@ func figure(path: String, preview: bool) -> void:
 
 func catalogues() -> void:
 	for piece: String in sorted(NatureKit.PIECES.keys() + ImportedPieces.rows().keys()):
-		var path: String = NatureKit.path_of(piece)
+		var path: String = NatureMeshes.model_path(piece)
 		if not path.is_empty() and ResourceLoader.exists(path):
 			kit_mesh(NatureMeshes.from_scene(KitLoad.scene(path), NatureMeshes.making_entry(piece)))
 	if TownKit.available():
@@ -132,7 +132,6 @@ func catalogues() -> void:
 	for file: String in DirAccess.get_files_at(items):
 		if file.get_extension() == "fbx":
 			kit_mesh(ContainerView.model_mesh(file.get_basename()))
-	weapons()
 
 
 static func owner_scripts(folder: String, broken: PackedStringArray = []) -> Array[Script]:
@@ -175,9 +174,14 @@ func read_entry(script: Script, entry: Dictionary) -> void:
 		var pieces: Array[Node] = piece.find_children("*", "GeometryInstance3D", true, false)
 		if piece is GeometryInstance3D:
 			pieces.append(piece)
+		var worn: bool = bool(entry.get("worn", false))
 		for shape: Node in pieces:
+			if worn and shape.get_parent() is FireView:
+				continue
 			for kind: Dictionary in warm.kinds_of(shape as GeometryInstance3D):
 				take(kind, CATALOGUE, bool(entry.get("bare", false)))
+				if worn:
+					_worn[ShaderWarmup.kind_id(kind)] = true
 				own_need(script, str(kind["m"]), entry)
 		piece.free()
 	elif entry.has("shader"):
@@ -185,6 +189,8 @@ func read_entry(script: Script, entry: Dictionary) -> void:
 	elif entry.get("material") is Material and not PackedStringArray(entry.get("on", [])).is_empty():
 		_overs.append(entry)
 		own_need(script, ShaderWarmup.id_of(entry["material"]), entry)
+	elif entry.get("look") is Callable and not PackedStringArray(entry.get("on", [])).is_empty():
+		_overs.append(entry)
 	else:
 		unread.append("%s: %s" % [script.resource_path, entry])
 
@@ -224,13 +230,13 @@ func put_over() -> void:
 		for at: int in _overs.size():
 			var entry: Dictionary = _overs[at]
 			var on := PackedStringArray(entry["on"])
-			var id: String = ShaderWarmup.id_of(entry["material"])
 			for key: String in found:
 				var kind: Dictionary = found[key]
-				var under: bool = on.has(str(kind["m"])) or (on.has(str(kind["s"])) and not drawn_over.has(key) and not bare(key))
+				var under: bool = on.has(str(kind["m"])) or (rides(on, key) and not drawn_over.has(key) and not bare(key))
 				if under and not str(kind["m"]).begins_with(ShaderWarmup.NODE):
-					var over: Dictionary = {"m": id, "f": kind["f"], "p": kind["p"], "i": kind["i"]}
-					formats[ShaderWarmup.kind_id(over)] = over
+					for id: String in passes_over(entry, str(kind["m"])):
+						var over: Dictionary = {"m": id, "f": kind["f"], "p": kind["p"], "i": kind["i"]}
+						formats[ShaderWarmup.kind_id(over)] = over
 					paired[at] = true
 		for over: Dictionary in formats.values():
 			var key: String = ShaderWarmup.kind_id(over)
@@ -239,7 +245,34 @@ func put_over() -> void:
 			take(over, CATALOGUE)
 	for at: int in _overs.size():
 		if not paired.has(at):
-			unread.append("%s on %s: drawn over nothing found" % [ShaderWarmup.id_of(_overs[at]["material"]), ", ".join(PackedStringArray(_overs[at]["on"]))])
+			var over: String = ShaderWarmup.id_of(_overs[at]["material"]) if _overs[at].has("material") else str(_overs[at]["look"])
+			unread.append("%s on %s: drawn over nothing found" % [over, ", ".join(PackedStringArray(_overs[at]["on"]))])
+
+
+func rides(on: PackedStringArray, key: String) -> bool:
+	return on.has(str(found[key]["s"])) or (on.has(FIGURE) and _worn.has(key))
+
+
+func passes_over(entry: Dictionary, under: String) -> PackedStringArray:
+	if entry.has("material"):
+		return [ShaderWarmup.id_of(entry["material"])]
+	var ids: PackedStringArray = []
+	var plain: BaseMaterial3D = ShaderWarmup.plain_from(under) if under.begins_with(ShaderWarmup.STD) else null
+	if plain == null:
+		return ids
+	var look: Callable = entry["look"]
+	var drawn: Material = look.call(plain)
+	if drawn == plain:
+		return ids
+	var twin: String = ShaderWarmup.see_through_id(under)
+	for step: int in range(8):
+		if drawn == null:
+			break
+		var id: String = ShaderWarmup.id_of(drawn)
+		if not id.is_empty() and id != twin:
+			ids.append(id)
+		drawn = drawn.next_pass
+	return ids
 
 
 func sorted(keys: Array) -> PackedStringArray:
@@ -266,16 +299,6 @@ func kit_mesh(mesh: Mesh) -> void:
 	read(shaded, CATALOGUE)
 	own.free()
 	shaded.free()
-
-
-func weapons() -> void:
-	var table: Dictionary = WeaponProps.data()
-	for name: String in sorted(TypedRead.dict(table, "models").keys() + TypedRead.dict(table, "kits").keys()):
-		var prop := Node3D.new()
-		root.add_child(prop)
-		if WeaponProps.add_model(prop, name, name):
-			read_under(prop, CATALOGUE)
-		prop.free()
 
 
 func read_under(node: Node, source: String) -> void:

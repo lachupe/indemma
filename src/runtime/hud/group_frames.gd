@@ -115,7 +115,7 @@ class CoreCard extends Control:
 
 	func show_member(member: Dictionary, first: bool) -> void:
 		GroupFrames.show_pools([hp, mana, moves], member, first)
-		UnitFrame.mark_hp(hp, GroupState.pool_word(member, "hp"), CharVitals.number(member.get("hp"), 1.0))
+		hp.grade(GroupState.pool_word(member, "hp"), CharVitals.number(member.get("hp"), 1.0))
 		who = GroupFrames.name_of(member)
 		var race: String = str(member.get("race", ""))
 		if race != portrait.race or portrait.texture == null:
@@ -170,7 +170,7 @@ class SmallLine extends Control:
 
 	func show_member(member: Dictionary, first: bool) -> void:
 		GroupFrames.show_pools([hp, mana, moves], member, first)
-		UnitFrame.mark_hp(hp, GroupState.pool_word(member, "hp"), CharVitals.number(member.get("hp"), 1.0))
+		hp.grade(GroupState.pool_word(member, "hp"), CharVitals.number(member.get("hp"), 1.0))
 		who = GroupFrames.name_of(member)
 		queue_redraw()
 
@@ -241,7 +241,7 @@ class FollowerLine extends Control:
 		hp.set_state(fraction, said.capitalize(), "", fraction >= 0.0 and GroupFrames.pool_figures(member, "hp").is_empty(), "")
 		if first:
 			hp.settle()
-		UnitFrame.mark_hp(hp, said, CharVitals.number(member.get("hp"), 1.0))
+		hp.grade(said, CharVitals.number(member.get("hp"), 1.0))
 		who = GroupFrames.follower_name(member)
 		label = label_word
 		var position_word: String = str(member.get("position", "")).to_lower()

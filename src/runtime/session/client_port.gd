@@ -3,11 +3,12 @@ extends Node
 
 signal said(text: String, bad: bool)
 signal changed
+signal asked(package: String, body: String)
 
 const HOST: String = "127.0.0.1"
 const DEFAULT_PORT: int = 4242
 const LINE_MOST: int = 65536
-const WAITING_MOST: int = 1 << 22
+const WAITING_MOST: int = 1 << 24
 const HELLO: String = "Connected to the running game. Lines go where the game's own command line sends them; #help lists the client's commands.\n"
 const BUSY: String = "Another client is connected to this game already.\n"
 const WEB_MARK: String = " HTTP/"
@@ -15,6 +16,7 @@ const TLS_HELLO: int = 22
 
 var submit: Callable
 var echoes: Callable
+var waits: Callable
 var on: bool = false
 var port: int = DEFAULT_PORT
 var problem: String = ""
@@ -118,6 +120,9 @@ func welcome(caller: StreamPeerTCP) -> void:
 	_line_open = false
 	outgoing.append_array(TelnetLines.offer())
 	outgoing.append_array(telnet.written(HELLO))
+	var wait: String = str(waits.call()) if waits.is_valid() else ""
+	if not wait.is_empty():
+		outgoing.append_array(telnet.written(wait + "\n"))
 	changed.emit()
 
 func tell_echo() -> void:
@@ -140,11 +145,17 @@ func listen() -> bool:
 	var lines: PackedStringArray = telnet.feed(bytes)
 	outgoing.append_array(telnet.replies)
 	telnet.replies.clear()
+	var messages: Array[PackedStringArray] = telnet.messages.duplicate()
+	telnet.messages.clear()
 	for line: String in lines:
 		if _first and line.contains(WEB_MARK):
 			return false
 		_first = false
 		take(line)
+		if client == null:
+			return true
+	for message: PackedStringArray in messages:
+		asked.emit(message[0], message[1])
 		if client == null:
 			return true
 	return telnet.pending.size() <= LINE_MOST
@@ -158,6 +169,15 @@ func take(line: String) -> void:
 		submit.call(line)
 	speaking = false
 	_own_echo = ""
+
+func tell(package: String, payload: Dictionary) -> bool:
+	if client == null or not telnet.gmcp:
+		return true
+	var bytes: PackedByteArray = TelnetLines.message(package, payload)
+	if outgoing.size() + bytes.size() > WAITING_MOST:
+		return false
+	outgoing.append_array(bytes)
+	return true
 
 func hear(text: String, go_ahead: bool) -> void:
 	if client == null:

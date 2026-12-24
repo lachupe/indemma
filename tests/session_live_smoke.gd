@@ -51,6 +51,7 @@ func run() -> void:
 	await until(func() -> bool: return app.catalogue != null, 60.0, "the map to load")
 	print("map loaded: %d rooms" % app.catalogue.rooms.size())
 
+	await until(func() -> bool: return not app.session_controller.connect_held(), 300.0, "no connect to be held")
 	await until(func() -> bool: return app.link.state == "connected", 10.0, "the MMapper link")
 	print("link connected to " + app.link.url)
 

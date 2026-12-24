@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import io
 import json
 import os
@@ -9,6 +10,7 @@ import sys
 import tempfile
 import time
 import unittest
+import zlib
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,7 +18,7 @@ sys.path[:0] = [ROOT]
 from bake.shared import map_seed  # noqa: E402
 from bake.shared.map_seed import Exit, Room, Seed  # noqa: E402
 from tools import play_story  # noqa: E402
-from tools.play_server import attendance, front, joined, plans, reactions, relay, server, stand_in, wire  # noqa: E402
+from tools.play_server import attendance, exact, front, plans, reactions, relay, server, stand_in, way_in, wire  # noqa: E402
 
 
 def room(number, name, exits, flags=()):
@@ -98,6 +100,99 @@ class Splitting(unittest.TestCase):
         for size in (1, 2, 3, 7):
             self.assertEqual(joined([stream[at:at + size] for at in range(0, len(stream), size)]), whole)
         self.assertEqual(b"".join(wire.encode(kind, value) for kind, value in whole), stream)
+
+
+class ExactBytes(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        self.ours, self.games = (exact.Exact(os.path.join(folder, name)) for name in ("ours", "games"))
+        self.addCleanup(self.ours.close)
+        self.addCleanup(self.games.close)
+        for one in (self.ours, self.games):
+            one.add("mume", b"an older connection")
+            one.connected()
+            one.add("sent", b"north\r\n")
+
+    def wrong(self):
+        return exact.compare(self.ours.path, self.games.path)[1]
+
+    def test_the_same_bytes_cut_differently_are_the_same(self):
+        self.ours.add("mume", b"\xe9\xff\xff\x00 a line\r\n")
+        self.games.add("mume", b"\xe9\xff")
+        self.assertIn("bytes here", self.wrong())
+        self.games.add("mume", b"\xff\x00 a line\r\n")
+        self.assertEqual(self.wrong(), "")
+
+    def test_one_other_byte_is_told(self):
+        self.ours.add("mume", b"caf\xe9")
+        self.games.add("mume", b"caf\xea")
+        self.assertIn("mume differs at byte 3", self.wrong())
+
+    def test_a_missing_piece_is_told(self):
+        self.ours.add("mume", b"one two three")
+        self.games.passed["mume"] = 4
+        self.games.add("mume", b"two three")
+        self.assertIn("13 bytes here, 0 in the game", self.wrong())
+
+    def test_a_masked_piece_keeps_its_place_and_hides_no_neighbour(self):
+        self.ours.add("mume", b"account standin.")
+        self.games.add("mume", b"account standin.", b"account <account>.")
+        self.ours.add("mume", b"xy")
+        self.games.add("mume", b"xz")
+        self.assertIn("mume differs at byte 17", self.wrong())
+
+    def test_a_masked_piece_that_is_another_one_is_told(self):
+        self.ours.add("mume", b"account standin here")
+        self.games.add("mume", b"account standin gone", b"account <account> gone")
+        self.assertIn("mume differs at byte 0", self.wrong())
+
+    def test_what_is_masked_on_both_sides_is_no_proof(self):
+        for one in (self.ours, self.games):
+            one.add("mume", b"x" * 300, b"<pass phrase>")
+        self.assertIn("masked on both sides", self.wrong())
+
+
+class KeptBytes(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        self.path = os.path.join(folder, "bytes")
+        self.relay = relay.Relay()
+        self.relay.record = wire.Record(exact=exact.Exact(self.path))
+        self.addCleanup(self.relay.record.close)
+        self.relay.guard.private = {"Quillon": relay.ACCOUNT, "correct horse": relay.PASS_PHRASE}
+
+    def kept(self, *reads):
+        held = b""
+        for data in reads:
+            held = self.relay.keep_bytes(held + data)
+        self.relay.keep_bytes(held + b"\r\n")
+        return b"".join(data for _, _, data, _ in exact.read(self.path, "mume"))
+
+    def test_a_name_after_a_colour_is_masked(self):
+        self.assertEqual(self.kept(b"\x1b[32mquillon\x1b[0m, Quillons"), b"\x1b[32m<account>\x1b[0m, Quillons\r\n")
+        self.assertEqual(self.relay.guard.recorded({"text": "\x1b[1;32mQuillon"})["text"], "\x1b[1;32m<account>")
+
+    def test_a_secret_cut_over_reads_is_masked_and_every_byte_keeps_its_place(self):
+        self.assertEqual(self.kept(b"account Qui", b"l", b"lon, correct ho", b"rse."), b"account <account>, <pass phrase>.\r\n")
+        self.assertEqual(self.relay.record.exact.passed["mume"], len(b"account Quillon, correct horse.\r\n"))
+
+    def test_a_name_that_ends_a_read_is_not_cut(self):
+        self.relay.guard.private = {"Anna": relay.ACCOUNT, "natter-box": relay.PASS_PHRASE}
+        self.assertEqual(self.kept(b"account Anna", b"."), b"account <account>.\r\n")
+        self.assertEqual(self.kept(b"account Anna", b"tter", b"."), b"account <account>.\r\n" + b"account Annatter.\r\n")
+
+    def test_a_phrase_that_holds_the_name_is_masked_whole(self):
+        self.relay.guard.private = {"Quillon": relay.ACCOUNT, "quillon-rest": relay.PASS_PHRASE}
+        self.assertEqual(self.kept(b"quillon-rest."), b"<pass phrase>.\r\n")
+
+    def test_a_colour_cut_over_reads_hides_no_name(self):
+        self.assertEqual(self.kept(b"\x1b[3", b"2mQuillon", b" x"), b"\x1b[32m<account> x\r\n")
+
+    def test_in_the_game_the_pass_phrase_stays_masked(self):
+        self.relay.guard.phase = "playing"
+        self.assertEqual(self.kept(b"correct ", b"horse Quillon"), b"<pass phrase> Quillon\r\n")
 
 
 class Attending(unittest.TestCase):
@@ -276,6 +371,29 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         self.assertTrue((await one.answer({"command": "expect 1s from=core Char.Vitals.*17"}))["ok"])
         self.assertIn("vitals.hp: 52 -> 17", front.line_of(traced, colour=False))
 
+    async def test_the_stand_in_compresses_and_its_exact_bytes_are_kept(self):
+        one = await self.run_server("z", "stand-in", small_world())
+        reader, writer = await asyncio.open_connection("127.0.0.1", one.game_port)
+        self.addCleanup(writer.close)
+        writer.write(wire.option(wire.DO, wire.MCCP2))
+        plain = await asyncio.wait_for(reader.readuntil(wire.block(wire.MCCP2, b"")), 5)
+        self.assertTrue((await one.answer({"command": "world raw e9ffff0d0a"}))["ok"])
+        unpack = zlib.decompressobj()
+        plain += unpack.decompress(await asyncio.wait_for(reader.read(4096), 5))
+        self.assertTrue(plain.endswith(b"\xe9\xff\xff\r\n"))
+        self.assertEqual(b"".join(data for _, _, data, _ in exact.read(one.record.exact.path, "mume")), plain)
+
+    async def test_a_line_is_sent_in_two_reads(self):
+        one = await self.run_server("y", "stand-in", small_world())
+        reader, writer = await asyncio.open_connection("127.0.0.1", one.game_port)
+        self.addCleanup(writer.close)
+        await asyncio.wait_for(reader.readuntil(stand_in.NAME_PROMPT.encode()), 5)
+        await reader.read(64)
+        self.assertTrue((await one.answer({"command": "world split 7 <<< BASHED >>>"}))["ok"])
+        self.assertEqual(await asyncio.wait_for(reader.read(4096), 5), b"<<< BAS")
+        self.assertTrue((await asyncio.wait_for(reader.read(4096), 5)).startswith(b"HED >>>\r\n"))
+        self.assertFalse((await one.answer({"command": "world split 90 short"}))["ok"])
+
     async def test_a_reaction_answers_without_moving_what_expect_hears(self):
         one = await self.run_server("d", "stand-in", small_world())
         await (await Client(one.game_port).open()).until(stand_in.NAME_PROMPT)
@@ -338,6 +456,20 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         for command in ("watch limit=many", "world raw zz", "refused look"):
             self.assertFalse((await one.answer({"command": command}))["ok"], command)
 
+    async def test_a_refused_second_client_does_not_restart_the_places(self):
+        world, one, attended, client = await self.live({"character": "Tester", "allow": [], "until": time.time() + 60})
+        await client.log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        client.writer.close()
+        await asyncio.sleep(0.1)
+        reached = one.record.exact.passed["mume"]
+        await Client(one.game_port).open()
+        await asyncio.sleep(0.1)
+        self.assertGreaterEqual(one.record.exact.passed["mume"], reached)
+        await one.answer({"command": "line rent"})
+        self.assertTrue((await one.answer({"command": "expect 2s Account>"}))["ok"])
+
     async def test_attended_play_keeps_secrets_out_of_the_record_and_never_ends_linkless(self):
         world, one, attended, client = await self.live({"character": "Tester", "allow": []})
         await client.log_in()
@@ -348,6 +480,11 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         client.send("kill orc")
         await client.until("not on the live list")
         for name in ("mume", "live"):
+            with open(os.path.join(self.folder, name, "bytes.jsonl"), encoding="utf-8") as handle:
+                passed = b"".join(base64.b64decode(json.loads(line)["bytes"]) for line in handle)
+                self.assertIn(b"<pass phrase>", passed)
+                self.assertNotIn(stand_in.PASSWORD.encode(), passed, name)
+                self.assertTrue(name != "live" or stand_in.ACCOUNT.encode() + b"\r\n" not in passed)
             with open(os.path.join(self.folder, name, "wire.jsonl"), encoding="utf-8") as handle:
                 kept = handle.read()
                 self.assertNotIn(stand_in.PASSWORD, kept, name)
@@ -385,81 +522,135 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(guard.shown("secret"), "<pass phrase>")
 
 
+class Game:
+    def __init__(self, about=True):
+        self.about, self.asked, self.writer = about, [], None
+
+    async def open(self):
+        self.listening = await asyncio.start_server(self.serve, "127.0.0.1", 0)
+        self.port = self.listening.sockets[0].getsockname()[1]
+        return self
+
+    async def serve(self, reader, writer):
+        self.writer, split = writer, wire.Splitter()
+        writer.write(wire.option(wire.WILL, wire.GMCP) + wire.text("Connected to the running game.\r\n"))
+        if not self.about:
+            writer.close()
+            return
+        while data := await reader.read(65536):
+            for kind, value in split.feed(data):
+                if kind == "block":
+                    asked = json.loads(wire.package_of(value[1])[1])
+                    self.asked.append((asked["word"], asked["rest"]))
+                    told = {"about": {"version": "9"}, "look": {"value": "caf\u00e9"}, "state": {"value": "x" * (3 << 20)}}.get(asked["word"], {})
+                    writer.write(wire.gmcp("Indemma.Answer", {"id": asked["id"], "ok": asked["word"] != "nothing", **told}))
+        writer.close()
+
+
 class Joining(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.folder = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.folder)
-        self.released = os.path.join(self.folder, "indemma")
-        self.checkout = os.path.join(self.folder, "godot", "app_userdata", "Indemma")
-        for game in (self.released, self.checkout):
-            os.makedirs(game)
-        patch = mock.patch.dict(os.environ, {"INDEMMA_PLAY_RUN": self.folder, "XDG_DATA_HOME": self.folder})
+        patch = mock.patch.dict(os.environ, {"INDEMMA_PLAY_RUN": self.folder})
         patch.start()
         self.addCleanup(patch.stop)
-        self.one = server.PlayServer("j", server.JOINED, self.folder)
-        await self.one.open()
-        self.addAsyncCleanup(self.one.stop)
 
-    def calls(self):
-        return [os.path.join(game, "inspector", "join.json") for game in (self.released, self.checkout)]
+    async def join(self, port):
+        one = server.PlayServer("j", server.JOINED, self.folder, port=port)
+        await one.open()
+        self.addAsyncCleanup(one.stop)
+        return one
 
-    async def visit(self, token):
-        reader, writer = await asyncio.open_connection("127.0.0.1", self.one.drive_port)
-        writer.write(json.dumps({"token": token}).encode() + b"\n")
-        await writer.drain()
-        return reader, writer
+    async def game(self, about=True):
+        one = await Game(about).open()
+        self.addCleanup(one.listening.close)
+        return one
 
-    async def test_released_games_and_checkouts_are_both_called_in_private(self):
-        for path in self.calls():
-            with open(path) as handle:
-                self.assertEqual(json.load(handle), {"port": self.one.drive_port, "token": self.one.token, "answer": self.one.answer_token})
-            self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
+    async def test_a_session_joins_a_game_as_a_client_and_is_answered(self):
+        game = await self.game()
+        one = await self.join(game.port)
+        self.assertTrue((await one.answer({"command": "ready 5"}))["ok"])
+        self.assertEqual((await one.answer({"command": "look x"}))["value"], "caf\u00e9")
+        self.assertEqual(len((await one.answer({"command": "state"}))["value"]), 3 << 20)
+        self.assertFalse((await one.answer({"command": "nothing"}))["ok"])
+        self.assertEqual(game.asked[:3], [("flow", "all"), ("about", ""), ("look", "x")])
+        self.assertEqual(len(game.asked), 5)
 
-    async def test_the_first_game_to_answer_ends_the_call(self):
-        reader, writer = await self.visit(self.one.token)
-        writer.write(json.dumps({"ready": True, "problem": "", "about": {"version": "9"}}).encode() + b"\n")
-        await writer.drain()
-        self.assertTrue((await self.one.answer({"command": "ready 5"}))["ok"])
-        self.assertFalse(any(os.path.exists(path) for path in self.calls()))
-        writer.close()
+    async def test_what_flows_in_the_game_is_recorded(self):
+        game = await self.game()
+        one = await self.join(game.port)
+        await one.answer({"command": "ready 5"})
+        game.writer.write(wire.gmcp("Indemma.Flow", {"from": "engine", "changed": {"clock.hour": [1, 2]}}))
+        self.assertTrue((await one.answer({"command": "expect 3s from=engine clock.hour"}))["ok"])
 
-    async def test_the_server_shows_the_game_that_it_wrote_the_call(self):
-        reader, writer = await self.visit(self.one.token)
-        self.assertEqual(await asyncio.wait_for(reader.readline(), 5), self.one.answer_token.encode() + b"\n")
-        writer.close()
+    async def test_a_message_that_cannot_be_read_is_named_in_the_record(self):
+        game = await self.game()
+        one = await self.join(game.port)
+        await one.answer({"command": "ready 5"})
+        game.writer.write(wire.gmcp("Indemma.Flow", {}).replace(b"{}", b'{"a": "\x01"}'))
+        deadline = time.monotonic() + 3
+        while not any("cannot be read" in str(e.get("error", "")) for e in one.record.entries) and time.monotonic() < deadline:
+            await asyncio.sleep(0.05)
+        self.assertTrue(any("cannot be read" in str(e.get("error", "")) for e in one.record.entries))
 
-    async def test_a_call_that_nobody_takes_is_taken_back(self):
-        with mock.patch.object(server, "CALL_S", 0):
-            await self.one.watch_call()
-        self.assertTrue(self.one.stopped.is_set())
-        self.assertFalse(any(os.path.exists(path) for path in self.calls()))
+    async def test_the_games_own_bytes_are_kept_exact_and_read_as_mumes(self):
+        game = await self.game()
+        one = await self.join(game.port)
+        await one.answer({"command": "ready 5"})
+        heard = b"A troll roars.\r\n\xe9\xff\xff" + wire.gmcp("Char.Vitals", {"hp": 7})
+        for at in range(0, len(heard), 9):
+            game.writer.write(wire.gmcp("Indemma.Wire", {"n": 1, "t": 1.5, "from": "read", "at": at, "size": 9, "raw": 9, "came": 1.5}))
+            game.writer.write(wire.gmcp("Indemma.Wire", {"n": 1, "t": 1.5, "from": "mume", "at": at, "bytes": base64.b64encode(heard[at:at + 9]).decode()}))
+        game.writer.write(wire.gmcp("Indemma.Wire", {"n": 2, "t": 1.5, "from": "sent", "at": 0, "bytes": base64.b64encode(b"look\r\n").decode()}))
+        self.assertTrue((await one.answer({"command": "expect 3s from=client look"}))["ok"])
+        self.assertTrue((await one.answer({"command": "expect 1s Char.Vitals.*7"}))["ok"])
+        self.assertTrue((await one.answer({"command": "expect 1s troll roars"}))["ok"])
+        self.assertEqual(b"".join(data for _, _, data, _ in exact.read(one.in_game.path, "mume")), heard)
 
-    async def test_another_server_s_call_stays(self):
-        with open(self.calls()[0], "w") as handle:
-            json.dump({"port": 1, "token": "other"}, handle)
-        joined.take_back(self.one.token)
-        self.assertEqual([os.path.exists(path) for path in self.calls()], [True, False])
+    async def test_a_game_without_the_bytes_says_why_and_a_broken_stream_ends_nothing(self):
+        game = await self.game()
+        one = await self.join(game.port)
+        await one.answer({"command": "ready 5"})
+        game.writer.write(wire.gmcp("Indemma.Answer", {"id": 1, "ok": True, "no_wire": "a separate MMapper"}))
+        self.assertTrue((await one.answer({"command": "expect 3s from=server a separate MMapper"}))["ok"])
+        with mock.patch.object(wire.Splitter, "feed", side_effect=wire.WireError("never ended")):
+            one.wired({"from": "mume", "at": 0, "t": 1, "bytes": ""})
+        self.assertTrue((await one.answer({"command": "expect 1s from=server never ended"}))["ok"])
+        self.assertTrue((await one.answer({"command": "look x"}))["ok"])
 
-    async def test_a_call_that_cannot_be_written_everywhere_is_taken_back(self):
-        os.remove(self.calls()[1])
-        os.makedirs(self.calls()[1])
-        two = server.PlayServer("j2", server.JOINED, tempfile.mkdtemp(dir=self.folder))
-        with self.assertRaises(OSError):
-            await two.open()
-        self.assertFalse(os.path.exists(self.calls()[0]))
-        two.record.close()
-        for listening in (two.game, two.drive, two.control):
-            listening.close()
+    async def test_where_no_game_listens_it_says_what_to_switch_on(self):
+        one = await self.join(way_in.free_port())
+        answer = await one.answer({"command": "ready 5"})
+        self.assertFalse(answer["ok"])
+        self.assertIn("Let another client connect", answer["error"])
 
-    async def test_a_wrong_token_is_turned_away(self):
-        reader, writer = await self.visit("wrong")
-        self.assertEqual(await asyncio.wait_for(reader.read(), 5), b"")
-        self.assertTrue(all(os.path.exists(path) for path in self.calls()))
-        writer.close()
+    async def test_a_game_that_has_a_client_turns_it_away(self):
+        one = await self.join((await self.game(about=False)).port)
+        self.assertIn("another client", (await one.answer({"command": "ready 5"}))["error"])
+
+    async def test_another_program_on_the_port_is_told_from_the_game(self):
+        held = []
+        silent = await asyncio.start_server(lambda reader, writer: held.append(writer), "127.0.0.1", 0)
+        self.addCleanup(silent.close)
+        one = await self.join(silent.sockets[0].getsockname()[1])
+        self.assertIn("is it the game", (await one.answer({"command": "ready 1"}))["error"])
+
+    async def test_a_command_the_game_would_drop_is_refused_at_once(self):
+        one = await self.join((await self.game()).port)
+        await one.answer({"command": "ready 5"})
+        self.assertIn("over", (await one.answer({"command": "typed " + "x" * way_in.ASK_MOST}))["error"])
+
+    async def test_a_command_is_answered_when_the_game_leaves(self):
+        game = await self.game()
+        one = await self.join(game.port)
+        await one.answer({"command": "ready 5"})
+        game.writer.close()
+        self.assertFalse((await one.answer({"command": "look x"}))["ok"])
 
     async def test_the_visitor_neither_logs_in_nor_speaks_as_mume(self):
+        one = await self.join((await self.game()).port)
         for command in ("login", "enter", "world text A troll roars."):
-            self.assertFalse((await self.one.answer({"command": command}))["ok"], command)
+            self.assertFalse((await one.answer({"command": command}))["ok"], command)
 
 
 class Plans(unittest.TestCase):

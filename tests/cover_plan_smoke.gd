@@ -1769,14 +1769,13 @@ func foliage_check(mesh: Mesh, label: String, entry: Dictionary, source_box: AAB
 	keys.sort()
 	var expected_count: int = 1 if reduced else 2
 	check(keys.size() == expected_count, "%s keeps its %d LOD levels" % [label, expected_count])
-	var step: float = 2.0 if reduced else 1.0
-	var expected_key: float = source_box.size.y * NatureMeshes.BUSH_LOD_ERROR * step
+	var expected_keys: Array[float] = NatureMeshes.lod_keys(source_box.size.y, expected_count,
+		NatureMeshes.BUSH_PIXELS_FROM_MIDDLE if reduced else NatureMeshes.BUSH_PIXELS)
 	var keys_ok: bool = keys.size() == expected_count
 	var costs: Array[int] = [indices.size()]
 	for i: int in range(keys.size()):
 		var key: float = float(keys[i])
-		keys_ok = keys_ok and absf(key - expected_key) <= maxf(expected_key * 0.01, 0.000001)
-		expected_key *= 3.0
+		keys_ok = keys_ok and i < expected_keys.size() and absf(key - expected_keys[i]) <= maxf(expected_keys[i] * 0.01, 0.000001)
 		var level: PackedInt32Array = lods[keys[i]] as PackedInt32Array
 		check(foliage_triangles_ok(arrays, level), "%s LOD %d keeps valid nondegenerate indices" % [label, i])
 		check(foliage_extent_ok(foliage_bounds(points, level), source_box), "%s LOD %d stays rooted within source extent" % [label, i])
@@ -1930,7 +1929,7 @@ func foliage_check_clump(name: String, clump: Mesh, parts: Array, leaves: Dictio
 	if keys.size() != 1:
 		return
 	var key: float = float(keys[0])
-	var expected_key: float = near_box.size.y * NatureMeshes.BUSH_LOD_ERROR * 2.0
+	var expected_key: float = NatureMeshes.lod_keys(near_box.size.y, 1, NatureMeshes.BUSH_PIXELS_FROM_MIDDLE)[0]
 	check(absf(key - expected_key) <= maxf(expected_key * 0.01, 0.000001), "%s keys its far LOD from its height" % label)
 	var coarse: PackedInt32Array = lods[keys[0]] as PackedInt32Array
 	check(foliage_triangles_ok(arrays, coarse), "%s far LOD has valid nondegenerate indices" % label)

@@ -167,12 +167,6 @@ func actions_fan_out() -> void:
 	sent.clear()
 	made.hear_output("HP:Fine> Kili tells you 'x'", true)
 	check(sent.is_empty(), "the prompt is not heard: %s" % [sent])
-	var echoed := engine()
-	typed(echoed, "#action >e tells you=boom")
-	echoed.run_typed("tell kili hi")
-	sent.clear()
-	echoed.hear("tell kili hi")
-	check(sent.is_empty(), "the echo of the player's own command is not heard")
 
 func explain() -> void:
 	var made: CommandEngine = engine()

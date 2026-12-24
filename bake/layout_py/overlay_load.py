@@ -11,14 +11,13 @@ from bake.shared.keys import SERVER_PREFIX, LINEAGE_PREFIX
 from bake.inputs import overlay_layer
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Opaque, PackedInt32Array, load_json, native, parse_json, stringify
 from bake.layout_py import godot_math as gm
-from bake.layout_py import overlay_check, overlay_schema, space_ids, space_schema
+from bake.layout_py import overlay_check, space_schema
 from bake.layout_py.overlay_schema import GROUPS, SCHEMA, SCHEMA_V3, empty, is_found
 from bake.layout_py.space_ids import bound_key, bound_space_id, stored_key, way_key, way_of
 from bake.room_rules.room_facts import overlay as room_overlay
 from bake.shared import found_layer
 
 RES = "res://"
-FOUND_LAYER = RES + found_layer.REL
 READINGS_SIDES_LAYER = "res://data/overlays/readings_sides.json"
 SPACE_IDS = "data/overlays/space_ids.json"
 SKY_OPEN = "open"
@@ -225,19 +224,9 @@ def found_and_stamps(doc):
     return found_layer.view(doc), found_layer.stamps(doc)
 
 
-def lay_found(overlay, found, stamps, catalogue):
-    """A found layer laid in place of the stack's (the found tool's): its view `found` bound as the found prop, its `stamps`
-    (found_layer.stamps() of the same file) beside it as "_found_stamps", carried together as load_files() carries them."""
-    if not isinstance(stamps, dict):
-        raise TypeError("a found layer is laid with its stamps (found_layer.stamps()), not %r" % (stamps,))
-    bind_found(found, catalogue)
-    overlay.props["found"] = found
-    overlay.props["_found_stamps"] = stamps
-
-
-def load_files(catalogue, project, props=None, props_path="", found_land=None, layers=None):
+def load_files(catalogue, project, props=None, props_path="", layers=None):
     """OverlayMerge.load_files() over `layers` (MapOverlay.shipped() where None), every layer under the edited one (a bake's load names
-    none edited, the game's overlay included): the MapOverlay object. `found_land` the bound found_land.json (layout_found.read_found_land), kept where found.json is."""
+    none edited, the game's overlay included): the MapOverlay object."""
     table_doc = load_json(os.path.join(project, SPACE_IDS))
     table = table_doc["ids"] if isinstance(table_doc, dict) and isinstance(table_doc.get("ids"), dict) else {}
     merged, loaded, found, stamps, unplaced, warnings = empty(), [], {}, {}, {}, []
@@ -272,17 +261,16 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
         loaded.append(path)
     revalidate(merged, catalogue, warnings)
     return make_overlay(merged, base=copy.deepcopy(merged), warnings=warnings, unplaced=unplaced, sources=loaded,
-                        found=found, found_land=(found_land or {}) if found else {},
+                        found=found,
                         provenance_index=index_of, provenance_paths=paths, found_stamps=stamps)
 
 
-def make_overlay(data, base=None, warnings=None, unplaced=None, sources=None, found=None, found_land=None,
+def make_overlay(data, base=None, warnings=None, unplaced=None, sources=None, found=None,
                  provenance_index=None, provenance_paths=None, found_stamps=None):
     return GodotObject("MapOverlay", {
         "space_ids": None, "data": data, "base": data if base is None else base, "error": "",
         "warnings": [] if warnings is None else warnings, "unplaced": {} if unplaced is None else unplaced, "compiled": "",
         "sources": [] if sources is None else sources, "found": {} if found is None else found,
-        "found_land": {} if found_land is None else found_land,
         "provenance_index": {} if provenance_index is None else provenance_index,
         "provenance_paths": [] if provenance_paths is None else provenance_paths,
         "_resolved": {}, "forgotten": 1, "_resolved_for": 0,
@@ -331,17 +319,6 @@ def house_models(data, catalogue, project):
         elif "house_in_place" in entry and str(rid) in catalogue.rooms:
             out[str(rid)] = IN_PLACE
     return out
-
-
-def portable_key(key, catalogue):
-    """OverlayKeys.portable_key(): a map id with no MUME id as its lineage key (`mm:<id>`), any other key as it is."""
-    if catalogue is None or key not in catalogue.rooms or str(catalogue.rooms[key].get("server_id", "")):
-        return key
-    return catalogue.stable_key(key)
-
-
-def portable_space_id(space, catalogue):
-    return space_ids.map_space_id(space, lambda part: portable_key(part, catalogue))
 
 
 def same(a, b):

@@ -17,7 +17,9 @@ extends RefCounted
 #                                         another storey (FarWays: up, down)
 #   #cam way up|down                      the eyes on the room's own way up or down, aimed at its opening (FEAT.499)
 #   #cam high / third / first             the view modes; #cam cut on|off (the land's cut along the sight line)
-#   #hour H [MOON 0-1], #season NAME|default, #weather NAME, #graphics ROW VALUE (a Lighting row, this run only)  the sky and the ground (the ground cover worked through to the new state)
+#   #hour H [MOON 0-1], #season NAME|default, #weather NAME [FOG none|light|dense [DARKNESS none|grow]],
+#   #graphics ROW VALUE (a Lighting row, this run only)  the sky and the ground (the ground cover worked through to the new state)
+#   #live                                 the game's own clock and weather again (the previews of #hour and #weather off)
 #   #size WxH                             the picture's size
 #   #shot NAME [ui] [png|jpg [QUALITY]] [crop X Y W H]   waits for settled (`ui`: only for the interface's laid-out
 #                                         frame, ui_settled), then saves under the output folder
@@ -43,6 +45,7 @@ extends RefCounted
 # Not yet (FEAT.355's later steps): #clock, #anim.
 
 signal replied(line: String)
+signal frame_drawn
 
 const PREFIX: String = "Capture: "
 const SIDES: Array[String] = ["north", "east", "south", "west"]
@@ -54,6 +57,7 @@ const BLACK_RETRIES: int = 4
 ## another number of frames to settle. 240 frames are 8 s at 30 fps.
 const SHOT_ALIGN_FRAMES: int = 240
 const BLACK_WAIT_FRAMES: int = 90
+const HIDDEN_FRAMES: int = 3
 
 var app: MapExplorer
 var tree: SceneTree
@@ -119,6 +123,7 @@ func _run_one(line: String) -> Dictionary:
 		"hour": error = _hour(args)
 		"season": error = _season(args)
 		"weather": error = _weather(args)
+		"live": error = _live()
 		"graphics": error = _graphics(args)
 		"size": error = _size(args)
 		"shot": error = await _shot(args, reply)
@@ -329,6 +334,66 @@ func _hour(args: PackedStringArray) -> String:
 	events.mark()
 	return ""
 
+func _live() -> String:
+	app.world_clock.stop_preview()
+	app.world_clock.set_process(true)
+	app.weather.stop_preview()
+	for step: int in range(3):
+		app.lighting.advance(30.0)
+	_ground()
+	return ""
+
+func unmet(line: String) -> String:
+	var words: PackedStringArray = line.strip_edges().split(" ", false)
+	var verb: String = words[0].trim_prefix("#") if not words.is_empty() else ""
+	var args: PackedStringArray = words.slice(1)
+	if args.is_empty() and verb != "live":
+		return ""
+	match verb:
+		"hour":
+			if not app.world_clock.previewing():
+				return "the clock is not on the preview"
+			if absf(angle_difference(deg_to_rad(app.world_clock.hour * 15.0), deg_to_rad(float(args[0]) * 15.0))) > deg_to_rad(0.5):
+				return "the clock reads %.2f, not %s" % [app.world_clock.hour, args[0]]
+		"weather":
+			var wanted: String = "snow" if args[0] == "blizzard" else args[0]
+			if not app.weather.previewing() or app.weather.sky != wanted:
+				return "the weather is %s (previewing %s), not %s" % [app.weather.sky, str(app.weather.previewing()), wanted]
+			var fog: String = args[1] if args.size() > 1 else "none"
+			var darkness: String = args[2] if args.size() > 2 else "none"
+			if app.weather.fog != fog or app.weather.darkness != darkness:
+				return "the fog is %s and the darkness %s, not %s and %s" % [app.weather.fog, app.weather.darkness, fog, darkness]
+		"mobs":
+			var wanted_mobs: bool = args[0] == "theory"
+			if app.theory_mobs() != wanted_mobs:
+				return "the mobs are %s, not %s" % ["on" if app.theory_mobs() else "off", args[0]]
+			if wanted_mobs and app.window.mobs.waiting() > 0:
+				return "%d mob figures still wait to stand" % app.window.mobs.waiting()
+		"season":
+			var season: String = "" if args[0] == "default" else args[0]
+			if app.world_clock.season != season:
+				return "the season is '%s', not '%s'" % [app.world_clock.season, season]
+		"live":
+			if app.world_clock.previewing() or app.weather.previewing():
+				return "the clock or the weather is still on a preview"
+		"cam":
+			var first: bool = app.first_person
+			var mode: StringName = app.camera_controller.mode()
+			match args[0]:
+				"high", "third":
+					if first or mode != StringName(args[0]):
+						return "the camera is %s, not %s" % [str(mode), args[0]]
+				"orbit", "pose":
+					if first:
+						return "the camera is still in first person"
+				"overview":
+					if first or app.rig.follow_enabled:
+						return "the camera did not leave the body for the overview"
+				"first", "eyes", "side", "outside", "prop", "look", "way":
+					if not first:
+						return "the camera is not in first person"
+	return ""
+
 func _season(args: PackedStringArray) -> String:
 	if args.is_empty() or not args[0] in ["spring", "summer", "autumn", "winter", "default"]:
 		return "#season needs spring, summer, autumn, winter or default"
@@ -361,7 +426,7 @@ func _graphics(args: PackedStringArray) -> String:
 func _weather(args: PackedStringArray) -> String:
 	if args.is_empty():
 		return "#weather needs a sky"
-	app.weather.set_preview(args[0], "none", "none")
+	app.weather.set_preview(args[0], args[1] if args.size() > 1 else "none", args[2] if args.size() > 2 else "none")
 	for step: int in range(3):
 		app.lighting.advance(30.0)
 	_ground()
@@ -471,36 +536,11 @@ func _shot(args: PackedStringArray, reply: Dictionary) -> String:
 	reply["waited_for_settled"] = error.is_empty() and not ui_only
 	if not error.is_empty():
 		reply["busy"] = events.busy()
-	looks.apply()   # what #hide names, left out of this picture (and put back after it)
-	if fixed_step:
-		var rig: OrbitRig = app.rig
-		if not app.first_person and rig.follow_enabled and is_instance_valid(rig.follow_target):
-			rig.follow(rig.follow_target, true)
-		while Engine.get_process_frames() % SHOT_ALIGN_FRAMES != 0:
-			await tree.process_frame
-		reply["shot_frame"] = Engine.get_process_frames()
-		for step: int in range(3):
-			app.lighting.advance(30.0)
-		app.lighting.snap(app.lighting.sky)
-	for frame: int in range(3 if not looks.hidden.is_empty() or not looks.pieces.is_empty() else 0):
-		await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
-	var picture: Image = tree.root.get_texture().get_image()
+	var picture: Image = await take_picture(reply)
 	if picture == null or picture.is_empty():
-		looks.show_all()
 		return "no picture: the renderer drew none (a headless run draws nothing)"
-	var tries: int = 0
-	while near_black(picture) and tries < BLACK_RETRIES:
-		tries += 1
-		for frame: int in range(BLACK_WAIT_FRAMES):
-			await RenderingServer.frame_post_draw
-		picture = tree.root.get_texture().get_image()
-	reply["clutter"] = looks.clutter()
-	looks.show_all()
 	if app.world_clock.known():
 		reply["hour"] = app.world_clock.hour
-	if tries > 0:
-		reply["black_retries"] = tries
 	if crop.has_area():
 		picture = picture.get_region(crop.intersection(Rect2i(Vector2i.ZERO, picture.get_size())))
 	DirAccess.make_dir_recursive_absolute(out)
@@ -513,6 +553,42 @@ func _shot(args: PackedStringArray, reply: Dictionary) -> String:
 	print(PREFIX + line)
 	replied.emit(line)
 	return error
+
+func take_picture(reply: Dictionary) -> Image:
+	looks.apply()
+	if fixed_step:
+		var rig: OrbitRig = app.rig
+		if not app.first_person and rig.follow_enabled and is_instance_valid(rig.follow_target):
+			rig.follow(rig.follow_target, true)
+		while Engine.get_process_frames() % SHOT_ALIGN_FRAMES != 0:
+			await tree.process_frame
+		reply["shot_frame"] = Engine.get_process_frames()
+		for step: int in range(3):
+			app.lighting.advance(30.0)
+		app.lighting.snap(app.lighting.sky)
+	await draw_frames(1 if looks.hidden.is_empty() and looks.pieces.is_empty() else 1 + HIDDEN_FRAMES)
+	var picture: Image = drawn_picture()
+	var tries: int = 0
+	while near_black(picture) and tries < BLACK_RETRIES:
+		tries += 1
+		await draw_frames(BLACK_WAIT_FRAMES)
+		picture = drawn_picture()
+	if tries > 0:
+		reply["black_retries"] = tries
+	reply["clutter"] = looks.clutter()
+	looks.show_all()
+	return picture
+
+func draw_frames(count: int) -> void:
+	for frame: int in range(count):
+		if DisplayServer.get_name() == "headless":
+			await tree.process_frame
+		else:
+			await RenderingServer.frame_post_draw
+		frame_drawn.emit()
+
+func drawn_picture() -> Image:
+	return null if DisplayServer.get_name() == "headless" else tree.root.get_texture().get_image()
 
 ## One view spec (name:room:camera:bearing:pitch:size[:toward@share]): the goto, the camera
 ## and the shot, so a view list moves over unchanged.

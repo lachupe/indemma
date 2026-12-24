@@ -4,7 +4,7 @@ extends SceneTree
 # TODO P.1's measurement probe (docs/current/world-streaming.md, "Batching"): what the built world's draw calls are made of, and what
 # batching it per block would give, measured off screen and never on the user's screen:
 #
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY tools/godot_slot.sh ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY tools/godot_slot.sh ./run.sh --display-driver x11 \
 #       [--rendering-method gl_compatibility --rendering-driver opengl3] \
 #       --script tools/batch_probe.gd -- --map=/path/adra.xml [--views=bree,bree150,field,misty,forest] [--block=4] \
 #       [--frames=40] [--sweep=2,4,8] [--stats=1] [--attribute=0] [--modes=none]

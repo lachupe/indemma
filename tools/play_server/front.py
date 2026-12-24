@@ -20,13 +20,16 @@ Its interface: buttons [WORDS] | press WORDS | click X Y | rclick X Y | key Ctrl
 Inside the engine: look [PATH] | set PATH VALUE | call PATH [ARGUMENTS] | engine | follow PATH | unfollow PATH
               (a PATH starts at the game's MapExplorer: readers.vitals.vitals.hp)
 The data flow: watch [since=N] [from=mume|core|engine|client|guard|server|test|note] [holds=WORD] [limit=N] | status
+              wire [SECONDS] (the bytes as the game heard and sent them, spelled out) | exact (are they the stand-in's, byte for byte?)
+              trace WORDS | trace #N | trace byte N (from what is on screen, an entry or a byte: the reads it came in, the original, the
+                  packages made from it, the rules and actions, and where it is on the screen) | told WORDS (does the last trace say so?)
               feed PACKAGE JSON (as if the core had made it) | hold | step [N] | go
 The screen: placed (each line of MUME's and the tabs it landed in) | lands [2s] TAB[,TAB] WORDS | lands nowhere WORDS
             read [WINDOW] (the words in the open windows) | reads [5s] WINDOW WORDS
 Inside: about | errors | frames | dialogs [NAME] | story [SECONDS] | find WORD (a node's name or kind) | moment NAME (keep the last ten minutes) | save NAME
 Checks: expect [15s] [from=WHO] PATTERN | is [5s] PATH VALUE | isnt [5s] PATH VALUE | has [5s] PATH WORDS | above [5s] PATH NUMBER
 React: react NAME [from=WHO] /PATTERN/ do COMMAND | unreact NAME | reactions | note WORDS
-The stand-in: world text WORDS | world gmcp PACKAGE JSON | world person NAME | world room ID | world void | world raw HEX
+The stand-in: world text WORDS | world split N WORDS (one line in two reads, cut after N bytes) | world gmcp PACKAGE JSON | world person NAME | world room ID | world void | world raw HEX
               world before|ahead|behind COMMAND LINE (spam around the next answer to it: with a prompt of its own, or in the answer's block)
               world drop-link | world replay FILE
 MUME: attended (is the player here?) | refused LINE (would the relay hold it back? nothing is sent) | line TEXT (with the client gone)        The end: stop"""
@@ -53,7 +56,7 @@ def request(name, command, timeout=server.READY_S + 60):
     return json.loads(line) if line else {"ok": False, "command": command, "error": "the play server closed"}
 
 
-def start(name, world="stand-in", pictures=False, size="1600x900"):
+def start(name, world="stand-in", pictures=False, size="1600x900", port=0):
     if not re.fullmatch(r"[A-Za-z0-9-]{1,60}", name):
         return {"ok": False, "error": "name a session with letters, digits and -"}
     if request(name, "status", 10)["ok"]:
@@ -61,7 +64,7 @@ def start(name, world="stand-in", pictures=False, size="1600x900"):
     folder = os.path.join(storage(), "play-server", "%s-%s" % (time.strftime("%Y%m%d-%H%M%S"), name))
     os.makedirs(folder, mode=0o700)
     words = [sys.executable, "-B", os.path.join(server.ROOT, "tools", "play_server.py"), "serve", "--name=" + name, "--world=" + world,
-             "--folder=" + folder, "--size=" + size] + (["--pictures"] if pictures else [])
+             "--folder=" + folder, "--size=" + size] + (["--pictures"] if pictures else []) + (["--port=%d" % port] if port else [])
     with open(os.path.join(folder, "server.log"), "wb") as log:
         process = subprocess.Popen(words, cwd=server.ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
     deadline = time.monotonic() + 60
@@ -75,8 +78,8 @@ def start(name, world="stand-in", pictures=False, size="1600x900"):
     return {"ok": False, "error": "the play server did not start, see server.log", "folder": folder}
 
 
-def join(name, seconds=30):
-    began = start(name, server.JOINED)
+def join(name, seconds=30, port=0):
+    began = start(name, server.JOINED, port=port)
     if not began["ok"]:
         return began
     answers = do(name, ["ready %d" % seconds, "about"])
@@ -120,7 +123,7 @@ COLOURS = {"mume": "36", "core": "35", "engine": "32", "client": "33", "server":
 
 
 def line_of(entry, colour=True):
-    rest = {k: v for k, v in entry.items() if k not in ("n", "t", "from", "changed", "wire", "after")}
+    rest = {k: v for k, v in entry.items() if k not in ("n", "t", "from", "changed", "wire", "after", "made", "did", "lines")}
     words = rest.get("text") or rest.get("test") or rest.get("note") or ""
     if "gmcp" in rest or rest.get("package"):
         words = "%s %s" % (rest.get("gmcp") or rest["package"], rest.get("payload", ""))
@@ -181,8 +184,8 @@ TOOLS = [
          "world=mume connects to the real MUME: it only looks at the greeting until the player attends in their own terminal.",
          {"session": SESSION, "world": {"type": "string", "enum": list(server.WORLDS)}, "pictures": {"type": "boolean"},
           "size": {"type": "string"}}),
-    tool("play_join", "Look into the game the player is running now: needs its developer options on. Send, press, set, call, feed and hold act in "
-         "the player's game and as their character: do it only while they are there and asked for it. Then use play_do with session=joined.", {}),
+    tool("play_join", "Look into the game the player is running now: needs its setting Let another client connect (Settings, Connection & Proxy) and its port (4242 as shipped). Send, press, set, call, feed and hold act in "
+         "the player's game and as their character: do it only while they are there and asked for it. Then use play_do with session=joined.", {"port": {"type": "integer"}}),
     tool("play_do", "Run commands in order, stopping at the first that fails.\n" + HELP,
          {"session": SESSION, "commands": {"type": "array", "items": {"type": "string"}}}, ["commands"]),
     tool("play_picture", "Take a picture of the game window and return it.", {"session": SESSION, "name": {"type": "string"}}, ["name"]),
@@ -199,7 +202,7 @@ def call(name, given):
         answer = start(session, given.get("world", "stand-in"), bool(given.get("pictures")), given.get("size", "1600x900"))
         return [words_of(answer)], not answer["ok"]
     if name == "play_join":
-        answer = join("joined")
+        answer = join("joined", port=int(given.get("port") or 0))
         return [words_of(answer)], not answer["ok"]
     if name == "play_do":
         answers = do(session, [str(c) for c in given.get("commands", [])])

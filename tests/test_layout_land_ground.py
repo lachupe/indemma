@@ -17,7 +17,7 @@ sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 from test_layout_ground import made, room  # noqa: E402
 from test_layout_land_input import BOX, made_land  # noqa: E402
 
-from bake.layout_py import edge_doors, ground_choice, land_read, layout_land, map_catalogue  # noqa: E402
+from bake.layout_py import ground_choice, land_read, layout_land  # noqa: E402
 from bake.layout_py import world_surface as ws  # noqa: E402
 from bake.shared import land_samples, vec32  # noqa: E402
 
@@ -152,23 +152,6 @@ class OnLand(unittest.TestCase):
         self.assertFalse(ground_choice.land_holds(layout, "a"))
         self.assertTrue(math.isnan(ground_choice.baked_floor(layout, "a")))
         self.assertFalse(land_read.cell_land(layout, (2, 0, 0)))
-
-
-class EdgeTable(unittest.TestCase):
-    def test_the_edge_doors_are_the_catalogues_first_meta(self):
-        catalogue = map_catalogue.Catalogue.__new__(map_catalogue.Catalogue)
-        catalogue.rooms, catalogue.server_ids, catalogue.cells = {}, {}, {}
-        for name in ("source_path", "source_hash", "xml_version", "lineage_state", "lineage_why"):
-            setattr(catalogue, name, "")
-        for name in ("warnings", "markers", "mob_marks", "unresolved_keys", "fingerprints_carried", "fingerprint_census", "fingerprints",
-                     "keys"):
-            setattr(catalogue, name, {})
-        made = catalogue.godot({}, {"sides": {}, "doors": {"5:north": {"look": "arch"}}})
-        self.assertEqual(list(made.meta)[0], edge_doors.HELD)
-        doors = edge_doors.of(made)
-        self.assertTrue(edge_doors.has(doors, "5", "north"))
-        self.assertEqual(edge_doors.look_at(doors, "5", 1), "arch")
-        self.assertNotIn(edge_doors.HELD, catalogue.godot({}).meta)
 
 
 if __name__ == "__main__":

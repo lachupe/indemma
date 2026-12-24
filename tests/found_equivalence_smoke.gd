@@ -31,19 +31,6 @@ extends "res://tests/test_support.gd"
 # - the guard: a stored move or river that does not start where the rule found it (its `was` changed, its bridge
 #   taken by another river) is refused, the rule works the moves out, and the layout is the computed one again.
 #
-# Landing 6's part, the placement answers (each space's fit beside its anchor; a way's spots are the way records', which
-# the file keeps no copy of), read from the bake folder's found_land.json (FoundLayer.stored_placements()), "in full":
-#
-# - an answers file made as the tool makes it (FoundMatch.placements() of the computed load, FoundLayer.land_file(), given as
-#   Options.found_land) is read ("stored"), and every load here works the ways out ahead as the game does
-#   (Options.prepare_vertical) and is committed;
-# - the stored load lays the map out exactly as the computed one: the fingerprint, every space field by field, the fit
-#   answers, every way spot to the bit, the rules' layer, the hand's checks and the map report;
-# - with the hand's layer laid over, the placements are worked out live; with the shipped bake folder's
-#   found_land.json they are "stored", else "computed";
-# - the guard: a stored fit whose `was` no longer holds is searched again, and
-#   the layout is the computed one.
-#
 # Without --map it fails: there is nothing to compare.
 #
 #   ./run.sh --headless --script tests/found_equivalence_smoke.gd -- --map=/path/to/arda.xml
@@ -61,8 +48,8 @@ func run() -> void:
 	mem("guard")
 	compare(map_path, "a hand's moved room over them", MapSource.layers(HAND), "live", true)
 	mem("compared hand")
-	placements(map_path)
-	mem("placements")
+	ways_ahead(map_path)
+	mem("ways ahead")
 	print("Found equivalence smoke: %s (%d checks)" % ["FAILED" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)
 
@@ -123,11 +110,6 @@ func compare(map_path: String, label: String, layers: Array[String], moves: Stri
 	check(str(stored.moves.get("state", "")) == moves and not stored.layout.found_moves.has("refused"),
 		"%s: the rule's moves are %s (%s)" % [label, moves, stored.moves])
 	check(str(computed.moves.get("state", "")) == "computed", "%s: and worked out when told not to read found.json" % label)
-	# Landing 6: the placements, stored only where the bake folder holds a found_land.json for this map.
-	var with_land: bool = not stored.overlay.found_land.is_empty()
-	var placed: String = "live" if moves == "live" else ("stored" if with_land else "computed")
-	check(str(stored.placed.get("state", "")) == placed and str(computed.placed.get("state", "")) == "computed",
-		"%s: the placements are %s (%s)" % [label, placed, stored.placed])
 	if moves == "stored":
 		check(not (stored.layout.found_moves.get("detached", []) as Array).is_empty() and not (stored.layout.found_moves.get("under", {}) as Dictionary).is_empty(),
 			"%s: found.json holds %d moves of L-4 and %d rivers under their bridges" % [label, (stored.layout.found_moves.get("detached", []) as Array).size(),
@@ -182,30 +164,12 @@ func guard(shipped: LayoutPipeline.LayoutResult) -> void:
 		check(LayoutPipeline.fingerprint(again) == want, "and the rule works the moves out: the layout is the computed one (%s)" % rule)
 		same_moves(shipped, again, "refused " + rule)
 
-## Landing 6: a found file with the placement answers, made as the tool makes them from the computed load, read in the
-## shipped found.json's place; the stored load lays the map out as the computed one, and the guard.
-func placements(map_path: String) -> void:
+func ways_ahead(map_path: String) -> void:
 	var computed: LayoutPipeline.LayoutResult = lay(map_path, MapSource.layers(), false, true)
-	if computed == null:
+	var stored: LayoutPipeline.LayoutResult = lay(map_path, MapSource.layers(), true, true)
+	if computed == null or stored == null:
 		return
-	var catalogue: MapCatalogue = computed.catalogue
-	var answers: Dictionary = FoundMatch.placements(computed.layout,
-		func(id: String) -> String: return OverlayKeys.portable_space_id(SpaceIds.bound_space_id(id, catalogue), catalogue))
-	var land: Dictionary = FoundLayer.land_file(answers, FoundLayer.placement_inputs(computed.overlay.data), "test")
-	var counted: Dictionary = {"fit": 0}
-	for id: Variant in land["spaces"]:
-		var placed: Variant = land["spaces"][id]
-		if placed is Dictionary:
-			counted[str(placed["by"])] = int(counted.get(str(placed["by"]), 0)) + 1
-	# A way's spots have one place, the way records (fact way.vertical): the answers file keeps no copy of them.
-	check(int(counted["fit"]) > 0 and counted.size() == 1,
-		"the answers file takes the fits and nothing else, no way's spot: %s (of %d answers)" % [counted, answers.size()])
-	var stored: LayoutPipeline.LayoutResult = lay_from(map_path, land)
-	if stored == null:
-		return
-	check(str(stored.placed.get("state", "")) == "stored" and str(computed.placed.get("state", "")) == "computed",
-		"the placements are read from the file (%s), and worked out when told not to (%s)" % [stored.placed, computed.placed])
-	same_layout(computed, stored, "the placements stored")
+	same_layout(computed, stored, "the ways ahead")
 	check(var_to_str(stored.layout.fit_answers) == var_to_str(computed.layout.fit_answers),
 		"every fit answer is the search's (%d)" % computed.layout.fit_answers.size())
 	var want: Dictionary = computed.vertical.get("ways", {})
@@ -221,30 +185,6 @@ func placements(map_path: String) -> void:
 	check(bool(stored.vertical.get("used", false)), "commit() seats with the ways worked out ahead")
 	print("  the ways ahead: computed %d ms, stored %d ms; the spaces: computed %d ms, stored %d ms" % [computed.timings.get("seat_ms", -1),
 		stored.timings.get("seat_ms", -1), computed.timings.get("spaces_ms", -1), stored.timings.get("spaces_ms", -1)])
-	# The guard: the first fit's anchor found a cell east.
-	var broken: Dictionary = land.duplicate(true)
-	var ids: Array = (broken["spaces"] as Dictionary).keys()
-	ids.sort()
-	var done: Dictionary = {}
-	for id: Variant in ids:
-		var placed: Variant = broken["spaces"][id]
-		if not placed is Dictionary or done.has(placed["by"]):
-			continue
-		if placed["by"] == "fit" and (placed["fit"] as Array).size() == 4:
-			placed["was"]["front"][0] = int(placed["was"]["front"][0]) + 1
-			done["fit"] = id
-	check(done.size() == 1, "the guard breaks a fit: %s" % done)
-	stored = null
-	var guarded: LayoutPipeline.LayoutResult = lay_from(map_path, broken)
-	if guarded != null:
-		check(str(guarded.placed.get("state", "")) == "stored", "the broken file is read too (%s)" % guarded.placed)
-		check(LayoutPipeline.fingerprint(guarded) == LayoutPipeline.fingerprint(computed)
-			and var_to_str(guarded.layout.fit_answers) == var_to_str(computed.layout.fit_answers),
-			"an answer that does not hold is searched again: the layout is the computed one")
-
-## The map laid out over the shipped layers with the answers file `land` given, the ways worked out ahead, and committed.
-func lay_from(map_path: String, land: Dictionary) -> LayoutPipeline.LayoutResult:
-	return lay(map_path, MapSource.layers(), true, true, false, land)
 
 ## Two layouts are equal as compare() checks them: the fingerprint, every space, the rules' layer, the hand's checks and
 ## the map report.
@@ -269,13 +209,12 @@ func same_layout(want: LayoutPipeline.LayoutResult, got: LayoutPipeline.LayoutRe
 
 ## The map laid out over `layers`, as the map report loads it (the last layer the edited one), reading found.json or
 ## not, and committed.
-func lay(map_path: String, layers: Array[String], use_found: bool, prepare: bool = false, live: bool = false, land: Dictionary = {}) -> LayoutPipeline.LayoutResult:
-	return committed(loaded(map_path, layers, use_found, prepare, live, land))
+func lay(map_path: String, layers: Array[String], use_found: bool, prepare: bool = false, live: bool = false) -> LayoutPipeline.LayoutResult:
+	return committed(loaded(map_path, layers, use_found, prepare, live))
 
 ## lay()'s load, on any thread.
-static func loaded(map_path: String, layers: Array[String], use_found: bool, prepare: bool = false, live: bool = false, land: Dictionary = {}) -> LayoutPipeline.LayoutResult:
+static func loaded(map_path: String, layers: Array[String], use_found: bool, prepare: bool = false, live: bool = false) -> LayoutPipeline.LayoutResult:
 	var options := LayoutPipeline.Options.new()
-	options.found_land = land
 	options.live_edits = live
 	options.edited_path = layers[layers.size() - 1]
 	options.use_found = use_found

@@ -14,6 +14,8 @@ The keys below are the ones the game ships with. You can change every one of the
 1. Choose **Play offline** to explore with a local profile, or **Play online** to log in to MUME. For online play
    leave **Proxy** on **Integrated MMapper core**, which connects directly to MUME. Choose **MMapper** to play through a
    [separate MMapper](../../Installing.md#play-through-a-separate-mmapper), alone or alongside another client.
+   On a first start the game prepares its shaders; the connection to MUME waits for that and is then made by itself.
+   The start window's Play buttons, Play offline too, open once that preparation is done.
 2. When MUME asks for the account name and pass phrase,
    the **login window** asks for them; the pass phrase never reaches the transcript or the command history.
    "Use the terminal" or Escape answers on the command line instead; "Back to login form" at the top brings the window

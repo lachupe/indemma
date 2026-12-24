@@ -63,7 +63,7 @@ func _process(_delta: float) -> void:
 	FrameBudget.end()
 
 func building() -> bool:
-	return visible and (not _wanted.is_empty() or not _stale.is_empty() or (_source == null and _source_asked))
+	return visible and (not _wanted.is_empty() or not _stale.is_empty() or _jobs.busy(SOURCE))
 
 func tier() -> String:
 	return detail if CoverPlan.DETAIL.has(detail) else GraphicsSettings.live_prop_detail()
@@ -158,6 +158,12 @@ func _forget_source() -> void:
 	_jobs.bump(SOURCE)
 	_source = null
 	_source_asked = false
+
+func forget_meshes() -> void:
+	clear_all()
+	_meshes.clear()
+	_looks.clear()
+	_focus = Vector2(INF, INF)
 
 func clear_all() -> void:
 	_jobs.bump(PLANS)

@@ -154,6 +154,7 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `CAPTURES` | `ask`\|`ok`: may an agent take off-screen pictures (xvfb, a GPU run) unasked (`ask`: only when requested) |
 | `DISK_FLOOR_GB` | free GB a landing keeps: below it `land.sh` and `land_package.sh` make no new worktree and start no bake, and say so (40; 0 turns it off) |
 | `FAR_TILES` | `on`\|`off`: may the bake's far step (`bake/far/far_levels.py`) draw far tiles here, on a capture-class GPU (`off`); `bake/release.sh --run` refuses at its start where it is `off` |
+| `REHEARSAL_KEEPS` | most kept rehearsal folders in one `--out` folder, for all sessions together (4); at the limit folders without a maker, then those of ended sessions, give way; never the new folder or a red run of a live session, and when nothing may give way the rehearsal is not run, naming the folders |
 | `ROLE` | `integrator`\|`worker`: whether sessions on this machine land and push main (`worker`; no landing script reads it yet, FEAT.449) |
 | `TEST_HOST` | the test machine's ssh name when it is not this one (empty: here) |
 
@@ -232,7 +233,7 @@ Never bypass it, and never take another session's lock.
 | `./run_core.sh` | the game with MMapper's core built in (`./run.sh -- --link=embedded`, other arguments passed on): connects to MUME itself, `mume.org` 4242 with TLS; `-- --mume-host=H --mume-port=P [--mume-insecure]` for another; stops with a message where `native/bin/libmumecore_godot.so` is missing ([two transports](../current/session-and-protocol.md#two-transports)) |
 | `./run.sh -- --link=embedded\|websocket` | the link's transport for this run; without it the setting `"link"` in `user://map-loader.json`, else the WebSocket |
 | `./run.sh --room-budget-gb=4` | cap the game's room buffer |
-| `./run.sh --display-driver x11 --rendering-method mobile --script ...` | with `xvfb-run -a`, an off-screen run on a chosen renderer |
+| `./run.sh --display-driver x11 --rendering-method mobile --script ...` | with `tools/xvfb.sh`, an off-screen run on a chosen renderer |
 
 Scripts and imports are killed after `INDEMMA_TIMEOUT` seconds (900, 0 for none; exit 124). A tool's log goes to
 `INDEMMA_TOOL_LOGS` (kept a week). Without `--headless`, `DISPLAY` stays set: a window can open.
@@ -280,7 +281,7 @@ INDEMMA_ROOM_BUDGET_GB=0.5 ./run.sh --headless --script tools/long_frames_probe.
 
 **See**: a table per place and phase, and the frames over the limit with their owners. `--route=a>b>c` walks given
 rooms; `--live`, `--discovery`, `--crowd=N` change the load; for the renderer's part wrap it in
-`xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 --rendering-method mobile ...`.
+`tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 --rendering-method mobile ...`.
 Headless numbers say nothing about the GPU. **Trap**: a timing taken on a busy machine is not a measurement; see the
 idle rule in [tests-and-gates.md](tests-and-gates.md#timing-checks-warn).
 
