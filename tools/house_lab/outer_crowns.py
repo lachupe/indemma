@@ -34,7 +34,7 @@ CROWN_PARTS = frozenset((
 EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway", "anchor"))
 PLINTH_TOP = 0.25
 PLINTH_DEPTH = 5.60
-HOMES = ("space:house-11404", "space:inside-the-hut", "space:house-1152")
+HOMES = ("space:house-11404", "space:house-1152")
 OUTWARD = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 CELL = float(P.CELL)
 
