@@ -57,3 +57,7 @@ Cause found by reading and the main checkout's layout.var of 12-24 17:20; nothin
 ## Question for the user
 
 - Dunlending village: the Chieftain's Quarters 13233 and Storage Hut 13234 each have doors on two sides, and the round hut model has only one doorway, so no hut stands. Which do you want? (A, recommended) two separate round huts as in your picture, with no door drawn on the hut for the way between them; (B) one round hut over both rooms; (C) a new round hut model with a second doorway. 13235, the horse corral, stays an open yard unless you say otherwise.
+
+## Answer 2026-12-24
+
+The user answered A (relayed by the launching session) to: "Dunlending village, rooms 13233 and 13234: the two rooms have a door between them, and no model we have fits that. A (recommended): two round huts, as pictured, with no door model between them. B: one hut covering both rooms. C: make a new hut model with two doors." 13235 stays an open yard.
