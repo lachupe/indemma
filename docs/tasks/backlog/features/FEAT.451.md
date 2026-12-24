@@ -39,3 +39,7 @@ quick_gate on the branch; the census numbers before/after in this record; pictur
 ## Decisions and evidence
 
 - Route choice (derived layout vs Pandora's vs the blend) stays FEAT.153's question for the user.
+
+## Note 2026-12-24
+
+The user, 2026-12-24: all Moria tickets belong to the House kit session.
