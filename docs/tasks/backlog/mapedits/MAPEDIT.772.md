@@ -1,19 +1,14 @@
 ---
 id: "MAPEDIT.772"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "65c2a302a9992a79481d4a787c77c92b"
 requested_at: "2026-11-14T18:49:11Z"
 implementers: ["4b0ba05b-a3a2-46b7-b932-d955ed75fcac", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-772"]
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-stage_note: "fixed on the map-edit package; waits for its gate, the landing, a bake and a picture"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:09:26Z"}
 ---
 
 # MAPEDIT.772 — the up / down ledge here is however completelly broken. Part of it is in the upper room, part lies i
@@ -100,3 +95,7 @@ The cause is not a placement on the map. FIX.379 covers it; this place is in its
 ## Session 2026-12-23
 
 Cause (read in the baked records and reproduced on the baked land, not seen in a picture): 12353 and 12354 are both water rooms, so the search for floor-level ground found the bed below the surface and left the way's two ends near the room middles; its boulder steps ran 16 units for a climb of 3, part in each room. Change on claude/mapedit-772-2e44e0 @ 7bdc1daac9 (not FIX.379, not FEAT.272, both open and unassigned): a ground way between two water rooms of different reaches, at least 1.2 apart, runs from the waterline to the lip (12353: 4.5 units). Moves six pairs: 12353-12354, 15666-15667, 16426-16444, 16473-16474, 16476-16477, 21857-21858. Needs a bake of step 6w. Views: fall-12353:12353:orbit:180:0.5:40, fall-16476:16476:orbit:180:0.5:40, fall-16426:16426:orbit:180:0.5:40
+
+## Outcome 2026-12-24: met
+
+On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 33a6618a9b, the climb stands at the fall. Waits for a picture.
