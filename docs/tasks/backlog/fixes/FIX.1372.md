@@ -45,6 +45,8 @@ Read: the side pieces never read `side_kinds`. `bake/side_plan/side_hand.py:207-
 ## Validation
 
 A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture rooms: 8343
+
 Capture lines:
 
 ```

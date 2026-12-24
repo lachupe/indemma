@@ -42,6 +42,8 @@ Area: sides. Priority: 610 edges mix wall blocks with natural pieces, by the wor
 ## Validation
 
 A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture rooms: 15279, 15267, 15258
+
 Capture lines:
 
 ```
