@@ -165,7 +165,7 @@
 		},
 		"mume:15320792": {
 			"bare": true,
-			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"the strip of cleared land outside the palisade (116615)\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: the trodden ground before the gate; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
 			"request": "FEAT.753"
 		}
 	}

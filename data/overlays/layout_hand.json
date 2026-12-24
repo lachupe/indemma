@@ -4891,7 +4891,7 @@
 			"dead_trees": 0.0,
 			"gloom": 0.5,
 			"ground_color": "2a2521",
-			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"the strip of cleared land outside the palisade (116615)\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: the trodden ground before the gate; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt"
 		},
 		"mume:15327657": {
