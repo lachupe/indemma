@@ -33285,7 +33285,7 @@
 		{
 			"id": "house-parts-dwarven",
 			"name": "House kit parts of the dwarven family",
-			"author": "modelled by the project with tools/blender/dwarven_gates.py, dwarven_stairs.py and dwarven_causeway.py (Blender 5.2.2), in the pictures of the project's own Meshy walls assets/wallkits/dwarven",
+			"author": "modelled by the project with tools/blender/dwarven_gates.py, dwarven_stairs.py, dwarven_causeway.py and white_rock.py (Blender 5.2.2), in the pictures of the project's own Meshy walls assets/wallkits/dwarven",
 			"url": "https://www.meshy.ai",
 			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
 			"attribution_required": false,

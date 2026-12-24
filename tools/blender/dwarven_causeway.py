@@ -405,7 +405,7 @@ def made_object(name, faces, material):
         face.use_smooth = soft
         for k, loop in enumerate(face.loop_indices):
             layer.data[loop].uv = (uv[k][0], 1.0 - uv[k][1])
-            colour.data[loop].color = (tones[k], tones[k], tones[k], 1.0)
+            colour.data[loop].color = (*(tones[k] if isinstance(tones[k], tuple) else (tones[k],) * 3), 1.0)
     mesh.color_attributes.active_color = colour
     made = bpy.data.objects.new(name, mesh)
     bpy.context.scene.collection.objects.link(made)
@@ -420,38 +420,6 @@ def causeway(name, level, material):
     piece.kerb(shape)
     piece.swept(shape)
     return made_object("causeway-" + name + level, piece.faces, material)
-
-
-def blade(level, material):
-    rings, around = {"": (17, 9), "_LOD1": (8, 7), "_LOD2": (4, 5)}[level]
-    rng, faces, tube = random.Random("white rock"), [], []
-    bites = [(0.3, 0.9, 0.55, 0.05), (0.5, 4.5, 0.6, 0.045), (0.68, 1.5, 0.5, 0.04)]
-    for i in range(rings):
-        share = i / (rings - 1)
-        size = (1.0 - share ** 1.5) * 0.95 + 0.02
-        middle = Vector((0.0, -share * 3.7 + 0.25, 1.5 + share * 0.2))
-        ring = []
-        for k in range(around):
-            angle = 2 * math.pi * k / around + 0.2
-            edge = 1.0 / (abs(math.cos(angle)) + abs(math.sin(angle)))
-            aim = Vector((math.cos(angle) * edge * 0.42, 0.0, math.sin(angle) * edge * 0.8))
-            reach = size * (1.0 + 0.16 * noise.noise(Vector((share * 3.0, math.cos(angle) * 1.4, math.sin(angle) * 1.4 + 7.0))) + 0.07 * noise.noise(Vector((share * 14.0, angle * 2.0, 2.0))))
-            for at, side, wide, long in bites:
-                apart = abs((angle - side + math.pi) % (2 * math.pi) - math.pi)
-                if abs(share - at) < long and apart < wide * 1.6:
-                    reach *= 0.68
-            ring.append(middle + aim * reach + Vector((0, 0.1 * noise.noise(Vector((k * 1.7, share * 6.0, 1.0))), 0)))
-        tube.append(ring)
-    for i in range(rings - 1):
-        for k in range(around):
-            j = (k + 1) % around
-            a, b, c, d = tube[i][k], tube[i][j], tube[i + 1][j], tube[i + 1][k]
-            for tri in ((a, b, c), (a, c, d)) if (i + k) % 2 else ((a, b, d), (b, c, d)):
-                tone, at = rng.uniform(0.86, 1.0), (rng.random(), rng.random())
-                faces.append(([tuple(p) for p in tri], [(p.y * 0.4 + at[0], p.z * 0.4 + p.x * 0.4 + at[1]) for p in tri], [tone] * 3, False))
-    tip = [tuple(p) for p in tube[-1]]
-    faces.append((tip, [(p[0], p[2]) for p in tip], [1.0] * around, False))
-    return made_object("white-rock" + level, faces, material)
 
 
 def pictures_of(path):
@@ -487,13 +455,6 @@ def outside(path, pictures):
         file.write(struct.pack("<I4s", len(text), b"JSON") + text + struct.pack("<I4s", len(packed), b"BIN\0") + packed)
 
 
-def white(path):
-    rng = np.random.default_rng(118675)
-    veins = np.abs(cloud(rng, 256, 256, 64)) < 0.07
-    value = 0.95 + 0.035 * cloud(rng, 256, 256, 32) + 0.02 * cloud(rng, 256, 256, 8) + 0.018 * rng.normal(0, 1, (256, 256)) - 0.1 * smooth(veins.astype(float), 2)
-    saved(path, np.clip(value[..., None] * np.array((1.0, 0.985, 0.94)), 0, 1), False)
-
-
 def view(name, out, eye, aim, lens=26.0):
     scene = bpy.context.scene
     camera = bpy.data.cameras.new(name)
@@ -524,21 +485,19 @@ def shown(out, pieces):
         thing = bpy.data.objects.new("lamp", lamp)
         thing.location = at
         scene.collection.objects.link(thing)
-    tee, turned, bend, rock = pieces
+    tee, turned, bend = pieces
     tee.rotation_euler.z, turned.rotation_euler.z, bend.rotation_euler.z = math.pi / 2, -math.pi / 2, 0.0
     turned.location.y, bend.location.y = -16, 16
-    rock.location, rock.rotation_euler.z = (8, 16, 0), -math.pi / 2
     view("play", out, (0, -15, 17), (0, 0.5, 0))
     view("edge", out, (-1.5, 1.0, 1.7), (-7.5, -4.0, -4.5), 22.0)
     view("north", out, (0.6, -14, 1.7), (0, 12, -0.6), 24.0)
     view("bend", out, (-1.6, 10.5, 1.8), (5.2, 18.0, 0.6), 22.0)
     view("side", out, (-12, -10, 3), (0, 2, -3), 24.0)
-    view("rock", out, (2.4, 12.2, 1.8), (6.4, 16.0, 2.0), 30.0)
 
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    parser = argparse.ArgumentParser(description="Models a solid dwarven causeway, its three-way junction and its bend, and the white rock of 118675, in the stone of the dwarven kit")
+    parser = argparse.ArgumentParser(description="Models a solid dwarven causeway, its three-way junction and its bend, in the stone of the dwarven kit")
     parser.add_argument("--out", required=True)
     parser.add_argument("--pictures", default="")
     parser.add_argument("--kit", default=G.KIT)
@@ -549,11 +508,9 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     saved(os.path.join(args.out, "causeway_stone.jpg"), colour, False)
     saved(os.path.join(args.out, "causeway_relief.jpg"), bump, True)
-    white(os.path.join(args.out, "white-rock_stone.jpg"))
     stone = material_of("dwarven-causeway", args.out, "causeway_stone.jpg", "causeway_relief.jpg")
-    pale = material_of("white-rock", args.out, "white-rock_stone.jpg", "")
     near = {}
-    for name, build in {"tee": lambda level: causeway("tee", level, stone), "bend": lambda level: causeway("bend", level, stone), "rock": lambda level: blade(level, pale)}.items():
+    for name, build in {"tee": lambda level: causeway("tee", level, stone), "bend": lambda level: causeway("bend", level, stone)}.items():
         for level in LEVELS:
             made = build(level)
             for other in bpy.context.selected_objects:
@@ -561,8 +518,8 @@ def main():
             made.select_set(True)
             bpy.context.view_layer.objects.active = made
             path = os.path.join(args.out, made.name + ".glb")
-            bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_apply=True, export_yup=True, use_selection=True, export_image_format="JPEG", export_animations=False, export_tangents=name != "rock", export_vertex_color="ACTIVE")
-            names = {"stone": "white-rock_stone.jpg" if name == "rock" else "causeway_stone.jpg", "relief": "causeway_relief.jpg"}
+            bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_apply=True, export_yup=True, use_selection=True, export_image_format="JPEG", export_animations=False, export_tangents=True, export_vertex_color="ACTIVE")
+            names = {"stone": "causeway_stone.jpg", "relief": "causeway_relief.jpg"}
             outside(path, [names["relief" if "relief" in held else "stone"] for held in pictures_of(path)])
             if level:
                 bpy.data.objects.remove(made)
@@ -572,7 +529,7 @@ def main():
         os.makedirs(args.pictures, exist_ok=True)
         second = near["tee"].copy()
         bpy.context.scene.collection.objects.link(second)
-        shown(args.pictures, [near["tee"], second, near["bend"], near["rock"]])
+        shown(args.pictures, [near["tee"], second, near["bend"]])
 
 
 if __name__ == "__main__":
