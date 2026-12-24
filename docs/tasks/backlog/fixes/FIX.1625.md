@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "In Discovery, walking into a newly found building puts its footprint on the land at once; ground_model_smoke is green"}
 topic_plan: "self"
 fast_check: "ground_model_smoke"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1625-found-building-ground-1224"
+worktree: "mume3d-bf-1625"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1625", "branch": "fix/1625-found-building-ground-1224", "started": "2026-12-24T09:59:51Z"}
 ---
 
 # FIX.1625 — A building found while walking in Discovery gets no ground under it until the land is rebuilt (the baked watch list is always empty)
