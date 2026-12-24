@@ -6,23 +6,27 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "At dusk ground floors are mostly lit, upper floors few and dim; late at night homes are dark, inns and the watch lit"}
+topic_plan: "self"
+fast_check: "window light smokes"
+deep_check: "dusk and night pictures of Bree before and after"
 ---
 
 # FEAT.749 — Bree's evening: windows lit by floor and use, restrained light at doors, late hours, a trial of lamp shadows
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: see the sections of 2026-12-24 below (the user's words are quoted there)
+Outcome: Bree's evening reads by its windows: lit by floor and use, homes dark late at differing hours, restrained door light, a trial of lamp shadows on the highest setting
+Depends on: the ground-floor bays of kit houses wait for feat/house-kit-all-1223 on main
+Constraints: ADR 0538 (windows do not follow the blue hour); night fill, exposure, carried light and DARK rooms stay
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At dusk ground floors are mostly lit, upper floors fewer and dimmer; seen in Bree pictures before and after.
+- Late at night homes go dark at differing hours, some stay up; inns and the watch stay lit.
+- With an unknown game hour the windows stay as in the evening.
 
 ## Validation
 
