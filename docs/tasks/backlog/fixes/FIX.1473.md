@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "From Among Long Grass 1378, stored request camera, no pale torn shard on the south-east bank and no live tree trunk without its crown to the north-west"}
+topic_plan: "self"
+fast_check: "rule test of the cause, unrun while runs are closed"
+deep_check: "not needed beyond the picture from the stored camera"
 ---
 
 # FIX.1473 — 1378: pale torn shards at the south-east bank and two dark trunks without crowns to the north-west
