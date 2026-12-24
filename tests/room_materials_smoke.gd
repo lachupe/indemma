@@ -736,7 +736,7 @@ func beds_drawn(map: MapCatalogue, overlay: MapOverlay, beds: Dictionary) -> voi
 		var floor := view.get_node_or_null("Ground/" + RoomAttach.GROUND_NODE) as MeshInstance3D
 		var sheet: MeshInstance3D = MapTerrain.sheet_of(view)
 		check(floor != null and sheet != null and sheet.mesh == floor.mesh
-			and sheet.transform.is_equal_approx(floor.transform.translated(Vector3.UP * MapTerrain.SHEET_LIFT)),
+			and sheet.transform.is_equal_approx(floor.transform.translated(Vector3.UP * SurfaceRank.offset(SurfaceRank.Layer.WATER_SHEET))),
 			"The water of room %s lies on its floor's own mesh" % id)
 		view.free()
 

@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import sys
 import time
 
 from bake.floor_pictures import floor_numbers, kinds, materials, picture, room
-from bake.shared import paths, piece_runner
+from bake.shared import code_ran, paths, piece_runner
 from bake.shared.store import Store, canon, store_path
 
 STEP = "floor_pictures"
@@ -95,6 +96,18 @@ def draw(task):
     return digest, picture.pack(where, shade, q, land, mesa, stamp)
 
 
+def drawn_by(store):
+    """The code that drew the store's pictures ({file: sum}), {} once it has changed: those pictures then go, so a stopped run goes on with its own."""
+    with store.tx() as tx:
+        said = tx.step(STEP)["code"] or ""
+        recorded = json.loads(said) if said.startswith("{") else {}
+        if code_ran.hit(recorded):
+            return recorded
+        for digest in tx.keys(kinds.PICTURE):
+            tx.remove(kinds.PICTURE, digest, STEP)
+    return {}
+
+
 def learn_mesa(_):
     return pictures().mesa
 
@@ -114,40 +127,42 @@ def run(store, workers=1, say=print, limit=None):
     mesa = mesa_version()
     code = kinds.drawing_key()
     table = materials.table()
+    drawn = drawn_by(store)
     tx = store.reader()
-    entries = wanted(tx)
-    held = {}
-    for digest in tx.keys(kinds.PICTURE):
-        raw = tx.get_bytes(kinds.PICTURE, digest)
-        held[digest] = picture.unpack(raw)[0].get("stamp") if raw is not None else None
-    todo, stamps, skipped = [], {}, 0
-    for digest, entry in sorted(entries.items()):
-        p = parameters(entry)
-        if int(p["terrain_type"]) == SEA_BOTTOM:
-            skipped += 1
-            continue
-        stamps[digest] = stamp_of(p, table, code, mesa)
-        if kinds.forced() or held.get(digest) != stamps[digest]:
-            todo.append((digest, p, stamps[digest]))
-    if limit is not None:
-        todo = todo[:limit]
-    say("floor pictures: %d digests wanted, %d to draw, %d sea bottoms need none" % (len(stamps), len(todo), skipped))
-    saved = 0
+    with code_ran.span(STEP) as ran:
+        entries = wanted(tx)
+        held = {}
+        for digest in tx.keys(kinds.PICTURE):
+            raw = tx.get_bytes(kinds.PICTURE, digest)
+            held[digest] = picture.unpack(raw)[0].get("stamp") if raw is not None else None
+        todo, stamps, skipped = [], {}, 0
+        for digest, entry in sorted(entries.items()):
+            p = parameters(entry)
+            if int(p["terrain_type"]) == SEA_BOTTOM:
+                skipped += 1
+                continue
+            stamps[digest] = stamp_of(p, table, code, mesa)
+            if kinds.forced() or held.get(digest) != stamps[digest]:
+                todo.append((digest, p, stamps[digest]))
+        if limit is not None:
+            todo = todo[:limit]
+        say("floor pictures: %d digests wanted, %d to draw, %d sea bottoms need none" % (len(stamps), len(todo), skipped))
+        saved = 0
 
-    def take(task, result):
-        nonlocal saved
-        digest, piece = result
-        with store.tx() as tx:
-            tx.put_bytes(kinds.PICTURE, digest, piece, STEP)
-        saved += 1
+        def take(task, result):
+            nonlocal saved
+            digest, piece = result
+            with store.tx() as tx:
+                tx.put_bytes(kinds.PICTURE, digest, piece, STEP)
+                tx.set_step(STEP, json.dumps({**drawn, **ran.code()}, sort_keys=True))
+            saved += 1
 
-    if todo:
-        piece_runner.as_done(draw, todo, workers, take, step=STEP, isolate=True)
+        if todo:
+            piece_runner.as_done(draw, todo, workers, take, step=STEP, isolate=True)
     with store.tx() as tx:
         gone = [digest for digest in tx.keys(kinds.PICTURE) if digest not in stamps]
         for digest in gone:
             tx.remove(kinds.PICTURE, digest, STEP)
-        tx.set_step(STEP, code)
     say("floor pictures: %d drawn, %d rows gone, in %.0f s with %d workers, Mesa %s" % (
         saved, len(gone), time.time() - began, workers, mesa))
     return saved

@@ -4,7 +4,7 @@ import hashlib
 import json
 import os
 
-from bake.shared import common, manifest
+from bake.shared import code_ran, common, manifest
 
 NUMBERS = "room_tiles.floor_numbers"
 PICTURE = "floor_picture"
@@ -14,8 +14,6 @@ LAYOUT = os.path.join("data", "floor_pictures_layout.json")
 MATERIALS = os.path.join("data", "render", "floor_tiles.json")
 FOLDER = os.path.join("bake", "floor_pictures")
 SHADERS = tuple(os.path.join(FOLDER, name) for name in ("land.vert", "land.frag", "water.vert", "water.frag"))
-DRAWN_BY = "bake.floor_pictures.produce"
-WRITTEN_BY = "bake.floor_pictures.export"
 
 
 def layout():
@@ -27,15 +25,7 @@ def forced():
     return common.env("MUME_BAKE_CALL_CACHE") == "off"
 
 
-def key_of(entry, files, root):
-    parts = [manifest.code_key(entry, root=root, stop=manifest.NO_BYTES)]
-    parts += ["%s=%s" % (rel, manifest.code_sha(os.path.join(root, rel))) for rel in files]
-    return hashlib.sha256("\n".join(parts).encode()).hexdigest()
-
-
 def drawing_key(root=common.PROJECT):
-    return key_of(DRAWN_BY, (*SHADERS, LAYOUT), root)
-
-
-def writing_key(root=common.PROJECT):
-    return key_of(WRITTEN_BY, (LAYOUT,), root)
+    """What a picture is drawn from beside its numbers and the Python code: the shaders, the layout and the versions (the code is code_ran's record)."""
+    parts = [code_ran.interpreter()] + ["%s=%s" % (rel, manifest.code_sha(os.path.join(root, rel))) for rel in (*SHADERS, LAYOUT)]
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()
