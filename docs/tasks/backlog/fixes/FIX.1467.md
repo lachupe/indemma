@@ -65,3 +65,7 @@ Pictures 2026-12-24 (storage/topics/sheet-speckle-1467/pairs): the flat sheet at
 ## Note 2026-12-24
 
 The white bar at 17700 was the exit line 2180-2173 drawn through the house between them; fixed on fix/flat-surfaces-1467-1224 @ 616d50286a (the stretch inside an indoor room that is neither end is left out). exit_lines_smoke, far_ways_smoke, architecture_smoke pass on the rented machine; pictures <storage>/topics/sheet-speckle-1467/line-fix.png. Review running. Landing after nb1233.
+
+## Note 2026-12-24
+
+Exit line part reviewed (<storage>/topics/sheet-speckle-1467/review-lines.md), findings answered at fix/flat-surfaces-1467-1224 @ b10f48523a; proving test exit_lines_smoke. Left: merge main after nb1233, landing gate, PLEASE LAND.
