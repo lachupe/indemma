@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Every Moria hall, passage, tunnel, mine or cavern room has a reading naming its words and terrain, disagreements are listed, and the game draws each room by it"}
+topic_plan: "self"
+fast_check: "reading file covers every such Moria room id exactly once"
+deep_check: "found refresh, bake and a look in a named batch"
 ---
 
 # FIX.1407 — Moria: read every room's whole description and terrain to decide dwarven hall or cavern
