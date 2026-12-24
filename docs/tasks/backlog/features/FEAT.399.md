@@ -264,3 +264,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Performance and looks, the user 2026-12-24
 
 The user, 2026-12-24: 'When replacing such models, keep performance in mind. We need LODs, we need looks'. Every replacement records triangles near and far, instances and draw calls before and after, and has working distance levels.
+
+## Count of 2026-12-24
+
+storage/topics/untextured-models-1224/census.md, last section first. Side trees and leaf crowns are textured models already. Dungeonkit walls no longer among the 45 most common stored wall pieces; cavekit about 39,000 stored, drawn share not measured again (6,296 on 2026-11-28).
