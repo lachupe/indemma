@@ -99,3 +99,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b10/MAPEDIT.1244/17235-side-south.png
 - <storage>/verify-queue/deepseek-1224/b10/MAPEDIT.1244/17235-overview.png
 - <storage>/verify-queue/deepseek-1224/b10/MAPEDIT.1244/17235-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: at 17235 the southern round house has a tall square plank door standing proud in front of its round doorway, larger than the opening (17235-side-south, 17235-close).
