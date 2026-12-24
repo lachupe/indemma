@@ -123,10 +123,7 @@ func cut_from(feet: Vector3) -> Vector3:
 	return SightCone.figure(feet, view_scale()) if ports.body.rig.third else feet
 
 var _zoom_shown: float = -1.0
-## The player's own zoom when the combat camera took the camera for a fight, which is what it
-## eases back to afterwards unless the player zoomed or panned during it, or -1 outside a fight;
-## and until when the pace keeps its hands off.
-var _fight_size: float = -1.0
+var _fight_framed: bool = false
 var fight_over_ms: int = 0
 ## The camera size the whole-map view was framed at, while the rooms are left to the distant map
 ## there, or -1 outside it. See keep_overview().
@@ -709,20 +706,22 @@ func pace_zoom(delta: float) -> void:
 	third_keys.frame(delta)
 	keep_overview()
 	if ports.body.combat_camera.framing:
-		if _fight_size < 0.0:
+		if not _fight_framed:
 			ports.body.rig.fold_look()
 			ports.body.travel_zoom.reset()
-			_fight_size = ports.body.zoom_base() * view_scale()
+			_fight_framed = true
 		fight_over_ms = Time.get_ticks_msec() + FIGHT_EASE_MS
 		return
-	if Time.get_ticks_msec() < fight_over_ms:
+	if Time.get_ticks_msec() < fight_over_ms or (_fight_framed and ports.body.combat_camera.easing()):
 		return
-	if _fight_size >= 0.0:
-		if not is_equal_approx(ports.body.rig.camera.size, _fight_size):
+	if _fight_framed:
+		var chosen: float = player_zoom()
+		if not is_equal_approx(chosen, ports.body.zoom_base() * view_scale()):
 			ports.body.travel_zoom.reset()
-			set_resting_zoom(ports.body.rig.camera.size)
+			set_resting_zoom(chosen)
+		ports.body.combat_camera.release()
 		_zoom_shown = ports.body.rig.camera.size
-		_fight_size = -1.0
+		_fight_framed = false
 	if not ports.body.rig.follow_enabled or ports.body_view.current.is_empty():
 		_zoom_shown = ports.body.rig.camera.size
 		ports.body.travel_zoom.weight = 0.0
@@ -747,13 +746,10 @@ func pace_zoom(delta: float) -> void:
 		ports.body.rig.update_camera()
 	_zoom_shown = ports.body.rig.camera.size
 
-## The zoom the player chose, which a fight is framed within and eased back to: the base, as it is
-## shown in the room the camera is on (view_scale()), except just after a fight, before the pace has
-## taken up a zoom the player set during it. A camera the combat camera is not easing, and that is
-## not back at the base, is where the player put it -- and a second fight begun within that moment
-## would otherwise ease back to the base the player had already left.
 func player_zoom() -> float:
-	if _fight_size >= 0.0 and not ports.body.combat_camera.easing() and not is_equal_approx(ports.body.rig.camera.size, _fight_size):
+	if _fight_framed and ports.body.combat_camera.at_rest():
+		return ports.body.combat_camera.resting()
+	if _fight_framed and not ports.body.combat_camera.easing():
 		return ports.body.rig.camera.size
 	return ports.body.zoom_base() * view_scale()
 

@@ -29,15 +29,6 @@ const DRAWN_MOST: int = 52
 var drawn_most: int = DRAWN_MOST
 var fought: Dictionary[int, bool] = {}
 var targets: TargetState
-## The rows ahead of the player that were the whole crowd's until 2026-09-30, and are now only where
-## those go that the room's floor has no place left for (a crowd in a small room): rows at these
-## distances in front of the player, nearest first, each holding this many, spread this far to
-## either side of straight ahead. Everyone MUME lists is in plain sight in the game -- nobody stands
-## behind you unless they are sneaking up to backstab -- so nobody is put where the player, or the
-## first-person camera, would have to turn to see them.
-const ROW_DISTANCE: Array[float] = [3.0, 4.4, 5.8, 7.2, 8.6, 10.0]
-const ROW_SLOTS: Array[int] = [3, 5, 7, 9, 12, 16]
-const ROW_SPREAD: float = 0.66
 ## How far inside the walls anyone is put.
 const WALL_MARGIN: float = 1.0
 
@@ -77,13 +68,14 @@ const MOUNT_ROOM: float = 1.6
 const CORPSE_ROOM: float = 0.9
 const TIGHTEST: float = 0.6
 const TIGHTEN_STEP: float = 0.1
-const SMALLEST: float = 0.75
-const SHRINK_STEP: float = 0.05
+const HALF_WIDTH: float = 0.3
+const SHRINK_SHARE: float = 0.95
 const SHRINK_SECONDS: float = 0.6
 ## Where the first group stands: the free place nearest this far straight ahead. Every later group
 ## takes the free place farthest from the others, counted up to GROUP_SEPARATION, a little farther
 ## in rather than out (group_centre()).
 const FIRST_DEPTH: float = 4.5
+const FRONT_DEPTH: float = 3.0
 const GROUP_SEPARATION: float = 5.0
 ## How far the farthest place is from the player in a room of one cell come into by a side, which the depths a
 ## group's spot is weighed by are made for (group_centre()): from three in from the middle to a far corner.
@@ -236,9 +228,6 @@ signal figure_drawn(id: int)
 signal departed(named: String, direction: String, ran: bool)
 var views: Dictionary[int, EntityView] = {}
 var slots: Dictionary[int, int] = {}
-## Where each character laid out on the floor stands (relayout()), kept while it stays; those
-## fighting, where they fight instead (_fight_at); those the floor had no place for, in the rows
-## ahead (_overflow).
 var _spot_of: Dictionary[int, Vector3] = {}
 var _fight_at: Dictionary[int, Vector3] = {}
 ## Where the fighter of each place in _fight_at is: the place itself for one on its feet, the saddle for a mount
@@ -252,9 +241,10 @@ class FightPlace extends RefCounted:
 
 const FIGHT_REACH_SLACK: float = 0.1
 var _fight_held: Dictionary[int, FightPlace] = {}
-## The room round each place (RoomOccupantsFight.room_for()), read once at the start of a layout.
 var fight_rooms: Dictionary[int, float] = {}
 var _overflow: Dictionary[int, Vector3] = {}
+var _grid: Array[Vector3] = []
+var _grid_known: bool = false
 ## Where each keyword's group gathers, kept while any of it is in the room.
 var _kind_centre: Dictionary[String, Vector3] = {}
 ## Where two fighting each other stand between, by "lower id:higher id", kept while they fight.
@@ -468,25 +458,25 @@ func water_here(spot: Vector3) -> String:
 		return str(water_at.call(to_global(spot)))
 	return water
 
-## How large the room is drawn (MapWindow.drawn_scale(), its scale): 1, but in a smaller room -- a miniature's -- where
-## everyone in it stands as much smaller, and so do the rings, the rows and the doors they walk from. Set at once
-## as the player goes to a room: the crowd is already in it. The player's own mount is left at the player's
-## size: it carries the player through the door, where the explorer changes the size of the pair
-## (MapExplorer.fit_to_room()). A figure left at another size -- a mount the player got off before the door --
-## takes the room's at the next call.
 var crowd_pitch: float = 1.0
 var crowd_scale: float = 1.0
 var crowd_shown: float = 1.0
-var _pitch_for: int = -1
+var crowd_level: int = 0
+var crowd_most: int = 0
+var spots_level: int = -1
+var crowd_strict: bool = true
 
 func person_room() -> float:
-	return PERSON_ROOM * room_scale * crowd_pitch * crowd_scale
+	return PERSON_ROOM * spacing()
 
 func mount_room() -> float:
-	return MOUNT_ROOM * room_scale * crowd_pitch * crowd_scale
+	return MOUNT_ROOM * spacing()
+
+func unit() -> float:
+	return room_scale * crowd_scale
 
 func spacing() -> float:
-	return room_scale * crowd_pitch * crowd_scale
+	return unit() * crowd_pitch
 
 func figure_scale() -> float:
 	return room_scale * crowd_shown
@@ -499,12 +489,6 @@ func spot_count() -> int:
 
 func total_spot_count() -> int:
 	return _spots.size() + _spare.size()
-
-func claim_pitch_count(count: int) -> bool:
-	if count == _pitch_for:
-		return false
-	_pitch_for = count
-	return true
 
 func ease_crowd(delta: float) -> void:
 	if is_equal_approx(crowd_shown, crowd_scale):
@@ -524,6 +508,8 @@ var room_scale: float = 1.0
 func set_room_scale(value: float) -> void:
 	var changed: bool = not is_equal_approx(value, room_scale)
 	room_scale = value
+	if changed:
+		spots_level = -1
 	size_views()
 	if changed:
 		var own: EntityView = own_mount_view()
@@ -552,7 +538,7 @@ func set_spots(roles: Dictionary, group: Vector3, by_hand: bool = group_anchored
 		RoomOccupantsParty.forget_party(self, Party.PLAYER)
 	group_anchor = group
 	group_anchored = by_hand
-	RoomOccupantsCrowd.take_spots(self)
+	spots_level = -1
 	if walking:
 		relayout(false)
 		walk_changed(views.keys(), before)
@@ -577,8 +563,8 @@ func set_viewer(point: Vector3, facing: Vector3, in_front: bool, floor_rect: Rec
 	room_rect = floor_rect
 	floor_turn = turn if floor_rect.has_area() and absf(turn) > 0.00001 else 0.0
 	obstacles = taken
+	spots_level = -1
 	forget_places()
-	RoomOccupantsCrowd.take_spots(self)
 	relayout(false)
 	for id: int in views:
 		place(id)
@@ -594,8 +580,8 @@ func relay_view(facing: Vector3, camera_look: Vector3, from_eyes: bool) -> void:
 	viewer_facing = flat_or(facing, viewer_facing)
 	look = flat_or(camera_look, viewer_facing)
 	eyes = from_eyes
+	spots_level = -1
 	forget_places()
-	RoomOccupantsCrowd.take_spots(self)
 	_walk_until = Time.get_ticks_msec() + 1000
 	relayout(false)
 	walk_changed(views.keys(), before)
@@ -627,7 +613,7 @@ func stand_fighter(id: int, foe: int, base: Vector3, point: Vector3, place_at: V
 func held_fight_point(id: int, foe: int, base: Vector3, moved_only: bool) -> Vector3:
 	var held: FightPlace = _fight_held.get(id)
 	if held == null or held.foe != foe or (moved_only and not held.moved) \
-			or flat_distance(held.point, base) > held.reach + FIGHT_REACH_SLACK * room_scale:
+			or flat_distance(held.point, base) > held.reach + FIGHT_REACH_SLACK * unit():
 		return Vector3(NAN, NAN, NAN)
 	return held.point
 
@@ -640,7 +626,8 @@ func forget_ended_fights() -> void:
 			_fight_held.erase(id)
 
 func forget_places() -> void:
-	_pitch_for = -1
+	RoomOccupantsCrowd.take_level(self, 0)
+	crowd_most = 0
 	_spot_of.clear()
 	clear_fight()
 	_fight_held.clear()
@@ -650,28 +637,33 @@ func forget_places() -> void:
 	_party_at.clear()
 	_party_as.clear()
 
-func stand_point(id: int, mob: Dictionary) -> Vector3:
+func given_point(id: int, mob: Dictionary) -> Vector3:
 	var rider: EntityView = views.get(id)
 	if rider != null and rider.saddle.mount != null:
 		var mount: int = id_of(rider.saddle.mount)
 		if mount >= 0 and mount != id:
-			return stand_point(mount, mob_of(mount))
+			return given_point(mount, mob_of(mount))
 	if rider != null and rider == own_mount_view():
 		return to_local(player.global_position) if player.is_inside_tree() and is_inside_tree() else player.position
 	var role: String = spot_role(id, mob)
 	if not role.is_empty():
 		return grounded(role_spots[role])
-	if ahead and _fight_at.has(id):
+	if _fight_at.has(id):
 		return grounded(_fight_at[id])
 	if _party_at.has(id):
 		return grounded(_party_at[id])
-	if ahead and _spot_of.has(id):
+	if _spot_of.has(id):
 		return grounded(_spot_of[id])
 	if _overflow.has(id):
 		return grounded(_overflow[id])
-	if ahead:
-		return grounded(RoomOccupantsFloor.out_of_wells(self, ordered_point(0, 0, 1)))
-	return grounded(place_point(int(slots.get(id, 0))))
+	return Vector3(NAN, NAN, NAN) if ahead else grounded(place_point(int(slots.get(id, 0))))
+
+func stand_point(id: int, mob: Dictionary) -> Vector3:
+	var given: Vector3 = given_point(id, mob)
+	return given if given.is_finite() else grounded(RoomOccupantsFloor.nearest_place(self, front_point()))
+
+func front_point() -> Vector3:
+	return viewer + viewer_facing * FRONT_DEPTH * unit()
 
 ## What a room line says of one walking about the place rather than keeping it (FIX.186): "A wealthy merchant is slowly
 ## strolling around here." is no shopkeeper, whatever his name's word.
@@ -788,15 +780,6 @@ func settle_player(own: EntityView) -> void:
 	if absf(height - standing.position.y) > 0.005:
 		standing.rest_on(height)
 
-## Lays the crowd out in MUME's order: those answering to one keyword kept together, in the order
-## the first of each appears; on the floor (lay_floor()), or in the rings round a hand's crowd spot,
-## where a place a corpse lies on is skipped. The dead are left out. Anyone whose place changed walks
-## to it, except anyone down on the floor; `except` is the newcomer, whose arrival is walked
-## separately.
-##
-## A name holding another's keyword further forward -- an orc chieftain among orcs -- stands in a
-## group of its own though MUME counts it among the orcs too: no one layout can put every creature
-## at its number for every word it answers to.
 func relayout(animate: bool, except: int = -1) -> void:
 	if chars == null:
 		return
@@ -831,18 +814,7 @@ func relayout(animate: bool, except: int = -1) -> void:
 	if ahead:
 		for index: int in range(laid.size()):
 			slots[laid[index]] = index
-		RoomOccupantsCrowd.lay_floor(self, laid)
-	else:
-		var taken: Array[Vector3] = []
-		for corpse: Vector3 in corpse_points():
-			taken.append(Vector3(corpse.x, corpse.z, CORPSE_ROOM * room_scale))
-		_fight_at.clear()
-		RoomOccupantsParty.party_places(self, laid, taken)
-		var ring: Array[int] = []
-		for id: int in laid:
-			if not _party_at.has(id):
-				ring.append(id)
-		stand_in_rings(ring, taken)
+	RoomOccupantsCrowd.lay_out(self, laid)
 	if animate:
 		walk_changed(laid, before, except)
 
@@ -861,22 +833,6 @@ func walk_changed(ids: Array, before: Dictionary, except: int = -1) -> void:
 			continue
 		walk_to(view, spot, clampf(flat_distance(mover(view).position, spot) / (WALK_PACE * room_scale),
 			WALK_SECONDS, WALK_MOST))
-
-# -- The crowd on the floor ---------------------------------------------------------------
-
-
-
-# -- The player's own: the group's players and the followers (TODO 12.1) ------------------------
-
-
-
-
-
-
-
-
-
-
 
 ## Rows of those fighting the player: how far off (x), how many (y), and the bearing between two (z,
 ## radians). A fourth row and on stand as the third, a unit farther each.
@@ -934,8 +890,6 @@ static func floor_rect_of(placement: Transform3D) -> Rect2:
 
 
 
-## Whether `id` has a place of its own on the floor: on it, by the one it fights, or in the rows beyond it. A
-## rider, the player's mount and a keeper have none.
 func has_place(id: int) -> bool:
 	return _spot_of.has(id) or _fight_at.has(id) or _party_at.has(id) or _overflow.has(id)
 
@@ -1048,55 +1002,14 @@ const CORPSE_ROOMS_KEPT: int = 8
 ## Where the dead lie in rooms left behind, by room, as _corpses had it there.
 var _corpses_left: Dictionary = {}
 
-## The row, the place in it counted from the left, and how many share it, for the `place`-th of
-## `total` places laid out along the rows, each row full before the next is begun.
-static func row_of(place: int, total: int) -> Vector3i:
-	var first: int = 0
-	var row: int = 0
-	while first < total:
-		var count: int = mini(ROW_SLOTS[mini(row, ROW_SLOTS.size() - 1)], total - first)
-		if place < first + count:
-			return Vector3i(row, place - first, count)
-		first += count
-		row += 1
-	return Vector3i(0, 0, 1)
-
 func place_point(place_index: int) -> Vector3:
-	return anchor + slot_offset(place_index) * room_scale
+	return anchor + slot_offset(place_index) * unit()
 
-func stand_in_rings(ring: Array[int], taken: Array[Vector3]) -> void:
-	_overflow.clear()
-	var corpses: Array[Vector3] = corpse_points()
-	var beyond: Array[int] = []
-	var slot: int = 0
-	for id: int in ring:
-		while slot < SLOT_COUNT and (on_corpse(place_point(slot), corpses) or RoomOccupantsFloor.in_well(self, place_point(slot))):
-			slot += 1
-		slots[id] = mini(slot, SLOT_COUNT - 1)
-		if slot >= SLOT_COUNT:
-			beyond.append(id)
-			continue
-		var at: Vector3 = place_point(slot)
-		taken.append(Vector3(at.x, at.z, person_room()))
-		slot += 1
-	for id: int in beyond:
-		var at: Vector3 = RoomOccupantsFloor.out_of_wells(self, place_point(SLOT_COUNT - 1), taken)
-		_overflow[id] = at
-		taken.append(Vector3(at.x, at.z, person_room()))
-
-static func on_corpse(point: Vector3, corpses: Array[Vector3]) -> bool:
+func on_corpse(point: Vector3, corpses: Array[Vector3]) -> bool:
 	for corpse: Vector3 in corpses:
-		if Vector2(point.x - corpse.x, point.z - corpse.z).length() < CORPSE_CLEARANCE:
+		if flat_distance(point, corpse) < CORPSE_CLEARANCE * unit():
 			return true
 	return false
-
-func ordered_point(row: int, index: int, count: int) -> Vector3:
-	var right := Vector3(-viewer_facing.z, 0.0, viewer_facing.x)
-	var capacity: int = ROW_SLOTS[mini(row, ROW_SLOTS.size() - 1)]
-	var step: float = 2.0 * ROW_SPREAD / float(capacity)
-	var angle: float = (float(index) - float(count - 1) * 0.5) * step
-	var distance: float = ROW_DISTANCE[mini(row, ROW_DISTANCE.size() - 1)] * room_scale
-	return inside(viewer + viewer_facing * (cos(angle) * distance) + right * (sin(angle) * distance))
 
 # -- For the fight: finding figures, and picking them ----------------------------------
 
@@ -1290,8 +1203,6 @@ func figure_at(screen: Vector2, camera: Camera3D, reach: float = 42.0) -> int:
 			best = id
 	return best
 
-## A point pulled inside the room's walls: onto the floor inside their margin (floor_inner()), along the floor's
-## own axes where it is turned.
 func inside(point: Vector3) -> Vector3:
 	if not room_rect.has_area():
 		return point

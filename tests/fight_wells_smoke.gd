@@ -47,10 +47,11 @@ func run() -> void:
 		target_moves_away()
 		pair_formed_anew()
 		strip_of_floor()
-		feet_only_floor()
+		narrow_strip()
 		all_well()
 		await look_in_fight()
-	rows_out_of_wells()
+	squeezed_out_of_wells()
+	fights_on_ledges()
 	occupants.queue_free()
 	view.queue_free()
 	chars.free()
@@ -67,7 +68,13 @@ func stage() -> void:
 	view = MapRoomView.new()
 	view.id = "made-up"
 	root.add_child(view)
-	RoomArea.keep(view, RoomArea.plain())
+	RoomArea.keep(view, whole_floor())
+
+func whole_floor() -> ActiveArea:
+	return zone_of([FLOOR.position, Vector2(FLOOR.end.x, FLOOR.position.y), FLOOR.end, Vector2(FLOOR.position.x, FLOOR.end.y)])
+
+func zone_of(outline: Array[Vector2]) -> ActiveArea:
+	return ActiveArea.zoned(PackedVector2Array(outline), Vector3.ZERO, 1.0, [])
 
 func look(eyes: bool, way: Vector3) -> void:
 	from_eyes = eyes
@@ -103,14 +110,16 @@ func well_at(at: Vector3, size: float) -> Rect2:
 func in_well(at: Vector3, radius: float = BODY) -> bool:
 	return RoomExits.in_stairwell(view, view.to_local(at), radius)
 
-func nobody_in_a_well(found: Dictionary[int, Vector3], where: String, radius: float = BODY) -> void:
+func nobody_in_a_well(found: Dictionary[int, Vector3], where: String) -> void:
+	var radius: float = BODY * occupants.crowd_scale - 0.001
 	var inside: PackedStringArray = []
 	for id: int in found:
 		if in_well(found[id], radius):
 			inside.append("%d at %s" % [id, found[id]])
 	check(inside.is_empty(), "%s: nobody stands in a well: %s" % [where, inside])
 
-func nobody_on_another(found: Dictionary[int, Vector3], where: String, least: float = BODY) -> void:
+func nobody_on_another(found: Dictionary[int, Vector3], where: String) -> void:
+	var least: float = BODY * occupants.crowd_scale
 	var ids: Array[int] = []
 	ids.assign(found.keys())
 	for a: int in range(ids.size()):
@@ -348,14 +357,14 @@ func strip_of_floor() -> void:
 		nobody_in_a_well(found, where)
 		nobody_on_another(found, where)
 
-func feet_only_floor() -> void:
+func narrow_strip() -> void:
 	set_wells([Rect2(-9.0, -9.0, 18.0, 15.6)])
 	viewer = Vector3(0.0, 0.0, 5.0)
-	check(in_well(Vector3(0.0, 0.0, 7.0)) and not in_well(Vector3(0.0, 0.0, 7.0), FEET), says("the floor's edge has room for the feet alone"))
+	check(in_well(Vector3(0.0, 0.0, 7.0)) and not in_well(Vector3(0.0, 0.0, 7.0), FEET), says("a full step in from the wall there is no room for a body"))
 	fighters(3)
-	var where: String = says("3 fighters, floor for the feet alone")
+	var where: String = says("3 fighters, a narrow strip along the wall")
 	var found: Dictionary[int, Vector3] = lay(true)
-	nobody_in_a_well(found, where, FEET)
+	nobody_in_a_well(found, where)
 	nobody_on_another(found, where)
 
 func all_well() -> void:
@@ -395,15 +404,82 @@ func look_in_fight() -> void:
 	for id: int in drawn:
 		check(occupants.views.get(id) != drawn[id], says("another room builds everyone anew: %d" % id))
 
-func rows_out_of_wells() -> void:
+func squeezed_out_of_wells() -> void:
 	look(false, NORTH)
 	viewer = Vector3(0.0, 0.0, 6.0)
 	set_wells([Rect2(-9.0, -9.0, 18.0, 13.0)])
 	fighters(8, null)
 	var found: Dictionary[int, Vector3] = lay(true, Rect2(-3.0, -8.0, 6.0, 16.0))
-	check(occupants.overflow_count() == 8, "a crowd with no place left stands in the rows: %d" % occupants.overflow_count())
-	nobody_in_a_well(found, "the rows")
-	nobody_on_another(found, "the rows", occupants.person_room())
+	check(occupants.overflow_count() == 0, "a crowd squeezed between a well and the wall all have a place: %d have none" % occupants.overflow_count())
+	nobody_in_a_well(found, "the squeezed crowd")
+	nobody_on_another(found, "the squeezed crowd")
+
+const LEDGES: Dictionary[String, Array] = {
+	"a ledge 3 wide": [Vector2(-1.5, -8.0), Vector2(1.5, -8.0), Vector2(1.5, 8.0), Vector2(-1.5, 8.0)],
+	"a ledge 4 wide": [Vector2(-2.0, -8.0), Vector2(2.0, -8.0), Vector2(2.0, 8.0), Vector2(-2.0, 8.0)],
+	"a ledge that turns a corner": [Vector2(-1.5, -6.0), Vector2(6.0, -6.0), Vector2(6.0, -3.0), Vector2(1.5, -3.0), Vector2(1.5, 6.0), Vector2(-1.5, 6.0)],
+}
+const LEDGE_FIGHTERS: Array[int] = [1, 5, 25]
+
+func fights_on_ledges() -> void:
+	set_wells([])
+	for ledge: String in LEDGES:
+		var outline: Array[Vector2] = []
+		outline.assign(LEDGES[ledge])
+		RoomArea.keep(view, zone_of(outline))
+		for eyes: bool in [false, true]:
+			look(eyes, NORTH)
+			for count: int in LEDGE_FIGHTERS:
+				for foe: String in ["you", "each other"]:
+					fighters(count, "you")
+					if foe != "you":
+						for index: int in range(count / 2 * 2):
+							chars.apply_update({"id": FIRST + index, "fighting": FIRST + (index + 1 if index % 2 == 0 else index - 1)})
+					var where: String = says("%d on %s fighting %s" % [count, ledge, foe])
+					var found: Dictionary[int, Vector3] = lay(true)
+					var off: Array[int] = found.keys().filter(func(id: int) -> bool:
+						return not Geometry2D.is_point_in_polygon(Vector2(found[id].x, found[id].z), PackedVector2Array(outline)))
+					check(off.is_empty(), "%s: nobody stands off it: %s" % [where, off])
+					nobody_on_another(found, where)
+	RoomArea.keep(view, whole_floor())
+
+const NARROW: float = 2.0
+
+func crowd_and_camera() -> void:
+	set_wells([])
+	view.kept_clear.clear()
+	app.navigator.place_people("1")
+	var rig: OrbitRig = app.rig
+	await wait_for_size(1.0)
+	var full: float = rig.camera.size
+	var eyes: float = FirstPersonView.eye_of(app.actor).y - app.actor.global_position.y
+	var crowd: Array = []
+	for index: int in range(HORDE):
+		crowd.append({"id": FIRST + index, "name": "an orc", "type": "npc", "position": "standing"})
+	link.feed([[Protocol.ROOM_CHARS_SET, crowd]])
+	var middle: Vector3 = occupants.viewer
+	occupants.set_viewer(middle, NORTH, true, Rect2(middle.x - NARROW * 0.5, middle.z - 8.0, NARROW, 16.0), [], NORTH, false)
+	var small: float = occupants.crowd_scale
+	check(small < 0.95, "%d on a deck %.1f wide are drawn smaller: %.2f" % [HORDE, NARROW, small])
+	await process_frame
+	check(app.actor.scale.x > small and rig.camera.size > full * small, "not at once: the player at %.2f, the camera at %.1f of %.1f" % [app.actor.scale.x, rig.camera.size, full])
+	await wait_for_size(small)
+	check(absf(app.actor.scale.x - small) < 0.01, "the player shrinks with the rest: %.2f of %.2f" % [app.actor.scale.x, small])
+	check(absf(rig.camera.size / full - small) < 0.02, "and the camera comes as much closer: %.2f of %.2f" % [rig.camera.size / full, small])
+	var lower: float = FirstPersonView.eye_of(app.actor).y - app.actor.global_position.y
+	check(absf(lower / eyes - small) < 0.02, "the eyes stand at the smaller player's height: %.2f of %.2f" % [lower / eyes, small])
+	rig.camera.size *= 1.5
+	var chosen: float = rig.camera.size
+	await settle(10)
+	check(absf(rig.camera.size - chosen) < 0.05 * chosen, "a zoom of the player's own is kept in a crowd: %.1f of %.1f" % [rig.camera.size, chosen])
+	link.feed([[Protocol.ROOM_CHARS_SET, crowd.slice(0, 1)]])
+	await wait_for_size(1.0)
+	check(is_equal_approx(app.actor.scale.x, 1.0), "the crowd gone, the player has the size of before: %.2f" % app.actor.scale.x)
+	check(absf(rig.camera.size / (chosen / small) - 1.0) < 0.03, "and the camera goes back out by as much: %.1f of %.1f" % [rig.camera.size, chosen / small])
+
+func wait_for_size(size: float) -> void:
+	await await_until(func() -> bool: return is_equal_approx(occupants.crowd_shown, size) and absf(app.walker.room_scale - size) < 0.005, 20.0, "the crowd's size %.2f" % size)
+	await settle(30)
 
 func room_drawn_late() -> void:
 	var map: MapCatalogue = made_up_catalogue(HALL)
@@ -454,3 +530,4 @@ func room_drawn_late() -> void:
 			found[id] = occupants.world_of(occupants.stand_point(id, occupants.mob_of(id)))
 		nobody_in_a_well(found, where)
 		nobody_on_another(found, where)
+	await crowd_and_camera()
