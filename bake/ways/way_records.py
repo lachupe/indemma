@@ -550,6 +550,8 @@ def set_walls(doc, answers):
         cut = next((c for face in faces.values() if face.get("model") and (c := model_doors.standing_opening(face["model"]))), None) \
             or ans.get("opening")
         if cut:
+            if cut.get("shape") == HUNG_CUT_SHAPE and not ans.get("hung"):
+                cut = dict(cut, shape=CUT_SHAPES[1])
             shapes = CUT_SHAPES + (HUNG_CUT_SHAPE,) if ans.get("hung") else CUT_SHAPES
             if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in shapes):
                 raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))

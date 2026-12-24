@@ -43,6 +43,24 @@
    "shape": "arch",
    "width": 1.4
   },
+  "props/meshy-fornost-gate/Gate_Leaf": {
+   "depth": 0.52,
+   "height": 4.9,
+   "shape": "square",
+   "width": 2.78
+  },
+  "props/meshy-havens-gate/Havens_Forlond_Leaf": {
+   "depth": 0.41,
+   "height": 6.51,
+   "shape": "arch",
+   "width": 1.99
+  },
+  "props/meshy-havens-gate/Havens_Harlond_Leaf": {
+   "depth": 0.48,
+   "height": 6.38,
+   "shape": "arch",
+   "width": 2.4
+  },
   "wallkits/dwarven/door-leaf": {
    "depth": 0.25,
    "height": 2.69,

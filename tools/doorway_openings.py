@@ -19,7 +19,7 @@ A piece shut by its own doors (a kit that carries its own, WallKitRule.hangs_lea
 The door leaf models are measured here too (FIX.922, the user: "the door form has to pass"), into the table's `leaves`: {width, height,
 depth, shape} of each leaf model's own outline as modelled (its bounds and its form: "arch" where the covered run near its top has closed in
 to less than ARCH_SHARE of its width, as an opening's, else "square"; one leaf of a pair is measured alone: a pair of arched halves is an
-arch; the median of that run, so a single uneven row at the very top is no arch). WayOpening.leaf_form() and tools/door_fit.py read them: an arched leaf hangs only in an arched opening and a square one never in an
+arch). WayOpening.leaf_form() and tools/door_fit.py read them: an arched leaf hangs only in an arched opening and a square one never in an
 arch, and a model leaf is not stretched past door_fit.ASPECT_TOLERANCE of its own aspect.
 """
 import argparse
@@ -246,8 +246,6 @@ def leaf_form(runs, ys, lo, hi, width):
 
 
 def leaf_outline(tris):
-    """{width, height, depth, shape} of the leaf model whose triangles are `tris`: its bounds and its outline's form. The form is the median
-    of the covered runs over the top tenth, so one row of uneven board tops or post caps at the very top is no arch."""
     lo, hi = tris.reshape(-1, 3).min(0), tris.reshape(-1, 3).max(0)
     xs = np.arange(lo[0] + STEP / 2, hi[0], STEP)
     ys = np.arange(lo[1] + STEP / 2, hi[1], STEP)
@@ -261,12 +259,19 @@ def leaf(path, only=""):
     return leaf_outline(triangles(path, only))
 
 
+def assembly_leaves():
+    from bake.inputs import gate_assembly
+    doc, pieces = gate_assembly._loaded(gate_assembly.FILE, None)
+    return {gate_assembly._file(name, row["leaves"]["piece"], pieces) for name, row in gate_assembly._rows(doc).items()}
+
+
 def leaves(root=HERE):
     """The leaf models' table: file -> leaf()."""
     out = {}
     names = {os.path.relpath(p, os.path.join(root, "assets"))[:-4] for pattern in LEAF_PATTERNS
              for p in glob.glob(os.path.join(root, "assets", pattern))}
     names |= {n for n in LEAF_NODES if os.path.exists(os.path.join(root, "assets", n + ".glb"))}
+    names |= {n for n in assembly_leaves() if os.path.exists(os.path.join(root, "assets", n + ".glb"))}
     for name in sorted(names):
         out[name] = leaf(os.path.join(root, "assets", name + ".glb"), LEAF_NODES.get(name, ""))
     return out

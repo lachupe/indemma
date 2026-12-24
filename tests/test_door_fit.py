@@ -104,14 +104,13 @@ class Form(unittest.TestCase):
         self.assertIn("arched leaf", door_fit.misfit(square, edge2), "a wrong form never waits")
 
     def test_a_cut_the_side_stage_makes_is_never_an_arch(self):
-        """The edge step chose the leaf's form for a square cut before the cut was made (WayOpening.fitted_leaf()): set_walls() refuses an
-        arched cut, which would hang a board in an arch."""
         from bake.ways import way_records
         key = "1:east|2:west"
         row = {"key": key, "faces": {"a": {"room": "1"}}, "leaf": {"kind": "plank", "size": [1.2, 2.2]}, "drawer": "way_object"}
-        with self.assertRaises(ValueError):
-            way_records.set_walls({"sides": {"rows": {key: row}}}, {key: {"faces": {}, "hinge": None,
-                                                                         "opening": {"width": 2.0, "height": 3.0, "shape": "arch"}}})
+        way_records.set_walls({"sides": {"rows": {key: row}}}, {key: {"faces": {}, "hinge": None,
+                                                                     "opening": {"width": 2.0, "height": 3.0, "shape": "arch"}}})
+        self.assertEqual(row["opening"]["shape"], "open")
+        self.assertEqual(door_fit.misfit(row, {}), "")
 
     def test_a_way_with_no_opening_on_its_record_is_unowned(self):
         self.assertEqual(door_fit.misfit(*made(piece=False)), "unowned")
@@ -554,9 +553,6 @@ class LeafInOpening(unittest.TestCase):
 
 
 class RingGateLeaf(unittest.TestCase):
-    """A town ring's own gate (an assembly of data/props/gate_assembly.json) hangs its leaf model in WayObject (leaf.hung), in the opening the ring
-    cuts: the cut takes the leaf model's measured form, and the leaf is measured against that cut, never against the edge's doorway piece."""
-
     LEAF = "house_parts/bree_line/iron-leaf"
 
     def hung(self):
@@ -595,7 +591,13 @@ class RingGateLeaf(unittest.TestCase):
             self.assertEqual(city_ring.hung_shape(SimpleNamespace(leaf=name)), want, name)
         self.assertEqual(city_ring.hung_shape(SimpleNamespace(leaf="house_parts/none/unmeasured")), "open")
 
-    def test_set_walls_takes_an_arched_cut_for_a_hung_leaf_only(self):
+    def test_every_assemblys_hung_leaf_is_measured(self):
+        from bake.edges import doorway_openings
+        from tools import doorway_openings as measure
+        for name in sorted(measure.assembly_leaves()):
+            self.assertIn(name, doorway_openings.leaves(), "%s hangs in a ring gate and has no measured form" % name)
+
+    def test_set_walls_keeps_an_arched_cut_for_a_hung_leaf_and_opens_it_for_any_other(self):
         from bake.ways import way_records
         key = "1:east|2:west"
 
@@ -611,13 +613,10 @@ class RingGateLeaf(unittest.TestCase):
             return row
 
         self.assertEqual(stamp(True)["opening"]["shape"], "arch")
-        with self.assertRaises(ValueError):
-            stamp(False)
+        self.assertEqual(stamp(False)["opening"]["shape"], "open")
 
 
 class LeafOutline(unittest.TestCase):
-    """tools/doorway_openings.py measures a leaf model's form: a flat top with uneven board tops (Bree's west gate leaf) is square, a closing crown arched."""
-
     def board(self, x0, x1, y0, y1):
         import numpy as np
         a, b, c, d = (x0, y0, 0.0), (x1, y0, 0.0), (x1, y1, 0.0), (x0, y1, 0.0)
