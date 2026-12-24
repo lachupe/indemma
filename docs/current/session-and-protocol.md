@@ -193,7 +193,10 @@ the character's vitals and the room's people are known; until MUME has answered 
 end, a room change and a delayed action or bash ending. A command the player typed or pressed a button for is never held
 (`QuietRead.ask(..., by_player)`). Owed reads wait for it (`QuietRead.HELD_SOURCES`: the login's `stat` and `prac`, the
 level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle`; any other automatic
-command is dropped and asked again by its window's own schedule.
+command is dropped and asked again by its window's own schedule. While a quiet read is out (`QuietRead.reading()`),
+`auto_wait()` also says `command unanswered` (FIX.1644): MMapper's item command tracker calls a reply ambiguous when two
+commands wait for one prompt, so an automatic `equipment` sent behind the login's `prac` took the practice table as its
+reply. `QuietRead` asks `read_wait()`, the same gate without its own read, so the reads behind it keep their queue.
 
 **Automatic commands.** An automatic sender writes one muted Log line through `AutoCommands.note()`
 ("· examining the hardened ranger (auto: collector)"), repeats counted. Collector and typed looks still use the

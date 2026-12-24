@@ -8977,20 +8977,20 @@
 				},
 				{
 					"path": "assets/wallkits/elven_house/wall-plain.glb",
-					"bytes": 134752,
-					"sha256": "ff2db7f83944610c4c2af1418613ea5a23e42d1240bca29732fa92088237d3d8",
+					"bytes": 218484,
+					"sha256": "e034e8fd2b88286be26667eee81c4cb7ee4c152b2d76ad32d04b24812a93c63c",
 					"source": "storage/meshy/kit-elven/house-wall-plain",
 					"picture": "elven/walls/house-wall-plain",
 					"picture_from": [
 						"elven/walls/ref-house-wall-installed"
 					],
 					"prompt": "Keep this exact elven house wall panel: the same smooth pale plaster, the same low base of pale stone blocks, the same thin moulding under the top edge, the same size and three-quarter view, the same colours and flat matte low-poly style; both ends cut flat and vertical. Change only one thing: remove the window completely and fill its place with the same smooth pale plaster as the rest of the wall, so the wall has no window, no door, no niche and no carving. Plain light grey background, one object only, no text.",
-					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then tools/blender/fit_box.py --box=-2,2,0,4.15,-0.6,0"
+					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then tools/blender/fit_box.py --box=-2,2,0,4.15,-0.6,0, then tools/meshy/shared_plaster.py --donor assets/wallkits/elven_house/wall.glb (2026-12-23: the plaster of the windowed panel; the flat one kept as installed-flat-plaster.glb beside the source)"
 				},
 				{
 					"path": "assets/wallkits/elven_house/wall-plain_Image_0.jpg",
-					"bytes": 89304,
-					"sha256": "0d4b90c248085178cfbe1ac1da142b75b79b28edff99c758f9ed0e6cf522eaa8"
+					"bytes": 173034,
+					"sha256": "498d5fa35331fc25ede21a31c2aa3dffd494f5cdd7178751f0051868205551d3"
 				}
 			]
 		},
@@ -23791,7 +23791,7 @@
 			"added": "2026-10-15",
 			"notes": [
 				"42 credits: two pictures at 6 (12; the elven wall an edit of elven/walls/garden-wall, the ChatGPT picture of 2026-10-05), two image-to-3D at 15 (30). One candidate each, both used. The user's decision (2026-10-15, FIX.71 and FIX.57): \"yes, please, use meshy for generation\".",
-				"Drawn by LowWallRun (src/runtime/rooms/low_wall_run.gd) as rows of 4-unit sections on the side kinds parapet (MapPresentation.wall_top(), FIX.71) and low_wall (town_edge low_wall, FIX.57). No low texture tier yet (data/meshy_texture_variants.json): Low draws them at 1024.",
+				"Drawn by LowWallRun (src/runtime/rooms/low_wall_run.gd) as rows of 4-unit sections on the side kinds parapet (MapPresentation.wall_top(), FIX.71) and low_wall (town_edge low_wall, FIX.57); since FEAT.633 the elven low wall is laid by the bake instead (bake/side_pieces/side_compose.py low_town_walls(), city_ring.py). No low texture tier yet (data/meshy_texture_variants.json): Low draws them at 1024.",
 				"2026-10-15 (walls2, the user's answers: \"use elven in both Harlond and Forlond\"; Caras Galadhon's \"high wall made of green earth\"): 42 more credits, two pictures at 6 (nano-banana-2, text) and two image-to-3D at 15 (meshy-t2), one candidate each, both used: parapet-elven.glb (MapPresentation.parapet_make(): the Grey Havens' wall tops) and earth-wall-crest.glb (side kind earth_wall, MapPresentation.earth_wall_top()). Balance 315 -> 273."
 			],
 			"files": [
@@ -24690,6 +24690,23 @@
 			"notes": [
 				"Sources (Tripo Studio FBX zips) in keep/tripo-studio/orcs-trolls-1/<mob>/<mob>-rigged.zip, matched to their pictures by texture and render (intake.json); the unrigged first downloads kept beside them.",
 				"File names avoid the archetype pool words (orc, uruk, troll, olog, soldier...), so each body stays on its pinned mob only."
+			]
+		},
+		{
+			"id": "indemma-figure-skins",
+			"name": "Figure skins",
+			"author": "Indemma, painted by tools/images/unseen_skin.py",
+			"license": "as the bodies they are painted from: Inky_Shade from tripo-studio-people-1-2026-10-28, Huge_Wolfkin from tripo-studio-beasts-1-2026-10-27",
+			"attribution_required": false,
+			"imported": "assets/figures",
+			"imported_formats": [
+				"png"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"inky_shade_unseen.png: a grey skin for Inky_Shade_Tripo.glb, from how open each part lies to the air",
+				"and the light and dark of the body's own picture.",
+				"huge_wolfkin_unseen.png: the same for Huge_Wolfkin_Tripo.glb, the grey beast."
 			]
 		},
 		{
@@ -30217,8 +30234,8 @@
 			"files": [
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Span.glb",
-					"bytes": 797760,
-					"sha256": "ec18be179c964b59f65566fff023bfbdaea4fa5b89f1cdcd12a464b781bccf0b"
+					"bytes": 830496,
+					"sha256": "6a5e7e1cf3576acbac106bd33837d2bba70263125303597c80013217b7cda727"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Span_Image_0.jpg",
@@ -30227,8 +30244,8 @@
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Square.glb",
-					"bytes": 910100,
-					"sha256": "97e19061b3a1d0063d22d5ff09bd72115ca42d5b86af993bb76e222a15fb860b"
+					"bytes": 979740,
+					"sha256": "70968000ab0b90f9f4457bb5b3bf0b1a27b8a20f9073c2c38a258d1a1d199815"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Pavilion_Roof_Square_Image_0.jpg",
@@ -30237,8 +30254,8 @@
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Gable_End.glb",
-					"bytes": 702620,
-					"sha256": "8d3ef6e692d3602541b203820e3485352d18cbc66655d43c2fa4873881db83af"
+					"bytes": 732684,
+					"sha256": "097bcf5bb450614a779a0ceae3ad60950d387dad4aedebe58a5412d88fe9d726"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Gable_End_Image_0.jpg",
@@ -30247,8 +30264,8 @@
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Span.glb",
-					"bytes": 592396,
-					"sha256": "05eb0821d555ec32161c93e69a3515aa9e1b11ffc25d6bc27b5ae7e54d937f33"
+					"bytes": 601068,
+					"sha256": "7552099eb58290cf61fb8821c026332c090733cbb2948af9e71841de2df07574"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Span_Image_0.jpg",
@@ -30257,8 +30274,8 @@
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Square.glb",
-					"bytes": 876976,
-					"sha256": "6f926441d549eaa855373dee970424d9cb08c97cd1679f351614dfa166cd66c1"
+					"bytes": 975772,
+					"sha256": "d3099348b87710d078d226fb5172e63016f20c78d6ad71ce25f84284719add38"
 				},
 				{
 					"path": "assets/props/meshy-rivendell-roofs/Rivendell_Roof_Square_Image_0.jpg",
@@ -33559,7 +33576,25 @@
 			],
 			"added": "2026-12-22",
 			"notes": [
-				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the stone's clouds and all wood are drawn by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell"
+				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the leaf band in the bays' top is carved by the script from the same picture (2026-12-23); the stone's clouds and all wood are drawn by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell"
+			]
+		},
+		{
+			"id": "house-parts-grey-havens",
+			"name": "House kit bays and balustrade of the Grey Havens",
+			"author": "modelled by the project with tools/blender/rivendell_parts.py (Blender), in the picture of the project's own Meshy doorway assets/wallkits/elven/gate-open.glb",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/grey_havens",
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-23",
+			"notes": [
+				"The fine grain of the stone is laid out of the picture of gate-open.glb; the cooler, worn tone, the wave carving and the silver-grey wood are made by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --finish havens --out assets/house_parts/grey_havens"
 			]
 		},
 		{
@@ -33578,6 +33613,24 @@
 			"added": "2026-12-22",
 			"notes": [
 				"Every leaf and flower is drawn by the script, no picture of another pack. leaves.png is the one picture of all pieces, named by each GLB. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_green.py -- --out assets/house_parts/rivendell_green"
+			]
+		},
+		{
+			"id": "house-parts-bree-line",
+			"name": "Bree's outer line: the great hedge, the stone wall with its arch, pier and iron leaf, the palisade with its timber gate and post",
+			"author": "modelled by the project with tools/house_lab/ring_parts.py and hedge_parts.py; the leaf pictures drawn with tools/blender/bree_line.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/bree_line",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-23",
+			"notes": [
+				"green.png and green_normal.png are the hedge's leaves, modelled and rendered by the script; the other parts carry no picture and wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/bree_line.py -- --out assets/house_parts/bree_line; python3 -m tools.house_lab.ring_parts --out assets/house_parts/bree_line; python3 -m tools.house_lab.hedge_parts --out assets/house_parts/bree_line"
 			]
 		},
 		{

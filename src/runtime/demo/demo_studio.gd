@@ -71,7 +71,7 @@ func _ready() -> void:
 
 func go_to(id: String) -> bool:
 	var room: String = DemoStage.room_of(id)
-	if app.catalogue == null or not app.catalogue.rooms.has(room):
+	if app.catalogue == null or not app.catalogue.room_table.has(room):
 		return false
 	send([ProtocolFrames.room_chars_set([])], false)
 	if not app.navigator.confirm_room(room, true):

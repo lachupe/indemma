@@ -84,11 +84,9 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	out = HeadlessWorld.argument("out", out)
-	# --land-light: Graphics > Land light for this run only (FEAT.382 C), never the player's file.
 	var land_light: String = HeadlessWorld.argument("land-light")
 	if land_light in GraphicsSettings.LAND_LIGHT_CHOICES:
 		GraphicsSettings.set_live_land_light(land_light)
-	# --lighting-off: the Lighting rows' switches (FEAT.373: SSAO, SSIL, SDFGI) off for this run, whatever the player's file says.
 	if not HeadlessWorld.argument("lighting-off", "", "on").is_empty():
 		for row: String in GraphicsSettings.LIGHTING_ROWS:
 			if GraphicsSettings.LIGHTING_DEFAULTS[row] is bool:
@@ -113,7 +111,7 @@ func run() -> void:
 	var room: String = HeadlessWorld.argument("room", pick_room())
 	home = room
 	water = pick_water_room()
-	print("Sky capture in room %s (%s); water shots in %s" % [room, app.catalogue.rooms[room].get("name", ""), water])
+	print("Sky capture in room %s (%s); water shots in %s" % [room, app.catalogue.room_table.name_of(room), water])
 	app.navigator.confirm_room(room, true)
 	standing = room
 	await HeadlessWorld.drawn_and_rested(self, app.window, 20.0)
@@ -135,24 +133,22 @@ func run() -> void:
 	print("Sky capture: done, pictures in %s" % ProjectSettings.globalize_path(out))
 	quit(0)
 
-## An outdoor room with open country around it: a field in the Shire, or else any field.
 func pick_room() -> String:
 	var fallback: String = ""
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if app.catalogue.field(id, "terrain", "") != "FIELD": continue
 		if fallback.is_empty(): fallback = id
 		if app.catalogue.field(id, "area", "") == "the Shire": return id
 	return fallback if not fallback.is_empty() else app.body_view.current
 
-## A field or road beside open water, in the Shire if there is one, for the ice.
 func pick_water_room() -> String:
 	var fallback: String = ""
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if not app.catalogue.field(id, "terrain", "") in ["FIELD", "ROAD"]: continue
 		var beside: bool = false
 		for direction: String in ["north", "east", "south", "west"]:
-			for other: String in ExitRule.of_room(app.catalogue.rooms, id, direction):
-				if app.catalogue.rooms.has(other) and app.catalogue.field(other, "terrain", "") in Vocab.terrain("water_still"):
+			for other: String in app.catalogue.room_table.leads(id, direction):
+				if app.catalogue.room_table.has(other) and app.catalogue.field(other, "terrain", "") in Vocab.terrain("water_still"):
 					beside = true
 		if not beside: continue
 		if fallback.is_empty(): fallback = id

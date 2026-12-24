@@ -62,13 +62,12 @@ func run() -> void:
 			print("The catacomb at %s: %s" % [anchor, box])
 			check(box.size.x > 2.0 and box.size.x <= 12.0 and box.size.z <= 12.0 and box.size.y > 1.0 and box.size.y <= Grid.LEVEL_HEIGHT * 1.5,
 				"standing at the stairwell's size: %s" % box)
-	# Every catacomb a hand stood at a space's way down sits in the land by its ground line, from its anchor room.
 	var spaces: int = 0
 	for key: StringName in SpaceRead.space_ids(layout):
 		if str(layout.space(key).get("stairwell_model", "")) != CATACOMB:
 			continue
 		var anchor_room: String = str(layout.front_way(key).get("room", ""))
-		if anchor_room.is_empty() or not app.catalogue.rooms.has(anchor_room):
+		if anchor_room.is_empty() or not app.catalogue.room_table.has(anchor_room):
 			print("The catacomb of %s has no anchor room: %s" % [key, layout.front_way(key)])
 			continue
 		app.navigator.request_room(anchor_room, true)
@@ -88,7 +87,6 @@ func run() -> void:
 			"%s: no foot of rock under the catacomb" % key)
 		way_marks(app.window.view_of(anchor_room), anchor_room)
 	check(spaces >= 2, "the catacombs at spaces' ways down were seen: %d" % spaces)
-	# Any other way down keeps its built head.
 	var plain: int = 0
 	for key: Variant in app.window.local_spaces.space_roots:
 		var other: LocalSpaceRoot = app.window.local_spaces.space_roots[key]
@@ -221,6 +219,8 @@ func way_marks(view: MapRoomView, label: String) -> void:
 	print("The lid of the way down at %s: its foot %.2f, the land %.2f" % [label, low, ground])
 	check(low <= ground + LANDED_TOLERANCE, "%s: the lid of the way down on the land (%.2f over it)" % [label, low - ground])
 
+const ROUNDING: float = 0.001
+
 func lid_on_mouth(view: MapRoomView, hatch: Node3D, head: MeshInstance3D, label: String) -> void:
 	var mouth: Dictionary = WayModel.mouth(view, head)
 	check(not mouth.is_empty(), "%s: the catacomb says where its way opens" % label)
@@ -240,7 +240,7 @@ func lid_on_mouth(view: MapRoomView, hatch: Node3D, head: MeshInstance3D, label:
 	var half: Vector2 = (mouth["size"] as Vector2) * 0.5
 	var middle: Vector3 = lid.get_center()
 	print("The lid of the way down at %s: %s in the catacomb's mouth (half %s)" % [label, lid, half])
-	check(absf(middle.x) <= half.x and absf(middle.z) <= half.y and lid.size.x >= half.x * 2.0 and lid.size.z >= half.y * 2.0,
+	check(absf(middle.x) <= half.x and absf(middle.z) <= half.y and lid.size.x >= half.x * 2.0 - ROUNDING and lid.size.z >= half.y * 2.0 - ROUNDING,
 		"%s: the lid of the way down covers the catacomb's mouth, not the ground beside it: %s" % [label, lid])
 	check(lid.position.y >= -LANDED_TOLERANCE and lid.position.y <= LANDED_TOLERANCE,
 		"%s: the lid lies on the catacomb's rim (%.2f off it)" % [label, lid.position.y])

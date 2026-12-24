@@ -70,7 +70,7 @@ func check_floating(catalogue: MapCatalogue, overlay: MapOverlay, buildings: Bui
 			floating.append(kind)
 	check(not floating.is_empty(), "A kind of prop is declared floating")
 	var laid: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if not catalogue.drawn(id) or not asks_for(overlay.room_items(catalogue, id, false), floating):
 			continue
 		var view := MapRoomView.new()

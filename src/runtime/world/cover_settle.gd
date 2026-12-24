@@ -319,6 +319,7 @@ static func open_cell(layout: MapLayout, claims: Dictionary, cell: Vector2i) -> 
 		var foot: Rect2 = FootRead.footprint_rect(layout, StringName(str(claims[at])))
 		if foot.has_area():
 			feet.append(Rect2(foot.position.x * Grid.SIZE, -foot.end.y * Grid.SIZE, foot.size.x * Grid.SIZE, foot.size.y * Grid.SIZE))
+	feet.append_array(KeptClear.water_fronts_over(layout, at))
 	return [open, rooms, feet]
 
 static func water_refuses(p: Vector2, west: int, north: int, width: int, classes: Image) -> bool:

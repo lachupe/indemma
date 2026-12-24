@@ -256,7 +256,7 @@ func chunk_origin(chunk: Vector2i) -> Vector3:
 	return Vector3((chunk.x * CHUNK - _origin.x) * Grid.SIZE, -_origin.z * Grid.LEVEL_HEIGHT, -(chunk.y * CHUNK - _origin.y) * Grid.SIZE)
 
 func player_cell(window: MapWindow) -> Vector2:
-	if not window.catalogue.rooms.has(window.current):
+	if not window.catalogue.room_table.has(window.current):
 		return Vector2(_origin.x, _origin.y)
 	var here: Vector3 = window.center(window.current)
 	return Vector2(here.x / Grid.SIZE + _origin.x, -here.z / Grid.SIZE + _origin.y)
@@ -326,6 +326,10 @@ func took(posed: Dictionary, chunk: Vector2i) -> void:
 		if wanted_now(chunk) or _renewing.has(chunk):
 			ask_chunk(chunk, detail_now())
 		return
+	if _posed_from_old_facts(posed):
+		if wanted_now(chunk) or _renewing.has(chunk):
+			ask_chunk(chunk, detail_now())
+		return
 	if _renewing.has(chunk):
 		_renewing.erase(chunk)
 		if not chunks.has(chunk):
@@ -335,6 +339,21 @@ func took(posed: Dictionary, chunk: Vector2i) -> void:
 		return
 	if wanted_now(chunk):
 		take_chunk(chunk, posed, detail_now())
+
+func _posed_from_old_facts(posed: Dictionary) -> bool:
+	var palettes: Dictionary = posed.get("palettes", {})
+	var gone: PackedStringArray = []
+	for key: String in palettes:
+		if not _facts.has(key):
+			gone.append(key)
+	if not gone.is_empty():
+		FrameBudget.begin(&"map_filler.learn")
+		learn(gone)
+		FrameBudget.end(&"map_filler.learn")
+	for key: String in palettes:
+		if bool((_facts[key] as Dictionary)["palette"]) != bool(palettes[key]):
+			return true
+	return false
 
 func take_posed() -> void:
 	var budget: FrameBudget = FrameBudget.shared()
@@ -458,7 +477,7 @@ static func is_dead(kind: String) -> bool:
 
 func seed_name(seed: Vector2i) -> String:
 	var ids: Array = band.seed_ids(seed)
-	return str((_catalogue.rooms.get(str(ids[0]), {}) as Dictionary).get("name", "")) if not ids.is_empty() else ""
+	return _catalogue.room_table.name_of(str(ids[0])) if not ids.is_empty() else ""
 
 func take_chunk(chunk: Vector2i, posed: Dictionary, wanted: Dictionary) -> void:
 	_pieces[chunk] = posed["pieces"]
@@ -559,7 +578,10 @@ func make_layer(key: String, largest_scale: float, dial: bool = false) -> MultiM
 	return layer
 
 func mesh_for(key: String) -> Mesh:
-	return ModelMeshes.keep(_meshes, key, _make_mesh.bind(key))
+	return ModelMeshes.keep(_meshes, key, _make_mesh.bind(key), _forget_fact)
+
+func _forget_fact(key: String) -> void:
+	_facts.erase(key)
 
 func _make_mesh(key: String) -> Mesh:
 	var region: String = key.get_slice("|", 0)

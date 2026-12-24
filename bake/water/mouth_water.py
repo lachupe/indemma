@@ -86,10 +86,10 @@ def under_bridge(plate, plates, middle):
 def excluded(m, plate, plates, middle):
     """Why the water room's mouth `m` is never seated by this rule (UNDER, FALLS, BRIDGE), None where it may be (or `plate` is no water
     room's). `m["ground"]`: its room's class (mouth_land.mouths_of()); `m["falls"]`: its side is a waterfall's (falls_sides())."""
-    if plate.get("water") is None:
-        return None
     if m.get("ground") == "underwater":
         return UNDER
+    if plate.get("water") is None:
+        return None
     if m.get("falls"):
         return FALLS
     if plate.get("kind") != "bridge" and under_bridge(plate, plates, middle):

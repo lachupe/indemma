@@ -33,6 +33,9 @@ written as before; for front, kit and hand the run prints a checklist of what th
 edits none of those files). An item's `class` (else the catalogue's; prop, module, building, tree, compound, gem) names its triangle cap; a `gem` names its
 `study_target` (rock, compound, big_compound: GEM_TARGETS), the ceiling its place study set.
 
+`picture_normals` (an item's, else the catalogue's; a size in pixels) gives a model whose source has no normal map one read from its own picture
+(tools/meshy_kit/picture_normals.py), with --no-blender too; a model that has one keeps it.
+
 --only redoes some items (their pieces and kinds), leaving the rest as installed. See docs/current/assets-and-models.md, "Meshy kits".
 
 A `source_file` (the catalogue's, an item's) is a record of a file in the Meshy store (tools/store_paths.py: MESHY_STORE,
@@ -56,6 +59,8 @@ from bake.props.fields import STATES  # noqa: E402
 from texture_imports import compress_pictures  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bridge_walk  # noqa: E402
+import close_gaps  # noqa: E402
+import picture_normals  # noqa: E402
 
 # Triangle caps by class (docs/current/model-process.md step 4); a model is refused above CAP_SLACK times its cap.
 # tree: a whole tree (FEAT.321 round 2, the batch notes of indemma-knowledge generations/image-batches/2026-11-19-trees.md: 10k goal, 12k cap); a small tree
@@ -467,6 +472,11 @@ def main():
         if not a.no_blender:
             if n not in index: sys.exit(f'item {n} is not in the split (merged or dropped?)')
             src = index[n]['file'] if os.path.isabs(index[n]['file']) else os.path.join(split_dir, index[n]['file'])
+            if item.get('gaps', cat.get('gaps', False)):
+                # Tiles that look inwards turned round and the missing ones laid in (tools/meshy_kit/close_gaps.py): a roof.
+                whole = os.path.join(whole_dir(), os.path.basename(src))
+                close_gaps.close_file(src, whole)
+                src = whole
             cmd = ['nice', '-n', store_paths.nice(), BLENDER, '-b', '--factory-startup', '-P',
                    os.path.join(ROOT, 'tools/blender/meshy_finish.py'), '--', '--input', src,
                    '--output', os.path.join(ROOT, out), '--texture', str(item.get('texture', cat.get('texture', 1024))),
@@ -483,6 +493,8 @@ def main():
             r = subprocess.run(cmd, capture_output=True, text=True)
             if r.returncode != 0 or not os.path.exists(os.path.join(ROOT, out)):
                 sys.exit(f'Blender failed on item {n}:\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}')
+        if item.get('picture_normals', cat.get('picture_normals')):
+            picture_normals.give(pathlib.Path(ROOT, out), int(item.get('picture_normals', cat.get('picture_normals'))))
         w, h, d = bounds(os.path.join(ROOT, out))
         before = reg['pieces'].get(piece, {})
         reg['pieces'][piece] = {'path': f'res://{out}', 'width': max(w, d), 'depth': min(w, d), 'height': h,

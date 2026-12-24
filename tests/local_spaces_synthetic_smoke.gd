@@ -32,11 +32,11 @@ func run() -> void:
 	check(RectIndex.near(layout, "2", 1, 100) == map.neighborhood("2", 1, 100), "The window's rooms, as the grid's rings gave them")
 	for radius: int in [0, 1, 2, 4, 8]:
 		for limit: int in [1, 3, 100, 289]:
-			for id: String in map.rooms:
+			for id: String in map.room_table.ids():
 				check(RectIndex.near(layout, id, radius, limit) == map.neighborhood(id, radius, limit),
 					"near(%s, %d, %d) is the grid's neighbourhood" % [id, radius, limit])
-	identity(map, map.rooms.keys(), "made-up map")
-	for id: String in map.rooms:
+	identity(map, map.room_table.ids(), "made-up map")
+	for id: String in map.room_table.ids():
 		for origin: Vector3i in [Vector3i.ZERO, Vector3i(3, -2, 1), Vector3i(-1, 1, -1)]:
 			check(pick_agrees(map, id, origin, ""), "A point in room %s picks what the old formula picked" % id)
 			check(pick_agrees(map, id, origin, "8"), "and so it does preferring the current room, from %s" % id)
@@ -46,7 +46,7 @@ func run() -> void:
 	check(RectIndex.pick(layout, MapLayout.WORLD, Vector3(3 * Grid.SIZE, 0.0, 0.0)).is_empty(), "No room, no pick")
 	check(RectIndex.pick(layout, &"elsewhere", Vector3.ZERO).is_empty(), "and none in a frame that does not exist")
 	LayoutSpaces.apply_spaces(layout, {})
-	identity(map, map.rooms.keys(), "made-up map with an empty spaces section")
+	identity(map, map.room_table.ids(), "made-up map with an empty spaces section")
 	var passing := MapCatalogue.new()
 	var watch: WeakRef = weakref(passing)
 	var kept: MapLayout = passing.layout
@@ -223,7 +223,7 @@ func walk_side_ways(xml_path: String, overlay_path: String) -> void:
 	var window: MapWindow = app.window
 	app.navigator.request_room("3", true)
 	await settle_scene()
-	check(app.walker.step_way("3", "11") == "north" and app.walker.can_animate("3", "11") and app.walker.step_way("5", "10") == "south"
+	check(app.walker.step_way("3", "11") == "north" and app.walker.meeting_side("3", "11") == "north" and app.walker.step_way("5", "10") == "south"
 		and app.walker.step_way("2", "10") == "north", "The ways in are steps: %s, %s, %s" % [app.walker.step_way("3", "11"), app.walker.step_way("5", "10"),
 			app.walker.step_way("2", "10")])
 	check(app.walker.step_way("4", "11").is_empty() and app.walker.step_way("7", "11").is_empty(), "the far one and the one behind a room are jumps: %s, %s" % [app.walker.step_way("4", "11"), app.walker.step_way("7", "11")])
@@ -565,7 +565,7 @@ func check_frames(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(SpaceRead.space_ids(layout).size() == 8, "Eight spaces, and the shipped ones this map lacks are left out: %s" % [SpaceRead.space_ids(layout)])
 	for id: String in ["40", "50", "53", "56", "90"]:
 		check(layout.rooms_at(MapLayout.WORLD, layout.mmapper_cell(id)).is_empty(), "Room %s has left the world's cell it was drawn in" % id)
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		var frame: StringName = layout.frame_of(id)
 		for cell: Vector3i in layout.cells_under(id):
 			check(id in layout.index_of(frame).get(cell, []), "Room %s is in the index of %s at %s" % [id, frame, cell])
@@ -575,7 +575,7 @@ func check_frames(map: MapCatalogue, overlay: MapOverlay) -> void:
 			for cell: Variant in layout.index_of(other):
 				check(not id in layout.index_of(other)[cell], "Room %s is in no other frame's index, but %s's at %s" % [id, other, cell])
 	var crossed: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		for side: int in range(4):
 			for other: String in layout.beside(id, side):
 				if layout.frame_of(other) != layout.frame_of(id):
@@ -798,7 +798,7 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	check(app.room_menu.room_at_screen(camera.unproject_position(tower.global_position)) == "50", "A click on the tower picks its entrance")
 	app.rig.follow_enabled = true
 	check(app.walker.step_way("3", "30") == "north" and app.walker.step_way("30", "3") == "south", "Into the house and out again is a step north and one south")
-	check(app.walker.can_animate("3", "30") and app.walker.can_animate("30", "3"), "walked through its door")
+	check(app.walker.meeting_side("3", "30") == "north" and app.walker.meeting_side("30", "3") == "south", "walked through its door")
 	var street_view: MapRoomView = window.views.get("3")
 	app.navigator.request_room("30")
 	check(window.active_frame == MapLayout.WORLD and not window.cache.has(MapLayout.WORLD, 0), "Stepping into the house keeps the world drawn")
@@ -895,7 +895,7 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	app.navigator.request_room("7", true)
 	await settle_scene()
 	check(app.walker.step_way("7", "50") == "enter" and app.walker.step_way("50", "7") == "leave", "step_way gives enter and leave")
-	check(not app.walker.can_animate("7", "50"), "A crossing is not walked across the boundary")
+	check(app.walker.meeting_side("7", "50").is_empty(), "A crossing is not walked across the boundary")
 	street_view = window.views.get("7")
 	app.navigator.request_room("50")
 	check(window.active_frame == &"tower:test" and window.views.has("50"), "Stepping into the tower draws the tower")

@@ -345,11 +345,11 @@ static func clean_top(name: String) -> bool:
 	return WordLists.rx("terrain_dressing.CLEAN_TOP").search(name) != null
 
 static func words_rock_is_a_top(catalogue: MapCatalogue, id: String) -> bool:
-	if clean_top(str(catalogue.rooms.get(id, {}).get("name", ""))):
+	if clean_top(catalogue.room_table.name_of(id)):
 		return true
 	for direction: String in catalogue.exits_of(id):
-		for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
-			if clean_top(str(catalogue.rooms.get(target, {}).get("name", ""))):
+		for target: String in catalogue.room_table.leads(id, direction):
+			if clean_top(catalogue.room_table.name_of(target)):
 				return true
 	return false
 

@@ -1125,6 +1125,19 @@
 				}
 			],
 			"appearances": {
+				"pier": {
+					"pieces": [
+						{
+							"piece": "mossy_pillar_square_a",
+							"height": 2.4,
+							"any": [
+								"mossy_pillar_square_a",
+								"mossy_pillar_square_b",
+								"mossy_pillar_square_c"
+							]
+						}
+					]
+				},
 				"dwarven": {
 					"_comment": "By hand (the Blue Mountains halls, set 2 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)): the square dwarven pillar with its knotwork bands.",
 					"pieces": [
@@ -5375,6 +5388,24 @@
 			}
 		},
 		"lumber": {
+			"appearances": {
+				"broken": {
+					"_comment": "A ruined house's broken furniture: a smashed wooden frame and loose planks (rule `ruined-house`).",
+					"pieces": [
+						{
+							"piece": "rustic_frame_broken",
+							"width": 1.1,
+							"dx": -0.3
+						},
+						{
+							"piece": "decor_planks_pile",
+							"width": 0.9,
+							"dx": 0.5,
+							"dz": 0.1
+						}
+					]
+				}
+			},
 			"scatter_max": 4,
 			"_comment": "A woodworker's, carpenter's or toymaker's stock: planks, and firewood stacked (the town pack's, or a log without it). Also the Meshy kit rustic-timber-stone's (a heap of timber and crossed logs) Also the Meshy kit medieval-rustic-decor's (a pile of loose planks)",
 			"place": "wall",
@@ -5821,6 +5852,19 @@
 				"half"
 			],
 			"not": "\\broof\\b[^.;:!?]*\\bcomposed of\\b|\\bpatching of holes\\b|\\bcollapsing roof\\b|\\b(?:stones?|blocks|rubble)\\b[^.;:!?]*\\b(?:roof|ceiling)\\b|\\b(?:roof|ceiling)\\b[^.;:!?]*\\b(?:stones?|blocks|rubble)\\b"
+		},
+		{
+			"id": "ruined-house",
+			"_comment": "A room whose words say it is itself a ruined house (not one seen from beside or beyond it) lies with broken furniture and rubble. `fill`: placed in a read room although the reading names no such thing, beside all it does name. The user, 2026-12-11: \"Ruined houses get a ruin prop list (broken furniture, rubble, debris)\". `damaged`: a text that says the walls are down, read only where the name is a house (`named`).",
+			"props": [
+				"rubble",
+				"lumber:broken"
+			],
+			"fill": true,
+			"name": "^(?:(?:in|inside|at) )?(?:(?:the|a|an) )?(?:(?:small|old) )?(?:(?:ruins|remains) of (?:(?:an?|the) )?(?:(?:old|small) )?(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn|home|lodge|estate)\\b|(?:ruined|burn(?:ed|t)(?:[- ](?:down|out))?|demolished|obliterated|fallen|razed|destroyed|crumbling|derelict|collapsed|blackened),? (?:(?:old|overgrown|small) )*(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn|home|lodge|estate)\\b)",
+			"description": "\\byou (?:enter|are (?:standing )?(?:in|inside|amidst|among)|stand (?:in|inside|among|amidst)) (?:what (?:is left|remains) of|the (?:remains|ruins|shell) of) (?:(?:an?|the|this) )?(?:\\w+ ){0,2}(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn)\\b|\\bthis (?:ruined|burnt[- ]out|derelict|destroyed|gutted) (?:\\w+ ){0,2}(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn)\\b",
+			"named": "^(?:(?:in|inside|at) )?(?:(?!(?:of|by|to|behind|before|near|outside|beside|front)\\b)[\\w\\'-]+,? ){0,3}(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn|home|lodge|estate)\\b",
+			"damaged": "\\b(?:completely|less) burn(?:ed|t) down\\b|\\bwalls (?:have|had) (?:all )?(?:been )?(?:razed|decayed away|collapsed|fallen)\\b|\\bwall is gone\\b|\\bwalls? (?:looks? close to collapse|(?:has|have) started to crumble)\\b|\\bonly the (?:\\w+ )?walls\\b[^.]{0,30}\\bremains?\\b|\\ball that remains? (?:are|is) the (?:\\w+ )?walls\\b|\\bfloor has been destroyed\\b|\\bstanding on the ruins of\\b"
 		},
 		{
 			"id": "well-name",

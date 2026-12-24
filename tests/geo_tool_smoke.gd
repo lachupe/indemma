@@ -38,7 +38,7 @@ func add_room(id: String, cell: Vector3i, terrain: String, room_name: String) ->
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain], "area": ["the Shire"]}, "exits": {}})
 
 func link(id: String, direction: String, target: String) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]})
 
 func both(a: String, direction: String, b: String) -> void:
 	link(a, direction, b)

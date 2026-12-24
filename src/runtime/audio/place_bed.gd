@@ -25,7 +25,7 @@ static func shipped(sounds: SoundCatalogue) -> PlaceBed:
 
 func heard(map: MapCatalogue, id: String, doors: RoomHearing.DoorStateScript = null, window: MapWindow = null,
 		ear: Vector3 = Vector3.ZERO) -> Heard:
-	if map == null or not map.rooms.has(id):
+	if map == null or not map.room_table.has(id):
 		return Heard.new()
 	var here: String = place_of(map, id)
 	if not here.is_empty():
@@ -49,7 +49,7 @@ func heard(map: MapCatalogue, id: String, doors: RoomHearing.DoorStateScript = n
 	return best
 
 func place_of(map: MapCatalogue, id: String) -> String:
-	if not map.rooms.has(id):
+	if not map.room_table.has(id):
 		return ""
 	var key: String = RoomKey.of(map, id, RoomKey.Purpose.PORTABLE)
 	return catalogue.playable(str(places[key])) if places.has(key) else ""

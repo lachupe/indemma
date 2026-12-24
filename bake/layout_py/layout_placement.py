@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import math
+import os
 
 from bake.layout_py import godot_math as gm
 from bake.layout_py import ground_choice
@@ -10,8 +12,10 @@ from bake.layout_py import tree_trunk
 from bake.layout_py.godot_values import Vector2, Vector2i, Vector3, Vector3i
 from bake.layout_py.map_layout import HORIZONTAL, OFFSETS, WORLD, mmapper_cell, of_room
 from bake.layout_py.overlay_schema import LAYOUT_NAMED, LAYOUT_OVER
-from bake.shared import grid
+from bake.shared import code_ran, grid
+from bake.shared.common import PROJECT
 
+TOWNS = os.path.join(PROJECT, "data", "house_kit", "plot_houses.json")
 IN_WORLD_RULES = ("cave", "house", "enclosed")
 
 
@@ -157,6 +161,22 @@ def _rx(key):
     return words.rx(key)
 
 
+@code_ran.memo()
+def towns():
+    with open(TOWNS, encoding="utf-8") as handle:
+        return set(json.load(handle).get("towns", {}))
+
+
+def legend_garden(layout, record):
+    record.pop("legend_garden", None)
+    if not space_schema.legend_house(record) or str(record.get("door_look", "")) != "garden":
+        return
+    front = space_schema.front_room(record)
+    parent = ml.frame_of(layout, front) if front else str(record.get("parent", WORLD))
+    if parent in towns():
+        record["legend_garden"] = True
+
+
 def place_spaces(layout, space_types):
     frames = layout.frames
     frames.props["order"] = placing_order(layout)
@@ -168,6 +188,7 @@ def place_spaces(layout, space_types):
         place(layout, record)
         tree_trunk.stand(layout, record)
         legend_placed(record)
+        legend_garden(layout, record)
         take_kind(record, str(record.get("display", "")), site_type)
         start = str(ml.front_way(layout, id).get("room", ""))
         if start != "":

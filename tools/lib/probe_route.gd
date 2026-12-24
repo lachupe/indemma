@@ -10,7 +10,7 @@ static func way_to(catalogue: MapCatalogue, from: String, to: String, mapped_onl
 		var here: String = queue[head]
 		head += 1
 		for direction: String in DIRECTIONS:
-			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+			for target: String in catalogue.room_table.leads(here, direction):
 				if mapped_only and not catalogue.mapped(target):
 					continue
 				if not came.has(target) and not MapPresentation.is_deathtrap(catalogue, target):

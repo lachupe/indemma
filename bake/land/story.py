@@ -580,9 +580,10 @@ def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_k
     enforced = [link for link in links if link["upper"] in land and link["lower"] in land and not stacked(link)]
     pairs = [(link["upper"], link["lower"]) for link in enforced]
     cycle = story_cycles(pairs)
-    clue_rows, unpaired, zeros, elevation_outcomes = [], [], 0, []
+    clue_rows, unpaired, zeros, elevation_outcomes, dry_lines = [], [], 0, [], []
     if elevation_folder is not None and id_of_key:
         clue_rows, unpaired, zeros = story_clues(read_elevation_entries(elevation_folder), id_of_key, land, links, elevation_outcomes)
+        dry_lines = hand_receipts.dry_lines(hand_receipts.room_layers(elevation_folder), id_of_key)
     needs = {}
     for link in enforced:
         key = (link["upper"], link["lower"])
@@ -659,7 +660,7 @@ def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_k
     story = {"world": world, "links": links, "land": land, "enforced": enforced, "cycle": cycle, "needs": needs,
              "statement_edges": edges, "fall_edges": len(falls), "water_falls": fall_rows, "water_fall_edges": water_edges, "unions": [sorted(g, key=int) for g in merged], "statements": results,
              "storeys": storeys, "dropped": dropped, "squeezed": squeezed, "occupied": occupied, "unpaired": unpaired, "elevation_zero": zeros,
-             "elevation_outcomes": elevation_outcomes, "clues": len(clue_rows), "stacked_links": sum(1 for link in links if stacked(link))}
+             "elevation_outcomes": elevation_outcomes, "dry_lines": dry_lines, "clues": len(clue_rows), "stacked_links": sum(1 for link in links if stacked(link))}
     return story
 
 
@@ -1188,6 +1189,7 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
     # FIX.832: each `elevation` line and each `set_in` statement answered (bake/inputs/hand_receipts.py, the one writer of the receipts)
     book = hand_receipts.new_book()
     hand_receipts.elevation_receipts(book, story.get("elevation_outcomes") or [], floors)
+    hand_receipts.dry_receipts(book, story["dry_lines"], rooms)
     hand = hand_layer_files.path_of("heights")
     hand_receipts.set_in_receipts(book, os.path.basename(hand), hand_layers.statements(hand), statements)
     # FIX.798 call C: the hand's face lines, a side each (Fable's review: through note(), no format of their own)

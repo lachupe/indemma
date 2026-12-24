@@ -116,7 +116,7 @@ func look_checks() -> void:
 		var id: String = str(n)
 		var big: bool = n < MapCatalogue.CITY_MIN
 		var next: String = str(n + 1) if (big and n + 1 < MapCatalogue.CITY_MIN) or (not big and n + 1 < MapCatalogue.CITY_MIN + 5) else ""
-		map.rooms[id] = {"fields": {"terrain": ["CITY"]}, "exits": {"east": {"flags": ["EXIT"], "outgoing": [next]}} if not next.is_empty() else {}}
+		map.room_table.add(room_record(id, {"fields": {"terrain": ["CITY"]}, "exits": {"east": {"flags": ["EXIT"], "outgoing": [next]}} if not next.is_empty() else {}}))
 	check(map.city_street("0") and map.city_street(str(MapCatalogue.CITY_MIN - 1)), "a city of CITY_MIN joined street rooms")
 	check(not map.city_street(str(MapCatalogue.CITY_MIN + 1)), "five joined street rooms are no city")
 	var outside: Array[String] = []
@@ -580,7 +580,7 @@ static func visible_wall_problem(catalogue: MapCatalogue, cluster: Dictionary, w
 	var framed_exits: int = 0
 	for room_v: Variant in TypedRead.arr(cluster, "rooms"):
 		var room: String = str(room_v)
-		if not catalogue.rooms.has(room):
+		if not catalogue.room_table.has(room):
 			continue
 		for side: int in range(Grid.SIDES.size()):
 			var key: String = pieces.key_of(ways, room, side)
@@ -790,10 +790,10 @@ func drawn_checks() -> void:
 	for key: String in TypedRead.dict(lines, "rooms"):
 		var id: String = RoomKey.resolve(catalogue, key)
 		var line: Array = (lines["rooms"] as Dictionary)[key]
-		if id.is_empty() or not catalogue.rooms.has(id) or index.key_of(id).is_empty():
+		if id.is_empty() or not catalogue.room_table.has(id) or index.key_of(id).is_empty():
 			continue
 		var building_key: String = index.key_of(id)
-		var entry: Dictionary = wanted.get(building_key, {"paths": {}, "by": {}, "hand": {}, "census": {}, "label": "%s %s" % [key, catalogue.rooms[id].get("name", "")]})
+		var entry: Dictionary = wanted.get(building_key, {"paths": {}, "by": {}, "hand": {}, "census": {}, "label": "%s %s" % [key, catalogue.room_table.name_of(id)]})
 		(entry["paths"] as Dictionary)[str(line[0])] = true
 		(entry["by"] as Dictionary)[str(line[1])] = true
 		var own: Dictionary = entry["hand"] if str(line[1]) == "hand" else entry["census"]

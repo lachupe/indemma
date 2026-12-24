@@ -92,7 +92,18 @@ func signature(view: MapRoomView) -> Array[String]:
 		if BatchPoses.has(batch):
 			lines.append("%s|%s|%s|%s" % [describe_mesh(batch.multimesh.mesh), batch.global_transform,
 				BatchPoses.of(batch), describe_material(batch.material_override)])
+	if view.floor_laid:
+		lines.append("floor|%s|%s|%s" % [view.floor_undrawn, view.floor_transform, describe_floor(view.floor_inputs)])
 	return lines
+
+func describe_floor(inputs: Dictionary) -> String:
+	var names: Array = inputs.keys()
+	names.sort()
+	var words: Array[String] = []
+	for name: Variant in names:
+		var value: Variant = inputs[name]
+		words.append("%s=%s" % [name, value.get_class() if value is Object else str(value)])
+	return ",".join(words)
 
 func describe_mesh(mesh: Mesh) -> String:
 	if mesh == null:
@@ -160,7 +171,7 @@ func check_same_twice() -> void:
 	var second: MapRoomView = build(CAVE_ROOM)
 	var a: Array[String] = signature(first)
 	var b: Array[String] = signature(second)
-	check(not a.is_empty() and a == b, "Room %s builds identically twice (%d and %d meshes)" % [CAVE_ROOM, a.size(), b.size()])
+	check(not a.is_empty() and a == b, "Room %s builds identically twice (%d and %d meshes and floors)" % [CAVE_ROOM, a.size(), b.size()])
 	first.free()
 	second.free()
 
@@ -461,7 +472,7 @@ func check_road(loaded: BakedMapLoad.Loaded) -> void:
 	if row >= 0:
 		var widths: Color = table.roads[row]
 		check(widths[WEST] > 0.0 and widths[EAST] > 0.0, "The terrain's road continues west and east")
-	check(cell == catalogue.coordinate(BANK_ROOM), "The road stays in its map cell")
+	check(cell == catalogue.room_table.coordinate(BANK_ROOM), "The road stays in its map cell")
 	var land := WorldTerrain.new()
 	land.build_rings()
 	var placer: Shader = LandBakeScript.variant("LAND_SAMPLED", GraphicsSettings.effective_land_light() == "natural")
@@ -549,7 +560,7 @@ func check_rocks() -> void:
 	var by_terrain: Dictionary[String, Dictionary] = {}
 	var rooms: Array[String] = []
 	var counts: Dictionary[String, int] = {}
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		var kind: String = catalogue.layout.terrain_of(id)
@@ -645,7 +656,7 @@ func shaded_albedo(mesh: Mesh, surface: int, material: ShaderMaterial) -> float:
 
 func check_roofs() -> void:
 	var layout: MapLayout = catalogue.layout
-	var town: Array = catalogue.rooms.keys().filter(func(id: String) -> bool: return catalogue.field(id, "area", "") == TOWN_AREA)
+	var town: Array = catalogue.room_table.ids().filter(func(id: String) -> bool: return catalogue.field(id, "area", "") == TOWN_AREA)
 	var keys: Dictionary[String, bool] = buildings.keys_among(town)
 	var window := MapWindow.new()
 	window.catalogue = catalogue

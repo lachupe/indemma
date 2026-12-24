@@ -24,10 +24,6 @@ const LOW_SHARE: float = 0.25
 func _init(step_ports: Contexts) -> void:
 	ports = step_ports
 
-## G.6: walks the steps typed ahead from where the body stands, on the map as the character knows it, and says so when
-## `direction` leads nowhere from where they end: "Step 3, west: no way from Short Street on the map." The step goes
-## all the same. Nothing is said beyond a room not yet entered (Discovery mode shows nothing of it), or where the map
-## cannot tell (a room with several targets one way).
 func warn(direction: String, vitals: CharVitals, world_clock: WorldClock) -> void:
 	var now: float = Time.get_ticks_msec() / 1000.0
 	if _ahead_at < 0.0 or now - _ahead_at > AHEAD_SECONDS:
@@ -41,18 +37,15 @@ func warn(direction: String, vitals: CharVitals, world_clock: WorldClock) -> voi
 		var onward: Array[String] = map.known_targets(at, step)
 		at = onward[0] if onward.size() == 1 else ""
 	_ahead.append(direction)
-	if map == null or at.is_empty() or not map.rooms.has(at) or not map.mapped(at):
+	if map == null or at.is_empty() or not map.room_table.has(at) or not map.mapped(at):
 		return
 	if not map.exits_of(at).has(direction):
-		ports.ui.flash("Step %d, %s: no way from %s on the map." % [_ahead.size(), direction, str(map.rooms[at].get("name", "here"))])
+		ports.ui.flash("Step %d, %s: no way from %s on the map." % [_ahead.size(), direction, map.room_table.name_of(at)])
 		return
 	var said: PackedStringArray = cautions_of(at, direction, vitals, world_clock)
 	if not said.is_empty():
 		ports.ui.flash("Step %d, %s: %s." % [_ahead.size(), direction, "; ".join(said)])
 
-## What a step from `at` towards `direction` asks, in words, for the warning (G.9, G.10): a climb, a fall, a way that
-## hurts or is guarded (the exit's flags), deep water (the room's terrain), the sun for an orc or a troll by day, and
-## then the moves or hit points where they run low for it. Empty for an ordinary step, and past a room not entered.
 func cautions_of(at: String, direction: String, vitals: CharVitals, world_clock: WorldClock) -> PackedStringArray:
 	var map: MapCatalogue = ports.map.catalogue()
 	var said: PackedStringArray = []
@@ -63,19 +56,15 @@ func cautions_of(at: String, direction: String, vitals: CharVitals, world_clock:
 	var into: Array[String] = map.known_targets(at, direction)
 	if into.size() != 1 or not map.mapped(into[0]):
 		return said
-	var room_name: String = str(map.rooms[into[0]].get("name", "the room"))
+	var room_name: String = map.room_table.name_of(into[0])
 	var terrain: String = map.field(into[0], "terrain", "")
 	if STEP_WATER.has(terrain):
 		said.append("%s is %s" % [room_name, STEP_WATER[terrain]])
-	# G.12: riding into a room no mount enters ("Oops! You cannot go there riding!", 237 lines in the logs).
 	if vitals != null and vitals.riding() == 1 and map.field(into[0], "ridable", "") == "NOT_RIDABLE":
 		said.append("%s cannot be ridden into" % room_name)
-	# G.9: an orc or a troll stepping into a room the sun reaches (MMapper's SUNDEATH), by day.
 	var ticks: int = world_clock.ticks_to_night() if world_clock != null else -1
 	if ticks >= 0 and sun_hurts(vitals) and map.field(into[0], "sundeath", "") == "SUNDEATH":
 		said.append("%s lies in the sun; night in %d tick%s" % [room_name, ticks, "" if ticks == 1 else "s"])
-	# G.10: what such a step costs, said where it runs low: the moves for water and climbs, the hit points for a fall
-	# or a way that hurts.
 	if not said.is_empty() and vitals != null:
 		var pools: Dictionary = vitals.vitals
 		var moves: float = CharVitals.number(pools.get("mp"), -1.0)
