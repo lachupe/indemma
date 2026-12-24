@@ -40,3 +40,7 @@ Focused check: bridge_arch_smoke and plan_job_smoke; a timed jump to 5110 with a
 ## Decisions and evidence
 
 Review: `storage/topics/bugfixing-1223/review-1325-c.md` items 3 and 4 (2026-12-24). Waits for FIX.1325 to land.
+
+## Note 2026-12-24
+
+The model load (10-20 ms, once per model) is split off to PERF.217; this ticket is the carve.
