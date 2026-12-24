@@ -31,7 +31,7 @@ Outcome: Full key names are readable.
 
 ## Validation
 
-A smoke of the reported case, then the stand-in play test.
+client_columns_smoke.
 
 ## Decisions and evidence
 
