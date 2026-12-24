@@ -72,3 +72,7 @@ Found by the review of FEAT.524's fading. Godot 4.7.2's class reference on Geome
 ## Note 2026-12-23
 
 Mobile picture taken 2026-12-23: <storage>/topics/bugfixing-1223/door-fade-half.png. The figure fades; at half fade the legs show through the skirt, because the variant that hides it (front_depth) is not warmed on skinned meshes. The user's look is asked, not answered yet.
+
+## Note 2026-12-24
+
+The user, 2026-12-24, on the question whether the fade may land although the legs show through the skirt at half fade on Mobile and Compatibility: 'Yes (recommended): it only shows for a moment, and only in those modes. Ok'. Picture shown: storage topics/bugfixing-1223/door-fade-half.png.
