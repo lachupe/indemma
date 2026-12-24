@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Vegetation"
 verification: {"scenario": "Views of a swamp and a river trail show the cattail plant along the borders with no gap"}
 topic_plan: "self"
 fast_check: "test_side_families and side_draw_smoke"
 deep_check: "captures of rooms 112897 and 8081 and frame_cost_probe"
+implementers: ["17b171e7-3661-40a1-8b39-4734e9f4cfaa", "Vegetation"]
+stage: "in-progress"
+branch: "feat/border-reeds-1224"
+worktree: "mume3d-borderreeds"
+assignment: {"session": "17b171e7-3661-40a1-8b39-4734e9f4cfaa", "name": "Vegetation", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-borderreeds", "branch": "feat/border-reeds-1224", "started": "2026-12-24T09:28:29Z"}
 ---
 
 # FIX.1633 — Reeds on room borders are flat green blades made in code; draw them as the same reed plant as inside rooms
