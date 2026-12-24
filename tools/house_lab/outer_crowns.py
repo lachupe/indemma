@@ -200,6 +200,7 @@ YARD_CELL = 16.0
 YARD_WALL_HIGH = 3.9
 YARD_WALL_THICK = 0.5
 YARD_WALL_SINK = 0.4
+YARD_WALL_REACH = 0.5
 MANSION_DEEP = 7.5
 MANSION_LONG = 13.4
 YARD_OPENING = (2.75, 3.4)
@@ -236,11 +237,12 @@ def _yard_walls(mansion_face: float) -> list[dict]:
     inner = half - YARD_WALL_THICK
     low, high = -YARD_WALL_SINK, YARD_WALL_HIGH
     way, lintel = YARD_OPENING[0] / 2, YARD_OPENING[1]
+    out = half + YARD_WALL_REACH
     return [
-        _wall_box("west", inner, half, -half, half, low, high),
-        _wall_box("far", mansion_face, half, inner, half, low, high),
+        _wall_box("west", inner, out, -out, out, low, high),
+        _wall_box("far", mansion_face, out, inner, out, low, high),
         _wall_box("near-left", -half, -way, -half, -inner, low, high),
-        _wall_box("near-right", way, half, -half, -inner, low, high),
+        _wall_box("near-right", way, out, -half, -inner, low, high),
         _wall_box("lintel", -way, way, -half, -inner, lintel, high),
     ]
 

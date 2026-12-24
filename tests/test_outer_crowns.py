@@ -127,8 +127,9 @@ class OuterCrownsTest(unittest.TestCase):
             half = [p["size"][0] / 2, p["size"][2] / 2]
             if p["yaw"] % 180 == 90:
                 half.reverse()
-            self.assertLessEqual(abs(p["origin"][0]) - half[0], 8.0 + 1e-6, p["key"])
-            self.assertLessEqual(abs(p["origin"][2]) - half[1], 8.0 + 1e-6, p["key"])
+            reach = {"yard_wall": outer.YARD_WALL_REACH, "roof_plane": 0.6, "ridge": 0.6}.get(p["part"], 0.25)
+            self.assertLessEqual(abs(p["origin"][0]) + half[0], 8.0 + reach + 1e-6, p["key"])
+            self.assertLessEqual(abs(p["origin"][2]) + half[1], 8.0 + reach + 1e-6, p["key"])
         body = [p for p in house["placements"] if p["part"] not in ("yard_wall", "plinth", "roof_plane", "ridge")]
         self.assertTrue(body)
         self.assertTrue(all(p["origin"][0] < 1.0 for p in body))
@@ -136,6 +137,16 @@ class OuterCrownsTest(unittest.TestCase):
         self.assertTrue(any(p["part"] == "roof_plane" and p["material"] == "tile" for p in house["placements"]))
         door, = [p for p in house["placements"] if p["part"] == "door" and p["key"].startswith("east/")]
         self.assertGreater(door["yaw"] % 360, 0)
+
+    def test_inner_yard_walls_straddle_the_cell_border_so_the_stones_a_bake_leaves_there_are_buried(self) -> None:
+        walls = {p["key"]: p for p in self._yard()["placements"] if p["part"] == "yard_wall"}
+        west, far, near_right = walls["yard/west"], walls["yard/far"], walls["yard/near-right"]
+        self.assertLessEqual(west["origin"][0] - west["size"][0] / 2, 8.0 - 0.5 + 1e-6)
+        self.assertGreaterEqual(west["origin"][0] + west["size"][0] / 2, 8.0 + 0.5 - 1e-6)
+        self.assertGreaterEqual(far["origin"][2] + far["size"][2] / 2, 8.0 + 0.5 - 1e-6)
+        self.assertGreaterEqual(near_right["origin"][0] + near_right["size"][0] / 2, 8.0 + 0.5 - 1e-6)
+        self.assertGreaterEqual(west["origin"][2] - west["size"][2] / 2, -8.0 - 0.5 - 1e-6)
+        self.assertLessEqual(west["origin"][2] - west["size"][2] / 2, -8.0 - 0.5 + 1e-6)
 
     def test_inner_yard_fountain_stands_in_the_yard_clear_of_the_house_and_the_opening(self) -> None:
         house = self._yard()

@@ -35,6 +35,14 @@ static func lane_edge(profile: Vector4, along: float, across: float = 1.0) -> fl
 		return lerpf(profile.y, end, t) * 0.5
 	return lerpf(profile.y * 0.5, maxf(profile.y * 0.5, HALF * across - SIDEWALK_WIDTH - CURB_WIDTH * 0.5), smoothstep(0.0, 1.0, t))
 
+static func keeps_width(profile: Dictionary, across: int, sign: float) -> bool:
+	var walled := TypedRead.strings(profile, "walled")
+	for side: int in range(Grid.SIDES.size()):
+		var normal: Vector3 = RectIndex.side_normal(side)
+		if is_equal_approx(normal[across], sign) and Grid.SIDES[side] in walled:
+			return true
+	return false
+
 static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: bool) -> PackedVector3Array:
 	var plot := breadth(view.catalogue_of(), view.id)
 	var within := inward / Vector3(plot.x, 1.0, plot.y)
@@ -43,7 +51,8 @@ static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: boo
 	var lane := HouseKitCrown.street_widths(view.id)
 	if lane.y > 0.0 and not flank_is_open(view, lane, at):
 		var across := 2 if lane.w > 0.5 else 0
-		if is_equal_approx(absf(at[across]), HALF) and absf(inward[across]) > 0.99:
+		var kept := keeps_width(HouseKitCrown.street_profile(view.id), across, signf(at[across]))
+		if is_equal_approx(absf(at[across]), HALF) and absf(inward[across]) > 0.99 and not kept:
 			var wide := plot.y if across == 2 else plot.x
 			var edge := lane_edge(lane, at[2 - across], wide)
 			toe[across] = signf(at[across]) * edge / wide
@@ -297,7 +306,7 @@ static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, sp
 		for run: Vector2 in runs[side]:
 			for along: float in lamp_sites(run, radius, long):
 				var edge := across - SIDEWALK_WIDTH - CURB_WIDTH * 0.5
-				if lane.y > 0.0 and side % 2 == int(lane.w):
+				if lane.y > 0.0 and side % 2 == int(lane.w) and not keeps_width(HouseKitCrown.street_profile(id), 2 if side % 2 == 1 else 0, signf(normal[2 if side % 2 == 1 else 0])):
 					edge = maxf(lane_edge(lane, along - radius / long, plot[side % 2]), lane_edge(lane, along + radius / long, plot[side % 2]))
 				var reach := maxf(across - 1.1, edge + CURB_WIDTH + radius + 0.08)
 				if reach + radius > across - 0.5:

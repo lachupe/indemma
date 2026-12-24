@@ -1212,6 +1212,13 @@ func front_walks() -> void:
 			check(not design.is_empty() and TypedRead.arr(design, "rooms").is_empty(), "No extra playable room in " + id)
 			check(not RoomTown.alley_plot(lane, (side + 1) % 4).has_area(), "Through route stays open in " + id)
 	check(TypedRead.dict(HouseKitCrown.street_profile("117621"), "fronts").is_empty(), "Keep the broad approach open")
+	var made_up := {"axis": "ew", "centre": 5.5, "walled": ["north"]}
+	var north_normal := RectIndex.side_normal(Grid.SIDES.find("north"))
+	var south_normal := RectIndex.side_normal(Grid.SIDES.find("south"))
+	check(StreetDressing.keeps_width(made_up, 2, signf(north_normal.z)), "A walled flank keeps the width of its pavement")
+	check(not StreetDressing.keeps_width(made_up, 2, signf(south_normal.z)), "A flank that is not walled still follows the lane")
+	check(not StreetDressing.keeps_width(made_up, 0, signf(north_normal.z)), "A walled side is not taken for the one across it")
+	check(not StreetDressing.keeps_width({"axis": "ew", "centre": 5.5}, 2, signf(north_normal.z)), "A lane without a walled list follows the lane everywhere")
 	var north := HouseKitCrown.street_widths("117077")
 	var centre_widths := HouseKitCrown.street_widths("117076")
 	var south := HouseKitCrown.street_widths("117075")
