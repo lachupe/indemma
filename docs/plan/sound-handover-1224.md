@@ -6,15 +6,12 @@
    the library `feat/special-attacks-1224` @ 239259ceb3 (lands first; the game core is rebuilt from it, MMapper's
    `external/indemma-libs` pin follows). Pack pushed. Never amend either. After landing FEAT.550, FEAT.551 and FEAT.584 go back
    to open. Library tests to be rerun once arch is free.
-2. **Built, not handed over: spell sounds** `feat/spell-sounds-1224` @ 7739b8e7dd in the worktree `mume3d-sound`, on top of 1.
-   A spell plays one sound when it lands; lost armour, shield and sanctuary sound too. Sounds come from
-   `tools/sound_spells.py` (bit-identical to the takes the user chose). Brief: `special/spells-brief.md`; worker's log:
-   `special/spells-build.md`. Done: Python tests. **Still to do, in this order:**
-   - a fresh Sonnet review (no Opus or Fable: the user's token order of 12-24), above all of the timing in
-     `spell_sounds.gd` and `combat_blows.gd`, a missed blow and a refreshed blessing being silent;
-   - once no bake holds arch: the Godot smokes `spell_sounds_smoke`, `spell_shots_smoke` (edited without a run),
-     `fight_sounds`, `reactions`; the carrier checks in `spell_sounds_smoke` probably need the new rule;
-   - push the `sounds` pack and record it in `data/store.json`; `tools/quick_gate.sh --landing`; hand over after 1 landed.
+2. **Handed over 2026-12-25, waiting to land after 1: spell sounds** `feat/spell-sounds-1224` @ 8e23f63fca, worktree `mume3d-sound` (keep it until
+   landed; never amend). Reviewed (`special/review-spells-1224.md`), findings 1-4 fixed, landing gate and seven smokes green on the rented
+   machine, pack pushed (store 459de7ad). A spell lands on its affect line, else at the prompt after its `done` (`SpellLandings`).
+   Known limits: armour or bless on someone else sounds at the caster (`done` names no target); a renewed blessing on someone else
+   still sounds; a cure on someone else may sound twice; the lost-spell sounds follow the "Interface sounds" switch; a spell that
+   fails without a line still sounds. Sound branches can be gated on the rented machine after `storage/rented/packs.sh WORKTREE`.
 3. **Tell the user when the spells can be heard in the game.** Nobody has heard the new sounds there yet.
 4. Decided: the player names in the public library stay ("keep them"); do not ask again. The healing spells play both chosen
    lines in turn unless the user names one.
