@@ -56,3 +56,9 @@ The coordinator included 5db442f6d2 in win1300-1221 and accepted FIX.1319 unload
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-21. The source names no SHA. Verdict: "cleared merge", followed by a correction of one function after the gate. Original: status board, message 64f540d521da, from session 01a2944b-bd5a-7442-af5b-d60c47aa7963.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the grain or meadow at the height the words name: all 24 views are high top-down. In 2234-close, 2230-close and 2239-close the player stands in the grain fields on flat painted yellow-green stripes with only scattered wheat clumps (one clump in 2239-close); no standing grain is seen around the player on the walk, and knee height cannot be read from above. 2226-close shows green turf with sparse blades, not a visibly fuller meadow. The green shrubs (2234-close, 2230-close, 2226-play-north) are small in frame; their close leaf sprays are not readable.
+Missing view: rooms 2234 and 2239, eye height standing on the walk inside the grain field, looking along the rows (grain at the knee, marked ways still visible); room 2226, eye height across the meadow walk; a close eye-height view of the green shrubs by the fields in 2234
+Capture plan: f8c1cb41d9cfa8dacd4be368f82df6761e88683a5c8c69dba96c0dbf6b705352
