@@ -405,7 +405,7 @@ func random_bytes(count: int) -> PackedByteArray:
 ## Whether the answer left the outbox as the rule says: a record goes only when a whole JSON answer, ok when it is a 2xx,
 ## names it; a picture only on the Worker's ok or a JSON refusal; and a send that settled nothing waits.
 func upload_kept(kind: String, code: int, parsed: Dictionary, share: FindsShare, ids: Array[String], picture: String) -> bool:
-	var ok: bool = not parsed.is_empty() and (code < 200 or code >= 300 or parsed.get("ok", false) == true)
+	var ok: bool = not parsed.is_empty() and (code < 200 or code >= 300 or is_true(parsed.get("ok", false)))
 	var settled: bool = false
 	if kind == "records":
 		var left: Array[String] = []
@@ -421,14 +421,18 @@ func upload_kept(kind: String, code: int, parsed: Dictionary, share: FindsShare,
 					var entries: Variant = parsed.get(list, [])
 					if entries is Array:
 						for entry: Variant in entries:
-							if entry == id or (entry is Dictionary and (entry as Dictionary).get("id", null) == id):
+							var given: Variant = (entry as Dictionary).get("id", null) if entry is Dictionary else entry
+							if given is String and given == id:
 								named = true
 			if not named:
 				return false
 	elif kind == "picture":
 		settled = not share.pictures().has(picture)
-		if settled and not (ok and (code == 404 or code == 413 or (code == 200 and parsed.get("ok", false) == true))):
+		if settled and not (ok and (code == 404 or code == 413 or (code == 200 and is_true(parsed.get("ok", false))))):
 			return false
 	else:
 		settled = not share.install_id.is_empty()
 	return settled or share.wait >= FindsShare.BACKOFF[0]
+
+func is_true(value: Variant) -> bool:
+	return value is bool and value
