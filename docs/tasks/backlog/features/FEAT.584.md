@@ -8,12 +8,10 @@ renamed_from: []
 owner: "mume-d5"
 landed: "80d5387e1789 2026-12-24"
 implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
-review: {"reviewer": "claude-reviewer", "day": "2026-12-24", "sha": "5a766bb330", "verdict": "land", "check": ["skill_sounds_smoke"], "source": "storage/sounds-1222/special/review-final.md (independent, fresh context; LAND on the second look)", "topic": {}, "recorded_by": "fdac586b-80ce-54e8-b504-721b8751231e"}
-stage: "baking"
-branch: "feat/special-attack-sounds-1224"
+stage: "in-progress"
+branch: "feat/spell-sounds-1224"
 worktree: "mume3d-sound"
-stage_note: "package wide1224e"
-assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/special-attack-sounds-1224", "started": "2026-12-24T09:15:24Z"}
+assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/spell-sounds-1224", "started": "2026-12-24T22:04:18Z"}
 ---
 
 # FEAT.584 — Skill sounds: bash, kick, backstab, rescue, track and the other skills sound when used, on you and on others
