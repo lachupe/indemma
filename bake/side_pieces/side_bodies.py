@@ -49,6 +49,8 @@ BARE_STONE = re.compile(r"\b(stone)\b")
 GARDEN = re.compile(r"\b(low|little|small|crumbl\w*|broken|borken|ruined|lawns?|gardens?|yards?|houses?|cottages?|courtyards?|fields?|pastures?)\b")
 PALISADE_H = course_heights.height_of("palisade")
 HEDGE_H = course_heights.height_of("hedge")
+HEDGE_NAMED = re.compile(r"\bhedg(?:e|es|erow|erows)\b")
+SENTENCE = re.compile(r"(?<=[.!?])\s+")
 LOOSE_GROWTH = re.compile(r"\b(?:bush(?:es|y)?|shrubs?|scattered)\b")
 TALL_HEDGE = re.compile(r"\b(?:great|tall|high|huge|large|towering|thick|dense|impassable|impenetrable)\b(?:[ ,]+[a-z-]+){0,2}?[ ,]+(?:hedges?|hedgerows?)\b"
                         r"|\bhedge(?:row)?s?\b[^.;]{0,30}\b(?:towers?|looms?)\b")
@@ -335,12 +337,12 @@ def lay_palisade(sp, g, rng, e, u0=0.0, u1=None, role="core"):
 
 def solid_hedge(sp, world, e, kind, by=""):
     """Whether side `rec` of edge `e` stands as the solid hedge body: a hedge on a town's edge, or one that either face's own words about
-    this side call great, tall, thick, dense or impassable, unless those words speak of bushes, shrubs or scattered growth."""
+    this side call great, tall, thick, dense or impassable, unless the sentence naming it speaks of bushes, shrubs or scattered growth."""
     if kind != "hedgerow":
         return False
     faces = sp.sc.faces_of(world, e) if e else ()
-    said = [sp.sc.sentences_for(room, face) for _, room, face in faces]
-    return by == "town_edge" or any(TALL_HEDGE.search(s) for s in said) and not any(LOOSE_GROWTH.search(s) for s in said)
+    said = [s for _, room, face in faces for s in SENTENCE.split(sp.sc.sentences_for(room, face)) if HEDGE_NAMED.search(s)]
+    return by == "town_edge" or any(TALL_HEDGE.search(s) and not LOOSE_GROWTH.search(s) for s in said)
 
 
 def lay_hedge(sp, g, rng, e, mounds=True, height=HEDGE_H):
