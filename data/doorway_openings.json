@@ -28,7 +28,7 @@
   "house_parts/bree_line/gate-leaf": {
    "depth": 0.27,
    "height": 4.83,
-   "shape": "arch",
+   "shape": "square",
    "width": 2.76
   },
   "house_parts/bree_line/iron-leaf": {

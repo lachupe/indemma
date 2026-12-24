@@ -19,7 +19,7 @@ A piece shut by its own doors (a kit that carries its own, WallKitRule.hangs_lea
 The door leaf models are measured here too (FIX.922, the user: "the door form has to pass"), into the table's `leaves`: {width, height,
 depth, shape} of each leaf model's own outline as modelled (its bounds and its form: "arch" where the covered run near its top has closed in
 to less than ARCH_SHARE of its width, as an opening's, else "square"; one leaf of a pair is measured alone: a pair of arched halves is an
-arch). WayOpening.leaf_form() and tools/door_fit.py read them: an arched leaf hangs only in an arched opening and a square one never in an
+arch; the median of that run, so a single uneven row at the very top is no arch). WayOpening.leaf_form() and tools/door_fit.py read them: an arched leaf hangs only in an arched opening and a square one never in an
 arch, and a model leaf is not stretched past door_fit.ASPECT_TOLERANCE of its own aspect.
 """
 import argparse
@@ -240,18 +240,25 @@ def throat(tris, lo, hi, width, height):
     return round(float(2.0 * (min(max(narrow), -min(narrow)) + STEP / 2)), 2)
 
 
-def leaf(path, only=""):
-    """{width, height, depth, shape} of the leaf model at `path` (the node `only` where given): its bounds and its outline's form."""
-    tris = triangles(path, only)
+def leaf_form(runs, ys, lo, hi, width):
+    near_top = runs[ys >= lo + (hi - lo) * ARCH_AT]
+    return "arch" if len(near_top) and float(np.median(near_top)) < ARCH_SHARE * width else "square"
+
+
+def leaf_outline(tris):
+    """{width, height, depth, shape} of the leaf model whose triangles are `tris`: its bounds and its outline's form. The form is the median
+    of the covered runs over the top tenth, so one row of uneven board tops or post caps at the very top is no arch."""
     lo, hi = tris.reshape(-1, 3).min(0), tris.reshape(-1, 3).max(0)
     xs = np.arange(lo[0] + STEP / 2, hi[0], STEP)
     ys = np.arange(lo[1] + STEP / 2, hi[1], STEP)
     runs = covered(tris, xs, ys).sum(1) * STEP
     width = float(np.median(runs[: max(len(runs) // 2, 1)]))
-    near_top = runs[ys >= lo[1] + (hi[1] - lo[1]) * ARCH_AT]
-    shape = "arch" if len(near_top) and float(near_top.min()) < ARCH_SHARE * width else "square"
     return {"width": round(float(hi[0] - lo[0]), 2), "height": round(float(hi[1] - lo[1]), 2), "depth": round(float(hi[2] - lo[2]), 2),
-            "shape": shape}
+            "shape": leaf_form(runs, ys, lo[1], hi[1], width)}
+
+
+def leaf(path, only=""):
+    return leaf_outline(triangles(path, only))
 
 
 def leaves(root=HERE):

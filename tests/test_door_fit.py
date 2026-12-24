@@ -615,5 +615,31 @@ class RingGateLeaf(unittest.TestCase):
             stamp(False)
 
 
+class LeafOutline(unittest.TestCase):
+    """tools/doorway_openings.py measures a leaf model's form: a flat top with uneven board tops (Bree's west gate leaf) is square, a closing crown arched."""
+
+    def board(self, x0, x1, y0, y1):
+        import numpy as np
+        a, b, c, d = (x0, y0, 0.0), (x1, y0, 0.0), (x1, y1, 0.0), (x0, y1, 0.0)
+        return np.array([[a, b, c], [a, c, d]])
+
+    def test_a_flat_top_with_one_uneven_row_is_square(self):
+        import numpy as np
+        from tools import doorway_openings
+        tris = np.concatenate([self.board(0.0, 2.6, 0.0, 4.8), self.board(0.0, 0.7, 4.8, 4.9)])
+        self.assertEqual(doorway_openings.leaf_outline(tris)["shape"], "square")
+
+    def test_a_closing_crown_is_arched(self):
+        import numpy as np
+        from tools import doorway_openings
+        body = [self.board(0.0, 2.0, 0.0, 3.0)]
+        crown = [self.board(0.095 * (i + 1), 2.0 - 0.095 * (i + 1), 3.0 + 0.1 * i, 3.1 + 0.1 * i) for i in range(10)]
+        self.assertEqual(doorway_openings.leaf_outline(np.concatenate(body + crown))["shape"], "arch")
+
+    def test_a_plain_board_is_square(self):
+        from tools import doorway_openings
+        self.assertEqual(doorway_openings.leaf_outline(self.board(0.0, 1.4, 0.0, 2.7))["shape"], "square")
+
+
 if __name__ == "__main__":
     unittest.main()
