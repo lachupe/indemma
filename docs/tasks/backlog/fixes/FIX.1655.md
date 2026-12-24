@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-24
 
 The user, 2026-12-24, on the picture of 17700: "This last screenshit shows some strange door, lioking like outside of the house. Align with house kit session, may be it should take over". Seen: a flat grey-blue slab with a down arrow, about a third of the house front wide, on the ground against the pavement of The Mathom-house 17700. Read from the map: 1880 Michel Delving has a hidden door down to 3306 (space michel-delving-tunnels, portal at 134,-87, icon cave, 0.313 x 0.313), so the slab is taken to be that way`s closed lid; which code draws it was not traced. Other faults on the same picture: grass and gravel are the floor inside the house; its pavement breaks where the land rises on the east. Words of 17700: "To the south a few steps lead up to a door", shelves, a stand, paintings; of 1880: dwellings mostly built in stone, some carved out of the ground. Pictures: <storage>/topics/sheet-speckle-1467/door-17700.png (brightened), line-fix.png.
+
+## Taken by House kit (24 Dec)
+
+House kit takes it whole, as the first place of the hobbit batch (census A10/A11): the slab of 1880 down, the floor, the pavement, and the look (1880: dwellings "built in stone", the largest "a whitewashed stone-building with a carved oak door"; the picture shows plank walls).
