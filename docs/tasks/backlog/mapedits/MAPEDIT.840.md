@@ -13,8 +13,8 @@ deep_check: "bake verification of the landing package"
 landed: "9b32ae4627dc 2026-12-24"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits"]
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_building_fronts.py"], "remaining": "the user's look", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "9b32ae4627dc 2026-12-24", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the user's look"
+asked_user: "2026-12-24 9b32ae4627dc 6c58333de65bfa77 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.840 — 21446 east: the miniature has no walls, make it an instance; its place is right
