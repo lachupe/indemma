@@ -12,6 +12,17 @@
 			"reason": "FEAT.268 first proof (the user, 2026-11-13): \"a single great spring of fifty feet\", \"extremely slender\": the people small on the narrow deck over the abyss, the play strip mid-span",
 			"author": "Claude (FEAT.268 worker) for the user",
 			"made": "2026-11-24"
+		},
+		{
+			"id": "PZ.precarious-stair",
+			"place": "Precarious Stair",
+			"scale": 1.0,
+			"rooms": {
+				"mume:5576825": {"zone": {"polygon": [[-1.273, -2.489], [-1.806, -1.946], [-2.291, -1.361], [-2.727, -0.738], [-3.109, -0.081], [-3.436, 0.605], [-1.651, 1.366], [-1.394, 0.825], [-1.092, 0.307], [-0.749, -0.185], [-0.366, -0.646], [0.054, -1.074]]}, "stand": [-1.651, -0.154], "dressing": "none", "piece": "moria_broken_stair", "note": "the landing of moria_broken_stair, measured from the model (floor.json of tools/blender/dwarven_broken_stair.py); the piece is the room's floor, and Mahal's Way (37452) hangs it as its way down. Undo: drop this row and the boundaries rows of layout_hand.json that name FEAT.755"}
+			},
+			"reason": "FEAT.755 (the user, 2026-12-24, asked whether the broken stair goes into the game: \"yes\"): \"This small remnant of the great central stair quickly comes to an end. The dizzying abyss below is no longer accessible by this route\": no floor there but the stair itself",
+			"author": "Claude Code for the user",
+			"made": "2026-12-24"
 		}
 	]
 }

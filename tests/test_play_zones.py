@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -81,6 +82,19 @@ class Sources(unittest.TestCase):
         self.assertEqual(doc["rooms"]["2"]["source"], "cave")
         self.assertEqual([r["room"] for r in doc["refused"]], ["3"])
         self.assertEqual(doc["shadowed"], [{"room": "1", "source": "cave", "by": "hand"}])
+
+    def test_a_room_that_stands_on_a_piece_keeps_its_zone_on_the_pieces_floor(self):
+        floor = {"line": [[0, 1, 0], [2, 1, 0], [4, 0, 0], [6, 0, 0], [8, -1, 0]], "half": 1.0, "stand": [2, 3]}
+        on = {"polygon": [[4, -1], [6, -1], [6, 1], [4, 1]]}
+        for zone, piece, holds in ((on, "a_stair", True), ({"polygon": [[4, -1], [6, -1], [6, 2], [4, 1]]}, "a_stair", False),
+                                   ({"polygon": [[0, -1], [6, -1], [6, 1], [0, 1]]}, "a_stair", False), (on, "a_chair", False)):
+            row = dict(ROW, scale=1.0, rooms={"mume:101": {"zone": zone, "piece": piece}})
+            with mock.patch.object(play_zones, "floor_of", {"a_stair": floor}.get):
+                if holds:
+                    self.assertEqual(play_zones.hand_records([row])["mume:101"]["piece"], piece)
+                else:
+                    with self.assertRaises(hand_layers.HandLayerError):
+                        play_zones.hand_records([row])
 
     def test_the_shipped_rows_all_compile(self):
         rows = hand_layers.read("play_zones").get("play_zones") or []

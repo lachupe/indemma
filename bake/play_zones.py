@@ -24,7 +24,8 @@ The sources, in order; the first that names a room wins (the others' rows for it
 
 The record, per room id: {"scale": s, "zone": [[x, z], ...] (one winding, area2() > 0), "stand": [x, z]
 (inside the zone: where the figure stands and the ways to the exits start), "dressing": one of DRESSINGS, "source": "hand"|"cave",
-"row": the row's id}. The dressing (the user, 2026-11-24): "scaled", the room's human-sized dressing (props, furniture, clutter, the
+"row": the row's id, "piece": the imported piece the room stands on instead of a floor plate (a hand's room row alone; the piece states
+its `floor` in data/props/imported_pieces.json, and the zone lies on it; the game: src/shared/map/piece_floor.gd)}. The dressing (the user, 2026-11-24): "scaled", the room's human-sized dressing (props, furniture, clutter, the
 terrain and feature dressing) laid as a full-size room and drawn at s about the stand point, a prop on a wall at s against its own
 wall (the game's ZoneDressing); "none", no dressing at all, the place's model is the room (Durin's Bridge: "this is the room, this is
 the bridge"). The floor, the sides, the ways, doors, the shell rock and the landmark and gem models stay full size either way.
@@ -41,7 +42,7 @@ import json
 import math
 import os
 
-from bake.shared import keys
+from bake.shared import keyed_table, keys
 from bake.inputs import hand_layers
 
 FILE = "play_zones.json"
@@ -183,6 +184,29 @@ def record(scale, zone, stand=None, source="hand", row="", dressing=DRESSINGS[0]
     return out
 
 
+def floor_of(piece):
+    """The `floor` an imported piece states (its walked line, half width, stand span), or None."""
+    return keyed_table.value(keyed_table.load(keyed_table.path_of(keyed_table.PIECES))["pieces"], piece, "floor")
+
+
+def off_floor(rec, floor):
+    """How far the record's zone reaches past the piece's floor between its stand span's ends (0 where it lies on it)."""
+    first, last = floor["stand"]
+    line = [(p[0], p[2]) for p in floor["line"][first:last + 1]]
+    far = max(min(edge_distance([a, b], at) for a, b in zip(line, line[1:])) for at in _points(rec["zone"]))
+    return max(0.0, far - float(floor["half"]))
+
+
+def piece_fault(rec):
+    """Why the piece a record stands on cannot be its floor, or ""."""
+    floor = floor_of(rec["piece"])
+    if not floor:
+        return "piece %s states no floor in imported_pieces.json" % rec["piece"]
+    if off_floor(rec, floor) > 0.0:
+        return "the zone reaches %.2f past the floor of %s" % (off_floor(rec, floor), rec["piece"])
+    return ""
+
+
 def fault(rec):
     """Why a room's record cannot stand, or "" (the checks of the module's head)."""
     s, pts, at = rec["scale"], _points(rec["zone"]), tuple(rec["stand"])
@@ -218,7 +242,9 @@ def hand_records(rows):
                 raise hand_layers.HandLayerError("play zone %s: room %s has no zone (nor the row)" % (ident, room))
             rec = record(own.get("scale", row["scale"]), zone, own.get("stand"), "hand", ident,
                          own.get("dressing", row.get("dressing", DRESSINGS[0])))
-            why = fault(rec)
+            if own.get("piece"):
+                rec["piece"] = own["piece"]
+            why = fault(rec) or (piece_fault(rec) if "piece" in rec else "")
             if why:
                 raise hand_layers.HandLayerError("play zone %s: room %s: %s" % (ident, room, why))
             if str(room) in out:
