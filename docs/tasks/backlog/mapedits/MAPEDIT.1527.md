@@ -13,18 +13,17 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+The user, 2026-12-24: "Rivendell layout is very complicated ... Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together"; "shrink the geometry of the city in all 3 dimensions"; on the plan: "I like your concept of rivendell."; "Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on".
+Rooms / stable keys: the town (space:rivendell-2), its ledge (space:the-path-over-the-bruinen) and the miniatures hung on them; the plan is rivendell-plan-1224.md with its tables, in the review folder of FEAT.633 (storage/topics/feat-633/review-43/claude-1221/).
+Expected result: the agreed plan, built as place_by_hand specs, one per set, branch feat/rivendell-town-plan-1224.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- The seven sets of "The moves in order" are built, or each departure is named with the rule that stops it: fountain open (8047 half a cell), observatory 8058 a room of the town, trees over their feet, the bridge 1x1 over its water with three cells of path north of it (8036), the vineyard lane behind the house about 15 m over the courtyard with its homes, Naril's rooms, the northern part behind the house.
+- Of the 12 unmet ways of the town (six pairs) only 101335-8020 may stay open; every other ordinary way meets in place and in height (105212-105219, 115621-105227, 8029-8030 are the pairs the plan promised to mend).
+- Nothing overlaps on a storey, no home plot is taken twice, every upper room is carried, no hidden way or secret exit becomes visible; no edit outside Rivendell and its ledge.
+- Pictures are drawn from the real sizes and heights, and no label claims what the data does not hold.
+- The vineyard lane's rise: stated as built or as stopped by a named rule, with the highest rise possible.
 
 ## Validation
 
