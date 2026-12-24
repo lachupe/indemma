@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"visual": "No dot grid on trunks, walls or props in front of the figure at a low camera in Mirkwood 8778 at 100 and 75 percent; figure, routes and occupants as visible as before"}
 topic_plan: "self"
 fast_check: "shader_compile_smoke, foliage_clear_rules_smoke, closer_sight_smoke"
 deep_check: "pictures of 8778 before and after, and GPU time of the palette shaders"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1489-refix-1224"
+worktree: "mume3d-refix-f"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "fix/1489-refix-1224", "started": "2026-12-24T18:32:37Z"}
 ---
 
 # FIX.1489 — Trunks, walls and props open in front of the figure as a grid of dots
