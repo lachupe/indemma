@@ -208,12 +208,11 @@ static func key_of(tile: Vector2i, frame: int = 0, storey: int = 0) -> Vector4i:
 	return Vector4i(frame, storey, tile.x, tile.y)
 
 func follow_trees() -> void:
-	var kit: String = str(GraphicsSettings.room_build()["trees"])
-	var trees: String = kit + "|" + OS.get_environment(NatureKit.TREE_TRIAL_ENV)
+	var trees: String = NatureMeshes.made_for() + "|" + OS.get_environment(NatureKit.TREE_TRIAL_ENV)
 	trees += "|" + OS.get_environment(MODEL_TRIAL_ENV)
 	if trees == _trees_seen:
 		return
-	NatureMeshes.follow_kit(kit)
+	NatureMeshes.follow_build()
 	_trees_seen = trees
 	_looks = NatureKit.trial_looks().duplicate(true)
 	_looks.make_read_only()

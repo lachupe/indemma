@@ -38,6 +38,9 @@ var late: Array[FloorPictureJob] = []
 var late_laid: int = 0
 var late_dropped: int = 0
 
+func forget_kit() -> void:
+	kit.clear()
+
 static func build(plans: RoomPlans, view: MapRoomView, urgent: bool, body: Callable, tail: Callable) -> bool:
 	if plans != null:
 		plans.begin(view, urgent)

@@ -157,13 +157,13 @@ func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dic
 	var native: float = NatureKit.height_of(name)
 	var tall: float = minf(float(piece["height"]), NatureKit.height_of(name, false) * float(TreeWords.table()["true_height"]))
 	var widest: float = float(piece["widest"])
-	var drawn: float = minf(tall / native, widest / NatureKit.width_of(name)) * size
+	var drawn: float = minf(tall / native, widest / NatureMeshes.drawn_width_of(name)) * size
 	var ordinary: float = float(NamedTrees.size_row(TreeWords.NORMAL)["height"])
 	if tall > ordinary:
-		var most: float = maxf(headroom(slot["position"], NatureKit.width_of(name) * 0.5 * drawn), ordinary)
+		var most: float = maxf(headroom(slot["position"], NatureMeshes.drawn_width_of(name) * 0.5 * drawn), ordinary)
 		drawn *= minf(1.0, most / tall)
 		tall = minf(tall, most)
-	var crown := Vector2(NatureKit.width_of(name), NatureKit.depth_of(name)) * 0.5 * drawn
+	var crown := Vector2(NatureMeshes.drawn_width_of(name), NatureMeshes.drawn_depth_of(name)) * 0.5 * drawn
 	var limits: Array[Vector3] = walls_from(slot["position"])
 	var best: float = -1.0
 	for yaw: float in ([float(slot["yaw"]), 0.0, PI / 2] if turns and not limits.is_empty() else [float(slot["yaw"])]):
