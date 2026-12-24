@@ -10,11 +10,12 @@ verification: {"visual": "the four ways in look as the ticket's table"}
 topic_plan: "self"
 fast_check: "a unit test: a front with an arch model and no built wall is refused"
 deep_check: "census over every front after the bake"
-implementers: ["Mapedits", "d6177741-1a27-41cf-b18f-e6d5bf2ea732"]
 stage: "in-progress"
 branch: "claude/me-1367-branch-e2b0e0"
 worktree: "me-1367-branch-e2b0e0"
 assignment: {"session": "d6177741-1a27-41cf-b18f-e6d5bf2ea732", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1367-branch-e2b0e0", "branch": "claude/me-1367-branch-e2b0e0", "started": "2026-12-23T22:25:10Z"}
+implementers: ["Mapedits", "d6177741-1a27-41cf-b18f-e6d5bf2ea732", "me-1367-branch"]
+review: {"reviewer": "wave 2b reviewer (read-only agent, wrote none of the code)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "3c430cb817a3", "verdict": "land", "check": ["test_no_arch_front.py"], "remaining": "Pictures of 5426 W, 5427 E and 117006 S after the bake. 117006 S is a high palisade with gate posts but no gate leaf (MUME has no door there): open point before the ticket closes. First review held; its other faults are met.", "source": "<storage>/mapedit-batch/1223/reports/review-relook-1224.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 ---
 
 # FIX.1615 — Four places' way in stands a lone arch model in the open
@@ -43,3 +44,15 @@ Constraints: ADR 0427.
 
 A failing unit test first for the front rule, then the census after the bake.
 Capture rooms: 117802, 18265, 117006, 116934
+
+## Independent review 2026-12-24 · 3c430cb817a3 · wave 2b reviewer (read-only agent, wrote none of the code)
+
+- reviewer: wave 2b reviewer (read-only agent, wrote none of the code)
+- model: Opus 5.6
+- day: 2026-12-24
+- sha: 3c430cb817a3
+- verdict: land
+- check: test_no_arch_front.py
+- remaining: Pictures of 5426 W, 5427 E and 117006 S after the bake. 117006 S is a high palisade with gate posts but no gate leaf (MUME has no door there): open point before the ticket closes. First review held; its other faults are met.
+- source: <storage>/mapedit-batch/1223/reports/review-relook-1224.md
+- recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
