@@ -110,3 +110,7 @@ Lead's correction 2026-12-24 to the counts at 75d7492374: the '4.0 times the nea
 ## Note 2026-12-24
 
 House kit delivered (board b7132f79a85e, 2026-12-24 12:20; its reviews still open, for the bake after nb1233): block E's house feat/tharbad-streets-1224 @ 4e4d4eaed7 (row space:the-inner-yard in data/house_kit/outer_crowns.json, no bake); low walls feat/tharbad-finish-1224 @ 4ef802ee98 (low-wall.glb, low-wall-short.glb). To do on a branch on top of the wall: the five block E sides held by the house, the six cut-stone sides by hand line and pair.
+
+## Note 2026-12-24
+
+Second look 2026-12-24: LAND AFTER. Screened sides (bramble behind a low wall) lose their wall on slopes: in work. Side file SCHEMA 4 (3 is taken by nb1233); merge main only after nb1233 has landed. Tharbad's eleven sides go on fix/tharbad-walls-1632-1224 on top.
