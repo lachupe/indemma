@@ -132,3 +132,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Triage 2026-12-24 (Mapedits)
 
 Interface, not the map: the picture shows the Noon / Clear / Dry buttons and the place picture under the minimap not lining up with each other or with the minimap's edge. Which buttons is meant is being asked of the user. Owner: the client track (offline_world.gd / sky_preview.gd).
+
+## Answer 2026-12-24
+
+The user, 2026-12-24, asked which buttons should line up: "Noon/Clear/Dry row".
