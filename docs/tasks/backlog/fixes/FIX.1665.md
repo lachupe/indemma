@@ -12,17 +12,16 @@ verification: {}
 # FIX.1665 — play_updates_smoke is red on main: its made-up orc has a made-for body since the new creature bodies
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the Bugfixing session, 2026-12-24, by running the smoke on main 719a9e54b3; not a user request.
+Outcome: play_updates_smoke tests the hand's choices with creatures no real one is named like. The game is right: "orc" has a made-for body since 2026-12-22 (data/mobs/made_for.json, ADR 0254), which stands over a cleared choice.
+Depends on: none
+Constraints: test only.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- play_updates_smoke passes on main's creature tables.
 
 ## Validation
 
