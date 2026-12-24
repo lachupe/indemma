@@ -271,7 +271,8 @@ class Build:
         y = wall.foot + reach * 0.86 - (step / 2 if SIDES[wall.side][0] == 0 else 0.0)
         made, course = [], 0
         made += self.bars(wall, key, y)
-        while y < wall.top + 0.02:
+        eave = wall.top == self.roof.top and (SIDES[wall.side][0] == 2) == (self.roof.axis == "x")
+        while y < wall.top - (0.14 if eave else -0.02):
             for low, high in self.spans(wall, y):
                 for i, (a, b) in enumerate(self.cut(low, high)):
                     made.append(self.lay(f"{key}/log/{course}-{low:.1f}/{i}", wall, a, b, y))
@@ -292,7 +293,7 @@ class Build:
                 spots.append((max((y + reach for y in courses if y + reach <= y0), default=wall.foot) - 0.06, y0 + 0.02))
             for low, high in spots:
                 if high - low > 0.05:
-                    made.append(self.row(f"{key}/bar/{a:.1f}/{low:.2f}", TIMBER, wall.spot((a + b) / 2, (low + high) / 2, 0.14), (b - a + 0.16, max(0.1, high - low), 0.34), SIDES[wall.side][2], LOG_MATERIAL, self.colour))
+                    made.append(self.row(f"{key}/bar/{a:.1f}/{low:.2f}", TIMBER, wall.spot((a + b) / 2, (low + high) / 2, 0.14), (b - a + 0.16, max(0.1, high - low), 0.34), SIDES[wall.side][2], "timber", shape="box"))
         return made
 
     def lay(self, key: str, wall: Wall, a: float, b: float, y: float, out: float = 0.02) -> dict:
@@ -302,18 +303,18 @@ class Build:
 
     def footing(self, wall: Wall, key: str) -> list[dict]:
         doors = [(a - 0.05, b + 0.05) for a, b, y0, _y1 in wall.holes if y0 < 0.0]
-        found, at = [], wall.low - 0.16 * wall.free[0]
+        found, at = [(a, b, BESIDE) for a, b in wall.held], wall.low - 0.16 * wall.free[0]
         for a, b in sorted(doors + wall.held):
-            found.append((at, a))
+            found.append((at, a, 0.2))
             at = max(at, b)
-        found.append((at, wall.high + 0.16 * wall.free[1]))
+        found.append((at, wall.high + 0.16 * wall.free[1], 0.2))
         made = []
-        for low, high in found:
+        for low, high, out in found:
             count = max(1, round((high - low) / 2.2))
             step = (high - low) / count
             if high - low < 0.35:
                 continue
-            made += [self.row(f"{key}/foot/{low:.1f}/{i}", FOOT, wall.spot(low + (i + 0.5) * step, 0.0, 0.2), (step, 0.0, 0.0), SIDES[wall.side][2], STONE) for i in range(count)]
+            made += [self.row(f"{key}/foot/{low:.1f}/{i}", FOOT, wall.spot(low + (i + 0.5) * step, 0.0, out), (step, 0.0, 0.0), SIDES[wall.side][2], STONE) for i in range(count)]
         return made
 
     def shutters(self, rows: list[dict]) -> list[dict]:

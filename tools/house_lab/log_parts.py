@@ -97,7 +97,7 @@ def tube(made: Shape, marks, sides: int, level: float, share: float, bend, wave,
         return
     for x, way in ((marks[0], -1.0), (marks[-1], 1.0)):
         points = [(x, bend(x) + math.sin(math.tau * k / sides) * reach * 0.97, math.cos(math.tau * k / sides) * reach * 0.97) for k in range(sides)]
-        made.flat(points, (way, 0.0, 0.0), (1.0, 0.93, 0.8), level, [(p[1] * 0.4, p[2]) for p in points])
+        made.flat(points, (way, 0.0, 0.0), (0.78, 0.72, 0.62), level, [(p[1] * 0.4, p[2]) for p in points])
 
 
 def log(name: str) -> Shape:
@@ -119,6 +119,7 @@ class Thatch:
         self.made, self.roof = Shape(name), roof
         self.slope = math.hypot(1.0, roof.rise)
         self.step = COURSE / self.slope
+        self.sunk: dict[float, float] = {}
 
     def flow(self, x: float, z: float) -> int:
         ways = self.roof.ways(*self.roof.along(x, z))
@@ -167,15 +168,17 @@ class Thatch:
         vs = self.marks(*roof.cross, (0.0, 0.0), 0.95)
         tints = {}
         drift = {(i, j): rng.uniform(-1.0, 1.0) for i in range(len(us)) for j in range(len(vs))}
-        held = {}
+        held, drifts = {}, {}
 
         def corner(i, j, plane):
             if (i, j, plane) in held:
                 return held[i, j, plane]
             (u, pu), (v, pv) = us[i], vs[j]
             rim = i in (0, len(us) - 1) or j in (0, len(vs) - 1)
-            rag = 0.0 if rim else drift[i, j] * (0.075 + 0.05 * roof.wear)
             up = roof.ways(u, v)[plane]
+            along = i if plane < 2 else j
+            hip = sorted(roof.ways(u, v))
+            rag = 0.0 if rim or hip[1] - hip[0] < 0.3 else drifts.setdefault((plane, round(up / self.step), along), rng.uniform(-1.0, 1.0)) * (0.075 + 0.05 * roof.wear)
             lines = pv if plane < 2 else pu
             low = lines == 0.0 and not rim
             u2, v2 = self.back(u, v, plane, rag if lines in (0.0, 1.0) else 0.0)
@@ -201,6 +204,7 @@ class Thatch:
         vs = self.few(roof.cross, (0.0, 0.0), count)
         vs = sorted({*vs, *(edge + way * roof.lead(end) for edge, way in zip(roof.cross, (1.0, -1.0), strict=True) for end in (0, 1) if 0.0 < roof.lead(end) < math.inf)})
         sunk += self.stands_proud(us, vs)
+        self.sunk[level] = sunk
         for drop, up in ((sunk, 1.0), *(((THICK, -1.0),) if under else ())):
             for a, b in pairwise(us):
                 for c, d in pairwise(vs):
@@ -233,7 +237,9 @@ class Thatch:
                 reach = min(self.roof.half - off, (high - low) / 2)
                 marks |= {edge + way * reach * i / count for i in range(1, count + 1)}
         found = sorted(round(v, 4) for v in marks)
-        return [v for i, v in enumerate(found) if i == 0 or v - found[i - 1] > 0.05]
+        found = [v for i, v in enumerate(found) if i == 0 or v - found[i - 1] > 0.05]
+        widest = 9.0 / count
+        return [a + (b - a) * i / k for a, b in pairwise(found) for k in [math.ceil((b - a) / widest)] for i in range(k)] + [found[-1]]
 
     def rim(self, us: list[float], vs: list[float], level: float, lift: float, ragged: bool, inset: float = 0.0) -> None:
         """The cut edge of the straw all round: thick, its under side drawn in."""
@@ -273,18 +279,18 @@ class Thatch:
             out = np.insert(np.array(self.world(0.0, way * roof.rise)), 1, 1.0)
             for a, b in pairwise(cuts):
                 reach, tip, tone = rng.uniform(0.82, 1.05), rng.uniform(0.3, 0.7), np.array(rng.choice(STRAW)) * rng.uniform(0.84, 0.97)
-                ring = [(a, 0.0, 0.25), (b, 0.0, 0.25), (b, way * (reach - rng.uniform(0.1, 0.26)), 0.21), (a + (b - a) * tip, way * reach, 0.2), (a, way * (reach - rng.uniform(0.1, 0.26)), 0.21)]
+                ring = [(a, 0.0, 0.24), (b, 0.0, 0.24), (b, way * (reach - rng.uniform(0.1, 0.26)), 0.2), (a + (b - a) * tip, way * reach, 0.19), (a, way * (reach - rng.uniform(0.1, 0.26)), 0.2)]
                 points = [spot(*p) for p in ring]
                 made.flat(points, out, tone, FINE, [(abs(p[1]) * self.slope + a, p[0]) for p in ring])
-                for p, q in ((2, 3), (3, 4)):
-                    edge = [points[p], points[q], points[q] - (0.0, 0.18, 0.0), points[p] - (0.0, 0.18, 0.0)]
-                    face = np.insert(np.array(self.world(0.0, way)), 1, -0.3)
+                for p, q in ((2, 3), (3, 4), (1, 2), (4, 0)):
+                    edge = [points[p], points[q], points[q] - (0.0, 0.4, 0.0), points[p] - (0.0, 0.4, 0.0)]
+                    face = np.insert(np.array(self.world(0.0, way) if 3 in (p, q) else self.world(1.0 if p == 1 else -1.0, 0.0)), 1, -0.3 if 3 in (p, q) else 0.0)
                     made.flat(edge, face, tone * 0.52, FINE, [(0.0, 0.0), (0.4, 0.0), (0.4, 0.2), (0.0, 0.2)])
             for off in (0.34, 0.66):
                 self.rod([spot(u, way * off, 0.215) for u in np.linspace(low, high, max(3, round((high - low) / 1.6)))])
             for a, b in pairwise(cuts):
                 self.rod([spot(a + 0.08, way * 0.34, 0.22), spot(b - 0.08, way * 0.66, 0.22)])
-        for level, wide, rise in ((MIDDLE, 0.9, 0.1), (CORE, 0.8, 0.04)):
+        for level, wide, rise in ((MIDDLE, 0.9, 0.1 - self.sunk[MIDDLE]), (CORE, 0.8, 0.04 - self.sunk[CORE])):
             for way in (-1.0, 1.0):
                 ring = [(low, 0.0, rise + 0.08), (high, 0.0, rise + 0.08), (high, way * wide, rise), (low, way * wide, rise)]
                 made.flat([spot(*p) for p in ring], np.insert(np.array(self.world(0.0, way * roof.rise)), 1, 1.0), np.array(STRAW[2]) * 0.85, level, [(abs(p[1]), p[0]) for p in ring])
@@ -298,9 +304,9 @@ class Thatch:
 
     def build(self) -> Shape:
         self.coat()
+        self.plain(4, MIDDLE, 0.1, True)
+        self.plain(2, CORE, 0.13, False)
         self.crest()
-        self.plain(3, MIDDLE, 0.13, True)
-        self.plain(1, CORE, 0.2, False)
         return self.made
 
 

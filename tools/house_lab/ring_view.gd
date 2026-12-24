@@ -302,6 +302,7 @@ func stand_props(rows: Array) -> void:
 			var held: AABB = part.transform * part.mesh.get_aabb()
 			bounds = held if first else bounds.merge(held)
 			first = false
+			dye(part, TypedRead.text(row, "tint"))
 			triangles += floori(part.mesh.get_faces().size() / 3.0)
 		var high: float = TypedRead.num(row, "height")
 		var share: float = high / bounds.size.y if high > 0.0 else 1.0
@@ -309,3 +310,14 @@ func stand_props(rows: Array) -> void:
 		var foot: float = bounds.position.y if high > 0.0 else 0.0
 		node.transform = Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")) * Basis.from_scale(Vector3.ONE * share), triple(row, "at")) * Transform3D(Basis.IDENTITY, -Vector3(middle.x, foot, middle.z))
 		stage.add_child(node)
+
+
+func dye(part: MeshInstance3D, tint: String) -> void:
+	if not tint.begins_with("#"):
+		return
+	for surface: int in part.mesh.get_surface_count():
+		var own := part.mesh.surface_get_material(surface) as BaseMaterial3D
+		if own != null:
+			var dyed := own.duplicate() as BaseMaterial3D
+			dyed.albedo_color = Color(tint)
+			part.set_surface_override_material(surface, dyed)

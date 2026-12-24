@@ -36,7 +36,7 @@ VIEWS = (
     "stately-near:9.5,3.2,30,4.4,-3,%d,0,%d" % (EVENING, OPEN),
     "park:4.5,9.0,24,1.6,21,%d,0,%d" % (EVENING, OPEN),
     "guardroom:-42,-4.5,-54,3.4,-13,%d,0,%d" % (MORNING, OPEN),
-    "yard:24.5,-21,34,1.6,-30,%d,0,%d" % (EVENING, OPEN),
+    "yard:25.6,-9.6,34,1.2,-20,%d,0,%d" % (EVENING, OPEN),
     "above:-62,58,-6,0,2,%d,48,%d" % (EVENING, OPEN),
     "bear:-16,8.5,-16.2,0,0,%d,8,%d" % (EVENING, OPEN),
     "night-square:-13.5,5.5,4,3.0,-3.5,%d,0.4,%d,night" % (EVENING, SHUT),
@@ -48,9 +48,9 @@ def piece(name, at, turn=0.0, high=0.0):
     return {"file": PARTS + name, "at": [round(at[0], 3), round(high, 3), round(at[1], 3)], "turn": round(turn, 4), "mid": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]}
 
 
-def prop(name, at, high, turn=0.0, up=0.0):
+def prop(name, at, high, turn=0.0, up=0.0, tint="none"):
     """An installed thing `high` metres tall, or one of the village's own at its made size where `high` is 0."""
-    return {"piece": name, "at": [at[0], up, at[1]], "turn": round(math.radians(turn), 4), "height": high}
+    return {"piece": name, "at": [at[0], up, at[1]], "turn": round(math.radians(turn), 4), "height": high, "tint": tint}
 
 
 def elm(at, turn, high):
@@ -96,10 +96,10 @@ def stood(line, middle):
     """Where the game stands an exact line of the hand's readings in the room about `middle` (src/shared/rooms/prop_plan.gd anchored())."""
     turn = 180.0 - line["facing"]
     if line["anchor"] == "floor":
-        return prop(line["pieces"][0], (middle[0] + line["at"][0], middle[2] - line["at"][1]), line["height"], turn)
+        return prop(line["pieces"][0], (middle[0] + line["at"][0], middle[2] - line["at"][1]), line["height"], turn, tint=line["tint"])
     if line["side"] != "west":
         raise ValueError("vale_view: only a line on a west wall is drawn")
-    return prop(line["pieces"][0], (middle[0] - CELL / 2 + line["off"], middle[2] - CELL / 2 + line["along"] * CELL), line["height"], 90.0 - line["facing"], line["up"])
+    return prop(line["pieces"][0], (middle[0] - CELL / 2 + line["off"], middle[2] - CELL / 2 + line["along"] * CELL), line["height"], 90.0 - line["facing"], line["up"], line["tint"])
 
 
 def things(rooms):
@@ -131,7 +131,7 @@ def scene():
     soil = [soil_at(-EXTENT + i * SPACING, -EXTENT + j * SPACING, lot) for j in range(wide) for i in range(wide)]
     gate = at_gate((0.0, 0.0))
     return {"origin": [0.0, 0.0], "pieces": pieces, "trees": trees, "props": things(rooms), "leaves": [{"gate": "ingrove", "at": [gate[0], 0.0, gate[1]], "turn": west, "ahead": 0.0}],
-            "houses": houses, "lamps": [[0.0, 3.4, -8.0], [3.6, 2.6, 25.5], [-7.0, 2.6, 6.9], [-47.0, 2.6, 3.6], [3.4, 2.6, -21.5]], "land": {"x": axis, "z": axis, "height": [0] * wide ** 2, "soil": soil}}
+            "houses": houses, "lamps": [[3.6, 2.6, 25.5], [-7.0, 2.6, 6.9], [-47.0, 2.6, 3.6], [3.4, 2.6, -21.5]], "land": {"x": axis, "z": axis, "height": [0] * wide ** 2, "soil": soil}}
 
 
 def main():
