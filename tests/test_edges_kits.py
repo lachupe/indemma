@@ -7,6 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.room_rules import wall_kits, wall_packs  # noqa: E402
 from bake.edges import kit_face  # noqa: E402
+from bake.shared import outer_crowns  # noqa: E402
 from bake.room_rules.room_facts.catalogue import SIDES  # noqa: E402
 from tests.test_edges_doors import PAIR, way, world  # noqa: E402
 
@@ -415,6 +416,31 @@ class AStreetsWallByWhatStandsBehindIt(MadeUpKits):
 
     def test_a_town_without_a_row_keeps_the_peoples_kit(self):
         self.assertEqual(self.street_face(("2",), {})["kit"], "hall")
+
+
+class AWayAnOuterCrownFrames(MadeUpKits):
+    CROWN = {"space:crowned": {"opening": {"width": 2.75, "height": 3.4, "shape": "square", "depth": 0.5}}}
+
+    def worn_way(self, space, table):
+        record = side(kind="drawn", portal={"space": space, "face": "a"})
+        with mock.patch.object(outer_crowns, "crowned", return_value=table):
+            return self.worn(record, {"1": face(kit="timber"), "2": face(kit="timber")})
+
+    def test_the_crowns_own_wall_frames_the_way_so_no_gate_piece_is_laid_and_the_opening_is_plain(self):
+        got = self.worn_way("space:crowned", self.CROWN)
+        for name in ("doorway", "climb_doorway"):
+            self.assertEqual(got[name]["piece"], "")
+            self.assertEqual(got[name]["file"], "")
+            self.assertEqual(got[name]["arch"], "")
+            self.assertEqual(got[name]["opening"], self.CROWN["space:crowned"]["opening"])
+
+    def test_a_way_into_another_space_keeps_its_gate(self):
+        got = self.worn_way("space:other", self.CROWN)
+        self.assertNotEqual(got["doorway"].get("opening"), self.CROWN["space:crowned"]["opening"])
+
+    def test_a_crown_with_no_opening_frames_nothing(self):
+        got = self.worn_way("space:crowned", {"space:crowned": {}})
+        self.assertNotEqual(got["doorway"].get("opening"), self.CROWN["space:crowned"]["opening"])
 
 
 if __name__ == "__main__":

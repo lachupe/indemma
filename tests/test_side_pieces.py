@@ -17,6 +17,7 @@ from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import piece_footing
 from bake.side_pieces import gap_rule
 from bake.side_pieces import way_clear
+from bake.side_pieces import crown_cells
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frame as sf
 from bake.side_pieces import side_pieces as sp
@@ -1844,3 +1845,36 @@ class FallenFences(unittest.TestCase):
 
     def test_a_kept_rooms_fence_has_none_fallen(self):
         self.assertNotIn("fence_fallen", {p.mesh for p in self.course("kept")})
+
+
+class CrownCells(unittest.TestCase):
+    """A cell an outer crown fills walls itself: the closed borders of the rooms round it that face it are held, laid with no stone."""
+
+    @staticmethod
+    def world():
+        rooms = {"way": room(1, 0, "CITY"), "west": room(0, 1, "CITY"), "east": room(2, 1, "CITY"), "far": room(5, 5, "CITY"),
+                 "in": room(10, 10, "CITY")}
+        way = {"a": "way", "b": "in", "dir_a": "north", "dir_b": "south", "kind": "drawn", "key": "way:north|in:south", "passage": "into-space",
+               "portal": {"space": "space:crowned", "face": "a"}, "closure_a": {"kind": "none"}, "closure_b": {"kind": "none"}}
+        edges = [way, closed("west", "east"), closed("east", "west"), closed("far", "east"), closed("west", "north")]
+        return rooms, edges
+
+    def test_the_borders_facing_the_cell_are_held_and_the_others_laid(self):
+        rooms, edges = self.world()
+        world = pw.make_world(rooms)
+        world["plates"] = {}
+        with mock.patch("bake.side_pieces.crown_cells.crowned", return_value={"space:crowned": {}}):
+            self.assertEqual(crown_cells.cells(world, edges), [(1.0, 1.0, 2.0, 2.0)])
+            self.assertEqual(crown_cells.faced(world, edges), {"west:east|", "east:west|"})
+            composed = sc.compose(world, edges)
+            doc = {"sides": composed["sides"], "runs": composed["runs"]}
+            result = sp.run(world, edges, doc, flat_ground())
+        self.assertEqual({k: result["held"].get(k) for k in ("west:east|", "east:west|")}, {"west:east|": "crown", "east:west|": "crown"})
+        self.assertFalse(result["pieces"].get("west:east|") or result["pieces"].get("east:west|"))
+        self.assertTrue(result["pieces"].get("far:east|") or result["pieces"].get("west:north|"))
+
+    def test_no_crown_holds_nothing(self):
+        rooms, edges = self.world()
+        world = pw.make_world(rooms)
+        with mock.patch("bake.side_pieces.crown_cells.crowned", return_value={}):
+            self.assertEqual(crown_cells.faced(world, edges), set())

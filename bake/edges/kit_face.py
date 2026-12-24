@@ -5,7 +5,7 @@ import os
 
 import numpy as np
 
-from bake.shared import gate_tower, keyed_table, walk_opening
+from bake.shared import gate_tower, keyed_table, outer_crowns, walk_opening
 from bake.room_rules import wall_kits, wall_packs
 from bake.edges import doors, doorway_openings, houses
 from bake.room_rules.room_facts import look, wear as room_wear
@@ -838,9 +838,22 @@ def stand(record, narrowing, holds="", stated="", apart=False):
     record["climb_doorway"] = climb_doorway({**record, "laid_apart": apart})
 
 
+def framed(record):
+    if record.get("kind", "") not in WAY_KINDS:
+        return
+    opening = outer_crowns.opening_of(str((record.get("portal") or {}).get("space", "")))
+    if not opening:
+        return
+    for name in ("doorway", "climb_doorway"):
+        old = record.get(name)
+        if isinstance(old, dict):
+            record[name] = {**old, "piece": "", "file": "", "arch": "", "drawn": "", "kit": "", "of": "", "opening": opening}
+
+
 def annotate(step, record):
     if record.get("kind", "") not in WALLED_KINDS:
         return
     narrowing = narrows(step, record)
     if wear(step, record, narrowing):
         stand(record, narrowing, gate_tower.holder(record, step.catalogue.keys), stated_kit(step, record), laid_apart(step, record))
+    framed(record)

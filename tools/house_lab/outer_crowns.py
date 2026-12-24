@@ -259,6 +259,7 @@ def stone_house_plan(fixture: plan.Fixture, members: list[str]) -> dict:
     doc["door_foot"] = [0.0, 0.0, -YARD_CELL / 2]
     doc["door_side"] = "north"
     doc["leaf_kind"] = "none"
+    doc["opening"] = {"width": YARD_OPENING[0], "height": YARD_OPENING[1], "shape": "square", "depth": YARD_WALL_THICK}
     doc["props"] = [{**YARD_FOUNTAIN, "at": [round((face + YARD_CELL / 2) / 2, 4), 0.0]}]
     return doc
 

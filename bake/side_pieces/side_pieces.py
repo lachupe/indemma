@@ -44,6 +44,7 @@ from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT
 from bake.shared import gate_tower, side_key, walk_opening
 from bake.side_pieces import closer_band
+from bake.side_pieces import crown_cells
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import piece_footing
@@ -961,6 +962,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     gems = sc_city.gem_keys(world, edges) - interface
     gem_lines = {k for k in gems if by_key.get(k, {}).get("kind") in ("closed", "void")}
     touching, framed_minis = side_miniature.touching(world, edges), world.get("mini_framed") or set()
+    crowned = crown_cells.faced(world, edges)
     plots = dict({k: st.ICON for k, sid in touching.items() if sid in framed_minis}, **{k: GEM_HELD for k in gem_lines})
     takers, taken, plot_spans = world.get("takers") or [], {}, {}
     city = interface | (gems - gem_lines); seated = {k: sid for k, sid in touching.items() if sid not in framed_minis}; deck = sm.deck_sides(bridges, edges) - city
@@ -987,6 +989,8 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
             held[key] = "bridge"; counts["bridge_deck_sides"] += 1; continue
         if key in seated and e and key not in city and not side_miniature.kept(rec):
             held[key] = side_miniature.HELD; counts["miniature_land_sides"] += 1; continue
+        if key in crowned and e and key not in city and not rec.get("same_as"):
+            held[key] = crown_cells.HELD; counts["crown_faced_sides"] += 1; continue
         body = sb.body_of(rec)
         if key in flat and e and not rec.get("same_as") and ("blocker" in rec or "entrance" in rec or body):
             rec = sides[key] = sc.on_flat(world, e, rec, touch)
