@@ -19,17 +19,17 @@
     "elven": {"stone": "dressed", "dressed": "dressed", "field": "plaster", "joint": 0.22, "wear": 0.5}
   },
   "maps": {
-    "dwarven-wall": {"wears": "dwarven", "models": ["dwarven/wall", "dwarven/wall-half", "dwarven/wall-course", "dwarven/wall-half-course"]},
-    "dwarven-wall-half-column": {"wears": "dwarven", "models": ["dwarven/wall-half-column"]},
-    "dwarven-wall-niche": {"wears": "dwarven", "models": ["dwarven/wall-niche"]},
-    "dwarven-wall-band": {"wears": "dwarven", "models": ["dwarven/wall-band"]},
-    "dwarven-corner": {"wears": "dwarven", "models": ["dwarven/corner"]},
-    "dwarven-gate": {"wears": "dwarven", "models": ["dwarven/gate"]},
-    "dwarven-pillar": {"wears": "dwarven", "models": ["dwarven/pillar", "dwarven/pillar-foot", "dwarven/pillar-shaft", "dwarven/pillar-head"]},
-    "elven_house-wall": {"wears": "elven", "field": [0.68, 3.72], "models": ["elven_house/wall", "elven_house/wall-half"]},
-    "elven_house-wall-plain": {"wears": "elven", "field": [0.68, 3.86], "models": ["elven_house/wall-plain"]},
-    "elven-corner": {"wears": "elven", "models": ["elven/corner"]},
-    "elven-gate-open": {"wears": "elven", "models": ["elven/gate-open"]},
-    "elven-pillar": {"wears": "elven", "models": ["elven/pillar-shaft", "elven/pillar-foot", "elven/pillar-head"]}
+    "dwarven-wall": {"from": "712c23e1ed0c", "wears": "dwarven", "models": ["dwarven/wall", "dwarven/wall-half", "dwarven/wall-course", "dwarven/wall-half-course"]},
+    "dwarven-wall-half-column": {"from": "c8439163c048", "wears": "dwarven", "models": ["dwarven/wall-half-column"]},
+    "dwarven-wall-niche": {"from": "0f807623a526", "wears": "dwarven", "models": ["dwarven/wall-niche"]},
+    "dwarven-wall-band": {"from": "ecc8412ee1fc", "wears": "dwarven", "models": ["dwarven/wall-band"]},
+    "dwarven-corner": {"from": "455c08428bda", "wears": "dwarven", "models": ["dwarven/corner"]},
+    "dwarven-gate": {"from": "2da1e160d37a", "wears": "dwarven", "models": ["dwarven/gate"]},
+    "dwarven-pillar": {"from": "74c07ac5643e", "wears": "dwarven", "models": ["dwarven/pillar", "dwarven/pillar-foot", "dwarven/pillar-shaft", "dwarven/pillar-head"]},
+    "elven_house-wall": {"from": "16d1a837746a", "wears": "elven", "field": [0.68, 3.72], "models": ["elven_house/wall", "elven_house/wall-half"]},
+    "elven_house-wall-plain": {"from": "5915a878d423", "wears": "elven", "field": [0.68, 3.86], "models": ["elven_house/wall-plain"]},
+    "elven-corner": {"from": "38aa9442f1be", "wears": "elven", "models": ["elven/corner"]},
+    "elven-gate-open": {"from": "370bf1a35e6a", "wears": "elven", "models": ["elven/gate-open"]},
+    "elven-pillar": {"from": "a1c698e86d34", "wears": "elven", "models": ["elven/pillar-shaft", "elven/pillar-foot", "elven/pillar-head"]}
   }
 }

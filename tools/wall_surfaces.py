@@ -8,6 +8,7 @@ A map lies on the model's own texture coordinates. Red and green: how far the su
 blue: occlusion; alpha: which material, in sevenths: 0 the picture alone, 1 to 4 stone, 5 and 6 dressed stone, 7 the field. The
 numbers within a material shift the scan, so no grain runs from one stone into the next. docs/current/wall-surfaces.md has the rule.
 """
+import hashlib
 import importlib.util
 import json
 import os
@@ -41,6 +42,15 @@ STONE, DRESSED, FIELD, STEPS = 1, 5, 7, 7.0
 def table():
     with open(TABLE, encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def made_from(entry):
+    """What a map lies on: its models and the picture they share, as one digest."""
+    whole = hashlib.sha256()
+    for path in [entry["models"][0] + "_Image_0.jpg"] + [name + ".glb" for name in entry["models"]]:
+        with open(os.path.join(KITS, path), "rb") as handle:
+            whole.update(handle.read())
+    return whole.hexdigest()[:12]
 
 
 def model(path):
@@ -317,7 +327,7 @@ def maps(out, only):
             continue
         made, covered = surface_map(entry, doc["wears"][entry["wears"]])
         shares = [round(float((np.round(made[covered][:, 3] * STEPS) == step).mean()), 2) for step in range(8)]
-        print(name, "covered %.2f" % covered.mean(), "steps", shares)
+        print(name, "from", made_from(entry), "covered %.2f" % covered.mean(), "steps", shares)
         save(os.path.join(out, name + ".webp"), made, 88)
 
 

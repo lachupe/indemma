@@ -58,6 +58,12 @@ class Stones(unittest.TestCase):
         self.tool = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.tool)
 
+    def test_a_map_lies_on_the_models_it_was_made_from(self):
+        if not os.path.isdir(os.path.join(self.tool.KITS, "dwarven")):
+            self.skipTest("the wall kits' package is not in this checkout")
+        for name, entry in self.tool.table()["maps"].items():
+            self.assertEqual(entry["from"], self.tool.made_from(entry), name + ": its model changed; run tools/wall_surfaces.py maps and note what it prints")
+
     def faces(self, *panels):
         import numpy as np
         points, corners = [], []
