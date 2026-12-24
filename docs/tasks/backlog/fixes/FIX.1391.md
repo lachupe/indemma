@@ -62,3 +62,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Rooms to capture
+
+Capture rooms: 112245, 111338
