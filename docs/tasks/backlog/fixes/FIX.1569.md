@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "every reader answers the hand value for a room that has one"}
+topic_plan: "self"
+fast_check: "the layer rule test"
+deep_check: "landing gate"
 ---
 
 # FIX.1569 — A hand value for a room's floor or state is lost: bake readers take it from different overlay layers
