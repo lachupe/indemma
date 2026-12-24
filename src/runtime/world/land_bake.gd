@@ -21,7 +21,6 @@ const MEASURE_FRAMES: int = 12
 const PIECES_FRAMES: int = 2
 const WARM_LEAST_MS: int = 300
 const WARM_ROUNDS: int = 2
-const WARM_CAP_MS: int = 300000
 const WAIT_LINE_MS: int = 1000
 enum Render {UNASKED, ASKED, DREW, BLANK}
 
@@ -83,6 +82,7 @@ var wait := CompileWait.new()
 var materials_unseen: Callable
 var frames_drawn: Callable = func() -> int: return Engine.get_frames_drawn()
 var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
+var draws: Callable = CompileStall.window_draws
 var _wait_asked: bool = false
 var _ring_mesh: Mesh
 var _warm_pieces: Array[MeshInstance3D] = []
@@ -190,6 +190,14 @@ static func drop(terrain: Node3D) -> void:
 	terrain.land_bake.queue_free()
 	terrain.land_bake = null
 
+static func compiled_for(terrain: Node3D) -> bool:
+	if terrain == null or terrain.rings.is_empty():
+		return true
+	var bake: Node = terrain.land_bake
+	if bake != null:
+		return bake.compiled()
+	return terrain.land_detail != "" or not available()
+
 static func available() -> bool:
 	return RenderingServer.get_rendering_device() != null
 
@@ -249,6 +257,9 @@ static func warm_drawn() -> Array[Dictionary]:
 func warmed() -> bool:
 	return not stopped and warm_stage >= 2 and not levels.is_empty() and levels.all(func(level: Level) -> bool:
 		return level.origin != Vector2(INF, INF))
+
+func compiled() -> bool:
+	return stopped or warm_stage >= 2
 
 func idle() -> bool:
 	return stopped or (warmed() and flight == null and levels.all(func(level: Level) -> bool: return level.queue.is_empty()))
@@ -319,17 +330,22 @@ func warm_step() -> void:
 		drop_pieces()
 		warm_done("ahead")
 		return
+	var drawing: bool = bool(draws.call())
 	if int(frames_drawn.call()) - _pieces_frame < PIECES_FRAMES:
 		return
 	if not _wait_asked:
 		_wait_asked = true
-		wait.cap_ms = WARM_CAP_MS
 		wait.begin_rounds(WARM_ROUNDS, _warm_began_ms, WARM_LEAST_MS)
 		return
-	if not wait.through(int(clock_ms.call())):
+	if not wait.through(int(clock_ms.call()), drawing):
 		return
 	drop_pieces()
-	warm_done("capped" if wait.timed_out else "pieces")
+	if wait.timed_out:
+		stopped = true
+		stats["stopped"] = "its variants never compiled"
+		warm_done("hung")
+		return
+	warm_done("pieces")
 
 func drop_pieces() -> void:
 	for piece: MeshInstance3D in _warm_pieces:
@@ -385,7 +401,7 @@ func warm_done(way: String) -> void:
 	stats["warm_way"] = way
 	ShaderWarmup.report_shader("land_warm", "done variants LAND_BAKE %s way=%s ms=%d %s" % [_sampled_variant, way, now - _warm_began_ms, compile_words()])
 	print("LandBake: its shader variants %s; bakes from %d ms after its setup" % [
-		{"ahead": "were compiled by the warm-up", "capped": "may still be compiling (the wait hit its cap)"}.get(way, "compiled behind hidden pieces"), now - _warm_began_ms])
+		{"ahead": "were compiled by the warm-up", "hung": "never came through (the land draws live)"}.get(way, "compiled behind hidden pieces"), now - _warm_began_ms])
 
 static func compile_words() -> String:
 	var at_draw: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)

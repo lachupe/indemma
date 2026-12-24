@@ -66,6 +66,7 @@ class SessionContext extends RefCounted:
 	var host_link_open: Callable
 	var host_link: Callable
 	var host_auto_connect: Callable
+	var host_link_held: Callable
 	var host_set_game_away: Callable
 	var host_set_last_position: Callable
 	var host_set_remote_echo: Callable
@@ -105,6 +106,9 @@ class SessionContext extends RefCounted:
 
 	func auto_connect() -> bool:
 		return host_auto_connect.is_valid() and bool(host_auto_connect.call())
+
+	func link_held() -> bool:
+		return host_link_held.is_valid() and bool(host_link_held.call())
 
 	func set_game_away(why: String) -> void:
 		if host_set_game_away.is_valid(): host_set_game_away.call(why)

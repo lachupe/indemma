@@ -1040,6 +1040,7 @@ func set_atlas_amount(amount: float) -> void:
 	atlas_amount = amount
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("atlas_amount", amount)
+	water.material.set_shader_parameter("atlas_amount", amount)
 
 var area_amount: float = 0.0
 

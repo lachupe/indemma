@@ -2,7 +2,7 @@ class_name Minimap
 extends Control
 
 
-var pointer := InputBindings.Pointer.new()
+var pointer := CameraPointer.new()
 
 signal room_menu_requested(id: String, at: Vector2)
 signal room_pressed(id: String)

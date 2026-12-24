@@ -15,7 +15,6 @@ const PATH_DEPTH: int = 40
 const COMMAND_S: float = 230.0
 const SHORT_S: Dictionary[String, float] = {"call": 30.0, "shot": 30.0}
 const SHOWN_MOST: int = 200
-const TYPING: PackedStringArray = ["send", "typed", "type", "key"]
 const CHANGING: PackedStringArray = ["set", "call"]
 const ACTING: PackedStringArray = ["shot", "go", "connect", "send", "typed", "walk", "set", "call", "feed", "hold", "step", "press", "click", "rclick", "key", "type"]
 
@@ -200,7 +199,7 @@ func run_command(args: String) -> void:
 		inspector.unheard(func() -> void: commands.engine.said.emit(InspectCommand.text_of(told, "#drive"), told.has("error")))
 
 func shown_as(word: String, rest: String) -> String:
-	if word in TYPING and (not ports.session.remote_echo() or ports.ui.console.input.secret or ports.ui.login_dialog().kind == LoginDialog.KIND_PASSWORD):
+	if word in ACTING and (not ports.session.remote_echo() or ports.ui.console.input.secret or ports.ui.login_dialog().kind == LoginDialog.KIND_PASSWORD):
 		return word
 	var line: String = str(inspector.masked({"did": " ".join([word, rest])}).get("did", word))
 	return line if line.length() <= SHOWN_MOST else "%s… (%d letters)" % [line.left(SHOWN_MOST), line.length()]
@@ -240,6 +239,8 @@ func wait_for(rest: String) -> Dictionary:
 func connect_again(_rest: String) -> Dictionary:
 	if ports.session.link_now().state != "connected":
 		session_controller.open_link()
+	if not await until(func() -> bool: return not session_controller.connect_held(), COMMAND_S - PROMPT_S):
+		return failed(session_controller.link_wait_words())
 	if not await until(func() -> bool: return ports.session.link_now().state == "connected" and ports.ui.login_dialog().kind == LoginDialog.KIND_NAME, PROMPT_S):
 		return failed("no name prompt: the link is %s %s" % [ports.session.link_now().state, ports.session.link_now().last_error])
 	return {"link": ports.session.link_now().state}

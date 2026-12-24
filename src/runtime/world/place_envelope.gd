@@ -130,6 +130,9 @@ func process_frame_work() -> void:
 func _exit_tree() -> void:
 	_jobs.drain()
 
+func building() -> bool:
+	return _jobs.busy(JOB_OWNER)
+
 ## Waits for the envelopes being made and takes them up. The tests only.
 func finish() -> void:
 	_jobs.drain()

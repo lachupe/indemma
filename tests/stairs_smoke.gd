@@ -35,6 +35,7 @@ func run() -> void:
 	await word_checks()
 	await geometry_checks()
 	stepped_checks()
+	tree_checks()
 	way_pick_parity()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
@@ -412,9 +413,8 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 			if not item.is_empty() and MapOverlay.is_span(PropNames.kind_of(OverlaySchema.item_name(item))):
 				continue
 			if prop is Node3D:
-				var piece: AABB = boxed(view, prop as Node3D)
-				var prop_flat := Rect2(piece.position.x, piece.position.z, piece.size.x, piece.size.z)
-				if prop_flat.intersection(well).has_area() and minf(prop_flat.intersection(well).size.x, prop_flat.intersection(well).size.y) > 0.05:
+				var prop_flat: Rect2 = solid_flat(view, prop as Node3D)
+				if stands_in(prop_flat, well):
 					problems.append("into the prop %s" % prop.name)
 				nearest_prop = minf(nearest_prop, rect_gap(well, prop_flat))
 	result["prop_gap"] = snappedf(nearest_prop, 0.01) if nearest_prop != INF else -1.0
@@ -486,6 +486,39 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		nearest_spot, box.end.y, box.position.y, "" if problems.is_empty() else " " + ", ".join(problems)]
 	return result
 
+static func stands_in(prop: Rect2, well: Rect2) -> bool:
+	var shared: Rect2 = prop.intersection(well)
+	return shared.has_area() and minf(shared.size.x, shared.size.y) > 0.05
+
+static func solid_flat(view: Node3D, prop: Node3D) -> Rect2:
+	var into: Transform3D = view.global_transform.affine_inverse()
+	var result := Rect2()
+	var first: bool = true
+	for mesh: MeshInstance3D in meshes_under(prop):
+		var solid: AABB = into * TreeStand.solid_of(mesh, mesh.global_transform * mesh.get_aabb())
+		var flat := Rect2(solid.position.x, solid.position.z, solid.size.x, solid.size.z)
+		result = flat if first else result.merge(flat)
+		first = false
+	return result
+
+func tree_checks() -> void:
+	var view := Node3D.new()
+	root.add_child(view)
+	var tree := Node3D.new()
+	view.add_child(tree)
+	var crown := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = Vector3(15.0, 13.0, 15.0)
+	crown.mesh = shape
+	tree.add_child(crown)
+	var well := Rect2(6.5, -7.6, 1.2, 1.4)
+	check(stands_in(solid_flat(view, tree), well), "A thing that is no tree is in the way with all of its width")
+	tree.set_meta(TreeStand.TRUNK, 1.2)
+	check(not stands_in(solid_flat(view, tree), well), "A way up under a tree's crown is not in the tree: %s" % solid_flat(view, tree))
+	tree.position = Vector3(6.4, 0.0, -6.4)
+	check(stands_in(solid_flat(view, tree), well), "and one in its trunk is: %s" % solid_flat(view, tree))
+	view.free()
+
 static func rect_gap(a: Rect2, b: Rect2) -> float:
 	var dx: float = maxf(0.0, maxf(a.position.x - b.end.x, b.position.x - a.end.x))
 	var dz: float = maxf(0.0, maxf(a.position.y - b.end.y, b.position.y - a.end.y))
@@ -501,16 +534,21 @@ static func boxed(view: MapRoomView, node: Node3D) -> AABB:
 
 static func boxes_under(view: MapRoomView, node: Node) -> Array[AABB]:
 	var result: Array[AABB] = []
+	for mesh: MeshInstance3D in meshes_under(node):
+		result.append(view.global_transform.affine_inverse() * (mesh.global_transform * mesh.get_aabb()))
+	return result
+
+static func meshes_under(node: Node) -> Array[MeshInstance3D]:
+	var result: Array[MeshInstance3D] = []
 	if node == null:
 		return result
-	var meshes: Array[Node] = node.find_children("*", "MeshInstance3D", true, false)
+	var found: Array[Node] = node.find_children("*", "MeshInstance3D", true, false)
 	if node is MeshInstance3D:
-		meshes.append(node)
-	for child: Node in meshes:
+		found.append(node)
+	for child: Node in found:
 		var mesh: MeshInstance3D = child
-		if not mesh.is_visible_in_tree() or mesh.mesh == null:
-			continue
-		result.append(view.global_transform.affine_inverse() * (mesh.global_transform * mesh.get_aabb()))
+		if mesh.is_visible_in_tree() and mesh.mesh != null:
+			result.append(mesh)
 	return result
 
 static func faces_of(view: MapRoomView, node: Node3D) -> PackedVector3Array:
@@ -530,6 +568,10 @@ static func hits(faces: PackedVector3Array, from: Vector3, direction: Vector3, r
 	return false
 
 
+static func names_tree(visuals: MapOverlay, id: String) -> bool:
+	return TypedRead.arr(TypedRead.dict(TypedRead.dict(visuals.data, "rooms"), id), "baked_props").any(func(item: Dictionary) -> bool: return TreeWords.is_one(item))
+
+
 func map_checks(map_path: String) -> void:
 	var opts := BakedMapLoad.Options.new()
 	opts.seeding = RoomSeeding.seeded_items
@@ -544,6 +586,7 @@ func map_checks(map_path: String) -> void:
 	var counts: Dictionary = {}
 	var origins: Dictionary = {}
 	var samples: Dictionary = {}
+	var in_trees: Array[Array] = []
 	var total: int = 0
 	var disagree: int = 0
 	var ids: Array = world.room_table.ids()
@@ -560,7 +603,9 @@ func map_checks(map_path: String) -> void:
 			var key: String = kind + " " + direction
 			if not samples.has(key):
 				samples[key] = []
-			if ((samples[key] as Array).size() < SAMPLED and int(id) % 5 == 0) or KEPT.get(id, "") == direction:
+			if direction == "up" and kind in WayRules.HANGING and names_tree(visuals, id):
+				in_trees.append([key, id])
+			elif ((samples[key] as Array).size() < SAMPLED and int(id) % 5 == 0) or KEPT.get(id, "") == direction:
 				if id not in (samples[key] as Array):
 					samples[key].append(id)
 			var other: String = RoomWays.far_end(world, id, direction)
@@ -569,6 +614,10 @@ func map_checks(map_path: String) -> void:
 					and id in world.room_table.outgoing(other, back):
 				if RoomWays.way_of(world, visuals, other, back)["kind"] != kind:
 					disagree += 1
+	check(not in_trees.is_empty(), "Some rope or rope ladder on the map goes up in a room that names a tree")
+	for hung: Array in in_trees:
+		samples[hung[0]].append(hung[1])
+	print("Hanging ways up in rooms that name a tree: %s" % [in_trees])
 	print("Ways up and down on the map: %d; by kind %s; by origin %s; ends disagreeing %d" % [total, counts, origins, disagree])
 	for kind: String in WayShape.kinds():
 		if RoomWays.OWN_KIND.has(kind):

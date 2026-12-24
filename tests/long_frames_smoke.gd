@@ -26,6 +26,7 @@ var rebuilt_wanted: Array[String] = []
 var notices: Array[String] = []
 var built_notices: Array[String] = []
 var _held: Dictionary[String, int] = {}
+var _side_rebuilds: Dictionary[String, int] = {}
 var _freed_seen: int = 0
 var _built_seen: int = 0
 
@@ -72,7 +73,8 @@ func run() -> void:
 		"the walk evicted frames (%d, in %d evictions, the largest of %d rooms)" % [int(counters["evicted"]) - evicted_before,
 		int(counters["waves"]), int(counters["wave_rooms_most"])])
 	check(freed_most <= MapWindow.FREE_MOST, "no frame freed more than %d of the nodes evicted (%d)" % [MapWindow.FREE_MOST, freed_most])
-	check(rebuilt_wanted.is_empty(), "no room the window held and went on wanting was built again: %s" % [rebuilt_wanted.slice(0, 6)])
+	check(rebuilt_wanted.is_empty(), "no room the window held and went on wanting was built again: %d rooms, %s" % [rebuilt_wanted.size(),
+		rebuilt_wanted.slice(0, 12).map(func(room: String) -> String: return "%s (%d times for a side)" % [room, window.rebuilt_for_sides_rooms.get(room, 0)])])
 	check(spaces_in_step_most <= 4, "a step builds only the spaces the body is at or whose room stands already, the rest in the frames after (%d at most)" % spaces_in_step_most)
 	var sorted: PackedFloat64Array = frame_ms.duplicate()
 	sorted.sort()
@@ -204,7 +206,6 @@ func step(id: String) -> void:
 
 func frame(id: String, step_usec: int = -1) -> void:
 	var ran: int = thread_ran_usec()
-	var side_rebuilds_before: Dictionary = window.rebuilt_for_sides_rooms.duplicate()
 	await process_frame
 	var ms: float = (thread_ran_usec() - ran + maxi(step_usec, 0)) / 1000.0
 	frame_ms.append(ms)
@@ -228,9 +229,10 @@ func frame(id: String, step_usec: int = -1) -> void:
 		var view: int = window.views[room].get_instance_id()
 		held[room] = view
 		if _held.has(room) and _held[room] != view and wanted.has(room) and not room in rebuilt_wanted \
-				and window.rebuilt_for_sides_rooms.get(room, 0) == side_rebuilds_before.get(room, 0):
+				and window.rebuilt_for_sides_rooms.get(room, 0) == _side_rebuilds.get(room, 0):
 			rebuilt_wanted.append(room)
 	_held = held
+	_side_rebuilds = window.rebuilt_for_sides_rooms.duplicate()
 
 func low_water() -> void:
 	print("The low-water drop")
