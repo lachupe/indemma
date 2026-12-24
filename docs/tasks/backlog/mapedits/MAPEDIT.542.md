@@ -1,18 +1,14 @@
 ---
 id: "MAPEDIT.542"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "d48daaed0285760840e146eb895e31c1"
 requested_at: "2026-11-09T22:58:25Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T22:25:16Z"}
 ---
 
 # MAPEDIT.542 — this is actually a pier
@@ -89,3 +85,7 @@ Worker me-1201d, 2026-12-01 (branch mapedit/places-other-1201): no reading gives
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.481 covers it; this place is in its note of 2026-12-21.
+
+## Outcome 2026-12-24: met
+
+Its cause was FIX.481, whose fix is on main (package nb1233 or before, checked 2026-12-24). Waits for a picture of this place.
