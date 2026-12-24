@@ -10,11 +10,12 @@ verification: {"visual": "15258, 15266 and 15267 north and 15276 west draw no wa
 topic_plan: "self"
 fast_check: "Python rule test of the side pieces"
 deep_check: "whole-map count before and after; pictures after the bake"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1371-1372-side-readings-1224"
 worktree: "mume3d-bf-1371"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1371", "branch": "fix/1371-1372-side-readings-1224", "started": "2026-12-24T00:23:06Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "28759f700208", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "pictures of 15267 north, 15279 north and 12848 south after the bake", "source": "<storage>/topics/bugfixing-1223/review-1371.md; review started by the Bugfixing session", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1371 — Wall blocks named by one edge spread to the natural sides of the same run
@@ -72,3 +73,15 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Independent review 2026-12-24 · 28759f700208 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-24
+- sha: 28759f700208
+- verdict: land
+- check: test_side_compose.py
+- remaining: pictures of 15267 north, 15279 north and 12848 south after the bake
+- source: <storage>/topics/bugfixing-1223/review-1371.md; review started by the Bugfixing session
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
