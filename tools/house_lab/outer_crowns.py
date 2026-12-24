@@ -27,7 +27,7 @@ CROWN_PARTS = frozenset((
 EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway", "anchor"))
 PLINTH_TOP = 0.25
 PLINTH_DEPTH = 5.60
-HOMES = ("space:house-11404", "space:house-1152", "space:house-2389", "space:house-10991", "space:an-old-farmhouse")
+HOMES = ("space:house-11404", "space:house-1152", "space:house-2389")
 
 q = P.q
 
