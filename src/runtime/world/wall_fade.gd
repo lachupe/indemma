@@ -300,7 +300,8 @@ func update_bridge() -> void:
 	var wanted: Array[int] = []
 	var next_over: Dictionary[String, bool] = {}
 	var catalogue: MapCatalogue = window.catalogue
-	if catalogue != null and not window.current.is_empty() and catalogue.layout.rooms.has(window.current):
+	var from_outside: bool = window.view_regime() != ViewRegime.EYES
+	if from_outside and catalogue != null and not window.current.is_empty() and catalogue.layout.rooms.has(window.current):
 		for id: String in decks_now(catalogue.layout):
 			next_over[id] = true
 			var view: MapRoomView = window.views.get(id) as MapRoomView

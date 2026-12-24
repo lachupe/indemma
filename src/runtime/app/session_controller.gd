@@ -1065,6 +1065,7 @@ func on_link_state(state: String) -> void:
 		if commands != null and commands.input_controller != null:
 			commands.input_controller.cancel_holds()
 		if commands != null:
+			commands.engine.forget_partial()
 			commands.scripts.stop_all("the link dropped")
 		navigator.end_peek()
 		navigator.stop_route(Navigator.LINK_DOWN)
@@ -1104,6 +1105,7 @@ func on_session_state(payload: Dictionary) -> void:
 	var was: String = _session_upstream
 	_session_upstream = upstream
 	if upstream == "disconnected":
+		commands.engine.forget_partial()
 		if was == "connected":
 			leave_game("gone")
 	elif game in ["rented", "quit", "menu", "void"]:

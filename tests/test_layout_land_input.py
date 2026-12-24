@@ -151,7 +151,7 @@ class Reader(unittest.TestCase):
             land_input.of_step("6e", ok_land, front={})
         for mode in ("8s", "8"):
             with self.assertRaisesRegex(ws.NoLand, "cave shell"):
-                land_input.of_step(mode, ok_land, edges={"sides": {}, "doors": {}}, people={}, front={})
+                land_input.of_step(mode, ok_land, people={}, front={})
         bad_surface = SimpleNamespace(loaded=True, fits=lambda _c, _l: False)
         with self.assertRaises(ws.NoLand):
             layout_load.take_land(None, None, SimpleNamespace(surface=bad_surface, folder=ok_land, story=None))

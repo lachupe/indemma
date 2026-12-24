@@ -1,6 +1,7 @@
 """bake/land reads the client's settle input (bake/room_rules/settle_input.py document()) only through its readers: settle_rows.solve_part()
 (the solve's and the land stage's part, the values a height window keys), read_stage's attach calls (fine.py: each room's own rows into its
-record, keyed with the room) and the fine stage's settle rule (settle.py settling_of(), after the windows, handed it by the bake). A stage
+record, keyed with the room) and the fine stage's settle rule (settle.py settling_of(), after the windows, handed it by the bake). heights_step.py's
+solved() and trial() hand it on to those and read nothing of it (the story cache keys the whole of it). A stage
 that took the settle from the context elsewhere, or a new function handed it, would read values no window key holds. No offender is
 allowed: the count is held at 0."""
 # tier: fast
@@ -16,7 +17,8 @@ LAND = os.path.join(ROOT, "bake", "land")
 
 TAKES_FROM_CONTEXT = {"read_stage.py"}
 HANDED = {("fine.py", "attach_natural"), ("fine.py", "attach_deck_fronts"), ("fine.py", "attach_house_floors"), ("fine.py", "attach_built_floors"),
-          ("settle.py", "settling_of"), ("fine_stage.py", "fine_stamp"), ("fine_stage.py", "fine_stage"), ("settle_rows.py", "solve_part")}
+          ("settle.py", "settling_of"), ("fine_stage.py", "fine_stamp"), ("fine_stage.py", "fine_stage"), ("settle_rows.py", "solve_part"),
+          ("heights_step.py", "solved"), ("heights_step.py", "trial")}
 
 
 def is_solve_part(node):

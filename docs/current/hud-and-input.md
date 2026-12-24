@@ -286,7 +286,7 @@ unlabelled `#action PATTERN=` with no commands takes that one away (powwow). Eve
 fires, in file order. An action may send to MUME (the player's own; keeping within MUME's rules is the player's call);
 a shipped one would only show. Lines are heard from `MMapper.Terminal.Output` of source `mud` or `simulated-output`
 (`CommandEngine.hear_output()`: whole lines, the prompt at a go-ahead heard by none, a glued prompt taken off by
-`LineFates.clean()`). An action never hears the player's own echoed command, nor a line that arrives while a command
+`LineFates.clean()`). An action never hears a line that arrives while a command
 runs (what that command produced: the loop bound), nor anything while no character is in the game (`CommandEngine.listening`); each run is bounded as an alias's; one firing more than
 `FIRE_LIMIT` times in `FIRE_WINDOW_S` is switched off for the session and says so.
 
@@ -339,6 +339,12 @@ switch, the cap on sends) answers who waits for a value with a fault.
 `Inspector.ask()`: reading words only. A script's `on_flow(handler)` hears `Inspector.flowed`; the record runs while anyone
 wants it (`Inspector.start_recording(wanted, by)`: the developer options, a connected client that hears the flow, the scripts). `Inspector.unheard(act)` keeps what an answer or
 an `on_flow` handler shows out of the record, or the record would tell of itself without end.
+While the record runs it also holds MUME's own bytes, both ways and exact but for what is masked (FEAT.744): the core gives them
+(`MumeLink.wire_passed`, only with the built-in core), `Inspector.pass_wire()` masks them (`WireBytes`) and `#inspect wire [SECONDS]` spells them out.
+Beside them it holds each read of the socket (`MumeLink.wire_read`), for each package what the core made it from (`MumeLink.origin`: the cause and the
+places in MUME's bytes) and what the client did with it (`did`: the Log's verdict, matched actions, notices). `#inspect trace WORDS` (`LineTrace`, FEAT.747)
+puts these together for one line: from the screen back to the reads, and from the bytes to all they caused.
+A script's `on_flow` does not hear them; a connected client asks with `flow mume` or `flow all`.
 `#drive WHAT [ARGS]` (`GameHands`, FEAT.737) works the client as hands do: press, click, key, type, a picture, hold and step the
 link. Its acting words are taken from a line typed by hand, or while Player scripts are on; `set` and `call` always need Player
 scripts. A connected client asks the same words beside its text, as GMCP `Indemma.Do`

@@ -25,6 +25,12 @@ func use_map(_map: MapCatalogue) -> void:
 func poll() -> void:
 	pass
 
+func keep_wire(_on: bool) -> void:
+	pass
+
+func no_wire() -> String:
+	return "only MMapper's built-in core hears MUME's own bytes: this game is connected to a separate MMapper"
+
 func target(_url: String) -> String:
 	return ""
 

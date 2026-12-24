@@ -179,8 +179,9 @@ sets still to look at (`stale`, `stale_roofs`, `owners_dirty`, `roofs_dirty`), t
 each subsystem `stash(state)` their own when the frame is put away and `restore(state)` them when it is shown;
 `tests/frame_state_smoke.gd` holds every field to the round trip. `InstanceSurround.forget()` follows
 `FrameCache.released`. The wall tiles and the cave shell belong to a frame, not to one storey of it: `SideDraw` frees
-them once a frame is not drawn and the cache holds no storey of it, judged in `drop_unkept()` after a frame switch or a
-release, never inside one (`tests/side_release_smoke.gd`).
+them once a frame is not drawn and the cache holds no storey of it the body has been in, judged in `drop_unkept()` after a
+frame switch or a release, never inside one (`tests/side_release_smoke.gd`). A storey only built ahead has no walls yet and
+holds none, so what stays does not depend on whether the reach fills the place again before the walls are judged (FIX.1581).
 
 - **The stamp.** Another map or origin drops everything. Another overlay, layout version or Discovery mode means the
   entry is not shown. Rooms found since the stamp's Discovery revision, the rooms beside them, and rooms `rebuild_rooms()` named while hidden (`mark_rooms()`) become stale. They show
@@ -417,10 +418,14 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 - Every drawn kind whose feature is on holds the load, the twins included, on every scope and preset, Minimum too
   (`pick()`, ADR 0419). LET ME IN lets the player in early; the rest compile in the background after the view.
 - A pass gone through uncapped writes a stamp (`user://warm_up_stamp.json`, by device: Godot, build and shipped kinds,
-  device, view settings, shader cache files, pipeline cache present). A start whose stamp matches (`warm_by()`) holds
-  nothing: every kind goes to the tail and the world is built at once (ADR 0242). A tail that grows the shader cache
-  deletes the stamp. Online Play waits for `ShaderWarmup.done()` through `MapContext.world_ready()` (ADR 0209 item 3);
-  offline never waits.
+  the text of every shipped shader and include with the project settings that enter generated code
+  (`ShaderCatalogue.text_hash()`), the features compiled, device, view settings, shader cache files, pipeline cache size).
+  A start whose stamp matches (`warm_by()`) holds nothing: every kind goes to the tail and the world is built at once
+  (ADR 0242). The text is read and hashed on a worker thread at every start; until it is known the start holds
+  (`Stage.JUDGE`). A changed shader text or a feature not compiled yet makes the start hold like a first one. A tail that
+  grows the shader cache takes the stamp away and writes a true one once its pipelines are saved, so the next start is
+  warm; a tail that compiled nothing leaves the stamp as it is (PERF.18). Online Play waits through `MapContext.world_ready()`, which asks `not holds_play()` (ADR 0209 item 3);
+  offline never waits. Two copies of the game running at once share the pipeline cache and the stamp, and a false warm start is then possible.
 - For now the connection to MUME itself waits for the shaders (ADR 0539, PERF.18). `StartupWatch.holds_link()` decides:
   `ShaderWarmup.holds_play()`, and before the load has begun whether a pass is going to come. A start proven warm, the
   warm-up off, a pass that ended or gave up, and a session in which a character has been in the game do not hold.
@@ -442,15 +447,24 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   no worker thread in a long run (`WorkerClock.working()`), no pipeline asked for and no room built (the set's wait: no
   marker or round through), for `MOST_MS` = 300 s counted at most 1 s a look; `UNREAD_MOST_MS` = 30 min where the
   threads' clocks cannot be read (off Linux). Time while the window is not drawn (minimised, or the render loop off:
-  `CompileStall.window_draws()`) never counts, and nothing is shown, revealed or opened in it; when drawing comes back
-  the count goes on, a gap between two looks adding at most 1 s. Headless always counts as drawing. A land whose bake is not made yet is waited for
+  `CompileStall.window_draws()`) never counts, and the world is not opened in it; when drawing comes back
+  the count goes on, a gap between two looks adding at most 1 s. Headless always counts as drawing. The pass itself goes
+  on behind such a window: where it needs a drawn frame and none came, it draws one that is not presented
+  (`CompileStall.draw_hidden()`, never measured by `UnseenWindow`). A kind counts as shown, for the progress, the note and
+  the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`, or such a hidden one). A land whose bake is not made yet is waited for
   (`LandBake.compiled_for()`) until it is made, or decided against. Then the log says "gave up", the kinds waited for, and no stamp is written; a land whose
   variants never came draws live. From 10 s on the loading line says what is waited for, or that nothing moves.
 - A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,
   the window minimised), no stamp is written, and the next start goes on from the caches. A pipeline still compiling
   at that moment is lost. A crash or a kill keeps what the engine saved by itself, every chunk.
-- A pass is cold with no
-  stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
+- A start cut short leaves a note (`WarmNote`, `user://warm_up_stamp_note.json`, written on the IO thread by a rename):
+  after each batch whose wait went through, its kinds, under the fields of the stamp. A batch given up is not noted.
+  A noted kind is `waiting` until its pipelines are proven to be in the engine's saved cache (two saves seen after the
+  batch, or the save at the quit), then `sealed`. The next start with matching fields (`stamp_reason()`) sends the
+  sealed kinds to the tail and holds for all others; other fields or an unreadable note hold for every kind. The stamp
+  replaces the note. A pipeline cache file shorter than its own header says counts as missing: the engine discards it.
+- A pass is cold with neither a
+  stamp for its device nor a note that seals every kind, or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 - Compiles in play (`render.play_compiles`): `ShaderWarmup.count_play()` and `WarmPlayCount` start when the first view
   is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the
   setting): nothing was compiled ahead, so what play compiles counts. Without a RenderingDevice

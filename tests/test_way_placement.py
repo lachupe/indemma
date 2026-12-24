@@ -14,7 +14,7 @@ from bake.layout import land_layout  # noqa: E402
 from bake.shared import way_shape as ws  # noqa: E402
 from bake.shared import ground_reach  # noqa: E402
 from bake.ways import (inside_stand, placed_ways, room_clear, room_slots as rs, shell_ways, spiral_ways,  # noqa: E402
-                       way_columns, way_encode, way_lean)
+                       way_columns, way_encode, way_lean, well_ways)
 
 OPEN = [0.3, 0.3, 0.3, 0.3]
 SHUT = [False, False, False, False]
@@ -234,6 +234,9 @@ class LeanCtx:
     def plate_fitted(self, rid, placed):
         return placed
 
+    def in_passage(self, rid, direction, placed):
+        return ""
+
 
 def leaned(way, direction="up", faces=(False, False, False, False), front=-1, aloft=False, ctx=None):
     result = {direction: dict(way)}
@@ -242,6 +245,39 @@ def leaned(way, direction="up", faces=(False, False, False, False), front=-1, al
             mock.patch.object(way_lean.presentation, "stands_aloft", return_value=aloft):
         way_lean.lean(ctx or LeanCtx(), "1", result, {}, SHUT)
     return result[direction]
+
+
+class Well(unittest.TestCase):
+    def arranged(self, free):
+        ways = {"up": dict(spot("ladder", "up", (0.0, 5.0), 0.0), placed_by="default"), "down": dict(spot("ladder", "down", (5.0, 0.0), 0.0), placed_by="shell")}
+        well_ways.arrange(ways, {"up": list(OPEN), "down": list(OPEN)}, SHUT, free)
+        return ways
+
+    def test_two_ways_join_in_one_well_only_at_a_spot_no_side_passage_climbs_through(self):
+        joined = self.arranged(lambda direction, placed: True)
+        self.assertEqual((joined["up"]["joined"], joined["up"]["at"]), ("post", joined["down"]["at"]))
+        asked = []
+
+        def west_only(direction, placed):
+            asked.append(direction)
+            return placed["at"][0] < 0.0
+        apart = self.arranged(west_only)
+        self.assertEqual(set(asked), {"up"})
+        self.assertEqual(apart["up"]["at"], [0.0, 5.0])
+        self.assertNotIn("joined", apart["up"])
+
+    def test_a_way_that_steps_aside_for_the_other_steps_only_to_a_free_slot(self):
+        def stepped(free, kind, at):
+            ways = {"up": dict(spot(kind, "up", at, 0.0), placed_by="default", beneath=True), "down": dict(spot("winding", "down", at, 0.0), placed_by="shell")}
+            well_ways.arrange(ways, {"up": list(OPEN), "down": list(OPEN)}, SHUT, free)
+            return ways["up"]
+        for kind, at in (("ladder", (4.0, 4.0)), ("stairs", (0.0, 5.0))):
+            asked = []
+            stayed = stepped(lambda direction, placed, asked=asked: asked.append(list(placed["at"])), kind, at)
+            self.assertEqual((stayed["at"], "stepped" in stayed), (list(at), False), kind)
+            self.assertGreater(len(asked), 2, kind)
+            for one in asked:
+                self.assertEqual(stepped(lambda direction, placed, one=one: list(placed["at"]) == one, kind, at)["at"], one, kind)
 
 
 class StandFree(unittest.TestCase):
@@ -267,6 +303,15 @@ class StandFree(unittest.TestCase):
         held = leaned(dict(spot("ladder", "up", (0.0, 0.0), 0.0), placed_by="default"), faces=(False, True, False, False))
         self.assertEqual((held["way"], held["support"]["kind"]), ("ladder", "face"))
         self.assertTrue(held["leaned"])
+
+    def test_a_lean_takes_no_face_a_side_passage_climbs_along(self):
+        ctx, way = LeanCtx(), dict(spot("ladder", "up", (0.0, 0.0), 0.0), placed_by="default")
+        ctx.in_passage = lambda rid, direction, placed: "1" if placed["at"][1] > 2.0 else ""
+        self.assertEqual(leaned(way, faces=(False, True, True, False))["support"]["side"], "north")
+        held = leaned(way, faces=(True, True, False, False), ctx=ctx)
+        self.assertEqual((held["support"]["side"], ctx.in_passage("1", "up", held)), ("west", ""))
+        self.assertEqual(leaned(way, faces=(False, True, False, False), ctx=ctx)["at"], way["at"])
+        self.assertEqual(leaned(way, front=1, ctx=ctx)["at"], way["at"])
 
     def test_the_ways_model_holds_it(self):
         held = leaned(dict(spot("ladder", "up", (0.0, 0.0), 0.0), placed_by="default"), ctx=LeanCtx(modelled=True))
@@ -301,6 +346,7 @@ class Shell(unittest.TestCase):
         ctx = type("Ctx", (), {})()
         ctx.laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 1)}})
         ctx.shell = {"1", "2"}
+        ctx.in_passage = lambda *asked: ""
         placed = shell_ways.shell_placed(ctx, "1", "up", "2", "stairs", False, SHUT)
         self.assertTrue(placed["shell_rule"])
         self.assertGreater(placed["at"][0], 0.0)
@@ -383,7 +429,10 @@ class DeathtrapWays(unittest.TestCase):
             def __init__(self):
                 self.calls = []
 
-            def placed(self, ways_obj, rid, direction, far, way, laid_model, deck, point, doorways):
+            def planned(self, *asked):
+                return {}, -1, False, float("nan")
+
+            def placed(self, ways_obj, rid, direction, far, way, deck, plan, doorways):
                 self.calls.append((rid, direction, far))
                 return {"way": way["kind"], "at": [0.0, 0.0], "facing": 0.0, "size": [1.6, 2.0], "ground_way": {"piece": "ladder"}}
 

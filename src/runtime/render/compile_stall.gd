@@ -38,3 +38,12 @@ static func window_draws() -> bool:
 	if DisplayServer.get_name() == "headless":
 		return true
 	return DisplayServer.window_can_draw() and RenderingServer.render_loop_enabled
+
+
+static func frames_drawn() -> int:
+	return Engine.get_process_frames() if DisplayServer.get_name() == "headless" else Engine.get_frames_drawn()
+
+
+static func draw_hidden() -> bool:
+	RenderingServer.force_draw(false)
+	return true

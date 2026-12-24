@@ -156,7 +156,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.start_controller.editor = explorer.editor
 	explorer.start_controller.loading_panel = explorer.loading_panel
 	explorer.start_controller.guide = explorer.guide
-	explorer.loading_panel.above_of = explorer.hud.fight_row
+	explorer.loading_panel.gate = explorer.hud.gate
 	explorer.loading_panel.let_in_offered = explorer.startup_watch.warmup.offers_let_in
 	explorer.loading_panel.let_in = explorer.startup_watch.warmup.let_in
 	explorer.hud.info.place_art.loader = KitLoad.late
@@ -238,6 +238,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	link_session.profiles_controller = explorer.profiles_controller
 	explorer.inspector.root = explorer
 	explorer.inspector.error_ring = explorer.error_ring
+	explorer.inspector.rules = explorer.commands.engine
 	explorer.game_hands.root = explorer
 	explorer.game_hands.session_controller = explorer.session_controller
 	explorer.game_hands.commands = explorer.commands

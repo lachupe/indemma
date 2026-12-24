@@ -9,7 +9,7 @@ from collections import defaultdict
 from bake.surface import desolation
 from bake.rooms import drawn_sides
 from bake.side_plan import side_stand as sstand
-from bake.shared import grid
+from bake.shared import grid, meet
 from bake.shared import vocab
 
 
@@ -81,10 +81,10 @@ def drawn_rect(room):
     if "x" not in room or "y" not in room:
         return None
     return (room["x"], room["y"], room["x"] + 1, room["y"] + 1)
-def rects_share(p, q, touch=1e-6):
+def rects_share(p, q, touch=meet.MEET_WITHIN):
     """Whether two rectangles (west, south, east, north) share an area (bake/grid.rects_overlap(): more than `touch` along each axis); False
     for None."""
-    return p is not None and q is not None and grid.rects_overlap((p[0], p[1], p[2] - p[0], p[3] - p[1]), (q[0], q[1], q[2] - q[0], q[3] - q[1]), touch)
+    return p is not None and q is not None and grid.rects_overlap(grid.sized(p), grid.sized(q), touch)
 def storey_apart(r, q, full=False):
     """Whether rooms `r` and `q` ({floor, scale}) stand a storey apart: the higher's floor a wall's height of the lower room (wall_of(), at its
     drawn scale; `full`: at full scale, DECK_APART) or more over the lower's, so their walls' height ranges do not meet. False where a floor is
@@ -111,7 +111,7 @@ def stacked(r, q, one_cell=False):
     share an area), or, `one_cell`, drawn in one cell of the map a full storey apart whether or not their rectangles overlap (decks_of(): two
     miniatures side by side in a cell with a cliff step between keep their own walls, as main laid them; Cities' decision, FIX.793 r8c; side
     by side nearer than a full-scale wall they keep one plan, FIX.411). Each is a deck of its own; rooms nearer share one deck."""
-    return storey_apart(r, q) and rects_share(drawn_rect(r), drawn_rect(q)) or one_cell and storey_apart(r, q, full=True)
+    return (storey_apart(r, q) and rects_share(drawn_rect(r), drawn_rect(q))) or (one_cell and storey_apart(r, q, full=True))
 def apart(r, q):
     """Whether rooms `r` and `q` each keep their own walls on a line they share: a storey apart (storey_apart(): two rooms side by side in one
     cell with a cliff step between, a miniature over its full-cell neighbour) or one over the other on one rectangle not at one floor
@@ -171,10 +171,10 @@ def stretch_of(rooms, e):
     r, t = corners_of(b, db)
     r, t = min(r, t), max(r, t)
     k = 1 if da in ("north", "south") else 0
-    if abs(p[k] - r[k]) > 1e-6:
+    if not meet.on_one_line(p[k], r[k]):
         return (r, t) if b.get("scale", 1.0) < a.get("scale", 1.0) else (p, q)
     lo, hi = max(p[1 - k], r[1 - k]), min(q[1 - k], t[1 - k])
-    if hi - lo <= 1e-6 or (lo <= p[1 - k] + 1e-6 and hi >= q[1 - k] - 1e-6):
+    if hi - lo <= meet.MEET_WITHIN or (meet.on_one_line(lo, p[1 - k]) and meet.on_one_line(hi, q[1 - k])):
         return p, q
     return ((lo, p[1]), (hi, p[1])) if k == 1 else ((p[0], lo), (p[0], hi))
 def segments(world, edges):

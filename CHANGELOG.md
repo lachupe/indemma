@@ -6,6 +6,76 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-24 — While recording, any line on screen can be traced back to the bytes it came from: each read, the original text, the rules that changed it and where it was shown, all with times.
+
+## 2026-12-24 — While recording, any line on screen can be traced back to the bytes it came from: each read, the original text, the rules that changed it and where it was shown, all with times.
+
+## 2026-12-24 — A MUD client connected to the running game can also ask for MUME's own bytes, exactly as they came, with the pass phrase and account name masked.
+
+## 2026-12-24 — A potion you quaff leaves your inventory list, and the weapon you put away when you draw another appears in it.
+
+## 2026-12-24 — While several shaders compile together, the loading line says how many instead of naming one of them.
+
+## 2026-12-24 — The game goes on preparing its shaders while its window is hidden or covered, and a shader counts as prepared only once it was really drawn.
+
+## 2026-12-24 — Closing the game while it prepares its shaders no longer loses that work: the next start goes on with the shaders that are left.
+
+## 2026-12-24 — After an update that changes shaders, the next start prepares them before the world opens, and the start after that is quick.
+
+## 2026-12-24 — The game no longer stops for up to a second at a time while it prepares the walls after the world opens.
+
+## 2026-12-24 — A cavern now counts as ready only when the rock and dark around it stand.
+
+## 2026-12-24 — A town the game has let go of to save memory no longer keeps its walls in memory.
+
+## 2026-12-24 — The forest test no longer fails on a busy machine: it waits until every tree chunk is finished.
+
+## 2026-12-24 — Spider webs, hidden figures, glowing things and social pictures no longer stop the game for a moment the first time they are seen.
+
+## 2026-12-24 — Hiding, sneaking, glowing and tinted figures no longer make the game stop to prepare a shader during play.
+
+## 2026-12-24 — The remains of an inn, and every place without walls of its own, finish drawing instead of staying busy for ever.
+
+## 2026-12-24 — The connection to MUME's wait is told to a text client only when a connect is waiting.
+
+## 2026-12-24 — While the game prepares its shaders it does not connect to MUME yet; it says so and connects by itself when they are ready.
+
+## 2026-12-24 — A game update can now reach Linux, Windows or macOS on its own while the other systems stay on the version they have.
+
+## 2026-12-24 — Releasing the left mouse button always ends a map drag, and clicks still work.
+
+## 2026-12-24 — In first person the bridge and houses above you stay solid when you look up from the water.
+
+## 2026-12-24 — Releasing the left mouse button now always ends a map drag.
+
+## 2026-12-24 — While the game loads, the progress line is a slim line at the top centre and no longer covers the fight buttons or the log.
+
+## 2026-12-24 — Your health bar now turns green, yellow, orange and pulsing red as you get hurt, the same on the avatar and in a fight.
+
+## 2026-12-24 — The game no longer opens while shaders are still compiling, and quitting during that step keeps the finished ones.
+
+## 2026-12-24 — The game no longer opens while shaders are still compiling, and quitting during that step keeps the finished ones.
+
+## 2026-12-24 — Graphics > Atlas > Auto starts at a closer zoom and shows hills, woods, water and roads much more strongly.
+
+## 2026-12-24 — The river beside the worn trail and the dense forest (rooms 96 and 17534) now falls in two smaller steps instead of one tall one.
+
+## 2026-12-24 — Only the stairs in room 60838 move off the side passage; the ladders near it stay where they were, and the bake stops if a way ever has no free place.
+
+## 2026-12-24 — The stairs down in room 60838 are no longer buried under the cave floor beside them.
+
+## 2026-12-24 — The bake makes the map's layout for the game once instead of three times and is about 20 seconds faster
+
+## 2026-12-23 — Seen from inside a house through an open door, the land outside is as bright as when you stand in it.
+
+## 2026-12-23 — The check of landed tickets sees changed particles, ground cover, mist, light, land, water and cave rock.
+
+## 2026-12-23 — The sky now lightens faintly for a while before dawn and after dusk.
+
+## 2026-12-23 — Refresh skills, shop and examine reads are no longer lost when the game answers quickly.
+
+## 2026-12-23 — Assist is disabled while no group leader is known and sends nothing, instead of naming or sending an order to a guessed member.
+
 ## 2026-12-23 — The closed character sheet is no longer redrawn every second.
 
 ## 2026-12-23 — A release build no longer stops on leftover display locks or library stamps.
@@ -227,73 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — The three-walled stable at the garden's edge and the burned hut in Angmar keep their old roofs until open sides can be built.
 
 ## 2026-12-23 — Ten hidden doors no longer show in the outside walls of their houses.
-
-## 2026-12-23 — The study beside the hall in Rivendell has its own south wall too.
-
-## 2026-12-23 — An overgrown house near Fornost and two Dunlending houses now fill their rooms, with walls that stay put as you enter.
-
-## 2026-12-23 — Seven houses show the doors their rooms describe, Jasper's Tavern among them.
-
-## 2026-12-23 — Trees named in a room's description now have the size, kind and place the words give them: great oaks in the middle of a crossing, fruit trees in front of houses, fallen trunks lying down.
-
-## 2026-12-23 — Five ruined or open-sided buildings keep their old roofs until fitting parts exist, and a decrepit hut looks its age.
-
-## 2026-12-23 — Elven roofs in the Grey Havens and Rivendell are steep with a slight curve that eases towards the eave.
-
-## 2026-12-23 — Trees further away are drawn with lighter models of their own that keep their shape, bark and leaves.
-
-## 2026-12-23 — Beds, shelves and counters are baked where they stand, so rooms with furniture appear without moving it.
-
-## 2026-12-23 — Farms, barns, huts and inns in some forty more places now fill their plots as whole houses, and inns and smithies have fronts of their own.
-
-## 2026-12-23 — Buildings of several storeys no longer show a dark gap between one storey's walls and the next.
-
-## 2026-12-23 — The hall of Deeds, Writs and Maps in Rivendell has its own south wall.
-
-## 2026-12-23 — Small houses prepared before you reach them stand at their right shape and height on their rooms, no longer stretched to their plot
-
-## 2026-12-23 — A house coming into view is made ready in the background and put up in short steps.
-
-## 2026-12-23 — A release's bake lays the land once instead of twice, about five minutes less each time; a ledge stands on its cliff and no longer cuts a notch into the land.
-
-## 2026-12-23 — Osse's Temple, Elostirion and Asclepius' Refuge keep their painted walls whole; in other elven houses pictures hang between the windows.
-
-## 2026-12-23 — Wall paintings hang one to a stretch of wall, each in its own proportions, instead of the same picture repeated along the whole wall, and there are 172 new ones for houses, dwarven halls and caves.
-
-## 2026-12-23 — Arriving in Bree or a village no longer builds every house in one moment; the nearest stand first and the rest follow.
-
-## 2026-12-23 — The houses of Homestead Road, Overgrown Cart Path and Greenholm have timber walls, windows and thatch of their own, each one different, and their walls stay where they are when you walk in.
-
-## 2026-12-23 — The halls of the Mountaingate have walls of dressed stone and gates as wide as a dwarven hall.
-
-## 2026-12-23 — Bree has narrow lanes now: timber houses stand close on both sides with their upper floors over the street, and pavement and kerb run to the mouth of each lane.
-
-## 2026-12-23 — Elven houses that touch now share one closed roof with curved eaves, and their lower walls are finished in the same white plaster as the gables.
-
-## 2026-12-23 — Hazel, juniper, bilberry and heather shrubs far away look airy and natural, without dark lines or spikes.
-
-## 2026-12-23 — Trees a room's text calls fallen lie on the ground, dead ones are bare, and only trees that stand in the room itself grow large.
-
-## 2026-12-23 — The larger houses along Bree's narrow lanes have more windows and timber bays instead of stretched ones, and their upper storeys lean out over the lane.
-
-## 2026-12-23 — The elven roofs of the Grey Havens and Rivendell are steeper and plainer, with tall windows in their gables.
-
-## 2026-12-23 — Room land and rivers skip road, ice, marsh and current noise where it cannot show, with the same pictures.
-
-## 2026-12-23 — The gap in the row of hobbit houses north of the Shire road room 1927 is closed by a fence.
-
-## 2026-12-23 — Open ways between a miniature and the big world no longer have bits of wall, fence, hedge or forest edge beside them; cliffs and shores stay.
-
-## 2026-12-23 — Door frames, arches and their doors sit in the middle of their wall and no longer stick out of it on one side; elven gates are as thin as the elven walls.
-
-## 2026-12-23 — Room land and rivers skip road, ice, marsh and current noise where it cannot show, with the same pictures.
-
-## 2026-12-23 — Trees named in a room's text stand at the size, place and kind the words give, seen first in Bree.
-
-## 2026-12-23 — Elven houses show a row of tall windows between carved corner piers instead of blank walls.
-
-## 2026-12-23 — Walls of small houses and miniatures are as thin as the house is small; the Blue Trout Inn no longer looks like stacked boxes.
-
-## 2026-12-23 — A first start compiles less ground shader code: the floors and the land no longer compile code they can never draw, with the same pictures.
-
-## 2026-12-23 — Elven houses in the Grey Havens and Rivendell get their joined roofs.

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from bake.ways import way_encode, way_records
+from bake.ways import way_encode, way_pieces, way_records
 
 SEAT = "way_shell_seat"
 WINDOW = "way_shell_window"
@@ -30,8 +30,20 @@ def pairs(tx, kind):
     return {(first, second): value for first, inner in tx.all(kind).items() for second, value in inner.items()}
 
 
-def lay(doc, tx):
+def lay_ends(doc, tx):
     way_records.set_shell(doc, pairs(tx, SEAT))
+
+
+def ends_through(tx):
+    ends = way_pieces.ends_of(tx)
+    if ends is None:
+        raise way_records.NoWayBake("way records: the way bake (step %s) has not run in this store" % way_pieces.BY)
+    lay_ends({"ends": ends}, tx)
+    return ends
+
+
+def lay(doc, tx):
+    lay_ends(doc, tx)
     way_records.set_shell_windows(doc, pairs(tx, WINDOW))
     way_records.set_shell_crossings(doc, pairs(tx, CROSSING))
     way_encode.set_shell_arrivals(doc)

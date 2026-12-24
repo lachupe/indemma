@@ -719,13 +719,16 @@ static func waiting_words(warm: Dictionary) -> String:
 		return "the world appears once its rooms are built and their shaders are ready · %.1f s" % (piece_ms / 1000.0)
 	if TypedRead.flag(warm, "holding", false):
 		return "the world appears once its shaders are ready · %.1f s" % (piece_ms / 1000.0)
-	if piece.is_empty() or piece_ms < 500:
+	var waited: int = TypedRead.int_of(warm, "waited", 1)
+	if piece_ms < 500 or waited == 0 or (waited == 1 and piece.is_empty()):
 		return ""
+	if waited > 1:
+		if piece_ms < LONG_PIECE_MS:
+			return "%d shaders compiling, %.1f s" % [waited, piece_ms / 1000.0]
+		return "%d shaders compiling, %d s so far; the game opens when they are done" % [waited, piece_ms / 1000]
 	if piece_ms < LONG_PIECE_MS:
 		return "last: %s %.1f s" % [piece, piece_ms / 1000.0]
-	var beside: int = TypedRead.int_of(warm, "beside", 0)
-	return "still compiling %s%s, %d s so far; the game opens when it is done" % [piece,
-		" and %d more" % beside if beside > 0 else "", piece_ms / 1000]
+	return "still compiling %s, %d s so far; the game opens when it is done" % [piece, piece_ms / 1000]
 
 func _note_waiting(id: String, words: String) -> void:
 	_lock.lock()

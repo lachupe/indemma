@@ -174,10 +174,13 @@ from a watch tower has no row: no capture shows its reply.
 `examine`, `KnownSkills`'s `prac` and `CharLevelRequest`'s `info MMXP %l %x %X %t %T`. With `quiet` >= 1 it goes as `MMapper.Input.Quiet {id,
 text}`; MMapper sends it at once when MUME is idle (else refuses it as `not idle`), answers the pager, hides the reply and ends with `MMapper.Input.Reply`
 ([spec §36](../specs/mmapper_frontend_protocol_spec.md#36-quiet-commands)). One out, four waiting, duplicates dropped,
-given up after 60 s while playing, driving and no trade runs. Skills and level use `MMapper.Char.Skills` and
+given up after 60 s while playing, driving and no trade runs. MMapper is idle only 500 ms after the last line sent, so
+the next read goes half a second after a reply (`SETTLE_SECONDS`, looked at in `tick()`), and one that waited its turn
+and is still refused as `not idle` (the player typed meanwhile) is tried once more, an automatic one only while the gate is open (FIX.1477). A read the player asks
+for takes over the same automatic one waiting for the gate or its turn: "Refresh skills" sends the login's held `prac` at once. Skills and level use `MMapper.Char.Skills` and
 `MMapper.Char.Level`. The details dialog uses the matched reply's lines and `MMapper.Char.Equipment` to fill its
 prose, condition and gear. A refused, failed or cut-short read writes one warning line
-in Info (`TranscriptFilter.on_read_ended()`) and is not resent. `prac` goes once a session after the first room and
+in Info (`TranscriptFilter.on_read_ended()`) and is not resent but for that one retry. `prac` goes once a session after the first room and
 on "Refresh skills"; the level read on entering the game, on a level-up, and at most every 45 s after experience
 changes, never in a fight.
 
@@ -204,7 +207,7 @@ drop, put, give, receive, light, eat or shop deal changes the list at once and p
 word only while nothing else carried answers to it, or only its equals among potions and scrolls by those words, food and herbs ("sword",
 three red potions, never "2.helm", two flasks or two letters), and everything else has none: its command is not sent, and the window says "Reading your inventory again…". While a get is under way nothing has a word. Any prompt ends a
 command for MMapper, in a fight often before its answer; a get without its line is waited for until the line comes, at most
-8 s (the slowest recorded answer took 5.5 s). MUME names what a get brings but for a dozen gems and cranks pulled out of a
+8 s (the slowest recorded answer took 5.5 s). A quaff is answered "Ok." and names no potion, so the list is read again; a draw says "You remove X." of what was in hand, which is carried from then on (FIX.1520). MUME names what a get brings but for a dozen gems and cranks pulled out of a
 wall in 364 logs (FIX.1512), so without a line nothing came; the doubt stays until the listing. `carried_doubt_changed` tells the windows when such a
 command starts and ends, since they keep the word of a drawn row; MMapper ends an unanswered command after 15 seconds. A scroll goes from the list when
 the `cast` event says it dissolved. A deal without a clear answer, and butcher, scalp, cook and empty, whose finds MUME does not name, leave nothing with a word. Only a whole `MMapper.Char.Inventory`
