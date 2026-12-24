@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Stone wall tops and courses at 5616, 119746 and 103155 show straight unbroken edges, no comb-like teeth.
+- Walls elsewhere keep their height, openings and materials.
 
 ## Validation
 
