@@ -120,7 +120,7 @@ static func make(kind: String) -> Array:
 	var along: PackedFloat32Array = ramp(points)
 	if kind in LOOSE:
 		along.fill(0.0)
-	return [points, normals, indices, radius_of(kind), is_hanging(kind), uvs, along, tallest(points), kind == RIM_STONES]
+	return [points, normals, indices, radius_of(kind), is_hanging(kind), uvs, along, tallest(points), kind == RIM_STONES, kind in LOOSE]
 
 ## The installed model of `kind`: its root at y 0 (what hangs, below it), its planned size, its picture in its cell; [] where it is not installed.
 static func from_model(kind: String) -> Array:
