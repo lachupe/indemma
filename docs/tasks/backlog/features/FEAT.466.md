@@ -81,3 +81,7 @@ Blockers / unverified: the Windows echo path is compiled, not run (no Windows or
 ## Branch review 2026-12-16
 
 Branch origin/feat/link-probe-466 (reviewed 2026-12-16): whole slice: native ICMP probe (icmp_echo/icmp_probe.cpp), LinkQuality on MMapper.Link.Ping, system ping removed, spec, facts, smokes (this record came with the branch). Main still has the system-ping path (src/runtime/session/link_quality.gd start_ping, INDEMMA_NO_PING) and no icmp files. Left: rebase (conflicts small, in protocol.gd, link_quality_smoke.gd, test_support.gd and link_quality.gd, which changed on main), gate, land together with the MMapper/libs core-ping bump (lachupe/MMapper feat/core-ping); the Windows echo path is unrun. Worth landing.
+
+## Note 2026-12-25
+
+The link probe's answer (rttMs, lost) must be read through one typed reader at its edge and be added to tests/net_fuzz_smoke.gd: the open half of FIX.840.
