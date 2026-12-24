@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "the CPU copy follows the shader's order, slack and the live ring0_step; a parity test with no tolerance passes over random cuts with tied heights at ring0_step 0.5, 1.0 and 2.0", "live": "the walker stands on the drawn ground at a cut line in ring 0 (one view at 5939 on land_mesh 1)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "float_smoke part B at zero tolerance or a new parity test; land_codecs_smoke"
 deep_check: "one walk across a cut line"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1439-refix-1224"
+worktree: "mume3d-refix-h"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "fix/1439-refix-1224", "started": "2026-12-24T18:41:11Z"}
 ---
 
 # FIX.1439 — The CPU copy of ring 0's snapping is not the shader's: the walker's feet and the ground field can miss the drawn ground near cut lines
