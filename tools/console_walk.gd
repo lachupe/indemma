@@ -90,8 +90,8 @@ func run() -> void:
 			var id: String = str(room)
 			if id == OPEN_LAND:
 				id = nearest_outside(at)
-				print("Console walk: out to %s %s" % [id, app.catalogue.rooms.get(id, {}).get("name", "")])
-			if not app.catalogue.rooms.has(id):
+				print("Console walk: out to %s %s" % [id, app.catalogue.room_table.name_of(id)])
+			if not app.catalogue.room_table.has(id):
 				push_warning("Console walk: no room %s on this map" % id)
 				continue
 			var way: Array[String] = []
@@ -107,13 +107,10 @@ func run() -> void:
 					app.navigator.confirm_room(next)
 					await settle(next == id)
 			at = id
-			# The eyes' view and back: the ceilings and what is lit under them are built and hidden again.
 			app.camera_controller.set_first_person(true)
 			await frames(int(HeadlessWorld.argument("frames", "6")) * 3)
 			app.camera_controller.set_first_person(false)
 			await frames(int(HeadlessWorld.argument("frames", "6")))
-	# --orphans: the nodes outside the tree as the walk ends, each with what it is; whatever of them nothing frees is
-	# counted by the engine's "ObjectDB instances were leaked at exit".
 	if HeadlessWorld.flag("orphans"):
 		for found: Variant in Node.get_orphan_node_ids():
 			var node := instance_from_id(int(found)) as Node
@@ -128,8 +125,6 @@ func run() -> void:
 	print("Console walk: done, %d steps walked, %d rooms the body was put in" % [steps, jumps])
 	quit(0)
 
-## The shortest way from one room to another by the map's exits, without the room it starts in; [] when there is none
-## within LONGEST_WAY steps.
 func way_between(from: String, to: String) -> Array[String]:
 	var came: Dictionary = {from: ""}
 	var queue: Array[String] = [from]
@@ -141,8 +136,8 @@ func way_between(from: String, to: String) -> Array[String]:
 		if int(depth[room]) >= LONGEST_WAY:
 			continue
 		for direction: String in app.catalogue.exits_of(room):
-			for target: String in ExitRule.of_room(app.catalogue.rooms, room, direction):
-				if not came.has(target) and app.catalogue.rooms.has(target):
+			for target: String in app.catalogue.room_table.leads(room, direction):
+				if not came.has(target) and app.catalogue.room_table.has(target):
 					came[target] = room
 					depth[target] = int(depth[room]) + 1
 					queue.append(target)
@@ -155,8 +150,6 @@ func way_between(from: String, to: String) -> Array[String]:
 		walk = str(came[walk])
 	return way
 
-## The nearest room to `from` by the map's exits that stands in the world's own frame on its ground storey; `from`
-## itself when none is within LONGEST_WAY steps.
 func nearest_outside(from: String) -> String:
 	var seen: Dictionary = {from: 0}
 	var queue: Array[String] = [from]
@@ -168,25 +161,23 @@ func nearest_outside(from: String) -> String:
 		if int(seen[room]) >= LONGEST_WAY:
 			continue
 		for direction: String in app.catalogue.exits_of(room):
-			for target: String in ExitRule.of_room(app.catalogue.rooms, room, direction):
-				if not seen.has(target) and app.catalogue.rooms.has(target):
+			for target: String in app.catalogue.room_table.leads(room, direction):
+				if not seen.has(target) and app.catalogue.room_table.has(target):
 					seen[target] = int(seen[room]) + 1
 					queue.append(target)
 	return from
 
-## [ground, upper, ground]: the lowest-numbered room of the world's own frame on its ground storey whose way up leads
-## to a room of that frame one storey up which leads back down to it; [] when the map has none.
 static func world_stair(catalogue: MapCatalogue) -> Array:
 	var layout: MapLayout = catalogue.layout
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
 	for key: Variant in ids:
 		var id: String = str(key)
 		if layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0 or not catalogue.exits_of(id).has("up"):
 			continue
-		for upper: String in ExitRule.of_room(catalogue.rooms, id, "up"):
-			if catalogue.rooms.has(upper) and layout.frame_of(upper) == MapLayout.WORLD and layout.storey_of(upper) == 1 \
-					and id in ExitRule.of_room(catalogue.rooms, upper, "down"):
+		for upper: String in catalogue.room_table.leads(id, "up"):
+			if catalogue.room_table.has(upper) and layout.frame_of(upper) == MapLayout.WORLD and layout.storey_of(upper) == 1 \
+					and id in catalogue.room_table.leads(upper, "down"):
 				return [id, upper, id]
 	return []
 

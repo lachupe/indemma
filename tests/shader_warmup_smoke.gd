@@ -246,10 +246,10 @@ func clock_through() -> void:
 	check(clock.through(), "once the runs end, through() is true (%d frames)" % frames)
 
 func clock_accounts() -> void:
-	const TASKS: String = "user://worker_clock_tasks"
-	const THREAD: String = TASKS + "/7"
-	DirAccess.make_dir_recursive_absolute(THREAD)
-	write_line(THREAD + "/comm", "WorkerThread 0")
+	var tasks: String = test_path("worker_clock_tasks")
+	var thread: String = tasks.path_join("7")
+	DirAccess.make_dir_recursive_absolute(thread)
+	write_line(thread + "/comm", "WorkerThread 0")
 	var steps: Dictionary[String, Array] = {
 		"a worker that waits for a processor, its wait not yet in its account": [["R", 0.0, 0.0], ["R", 0.0, 0.0], ["R", 0.0, 0.0]],
 		"a worker whose wait enters its account once it runs": [["R", 0.0, 0.0], ["R", 0.1, 1.9], ["R", 1.0, 0.0]],
@@ -260,9 +260,9 @@ func clock_accounts() -> void:
 	var breaks: Array[String] = ["a worker that slept and then ran on", "a worker asleep"]
 	for name: String in steps:
 		var account := Vector2.ZERO
-		write_line(THREAD + "/stat", "7 (WorkerThread 0) R 1 1")
-		write_line(THREAD + "/schedstat", "0 0 1")
-		var clock := WorkerClock.new(TASKS)
+		write_line(thread + "/stat", "7 (WorkerThread 0) R 1 1")
+		write_line(thread + "/schedstat", "0 0 1")
+		var clock := WorkerClock.new(tasks)
 		clock.restart()
 		var read: int = Time.get_ticks_usec()
 		var through: bool = false
@@ -271,14 +271,14 @@ func clock_accounts() -> void:
 			var now: int = Time.get_ticks_usec()
 			account += Vector2(float(step[1]), float(step[2])) * float(now - read) * 1000.0
 			read = now
-			write_line(THREAD + "/stat", "7 (WorkerThread 0) %s 1 1" % [step[0]])
-			write_line(THREAD + "/schedstat", "%d %d 1" % [int(account.x), int(account.y)])
+			write_line(thread + "/stat", "7 (WorkerThread 0) %s 1 1" % [step[0]])
+			write_line(thread + "/schedstat", "%d %d 1" % [int(account.x), int(account.y)])
 			through = clock.through()
 		check(through == (name in breaks), "%s: through() is %s" % [name, through])
 	for file: String in ["comm", "stat", "schedstat"]:
-		DirAccess.remove_absolute(THREAD + "/" + file)
-	DirAccess.remove_absolute(THREAD)
-	DirAccess.remove_absolute(TASKS)
+		DirAccess.remove_absolute(thread + "/" + file)
+	DirAccess.remove_absolute(thread)
+	DirAccess.remove_absolute(tasks)
 
 func write_line(path: String, line: String) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
@@ -1264,7 +1264,6 @@ func settle_scene() -> void:
 			or app.world_terrain.progress().y > 0
 		quiet = 0 if busy else quiet + 1
 
-## Up to a place from `approach` steps out, in, and `inside` steps round it.
 func visit(space: StringName, approach: int, inside: int) -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
@@ -1288,7 +1287,7 @@ func visit(space: StringName, approach: int, inside: int) -> void:
 			var next: String = ""
 			var least: int = 1 << 30
 			for direction: String in DIRECTIONS:
-				for target: String in ExitRule.of_room(catalogue.rooms, app.body_view.body_room, direction):
+				for target: String in catalogue.room_table.leads(app.body_view.body_room, direction):
 					var at: StringName = layout.space_of(target)
 					if MapPresentation.is_deathtrap(catalogue, target) or (at != space and not SpaceRead.within(layout, at, space)):
 						continue
@@ -1305,7 +1304,6 @@ func step(id: String) -> void:
 	for index: int in range(PACE):
 		await process_frame
 
-## The rooms from `anchor` outwards through the world, `steps` of them, each a step from the one before.
 func way_out(anchor: String, steps: int, space: StringName) -> Array[String]:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
@@ -1320,13 +1318,13 @@ func way_out(anchor: String, steps: int, space: StringName) -> Array[String]:
 		if depth[here] > depth[best]:
 			best = here
 		for direction: String in ["north", "east", "south", "west"]:
-			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+			for target: String in catalogue.room_table.leads(here, direction):
 				if came.has(target) or MapPresentation.is_deathtrap(catalogue, target) or layout.frame_of(target) != MapLayout.WORLD \
 						or layout.space_of(target) == space:
 					continue
 				var back: bool = false
 				for way: String in DIRECTIONS:
-					back = back or here in ExitRule.of_room(catalogue.rooms, target, way)
+					back = back or here in catalogue.room_table.leads(target, way)
 				if not back:
 					continue
 				came[target] = here

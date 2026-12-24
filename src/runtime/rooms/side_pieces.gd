@@ -2,8 +2,9 @@ class_name SidePieces
 extends RefCounted
 
 const FILE: String = BakeFolder.SIDE_PIECES
-const RECORD: int = 22
-const SCHEMA: int = 2
+const RECORD: int = 23
+const SCHEMA: int = 3
+const MESH_AT: int = 21
 const CLOSES_BIT: int = 0x80
 const ROLE_MASK: int = 0x7f
 const TILE: float = 64.0
@@ -42,12 +43,14 @@ var room_b: PackedStringArray = []
 var _lit: PackedByteArray = PackedByteArray()
 var _houses: Dictionary = {}
 var _houses_read: bool = false
+var _away: Dictionary[String, bool] = {}
 var entrances: Dictionary = {}
 var ring_houses: Dictionary = {}
 var ring_faces: Dictionary = {}
 var arches: Dictionary = {}
 var inside_only: Dictionary = {}
 var concealed_frames: Dictionary = {}
+var frame_ways: Dictionary = {}
 var together: Dictionary[String, PackedStringArray] = {}
 var tiles: Dictionary[Vector2i, Vector2i] = {}
 var frame_tiles: Dictionary[Vector4i, Vector2i] = {}
@@ -85,7 +88,7 @@ static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
 	return made
 
 static func off_land(catalogue: MapCatalogue, id: String, layout: MapLayout = null) -> bool:
-	return not id.is_empty() and catalogue.rooms.has(id) and place_of(catalogue, id, layout) == "local"
+	return not id.is_empty() and catalogue.room_table.has(id) and place_of(catalogue, id, layout) == "local"
 
 const DRAWN_KINDS: PackedStringArray = [EdgeWay.CLOSED, EdgeWay.VOID, EdgeWay.OPENING, EdgeWay.DRAWN]
 
@@ -96,7 +99,7 @@ static func framed_here(catalogue: MapCatalogue, key: String, layout: MapLayout 
 		var id: String = half.get_slice(":", 0)
 		if id.is_empty():
 			continue
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			return false
 		frames[laid.frame_of(id)] = true
 	return frames.size() <= 1
@@ -219,7 +222,7 @@ static func shared_viewers(catalogue: MapCatalogue, rooms: PackedStringArray, ow
 		return owners
 	var layout := catalogue.layout
 	for id: String in rooms:
-		if not layout.rooms.has(id) or not BakedRooms.flag(catalogue, id, "encloses"):
+		if not layout.room_table.has(id) or not BakedRooms.flag(catalogue, id, "encloses"):
 			return owners
 	if layout.frame_of(rooms[0]) != layout.frame_of(rooms[1]) or layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]):
 		return owners
@@ -314,7 +317,7 @@ func stretch_of(layout: MapLayout, key: String, id: String) -> Vector2:
 		return Vector2(TypedRead.num_of(kept[0]), TypedRead.num_of(kept[1]))
 	var faces := sides_of(key)
 	var first := str(faces[0][0])
-	if faces.size() > 1 and (not layout.rooms.has(first) or layout.frame_of(first) != layout.frame_of(id) or layout.storey_of(first) != layout.storey_of(id)):
+	if faces.size() > 1 and (not layout.room_table.has(first) or layout.frame_of(first) != layout.frame_of(id) or layout.storey_of(first) != layout.storey_of(id)):
 		faces.reverse()
 	return RectIndex.edge_stretch(layout, str(faces[0][0]), int(faces[0][1]), str(faces[1][0]) if faces.size() > 1 else "")
 
@@ -478,6 +481,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	rests = TypedRead.dict(header, "rests")
 	inside_only = header.get("inside_only", {}) as Dictionary if header.get("inside_only", {}) is Dictionary else {}
 	concealed_frames = header.get("concealed_frames", {}) as Dictionary if header.get("concealed_frames", {}) is Dictionary else {}
+	frame_ways = TypedRead.dict(header, "frame_ways")
 	together.clear()
 	for key: Variant in inside_only:
 		var listed: Array = inside_only[key] as Array if inside_only[key] is Array else []
@@ -592,9 +596,12 @@ func lit(edge: int, map: MapCatalogue) -> bool:
 		return true
 	var known: int = _lit[edge]
 	if known == 0:
-		known = 1 if map.drawn(room_a[edge]) or map.drawn(room_b[edge]) or BuildingIndex.outer_edge_stands(houses_lit(map), room_a[edge], room_b[edge]) else 2
+		known = 1 if BuildingIndex.outer_edge_stands(houses_lit(map), room_a[edge], room_b[edge]) or lit_from(map, room_a[edge], room_b[edge]) or lit_from(map, room_b[edge], room_a[edge]) else 2
 		_lit[edge] = known
 	return known == 1
+
+func lit_from(map: MapCatalogue, room: String, beyond: String) -> bool:
+	return map.drawn(room) and not (_away.has(beyond) and BakedRooms.sky(map, room) == BakedRooms.OPEN)
 
 func stands(edge: int, map: MapCatalogue) -> bool:
 	return closed[edge] == 1 and lit(edge, map)
@@ -614,6 +621,7 @@ func on_storey_of(edge: int, map: MapCatalogue, body: String) -> bool:
 func houses_lit(map: MapCatalogue) -> Dictionary:
 	if not _houses_read:
 		_houses = BuildingIndex.standing(map)
+		_away = HouseReach.rooms_away(map)
 		_houses_read = true
 	return _houses
 
@@ -636,13 +644,13 @@ func lent(key: String) -> bool:
 func piece(tile: Vector2i, at: int) -> Dictionary:
 	var offset: int = at * RECORD
 	return {
-		"mesh": meshes[data[offset]], "role": roles[data[offset + 1] & ROLE_MASK], "closes": data[offset + 1] & CLOSES_BIT != 0,
+		"mesh": meshes[data.decode_u16(offset + MESH_AT)], "role": roles[data[offset + 1] & ROLE_MASK], "closes": data[offset + 1] & CLOSES_BIT != 0,
 		"x": tile.x * TILE + data.decode_u16(offset + 2) / 65535.0 * TILE,
 		"y": tile.y * TILE + data.decode_u16(offset + 4) / 65535.0 * TILE,
 		"z": data.decode_s16(offset + 6) / 100.0, "yaw": data.decode_u16(offset + 8) / 65535.0 * TAU,
 		"w": data.decode_u16(offset + 10) / 100.0, "h": data.decode_u16(offset + 12) / 100.0,
 		"colour": Color8(data[offset + 14], data[offset + 15], data[offset + 16]), "edge": edges[data.decode_u32(offset + 17)],
-		"variant": data[offset + 21]}
+		"variant": data[offset]}
 
 func entrance_of(ways: BakedEdges, id: String, side: int) -> Vector2:
 	var key: String = key_of(ways, id, side)
@@ -720,7 +728,7 @@ func reaches(row: int, normal: Vector3) -> Vector2:
 	var offset: int = row * RECORD
 	if not roles[data[offset + 1] & ROLE_MASK] in ["kit_wall", "kit_lining", "kit_plain"]:
 		return Vector2(-1.0, -1.0)
-	var mesh_name: String = meshes[data[offset]]
+	var mesh_name: String = meshes[data.decode_u16(offset + MESH_AT)]
 	var facts: Variant = kit_meshes.get(mesh_name)
 	var base: Mesh = _kit_base_mesh(mesh_name, facts as Dictionary) if facts is Dictionary else null
 	if base == null:
@@ -748,7 +756,7 @@ func wall_face_depths(ways: BakedEdges, id: String, side: int, normal: Vector3) 
 		if pair.x < 0.0:
 			continue
 		var facing: bool = aligned(row, normal)
-		var mesh_name: String = meshes[data[row * RECORD]]
+		var mesh_name: String = meshes[data.decode_u16(row * RECORD + MESH_AT)]
 		if "wall-half" in mesh_name or "wall_half" in mesh_name:
 			if facing or pair.x > 0.0:
 				jamb.x = maxf(jamb.x, pair.x)
@@ -784,13 +792,13 @@ func wall_parts(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> A
 			var offset: int = row * RECORD
 			var along: float = (place_of_row(id, row) - centre).dot(tangent)
 			var half: float = data.decode_u16(offset + 10) / 200.0
-			var file: String = meshes[data[offset]].trim_suffix(":m").trim_suffix(":lining").trim_prefix("kit:wallkits/")
+			var file: String = meshes[data.decode_u16(offset + MESH_AT)].trim_suffix(":m").trim_suffix(":lining").trim_prefix("kit:wallkits/")
 			plain = minf(plain, reach)
 			found.append({"from": (along - half) / cells.x, "to": (along + half) / cells.x,
 				"face": Grid.SIZE * 0.5 - reach * deep, "kind": "wall", "reach": reach,
 				"rough": file.begins_with("kit:cavekit/")})
 			if WallKits.windows().has(file):
-				var hole: float = float(WallKits.windows()[file]) * half * 2.0 / float((kit_meshes[meshes[data[offset]]] as Dictionary)["width"])
+				var hole: float = float(WallKits.windows()[file]) * half * 2.0 / float((kit_meshes[meshes[data.decode_u16(offset + MESH_AT)]] as Dictionary)["width"])
 				holes.append({"from": (along - hole) / cells.x, "to": (along + hole) / cells.x, "face": Grid.SIZE * 0.5 - reach * deep, "kind": "window"})
 		for part: Dictionary in found:
 			if part["kind"] == "wall" and float(part["reach"]) > plain + PIER_REACH:
@@ -804,4 +812,4 @@ const PIER_REACH: float = 0.1
 static func _kit_base_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	if facts.has("look"):
 		return WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"]))
-	return CaveKit.loaded(CaveKit.DRAWN_KEY + mesh_name.trim_suffix(":m").substr(4), str(facts.get("path", "")))
+	return CaveKit.loaded(CaveKit.DRAWN_KEY + mesh_name.trim_suffix(":m").get_slice(":", 1), str(facts.get("path", "")))

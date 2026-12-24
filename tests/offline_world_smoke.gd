@@ -49,6 +49,18 @@ func run() -> void:
 		"a two-minute day runs by default: lapse %f" % clock.lapse)
 	check(weather.previewing() and world.changing, "the weather is the offline world's and changes by default")
 	check(world.buttons.visible == (hud.minimap.visible and not hud.map_large), "the three buttons show under the minimap")
+	hud.info.art_thumb.visible = true
+	world.place_buttons()
+	var row: Rect2 = world.buttons.get_rect()
+	var picture: Rect2 = hud.art_corner.get_rect()
+	check(hud.art_corner.visible and is_equal_approx(row.position.y, picture.position.y) and is_equal_approx(row.end.y, picture.end.y),
+		"the buttons' top and bottom line up with the place picture's: %s, %s" % [row, picture])
+	check(row.end.x < picture.position.x, "and they stand left of it: %s, %s" % [row, picture])
+	hud.info.art_thumb.visible = false
+	world.place_buttons()
+	row = world.buttons.get_rect()
+	check(is_equal_approx(row.end.x, hud.map_corner.end.x) and is_equal_approx(row.position.y, hud.map_corner.end.y + Hud.MARGIN),
+		"with no picture the row ends at the minimap's edge, the same gap below it: %s, %s" % [row, hud.map_corner])
 
 	var before: float = clock.hour
 	await settle(30)

@@ -78,6 +78,18 @@ static func tint_of(kit: String) -> Color:
 static func stone_of(kit: String) -> String:
 	return str(row(kit).get("stone", ""))
 
+static func stone_of_file(path: String) -> String:
+	for kit: String in kits():
+		var stone: String = stone_of(kit)
+		if stone.is_empty():
+			continue
+		var files: Array = TypedRead.dict(row(kit), "files").values()
+		for piece: String in TypedRead.dict(row(kit), "variants"):
+			files.append_array(variants_of(kit, piece))
+		if files.any(func(file: Variant) -> bool: return kit_path(str(file)) == path):
+			return stone
+	return ""
+
 static func bare_outside(kit: String) -> bool:
 	return bool(row(kit).get("bare_outside", false))
 

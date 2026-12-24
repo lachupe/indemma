@@ -39,7 +39,7 @@ func run() -> void:
 		await process_frame
 	var bad: int = 0
 	for id: String in HeadlessWorld.argument("rooms", "").split(",", false):
-		if not app.catalogue.rooms.has(id):
+		if not app.catalogue.room_table.has(id):
 			continue
 		app.navigator.request_room(id, true)
 		await Figures.settle(self, app)
@@ -50,7 +50,7 @@ func run() -> void:
 		var solids: Dictionary = Figures.solid_triangles(view)
 		var cache: Dictionary = {}
 		var plate: Dictionary = PlateRim.plate_of(app.catalogue.layout, id)
-		print("ROOM %s %s origin %s plate %s spot:player %s" % [id, str(app.catalogue.rooms[id].get("name", "")),
+		print("ROOM %s %s origin %s plate %s spot:player %s" % [id, app.catalogue.room_table.name_of(id),
 			view.global_transform.origin, plate.get("c", "none"), view.anchors.get("spot:player", {})])
 		var ways: Array[String] = [""]
 		for direction: String in (app.catalogue.exits_of(id) as Dictionary).keys():

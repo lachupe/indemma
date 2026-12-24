@@ -39,15 +39,11 @@ static func fixture(t, view: MapRoomView) -> void:
 		hung = hung or drawn.has_meta("hung")
 	t.check(not hung and box.size.y < 1.0, "and it is the lantern's on_top form, hung from nothing: %.2f tall" % box.size.y)
 
-## FIX.786 (the user, 2026-12-02, at 116785: "I do not see a lamp"; its words: "on the cart, there is a hooded brass lantern"): every
-## room whose props layer puts a thing on another (a baked prop's `on`, tools/props_bake.py stand_on()) built with its props: each such
-## thing of a kind with an `on_top` form whose host stood stands ON it, read from the drawn nodes: its holder marked `on`, its middle
-## within the host's top, its foot at the top's height, no piece of it hung. The registry row prop.on's drawn check.
 static func on_map(t, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var kinds: Dictionary = PropNames.kind_rows()
 	var rooms: int = 0
 	var stood: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var asked: Array[Dictionary] = []
 		for item: Dictionary in overlay.room_items(catalogue, id, false):
 			if item.has("on") and not item.has("at") and (kinds.get(PropNames.kind_of(str(item["prop"])), {}) as Dictionary).get("on_top") is Dictionary:
@@ -61,7 +57,7 @@ static func on_map(t, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		rooms += 1
 		var group: Node3D = view.get_node_or_null("Props") as Node3D
 		for item: Dictionary in asked:
-			var label: String = "%s on %s in room %s (%s)" % [item["prop"], item["on"], id, catalogue.rooms[id]["name"]]
+			var label: String = "%s on %s in room %s (%s)" % [item["prop"], item["on"], id, catalogue.room_table.name_of(id)]
 			var host: Node3D = null
 			var guest: Node3D = null
 			for child: Node in (group.get_children() if group != null else []):

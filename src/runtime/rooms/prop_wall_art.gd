@@ -118,7 +118,7 @@ static func wall_parts(room: MapRoomView, side: int) -> Array[Dictionary]:
 	var catalogue: MapCatalogue = room.catalogue_of()
 	var ways: BakedEdges = BakedEdges.of(catalogue) if catalogue != null else null
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
-	if pieces == null or not catalogue.rooms.has(room.id):
+	if pieces == null or not catalogue.room_table.has(room.id):
 		return none
 	var sockets: Dictionary = BuildingIndex.resolved(catalogue, "sockets")
 	if not sockets.has(room.id) or bool(RoomBuild.side(room, side).get("outside_model", false)):

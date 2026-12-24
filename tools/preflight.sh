@@ -35,7 +35,7 @@
 # `preflight: parts: N asked, N held` counts them. No red stops the others: every part finishes and every fault is named.
 # PY_TEST_REUSE=0 asks everything but the rehearsal.
 # --dry-run prints what it would run and runs nothing. Logs in DIR (default $TMPDIR/indemma-preflight-PID); the last line says PASSED or
-# FAILED and the folder. Exit 0 passed, 1 failed, 5 usage.
+# FAILED and the folder. Exit 0 passed, 1 failed, 5 usage, 75 no slot (neither pass nor failure; a red beside it wins).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/machine.sh   # NICE, SCRATCH (TMPDIR), PYTHON_JOBS
@@ -71,7 +71,7 @@ out="${out:-$TMPDIR/indemma-preflight-$$}"
 mkdir -p "$out" || exit 5
 rm -rf "$out/parts.txt" "$out/sides"
 part() { python3 tools/part_cache.py run "preflight.$1" "--log=$out/$1.log" "--said=$out/parts.txt" "${@:2}"; }
-status=0
+status=0 specs_code=0 noslot=()
 tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 &
 python_pid=$!
 sides_pid="" rehearsal_pid=""
@@ -105,8 +105,14 @@ fi
 rm -f "$out"/check-*.log
 if (( ${#specs[@]} )); then
   python3 tools/place_by_hand.py check "${specs[@]}" "--logs=$out" > "$out/specs-check.log" 2>&1
+  specs_code=$?
+fi
+if (( specs_code == 75 )); then
+  noslot+=("place_by_hand check")
+  echo "preflight: NO SLOT: the place_by_hand check got none, the specs are not checked ($out/specs-check.log)"
 fi
 for s in "${specs[@]+"${specs[@]}"}"; do
+  (( specs_code != 75 )) || break
   log="$out/check-$(basename "$s" .json).log"
   [[ -f "$log" ]] || log="$out/specs-check.log"
   if ! grep -qE '^stale, lost and clashing lines(,| and) exits that do not meet' "$log"; then
@@ -172,7 +178,14 @@ else
   echo "preflight: FAILED: the rehearsal bake ($out/rehearsal.log):"
   rehearsal_lines
 fi
-if wait "$python_pid"; then
+python_code=0
+wait "$python_pid" || python_code=$?
+if [[ -s "$out/python/noslot.txt" ]]; then
+  noslot+=("python")
+  echo "preflight: NO SLOT: python ($(sed 's/\.py$//' "$out/python/noslot.txt" | paste -sd ' ')); the logs are in $out/python"
+fi
+if (( python_code == 75 )); then [[ -s "$out/python/noslot.txt" ]] || { noslot+=("python"); echo "preflight: NO SLOT: python, no module named; the logs are in $out/python"; }
+elif (( python_code == 0 )); then
   echo "preflight: python: ${#modules[@]} modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
 else
   status=1
@@ -194,5 +207,9 @@ sed 's/^/part: /' "$out/all-parts.txt"
 echo "preflight: parts: $(grep -c '^[^ ]* asked' "$out/all-parts.txt") asked, $(grep -c '^[^ ]* held from ' "$out/all-parts.txt") held (each by name in this log, 'part: ')"
 wall=$(( $(date +%s) - began ))
 notice="${sides_not_run:+; SIDES PROBE NOT RUN ($sides_not_run)}${sides_layout:+; sides: $sides_layout}${rehearsal_said:+; $rehearsal_said}"
+if (( status == 0 && ${#noslot[@]} )); then
+  echo "preflight: NO SLOT in $wall s (neither pass nor failure; run it again)$notice; logs in $out"
+  exit 75
+fi
 if (( status == 0 )); then echo "preflight: PASSED in $wall s$notice; logs in $out"; else echo "preflight: FAILED in $wall s$notice; logs in $out"; fi
 exit "$status"

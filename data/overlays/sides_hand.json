@@ -416,16 +416,6 @@
    "origin": "hand",
    "evidence": "MAPEDIT.1073 (the user, 2026-11-19, at Obstruction in the Old Forest Road 111298: \"the barricade should be placed atr the eastern corner\"): with the obstruction moved east, the south side is the plain forest edge (growth) like its neighbours (was rock from the reading of the words). Undo: drop this line and mapedit1073-111298-obstruction-east, then run tools/side_kinds.py again"
   },
-  "mapedit1399-117095-palisade": {
-   "kind": "palisade",
-   "sides": [
-    "117095 north",
-    "117095 south",
-    "117095 east"
-   ],
-   "origin": "hand",
-   "evidence": "the user, 2026-12-08 (MAPEDIT.1399, Outside the West Gate of Bree): \"comooon, make this wall one wooden palisade and gate. as in the movie! override the bushes here\""
-  },
   "tharbad-south-verge": {
    "kind": "slope",
    "sides": [
@@ -631,6 +621,46 @@
    ],
    "origin": "hand",
    "evidence": "MAPEDIT.753 (the user, 2026-11-14, at Mountain Trail 15279: \"There are walls on the west. City walls. or house walls, hanging in the air. This needs to be fixed and removed\"; its words: \"There is no vegetation around, just the rock walls rising high to the west and north\"): the closed north side, with no room across, is rock; it carried 13 dressed wall blocks. The west side has none. Undo: drop this line."
+  },
+  "fix773-hedge-116831-west": {
+   "kind": "hedge",
+   "sides": [
+    "116831 west"
+   ],
+   "origin": "hand",
+   "evidence": "116831: \"tall hedgerows rise up, blocking passage to the fields\"; 117393: \"the bushes grow closely together, forming a dense hedgerow\". Hand line instead of a rule, FIX.773, 2026-12-23, decided by the Stabilize lead."
+  },
+  "fix773-hedge-5954-south": {
+   "kind": "hedge",
+   "sides": [
+    "5954 south"
+   ],
+   "origin": "hand",
+   "evidence": "5954: \"An impenetrable natural hedgerow of gorse and brambles stands to the south of the road\"; 6183: \"the thick undergrowth forms an impenetrable hedge\". Hand line instead of a rule, FIX.773, 2026-12-23, decided by the Stabilize lead."
+  },
+  "fix773-hedge-6184-north": {
+   "kind": "hedge",
+   "sides": [
+    "6184 north"
+   ],
+   "origin": "hand",
+   "evidence": "6184: \"To the north this foliage forms a natural hedge, which defeats any attempt at travel\". Hand line instead of a rule, FIX.773, 2026-12-23, decided by the Stabilize lead."
+  },
+  "fix773-hedge-98768-east": {
+   "kind": "hedge",
+   "sides": [
+    "98768 east"
+   ],
+   "origin": "hand",
+   "evidence": "98768: \"the strong hedges of thornbushes that protected the fields to the north and east\"; 98787: \"a hedge wall that is too high to jump over\". Hand line instead of a rule, FIX.773, 2026-12-23, decided by the Stabilize lead."
+  },
+  "fix773-hedge-98768-north": {
+   "kind": "hedge",
+   "sides": [
+    "98768 north"
+   ],
+   "origin": "hand",
+   "evidence": "98768: \"the strong hedges of thornbushes that protected the fields to the north and east\"; 98784: \"To the south is a hedge of dense bushes\". Hand line instead of a rule, FIX.773, 2026-12-23, decided by the Stabilize lead."
   }
  }
 }

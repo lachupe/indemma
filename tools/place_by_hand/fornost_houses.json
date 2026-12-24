@@ -53,6 +53,7 @@
 				0.5,
 				1.0
 			],
+			"fields": {"materials": {"walls": "dressed_stone", "family": "worked", "roof": "stone", "tone": "grey", "how": {"roof": "region", "walls": "building"}, "evidence": "Fornost stone house (hand row, FEAT.633 round 4): The Guild of Warriors (3898) is of stone as its walls read granite; dressed_stone so the kit house is built of stone without a town-wide reading table. Undo: drop this field"}},
 			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Guild of Warriors (3898) south of Guild Street (3897) in the east half of the cell. Undo: drop the fornost-houses spec's lines and rejections"
 		},
 		{
@@ -67,6 +68,7 @@
 				0.5,
 				1.0
 			],
+			"fields": {"materials": {"walls": "dressed_stone", "family": "worked", "floor": "carpet", "roof": "stone", "tone": "grey", "rug": "A large cavebear-fur covers", "how": {"floor": "implied", "roof": "desc", "walls": "stated"}, "evidence": "Fornost stone house (hand row, FEAT.633 round 4): The Entrance Hall (3932) is of stone as its walls read granite; dressed_stone so the kit house is built of stone without a town-wide reading table. Undo: drop this field"}},
 			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Entrance Hall (3932) west of the Guild in the west half of its cell: the cell west (217,-6) holds the Savoury Tavern and the House of Merchants. Undo: drop the fornost-houses spec's lines and rejections"
 		},
 		{
@@ -151,6 +153,7 @@
 				0.5,
 				0.5
 			],
+			"fields": {"materials": {"walls": "dressed_stone", "family": "worked", "roof": "stone", "state": "neglected", "how": {"roof": "desc", "state": "stated", "walls": "implied"}, "evidence": "Fornost stone house (hand row, FEAT.633 round 4): the Marble Palace (102588) is of stone as its walls read marble; dressed_stone so the kit house is built of stone without a town-wide reading table. Undo: drop this field"}},
 			"evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): the Marble Palace (102588) south of the Overgrown Garden in the south-west quarter: the cell south (216,-7) is the Ruined King's Road's. Undo: drop the fornost-houses spec's lines and rejections"
 		},
 		{

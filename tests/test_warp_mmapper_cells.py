@@ -11,7 +11,8 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 from bake.inputs.spaces import apply_positions, mmapper_cells  # noqa: E402
-from bake.land.warp import ThinPlate, mume_point  # noqa: E402
+from bake.land.fine import attach_natural  # noqa: E402
+from bake.land.warp import ThinPlate, fit_reads, mume_point  # noqa: E402
 
 
 def room(x, y, z=0):
@@ -44,6 +45,22 @@ class MmapperCells(unittest.TestCase):
         original = {"119159": room(382, -138), "1": room(300, -100), "2": room(450, -200)}
         self.assertEqual(fixed(363, -146), warp(original)(363, -146))           # Hollin's cell: the same warp
         self.assertNotEqual(moved(363, -146), fixed(363, -146))
+
+    def test_a_room_stated_dry_leaves_the_warp(self):
+        """A room named for a river and stated dry is land to the bake and still the map's water to the fit (FIX.1347): the fit draws its
+        river points from the shuffled list of such rooms, so one gone from it moved the land of the whole map."""
+        recipe = {"rivers": {"Lhun": "Lhun"}, "river_skip": "nothing", "roads": [], "named": []}
+        rooms = {str(i): dict(room(i, 0), name="The River Lhun", terrain="WATER") for i in range(1, 6)}
+        rooms["6"] = dict(room(6, 0), name="A Small Island in the River Lhun", terrain="WATER")
+        before = fit_reads(mmapper_cells(rooms), recipe)
+        self.assertEqual(len(before["curve"]), 6)
+        attach_natural(rooms, {"natural": {"6": "FIELD"}, "dry": {"6": "land"}})
+        self.assertEqual(rooms["6"]["terrain"], "FIELD")
+        self.assertEqual(fit_reads(mmapper_cells(rooms), recipe), before)
+        self.assertNotEqual(fit_reads(rooms, recipe), before)
+        apply_positions(rooms, {"6": (9.0, 9.0, 0.0)})
+        self.assertEqual(fit_reads(mmapper_cells(rooms), recipe), before)
+        self.assertEqual(rooms["6"]["terrain"], "FIELD")
 
     def test_a_named_place_on_a_cell(self):
         """A place no room is (Caradhras' summit, land_hand LH.H1) is named by its cell: no room's move or edit moves it."""

@@ -43,16 +43,12 @@ var _aim_clicked: bool = false
 ## When each key's command runs and the one release each press gets (FEAT.478): every key event goes through it.
 var presses := KeyPresses.new()
 
-## The word of the door row's current door (DoorRow, the door the player picked or the room's first: one current
-## door for the keys and the buttons alike), for the followers' order row: its name or MUME's own word for any door,
-## "exit". Where the row has none: the door the client offers in the body's room (MapDoorWord, by the Discovery
-## setting: FEAT.369), the one the body faces where there are several; "" in a room with no door offered.
 func door_word() -> String:
 	var picked: Dictionary = ports.ui.hud.doors.door() if ports.ui.hud != null and ports.ui.hud.doors != null else {}
 	if not picked.is_empty():
 		return DoorRow.word_of(picked)
 	var here: String = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
-	if ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(here):
+	if ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(here):
 		return "exit"
 	var names: String = session_controller.door_names() if session_controller != null else DiscoveryOptions.DOOR_NAMES_FOUND
 	var doors: Array[String] = MapDoorWord.offered_ways(ports.map.catalogue(), here, names)
@@ -337,11 +333,9 @@ func escape_towards(picked: String) -> void:
 		return
 	session_controller.sink.send("escape %s" % direction_towards(here, picked))
 
-## The way from one room towards another: the exit that leads there, else the compass direction of
-## where it is drawn.
 func direction_towards(here: String, there: String) -> String:
 	for direction: String in ports.map.catalogue().exits_of(here):
-		if there in ExitRule.of_room(ports.map.catalogue().rooms, here, direction):
+		if there in ports.map.catalogue().room_table.leads(here, direction):
 			return direction
 	var delta: Vector3 = ports.map.window().center(there) - ports.map.window().center(here)
 	if absf(delta.x) > absf(delta.z):
