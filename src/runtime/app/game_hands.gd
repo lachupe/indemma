@@ -2,7 +2,7 @@ class_name GameHands
 extends Node
 
 const ABOUT: String = "#drive WHAT [ARGS]: works the client as hands do, for tests and tools:" \
-	+ " buttons [WORDS] · press WORDS · click X Y · rclick X Y · key Ctrl+K · type HINT|TEXT · windows · read [WINDOW] · shot PATH.png" \
+	+ " buttons [WORDS] · press WORDS · click X Y (picture pixels) · rclick X Y · key Ctrl+K · type HINT|TEXT · windows · read [WINDOW] · shot PATH.png" \
 	+ " · send LINE · typed LINE · rooms WORDS · walk ROOM · log [N] · hold [the link, 10 s at most] · step [N] · go · feed PACKAGE JSON" \
 	+ " · is|isnt|has|above [5s] PATH VALUE · follow PATH · set PATH VALUE and call PATH [ARGUMENTS] (Player scripts on)"
 const ASK: String = "Indemma.Do"
@@ -384,8 +384,9 @@ func transcript(rest: String) -> Dictionary:
 func visible_of(node: Node, found: Array[Control], wanted: Callable) -> void:
 	if node is Control and wanted.call(node) and (node as Control).is_visible_in_tree():
 		found.append(node)
-	for child: Node in node.get_children():
-		visible_of(child, found, wanted)
+	for child: Node in node.get_children(true):
+		if not child is Window or (child as Window).visible:
+			visible_of(child, found, wanted)
 
 func buttons_with(words_wanted: String) -> Array[Control]:
 	var found: Array[Control] = []
@@ -397,9 +398,9 @@ func list_buttons(rest: String) -> Dictionary:
 	var rows: Array[Dictionary] = []
 	for control: Control in buttons_with(rest):
 		var button: Button = control
-		var box: Rect2 = button.get_global_rect()
+		var at: Vector2 = centre_in_picture(button)
 		rows.append({"text": button.text, "tip": button.tooltip_text, "disabled": button.disabled,
-			"at": [int(box.get_center().x), int(box.get_center().y)]})
+			"at": [roundi(at.x), roundi(at.y)]})
 	return {"buttons": rows}
 
 func press_button(rest: String) -> Dictionary:
@@ -407,10 +408,14 @@ func press_button(rest: String) -> Dictionary:
 	if found.is_empty():
 		return failed("no visible button says '%s'" % rest)
 	var button: Button = found[0]
+	for control: Control in found:
+		if control.get_viewport() != get_tree().root:
+			button = control
+			break
 	if button.disabled:
 		return failed("the button '%s' is disabled" % button.text)
 	var named: String = button.text if not button.text.is_empty() else button.tooltip_text
-	await click_at(button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
+	await click_at(centre_in_picture(button), MOUSE_BUTTON_LEFT)
 	return {"pressed": named}
 
 func click_words(rest: String, button: MouseButton) -> Dictionary:
@@ -420,11 +425,20 @@ func click_words(rest: String, button: MouseButton) -> Dictionary:
 	await click_at(Vector2(parts[0].to_float(), parts[1].to_float()), button)
 	return {}
 
+func centre_in_picture(control: Control) -> Vector2:
+	var point: Vector2 = control.get_global_transform_with_canvas() * (control.size / 2.0)
+	var viewport: Viewport = control.get_viewport()
+	while viewport != get_tree().root and viewport is Window:
+		var window: Window = viewport
+		point = window.get_final_transform() * point + Vector2(window.position)
+		viewport = window.get_parent().get_viewport()
+	return get_tree().root.get_final_transform() * point
+
 func click_at(point: Vector2, button: MouseButton) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = point
 	motion.global_position = point
-	get_tree().root.push_input(motion, true)
+	get_tree().root.push_input(motion)
 	await get_tree().process_frame
 	for pressed: bool in [true, false]:
 		var event := InputEventMouseButton.new()
@@ -432,7 +446,7 @@ func click_at(point: Vector2, button: MouseButton) -> void:
 		event.pressed = pressed
 		event.position = point
 		event.global_position = point
-		get_tree().root.push_input(event, true)
+		get_tree().root.push_input(event)
 		await get_tree().process_frame
 
 func press_keys(rest: String) -> Dictionary:
@@ -471,6 +485,10 @@ func windows() -> Dictionary:
 	for panel: Node in ports.ui.hud.get_children():
 		if panel is PanelContainer and (panel as Control).visible:
 			open.append(str(panel.name))
+	var registry: WindowRegistry = ports.ui.hud.menu.windows
+	for id: String in registry.names():
+		if registry.is_open(id):
+			open.append("%s '%s'" % [id, registry.find(id).title])
 	return {"open": open}
 
 func ways_from(start: String, wanted: Callable, most: int) -> Array[Dictionary]:
