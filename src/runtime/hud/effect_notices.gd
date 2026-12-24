@@ -212,7 +212,10 @@ func tell(key: String, phase: String, words: String = "", at: float = -1.0) -> v
 	else:
 		elsewhere.call(answer.zone, words_of({"name": key, "verb": verb, "count": 1, "words": words}), answer.colour)
 
+signal told(words: String, colour: String)
+
 func add_words(words: String, colour: String = "") -> void:
+	told.emit(words, colour)
 	add(words, "", false, words, -1.0, colour)
 
 func in_fight() -> bool:
