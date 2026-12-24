@@ -14,9 +14,9 @@ fast_check: "Focused cave-classification rule test"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
 landed: "5089b6801ff3 2026-12-20"
-stage: "shots"
-branch: "fix/1469-not-caves-17787-1219"
-stage_note: "Verifier \u00b7 visual \u00b7 Rooms north and south of 17787 are not drawn as caves \u00b7 capture --queue"
+visual_proof: {"landed": "5089b6801ff3 2026-12-20", "scope": "9c33ede24075a006aeea417a4e167fa7401b643c7a67f1591f6f3fe9c9595d6f", "cameras": ["17787|-404.89:64.86:-501.25:348.7:48.5"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1469/99f982f9a48fdabdfadc802ab6a0f8a618081c0855b0cd28985fa1b91e698a00-2026-12-24-17787-player.png", "<keep>/finds/after-pictures/MAPEDIT.1469/d258eb46cad6a7b937573c28ede4f77dec7850b79a932a83dc91dec9d7001734-2026-12-24-17787-side-north.png", "<keep>/finds/after-pictures/MAPEDIT.1469/89ddba231131767c1bd9dcf59aa82fd74136359e163f0cb6dbed47589e647600-2026-12-24-17787-side-south.png", "<keep>/finds/after-pictures/MAPEDIT.1469/b4e6b60044a6a6db1898fd602281c6cbe225b972cae714ead89de1de1a3e04dc-2026-12-24-17787-overview.png"], "condition": "Rooms north and south of 17787 are not drawn as caves", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: north and south of room 17787 are now built rooms, not caves \u2014 17787-side-north and 17787-side-south look through the doorways into timber-panelled, wooden-ceilinged rooms with stone walls, floor and furniture; 17787-player and 17787-overview show rectangular roofed rooms north and south where the request picture had brown cave mounds"}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1469 — North and south are NOT CAVES
@@ -135,3 +135,11 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1469.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1469/99f982f9a48fdabdfadc802ab6a0f8a618081c0855b0cd28985fa1b91e698a00-2026-12-24-17787-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1469/d258eb46cad6a7b937573c28ede4f77dec7850b79a932a83dc91dec9d7001734-2026-12-24-17787-side-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1469/89ddba231131767c1bd9dcf59aa82fd74136359e163f0cb6dbed47589e647600-2026-12-24-17787-side-south.png
+- <keep>/finds/after-pictures/MAPEDIT.1469/b4e6b60044a6a6db1898fd602281c6cbe225b972cae714ead89de1de1a3e04dc-2026-12-24-17787-overview.png

@@ -134,3 +134,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1473.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the pictures are too dark to judge (mean brightness 19): the floors of room 97310 and of the lower S/W/W/W section are only dimly lit, so whether 97310 was lowered to one continuous floor level cannot be seen reliably
+Missing view: room 97310, brighter eye-height view from inside looking south/west across the floor to the lower S/W/W/W section, showing the floor step is gone and one continuous section
+Capture plan: 66a52a7d8a25e10219d5e3582f914bb9cc62366af8e021d264fdf51f1c28d96f

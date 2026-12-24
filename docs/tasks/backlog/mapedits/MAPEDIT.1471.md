@@ -14,8 +14,9 @@ fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
 implementers: ["60a59fa4", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "873b9f1d-310f-45ef-867d-815f00dfdacd", "Laptop stabilization", "agy-ca702afd"]
 landed: "29638f99f894 2026-12-20"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 Verify requested layout/visual fix in reported room after bake \u00b7 capture --queue"
+visual_proof: {"landed": "29638f99f894 2026-12-20", "scope": "67b62f2776bd4e973700c0b02f85eebef47e765acd5e3effb2d97331d4509f5e", "cameras": ["13228|5012.28:9.36:2366.86:192.4:14.3"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1471/46d6c935680f5620c964ac05883eb2a1c80e0e3f2c676da8582b400a99db5065-2026-12-24-13228-player.png", "<keep>/finds/after-pictures/MAPEDIT.1471/5091a39388b65c61b96aac5028954a9126691835d9168f6e312236fb229b31ba-2026-12-24-13228-side-west.png", "<keep>/finds/after-pictures/MAPEDIT.1471/02028b49856e62e20a17e7b5b4da280c7c45b2e89d79349789c19156c8c1ba7b-2026-12-24-13228-overview.png"], "condition": "Verify requested layout/visual fix in reported room after bake", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the ground around the village is now continuous sand/grass with no dark broken patch (13228-player, 13228-side-west, 13228-overview), and the west side now has two thatched huts (13228-overview left column, 13228-side-west shows two huts)"}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1471 — ground is still broken. And also there is just one house to the west. But there are two rooms and ac
@@ -148,3 +149,10 @@ The user, confirming (2026-12-19): "Yes, only by rule two separate huts or build
 - One hut to the west: ADR 0334's rule (MapBuildings.joined(): inside an instance every roofed room beside another is one building) joined the Dog Cage 13227 and the Dunlending Hut 13229 under one round hut. By the user's answer (ADR 0434) touching rooms in an instance are separate buildings; a way between huts is a door between them (inside an instance ways join only rooms stacked over each other, so the Chieftain's Quarters 13233, Storage Hut 13234 and Private Corral 13235 are three buildings too). The temple keeps one roof by a hand's `one_roof` (spec tools/place_by_hand/mapedit1471_one_roof.json). Branch claude/mapedit-1471-1470-1465-973457.
 - Ground under the huts: FIX.1289 (the class of MAPEDIT.1390), not in this branch.
 - Pictures after the package bake: 13228 looking south (two huts west, the cage and the hut), 13230 from above.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1471/46d6c935680f5620c964ac05883eb2a1c80e0e3f2c676da8582b400a99db5065-2026-12-24-13228-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1471/5091a39388b65c61b96aac5028954a9126691835d9168f6e312236fb229b31ba-2026-12-24-13228-side-west.png
+- <keep>/finds/after-pictures/MAPEDIT.1471/02028b49856e62e20a17e7b5b4da280c7c45b2e89d79349789c19156c8c1ba7b-2026-12-24-13228-overview.png

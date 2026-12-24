@@ -15,8 +15,9 @@ fast_check: "unit/smoke tests for coast/sea classification or displaced patch se
 deep_check: "visual capture of room 1647 looking east after bake"
 implementers: ["873b9f1d-310f-45ef-867d-815f00dfdacd", "agy-ca702afd"]
 landed: "29638f99f894 2026-12-20"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 Looking east from room 1647 in the Grey Havens shows land rather than sea \u00b7 capture --queue"
+visual_proof: {"landed": "29638f99f894 2026-12-20", "scope": "da6c9f60e65bad6d15a384d56359513cd144a0ccc7a0d53ef30433425773c558", "cameras": ["1647|-188.67:85.67:856.47:91.3:14.3"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1465/f017ac100b3fa7079127fe572abbec88cca7cfc37effe96833fa4bbfba67a73a-2026-12-24-1647-player.png", "<keep>/finds/after-pictures/MAPEDIT.1465/b2fff539c8792cad39de4097476c246b2f3948c537b1fcd0695758c9c86e0daf-2026-12-24-1647-side-east.png", "<keep>/finds/after-pictures/MAPEDIT.1465/4d9be889a8e63aec16f0bf70f2dda921b839451b0ab3c0976e27908e2629f607-2026-12-24-1647-overview.png"], "condition": "Looking east from room 1647 in the Grey Havens shows land rather than sea", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: looking east from room 1647 the sea is replaced by land \u2014 1647-side-east shows the paved town quay and buildings east of the room, and 1647-player/1647-overview show continuous beige land east of the harbour where the request picture had open sea with the city writings over it"}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1465 — Why the hell east is a sea? There is land! see the writings - thats cities!
@@ -140,3 +141,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-19)
 
 Covered by FIX.1288: the frame land's far plane turned the whole east side to sea from one sea point on the border (the north-east water band of the Grey Havens' frame). Fixed in the game's FrameLand.add_far() on branch claude/mapedit-1471-1470-1465-973457; no hand line written. Picture after the package bake: 1647 looking east.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1465/f017ac100b3fa7079127fe572abbec88cca7cfc37effe96833fa4bbfba67a73a-2026-12-24-1647-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1465/b2fff539c8792cad39de4097476c246b2f3948c537b1fcd0695758c9c86e0daf-2026-12-24-1647-side-east.png
+- <keep>/finds/after-pictures/MAPEDIT.1465/4d9be889a8e63aec16f0bf70f2dda921b839451b0ab3c0976e27908e2629f607-2026-12-24-1647-overview.png
