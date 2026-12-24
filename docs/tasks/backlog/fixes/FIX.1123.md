@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "the tests named in this record"
 deep_check: "one bake or live check named in this record"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "verify-reviewer-1224", "model": "sonnet", "day": "2026-12-24", "sha": "eec265b3a277", "verdict": "hold", "check": ["test_props_bake.py"], "remaining": "port test_hanging_formations_have_no_floor_prop from a6086e13ea; six sky requests to the found-layer owner; bake and pictures", "source": "<storage>/verify-queue/review-green-1224.md", "holders": ["verify-reviewer-1224"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1123 — Place automatic props using the room's sky, terrain and reading
@@ -236,3 +237,16 @@ Read against main f8f05de054: only the sky and water part is on main (ported as 
 ## Note 2026-12-24
 
 Branch fix/1123-refix-1224 @ eec265b3a2 (from main 95d38da78b), pushed, not landed; no gate, no PLEASE LAND. Changed: stalactites and icicles no longer alias to stalagmites (none, queued for hanging models); stalagmite word rules match stalagmites only; 85 rr-7 readings from a6086e13ea applied (main had not changed them); ford marked a landmark, with a test and the prop.room row updated. Unrun: tests, gate, bake, screenshots. tests/test_props_seen_beyond_layer.py now counts fords and may fail until the props are rebaked. Still open: the six sky requests for the found-layer owner; after a bake check that 116472 lost ford@south and Rocky Hills has no crystals. mume:2190589 p1 (kind stalagmites, note hanging stalactites, verdict mismap) was not among the 85 and is unchanged.
+
+## Independent review 2026-12-24 · eec265b3a277 · verify-reviewer-1224
+
+- reviewer: verify-reviewer-1224
+- model: sonnet
+- day: 2026-12-24
+- sha: eec265b3a277
+- verdict: hold
+- check: test_props_bake.py
+- remaining: port test_hanging_formations_have_no_floor_prop from a6086e13ea; six sky requests to the found-layer owner; bake and pictures
+- source: <storage>/verify-queue/review-green-1224.md
+- holders: verify-reviewer-1224
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
