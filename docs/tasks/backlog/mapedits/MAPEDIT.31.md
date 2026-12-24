@@ -81,3 +81,7 @@ Looked into today; it waits on a model: a prominent statue. hand: 16 obsidian pi
 ## Outcome 2026-12-24: met
 
 The obsidian pillars and the statue fountain are on main (readings.json 37246-37253). Needs a picture of the hall.
+
+## Note 2026-12-24
+
+The user, 2026-12-24: all Moria tickets belong to the House kit session.
