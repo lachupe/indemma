@@ -5,6 +5,7 @@ from collections import Counter
 
 from bake.side_pieces import gap_rule
 from bake.side_pieces import side_pieces as sp
+from bake.side_pieces import side_frame as sf
 from tests.test_side_pieces import land, side_geo
 
 LENGTH = 16.0
@@ -83,6 +84,30 @@ class RuinOnASlope(unittest.TestCase):
                 with self.subTest(slope=rise, seed=seed):
                     ps, _ = closed_side("ruined_wall", "slope", rise, seed)
                     self.assertEqual([p for p in ps if p.kind == "bramble"], [])
+
+
+def enclosure(kind, at, width):
+    g = side_geo(LENGTH)
+    rec = {"enclosure": {"family": "wall", "kind": kind, "run": {"left": 8.0, "right": 8.0, "to_corner": True}},
+           "entrance": {"at": [g.xy(at, 0.0)[0] + sp.PLAN_SHIFT, g.xy(at, 0.0)[1] + sp.PLAN_SHIFT], "width": width, "type": "gap", "state": "closed"}, "frame": "plate"}
+    return g, rec
+
+
+class TheOpeningsStayWhereTheyWere(unittest.TestCase):
+    def test_no_wall_stone_stands_in_an_entrances_gap_and_the_gap_is_no_narrower(self):
+        for kind in ("drystone_wall", "ruined_wall"):
+            for rise in (0.0, 0.35, 0.8):
+                for at, width in ((5.0, 1.6), (8.0, 2.4), (11.0, 3.0)):
+                    for seed in range(4):
+                        with self.subTest(kind=kind, slope=rise, at=at, width=width, seed=seed):
+                            g, rec = enclosure(kind, at, width)
+                            uc, w = sp.entrance_gap(g, rec)
+                            ground = land(lambda X, Y: 10.0 + rise * X)
+                            rng = random.Random(seed)
+                            ps, _ = sp.stand(ground, sf.lay_enclosure(sp, g, rng, rec))
+                            ps, _ = sp.close_side(g, rng, kind, ps, ground, [sp.corridor_of(g, rec)], Counter())
+                            inside = [p for p in ps if p.mesh in WALL_MESHES + ("rubble",) and min(p.u + p.ar, uc + w / 2.0) - max(p.u - p.ar, uc - w / 2.0) > 0.3]
+                            self.assertEqual(inside, [])
 
 
 if __name__ == "__main__":
