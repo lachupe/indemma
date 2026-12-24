@@ -5,16 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"scenario": "Every Moria hall, passage, tunnel, mine or cavern room has a reading naming its words and terrain, disagreements are listed, and the game draws each room by it"}
 topic_plan: "self"
 fast_check: "reading file covers every such Moria room id exactly once"
 deep_check: "found refresh, bake and a look in a named batch"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-stage: "in-progress"
-branch: "fix/1407-refix-1224"
-worktree: "mume3d-refix-e"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-e", "branch": "fix/1407-refix-1224", "started": "2026-12-24T18:29:59Z"}
 ---
 
 # FIX.1407 — Moria: read every room's whole description and terrain to decide dwarven hall or cavern
