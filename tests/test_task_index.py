@@ -435,6 +435,27 @@ class PipelineStageTest(unittest.TestCase):
         self.assertNotIn("stage", record.split("---", 2)[1])
         self.assertEqual(self.stages()["FIX.2"], "package")
 
+    def test_a_refused_ticket_is_not_printed_as_done_and_the_others_are_written(self):
+        self.land("FIX.1")
+        ran = self.tool("stage", "FIX.1", "FIX.2", "shots", check=False)
+        self.assertEqual(ran.returncode, 1)
+        self.assertIn("FIX.1: stage shots", ran.stdout)
+        self.assertNotIn("FIX.2:", ran.stdout)
+        self.assertIn("FIX.2", ran.stderr)
+        self.assertEqual(self.stages(), {"FIX.1": "shots", "FIX.2": None, "FIX.3": None, "FIX.4": None})
+        self.assertIn('stage: "shots"', git(self.root, "show", "origin/ledger:docs/tasks/backlog/fixes/FIX.1.md").stdout)
+        self.assertNotIn('stage: "shots"', git(self.root, "show", "origin/ledger:docs/tasks/backlog/fixes/FIX.2.md").stdout)
+
+    def test_close_prints_only_the_tickets_the_ledger_closed(self):
+        ran = self.tool("close", "FIX.1", "FIX.4", "--quote=close it", "--day=2026-12-21", "--source=chat", check=False)
+        self.assertEqual(ran.returncode, 1)
+        self.assertIn("FIX.1: done by the user's word of 2026-12-21", ran.stdout)
+        self.assertNotIn("FIX.4:", ran.stdout)
+        self.assertIn("FIX.4", ran.stderr)
+        statuses = {r["id"]: r["status"] for r in task_index.load(self.root)}
+        self.assertEqual(statuses, {"FIX.1": "done", "FIX.2": "open", "FIX.3": "open", "FIX.4": "done"})
+        self.assertIn('status: "done"', git(self.root, "show", "origin/ledger:docs/tasks/backlog/fixes/FIX.1.md").stdout)
+
     def test_landed_stages_need_the_landed_field(self):
         # FIX.791: on 2026-12-01 three sweeps wrote 281 records into `shots` without any landing.
         for stage in ("shots", "live", "user"):

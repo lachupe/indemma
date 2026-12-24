@@ -904,7 +904,7 @@
   },
   {
    "id": "room_shell.facts",
-   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when the performance switch prepare_wall_facts is on (RoomFill.close_some, the main thread waiting so the knowledge stands still), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again. A reader gets a RoomWalls; the kept ones are number columns over shared read-only records (WallColumns), a changed room written again in its own row",
+   "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when the performance switch prepare_wall_facts is on (RoomFill.close_some, in batches collected by later frames; a batch out is halted and its rooms remade before the knowledge, the listed openings or the buildings are written), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again. A reader gets a RoomWalls; the kept ones are number columns over shared read-only records (WallColumns), a changed room written again in its own row",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/shell_facts.gd:ShellFacts",
    "record": "",
@@ -5844,7 +5844,7 @@
   },
   {
    "id": "client.inspector",
-   "sees": "what a tool may look at and do in the running game: `#inspect` reads, `#drive` works the client as hands do, typed or beside the text of a connected client (GMCP, Indemma.Do); set and call only with Player scripts on, which nobody switches on while a client is connected; the record of the last ten minutes runs with the developer options or while a client hears it, pass phrase and account name masked (FEAT.720, FEAT.737)",
+   "sees": "what a tool may look at and do in the running game: `#inspect` reads, `#drive` works the client as hands do, typed or beside the text of a connected client (GMCP, Indemma.Do); set and call only with Player scripts on, which nobody switches on while a client is connected; the record of the last ten minutes, MUME's own bytes in it, runs with the developer options or while a client hears it, pass phrase and account name masked (FEAT.720, FEAT.737, FEAT.744)",
    "stage": "game runtime",
    "owner": "src/runtime/app/game_hands.gd:GameHands",
    "record": "",
@@ -6111,6 +6111,26 @@
    ],
    "drawn_check": "tests/protocol_decoder_smoke.gd (a flood through both transports: at most a frame's budget a frame, every known package in order, the queue bounded)",
    "ticket": "FIX.824",
+   "state": "settled"
+  },
+  {
+   "id": "link.origin",
+   "sees": "which of MUME's bytes a package was made from: the cause and the places the core gives with each package while the bytes are kept (indemma-libs mumecore/src/global/MudOrigin.h), never guessed from content or time; the trace of one line puts them together with the reads, the rules and the screen (FEAT.747)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/mume_link.gd:MumeLink",
+   "record": "",
+   "readers": [
+    "src/runtime/app/inspector.gd",
+    "src/runtime/app/line_trace.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/mumecore_godot_smoke.gd",
+    "tests/inspector_smoke.gd"
+   ],
+   "drawn_check": "tests/mumecore_godot_smoke.gd (each Log line's places hold its own words)",
+   "ticket": "FEAT.747",
    "state": "settled"
   },
   {
@@ -8213,11 +8233,13 @@
    "sees": "whether a start holds the world back for the shader warm-up (a start proven warm by its stamp does not; ADR 0242)",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:warm_by",
-   "record": "user://warm_up_stamp.json (stamp_now(), by device key; written only after PipelineCacheSeal saw the pipeline cache saved after the pass, with its size, FIX.1009)",
+   "record": "user://warm_up_stamp.json (stamp_now(), by device key; with one hash of every shipped shader's text and the settings that enter generated code, ShaderCatalogue.text_hash(), and the features compiled; written only after PipelineCacheSeal saw the pipeline cache saved after a pass that compiled, with its size, FIX.1009, PERF.18); user://warm_up_stamp_note.json (WarmNote: the kinds a start that was cut short had compiled, under the same fields; only those whose pipelines are proven to be in the saved pipeline cache are not held for again)",
    "readers": [
     "src/runtime/app/startup_watch.gd",
     "src/runtime/core/startup_monitor.gd",
-    "src/runtime/render/pipeline_cache_seal.gd"
+    "src/runtime/render/pipeline_cache_seal.gd",
+    "src/runtime/render/shader_catalogue.gd",
+    "src/runtime/render/warm_note.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -8236,13 +8258,13 @@
    "guards": [
     "tests/shader_warmup_smoke.gd"
    ],
-   "drawn_check": "tests/shader_warmup_smoke.gd (a pass begun on a matching stamp: holding_load() false in its first frame, all kinds in the tail; a stamp with one field changed, fewer cache files, a missing or shorter pipeline cache, a stamp without the saved size or no stamp: the load is held; no stamp before the cache is saved after the pass, none from a start that ends first; a stale stamp deleted)",
+   "drawn_check": "tests/shader_warmup_smoke.gd (a pass begun on a matching stamp: holding_load() false once the shaders' text is read, all kinds in the tail; a stamp with one field changed, another shader text, a feature not compiled, fewer cache files, a missing or shorter pipeline cache, a stamp without the saved size or no stamp: the load is held; no stamp before the cache is saved after the pass, none from a start that ends first; a warm start whose tail compiled takes its stamp away and writes a true one, one that compiled nothing leaves it; two starts after a changed shader text: the first held, the second warm; a start closed after a batch: the next holds for the rest only, another shader text or a broken note: for all, a batch whose wait was given up is not noted; with nothing drawn in the middle of the pass no kind counts as shown and no stamp is written until frames are drawn again)",
    "ticket": "FEAT.422",
    "state": "settled"
   },
   {
    "id": "start.play_ready",
-   "sees": "whether online Play or a login window may put a character in the game (one gate, CommandSink.entry_refusal(), every window only shows it; a pass phrase typed on the command line is not held): off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
+   "sees": "whether online Play or a login window may put a character in the game (one gate, CommandSink.entry_refusal(), every window only shows it; a pass phrase or `play NAME` typed on the command line is not held by this gate but by start.link_wait): off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
    "stage": "game runtime",
    "owner": "src/runtime/features/contexts.gd:world_ready",
    "record": "",
@@ -8263,6 +8285,26 @@
    ],
    "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",
    "ticket": "FIX.821",
+   "state": "settled"
+  },
+  {
+   "id": "start.link_wait",
+   "sees": "whether the connection to MUME waits for the shaders (one gate, SessionController.open_link(); the condition is ShaderWarmup.holds_play(), and before the load has begun whether a pass is going to come): a connect asked for meanwhile is remembered and made by itself; on a link already open nothing typed goes out. Never after a character has been in the game, and offline play never waits",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/startup_watch.gd:holds_link",
+   "record": "",
+   "readers": [
+    "src/runtime/features/contexts.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/link_waits_smoke.gd",
+    "tests/test_entry_gate_contract.py"
+   ],
+   "drawn_check": "tests/link_waits_smoke.gd (the start window's words while the connection waits, and the line in the text output)",
+   "ticket": "PERF.18",
    "state": "settled"
   },
   {
@@ -8403,7 +8445,7 @@
   },
   {
    "id": "start.batch_through",
-   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure, the land may bake behind its hidden pieces (begin_rounds: a high marker, then every thread broken off, once a round); every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read",
+   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure, the land may bake behind its hidden pieces (begin_rounds: a high marker, then every thread broken off, once a round); every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read; and when such a wait, or the held first view, gives up: never while a worker compiles, only by CompileStall.hung",
    "stage": "game runtime",
    "owner": "src/runtime/render/compile_wait.gd:through",
    "record": "the warm-up summary's pace (batches, bound, marker, quiet, paused)",
@@ -8417,6 +8459,7 @@
    "guards": [
     "tests/shader_warmup_smoke.gd",
     "tests/figure_stage_smoke.gd",
+    "tests/no_early_open_smoke.gd",
     "tests/land_bake_held_smoke.gd"
    ],
    "drawn_check": "tests/shader_warmup_smoke.gd (WorkerClock.through(): an idle pool is through within looks; a held worker keeps it false; true once the run ends)",
@@ -8593,7 +8636,7 @@
   },
   {
    "id": "side.tiles_kept",
-   "sees": "how long the wall tiles and the cave shell of a frame stay built: while the frame is drawn or the frame cache holds any storey of it; a release of one storey takes nothing from the frame the body is in, so walls are not made again under the body",
+   "sees": "how long the wall tiles and the cave shell of a frame stay built: while the frame is drawn or the frame cache holds any storey of it the body has been in (one only built ahead holds none); a release of one storey takes nothing from the frame the body is in, so walls are not made again under the body",
    "stage": "game runtime",
    "owner": "src/runtime/world/side_draw.gd:drop_unkept",
    "record": "",
@@ -8605,7 +8648,7 @@
    "guards": [
     "tests/side_release_smoke.gd"
    ],
-   "drawn_check": "tests/side_release_smoke.gd (another storey let go, or every storey, while the frame is drawn: the tiles stay the same nodes; left, they stay until the last storey goes)",
+   "drawn_check": "tests/side_release_smoke.gd (another storey let go, or every storey, while the frame is drawn: the tiles stay the same nodes; left, they stay until the last storey goes, also when the place is built ahead again at once)",
    "ticket": "PERF.205",
    "state": "settled"
   },
@@ -8792,12 +8835,13 @@
   },
   {
    "id": "window.unseen_draw",
-   "sees": "whether the player's game window draws while it is not seen: once it has had the keyboard and lost it, held presents in a row (each 0.5 s or more, 3 s together, 10 s with the pointer inside) stop the drawing and the loop goes on in low-processor mode at the frame cap, so the link, telnet answers and sent lines keep their per-frame rate; drawing again at once on the keyboard, the pointer, a key or a probe (1 s after stopping, doubling to 60 s) whose frames go through; vsync and the window's size untouched; tools, probes and tests never have one (FIX.898); out of use (had the keyboard, lost it, the pointer outside) it is dimmed: low-processor mode and the frames a second fact window.dim_rate sets drawn, the loop's process at the cap, every frame drawn again at once on the keyboard, the pointer, a key or a click (PERF.53)",
+   "sees": "whether the player's game window draws while it is not seen: once it has had the keyboard and lost it, held presents in a row (each 0.5 s or more, 3 s together, 10 s with the pointer inside) stop the drawing and the loop goes on in low-processor mode at the frame cap, so the link, telnet answers and sent lines keep their per-frame rate; drawing again at once on the keyboard, the pointer, a key or a probe (1 s after stopping, doubling to 60 s) whose frames go through; vsync and the window's size untouched; tools, probes and tests never have one (FIX.898); out of use (had the keyboard, lost it, the pointer outside) it is dimmed: low-processor mode and the frames a second fact window.dim_rate sets drawn, the loop's process at the cap, every frame drawn again at once on the keyboard, the pointer, a key or a click (PERF.53); whether the window draws, and how many frames were drawn, is asked of CompileStall.window_draws() and frames_drawn(); the shader warm-up's frames behind such a window (CompileStall.draw_hidden()) are not presented and not measured by UnseenWindow; FrameBudget does take them in, so frame figures recorded behind a covered window are off (PERF.18)",
    "stage": "game runtime",
    "owner": "src/runtime/render/unseen_window.gd:UnseenWindow",
    "record": "",
    "readers": [
-    "src/runtime/app/map_explorer.gd"
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/render/compile_stall.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -10410,7 +10454,7 @@
   },
   {
    "id": "sight.deck_over_body",
-   "sees": "what stands over the body's room and is seen through while the body is there: the bridge over the river it runs under or a deck in its cell well over its floor (LayoutLand.deck_over()), and every room of a storey drawn over the body's (MapWindow.shown_storey(), read only) whose rectangle shares area with the body's room: the deck over the Greyflood (11530 over 11595, Under the Bridge), drawn from the water with the town over both banks (FIX.908 R6); seen through at DECK_OPACITY, solid again once the body leaves",
+   "sees": "what stands over the body's room and is seen through while the body is there: the bridge over the river it runs under or a deck in its cell well over its floor (LayoutLand.deck_over()), and every room of a storey drawn over the body's (MapWindow.shown_storey(), read only) whose rectangle shares area with the body's room: the deck over the Greyflood (11530 over 11595, Under the Bridge), drawn from the water with the town over both banks (FIX.908 R6); seen through at DECK_OPACITY, solid again once the body leaves, and solid with the roofs and walls of those rooms while the view is the character's own eyes (ViewRegime.EYES, FIX.1535)",
    "stage": "game runtime",
    "owner": "src/runtime/world/wall_fade.gd:decks_over",
    "record": "",
@@ -10544,6 +10588,29 @@
    ],
    "drawn_check": "tests/launcher_wipe_smoke.gd (a fake install and user folder: settings, caches, hidden files and links gone; the downloaded packs kept; with the game, the packs gone and the launcher's program kept; nothing outside the folders touched, links not followed; a running game refuses)",
    "ticket": "FEAT.510",
+   "state": "settled"
+  },
+  {
+   "id": "release.delta_per_platform",
+   "sees": "which delta a player's launcher installs: its own platform's manifest-<platform>.json (a partial release leaves the other platforms on theirs), manifest.json only for launchers from before ADR 0537 (a full delta or the launcher refresh), never a serial going back per manifest",
+   "stage": "release",
+   "owner": "tools/release/delta.py:make",
+   "record": "",
+   "readers": [
+    "tools/release/publish.py:plan",
+    "src/runtime/launcher/launcher_plan.gd:delta_manifest",
+    "src/runtime/launcher/launcher_installer.gd:_install",
+    "services/releases-worker/src/index.js:shortLived"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_release_delta.py",
+    "tests/test_release_publish.py",
+    "tests/launcher_install_smoke.gd"
+   ],
+   "drawn_check": "tests/test_release_delta.py (a partial delta writes only the named platforms' manifests; the refresh holds only the new launcher)",
+   "ticket": "FEAT.740",
    "state": "settled"
   },
   {
@@ -12751,13 +12818,14 @@
    "sees": "whether a way is a secret one, and whether the player knows it: a secret not known is concealed (its cover, no exit, no label, no far room), a known one is the door it is. With Discovery off every secret is known (the user, 2026-12-09: \"secrets system misbehaving?\"; a cartographer sees the doors as they are, only Discovery mode conceals); with it on a secret is known once found from either of its faces",
    "stage": "6 game",
    "owner": "src/runtime/profile/discovery_policy.gd:secret_known",
-   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret (the side row's face, WayRecords.side_row()); for a way up or down data/world/edges.json.gz#exit_doors `secret` (BakedEdges.secret_exit()); DiscoveryPolicy.secret_of() is the one read of both, secret_known() / way_unknown() / row_known() the one answer whether it is known; the finds are the profile's (ProfileKnowledge.record_secret())",
+   "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret (the side row's face, WayRecords.side_row()); for a way up or down data/world/edges.json.gz#exit_doors `secret` (BakedEdges.secret_exit()); DiscoveryPolicy.secret_of() is the one read of both, secret_either() the same asked of both ends of a side, secret_known() / way_unknown() / row_known() the one answer whether it is known; the finds are the profile's (ProfileKnowledge.record_secret())",
    "readers": [
     "src/runtime/rooms/way_object.gd",
     "src/runtime/rooms/room_exits.gd",
     "src/runtime/rooms/way_openings.gd",
     "src/runtime/rooms/cave_secret_faces.gd",
     "src/runtime/rooms/house_door.gd",
+    "src/runtime/rooms/room_attach.gd",
     "src/runtime/ground/secret_ways.gd",
     "src/shared/map/ground_path.gd",
     "src/runtime/profile/known_exits.gd",
@@ -15216,10 +15284,10 @@
   },
   {
    "id": "world.town_ground",
-   "sees": "town paving courses, worn joints, broken paving infill, nearby grain, wheel rut and verge transitions, wall-base dirt, surface roughness and pooling",
+   "sees": "town paving courses, worn joints, broken paving infill, worn grass and earth, broken joins between grounds, nearby grain, wheel rut and verge transitions, wall-base dirt, surface roughness and pooling",
    "stage": "runtime: ground",
    "owner": "src/runtime/world/shaders/terrain_body.gdshaderinc",
-   "record": "road_stone_cell in road_stones.gdshaderinc sets shared course geometry. road_stone_at in the same include sets stone and infill relief. road_line_field in road_line.gdshaderinc supplies the rut strength. RoomMaterials supplies wall_grime_sides. lay_cover supplies pooling.",
+   "record": "road_stone_cell in road_stones.gdshaderinc sets shared course geometry. road_stone_at in the same include sets stone and infill relief. road_line_field in road_line.gdshaderinc supplies the rut strength. RoomAttach.frontage supplies wall_runs, wall_feet and the entries, and RoomAttach.ground supplies weathered under an open sky. RoomMaterials supplies wall_grime_sides for ground that is not weathered. lay_cover supplies pooling.",
    "readers": [
     "src/runtime/rooms/room_materials.gd",
     "src/runtime/rooms/room_attach.gd",
@@ -15233,8 +15301,8 @@
     "tests/architecture_smoke.gd",
     "tests/room_materials_smoke.gd"
    ],
-   "drawn_check": "tests/room_materials_smoke.gd (verifies shared ground textures, town floor material dressing and wall_grime_sides uniform; visually verified on Forward+ Bree captures)",
-   "ticket": "FEAT.613, FEAT.629, FEAT.630, FEAT.632",
+   "drawn_check": "tests/room_materials_smoke.gd (verifies shared ground textures, town floor material dressing, the wall_grime_sides uniform, and on the released map where wall dirt stands, where it ends and that no secret way gets a gap or fan; FEAT.716 is not yet judged on pictures)",
+   "ticket": "FEAT.613, FEAT.629, FEAT.630, FEAT.632, FEAT.716",
    "state": "settled"
   },
   {
