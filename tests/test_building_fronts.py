@@ -652,6 +652,7 @@ class ModelFit(unittest.TestCase):
                   {"key": "c", "room": "3", "piece": "house", "space": "space:grown", "model_file": "res://m.glb", "hand": {"width": 10.0, "depth": 8.0}},
                   {"key": "d", "room": "4", "piece": "hut", "course": True, "model_file": "res://m.glb", "hand": {"width": 10.0, "depth": 8.0}}]
         fronts.append({"key": "e", "room": "5", "piece": "house", "model_file": "res://hole.glb", "hand": {"width": 10.0, "depth": 8.0}})
+        fronts.append({"key": "f", "room": "6", "piece": "house", "model_file": bf.model_doors.SHELLS + "tower.json", "hand": {"width": 10.0, "depth": 8.0}})
         out = bf.fit_models(fronts, caps={"space:grown": None}, measure=lambda path: (5.0, 4.0, 2.0), smials={"res://hole.glb"})
         self.assertEqual(bf.size_of(out[0]), (10.0, 4.0))
         for kept in out[1:]:

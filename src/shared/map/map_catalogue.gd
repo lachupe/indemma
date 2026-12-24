@@ -96,11 +96,14 @@ func discovering() -> bool:
 func side_concealed(row: Dictionary) -> bool:
 	return discovery != null and discovery.side_concealed(row)
 
+func side_unknown(id: String, side: int) -> bool:
+	return discovery != null and discovery.side_unknown(self, id, side, layout.beside(id, side))
+
 func houses_standing() -> Dictionary:
 	return discovery.houses_standing(self) if discovery != null else {}
 
-func house_known(house: Array) -> bool:
-	return house.all(drawn) and (discovery == null or not discovery.house_parted(self, house))
+func house_parted(house: Array) -> bool:
+	return discovery != null and discovery.house_parted(self, house)
 
 func house_shut(house: Array) -> bool:
 	return discovery != null and discovery.house_shut(self, house)

@@ -39,7 +39,7 @@ class Carried(unittest.TestCase):
     def test_the_side_stages_fields_are_no_drift(self):
         def staged(row):
             row["faces"]["a"].update(wall="kit", cover="x")
-            row["leaf"]["hinge"] = "b"
+            row["leaf"].update(hinge="b", hung={"path": "res://assets/a.glb"})
             row["faces"]["b"]["window"].update(depth=1.0, near=0.2)
         self.assertEqual(self.drifted(staged), [])
         self.assertEqual(self.drifted(lambda row: row.update(drawer="model:space:h", by={"drawer": way_records.MODEL_LEAF_BY})), [])

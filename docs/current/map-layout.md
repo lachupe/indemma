@@ -186,7 +186,7 @@ group, else its space.
 | `miniature` | its rooms are rectangles of the frame it is entered from (`realise()`), smaller, beside that frame's rooms; its local layout stays the frame its lines are authored in |
 | `hidden` | no way in from the world (the Halls of Awaiting, Valinor): drawn only from inside |
 | `group` | no frame: a set of rooms the editor moves and scales together; nothing in the layout reads it (`settle_groups()`) |
-| `legendhome` | an instance of which nothing is drawn outside but a door in each side it is entered by, a hatch at a way up or down, and where the cell across its main way's side is free the town's own roofed house filling that cell (`LegendHouse`: the wall kit of its builders' roofed rooms, the street's palette, the town's lid; elven in Rivendell; the user, 2026-10-25: "just doors looks dull, when there IS place for the houses", "I mean the normal city roofed houses"); else takes no cell (`LayoutPlacement.door_only()`, `legend_house()`) |
+| `legendhome` | an instance of which nothing is drawn outside but a door in each side it is entered by, a hatch at a way up or down, and where the cell across its main way's side is free the town's own roofed house filling that cell (`LegendHouse`: a town with a `towns` look gives a legend home one solo stored plot house of that town on the town cell across its real way in, its door on its real way in, hidden while its hidden way is unknown and open once known; a legend garden in such a town (fact `house.legend_garden`, the layout's one record read by bake and game) takes no plot and stands as wall-kit walls and gate under the open sky inside and out, its walls on the closed-side line; every legend house cell, gardens included, is a closed neighbour in the town's plot rows, so a plot beside one closes that side and leaves out its windows and eaves; a home that already stands on its own plot keeps its own look and only its external ways; elsewhere the wall kit of its builders' roofed rooms, the street's palette, the town's lid; elven in Rivendell; the user, 2026-10-25: "just doors looks dull, when there IS place for the houses", "I mean the normal city roofed houses"); else takes no cell (`LayoutPlacement.door_only()`, `legend_house()`) |
 
 A space entered by a way up or down is a frame of its own whatever its display: it stands over or under its anchor on a
 storey the window does not draw. Big cities, big zones and heavy underground places are instances by hand entries in
@@ -303,8 +303,8 @@ A hand's footprint takes its cells whatever stands there; an overlap with an ear
 
 **The kind and model** (`LayoutPlacement.describe()`): three storeys or more of at most two rooms is a tower, mostly
 under rock a cave, twelve rooms or more a gate, else a house; the rules' `kind` and a hand's `icon` win. A portal from a
-forest room into the wood's rooms is a `thicket` (`forest_entrance()`). A hand may give `model` (a `res://...glb`),
-`model_height`, `model_scale`, `model_shift`, `stairwell_model` and `outside: none`. `PortalIcon` builds each icon
+forest room into the wood's rooms is a `thicket` (`forest_entrance()`). A hand may give `model` (a `res://...glb`,
+or for a miniature a shell plan of `data/house_kit/shells/`), `model_height`, `model_scale`, `model_shift`, `stairwell_model` and `outside: none`. `PortalIcon` builds each icon
 from the CC0 kits and falls back to plain shapes where a kit is missing.
 
 ### Storeys drawn

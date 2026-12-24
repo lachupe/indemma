@@ -68,7 +68,7 @@ import re
 
 import numpy as np
 
-from bake.room_rules import model_pool
+from bake.room_rules import model_doors, model_pool
 from bake.inputs import folk
 from bake.shared import vocab
 from bake.shared.grid import STEP_MAX, east_cells, north_cells
@@ -303,8 +303,8 @@ def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, cultur
     (PortalIcon.place_model(), BuildingFront.placed_of()). 30 of 141 rows stood wider or deeper than their model by over half a unit
     (the watermill at 9686 E by six), the side pass counting open land beside it closed (FEAT.271 plot). Written to the hand's width and depth,
     as entrance_fronts.fit_fronts() writes a piece's fit. A course gate's hut (no model), a hand that grows its model, a hobbit's house
-    (smial_paths(): stood at its own size), and a model with no geometry keep their box. Pure but for reading the files
-    (`measure`: building_size.model_size)."""
+    (smial_paths(): stood at its own size), a house kit plan (model_doors.SHELLS: the same) and a model with no geometry keep their box. Pure but
+    for reading the files (`measure`: building_size.model_size)."""
     from bake.planes import entrance_fronts
     caps = hand_caps() if caps is None else caps
     measure = building_size.model_size if measure is None else measure
@@ -312,7 +312,7 @@ def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, cultur
     out = []
     for f in fronts:
         path, space = f.get("model_file"), f.get("space") or ""
-        fitted = path and path not in smials and not f.get("course") and caps.get(space, math.inf) is not None
+        fitted = path and path not in smials and not path.startswith(model_doors.SHELLS) and not f.get("course") and caps.get(space, math.inf) is not None
         size = measure(path) if fitted else None
         if size:
             facts = None if entrance_fronts.said_box(f) else building_size.facts_of(model_path=path)

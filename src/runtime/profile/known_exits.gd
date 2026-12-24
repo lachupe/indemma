@@ -89,10 +89,4 @@ static func run_closure_on(catalogue: MapCatalogue, id: String, side: int, rooms
 	return BakedEdges.OPEN_SIDE.merged(said, true)
 
 static func _side_unknown(catalogue: MapCatalogue, id: String, side: int, rooms: Array) -> bool:
-	if _unknown(catalogue, id, BakedEdges.SIDE_DIRS[side]):
-		return true
-	var back: String = BakedEdges.SIDE_DIRS[(side + 2) % 4]
-	for room: Variant in rooms:
-		if _unknown(catalogue, str(room), back):
-			return true
-	return false
+	return DiscoveryPolicy.of(catalogue).side_unknown(catalogue, id, side, rooms)

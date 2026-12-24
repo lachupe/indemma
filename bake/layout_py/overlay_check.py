@@ -55,7 +55,7 @@ SPACE_FIELDS = {
     "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids", "model": "model", "below": "below",
     "model_height": "model_height", "model_scale": "model_scale", "model_shift": "model_shift", "stairwell_model": "model",
     "footing": "space_footing", "model_rim": "model_rim", "model_ruins": "space_flag", "house_model": "space_flag",
-    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "frame": "frame",
+    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "ring_course": "ring_course", "frame": "frame",
     "parent": "space_parent", "number": "space_number", "aliases": "aliases", "walls": "space_walls", "members": "keys",
     "land": "space_land",
 }
@@ -88,8 +88,9 @@ TOWN_EDGE_KINDS = ("stone", "rock", "hedge", "none", "fence", "low_wall", "town_
 ELVEN_ROOFS = ("white_tile",)
 ROOF_STATES = ("whole", "holed", "half", "gone")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
-              "parapet", "low_wall", "earth_wall", "palisade", "town_wall")
-SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen")
+              "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing")
+SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make")
+RAIL_MAKES = ("rivendell_rail", "havens_rail")
 SIDE_HEIGHTS = ("low", "high")
 SIDE_ALONG = ("west half", "east half", "north half", "south half", "west end", "east end", "north end", "south end")
 SLOTS = ("floor_nw", "floor_ne", "floor_sw", "floor_se", "floor_center", "edge_north", "edge_south", "edge_east", "edge_west")
@@ -265,7 +266,8 @@ def valid_model(value):
         return False
     if value == MODEL_BUILT:
         return True
-    return value.startswith(RES) and value.lower().endswith(MODEL_SUFFIX) and resource_exists(value)
+    drawn = value.lower().endswith(MODEL_SUFFIX) or (value.startswith(model_doors.SHELLS) and value.endswith(".json"))
+    return value.startswith(RES) and drawn and resource_exists(value)
 
 
 def valid_portal_field(field, given, said, across):
@@ -384,6 +386,8 @@ def valid_space_value(kind, value):
         return isinstance(value, list) and len(value) == 2 and finite_number(value[0]) and finite_number(value[1])
     if kind == "earthworks":
         return valid_earthworks(value)
+    if kind == "ring_course":
+        return valid_ring_course(value)
     if kind == "way":
         return valid_way(value)
     if kind == "portals":
@@ -400,7 +404,7 @@ def space_error(patch):
             return "Unknown field '%s'" % key
         if not valid_space_value(SPACE_FIELDS[key], value):
             if key == "model":
-                return "Invalid value for 'model': %s is not the res:// path of an existing .glb" % text_of(value)
+                return "Invalid value for 'model': %s is not the res:// path of an existing .glb or shell plan" % text_of(value)
             return "Invalid value for '%s'" % key
     return ""
 
@@ -772,7 +776,7 @@ def valid_filler(value):
 def valid_earthworks(value):
     if not isinstance(value, dict):
         return False
-    if any(key not in ("storey", "bank", "fosse", "spans", "evidence") for key in value):
+    if any(key not in ("storey", "bank", "fosse", "spans", "landings", "hedge", "evidence") for key in value):
         return False
     if "storey" in value:
         storey = value["storey"]
@@ -791,7 +795,20 @@ def valid_earthworks(value):
         if len(line) < 2 or not all(isinstance(point, list) and len(point) == 2 and finite_number(point[0]) and finite_number(point[1])
                                     for point in line):
             return False
+    landings = value.get("landings", [])
+    if not isinstance(landings, list) or not all(isinstance(box, list) and len(box) == 4 and all(finite_number(v) for v in box)
+                                                 and box[0] < box[2] and box[1] < box[3] for box in landings):
+        return False
+    if "hedge" in value:
+        from bake.inputs import town_hedge
+        if town_hedge.fault(value["hedge"]):
+            return False
     return "spans" not in value or (isinstance(value["spans"], list) and all(valid_room_key(key) for key in value["spans"]))
+
+
+def valid_ring_course(value):
+    from bake.inputs import ring_course
+    return ring_course.fault(value) == ""
 
 
 def valid_side_kinds(value):
@@ -811,6 +828,8 @@ def valid_side_kinds(value):
         if "seen" in entry and not (isinstance(entry["seen"], bool) and bool(entry.get("gate", False))):
             return False
         if "cliff" in entry and not (isinstance(entry["cliff"], bool) and entry["kind"] == "sea_edge"):
+            return False
+        if ("make" in entry) != (entry["kind"] == "railing") or ("make" in entry and not among(entry["make"], RAIL_MAKES)):
             return False
         if not isinstance(entry.get("evidence", ""), str):
             return False

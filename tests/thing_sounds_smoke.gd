@@ -51,6 +51,11 @@ func shipped_checks() -> void:
 		for way: String in ["open", "close"]:
 			var id: String = sounds.heard_on(SoundCatalogue.PART.join(["door", stuff, way]))
 			check(id.is_empty() or id.begins_with("door." + stuff), "a door of %s never sounds as another: %s" % [stuff, id])
+	for swing: Array in [["gate", true, "door.gate.open"], ["gate", false, "door.gate.close"], ["portcullis", true, "door.portcullis"],
+			["portcullis", false, "door.portcullis"]]:
+		var door: Dictionary = {"leaf": "portcullis"} if swing[0] == "portcullis" else {"leaf": "kit", "material": "iron"}
+		var heard: String = sounds.heard_on(ThingSounds.door_event(door, swing[1]))
+		check(heard == swing[2] and not sounds.playable(heard).is_empty(), "a %s, opening %s, is %s: '%s'" % [swing[0], swing[1], swing[2], heard])
 	for event: String in [ThingSounds.LOCK, ThingSounds.THUNDER, "moment.level.got"]:
 		check(not sounds.playable(sounds.heard_on(event)).is_empty(), "%s has a sound" % event)
 	check(not sounds.playable(sounds.heard_on(FightSounds.FALL)).is_empty(), "a body falling sounds")

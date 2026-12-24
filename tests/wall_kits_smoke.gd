@@ -30,6 +30,11 @@ extends "res://tests/test_support.gd"
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 
+const CURTAIN_MODULES: Dictionary[String, Vector3] = {
+	"grey-castle": Vector3(5.4, 6.0, 3.1),
+	"numenorean-ashlar": Vector3(4.24, 4.5, 1.28),
+}
+
 var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")
@@ -147,15 +152,15 @@ func check_registry() -> void:
 		check(DirAccess.dir_exists_absolute("res://assets/wallkits/" + str(entry.get("dir", ""))), "%s has its folder" % kit)
 		check(str(entry.get("leaf", "")) in ["base", "stone", "none"], "%s says what leaf hangs in its doorway" % kit)
 		# A set always has a way to show a door open: a leaf that swings, or the doorway standing open beside the shut one.
-		check(WallKits.hangs_leaf(kit) or WallKits.has_piece(kit, "gate_open"), "%s shows an open door: a leaf, or its doorway standing open" % kit)
+		check(kit in GemSchema.CURTAIN_KITS or WallKits.hangs_leaf(kit) or WallKits.has_piece(kit, "gate_open"), "%s shows an open door: a leaf, or its doorway standing open" % kit)
 		var own: int = 0
 		for piece: String in entry["files"]:
 			check(CaveKit.PIECES.has(piece), "%s names a piece the room code asks for: %s" % [kit, piece])
 			var path: String = WallKits.path_of(kit, piece)
 			check(ResourceLoader.exists(path), "%s's %s is there: %s" % [kit, piece, path])
-			if str(entry["files"][piece]).begins_with(str(entry["dir"]) + "/"):
+			if str(entry["files"][piece]).begins_with(str(entry["dir"]) + "/") or str(entry["files"][piece]).begins_with("../house_parts/"):
 				own += 1
-		check(own > 0, "%s has pieces of its own in its folder" % kit)
+		check(own > 0 or kit in GemSchema.CURTAIN_KITS, "%s has pieces of its own, in its folder or among the house parts" % kit)
 		check(WallKits.has_piece(kit, "wall") and WallKits.has_piece(kit, "wall_half") and WallKits.has_piece(kit, "wall_detail"),
 			"%s has the three wall pieces, so no face of a run is the base's" % kit)
 		check(WallKits.path_of(kit, "rubble").is_empty() and not WallKits.has_piece(kit, "gate_rock"), "and names no piece it has not")
@@ -519,12 +524,22 @@ func check_lookup() -> void:
 		"The defiled kit has its own wall and the dwarven doorway")
 	# The pieces are the base's module: a wall 4 wide and 4.15 high with its back on the boundary, a doorway 4.4 by 4.4.
 	var kit_box: AABB = wall.get_aabb()
+	var linings: Array = WallKits.kits().keys().map(func(kit: String) -> String: return str(WallKits.row(kit).get("inside", "")))
 	for kit: String in WallKits.kits():
+		if kit in GemSchema.CURTAIN_KITS:
+			check(CURTAIN_MODULES.has(kit), "%s, a city wall's kit, has its module written here" % kit)
+			var module: Vector3 = CURTAIN_MODULES.get(kit, Vector3.ZERO)
+			for piece: String in ["wall", "wall_half", "wall_detail"]:
+				var stands: AABB = CaveKit.mesh(piece, WallKits.base(kit), kit).get_aabb()
+				check(absf(stands.size.x - module.x) < 0.05 and absf(stands.size.y - module.y) < 0.05 and absf(stands.size.z - module.z) < 0.05 and absf(stands.position.y) < 0.02 and absf(stands.get_center().x) < 0.02 and absf(stands.get_center().z) < 0.02,
+					"%s's %s is a free-standing city wall's module: %s" % [kit, piece, stands])
+			continue
+		var deep: float = 0.1 if kit in linings else 0.4
 		# Each kit in the family it stands in for (the orcs' hacked tunnel: natural rock); the module is the same.
 		var family: String = WallKits.base(kit)
 		for piece: String in ["wall", "wall_detail"]:
 			var box: AABB = CaveKit.mesh(piece, family, kit).get_aabb()
-			check(absf(box.size.x - kit_box.size.x) < 0.05 and absf(box.size.y - kit_box.size.y) < 0.05 and absf(box.end.z) < 0.02 and box.position.z < -0.4,
+			check(absf(box.size.x - kit_box.size.x) < 0.05 and absf(box.size.y - kit_box.size.y) < 0.05 and absf(box.end.z) < 0.02 and box.position.z < -deep,
 				"%s's %s is the kit's module: %s" % [kit, piece, box])
 		var half: AABB = CaveKit.mesh("wall_half", family, kit).get_aabb()
 		check(absf(half.size.x - 2.0) < 0.05 and absf(half.size.y - kit_box.size.y) < 0.05 and absf(half.end.z) < 0.02, "%s's half wall is 2 wide: %s" % [kit, half])

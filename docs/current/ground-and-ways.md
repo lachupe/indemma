@@ -108,7 +108,10 @@ from the map layer only (`SkyRule`, `RoomFacts`, `TerrainFacts`, `MapLayout`, `M
 The land lies `SurfaceRank.LAND_UNDER` (0.3) under every plate. Every other surface that may lie at a walked height has one
 rank of one step in `SurfaceRank` (FIX.796 step 4: `bake/shared/surface_rank.py` owns the values, `tools/gen_surface_rank.py`
 writes `src/shared/map/height/surface_rank.gd`; read `SurfaceRank.offset(layer)`, never a private lift). A house's wall
-foundation stands on its `FOUNDATION` layer, one step under the frame's land and two under its floor. Where a plate's
+foundation stands on its `FOUNDATION` layer, one step under the frame's land and two under its floor. A gate model that brings
+its own floor (`floors` in `data/doorway_openings.json`, measured by `tools/doorway_openings.py`) is seated by
+`bake/side_pieces/model_floor.py`: where that floor would lie among the layers of the walked floor, the model goes down until
+its floor's top is on `MODEL_FLOOR`, under them all, and the room's floor is the one seen; a sill clearly over the floor stays. Where a plate's
 drawn edge stands more than `SoilSkirt.EPSILON` over the ground across, the upper room hangs a **soil skirt** (`SoilSkirt`, built last in
 `build_map_room()` into the room's `Ground`): it follows the floor's drawn, wandering edge, reaches `FOOT` under the lower
 ground, fades from the ground's tint to earth and rock by vertex colour, and casts no shadow. Sides a face or a plinth

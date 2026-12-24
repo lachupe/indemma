@@ -12,9 +12,12 @@ storey world gives each its rectangle and `scale` from the frame's row (storey_r
 """
 from __future__ import annotations
 
+import json
 import math
+import os
 import random
 from collections import defaultdict
+from functools import cache
 
 import numpy as np
 
@@ -22,6 +25,7 @@ from bake.edges import edge_pieces
 from bake.shared import common, side_key
 from bake.layout_py.overlay_check import MODEL_BUILT
 from bake.planes.building_size import drawn_box, model_size, named_fit
+from bake.room_rules import model_doors
 from bake.side_pieces import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn
 from bake.side_plan import side_stand as sstand
 
@@ -83,6 +87,7 @@ def model_rooms(world, edges):
 from bake.shared.grid import CELL_UNITS as GRID  # noqa: E402
 from bake.side_pieces import gap_rule
 from bake.shared import code_ran
+from bake.shared.common import PROJECT
 def drawn_footprint(rects, size):
     """(west, south, east, north) in room units of a building model of `size` (x, y, z) as MapRoof.build_turf_model() stands it over rooms whose
     rectangles are `rects` (in cells): in the middle of their union, scaled alike every way to fit inside it but no taller than HOUSE_TALLEST
@@ -110,15 +115,17 @@ def shell_footprint(shell, size):
     grown = float(shell.get("model_scale", 1.0))
     tallest = float(shell["model_height"]) if "model_height" in shell else math.inf
     sx, sy, sz = size
-    scale = min(across * grown / max(sx, 0.001), deep * grown / max(sz, 0.001), tallest / max(sy, 0.001))
+    own_size = str(shell.get("model", "")).startswith(model_doors.SHELLS)
+    scale = 1.0 if own_size else min(across * grown / max(sx, 0.001), deep * grown / max(sz, 0.001), tallest / max(sy, 0.001))
     mx, mz = sx * scale, sz * scale
+    front = -mz / 2.0 if own_size else -deep / 2.0
     theta = -math.radians(facing)
     ct, st = math.cos(theta), math.sin(theta)
     moved = shell.get("model_shift") or (0.0, 0.0)
     mx0, mz0 = float(moved[0]), float(moved[1])
     xs, ys = [], []
     for lx in (-mx / 2.0, mx / 2.0):
-        for lz in (-deep / 2.0, -deep / 2.0 + mz):
+        for lz in (front, front + mz):
             xs.append(at_x * GRID + lx * ct + lz * st + mx0)
             ys.append(at_y * GRID - (-lx * st + lz * ct) - mz0)
     return (min(xs), min(ys), max(xs), max(ys))
@@ -305,6 +312,16 @@ def seen_inside(world, inside, laid):
     return {k: [r for r in v if not hold_proofs.open_air((rooms.get(r) or {}).get("terrain", ""))] if k in laid else v for k, v in inside.items()}
 
 
+def shown_in(passes):
+    rooms = defaultdict(set)
+    for one in passes:
+        pieces = one.get("pieces") or {}
+        for key, seen in (one.get("inside") or {}).items():
+            if pieces.get(key):
+                rooms[key].update(str(room) for room in seen)
+    return dict(rooms)
+
+
 def building_of(houses):
     return {str(r): str(h["rooms"][0]) for h in houses or () for r in h["rooms"]}
 
@@ -345,21 +362,29 @@ def inside_kit(rec):
 
 
 KNOB_DRAWN = ("knob", "free_rock", "water_rock", "abutment_opening")
+KNOB_TABLE = os.path.join(PROJECT, "data", "props", "free_mouths.json")
+
+
+@cache
+def knob_width():
+    with open(KNOB_TABLE, encoding="utf-8") as handle:
+        table = json.load(handle)
+    most_x, most_y = table["knob_most"][:2]
+    sizes = [(row["bounds"]["x"][1] - row["bounds"]["x"][0], row["bounds"]["y"][1] - row["bounds"]["y"][0]) for row in table["frames"]]
+    return min(wide * min(most_x / wide, most_y / tall) for wide, tall in sizes)
 
 
 def mouth_knobs_of(folder):
-    """{(room, side letter)} of the cave ways the game draws as the rock with its hole (mouth_seats.json `drawn`, a word of KNOB_DRAWN: the
+    """{(room, side letter): the drawn word} of the cave ways the game draws as the rock with its hole (mouth_seats.json `drawn`, a word of KNOB_DRAWN: the
     bake's one decision, fact wayin.drawn): their own face lays no side pieces either, as a laid mouth's (under_mouth(); FIX.548, 106051 W:
     the side's green bank stood along the line under and before the rock). Empty without the file."""
-    import json
-    import os
     from bake.planes import mouth_choice, mouth_land
     path = os.path.join(folder, mouth_land.SEATS)
     if not os.path.exists(path):
-        return set()
+        return {}
     with open(path, encoding="utf-8") as handle:
         drawn = json.load(handle).get(mouth_choice.DRAWN_KEY) or {}
-    return {(key.rsplit(":", 1)[0], mouth_land.SIDES.get(key.rsplit(":", 1)[1], "")) for key, row in drawn.items()
+    return {(key.rsplit(":", 1)[0], mouth_land.SIDES.get(key.rsplit(":", 1)[1], "")): row["drawn"] for key, row in drawn.items()
             if row.get("drawn") in KNOB_DRAWN}
 
 
@@ -465,18 +490,47 @@ def mouth_spans(g, points, west, north, step=0.25):
     return spans
 
 
-def face_spans(e, rec, laid, ground, geo, least):
-    """The spans of a laid mouth's own face `e` (mouth_face()) its footprint covers (mouth_spans()), where `least` units or more of its
-    line lie past the footprint: that face is laid as a course past them (side_pieces.run(), E21 rule 2); None for any other side and for
-    a face the footprint covers (held "mouth" as before). `geo`: a callable giving the side's Geo."""
+def course_lines(rooms, edges):
+    """{(axis, fixed): [(lo, hi, storey, edge)]} of `edges`, the sides that lay a course, by their line on every storey (line_kept())."""
+    from bake.side_pieces import side_stretches as stretches
+    out = {}
+    for e in edges:
+        ln = stretches.line_of(rooms, e)
+        if ln is not None:
+            out.setdefault(ln[0][:2], []).append((ln[1], ln[2], ln[0][2], e))
+    return out
+
+
+def line_kept(rooms, lines, e, together):
+    """Whether another room's course in `lines` (course_lines()) stands where edge `e` would and neither can give way to the other: it is of
+    another storey, or its rooms are not drawn together with `e`'s (side_stretches.drawn_together()). A rock's side is then left held whole."""
+    from bake.side_pieces import side_stretches as stretches
+    ln = stretches.line_of(rooms, e)
+    return ln is not None and any(min(hi, ln[2]) - max(lo, ln[1]) > stretches.LEAST and not (rooms_of(e) & rooms_of(o))
+                                  and (storey != ln[0][2] or not together(e, o)) for lo, hi, storey, o in lines.get(ln[0][:2], ()))
+
+
+def face_spans(e, rec, laid, ground, geo, least, knobs=(), kept=lambda e: False):
     face = mouth_face(e, laid)
-    if face is None or "enclosure" not in rec:
+    rock = face is None and knob_face(e, knobs) == KNOB
+    if face is None and not rock or "enclosure" not in rec or rock and kept(e):
         return None
     g = geo()
     if g is None:
         return None
+    if rock:
+        flank = (g.L - knob_width()) / 2.0
+        return [(flank, g.L - flank)] if flank > least else None
     spans = mouth_spans(g, face, ground.west, ground.north)
     return spans if g.L - sum(b - a for a, b in spans) >= least else None
+
+
+def knob_face(e, knobs):
+    from bake.planes.mouth_land import SIDES
+    face, _, other = str(e.get("key", "")).partition("|")
+    if ":" not in face or other or not knobs:
+        return None
+    return dict(knobs).get((face.split(":")[0], SIDES.get(face.split(":")[1], "")))
 
 
 def off_spans(pieces, spans):
@@ -816,7 +870,7 @@ def shrink(g, ps, s, z0):
     """Pieces laid on the room-unit side of `g` (virtual(), on Scaled land), shrunk by the scale `s` onto `g` itself about its middle and the land's
     height `z0` there: places and sizes, heights, depths, lifts and the height each stands at."""
     for p in ps:
-        p.deep *= s
+        p.deep, p.moved = p.deep * s, p.moved * s
         p.u, p.v, p.r, p.wr, p.ar, p.h, p.lift = p.u * s, p.v * s, p.r * s, p.wr * s, p.ar * s, p.h * s, p.lift * s
         p.z, p.cap = z0 + (p.z - z0) * s, p.cap * s
         p.x, p.y = g.xy(p.u, p.v)

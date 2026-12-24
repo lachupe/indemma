@@ -24,6 +24,7 @@ const SCHEMA: int = 5
 const SCHEMA_OLDEST: int = 5
 ## The storey plane's index (plane_at_index()'s planes: 1 kind, 2 face, 3 water, 4 storey).
 const STOREY_PLANE: int = 4
+const CUT_RISE: float = 0.15
 
 var header: Dictionary = {}
 var body: PackedByteArray = PackedByteArray()
@@ -125,6 +126,9 @@ func storey_at_index(frame: StringName, index: int) -> int:
 	var e: Dictionary = entry(frame)
 	return body.decode_s8(int(e["offset"]) + 2 * int(e["count"]) + (STOREY_PLANE - 1) * int(e["count"]) + index)
 
+static func cut_level(head: Dictionary, shown: int) -> float:
+	return float(shown) * TypedRead.num(head, "level_height", Grid.LEVEL_HEIGHT) + CUT_RISE
+
 func kinds_on(frame: StringName, shown: int) -> PackedByteArray:
 	var e := entry(frame)
 	var count := int(e["count"])
@@ -134,7 +138,31 @@ func kinds_on(frame: StringName, shown: int) -> PackedByteArray:
 	for k: int in count:
 		if kinds[k] == ROCK and body.decode_s8(levels + k) > shown:
 			kinds[k] = OPEN
+	var shell := shell_plane(frame, shown)
+	if not shell.is_empty():
+		hill_as_rock(kinds, e, shell, shown)
 	return kinds
+
+func hill_as_rock(kinds: PackedByteArray, e: Dictionary, shell: Dictionary, shown: int) -> void:
+	var per: int = shell["per"]
+	var wide: int = int(e["wide"]) * per
+	var heights: int = int(e["offset"])
+	var levels: int = heights + 5 * int(e["count"])
+	var cut: float = cut_level(header, shown) * 100.0
+	var rock: PackedByteArray = shell["plane"]
+	var rock_wide: int = shell["wide"]
+	var rock_deep: int = shell["deep"]
+	var west: float = shell["west"]
+	var north: float = shell["north"]
+	var right: int = roundi((float(e["west"]) - west) * per)
+	var down: int = roundi((north - float(e["north"])) * per)
+	for k: int in kinds.size():
+		if kinds[k] != OPEN or body.decode_s8(levels + k) > shown or body.decode_s16(heights + 2 * k) <= cut:
+			continue
+		var i: int = k % wide + right
+		var j: int = floori(float(k) / wide) + down
+		if i < 0 or j < 0 or i >= rock_wide or j >= rock_deep or rock[j * rock_wide + i] == 1:
+			kinds[k] = ROCK
 
 func cap_of(frame: StringName, shown: int = 127) -> Dictionary:
 	var key: String = "%s|%d|%d" % [frame, shown, get_instance_id()]

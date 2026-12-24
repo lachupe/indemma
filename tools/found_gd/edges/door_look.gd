@@ -10,6 +10,7 @@ const MADE_LOOKS: Array[String] = ["growth", "rock", "ground", "fence", "log", "
 	OverlaySchema.DOOR_LOOK_ROCKDOOR]
 const HEAP_NAMES: String = "(rocks|boulders|rubble|rockslide|rockfall|debris|scree|stones|pebbles|piles?|garbage|bones|detritus|collapse)$|^(rubble|rockslide|rockfall|loose|crumbled)"
 const BANK_LEAVES: Array[String] = ["heap", "boulder"]
+const GATE_LEAVES: Array[String] = ["field_gate", "palisade_gate"]
 const LOG_LENGTH := Vector2(9.0, 11.5)
 const LOG_THICK := Vector2(1.0, 1.35)
 const IRON_KEY: String = "cave_mouth.IRON_WORDS"
@@ -154,10 +155,15 @@ static func leaf_of(facts: Dictionary, by: Dictionary) -> Dictionary:
 		return said
 	if walled:
 		return arch_leaf(facts, made, called, secret, by)
-	if made == "fence" and kind == "fence":
-		var gate_of: int = int(facts.get("palisade", 0))
-		by["leaf"] = "a door built in the country in a fence side%s" % (" (Settlements.palisade_gate() %d)" % gate_of if gate_of > 0 else "")
-		return {"leaf": "palisade_gate" if gate_of > 0 else "field_gate"}
+	var gate_of: int = int(facts.get("palisade", 0))
+	var inside: bool = bool(facts.get("inside_fence", false)) and made.is_empty()
+	if (made == "fence" or inside) and (kind == "fence" or gate_of > 0):
+		var gate_by: String = "the town's model stands on the other face: the gate of this face's own fence" if inside else "a door built in the country in a fence side"
+		by["leaf"] = "%s%s" % [gate_by, " (Settlements.palisade_gate() %d)" % gate_of if gate_of > 0 else ""]
+		var staked: bool = inside and bool(facts.get("gem_palisade", false))
+		if staked:
+			by["leaf"] = "%s, of the palisade this space's gem states" % by["leaf"]
+		return {"leaf": "palisade_gate" if gate_of > 0 or staked else "field_gate"}
 	if kind == "hedge" and bool(facts.get("hedge_gate", false)):
 		by["leaf"] = "a door the side's words call a gate in a hedge (MapPresentation.side_style() gate)"
 		return {"leaf": "field_gate"}
@@ -266,6 +272,8 @@ static func seen_leaf(facts: Dictionary, kind: String, by: Dictionary) -> Dictio
 		"gate":
 			if kind in ["fence", "hedge"] or bool(facts.get("hedge_gate", false)):
 				leaf = "palisade_gate" if int(facts.get("palisade", 0)) > 0 else "field_gate"
+			elif int(facts.get("palisade", 0)) > 0 and not kit_walled(facts):
+				leaf = "palisade_gate"
 			elif kit_walled(facts) and bool(read.get("named", false)):
 				var door: Dictionary = facts.get("door", {})
 				var own: Dictionary = arch_leaf(facts, "", str(door.get("called", door.get("named", ""))), false, by)
@@ -499,6 +507,9 @@ static func found_of(facts: Dictionary, by: Dictionary, leaf: String = "") -> Di
 	if family == "rock" or cover == "rocks":
 		by["found_leaf"] = "D4: a boulder of the bank round it"
 		return {"leaf": "boulder", "material": "rock"}
+	if leaf in GATE_LEAVES:
+		by["found_leaf"] = "D4: a %s is a gate in its fence, no face of rock: found, it stays itself (GATE_LEAVES)" % leaf
+		return {}
 	by["found_leaf"] = "D4: the rock's own face"
 	return {"leaf": "rock", "material": "rock"}
 

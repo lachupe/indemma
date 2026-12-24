@@ -23,19 +23,20 @@ static func resolve_body(overlay: MapOverlay, catalogue: MapCatalogue, id: Strin
 		else str(overlay.data["areas"].get(area, {}).get("region", ""))
 	var terrain_patch: Variant = overlay.data["terrain"].get(terrain)
 	var region_patch: Variant = overlay.data["regions"].get(region)
-	var builders: String = PlacePeople.kit_culture(catalogue, id)
-	var read_builders: String = PlacePeople.read_culture(catalogue, id)
+	var house: String = CaveRule.cellar_house(catalogue, overlay, id)
+	var builders: String = CaveRule.kit_culture(catalogue, overlay, id)
+	var read_builders: String = CaveRule.read_culture(catalogue, overlay, id)
 	var area_patch: Variant = overlay.data["areas"].get(area)
 	var street: String = MaterialRule.street_floor(terrain, area_patch, room_patch, read_builders)
 	var rural: String = "|rural" if bool(facts[2]) else ""
 	var complex: String = ComplexRule.culture_of(area_patch) if Vocab.has_terrain("walled", terrain) and catalogue.room_table.has(id) else ""
-	var key: String = "%s|%s|%s|%s" % [id, builders, read_builders, street] if room_patch != null or not complex.is_empty() \
+	var key: String = "%s|%s|%s|%s" % [id, builders, read_builders, street] if room_patch != null or not complex.is_empty() or not house.is_empty() \
 		else "%s|%s|%s|%s|%s|%s%s" % [terrain, region, area, builders, read_builders, street, rural]
 	return overlay.remembered_look(catalogue, key, [terrain_patch, region_patch, room_patch],
-		compose.bind(overlay, catalogue, id, terrain, terrain_patch, region_patch, room_patch, builders, read_builders, street, complex))
+		compose.bind(overlay, catalogue, id, terrain, terrain_patch, region_patch, room_patch, builders, read_builders, street, complex, house))
 
 static func compose(overlay: MapOverlay, catalogue: MapCatalogue, id: String, terrain: String, terrain_patch: Variant, region_patch: Variant,
-		room_patch: Variant, builders: String, read_builders: String, street: String, complex: String) -> Dictionary:
+		room_patch: Variant, builders: String, read_builders: String, street: String, complex: String, house: String) -> Dictionary:
 	var result: Dictionary = {}
 	for patch: Dictionary in [
 		terrain_patch if terrain_patch != null else {},
@@ -51,13 +52,18 @@ static func compose(overlay: MapOverlay, catalogue: MapCatalogue, id: String, te
 	if not complex.is_empty():
 		found = ComplexRule.verdict(complex, terrain, catalogue.room_table.name_of(id), description, result.get("materials"),
 			stated, read_builders)
-		ComplexRule.lay(result, complex, found)
+		if not house.is_empty() and str(found["wears"]) == ComplexRule.NATURAL:
+			found = {}
+		else:
+			ComplexRule.lay(result, complex, found)
 	var region_states: bool = region_patch is Dictionary and (region_patch as Dictionary).has("masonry")
 	var masonry: Dictionary = MasonryRule.of(merged_masonry, stated,
 		(room_patch as Dictionary).get("materials") if room_patch is Dictionary else null, before_lay, description,
 		CaveRule.applies_to(terrain) or region_states, found, complex, builders, read_builders,
 		MasonryRule.in_rock(terrain, not complex.is_empty() or region_states,
 			catalogue.room_table.name_of(id) if catalogue.room_table.has(id) else ""))
+	if not house.is_empty() and str(found.get("wears", ComplexRule.OWN)) != ComplexRule.COMPLEX:
+		masonry = {"masonry": "worked", "hewn": false, "cut_kit": "", "stated": "worked"}
 	if str(masonry["masonry"]).is_empty():
 		result.erase("masonry")
 	else:

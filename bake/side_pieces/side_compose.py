@@ -202,6 +202,7 @@ def window_for(world, e, rid):
     return window
 FIELD_FAMILIES = ("hedge", "fence", "wood")
 LOW_WALLS = ("wall", "ruin")
+WALL_COURSE_FAMILIES = ("front", "wall")
 GATE_FAMILIES = FIELD_FAMILIES + LOW_WALLS
 GATE_HOMES = ("rock", "bank", "wood")
 WAYS_THROUGH = ("gap", "gate", "doorway", "stile")
@@ -211,6 +212,8 @@ ARCH_NAMED_COURSE = ("hedge", "fence")
 ARCH_FLANK = 2.5
 GATE_SAID = re.compile(r"\b(?:gates?|wickets?)\b")
 STILE_SAID = re.compile(r"\bstiles?\b")
+HIGH_FENCE_SAID = re.compile(r"\b(?:high|tall)\s+(?:wooden|timber)\s+fence\b")
+BARE_GATES = ("rock", "bank")
 ARCH_SAID = re.compile(r"\b(?:arch\w*|gateways?)\b")
 DOORWAY_SAID = re.compile(r"\b(?:door\w*|portals?)\b")
 FREE_SAID = re.compile(r"\b(?:free-?\s?standing|stands? (?:alone|free|by itself|on its own)|alone|by itself|on its own)\b")
@@ -328,7 +331,8 @@ def words_of(world, e):
     for _, room, side in faces_of(world, e):
         side_text.append(sentences_for(room, side))
         whole.append((room.get("text") or "").lower())
-    side_text, whole = " ".join(side_text), " ".join(whole)
+    side_text.append((e.get("portal") or {}).get("told") or "")
+    side_text, whole = " ".join(side_text).strip(), " ".join(whole)
     found = {}
     for i, (kind, rx) in enumerate(WORD_RES):
         if rx.search(side_text):
@@ -416,10 +420,11 @@ def town_courses(world, edges):
     user 2026-11-09: "in general all sides are decided and drawn in bake"): where the CITY
     room's area states its edge (world["town_edge"], regions.json) a hedge, a fence or a low garden wall, that where the edge bake's closure is the
     one the statement restyles (TOWN_EDGE_KINDS, as MapPresentation.side_style(): Bree's hedge, the Shire's fences on a hedge, Rivendell's and
-    Valinor's low walls on stone; a stone wall a hand or the words keep stays the kit's), else, in an area that states none, the hedge or fence
+    Valinor's low walls on stone; a stone wall a hand or the words keep stays the kit's; an elven place's
+    low wall is its own make's run, low_town_walls()), else, in an area that states none, the hedge or fence
     the edge bake closes the side with (TOWN_CLOSURE_KINDS); only a room under the
     open sky (a roofed room's side is its kit wall, side_kits, as the room drew it). A stated town wall is the town's ring (bake/side_pieces/city_ring.py);
-    any other outer side is composed as anywhere."""
+    any other outer side is composed as anywhere, a balcony's balustrade too (side_kits.railed(): its words name the rail, the town's edge gives way)."""
     if not world.get("town_edge"):
         return {}
     rooms = side_city.city_rooms(world)
@@ -427,7 +432,7 @@ def town_courses(world, edges):
     out = {}
     outer, roofed = side_city.outer_faces(world, edges), side_city.roofed_rooms(edges)
     for e in edges:
-        if e["key"] not in outer or e.get("kind") not in ("closed", "void"):
+        if e["key"] not in outer or e.get("kind") not in ("closed", "void") or sk.railed(e.get("kit_a")) or sk.railed(e.get("kit_b")):
             continue
         for room, closure in ((e.get("a"), e.get("closure_a")), (e.get("b"), e.get("closure_b"))):
             if room not in rooms or room in roofed:
@@ -437,6 +442,27 @@ def town_courses(world, edges):
             if kind:
                 out[e["key"]] = kind
                 break
+    return out
+
+
+def low_town_walls(world, edges):
+    """`edges` with each stone side on a town's stated low edge in a place of elven people (a kit face's `culture`) given the low wall of their own
+    make, as its faces' `crest` and `low` (side_kits.CRESTS): the closed side is that run (side_kits.parapet()), no course and no ring stands on
+    it (side_kits.railed()). These are the sides the town's course would close (town_courses()) and those of a room under a roof that would get
+    the low field wall (side_kits.decide() "field"). Any other people's low wall stays the course."""
+    if not world.get("town_edge"):
+        return edges
+    town = town_courses(world, edges)
+    course, high = TOWN_EDGE_KINDS["low_wall"][1], sk.CRESTS[sk.ELVEN_LOW][1]
+    area_of, stated = world["town_edge"]
+    outer, out = side_city.outer_faces(world, edges), []
+    for e in edges:
+        given = [k for k in ("kit_a", "kit_b") if e.get(k)]
+        if any(e[k].get("culture") == "elven" for k in given) and (town.get(e["key"]) == course or (e["key"] not in town and e["key"] in outer
+                and e.get("kind") in ("closed", "void") and any(stated.get(area_of.get(e.get(s))) == "low_wall" for s in "ab")
+                and not any(sk.railed(e[k]) for k in given) and not sh.town_side(world, e) and sk.decide(world, e) == "field")):
+            e = dict(e, **{k: dict(e[k], crest=sk.ELVEN_LOW, low=high) for k in given})
+        out.append(e)
     return out
 
 
@@ -883,6 +909,8 @@ def compose(world, edges):
             elif e.get("dir_a") not in SIDES:
                 reason(e, "diagonal")
             elif any((rid, sd) in (world.get("sea_cliffs") or ()) for rid, _, sd in faces_of(world, e)): reason(e, "sea_cliff")
+            elif _course_open_ground(world, e):
+                reason(e, sh.OPEN)
             elif e["a"] not in rooms or (e.get("b") and e["b"] not in rooms):
                 kit = kit_of(world, e)
                 if kit:
@@ -1035,6 +1063,11 @@ def compose(world, edges):
     return {"sides": sides, "runs": runs, "reasons": reasons, "counts": counts}
 
 
+def _course_open_ground(world, e):
+    from bake.side_pieces import city_ring
+    return city_ring.course_open_ground(world, e)
+
+
 def enclosure_family(world, e, neighbours):
     """The enclosure family of an opening and what said it: a hand line on either face (above every word, MAPEDIT.1399), words of either room,
     the closure's kind, the neighbouring closed courses, terrain."""
@@ -1129,6 +1162,11 @@ def open_framed(e, walled=None):
     return bool(e.get("through")) and coursed(e)
 
 
+def dug_front(e):
+    portal = e.get("portal") or {}
+    return bool(portal.get("hole")) and portal.get("face") != portals.ACROSS
+
+
 def along_of(room, side, at):
     """The entrance at plan point `at` from the middle of `room`'s side `side`, in units, east along a north or south side and north along a west or
     east one (the `entrances` row's `along`, SidePieces.entrance_of()): each face's own, as a room wider than a cell has its doorway on the stretch
@@ -1182,7 +1220,12 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                     neighbours.append(sides[k])
         family, by = sm.enclosure(world, faces_of(world, e), *enclosure_family(world, e, neighbours), ROCK_WORDS)
         hand = hand_of(world.get("hand_sides"), faces_of(world, e)) if by == HAND_BY else None
-        wk = e.get("way_kind") or ""
+        drawn_here = (e.get("portal") or {}).get("piece") == side_miniature.SIDE
+        if drawn_here and by not in ("words", HAND_BY):
+            sides[e["key"]] = {"reason": "open_way"}
+            reasons["open_way"] += 1
+            continue
+        wk = "gap" if drawn_here else e.get("way_kind") or ""
         door = e.get("door") or {}
         flags = door.get("flags") or []
         secret = any(portals.covered_on(e, k) for k in "ab") if door.get("secret") else bool((e.get("discovery") or {}).get("secret"))
@@ -1204,6 +1247,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             unnamed = unnamed_arch(world, e, etype, family, said)
             etype = "gap" if unnamed else etype
             etype, state, family, flank = entrance_rule(etype, state, family, said, words_of(world, e)[0], kinds, by)
+            if drawn_here and before in BARE_GATES:
+                etype, family = "gap", before
             terr = terrain_pair(world, e)
             if etype in ARCH_TYPES and all(k == "none" for k in kinds) and len(terr) == 2 and all(t == "CITY" for t in terr):
                 flank, free = None, True
@@ -1214,7 +1259,10 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         if said_wall:
             etype, state, family, by, flank = said_wall[0], "none", CATALOGUE[said_wall[1]][0] if said_wall[1] in CATALOGUE else "wall", "words", None
         kind = hand[0] if hand else said_wall[1] if said_wall else sm.kind(world, faces_of(world, e), family, FAMILY_KIND)
-        bare = walled != "lay" and not said_wall and not hand and not secret and not door and side_miniature.open_out(world, e) and not is_land(kind)
+        if drawn_here and family == "fence" and HIGH_FENCE_SAID.search(e["portal"].get("told") or ""):
+            kind = fr.PALISADE
+        holed = dug_front(e) and family in WALL_COURSE_FAMILIES and by != "words"
+        bare = walled != "lay" and not said_wall and not hand and not secret and (holed or (not door and side_miniature.open_out(world, e) and not is_land(kind)))
         if bare:
             flank, free = None, True
         width = small.front_width(world, e, width, length)

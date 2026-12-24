@@ -892,6 +892,21 @@ class FieldRules(unittest.TestCase):
         world, _ = run(rooms, edges)
         self.assertIn("ditch", sc.candidates(world, edges[0], drop=0.0)[0])
 
+    def test_a_way_into_a_hobbit_hole_from_a_street_lays_no_wall_course(self):
+        def street(hole, face="a", text="", **more):
+            portal = {"hole": hole, "face": face, "space": "space:made-up", "look": "door"}
+            way = dict(opening("a", "north", "b", "south", way="portal", **more), kind="drawn", passage="into-space", portal=portal,
+                       closure_a={"kind": "stone"}, closure_b={"kind": "stone"})
+            _, result = run({"a": room(0, 0, "CITY", text=text)}, [way])
+            return result["sides"][way["key"]]
+
+        for door in ({}, {"door": {"leaf": "plank", "flags": []}}):
+            self.assertTrue(sc.fr.free_arch(street(True, **door)), door)
+            self.assertEqual(street(True, **door)["enclosure"]["joins"], [])
+            self.assertFalse(sc.fr.free_arch(street(False, **door)), door)
+        self.assertFalse(sc.fr.free_arch(street(True, face=sc.portals.ACROSS)))
+        self.assertFalse(sc.fr.free_arch(street(True, text="A high stone wall runs along the north side.")))
+
     def test_opening_never_inherits_mound_from_neighbours_or_non_mound_words(self):
         for terrain in ("HILLS", "FOREST", "FIELD", "ROAD"):
             rooms = {

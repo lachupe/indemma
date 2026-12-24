@@ -206,7 +206,7 @@ RELEASE_STEPS = {
                   reads=store_reads(transform_props.STEP),
                   writes=tuple(("store", kind) for kind in props_kinds.KINDS + prop_queue.PRIVATE + ("props.code",))),
     "3l": Code(sources=True, data=("data/world/rule_settings.json", way_shape.TABLE, "data/props/ways.json",
-                                    "data/vocab/ground_colours.json", "data/vocab/space_kinds.json"), entry="bake.layout_rooms.transform_layout_rooms",
+                                    "data/vocab/ground_colours.json", "data/vocab/space_kinds.json", "data/house_kit/plot_houses.json"), entry="bake.layout_rooms.transform_layout_rooms",
                reads=store_reads(transform_layout_rooms.STEP),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"),
                        ("store", transform_layout_rooms.STAIR_FILE), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),
@@ -254,7 +254,7 @@ RELEASE_STEPS = {
                writes=TAIL_FILES["7c"] + tuple(("store", kind) for kind in COVER_KINDS)),
     "7y": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(LAND_VERIFY_FILES),
                writes=verdicts("land") + (("store", "verify.sheet.code"), ("store", "verify.sheet.window"))),
-    "7s": Code(sources=PLACEMENT + (found_layer.REL,), rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET, "data/props/side_families.json"),
+    "7s": Code(sources=PLACEMENT + (found_layer.REL,), rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET, "data/props/side_families.json", "data/props/free_mouths.json"),
                reads=world_files(SIDE_READS) + (WORLD_META, WORLD_SURFACE, WORLD_EDGES, ("store", "people"))
                + tuple(("store", kind) for kind in ("shell_room", "shell_frame", hand_receipts.book_kind("world")) + SIDE_KINDS),
                writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND, hand_receipts.book_kind(hand_receipts.SIDES)))),

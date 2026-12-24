@@ -6,20 +6,6 @@ const INNER: String = "1:east|2:west"
 const OUTER: String = "1:north|"
 const SAID: String = "%s: %s"
 
-class EdgeSides extends SidePieces:
-	func _init() -> void:
-		loaded = true
-		edges = [EDGE]
-		edge_index = {EDGE: 0}
-		closed = PackedByteArray([1])
-		_walls = PackedInt32Array([-1])
-		room_a = PackedStringArray(["5"])
-		room_b = PackedStringArray(["7"])
-		_lit.resize(1)
-		entrances = {EDGE: [0.0, 4.0, "doorway", GATE, {}]}
-		for room: String in BESIDE:
-			add_room_tile(room, HOME_TILE)
-
 class PairSides extends SidePieces:
 	func _init() -> void:
 		loaded = true
@@ -35,12 +21,8 @@ class PairSides extends SidePieces:
 			add_room_tile(room, HOME_TILE)
 
 const BESIDE: Array[String] = ["5", "7"]
-const EDGE: String = "5:east|7:west"
-const LOW: float = 5.0
 
 var app: Node3D
-var beside := SideDraw.new()
-var beside_sides := EdgeSides.new()
 var sides := PairSides.new()
 var walls := SideDraw.new()
 
@@ -67,9 +49,6 @@ func join_pair(map: MapCatalogue) -> void:
 		(roofs()[room] as Dictionary).merge({"block": room, "joined": {"block": "one ridge"}})
 		houses()[room] = {"family": "elven", "rooms": PAIR, "joined": PAIR, "runs_on": [["1", "north", "east"]]}
 
-func slab(key: String, east: float, wide: float) -> Dictionary:
-	return {"key": key, "part": "roof_plane", "shape": "box", "role": "cutaway", "layer": "roof", "material": "slate", "origin": [east, LOW, 0.0], "size": [wide, 0.2, 16.0], "yaw": 0.0, "pitch": 0.0}
-
 func part_houses(map: MapCatalogue) -> void:
 	var keys := TypedRead.dict(map.layout.buildings, "keys")
 	var clusters := TypedRead.dict(map.layout.buildings, "clusters")
@@ -78,80 +57,18 @@ func part_houses(map: MapCatalogue) -> void:
 		clusters[room] = BuildingIndex.footprint_part(whole, [TypedRead.arr(whole, "rooms").find(room)])
 		keys[room] = room
 
-func roof_beside(map: MapCatalogue) -> void:
-	roofed(map, "5")
-	(roofs()["5"] as Dictionary).merge({"family": "elven", "block": "5", "wall_top": 4.15, "placements": [slab("roof/west-0", 0.0, 16.0)], "tells": {"east": ["7"]},
-		"untold": [{"sides": ["east"], "beside": {}, "gone": [], "placements": [slab("eave/east-0", 8.6, 1.2)]}]})
-	part_houses(map)
-	var cluster := TypedRead.dict(TypedRead.dict(map.layout.buildings, "clusters"), "5")
-	check_eq(TypedRead.arr(cluster, "rooms"), ["5"], "the house beside an unknown one is a building of its own")
-	cluster["culture"] = MapRoof.ELVEN_CULTURE
-
-func stand_beside(map: MapCatalogue) -> void:
-	var line := SideKitDraw.wall_line(beside_sides, EDGE, {"5": true}, map.layout, HOME_TILE)
-	var normal := RectIndex.side_normal(Grid.SIDES.find("east"))
-	var groups := groups_of(side_as_baked(line.w * 2.0, true).filter(func(piece: Array) -> bool: return piece[0] != POST), Vector3(line.x, line.y, line.z), Vector3.UP.cross(normal))
-	for group: String in groups:
-		var row: Array = groups[group]
-		var outside := str(row[0]).ends_with(":lining")
-		var plain := str(row[0]).replace(WHOLE, PLAIN_BAY)
-		groups[group] = ClosedBays.laid(row, plain, SideKitDraw.poses_of(row[4]).map(func(pose: Transform3D) -> Transform3D:
-			return Transform3D(Basis(-pose.basis.x, pose.basis.y, -pose.basis.z), pose.origin) if outside else pose))
-	var tile := Node3D.new()
-	SideKitDraw.new().build(beside_sides, tile, {"groups": {EDGE: groups}, "lines": {}, "locals": {}, "tile": HOME_TILE}, map)
-	tile.set_meta(&"side_posed", {"edges": PackedInt32Array()})
-	beside.add_child(tile)
-	beside.built[HOME_TILE] = tile
-	beside.masks[HOME_TILE] = PackedByteArray()
-
-func eave_drawn(window: MapWindow, said: String) -> bool:
-	window.settle_now()
-	var roof: MapRoof = window.roofing.roofs.get(window.buildings.key_of("5"))
-	check(roof != null and roof.covering == MapRoof.ELVEN_CULTURE and roof.labels.has("HouseKitCrown"), SAID % [said, "the house beside the unknown one has its elven roof"])
-	return roof != null and roof.extent.end.x > Grid.SIZE * 0.5 + 0.5
-
-func looks_open(map: MapCatalogue, open: bool, changed: bool, said: String) -> void:
-	await settle(4)
-	check_eq(eave_drawn(app.window, said), open, SAID % [said, "the eave over the side to the unknown room"])
-	beside.follow_discovery()
-	check_eq(beside.built.has(HOME_TILE), not changed, SAID % [said, "whether that wall is built again"])
-	if not beside.built.has(HOME_TILE):
-		stand_beside(map)
-	var bays := beside.built[HOME_TILE].find_children("*", "MultiMeshInstance3D", true, false).map(func(piece: Node) -> String: return str(piece.name))
-	check_eq(bays.any(func(named: String) -> bool: return named.contains(JoinedWalls.DETAIL)), open, SAID % [said, "front bays in that wall: %s" % [bays]])
-
-func beside_an_unknown_house(map: MapCatalogue, overlay: MapOverlay) -> void:
-	beside.catalogue = map
-	beside.pieces = beside_sides
+func an_unknown_house_stands(map: MapCatalogue) -> void:
 	come_to(map, "5")
 	await settle(4)
-	beside.follow_discovery()
-	stand_beside(map)
-	await looks_open(map, true, false, "a house beside an unknown one")
-	new_window_beside(map, overlay, true, "a new window beside it")
-	switch_to("cartographer")
-	await looks_open(map, false, true, "the same with Discovery off")
-	switch_to("explorer")
-	await looks_open(map, true, true, "and on again")
-	app.discovery.learn_discovery_secret("5", "east", "searched")
-	await looks_open(map, false, true, "the hidden door between them found")
-	new_window_beside(map, overlay, false, "a new window after the find")
-	(app.knowledge.data["exits"] as Dictionary).clear()
-	switch_to("explorer")
-	await looks_open(map, true, true, "a profile that never found it")
+	var window: MapWindow = app.window
+	window.settle_now()
+	check(not map.drawn("7") and map.side_concealed(WayRecords.side_row(map, "7", "west")), "nobody has been in the house beyond, the door between them is hidden")
+	check(window.roofing.roofs.has(window.buildings.key_of("7")), "its roof stands")
+	var before: int = window.roofing.roofs[window.buildings.key_of("5")].get_instance_id()
 	come_to(map, "7")
-	await looks_open(map, false, true, "the house beyond visited")
-	new_window_beside(map, overlay, false, "a new window after the visit")
-	beside.free()
-
-func new_window_beside(map: MapCatalogue, overlay: MapOverlay, open: bool, said: String) -> void:
-	var window := MapWindow.new()
-	root.add_child(window)
-	window.set_process(false)
-	window.configure(map, overlay, "5")
-	check_eq(eave_drawn(window, said), open, SAID % [said, "the eave"])
-	root.remove_child(window)
-	window.free()
+	await settle(4)
+	window.settle_now()
+	check_eq(window.roofing.roofs[window.buildings.key_of("5")].get_instance_id(), before, "the visit changes nothing on the known house beside it")
 
 func pier_name() -> String:
 	return ClosedBays.KIT + WallKits.kit_file(TypedRead.text(TypedRead.dict(WallKits.row("elven_house"), "files"), "corner"))
@@ -193,7 +110,7 @@ func shows(map: MapCatalogue, whole: bool, changed: bool, said: String) -> void:
 	check_eq(walls.built.has(HOME_TILE), not changed, SAID % [said, "whether its walls are built again"])
 	if not walls.built.has(HOME_TILE):
 		stand_walls(map)
-	check_eq(HouseKitRoofs.plan_in(map, "1").get("block"), "one ridge" if whole else "1", SAID % [said, "the roof"])
+	check_eq(HouseKitRoofs.known_plan(map, "1").get("block"), "one ridge" if whole else "1", SAID % [said, "the roof"])
 	check_eq(wall_holds(JoinedWalls.DETAIL), not whole, SAID % [said, "windows in the wall between the rooms"])
 	check_eq(wall_holds("corner"), not whole, SAID % [said, "the pier where the outer wall runs on"])
 
@@ -232,9 +149,9 @@ func run() -> void:
 	JsonFile.forget()
 	StartupWatch.prepared(StartupWatch.load_result(map, overlay, "", ""), ZoneBook.load_from())
 	check(JsonFile._kept.has("fixed:" + HouseKitRoofs.PATH), "what the loader's thread prepares holds the elven roofs, so the main thread never reads them")
+	check(map.derived_get(HouseReach.PLACES, map.layout.version) is Dictionary, "and from where each house is seen")
 	join_pair(map)
-	roof_beside(map)
-	beside_sides.kit_meshes = facts()
+	part_houses(map)
 	sides.kit_meshes = facts()
 	sides.kit_meshes[pier_name()] = {"path": WallKits.kit_path(TypedRead.text(TypedRead.dict(WallKits.row("elven_house"), "files"), "corner")), "width": 1.2, "height": 4.15, "depth": 1.0}
 	app.startup_watch.finish_load(StartupWatch.load_result(map, overlay, "synthetic.xml", ""))
@@ -271,7 +188,7 @@ func run() -> void:
 	await shows(map, true, false, "found, and Discovery switched off")
 	switch_to("explorer")
 	await shows(map, true, false, "found, and switched on again")
-	await beside_an_unknown_house(map, overlay)
+	await an_unknown_house_stands(map)
 	walls.free()
 	app.queue_free()
 	await settle(4)

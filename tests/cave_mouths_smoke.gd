@@ -387,6 +387,7 @@ func real_map() -> void:
 	bank_ways_carry_their_arrow(map, laid.overlay, holder)
 	every_cave_way_draws_a_mouth(map, laid.overlay, holder)
 	secret_cave_ways_hide_until_found(map)
+	ways_out_of_rooms_under_water(map, laid.overlay, holder)
 	print("Cave fronts by baked mouth: %s; knobs standing free: %d" % [counts, knobs])
 	check(raising > 0, "The map has cave fronts whose mouth the bake raised")
 	check(bad.is_empty(), "Each cave front follows its baked mouth: %s" % [bad.slice(0, 12)])
@@ -398,7 +399,7 @@ func free_standing(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon, c
 		return "a frame made to be set into rock stands free (%s)" % (model if not model.is_empty() else "the heap of rocks")
 	if not labelled(icon, "Mouth").is_empty():
 		return "a dark panel in a free-standing rock"
-	if icon.has_meta(CaveMouth.WATER) or not layout.has_land() or drawn_place:
+	if icon.has_meta(CaveMouth.WATER) or not layout.has_land() or drawn_place or layout.terrain_of(front.outside_room()) == "UNDERWATER":
 		return ""
 	var box: AABB = ModelFooting.bounds(icon)
 	var at: Vector3 = (front.transform * icon.transform) * Vector3(box.get_center().x, 0.0, box.position.z + 0.6)
@@ -630,6 +631,46 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 			stood.free()
 	print("Cave ways by mouth: %s" % [looks])
 	check(not looks.is_empty() and bad.is_empty(), "Every cave way draws exactly the mouth look_of() gives it: %s" % [bad.slice(0, 12)])
+
+const SUBMERGED_SEEN: float = 1.0
+const SUBMERGED_BURIED: float = 0.2
+
+func ways_out_of_rooms_under_water(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
+	var layout: MapLayout = map.layout
+	var bad: Array[String] = []
+	var seen: int = 0
+	for id: String in map.room_table.ids():
+		if layout.terrain_of(id) != "UNDERWATER" or layout.frame_of(id) != MapLayout.WORLD:
+			continue
+		for way: Dictionary in layout.portals_from(id):
+			if str(way.get("look", "")) != "model" or not str(way.get("dir", "")) in CaveMouth.SIDES:
+				continue
+			var stood := LocalSpaceRoot.new()
+			holder.add_child(stood)
+			if bool(way["front"]):
+				stood.configure(map, overlay, StringName(str(way["space"])), null, Vector3i.ZERO)
+			else:
+				stood.configure_portal(map, overlay, way, null, Vector3i.ZERO, layout.frame_of(id))
+			var icon: PortalIcon = stood.icon
+			if ModelFooting.applies(stood) and LocalSpaceRoot.vertical_of(stood.entry).is_empty():
+				seen += 1
+				var key: String = "%s:%s" % [id, way["dir"]]
+				var water: float = ModelFooting.door_floor(stood, Vector3i.ZERO)
+				var placed: Transform3D = stood.transform * icon.transform
+				var box: AABB = placed * ModelFooting.bounds(icon)
+				var sill: float = placed.origin.y
+				var surface: float = water if water - sill >= ModelFooting.SUBMERGED_DEPTH_LEAST else water + MapTerrain.WATER_OVER
+				if box.end.y > surface:
+					bad.append("%s: its top %.2f stands over the water %.2f" % [key, box.end.y, surface])
+				var front: Vector3 = placed * Vector3(ModelFooting.bounds(icon).get_center().x, 0.0, ModelFooting.bounds(icon).position.z)
+				var before: float = layout.ground.at(front.x, front.z)
+				if water - sill >= ModelFooting.SUBMERGED_DEPTH_LEAST and before > sill + SUBMERGED_BURIED:
+					bad.append("%s: the bank %.2f stands before its opening (sill %.2f)" % [key, before, sill])
+				if box.end.y - sill < SUBMERGED_SEEN:
+					bad.append("%s: only %.2f of it stands over its sill" % [key, box.end.y - sill])
+			stood.free()
+	print("Ways out of rooms under water: %d" % seen)
+	check(seen > 0 and bad.is_empty(), "A way out of a room under water stands on its bed, under the surface: %s" % [bad.slice(0, 12)])
 
 func secret_cave_ways_hide_until_found(map: MapCatalogue) -> void:
 	var rows: Dictionary = WayRecords.sides(map)

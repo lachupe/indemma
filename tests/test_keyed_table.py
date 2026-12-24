@@ -673,6 +673,7 @@ class GodotParts(unittest.TestCase):
         self.table = os.path.join(self.folder, keyed_table.PIECES)
         self.part = keyed_table.PIECES + "#pieces/"
         os.makedirs(os.path.dirname(self.table))
+        self.written = 0
         self.write(PIECES)
         patch = mock.patch.object(code_ran, "PROJECT", self.folder)
         patch.start()
@@ -682,6 +683,8 @@ class GodotParts(unittest.TestCase):
     def write(self, pieces):
         with open(self.table, "w", encoding="utf-8") as handle:
             json.dump({"pieces": pieces}, handle)
+        self.written += 1
+        os.utime(self.table, ns=(self.written, self.written))
 
     def godot_wrote(self, *names):
         os.makedirs(self.parts, exist_ok=True)

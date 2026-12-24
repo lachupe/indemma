@@ -96,7 +96,6 @@ static func from_room(map: MapCatalogue, room: String) -> bool:
 ## (way_of(), the bake's sill) and the rock of a way with no pocket from water or a bank (CaveMouth.look_of() BANK; `whole`: the whole free rock, KNOB_FREE). No leaf: the way's leaf is WayObject's.
 ## ModelFooting.knob_on_land() stands its base at the water (CaveMouth.WATER).
 static func build(icon: PortalIcon, look: Dictionary, sill: float, whole: bool = false) -> void:
-	# The knob of the world's land (CaveMouth.KNOB_MOST: a boulder with a little dark opening), the whole rock in a drawn place's room
 	CaveMouth.build_knob(icon, look, whole)
 	sill = maxf(sill, LEDGE_SILL)
 	icon.set_meta(CaveMouth.WATER, true)

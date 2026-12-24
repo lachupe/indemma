@@ -775,9 +775,9 @@ func house_wall_rule() -> void:
 		var fittings := MapProps.extent_of(oak)
 		check(fittings.size.x <= 1.251 and fittings.size.z <= 0.121 and fittings.size.y <= 2.401, "Planks and ironwork keep the leaf envelope")
 		oak.free()
-	var gate_model := HouseKitCrown.gate_model("120214:west|120219:east")
+	var gate_model := HouseKitCrown.gate_model("3373:north|3855:south")
 	var bars := int(gate_model.get("bars", 0))
-	check(bars >= 2 and HouseKitCrown.gate_model("117700:west|123191:east").is_empty(), "Only the planned city gate gets reinforced bars")
+	check(bars >= 2 and HouseKitCrown.gate_model("120214:west|120219:east").is_empty(), "Only the planned city gate gets reinforced bars")
 	if bars >= 2:
 		var iron := WallKits.iron_gate_leaf()
 		var grille := HouseKitCrown.ironwork(iron.size, bars)
@@ -1141,12 +1141,15 @@ func hillside_plot(home: MapRoof, front: int) -> void:
 	check(out[1] < 0.001, "Turf stops at the wall of a roofed neighbour, front %d" % front)
 	check(not in_shed, "Turf stays out of a roofed room at its corner, front %d" % front)
 	check(maxf(out[0], out[3]) < 0.6, "The walk and its posts stay clear, front %d" % front)
-	check(out[2] > Smial.WALL_OUT, "Turf runs out over open ground, front %d" % front)
+	check(out[2] > Smial.WALL_OUT + (0.0 if front == 2 else MapRoof.BANK_TIGHT), "Turf falls slowly over open ground, front %d" % front)
+	var skin := layer.material_override as ShaderMaterial
+	check(skin != null and (MaterialLibrary.texture_layers(LandTable.GROUND_MAPS["gs_albedo_map"]) == null
+		or skin.get_shader_parameter("albedo_height") != null), "Turf wears the ground's own picture, front %d" % front)
 
 func hillside_join(side: int) -> void:
 	var out := RectIndex.side_normal(side)
 	var across := Vector3.UP.cross(out)
-	var free := Vector3.ONE * Smial.TOE_OUT
+	var free := Vector3.ONE * Smial.EAVES_OUT
 	var reach := {"front": free, "back": Vector3.ONE * 1.7, "ends": [1.7, 1.7]}
 	var west_beds := {"front": Vector3(-0.3, -0.3, -0.7), "back": Vector3(0.0, 0.0, -2.0), "ends": [-4.2, -0.4]}
 	var east_beds := {"front": Vector3(-0.3, -0.3, -0.3), "back": Vector3(-1.6, -1.6, -1.6), "ends": [0.0, -1.0]}
@@ -1170,10 +1173,12 @@ func hillside_join(side: int) -> void:
 			if is_equal_approx(at.dot(across), Grid.SIZE * 0.5):
 				meeting[at.snapped(Vector3.ONE * 0.001)] = true
 				ridge_top = maxf(ridge_top, at.y)
-			if absf(point.dot(across)) < 2.0 and point.dot(out) >= Grid.SIZE * 0.5 and point.y < Smial.EAVES_LOW:
+			if point.dot(out) > Grid.SIZE * 0.5 + Smial.WALL_FACE + 0.001 and point.y < Smial.EAVES_LOW - 0.001:
 				clear = false
-		check(clear, "Hill leaves the door and approach clear")
+		check(clear, "No turf hangs before the front wall, from corner to corner")
 		check(ridge_top > Smial.TOP_HEIGHT, "Shared ridge continues over the partition")
+		var top := turf.get_aabb().end.y
+		check(top < MapRoof.BASE + MapRoof.RISE, "A hobbit hill stands no higher than a pitched roof: %.2f" % top)
 		if i == 0:
 			seam = meeting
 		else:

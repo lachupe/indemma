@@ -54,6 +54,7 @@ var pass_viewports: Array[SubViewport] = []
 var _bake_materials: Array[ShaderMaterial] = []
 var flight: LandBakePlan.Plan = null
 var _flight_stale: bool = false
+var _flight_forgotten: bool = false
 var _renders := PackedInt32Array()
 var _measures: Array[LandBakePlan.Plan] = []
 var _drawn_at: PackedInt64Array = []
@@ -271,6 +272,16 @@ func changed() -> void:
 			stale(level, level.held[slot])
 		stats["requeued"] += level.held.size()
 	_flight_stale = flight != null
+
+func forget() -> void:
+	for index: int in range(levels.size()):
+		var level: Level = levels[index]
+		for slot: Vector2i in level.held:
+			level.queue[level.held[slot]] = true
+			hold(index, slot, false)
+		level.held.clear()
+	_flight_forgotten = flight != null
+	push_held()
 
 func changed_in(region: Array[Rect2]) -> void:
 	stats["changed"] += 1
@@ -609,7 +620,7 @@ func took_renders(draw_calls: PackedInt32Array) -> void:
 			_renders[bake_pass] = Render.DREW if draw_calls[bake_pass] > 0 else Render.BLANK
 
 func land_flight() -> void:
-	if _renders.size() == PASSES and _renders.count(Render.DREW) == PASSES:
+	if not _flight_forgotten and _renders.size() == PASSES and _renders.count(Render.DREW) == PASSES:
 		copy_pending()
 	else:
 		drop_flight()
@@ -618,7 +629,9 @@ func drop_flight() -> void:
 	var tile: LandBakePlan.Plan = flight
 	flight = null
 	_flight_stale = false
-	stats["blank_tiles"] += 1
+	if not _flight_forgotten:
+		stats["blank_tiles"] += 1
+	_flight_forgotten = false
 	var level: Level = levels[tile.level]
 	var first: Vector2i = first_chunk(level)
 	for chunk: Vector2i in LandBakePlan.tile_chunks(tile.origin, tile.size):

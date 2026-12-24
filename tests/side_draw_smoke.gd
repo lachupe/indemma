@@ -560,6 +560,25 @@ func check_concealed_frames() -> void:
 	policy.configure(map, {}, false)
 	draw.style_frame_holder(holder)
 	check(holder.visible, "with Discovery off the frame shows from every room")
+	made.concealed_frames = {}
+	var tile := Node3D.new()
+	var gate := Node3D.new()
+	gate.set_meta(SideDraw.FRAME_EDGE_META, key)
+	gate.set_meta(InsideOnly.STANDING, true)
+	tile.add_child(gate)
+	draw.add_child(tile)
+	for known: bool in [false, true]:
+		policy.configure(map, {}, true)
+		if known:
+			policy.secrets = {"1": {"north": true}}
+		draw.style_frames(tile)
+		for room: String in ["1", "2", "3"]:
+			draw.follow_inside(room, room)
+			check(gate.visible == known,
+					"a ring's gate piece no room may see stands only when its way is known (known %s, room %s)" % [known, room])
+	policy.configure(map, {}, false)
+	draw.style_frames(tile)
+	check(gate.visible, "with Discovery off a ring's gate piece stands")
 	draw.free()
 
 func front_share(mesh: Mesh) -> float:

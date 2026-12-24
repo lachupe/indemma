@@ -6,6 +6,7 @@ const HELD: StringName = &"baked_edges"
 const SIDE_DIRS: Array[String] = ["west", "north", "east", "south"]
 const VERTICAL: Array[String] = ["up", "down"]
 const PIECE_COURSE: String = "course"
+const PIECE_SIDE: String = "side"
 const WHOLE_SIDE: String = "*"
 
 const EDGES: String = "edges"
@@ -18,6 +19,8 @@ var doors: EdgeDoors = EdgeDoors.new()
 var bake_pieces: Object = null
 var hung: Dictionary = {}
 var _catalogue: WeakRef = null
+var _secret_sides: Dictionary[String, int] = {}
+var _secret_sides_read: bool = false
 var _ways: Dictionary[int, EdgeWay] = {}
 var _lock: Mutex = Mutex.new()
 
@@ -31,6 +34,9 @@ static func of(catalogue: MapCatalogue) -> BakedEdges:
 		catalogue.set_meta(HELD, made)
 	var held: Object = catalogue.get_meta(HELD)
 	return held as BakedEdges
+
+static func stands(catalogue: MapCatalogue) -> bool:
+	return catalogue.has_meta(HELD) or WorldPack.exists(MapBake.in_map(catalogue, NAME))
 
 static func install(catalogue: MapCatalogue, table: WorldRows) -> BakedEdges:
 	var made := BakedEdges.new()
@@ -73,6 +79,8 @@ func take(table: WorldRows) -> void:
 	rows = table
 	doors = EdgeDoors.of_rows(table) if table != null else EdgeDoors.new()
 	_ways.clear()
+	_secret_sides.clear()
+	_secret_sides_read = false
 	_lock.unlock()
 	bake_pieces = null
 
@@ -86,6 +94,15 @@ static func exit_door_named_from(catalogue: MapCatalogue, id: String, direction:
 
 static func secret_exit(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return TypedRead.flag_of(exit_door_value(catalogue, id, direction, "secret"))
+
+func secret_sides() -> Dictionary[String, int]:
+	if rows != null and not _secret_sides_read:
+		_secret_sides_read = true
+		for key: String in rows.keys(EXIT_DOORS):
+			var side: int = SIDE_DIRS.find(key.get_slice(":", 1))
+			if side >= 0 and TypedRead.flag_of(rows.value(EXIT_DOORS, key, "secret")):
+				_secret_sides[key] = side
+	return _secret_sides
 
 static func seamless(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return TypedRead.flag_of(exit_door_value(catalogue, id, direction, "seamless"))

@@ -378,11 +378,14 @@ func discovery(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	check(int(terrain.stats.get("mask_builds", 0)) == builds, "the knowledge read again with more rooms known is taken in, not worked out again")
 	compare_fresh(terrain, "after the knowledge was read again")
 	builds = int(terrain.stats.get("mask_builds", 0))
+	var takeups: int = int(terrain.stats.get("base_takeups", 0))
 	app.profile["mode"] = "cartographer"
 	app.discovery.refresh_discovery(true)
 	await settle()
-	check(int(terrain.stats.get("mask_builds", 0)) == builds + 1, "Discovery mode switched off works the base out once: %d" % [
-		int(terrain.stats.get("mask_builds", 0)) - builds])
+	terrain.settle_ground()
+	check(int(terrain.stats.get("mask_builds", 0)) == builds and int(terrain.stats.get("base_takeups", 0)) == takeups + 1,
+		"Discovery mode switched off takes one base up from a worker: %d taken up, %d worked out here" % [
+			int(terrain.stats.get("base_takeups", 0)) - takeups, int(terrain.stats.get("mask_builds", 0)) - builds])
 	compare_fresh(terrain, "with Discovery mode off")
 
 func sight(terrain: Node3D, catalogue: MapCatalogue) -> void:

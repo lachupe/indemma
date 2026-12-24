@@ -207,7 +207,7 @@ drop, put, give, receive, light, eat or shop deal changes the list at once and p
 word only while nothing else carried answers to it, or only its equals among potions and scrolls by those words, food and herbs ("sword",
 three red potions, never "2.helm", two flasks or two letters), and everything else has none: its command is not sent, and the window says "Reading your inventory again…". While a get is under way nothing has a word. Any prompt ends a
 command for MMapper, in a fight often before its answer; a get without its line is waited for until the line comes, at most
-8 s (the slowest recorded answer took 5.5 s). MUME names what a get brings but for a dozen gems and cranks pulled out of a
+8 s (the slowest recorded answer took 5.5 s). A quaff is answered "Ok." and names no potion, so the list is read again; a draw says "You remove X." of what was in hand, which is carried from then on (FIX.1520). MUME names what a get brings but for a dozen gems and cranks pulled out of a
 wall in 364 logs (FIX.1512), so without a line nothing came; the doubt stays until the listing. `carried_doubt_changed` tells the windows when such a
 command starts and ends, since they keep the word of a drawn row; MMapper ends an unanswered command after 15 seconds. A scroll goes from the list when
 the `cast` event says it dissolved. A deal without a clear answer, and butcher, scalp, cook and empty, whose finds MUME does not name, leave nothing with a word. Only a whole `MMapper.Char.Inventory`
@@ -403,13 +403,15 @@ user 2026-12-06: "I love fables list!"). The sound engine never looks at figures
   yet: FEAT.543 marks those two lines, and until then `strained` is always false. No line text is read in fx or
   combat code.
 
-A blow's own sounds hang off two signals of the director,
+A blow's own sounds hang off three signals of the director,
 emitted at the blow's times and never for a spell: `blow_swung(event, attacker, defender, lands, catching_up)` as the
-swing starts (`lands` seconds before the impact) and `blow_contact(event, attacker, defender, catching_up)` at the
+swing starts (`lands` seconds before the impact), `blow_timed(event, attacker, defender, wait, catching_up)`
+once it is known how long the contact waits (longer than `lands` where the one struck is still answering an earlier blow;
+an arrow's strike starts from it) and `blow_contact(event, attacker, defender, catching_up)` at the
 impact for a hit or a dodge and at the clang for a parry; a miss has no contact. `catching_up` is true while
 `CombatBlows.flush()` plays stale blows in one frame. Only `FightSounds` (`src/runtime/audio/fight_sounds.gd`, fact
 `sound.world_source`) listens; each event's sound is its line in `data/config/system/reactions.txt`
-(`blow.swing`, `blow.fly.missile`, `blow.hit.<class>`, `blow.hard[.shatter]`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `comm.tell`, `comm.gtell`), found by
+(`blow.swing`, `blow.fly.missile`, `blow.hit.<class>`, `blow.land.missile`, `blow.hard[.shatter]`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `you.deathtrap`, `comm.tell`, `comm.gtell`), found by
 `SoundCatalogue.heard_on()`, the nearest named prefix. To hear a fight without the character:
 `./run.sh --script tools/sound_replay.gd -- --map=data/map --sound [--rounds=N] [--room=ID] [--tell]`.
 

@@ -174,7 +174,8 @@ the step's scripts can reach: the scripts, the data files they name, `run.sh`, t
 `8f` a test names the 17 scripts that draw a far tile; one more, or a data table, makes it fail. A tool that says what a change wakes asks
 the same keys and has no list of its own.
 *Held in part by* `test_code_ran.Record`, `test_step_folders.FarTilesReach`,
-`test_godot_reach.Reach.test_every_script_shader_and_include_of_a_step_wakes_the_bake`; that no tool has a list of its own, by review.
+`test_godot_reach.Reach.test_every_script_shader_and_include_of_a_step_wakes_the_bake`,
+`test_landing_kind.Triggers.test_every_table_of_every_row_of_a_step_is_a_trigger`; that no tool has a list of its own, by review.
 *From* 0350, 0459, 0526.
 
 **4.5 Data is never code.** A table, a word list or a row about a room is data and stands beside the code in the key. A changed table wakes the step
@@ -265,6 +266,14 @@ collapse, a negation, or another building seen from the room. A hand row `roof_s
 its building cluster and lid are dropped and its walls stay, as for a name that says ruin. A house half open that no plan can show yet keeps its lid, and a ruin whose words still see its roof or ceiling keeps the roofed design. The room's sky, indoors, rain, light and sound facts keep their owners.
 *Held by* `tests/test_kit_house.py`, `tests/test_broken_roofs.py`.
 *From* FIX.1526, FEAT.633.
+
+**5.14 A place's own house kit is a row of data.** `places` in `data/props/wall_kits.json` names, for a space, the kit that stands in for a roofed people's kit there and in every space inside it. The nearest space with a row decides, and an empty row keeps
+the people's kit. It is applied last: a hand's kit, an open room, hewn rock, another people's kit and a room whose own words name another material stay as they are; a material that was only derived gives way, and wood in the room's own words is the
+lining of a kit with an inside partner. But a home (a room whose own terrain is INDOORS; the rooms of a larger building, terrain CITY, stay white) whose own words say that it or its walls are built of wood or of living branches stands in wood outside too: the room must name the material itself (stated or described, never derived) and its description must say it is built of it
+(`data/vocab/room_words.json` material_rule.BUILT_OF_WOOD); panels, a growth over the wall, a colour or furniture do not count. The house decides as one, by the building or space whose wear is voted (fact wall.wears): the vote must be wood and more than half of its rooms must say so, so one wooden room never turns a white house.
+The house of a legend's home seen from the street asks the same rules. No code names a place. What the people's kit decides by its name (ruins, gates, battlements) a place's kit takes from `wall_kits.people_kit()`.
+*Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`.
+*From* 0174, FEAT.407.
 
 ## 6. Edits made by hand
 
@@ -402,7 +411,6 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 4.2 | `8g` and `8t` are woken by `data/world_overlay.json`, the retired editor's file, which no step reads | PERF.196 |
 | 4.3 | Five older keys still hold a number raised by hand beside the check of their code. It decides nothing; the test names them | FEAT.586 |
 | 4.3 | One index of the store, of the rooms in a space and in a frame, is made again after a change of its code only when somebody raises its `index_version`; the test names it | FEAT.586 |
-| 4.4 | The list by which the gate and the landing know what wakes the bake is kept by hand and misses most tables that only a step's row names | FIX.1461 |
 | 4.6 | The height data, the floor shifts, the bake calls and the surface state have caches with rules of their own | FEAT.586 |
 | 4.8 | Kinds that nobody writes any more stay in the store | BAKE.139 |
 | 4.9 | The kept ground of Arda (`bake/land/arda_cache.py`) records only the code of its making. The one table it takes stands in its key, so nothing old comes back today | BAKE.159 |

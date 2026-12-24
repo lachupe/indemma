@@ -27,6 +27,12 @@ class LabMaterials(unittest.TestCase):
             else:
                 self.assertTrue(re.fullmatch(r"[0-9a-f]{6}", entry["colour"]), kind)
 
+    def test_a_wall_piece_wears_scans_the_houses_have(self):
+        for name, scans in self.doc["pieces"].items():
+            self.assertLessEqual(set(scans), {"base", "outer", "frame"}, name)
+            for kind in (row["material"] for row in scans.values()):
+                self.assertIn("layer", self.doc["materials"][kind], name)
+
     def test_every_mark_rule_has_a_kind_colour_and_strength(self):
         kinds = {"streak", "band", "soot", "moss", "wear", "shade", "eave", "crack", "patch"}
         for rule, entry in self.doc["marks"].items():

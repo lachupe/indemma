@@ -98,6 +98,49 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	if foot > 0.0 and is_nan(water):
 		add_foot(icon, box, foot + FOOT_SINK, root.look())
 
+const SUBMERGED_CLEAR: float = 0.1
+const SUBMERGED_DEPTH_LEAST: float = 0.5
+const SUBMERGED_REACH: float = 3.0
+
+static func submerge(root: LocalSpaceRoot, origin: Vector3i) -> void:
+	var icon: PortalIcon = root.icon
+	if not applies(root) or not LocalSpaceRoot.vertical_of(root.entry).is_empty():
+		return
+	var outside: String = root.outside_room()
+	var layout: MapLayout = root.catalogue.layout
+	if not root.catalogue.room_table.has(outside) or layout.terrain_of(outside) != "UNDERWATER":
+		return
+	var floor_y: float = door_floor(root, origin)
+	for piece: MeshInstance3D in icon.pieces.duplicate():
+		if Placement.is_foot(piece):
+			icon.pieces.erase(piece)
+			icon.remove_child(piece)
+			piece.queue_free()
+	var box: AABB = bounds(icon)
+	if is_nan(floor_y) or box.end.y <= 0.0:
+		return
+	var front := Vector3(box.get_center().x, 0.0, box.position.z)
+	var held: Vector3 = icon.transform * front
+	var inward: Vector3 = -icon.transform.basis.z.normalized()
+	var land := func(back: float) -> float:
+		var at: Vector3 = root.transform * (held + inward * back)
+		return layout.ground.at_local(Vector2(at.x, at.z), origin)
+	var bed: float = land.call(SUBMERGED_REACH)
+	var surface: float = floor_y
+	if is_nan(bed) or floor_y - bed < SUBMERGED_DEPTH_LEAST:
+		bed = floor_y
+		surface = floor_y + MapTerrain.WATER_OVER
+	else:
+		var back: float = 0.0
+		while back < SUBMERGED_REACH and float(land.call(back)) > bed + SUBMERGED_CLEAR:
+			back += SHORE_STEP
+		held += inward * back
+	icon.scale *= minf((surface - bed - SUBMERGED_CLEAR) / (box.end.y * icon.scale.y), 1.0)
+	icon.position += held - icon.transform * front
+	var where: Placement.Spot = Placement.spot(Callable())
+	where.level = (root.transform.affine_inverse() * Vector3(0.0, bed, 0.0)).y
+	Placement.place(icon, where, Placement.Footing.WALL)
+
 ## How far in from the room's side line bank_to_shore() looks for the bank's foot, and its step.
 const SHORE_REACH: float = 8.0
 const SHORE_STEP: float = 0.5

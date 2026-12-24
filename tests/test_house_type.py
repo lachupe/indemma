@@ -67,6 +67,24 @@ class Words(unittest.TestCase):
         answer = said("The Forgotten Tales")
         self.assertEqual((answer.type, house_type.kind_of(answer)), (house_type.UNDECIDED, ""))
 
+    def test_a_decided_meeting_room_is_a_house_and_without_its_row_a_room(self):
+        rooms = [("City Council's Meeting Room", "")]
+        self.assertEqual(house_type.type_of(rooms).type, house_type.ROOM)
+        for key, name in (("mume:3509168", "City Council's Meeting Room"), ("mume:2111468", "The Guild of Warriors"),
+                          ("mume:8932689", "Marble Palace")):
+            with self.subTest(key=key):
+                self.assertEqual(house_type.type_of([(name, "")], keys=[key]).type, "house")
+
+    def test_a_hand_row_says_a_place_is_open_and_quotes_its_words(self):
+        rows = house_type.table()["open"]
+        self.assertTrue(rows)
+        for key, row in rows.items():
+            with self.subTest(key=key):
+                self.assertTrue(row["room"])
+                self.assertTrue(row["why"])
+                answer = house_type.type_of([("A Bedroom", "")], keys=[key])
+                self.assertEqual((answer.type, answer.by), (house_type.OPEN, "decided"))
+
 
 class Places(unittest.TestCase):
     def gets(self, name, seen=house_types.DOOR, people="mannish", town=False, terrain="INDOORS"):

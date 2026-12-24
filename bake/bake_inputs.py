@@ -76,6 +76,7 @@ INPUTS = {
     "data/floor_kinds.json": "planes",                     # bake/rooms/room_floors.py: the table of the floors the game has a texture for
     "data/overlays/readings_water.json": "solve",
     "data/overlays/rock_hand.json": "planes",
+    "data/overlays/frame_sides_hand.json": "planes",
     "data/vocab/cover_areas.json": "planes",
     "data/vocab/desolation_words.json": "fine_field",
     "data/props/hobbit_holes.json": "planes",
@@ -235,8 +236,21 @@ def _write(out, inputs, code, folders, say, project):
 
 
 def trigger_paths():
-    """Every path under the project whose change can change a bake: INPUTS (folders end in `/`) and the code of every step."""
-    return set(INPUTS) | code_trigger_paths()
+    """Every path under the project whose change can change a bake: INPUTS (folders end in `/`), the code of every step and the `data` and
+    `files` of every row of the steps' tables (recipe.RELEASE_STEPS, manifest.STEP_CODE)."""
+    return set(INPUTS) | code_trigger_paths() | row_tables()
+
+
+def row_tables():
+    """The `data` and `files` of every row of recipe.RELEASE_STEPS and the `data` of every row of manifest.STEP_CODE, as the rows spell them."""
+    from bake import recipe
+    from bake.shared import manifest
+    tables = set()
+    for row in recipe.RELEASE_STEPS.values():
+        tables.update(row.data, row.files)
+    for row in manifest.STEP_CODE.values():
+        tables.update(row.data)
+    return tables
 
 
 def is_godot(path, reach=None):

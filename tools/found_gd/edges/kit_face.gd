@@ -42,7 +42,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 	var look: String = str(wears["look"])
 	var stated: String = str(wears["walls"])
 	var materials: Variant = patch.get("materials")
-	var tint: Color = MaterialRule.wall_tint(materials, PlacePeople.read_culture(catalogue, id))
+	var tint: Color = MaterialRule.wall_tint(materials, CaveRule.read_culture(catalogue, overlay, id))
 	var face: Dictionary = {"cause": cause, "family": family, "hewn": bool(patch.get("hewn", false)),
 		"plain": kit.is_empty() and look.is_empty() and tint == Color.WHITE, "built": built, "kit": kit, "roofed": roofed, "look": look,
 		"tint": rgb(tint), "palette": str(patch.get("palette", "")), "saturation": float(patch.get("saturation", -1.0))}
@@ -94,10 +94,10 @@ static func room_kit(catalogue: MapCatalogue, overlay: MapOverlay, id: String, p
 		var layout: MapLayout = catalogue.layout
 		if layout != null and layout.room_table.has(id):
 			stated = str((layout.space(layout.space_of(id)).get("entry", {}) as Dictionary).get("walls", ""))
-		var indoor: Array[String] = WallKitRule.built_of(PlacePeople.kit_culture(catalogue, id), roofed, stated)
+		var indoor: Array[String] = WallKitRule.built_of(CaveRule.kit_culture(catalogue, overlay, id), roofed, stated)
 		kit = indoor[0]
 		look = indoor[1]
-	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated, "culture": PlacePeople.kit_culture(catalogue, id), "fallback": fallback}
+	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated, "culture": CaveRule.kit_culture(catalogue, overlay, id), "fallback": fallback}
 
 static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary) -> void:
 	if not str(record.get("kind", "")) in WALLED_KINDS:

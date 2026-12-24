@@ -255,8 +255,6 @@ func toggle_discovery() -> void:
 		if editor.enabled:
 			editor.set_enabled(false)
 		navigator.end_peek()
-	# The land's base for the other mode is worked out on a worker, the one kept drawn until it comes.
-	ports.map.terrain.defer_base()
 	refresh_discovery(true)
 	ports.ui.tell("Discovery mode on." if discovery_enabled() else "Discovery mode off. Discoveries are still recorded.")
 
@@ -336,7 +334,7 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 	else:
 		ports.map.window().horizon.apply_discovery(ports.map.catalogue())
 		var behind: Array[String] = DiscoveryNeighbours.behind_hidden_ways(ports.map.catalogue(), visited, learned)
-		if not behind.is_empty():
+		if not (behind.is_empty() and learned.is_empty()):
 			ports.map.window().renew_house_ground()
 		ports.map.window().roofing.follow_covers()
 		# A room drawn now that the window has not built: seen from the eyes, or entered with no step.
@@ -362,6 +360,8 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 		if not rebuild.is_empty():
 			ports.map.window().rebuild_rooms(rebuild)
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
+	if full:
+		ports.map.terrain.prepare_base(ports.map.catalogue(), ports.map.window())
 	ports.ui.update_room_details()
 
 ## The rooms built beside the rooms `visited`, or leading into them, that speak of them now they are

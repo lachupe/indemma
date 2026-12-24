@@ -116,6 +116,8 @@ func walked_spaces(catalogue: MapCatalogue, frame: StringName, holding: Dictiona
 				if holding.has(room):
 					held = true
 					break
+		if not held and catalogue.discovering():
+			held = TypedRead.arr(TypedRead.dict(HouseReach.places(catalogue), "rooms"), String(space)).any(func(room: String) -> bool: return holding.has(room))
 		if not held:
 			continue
 		wanted[space] = true

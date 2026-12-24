@@ -495,7 +495,7 @@ class RoomTilesTables(unittest.TestCase):
                         self.models["unused" if change == "unused" else "birch"] += 1.0
                     self.run_step()
                     self.assertEqual(self.run_step(), 0)
-                (self.world / "water.bin").write_text(repr((order, self.code)))
+                self.put(self.world / "water.bin", repr((order, self.code)))
                 self.assertEqual(self.run_step(), 0)
 
     def test_a_model_changed_after_a_kept_run_reaches_its_rooms(self):

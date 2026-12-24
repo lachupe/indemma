@@ -184,6 +184,7 @@ def footprints(world, out_dir):
     world["gem_sides"] = gem_sides(sockets)
     world["gem_openings"] = waterway.portal_sides(sockets)
     world["gem_rings"] = gem_rings(sockets)
+    world["gem_walls"] = gem_walls(sockets)
 
 
 def gem_sides(sockets):
@@ -197,6 +198,12 @@ def gem_rings(sockets):
     """The drawn gems whose ring the side pass lays (city_ring.gem_rings(): a course kind, Bree's hedge; FIX.773) of surface.json's `sockets.list` rows."""
     from bake.side_pieces import city_ring
     return city_ring.gem_rings(sockets)
+
+
+def gem_walls(sockets):
+    """{space: curtain spec} of the drawn gems that name a wall kit round their outside (gems_hand.json `curtain`)."""
+    return {str(row["space"]): dict(row["curtain"]) for row in sockets or ()
+            if isinstance(row, dict) and row.get("laid") and row.get("drawn") and row.get("space") and isinstance(row.get("curtain"), dict)}
 
 
 GEM_MARGIN = 1.0
