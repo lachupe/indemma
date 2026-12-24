@@ -3633,9 +3633,9 @@
 			}
 		},
 		"spring": {
-			"_comment": "FEAT.28: the water of the spring, a small rock-rimmed pool 1.3 across (Meshy kit props-from-images, item 1, the pool kind's model, set 0.12 into the ground), with the stones (smaller, beside it) and the two reed clumps as before; before, the spring was the stones and reeds with no water.",
+			"_comment": "FEAT.28: the water of the spring, a small rock-rimmed pool 1.3 across (Meshy kit props-from-images, item 1, the pool kind's model, set 0.12 into the ground), with the stones (smaller, beside it) and two sedge tufts; before, the spring was the stones and reeds with no water.",
 			"place": "edge",
-			"footprint": 1.6,
+			"footprint": 1.4,
 			"pieces": [
 				{
 					"piece": "img_pool_rock_rim",
@@ -3649,7 +3649,7 @@
 					"dz": -0.35
 				},
 				{
-					"piece": "tevy_cattail_clump_sparse",
+					"piece": "tevy_sedge_tuft",
 					"dx": 0.8,
 					"dz": 0.4
 				},
@@ -5629,9 +5629,9 @@
 			]
 		},
 		"pool": {
-			"_comment": "TODO Y.13: still water in a hollow of the floor or the ground, a pool or a small pond; `frozen` grey ice, `murky` stagnant brown-green. Not written in a room the map types water: that room is the water. FEAT.28 (the user, 2026-10-15: \"relatively ugly ... pool\"): several pieces in place of the built pool's three flat discs and six pebbles: still dark water in a ring of broken rock (Meshy kit props-from-images, item 1, from the item picture of the dark pool), 2.2 across and set 0.2 into the ground so that the water lies 0.2 to 0.35 above the floor and the rocks rise about half a metre round it; two clumps of reeds and a grass tuft on its rim, one bed of white water lilies 1 m across on the water (tevy_water_lily_pads), lifted to the water's surface inside the rocks. The built pool stands where the model does not load (`built`).",
+			"_comment": "TODO Y.13: still water in a hollow of the floor or the ground, a pool or a small pond; `frozen` grey ice, `murky` stagnant brown-green. Not written in a room the map types water: that room is the water. FEAT.28 (the user, 2026-10-15: \"relatively ugly ... pool\"): several pieces in place of the built pool's three flat discs and six pebbles: still dark water in a ring of broken rock (Meshy kit props-from-images, item 1, from the item picture of the dark pool), 2.2 across and set 0.2 into the ground so that the water lies 0.2 to 0.35 above the floor and the rocks rise about half a metre round it; two sedge tufts and a grass tuft on its rim, one bed of white water lilies 1 m across on the water (tevy_water_lily_pads), lifted to the water's surface inside the rocks. The built pool stands where the model does not load (`built`).",
 			"place": "quadrant",
-			"footprint": 1.8,
+			"footprint": 1.6,
 			"max": 1,
 			"appearances": {
 				"frozen": {
@@ -5655,7 +5655,7 @@
 					"built": "pool"
 				},
 				{
-					"piece": "tevy_cattail_clump_sparse",
+					"piece": "tevy_sedge_tuft",
 					"dx": 1.05,
 					"dz": 0.45
 				},

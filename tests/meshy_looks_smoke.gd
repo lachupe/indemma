@@ -245,9 +245,9 @@ func check_from_images() -> void:
 	for model: String in made:
 		check(NatureKit.has(model) and NatureMeshes.mesh(model) != null, "The model %s is installed and loads" % model)
 	var pool: Node3D = stood("pool", "")
-	check(pieces_of(pool, ["img_pool_rock_rim"]).size() == 1 and pieces_of(pool, ["tevy_cattail_clump_sparse", "tevy_sedge_tuft"]).size() == 2
+	check(pieces_of(pool, ["img_pool_rock_rim"]).size() == 1 and pieces_of(pool, ["tevy_sedge_tuft"]).size() == 2
 		and pieces_of(pool, ["tevy_water_lily_pads"]).size() == 1 and pieces_of(pool, ["rustic_grass_tuft_large"]).size() == 1,
-		"A pool is the rock-rimmed water with two reed clumps, a tuft and a lily bed: %s" % str(pieces_of(pool, ["img_pool_rock_rim", "tevy_cattail_clump_sparse", "tevy_sedge_tuft", "tevy_water_lily_pads", "rustic_grass_tuft_large"])))
+		"A pool is the rock-rimmed water with two sedge tufts, a grass tuft and a lily bed: %s" % str(pieces_of(pool, ["img_pool_rock_rim", "tevy_sedge_tuft", "tevy_water_lily_pads", "rustic_grass_tuft_large"])))
 	check(pool.find_children("*", "RoomObjectView", true, false).is_empty(), "and no built pool beside it")
 	var rim: AABB = model_box(pool, "img_pool_rock_rim")
 	check(absf(maxf(rim.size.x, rim.size.z) - 2.2) < 0.03 and rim.end.y > 0.35 and rim.end.y < 0.65 and rim.position.y < -0.15,
@@ -262,10 +262,9 @@ func check_from_images() -> void:
 	check(ice.size() == 1 and (ice[0] as RoomObjectView).shape_kind == "pool" and pieces_of(frozen, ["img_pool_rock_rim", "tevy_cattail_clump_sparse", "tevy_sedge_tuft"]).is_empty()
 		and box_of(frozen).position.y > -0.1, "A frozen pool is the built grey ice alone, on the ground (not sunk as the model is): %.2f" % box_of(frozen).position.y)
 	frozen.get_parent().free()
-	# A spring: a small one among its stones and reeds.
 	var spring: Node3D = stood("spring", "")
 	var small: AABB = model_box(spring, "img_pool_rock_rim")
-	check(absf(maxf(small.size.x, small.size.z) - 1.3) < 0.03 and pieces_of(spring, ["tevy_cattail_clump_sparse", "tevy_sedge_tuft"]).size() == 2, "A spring is a pool 1.3 across with its reeds: %s" % str(small.size))
+	check(absf(maxf(small.size.x, small.size.z) - 1.3) < 0.03 and pieces_of(spring, ["tevy_sedge_tuft"]).size() == 2, "A spring is a pool 1.3 across with its sedge: %s" % str(small.size))
 	spring.get_parent().free()
 	# Crops: six patches of wheat about 0.8 high and a stook, none of the nature kit's toy wheat; corn the corn.
 	var crops: Node3D = stood("crops", "")
@@ -673,15 +672,17 @@ func check_drawn_plants() -> void:
 		if one == null:
 			check(false, "%s loads" % piece)
 			continue
-		var tall: float = one.position.y + one.mesh.get_aabb().end.y * one.scale.y
+		var tall: float = one.position.y + first_level_box(one.mesh).end.y * one.scale.y
 		check(absf(tall - own) < 0.01, "%s stands as high above the ground as its row says, whatever the rule: %.3f of %.3f" % [piece, tall, own])
 		one.free()
 		var spec: Dictionary = {"models": [piece], "height": [own, own]}
-		var facts: Dictionary = CoverSettle.look_facts(spec)
-		var per: PackedFloat32Array = facts["per"]
-		var box_tall: float = NatureMeshes.mesh(piece).get_aabb().size.y
-		var covered: float = per[0] * own * CoverCodecs.LAND_DETAIL_SCALE * (box_tall - NatureKit.base_of(piece))
-		check(absf(covered - own) < 0.01, "%s in the cover stands as high above the ground as its row says: %.3f of %.3f" % [piece, covered, own])
+		var per: PackedFloat32Array = CoverSettle.look_facts(spec)["per"]
+		for reduced: bool in [false, true]:
+			var above: float = first_level_box(NatureMeshes.mesh(piece, reduced)).end.y - NatureKit.base_of(piece)
+			var covered: float = per[0] * own * CoverCodecs.LAND_DETAIL_SCALE * above
+			var leeway: float = own * LOWER_LEVEL_SHARE if reduced else 0.01
+			check(absf(covered - own) < leeway, "%s in the cover, %s level first, stands as high above the ground as its row says: %.3f of %.3f"
+				% [piece, "middle" if reduced else "full", covered, own])
 	var box := PiecePlacer.area_of(Rect2(-8, -8, 16, 16))
 	var bunch: Dictionary = {"least": 2, "most": 3, "apart": 0.4}
 	for i: int in range(12):
