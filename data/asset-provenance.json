@@ -24693,6 +24693,23 @@
 			]
 		},
 		{
+			"id": "indemma-figure-skins",
+			"name": "Figure skins",
+			"author": "Indemma, painted by tools/images/unseen_skin.py",
+			"license": "as the bodies they are painted from: Inky_Shade from tripo-studio-people-1-2026-10-28, Huge_Wolfkin from tripo-studio-beasts-1-2026-10-27",
+			"attribution_required": false,
+			"imported": "assets/figures",
+			"imported_formats": [
+				"png"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"inky_shade_unseen.png: a grey skin for Inky_Shade_Tripo.glb, from how open each part lies to the air",
+				"and the light and dark of the body's own picture.",
+				"huge_wolfkin_unseen.png: the same for Huge_Wolfkin_Tripo.glb, the grey beast."
+			]
+		},
+		{
 			"id": "tripo-studio-people-1-2026-10-28",
 			"name": "Tripo Studio: people-1, twenty shared bodies for brigands, townsfolk, guards, spirits, elves and giants",
 			"author": "made by the user in Tripo Studio (tripo3d.ai) from ChatGPT pictures (tools/images/model_frames.py, batch people-1); humanoid rig v3 (61 bones) by Tripo; sorted by tools/images/tripo_sort.py, installed by tools/images/tripo_install.py (meshy_finish.py --smooth, character_tiers.py class big)",

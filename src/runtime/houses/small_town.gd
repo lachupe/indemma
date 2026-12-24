@@ -92,6 +92,7 @@ class Plan:
 		task = Workers.start(func() -> void:
 			own.make()
 			(func() -> void: own.finish()).call_deferred(), null, false, "SmallTown plan")
+		Workers.owe(task)
 
 	func finish() -> void:
 		if task >= 0:
