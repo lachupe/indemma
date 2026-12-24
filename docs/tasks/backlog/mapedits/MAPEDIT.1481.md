@@ -12,11 +12,12 @@ verification: {"visual": "Repeat the reported view at 117092 with a slow pan and
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check exposed wall and land intersections at the road edge and neighbouring elevation changes."
 deep_check: "Repeat the reported view at 117092 with a slow pan and zoom in both directions, then walk toward the West Gate and back."
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "89cca6448a11 2026-12-22"
 landed_work: "e545d9f8942c"
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["structure_dial_smoke"], "remaining": "flicker can only be judged live", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "89cca6448a11 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-stage_note: "landed 2026-12-22: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+stage_note: "Missing to close: the rest of the work: flicker can only be judged live; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1481 — There the house is flickering due to terrain conflicting with the house wall
@@ -156,3 +157,15 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): stills cannot show this: flicker needs a slow pan and zoom. 117092-player is also mostly covered by a thatched roof's camera cut-away; the stone ground-floor wall it shows has none of the request's orange/black terrain patches, and 117092-overview shows only roofs.
 Missing view: room 117092, street eye height facing the half-timbered house wall, a recording with a slow pan and zoom in both directions, then toward the West Gate and back
 Capture plan: d74ec1cda27302497a09aa0a1365d516412e9b81424b77240c78e1a0fc2ec0c1
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: structure_dial_smoke
+- remaining: flicker can only be judged live
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
