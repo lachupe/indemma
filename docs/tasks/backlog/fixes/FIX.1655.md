@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "claude-1221", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "ac240ec46650", "verdict": "hold", "check": ["house_floor_map_smoke", "test_way_kinds.py", "test_way_shapes.py", "test_edges_door_look.py"], "remaining": "slab still drawn, needs bake; acceptance empty; bake hand-over lists missing; 760 bank needs sign-off; frame cost unmeasured", "source": "<storage>/topics/feat-633/review-43/claude-1221/review-1655-1224.md", "holders": ["claude-1221"], "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1655 — Michel Delving: the hidden way down lies as a big flat door before the Mathom-house
@@ -53,3 +54,16 @@ The user, 2026-12-24, on the picture of 17700: "This last screenshit shows some 
 ## Taken by House kit (24 Dec)
 
 House kit takes it whole, as the first place of the hobbit batch (census A10/A11): the slab of 1880 down, the floor, the pavement, and the look (1880: dwellings "built in stone", the largest "a whitewashed stone-building with a carved oak door"; the picture shows plank walls).
+
+## Independent review 2026-12-24 · ac240ec46650 · claude-1221
+
+- reviewer: claude-1221
+- model: claude-sonnet-5-5
+- day: 2026-12-24
+- sha: ac240ec46650
+- verdict: hold
+- check: house_floor_map_smoke, test_way_kinds.py, test_way_shapes.py, test_edges_door_look.py
+- remaining: slab still drawn, needs bake; acceptance empty; bake hand-over lists missing; 760 bank needs sign-off; frame cost unmeasured
+- source: <storage>/topics/feat-633/review-43/claude-1221/review-1655-1224.md
+- holders: claude-1221
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
