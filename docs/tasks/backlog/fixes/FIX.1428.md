@@ -46,3 +46,7 @@ Updated: 2026-12-22
 Implemented: nothing
 Next action: refine, then fix
 Blockers / unverified: none
+
+## Note 2026-12-24
+
+Built on fix/1428-model-doors-rows-1224 @ b49f78aa0c: 76 rows added, one corrected (Hollow_Oak_Trunk_Fallen_Span), a test that asks for a row per model file. model_doors.py --check exits 0. The table is a bake input whose output does not change, so it waits for the bake after 2026-12-24's: then merge main, run --check again (House kit adds rows), review, gate.
