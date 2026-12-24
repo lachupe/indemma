@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "After a bake the gates at 111338 west and 112245 east open with their doors and the Blackened Outpost keeps its two"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_gem_leaves"
+deep_check: "bake, then pictures of 112245 east and 111338 west"
 ---
 
 # FIX.1391 — The gates of a building model used at a second place never open
