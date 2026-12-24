@@ -178,7 +178,7 @@ static func doorway(search: WallSearch, side: int, walls: Array[Dictionary], lan
 	return opening
 
 static func open_ground(view: MapRoomView, catalogue: MapCatalogue) -> bool:
-	return not view.bridge and not view.aloft and catalogue != null and catalogue.layout != null and catalogue.rooms.has(view.id) \
+	return not view.bridge and not view.aloft and catalogue != null and catalogue.layout != null and catalogue.room_table.has(view.id) \
 		and BakedRooms.sky(catalogue, view.id) == BakedRooms.OPEN
 
 static func open_sky(catalogue: MapCatalogue, id: String) -> bool:

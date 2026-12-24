@@ -39,6 +39,9 @@
     "hang below its export pose; 'turn' turns a model exported facing sideways, in degrees;",
     "'girth' widens a stand-in that should read heavier than what it borrows.",
     "",
+    "'whole_names' are whole names, in any case, never a word within one: MUME calls a creature the",
+    "player cannot see 'Someone' (a person, the grey figure) or 'Something' (a beast, the grey beast).",
+    "",
     "'plain_names' are the plain words for Men. Any other race word in the same name outranks",
     "them, so an elven woman is an elf. Within each kind of word the one furthest into the",
     "name wins, because English puts the head noun last: a cattle egret is an egret. What",
@@ -289,6 +292,23 @@
       },
       "silhouette": "elf",
       "height": 1.90, "tint": "#474c58"
+    },
+    "unseen": {
+      "whole_names": ["someone"],
+      "models": ["inky"],
+      "finish": "unseen",
+      "fallback": false,
+      "silhouette": "man",
+      "height": 1.75, "tint": "#8d9196"
+    },
+    "unseen_beast": {
+      "whole_names": ["something"],
+      "models": ["wolfkin"], "exclude": ["ferocious"],
+      "clips": {"sleep": "sleep", "idle": "Idle", "walk": "Walk", "run": "Gallop", "die": "Death", "sit": "Idle_2_HeadLow", "attack": "Attack", "attack_unarmed": "Attack", "hit_head": "Idle_HitReact1", "hit_body": "Idle_HitReact2", "knockdown": "Idle_HitReact1", "dodge": "Jump_ToIdle", "fidget": "Eating"},
+      "finish": "unseen_beast",
+      "fallback": false,
+      "silhouette": "hound",
+      "height": 1.2, "tint": "#8d9196"
     },
     "horse": {
       "names": ["horse", "horses", "mare", "mares", "stallion", "stallions", "steed", "steeds",

@@ -11,11 +11,11 @@ import sys
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
+from bake.room_rules.side_records.frame_rect import lattice_rect
 from bake.shared import side_key
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.paths import ROOT
 from bake.side_pieces import side_compose, side_frames, side_kits, side_pieces_file, side_stretches
-from bake.side_pieces.frame_rect import lattice_rect
 
 WALL = "kit_wall"
 OFF_LINE = 0.1

@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1847,
+ "count": 1862,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -28095,6 +28095,15 @@
      "task": "01a26024-6562-7483-8180-b21cf592607e",
      "credits": 15,
      "at": "2026-12-10 14:29"
+    },
+    {
+     "tool": "meshy",
+     "job": "m75-east-priest-temple",
+     "step": "image3d",
+     "model": "meshy-7.5",
+     "task": "01a26508-8f38-70cb-8e71-a7b4ba9dfd7f",
+     "credits": 30,
+     "at": "2026-12-11 13:18"
     }
    ],
    "kept_at": []
@@ -28122,6 +28131,24 @@
      "task": "01a26194-1c0b-72a6-acc4-255687408308",
      "credits": 15,
      "at": "2026-12-10 21:10"
+    },
+    {
+     "tool": "meshy",
+     "job": "m75-broken-column",
+     "step": "image3d",
+     "model": "meshy-7.5",
+     "task": "01a26504-7fe4-714a-9f28-7fd837fd3529",
+     "credits": 30,
+     "at": "2026-12-11 13:12"
+    },
+    {
+     "tool": "meshy",
+     "job": "m75b-broken-column",
+     "step": "image3d",
+     "model": "meshy-7.5",
+     "task": "01a2650a-03a8-7365-bdc7-358f2467fe88",
+     "credits": 30,
+     "at": "2026-12-11 13:18"
     }
    ],
    "kept_at": [
@@ -28209,6 +28236,15 @@
      "task": "01a2618d-5706-72c9-94f9-e063ebf79fe5",
      "credits": 15,
      "at": "2026-12-10 21:03"
+    },
+    {
+     "tool": "meshy",
+     "job": "m75-fallen-bell",
+     "step": "image3d",
+     "model": "meshy-7.5",
+     "task": "01a26505-4560-7010-8590-3969bd8226f3",
+     "credits": 30,
+     "at": "2026-12-11 13:13"
     }
    ],
    "kept_at": [
@@ -28267,6 +28303,15 @@
      "task": "01a261bb-30b1-705d-9b51-72c69300c498",
      "credits": 15,
      "at": "2026-12-10 21:53"
+    },
+    {
+     "tool": "meshy",
+     "job": "m75-grave-panels",
+     "step": "image3d",
+     "model": "meshy-7.5",
+     "task": "01a26506-c9c4-7648-b5c5-9c2da7bc7a75",
+     "credits": 30,
+     "at": "2026-12-11 13:15"
     }
    ],
    "kept_at": [
@@ -28296,6 +28341,24 @@
      "task": "01a261b9-7b0a-72ee-9935-138534de1dda",
      "credits": 15,
      "at": "2026-12-10 21:52"
+    },
+    {
+     "tool": "meshy",
+     "job": "m75-iron-spiral-stair",
+     "step": "image3d",
+     "model": "meshy-7.5",
+     "task": "01a26506-0759-74a0-a017-36a1b6666069",
+     "credits": 30,
+     "at": "2026-12-11 13:14"
+    },
+    {
+     "tool": "meshy",
+     "job": "m75b-iron-spiral-stair",
+     "step": "image3d",
+     "model": "meshy-7.5",
+     "task": "01a2650a-c571-736d-829c-571cf78d4633",
+     "credits": 30,
+     "at": "2026-12-11 13:19"
     }
    ],
    "kept_at": [
@@ -28325,6 +28388,15 @@
      "task": "01a2618e-68f6-716d-b0a6-e995351efe1b",
      "credits": 15,
      "at": "2026-12-10 21:04"
+    },
+    {
+     "tool": "meshy",
+     "job": "m75-marble-desk",
+     "step": "image3d",
+     "model": "meshy-7.5",
+     "task": "01a26507-8b5b-75fa-bbe2-01de14de24c7",
+     "credits": 30,
+     "at": "2026-12-11 13:16"
     }
    ],
    "kept_at": [
@@ -34662,6 +34734,64 @@
    ]
   },
   {
+   "id": "things/prop/drying-herbs-bundle",
+   "file": "drying-herbs-bundle.png",
+   "sha256": "d01f637ce3df323758cddd22b60c2e395f3f01e13aad7db6388e40d9abf3f276",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:drying-herbs-bundle",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-07-drying-herbs-bundle",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2718f-da9f-7108-9366-d138cf6ed28b",
+     "credits": 15,
+     "at": "2026-12-13 23:40"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch2-inbox/01-drying-herbs-bundle.png"
+   ]
+  },
+  {
+   "id": "things/prop/drying-herbs-bundle-v2",
+   "file": "drying-herbs-bundle-v2.png",
+   "sha256": "19e5c4bb79051c3ab7a8f4efdb3dc4f1fdae2eeb39ec1a245bef04a5a1fea0af",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:drying-herbs-bundle",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-07b-drying-herbs-bundle",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27194-d83e-77b2-9949-a973f755e833",
+     "credits": 15,
+     "at": "2026-12-13 23:46"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch2-inbox/01b-drying-herbs-bundle-v2.png"
+   ]
+  },
+  {
    "id": "things/prop/field-gate-leaf",
    "file": "field-gate-leaf.png",
    "sha256": "f1dcef902285a80dc5e267755963d0616398f8e2f666ec49471a61dd809d1410",
@@ -39794,6 +39924,385 @@
    ],
    "kept_at": [
     "storage/meshy/fornost-ruins-028-citadel-tower/image.png"
+   ]
+  },
+  {
+   "id": "unsorted/fornost-tile-1216a",
+   "file": "fornost-tile-1216a.png",
+   "sha256": "cefba91e795192b7bbef8a6ee5556d5c28f4f6dc2e863234eb6f37cc9677b83f",
+   "made": "2026-12-16",
+   "provider": "meshy",
+   "model": "nano-banana",
+   "how": "text",
+   "prompt": "A hand-painted stylised fantasy diorama of Fornost, the half-ruined frontier city of the Dunedain in the North Downs, as one exactly rectangular table-top terrain tile twice as long as deep with straight square cut sides and only a thin layer of earth showing, no plinth, no rock base, no rounded island. Seen from a high three-quarter view, the whole tile in frame on a plain neutral grey background. South-west: the Old Castle, a dark decayed keep with one tall square tower on a rocky hill with a sheer cliff on its east side and a wooden drawbridge on its west. North-west and west: grassy ruins, broken arches, roofless stone houses, a burial mound under oaks. East two thirds: the living town inside a mossy patched stone curtain wall with square and round towers, a deep double-gated gatehouse with a portcullis in the middle of the south wall, a wooden palisade on the west side, a straight main street north from the gate, a market square with a large inn, tall narrow stone houses with slate and dried-grass thatch roofs, a green park with a small pond under the cliff, a small stream. Chunky solid shapes, muted natural earthy colours, weathered grey stone with moss, matte, Middle-earth, not a fairy-tale castle, no banners, no gold, no glowing lights.",
+   "settings": {
+    "aspect_ratio": "3:2"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "01a280c3-9247-7090-8eaf-143d70d2930d",
+   "credits": 3,
+   "kept_at": [
+    "keep/meshy/fornost-tile-1216a/image.png"
+   ]
+  },
+  {
+   "id": "unsorted/fornost-tile-1216b",
+   "file": "fornost-tile-1216b.png",
+   "sha256": "a892934a968128c38533652530c65c262f2f6115817bcb8b761c2a64728ff1d7",
+   "made": "2026-12-16",
+   "provider": "meshy",
+   "model": "nano-banana",
+   "how": "text",
+   "prompt": "A hand-painted stylised fantasy diorama of Fornost, the half-ruined frontier city of the Dunedain in the North Downs, as one exactly rectangular table-top terrain tile twice as long as deep with straight square cut sides and only a thin layer of earth showing, no plinth, no rock base, no rounded island. Seen from a high three-quarter view, the whole tile in frame on a plain neutral grey background. South-west: the Old Castle, a dark decayed keep with one tall square tower on a rocky hill with a sheer cliff on its east side and a wooden drawbridge on its west. North-west and west: grassy ruins, broken arches, roofless stone houses, a burial mound under oaks. East two thirds: the living town inside a mossy patched stone curtain wall with square and round towers, a deep double-gated gatehouse with a portcullis in the middle of the south wall, a wooden palisade on the west side, a straight main street north from the gate, a market square with a large inn, tall narrow stone houses with slate and dried-grass thatch roofs, a green park with a small pond under the cliff, a small stream. Chunky solid shapes, muted natural earthy colours, weathered grey stone with moss, matte, Middle-earth, not a fairy-tale castle, no banners, no gold, no glowing lights.",
+   "settings": {
+    "aspect_ratio": "3:2"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "01a280c3-d383-735e-85cd-580626c5335d",
+   "credits": 3,
+   "kept_at": [
+    "keep/meshy/fornost-tile-1216b/image.png"
+   ]
+  },
+  {
+   "id": "unsorted/fornost-tile-1216c",
+   "file": "fornost-tile-1216c.png",
+   "sha256": "6d180d6f97b0e83cbabd0f878d255dbc0d98d4599873da52bccfbf8a3e52803d",
+   "made": "2026-12-16",
+   "provider": "meshy",
+   "model": "nano-banana",
+   "how": "text",
+   "prompt": "A hand-painted stylised fantasy diorama of Fornost, the half-ruined frontier city of the Dunedain in the North Downs, as one exactly rectangular table-top terrain tile twice as long as deep with straight square cut sides and only a thin layer of earth showing, no plinth, no rock base, no rounded island. Seen from a high three-quarter view, the whole tile in frame on a plain neutral grey background. South-west: the Old Castle, a dark decayed keep with one tall square tower on a rocky hill with a sheer cliff on its east side and a wooden drawbridge on its west. North-west and west: grassy ruins, broken arches, roofless stone houses, a burial mound under oaks. East two thirds: the living town inside a mossy patched stone curtain wall with square and round towers, a deep double-gated gatehouse with a portcullis in the middle of the south wall, a wooden palisade on the west side, a straight main street north from the gate, a market square with a large inn, tall narrow stone houses with slate and dried-grass thatch roofs, a green park with a small pond under the cliff, a small stream. Chunky solid shapes, muted natural earthy colours, weathered grey stone with moss, matte, Middle-earth, not a fairy-tale castle, no banners, no gold, no glowing lights.",
+   "settings": {
+    "aspect_ratio": "3:2"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "01a280c4-144f-70d9-aa23-3139a766ac39",
+   "credits": 3,
+   "kept_at": [
+    "keep/meshy/fornost-tile-1216c/image.png"
+   ]
+  },
+  {
+   "id": "unsorted/havens-gate-1223-arch-forlond",
+   "file": "havens-gate-1223-arch-forlond.png",
+   "sha256": "c024087caef6a313c03773d32447841036a8799aade89b0e62b19bae20533fd3",
+   "made": "2026-12-23",
+   "provider": "unknown",
+   "model": "",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [
+    "first seen sent to meshy image3d havens-gate-1223-arch-forlond"
+   ],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-gate-1223-arch-forlond",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2a2d9-c792-7300-863d-32759571c143",
+     "credits": 15,
+     "at": "2026-12-23 13:22"
+    }
+   ],
+   "kept_at": [
+    "storage/topics/feat-633/review-43/claude-1221/havens-wall/parts/7-arch-forlond.png"
+   ]
+  },
+  {
+   "id": "unsorted/havens-gate-1223-arch-harlond",
+   "file": "havens-gate-1223-arch-harlond.png",
+   "sha256": "83e5285a682072c08c0cc419fff318fe24b46614abae3a271ddfc241235287f7",
+   "made": "2026-12-23",
+   "provider": "unknown",
+   "model": "",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [
+    "first seen sent to meshy image3d havens-gate-1223-arch-harlond"
+   ],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-gate-1223-arch-harlond",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2a2d3-ed5f-73da-a805-ac85c195864b",
+     "credits": 15,
+     "at": "2026-12-23 13:17"
+    }
+   ],
+   "kept_at": [
+    "storage/topics/feat-633/review-43/claude-1221/havens-wall/parts/2-arch-harlond-take2.png"
+   ]
+  },
+  {
+   "id": "unsorted/havens-gate-1223-buttress-harlond",
+   "file": "havens-gate-1223-buttress-harlond.png",
+   "sha256": "1050bedb69a456d33edc51e904e3e418cd70414d62ecb86e3ebf2f15a38e0d32",
+   "made": "2026-12-23",
+   "provider": "unknown",
+   "model": "",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [
+    "first seen sent to meshy image3d havens-gate-1223-buttress-harlond"
+   ],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-gate-1223-buttress-harlond",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2a2d7-cf94-7494-af10-0bfb46b67b0e",
+     "credits": 15,
+     "at": "2026-12-23 13:20"
+    }
+   ],
+   "kept_at": [
+    "storage/topics/feat-633/review-43/claude-1221/havens-wall/parts/5-buttress-harlond-take2.png"
+   ]
+  },
+  {
+   "id": "unsorted/havens-gate-1223-leaf-forlond",
+   "file": "havens-gate-1223-leaf-forlond.png",
+   "sha256": "986654d0732d97a2584711a7226eb6abd4493d65e92de480c762d0524a446cfd",
+   "made": "2026-12-23",
+   "provider": "unknown",
+   "model": "",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [
+    "first seen sent to meshy image3d havens-gate-1223-leaf-forlond"
+   ],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-gate-1223-leaf-forlond",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2a2da-8797-7436-b4e9-fe10fa476698",
+     "credits": 15,
+     "at": "2026-12-23 13:23"
+    }
+   ],
+   "kept_at": [
+    "storage/topics/feat-633/review-43/claude-1221/havens-wall/parts/8-leaf-forlond-take2.png"
+   ]
+  },
+  {
+   "id": "unsorted/havens-gate-1223-leaf-harlond",
+   "file": "havens-gate-1223-leaf-harlond.png",
+   "sha256": "268f07f1d9bf8a04e69eb9d86b0bfc2db4430c2fe498677094b1afebef5d9921",
+   "made": "2026-12-23",
+   "provider": "unknown",
+   "model": "",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [
+    "first seen sent to meshy image3d havens-gate-1223-leaf-harlond"
+   ],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-gate-1223-leaf-harlond",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2a2d3-eddd-750f-b621-20b39dddaa2a",
+     "credits": 15,
+     "at": "2026-12-23 13:17"
+    }
+   ],
+   "kept_at": [
+    "storage/topics/feat-633/review-43/claude-1221/havens-wall/parts/3-leaf-harlond.png"
+   ]
+  },
+  {
+   "id": "unsorted/havens-gate-1223-tower-harlond",
+   "file": "havens-gate-1223-tower-harlond.png",
+   "sha256": "854953f81fd5158c38238f498dc99b4e2d6f433b9aaeea73628ccafc77b519ed",
+   "made": "2026-12-23",
+   "provider": "unknown",
+   "model": "",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [
+    "first seen sent to meshy image3d havens-gate-1223-tower-harlond"
+   ],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-gate-1223-tower-harlond",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2a2d5-d1d6-7298-9233-1666b726eff7",
+     "credits": 15,
+     "at": "2026-12-23 13:18"
+    }
+   ],
+   "kept_at": [
+    "storage/topics/feat-633/review-43/claude-1221/havens-wall/parts/1-tower-harlond.png"
+   ]
+  },
+  {
+   "id": "unsorted/havens-gate-1223-wall-forlond",
+   "file": "havens-gate-1223-wall-forlond.png",
+   "sha256": "99ca284d2b57c88e3a9f0b18dd55128877836883e429fed95825eab20cc9105a",
+   "made": "2026-12-23",
+   "provider": "unknown",
+   "model": "",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [
+    "first seen sent to meshy image3d havens-gate-1223-wall-forlond"
+   ],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-gate-1223-wall-forlond",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2a2db-45d2-713a-9d92-1e2ceee96098",
+     "credits": 15,
+     "at": "2026-12-23 13:24"
+    }
+   ],
+   "kept_at": [
+    "storage/topics/feat-633/review-43/claude-1221/havens-wall/parts/9b-wall-forlond.png"
+   ]
+  },
+  {
+   "id": "unsorted/havens-gate-1223-wall-harlond",
+   "file": "havens-gate-1223-wall-harlond.png",
+   "sha256": "d8aa8cd67ed0edc73b6b9cd47593ef42dc39519733572ebfd0b024615eef5839",
+   "made": "2026-12-23",
+   "provider": "unknown",
+   "model": "",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [
+    "first seen sent to meshy image3d havens-gate-1223-wall-harlond"
+   ],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-gate-1223-wall-harlond",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2a2d6-d0e0-74ac-9fe6-a32c902dd26a",
+     "credits": 15,
+     "at": "2026-12-23 13:19"
+    }
+   ],
+   "kept_at": [
+    "storage/topics/feat-633/review-43/claude-1221/havens-wall/parts/4b-wall-harlond-take2.png"
+   ]
+  },
+  {
+   "id": "unsorted/havens-gate-1223-watchtower-forlond",
+   "file": "havens-gate-1223-watchtower-forlond.png",
+   "sha256": "4acfa49cb10e85d6c3bd28490b7506cdcb33a1a9606f24215a7124f81a6ef638",
+   "made": "2026-12-23",
+   "provider": "unknown",
+   "model": "",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [
+    "first seen sent to meshy image3d havens-gate-1223-watchtower-forlond"
+   ],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-gate-1223-watchtower-forlond",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2a2db-ce9d-704d-963c-3667458f3f37",
+     "credits": 15,
+     "at": "2026-12-23 13:24"
+    }
+   ],
+   "kept_at": [
+    "storage/topics/feat-633/review-43/claude-1221/havens-wall/parts/10-watchtower-forlond-take2.png"
+   ]
+  },
+  {
+   "id": "unsorted/havens-gate-1223-watchtower-harlond",
+   "file": "havens-gate-1223-watchtower-harlond.png",
+   "sha256": "3a83794dc5a298e7f9fdcc66dbb926e55855b9a8bdafeaae6a90253a69842989",
+   "made": "2026-12-23",
+   "provider": "unknown",
+   "model": "",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [
+    "first seen sent to meshy image3d havens-gate-1223-watchtower-harlond"
+   ],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "havens-gate-1223-watchtower-harlond",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2a2d8-cb19-728f-9920-36ea9dac78d0",
+     "credits": 15,
+     "at": "2026-12-23 13:21"
+    }
+   ],
+   "kept_at": [
+    "storage/topics/feat-633/review-43/claude-1221/havens-wall/parts/6-watchtower-harlond-take2.png"
    ]
   },
   {

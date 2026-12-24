@@ -29,8 +29,8 @@ func _initialize() -> void: call_deferred("run")
 
 func add_exit(map: MapCatalogue, from: String, direction: String, to: String, flags: Array = ["EXIT"],
 		door_flags: Array = [], door_name: String = "") -> void:
-	map.rooms[from]["exits"][direction] = {"flags": flags, "door_flags": door_flags, "door_name": door_name,
-		"outgoing": [to]}
+	map.room_table.set_exit(from, direction, {"flags": flags, "door_flags": door_flags, "door_name": door_name,
+		"outgoing": [to]})
 
 ## Rooms 1-2-3-4 along a cave running east, a secret door named "slab" between 2 and 3 with a trail
 ## through it; 5 north of 1 a deathtrap; 6 south of 1, entered one way; 7 west of 1, coming in to it
@@ -389,9 +389,6 @@ func menu_labels(menu: String) -> Array[String]:
 		labels.append(popup.get_item_text(i))
 	return labels
 
-## A miniature drawn in the world whose way in is known, its rooms not entered: the land runs on over them, as over
-## any room not found, so no hole shows where they are and nothing of them either; once one is entered the land
-## gives way to it (TODO FIX.12). Its footprint grows no ground of its own over them (LocalSpaceRoot.build_ground()).
 func miniature_cover(map: MapCatalogue, knowledge: ProfileKnowledge) -> void:
 	var layout: MapLayout = map.layout
 	var terrain: Node = app.world_terrain
@@ -406,12 +403,8 @@ func miniature_cover(map: MapCatalogue, knowledge: ProfileKnowledge) -> void:
 				or not SpaceRead.members_at(layout, space, int(record.get("front_level", 0)) - 1).is_empty():
 			continue
 		var side: int = SpaceSchema.front_side(record)
-		if side < 0 or MapPresentation.secret_door(map.rooms[anchor]["exits"].get(MapPresentation.SIDES[side], {})):
+		if side < 0 or MapPresentation.secret_door(map.room_table.exit_of(anchor, MapPresentation.SIDES[side])):
 			continue
-		# Its room stands off the room it is entered from: a miniature drawn inside its front room's cell (a small building
-		# fitted against a busy street, the Wooden Shelter 110488 in 110487's cell) stands where the land gives way to that
-		# room once it is entered, so the check below would read the front room's hole as its own. Since FEAT.119 the houses
-		# on their own cells that were chosen here (the Abandoned Farmhouse 929) are rooms of the world.
 		if layout.rect_of(SpaceSchema.front_into(record)).intersects(layout.rect_of(anchor)):
 			continue
 		chosen = space
@@ -440,8 +433,6 @@ func miniature_cover(map: MapCatalogue, knowledge: ProfileKnowledge) -> void:
 	root.configure(map, app.window.overlay, chosen, app.window.buildings, app.window.origin)
 	check(root.ground == null, "and the footprint lays no ground of its own over it")
 	root.queue_free()
-	# The window's own root for it follows its rooms drawn a room at a time (LocalSpaces.sync_spaces()), not only on a
-	# full refresh: a room seen then unseen leaves nothing of it, one entered later is drawn (FIX.12).
 	var window: MapWindow = app.window
 	window.refresh(SpaceSchema.front_room(record))
 	var held: Callable = func() -> LocalSpaceRoot: return window.local_spaces.space_roots.get(chosen) as LocalSpaceRoot
@@ -464,14 +455,11 @@ func miniature_cover(map: MapCatalogue, knowledge: ProfileKnowledge) -> void:
 	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	await settle(4)
 
-## On the real map: a space's model stands once the room it is entered from is discovered and the way
-## in is no secret still to find.
 func space_checks(map_path: String) -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)
-	# The map editor's commands are a developer's (FEAT.77).
 	app.hud.menu.registry.set_developer(true)
 	await settle(4)
 	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
@@ -487,8 +475,8 @@ func space_checks(map_path: String) -> void:
 		var side: int = SpaceSchema.front_side(record)
 		if anchor.is_empty() or side < 0 or record.get("display", "") == "hidden":
 			continue
-		var entry: Dictionary = map.rooms[anchor]["exits"].get(MapPresentation.SIDES[side], {})
-		if not SpaceSchema.front_into(record) in ExitRule.of_room(map.rooms, anchor, MapPresentation.SIDES[side]):
+		var entry: Dictionary = map.room_table.exit_of(anchor, MapPresentation.SIDES[side])
+		if not SpaceSchema.front_into(record) in map.room_table.leads(anchor, MapPresentation.SIDES[side]):
 			continue
 		if MapPresentation.secret_door(entry):
 			if hidden.is_empty(): hidden = space

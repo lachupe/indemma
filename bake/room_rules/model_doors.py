@@ -19,7 +19,8 @@ from bake.shared import vocab
 from bake.shared import code_ran
 
 TABLE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "model_doors.json")
-STANDING = (("res://src/runtime/houses/", ".tscn"), ("res://data/house_kit/plain/", ".json"))
+SHELLS = "res://data/house_kit/shells/"
+STANDING = (("res://src/runtime/houses/", ".tscn"), ("res://data/house_kit/plain/", ".json"), (SHELLS, ".json"))
 SIDES = ("west", "north", "east", "south")          # MapPresentation.SIDES
 BACK = vocab.opposite(4)                         # directions.json's (bake/shared/vocab.py)
 @code_ran.memo()

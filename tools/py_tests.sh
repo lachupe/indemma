@@ -9,7 +9,7 @@ unset $board_env
 (( $# >= 1 )) || { echo "usage: tools/py_tests.sh OUT MODULE..." >&2; exit 5; }
 out="$1"; shift
 mkdir -p "$out" || exit 5
-rm -f "$out/times.txt" "$out/failed.txt" "$out/killed.txt" "$out/reused.txt" "$out/parts.txt" "$out"/test_*.py.log "$out/python.log"
+rm -f "$out/times.txt" "$out/failed.txt" "$out/killed.txt" "$out/reused.txt" "$out/noslot.txt" "$out/parts.txt" "$out"/test_*.py.log "$out/python.log"
 modules=()
 for argument in "$@"; do
   module="${argument#tests/}"; module="${module#tests.}"; [[ "$module" == *.py ]] || module="$module.py"
@@ -77,9 +77,10 @@ if (( ${#modules[@]} )); then
         [ "$c" = 124 ] && echo "py_tests.sh: $1 timed out after $LIMIT s" >> "$2/$1.log"
         echo "$(( $(date +%s) - a )) $1" >> "$2/times.txt"
         case "$c" in 124|129|130|137|143) echo "$1 $c" >> "$2/killed.txt" ;; esac
-        [ "$c" = 0 ] || echo "$1" >> "$2/failed.txt"' _ {} "$out"
+        case "$c" in 0) ;; 75) echo "$1" >> "$2/noslot.txt" ;; *) echo "$1" >> "$2/failed.txt" ;; esac' _ {} "$out"
 fi
 code=0
+[[ -s "$out/noslot.txt" ]] && code=75
 [[ -s "$out/failed.txt" ]] && code=1
 declare -A completed=()
 if [[ -f "$out/times.txt" ]]; then
@@ -101,9 +102,11 @@ if [[ -s "$out/times.txt" ]]; then
 fi
 if (( ! trace )) && [[ -n "$tree" && "$(tree_key)" == "$tree" ]] && (( ${#modules[@]} )); then
   mkdir -p "$passes"
-  printf '%s\n' "${modules[@]}" | grep -vxF -f <(cat "$out/failed.txt" 2>/dev/null; echo /) >> "$passes/$tree"
+  printf '%s\n' "${modules[@]}" | grep -vxF -f <(cat "$out/failed.txt" "$out/noslot.txt" 2>/dev/null; echo /) >> "$passes/$tree"
   ls -t "$passes" | tail -n +41 | sed "s|^|$passes/|" | xargs -r rm -f
 fi
+again=""
+[[ ! -s "$out/noslot.txt" ]] || again="; NO SLOT, not proved: $(paste -sd ' ' "$out/noslot.txt")"
 [[ ! -s "$said" ]] || sort "$said" | sed 's/^/part: /'
-echo "py_tests.sh: $(( ${#modules[@]} + ${#reused[@]} )) modules, $(cat "$out/failed.txt" 2>/dev/null | wc -l) failed, $(( $(date +%s) - started )) s (PYTHON_JOBS=$PYTHON_JOBS); ${#modules[@]} asked, ${#reused[@]} held"
+echo "py_tests.sh: $(( ${#modules[@]} + ${#reused[@]} )) modules, $(cat "$out/failed.txt" 2>/dev/null | wc -l) failed, $(( $(date +%s) - started )) s (PYTHON_JOBS=$PYTHON_JOBS); ${#modules[@]} asked, ${#reused[@]} held$again"
 exit "$code"

@@ -13,10 +13,8 @@ const PERCH_ROOMS: int = 1
 
 # --- Towers, keeps, houses and caves -------------------------------------------------------------
 
-## The tower rule's candidates, each {"rule", "frame", "rooms", ...}.
 func find_towers() -> Array[Dictionary]:
 	var count: int = _ids.size()
-	# The ways up and down within one frame, both ways, each with its rise.
 	var level: Dictionary[int, int] = {}
 	var found: Array[Dictionary] = []
 	var seen: PackedByteArray = []
@@ -73,7 +71,7 @@ func find_towers() -> Array[Dictionary]:
 				open += 1
 			else:
 				enclosed += 1
-			if (_rooms[_ids[room]]["fields"].get("loadflag", []) as Array).has("TOWER"):
+			if _rooms.values(_ids[room], "loadflag").has("TOWER"):
 				flagged.append(_ids[room])
 			var words: String = name_words(room)
 			if _re["tower"].search(words) != null:
@@ -94,7 +92,6 @@ func find_towers() -> Array[Dictionary]:
 		if not reason.is_empty():
 			rejected[reason] = rejected.get(reason, 0) + 1
 			continue
-		# The enclosed rooms joined along the ground to the storeys, within the frame.
 		var frame: int = _frame[stack[0]]
 		var grown: Dictionary[int, bool] = {}
 		for room: int in stack:
@@ -114,9 +111,6 @@ func find_towers() -> Array[Dictionary]:
 			if grown.size() > cap:
 				overflow = true
 		var note: String = ""
-		# Storeys inside a larger delving -- a guardroom with a watch post over it, halfway along a
-		# tunnel under the mountain -- are that delving's: split off, the tunnel on either side of
-		# them was two places with a wall between. The cave or compact rule takes them with the rest.
 		if overflow:
 			var rock: int = 0
 			for room: int in grown:
@@ -532,24 +526,12 @@ func find_perches() -> Array[Dictionary]:
 	census["perches"] = found.size()
 	return found
 
-## The places of the world behind doors (docs/current/map-layout.md, "Where spaces come from"). Every exit
-## with a door, every exit into a space and every deathtrap cut, the largest part of what the world
-## still holds is the world itself; each other part joined to it by a door, merged across the doors
-## between such parts into one place, is a locked-down area -- a valley behind a hidden thicket, a
-## swamp behind a tangle, a spider's lair, a guardhouse's rooms -- and is taken off the world's map when
-## it has ENCLOSED_LEAST rooms or more and most of them are indoors, dug or under water; or, with
-## ENCLOSED_OPEN_LEAST or more, when less than ENCLOSED_ISLAND of the cells round it are the world's
-## rooms, so that it stands apart; or less than ENCLOSED_HIDDEN of them with a hidden door into it, so
-## that it stands among them behind a secret way. Open ground counts only where a door leads in across a
-## side: a hidden path up a scarp or down a bank is the lie of the land. A little pocket of open ground
-## behind a gate, among the fields it belongs with, stays.
 func find_enclosed() -> Array[Dictionary]:
 	var count: int = _ids.size()
 	var free: PackedByteArray = []
 	free.resize(count)
 	for i: int in range(count):
 		free[i] = 1 if _frame[i] == _world and _owner[i] < 0 and not deathtrap(i) else 0
-	# The parts the world's free rooms make joined without doors, either way along an exit.
 	var part: PackedInt32Array = []
 	part.resize(count)
 	part.fill(-1)
@@ -583,7 +565,6 @@ func find_enclosed() -> Array[Dictionary]:
 	for index: int in range(sizes.size()):
 		if sizes[index] > sizes[main]:
 			main = index
-	# The other parts, merged across the doors between them: one place each.
 	var region: PackedInt32Array = []
 	region.resize(count)
 	region.fill(-1)
@@ -599,8 +580,6 @@ func find_enclosed() -> Array[Dictionary]:
 		var head: int = 0
 		var ways_in: Dictionary[Vector2i, bool] = {}
 		var hidden: bool = false
-		# Whether a door leads in across a side, not only up or down: a hidden path up a scarp to the
-		# downs above is the lie of the land, not a locked door.
 		var across: bool = false
 		while head < rooms.size():
 			var u: int = rooms[head]
@@ -628,16 +607,13 @@ func find_enclosed() -> Array[Dictionary]:
 				elif region[s] < 0:
 					region[s] = index
 					rooms.append(s)
-		# Each door between the place and the world once, whichever way its exits run.
 		var doors: int = ways_in.size()
 		if doors == 0:
-			# Reached only through a space, or through nothing at all: not a place of the world's.
 			counts["orphans"] += 1
 			continue
 		if rooms.size() < settings.enclosed_least:
 			counts["small"] += 1
 			continue
-		# How much of the ring of cells round it the world's own rooms take.
 		var inside: Dictionary[Vector3i, bool] = {}
 		for room: int in rooms:
 			inside[Vector3i(_x[room], _y[room], _z[room])] = true
@@ -649,7 +625,7 @@ func find_enclosed() -> Array[Dictionary]:
 					ring[cell] = true
 		var world_side: int = 0
 		for cell: Vector3i in ring:
-			for other: Variant in _cells.get(cell, []):
+			for other: Variant in _rooms.rooms_at(cell):
 				var j: int = _index.get(str(other), -1)
 				if j >= 0 and free[j] and part[j] == main:
 					world_side += 1
@@ -680,12 +656,10 @@ func find_enclosed() -> Array[Dictionary]:
 	census["enclosed"] = counts
 	return found
 
-## Whether the exit of room `i` in direction `direction` (an index of DIRECTIONS) is a hidden door, as
-## the map marks it.
 func hidden_door(i: int, direction: int) -> bool:
 	if direction < 0 or direction >= DIRECTIONS.size():
 		return false
-	var exits: Dictionary = _rooms[_ids[i]]["exits"]
+	var exits: Dictionary = _rooms.exits(_ids[i])
 	var entry: Dictionary = exits.get(DIRECTIONS[direction], {})
 	return "HIDDEN" in (entry.get("door_flags", []) as Array)
 
@@ -918,9 +892,8 @@ func short_neighbours(u: int) -> PackedInt32Array:
 			found.append(_out_from[e])
 	return found
 
-## Whether a room has a way out the map flags RANDOM (a maze's shifting path).
 func random_way(u: int) -> bool:
-	var exits: Dictionary = _rooms[_ids[u]]["exits"]
+	var exits: Dictionary = _rooms.exits(_ids[u])
 	for direction: Variant in exits:
 		if "RANDOM" in ((exits[direction] as Dictionary).get("flags", []) as Array):
 			return true

@@ -83,16 +83,14 @@ func process_frame_work(_delta: float) -> void:
 		return
 	follow(window)
 
-## Draws the shaft for the window's body, or hides it where the body is on no storey of the Chimney.
 func follow(window: MapWindow) -> void:
 	var catalogue: MapCatalogue = window.catalogue
-	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(window.current):
+	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(window.current):
 		visible = false
 		return
 	var layout: MapLayout = catalogue.layout
 	var storey: int = layout.storey_of(window.current)
 	var found: Array[Dictionary] = ChimneyLevels.on_storey(catalogue, window.active_frame, storey)
-	# From inside the Endless Stair's shaft (a share of a spiral stair, SpiralStair) the Chimney is behind the rock.
 	if found.is_empty() or layout.frame_of(window.current) != window.active_frame or BakedRooms.flag(catalogue, window.current, "spiral"):
 		visible = false
 		return

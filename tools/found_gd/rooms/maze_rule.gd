@@ -54,7 +54,7 @@ func is_maze(id: String) -> bool:
 		_layout = layout
 	if _maze.has(id):
 		return _maze[id]
-	if not map.rooms.has(id):
+	if not map.room_table.has(id):
 		return false
 	var found: bool = _seeded(map, id) or _heart(map, id)
 	if not found and _odd_ways(map, id) >= 1:
@@ -69,16 +69,16 @@ func _seeded(map: MapCatalogue, id: String) -> bool:
 	if _seed.has(id):
 		return _seed[id]
 	var found: bool = false
-	var exits: Dictionary = map.rooms[id]["exits"]
+	var exits: Dictionary = map.room_table.exits(id)
 	for direction: String in Grid.SIDES:
 		var random: bool = "RANDOM" in (exits.get(direction, {}) as Dictionary).get("flags", [])
-		for to: String in ExitRule.of_room(map.rooms, id, direction):
+		for to: String in map.room_table.leads(id, direction):
 			if to == id or random:
 				found = true
 	if not found:
 		if _names == null:
 			_names = RuleSettings.of_map(map).regex("maze_name")
-		found = _names.search(str(map.rooms[id].get("name", "")).to_lower()) != null
+		found = _names.search(map.room_table.name_of(id).to_lower()) != null
 	_seed[id] = found
 	return found
 
@@ -105,10 +105,10 @@ func _odd_ways(map: MapCatalogue, id: String) -> int:
 	if _odd.has(id):
 		return _odd[id]
 	var count: int = 0
-	var here: Vector3i = map.coordinate(id)
+	var here: Vector3i = map.room_table.coordinate(id)
 	for side: int in range(4):
-		for to: String in ExitRule.of_room(map.rooms, id, Grid.SIDES[side]):
-			if map.coordinate(to) - here != Grid.OFFSETS[side]:
+		for to: String in map.room_table.leads(id, Grid.SIDES[side]):
+			if map.room_table.coordinate(to) - here != Grid.OFFSETS[side]:
 				count += 1
 	_odd[id] = count
 	return count
@@ -117,13 +117,13 @@ func _near(map: MapCatalogue, id: String) -> Array:
 	if _namesakes.has(id):
 		return _namesakes[id]
 	var found: Array = []
-	var name: String = str(map.rooms[id].get("name", ""))
+	var name: String = map.room_table.name_of(id)
 	if not name.is_empty():
-		var here: Vector3i = map.coordinate(id)
+		var here: Vector3i = map.room_table.coordinate(id)
 		for y: int in range(-REACH, REACH + 1):
 			for x: int in range(-REACH, REACH + 1):
-				for other: String in map.cells.get(here + Vector3i(x, y, 0), []):
-					if other != id and str(map.rooms[other].get("name", "")) == name:
+				for other: String in map.room_table.rooms_at(here + Vector3i(x, y, 0)):
+					if other != id and map.room_table.name_of(other) == name:
 						found.append(other)
 	_namesakes[id] = found
 	return found

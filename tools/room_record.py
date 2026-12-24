@@ -321,7 +321,7 @@ def feature_rows(ctx, rec, rr):
                 if part and part.get('family'):
                     state = chk.d('drawn', 'readings_ground.json:particles', part.get('family'))
                 elif part and rg.withheld(part, rg.families()['particles']):
-                    state = chk.d('parked', 'readings_ground.json:particles', 'withheld under the open sky')
+                    state = chk.d('parked', 'readings_ground.json:particles', 'withheld: under the open sky or no words of dripping from overhead')
                 else:
                     state = chk.d('missing', 'readings_ground.json:particles', None)
             else:

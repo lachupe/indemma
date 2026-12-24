@@ -49,7 +49,7 @@ func run() -> void:
 	for pair: Array in [["60828", "down"], ["60837", "down"]]:
 		var id: String = pair[0]
 		var direction: String = pair[1]
-		if not cat.rooms.has(id):
+		if not cat.room_table.has(id):
 			continue
 		var far: String = RoomWays.far_end(cat, id, direction)
 		var anchor: Dictionary = RoomLayout.resolve(cat, app.overlay, id, [direction])["exit:" + direction]
