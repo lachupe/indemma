@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## The user's words 2026-12-25
+
+When you first start the game and select mmapper option - how do you say where the mmapper is and which port it runs on? [Proposed: address and port under the picker, filled from the settings, the failed look names the address, one name everywhere.] And yes, add host and port. Pick the values from the setting, I think we have mmapper setting, right?
