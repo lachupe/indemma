@@ -6,13 +6,14 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "The walls of 103306 and 103307 at the clearing 101336 are elven like their neighbours'"}
 worker_size: "small"
-fast_check: "python tests of place.people"
-deep_check: "people step and bake of the two homes' spaces"
 requests: ["MAPEDIT.1444"]
 implementers: ["House kit worker"]
 review: {"reviewer": "fresh reviewer, 24 Dec", "day": "2026-12-24", "sha": "63065fc2d7d2", "verdict": "land", "check": ["test_folk_people.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-house-tickets-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+verification: {"visual": "Walls of 103306 and 103307 are the elven kit; 103306 stone stays blue-gray"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "tests/test_folk_people.py"
+deep_check: "Look at 103306 and 103307 after the bake"
 ---
 
 # FIX.1613 — Two homes among Rivendell's elven houses stand in dark walls of Men (103306, 103307)
