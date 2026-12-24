@@ -1,0 +1,454 @@
+{
+ "name": "rivendell-hillside",
+ "who": "the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\"",
+ "note": "Before / after (x, y of the south-west corner, width x depth, cells of 16 m): 8020 Vineyards 399.5, -28.5, 1x1 -> 399.5, -28.5, 1x3.5, so that the east climb starts at the vineyards and 101335 keeps its six cells; the home 95144 from the plot north of 8020 to the one west of its upper end; the home 110004 from the plot north of the Bees' Garden, now the bank under the lane, to the one south of the garden's east home; the Entrance Hall 99001 stays where it stands.",
+ "rooms": [
+  {
+   "room": "map:8020",
+   "frame": "space:rivendell-2",
+   "at": [
+    400.0,
+    -26.75,
+    -2.0
+   ],
+   "size": [
+    1.0,
+    3.5
+   ],
+   "evidence": "8020 Vineyards: 399.5, -28.5, 1x1 -> 399.5, -28.5, 1x3.5 (cells x, y south-west corner, width x depth). The foot of the east climb: the vineyards rise gently to the steep path. Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:rivendell-2": {
+   "hillside": {
+    "storey": -2,
+    "area": [
+     386.5,
+     -28.5,
+     401.5,
+     -13.0
+    ],
+    "lines": [
+     {
+      "x": 389.0,
+      "points": [
+       [
+        -26.5,
+        0.0
+       ],
+       [
+        -25.5,
+        0.9
+       ],
+       [
+        -24.5,
+        3.0
+       ],
+       [
+        -19.5,
+        14.0
+       ],
+       [
+        -17.5,
+        14.0
+       ],
+       [
+        -14.0,
+        20.0
+       ]
+      ]
+     },
+     {
+      "x": 389.5,
+      "points": [
+       [
+        -25.5,
+        0.0
+       ],
+       [
+        -24.5,
+        3.0
+       ],
+       [
+        -22.5,
+        9.0
+       ],
+       [
+        -20.8,
+        9.5
+       ],
+       [
+        -20.15,
+        14.08
+       ],
+       [
+        -17.5,
+        14.08
+       ],
+       [
+        -14.0,
+        20.0
+       ]
+      ]
+     },
+     {
+      "x": 390.5,
+      "points": [
+       [
+        -23.6,
+        0.0
+       ],
+       [
+        -23.0,
+        4.4
+       ],
+       [
+        -22.45,
+        9.2
+       ],
+       [
+        -20.8,
+        9.2
+       ],
+       [
+        -20.15,
+        14.23
+       ],
+       [
+        -17.5,
+        14.23
+       ],
+       [
+        -14.0,
+        20.0
+       ]
+      ]
+     },
+     {
+      "x": 391.4,
+      "points": [
+       [
+        -23.6,
+        0.0
+       ],
+       [
+        -23.0,
+        4.4
+       ],
+       [
+        -22.45,
+        9.2
+       ],
+       [
+        -20.8,
+        9.2
+       ],
+       [
+        -20.15,
+        14.37
+       ],
+       [
+        -17.5,
+        14.37
+       ],
+       [
+        -14.0,
+        20.0
+       ]
+      ]
+     },
+     {
+      "x": 391.6,
+      "points": [
+       [
+        -24.5,
+        0.0
+       ],
+       [
+        -23.0,
+        4.4
+       ],
+       [
+        -22.45,
+        9.2
+       ],
+       [
+        -20.8,
+        9.2
+       ],
+       [
+        -20.15,
+        14.4
+       ],
+       [
+        -17.5,
+        14.4
+       ],
+       [
+        -14.0,
+        20.0
+       ]
+      ]
+     },
+     {
+      "x": 395.0,
+      "points": [
+       [
+        -24.5,
+        0.0
+       ],
+       [
+        -23.0,
+        4.4
+       ],
+       [
+        -22.45,
+        9.2
+       ],
+       [
+        -20.8,
+        9.2
+       ],
+       [
+        -20.15,
+        14.91
+       ],
+       [
+        -17.5,
+        14.91
+       ],
+       [
+        -14.0,
+        20.0
+       ]
+      ]
+     },
+     {
+      "x": 396.5,
+      "points": [
+       [
+        -26.0,
+        0.0
+       ],
+       [
+        -22.5,
+        9.2
+       ],
+       [
+        -20.8,
+        9.2
+       ],
+       [
+        -20.15,
+        15.14
+       ],
+       [
+        -17.5,
+        15.14
+       ],
+       [
+        -14.0,
+        20.0
+       ]
+      ]
+     },
+     {
+      "x": 397.5,
+      "points": [
+       [
+        -26.0,
+        0.0
+       ],
+       [
+        -22.5,
+        9.2
+       ],
+       [
+        -20.8,
+        9.2
+       ],
+       [
+        -20.15,
+        15.3
+       ],
+       [
+        -17.5,
+        15.3
+       ],
+       [
+        -14.0,
+        20.0
+       ]
+      ]
+     },
+     {
+      "x": 398.5,
+      "points": [
+       [
+        -26.5,
+        0.0
+       ],
+       [
+        -25.5,
+        1.2
+       ],
+       [
+        -20.8,
+        12.6
+       ],
+       [
+        -20.15,
+        15.45
+       ],
+       [
+        -17.5,
+        15.45
+       ],
+       [
+        -14.0,
+        20.0
+       ]
+      ]
+     },
+     {
+      "x": 399.5,
+      "points": [
+       [
+        -27.0,
+        0.0
+       ],
+       [
+        -25.0,
+        2.5
+       ],
+       [
+        -19.5,
+        15.6
+       ],
+       [
+        -17.5,
+        15.6
+       ],
+       [
+        -14.0,
+        20.0
+       ]
+      ]
+     }
+    ],
+    "rooms": [
+     "map:8044",
+     "map:101329",
+     "map:101336",
+     "map:101330",
+     "map:101331",
+     "map:101332",
+     "map:101333",
+     "map:101334",
+     "map:101335",
+     "map:8020"
+    ],
+    "ramps": {
+     "map:105212": [
+      [
+       -26.5,
+       4.6
+      ],
+      [
+       -22.5,
+       9.2
+      ],
+      [
+       -21.5,
+       9.2
+      ]
+     ],
+     "map:105226": [
+      [
+       -21.5,
+       9.2
+      ],
+      [
+       -20.5,
+       9.2
+      ]
+     ]
+    },
+    "over": [
+     "map:105219",
+     "map:105220",
+     "map:105221",
+     "map:105222",
+     "map:105223",
+     "map:105224",
+     "map:105225",
+     "map:105227",
+     "map:105228",
+     "map:105229",
+     "map:105252",
+     "map:110120",
+     "map:8073",
+     "map:103763",
+     "map:123229",
+     "map:123230"
+    ],
+    "evidence": "The ground behind the Last Homely Home rises as one hillside from the backs of its rooms to the vineyard lane, 14 to 15.6 over the courtyard, with the northern part on a shelf of it: \"a carefully built serpentine route\", \"bends to follow the slope high in the Bruinen valley\", \"some view over the roofs of the Last Homely Home\". The lane has no step: the west climb goes from 0 to 14 at 14 percent at most, the east one from 0 to 15.6 at 15. Every height is a point of these lines. Undo: drop this line"
+   },
+   "evidence": "The ground behind the house is one hillside (`hillside`) the vineyard lane climbs without a step. Undo: drop `hillside`"
+  },
+  "space:living-room-4": {
+   "portals": {
+    "map:8020 north": {
+     "at": [
+      399.0,
+      -26.0
+     ],
+     "size": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "evidence": "The home stands west of the upper end of the vineyards 8020, whose north side the steep path takes. Undo: drop `at` and `size`"
+  },
+  "space:eur-s-chamber": {
+   "portals": {
+    "map:105226 north": {
+     "at": [
+      397.0,
+      -22.0
+     ],
+     "size": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "evidence": "The home stands south of the garden's east home: the bank under the vineyard lane takes the plot north of the garden. Undo: drop `at` and `size`"
+  },
+  "space:the-entrance-hall": {
+   "portals": {
+    "map:8020 west": {
+     "at": [
+      399.0,
+      -27.5
+     ],
+     "size": [
+      1.0,
+      2.0
+     ]
+    }
+   },
+   "evidence": "The house keeps its place beside the foot of the vineyards, which grew north. Undo: drop this line"
+  }
+ },
+ "watch": [
+  8020,
+  101335,
+  8044,
+  101329,
+  101332,
+  105212,
+  105226
+ ]
+}

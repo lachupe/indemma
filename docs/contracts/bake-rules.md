@@ -275,6 +275,12 @@ The house of a legend's home seen from the street asks the same rules. No code n
 *Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`.
 *From* 0174, FEAT.407.
 
+**5.15 The ground inside a town slopes only where its space states a hillside.** The `hillside` of a space in `data/overlays/layout_hand.json` gives the height of the town's ground at every point: lines from south to north with a height at each point, straight between the points
+and from line to line, in metres over the floor of the storey it names. `bake/inputs/hillside_spec.py` is its one reader. The rooms it names stand on it and their floors slope with it; a room in `ramps` has a sloping floor of its own; under a room in `over` the ground runs on. A named room states no height of its
+own (`elevation`, `instance_grade`): the layout stops on both. The town's land, the floors, the homes' doors, the walls' feet and the storey shown to a walker all follow from the one statement. A town that states none keeps every byte of its land. No code names a town, a room or a height of one.
+*Held by* `tests/test_hillside.py`, `tests/test_overlay_check.py`, `tests/town_hillside_smoke.gd`.
+*From* FEAT.763.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,
