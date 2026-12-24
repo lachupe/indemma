@@ -10,12 +10,13 @@ verification: {"scenario": "On every Small props setting a drawn bush changes le
 topic_plan: "self"
 fast_check: "far_levels_smoke"
 deep_check: "cover_plan_smoke"
-implementers: ["Laptop trees"]
 stage: "baking"
 branch: "fix/1500-bush-switch-1222"
 worktree: "mume3d-laptoptrees"
 stage_note: "package wide1224b"
 assignment: {"session": "Laptop trees", "name": "Laptop trees", "machine": "archalpha", "worktree": "mume3d-laptoptrees", "branch": "fix/1500-bush-switch-1222", "started": "2026-12-22T10:55:16Z"}
+implementers: ["Laptop trees", "Vegetation"]
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-24", "sha": "83402dabdf", "verdict": "land", "check": ["far_levels_smoke"], "source": "storage/topics/vegetation-1221/review-merge-trees.md", "topic": {}, "recorded_by": "75206043-e4f5-53a8-be5c-65f53e58dfd9"}
 ---
 
 # FIX.1500 — Laptop setting: drawn bushes fall to their coarsest shape about 8 m away, with huge flat leaves
@@ -69,3 +70,14 @@ Blockers / unverified: looks and FPS on the laptop
 ## Finding 2026-12-22
 
 NatureMeshes.with_lod_arrays() keys a drawn bush (Rustic_Bush_*, tussocks, thickets) by BUSH_LOD_ERROR (0.012 of its height times step), which assumes a 1 pixel level threshold. The light presets use 6 (DrawReach.LOD_PIXELS near). A bush that starts at its middle level therefore changes to its far level (about 24 cards of .78 size) at about 250 pixels of height instead of 42: a 1.4 m bush at about 8 m. Computed from the code, not seen yet. The user, 2026-12-22, on a laptop picture: "huge leafs. Plausible or a bug?" (a tree; see FEAT.728). Wanted: the switch at a stated number of real pixels on every preset, through the rule FEAT.728 makes for trees (lod_keys times the preset threshold), no second rule; Balanced and Full unchanged. Validation: far_levels_smoke with a check over the drawn bushes at every threshold; before/after picture on the Laptop preset, FPS in the same run as FEAT.728. Depends on FEAT.728 and FIX.1414 (same bushes, lands first).
+
+## Independent review 2026-12-24 · 83402dabdf · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: opus
+- day: 2026-12-24
+- sha: 83402dabdf
+- verdict: land
+- check: far_levels_smoke
+- source: storage/topics/vegetation-1221/review-merge-trees.md
+- recorded_by: 75206043-e4f5-53a8-be5c-65f53e58dfd9
