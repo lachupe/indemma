@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found on the pictures of FIX.1614, 24 December 2026
+
+Request: found by House kit's cliff worker. Behind the garden 119733 a strip of the High Cliff is brown. The bake gives rock there, but the game cuts the hill at the garden's plot and colours the new face with the clay default (FAMILY_DEFAULT in frame_land.gd). Outcome: a face cut into a hill takes the kind of the land it is cut from. It reaches every home cut into a hill, so it needs before and after pictures of a few of them. Seen on a trial land, not on a bake: look again after the bake that carries FIX.1614.
