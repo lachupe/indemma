@@ -39,7 +39,7 @@ class Carried(unittest.TestCase):
     def test_the_side_stages_fields_are_no_drift(self):
         def staged(row):
             row["faces"]["a"].update(wall="kit", cover="x")
-            row["leaf"]["hinge"] = "b"
+            row["leaf"].update(hinge="b", hung={"path": "res://assets/a.glb"})
             row["faces"]["b"]["window"].update(depth=1.0, near=0.2)
         self.assertEqual(self.drifted(staged), [])
         self.assertEqual(self.drifted(lambda row: row.update(drawer="model:space:h", by={"drawer": way_records.MODEL_LEAF_BY})), [])
@@ -88,6 +88,18 @@ class Carried(unittest.TestCase):
         self.assertEqual(got["drawer"], way_records.GEM_DRAWER + "space:g")
         self.assertTrue(gem_drawn(row, got), "only drawer and by.drawer changed")
         self.assertEqual(doc["sides"]["rows"]["1:east|3:west"], other, "a model's way stays its model's")
+
+    def test_a_gem_models_own_leaf_takes_over_only_the_way_it_stands_on(self):
+        faces = {"a": {"room": "1", "dir": "east", "frame": "world"}, "b": {"room": "2", "dir": "west", "frame": "space:g"}}
+        row = {"drawer": "way_object", "by": {"drawer": "WayObject"}, "kind": "door", "faces": faces}
+        other = {"drawer": "way_object", "kind": "door", "faces": {
+            "a": {"room": "1", "dir": "north", "frame": "world"}, "b": {"room": "3", "dir": "south", "frame": "space:g"}}}
+        doc = {"sides": {"schema": 1, "rows": {"1:east|2:west": json.loads(json.dumps(row)), "1:north|3:south": json.loads(json.dumps(other))}}}
+        gem = {"space": "space:g", "laid": True, "drawn": True, "leaves": [{"room": "1", "direction": "east"}]}
+        self.assertEqual(way_records.ring_gates(doc, [dict(gem, drawn=False)]), 0, "an undrawn gem draws no door")
+        self.assertEqual(way_records.ring_gates(doc, [gem]), 1)
+        self.assertTrue(gem_drawn(row, doc["sides"]["rows"]["1:east|2:west"]))
+        self.assertEqual(doc["sides"]["rows"]["1:north|3:south"], other, "the room's other way keeps its door")
 
     def test_set_walls_writes_only_the_face_walls_and_the_seat(self):
         # FIX.907 (Fable, 2026-12-04): the side stage owns face.wall; set_walls() is its one writer into the rows

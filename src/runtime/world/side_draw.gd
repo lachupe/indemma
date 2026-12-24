@@ -97,7 +97,7 @@ func drop_unkept() -> void:
 		_unsure[_seen_frame] = true
 		_seen_frame = attached.active_frame
 	for frame: StringName in _unsure:
-		if frame != attached.active_frame and not attached.cache.keeps(frame):
+		if frame != attached.active_frame and not attached.cache.keeps_visited(frame):
 			drop_frame(frame)
 	_unsure.clear()
 
@@ -314,7 +314,7 @@ func follow_discovery() -> void:
 	told.assign(rooms.keys())
 	var none: Array[String] = []
 	var near := told + BuildingIndex.houses_seen_from(catalogue, told) + DiscoveryNeighbours.behind_hidden_ways(catalogue, told, none)
-	for room: String in near + HouseKitRoofs.housemates(near) + HouseKitRoofs.told_by(told):
+	for room: String in near + HouseKitRoofs.housemates(near):
 		for tile: Vector4i in pieces.tiles_of_room(room):
 			if built.has(tile):
 				affected[tile] = true
@@ -541,8 +541,6 @@ func upload_p90() -> int:
 	return sorted[mini(sorted.size() - 1, int(sorted.size() * 0.9))]
 
 func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
-	if _frame < 0:
-		return
 	var reach: float = reach_now()
 	if _ring_dirty or reach != _reach or centre.distance_to(_here) > SidePieces.TILE * 0.25:
 		FrameBudget.begin(&"side_draw.free")
@@ -804,6 +802,8 @@ static func frame_holder_name(edge: String) -> String:
 
 func style_frames(node: Node3D) -> void:
 	for part: Node in node.get_children():
+		if part.has_meta(FRAME_EDGE_META):
+			style_frame_holder(part as Node3D)
 		for child: Node in part.get_children():
 			if child.has_meta(FRAME_EDGE_META):
 				style_frame_holder(child as Node3D)

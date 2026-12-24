@@ -48,11 +48,14 @@ static func place_side_doors(layout: MapLayout) -> void:
 						pass
 					_:
 						said[said_key] = hand_outside
-		for crossing: Array in SpaceRead.crossings_of(layout, space):
+		for crossing: Array in SpaceRead.crossings_of(layout, space) + unmapped_ways(layout, record):
 			var outside: String = crossing[0]
 			var member: String = crossing[2]
 			var side: int = MapLayout.HORIZONTAL.find(str(crossing[1]))
-			var hand: Dictionary = said.get("%s|%s" % [outside, crossing[1]], {})
+			var key: String = "%s|%s" % [outside, crossing[1]]
+			var hand: Dictionary = said.get(key, {})
+			if member.is_empty() and (hand.is_empty() or layout.frame_of(outside) == space):
+				continue
 			var from_water: bool = layout.terrain_of(outside) in SpaceSchema.WATER_GROUNDS
 			if plain.has("%s|%s" % [outside, crossing[1]]) and not from_water:
 				continue
@@ -60,7 +63,7 @@ static func place_side_doors(layout: MapLayout) -> void:
 			var drawn_beside: bool = not hand.is_empty() and from != MapLayout.WORLD and layout.miniature_space(from) \
 				and layout.space(from).get("parent", &"") == parent
 			var stands_in: StringName = parent if from == parent or from == MapLayout.WORLD or drawn_beside else from
-			if side < 0 or layout.frame_of(member) != space:
+			if side < 0 or (not member.is_empty() and layout.frame_of(member) != space):
 				continue
 			if from != parent and from != MapLayout.WORLD and SpaceSchema.front_room(layout.space(from)) == member \
 					and SpaceSchema.front_into(layout.space(from)) == outside:
@@ -100,6 +103,26 @@ static func place_side_doors(layout: MapLayout) -> void:
 			layout.doors.put_side_door(outside, side, door)
 	list_portals(layout)
 
+static func stated_ways(layout: MapLayout, record: Dictionary) -> Dictionary:
+	var found: Dictionary = {}
+	for hand: Variant in record.get("hand_ways", []):
+		if hand is Dictionary:
+			found["%s|%s" % [MapLayout.resolve_key(layout, str((hand as Dictionary).get("room", ""))), (hand as Dictionary).get("side", "")]] = hand
+	return found
+
+static func unmapped_ways(layout: MapLayout, record: Dictionary) -> Array[Array]:
+	var said: Array[PackedStringArray] = []
+	var stated: Dictionary = stated_ways(layout, record)
+	for key: String in stated:
+		if OverlaySchema.entrance_display(stated[key]) == "portal":
+			said.append(key.split("|"))
+	var found: Array[Array] = []
+	for at: PackedStringArray in said:
+		if layout.rooms.has(at[0]) and ExitRule.exit_of((layout.rooms[at[0]]["exits"] as Dictionary).get(at[1], {})) \
+				and ExitRule.of_room(layout.rooms, at[0], at[1]).is_empty():
+			found.append([at[0], at[1], ""])
+	return found
+
 static func list_portals(layout: MapLayout, only: Array[StringName] = []) -> void:
 	if only.is_empty():
 		layout.doors.portals.clear()
@@ -110,20 +133,17 @@ static func list_portals(layout: MapLayout, only: Array[StringName] = []) -> voi
 		var own: Dictionary[String, bool] = {}
 		for room: String in record["claimed"]:
 			own[room] = true
-		var hand_of: Dictionary = {}
-		for hand: Variant in record.get("hand_ways", []):
-			if hand is Dictionary:
-				hand_of["%s|%s" % [MapLayout.resolve_key(layout, str((hand as Dictionary).get("room", ""))), (hand as Dictionary).get("side", "")]] = hand
+		var hand_of: Dictionary = stated_ways(layout, record)
 		var found: Array[Dictionary] = []
 		var seen: Dictionary = {}
 		var front_way: Dictionary = layout.front_way(space)
 		var main_room: String = str(front_way.get("room", ""))
 		var front_dir: String = str(front_way.get("dir", ""))
-		for crossing: Array in SpaceRead.crossings_of(layout, space):
+		for crossing: Array in SpaceRead.crossings_of(layout, space) + unmapped_ways(layout, record):
 			var outside: String = crossing[0]
 			var direction: String = crossing[1]
 			var member: String = crossing[2]
-			if own.has(outside) or not own.has(member):
+			if own.has(outside) or (not member.is_empty() and not own.has(member)):
 				continue
 			var key: String = "%s|%s" % [outside, direction]
 			if seen.has(key):

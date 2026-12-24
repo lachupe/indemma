@@ -21,13 +21,14 @@ OVERHANG_ALT = r"overhang(?:s|ing)?"
 MARSH_ALT = r"marsh\w*|swamp\w*|bogs?|boggy|fens?|mire|morass|quagmire|wetlands?"
 REEDS_ALT = r"reeds?|rushes"
 MARSH_ROOM_ALT = (r"marsh(?:es|y|lands?)?|swamps?|swampy|bogs?|boggy|fens?|mires?|morass|sedges?|reeds?|rushes|quagmire|flooded|wetlands?|"
-                  r"wet (?:grass|ground)|sinks? of water|stagnant|cattails?|spongy|humid|puddles?|mud(?:dy)?|peat|soggy|sodden|waterlogged")
+                  r"wet (?:grass|ground)|damp ground|drenched|sinks? of water|stagnant|cattails?|spongy|humid|puddles?|mud(?:dy)?|peat|soggy|sodden|waterlogged")
 # Open water, which is no marsh (a beach, waves, a lake, a tarn, a mere), and a marsh word that names a neighbour by its direction
 # ("the marsh to the south": it is not this room's).
 SHORE_ALT = r"beach|waves?"                       # the sea's edge, whatever else the words say
 OPEN_WATER_ALT = r"lakes?|tarns?|meres?"
 DIRECTION_ALT = r"(?:north|south|east|west)(?:ern|ward|wards)?|(?:north|south)(?:east|west)|up|down"
 WATERWAY_ALT = r"stream|brook|creek|rill|river|ford"
+BESIDE_WATER_ALT = r"\w*banks?|brinks?|shores?|(?:path|trail) to"
 
 
 def pattern(*alternations, group=False):
@@ -42,6 +43,7 @@ MARSH_WITH_REEDS = pattern(MARSH_ALT, REEDS_ALT)
 MARSH_ROOM = pattern(MARSH_ROOM_ALT)
 OPEN_WATER = pattern(OPEN_WATER_ALT)
 SHORE = pattern(SHORE_ALT)
+BESIDE_WATER = pattern(BESIDE_WATER_ALT)
 # A wet word that names a neighbour, not the room (the "marsh" of "the marsh to the south", "a spongy path to the south", "south of here
 # lies a marsh"): the article "the", "a" or "an" before it, up to two words, and "to the <direction>" after it; or a direction and "is/lies"
 # before it. "This quite flat marsh to the south-east" is the room's own: the direction there belongs to another noun.

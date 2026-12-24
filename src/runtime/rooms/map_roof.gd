@@ -251,10 +251,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 				sides.append("bank")
 				var bank := BANK if bool((eaves.get(cell, [true, true, true, true]) as Array)[side]) else BANK_TIGHT
 				if TypedRead.flag(roof_facts, "wall_entrances"):
-					var beside := catalogue.layout.beside(anchor_id, side)
-					if beside.any(func(id: String) -> bool: return StreetDressing.is_street(catalogue, id)):
-						bank = BANK_TIGHT
-					bank = turf_reach(catalogue, beside, Smial.WALL_OUT + bank) - Smial.WALL_OUT
+					bank = turf_reach(catalogue, catalogue.layout.beside(anchor_id, side), Smial.WALL_OUT + bank) - Smial.WALL_OUT
 				banks.append(bank)
 		specs.append({"rect": SmialModel.named_area(named_model, catalogue, rooms, cells, cell, anchor, Rect2(origin.x - half, origin.z - half, Grid.SIZE, Grid.SIZE)), "sides": sides, "banks": banks})
 	if TypedRead.flag(roof_facts, "wall_entrances") and turf_open.size() == 1 and specs.size() == 1:
@@ -326,8 +323,11 @@ static func turf_reach(catalogue: MapCatalogue, beside: Array, most: float) -> f
 	for other: String in beside:
 		if BakedRooms.sky(catalogue, other) != BakedRooms.OPEN:
 			return 0.0
-		if StreetDressing.is_street(catalogue, other) and not KnownWays.roads(catalogue, other, DiscoveryPolicy.of(catalogue)).is_empty():
+		var street := StreetDressing.is_street(catalogue, other)
+		if street and not KnownWays.roads(catalogue, other, DiscoveryPolicy.of(catalogue)).is_empty():
 			most = minf(most, Smial.WALL_FACE)
+		elif street or BakedRooms.flag(catalogue, other, "stops_eave"):
+			most = minf(most, Smial.WALL_OUT + BANK_TIGHT)
 	return most
 
 static func corner_rooms(layout: MapLayout, room: String, side: int, face: int) -> Array:
@@ -338,6 +338,12 @@ static func corner_rooms(layout: MapLayout, room: String, side: int, face: int) 
 	for other: String in layout.beside(room, turns[0]):
 		found.append_array(layout.beside(other, turns[1]))
 	return found
+
+static func turf_of(catalogue: MapCatalogue, outside: String) -> Color:
+	if outside.is_empty():
+		return Smial.TURF
+	var ground := catalogue.layout.ground.blend_ground(outside)
+	return catalogue.layout.ground.ground_colour(outside) if not ground.is_empty() and int(ground[0]) in GroundKinds.LAND_TYPES else Smial.TURF
 
 func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level: float) -> void:
 	var joins := TypedRead.dict(roof_facts, "hillside_joins")
@@ -350,7 +356,7 @@ func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level
 	var faces := [front, (front + 2) % 4]
 	var reaches: Array[Vector3] = []
 	for row: int in range(2):
-		var most := Smial.TOE_OUT if row == 0 else Smial.WALL_OUT + BANK_TIGHT
+		var most := Smial.EAVES_OUT if row == 0 else Smial.WALL_OUT + BANK
 		reaches.append(Vector3.ONE * turf_reach(catalogue, layout.beside(anchor_id, faces[row]), most))
 	var rows: Array[Vector3] = [Vector3.UP * hillside_bed(catalogue, anchor_id, front), Vector3.UP * hillside_bed(catalogue, anchor_id, (front + 2) % 4)]
 	for index: int in range(2):
@@ -370,7 +376,8 @@ func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level
 	var reach := {"front": reaches[0], "back": reaches[1], "ends": sides}
 	var hill := Smial.ridge(front, ends, beds, reach, level, anchor_id)
 	turf_extent = hill[0].get_aabb()
-	add_mesh(hill[0], Palette.shade(null, Color(0.82, 0.84, 0.73), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
+	turf_colour = turf_of(catalogue, str(turf_open[0][2]))
+	add_mesh(hill[0], Smial.turf_material(turf_colour), "Turf")
 	add_mesh(hill[1], HouseKitCrown.material_for("stone"), "Eaves")
 	add_mesh(hill[2], HouseKitCrown.material_for("stone"), "SmialChimney")
 

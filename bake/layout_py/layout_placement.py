@@ -1,18 +1,21 @@
 from __future__ import annotations
 
+import json
 import math
+import os
 
 from bake.layout_py import godot_math as gm
 from bake.layout_py import ground_choice
 from bake.layout_py import map_layout as ml
-from bake.layout_py import found_match, layout_found
 from bake.layout_py import rect_index, room_positions, rule_settings, space_ids, space_kind, space_nesting, space_schema, storeys
 from bake.layout_py import tree_trunk
 from bake.layout_py.godot_values import Vector2, Vector2i, Vector3, Vector3i
 from bake.layout_py.map_layout import HORIZONTAL, OFFSETS, WORLD, mmapper_cell, of_room
 from bake.layout_py.overlay_schema import LAYOUT_NAMED, LAYOUT_OVER
-from bake.shared import grid
+from bake.shared import code_ran, grid
+from bake.shared.common import PROJECT
 
+TOWNS = os.path.join(PROJECT, "data", "house_kit", "plot_houses.json")
 IN_WORLD_RULES = ("cave", "house", "enclosed")
 
 
@@ -158,6 +161,22 @@ def _rx(key):
     return words.rx(key)
 
 
+@code_ran.memo()
+def towns():
+    with open(TOWNS, encoding="utf-8") as handle:
+        return set(json.load(handle).get("towns", {}))
+
+
+def legend_garden(layout, record):
+    record.pop("legend_garden", None)
+    if not space_schema.legend_house(record) or str(record.get("door_look", "")) != "garden":
+        return
+    front = space_schema.front_room(record)
+    parent = ml.frame_of(layout, front) if front else str(record.get("parent", WORLD))
+    if parent in towns():
+        record["legend_garden"] = True
+
+
 def place_spaces(layout, space_types):
     frames = layout.frames
     frames.props["order"] = placing_order(layout)
@@ -169,6 +188,7 @@ def place_spaces(layout, space_types):
         place(layout, record)
         tree_trunk.stand(layout, record)
         legend_placed(record)
+        legend_garden(layout, record)
         take_kind(record, str(record.get("display", "")), site_type)
         start = str(ml.front_way(layout, id).get("room", ""))
         if start != "":
@@ -748,23 +768,6 @@ def set_door(layout, record, door):
         front["door"] = door
 
 
-def stored_fit(layout, record, across, widest, deepest):
-    placed = layout.found_placed.get("fits", {}).get(str(record["id"]))
-    if not isinstance(placed, dict) or not found_match.placed_holds(layout, record, placed):
-        return []
-    fit = placed.get("fit")
-    if not isinstance(fit, list):
-        return []
-    if not fit:
-        return [0] if across <= 0 else []
-    if len(fit) != 4 or not all(layout_found.finite_number(value) for value in fit) or across <= 0:
-        return []
-    left, right, deep, free = (int(value) for value in fit)
-    if left < 0 or right < 0 or left > widest or right > widest or deep < 1 or deep > free or free > deepest:
-        return []
-    return [left, right, deep, free]
-
-
 def auto_display(scale, floor, vertical, storeys, inside_instance, hand_size):
     if scale >= FULL_FIT:
         return "miniature"
@@ -923,13 +926,8 @@ def place(layout, record):
     best_area = 0
     best_free = 0
     legend = space_schema.door_only(record)
-    stored = [] if legend else stored_fit(layout, record, reach[0], widest, deepest)
-    if len(stored) == 4:
-        best = [stored[0], stored[1], stored[2]]
-        best_free = stored[3]
-        best_scale = min(min((best[0] + best[1] + 1) / along, best_free / depth), 1.0)
-    shallow_left = settings.fit_reach if not stored else 0
-    for left in range(widest + 1 if not stored and not legend else 0):
+    shallow_left = settings.fit_reach
+    for left in range(0 if legend else widest + 1):
         if -left not in reach:
             reach[-left] = storeys.column_reach(layout, parent, front_cell, normal, tangent, -left, deepest)
         shallow_left = min(shallow_left, reach[-left])

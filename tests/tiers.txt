@@ -29,12 +29,12 @@ demo_studio_smoke fast
 doors_smoke fast
 doorway_openings_smoke fast
 hidden_house_side_smoke fast
+fornost_crowns_smoke fast
 unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
 painted_arch_smoke fast
 joined_walls_smoke fast
-untold_sides_smoke fast
 known_house_smoke fast
 outdoor_doors_smoke fast
 exit_marks_smoke fast
@@ -106,6 +106,7 @@ space_rules_cache_smoke fast
 space_model_smoke fast
 forest_portal_smoke fast
 legend_home_smoke fast
+legend_garden_parity_smoke fast
 space_shape_smoke fast
 entrance_models_smoke map
 shop_window_smoke fast
@@ -224,6 +225,7 @@ found_equivalence_smoke nightly
 found_fresh_smoke map
 block_batch_smoke fast
 warmup_default_smoke fast
+no_early_open_smoke fast
 land_signatures_smoke fast
 relief_scale_smoke fast own
 quick_strip_smoke fast
@@ -378,6 +380,7 @@ water_sheet_smoke fast
 sea_beyond_smoke fast
 place_floor_smoke fast
 way_style_smoke fast
+dry_ground_smoke fast
 arrangement_size_smoke fast
 big_places_smoke map
 building_fronts_smoke map
@@ -403,6 +406,7 @@ ground_field_smoke map
 ground_height_smoke map
 ground_model_smoke nightly
 hooks_smoke fast
+hooks_rest_smoke fast
 horizon_smoke map
 hud_smoke fast
 hut_frontage_smoke map
@@ -566,6 +570,7 @@ side_dressing_wood_smoke fast
 deck_one_walk_smoke fast
 land_way_out_smoke fast
 arrival_spots_smoke fast
+arrival_off_wells_smoke fast
 gem_leaves_smoke fast
 house_door_smoke fast
 play_zone_smoke fast
@@ -606,6 +611,7 @@ way_records_smoke fast
 way_openings_smoke fast
 hand_parity_smoke fast
 way_object_smoke fast
+havens_gates_smoke fast
 sky_parity_smoke fast
 map_seed_smoke fast
 folk_sizes_smoke fast
@@ -777,8 +783,7 @@ way_markers_smoke fast
 tree_kit_switch_smoke map
 house_lab_town_smoke fast
 house_lab_looks_smoke fast
-# parked 2026-12-23 (the user, ~11:15, on bake2's one red: "Land anyway (Recommended)"; back to map when Bake's group perf/bake-153-heights-step-1223 lands): real fault: the bake rounds room rectangles and scales to 0.001 in the edge table, so walls of 117677:west|120172:east, 117725:east|120173:west and 1699:north are 1-1.6 cm short of their stretch (Bake)
-room_windows_smoke parked timeout=900
+room_windows_smoke map timeout=900
 side_kit_lining_smoke fast
 auto_display_smoke fast
 side_door_frame_smoke fast
@@ -840,9 +845,20 @@ body_ties_worker_smoke fast
 round_segments_smoke fast
 broken_roof_board_smoke fast
 face_rows_smoke map
+link_waits_smoke fast
 filler_idle_smoke fast
 wall_idle_smoke fast
 land_idle_smoke fast
 thing_sounds_smoke fast
 room_around_smoke fast
 rules_roundtrip_smoke fast
+water_front_cover_smoke fast
+compressed_file_smoke fast
+map_info_glyphs_smoke fast
+fill_facts_wait_smoke fast
+built_floor_smoke fast
+dry_bridge_floor_smoke fast
+figure_states_smoke fast
+drag_release_smoke fast
+capture_setup_smoke fast
+fill_facts_wait_smoke fast

@@ -1,5 +1,23 @@
 {
  "by": "tools/doorway_openings.py: measured on each doorway piece's model and each leaf model (FIX.922)",
+ "floors": {
+  "props/meshy-icons/Old_Castle_Gatehouse": [
+   0.3,
+   0.34
+  ],
+  "props/meshy-mapedits-c/Tharbad_Gate_Tower": [
+   0.23,
+   0.3
+  ],
+  "wallkits/numenorean/gate": [
+   0.26,
+   0.27
+  ],
+  "wallkits/troll/gate": [
+   0.0,
+   0.02
+  ]
+ },
  "leaves": {
   "dungeonkit/gate-door": {
    "depth": 0.8,

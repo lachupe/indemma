@@ -479,7 +479,8 @@ func masonries() -> Dictionary:
 		var up_a_tree: bool = RoomFacts.up_a_tree(catalogue, overlay, id)
 		if family.is_empty():
 			family = str(resolved.get("masonry", CaveRule.default_family(terrain, sky, up_a_tree)))
-		if resolved.get("materials") == null and (MasonryRule.wet(terrain) or CaveRule.hollow(terrain, sky, up_a_tree)):
+		if resolved.get("materials") == null and (MasonryRule.wet(terrain) or CaveRule.hollow(terrain, sky, up_a_tree)
+				and CaveRule.cellar_house(catalogue, overlay, id).is_empty()):
 			family = "natural" if family == "worked" else family
 		var room_walls: Dictionary = KitFace.room_kit(catalogue, overlay, id, resolved, family)
 		var kit: String = str(room_walls["kit"])
@@ -530,48 +531,32 @@ func aloft_rooms() -> Array:
 	result.sort()
 	return result
 
-## The map laid out again (LayoutPipeline.relayout()) with the shipped layers the tool read: with `use_found`, the
-## spaces, the rule's moves and the placements from `overlay.found` where it holds (the step-5 and step-6 checks);
-## without, the spaces `given` (matched_rules(): the run's own, under their matched ids), the moves worked out and the
-## placements searched (step 5: the reference). No land, no check of the hand's changes: the moves read neither.
-## With `prepare`, the ways into the spaces entered up or down worked out ahead as a load works them out (step 6).
-func lay_out(use_found: bool, prepare: bool = false, given: SpaceRules = null, search: bool = false) -> LayoutPipeline.LayoutResult:
+func lay_out(use_found: bool, prepare: bool = false, given: SpaceRules = null) -> LayoutPipeline.LayoutResult:
 	var options := LayoutPipeline.Options.new()
 	options.use_found = use_found
 	options.check_edits = false
 	options.prepare_vertical = prepare
-	options.search_placements = search
 	var started: int = Time.get_ticks_msec()
-	var what: String = "%s%s" % ["from the found layer" if use_found else "from the rules", ", placements searched" if search else ""]
+	var what: String = "from the found layer" if use_found else "from the rules"
 	if use_found:
 		var stored: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(catalogue, overlay, options)
 		say("found: laid out %s in %.1f s" % [what, (Time.get_ticks_msec() - started) / 1000.0])
 		return stored
 	options.rules = given
-	# Nothing of the reference reads the found layer on disk: the spaces are given, and with use_found off the moves and
-	# the placements are worked out. Hidden all the same, so that a later reader of it cannot make the reference lean on
-	# the file it is the measure of.
 	var kept: Dictionary = overlay.found
-	var kept_land: Dictionary = overlay.found_land
 	overlay.found = {}
-	overlay.found_land = {}
 	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(catalogue, overlay, options)
 	overlay.found = kept
-	overlay.found_land = kept_land
 	say("found: laid out %s in %.1f s" % [what, (Time.get_ticks_msec() - started) / 1000.0])
 	return laid
 
-## The map laid out from `next` as a load reads the found layer (written, read back and bound), on no land, the placements searched.
 func lay_out_from(next: Dictionary) -> LayoutPipeline.LayoutResult:
 	var found: Dictionary = JSON.parse_string(FoundLayer.layout(next))
 	OverlayKeys.bind_found(found, catalogue, null, OverlayIO.key_source(found_path))
 	var kept: Dictionary = overlay.found
-	var kept_land: Dictionary = overlay.found_land
 	overlay.found = found
-	overlay.found_land = {}
-	var laid: LayoutPipeline.LayoutResult = lay_out(true, true, null, true)
+	var laid: LayoutPipeline.LayoutResult = lay_out(true, true)
 	overlay.found = kept
-	overlay.found_land = kept_land
 	return laid
 
 ## The run's own spaces (`rules`) under the ids `matched` (FoundMatch.match_ids() in run()) gave them, every `parent_id`
@@ -670,8 +655,6 @@ static func cell_list(cell: Vector3i) -> Array:
 ## as OverlayIO binds it) stands exactly as `laid`, the rule's own layout: the same LayoutPipeline.fingerprint(), the
 ## same moves of the hand and the rule in the same order, the same rivers under the same bridges and the same decks.
 ## The moves must come from the file (state "stored", none refused).
-##
-## (The placement answers' own check is land_check().)
 ##
 ## Both layouts stand under the file's ids (matched_rules()), so the two are compared as they are. One line a part that
 ## differs, and under it the spaces and the rooms that do (differing_lines()): the stored form's line and the rules'.

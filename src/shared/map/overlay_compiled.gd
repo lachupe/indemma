@@ -14,15 +14,11 @@ static func read(folder: String) -> Dictionary:
 	var path: String = path_in(folder)
 	if not FileAccess.file_exists(path):
 		return {}
-	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
-	if file == null:
-		push_error("OverlayCompiled: %s does not open (%s)" % [path, error_string(FileAccess.get_open_error())])
+	var file: CompressedFile = CompressedFile.read(path)
+	if not file.error.is_empty() or not file.value is Dictionary:
+		push_error("OverlayCompiled: %s %s" % [path, file.error if not file.error.is_empty() else "holds no overlay"])
 		return {}
-	var value: Variant = file.get_var()
-	if file.get_error() != OK or not value is Dictionary:
-		push_error("OverlayCompiled: %s does not read" % path)
-		return {}
-	return value
+	return file.value
 
 
 static func malformed(state: Dictionary) -> String:
@@ -56,7 +52,6 @@ static func fill(overlay: MapOverlay, catalogue: MapCatalogue, state: Dictionary
 	overlay.base = overlay.data.duplicate(true)
 	overlay.sources.assign(state.get("sources", []))
 	overlay.found = state.get("found", {})
-	overlay.found_land = state.get("found_land", {})
 	overlay.unplaced = state.get("unplaced", {})
 	overlay.warnings.assign(state.get("warnings", []))
 	overlay.provenance_index = state.get("provenance_index", {})

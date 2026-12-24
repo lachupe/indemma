@@ -110,6 +110,14 @@ class Scaled(unittest.TestCase):
             for now, full in zip((p.wr, p.h, p.deep), was, strict=True):
                 self.assertAlmostEqual(now, full * s, msg=p.role)
 
+    def test_a_gates_offset_across_shrinks_with_it(self):
+        g, s = side(), 0.25
+        gate = sk.piece(sp, sm.virtual(sp, g, s), "kit:dungeonkit/gate", "kit_door", 8.0, -1.25, 4.4, 4.4, 0.0, 0, 1, 10.0, True, 0.7)
+        gate.moved = -1.0
+        sm.shrink(g, [gate], s, 10.0)
+        self.assertAlmostEqual(gate.moved, -s)
+        self.assertAlmostEqual(gate.v, -1.25 * s)
+
     def test_a_side_over_a_drawn_floor_stands_on_the_land_that_holds_it(self):
         # B5, FIX.792: a small room's walls stand on the floor its plate is drawn at (117951's walls stood at the lower neighbour's 0, under its
         # 3.45): the planes hold the land at that floor, and the support surface (bake/side_pieces/support.py) is the land

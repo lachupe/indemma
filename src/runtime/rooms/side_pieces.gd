@@ -42,12 +42,14 @@ var room_b: PackedStringArray = []
 var _lit: PackedByteArray = PackedByteArray()
 var _houses: Dictionary = {}
 var _houses_read: bool = false
+var _away: Dictionary[String, bool] = {}
 var entrances: Dictionary = {}
 var ring_houses: Dictionary = {}
 var ring_faces: Dictionary = {}
 var arches: Dictionary = {}
 var inside_only: Dictionary = {}
 var concealed_frames: Dictionary = {}
+var frame_ways: Dictionary = {}
 var together: Dictionary[String, PackedStringArray] = {}
 var tiles: Dictionary[Vector2i, Vector2i] = {}
 var frame_tiles: Dictionary[Vector4i, Vector2i] = {}
@@ -478,6 +480,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	rests = TypedRead.dict(header, "rests")
 	inside_only = header.get("inside_only", {}) as Dictionary if header.get("inside_only", {}) is Dictionary else {}
 	concealed_frames = header.get("concealed_frames", {}) as Dictionary if header.get("concealed_frames", {}) is Dictionary else {}
+	frame_ways = TypedRead.dict(header, "frame_ways")
 	together.clear()
 	for key: Variant in inside_only:
 		var listed: Array = inside_only[key] as Array if inside_only[key] is Array else []
@@ -592,9 +595,12 @@ func lit(edge: int, map: MapCatalogue) -> bool:
 		return true
 	var known: int = _lit[edge]
 	if known == 0:
-		known = 1 if map.drawn(room_a[edge]) or map.drawn(room_b[edge]) or BuildingIndex.outer_edge_stands(houses_lit(map), room_a[edge], room_b[edge]) else 2
+		known = 1 if BuildingIndex.outer_edge_stands(houses_lit(map), room_a[edge], room_b[edge]) or lit_from(map, room_a[edge], room_b[edge]) or lit_from(map, room_b[edge], room_a[edge]) else 2
 		_lit[edge] = known
 	return known == 1
+
+func lit_from(map: MapCatalogue, room: String, beyond: String) -> bool:
+	return map.drawn(room) and not (_away.has(beyond) and BakedRooms.sky(map, room) == BakedRooms.OPEN)
 
 func stands(edge: int, map: MapCatalogue) -> bool:
 	return closed[edge] == 1 and lit(edge, map)
@@ -614,6 +620,7 @@ func on_storey_of(edge: int, map: MapCatalogue, body: String) -> bool:
 func houses_lit(map: MapCatalogue) -> Dictionary:
 	if not _houses_read:
 		_houses = BuildingIndex.standing(map)
+		_away = HouseReach.rooms_away(map)
 		_houses_read = true
 	return _houses
 
@@ -804,4 +811,4 @@ const PIER_REACH: float = 0.1
 static func _kit_base_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	if facts.has("look"):
 		return WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"]))
-	return CaveKit.loaded(CaveKit.DRAWN_KEY + mesh_name.trim_suffix(":m").substr(4), str(facts.get("path", "")))
+	return CaveKit.loaded(CaveKit.DRAWN_KEY + mesh_name.trim_suffix(":m").get_slice(":", 1), str(facts.get("path", "")))

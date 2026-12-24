@@ -180,6 +180,7 @@ class Records(unittest.TestCase):
         import gzip
         import tempfile
 
+        from bake.edge_land import side_way_pieces
         from bake.shared.store import Store
         from bake.ways import seat_pieces, way_export, way_pieces
         folder = tempfile.TemporaryDirectory()
@@ -190,7 +191,8 @@ class Records(unittest.TestCase):
         store = Store(os.path.join(folder.name, "pieces.sqlite"))
         self.addCleanup(store.close)
         with store.tx() as tx:
-            way_pieces.put(tx, json.loads(json.dumps(ends)), {"a|b": {"drawer": "kit"}})
+            way_pieces.put(tx, json.loads(json.dumps(ends)))
+            side_way_pieces.put(tx, {"a|b": {"drawer": "kit"}})
             tx.set_step(way_pieces.BY, "ran")
         given = way_records.read(seated_path)
         shell = way_records.taken(store, "shell")
@@ -267,7 +269,7 @@ class Records(unittest.TestCase):
         store = Store(store_path)
         self.addCleanup(store.close)
         with store.tx() as tx:
-            way_pieces.put(tx, {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}}, {})
+            way_pieces.put(tx, {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}})
             tx.set_step(way_pieces.BY, "ran")
             tx.put(way_receipts.SEAT_FIELD, way_receipts.PATHS, {}, "test")
         hand_receipts.put_book(store, hand_receipts.new_book(), hand_receipts.SIDES)
@@ -302,13 +304,13 @@ class ShippedRecords(unittest.TestCase):
     def test_a_ways_kind_is_its_edges(self):
         edge = {"a": "1", "b": "2", "dir_a": "up", "dir_b": "down", "exit_a": True, "exit_b": True, "way": {"kind": "stairs"}}
         ends = {"1": {"up": {"way": "stairs"}}, "2": {"down": {"way": "trapdoor", "place": self.said(way_said="stairs")}}}
-        self.assertEqual(way_rules.kind_faults([edge], ends), ([], []))
+        self.assertEqual(way_rules.kind_faults([edge], ends), [])
         ends["2"]["down"]["place"] = self.said(way_said="trapdoor", way_kind="stairs")
-        self.assertEqual(way_rules.kind_faults([edge], ends), ([], []), "a pair whose kind the ground way took from the other end")
+        self.assertEqual(way_rules.kind_faults([edge], ends), [], "a pair whose kind the ground way took from the other end")
         ends["2"]["down"]["place"] = self.said(way_said="trapdoor")
-        self.assertEqual(way_rules.kind_faults([edge], ends), ([], ["2 down: the edge a stairs, the record a trapdoor"]))
+        self.assertEqual(way_rules.kind_faults([edge], ends), ["2 down: the edge a stairs, the record a trapdoor"])
         ends["1"]["up"]["way"] = "slope"
-        self.assertEqual(way_rules.kind_faults([edge], ends)[0], ["1 up: the edge a stairs, the record a slope"])
+        self.assertEqual(way_rules.kind_faults([edge], ends), ["1 up: the edge a stairs, the record a slope", "2 down: the edge a stairs, the record a trapdoor"])
 
     def ground(self, **change):
         way = dict({"a": (0.0, 1.0, -7.0), "b": (16.0, 4.0, -7.0), "lo": "1", "hi": "2", "rise": 3.0, "land": True}, **change)
@@ -326,9 +328,25 @@ class ShippedRecords(unittest.TestCase):
     def test_a_lid_lies_at_the_lowest_land_of_its_opening(self):
         end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "hole", "foot_by": "land", "floor_rise": 0.5,
                "place": way_encode.gd_native({"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "hole"})}
-        lids = lambda land, floor: way_rules.lid_faults({"1": {"down": end}}, {"1": floor}, self.RECTS, lambda points: np.full(len(points), land))  # noqa: E731
+        lids = lambda land, floor: way_rules.lid_faults({"1": {"down": end}}, {"1": floor}, self.RECTS, lambda points: np.full(len(points), land), {"1"})  # noqa: E731
         self.assertEqual(lids(10.5, 10.0), [])
         self.assertEqual(lids(12.0, 10.0), ["1 down: its hole's lid at 10.50, the land at 12.00"])
+
+    def test_a_lid_may_differ_from_the_land_by_half_a_step_of_the_lands_half_floats(self):
+        end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "hole", "foot_by": "land", "floor_rise": 0.5,
+               "place": way_encode.gd_native({"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "hole"})}
+        lids = lambda land, floor: way_rules.lid_faults({"1": {"down": end}}, {"1": floor}, self.RECTS, lambda points: np.full(len(points), land), {"1"})  # noqa: E731
+        self.assertEqual(lids(133.6, 133.13), [])
+        self.assertEqual(len(lids(133.6, 133.0)), 1)
+        self.assertEqual(lids(10.52, 10.0), [])
+        self.assertEqual(len(lids(10.6, 10.0)), 1)
+
+    def test_an_indoor_room_with_a_way_down_is_judged_by_its_own_relief_not_the_land(self):
+        end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "stairs", "foot_by": "land", "floor_rise": 0.5,
+               "place": way_encode.gd_native({"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "stairs"})}
+        lids = lambda surfaced: way_rules.lid_faults({"1": {"down": end}}, {"1": 10.0}, self.RECTS, lambda points: np.full(len(points), 30.0), surfaced)  # noqa: E731
+        self.assertEqual(len(lids({"1"})), 1)
+        self.assertEqual(lids(set()), [])
 
 
 if __name__ == "__main__":

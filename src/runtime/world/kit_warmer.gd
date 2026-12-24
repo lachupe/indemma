@@ -7,6 +7,7 @@ const IN_FLIGHT_MOST: int = 6
 const BACKGROUND: int = 2
 const LOOK_AHEAD: int = 32
 const ROOMS_MOST: int = 6000
+const SHELL_STEP_USEC: int = 1000
 
 var _rooms_queue: Array[String] = []
 var _queue: Array[String] = []
@@ -29,6 +30,7 @@ var route_reads: int = 0
 var hot_reads: int = 0
 var _kind_pieces: Dictionary[String, Array] = {}
 var space_files: Dictionary[StringName, PackedStringArray] = {}
+var shell_drafts: Dictionary[StringName, HouseDraft] = {}
 
 var requested: int = 0
 var scanned: int = 0
@@ -258,7 +260,23 @@ func space_read(space: StringName) -> bool:
 		if not KitLoad.has(path):
 			want(path, true)
 			read = false
-	return read
+	return shell_ready(space) and read
+
+func shell_ready(space: StringName) -> bool:
+	if not enabled or _catalogue == null:
+		return true
+	if not shell_drafts.has(space):
+		var path: String = LocalSpaceRoot.shell_plan(_catalogue, space)
+		if path.is_empty():
+			return true
+		shell_drafts[space] = HouseDraft.of_shell(path, str(space))
+	return shell_drafts[space].step(Time.get_ticks_usec() + SHELL_STEP_USEC)
+
+func drop_shells() -> void:
+	for draft: HouseDraft in shell_drafts.values():
+		if draft.task >= 0:
+			draft.finish_task()
+	shell_drafts.clear()
 
 static func gather(value: Variant, into: Dictionary[String, bool], depth: int) -> void:
 	if depth > 6:
