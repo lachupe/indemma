@@ -10,11 +10,12 @@ verification: {"scenario": "overlay_keys_smoke is green on main"}
 topic_plan: "self"
 fast_check: "overlay_keys_smoke"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1668-overlay-keys-smoke-1224"
 worktree: "mume3d-bf-1668"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1668", "branch": "fix/1668-overlay-keys-smoke-1224", "started": "2026-12-24T19:18:09Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
+review: {"reviewer": "fresh Sonnet reviewer, 24 Dec", "day": "2026-12-24", "sha": "57973f7d966d", "verdict": "land", "check": ["overlay_keys_smoke"], "source": "storage/topics/bugfixing-1223/review-1668.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1668 — overlay_keys_smoke is red on main: it reads a made-up map that never went through the bake
@@ -54,3 +55,13 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-24
 
 Red since 9e37e809f6 (PERF.174, 22 December), which made reading an unbaked made-up map an error. No gate saw it, because the user parked this smoke on 5 November (run by name when overlay keys change). The review suggests taking it into the gate, 24 s; it stays parked by the user's word.
+
+## Independent review 2026-12-24 · 57973f7d966d · fresh Sonnet reviewer, 24 Dec
+
+- reviewer: fresh Sonnet reviewer, 24 Dec
+- day: 2026-12-24
+- sha: 57973f7d966d
+- verdict: land
+- check: overlay_keys_smoke
+- source: storage/topics/bugfixing-1223/review-1668.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
