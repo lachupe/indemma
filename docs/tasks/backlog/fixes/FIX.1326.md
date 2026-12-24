@@ -72,3 +72,7 @@ The two road_style lines came with MAPEDIT.16 (spec tools/place_by_hand/lastbrid
 - check: test_hand_receipts.py
 - source: <storage>/topics/bugfixing-1223/review-1326.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Tests 2026-12-24
+
+Rented machine, fe89a73e2b: 138 Python tests OK (test_hand_receipts, test_specs_apply, test_place_by_hand and five more; results fix-1326-hand-road-style-1224-1224-154810-3806693). place_by_hand.py check of the fort's spec names 4 exits that do not meet (5579, 5567, 5598, 5599); not touched by this ticket. Joins the next bake's joint branch; after that bake: test_hand_receipts_baked.
