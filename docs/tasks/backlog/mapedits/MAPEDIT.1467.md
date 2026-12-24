@@ -158,3 +158,7 @@ A cause outside the map data is filed as FIX.1364 (A model a hand gives a whole 
 ## Note 2026-12-24
 
 The user, 2026-12-24: all Moria tickets belong to the House kit session.
+
+## Parked 2026-12-24
+
+Parked (status unchanged: waiting on the user). The plan holds this is not a Moria ticket: the tower at 9096 is the entrance of a flooded escape tunnel, not of Moria; the words probably mean the look of the entrance. Give it back to Mapedits; fortress matters are FIX.1364's. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
