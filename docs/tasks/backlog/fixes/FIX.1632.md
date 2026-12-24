@@ -118,3 +118,7 @@ Second look 2026-12-24: LAND AFTER. Screened sides (bramble behind a low wall) l
 ## Note 2026-12-24
 
 House kit withdrew block E's house 4e4d4eaed7 (board dbacb9096ed9, 2026-12-24 12:26): 11567 becomes a walled yard, wall 3.5 to 4 m round the cell, mansion inside, opening at 11509 north. The five block E sides keep their low wall until its final SHA. Low walls 4ef802ee98 stay.
+
+## Note 2026-12-24
+
+Bake accepted it for the bake after nb1233 (board be48dc82f8c7, 2026-12-24 12:34), with FIX.1546 and BAKE.186. For the merge, after nb1233 has landed: (1) also base on fix/side-pieces-one-schema-1224 @ 56353d7a74 (no reader of schema 2); (2) with SCHEMA 4 the preflight still tests the old world, so seven Python tests stop with OldSidePieces (way_window_gates 2, lone_arches_baked 2, open_world_kits, leaf_seat, exit_windows): they say 'needs bake' and skip on an older schema and run after the bake; no old reader (rule 5.11). Graphics does both in its branch, then sends the final SHA.
