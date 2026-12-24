@@ -463,9 +463,16 @@ class RoomTilesTables(unittest.TestCase):
             fresh = path.with_suffix(".new")
             fresh.write_text(json.dumps(doc))
             fresh.replace(path)
-        (self.world / "edges.var").write_text(repr(sorted(self.doors.items())))
-        (self.world / "heights.var").write_text(repr(sorted(self.heights.items())))
-        (self.world / "overlay.var").write_text(repr(sorted(self.uses.items())))
+        self.write_later("edges.var", repr(sorted(self.doors.items())))
+        self.write_later("heights.var", repr(sorted(self.heights.items())))
+        self.write_later("overlay.var", repr(sorted(self.uses.items())))
+
+    def write_later(self, name, text):
+        path = self.world / name
+        before = path.stat().st_mtime_ns if path.exists() else 0
+        path.write_text(text)
+        stat = path.stat()
+        os.utime(path, ns=(stat.st_atime_ns, max(stat.st_mtime_ns, before) + 1_000_000))
 
     def gathered(self, rid):
         return repr((self.uses[rid], self.heights[rid], [state for pair, state in sorted(self.doors.items()) if rid in pair]))

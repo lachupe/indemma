@@ -20,11 +20,11 @@ from bake import bake_inputs  # noqa: E402
 
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    before = os.stat(path).st_mtime_ns if os.path.exists(path) else 0
     with open(path, "w") as handle:
         handle.write(text)
-    # a new mtime even on a coarse clock: the per-process cache keys on (mtime, size)
     stat = os.stat(path)
-    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
+    os.utime(path, ns=(stat.st_atime_ns, max(stat.st_mtime_ns, before) + 1_000_000_000))
 
 
 class CodeKey(unittest.TestCase):

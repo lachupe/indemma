@@ -17,6 +17,7 @@ Two layered pictures, one layer a material (TILES), written as assets/floors/flo
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -1406,13 +1407,24 @@ def webp_bytes(pixels):
     return out.getvalue()
 
 
+UID_LETTERS = "abcdefghijklmnopqrstuvwxy012345678"
+
+
+def uid_of(res):
+    left = int.from_bytes(hashlib.md5(res.encode()).digest()[:8], "big") >> 2
+    text = ""
+    while left:
+        left, digit = divmod(left, len(UID_LETTERS))
+        text = UID_LETTERS[digit] + text
+    return "uid://" + text
+
+
 def import_text(rel, rows):
-    import hashlib
     res = "res://" + rel
     stem = os.path.basename(rel)
     dest = "res://.godot/imported/%s-%s.bptc.ctexarray" % (stem, hashlib.md5(res.encode()).hexdigest())
     return "\n".join([
-        "[remap]", "", 'importer="2d_array_texture"', 'type="CompressedTexture2DArray"', 'path.bptc="%s"' % dest, "metadata={",
+        "[remap]", "", 'importer="2d_array_texture"', 'type="CompressedTexture2DArray"', 'uid="%s"' % uid_of(res), 'path.bptc="%s"' % dest, "metadata={",
         '"imported_formats": ["s3tc_bptc"],', '"vram_texture": true', "}", "", "[deps]", "", 'source_file="%s"' % res,
         'dest_files=["%s"]' % dest, "", "[params]", "", "compress/mode=2", "compress/high_quality=true", "compress/lossy_quality=0.7",
         "compress/uastc_level=0", "compress/rdo_quality_loss=0.0", "compress/hdr_compression=1", "compress/channel_pack=0",

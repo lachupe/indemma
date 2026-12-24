@@ -79,6 +79,7 @@ data/mapedit_requests/
 /data/world/far_levels.1.bin
 /data/world/far_levels.2.bin
 /data/world/far_levels.3.bin
+/data/world/floor_pictures.bin
 /data/world/frame_land.bin
 /data/world/front_stairs.var
 /data/world/ground.bin
@@ -106,7 +107,6 @@ data/mapedit_requests/
 /data/world/room_land.json.gz
 /data/world/room_rows.bin
 /data/world/room_tiles.bin
-/data/world/floor_pictures.bin
 /data/world/rooms.json.gz
 /data/world/rooms.var
 /data/world/sea_mask.bin

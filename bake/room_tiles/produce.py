@@ -155,7 +155,7 @@ def numbers_row(room, held, code, data):
 def take_feet(store, folder, code, data, transaction=None):
     path = os.path.join(folder, FEET)
     if not os.path.exists(path):
-        raise SystemExit("room_tiles: the first shard wrote no footprint numbers")
+        raise RuntimeError("room_tiles: the first shard wrote no footprint numbers")
     with open(path, "rb") as handle:
         cells = game_file.decode(handle.read())
     os.remove(path)
