@@ -4800,6 +4800,10 @@
 			"position": {"at": [60.75, -81.0, 0.0], "evidence": "MAPEDIT.247 + 248 (the user, 2026-10-31: \"there is at least 1 full room to the west for it\"; \"it could also take one full room\"; 2026-11-01: \"at least a 1-room house, not just an entrance-icon house\"): A Sandy Field 108297 keeps the west half of its cell (61,-81) for the quarry 108325's east half; its north way to Sandy Beach 1370 and its south way to 1372 still meet across its half-width side (\"The rear of a wooden building stands directly east\"). Undo: drop this line (spec hand-20261107-e2-harlond) (the user, 2026-10-31 and 2026-11-01 (mapedit batch e2-harlond, 2026-11-07: MAPEDIT.231-257)) (tools/place_by_hand.py, hand-20261107-e2-harlond)", "origin": "hand", "was": [61.0, -81.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.247 + 248 (the user, 2026-10-31; the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-e2-harlond)", "origin": "hand"}
 		},
+		"mume:15320102": {
+			"culture": "beorning",
+			"note": "culture beorning (FIX.1613): Shady Park 9559 in a Beorning town; place_culture read mannish from a horse of the Rohirrim in the room's contents, a rider passing, not the park's builders. Undo: remove this entry."
+		},
 		"mume:15327657": {
 			"local": {"at": [369.0, -138.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [370.0, -138.0, 0.0]}
 		},
