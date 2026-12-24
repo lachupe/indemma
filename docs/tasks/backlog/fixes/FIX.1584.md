@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "The solved floors and the baked rooms named under Acceptance meet every line there"}
 topic_plan: "self"
 fast_check: "hand-built case in tests/test_landform_field.py for the rule that changes"
 deep_check: "step 5h floors of all rooms compared, then the baked rooms in pictures"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1584-refix-1224"
+worktree: "mume3d-refix-e"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-e", "branch": "fix/1584-refix-1224", "started": "2026-12-24T18:40:08Z"}
 ---
 
 # FIX.1584 — Lifted hills leave a few odd steps beside valley floors and paths
