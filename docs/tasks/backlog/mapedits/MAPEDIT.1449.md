@@ -1,13 +1,18 @@
 ---
 id: "MAPEDIT.1449"
 kind: "mapedit"
-status: "blocked"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "fc62b0b90fd0661dd20896a57ca833ab"
 requested_at: "2026-12-12T10:36:37Z"
+implementers: ["Mapedits", "fbe85791-e9c8-4068-b274-8c96a6170361"]
+stage: "in-progress"
+branch: "mapedit/me1449-camp"
+worktree: "me-1449-camp-5ed4a1"
+assignment: {"session": "fbe85791-e9c8-4068-b274-8c96a6170361", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1449-camp-5ed4a1", "branch": "mapedit/me1449-camp", "started": "2026-12-24T00:56:39Z"}
 ---
 
 # MAPEDIT.1449 — Not sure if duplicate - the village to the north is missing, no icon, no entrance
