@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "the ridge north of 5370 has no flat steps"}
+topic_plan: "self"
+fast_check: "a made-up ridge of two rooms"
+deep_check: "bake"
 ---
 
 # FIX.1568 — A border ridge's crest stands as one flat level per map column
