@@ -317,7 +317,8 @@ func lying_share(id: String) -> float:
 		return 1.0
 	if catalogue.layout.ground == null:
 		return 0.0
-	return smoothstep(HIGH_TOPS.x, HIGH_TOPS.y, catalogue.layout.ground.room_floor(id))
+	return smoothstep(HIGH_TOPS.x, HIGH_TOPS.y,
+		catalogue.layout.cell_of(id).z * Grid.LEVEL_HEIGHT + catalogue.layout.ground.room_floor(id))
 
 static func land_snow(snow: float, climate: bool) -> float:
 	return CLIMATE_BASE + snow * WEATHER_TOP if climate else snow * WEATHER_TOP
