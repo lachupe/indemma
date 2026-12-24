@@ -147,19 +147,16 @@ def place_kits(w, rid):
 
 def of(w, rid, patch, family):
     wears = in_group(w, rid, patch, family)
-    kit = placed(w, rid, patch, family, wears["kit"], wears["culture"], wears["roofed"])
+    kit = placed(w, rid, patch, family, wears["kit"], wears["culture"]) if wears["roofed"] else ""
     if not kit or stands_in_wood(w, rid, patch, family):
         return wears
     return dict(wears, kit=kit, look="", walls="")
 
 
-def placed(w, rid, patch, family, kit, culture, roofed=True):
-    """The kit a place wears instead of its people's: under a roof the house kit, in the open the city's wall kit."""
+def placed(w, rid, patch, family, kit, culture):
     if family != "worked" or patch.get("hewn", False) or look.hand_kit(w.overlay.data["rooms"].get(rid)):
         return ""
-    people = kit or look.CULTURE_KITS.get(culture, "")
-    if roofed:
-        people = kit or look.under_roof(people)
+    people = kit or look.under_roof(look.CULTURE_KITS.get(culture, ""))
     instead = place_kits(w, rid).get(people, "")
     return "" if keeps_own_wall(patch, instead) else instead
 
