@@ -27,6 +27,8 @@ func add_sky_rooms(catalogue: MapCatalogue) -> void:
 	catalogue.index_room(room("12", "HILLS", "A grassy hill.", "SUNDEATH", [22, 0, 1]))
 	catalogue.index_room(linked("20", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [40, 0, 0], {"east": "21"}))
 	catalogue.index_room(linked("21", "FIELD", "A meadow under the sky.", "SUNDEATH", [41, 0, 0], {"west": "20"}))
+	catalogue.index_room(linked("22", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [60, 0, 0], {"east": "23"}))
+	catalogue.index_room(linked("23", "FIELD", "A meadow under the sky.", "SUNDEATH", [61, 0, 0], {"west": "22"}))
 
 
 func add_lamp_town(catalogue: MapCatalogue) -> Array[String]:
@@ -48,6 +50,7 @@ func run() -> void:
 	overlay.set_room_entry("9", {"sky": "underground"})
 	overlay.set_room_entry("10", {"gloom": 0.85})
 	overlay.set_room_entry("11", {"gloom": 0.85})
+	overlay.set_room_entry("23", {"gloom": 0.55})
 	bake_made_up(catalogue, overlay)
 	if failed:
 		end_test(1)
@@ -1167,7 +1170,36 @@ func day_strength_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay
 		check(sun_step < day * 0.1 and rock_step < day * 0.1 and fill_step < fill * 0.1,
 			"day: walking from %s to %s the light eases and never jumps: sun %.3f and rock %.3f of %.2f, fill %.3f of %.2f" % [way[0], way[1], sun_step, rock_step, day, fill_step, fill])
 	house_day_checks(lighting, catalogue, overlay)
+	wood_house_checks(lighting, catalogue, overlay)
 	lighting.bind(null, null)
 	clock.free()
 	GraphicsSettings.set_live_atmosphere("classic")
 	lighting.refresh_lighting()
+
+
+func wood_house_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	check(is_equal_approx(MapLighting.gloom_beyond(BakedRooms.ROOFED, catalogue, overlay, "22"), 0.55)
+			and MapLighting.gloom_beyond(BakedRooms.ROOFED, catalogue, overlay, "20") == 0.0,
+		"only a house whose door leads into a gloomy wood has gloom beyond it")
+	for eye: bool in [false, true]:
+		lighting.first_person = eye
+		lighting.enter(catalogue, overlay, "23", true)
+		lighting.in_instance = false
+		lighting.snap(lighting.sky)
+		var standing: float = lighting.sun.light_energy
+		lighting.enter(catalogue, overlay, "21", true)
+		lighting.in_instance = false
+		lighting.snap(lighting.sky)
+		var plain: float = lighting.sun.light_energy
+		lighting.enter(catalogue, overlay, "22", true)
+		lighting.in_instance = true
+		lighting.snap(lighting.sky)
+		var seen: float = outside_light(lighting)
+		check(standing > 0.05 and standing < plain * 0.95, "wood: the gloom darkens the land you stand in: %.2f of %.2f" % [standing, plain])
+		check(absf(seen - standing) < standing * 0.05, "wood: the land seen from the house has the gloom of standing in it, eye %s: %.2f of %.2f" % [eye, seen, standing])
+		lighting.enter(catalogue, overlay, "20", true)
+		lighting.in_instance = true
+		lighting.snap(lighting.sky)
+		check(absf(outside_light(lighting) - plain) < plain * 0.05, "wood: an ordinary house keeps its land as bright as ever: %.2f of %.2f" % [outside_light(lighting), plain])
+	lighting.first_person = false
+	lighting.in_instance = false

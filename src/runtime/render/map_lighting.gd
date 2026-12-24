@@ -357,6 +357,7 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
 	gloom = gloom_of(catalogue, overlay, id) if wanted == BakedRooms.OPEN else 0.0
+	outside_gloom = gloom if wanted == BakedRooms.OPEN else gloom_beyond(wanted, catalogue, overlay, id)
 	if jump:
 		snap(wanted)
 		return
@@ -479,12 +480,23 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 	return SKIES[BakedRooms.UNDERGROUND]
 
 var gloom: float = 0.0
+var outside_gloom: float = 0.0
 var first_person: bool = false
 
 static func gloom_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
 	if BakedRooms.look_sky(catalogue, id) != BakedRooms.OPEN:
 		return 0.0
 	return clampf(maxf(float(overlay.resolve(catalogue, id).get("gloom", 0.0)), Canopy.gloom_of(BakedRooms.canopy(catalogue, id), catalogue.field(id, "light", "") == "DARK")), 0.0, 1.0)
+
+static func gloom_beyond(wanted: String, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
+	if wanted != BakedRooms.ROOFED or catalogue == null or overlay == null or not catalogue.room_table.has(id):
+		return 0.0
+	var beyond: float = 0.0
+	for direction: String in _WAYS:
+		for other: String in catalogue.room_table.leads(id, direction):
+			if other != id and catalogue.room_table.has(other) and BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
+				beyond = maxf(beyond, gloom_of(catalogue, overlay, other))
+	return beyond
 
 static func through_mouth(open_now: Dictionary, share: float) -> Dictionary:
 	var rock: Dictionary = SKIES[BakedRooms.UNDERGROUND]
@@ -1159,7 +1171,7 @@ func apply_outside(shining: float, open_gain: float) -> void:
 	var extra_fill: float = 0.0
 	var open_now: Dictionary = {}
 	if in_instance:
-		open_now = outdoor()
+		open_now = DarkWood.under_trees(outdoor(), outside_gloom, first_person)
 		extra_sun = maxf(float(open_now["sun"]) * open_gain - shining, 0.0) * RenderPath.sun_gain()
 		extra_fill = (float(open_now["ambient"]) - float(shown["ambient"])) * OUTSIDE_FILL
 		extra_sun *= _outside_share
