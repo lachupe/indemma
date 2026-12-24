@@ -17625,7 +17625,7 @@
    "owner": "data/floor_pictures_layout.json",
    "record": "data/world/floor_pictures.bin (written by the bake step 8ue)",
    "readers": [
-    "src/shared/rooms/floor_pictures.gd",
+    "src/runtime/rooms/floor_pictures.gd",
     "src/runtime/rooms/floor_picture_job.gd",
     "src/runtime/rooms/floor_picture_shelf.gd"
    ],
