@@ -5,8 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+owner: "House kit"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House kit", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/elven-arches-534-1224"
+worktree: "mume3d-elven-arches"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-elven-arches", "branch": "fix/elven-arches-534-1224", "started": "2026-12-24T21:01:19Z"}
 ---
 
 # FIX.534 — Wall follow-ups after FIX.532
