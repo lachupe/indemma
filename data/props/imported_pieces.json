@@ -6062,6 +6062,24 @@
 			"item": 8,
 			"what": "a 4 m run of dry-stone field wall, 1.2 m tall, ends cut flat so copies tile"
 		},
+		"urgent_dry_stone_field_wall_short_a": {
+			"path": "res://assets/props/meshy-urgent/Dry_Stone_Field_Wall_Short_A.glb",
+			"width": 1.09,
+			"depth": 0.6798,
+			"height": 1.1279,
+			"centre": true,
+			"kit": "urgent-batch-2",
+			"what": "a short piece of dry-stone field wall, 1.1 m long, cut from the two ends of the long run by tools/blender/join_ends.py (ends cut flat so copies tile)"
+		},
+		"urgent_dry_stone_field_wall_short_b": {
+			"path": "res://assets/props/meshy-urgent/Dry_Stone_Field_Wall_Short_B.glb",
+			"width": 0.95,
+			"depth": 0.6798,
+			"height": 1.1934,
+			"centre": true,
+			"kit": "urgent-batch-2",
+			"what": "a short piece of dry-stone field wall, 0.95 m long, cut from the two ends of the long run by tools/blender/join_ends.py, a different join from the first"
+		},
 		"urgent_dwarven_tunnel_portal": {
 			"path": "res://assets/props/meshy-urgent/Dwarven_Tunnel_Portal.glb",
 			"width": 4.9639,

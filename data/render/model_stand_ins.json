@@ -1563,6 +1563,8 @@
     "res://assets/props/meshy-urgent/Column_Stump_Ruin.glb": ["log",[-0.4492,0.0,-0.459],[0.8985,2.0,0.9179],"f46b1d896459d2ef"],
     "res://assets/props/meshy-urgent/Crest_Overhang_Crag.glb": ["rock",[-2.0009,0.0,-1.0513],[4.0018,3.04,2.1026],"8a711439857922d0"],
     "res://assets/props/meshy-urgent/Dry_Stone_Field_Wall_Run.glb": ["wall",[-2.1465,0.0,-0.3497],[4.2929,1.2,0.6995],"3c998531930050d7"],
+    "res://assets/props/meshy-urgent/Dry_Stone_Field_Wall_Short_A.glb": ["wall",[-0.545,0.0,-0.3366],[1.09,1.1279,0.6798],"474c84f2f8ca63f3"],
+    "res://assets/props/meshy-urgent/Dry_Stone_Field_Wall_Short_B.glb": ["wall",[-0.475,0.0,-0.3366],[0.95,1.1934,0.6798],"276da47f65977762"],
     "res://assets/props/meshy-urgent/Dwarven_Tunnel_Portal.glb": ["house",[-2.4819,0.0,-2.4794],[4.9639,4.0,4.9588],"f342c4b6da9f6f44"],
     "res://assets/props/meshy-urgent/Ford_Stepping_Stones.glb": ["rock",[-3.3504,0.0,-0.8615],[6.7008,0.4,1.7231],"98c60db1acbbd8b8"],
     "res://assets/props/meshy-urgent/Forest_Edge_Thicket_Dark.glb": ["bush",[-1.4974,0.0,-1.2687],[2.9948,1.71,2.5375],"2a4665df7f8076fb"],
