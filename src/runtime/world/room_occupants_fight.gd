@@ -172,11 +172,11 @@ static func held_or_nearer(occ: RoomOccupants, id: int, reach: float, held: Vect
 	return held
 
 static func stand_pair_apart(occ: RoomOccupants, left_one: int, right_one: int, centre: Vector3, half: Vector3, gap: float, taken: Array[Vector3]) -> bool:
-	var wanted_left: Vector3 = occ.inside(centre - half)
-	var wanted_right: Vector3 = occ.inside(centre + half)
+	var wanted_left: Vector3 = centre - half
 	var on_left: Vector3 = stand_by(occ, left_one, right_one, centre, wanted_left, gap * 0.5)
 	if not on_left.is_finite():
 		return false
+	var wanted_right: Vector3 = on_left + half * 2.0
 	var on_right: Vector3 = stand_by(occ, right_one, left_one, on_left, wanted_right, gap)
 	for turn: int in range(PAIR_TURNS):
 		if not on_right.is_finite():

@@ -466,6 +466,59 @@ var crowd_most: int = 0
 var spots_level: int = -1
 var crowd_strict: bool = true
 
+class Places extends RefCounted:
+	var spots: Dictionary[int, Vector3]
+	var spares: Dictionary[int, Vector3]
+	var kinds: Dictionary[String, Vector3]
+	var pairs: Dictionary[String, Vector3]
+	var fights: Dictionary[int, FightPlace]
+	var party: Dictionary[int, Vector3]
+	var party_roles: Dictionary[int, Party]
+	var level: int
+	var size: float
+
+func kept_places() -> Places:
+	var kept := Places.new()
+	kept.spots = _spot_of.duplicate()
+	kept.spares = _spare_of.duplicate()
+	kept.kinds = _kind_centre.duplicate()
+	kept.pairs = _pair_centre.duplicate()
+	kept.fights = _fight_held.duplicate()
+	kept.party = _party_at.duplicate()
+	kept.party_roles = _party_as.duplicate()
+	kept.level = crowd_level
+	kept.size = crowd_scale
+	return kept
+
+func take_places(kept: Places) -> void:
+	var resized: bool = not is_equal_approx(kept.size, crowd_scale)
+	_spot_of = kept.spots.duplicate()
+	_spare_of = kept.spares.duplicate()
+	_kind_centre = kept.kinds.duplicate()
+	_pair_centre = kept.pairs.duplicate()
+	_fight_held = kept.fights.duplicate()
+	_party_at = kept.party.duplicate()
+	_party_as = kept.party_roles.duplicate()
+	_overflow.clear()
+	if resized:
+		_fight_held.clear()
+		_party_at.clear()
+		_party_as.clear()
+
+func take_spots() -> void:
+	_grid_known = false
+	var lattice: Array[Vector3] = RoomOccupantsFloor.floor_lattice(self)
+	_spots = RoomOccupantsFloor.seen_spots(self, lattice)
+	_spot_known.clear()
+	for spot: Vector3 in _spots:
+		_spot_known[Vector2(spot.x, spot.z)] = true
+	_spare = RoomOccupantsFloor.spare_spots(self, lattice)
+	_spare_known.clear()
+	for spot: Vector3 in _spare:
+		_spare_known[Vector2(spot.x, spot.z)] = true
+	_folded.clear()
+	_spot_near.resize(0)
+
 func person_room() -> float:
 	return PERSON_ROOM * spacing()
 

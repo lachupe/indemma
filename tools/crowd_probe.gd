@@ -211,7 +211,7 @@ const DECKS: Dictionary[String, Rect2] = {"open": FLOOR, "deck20": Rect2(-1.0, -
 const ACTS: Array[String] = ["standing", "pairs", "on_player"]
 
 static func acting(count: int, act: String) -> Array:
-	var list: Array = entries(count, count / 2 * 2 if act == "pairs" else 0)
+	var list := entries(count, count / 2 * 2 if act == "pairs" else 0)
 	if act == "on_player":
 		for entry: Dictionary in list:
 			entry["fighting"] = "you"
@@ -237,7 +237,7 @@ func deck_costs(occupants: RoomOccupants, tag: String, deck: Rect2) -> void:
 		say(view + "stood", stood(occupants, deck))
 	var adds: Array[float] = []
 	var removes: Array[float] = []
-	var last: Dictionary = chars.occupants[chars.order[-1]].duplicate()
+	var last := chars.occupants[chars.order[-1]].duplicate()
 	for index: int in range(7):
 		var at: int = Time.get_ticks_usec()
 		chars.apply_remove(int(last["id"]))

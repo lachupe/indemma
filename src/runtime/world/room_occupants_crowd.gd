@@ -7,43 +7,6 @@ extends RefCounted
 const TIGHT_LEVEL: int = 4
 const LAST_LEVEL: int = 50
 
-class Places extends RefCounted:
-	var spots: Dictionary[int, Vector3]
-	var spares: Dictionary[int, Vector3]
-	var kinds: Dictionary[String, Vector3]
-	var pairs: Dictionary[String, Vector3]
-	var fights: Dictionary[int, RoomOccupants.FightPlace]
-	var party: Dictionary[int, Vector3]
-	var party_roles: Dictionary[int, RoomOccupants.Party]
-	var level: int
-	var size: float
-
-	func _init(occ: RoomOccupants) -> void:
-		spots = occ._spot_of.duplicate()
-		spares = occ._spare_of.duplicate()
-		kinds = occ._kind_centre.duplicate()
-		pairs = occ._pair_centre.duplicate()
-		fights = occ._fight_held.duplicate()
-		party = occ._party_at.duplicate()
-		party_roles = occ._party_as.duplicate()
-		level = occ.crowd_level
-		size = occ.crowd_scale
-
-	func give_back(occ: RoomOccupants) -> void:
-		var resized: bool = not is_equal_approx(size, occ.crowd_scale)
-		occ._spot_of = spots.duplicate()
-		occ._spare_of = spares.duplicate()
-		occ._kind_centre = kinds.duplicate()
-		occ._pair_centre = pairs.duplicate()
-		occ._fight_held = fights.duplicate()
-		occ._party_at = party.duplicate()
-		occ._party_as = party_roles.duplicate()
-		occ._overflow.clear()
-		if resized:
-			occ._fight_held.clear()
-			occ._party_at.clear()
-			occ._party_as.clear()
-
 static func pitch_at(level: int) -> float:
 	return maxf(RoomOccupants.TIGHTEST, 1.0 - RoomOccupants.TIGHTEN_STEP * float(level))
 
@@ -56,10 +19,10 @@ static func take_level(occ: RoomOccupants, level: int) -> void:
 	occ.crowd_scale = size_at(level)
 	if occ.spots_level != level:
 		occ.spots_level = level
-		take_spots(occ)
+		occ.take_spots()
 
 static func lay_out(occ: RoomOccupants, laid: Array[int]) -> void:
-	var before := Places.new(occ)
+	var before: RoomOccupants.Places = occ.kept_places()
 	var few: bool = laid.size() * 4 <= occ.crowd_most * 3
 	var start: int = 0 if few else occ.crowd_level
 	occ.crowd_strict = true
@@ -90,9 +53,9 @@ static func lay_out(occ: RoomOccupants, laid: Array[int]) -> void:
 	if occ.crowd_level != fits:
 		lay_at(occ, laid, fits, before)
 
-static func lay_at(occ: RoomOccupants, laid: Array[int], level: int, before: Places) -> bool:
+static func lay_at(occ: RoomOccupants, laid: Array[int], level: int, before: RoomOccupants.Places) -> bool:
 	take_level(occ, level)
-	before.give_back(occ)
+	occ.take_places(before)
 	occ.clear_fight()
 	occ.fight_rooms = RoomOccupantsFight.rooms_of(occ, laid)
 	var taken: Array[Vector3] = []
@@ -226,20 +189,6 @@ static func lay_rings(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 				continue
 		taken.append(Vector3(at.x, at.z, occ.fight_rooms[id]))
 	return occ._overflow.is_empty()
-
-static func take_spots(occ: RoomOccupants) -> void:
-	occ._grid_known = false
-	var lattice: Array[Vector3] = RoomOccupantsFloor.floor_lattice(occ)
-	occ._spots = RoomOccupantsFloor.seen_spots(occ, lattice)
-	occ._spot_known.clear()
-	for spot: Vector3 in occ._spots:
-		occ._spot_known[Vector2(spot.x, spot.z)] = true
-	occ._spare = RoomOccupantsFloor.spare_spots(occ, lattice)
-	occ._spare_known.clear()
-	for spot: Vector3 in occ._spare:
-		occ._spare_known[Vector2(spot.x, spot.z)] = true
-	occ._folded.clear()
-	occ._spot_near.resize(0)
 
 ## Brings what is known of the floor's places up to `taken` (x, z, room): for each of _spots, the distance to the
 ## nearest of them (_spot_near) and whether it stands inside the room one of them keeps (_spot_crowded). Only the

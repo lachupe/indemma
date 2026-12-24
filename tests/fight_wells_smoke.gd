@@ -311,7 +311,6 @@ func moved_one_stays_when_its_wanted_place_clears() -> void:
 
 func target_moves_away() -> void:
 	var spot: Vector3 = viewer + facing * 4.0
-	var away: Vector3 = spot + Vector3(-3.0, 0.0, 0.0)
 	set_wells([])
 	chars.apply_set([fighter(20, "a shopkeeper", null), fighter(12, "a warg", 20)])
 	occupants.set_spots({"shopkeeper": spot}, Vector3.ZERO)
@@ -323,6 +322,7 @@ func target_moves_away() -> void:
 	check(not in_well(moved), "%s: it is moved off the well: %s" % [where, moved])
 	occupants.set_spots({"shopkeeper": spot}, Vector3.ZERO)
 	check(places()[12].is_equal_approx(moved), "%s: it keeps its place while the keeper stands: %s" % [where, places()[12]])
+	var away: Vector3 = spot - (moved - spot).normalized() * 3.0
 	check(flat(moved, away) > flat(moved, spot) + 0.5, where + ": the keeper's new spot is farther from it")
 	occupants.set_spots({"shopkeeper": away}, Vector3.ZERO)
 	var found: Vector3 = places()[12]
@@ -507,7 +507,7 @@ func room_drawn_late() -> void:
 		return
 	var kept: Array[Rect2] = view.kept_clear.duplicate()
 	for count: int in COUNTS:
-		var crowd: Array = []
+		var crowd: Array[Dictionary] = []
 		for index: int in range(count):
 			crowd.append({"id": FIRST + index, "name": "an orc", "type": "npc", "position": "standing", "fighting": "you"})
 		link.feed([[Protocol.ROOM_CHARS_SET, crowd]])

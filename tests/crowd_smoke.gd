@@ -613,7 +613,7 @@ class Place:
 static func people(count: int, act: String, first: int = 10) -> Array[Dictionary]:
 	var list: Array[Dictionary] = []
 	for index: int in range(count):
-		var one: Dictionary = {"id": first + index, "name": NAMES[index * NAMES.size() / count], "type": "npc", "position": "standing"}
+		var one := {"id": first + index, "name": NAMES[index * NAMES.size() / count], "type": "npc", "position": "standing"}
 		match act:
 			"pairs":
 				one["fighting"] = first + (index + 1 if index % 2 == 0 else index - 1)
@@ -739,7 +739,7 @@ func few_as_ever() -> void:
 				for id: int in occupants.chars.order:
 					if occupants.views[id].saddle.mount == null:
 						laid.append(id)
-				RoomOccupantsCrowd.lay_at(occupants, laid, 0, RoomOccupantsCrowd.Places.new(occupants))
+				RoomOccupantsCrowd.lay_at(occupants, laid, 0, occupants.kept_places())
 				check(by_id(occupants) == stood, "%s: they stand where the unshrunk layout puts them" % where)
 				if act == "on the player":
 					var near: float = RoomOccupants.flat_distance(stood[10], occupants.viewer)
@@ -758,7 +758,7 @@ func steady_size() -> void:
 		var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
 		occupants.bodies_per_frame = 0
 		var chars: RoomChars = occupants.chars
-		var newcomer: Dictionary = {"id": 900, "name": "a bat", "type": "npc", "position": "standing"}
+		var newcomer := {"id": 900, "name": "a bat", "type": "npc", "position": "standing"}
 		if act == "on the player":
 			newcomer["fighting"] = "you"
 		for count: int in range(20, 30):
@@ -784,7 +784,7 @@ func size_eases() -> void:
 	var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
 	occupants.set_process(false)
 	occupants.bodies_per_frame = 0
-	occupants.chars.apply_set(people(26, "on the player"))
+	occupants.chars.apply_set(people(52, "on the player"))
 	look_on(occupants, place, false)
 	var small: float = occupants.crowd_scale
 	check(small < 1.0 and is_equal_approx(occupants.crowd_shown, 1.0), "a crowd on a deck is to be drawn smaller, and is not at once (%.2f, %.2f)" % [small, occupants.crowd_shown])

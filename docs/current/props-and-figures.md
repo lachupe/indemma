@@ -199,14 +199,30 @@ written to the overlay.
 `RoomOccupants` draws everyone MUME reports in the player's room; `RoomChars` owns the facts. Everyone answering to one
 keyword stands together in a group, running left to right as the player sees it, so the second from the left is
 `2.<keyword>`. The groups spread over the part of the floor the player sees (`RoomOccupantsFloor.floor_spots()`: a
-lattice `SPOT_PITCH` apart inside `WALL_MARGIN`, within `EYES_LIMIT` in first person or the map's frame ahead in the
+lattice `SPOT_PITCH` apart inside the floor's margin, within `EYES_LIMIT` in first person or the map's frame ahead in the
 orbit view, off the camera's side of the player). A spot must be clear (`clear_floor()`) of the keepers' spots
 (`ROLE_CLEARANCE`) and pass the room's one floor rule, `FigureFloor.allows()` (fact `figure.spot`, FIX.806), for a person
 `PROP_CLEARANCE` wide: on the active area or its ways, off what stands on the floor (`FigureFloor.taken()`), the doors
 (`FigureFloor.DOOR_CLEARANCE`) and the wells of the ways and a space's footprint (`RoomExits.in_stairwell()`). The mobs
 where they in theory belong (`RoomMobs`) stand by the same rule, and a keeper at his counter stands where
-`RoomSpots.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). Where the floor is full, the
-overflow takes rows ahead of the player (`ROW_DISTANCE`, `ROW_SLOTS`).
+`RoomSpots.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). On a play zone a figure keeps half
+its own width (`HALF_WIDTH` at its drawn size) in from the edge.
+
+Everyone fits on the floor (FEAT.757, fact `crowd.spacing`): `RoomOccupantsCrowd.lay_out()` lays the whole room, those
+fighting, the group and the riders with the rest, at a level, and takes the first level at which everyone has a legal
+place of their own. Level 0 is full size and spacing, so a room with few people is never touched. The first `TIGHT_LEVEL`
+levels bring people closer, down to `TIGHTEST`, and bring the floor's margin in from `WALL_MARGIN` to `HALF_WIDTH`, so a
+narrow deck gets as many files as its width takes. Every level after that draws everyone smaller by `SHRINK_SHARE`, as far
+as needed (`LAST_LEVEL` bounds the search, which doubles its step and then halves it). `RoomOccupants.unit()` is the
+measure: reach, the pairs' gap, the rows and every clearance are taken in it, so a fight looks the same, only smaller.
+Arrivals keep the level while everyone fits. It goes back down only once a quarter of the largest crowd it held has left
+(`crowd_most`); without that, one person coming and going at the edge would change everyone's size each time. When the
+level changes, each person takes the free place nearest the old one. A floor with no legal place at all is laid at full
+size, and whoever has none stands on the player's own place, never outside the playable area.
+
+The drawn size (`crowd_shown`) eases to the laid one over `SHRINK_SECONDS`. The player shrinks with the rest, and
+`Walker.fit_to_room()` passes the same factor to the camera (`room_scale`), in and out of a fight, so people keep their
+size on the screen. The player's own zoom is kept, in the same measure (`CombatCamera.follow_scale()`).
 
 At most `RoomOccupants.DRAWN_MOST` figures are drawn, whatever the rings hold (`SLOT_COUNT`). `RoomOccupantsDrawn` alone decides who (fact `figure.drawn`): `settle()` runs after every
 arrival, change, departure and restated Set, and gives whoever is listed and has no figure one as soon as there is room.
@@ -225,13 +241,12 @@ at his counter stays there anywhere in the picture clear of the bottom bars. A c
 (`FigurePick`) is picked after the heap's pictures and before the heap and the room, and does nothing.
 
 A place once given is kept while its holder stays; whoever moves walks. Fighters stand by their opponents
-(`fight_places()`), never in a well (FIX.1323): a fighter that had to be moved keeps its place while that is clear and its
+(`fight_places()`), each and its mount where `clear_floor()` allows (FIX.1323, FEAT.757): a fighter that had to be moved keeps its place while that is clear and its
 foe has not moved away from it, but one round the player closes in to its reach once everyone left fits the first row
 and a place there is clear (`held_or_nearer()`); else one whose wanted place is clear gets it; any other goes through
 `RoomOccupantsFight.stand_by()`: the place it has against the same foe while that is clear, else the
 nearest clear point round the foe, in view first, at its own reach and then on the rows of `MELEE_ROWS`, else the nearest
-clear floor. Where no floor is `PROP_CLEARANCE` off every well, `FEET_RADIUS` will do; where there is none at all it
-stands on the player's own place. Where a well is, only `RoomOccupantsFloor.in_well()` says. The player's group stands to one side and the followers on the other, marked with a ring
+clear floor (`legal_grid()`); with none, the whole room is laid at the next level. The player's group stands to one side and the followers on the other, marked with a ring
 (`party_places()`); a hand's crowd spot puts them in rings round it (`RING_SLOTS`, `RING_RADIUS`). Heights come from the
 drawn ground: `ground_field().stand_y()` (`GroundField`), refreshed by `settle_heights()`; a figure's own stand goes
 through `Placement` with `STAND` (`EntityView`). Figures in water swim at the water's surface.
