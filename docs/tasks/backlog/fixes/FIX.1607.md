@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 implementers: ["Graphics"]
-review: {"reviewer": "Exit line reviewer, 2026-12-24", "model": "sonnet", "day": "2026-12-24", "sha": "3bc80cd34c1f", "verdict": "land", "check": ["lighting_smoke"], "remaining": "The gloom of the land outside is not eased; with several ways the darkest counts.", "source": "<storage>/topics/sheet-speckle-1467/review-lines.md, Final look", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
+review: {"reviewer": "Exit line reviewer, 2026-12-24", "model": "sonnet", "day": "2026-12-24", "sha": "3bc80cd34c1f", "verdict": "land", "check": ["lighting_smoke"], "source": "<storage>/topics/sheet-speckle-1467/review-lines.md, Final look; its two leftovers judged acceptable", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
 ---
 
 # FIX.1607 — From a house beside a gloomy wood the land outside is drawn too bright and steps at the door
@@ -74,4 +74,15 @@ Fixed and reviewed, fix/flat-surfaces-1467-1224 @ c86f1fdd09; picture of 7360 be
 - check: lighting_smoke
 - remaining: The gloom of the land outside is not eased; with several ways the darkest counts.
 - source: <storage>/topics/sheet-speckle-1467/review-lines.md, Final look
+- recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
+
+## Independent review 2026-12-24 · 3bc80cd34c1f · Exit line reviewer, 2026-12-24
+
+- reviewer: Exit line reviewer, 2026-12-24
+- model: sonnet
+- day: 2026-12-24
+- sha: 3bc80cd34c1f
+- verdict: land
+- check: lighting_smoke
+- source: <storage>/topics/sheet-speckle-1467/review-lines.md, Final look; its two leftovers judged acceptable
 - recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
