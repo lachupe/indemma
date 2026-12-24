@@ -179,3 +179,9 @@ Sentry and causeway baseline 103 checks passed. Closed 39 hits, open 0 both ways
 ## Note 2026-12-21
 
 afb65a4885 GPU smoke rendered a green hobbit door instead of sentry. KitLoad missed sentry_box.tscn after startup. Runtime correction on fix/tharbad-sentry-load-1221, needs kit_load_smoke and repeat sentry / oak / inside. Evidence storage/topics/feat-633/review-43/tharbad-win1221r/run/godot.log.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the place the words name. 11214-side-east shows the east building is now a low stone sentry box with a single oak door and four slit windows, with no tall pointed tower, and 11214-down shows only the outdoor approach with no outdoor hatch; 11214-player and 11214-overview show the same east box, but no picture goes inside the building 93651 to show the hidden exit down/descent, and the return through the west door is not shown.
+Missing view: room 93651, inside the east sentry building, eye height looking down at the hidden descent/hatch, then back out through the west door
+Capture plan: 2a420743291562b6d644ea833a2bac459b6de251fd7c11d15f1500fc36caec90

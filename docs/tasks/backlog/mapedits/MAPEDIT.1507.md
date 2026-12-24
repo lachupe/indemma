@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1507"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,9 +14,6 @@ fast_check: "Compare spans and alignment from both approaches before proposing a
 deep_check: "Revisit 11602 at the reported camera and from adjacent rooms after exit and return. The south gate reads as a coherent entrance joined to the city walls and road."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "89cca6448a11 2026-12-22"
-landed_work: "e545d9f8942c"
-stage: "shots"
-stage_note: "landed 2026-12-22: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1507 — The worst city gate ever, i guess
@@ -157,3 +154,15 @@ Carries forward MAPEDIT.1452 at 11602. Compare both request pictures, including 
 ## Note 2026-12-21
 
 Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: a gatehouse that fits the walls. The wicket is small and plain, the forecourt ends in grass.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the gatehouse fits the wall, but in 11602-player its arch still holds only a small plain dark wicket, and the paved forecourt stops in open grass with no road beyond (also 11602-overview); this is the same as the PART review of 2026-12-21.
+
+Look at: room 11602, the south gate wicket and its frame close up from outside and inside, and the forecourt's end
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b19/MAPEDIT.1507/11602-player.png
+- <storage>/verify-queue/deepseek-1224/b19/MAPEDIT.1507/11602-overview.png
