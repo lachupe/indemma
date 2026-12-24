@@ -54,7 +54,10 @@ RULES = "data/props/rules.json"
 WALL_ART = "data/props/murals.json"
 TABLES = {PIECES: {"pieces": ROWS}, RULES: {"kinds": ROWS, "rules": LISTED}, WALL_ART: {"walls": ROWS}}
 TABLES.update({"data/overlays/%s.json" % layer: dict.fromkeys(("terrain", "regions", "areas", "rooms", "spaces"), ROWS)
-               for layer in ("regions", "readings", "readings_sides", "readings_materials", "readings_ceilings", "places_envelopes", "layout_hand")})
+               for layer in ("regions", "pandora_seed", "relief_climbs", "relief_scale", "readings_sides", "readings_water", "readings_skies",
+                             "readings_places", "readings_light", "readings_mist", "readings_ground", "readings_place", "place_culture",
+                             "readings_materials", "readings_ceilings", "places_envelopes", "readings_climbs", "readings", "house_census",
+                             "layout_hand", "readings_places_over")})
 RECORDERS = {PIECES: "src/shared/map/imported_pieces.gd", RULES: "src/shared/map/prop_names.gd"}
 PARTS_ENV = "MUME_TABLE_PARTS"
 PARTS_FILE = "parts_"

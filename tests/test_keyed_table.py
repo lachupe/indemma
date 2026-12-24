@@ -23,7 +23,7 @@ from bake import bake_inputs, needs, step_folders  # noqa: E402
 from bake.cave_shell import rooms as cave_rooms, space  # noqa: E402
 from bake.coarse_plan import plan_world  # noqa: E402
 from bake.far import far_levels  # noqa: E402
-from bake.inputs import hand_layers, regions, room_reading, sky  # noqa: E402
+from bake.inputs import hand_layers, regions, room_materials, room_reading, sky  # noqa: E402
 from bake.layout_py import overlay_check  # noqa: E402
 from bake.props import contents, decide, registry, word_rules  # noqa: E402
 from bake.room_rules import model_pool  # noqa: E402
@@ -33,7 +33,7 @@ from bake.sockets import socket_bed  # noqa: E402
 from bake.shared import code_ran, hand_layer_files, keyed_table, manifest, mapxml, paths, reads  # noqa: E402
 from bake.side_pieces import side_city  # noqa: E402
 from bake.side_plan import side_hand  # noqa: E402
-from bake.surface import desolation, road_surfaces  # noqa: E402
+from bake.surface import desolation  # noqa: E402
 
 PIECES = {
     "tower_a": {"path": "res://a.glb", "width": 4.0, "height": 9.0, "entrance": {"looks": ["tower_elven"], "storeys": 2}},
@@ -558,7 +558,7 @@ LAYER_ANSWERS = {
     "sea cliffs": {("1", "west")},
     "town edges": ({"1": "A"}, {"A": "hedge"}),
     "coarse plan": ({"A": "r"}, {"r": {"kind": "k"}}, {"r": "b"}),
-    "materials": {"k1": {"state": "ruined", "culture": "elven", "floor": "cobbles", "how": {"floor": "stated"}}},
+    "materials": {"k1": {"state": "ruined", "culture": "elven", "floor": "cobbles", "wall": "brick", "how": {"floor": "stated", "wall": "guess"}}},
     "ceilings": {"k1": {"ceiling_unseen": True}, "k2": {"ceiling_rise": 2.5}},
     "envelopes": {"k1": {"envelope": {"place": "hall", "reach": 4.0}, "ceiling_unseen": True}},
     "shafts": {"chasm"},
@@ -576,8 +576,8 @@ LAYER_EDITS = (
     ("regions.json", ("regions", "r", "filler"), {"coarse plan"}), ("regions.json", ("regions", "r", "biome"), {"coarse plan"}),
     ("regions.json", ("regions", "r", "land"), {"regions"}), ("regions.json", ("rooms", "k1", "region"), {"regions"}), ("regions.json", ("rooms", "k1", "land"), {"regions"}),
     ("regions.json", ("terrain", "FIELD", "ground_color"), {"regions"}), ("regions.json", ("areas", "A", "note"), set()), ("regions.json", ("regions", "r", "note"), set()),
-    *(("readings_materials.json", (*MATERIALS, *fields), {"materials"}) for fields in (("state",), ("culture",), ("floor",), ("how", "floor"))),
-    ("readings_materials.json", (*MATERIALS, "wall"), set()), ("readings_materials.json", (*MATERIALS, "how", "wall"), set()), ("readings_materials.json", ("rooms", "k2", "quote"), set()),
+    *(("readings_materials.json", (*MATERIALS, *fields), {"materials"}) for fields in (("state",), ("culture",), ("floor",), ("how", "floor"), ("wall",), ("how", "wall"))),
+    ("readings_materials.json", ("rooms", "k2", "quote"), set()),
     ("readings_ceilings.json", ("rooms", "k1", "ceiling_unseen"), {"ceilings"}), ("readings_ceilings.json", ("rooms", "k1", "ceiling_rise"), {"ceilings"}),
     ("readings_ceilings.json", ("rooms", "k1", "quote"), set()), ("places_envelopes.json", ("rooms", "k1", "envelope"), {"envelopes"}),
     ("places_envelopes.json", ("rooms", "k1", "ceiling_unseen"), {"envelopes"}), ("places_envelopes.json", ("rooms", "k1", "quote"), set()),
@@ -604,7 +604,7 @@ class LayerReaders(Folder):
             self.addCleanup(patch.stop)
         self.readers = {
             "sea cliffs": lambda: side_hand.sea_cliffs("map", self.overlays), "town edges": lambda: side_city.town_edges("map", self.overlays), "coarse plan": self.coarse_plan,
-            "materials": lambda: road_surfaces.load_materials(self.at("readings_materials.json")), "ceilings": space.read_ceilings, "envelopes": space.read_envelopes,
+            "materials": lambda: room_materials.resolve([self.at("readings_materials.json")]), "ceilings": space.read_ceilings, "envelopes": space.read_envelopes,
             "shafts": cave_rooms.open_shafts, "regions": lambda: regions.land_of_room("A", "k1", regions.load(self.at("regions.json")))}
         self.addCleanup(regions.load.cache_clear)
 

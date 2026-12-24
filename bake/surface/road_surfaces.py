@@ -16,7 +16,7 @@ and condition (ROAD_CONDITIONS), by the first rule that says one:
      `flagstones`, cobbles `setts`, broken paving `broken`), so the land's way and the room's floor are one stone (roads-3, the user
      2026-11-18: "two types of paved road, one layered above the other").
   3. "street": a city street of earth, sand or gravel (its recorded street) as that.
-  3b. "floor": a country way whose own materials reading STATES a stone floor (readings_materials.json `floor` with `how.floor`
+  3b. "floor": a country way whose own materials reading STATES a stone floor (the room's materials, bake/inputs/room_materials.py: `floor` with `how.floor`
      "stated": "The ground in front of the entrance is covered with huge tiles", 11446 the Outer Castlegate) is that stone (FLOOR_STONE),
      its builders' look over it, a ruined or worn state its condition; before rule 4, so a room the words pave never borrows a
      neighbour's earth (it did once taken out of its instance, whose floor had drawn the tiles).
@@ -35,12 +35,12 @@ import json
 import os
 import re
 
+from bake.inputs import room_materials
 from bake.shared import cover_codecs as cc
-from bake.shared import found_layer, keyed_table
+from bake.shared import found_layer
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WORDS = os.path.join(PROJECT, "data", "vocab", "road_words.json")
-MATERIALS = os.path.join(PROJECT, "data", "overlays", "readings_materials.json")
 STORED = os.path.join(PROJECT, "data", "world", "readings")
 FOUND = found_layer.PATH
 
@@ -311,30 +311,19 @@ def cells(placed, roads, shape, spread=SPREAD):
     return out
 
 
-def load_materials(path=MATERIALS):
-    """{reading key: its materials' state, culture, floor and how.floor} of the readings' materials layer. A missing layer is refused, never read as no materials: the desolation record
-    and the roads keep what they make by their inputs, and a record made without the layer is not the record."""
-    try:
-        rooms = keyed_table.load(path)["rooms"]
-    except FileNotFoundError as error:
-        raise FileNotFoundError("the readings' materials layer is missing: %s" % path) from error
-    taken = keyed_table.columns(rooms, ("materials", "state"), ("materials", "culture"), ("materials", "floor"), ("materials", "how", "floor"))
-    return {key: row["materials"] for key, row in taken.items()}
-
-
 def load_stored(path=STORED):
     """{reading key: stored reading} of data/world/readings (the newest prompt's)."""
     from bake.inputs import room_reading as rr
     return rr.stored_readings([path]) if os.path.isdir(path) else {}
 
 
-def run(mm, keys, heights, readings, area_of, say=None, words_path=WORDS, materials_path=MATERIALS, stored_path=STORED, found_path=None, desolation=None):
+def run(mm, keys, heights, readings, area_of, say=None, words_path=WORDS, materials_paths=None, stored_path=STORED, found_path=None, desolation=None):
     """Every road room's (surface, condition, basis) of the map `mm` (room_reading.load()), `keys` {id: reading key}, `heights` heights.json's
     rooms, `readings` the lc-3 entries, `area_of(id)` its area. Returns ({id: (surface, condition, basis)}, census)."""
     from bake.inputs import room_reading as rr
     words = load_words(words_path)
     builders = load_builders(words_path)
-    materials = load_materials(materials_path)
+    materials = room_materials.resolve(materials_paths)
     streets = recorded_streets(found_path or FOUND)
     stored = load_stored(stored_path)
     census = {}

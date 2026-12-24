@@ -17639,6 +17639,43 @@
    "drawn_check": "tests/test_land_bind.py (test_the_land_clock_is_only_ever_the_far_pin: in src and tools no .gd names land_clock, LandBind.clock or land_bind.gd beside LandBind.clock(LandTable.FAR_GLOBALS' pin), none sets a shader global by a name not written out or through the project settings, and land_bind.gd names clock and land_clock once each, so the game's tiles are drawn on the clock the far tiles are baked with; test_the_producer_reads_no_clock_of_its_own: the producer reads no TIME)",
    "ticket": "FIX.1475",
    "state": "settled"
+  },
+  {
+   "id": "room.materials",
+   "sees": "a room's floor, state and culture words as the overlay lays them: the highest layer that gives the room a materials row, whole, whichever bake step asks",
+   "stage": "the steps that read a room's floor or state from the layer files: the desolation record, the roads, the room floors, the materials census, the road looks census, the room record",
+   "owner": "bake/inputs/room_materials.py:resolve",
+   "record": "{overlay key: materials row} read through bake/shared/keyed_table.py in the order of bake/shared/overlay_defaults.py DEFAULTS, so a step is keyed by the materials of each room of each layer it read. The game's own merge is OverlayMerge.merge_layer.",
+   "readers": [
+    "bake/rooms/room_floors.py",
+    "bake/surface/desolation.py",
+    "bake/surface/road_surfaces.py",
+    "bake/tools/road_looks_census.py",
+    "tools/room_record.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "os\\.path\\.join\\([^)]*readings_materials\\.json",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1569",
+     "sample": [
+      "MATERIALS = os.path.join(ROOT, \"data\", \"overlays\", \"readings_materials.json\")"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_room_materials.py",
+    "tests/test_keyed_table.py"
+   ],
+   "ticket": "FIX.1569",
+   "state": "open",
+   "drawn_check": "tests/test_room_materials.py (each layer in turn holds the value that must count over every layer below it, and each reader of a floor or a state is asked for it)"
   }
  ],
  "mirror_phrases": {
