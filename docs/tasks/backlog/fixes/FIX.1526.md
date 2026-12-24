@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["House kit"]
+review: {"reviewer": "agent a669954669be1d1bd", "day": "2026-12-24", "sha": "b0bf5cc589", "verdict": "land", "check": ["test_broken_roofs.py"], "remaining": "106417 remains of the ceiling: FIX.1670", "source": "storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1526 — A house whose text says its roof has fallen in stands under a whole roof (Fornost 18841, 3858, 3859)
@@ -57,3 +59,14 @@ Capture rooms: 3858, 3859, 9168, 14410, 825, 106417
 ## Reserved 2026-12-24
 
 House kit takes this ticket (agreed with Laptop Stabilization and Mapedits on the board, 2026-12-24). Work starts after the cities package feat/house-kit-all-1223 has landed; please do not start it elsewhere.
+
+## Independent review 2026-12-24 · b0bf5cc589 · agent a669954669be1d1bd
+
+- reviewer: agent a669954669be1d1bd
+- day: 2026-12-24
+- sha: b0bf5cc589
+- verdict: land
+- check: test_broken_roofs.py
+- remaining: 106417 remains of the ceiling: FIX.1670
+- source: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
