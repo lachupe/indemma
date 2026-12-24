@@ -14734,6 +14734,26 @@
 			"kit": "bree-line-1223",
 			"item": 15,
 			"what": "the left leaf of Bree's west gate: oak boards, ledges and braces behind, three strap hinges, its hinge on its -X edge; the right leaf is this model mirrored"
+		},
+		"tharbad_low_wall_short": {
+			"path": "res://assets/house_parts/tharbad/low-wall-short.glb",
+			"width": 1.5,
+			"depth": 0.6,
+			"height": 1.2,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 2,
+			"what": "1.5 m of the same low wall of cut stone"
+		},
+		"tharbad_low_wall": {
+			"path": "res://assets/house_parts/tharbad/low-wall.glb",
+			"width": 4.0,
+			"depth": 0.6,
+			"height": 1.2,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 1,
+			"what": "4 m of a low wall of cut stone, 1.2 m high, 0.5 m thick, its coping 0.6 m wide; both ends cut flat so lengths meet"
 		}
 	}
 }
