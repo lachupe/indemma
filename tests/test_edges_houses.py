@@ -26,6 +26,7 @@ POOL = {"cabin_a": {"path": "res://made-up/cabin_a.glb", "entrance": {"looks": [
 
 EVERY_FACE = ["back", "front", "left", "right"]
 ONE_DOOR = "res://made-up/cabin_a.glb"
+MILL = "res://made-up/mill_a.glb"
 THROUGH = "res://made-up/cabin_b.glb"
 DOORWAYS = {ONE_DOOR: ["front"], THROUGH: ["back", "front"], "res://made-up/cabin_c.glb": ["front"]}
 
@@ -441,6 +442,18 @@ class AModelOffersADoorwayOnEveryExit(Made):
         step = town(3, hand={"2": {"house_model": ONE_DOOR}})
         stood(step, ["2", "3"], "2", {"room": "2", "dir": "west", "to": "1", "door": True})
         self.assertEqual(door_models.standing(step, "2")["model"], ONE_DOOR)
+
+    def test_a_way_into_another_building_of_an_instance_asks_for_no_doorway_when_nothing_has_them_all(self):
+        front = {"room": "2", "dir": "west", "to": "1", "door": True}
+        for space, terrain, model in (("space:made-up", "INDOORS", MILL), ("space:made-up", "FIELD", ""), (map_buildings.ml.WORLD, "INDOORS", "")):
+            with self.subTest(space=space, terrain=terrain):
+                step = town(3, hand={"2": {"house_model": MILL}})
+                stood(step, ["2"], "2", front)
+                step.catalogue.rooms["3"]["fields"]["terrain"] = [terrain]
+                for rid in ("2", "3"):
+                    piece(step, rid)["space"] = space
+                with mock.patch.object(door_models.model_doors, "doorways", return_value=["front"]):
+                    self.assertEqual(door_models.standing(step, "2")["model"], model)
 
 
 if __name__ == "__main__":
