@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From the stored camera of request 8374f7f73ebadac0319322d008e30b8e (room 1378) no pale torn shard stands on the south-east bank.
+- From the same camera no trunk without a crown stands to the north-west unless it is a tree meant to be dead.
 
 ## Validation
 
