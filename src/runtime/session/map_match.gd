@@ -18,10 +18,14 @@ func resolve_room(catalogue: MapCatalogue, payload: Dictionary) -> String:
 	var server: int = MumeLink.server_id(payload)
 	if server < 0:
 		return ""
-	var id: String = catalogue.room_table.by_server(str(server))
-	if id.is_empty() and unknown_rooms != null and catalogue.room_table.size() > 0:
+	return catalogue.room_table.by_server(str(server))
+
+func note_unplaced(catalogue: MapCatalogue, payload: Dictionary) -> void:
+	if unknown_rooms == null or catalogue == null or catalogue.room_table.size() == 0:
+		return
+	var server: int = MumeLink.server_id(payload)
+	if server >= 0 and resolve_room(catalogue, payload).is_empty():
 		unknown_rooms.note(server, str(payload.get("name", "")))
-	return id
 
 ## The sync's answers (ADR 0176): how sure place() is of the room.
 const CONFIRMED: String = "confirmed"
@@ -33,6 +37,7 @@ func place(catalogue: MapCatalogue, payload: Dictionary) -> Dictionary:
 	var id: String = resolve_room(catalogue, payload)
 	if not id.is_empty():
 		return {"how": CONFIRMED, "room": id, "count": 1}
+	note_unplaced(catalogue, payload)
 	var sync: Variant = payload.get("sync")
 	if catalogue == null or not sync is Dictionary:
 		return {"how": "", "room": "", "count": 0}

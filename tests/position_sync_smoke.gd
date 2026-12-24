@@ -127,25 +127,35 @@ func unknown_rooms_listed(map: MapCatalogue) -> void:
 	matcher.unknown_rooms = listed
 	var path: String = test_path("unknown_rooms.json")
 	listed.local_path = path
-	matcher.resolve_room(map, {"serverId": 1004.0, "name": "The East Gate"})
+	matcher.resolve_room(map, {"serverId": 777001.0})
+	check(listed.entries.is_empty(), "the plain lookup lists nothing")
+	matcher.place(map, {"serverId": 1004.0, "name": "The East Gate"})
 	matcher.place(map, {"name": "Somewhere"})
-	check(listed.listed().is_empty(), "a room the map holds, or a position with no id, is not listed")
+	check(listed.entries.is_empty(), "a room the map holds, or a position with no id, is not listed")
 	var lost: Dictionary = {"serverId": 777001.0, "name": "The Halls of Mandos", "sync": {"how": "tracked", "room": "3", "count": 1.0}}
 	check(matcher.place(map, lost)["room"] == "3", "an unknown id still places by the sync, as before")
 	for step: int in 3:
-		matcher.resolve_room(map, lost)
-	check(listed.listed() == ["777001"], "the unknown room is listed once by its server id: %s" % [listed.listed()])
+		matcher.place(map, lost)
+		matcher.note_unplaced(map, lost)
+	check(listed.entries.keys() == ["777001"], "the unknown room is listed once by its server id: %s" % [listed.entries.keys()])
 	var row: Dictionary = listed.entries["777001"]
 	check(str(row.get("name")) == "The Halls of Mandos", "with its name")
 	check(row.size() == 2, "and only a name and the day: %s" % [row])
-	matcher.resolve_room(null, lost)
-	matcher.resolve_room(MapCatalogue.new(), {"serverId": 5.0})
-	check(listed.listed().size() == 1, "no map, or an empty one, lists nothing")
+	matcher.place(map, {"serverId": 777002.0})
+	matcher.resolve_room(map, {"serverId": 777002.0})
+	matcher.place(map, {"serverId": 777002.0, "name": "A Hall Below"})
+	check(listed.entries.size() == 2 and str(listed.entries["777002"].get("name")) == "A Hall Below",
+		"a name fills a row listed without one: %s" % [listed.entries])
+	matcher.place(map, {"serverId": 777002.0, "name": "Another Name"})
+	check(str(listed.entries["777002"].get("name")) == "A Hall Below", "a row's name is kept once it has one")
+	matcher.note_unplaced(null, lost)
+	matcher.note_unplaced(MapCatalogue.new(), {"serverId": 5.0})
+	check(listed.entries.size() == 2, "no map, or an empty one, lists nothing")
 	listed.persist = true
 	check(listed.save_file() == OK, "the list is saved")
 	var again := UnknownRooms.new()
 	again.local_path = path
-	check(again.load_file() and again.listed() == ["777001"], "and read back whole")
+	check(again.load_file() and again.entries.keys().size() == 2 and again.entries.has("777001"), "and read back whole")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(listed.own_file()))
 	listed.free()
 	again.free()
