@@ -1,0 +1,35 @@
+{
+	"name": "rivendell-plan-1-fountain-open",
+	"who": "the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 1, Fountain open)",
+	"note": "Before / after, one line per room (x, y of the south-west corner, width x depth, cells of 16 m; the plan of 24 Dec 2026, \"The moves in order\"): 8047 Cleric Guild: 391.5, -28.5, 1x1 -> 391.5, -29, 1x0.5",
+	"rooms": [
+		{
+			"room": "map:8047",
+			"frame": "space:cleric-guild",
+			"at": [
+				396.0,
+				-14.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "8047 Cleric Guild: 391.5, -28.5, 1x1 -> 391.5, -29, 1x0.5 (cells x, y south-west corner, width x depth). The Cleric Guild leaves the cell over the Fountain Square 8006 (\"there is no roof above your head\") for the half cell south of it, over the Courtyard 8005; the half cell south of it stays for its homes 97487 and 17943. Its way to the Grand Hallway 8051 is a gallery of one cell. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		8051,
+		8006,
+		8005,
+		8046,
+		8048,
+		17943,
+		17944,
+		97487,
+		97488,
+		8007,
+		8014
+	]
+}
