@@ -647,7 +647,9 @@ def probed(command):
         sys.exit(75)
     if done.returncode != 0:
         sys.exit("place_by_hand_probe failed: %s" % done.stderr[-2000:])
-    return json.loads(done.stdout)
+    # The game's own lines ("Map: N rooms from ...") precede the probe's answer: it starts at the first line opening it.
+    at = 0 if done.stdout.startswith("{") else done.stdout.find("\n{") + 1
+    return json.loads(done.stdout[at:])
 
 
 def stable_keys(ids):

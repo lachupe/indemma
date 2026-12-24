@@ -13,6 +13,7 @@ from bake.planes import building_fronts as bf
 from bake.planes import entrance_fronts as ef
 from bake.room_rules import model_pool
 from bake.side_pieces import side_compose as sc
+from bake.verification import world_rules
 from tests.test_side_compose import opening, room, run
 
 WORLD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "world")
@@ -58,8 +59,11 @@ class NoArchFront(unittest.TestCase):
     def test_a_gate_with_no_model_but_an_arch_is_drawn_by_its_side(self):
         for given in ({}, {"entrance_model": "ruin", "entrance_piece": "entrance_stone_archway"}):
             said = decided(**given)["portal"]
-            self.assertEqual((said["piece"], said["look"], said["entrance_model"]), ("side", "none", ""), given)
+            self.assertEqual((said["piece"], said["look"], said["entrance_model"]), ("side", "model", ""), given)
             self.assertEqual(ef.drawn_word("1:east", {}, said, {}, set())[0], "none")
+
+    def test_a_way_its_side_draws_is_no_way_whose_model_is_off(self):
+        self.assertEqual(world_rules.off_model_faults([dict(decided(), kind="drawn", passage="into-space")]), [])
 
     def test_a_gatehouse_a_hand_model_and_a_tower_keep_their_front(self):
         for given in ({"entrance_model": "guardpost", "entrance_piece": "entrance_timber_gatehouse"}, {"model": "res://m.glb"}, {"by": "hand"},
@@ -90,10 +94,10 @@ class NoArchFront(unittest.TestCase):
 
 
 class SideDrawnWay(unittest.TestCase):
-    def side(self, told="", text=""):
+    def side(self, told="", text="", **more):
         rooms = {"a": room(0, 0, "FIELD", text=text)}
         edge = opening("a", "south", "", "", way="portal", kind="drawn", through=True,
-                       portal={"space": "space:s", "look": "none", "piece": "side", "told": told})
+                       portal={"space": "space:s", "look": "model", "piece": "side", "told": told}, **more)
         _, result = run(rooms, [edge])
         return result["sides"][edge["key"]]
 
@@ -117,6 +121,11 @@ class SideDrawnWay(unittest.TestCase):
     def test_a_way_no_words_wall_is_left_open(self):
         rec = self.side(text="A path leads to the south.")
         self.assertEqual(rec, {"reason": "open_way"})
+
+    def test_a_way_with_a_door_is_never_left_open(self):
+        rec = self.side(text="A path leads to the south.", door={"leaf": "pair", "flags": ["HIDDEN"], "secret": True})
+        self.assertNotIn("reason", rec)
+        self.assertEqual(rec["enclosure"]["gaps"], 1)
 
 
 class MadeWorld(unittest.TestCase):
