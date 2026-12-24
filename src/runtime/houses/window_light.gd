@@ -27,7 +27,6 @@ const MODEL_UPPER: float = 2.0
 const MODEL_GABLE: float = 5.0
 
 
-
 static func use_of(catalogue: MapCatalogue, rooms: Array) -> Use:
 	var services := PackedStringArray()
 	var names := PackedStringArray()
