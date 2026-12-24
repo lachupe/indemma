@@ -25,6 +25,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 - A rule test: the bake lays no `block` stones for a dry-stone or ruined wall, and what it lays shuts the same line and leaves the same openings.
 - Triangles and instances of the walls, before and after, are recorded.
 
+Capture rooms: 11502, 11503, 11576
+
 ## Validation
 
 <Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
