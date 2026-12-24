@@ -180,3 +180,7 @@ Re-fix 2026-12-24. Cause: the dike IS in frame_land.bin and drawn under 117068 a
 ## Note 2026-12-24
 
 The user to the verification session, 2026-12-24, on the question of running the dike west of 117067: "this one is also for house kit session and likely done". House kit decides; check whether it is already done. Unrun work: mapedit/refix-b-1224 @ b3af351791 draws the existing dike as bare earth; nothing west of the bridge.
+
+## House kit, 2026-12-24: not done yet, taken over
+
+Checked by House kit: not done. (1) The dike is dug but its bed and banks are coloured like the lawn, so nobody sees it. The cure is b3af351791 (dry dug ground drawn as bare earth); it is not in tonight's package nb1224c, needs the next bake. (2) The run west of the road at 117067 is no longer open: FEAT.739 (6a107e67c7) moved the road rooms 117070 and 117067 east and closed the ditch, 3.6 m deep, round the whole town; it still has to be seen in the game. Next: House kit carries b3af351791 on feat/city-miniatures-1224 with its Bree pictures (117068 and 117067, eyes and above), then review and the next bake. The ticket stays open until the picture shows it.
