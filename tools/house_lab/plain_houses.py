@@ -27,6 +27,7 @@ WINDOW_EVERY = P.q("4.2")
 LEAF_BACK = 0.3
 OVERHANG = ("plinth", "bank", "tuft", "log", "rubble", "chimney")
 DAUB, RUIN_TONE = "d2c3a2", "c9c1b0"
+COTTAGE = "cottage"
 FRAME_CLEAR = 0.02
 PLINTH_DROP = 1.6
 PLINTH_TOP = 0.3
@@ -145,7 +146,7 @@ def joined(fixture: plan.Fixture, held: plan.Room, side: str) -> bool:
                for other in fixture.rooms if other.key in partners)
 
 
-def leaf_rows(doc: dict, middle: tuple[float, float]) -> list[dict]:
+def leaf_rows(doc: dict, middle: tuple[float, float], role: str = "") -> list[dict]:
     out = []
     for door in (d for d in doc["doors"] if d["exterior"]):
         face = door["source"].split(":")[1]
@@ -154,7 +155,7 @@ def leaf_rows(doc: dict, middle: tuple[float, float]) -> list[dict]:
         ahead = float(P.COUNTRY_HOUSE.wall_depth) - LEAF_BACK
         put = lambda at, out=ahead, x=nx, z=nz: [round(at[0] - middle[0] + x * out, 4), round(at[1], 4), round(at[2] - middle[1] + z * out, 4)]
         out.append(bree_crowns._compact_placement(panel, 0.0, 0.0, False)
-                   | {"key": f"leaf/{face}/{door['source'].split(':')[2]}", "face": face, "origin": put(panel["origin"]), "pivot": put(door["pivot"], ahead - panel["size"][2]),
+                   | ({"role": role} if role else {}) | {"key": f"leaf/{face}/{door['source'].split(':')[2]}", "face": face, "origin": put(panel["origin"]), "pivot": put(door["pivot"], ahead - panel["size"][2]),
                       "axis": door["axis"], "material": "oak", "colour": "6b5138"})
     return out
 
@@ -209,7 +210,7 @@ def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, midd
         return rough_houses.ramshackle(design.name, body, wall, rough.SOD if wall == "sod" else colour, infill,
                                        {"sod": "sod", "plank": "boards"}.get(wall, "thatch"), kind["chimney"])
     if form == "ruin":
-        return ruins.ruin(design.name, body, infill, RUIN_TONE, design.state == "roofed")
+        return ruins.ruin(design.name, body, infill, RUIN_TONE, design.state == "roofed", design.state == COTTAGE)
     if form == "hall":
         return rough_houses.hall(design.name, body, design.wall, colour or DAUB, infill, design.kind == "hall")
     if form == "roundhouse":
@@ -231,7 +232,7 @@ def built(name: str) -> dict:
     if doc["diagnostics"]:
         raise ValueError(f"{name}: {doc['diagnostics']}")
     doc["placements"] = [dict(p, part=p["part"].replace("_country", "")) for p in doc["placements"]]
-    leaves = leaf_rows(doc, middle)
+    leaves = leaf_rows(doc, middle, "ruined" if design.state == COTTAGE else "")
     rows = hand_built(design, kind, fixture, middle, leaves) or framed(design, doc, fixture, middle, leaves)
     leaves = [leaf for leaf in leaves if (leaf_cell(leaf), leaf["face"]) not in design.gaps]
     solid = [row for row in rows + leaves if row["shape"] != "anchor"]

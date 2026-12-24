@@ -71,6 +71,10 @@
    "files": ["elven/gable-light"], "made": [1.56, 2.2, 0.35], "hold": [0.1, 0.1, 0.05], "size": [[1.56, 2.2, 0.35], [1.56, 4.2, 0.35]], "takes": ["gable_light"],
    "surfaces": {"body": {"material": "carved_wood", "colour": "e4dfd2"}, "accent": {"material": "glass"}}
   },
+  "door_leaf_ruined": {
+   "files": ["door-leaf-ruined-left", "door-leaf-ruined-right"], "made": [1.2, 2.6, 0.1], "hold": [0.05, 0.3, 0.04], "size": [[0.7, 1.7, 0.08], [1.8, 4.0, 0.2]],
+   "hung": true, "takes": ["door_leaf"], "roles": ["ruined"]
+  },
   "door_leaf": {
    "files": ["door-leaf-left", "door-leaf-right"], "made": [1.2, 2.6, 0.1], "hold": [0.05, 0.3, 0.04], "size": [[0.7, 1.7, 0.08], [1.8, 4.0, 0.2]],
    "hung": true, "takes": ["door_leaf"]

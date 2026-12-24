@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import replace
 
@@ -15,22 +16,27 @@ PEAK = 5.05
 COURSE = 0.3
 CORNER_HEIGHTS = (3.8, 3.0, 1.9, 1.3)
 RUN_HEIGHTS = (3.3, 2.8, 2.3, 1.8, 1.3)
+LOW_RUNS = (1.0, 1.3, 1.6)
 FLOOR_CREST = 0.95
 BURNT = ("35302b", "443a31", "2f2b27", "5a4a3a")
+OAK = "6a5846"
 SOOT = "2c2824"
 SLAB = "9a948a"
 WINDOW = (1.05, 1.0, 2.05)
 STACK_BELOW = -0.4
+NEAR, MIDDLE, WHOLE = 0, 1, 2
+DETAIL_BY_PART = {"tuft": NEAR, "bank": MIDDLE, "log": MIDDLE}
+SMALL_STONE = 0.45
 
 
-def ruin(name: str, body: Body, material: str, colour: str, roofed: bool) -> list[dict]:
+def ruin(name: str, body: Body, material: str, colour: str, roofed: bool, cottage: bool = False) -> list[dict]:
     body = replace(body, holes={side: [Hole(h.at, WINDOW[0], WINDOW[1], WINDOW[2], False, False) if not h.door else h for h in held] for side, held in body.holes.items()})
-    return Ruin(name, body, material, colour, roofed).rows()
+    return Ruin(name, body, material, colour, roofed, cottage).rows()
 
 
 class Ruin:
-    def __init__(self, name: str, body: Body, material: str, colour: str, roofed: bool) -> None:
-        self.body, self.material, self.colour, self.roofed = body, material, colour, roofed
+    def __init__(self, name: str, body: Body, material: str, colour: str, roofed: bool, cottage: bool) -> None:
+        self.body, self.material, self.colour, self.roofed, self.cottage = body, material, colour, roofed, cottage
         self.build = Build(name, body, high=3.5)
         self.site, self.noise, self.rng = self.build.site, self.build.noise, self.build.site.rng
         self.kept, self.end = (body.along * 0.28 if roofed else -99.0), roofed_end(body)
@@ -39,9 +45,11 @@ class Ruin:
         self.gable = self.gable_side()
         self.hand = self.rng.choice((-1, 1))
         self.corner = self.corner_heights()
-        self.hearth, self.at = self.hearth_place()
+        self.hearth, self.at = self.hearth_place() if cottage else ("", 0.0)
         self.windows = self.picked_windows()
+        self.gaps = self.gap_places()
         self.line = {side: self.profile(side) for side in SIDES}
+        self.tops: dict[str, list[tuple[float, float, float]]] = {side: [] for side in SIDES}
 
     def a_of(self, side: str, t: float) -> float:
         length, hand, lengthwise = self.body.wall(side)
@@ -49,6 +57,9 @@ class Ruin:
 
     def doors_on(self, side: str) -> list[Hole]:
         return [h for h in self.body.holes[side] if h.door]
+
+    def door_side(self) -> str:
+        return self.standing[0][0] if self.standing else "south"
 
     def gable_side(self) -> str:
         ends = [side for side in SIDES if not self.body.wall(side)[2]]
@@ -68,20 +79,40 @@ class Ruin:
         return (1 if x > 0 else -1), (1 if z > 0 else -1)
 
     def hearth_place(self) -> tuple[str, float]:
-        door = self.standing[0][0] if self.standing else "south"
+        door = self.door_side()
         sides = [OPPOSITE[door]] + [s for s in SIDES if s not in (door, OPPOSITE[door], self.gable)] + [self.gable]
         side = next((s for s in sides if not self.doors_on(s)), sides[0])
         length = self.body.wall(side)[0]
         shift = [0.0, 1.3, -1.3, 2.6, -2.6, 3.4, -3.4]
-        if self.roofed and self.body.wall(side)[2]:
-            shift = [-self.end * self.body.along * 0.45 + d for d in (0.0, 1.0, -1.0)]
         free = [t for t in shift if abs(t) < length - 1.6 and all(abs(h.at - t) > h.wide / 2 + 1.9 for h in self.body.holes[side])]
         return side, (free or [0.0])[0]
 
-    def picked_windows(self) -> set[tuple[str, float]]:
-        found = [(side, h.at) for side in SIDES if side != self.hearth for h in self.body.holes[side] if not h.door]
+    def picked_windows(self) -> list[tuple[str, float]]:
+        shut = {self.hearth} | ({self.door_side()} if self.cottage else set())
+        found = [(side, h.at) for side in SIDES if side not in shut for h in self.body.holes[side] if not h.door]
         self.rng.shuffle(found)
-        return set(found[:3])
+        return found[:3]
+
+    def gap_places(self) -> dict[str, list[tuple[float, float]]]:
+        out: dict[str, list[tuple[float, float]]] = {side: [] for side in SIDES}
+        for side in SIDES:
+            length = self.body.wall(side)[0]
+            want = 2 if self.cottage and side in (self.hearth, self.door_side()) else (1 if self.rng.random() < 0.6 else 0)
+            for _ in range(want * 12):
+                if len(out[side]) >= want:
+                    break
+                t = self.rng.uniform(-0.8, 0.8) * length
+                wide = self.rng.uniform(0.9, 1.5)
+                clear = all(abs(h.at - t) > h.wide / 2 + wide / 2 + 1.0 for h in self.body.holes[side])
+                clear = clear and all(abs(t - u) > 3.0 for u, _ in out[side])
+                clear = clear and not (side == self.hearth and abs(t - self.at) < 3.2)
+                clear = clear and not (side == self.gable and abs(t) < 2.0)
+                if clear:
+                    out[side].append((t, wide))
+        return out
+
+    def in_gap(self, side: str, t: float) -> bool:
+        return any(abs(t - u) < w / 2 for u, w in self.gaps[side])
 
     def hole_of(self, side: str, at: float) -> Hole:
         return next(h for h in self.body.holes[side] if h.at == at and not h.door)
@@ -89,7 +120,6 @@ class Ruin:
     def profile(self, side: str):
         body, rng = self.body, self.rng
         length = body.wall(side)[0]
-        doors = [h for s, h in self.standing if s == side]
         if side == self.gable:
             hand = self.hand
 
@@ -108,13 +138,13 @@ class Ruin:
                 if all(abs(t - c) > 2.2 for c in cuts) and all(abs(h.at - t) > h.wide / 2 + 1.0 for h in body.holes[side]):
                     cuts.append(t)
             cuts.sort()
+            low = self.cottage and side in (self.hearth, self.door_side())
+            pool = LOW_RUNS if low else RUN_HEIGHTS
             heights = []
-            for i in range(len(cuts) + 1):
-                pool = [h for h in RUN_HEIGHTS if not heights or abs(h - heights[-1]) > 0.55]
-                heights.append(rng.choice(pool))
-            if side == self.hearth:
-                heights = [max(h, 2.3) for h in heights]
-            widths = [0.5 + 0.28 * abs(heights[i] - heights[i + 1]) for i in range(len(cuts))]
+            for _ in range(len(cuts) + 1):
+                options = [h for h in pool if not heights or abs(h - heights[-1]) > 0.25]
+                heights.append(rng.choice(options))
+            widths = [0.4 + 0.2 * abs(heights[i] - heights[i + 1]) for i in range(len(cuts))]
 
             def base(t: float, cuts=cuts, heights=heights, widths=widths) -> float:
                 high = heights[0]
@@ -125,17 +155,21 @@ class Ruin:
         def crest(t: float) -> float:
             high = base(t) + 0.14 * self.noise.at(t * 2.3 + 13 * SIDES.index(side), 3)
             lift = max(0.0, 1.0 - (length - abs(t)) / 0.95)
-            high = max(high, mixed(high, self.corner[self.corner_of(side, math.copysign(length, t))], rough.eased(lift)))
+            stub = self.corner[self.corner_of(side, math.copysign(length, t))]
+            if self.cottage and side in (self.hearth, self.door_side()):
+                stub = min(stub, 1.6)
+            high = max(high, mixed(high, stub, rough.eased(lift)))
             if side == self.hearth:
                 near = abs(t - self.at)
-                high = max(high, 3.35 - 0.75 * max(0.0, near - 1.2)) if near < 4.0 else high
+                high = max(high, 2.5 - 1.1 * max(0.0, near - 1.1)) if near < 2.4 else high
             for h in self.body.holes[side]:
                 near = abs(t - h.at) - h.wide / 2
                 if h.door and (side, h) not in self.standing:
                     high = mixed(0.6 + 0.3 * self.noise.at(t * 2, 55), high, rough.eased(near / 1.3))
                 elif h.door:
                     top = h.high + 0.62
-                    high = max(high, top + 0.15 * self.noise.at(t * 3, 77) - 1.15 * max(0.0, near - 0.5)) if near < 1.8 else high
+                    reach = 1.1 if self.cottage else 1.8
+                    high = max(high, top + 0.15 * self.noise.at(t * 3, 77) - 1.4 * max(0.0, near - 0.45)) if near < reach else high
                 elif (side, h.at) in self.windows:
                     top = h.high + 0.5
                     high = max(high, top - 1.0 * max(0.0, near - 0.5)) if near < 1.6 else high
@@ -144,10 +178,30 @@ class Ruin:
             if self.a_of(side, t) * self.end < self.kept:
                 high = mixed(self.build.high, max(high, 2.0), rough.eased((self.a_of(side, t) * self.end - self.kept + 0.9) / 0.9))
             limit = (PEAK + 0.4) if side == self.gable else 4.2
-            return max(FLOOR_CREST if not any(h.door and (side, h) not in self.standing and abs(t - h.at) < h.wide / 2 + 1.3 for h in self.body.holes[side]) else 0.4,
-                       min(limit if not self.roofed else self.build.high, high)) + SEAM * SIDES.index(side)
+            open_door = any(h.door and (side, h) not in self.standing and abs(t - h.at) < h.wide / 2 + 1.3 for h in self.body.holes[side])
+            return max(0.4 if open_door else FLOOR_CREST, min(limit if not self.roofed else self.build.high, high)) + SEAM * SIDES.index(side)
 
         return crest
+
+    def top_of(self, side: str, t0: float, t1: float) -> float:
+        rng = self.rng
+        mid = (t0 + t1) / 2
+        high = self.line[side](mid)
+        if self.roofed and abs(high - self.build.high) < 0.07:
+            return high
+        if self.in_gap(side, mid):
+            return rng.uniform(0.35, 0.55)
+        quantised = round(high / COURSE) * COURSE + rng.choice((0.0, 0.0, 0.12, -0.12, 0.2))
+        shielded = any(abs(h.at - mid) < h.wide / 2 + 1.0 for h in self.body.holes[side]) or (side == self.hearth and abs(mid - self.at) < 2.6)
+        if not shielded and rng.random() < 0.16:
+            quantised = max(0.45, quantised - rng.uniform(0.3, 0.9))
+        return max(0.4, quantised)
+
+    def top_at(self, side: str, t: float) -> float:
+        for a, b, top in self.tops[side]:
+            if a <= t <= b:
+                return top
+        return self.line[side](t)
 
     def block(self, name: str, side: str, t0: float, t1: float, y0: tuple[float, float], y1: tuple[float, float], outer: float, inner: float, material: str = "", colour: str = "",
               part: str = "wall") -> None:
@@ -158,16 +212,18 @@ class Ruin:
     def rows(self) -> list[dict]:
         body, build, site, rng = self.body, self.build, self.site, self.rng
         for side in SIDES:
-            crest = self.line[side]
-            build.strip(side, "rubble", "", lambda t: -DEEP, lambda t: 0.3, 0.05, deep=WALL_DEEP + 0.07, proud=0.08, part="plinth")
-            build.strip(side, self.material, self.colour, lambda t: 0.3, crest, 0.045, deep=WALL_DEEP, step=0.46)
-            self.capping(side, crest)
+            build.strip(side, "rubble", "", lambda t: -DEEP, lambda t: 0.3, 0.05, deep=WALL_DEEP + 0.07, proud=0.08, step=1.1, part="plinth")
+            self.masonry(side)
+            self.capping(side)
             for door_side, hole in self.standing:
                 if door_side == side:
-                    self.jambs(side, hole, crest)
-            for at in [h.at for h in body.holes[side] if not h.door and (side, h.at) in self.windows]:
-                self.window(side, self.hole_of(side, at), crest)
-        self.stack()
+                    self.jambs(side, hole)
+            for number, (win_side, at) in enumerate(self.windows):
+                if win_side == side:
+                    self.window(side, self.hole_of(side, at), number)
+        if self.cottage:
+            self.stump()
+            self.table()
         self.fallen()
         if self.roofed:
             broken_roof(build, self.kept)
@@ -175,29 +231,50 @@ class Ruin:
         self.floor()
         self.grass()
         build.ground(0.9)
-        return site.rows
+        return self.levelled(site.rows)
 
-    def capping(self, side: str, crest) -> None:
-        body, site, rng = self.body, self.site, self.rng
+    def masonry(self, side: str) -> None:
+        body, rng = self.body, self.rng
         length = body.wall(side)[0]
-        t = -length + 0.1
-        while t < length - 0.2:
-            size = rng.uniform(0.5, 0.9)
-            t1 = min(length, t + size)
-            ya, yb = crest(t), crest(t1)
-            span = [h for h in body.holes[side] if abs(h.at - (t + t1) / 2) < h.wide / 2 + size / 2]
-            live = all(min(ya, yb) > h.high + 0.15 for h in span) and not any(h.door and (side, h) not in self.standing for h in span)
-            if live and max(ya, yb) < (self.build.high - 0.1 if self.roofed else 9.0) and rng.random() > 0.1:
-                tall = rng.uniform(0.2, 0.34)
-                out, inn = rng.uniform(0.07, 0.14), -WALL_DEEP - rng.uniform(0.05, 0.12)
-                self.block(f"cap/{side}", side, t, t1, (ya - 0.04, yb - 0.04), (ya + tall + rng.uniform(-0.05, 0.05), yb + tall + rng.uniform(-0.05, 0.05)), out, inn)
-                if rng.random() < 0.35:
-                    self.block(f"moss/{side}", side, t + 0.05, t1 - 0.05, (ya + tall - 0.03, yb + tall - 0.03), (ya + tall + 0.07, yb + tall + 0.07), out - 0.02, inn + 0.1, "earth", rough.MOSS, "bank")
-                if rng.random() < 0.3:
-                    site.tuft(body.on(side, (t + t1) / 2, (ya + yb) / 2 + tall + 0.05, -0.3 + rng.uniform(-0.12, 0.12)), rng.uniform(0.2, 0.4))
-            t += size * rng.uniform(0.95, 1.05)
+        holes = body.holes[side]
+        cuts = sorted({-length, length} | {h.at + s * h.wide / 2 for h in holes for s in (-1, 1)})
+        for a, b in itertools.pairwise(cuts):
+            if b - a < 0.02:
+                continue
+            hole = next((h for h in holes if h.at - h.wide / 2 < (a + b) / 2 < h.at + h.wide / 2), None)
+            t = a
+            while t < b - 0.04:
+                span = rng.uniform(0.5, 1.15)
+                end = b if b - (t + span) < 0.4 else t + span
+                top = self.top_of(side, t, end)
+                self.tops[side].append((t, end, top))
+                spans = [(0.3, top)] if hole is None else [(0.3, min(top, hole.low)), (max(0.3, hole.high), top)]
+                for foot, head in spans:
+                    if head - foot < 0.05:
+                        continue
+                    cuts_up = [foot, head] if head - foot < 1.05 else [foot, foot + round((head - foot) * rng.uniform(0.4, 0.6) / COURSE) * COURSE, head]
+                    for low, high in itertools.pairwise(cuts_up):
+                        self.block(f"wall/{side}", side, t, end, (low, low), (high, high), rng.uniform(0.0, 0.07), -WALL_DEEP)
+                t = end
 
-    def jambs(self, side: str, hole: Hole, crest) -> None:
+    def capping(self, side: str) -> None:
+        body, site, rng = self.body, self.site, self.rng
+        for t0, t1, top in self.tops[side]:
+            if top < 0.8 or rng.random() > 0.42 or (self.roofed and top > self.build.high - 0.1):
+                continue
+            hole = [h for h in body.holes[side] if abs(h.at - (t0 + t1) / 2) < h.wide / 2 + (t1 - t0) / 2]
+            if any(top <= h.high + 0.15 for h in hole):
+                continue
+            tall = rng.uniform(0.12, 0.3)
+            a, b = t0 + rng.uniform(0.0, 0.15), t1 - rng.uniform(0.0, 0.25)
+            out, inn = rng.uniform(0.04, 0.16), -WALL_DEEP - rng.uniform(0.0, 0.14)
+            self.block(f"cap/{side}", side, a, b, (top - 0.03, top - 0.03), (top + tall, top + tall + rng.uniform(-0.06, 0.06)), out, inn)
+            if rng.random() < 0.3:
+                self.block(f"moss/{side}", side, a + 0.05, b - 0.05, (top + tall - 0.03,) * 2, (top + tall + 0.07,) * 2, out - 0.02, inn + 0.1, "earth", rough.MOSS, "bank")
+            if rng.random() < 0.25:
+                site.tuft(body.on(side, (a + b) / 2, top + tall + 0.05, -0.3 + rng.uniform(-0.12, 0.12)), rng.uniform(0.2, 0.4))
+
+    def jambs(self, side: str, hole: Hole) -> None:
         body, site = self.body, self.site
         for s in (-1, 1):
             y = 0.0
@@ -211,39 +288,61 @@ class Ruin:
         ends = [[body.on(side, hole.at + d, hole.high + h, o) for h, o in ((0.0, 0.11), (0.42 + 0.04 * d, 0.1), (0.42 + 0.04 * d, -WALL_DEEP - 0.05), (0.0, -WALL_DEEP - 0.05))] for d in (-reach, reach)]
         site.prism(f"lintel/{side}", "wall", *ends, self.material, self.colour)
 
-    def window(self, side: str, hole: Hole, crest) -> None:
+    def window(self, side: str, hole: Hole, number: int) -> None:
         reach = hole.wide / 2 + 0.22
-        self.block(f"sill/{side}", side, hole.at - reach, hole.at + reach, (hole.low - 0.16, hole.low - 0.16), (hole.low, hole.low + 0.02), 0.16, -WALL_DEEP - 0.06)
-        self.block(f"head/{side}", side, hole.at - reach, hole.at + reach, (hole.high, hole.high), (hole.high + 0.26, hole.high + 0.24), 0.12, -WALL_DEEP - 0.06)
+        sill = hole.low
+        broken, sillless = number == 0, number == 1
+        if not sillless:
+            self.block(f"sill/{side}", side, hole.at - reach, hole.at + reach, (sill - 0.16, sill - 0.16), (sill, sill + 0.02), 0.16, -WALL_DEEP - 0.06)
+        head = (hole.at - reach, hole.at + (0.05 if broken else reach))
+        self.block(f"head/{side}", side, head[0], head[1], (hole.high, hole.high - (0.1 if broken else 0.0)), (hole.high + 0.26, hole.high + (0.12 if broken else 0.24)), 0.12, -WALL_DEEP - 0.06)
         for s in (-1, 1):
+            if broken and s > 0:
+                continue
             self.block(f"reveal/{side}", side, hole.at + s * (hole.wide / 2 - 0.04), hole.at + s * (hole.wide / 2 + 0.16), (hole.low, hole.low), (hole.high, hole.high), 0.1, -WALL_DEEP - 0.04)
 
-    def stack(self) -> None:
+    def stump(self) -> None:
         body, site, rng = self.body, self.site, self.rng
         side, c = self.hearth, self.at
         inner = -WALL_DEEP
-        rise = (4.7 + 0.25 * rng.uniform(-1, 1), 4.1 + 0.25 * rng.uniform(-1, 1))
-        left, right = (rise[0], rise[1]) if rng.random() < 0.5 else (rise[1], rise[0])
-        shoulder = 2.9
-        self.block("stack", side, c - 0.98, c + 0.98, (STACK_BELOW, STACK_BELOW), (shoulder, shoulder), 0.74, 0.0, part="chimney")
-        self.block("stack", side, c - 0.7, c + 0.7, (shoulder - 0.04, shoulder - 0.04), (left, right), 0.62, 0.0, part="chimney")
-        for s in (-1, 1):
-            self.block("flue", side, c + s * 0.58, c + s * 0.7, (shoulder, shoulder), (left - 0.25 if s < 0 else right - 0.25,) * 2, 0.64, 0.0, part="chimney")
-        self.block("stack/cap", side, c - 0.8, c + 0.8, (min(left, right) - 0.02, min(left, right) - 0.02), (left + 0.14, right + 0.14), 0.7, -0.08, part="chimney")
-        top = (3.15 + 0.25 * rng.uniform(-1, 1), 2.55 + 0.25 * rng.uniform(-1, 1))
+        flip = self.hand
+        self.block("stack", side, c - 1.1, c + 1.1, (STACK_BELOW,) * 2, (1.7, 1.7), 0.9, 0.0, part="chimney")
+        self.block("stack", side, c - 0.95 * flip, c + 0.8 * flip, (1.66,) * 2, (2.75, 2.75), 0.74, 0.0, part="chimney")
+        left, right = (3.95, 3.3) if flip > 0 else (3.3, 3.95)
+        self.block("stack", side, c - 0.66, c + 0.66, (2.71,) * 2, (left, right), 0.6, 0.02, part="chimney")
+        self.block("stack/chip", side, c - 0.66, c - 0.2, (left - 0.02,) * 2, (left + 0.28, left + 0.1), 0.52, 0.1, part="chimney")
+        self.block("shoulder", side, c - 1.1, c - 0.7, (1.7,) * 2, (1.9, 1.78), 0.8, 0.1, part="chimney")
         breast = inner - 0.66
         opening = 0.66
-        self.block("breast", side, c - 1.2, c - opening, (0.0, 0.0), (top[0] - 0.4, top[0]), inner, breast, part="chimney")
-        self.block("breast", side, c + opening, c + 1.2, (0.0, 0.0), (top[1], top[1] - 0.45), inner, breast, part="chimney")
-        self.block("breast", side, c - opening - 0.01, c + opening + 0.01, (1.3, 1.3), (1.62, 1.62), inner, breast, part="chimney")
-        self.block("breast", side, c - 1.2, c + 1.2, (1.62, 1.62), (top[0] - 0.2, top[1] - 0.2), inner, breast + 0.08, part="chimney")
-        self.block("soot", side, c - opening, c + opening, (0.1, 0.1), (1.3, 1.3), inner - 0.01, inner - 0.05, "stone", SOOT, part="chimney")
-        self.block("hearth", side, c - 1.05, c + 1.05, (0.0, 0.0), (0.11, 0.11), inner - 0.3, inner - 1.9, "rock", SLAB, part="rubble")
-        site.pole("mantel", body.on(side, c - 0.92, 1.45, breast - 0.02), body.on(side, c + 0.92, 1.45, breast - 0.02), 0.11, 0.1, BURNT[0], sides=5, leans=False)
-        for _ in range(7):
-            site.stone("stack/fall", body.on(side, c + rng.uniform(-1.9, 1.9), 0.1, rng.uniform(0.5, 1.5)), (rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4), rng.uniform(0.3, 0.55)))
-        for _ in range(7):
-            site.stone("breast/fall", body.on(side, c + rng.uniform(-1.8, 1.8), 0.1, inner - rng.uniform(1.0, 2.4)), (rng.uniform(0.28, 0.55), rng.uniform(0.2, 0.36), rng.uniform(0.28, 0.5)))
+        self.block("breast", side, c - 1.2, c - opening, (0.0, 0.0), (2.5, 2.2), inner, breast, part="chimney")
+        self.block("breast", side, c + opening, c + 1.2, (0.0, 0.0), (1.05, 0.7), inner, breast, part="chimney")
+        self.block("breast", side, c - opening - 0.01, c - 0.05, (1.3,) * 2, (1.62, 1.58), inner, breast, part="chimney")
+        self.block("breast", side, c - 1.2, c - opening, (2.5, 2.2), (2.62, 2.28), inner - 0.04, breast + 0.1, part="chimney")
+        self.block("soot", side, c - opening, c + opening, (0.1,) * 2, (1.3,) * 2, inner - 0.01, inner - 0.05, "stone", SOOT, part="chimney")
+        self.block("hearth", side, c - 1.05, c + 1.05, (0.0,) * 2, (0.11,) * 2, inner - 0.3, inner - 1.9, "rock", SLAB, part="rubble")
+        mantel = body.on(side, c - 0.9, 1.45, breast - 0.02), body.on(side, c - 0.05, 1.3, breast - 0.02)
+        site.pole("mantel", *mantel, 0.11, 0.1, BURNT[0], sides=5, leans=False)
+        site.pole("mantel/fallen", body.on(side, c + 0.2, 0.2, inner - 1.0), body.on(side, c + 0.95, 0.12, inner - 1.35), 0.11, 0.1, BURNT[1], sides=5, leans=False)
+        for k in range(8):
+            site.stone("hearth/fall", body.on(side, c + rng.uniform(-1.0, 1.0), 0.1, inner - rng.uniform(0.7, 1.7)), (rng.uniform(0.22, 0.5), rng.uniform(0.15, 0.3), rng.uniform(0.2, 0.45)))
+        for k in range(8):
+            site.stone("stack/fall", body.on(side, c + rng.uniform(-1.8, 1.8), 0.1, rng.uniform(0.6, 1.6)), (rng.uniform(0.3, 0.6), rng.uniform(0.2, 0.4), rng.uniform(0.3, 0.55)))
+
+    def table(self) -> None:
+        body, site, rng = self.body, self.site, self.rng
+        a, c = body.along * 0.16, -body.across * 0.12
+        spot = body.put(a, 0.0, c)
+        top, radius, thick = 0.78, 0.62, 0.07
+        sides = 10
+        tilt = 0.09
+        ring = [[(spot[0] + radius * math.cos(math.tau * i / sides), spot[1] + y + tilt * radius * math.cos(math.tau * i / sides) * 0.5, spot[2] + radius * math.sin(math.tau * i / sides))
+                 for i in range(sides)] for y in (top, top + thick)]
+        site.prism("table/top", "log", *ring, "timber", OAK, leans=False)
+        site.pole("table/post", (spot[0], 0.0, spot[2]), (spot[0], top, spot[2]), 0.13, 0.11, OAK, sides=6, leans=False)
+        for k in range(3):
+            turn = math.tau * k / 3 + 0.4
+            foot = (spot[0] + 0.45 * math.cos(turn), 0.0, spot[2] + 0.45 * math.sin(turn))
+            site.pole("table/leg", foot, (spot[0], 0.22, spot[2]), 0.07, 0.07, OAK, sides=5, leans=False)
 
     def inside(self, spot: tuple[float, float, float], slack: float) -> bool:
         body = self.body
@@ -266,14 +365,13 @@ class Ruin:
     def fallen(self) -> None:
         body, site, rng = self.body, self.site, self.rng
         for side in SIDES:
-            crest = self.line[side]
             length = body.wall(side)[0]
-            for _ in range(5):
+            for _ in range(4):
                 t = rng.uniform(-0.88, 0.88) * length
-                if rng.random() > (crest(t) - 0.8) / 2.6:
+                if rng.random() > (self.top_at(side, t) - 0.7) / 2.4:
                     continue
                 for within in (True, False):
-                    for _ in range(9 if within else 4):
+                    for _ in range(7 if within else 3):
                         apart = abs(rng.gauss(0, 0.85))
                         along, size = rng.gauss(0, 0.9), max(0.18, rng.uniform(0.3, 0.7) - 0.14 * apart)
                         spot = body.on(side, t + along, max(0.0, (0.5 if within else 0.22) - 0.3 * apart - 0.1 * abs(along)) * rng.uniform(0.4, 1.0) + size * 0.16,
@@ -286,7 +384,7 @@ class Ruin:
                             site.stone("heap/moss", (spot[0], 0.24, spot[2]), (rng.uniform(0.8, 1.3), 0.2, rng.uniform(0.7, 1.1)), "earth", rough.MOSS)
                 if self.free(body.on(side, t, 0.0, -1.0), 1.0):
                     site.stone("heap/earth", body.on(side, t, 0.02, -0.95), (2.0, 0.45, 1.5), "earth", rough.BANK)
-            for _ in range(6):
+            for _ in range(4):
                 t = rng.uniform(-0.9, 0.9) * length
                 spot = body.on(side, t, 0.0, rng.choice((-1, 1)) * rng.uniform(0.4, 1.4) + 0.3)
                 if self.free(spot, 0.6):
@@ -307,12 +405,12 @@ class Ruin:
         body, site, rng = self.body, self.site, self.rng
         made = 0
         for _ in range(80):
-            if made == 6:
+            if made == 5:
                 break
             side = rng.choice([s for s in SIDES if s != self.hearth] or SIDES)
             length = body.wall(side)[0]
             t = rng.uniform(-0.8, 0.8) * length
-            high = self.line[side](t)
+            high = self.top_at(side, t)
             if high < 2.3 or high > 4.4 or any(abs(h.at - t) < h.wide / 2 + 0.8 for h in body.holes[side]):
                 continue
             reach = rng.uniform(1.7, 3.0)
@@ -332,9 +430,9 @@ class Ruin:
             line = lambda t, drop=0.1: EAVE + RISE * (length - abs(t)) - drop
             a = body.on(gable, t0, line(t0), -0.3 - d)
             m = body.on(gable, t1, min(line(t1), PEAK - 0.15), -0.3 - d)
-            if self.line[gable](t1) > line(t1) - 0.3:
+            if self.top_at(gable, t1) > line(t1) - 0.3:
                 site.pole("timber/rafter", a, m, 0.09, 0.08, BURNT[1], sides=5, leans=False)
-        top = self.line[gable](0.0) - 0.25
+        top = self.top_at(gable, 0.0) - 0.25
         apex = body.on(gable, 0.0, top, -0.3)
         end = body.on(gable, 0.2, top - 0.9, -0.3 - 2.6)
         if top > PEAK - 1.2:
@@ -344,20 +442,32 @@ class Ruin:
             c = rng.uniform(-0.5, 0.5) * body.across
             turn, size = rng.uniform(0, math.tau), rng.uniform(1.4, 2.3)
             p, q = body.put(a - math.cos(turn) * size, 0.12, c - math.sin(turn) * size), body.put(a + math.cos(turn) * size, rng.uniform(0.28, 0.6), c + math.sin(turn) * size)
-            if self.inside(p, 0.9) and self.inside(q, 0.9) and self.free(p, 0.6) and self.free(q, 0.6) and math.dist((p[0], p[2]), self.hearth_spot()) > 1.8:
+            if self.inside(p, 0.9) and self.inside(q, 0.9) and self.free(p, 0.6) and self.free(q, 0.6) and self.clear_of_table(p, q):
                 thick = rng.uniform(0.09, 0.15)
                 site.pole("timber/fallen", p, q, thick, thick * 0.9, rng.choice(BURNT), sides=5, leans=False)
 
-    def hearth_spot(self) -> tuple[float, float]:
-        spot = self.body.on(self.hearth, self.at, 0.0, -1.2)
+    def spot_of(self, along: float, across: float) -> tuple[float, float]:
+        spot = self.body.put(along, 0.0, across)
         return spot[0], spot[2]
+
+    def keep_clear(self) -> list[tuple[float, float, float]]:
+        out = []
+        if self.cottage:
+            hearth = self.body.on(self.hearth, self.at, 0.0, -1.3)
+            out.append((hearth[0], hearth[2], 2.0))
+            table = self.spot_of(self.body.along * 0.16, -self.body.across * 0.12)
+            out.append((table[0], table[1], 1.0))
+        return out
+
+    def clear_of_table(self, p: tuple, q: tuple) -> bool:
+        return all(math.dist((p[0], p[2]), (x, z)) > r and math.dist((q[0], q[2]), (x, z)) > r for x, z, r in self.keep_clear())
 
     def floor(self) -> None:
         body, site, rng = self.body, self.site, self.rng
-        for _ in range(26):
+        for _ in range(16):
             a, c = rng.uniform(-0.8, 0.8) * body.along, rng.uniform(-0.8, 0.8) * body.across
             spot = body.put(a, 0.0, c)
-            if not self.free(spot, 0.4):
+            if not self.free(spot, 0.4) or any(math.dist((spot[0], spot[2]), (x, z)) < r for x, z, r in self.keep_clear()):
                 continue
             wide, deep = rng.uniform(0.7, 1.1), rng.uniform(0.55, 0.9)
             yaw = rng.choice((0.0, math.pi / 2)) + rng.uniform(-0.12, 0.12)
@@ -367,8 +477,23 @@ class Ruin:
 
     def grass(self) -> None:
         body, site, rng = self.body, self.site, self.rng
-        count = 24 if self.roofed else 64
+        count = 18 if self.roofed else 48
         for _ in range(count):
             spot = body.put(rng.uniform(-0.93, 0.93) * body.along, 0.0, rng.uniform(-0.93, 0.93) * body.across)
-            if self.free(spot, 0.2) and math.dist((spot[0], spot[2]), self.hearth_spot()) > 1.1:
+            if self.free(spot, 0.2) and all(math.dist((spot[0], spot[2]), (x, z)) > r * 0.6 for x, z, r in self.keep_clear()):
                 site.tuft(spot, rng.uniform(0.18, 0.46))
+
+    def levelled(self, rows: list[dict]) -> list[dict]:
+        for row in rows:
+            part = row["part"]
+            level = DETAIL_BY_PART.get(part, WHOLE)
+            key = row["key"]
+            if part == "rubble" and not key.startswith(("hearth", "table")):
+                level = NEAR if max(row["size"]) < SMALL_STONE or key.startswith(("flag", "heap/moss")) else MIDDLE
+            elif key.startswith(("cap/", "moss/", "timber/", "table/", "block/")):
+                level = MIDDLE
+            elif key.startswith(("mantel", "hearth/fall", "stack/fall", "stack/chip", "soot", "sill", "head", "reveal")):
+                level = MIDDLE if key.startswith(("mantel", "stack/chip", "sill", "head", "reveal")) else NEAR
+            if level != WHOLE:
+                row["detail"] = level
+        return rows
