@@ -1,21 +1,19 @@
 ---
 id: "FIX.1617"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Performance"
+owner: "unassigned"
 verification: {"measurement": "After the world opens on the laptop, land.base holds no frame over 50 ms and the main thread never waits on a land job"}
 topic_plan: "self"
 fast_check: "tests/ground_base_wait_smoke.gd"
 deep_check: "the frames of the next play session on the laptop"
 implementers: ["07c3dd08-f294-4b79-8931-6232011552d1", "Performance"]
-stage: "baking"
-branch: "fix/land-base-wait-1223@2fb730ea8e6d99866a93981dd2b86aacb4af3780"
-worktree: "mume3d-wall-facts"
-stage_note: "package nb1227"
-assignment: {"session": "07c3dd08-f294-4b79-8931-6232011552d1", "name": "Performance", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-wall-facts", "branch": "fix/land-base-wait-1223@2fb730ea8e6d99866a93981dd2b86aacb4af3780", "started": "2026-12-24T00:21:15Z"}
+landed: "18649ea037fd 2026-12-24"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: measurement \u00b7 After the world opens on the laptop, land.base holds no frame over 50 ms and the main thread never waits on a land job"
 ---
 
 # FIX.1617 — The game freezes 12 to 17 s once after the world opens: the land's base mask waits for every queued land job

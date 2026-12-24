@@ -1,22 +1,20 @@
 ---
 id: "FIX.1551"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 verification: {"test": "The three walls meet their stretch without an exception"}
 topic_plan: "self"
 fast_check: "room_windows_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "cc68d1ff7a16", "verdict": "land", "check": ["test_side_miniature.py"], "source": "<storage>/topics/bugfixing-1223/review-1551.md; judged f52d685d88, the commit after it only corrects the docstring as the reviewer asked", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bugfixing session", "mume-9f"]
-stage: "baking"
-branch: "fix/1551-three-walls-test-1224@cc68d1ff7a167cb9e82fae66f89ae92ce535c015"
-worktree: "mume3d-bf-1551"
-stage_note: "package nb1227"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-1551", "branch": "fix/1551-three-walls-test-1224@cc68d1ff7a167cb9e82fae66f89ae92ce535c015", "started": "2026-12-24T00:01:45Z"}
+landed: "cc68d1ff7a16 2026-12-24"
+landed_work: "cc68d1ff7a16"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "cc68d1ff7a16", "verdict": "land", "check": ["test_side_miniature.py"], "source": "<storage>/topics/bugfixing-1223/review-1551.md; judged f52d685d88, the commit after it only corrects the docstring as the reviewer asked", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "cc68d1ff7a16 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1551 — Three baked walls miss their stretch by 1.1 to 1.6 cm (117677, 117725, 1699 north); room_windows_smoke names them until the cure is baked
