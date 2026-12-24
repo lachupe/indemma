@@ -49,15 +49,18 @@ func run() -> void:
 
 	var regioned: int = 0
 	var arealess: int = 0
+	var bare: Array[String] = []
 	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "area", "").is_empty():
 			arealess += 1
 		if not overlay.region_of(catalogue, id).is_empty():
 			regioned += 1
+		elif not catalogue.field(id, "area", "").is_empty():
+			bare.append(id)
 	var coverage: float = float(regioned) / float(catalogue.room_table.size())
 	print("region coverage: %d/%d rooms (%.1f%%); %d rooms have no area" % [
 		regioned, catalogue.room_table.size(), coverage * 100.0, arealess])
-	check(regioned + arealess == catalogue.room_table.size(), "Every room that has an area has a region")
+	check(bare.is_empty(), "Every room that has an area has a region: %d without, %s" % [bare.size(), bare.slice(0, 12)])
 	check(coverage > 0.8, "The regional layer reaches most of the map")
 
 	var forests: Array[String] = []
