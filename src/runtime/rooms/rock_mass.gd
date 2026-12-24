@@ -237,10 +237,18 @@ const MAPS: Dictionary[String, String] = {
 	"rock_normals": "res://assets/mountain/mountain_normals.png",
 }
 const MAPS_KEY: String = "#mountain maps"
+const SHELL_FACES: StringName = &"shell_faces"
+const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
+const CAVE_STONES: Dictionary[String, String] = {
+	"stone_maps": "res://assets/mountain/cave_stones_albedo_height.png",
+	"stone_normals": "res://assets/mountain/cave_stones_normals.png",
+}
+const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt",
+	"limestone", "chalk", "sandstone", "slate", "obsidian"]
 ## B9 (caves/b9-ice-hewn-textures; the user, 2026-11-30, the CC0 picks): the pictures of a stone other than the land's rock, the same two
 ## parameters, packed as the land's (assets/mountain/README.md, tools/pack_cave_stone.py): ambientCG Ice001 for "ice", Rock050 for "hewn"
 ## (rock cut by hand); a stone whose pictures are not installed falls back to the land's rock. The cave shell reads every cave surface
-## from its own texture arrays instead (CaveShellDraw.CAVE_STONES, FEAT.453).
+## from its own texture arrays instead (CAVE_STONES, FEAT.453).
 const STONE_MAPS: Dictionary[String, Dictionary] = {
 	"ice": {"rock_map": "res://assets/mountain/ice_albedo_height.png", "rock_normals": "res://assets/mountain/ice_normals.png"},
 	"hewn": {"rock_map": "res://assets/mountain/hewn_albedo_height.png", "rock_normals": "res://assets/mountain/hewn_normals.png"},
@@ -270,13 +278,63 @@ static func maps_of(stone: String) -> Dictionary:
 		var paths: Dictionary = STONE_MAPS.get(stone, {}) if not stone.is_empty() else MAPS
 		var read: Dictionary = {}
 		for parameter: String in paths:
-			var texture: Texture2D = load(paths[parameter]) as Texture2D if ResourceLoader.exists(paths[parameter]) else null
+			var texture: Texture2D = loaded(paths[parameter]) as Texture2D
 			if texture == null:
 				read.clear()
 				break
 			read[parameter] = texture
 		_made[key] = read
 	return _made[key]
+
+static func loaded(path: String) -> Resource:
+	return load(path) if ResourceLoader.exists(path) else null
+
+static func shell_face(catalogue: MapCatalogue, id: String) -> ShaderMaterial:
+	if catalogue == null:
+		return null
+	var store: TileStore = TileStore.of(catalogue)
+	if not store.owns(id):
+		return null
+	var colour: String = store.rock_of[id]
+	var surface: int = maxi(store.layers.find(store.surface_of.get(id, "")), 0)
+	var key: String = "%s|%d" % [colour, surface]
+	var kept: ShaderMaterial = catalogue.derived_get(SHELL_FACES, key) as ShaderMaterial
+	if kept == null:
+		var made: ShaderMaterial = shell_rock(Color.html(colour), store.layers)
+		made.set_shader_parameter("one_surface", surface)
+		kept = catalogue.derived_keep(SHELL_FACES, key, made) as ShaderMaterial
+	return kept
+
+static func shell_rock(base: Color, layers: Array) -> ShaderMaterial:
+	var made: ShaderMaterial = RockMass.rock_material(base).duplicate() as ShaderMaterial
+	made.shader = SHELL_SHADER
+	var arrays: Dictionary = stone_arrays(layers)
+	made.set_shader_parameter("rock_textured", not arrays.is_empty())
+	for parameter: String in arrays:
+		made.set_shader_parameter(parameter, arrays[parameter])
+	return made
+
+static func stone_arrays(layers: Array) -> Dictionary:
+	if layers.size() > CAVE_STONE_LAYERS.size():
+		return _flat("the cave file names %d surfaces, the game knows %d" % [layers.size(), CAVE_STONE_LAYERS.size()])
+	for i: int in layers.size():
+		if str(layers[i]) != CAVE_STONE_LAYERS[i]:
+			return _flat("the cave file's surface %d is \"%s\", the game's \"%s\"" % [i, layers[i], CAVE_STONE_LAYERS[i]])
+	var made: Dictionary = {}
+	for parameter: String in CAVE_STONES:
+		var path: String = CAVE_STONES[parameter]
+		var array: TextureLayered = loaded(path) as TextureLayered
+		if array == null:
+			return _flat("%s is not imported (tools/store.sh pull, then an import)" % path)
+		if array.get_layers() < layers.size():
+			return _flat("%s holds %d surfaces, the cave file names %d (pull and import again)" % [path, array.get_layers(), layers.size()])
+		made[parameter] = array
+	return made
+
+
+static func _flat(why: String) -> Dictionary:
+	push_warning("RockMass: the caves are drawn in flat colour: " + why)
+	return {}
 
 ## rock_material() of `base`, made once and shared (BarrierRocks' one material: one batch key, one see-through twin).
 static func shared_material(base: Color, stone: String = "") -> ShaderMaterial:
