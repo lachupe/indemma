@@ -1,7 +1,7 @@
 {
 	"_comment": "tools/store.sh (tools/store_check.py): every file of the store repository indemma-store, by its path there, sha256 and bytes, as its commit `commit` holds them, but the packs' (packs/); and in `packs` the version of each pack this Indemma commit uses: the checkout folder, the store name, the sha256 of its manifest (packs/<store name>.json), its file count and bytes. pull and check compare this machine against it; push rewrites it. On a merge conflict here, take either side (in `packs`, the newer pack; for the world pack the one the world branch holds, which tools/store.sh check names), run tools/store.sh pull, then tools/store.sh record. A push writes only the entries of the packs it sent. FEAT.47, docs/setup.md",
 	"store": "https://github.com/lachupe/indemma-store",
-	"commit": "c4796f4aced155c22f1f02f24701e73454e344f1",
+	"commit": "16bbe6e4206056d613ec4c2abe1413576d3982e4",
 	"files": {
 		"arda/arda-dem/2026-09-20-32k-dem.md": {"sha256": "de309bc820891dd65cfccd0c9da76af3a7de0f1ff37c3fc83c4dd7124c0b3bc0", "bytes": 5079},
 		"arda/arda-dem/README.md": {"sha256": "27f5adb08d36fc5ba01bb69aca93371ba6713e311e995ab90ed283b20a2f25cc", "bytes": 6472},
@@ -149,7 +149,7 @@
 		"house_materials": {"folder": "assets/house_materials", "store": "packs/house_materials", "sha256": "ab3ef2631d7c4e15a813daaf55af2d9b3c0cf36caa68649dddaf197ee14b8779", "files": 5, "bytes": 20376352, "made_of": {"columns": 3, "size": 1024, "layers": ["worn_mossy_plasterwall 563d6f14ca9a", "rough_wood 3b152b749ba1", "old_planks_02 b00162ec9f99", "weathered_brown_planks 33784a8bf635", "Planks037A f8a9df4ccb98", "roof_slates_02 f5f8b820ae1a", "roof_slates_03 0d98fd36f66c", "medieval_blocks_03 60f547b9fedb", "castle_wall_slates 37ce89749722", "medieval_red_brick 477901760397", "clay_roof_tiles_03 572e92410b15", "Rock022 a81c900c3eab", "Ground103 44136fa355b3", "ThatchedRoof002A d5cf8558226a"]}},
 		"items": {"folder": "assets/items", "store": "packs/items", "sha256": "26ac909c8b0fd1cca9fe11341227099eb12f8afc05165ada02ddc6358ccb426d", "files": 6320, "bytes": 170868796},
 		"mountain": {"folder": "assets/mountain", "store": "packs/mountain", "sha256": "2dab5e160e10de57295e74e9ecaf8762e8af879b65303166eb3dec373825f4c0", "files": 20, "bytes": 88090560},
-		"murals": {"folder": "assets/murals", "store": "packs/murals", "sha256": "008dcf20a16e566eec98fcb4e62cfba8e3155370a42ae7c458bf804a64821719", "files": 1129, "bytes": 385103548},
+		"murals": {"folder": "assets/murals", "store": "packs/murals", "sha256": "f65a4c9a2418855e12439cb088ad76ce31c1db34498bca0bc4b9fbee30cd7b24", "files": 1129, "bytes": 385103262},
 		"nature": {"folder": "assets/nature", "store": "packs/nature", "sha256": "9350b729089694ed4db4a9429d6940cd44f4e3fdc6a658ec0c59573adeea770c", "files": 376, "bytes": 6972980},
 		"props": {"folder": "assets/props", "store": "packs/props", "sha256": "1447443066634870a07fd3323d3bde4d40f8cf00992065bd87dbd12e5c2f88f1", "files": 5238, "bytes": 1032823348},
 		"sounds": {"folder": "assets/sounds", "store": "packs/sounds", "sha256": "b310a04ad89d5020776dd134e3c75edae94612564269e39ab7465717d3265783", "files": 763, "bytes": 21442075},
