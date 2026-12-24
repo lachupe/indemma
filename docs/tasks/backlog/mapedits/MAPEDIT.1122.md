@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 request_id: "6dd11dce85a627f9a40adbf6583e20f5"
 requested_at: "2026-11-20T00:23:09Z"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "mapedit/refix-d-1224"
+worktree: "mume3d-refix-d"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "mapedit/refix-d-1224", "started": "2026-12-24T16:06:04Z"}
 ---
 
 # MAPEDIT.1122 — this should be elven place

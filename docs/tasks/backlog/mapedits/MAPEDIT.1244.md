@@ -5,10 +5,15 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 request_id: "15615ef2c8f13a56de7bacc267fae317"
 requested_at: "2026-11-26T22:01:38Z"
 landed: "0b5f16233bb8 2026-12-19"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "mapedit/refix-d-1224"
+worktree: "mume3d-refix-d"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "mapedit/refix-d-1224", "started": "2026-12-24T16:06:05Z"}
 ---
 
 # MAPEDIT.1244 — the door of the southern model stands like 1m in front of the house
