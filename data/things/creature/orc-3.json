@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:orc-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Orc_Shaman_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "shaman",
+    "orc shaman"
+   ],
+   "picture": "inventory-1223/orc-shaman-meshy",
+   "shows": "hooded orc in tattered robe hung with small skulls, front and back views",
+   "source": "meshy/orc-figures-orc-shaman",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

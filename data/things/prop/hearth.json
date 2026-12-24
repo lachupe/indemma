@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:hearth",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "hearth",
+    "fireplace"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-stone-hearth",
+   "shows": "dark stone fireplace with side niches",
+   "source": "meshy/shortlist-2026-10-07/stone-hearth",
+   "take_of": "meshy/single-stone-hearth",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

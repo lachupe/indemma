@@ -26,7 +26,7 @@ func run() -> void:
 		return
 	check_stretches(map.layout, pieces)
 	var rooms: Array[String] = candidates(map)
-	if map.rooms.has(HUNTING_CABIN) and not HUNTING_CABIN in rooms:
+	if map.room_table.has(HUNTING_CABIN) and not HUNTING_CABIN in rooms:
 		rooms.append(HUNTING_CABIN)
 	check(rooms.size() > 0, "the map has inhabited rooms with a side onto the open")
 	var windowed: int = 0
@@ -76,12 +76,12 @@ func check_stretches(layout: MapLayout, pieces: SidePieces) -> void:
 		if spans.is_empty() or SidePieces.is_ring(key):
 			continue
 		var id := str(SidePieces.sides_of(key)[0][0])
-		if not layout.rooms.has(id) or layout.frame_of(id) == MapLayout.WORLD:
+		if not layout.room_table.has(id) or layout.frame_of(id) == MapLayout.WORLD:
 			continue
 		var stretch := pieces.stretch_of(layout, key, id)
 		var metres := (stretch.y - stretch.x) * Grid.SIZE
 		var laid := float(spans[-1]["to"]) - float(spans[0]["from"])
-		var scales: Array = SidePieces.sides_of(key).map(func(face: Array) -> float: return layout.scale_of(str(face[0])) if layout.rooms.has(str(face[0])) else 1.0)
+		var scales: Array = SidePieces.sides_of(key).map(func(face: Array) -> float: return layout.scale_of(str(face[0])) if layout.room_table.has(str(face[0])) else 1.0)
 		check(absf(laid * float(scales.min()) - metres) < 0.01, "%s: the baked spans fill the stretch the two rooms share" % key)
 
 func sides_under_model(view: MapRoomView) -> Array[int]:
@@ -111,7 +111,7 @@ func check_model_windows(map: MapCatalogue, overlay: MapOverlay, buildings: Buil
 
 func candidates(map: MapCatalogue) -> Array[String]:
 	var found: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if not MapLayout.unit_room(map.layout, id) or not RoomWindows.inhabited(map, id):
 			continue
 		for side: int in range(4):

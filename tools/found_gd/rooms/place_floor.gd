@@ -13,7 +13,7 @@ static func terrain_of(catalogue: MapCatalogue, id: String, fallback: String = "
 	if catalogue.rock_floors.has(id):
 		return ROCK_FLOOR
 	var own: String = catalogue.field(id, "terrain", fallback)
-	if own != "INDOORS" and own != "SHALLOW":
+	if own != "INDOORS" and not own in Vocab.terrain("water"):
 		return own
 	var natural: String = natural_terrain(catalogue, id)
 	return own if natural.is_empty() else natural
@@ -32,7 +32,7 @@ static func built_space(catalogue: MapCatalogue, id: String) -> bool:
 	for cell: Variant in cells:
 		for room: Variant in cells[cell]:
 			var other: String = str(room)
-			if other != id and catalogue.rooms.has(other) and catalogue.field(other, "terrain") == "INDOORS" \
+			if other != id and catalogue.room_table.has(other) and catalogue.field(other, "terrain") == "INDOORS" \
 					and table_terrain(catalogue, tables, other).is_empty():
 				return true
 	return false
@@ -43,8 +43,19 @@ static func table_terrain(catalogue: MapCatalogue, tables: Dictionary, id: Strin
 		found = str((tables["open"] as Dictionary).get(id, ""))
 	return found
 
+static func water_terrain(catalogue: MapCatalogue, id: String, fallback: String = "") -> String:
+	var own: String = catalogue.field(id, "terrain", fallback)
+	if not own in Vocab.terrain("water"):
+		return own
+	var natural: String = natural_terrain(catalogue, id)
+	return own if natural.is_empty() else natural
+
 static func natural_terrain(catalogue: MapCatalogue, id: String) -> String:
-	if catalogue == null or catalogue.laid_floors.has(id):
+	if catalogue == null:
+		return ""
+	if catalogue.dry_rooms.has(id) and catalogue.field(id, "terrain") in Vocab.terrain("water"):
+		return way_land(catalogue, id)
+	if catalogue.laid_floors.has(id):
 		return ""
 	var found: String = table_terrain(catalogue, table(catalogue), id)
 	if not found.is_empty() and catalogue.field(id, "terrain") == "INDOORS" and built_space(catalogue, id):
@@ -74,24 +85,23 @@ static func build(catalogue: MapCatalogue) -> Dictionary:
 	var names: Array = _land_name_rules
 	var found: Dictionary = {}
 	var open: Dictionary = {}
-	for id: String in catalogue.rooms:
-		var room: Dictionary = catalogue.rooms[id]
-		var fields: Dictionary = room.get("fields", {})
+	for id: String in catalogue.room_table.ids():
+		var name: String = catalogue.room_table.name_of(id)
 		var own: String = catalogue.field(id, "terrain")
 		if own == "SHALLOW":
 			if way_over_water(catalogue, id):
-				found[id] = way_land(catalogue, room.get("exits", {}))
+				found[id] = way_land(catalogue, id)
 			continue
 		if not (own == "INDOORS" or (own in DUG and catalogue.field(id, "sundeath") == "SUNDEATH")):
 			continue
-		if "DEATHTRAP" in (fields.get("loadflag", []) as Array):
+		if "DEATHTRAP" in catalogue.room_table.values(id, "loadflag"):
 			continue
-		var natural: String = place_terrain(catalogue, str(room.get("name", "")), room.get("exits", {}), built, names)
+		var natural: String = place_terrain(catalogue, name, id, built, names)
 		if not natural.is_empty():
 			found[id] = natural if own == "INDOORS" else own
 			continue
-		var name_of_room: String = "" if beside.search(str(room.get("name", "")).to_lower()) != null else str(room.get("name", ""))
-		natural = place_terrain(catalogue, name_of_room, room.get("exits", {}), raised, names)
+		var name_of_room: String = "" if beside.search(name.to_lower()) != null else name
+		natural = place_terrain(catalogue, name_of_room, id, raised, names)
 		if not natural.is_empty():
 			open[id] = natural if own == "INDOORS" else own
 	return {"plain": found, "open": open}
@@ -100,25 +110,21 @@ static func build(catalogue: MapCatalogue) -> Dictionary:
 static func way_over_water(catalogue: MapCatalogue, id: String) -> bool:
 	if catalogue.field(id, "terrain") != "SHALLOW":
 		return false
-	var room: Dictionary = catalogue.rooms.get(id, {})
-	if WordLists.rx("place_floor.WAY_NAME").search(str(room.get("name", ""))) == null:
+	if WordLists.rx("place_floor.WAY_NAME").search(catalogue.room_table.name_of(id)) == null:
 		return false
 	var road: bool = false
-	var exits: Dictionary = room.get("exits", {})
+	var exits: Dictionary = catalogue.room_table.exits(id)
 	for side: String in Grid.SIDES:
 		var entry: Variant = exits.get(side)
 		if entry is Dictionary and "ROAD" in ((entry as Dictionary).get("flags", []) as Array):
 			road = true
 	return road and WordLists.rx("place_floor.WATER_BELOW").search(catalogue.field(id, "description")) != null
 
-static func way_land(catalogue: MapCatalogue, exits: Dictionary) -> String:
+static func way_land(catalogue: MapCatalogue, id: String) -> String:
 	var counts: Dictionary = {}
 	for side: String in Grid.SIDES:
-		var entry: Variant = exits.get(side)
-		if not entry is Dictionary:
-			continue
-		for target: Variant in (entry as Dictionary).get("outgoing", []):
-			var theirs: String = catalogue.field(str(target), "terrain") if catalogue.rooms.has(str(target)) else ""
+		for target: String in catalogue.room_table.outgoing(id, side):
+			var theirs: String = catalogue.room_table.field(target, "terrain")
 			if theirs in LAND:
 				counts[theirs] = int(counts.get(theirs, 0)) + 1
 	var most: String = "FIELD"
@@ -127,20 +133,15 @@ static func way_land(catalogue: MapCatalogue, exits: Dictionary) -> String:
 			most = terrain
 	return most
 
-static func place_terrain(catalogue: MapCatalogue, name: String, exits: Dictionary, built: RegEx, names: Array) -> String:
+static func place_terrain(catalogue: MapCatalogue, name: String, id: String, built: RegEx, names: Array) -> String:
 	var lower: String = name.to_lower()
 	if built.search(lower) != null:
 		return ""
 	var counts: Dictionary = {}
 	var town: int = 0
 	for side: String in Grid.SIDES:
-		var entry: Variant = exits.get(side)
-		if not entry is Dictionary:
-			continue
-		for target: Variant in (entry as Dictionary).get("outgoing", []):
-			if not catalogue.rooms.has(str(target)):
-				continue
-			var theirs: String = catalogue.field(str(target), "terrain")
+		for target: String in catalogue.room_table.outgoing(id, side):
+			var theirs: String = catalogue.room_table.field(target, "terrain")
 			if theirs == "CITY":
 				town += 1
 			elif theirs in LAND:

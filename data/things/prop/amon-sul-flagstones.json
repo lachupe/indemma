@@ -51,7 +51,14 @@
     "pack": "meshy-amonsul-batch-2026-11-07"
    },
    "job": "amon-sul-flagstones",
+   "judged_by": "render",
    "md5": "d10f91739e8ce8949a11247c9e2b35ec",
+   "names": [
+    "flagstones",
+    "stone paving"
+   ],
+   "shows": "patch of worn grey flagstones sunk in grass, from Weathertop",
+   "source": "meshy/amon-sul-flagstones",
    "verdict": "accepted",
    "when": "2026-11-07",
    "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated"

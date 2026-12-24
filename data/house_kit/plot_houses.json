@@ -9,7 +9,9 @@
    "mume:11020068": {"room": "3892", "rooms": ["mume:11020068"], "why": "Its plan leaves the temple out. The layout makes one building of it, a glade and the foot of a tower's stair; only the temple is the house (House kit, 2026-12-22)."},
    "mume:14703791": {"room": "102539", "why": "Half a cell: its plan takes whole cells only."},
    "mume:16773649": {"room": "102578", "why": "Half a cell: its plan takes whole cells only."},
-   "mume:12896399": {"room": "18841", "why": "Half a cell: its plan takes whole cells only. 'The roof has fallen in at many places': half a roof (the user, 2026-12-22)."}, "mume:2536506": {"room": "108515", "why": "Half a cell: its plan takes whole cells only."}
+   "mume:12896399": {"room": "18841", "why": "Half a cell: its plan takes whole cells only. 'The roof has fallen in at many places': half a roof (the user, 2026-12-22)."}, "mume:2536506": {"room": "108515", "why": "Half a cell: its plan takes whole cells only."},
+   "mume:3509168": {"room": "3884", "why": "Half a cell: its plan takes whole cells only."},
+   "mume:8932689": {"room": "102588", "why": "Half a cell: its plan takes whole cells only."}
   }},
   "space:the-grey-havens": {"why": "an elven town: its one mannish guard post waits for the town's own parts"}
  },
@@ -28,7 +30,8 @@
    {"rooms": ["mume:7693954", "mume:2738595"], "room": "1701, 1702", "source": "The user, 2026-12-22: 'IF it works, sure, join them. Unless the house will look too big'; chosen by House kit.", "why": "The Spicy Swordfish, an 'old inn', and its 'Inner Room': 'one of the inn's specialities', 'the only exit is north'. Together one cell."},
    {"rooms": ["mume:10306875", "mume:11920629"], "room": "1777, 1762", "source": "The user, 2026-12-22: 'IF it works, sure, join them. Unless the house will look too big'; chosen by House kit.", "why": "'Armazac's Home Sweet Home' and the Laboratory: 'in this room armazac prepares brew for his/her friends'. A hidden door joins them, so the house is one only for a player who found it (ADR 0504). Together one and a half cells."},
    {"rooms": ["mm:1763", "mm:1776"], "room": "1763, 1776", "source": "The user, 2026-12-22: 'IF it works, sure, join them. Unless the house will look too big'; chosen by House kit.", "why": "A Grand Foyer and its pipeweed lounge: 'a smoky chamber can be seen to the north'; the lounge has no other way. Together one and a half cells."},
-   {"rooms": ["mume:4433931", "mume:11932516"], "room": "1734, 1735", "source": "The user, 2026-12-22: 'IF it works, sure, join them. Unless the house will look too big'; chosen by House kit.", "why": "The Garrison, 'this very large building', and the office 'where the garrison commander lives', whose 'only exit is back east'. Together two cells."}
+   {"rooms": ["mume:4433931", "mume:11932516"], "room": "1734, 1735", "source": "The user, 2026-12-22: 'IF it works, sure, join them. Unless the house will look too big'; chosen by House kit.", "why": "The Garrison, 'this very large building', and the office 'where the garrison commander lives', whose 'only exit is back east'. Together two cells."},
+   {"rooms": ["mume:2111468", "mm:3932"], "room": "3898, 3932", "source": "House kit's decision, 2026-12-22, under the user's 'IF it works, sure, join them'.", "why": "The Guild of Warriors and its entrance hall (3932): the hall's only outside way is the hidden door east into the guild, where 'A staircase leads up to a room'. They fill one cell on one floor."}
   ]
  },
  "waits": {

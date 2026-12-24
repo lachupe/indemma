@@ -13,6 +13,8 @@ from bake.shared.grid import LEVEL_HEIGHT
 from tools.house_lab import part_mesh
 
 FOLDER = Path(__file__).resolve().parents[1] / "assets" / "house_parts" / "rivendell"
+HAVENS = FOLDER.with_name("grey_havens")
+HAVENS_PARTS = ("bay-plain", "bay-half", "bay-window", "balustrade-run", "balustrade-post")
 GREEN = FOLDER.with_name("rivendell_green")
 GREEN_CAP, GREEN_PICTURE = 500, "leaves.png"
 GREEN_BOXES = {
@@ -146,6 +148,21 @@ class RivendellParts(unittest.TestCase):
         for points in woven:
             self.assertLess(float(points[:, 1].min()), RAILS[0] - NEAR)
             self.assertGreater(float(points[:, 1].max()), RAILS[1] + NEAR)
+
+
+class HavensParts(unittest.TestCase):
+    def test_every_part_stands_as_rivendells_part_of_its_name(self):
+        meshes = {path.stem: part_mesh.read(path) for path in HAVENS.glob("*.glb")}
+        self.assertEqual(set(meshes), set(HAVENS_PARTS))
+        for name, mesh in meshes.items():
+            for found, wanted in zip(part_mesh.bounds(mesh), BOXES[name], strict=True):
+                self.assertTrue(np.allclose(found, wanted, rtol=0.0, atol=NEAR), (name, found, wanted))
+            self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), name)
+            self.assertLessEqual(part_mesh.triangles(mesh), CAPS[name], name)
+            self.assertEqual(len(header(HAVENS / (name + ".glb"))["images"]), 1, name)
+        bays = [name for name in FAMILIES[0] if name in meshes]
+        ends = [profile(meshes[name], side * BOXES[name][1][0]) for name in bays for side in (-1, 1)]
+        self.assertTrue(all(end == ends[0] for end in ends))
 
 
 class RivendellGreen(unittest.TestCase):

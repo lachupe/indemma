@@ -103,6 +103,19 @@ class Marshiness(unittest.TestCase):
         self.assertEqual(value_of({"1": room("Small Stream", "Reeds line the muddy banks.")})["1"], 0.0)
         self.assertEqual(value_of({"1": room("A Hollow", "Reeds grow in the boggy ground.")})["1"], 1.0)
 
+    def test_a_bank_named_for_its_water_is_read_on_into_the_description(self):
+        for name in ("Stream Bank", "Overgrown River Banks", "Small Path to the River", "Brink of the Gladden River", "A Wet Riverbank"):
+            self.assertEqual(value_of({"1": room(name, "The ground is soft mud by the river.")})["1"], 0.5, name)
+            self.assertEqual(value_of({"1": room(name, "Pebbles lie by the river.")})["1"], 0.0, name)
+        for name in ("Small River", "Ford in the River Bruinen", "The Dark Stream", "Riverbed of a Tributary"):
+            self.assertEqual(value_of({"1": room(name, "The ground is soft mud by the river.")})["1"], 0.0, name)
+
+    def test_drenched_and_damp_ground_are_wet_ground(self):
+        for text in ("This piece of land is drenched with water.", "The damp ground slopes down."):
+            self.assertEqual(value_of({"1": room("A Place", text)})["1"], 1.0, text)
+            self.assertEqual(value_of({"1": room("Soft Grounds", text + " A river runs to the south.")})["1"], 0.5, text)
+        self.assertEqual(value_of({"1": room("A Place", "The damp air hangs here.")})["1"], 0.2)
+
     def test_only_the_shallows_have_a_value(self):
         self.assertEqual(list(value_of({"1": room("Soggy Plains", terrain="FIELD"), "2": room("A Marsh")})), ["2"])
 

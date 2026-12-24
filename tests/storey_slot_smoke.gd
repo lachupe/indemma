@@ -46,7 +46,7 @@ func run() -> void:
 
 func take_floors(map: MapCatalogue) -> void:
 	var grounds: Dictionary = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		grounds[id] = {"f": map.layout.ground.band_lift(id)}
 	map.layout.take_grounds(grounds)
 

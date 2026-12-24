@@ -369,7 +369,7 @@ func well_checks() -> void:
 	check(middle["exit:up"]["placed_by"] == "hand" and middle["exit:down"]["placed_by"] == "linked"
 		and not bool(middle["exit:up"].get("well", false)),
 		"A way up placed by hand and a way down linked below both stay: %s / %s" % [middle["exit:up"]["placed_by"], middle["exit:down"]["placed_by"]])
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	var differ: Array[String] = same_with_cache(catalogue, overlay, ids)
 	check(differ.is_empty(), "The per-pass cache gives the same places as no cache: %s differ" % [differ])
@@ -432,7 +432,7 @@ func map_checks() -> void:
 	var plate_south: Array[String] = []
 	var columns: int = 0
 	var columns_apart: Array[String] = []
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		var ways: Array[String] = []
@@ -457,7 +457,7 @@ func map_checks() -> void:
 				if not under.is_empty():
 					var lower_end: Dictionary = (records.rooms.get(under, {}) as Dictionary).get("up", {})
 					var partner: Dictionary = RoomAnchors.placed_ways(catalogue, under).get("up", {})
-					if partner.is_empty() or not layout.rooms.has(under):
+					if partner.is_empty() or not layout.room_table.has(under):
 						columns_apart.append("%s down: missing way up in %s" % [id, under])
 					elif not shell_or_spiral(end) and not shell_or_spiral(lower_end):
 						columns += 1
@@ -532,7 +532,7 @@ func ground_pair_checks(catalogue: MapCatalogue, ids: Array) -> void:
 			var b: Vector3 = mine["b"]
 			var lower: String = str(mine["lo"] if a.y <= b.y else mine["hi"])
 			var higher: String = far if lower == id else id
-			if lower not in [id, far] or not layout.rooms.has(lower) or not layout.rooms.has(higher):
+			if lower not in [id, far] or not layout.room_table.has(lower) or not layout.room_table.has(higher):
 				ground_bad.append("%s %s / %s: plan names the wrong endpoints" % [id, direction, far])
 				continue
 			var builder: String = GroundWays.drawer(layout, lower, higher)
@@ -542,7 +542,7 @@ func ground_pair_checks(catalogue: MapCatalogue, ids: Array) -> void:
 			if not ground_draws_as_planned(here, id, builder):
 				ground_bad.append("%s %s / %s: the end disagrees with its plan's drawer" % [id, direction, far])
 			var back_direction: String = MapPresentation.opposite(direction)
-			if id not in ExitRule.of_room(catalogue.rooms, far, back_direction):
+			if id not in catalogue.room_table.leads(far, back_direction):
 				continue
 			var there: Dictionary = RoomAnchors.placed_ways(catalogue, far).get(back_direction, {})
 			if str(there.get("placed_by", "")) == "ground":
@@ -585,7 +585,7 @@ func map_well_and_cache_checks(catalogue: MapCatalogue, overlay: MapOverlay, ids
 			overlapping.append("%s %s/%s" % [id, up["placed_by"], down["placed_by"]])
 	print("Rooms with a way up and a way down: %d; one well %d; apart %d, by up/down rule %s; overlapping %s" % [both, shared,
 		both - shared, apart_by, overlapping])
-	if catalogue.rooms.has("37199"):
+	if catalogue.room_table.has("37199"):
 		var two: Dictionary = RoomLayout.resolve(catalogue, overlay, "37199", ["up", "down"])
 		print("37199: up %s %s at %s, down %s %s at %s" % [two["exit:up"]["way"], two["exit:up"]["placed_by"], two["exit:up"]["at"],
 			two["exit:down"]["way"], two["exit:down"]["placed_by"], two["exit:down"]["at"]])
@@ -611,7 +611,7 @@ func map_well_and_cache_checks(catalogue: MapCatalogue, overlay: MapOverlay, ids
 
 func border_checks(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var layout: MapLayout = catalogue.layout
-	if catalogue.rooms.has("8238") and catalogue.rooms.has("8258"):
+	if catalogue.room_table.has("8238") and catalogue.room_table.has("8258"):
 		var border: Dictionary = LandRead.border_way(layout, "8238", "down")
 		var bend: Dictionary = RoomLayout.resolve(catalogue, overlay, "8238", ["down"])["exit:down"]
 		if border.is_empty():

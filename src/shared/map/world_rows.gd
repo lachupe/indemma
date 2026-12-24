@@ -50,11 +50,10 @@ func take_file(writer: String = "") -> String:
 		writer = "the bake's export writes it (python3 -m bake.shared.game_rows twin --all %s)" % path.get_base_dir()
 	if not FileAccess.file_exists(path):
 		return "WorldRows: no row file %s: %s" % [path, writer]
-	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
-	if file == null:
-		return "WorldRows: %s does not open (%s)" % [path, error_string(FileAccess.get_open_error())]
-	var got: Variant = file.get_var()
-	file.close()
+	var file: CompressedFile = CompressedFile.read(path)
+	if not file.error.is_empty():
+		return "WorldRows: %s %s" % [path, file.error]
+	var got: Variant = file.value
 	if got is Dictionary:
 		var doc: Dictionary = got
 		if str(doc.get("format", "")) == FORMAT and typeof(doc.get("version")) == TYPE_INT and int(doc["version"]) == VERSION and fill(doc):

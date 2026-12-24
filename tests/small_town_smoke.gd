@@ -127,7 +127,7 @@ func upstairs(layout: MapLayout, space: StringName, crowns: Dictionary, room: St
 	var tall := RectIndex.room_transform(layout, room, space).origin.y
 	for anchor: String in crowns:
 		for below: String in TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms"):
-			if below == room or not layout.rooms.has(below) or layout.frame_of(below) != layout.frame_of(room) or layout.cell_of(below) != layout.cell_of(room):
+			if below == room or not layout.room_table.has(below) or layout.frame_of(below) != layout.frame_of(room) or layout.cell_of(below) != layout.cell_of(room):
 				continue
 			if RectIndex.room_transform(layout, below, space).origin.y < tall:
 				return true

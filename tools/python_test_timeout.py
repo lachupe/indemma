@@ -7,6 +7,11 @@ import unittest
 from contextlib import suppress
 
 
+class NoSlot(unittest.SkipTest):
+    def __init__(self, reason):
+        super().__init__("NO SLOT: " + reason)
+
+
 def run_godot(command, **kwargs):
     remaining, _ = signal.setitimer(signal.ITIMER_REAL, 0)
     try:
@@ -19,7 +24,12 @@ def run_module(module, limit):
     os.setsid()
     signal.signal(signal.SIGALRM, signal.SIG_DFL)
     signal.setitimer(signal.ITIMER_REAL, limit)
-    unittest.main(module=None, argv=["unittest", "discover", "-s", "tests", "-p", module])
+    result = unittest.main(module=None, argv=["unittest", "discover", "-s", "tests", "-p", module], exit=False).result
+    if not result.wasSuccessful():
+        sys.exit(1)
+    if any(reason.startswith("NO SLOT: ") for _, reason in result.skipped):
+        sys.exit(75)
+    sys.exit(0 if result.testsRun or result.skipped else 5)
 
 
 def main(module, limit):

@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:warrior",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Man_Warrior_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "warrior",
+    "woman",
+    "mail"
+   ],
+   "picture": "inventory-1223/man-warrior-female-meshy",
+   "shows": "woman in rust hood, mail shirt, braid, flask at belt",
+   "source": "meshy/bree-figures-man-warrior-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

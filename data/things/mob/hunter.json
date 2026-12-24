@@ -73,10 +73,41 @@
  "family": "mob",
  "id": "mob:hunter",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "man",
+    "thief",
+    "scout"
+   ],
+   "picture": "inventory-1223/man-scout-male-tripo",
+   "shows": "grey-haired bearded man in brown leather and hooded scarf",
+   "source": "tripo-studio/player-bodies/pb01",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Man_Thief_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "man",
+    "thief",
+    "scout"
+   ],
+   "picture": "inventory-1223/man-thief-male-tripo",
+   "shows": "grey-haired bearded man in brown leather and hooded scarf",
+   "source": "tripo-studio/player-bodies/pb01",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "hunter"

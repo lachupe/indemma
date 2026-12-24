@@ -31,11 +31,11 @@ reported. The client invents detail inside a state, never a state.
 | `src/runtime/world/horizon_view.gd` | `HorizonView`: the relief of distant ranges and the landmark meshes, built once per map |
 | `src/runtime/map/horizon_landmarks.gd` | `HorizonLandmarks`: `data/landmarks.json` resolved to cells; which parts a room sees |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map batch, darkened with `set_darkness()` and `set_tint()` (residency is in the world-streaming doc) |
-| `src/runtime/world/shaders/water_reach.gdshader`, `waterfall.gdshader`, `water_surface.gdshader`, `water.gdshaderinc`, `water_level.gdshaderinc` | reach water, falls, the sheet over a room under water, shared ripples, the reaches' levels for the land shader |
+| `src/runtime/world/shaders/water_reach.gdshader`, `waterfall.gdshader`, `water_surface.gdshader`, `water_waves.gdshaderinc`, `water.gdshaderinc`, `water_level.gdshaderinc` | reach water, falls, the sheet over a room under water, the waves of reaches and sheets read from `assets/noise/wave_tile.png` (`tools/fbm_tile.py`; `WaterShaders` binds it), the ripples a room's water floor works out, the reaches' levels for the land shader |
 | `src/runtime/world/shaders/sky.gdshader`, `sky_dome.gdshaderinc` | the dome and its body; colours authored in sRGB, converted once on Forward+ and Mobile |
 | `src/runtime/world/shaders/horizon_relief.gdshader`, `horizon.gdshader` | the horizon's relief and landmarks; the distant map's tiles (`sky_tint`) |
 | `data/landmarks.json` | the horizon's landmarks (`ered_luin`, `fornost`) |
-| `data/overlays/readings_water.json` | per-room `water_pace` and `waterfall`, written by `tools/readings_water.py` |
+| `data/overlays/readings_water.json` | per-room `water_pace`, `waterfall` and `water_dry`, written by `tools/readings_water.py` |
 | `bake/water/water_bake.py`, `bake/land/sea.py`, `bake/tools/water_spikes.py` | the bake's reaches and beds, the sea mask, a check for water spikes |
 | `tools/sky_capture.gd`, `tools/horizon_capture.gd`, `tools/water_depth_probe.gd` | off-screen pictures of the presets and the horizon; water depth by room |
 
@@ -56,7 +56,7 @@ The water comes from three sources.
      floor draws its own water, so nothing is drawn twice.
    - `publish_levels()` hands the reaches' levels to the land's shader (`water_level.gdshaderinc`), which paints bed
      and wet shore by `ground < level`.
-2. **A room's own water floor** (`MapTerrain`, `terrain.gdshader` with `water.gdshaderinc`). It has ripples, streaks
+2. **A room's own water floor** (`RoomAttach`, `terrain_water.gdshader` with `water.gdshaderinc`). It has ripples, streaks
    and foam carried by the flow. A room at the bottom of water gets a see-through sheet a storey up
    (`build_water_over()`, `water_surface.gdshader`). Over a sea-floor room that sheet takes the open sea's look
    (`sea_color`, the swell).
@@ -78,6 +78,15 @@ The water comes from three sources.
 The pace depends on the kind (`PACE`: RAPIDS 1.8, WATER 1.0, SHALLOW 0.55, UNDERWATER 0.45), and is slower where
 water spreads round a room. An overlay `water_pace` replaces the kind's pace. The words never set the way. Vectors
 are world XZ, handed to shaders per corner (`water_corners()`), so neighbours' sheets run on across a side.
+
+**Rooms stated dry.** A room MUME calls water whose words or whose hand line say dry carries the overlay field
+`water_dry`: `{"ground": "land" | "bed" | "water", "origin", "evidence"}`; `water` takes a reading back. The readings are listed
+with their quotes in `data/world/readings/water_dry.json`. `Floors.natural_terrain()` (`bake/room_rules/room_facts/floor.py`) lays such
+a room as the land beside it, and every later stage of the bake then takes it as land: no reach, a bank for a bridge, no marsh. A `bed`
+(a river's dry bed) is let down under its banks, stands over the water beside it and has gravel and stones where its words name no
+ground. The minimap, the move cautions and the layout keep MUME's own terrain. Code asks `Floors.water_terrain()`, the client
+`BakedRooms.water_terrain()`, a bake reader of the map file `dry_ground.laid()`; `docs/contracts/facts.json` (`room.water`) forbids
+asking the map's terrain for it.
 
 **Sea level and the sea mask.**
 

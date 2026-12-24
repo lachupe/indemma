@@ -128,7 +128,7 @@ func _process(_delta: float) -> void:
 		FrameBudget.begin(&"side_draw.trees")
 		follow_trees()
 		FrameBudget.end(&"side_draw.trees")
-		var here: Vector3 = window.center(window.current) if window.catalogue.rooms.has(window.current) else Vector3.ZERO
+		var here: Vector3 = window.center(window.current) if window.catalogue.room_table.has(window.current) else Vector3.ZERO
 		var centre := Vector2(here.x + window.origin.x * Grid.SIZE, -here.z + window.origin.y * Grid.SIZE)
 		FrameBudget.begin(&"side_draw.fill")
 		follow_fill(centre, pieces.frames.find(str(window.active_frame)) if pieces != null else 0)
@@ -146,7 +146,7 @@ func _process(_delta: float) -> void:
 			_shell.follow(pieces.shells(), str(window.active_frame), window.storeys_drawn(), window.origin, here, window)
 			_shell.cut_holes(window.views, window.to_global(here))
 			_shell.follow_cells(window.catalogue)
-			if window.catalogue.rooms.has(window.current):
+			if window.catalogue.room_table.has(window.current):
 				_shell.clear_to(window.to_global(here) + Vector3.UP)
 			FrameBudget.end(&"side_draw.shell")
 			FrameBudget.begin(&"side_draw.follow")
@@ -174,7 +174,7 @@ func _process(_delta: float) -> void:
 				if fade != null:
 					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout, over_rooms, cut_rooms):
 						fade.kit_walls_changed()
-				if window.catalogue.rooms.has(window.current):
+				if window.catalogue.room_table.has(window.current):
 					SideKitDraw.fade_over(built, window.to_global(here), camera if window.transparent_walls else null)
 			FrameBudget.end(&"side_draw.fade")
 	FrameBudget.end(&"side_draw")
@@ -313,7 +313,7 @@ func follow_discovery() -> void:
 	told.assign(rooms.keys())
 	var none: Array[String] = []
 	var near := told + BuildingIndex.houses_seen_from(catalogue, told) + DiscoveryNeighbours.behind_hidden_ways(catalogue, told, none)
-	for room: String in near + HouseKitRoofs.housemates(near) + HouseKitRoofs.told_by(told):
+	for room: String in near + HouseKitRoofs.housemates(near):
 		for tile: Vector4i in pieces.tiles_of_room(room):
 			if built.has(tile):
 				affected[tile] = true
@@ -801,6 +801,8 @@ static func frame_holder_name(edge: String) -> String:
 
 func style_frames(node: Node3D) -> void:
 	for part: Node in node.get_children():
+		if part.has_meta(FRAME_EDGE_META):
+			style_frame_holder(part as Node3D)
 		for child: Node in part.get_children():
 			if child.has_meta(FRAME_EDGE_META):
 				style_frame_holder(child as Node3D)

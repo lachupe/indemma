@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:beorn",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Beorn_Skinchanger_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "beorn",
+    "man",
+    "beorning",
+    "skinchanger"
+   ],
+   "picture": "inventory-1223/beorn-skinchanger-tripo",
+   "shows": "big black-bearded man in bear-fur cloak with axe and sandals",
+   "source": "tripo-studio/mobs-e-1119/005-beorn",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,27 @@
+{
+ "name": "hand-mapedit.1335-submerged-cavern",
+ "who": "the user, 2026-12-01 (MAPEDIT.1335, Submerged Cavern 109292)",
+ "rooms": [
+  {
+   "room": "map:109292",
+   "frame": "space:entrance-to-a-tunnel",
+   "at": [
+    515.0,
+    -71.0,
+    -1
+   ],
+   "fields": {
+    "elevation": -2.0
+   },
+   "evidence": "MAPEDIT.1335 (the user, 2026-12-01, at Submerged Cavern 109292: \"may be move this room next to the rooms with exit D into it and just lower it a little bit. Like place it on the same storey, but a meter or two lower and open up the cave. Exit down will lead into the submerged cavern\"): Submerged Cavern 109292 on the storey of End of a Tunnel 109291 and Underground Spring 109290, whose ways down lead into it, north of the first and west of the second, its floor 2 m under theirs (elevation -2.0). Replaces MAPEDIT.1048's line, a storey under 109291. Undo: drop this line and its elevation"
+  }
+ ],
+ "spaces": {},
+ "watch": [
+  109287,
+  109288,
+  109290,
+  109291,
+  123194
+ ]
+}

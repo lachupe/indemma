@@ -176,6 +176,9 @@ func build_bolt() -> void:
 	bolt.visible = false
 	add_child(bolt)
 
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"piece": WeatherView.new()}]
+
 ## Unshaded, translucent, facing the camera, and fading out close to it.
 static func falling_look(material: StandardMaterial3D, billboard: BaseMaterial3D.BillboardMode) -> void:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

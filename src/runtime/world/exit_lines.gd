@@ -210,7 +210,7 @@ func prepare(window: MapWindow, budget: int) -> bool:
 			var wells: Array[Array] = []
 			if not direction in Grid.SIDES:
 				wells.append([id, direction])
-				if window.desired.has(to) and id in ExitRule.of_room(_catalogue.rooms, to, OPPOSITE[direction]):
+				if window.desired.has(to) and id in _catalogue.room_table.leads(to, OPPOSITE[direction]):
 					wells.append([to, OPPOSITE[direction]])
 			for well: Array in wells:
 				if window.views.has(well[0]) or _wells.has("%s:%s" % well):
@@ -237,7 +237,7 @@ func rebuild() -> void:
 	for id: String in window.desired:
 		inside[id] = true
 	var body := Vector3.INF
-	if window.catalogue.rooms.has(window.current):
+	if window.catalogue.room_table.has(window.current):
 		body = window.placement(window.current).origin
 	var drawn: Dictionary[String, bool] = {}
 	for id: String in window.desired:
@@ -267,7 +267,7 @@ func shape(window: MapWindow, line: Dictionary, body: Vector3 = Vector3.INF) -> 
 	var direction: String = line["direction"]
 	var back: String = OPPOSITE[direction]
 	var arrival: String = back
-	if not back in Grid.SIDES and not from in ExitRule.of_room(_catalogue.rooms, to, back):
+	if not back in Grid.SIDES and not from in _catalogue.room_table.leads(to, back):
 		arrival = ""
 	line["arrival"] = arrival
 	var start: PackedVector3Array = ends_at(window, from, direction)
@@ -450,8 +450,8 @@ func jumps_of(id: String) -> Array:
 		return _jumps[id]
 	var found: Array = []
 	var layout: MapLayout = _catalogue.layout
-	var rooms: Dictionary[String, Dictionary] = _catalogue.rooms
-	var exits: Dictionary = rooms[id]["exits"]
+	var rooms: RoomTable = _catalogue.room_table
+	var exits: Dictionary = rooms.exits(id)
 	var frame: StringName = layout.frame_of(id)
 	for direction: String in exits:
 		if not OPPOSITE.has(direction):
@@ -460,7 +460,7 @@ func jumps_of(id: String) -> Array:
 		var flags: Array = entry.get("flags", [])
 		if not "EXIT" in flags or "RANDOM" in flags or "SPECIAL" in flags:
 			continue
-		for to: String in entry.get("outgoing", []):
+		for to: String in rooms.outgoing(id, direction):
 			if to == id or not rooms.has(to) or layout.frame_of(to) != frame or not jump(layout, id, direction, to):
 				continue
 			if not inside_places and inside_place(layout, id, to):
@@ -485,11 +485,11 @@ func shown_jumps(id: String) -> Array:
 		return policy.way_shown(_catalogue, id, str(way["to"]), str(way["direction"])))
 
 func plain_way(from: String, direction: String, to: String) -> bool:
-	var entry: Dictionary = _catalogue.rooms[from]["exits"].get(direction, {})
+	var entry: Dictionary = _catalogue.room_table.exit_of(from, direction)
 	var flags: Array = entry.get("flags", [])
 	if "FALL" in flags or "RANDOM" in flags or "SPECIAL" in flags:
 		return false
-	return to in ExitRule.of_room(_catalogue.rooms, from, direction)
+	return to in _catalogue.room_table.leads(from, direction)
 
 static func jump(layout: MapLayout, from: String, direction: String, to: String) -> bool:
 	var side: int = Grid.SIDES.find(direction)

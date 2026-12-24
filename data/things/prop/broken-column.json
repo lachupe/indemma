@@ -1,0 +1,44 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:broken-column",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "broken column",
+    "pillar",
+    "ruin",
+    "temple"
+   ],
+   "picture": "inventory-1223/m75-broken-column",
+   "shows": "broken grey stone column stump on a carved plinth with two fallen drums",
+   "source": "meshy/m75-broken-column",
+   "take_of": "meshy/east-temple-temple-broken-column",
+   "verdict": "candidate",
+   "why": "later take (meshy-7.5) of meshy/east-temple-temple-broken-column, whose take is the installed one; this one is not installed"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "broken column",
+    "pillar",
+    "ruin"
+   ],
+   "picture": "inventory-1223/m75b-broken-column",
+   "shows": "broken stone column base with fallen drum and capital",
+   "source": "meshy/m75b-broken-column",
+   "take_of": "meshy/m75-broken-column",
+   "verdict": "candidate",
+   "why": "second take after meshy/m75-broken-column; installed one is meshy/east-temple-temple-broken-column; this one not installed"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

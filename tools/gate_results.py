@@ -240,6 +240,15 @@ def gate_summary(record: dict, wall: int) -> str:
     return f"PASSED in {wall} s{bake}"
 
 
+def python_reds(output: Path) -> list[str]:
+    names = set()
+    for name in ("failed.txt", "noslot.txt"):
+        path = output.parent / "python" / name
+        if path.is_file():
+            names.update(path.read_text().split())
+    return sorted(names)
+
+
 def python_passes(output: Path) -> set[str]:
     selection = output.parent / "python-modules.txt"
     if not selection.is_file():
@@ -275,17 +284,17 @@ def record_gate(args: argparse.Namespace) -> Path:
     reds = reds_of(verdicts)
     named = args.named.split()
     passed = {name for name, code in verdicts.items() if code == 0}
-    if args.output and not args.dirty and not args.checks_failed and not named and not args.phase:
+    if args.output and not args.dirty and (named or not args.checks_failed) and not args.phase:
         passed.update(python_passes(Path(args.output)))
     record = {
         "head": head, "branch": git("rev-parse", "--abbrev-ref", "HEAD"), "kind": args.kind, "status": args.status,
         "line": args.line, "dirty": args.dirty, "main": base, "main_known": known, "recorded": int(time.time()),
-        "reds": reds, "passed": sorted(passed),
+        "reds": reds, "not_run": sorted(name for name, code in verdicts.items() if code == 75), "passed": sorted(passed),
         "new_reds": [name for name in new if name not in bake_reds], "shared_reds": shared, "changed_reds": changed,
         "failed_checks": checks_of(results, reds), "needs_bake": args.needs_bake, "bake_reds": bake_reds,
         "own_reds": tests_new_to_main(head, base, bake_reds) if base and args.needs_bake else [],
         "checks_failed": bool(args.checks_failed), "bad_checks": args.bad_checks.split(), "full_gate": args.kind != "worker" and not named and not args.phase,
-        "named": named, "phase": args.phase,
+        "named": named, "phase": args.phase, "python_reds": python_reds(Path(args.output)) if args.output else [],
     }
     faults = unresolved_reds(record)
     if args.status == 0 and (faults or args.checks_failed):
@@ -305,6 +314,9 @@ def record_gate(args: argparse.Namespace) -> Path:
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as handle:
         handle.write(body)
     Path(handle.name).replace(path)
+    kept = path.parent / "kept" / f"{head}-{time.time_ns()}.json"
+    kept.parent.mkdir(exist_ok=True)
+    kept.write_text(body)
     if shared:
         main_red_alarm(base, shared, complete=False)
     return path

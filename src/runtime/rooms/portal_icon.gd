@@ -62,6 +62,7 @@ var origin: String = ""
 var pieces: Array[MeshInstance3D] = []
 var glows: Array[GeometryInstance3D] = []
 var faded: bool = false
+var shell_panes: MultiMeshInstance3D = null
 var extent := AABB()
 var earthen: bool = false
 var model_path: String = ""
@@ -206,7 +207,7 @@ func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 	var porch_at := Vector3(extent.get_center().x, extent.position.y + y, extent.position.z - 0.35)
 	if has_meta(HouseKitCrown.DOOR_FOOT_META):
 		var door_foot: Vector3 = get_meta(HouseKitCrown.DOOR_FOOT_META)
-		porch_at = Vector3(door_foot.x, extent.position.y + y, door_foot.z - 0.35)
+		porch_at = Vector3(door_foot.x, door_foot.y + y, door_foot.z - 0.35)
 	glows.append(PropLights.attach_porch(self, porch_at))
 	if not model_path.is_empty():
 		var panes: MultiMeshInstance3D = ModelWindows.attach(self, model_path, model_seat, record)
@@ -271,6 +272,29 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 	set_meta("model", path)
 	model_path = path
 	model_seat = seat
+	return true
+
+func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
+	var plan: Dictionary = JsonFile.fixed(path)
+	if plan.is_empty():
+		push_warning("PortalIcon: the plan %s of space %s does not read; its rooms stand open" % [path, space])
+		return false
+	var house: HouseDraft = draft if draft != null and draft.ready() else HouseDraft.ready_for(null, str(space), HouseKitCrown.plan_walls(plan), false)
+	var turn := Transform3D(Basis(Vector3.UP, PI))
+	for part: Array in HouseKitCrown.plan_parts(plan, house.pour):
+		var mesh: Mesh = part[0]
+		var pose: Transform3D = part[1]
+		var material: Material = part[2]
+		var piece := add_piece(mesh, turn * pose, material, label)
+		DrawReach.cast(piece)
+		piece.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(str(space)))
+	if not house.panes.poses.is_empty():
+		shell_panes = house.panes.node()
+		shell_panes.transform = turn
+		add_child(shell_panes)
+	set_meta(HouseKitCrown.DOOR_FOOT_META, turn * HouseKitCrown.plan_foot(plan))
+	set_meta(HouseKitCrown.DOOR_SIDE_META, "north")
+	set_meta("model", path)
 	return true
 
 var model_look: Dictionary = {}
@@ -360,7 +384,7 @@ func in_shire(record: Dictionary) -> bool:
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	var overlay: MapOverlay = root.get("overlay") as MapOverlay if root != null else null
 	var outside: String = outside_room()
-	if catalogue == null or overlay == null or not catalogue.rooms.has(outside):
+	if catalogue == null or overlay == null or not catalogue.room_table.has(outside):
 		return false
 	return BakedRooms.flag(catalogue, outside, "shire")
 
@@ -644,7 +668,7 @@ func wild(record: Dictionary) -> bool:
 	var root: Node = get_parent()
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	var outside: String = outside_room()
-	if catalogue == null or not catalogue.rooms.has(outside):
+	if catalogue == null or not catalogue.room_table.has(outside):
 		return false
 	if StringName(str(record.get("parent", MapLayout.WORLD))) != MapLayout.WORLD:
 		return false
@@ -718,7 +742,7 @@ func open_air_outside() -> bool:
 	var root: Node = get_parent()
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	var outside: String = outside_room()
-	if catalogue == null or not catalogue.rooms.has(outside):
+	if catalogue == null or not catalogue.room_table.has(outside):
 		return false
 	return catalogue.layout.terrain_of(outside) in ["MOUNTAINS", "HILLS", "RAPIDS"]
 
@@ -949,11 +973,8 @@ func build_barrow(across: float, deep: float, look: Dictionary, record: Dictiona
 	var door_wide: float = shape["door_wide"]
 	var face: float = shape["face"]
 	var cut: float = shape["cut"]
-	var material := ShaderMaterial.new()
-	material.shader = MapTerrain.GROUND_SHADER
-	material.set_shader_parameter("ground_color", ground["tint"])
-	material.set_shader_parameter("terrain_type", int(ground["type"]))
-	material.set_shader_parameter("map_origin", ground["origin"])
+	var material := RoomAttach.ground_material(null, {"ground_color": ground["tint"], "terrain_type": int(ground["type"]),
+		"map_origin": ground["origin"]})
 	var mound: MeshInstance3D = add_piece(mound_mesh(shape), Transform3D.IDENTITY, material, "Mound")
 	mound.set_meta("faded_material", Palette.faded(Palette.shade(null, ground["tint"], 1.0, 0.0, Palette.DETAIL_NONE)))
 	var tint: Color = look.get("tint", Palette.COUNTRY)
@@ -1083,7 +1104,7 @@ func ground_of(record: Dictionary, look: Dictionary) -> Dictionary:
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	var overlay: MapOverlay = root.get("overlay") as MapOverlay if root != null else null
 	var outside: String = outside_room()
-	if catalogue == null or overlay == null or not catalogue.rooms.has(outside):
+	if catalogue == null or overlay == null or not catalogue.room_table.has(outside):
 		found["tint"] = (look.get("tint", Palette.COUNTRY) as Color) * Color(0.6, 0.66, 0.5)
 		return found
 	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)
@@ -1264,6 +1285,8 @@ func set_faded(value: bool) -> void:
 	if value == faded:
 		return
 	faded = value
+	if shell_panes != null:
+		shell_panes.visible = not value
 	show_glows()
 	for piece: MeshInstance3D in pieces:
 		var material: Material = piece.get_meta("opaque_material") as Material

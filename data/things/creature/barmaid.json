@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:barmaid",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "barmaid",
+    "waitress",
+    "townswoman",
+    "woman"
+   ],
+   "picture": "inventory-1223/bree-figures-townsfolk-barmaid-female",
+   "shows": "woman in white cap, green bodice, white apron, brown skirt",
+   "source": "meshy/bree-figures-townsfolk-barmaid-female",
+   "verdict": "rejected",
+   "why": "dropped from the project 2026-12-05: the user called it a broken-looking model (data/asset-provenance.json)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

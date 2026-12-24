@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 NAMED = re.search(r"python3 -m (bake\.[\w.]+) judge found_flags", (ROOT / "tools/land_package.sh").read_text()).group(1)
 from tests.status_support import ROOT as STATUS_ROOT
 
-REAL = ("tools/land_package.sh", "tools/lib/machine.sh", "tools/lib/job.sh", "tools/lib/detach.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/status_store.py")
+REAL = ("tools/land_package.sh", "tools/lib/machine.sh", "tools/lib/job.sh", "tools/lib/detach.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/status_store.py",
+        "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
 REAL = tuple(dict.fromkeys((*REAL, *(str(path.relative_to(STATUS_ROOT)) for path in (STATUS_ROOT / "tools").glob("status*.py")))))
 STORE_PATHS = """import os, sys
 print({"storage": os.environ["STUB_STORAGE"], "map": os.environ["STUB_MAP"]}.get(sys.argv[1], ""))
@@ -25,8 +26,8 @@ STUBS = {
     "tools/godot_slot.sh": ('#!/usr/bin/env bash\nif [[ "$1" == --refusal=* ]]; then printf "tests/x.gd\\tit needs 7.5 GB, 5.8 available\\n"; exit; fi\n'
                             'exec "$@"\n'),
     "run.sh": '#!/usr/bin/env bash\n[[ " $* " != *" run "* ]] || echo found >> "$CALLS"\necho "found: 0 flagged entries"\nexit "${STUB_FOUND:-0}"\n',
-    "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
-    "tools/land.sh": STEP.format(name="land", body='[[ -z "${STUB_LAND:-}" ]] || exit "$STUB_LAND"\n[[ ! -e "$STUB_LAND_RED" ]]'),
+    "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ -z "${STUB_PREFLIGHT:-}" ]] || exit "$STUB_PREFLIGHT"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
+    "tools/land.sh": STEP.format(name="land", body='[[ -z "${STUB_LAND_OUT:-}" ]] || printf "%s\\n" "$STUB_LAND_OUT" >&2\n[[ -z "${STUB_LAND:-}" ]] || exit "$STUB_LAND"\n[[ ! -e "$STUB_LAND_RED" ]]'),
     "tools/publish_pending.sh": STEP.format(name="publish", body='echo "publish: nothing to send"'),
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
     "tools/land_stages.py": (
@@ -68,6 +69,8 @@ SPECS = (
     '    open(os.environ["CALLS"], "a").write("specs\\n")\n'
     '    print(subprocess.run(["git", "diff", "--name-only", a[1], a[2], "--", "tools/place_by_hand"], capture_output=True, text=True).stdout, end="")\n'
     'elif a[:1] == ["apply"]:\n'
+    '    if os.environ.get("STUB_APPLY"):\n'
+    '        sys.exit(int(os.environ["STUB_APPLY"]))\n'
     '    names = [word for word in a[1:] if not word.startswith("--")]\n'
     '    open(os.environ["CALLS"], "a").write("apply:" + ",".join(names) + "\\n")\n'
     '    refused = [name for name in names if name in os.environ.get("STUB_REFUSED", "").split()]\n'
@@ -224,8 +227,23 @@ class LandPackage(unittest.TestCase):
         steps = (self.storage / "packages/pkg/steps.log").read_text()
         self.assertEqual(steps.count("RESUME at "), 1, "the hand-over to the merged tree's tool is no new attempt")
 
-    def test_no_slot_in_the_import_the_found_run_or_the_landing_is_no_failure_and_a_resume_lands(self):
-        for n, (stub, phase) in enumerate((("STUB_SYNC", "sync"), ("STUB_FOUND", "found"), ("STUB_LAND", "land"))):
+    def test_a_resume_reruns_the_failed_tests_alone_and_a_start_runs_them_all(self):
+        self.put(self.home, "tools/land.sh", '#!/usr/bin/env bash\necho "land $*" >> "$CALLS"\n[[ " $* " == *" --retest "* ]]\n')
+        self.commit(self.home, "land.sh says its options")
+        git(self.home, "push", "-q", "origin", "HEAD:main")
+        self.branch("feat/a", **{"notes.md": "n\n"})
+        done, calls = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("--retest", " ".join(calls))
+        done, calls = self.run_package("--resume", "pkg", "--all-tests")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("--retest", " ".join(calls))
+        done, calls = self.run_package("--resume", "pkg", "--postpone=b_smoke:FIX.1", "--tests=c_smoke")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("--gate --retest --postpone=b_smoke:FIX.1 --tests=c_smoke", " ".join(calls))
+
+    def test_no_slot_in_the_import_the_found_run_the_preflight_or_the_landing_is_no_failure_and_a_resume_lands(self):
+        for n, (stub, phase) in enumerate((("STUB_SYNC", "sync"), ("STUB_FOUND", "found"), ("STUB_PREFLIGHT", "preflight"), ("STUB_LAND", "land"))):
             with self.subTest(phase=phase):
                 branch, pkg = f"feat/n{n}", f"pkg{n}"
                 self.branch(branch, **{f"data/overlays/n{n}.json": "{}\n"})
@@ -247,6 +265,26 @@ class LandPackage(unittest.TestCase):
                 self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
                 self.assertIn("land", calls)
                 self.assertFalse((folder / "no-slot").exists())
+
+    def test_the_end_message_of_a_failed_landing_says_how_many_checks_failed(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.env["STUB_LAND"] = "1"
+        self.env["STUB_LAND_OUT"] = "    FAILED (exit 1 after 9 s)\n      3 checks failed, every FAIL line of /x/step.log:\n      FAIL: one\n      FAIL: two\n      FAIL: three"
+        done, _ = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        steps = (self.storage / "packages/pkg/steps.log").read_text()
+        self.assertIn("land.sh exit 1 (land.log); 3 failed checks, every FAIL line is in land.log", steps)
+        self.assertIn("3 failed checks", done.stdout)
+
+    def test_a_failed_landing_without_a_count_line_says_no_count(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.env["STUB_LAND"] = "1"
+        self.env["STUB_LAND_OUT"] = "      the end of its log /x/step.log:\n      Killed"
+        done, _ = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        steps = (self.storage / "packages/pkg/steps.log").read_text()
+        self.assertIn("land.sh exit 1 (land.log)", steps)
+        self.assertNotIn("failed checks", steps)
 
     def test_no_slot_keeps_the_reason_of_the_rehearsal(self):
         self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
@@ -350,6 +388,24 @@ class LandPackage(unittest.TestCase):
         steps = (self.storage / "packages/pkg-missing/steps.log").read_text()
         self.assertIn("branch origin/feat/does-not-exist does not exist", steps)
         self.assertNotIn("DROPPED", steps)
+
+    def test_a_branch_that_landed_and_was_removed_is_skipped(self):
+        self.branch("feat/a", **{"notes.md": "a\n"})
+        main = git(self.home, "rev-parse", "origin/main").strip()
+        (self.home / ".git/landed-branches.log").write_text(f"feat/gone {main}\n")
+        (self.home / "tools/room_changes.py").write_text(
+            "import os, sys\nopen(os.environ['CALLS'] + '.rooms', 'a').write(' '.join(sys.argv[1:]) + '\\n')\n")
+        self.commit(self.home, "record the room plan's branches")
+        git(self.home, "push", "-q", "origin", "main")
+        main = git(self.home, "rev-parse", "origin/main").strip()
+        (self.home / ".git/landed-branches.log").write_text(f"feat/gone {main}\n")
+        done, calls = self.run_package("pkg-gone", "--alone", "feat/gone", "feat/a")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("land", calls)
+        self.assertIn("origin/feat/gone landed already", (self.storage / "packages/pkg-gone/steps.log").read_text())
+        planned = Path(str(self.calls) + ".rooms").read_text().splitlines()[0]
+        self.assertIn("feat/a", planned)
+        self.assertNotIn("feat/gone", planned)
 
     def test_nonexistent_resume_branch_fails_fast_without_running_land(self):
         self.branch("feat/a", **{"notes.md": "a\n"})
@@ -645,6 +701,20 @@ class LandPackage(unittest.TestCase):
         self.commit(self.home, "specs stub that applies")
         git(self.home, "push", "-q", "origin", "main")
         self.branch("feat/a", **{f"tools/place_by_hand/{n}.json": "{}\n" for n in names})
+
+    def test_an_apply_without_a_slot_is_no_failure_and_a_resume_applies_the_spec(self):
+        self.spec_package("one")
+        self.env["STUB_APPLY"] = "75"
+        done, calls = self.run_package("pkg", "--alone", "feat/a")
+        del self.env["STUB_APPLY"]
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertNotIn("preflight", calls)
+        steps = self.steps("pkg")
+        self.assertIn("NO SLOT: apply ", steps)
+        self.assertNotIn("FAILED", steps)
+        done, calls = self.run_package("--resume", "pkg")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("apply:tools/place_by_hand/one.json", calls)
 
     def test_the_changed_specs_go_to_one_apply_call_and_the_preflight_in_order(self):
         self.spec_package("one", "two", "garden")
