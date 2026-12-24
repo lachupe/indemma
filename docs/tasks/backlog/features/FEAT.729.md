@@ -73,3 +73,7 @@ Blockers / unverified: every smoke, every picture, frame time. The ticket stays 
 ## Note 2026-12-24
 
 The user, 2026-12-24: all Moria tickets belong to the House kit session.
+
+## Parked 2026-12-24
+
+Parked (status unchanged: the code, 800382f315, is on main; verification missing). Text saying not on main is out of date. Stage 1a: look at 18058 up, 36309 up, 37590 up and one two-storey climb. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
