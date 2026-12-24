@@ -10,11 +10,12 @@ verification: {"test": "named_trees_smoke"}
 topic_plan: "self"
 fast_check: "named_trees_smoke"
 deep_check: "a later bake shows the rows; no deeper check adds value now"
-implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 stage: "in-progress"
 branch: "fix/named-trees-1546-1223"
 worktree: "mume3d-ground716"
 assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-ground716", "branch": "fix/named-trees-1546-1223", "started": "2026-12-23T22:00:55Z"}
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-24", "sha": "8cdeb141a215", "verdict": "land", "check": ["named_trees_smoke", "test_props_bake.py"], "remaining": "The bake (props, 5, 8t, world); a picture of 21988 after it", "source": "storage/topics/bree-finish/1223/named-trees-1546-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
 ---
 
 # FIX.1546 — A tree that carries a flet with rope bridges is drawn low, and three small faults of the named trees
@@ -61,3 +62,14 @@ Found by the check of FEAT.717's open rooms, not asked for by the user. Evidence
 ## Cause as proven, round 3 (2026-12-24)
 
 Point 1's cause is the flet 22031 over 21988: it carries the bridge flag, so TreeStand.held_by_tree() did not skip it and its room cut the crown of the massive tree standing south-west. The ticket's earlier expectation (north-west corner cut by 22025 and 22026) is disproved: the baked north-west row is refused by usable() at run time, so the corner rule roomier was taken out. One probe of the game code over all 3102 drawn rooms with a living large or massive named tree: 21988 draws 5.65 on origin/main and 13.11 on this branch, same place; it is the only room that differs. Rule kept: a bridge-flag room holds a tree only when all its added props are crossings and its note names no junction (named_trees.json junction), so 11320 and 21924 keep cutting.
+
+## Independent review 2026-12-24 · 8cdeb141a215 · fresh indemma-reviewer subagent, wrote no code
+
+- reviewer: fresh indemma-reviewer subagent, wrote no code
+- day: 2026-12-24
+- sha: 8cdeb141a215
+- verdict: land
+- check: named_trees_smoke, test_props_bake.py
+- remaining: The bake (props, 5, 8t, world); a picture of 21988 after it
+- source: storage/topics/bree-finish/1223/named-trees-1546-review.md
+- recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
