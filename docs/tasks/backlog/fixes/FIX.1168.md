@@ -1,16 +1,15 @@
 ---
 id: "FIX.1168"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "DeepSeek worker bf-ds-tools", "mume-9f"]
 landed: "7b5b5bfcce8b 2026-12-24"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "7fe4c002ff36", "verdict": "land", "check": ["test_package_status.py"], "source": "<storage>/topics/bugfixing-1223/review-tools.md; review started by the Bugfixing session, which led the DeepSeek builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7b5b5bfcce8b 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged 7fe4c002ff36)"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "DeepSeek worker bf-ds-tools", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "0786aa6219ee", "verdict": "land", "check": ["test_package_status.py"], "source": "<storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session", "landed": "7b5b5bfcce8b 2026-12-24", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+closed: "2026-12-24"
 ---
 
 # FIX.1168 — Package status counts the tied ticket feed as an interrupted second attempt
@@ -53,4 +52,15 @@ Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you 
 - verdict: land
 - check: test_package_status.py
 - source: <storage>/topics/bugfixing-1223/review-tools.md; review started by the Bugfixing session, which led the DeepSeek builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Independent review 2026-12-24 · 0786aa6219ee · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-24
+- sha: 0786aa6219ee
+- verdict: land
+- check: test_package_status.py
+- source: <storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
