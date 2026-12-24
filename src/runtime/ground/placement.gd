@@ -268,6 +268,9 @@ static func ground_under(node: Node3D, where: Spot) -> Vector2:
 static func bottom_of(node: Node3D, box: AABB) -> float:
 	return (node.basis * Vector3(0.0, box.position.y, 0.0)).y if box.size != Vector3.ZERO else 0.0
 
+static func base_on_origin(pose: Transform3D, box: AABB) -> Transform3D:
+	return Transform3D(pose.basis, pose.origin - Vector3.UP * (pose.basis * Vector3(0.0, box.position.y, 0.0)).y)
+
 ## The most a SLOPE node with `lean_along` is pitched along its line, in radians.
 const MAX_PITCH: float = 0.45
 

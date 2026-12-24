@@ -275,7 +275,7 @@ The house of a legend's home seen from the street asks the same rules. No code n
 *Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`.
 *From* 0174, FEAT.407.
 
-**5.18 The words name the way, never the view.** The kind of a way up or down is read from the rooms' sentences. A shape the land has as well (a slope, a climb) does not count in a clause about the distance or the horizon. A walked way with a door in the floor opens
+**5.16 The words name the way, never the view.** The kind of a way up or down is read from the rooms' sentences. A shape the land has as well (a slope, a climb) does not count in a clause about the distance or the horizon. A walked way with a door in the floor opens
 the floor only as wide as its lid (`under_door` in `data/props/way_shapes.json`), in the bake and in the game alike. A hidden lid of planks stays planks when it is found; it is a face of rock only where the room above it is natural rock underground.
 *Held by* `tests/test_way_kinds.py`, `tests/test_way_shapes.py`, `tests/test_edges_door_look.py`, `tests/way_openings_smoke.gd`.
 *From* FIX.1655, 0504.

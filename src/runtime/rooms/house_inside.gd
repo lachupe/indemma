@@ -36,7 +36,9 @@ static func follow(view: MapRoomView, catalogue: MapCatalogue, inside: bool) -> 
 	laid.name = FLOOR
 	laid.mesh = floor_mesh(RoomExits.stair_hole(view))
 	laid.material_override = RoomAttach.ground_material(catalogue, params(catalogue, view.id))
-	laid.position.y = SurfaceRank.STEP
+	var seat: Placement.Spot = Placement.spot(Callable(), Vector2.INF, SurfaceRank.STEP)
+	seat.level = 0.0
+	Placement.place(laid, seat, Placement.Footing.HANG)
 	DrawReach.none(laid)
 	ground.add_child(laid)
 	settle_land(view, laid)

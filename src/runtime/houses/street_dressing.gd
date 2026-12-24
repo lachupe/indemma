@@ -447,9 +447,7 @@ static func flower_border(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		var poses: Array[Transform3D] = []
 		poses.assign(beds[kind])
 		for index: int in range(poses.size()):
-			var pose := poses[index]
-			pose.origin.y -= mesh.get_aabb().position.y * pose.basis.get_scale().y
-			many.set_instance_transform(index, pose)
+			many.set_instance_transform(index, Placement.base_on_origin(poses[index], mesh.get_aabb()))
 		var node: MultiMeshInstance3D = DrawReach.batch(many, FarLevels.bias_of(poses))
 		node.name = kind
 		node.material_override = view.shaded_material(mesh, 0)
