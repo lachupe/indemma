@@ -423,11 +423,19 @@ func drawn(map: MapCatalogue) -> void:
 				check(scree >= 4 and stones >= 10, "15161's south side is drawn as scree (\"a steep slope covered by fallen boulders\"): %d batches, %d stones" % [scree, stones])
 		else:
 			var leaf: MeshInstance3D = null
+			var key: String = ""
 			for way: WayObject in WayObject.of_view(view):
-				if leaf == null and way.direction() == "north":
-					var drawn: Array[Node] = way.find_children("*", "MeshInstance3D", true, false)
-					if not drawn.is_empty():
-						leaf = drawn[0] as MeshInstance3D
+				if key.is_empty() and way.direction() == "north":
+					key = str(way.row.get("key", ""))
+			for holder: String in [BOULDERS, "15279"]:
+				var held: MapRoomView = app.window.view_of(holder)
+				if held == null:
+					continue
+				for way: WayObject in WayObject.of_view(held):
+					if leaf == null and not key.is_empty() and str(way.row.get("key", "")) == key:
+						var drawn: Array[Node] = way.find_children("*", "MeshInstance3D", true, false)
+						if not drawn.is_empty():
+							leaf = drawn[0] as MeshInstance3D
 			if not BakedEdges.door_on(map, "15257", 1).has("leaf"):
 				print("Redhorn: no baked door look yet (FEAT.217): 15257's screen is not checked")
 				continue
