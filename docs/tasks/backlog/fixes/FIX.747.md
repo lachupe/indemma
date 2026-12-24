@@ -6,6 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+verification: {"measurement": "cave shell rooms whose stated floor is not drawn, before and after"}
+topic_plan: "self"
+fast_check: "test_room_floors"
+deep_check: "landing gate"
 ---
 
 # FIX.747 — The cave shell lays no floor its words state: 123 shell rooms draw raw rock under stated flagstones, planks or tiles (119135, 119136, 2454)
