@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "106309's floor reads as woven branches and web"}
+topic_plan: "self"
+fast_check: "cave surface tests"
+deep_check: "landing gate"
 ---
 
 # FEAT.761 — Webbed tunnels among boughs: a floor of woven branches and web in place of the giant bark (106309)
