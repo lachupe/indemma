@@ -125,3 +125,7 @@ The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-conte
   user's listen. Rooms with RENT in orc warrens and caves now carry the inn's bed (talk, a hearth, mugs): to be heard.
 - Tests: tests/test_readings_sound.py (new places by words, flags only indoors and only as the second source, the seed
   reaching the table).
+
+## State 2026-12-24
+
+Every place bed has a recording the user kept: stable (rebuilt, 68 s, its last 20 s made with a sound model), barracks, guild, graveyard, docks and the older ones. 'dwarf halls are city' (the user, 2026-12-23) is applied. All on main (9035799eb6, d651911cf1, 80d5387e17). Left: the user hears them in the game; then this can close.
