@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "Bug fix tickets"
 verification: {"scenario": "a room stale for its side and for a second reason is still built again after the side is no longer wanted"}
 topic_plan: "self"
 fast_check: "room_ladder_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1597-rebuild-owed-1224"
-worktree: "mume3d-bf-1597"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1597", "branch": "fix/1597-rebuild-owed-1224", "started": "2026-12-24T09:59:39Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "worker FIX.1597"]
 review: {"reviewer": "fresh reviewer b6-small", "day": "2026-12-24", "sha": "194178507df7", "verdict": "land", "check": ["room_ladder_smoke"], "source": "storage/topics/bugfixing-1223/review-b6-small.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1597"]
+stage: "handed-over"
+branch: "fix/bugfixing-batch6-b-1224@9c6abc1de00a4f1160aa4babaf4b34dd613cb743"
+worktree: "mume3d-bf-1597"
+stage_note: "In the joint branch of five (1597 1616 1612 1127 1611), landing gate green 2026-12-24 on the rented machine, no bake needed."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1597", "branch": "fix/bugfixing-batch6-b-1224@9c6abc1de00a4f1160aa4babaf4b34dd613cb743", "started": "2026-12-24T10:34:33Z"}
 ---
 
 # FIX.1597 — A room rebuild owed for another reason is lost when its changed side is no longer wanted
