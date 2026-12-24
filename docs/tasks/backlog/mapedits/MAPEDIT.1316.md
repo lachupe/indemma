@@ -113,3 +113,7 @@ Asked: "Shall every 'Something' be drawn as one dim, see-through grey figure?" T
 ## The user's look, 2026-12-24
 
 On the pictures of the solid grey hooded figure (close up, beside a farmer, in a dark cave): "Yes, land it". Known and accepted for later: an unseen mount or beast gets the same figure; lying dead it is a flat heap; a body hand-picked for a revealed Something would apply to every Something.
+
+## The user's look at the beast, 2026-12-24
+
+On the pictures of the grey beast (beside a farmer, with a rider, in a dark cave): "Yes, land both".
