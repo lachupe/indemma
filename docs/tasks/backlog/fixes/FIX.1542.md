@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "quit with pool work left ends the process every time"}
+topic_plan: "self"
+fast_check: "smokes compile_wait and small_town quit cases"
+deep_check: "landing gate"
 ---
 
 # FIX.1542 — The game can hang at quit on work left in the pool: CompileWait markers and an unfinished small town plan
