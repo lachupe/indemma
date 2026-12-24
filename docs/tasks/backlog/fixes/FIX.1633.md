@@ -12,36 +12,21 @@ verification: {}
 # FIX.1633 — Reeds on room borders are flat green blades made in code; draw them as the same reed plant as inside rooms
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-24, via the Graphics session, on "Reeds: flat green blades made in code": "Align with vegetation session"; and "keep performance in mind. We need LODs, we need looks". The Vegetation session owns it.
+Outcome: side pieces with mesh `reed` (16,307 rows in 1,328 rooms) draw the same reed plant as inside rooms; the code-made blades are gone.
+Depends on: FEAT.113 (branch feat/113-small-plants-b-1224: the plant, its levels, the store record). Related: FEAT.660 (no code-built stand-ins left).
+Constraints: ADR 0331 (one variant, drawing only); no colour change; no second height rule.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Border reeds are the cattail plant with its mesh levels; no blade tuft is drawn or left in code.
+- The densest border room's reed triangles are measured before and after; frame cost shows no clear loss.
+- Pictures of a swamp and a river trail show the border without gaps.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_side_families, side_draw_smoke, side_fill_smoke, side_dressing_wood_smoke, stand_ins_smoke, far_levels_smoke, meshy_looks_smoke, scripts_compile_smoke; views of rooms 112897 and 8081 before and after; frame_cost_probe.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Numbers: <storage>/vegetation-1222/border-reeds.md. The target "near triangles at most 2x" cannot be met: the lowest cattail level is 296 triangles against about 70 for a tuft. Vegetation chose: reduced start, every row drawn, no thinning; the bake's height and width kept.
