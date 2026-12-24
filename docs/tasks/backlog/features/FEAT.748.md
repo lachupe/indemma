@@ -39,6 +39,7 @@ Fact and owner: the pieces of each kit, `data/props/wall_kits.json` read by `src
 Fast: `tests/test_rivendell_parts.py`, `tests/test_family_parts.py`, `tests/test_model_stand_ins.py`, `wall_kits_smoke`, `structure_dial_smoke`.
 Deep: `side_draw_smoke`, `elven_roof_smoke`, `elven_lids_map_smoke`, `town_sides_smoke`, `house_roof_detail_smoke`.
 Visual: 101335 (street, sun), 1695 (Havens) from the branch; after the bake the same views and one house of each place without swapped files.
+Capture rooms: 101335, 1695
 
 ## Decisions and evidence
 
