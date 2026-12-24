@@ -6,6 +6,7 @@ from collections import Counter
 from bake.side_pieces import gap_rule
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_frame as sf
+from bake.side_pieces import side_rim, side_rise
 from tests.test_side_pieces import land, side_geo
 
 LENGTH = 16.0
@@ -22,8 +23,8 @@ def ground_of(shape, rise):
 
 def closed_side(kind, shape, rise, seed):
     g, rng, ground = side_geo(LENGTH), random.Random(seed), ground_of(shape, rise)
-    ps, _ = sp.stand(ground, sp.lay_course(g, rng, kind, 0.0, LENGTH))
-    return sp.close_side(g, rng, kind, ps, ground, [], Counter())
+    ps, _ = sp.stand(ground, side_rim.grown(sp, g, sp.lay_course(g, rng, kind, 0.0, LENGTH), ground))
+    return sp.close_side(g, rng, kind, side_rise.raised(sp, g, ps, ground), ground, [], Counter())
 
 
 def share(ps, meshes):
@@ -38,6 +39,14 @@ def share(ps, meshes):
 
 
 class DryStoneOnASlope(unittest.TestCase):
+    def test_no_stretch_is_walled_twice(self):
+        for rise in (0.0, 0.1, 0.2, 0.35):
+            for seed in range(20):
+                with self.subTest(slope=rise, seed=seed):
+                    ps, _ = closed_side("drystone_wall", "slope", rise, seed)
+                    laid = sum(2.0 * p.ar for p in ps if p.mesh in WALL_MESHES)
+                    self.assertLess(laid, 1.25 * LENGTH)
+
     def test_it_is_never_thicket_and_the_side_is_closed(self):
         for rise in SLOPES:
             for seed in range(6):
