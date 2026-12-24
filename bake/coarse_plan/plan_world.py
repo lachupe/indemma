@@ -6,7 +6,7 @@ import os
 import re
 from collections import defaultdict
 
-from bake.inputs.side_words import ALL_SIDES, CLAUSE_SPLIT, DIRECTION_WORDS, side_sentences  # noqa: F401
+from bake.inputs.side_words import side_sentences
 from bake.surface import desolation
 from bake.rooms import drawn_sides
 from bake.side_plan import side_stand as sstand

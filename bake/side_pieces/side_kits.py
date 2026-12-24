@@ -345,22 +345,18 @@ def ruined_of(world, room, kit):
     return ruined if ruined and ruined in TABLE and dz.ruined(world.get("desolation"), room) else kit
 
 
-def airless(world, e, given, faces):
+def airless(world, e, faces):
     rows, facts = world.get("frame_rows") or {}, world.get("frame_facts") or world["rooms"]
     stretch = pw.stretch_of(world["rooms"], e)
     if stretch is None or not any(wall_kits.windowed(f["kit"]) for f in faces.values() if f["kit"]):
         return []
     here, there, side = e.get("a"), e.get("b"), e.get("dir_a")
-    if not (here in rows and len(rows[here]) > 8):
-        shut = len(given) == 2 and all(f.get("roofed") for f in given.values()) and not open_air.airy(facts, here, there, side)
-        return [[0.0, 1.0]] if shut else []
     axis = 0 if side in ("north", "south") else 1
     start, end = ((point[axis] - 0.5) * sc.CELL for point in stretch)
     spans = []
-    for room, way in ((here, side), (there, e.get("dir_b") or pw.OPPOSITE[side])):
-        if room in rows and open_air.roofed(rows[room]):
-            stands = open_air.before(rows, room, way, facts, world.get("stands_before"))
-            spans += open_air.shut_spans(stands, start, end, open_air.floor_of(rows[room]) + open_air.WINDOW_UP)
+    for room, way in open_air.lookers(rows, [(here, side), (there, e.get("dir_b") or pw.OPPOSITE[side])]):
+        stands = open_air.before(rows, room, way, facts, world.get("stands_before"))
+        spans += open_air.shut_spans(stands, start, end, open_air.floor_of(rows[room]) + open_air.WINDOW_UP)
     return sorted(spans)
 
 
@@ -395,7 +391,7 @@ def record(world, e):
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
     front = any((TABLE.get(f["kit"]) or {}).get("front") for f in faces.values()) and not (len(given) == 2 and all(f.get("roofed") for f in given.values()))
-    shut = airless(world, e, given, faces)
+    shut = airless(world, e, faces)
     return {"blocker": KIT, "family": owner_family(e, given), "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
             "hewn": any(f.get("hewn") for f in given.values()), "faces": faces, "post": str(e.get("side_kit") or ""), "storey": room.get("z", 0),
             "run": None, "i": 0, "at": [0.0, sc.CELL], "forward": True, "secondary": [],

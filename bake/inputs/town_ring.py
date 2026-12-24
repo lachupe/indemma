@@ -47,8 +47,6 @@ def text_of(fact):
 
 
 def kind_of(place, rooms, facts, areas, stated, ringed, members=0, open_city=0):
-    """(kind, by) of a settlement's ring, never none (the user, 2026-11-15: "It is in general always a ring"): see the module's words.
-    `rooms` its rooms, `areas` {room: area}, `stated` {area: town_edge}, `members` and `open_city` its sizes."""
     if place in HAND:
         return HAND[place], "hand"
     if ringed:
@@ -82,8 +80,6 @@ def kind_of(place, rooms, facts, areas, stated, ringed, members=0, open_city=0):
 
 
 def fill_between(rows, facts, member, sky, rounds=2):
-    """`member` with the open rooms of `rows` (under the sky, on dry land, no road) that meet two or more of the town's rooms side by side: a
-    field, a market or a park between the streets is inside the ring, not a hole in it (Bree's woodworkers' cabins 117619)."""
     member = list(member)
     rect = {r: tuple(float(v) for v in rows[r][:4]) for r in rows}
 
@@ -101,10 +97,6 @@ def fill_between(rows, facts, member, sky, rounds=2):
 
 
 def towns(table, facts, town_edge):
-    """The towns of the edge table: {"kind": {room: the ring's kind} of each town's rooms on its main storey, "town": {room: place} of every
-    room of a town, "sides": {"room:side": kind} the edge table letters as a ring's, "stacked": {"room:side"} a side that looks under the
-    town's rooms of another storey (side_city.stacked_town()'s rule on the table's rows), "gates": {room: (side, model row)} a palisaded
-    settlement's front way, "places": {place: {"kind", "by", "rooms"}} for the report}. `facts` {room: {"terrain", "name", "text"}}."""
     areas, stated = town_edge or ({}, {})
     out = {"kind": {}, "town": {}, "sides": {}, "stacked": set(), "gates": {}, "places": {}, "ringed": set(), "open": set(),
            "frame": {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}}
@@ -188,8 +180,6 @@ def towns(table, facts, town_edge):
 
 
 def islands(rects, streets):
-    """The rooms of `rects` ({room: (x0, y0, x1, y1)}, one storey of a town) in groups of touching rooms with no room of `streets` (its open
-    CITY rooms) among them: a building of the town laid apart from it, which keeps its own walls and gets no ring."""
     left, out = set(rects), []
     while left:
         group, walk = set(), [left.pop()]
@@ -211,10 +201,6 @@ def overlap(a, b):
 
 
 def exception(e, here, there, side, closure, fact, across):
-    """Why a side of the outline carries no ring ("" : it does). The user, 2026-11-15: "It is in general always a ring, except for exceptions:
-    piers, harbours, ferries, places where descriptions literally state, that there is some opening and exit out": a side the edge table
-    leaves open by a stated reason (`open_by`), a pier's, quay's, harbour's, ferry's or ship's room (its name), a side whose own sentence
-    states an opening or a way out. Nothing else: the sea or a river beside a town is no exception (the wall stands on the shore)."""
     if (closure or {}).get("open_by") in OPEN_BY:
         return str(closure["open_by"])
     if WATERFRONT.search(fact.get("name") or ""):
@@ -225,17 +211,11 @@ def exception(e, here, there, side, closure, fact, across):
 
 
 def hand_open(hand, room, side, e):
-    """"hand" where a hand line (data/overlays/sides_hand.json, side_hand.hand_sides()) gives the side of the outline a natural kind (rock, a
-    shore, a cliff, reeds) and the side has no way: the hand chose its look, the town's wall does not stand there (MAPEDIT.914, the user,
-    2026-11-17, at the Grey Havens' Rocky Crag 1619: "this and i think all western rooms shall have no walls"; "still walls" on 2026-11-20,
-    when the frames' sides read no hand line at all). A built kind (a wall, a fence) keeps the ring behind it; "" otherwise."""
     given = (hand or {}).get((room, side))
     return "hand" if given and given[0] not in HAND_BUILT and e.get("kind") in NO_EXIT else ""
 
 
 class Outside:
-    """What lies outside a town's rooms on one storey: the lattice round their rectangles (RES points a cell, MARGIN cells out) flooded from
-    its border through whatever no room covers. A yard the rooms enclose is not outside."""
     RES, MARGIN = 8, 2
 
     def __init__(self, rects):
@@ -261,7 +241,6 @@ class Outside:
                     queue.append(ny * self.w + nx)
 
     def beyond(self, stretch, n):
-        """Whether the ground just past a side's stretch (lattice corners (p, q)), on the side `n` points to, is outside: half its samples or more."""
         if stretch is None:
             return False
         (px, py), (qx, qy) = stretch

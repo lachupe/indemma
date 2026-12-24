@@ -28,7 +28,6 @@ on it, whatever the seeded laying did (drop_keys(), FIX.439).
 """
 from __future__ import annotations
 
-import functools
 import json
 import math
 import os
@@ -39,7 +38,7 @@ from collections import Counter, defaultdict
 import numpy as np
 
 from bake.inputs.spaces import off_storeys
-from bake.inputs import gate_assembly, open_air, ring_course, town_hedge
+from bake.inputs import gate_assembly, open_air, ring_course, town_hedge, town_ring
 from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
@@ -678,7 +677,7 @@ def lay_frames(base, table, city=frozenset(), edges=None, lands=None, memo=None)
     {frame: frame_land.Land}."""
     frames = table.get("frames") or {}
     ids = {rid for f in frames.values() for rid in f["rooms"]}
-    base["ring"] = city_ring.towns(table, base["rooms"], base.get("town_edge"))
+    base["ring"], walls = open_air.town(table, base["rooms"], base.get("town_edge"), base.get("ring_courses") or {}, base.get("hand_sides") or {}, edges)
     edges_of = defaultdict(list)
     for e in table["edges"] if edges is None else edges:
         for face in (e.get("a"), e.get("b")):
@@ -694,7 +693,7 @@ def lay_frames(base, table, city=frozenset(), edges=None, lands=None, memo=None)
             for deck in storey_decks(base, frame_rooms, by_storey[storey]):
                 jobs.append((fid, storey, deck, by_storey[storey]))
     common = {"rooms": {fid: f["rooms"] for fid, f in frames.items()}, "models": {fid: f.get("models") or () for fid, f in frames.items()},
-              "edges_of": edges_of, "city": city, "lands": lands or {}, "stands": stands_before(base, table, edges, lands or {})}
+              "edges_of": edges_of, "city": city, "lands": lands or {}, "stands": stands_before(frames, walls, lands or {})}
     out = lay_storeys(base, common, jobs, memo)
     if out:
         drawn = {k for f in out for k, ps in f["result"]["pieces"].items() if ps}
@@ -703,23 +702,14 @@ def lay_frames(base, table, city=frozenset(), edges=None, lands=None, memo=None)
     return out
 
 
-def stands_before(base, table, edges, lands):
-    walls = open_air.walls_of(base["ring"], table, base["rooms"], base.get("ring_courses") or {}, base.get("hand_sides") or {}, edges)
+def stands_before(frames, walls, lands):
     out = {}
-    for fid, frame in (table.get("frames") or {}).items():
-        out[fid] = open_air.grounds(frame["rooms"], functools.partial(ground_before, lands[fid])) if fid in lands else {}
+    for fid, frame in frames.items():
+        out[fid] = open_air.grounds(frame["rooms"], lands[fid].stands_at) if fid in lands else {}
         for face, stands in walls.items():
             if face[0] in frame["rooms"]:
                 out[fid].setdefault(face, []).extend(stands)
     return out
-
-
-def ground_before(land, x, y):
-    from bake.side_pieces import frame_land
-    row, column = math.floor((land.north + 0.5 - y) * frame_land.PER), math.floor((x + 0.5 - land.west) * frame_land.PER)
-    if not (0 <= row < land.height.shape[0] and 0 <= column < land.height.shape[1]):
-        return False, -open_air.DEEP
-    return int(land.kind[row, column]) in (frame_land.ROCK, frame_land.SHELL), float(land.height[row, column])
 
 
 def legend_home_cells(table):
@@ -920,7 +910,7 @@ def table_rooms(world, table, map_path, overlays_dir):
                  model_paths=table.get("models") or {},
                  shells=table.get("shells") or {},
                  hand_sides=side_hand.hand_sides(overlays_dir), hand_faces=side_rim.face_ways(overlays_dir))
-    world["ring"] = city_ring.towns(table, dict(world.get("plates") or {}, **world["rooms"]), world["town_edge"])
+    world["ring"] = town_ring.towns(table, dict(world.get("plates") or {}, **world["rooms"]), world["town_edge"])
     for rid in world["scales"]:
         if rid in (world.get("plates") or {}) and "rect" not in world["plates"][rid]:
             pw.drawn_at(world["plates"][rid], table["world"][rid])

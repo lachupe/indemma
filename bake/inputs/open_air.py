@@ -16,6 +16,7 @@ OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 REACH = 3.0
 WINDOW_UP = 1.9
 GROUND_STEP = 2.0
+LOOK_STEP = 0.5
 DEEP = 1000.0
 RING_TALL = {town_ring.STONE: 6.0, town_ring.PALISADE: 2.4}
 ROOM, EARTH, ROCK, WALL, FRONT = "room", "earth", "rock", "town wall", "lane front"
@@ -57,6 +58,10 @@ def beside(rect: list, other: list, side: str) -> float | None:
 
 def floor_of(row: list) -> float:
     return round(float(row[4]) * LEVEL_HEIGHT + float(row[5]), 2)
+
+
+def house_top(storeys: int) -> float:
+    return float(folk.size_of("")["storey"]) + (storeys - 1) * LEVEL_HEIGHT
 
 
 def sky_of(row: list) -> str:
@@ -106,16 +111,21 @@ def airy(facts: dict, room: str, other: str, side: str) -> bool:
 
 def before(rows: dict, room: str, side: str, facts: dict | None = None, walls: dict | None = None, members: tuple | list = (),
            tops: dict | None = None) -> list[Stand]:
-    tall = float(folk.size_of("")["storey"])
+    tall = house_top(1)
     found = [*(walls or {}).get((room, side), ()), *_sunk(rows, room, side)]
     for other, row in rows.items():
         gap = None if other == room or other in members else beside(rows[room], row, side)
         if gap is None or gap > REACH or gap == 0.0 and sky_of(row) != "underground" and airy(facts or {}, room, other, side):
             continue
         stand = _stand(rows, room, other, side, gap, (tops or {}).get(other, tall))
-        if stand:
+        if stand and (stand.kind != ROOM or roofed(rows[room])):
             found.append(stand)
     return found
+
+
+def lookers(rows: dict, faces: list) -> list:
+    here = [(room, side) for room, side in faces if room in rows]
+    return [(room, side) for room, side in here if sky_of(rows[room]) != "open"] or here
 
 
 def shut(stands: list[Stand], at: float, up: float) -> bool:
@@ -134,20 +144,32 @@ def shut_spans(stands: list[Stand], start: float, end: float, up: float) -> list
             for stand in stands if stand.foot <= up < stand.top and min(stand.high, high) > max(stand.low, low)]
 
 
+def _ground_stand(ground_at: Callable, at: float, line: float, ahead: int, level: bool, up: float) -> tuple[str, float, float] | None:
+    met = []
+    for step in range(1, round(REACH / LOOK_STEP) + 1):
+        out = line + ahead * step * LOOK_STEP / CELL_UNITS
+        rock, height = ground_at(*((at, out) if level else (out, at)))
+        if rock:
+            return ROCK, met[0][0] if met else step * LOOK_STEP, DEEP
+        met += [(step * LOOK_STEP, height)] if height > up else []
+    return (EARTH, met[0][0], max(height for _gap, height in met)) if met else None
+
+
 def grounds(rows: dict, ground_at: Callable) -> dict:
     found = {}
     for room, row in rows.items():
         up = floor_of(row) + WINDOW_UP
-        for side in SIDES if roofed(row) else ():
+        for side in SIDES:
             line, (low, high) = edge_of(row, side), along(row, row, side)
-            out = (GROUND_STEP if side in ("east", "north") else -GROUND_STEP) / 2 / CELL_UNITS + line
+            ahead = 1 if side in ("east", "north") else -1
             count = max(1, round((high - low) * CELL_UNITS / GROUND_STEP))
             for i in range(count):
                 at = low + (high - low) * (i + 0.5) / count
-                rock, height = ground_at(*((at, out) if side in ("north", "south") else (out, at)))
-                if rock or height > up:
+                stand = _ground_stand(ground_at, at, line, ahead, side in ("north", "south"), up)
+                if stand:
                     half = (high - low) * CELL_UNITS / count / 2
-                    found.setdefault((room, side), []).append(Stand(ROCK if rock else EARTH, 0.0, at * CELL_UNITS - half, at * CELL_UNITS + half, -DEEP, DEEP if rock else height))
+                    kind, gap, top = stand
+                    found.setdefault((room, side), []).append(Stand(kind, gap, at * CELL_UNITS - half, at * CELL_UNITS + half, -DEEP, top))
     return found
 
 
@@ -184,7 +206,7 @@ def ring_walls(ring: dict, table: dict, facts: dict, courses: dict, hand: dict, 
 def lane_fronts(rows: dict) -> dict:
     with open(LANES, encoding="utf-8") as handle:
         lanes = json.load(handle)
-    tall, found = float(folk.size_of("")["storey"]), {}
+    tall, found = house_top(1), {}
     for lane, front in ((lane, side) for lane, told in lanes.items() if lane in rows for side in told.get("fronts") or ()):
         row, axis = rows[lane], 1 if front in ("east", "west") else 0
         middle, floor = (row[axis] + row[axis + 2] / 2) * CELL_UNITS, floor_of(row)
@@ -194,9 +216,10 @@ def lane_fronts(rows: dict) -> dict:
     return found
 
 
-def walls_of(ring: dict, table: dict, facts: dict, courses: dict, hand: dict, edges: list | None = None) -> dict:
+def town(table: dict, facts: dict, town_edge: tuple | None, courses: dict, hand: dict, edges: list | None = None) -> tuple[dict, dict]:
+    ring = town_ring.towns(table, facts, town_edge)
     found = ring_walls(ring, table, facts, courses, hand, edges)
     for frame in (table.get("frames") or {}).values():
         for face, stands in lane_fronts(frame["rooms"]).items():
             found.setdefault(face, []).extend(stands)
-    return found
+    return ring, found

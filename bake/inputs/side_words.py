@@ -8,10 +8,6 @@ CLAUSE_SPLIT = re.compile(r";|,\s*(?:and|but|while)\b|\swhile\s")
 
 
 def side_sentences(text, side, whole=None):
-    """The words of `text` (lower case) about compass side `side`: of each sentence that names it, only the clauses that do, so that "A sturdy
-    wooden fence stands to the south, while dense thorny bushes grow in abundance to the north" (Grazing Land 110579) gives its south the fence
-    and not the thorns; a sentence `whole` (a compiled pattern) matches is kept whole, and so is one about every side at once (ALL_SIDES: "huge
-    cliff walls on either side of you", Nan Duin 297)."""
     names = DIRECTION_WORDS.get(side, ())
     named = [re.compile(r"\b%s\b" % n) for n in names]
     out = []

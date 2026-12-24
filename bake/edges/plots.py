@@ -7,7 +7,7 @@ from dataclasses import dataclass, field, replace
 
 from bake.edges import plots_beside
 from bake.edges.plots_beside import SIDES
-from bake.inputs import folk, open_air, ring_course, town_ring
+from bake.inputs import folk, open_air, ring_course
 from bake.room_rules.side_records import kit_house, plot_house
 from bake.shared import hand_layer_files
 from bake.shared.common import PROJECT
@@ -400,8 +400,7 @@ def sight_of(catalogue, overlay, frames, edges):
     areas = {rid: catalogue.field(rid, "area") for rid in rooms}
     town_edge = areas, {area: edge for area in set(areas.values()) if (edge := str((overlay.data["areas"].get(area) or {}).get("town_edge") or ""))}
     held = {"frames": frames, "edges": edges}
-    ring = town_ring.towns(held, facts, town_edge)
-    return Sight(facts, open_air.walls_of(ring, held, facts, ring_course.read(), side_hand.hand_sides(hand_layer_files.OVERLAYS)))
+    return Sight(facts, open_air.town(held, facts, town_edge, ring_course.read(), side_hand.hand_sides(hand_layer_files.OVERLAYS))[1])
 
 
 def table(houses, frames, sides, sight=None):
@@ -428,7 +427,7 @@ def table(houses, frames, sides, sight=None):
         rows.update(here)
         town_rows = dict(frames[frame]["rooms"])
         town_rows.update(here)
-        seen = replace(sight or Sight(), tops={room: house["storeys"] * LEVEL_HEIGHT for house in own for room in house["rooms"]})
+        seen = replace(sight or Sight(), tops={room: open_air.house_top(house["storeys"]) for house in own for room in house["rooms"]})
         around, look = surrounded(rows, [house["rooms"] for house in own]), looks(rows, own)
         for house in own:
             members = house["rooms"]
