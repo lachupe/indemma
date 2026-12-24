@@ -58,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-24 (FIX.1577)
 
 12833 On a Plank Bridge between 12832 (west) and 12834 (east), under bridge 12637. World floors: 12833 7.881, 12832 4.577, 12834 3.610, so the path jumps up 3.3 and down 4.3, and the deck of 12637 hangs 1.21 over the walker. Cause, by reading: the hand move A008 (shift [0,5,-1]) put the three rooms in the storey under 12637; the banks follow their stack, 12833 keeps its entry in heights.json fixed (floor 3.2812, kind bridge). Written by the bake's bridge floors, read at bake/land/settle.py:233, ends measured by deck_ends() (343). data/count_bands.json holds both pairs as known deck-end faults; 9 such pairs on the map, the others not looked at. Proposed, not built: a bridge room that a hand shift put under another deck takes its floor from its two banks. First look at the other 7 held pairs: one rule may serve them. Needs a bake. Evidence: storage/topics/bugfixing-1223/b6-1577-findings.md.
+
+## Note 2026-12-24
+
+Decided 2026-12-24 by the Bugfixing session from the rooms' words: hand move A008 stays; 12832, 12833 and 12834 belong between the river 12826 (water 0.988) and the deck of 12637 (4.488), the planks a few feet over the water. The first try (54a0c5581d, a fixed deck takes its storey's height) is dropped: review HOLD, the planks would lie under their banks and under the river.
