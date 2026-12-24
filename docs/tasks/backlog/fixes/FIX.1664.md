@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "Each reading layer and data/door_reads.json equals its tool's output and each changed row fits the room words"}
 topic_plan: "self"
 fast_check: "a shipped-file-equals-tool-output test per layer"
 deep_check: "bake and look at changed water, mist, climbs, skies"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1664-refix-1224"
+worktree: "mume3d-refix-a"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-a", "branch": "fix/1664-refix-1224", "started": "2026-12-24T18:34:19Z"}
 ---
 
 # FIX.1664 — Five reading layers are older than the readings they are made from (materials, water, mist, climbs, skies)
