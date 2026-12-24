@@ -6,7 +6,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake.layout_py import ground_choice, path_rules, rect_index, water_flow
+from bake.layout_py import ground_choice, ground_model, path_rules, rect_index, road_offsets, water_flow
 from bake.layout_py.godot_values import GodotObject, Vector2i, Vector3i
 
 
@@ -93,6 +93,24 @@ class Meeting(unittest.TestCase):
             ctx = GodotObject("", {"catalogue": known, "layout": known})
             with mock.patch.object(path_rules.rx, "adjacent", lambda layout, a, b, side: side == 2):
                 self.assertEqual(path_rules.meet(ctx, "1", "2"), met, flags)
+
+
+class RoadInLine(unittest.TestCase):
+    def test_two_road_rooms_in_line_with_a_free_cell_between_have_a_straight_road_of_road_width(self):
+        room = {"fields": {"terrain": ["ROAD"]}, "exits": {}}
+        known = GodotObject("", {"rooms": {"1": room, "2": room}})
+        overlay = mock.Mock(**{"resolve.return_value": {}})
+        ctx = GodotObject("", {"catalogue": known, "layout": known, "overlay": overlay})
+        through = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]
+        with mock.patch.object(path_rules.ml, "storey_of", return_value=0):
+            made = path_rules.record(ctx, path_rules.W, "1", "east", "2", through[1:2], path_rules.NO_PIVOT, through, 0.0, False)
+        layout = GodotObject("", {"rooms": known.rooms, "paths": {"1 east": made}})
+        facts = GodotObject("", {"catalogue": known, "layout": layout, "w": None})
+        with mock.patch.object(ground_model, "listed_storey", return_value=0), \
+                mock.patch.object(ground_model.presentation, "road", return_value={"width": 3.0}):
+            row = ground_model.path_rows(facts)[0]
+        self.assertEqual([row["roads"][0][side] for side in (0, 2)], [3.0, 3.0])
+        self.assertEqual(row["offsets"], [bytes(road_offsets.zero())])
 
 
 class Rects(unittest.TestCase):

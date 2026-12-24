@@ -270,13 +270,17 @@ def classify(ctx, a, direction, b):
     return record(ctx, W, a, direction, b, course, NO_PIVOT, through, rise, both_water(ctx, a, b), not climbable(rise, len(course)))
 
 
+def road_in_line(layout, a, direction, b, sides):
+    return ml.terrain_of(layout, a) == "ROAD" == ml.terrain_of(layout, b) and all(SIDES[side] == direction for side in sides)
+
+
 def record(ctx, kind, a, direction, b, cells, pivot, through, rise, river, steep=False):
     layout = ctx.layout
     crossings = []
     storey = ml.storey_of(layout, a)
-    straight = said_straight(ctx, a, direction, b)
-    for index in range(len(through) - 1):
-        crossed = step_side(minus(through[index + 1], through[index]))
+    sides = [step_side(minus(through[index + 1], through[index])) for index in range(len(through) - 1)]
+    straight = said_straight(ctx, a, direction, b) or road_in_line(layout, a, direction, b, sides)
+    for index, crossed in enumerate(sides):
         crossings.append(GodotObject("", {"cell": through[index], "side": crossed,
                                           "offset": 0.0 if straight else crossing_offset(through[index], crossed, storey)}))
     made = GodotObject("PathRecord", {"kind": kind, "from": a, "to": b, "dir": direction, "cells": list(cells), "pivot": pivot,

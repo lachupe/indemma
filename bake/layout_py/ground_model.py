@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 
-from bake.layout_py import foot_read, ground_edges, layout_land, rect_index, road_offsets
+from bake.layout_py import foot_read, ground_edges, layout_land, path_rules, rect_index, road_offsets
 from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout as ml
 from bake.layout_py.godot_values import Color, PackedColorArray, PackedStringArray, Vector2, Vector2i
@@ -44,7 +44,7 @@ def room_rows(f):
                 record["r"] = ml.rect_of(layout, rid)
         rooms[rid] = record
     made = ml.room_rows_file()
-    made.props.update({"rooms": rooms, "feet": feet(catalogue, layout, behind), "paths": path_rows(catalogue, layout),
+    made.props.update({"rooms": rooms, "feet": feet(catalogue, layout, behind), "paths": path_rows(f),
                        "rank_count": rank, "paths_drawn": bool(layout.paths_drawn)})
     return made
 
@@ -183,9 +183,10 @@ def foot_rule(layout, space, cells):
             "kind": int(water.TYPES.get(terrain, 0)), "terrain": terrain}
 
 
-def path_rows(catalogue, layout):
+def path_rows(f):
+    catalogue, layout = f.catalogue, f.layout
     found, seen = [], set()
-    width = float(way_shape.rows("trail")["width"])
+    trail = float(way_shape.rows("trail")["width"])
     for record in layout.paths.values():
         if id(record) in seen:
             continue
@@ -199,16 +200,22 @@ def path_rows(catalogue, layout):
         doors = []
         if presentation.secret_door(catalogue.rooms[start]["exits"].get(path["dir"], {})):
             doors.append([start, path["dir"]])
+        near = far = trail
+        if path_rules.road_in_line(layout, start, path["dir"], end, [crossing.props["side"] for crossing in path["crossings"]]):
+            near = presentation.road(f.w, start, path["dir"]).get("width", trail)
+            far = presentation.road(f.w, end, path_rules.SIDES[path["enter_side"]]).get("width", trail)
+        step = (far - near) / (len(path["crossings"]) - 1)
         cells, roads, offsets = [], PackedColorArray(), []
         for index in range(len(path["cells"])):
             coming, leaving = path["crossings"][index].props, path["crossings"][index + 1].props
             widths = [0.0, 0.0, 0.0, 0.0]
             sides = bytearray(road_offsets.zero())
             into = (coming["side"] + 2) % 4
-            widths[into] = gm.r(width)
-            sides[into] = path_offset_byte(into, coming["offset"], width)
-            widths[leaving["side"]] = gm.r(width)
-            sides[leaving["side"]] = path_offset_byte(leaving["side"], leaving["offset"], width)
+            before, after = near + step * index, near + step * (index + 1)
+            widths[into] = gm.r(before)
+            sides[into] = path_offset_byte(into, coming["offset"], before)
+            widths[leaving["side"]] = gm.r(after)
+            sides[leaving["side"]] = path_offset_byte(leaving["side"], leaving["offset"], after)
             cells.append(path["cells"][index])
             roads.append(Color(*widths))
             offsets.append(bytes(sides))
