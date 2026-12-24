@@ -17404,6 +17404,27 @@
    "drawn_check": "tests/test_land_bind.py (test_the_land_clock_is_only_ever_the_far_pin: in src and tools no .gd names land_clock, LandBind.clock or land_bind.gd beside LandBind.clock(LandTable.FAR_GLOBALS' pin), none sets a shader global by a name not written out or through the project settings, and land_bind.gd names clock and land_clock once each, so the game's tiles are drawn on the clock the far tiles are baked with; test_the_producer_reads_no_clock_of_its_own: the producer reads no TIME)",
    "ticket": "FIX.1475",
    "state": "settled"
+  },
+  {
+   "id": "room.props_shown",
+   "sees": "which props a room shows: a reading replaces its kind, list numbering, fingerprints, removal, suppression, seeded ones left out",
+   "stage": "room rules",
+   "owner": "bake/room_rules/room_facts/props_shown.py:shown_items",
+   "record": "",
+   "readers": [
+    "bake/room_rules/room_facts/world.py",
+    "bake/layout_py/overlay_reads.py",
+    "bake/layout_py/layout_found.py",
+    "bake/tools/wall_furniture_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_overlay_inheritance.py"
+   ],
+   "drawn_check": "tests/test_overlay_inheritance.py (PropsShown: the room rules and the paths decide by the one rule)",
+   "ticket": "FIX.1133",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
