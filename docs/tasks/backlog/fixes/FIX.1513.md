@@ -50,3 +50,7 @@ Implemented: the game rule, the bake rule without the list, a new smoke, facts a
 Validation: independent review of 73aa92bafe passed, by reading and counting. No test, Godot or bake was run on it by the author or the reviewer.
 Next action: the test machine runs the checks above; then the pictures.
 Blockers / unverified: all smokes and Python tests, all pictures, the time the pressing takes when a room is built, and the next bake's rows. The ticket stays open until the checks and the pictures.
+
+## Note 2026-12-24
+
+Checked 2026-12-24 (refix): no new code. The fix 73aa92bafe (with ddb47d543a, e6f25c9b94, bf914dbbed) is already on origin/main, and FIX.1517 (bf80290ffe) builds on it: a leaf higher than the other room's course cover, or behind a fence, is not drawn from that room. Branch fix/1513-door-leaf-1224 has no commit and was not pushed. Nothing was run in this pass (no Godot, tests, gate, bake or screenshots). Still open: covered_side_leaf_smoke and the other checks under Validation have no result in this record; pictures unfound, from both rooms and from above, of 34334 south, 4029, 3916, 115474, 8309 east, 5940 east, 17068 east, 1048 south.
