@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "No stepped hole with blue showing through in the ground south-west of the building at 103155"}
 topic_plan: "self"
 fast_check: "ground test for the cause"
 deep_check: "game check at 103155 after landing and bake"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1476-ground-hole-1224"
+worktree: "mume3d-refix-a"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-a", "branch": "fix/1476-ground-hole-1224", "started": "2026-12-24T18:10:53Z"}
 ---
 
 # FIX.1476 — A stepped hole in the ground (blue shows through) south-west of the building at 103155
