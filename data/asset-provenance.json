@@ -32892,8 +32892,8 @@
 			"files": [
 				{
 					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump.glb",
-					"bytes": 1411000,
-					"sha256": "16f467d1d4e6cb923d9ba5375c2b1bca8bec145d0bc0b9cea6924a99142426cb"
+					"bytes": 1407632,
+					"sha256": "bc6f878821f4eb21db3679a7300e66f873c0914a3274b046c27b77c27745d745"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_LOD1.glb",
@@ -32903,17 +32903,17 @@
 				{
 					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_LOD2.glb",
 					"bytes": 29288,
-					"sha256": "8e56484ff08d7cce2dd8d1dc8966233ab8b796e6d7c499546fb4821320c601c4"
+					"sha256": "482fd69609b8f0e06ac783ea2f75b63e48294f01e3a38725dbb40e0eebf1a020"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_nettle_levels_color.png",
-					"bytes": 562029,
-					"sha256": "e5925823a92775cd5f84524b08468546bb8071d59fffe23a78b39fb3040707da"
+					"bytes": 559506,
+					"sha256": "c2b0be3adb414447df64d21ab65ec1d241a0a64f3487d42025e2e2a5e402129d"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_nettle_levels_normal.png",
-					"bytes": 287324,
-					"sha256": "0d7e35b87be0ef12a075bb2fc45b3e31b9c3cd6a45937a11a20d281ed835fe75"
+					"bytes": 286478,
+					"sha256": "9cdde33a91bb4061070e44a4d6baee3b824b2308425af18d7307dc16db990083"
 				}
 			]
 		},
@@ -32937,8 +32937,8 @@
 			"files": [
 				{
 					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch.glb",
-					"bytes": 1343044,
-					"sha256": "d0c45cfba90ebe9683146b5c71c5fd143a562abe0ffc9b33b0e81f1777bb0d2f"
+					"bytes": 1341608,
+					"sha256": "708e4044b865f60a9944751e3e0a37bb2f16916d93d02f538c2d9db03df1a81b"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD1.glb",
@@ -32948,17 +32948,17 @@
 				{
 					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD2.glb",
 					"bytes": 29296,
-					"sha256": "58a9a673684dea3af4ed16c39bc13fffd53145b83a2afaa05e168f36b9cbaa2f"
+					"sha256": "cffa80db0f2e61aef0935344122ace7c5db5705df6bc1187c624f1cb8348eb7f"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_wildflower_levels_color.png",
-					"bytes": 620652,
-					"sha256": "56fb6d37665fe5452bbc895ff86d2e7263577ab20dd4c8873690d35d677bf79b"
+					"bytes": 622304,
+					"sha256": "e6b8bf8af273d58c8afe004cf8ccfacdf24b03ec1f74851b493404c7debce35f"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_wildflower_levels_normal.png",
-					"bytes": 304874,
-					"sha256": "9ce12517adb2418ddf47d9cc288b915f500532a6025613572183fd7925934bb2"
+					"bytes": 301786,
+					"sha256": "bbe01fc3392a90907117b849235d61499e5bd69ec24d7f8bb32a9138f638a11d"
 				}
 			]
 		},
@@ -32982,28 +32982,28 @@
 			"files": [
 				{
 					"path": "assets/props/tevy-plants/Tevy_Clover_Patch.glb",
-					"bytes": 2325032,
-					"sha256": "0658178ac56e93bbde005f6eb84abc85c605e5125737759195a5b85563a793bf"
+					"bytes": 2328664,
+					"sha256": "8b02acaa06e87e8bd470e6ce3e4a4e9db2472735297abbe6941d725ad383bab7"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_LOD1.glb",
-					"bytes": 80432,
-					"sha256": "d76354cb719775421c6ad7209bb4fef9101e0c3297ff8218bf2f95fa2f7df899"
+					"bytes": 80436,
+					"sha256": "3c87b0484de14ce5e2e8a5bacf1ed83f33f0e05662b51f3ae6f5f8e1fee2d474"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_LOD2.glb",
 					"bytes": 27788,
-					"sha256": "756da6a439eb848e73c1b22dee718ecc6e78006f799516a4d975ab44e6242ab5"
+					"sha256": "5ae0336d47db7d81c5378b200e03e54b99787d1e8f8ca411b39ba640628263ce"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_levels_color.png",
-					"bytes": 1454904,
-					"sha256": "7ed22cb14ed7aeed790bc0b652a35fe3d37ea884557e6a1b36b5098b61f6d1a4"
+					"bytes": 1458265,
+					"sha256": "3251e951f6dc5a5ffc836fc94ff2e87a1dc9d37f36340428723a0165fde4073f"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_levels_normal.png",
-					"bytes": 399887,
-					"sha256": "13e438e6960d840d72342c86d5dd127674a9b78c8796e870fc59c7ca556b94cd"
+					"bytes": 400155,
+					"sha256": "e4be095c9334d3d0ee00e29149bc38156b61c62fe0d5d88325afe16e18e95781"
 				}
 			]
 		},
@@ -33028,8 +33028,8 @@
 			"files": [
 				{
 					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse.glb",
-					"bytes": 800264,
-					"sha256": "1376271cd43319827cbb5f4882c060979c96aeb3172630d02b0678bc8e9c5289"
+					"bytes": 799708,
+					"sha256": "acbf348a28bdc8d5047bcfe1803278a6c45371602c4c6ad946d75fbb9875b6d1"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD1.glb",
@@ -33043,8 +33043,8 @@
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_levels_color.png",
-					"bytes": 385183,
-					"sha256": "d66cf73dc576f6b3e8860a00a20c94cb6ae19695228da4ac43077b2ceaad9eb8"
+					"bytes": 384627,
+					"sha256": "84dc4d645e64c12ba9c07d8b3188ccda95bf59790c9a2830da2686a725b8abd0"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_levels_normal.png",
@@ -33073,8 +33073,8 @@
 			"files": [
 				{
 					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft.glb",
-					"bytes": 667048,
-					"sha256": "10903ac70bb88ec2138c9e9ed249cf89b312def1274f1a522a921f1f9492092b"
+					"bytes": 651728,
+					"sha256": "2f5bcf8e659431d53656dd33c8c1956945d4d78147bb55b00988e776610a3a56"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD1.glb",
@@ -33084,17 +33084,17 @@
 				{
 					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD2.glb",
 					"bytes": 29292,
-					"sha256": "6dc9029b98bb1dc71ff8c18eaaf67884cbadb559f9c6e1d67df678954d3f0cd2"
+					"sha256": "6f6a353bf6b0e1fb9f3a0efa2d321abbeea5ad8f4c2ea4f513f47fa5c96d105c"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_swamp_sedge_levels_color.png",
-					"bytes": 185110,
-					"sha256": "13654bd254541eaf677e5afd3ac7d6d766d2341c55ed676fc402a3eccf94312e"
+					"bytes": 183359,
+					"sha256": "579d1964c1369bcb72a24f8dfbe0e704f0b44ffa4eb56baca60ff41ba6f4cdd6"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_swamp_sedge_levels_normal.png",
-					"bytes": 299190,
-					"sha256": "08cce0be0ae3d0ae684d7193fdb0c1d8da8deeacc43d366291eff32410ded1e4"
+					"bytes": 285623,
+					"sha256": "84315d87787863a03a7b207361eb465408528ad38c190a070bc64111b6cdbb05"
 				}
 			]
 		},
