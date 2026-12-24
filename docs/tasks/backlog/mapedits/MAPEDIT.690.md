@@ -5,10 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 request_id: "817f90391f8d7df0bbdfe1a70c330e78"
 requested_at: "2026-11-13T21:27:50Z"
 landed: "5c5d872761 2026-12-03"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "mapedit/refix-i-1224"
+worktree: "mume3d-refix-i"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-i", "branch": "mapedit/refix-i-1224", "started": "2026-12-24T16:06:02Z"}
 ---
 
 # MAPEDIT.690 — south here is NOT AN EXIT. looks very sloppy and easylly walkable
