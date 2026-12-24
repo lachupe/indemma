@@ -3,6 +3,7 @@ extends RefCounted
 
 
 const PLANS := &"building_plans"
+const CROWNS_PATH: String = "res://data/house_kit/fornost_crowns.json"
 
 var catalogue: MapCatalogue
 
@@ -83,10 +84,20 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 			map_data.layout.ground.building_sockets = plans_in_use["sockets"]
 			map_data.layout.ground.building_approaches = approaches(TypedRead.dict(plans_in_use, "sockets"))
 
+static func crown_groups() -> Dictionary:
+	var doc: Dictionary = JsonFile.fixed(CROWNS_PATH)
+	var crowns := TypedRead.dict(doc, "crowns")
+	var groups := {}
+	for anchor: String in crowns:
+		var rooms := TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms")
+		if rooms.size() > 1:
+			groups[anchor] = rooms
+	return groups
+
 func join_crown_groups() -> void:
 	var keys: Dictionary = TypedRead.dict(_held(), "keys")
 	var clusters: Dictionary = TypedRead.dict(_held(), "clusters")
-	var groups := BakedEdges.crown_groups()
+	var groups := crown_groups()
 	var covered := {}
 	var touched := {}
 	for anchor: String in groups:
