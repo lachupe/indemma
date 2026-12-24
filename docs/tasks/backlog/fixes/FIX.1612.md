@@ -10,12 +10,13 @@ verification: {"scenario": "CodeKey passes under a simulated 4 ms clock"}
 topic_plan: "self"
 fast_check: "test_bake_manifest"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1612-code-key-clock-1224"
-worktree: "mume3d-bf-1612"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1612", "branch": "fix/1612-code-key-clock-1224", "started": "2026-12-24T09:58:51Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1612"]
 review: {"reviewer": "fresh reviewer b6-small", "day": "2026-12-24", "sha": "b99291f62565", "verdict": "land", "check": ["test_bake_manifest.py"], "source": "storage/topics/bugfixing-1223/review-b6-small.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1612"]
+stage: "handed-over"
+branch: "fix/bugfixing-batch6-b-1224@9c6abc1de00a4f1160aa4babaf4b34dd613cb743"
+worktree: "mume3d-bf-1612"
+stage_note: "In the joint branch of five (1597 1616 1612 1127 1611), landing gate green 2026-12-24 on the rented machine, no bake needed."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1612", "branch": "fix/bugfixing-batch6-b-1224@9c6abc1de00a4f1160aa4babaf4b34dd613cb743", "started": "2026-12-24T10:34:38Z"}
 ---
 
 # FIX.1612 — test_bake_manifest CodeKey fails now and then on the rented machine: two same-size writes in one clock tick
