@@ -73,3 +73,7 @@ The user, 2026-12-24: "What I dont quite understand is this area, the ledge belo
 ## The raised lane
 
 The user, 2026-12-24: "I like the idea of raising that ground. Please try to slope it. Try to find a solution for this." So the vineyard lane rises on sloped ground, no steps. On 8029 and 8030: "Not sure about 8029 and 8030. Make one an instance in the end? Which rooms its that?"; proposed instead: 8045 from six cells to four, waiting for the user's word.
+
+## 8045 shortened
+
+The user, 2026-12-24, asked whether 8045 goes from six cells to four: "Shorten". The fields, 8029, the falls path and the lane's east end move two cells west; 7987, 8030 and 8029 then touch; no instance.
