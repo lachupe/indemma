@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Rivendell plan"
 verification: {"measurement": "every ordinary way of the town meets in place and in height on the rented probe; no overlap and no lost line", "visual": "the bridge, the lane and the main way to the northern part drawn from the real applied sizes and heights"}
 topic_plan: "self"
 fast_check: "tests/test_rivendell_town_rules.py and tests/test_hand_exits_meet.py"
 deep_check: "rented probe and the pictures"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "Rivendell plan"]
+stage: "in-progress"
+branch: "feat/rivendell-town-plan-1224"
+worktree: "mume3d-gatehouse-1574"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "Rivendell plan", "machine": "archalpha", "worktree": "mume3d-gatehouse-1574", "branch": "feat/rivendell-town-plan-1224", "started": "2026-12-24T14:06:43Z"}
 ---
 
 # MAPEDIT.1527 — Rivendell town layout: the agreed plan of 24 Dec 2026 built as map edits
