@@ -162,12 +162,13 @@ func grid(args: PackedStringArray) -> String:
 func gemrow(args: PackedStringArray) -> String:
 	if args.is_empty():
 		return "#gemrow takes a gem id"
-	var surface: WorldSurface = app.catalogue.layout.ground.land.surface
 	var hand: Dictionary = {}
 	for gem: Variant in TypedRead.arr(TypedRead.dict_of(JsonFile.fixed("res://data/overlays/gems_hand.json")), "gems"):
 		if TypedRead.text(TypedRead.dict_of(gem), "id") == args[0]:
 			hand = TypedRead.dict_of(gem)
-	for row: Dictionary in surface.sockets:
+	var rows: Array = app.catalogue.layout.ground.land.surface.sockets
+	for held_row: Variant in rows:
+		var row: Dictionary = held_row
 		if TypedRead.text(row, "id") != args[0] or hand.is_empty():
 			continue
 		for key: String in ["parts", "curtain", "plug"]:
