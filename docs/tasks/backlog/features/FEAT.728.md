@@ -10,12 +10,13 @@ verification: {"scenario": "On the light tree kit every tree with own levels is 
 topic_plan: "self"
 fast_check: "far_levels_smoke"
 deep_check: "tree_kit_switch_smoke"
-implementers: ["Laptop trees"]
 stage: "in-progress"
 branch: "feat/728-laptop-trees-1222"
 worktree: "mume3d-laptoptrees"
 stage_note: "Trial: light kit starts at the own middle level"
 assignment: {"session": "Laptop trees", "name": "Laptop trees", "machine": "archalpha", "worktree": "mume3d-laptoptrees", "branch": "feat/728-laptop-trees-1222", "started": "2026-12-22T10:20:05Z"}
+implementers: ["Laptop trees", "Vegetation"]
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-24", "sha": "83402dabdf", "verdict": "land", "check": ["far_levels_smoke"], "source": "storage/topics/vegetation-1221/review-merge-trees.md", "topic": {}, "recorded_by": "75206043-e4f5-53a8-be5c-65f53e58dfd9"}
 ---
 
 # FEAT.728 — Laptop setting: trees start at their own middle level instead of the simple stand-in trees
@@ -106,3 +107,14 @@ Blockers / unverified: looks and FPS on the laptop; wider crowns of yew, leaning
 ## Request and decision 2026-12-22
 
 The user saw a laptop picture of a near tree with huge leaves and asked: "Plausible or a bug?" Measured: on the Laptop and Minimum presets (trees: light) rules.json model_set.light_of swaps every tree for a stand-in of 298 to 976 triangles at every distance; scaled to 12 m, half of the broad stand-in area lies in triangles with edges over 1.6 m (full oak 1.0 m, beech 0.6 m), the willow 2.5 m. Vegetation proposed: "trying them [the new middle versions, about 2,000 triangles] close up on Laptop in place of the simple trees ... I would measure the FPS on the laptop first, once the trees have landed." The user, 2026-12-22: "Yes, try it". Wanted: a tree with authored levels starts at its middle level when the kit is light (as field_replacement() already does for bushes), then its far level; stand-ins stay only for trees without levels. A trial: it becomes the default only after near pictures and an FPS comparison on the laptop, before and after, and the user has seen both. Open: placement and footprints read the light entry sizes (NatureKit.*(piece, light)), so say whether a bake is needed; memory of the full trees sheets on the laptop. Depends on FEAT.321 (feat/321-all-tree-levels-1222).
+
+## Independent review 2026-12-24 · 83402dabdf · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: opus
+- day: 2026-12-24
+- sha: 83402dabdf
+- verdict: land
+- check: far_levels_smoke
+- source: storage/topics/vegetation-1221/review-merge-trees.md
+- recorded_by: 75206043-e4f5-53a8-be5c-65f53e58dfd9
