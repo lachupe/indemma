@@ -12,8 +12,8 @@ verification: {}
 # FIX.1677 — Stairs and slopes going down, and the left-turning causeway corner, are lit from the wrong side: a mirrored double-sided model has its normals turned inward
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: found by the review of FIX.1671, 2026-12-24 (storage/topics/bugfixing-1223/review-1671.md); not asked for by the user.
+Outcome: a model the client draws mirrored is lit like an unmirrored one, by one rule wherever a double-sided model is mirrored.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Down flights, down slopes and the left-turning causeway corner are drawn without a negative scale on a double-sided model; a test fails without the fix.
+- Every other place in the client that gives a drawn model a negative scale is named: repaired, or safe with the reason.
+- The stairs stand where they stood; walking on them is unchanged. The ways drawn by the rule are counted.
+
+Cause, from the engine's source (4.7.2): scene_forward_clustered.glsl:1263-1267 negates the normal of a back face when culling is off and does not correct for a mirrored instance; renderer_geometry_instance.cpp:69 only picks the cull variant. room_ways_builder.gd way_model (flights and slopes, z scale -1 when down) and bridge_model.gd make_corner. Upper bound by the review: 469 ways (181 stone stairs, 83 wood stairs, 205 rock slopes); underground stone and rock are safe through their own rock shader.
 
 ## Validation
 
