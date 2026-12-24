@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Validation
+
+character_sheet_smoke. Seen 2026-12-24 on origin/main 8cbc59f499, rented machine: 'at 1280x800 with full data the character sheet fits on one page without vertical scrolling', 109 checks ran, 1 failed.
