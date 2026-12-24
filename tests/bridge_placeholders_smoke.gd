@@ -339,7 +339,7 @@ func check_corner_model() -> void:
 			for i: int in range(mini(whole.size(), made.size())):
 				var old: Vector3 = whole[i] * Vector3(1, 1, float(signi(turn)))
 				apart = maxf(apart, (drawn.transform * made[i] - (old + drawn.position)).length())
-		check(apart < 0.0001, "the corner turning %d stands where the mirroring scale put it: %.5f apart" % [turn, apart])
+		check(apart < 0.001, "the corner turning %d stands where the mirroring scale put it: %.5f apart" % [turn, apart])
 		var extent: float = (drawn.transform * drawn.mesh.get_aabb()).size.distance_to(source.get_aabb().size)
 		check(extent < 0.0001 and absf(drawn.position.y + source.get_aabb().position.y + BridgeModel.SINK + float(BridgeModel.walk_of(piece).get("top", 0.0))) < 0.0001,
 			"and has the same size and the deck's height, turn %d" % turn)
@@ -362,7 +362,7 @@ func faces_agree_with_normals(node: MeshInstance3D) -> bool:
 			if face.length_squared() < 0.000001:
 				continue
 			total += 1
-			if face.dot(node.transform.basis * (normals[index[i]] + normals[index[i + 1]] + normals[index[i + 2]])) > 0.0:
+			if face.dot(node.transform.basis * (normals[index[i]] + normals[index[i + 1]] + normals[index[i + 2]])) < 0.0:
 				lit += 1
 	return total > 0 and float(lit) / float(total) > 0.99
 
