@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:hewn-rock-wall",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/hewn/wall.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hewn rock wall",
+    "rock wall",
+    "wall"
+   ],
+   "shows": "plain wall cut straight into the living rock with slanting chisel marks and a raised band",
+   "source": "meshy/kit-hewn/wall",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -82,7 +82,23 @@
  "family": "mob",
  "id": "mob:brown-skinned-orc",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Brownhide_Ork_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "orc",
+    "brown orc",
+    "orc warrior"
+   ],
+   "picture": "things/mob/brown-skinned-orc-model",
+   "shows": "brown-skinned bald orc, dark leather armour with spiked shoulders",
+   "source": "tripo-studio/orcs-trolls-1/brown-skinned-orc",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "orcs-trolls-1",
@@ -93,7 +109,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "brown-skinned orc"

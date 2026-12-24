@@ -104,16 +104,13 @@ static func names() -> Array[String]:
 	found.sort()
 	return found
 
-## Where a hand's house model (`named`) stands on `cell` of a lid over `rooms` on `cells`: those rooms' own rectangles there, in the lid's frame, so a room sized under a
-## cell (the Mayor's Office, half a cell beside its records room) gets a model of its size and not one over the room next door. `whole`, the cell's square, for no hand's
-## model, or for a lid laid off the room's own cells (a legend home's, on its footprint).
 static func named_area(named: String, catalogue: MapCatalogue, rooms: Array, cells: Array, cell: Vector3i, anchor: Vector3i, whole: Rect2) -> Rect2:
 	if named.is_empty() or catalogue == null or catalogue.layout == null:
 		return whole
 	var layout: MapLayout = catalogue.layout
 	var area := Rect2()
 	for i: int in range(mini(cells.size(), rooms.size())):
-		if cells[i] != cell or not catalogue.rooms.has(rooms[i]):
+		if cells[i] != cell or not catalogue.room_table.has(rooms[i]):
 			continue
 		if not cell in RectIndex.authored_cells_under(layout, rooms[i]):
 			return whole

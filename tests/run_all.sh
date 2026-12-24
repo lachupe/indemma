@@ -157,6 +157,8 @@ timeout_of() {
   echo "${seconds:-$TEST_TIMEOUT}"
 }
 export -f timeout_of
+refused_import() { (( $1 == 75 )) && grep -q '^run\.sh: NO SLOT for the import' "$2"; }
+export -f refused_import
 one() {
   local started=$(date +%s) code word past=0 display=291 pass at log limit asked waited=0 noslot=0
   limit="$(timeout_of "$1")"
@@ -217,6 +219,7 @@ one() {
     fi
     (( code == 0 )) || break
   done
+  refused_import "$code" "$log" && noslot=1
   if (( record )) && [[ -f "$out/$1.strace" ]]; then
     python3 tools/pick_tests.py --record="$out/$1.strace" > "$deps_dir/$1.txt" && rm -f "$out/$1.strace"
   fi
@@ -285,7 +288,7 @@ idle_wait() {
 }
 export -f idle_wait
 group() {
-  local list="$1" log code=0 asked at name tag previous
+  local list="$1" log code=0 asked at name tag previous refused
   local pool=() cap=0 cap_s=0
   tag="@$(basename "$list" .txt)"
   if [[ "$tag" == @shared-map-* ]]; then
@@ -301,18 +304,22 @@ group() {
       TEST_DEADLINE="$TEST_TIMEOUT" ./run.sh --headless --script tests/shared_runner.gd -- "--tests=$list" "--map=$map"
     code=$?
     at=$(date +%s.%N)
+    refused=0
     if [[ -f "$list.started" ]]; then
       at=$(cat "$list.started")
       rm -f "$list.started"
+      refused_import "$code" "$log" && refused=1
     elif (( code == 75 )); then
-      echo "$tag $(awk -v a="$asked" -v b="$at" 'BEGIN { printf "%d", b - a + 0.5 }')" >> "$out/waits.txt"
+      refused=1
+    fi
+    echo "$tag $(awk -v a="$asked" -v b="$at" 'BEGIN { printf "%d", b - a + 0.5 }')" >> "$out/waits.txt"
+    if (( refused )); then
       while read -r name; do
         [[ -z "$name" ]] || echo "$name 75 0s NOSLOT" >> "$out/results.txt"
       done < "$list"
       : > "$list"
       break
     fi
-    echo "$tag $(awk -v a="$asked" -v b="$at" 'BEGIN { printf "%d", b - a + 0.5 }')" >> "$out/waits.txt"
     previous="$(cat "$list")"
     python3 tests/shared_split.py "$log" "$list" "$code" "$out" || return 1
     if [[ "$(cat "$list")" == "$previous" ]]; then
@@ -404,7 +411,7 @@ if (( python )); then
     tools/py_tests.sh "$out/python" "${selected[@]}" > "$out/python/runner.log" 2>&1; code=$?
     cp "$out/python/python.log" "$out/python_unittests.log" 2>/dev/null
     cat "$out/python/runner.log" >> "$out/python_unittests.log" 2>/dev/null
-    echo "python_unittests $code $(( $(date +%s) - started ))s" >> "$out/results.txt" ) &
+    echo "python_unittests $code $(( $(date +%s) - started ))s$( (( code != 75 )) || echo ' NOSLOT')" >> "$out/results.txt" ) &
   python_pid=$!
 fi
 schedule_bad=0

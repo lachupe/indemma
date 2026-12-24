@@ -622,7 +622,7 @@ func map_xz(middle: Vector2) -> Vector2:
 	return Vector2((middle.x - origin.x) * MapRoomView.SIZE, -(middle.y - origin.y) * MapRoomView.SIZE)
 
 func follow(catalogue: MapCatalogue, window: MapWindow, id: String) -> void:
-	if surface == null or not surface.loaded or catalogue == null or not catalogue.rooms.has(id):
+	if surface == null or not surface.loaded or catalogue == null or not catalogue.room_table.has(id):
 		return
 	var layout: MapLayout = catalogue.layout
 	var rect: Rect2 = layout.rect_of(id)
@@ -925,7 +925,7 @@ static func level_rows(catalogue: MapCatalogue, horizon: MapHorizon, record: Dic
 	table.secret = row_secret
 	table.secret_sides = row_sides
 	table.ranks = row_ranks
-	table.rank_count = catalogue.rooms.size()
+	table.rank_count = catalogue.room_table.size()
 	table.stats = {"rooms": count, "of": "level"}
 	return table
 

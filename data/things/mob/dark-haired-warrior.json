@@ -66,10 +66,39 @@
  "family": "mob",
  "id": "mob:dark-haired-warrior",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Man_Warrior_Caster_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "man",
+    "warrior mage"
+   ],
+   "picture": "inventory-1223/man-warrior-caster-male-tripo",
+   "shows": "dark-haired moustached man with topknot, mail, green scarf",
+   "source": "tripo-studio/player-bodies/pb03",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Man_Warrior_Mage_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "man",
+    "warrior mage"
+   ],
+   "picture": "inventory-1223/man-warrior-mage-male-tripo",
+   "shows": "dark-haired moustached man with topknot, mail, green scarf",
+   "source": "tripo-studio/player-bodies/pb03",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dark-haired warrior"

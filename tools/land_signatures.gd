@@ -168,12 +168,10 @@ static func load_world(map_path: String, layers: Array[String], edited: String =
 		land = "the land was not made for this map"
 	return {"catalogue": result.catalogue, "overlay": result.overlay, "surface": result.surface, "land": land}
 
-## The drawn rooms of the world's frame on `levels` (every level when empty), in `cells` (everywhere when it has no
-## area), sorted by id; with `limit`, that many of them spread evenly over the sorted list.
 static func listed(catalogue: MapCatalogue, levels: Array[int], cells: Rect2i, limit: int = 0) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var ids: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or not catalogue.drawn(id):
 			continue
 		var cell: Vector3i = layout.cell_of(id)
@@ -207,9 +205,6 @@ static func sample(catalogue: MapCatalogue, ids: Array[String], count: int) -> A
 		chosen[beside_land[rng.randi_range(0, beside_land.size() - 1)]] = true
 	return beside_land.filter(func(id: String) -> bool: return chosen.has(id))
 
-## The lines of `ids` (FIELDS, tab-separated), the rooms of `building` built alone as tools/room_signatures.gd builds
-## them and signed (built_fields()). `tree` holds the views while they are signed. With `telling`, a line every
-## 5,000 rooms.
 static func collect(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array[String], building: Array[String], tree: SceneTree,
 		telling: bool = false) -> PackedStringArray:
 	var buildings := BuildingIndex.new()
@@ -222,7 +217,7 @@ static func collect(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array[Str
 		var row: Dictionary = land_fields(catalogue, id)
 		row.merge(built_fields(catalogue, overlay, id, buildings, tree) if wanted.has(id) else not_built())
 		row["id"] = id
-		row["name"] = str((catalogue.rooms[id] as Dictionary).get("name", "")).replace("\t", " ").replace("\n", " ")
+		row["name"] = catalogue.room_table.name_of(id).replace("\t", " ").replace("\n", " ")
 		var words: PackedStringArray = []
 		for field: String in FIELDS:
 			words.append(str(row[field]))
@@ -267,6 +262,16 @@ static func built_fields(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 		var floor_view := child as MeshInstance3D
 		if floor_view != null and str(floor_view.name).begins_with("TerrainSurface") and floor_view.mesh != null:
 			floors.append(str(floor_view.mesh.get_aabb()))
+	if view.floor_undrawn:
+		var held: Variant = view.get_meta("floor_mesh") if view.has_meta("floor_mesh") else null
+		var keys: Array = view.floor_inputs.keys()
+		keys.sort()
+		var facts: PackedStringArray = []
+		for key: Variant in keys:
+			var value: Variant = view.floor_inputs[key]
+			facts.append("%s=%s" % [key, "object" if value is Object else str(value)])
+		floors.append("undrawn %s %s %s" % [str((held as ArrayMesh).get_aabb()) if held is ArrayMesh else "-", str(view.floor_transform),
+			",".join(facts).hash()])
 	for pattern: String in ["Face*", "Plinth*"]:
 		for holder: Node in view.find_children(pattern, "", true, false):
 			var meshes: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false)

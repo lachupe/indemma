@@ -4,7 +4,7 @@ Run headless, at low priority (never opens a window):
 
     $BLENDER_BIN -b --factory-startup -P tools/blender/tripo_body_clips.py -- \
         --rig rigged.glb --output assets/creatures/tripo/Crow_Tripo.glb --kind avian --height 0.45 \
-        [--walk anim-march.glb] [--size length] [--forward +X] [--texture 512]
+        [--walk anim-march.glb] [--size length] [--forward +X] [--texture 1024]
 
 What it does:
 1. Loads the rig (Tripo's "Icosphere" rig helper dropped), turns it to face Blender -Y (glTF +Z, as the Quaternius
@@ -36,7 +36,7 @@ from mathutils import Matrix, Quaternion, Vector
 import os
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.getcwd(), "tools", "blender"))
-from clip_kit import decimate, own_skin  # noqa: E402
+from clip_kit import own_skin  # noqa: E402
 
 FORWARD = Vector((0.0, -1.0, 0.0))
 SIDE = Vector((1.0, 0.0, 0.0))
@@ -52,8 +52,7 @@ def arguments():
     p.add_argument("--size", default="height", choices=["height", "length"])
     p.add_argument("--walk", default="", help="a Tripo animate_retarget GLB whose clip becomes Walk")
     p.add_argument("--forward", default="+X", help="the axis the Tripo model faces in Blender")
-    p.add_argument("--max-tris", type=int, default=0, help="triangle budget (0: keep all)")
-    p.add_argument("--texture", type=int, default=512)
+    p.add_argument("--texture", type=int, default=1024)
     return p.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 
@@ -233,8 +232,7 @@ def main():
     centre = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
     bake(arm, meshes, Matrix.Scale(k, 4) @ Matrix.Translation(-centre) @ rot)
     report["scale"] = round(k, 4)
-    report["triangles_before_budget"] = sum(len(q.vertices) - 2 for m in meshes for q in m.data.polygons)
-    decimate(meshes, args.max_tris)
+    report["triangles"] = sum(len(q.vertices) - 2 for m in meshes for q in m.data.polygons)
     arm.name = arm.data.name = "Armature"
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"

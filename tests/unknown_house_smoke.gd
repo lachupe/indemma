@@ -48,6 +48,14 @@ func run() -> void:
 	model_that_never_comes()
 	still_while_walls_fade()
 	real_fronts()
+	stands_from_beside_a_corner_and_across_a_street()
+	a_house_on_the_slope_above_the_street()
+	houses_of_every_kind()
+	a_place_of_its_own()
+	secret_houses()
+	a_secret_house_is_found()
+	the_house_beside_a_secret_one()
+	houses_are_asked_once()
 	print("unknown_house_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -122,7 +130,8 @@ func panel_of(map: MapCatalogue) -> ShaderMaterial:
 
 func inside_unknown() -> void:
 	var map := town({})
-	var kept := {"crowns": {"home": {"rooms": ["home"]}}, "sights": {"home": ["home", "lane", "yard"]}}
+	var kept := {"crowns": {"home": {"rooms": ["home"]}}, "houses": {"home": ["home"]}, "sights": {"home": ["home", "lane", "yard"]},
+		"heard": BuildingIndex.houses_by_room({"home": ["home", "lane", "yard"]})}
 	var current: Dictionary = map.derived_get(BuildingIndex.PLANS, &"current")
 	current.merge(kept)
 	var policy := DiscoveryPolicy.of(map)
@@ -156,8 +165,8 @@ func half_known() -> void:
 	map.index_room({"room_id": "annex", "server_id": "", "name": "annex", "attributes": {}, "map_position_enu": [2, 0, 0],
 		"fields": {"terrain": ["INDOORS"]}, "exits": {}})
 	var finish := {"material": "stone", "lining": "plaster", "inside_colour": "ffffff", "wainscot": 1.0}
-	map.derived_set(BuildingIndex.PLANS, &"current", {"owners": {"home": "home", "annex": "home"}, "crowns": {"home": {"rooms": HOUSE}},
-		"sights": {"home": ["home", "annex", "lane"]}, "finishes": {"home": finish, "annex": finish}})
+	map.derived_set(BuildingIndex.PLANS, &"current", {"owners": {"home": "home", "annex": "home"}, "crowns": {"home": {"rooms": HOUSE}}, "houses": {"home": HOUSE},
+		"sights": {"home": ["home", "annex", "lane"]}, "heard": BuildingIndex.houses_by_room({"home": ["home", "annex", "lane"]}), "finishes": {"home": finish, "annex": finish}})
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
 	policy.visit("lane")
@@ -256,10 +265,10 @@ func told_from_afar() -> void:
 		town_map.set_meta(&"way_records", file)
 		var current: Dictionary = town_map.derived_get(BuildingIndex.PLANS, &"current")
 		var near := {"home": ["home", "lane", "yard"]}
-		current.merge({"crowns": {"home": {"rooms": ["home"]}}, "sights": near})
+		current.merge({"crowns": {"home": {"rooms": ["home"]}}, "houses": {"home": ["home"]}, "sights": near})
 		var index := BuildingIndex.new()
 		index.catalogue = town_map
-		current["heard"] = index.heard(current["crowns"], near)
+		current["heard"] = index.heard(current["houses"], near)
 		var policy := DiscoveryPolicy.of(town_map)
 		policy.configure(town_map, {}, true)
 		var draw := SideDraw.new()
@@ -492,7 +501,7 @@ func still_while_walls_fade() -> void:
 	window.free()
 
 func hang_door(map: MapCatalogue, id: String, direction: String, target: String) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "oakdoor", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "oakdoor", "outgoing": [target]})
 
 func baked_street(overlay: MapOverlay) -> MapCatalogue:
 	var map := MapCatalogue.new()
@@ -521,15 +530,18 @@ func real_fronts() -> void:
 	var index := BuildingIndex.new()
 	index.configure(map)
 	var streets: Dictionary[String, String] = {"10": "1", "20": "4"}
-	var plans := {"owners": {}, "crowns": {}, "sights": {}}
+	var plans := {"owners": {}, "crowns": {}, "houses": {}, "homes": {}, "sights": {}}
 	for house: String in streets:
 		policy.visit(streets[house])
 		policy.learn(streets[house], "north")
 		plans["owners"][house] = house
 		plans["crowns"][house] = {"rooms": [house], "offsets": [[0.0, 0.0]], "size": [0.5, 1.0] if house == "10" else [1.0, 1.0]}
+		plans["houses"][house] = [house]
+		plans["homes"][house] = house
 		plans["sights"][house] = [house, streets[house]]
 		for pair: Array in WayRecords.sides_of(map, house):
 			WayRecords.sides(map)[pair[0]]["leaf"]["hinge"] = pair[1]
+	plans["heard"] = BuildingIndex.houses_by_room(plans["sights"])
 	map.derived_set(BuildingIndex.PLANS, &"current", plans)
 	var window := window_on(map, overlay, index, "1")
 	var space := LocalSpaceRoot.new()
@@ -583,3 +595,190 @@ func real_fronts() -> void:
 	window.local_spaces.space_roots.clear()
 	window.free()
 	space.free()
+
+func town_of(rooms: Dictionary[String, Vector3i], roofed_rooms: Array[String], clusters: Dictionary) -> MapCatalogue:
+	var map := MapCatalogue.new()
+	var skies := {}
+	for id: String in rooms:
+		var under := roofed_rooms.has(id)
+		LayoutOrder.add_room(map, id, rooms[id], "INDOORS" if under else "CITY", {}, {})
+		skies[id] = {"sky": BakedRooms.ROOFED if under else BakedRooms.OPEN}
+	BakedFixture.room_rows(map, skies)
+	var ways := WayRecords.new()
+	ways.found = true
+	map.set_meta(&"way_records", ways)
+	var keys := {}
+	var held := {}
+	for key: String in clusters:
+		var members := TypedRead.arr(TypedRead.dict(clusters, key), "rooms")
+		var cells: Array[Vector3i] = []
+		var capped: Array[bool] = []
+		for room: String in members:
+			keys[room] = key
+			cells.append(rooms[room])
+			capped.append(false)
+		held[key] = {"anchor": members[0], "rooms": members, "cells": cells, "capped": capped, "roof": TypedRead.dict(TypedRead.dict(clusters, key), "roof")}
+	map.layout.buildings = {"keys": keys, "clusters": held}
+	return map
+
+func stands_when_known(map: MapCatalogue, room: String, house: String) -> bool:
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	policy.visit(room)
+	return BuildingIndex.outside_only(map, house)
+
+func stands_from_beside_a_corner_and_across_a_street() -> void:
+	var rooms: Dictionary[String, Vector3i] = {"house": Vector3i(0, 0, 0), "street": Vector3i(0, 1, 0), "corner": Vector3i(1, 1, 0), "across": Vector3i(0, 2, 0),
+		"slant": Vector3i(1, 2, 0), "far": Vector3i(0, 3, 0), "shop": Vector3i(0, -1, 0), "back": Vector3i(0, -2, 0), "above": Vector3i(0, 1, 1)}
+	var map := town_of(rooms, ["house", "shop"], {"house": {"rooms": ["house"]}, "shop": {"rooms": ["shop"]}})
+	BuildingIndex.new().configure(map)
+	for asked: Array in [["street", true, "beside it"], ["corner", true, "at its corner"], ["across", true, "across one street"], ["slant", true, "across one street at a slant"],
+			["shop", true, "in the next house"], ["far", false, "three cells away"], ["back", false, "behind another house"], ["above", false, "a storey higher"]]:
+		check_eq(stands_when_known(map, str(asked[0]), "house"), asked[1], "a known room %s: whether the house stands" % asked[2])
+	check(not map.drawn("house"), "its room stays unknown")
+
+func a_house_on_the_slope_above_the_street() -> void:
+	var rooms: Dictionary[String, Vector3i] = {"house": Vector3i(0, 0, 0), "street": Vector3i(0, 1, 0), "loft": Vector3i(0, 1, 1)}
+	var map := town_of(rooms, ["house"], {"house": {"rooms": ["house"]}})
+	map.layout.lifted.lifts["house"] = Grid.LEVEL_HEIGHT
+	BuildingIndex.new().configure(map)
+	check(stands_when_known(map, "street", "house"), "a known street below a house one hill step up: the house stands")
+	var below := town_of(rooms, ["house"], {"house": {"rooms": ["house"]}})
+	below.layout.lifted.lifts["street"] = Grid.LEVEL_HEIGHT
+	BuildingIndex.new().configure(below)
+	check(not stands_when_known(below, "street", "house"), "a known room on the height above a house one hill step down: that house stays unknown")
+	check(not stands_when_known(map, "loft", "house"), "a known room a storey up over the slope: the house stays unknown")
+
+func houses_of_every_kind() -> void:
+	var fornost := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.FORNOST_PATH)), "crowns")
+	var single := fornost.keys().filter(func(id: String) -> bool: return TypedRead.arr(TypedRead.dict(fornost, id), "rooms").size() == 1)
+	var kinds: Dictionary[String, Array] = {"a house under a plain lid": ["house", {}, true], "a house that is one whole model": ["house", {"model_over": true}, true],
+		"a stone house of Fornost": [str(single.front()), {}, true], "a lid without walls": ["house", {"unwalled": true}, false]}
+	for said: String in kinds:
+		var id := str(kinds[said][0])
+		var map := town_of({id: Vector3i(0, 0, 0), "street": Vector3i(0, 1, 0)}, [id], {id: {"rooms": [id], "roof": kinds[said][1]}})
+		var index := BuildingIndex.new()
+		index.configure(map)
+		check_eq(stands_when_known(map, "street", id), kinds[said][2], "%s: whether it stands from the street" % said)
+		check_eq(index.key_of(id), id if kinds[said][2] else "", "%s: and has its roof" % said)
+	var hall := town_of({"hall": Vector3i(0, 0, 0), "den": Vector3i(1, 0, 0), "street": Vector3i(1, 1, 0)}, ["hall", "den"], {"hall": {"rooms": ["hall"]}, "den": {"rooms": ["den"]}})
+	BuildingIndex.new().configure(hall)
+	check(stands_when_known(hall, "street", "hall"), "a house that meets the street at a corner alone stands too")
+
+func a_place_of_its_own() -> void:
+	var map := baked_street(MapOverlay.new())
+	map.layout.buildings = {"keys": {"20": "20"}, "clusters": {}}
+	var space := map.layout.space_of("20")
+	var policy := DiscoveryPolicy.of(map)
+	for hidden: bool in [false, true]:
+		for face: Dictionary in TypedRead.dict(WayRecords.side_row(map, "4", "north"), "faces").values():
+			face["secret"] = hidden
+		for asked: Array in [["4", true, "before its door"], ["5", true, "at its corner"], ["2", true, "one street cell further"], ["1", false, "beyond that"]]:
+			policy.configure(map, {}, true)
+			policy.visit(str(asked[0]))
+			check_eq(policy.space_drawn(map, space), asked[1] and not hidden, "a known room %s, its way in %s: whether the house stands" % [asked[2], "hidden" if hidden else "ordinary"])
+			check(not map.drawn("20"), "its room stays unknown")
+		policy.visit("5")
+		policy.learn("4", "north")
+		check(policy.space_drawn(map, space), "and found it stands")
+
+class CacheSides extends SidePieces:
+	func _init() -> void:
+		loaded = true
+		edges = ["hall:east|cache:west", "cache:north|street:south"]
+		edge_index = {edges[0]: 0, edges[1]: 1}
+		closed = PackedByteArray([1, 1])
+		room_a = PackedStringArray(["hall", "cache"])
+		room_b = PackedStringArray(["cache", "street"])
+		_lit.resize(2)
+
+func led(from: String, to: String, sides: Array[String], hidden: Array[String]) -> Dictionary:
+	return {"key": "%s:%s|%s:%s" % [from, sides[0], to, sides[1]], "kind": "door", "faces": {"a": face(from, to, 8.0, sides[0], hidden[0]), "b": face(to, from, -8.0, sides[1], hidden[1])}}
+
+func cache_town(rows: Array[Dictionary]) -> MapCatalogue:
+	var map := town_of({"hall": Vector3i(0, 0, 0), "cache": Vector3i(1, 0, 0), "street": Vector3i(1, 1, 0), "lane": Vector3i(0, 1, 0)}, ["hall", "cache"],
+		{"hall": {"rooms": ["hall"]}, "cache": {"rooms": ["cache"]}})
+	var file := WayRecords.new()
+	file.found = true
+	for row: Dictionary in rows + ([led("hall", "lane", ["north", "south"], ["", ""])] as Array[Dictionary]):
+		file.side_rows[row["key"]] = row
+	map.set_meta(&"way_records", file)
+	return map
+
+func secret_houses() -> void:
+	for case: Dictionary in TypedRead.arr_of(JsonFile.fixed("res://tests/secret_house_cases.json")):
+		var said := TypedRead.text(case, "said")
+		var rows: Array[Dictionary] = []
+		for way: Array in TypedRead.arr(case, "ways"):
+			rows.append(led(str(way[0]), str(way[3]), [str(way[1]), str(way[4])], [str(way[2]), str(way[5])]))
+		var map := cache_town(rows)
+		if case.has("stair"):
+			map.room_table.set_exit("cache", "down", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [case["stair"]]})
+		var policy := DiscoveryPolicy.of(map)
+		var index := BuildingIndex.new()
+		index.configure(map)
+		var stands := not TypedRead.flag(case, "secret")
+		for from: Array in [["street"], ["hall"], ["street", "hall"]]:
+			policy.configure(map, {}, true)
+			for room: String in from:
+				policy.visit(room)
+			var pieces := CacheSides.new()
+			var where := "%s, seen from %s" % [said, " and ".join(from)]
+			check_eq(BuildingIndex.outside_stands(map, "cache"), stands, where + ": whether the house stands")
+			check_eq(index.key_of("cache"), "cache" if stands else "", where + ": and has its roof")
+			check_eq(pieces.lit(1, map), stands, where + ": its wall to the street")
+			check(pieces.lit(0, map), where + ": the hall keeps the wall between them")
+			check_eq(HouseReach.rooms_away(map).has("cache"), not stands, where + ": whether it is away")
+			check(not map.drawn("cache"), where + ": its room stays unknown")
+		if not rows.is_empty() and TypedRead.text(rows[0]["faces"]["a"], "room") == "street":
+			check(map.side_concealed(rows[0]), said + ": the hidden way stays closed on a house that stands")
+
+func a_secret_house_is_found() -> void:
+	var secret := cache_town([led("hall", "cache", ["east", "west"], ["covered", "covered"])])
+	var policy := DiscoveryPolicy.of(secret)
+	var index := BuildingIndex.new()
+	index.configure(secret)
+	policy.configure(secret, {}, true)
+	policy.visit("street")
+	policy.visit("hall")
+	check(not BuildingIndex.outside_stands(secret, "cache"), "nobody has found the way")
+	policy.learn("hall", "east")
+	check(BuildingIndex.outside_only(secret, "cache") and index.key_of("cache") == "cache" and CacheSides.new().lit(1, secret), "found from the hall, the house stands with roof and walls")
+	policy.configure(secret, {}, true)
+	policy.visit("street")
+	check(not BuildingIndex.outside_stands(secret, "cache"), "another profile has not found it")
+	policy.visit("cache")
+	check(BuildingIndex.outside_stands(secret, "cache") and CacheSides.new().lit(1, secret), "whoever was inside sees it, whatever way led there")
+	policy.configure(secret, {}, false)
+	check(index.key_of("cache") == "cache" and HouseReach.rooms_away(secret).is_empty() and CacheSides.new().lit(1, secret), "with Discovery off nothing is away")
+
+func the_house_beside_a_secret_one() -> void:
+	var map := cache_town([led("hall", "cache", ["east", "west"], ["covered", "covered"])])
+	var roofs := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH)), "roofs")
+	roofs["hall"] = {"frame": str(map.layout.frame_of("hall")), "size": [1.0, 1.0], "beside": {}, "block": "up to the wall", "alone": {"without": ["cache"], "block": "as if alone"}}
+	BuildingIndex.new().configure(map)
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	policy.visit("hall")
+	var before := HouseKitRoofs.seen_as(map, ["hall"])
+	check_eq(HouseKitRoofs.known_plan(map, "hall").get("block"), "as if alone", "the secret house away, the roof beside it does not stop at it")
+	policy.learn("hall", "east")
+	check_eq(HouseKitRoofs.known_plan(map, "hall").get("block"), "up to the wall", "found, it stops at the wall")
+	check(HouseKitRoofs.seen_as(map, ["hall"]) != before, "and that roof is built again")
+	policy.configure(map, {}, false)
+	check_eq(HouseKitRoofs.known_plan(map, "hall").get("block"), "up to the wall", "with Discovery off as found")
+	roofs.erase("hall")
+
+func houses_are_asked_once() -> void:
+	var map := cache_town([])
+	HouseReach.read_ahead(map, {})
+	check(map.derived_get(BuildingIndex.PLANS, &"current") == null, "reading ahead puts no plan in use")
+	BuildingIndex.new().configure(map)
+	var first := BuildingIndex.resolved(map, "houses")
+	var near := HouseReach.places(map)
+	check(first.has("cache"), "the houses are there")
+	BuildingIndex.new().configure(map)
+	check(is_same(BuildingIndex.resolved(map, "houses"), first) and is_same(HouseReach.places(map), near), "plans set up again take the same table")
+	map.layout.version += 1
+	BuildingIndex.new().configure(map)
+	check(not is_same(BuildingIndex.resolved(map, "houses"), first) and not is_same(HouseReach.places(map), near), "a layout laid anew is asked again")

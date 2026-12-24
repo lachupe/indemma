@@ -104,7 +104,15 @@
     "pack": "tripo-studio-beasts-1-2026-10-27"
    },
    "job": "keep/tripo-studio/beasts-1/pony",
+   "judged_by": "source picture",
    "md5": "2e56a022a0b60adf573235a3a6aa9940",
+   "names": [
+    "pony",
+    "horse"
+   ],
+   "picture": "things/mob/pony-model",
+   "shows": "shaggy brown pony with halter",
+   "source": "tripo-studio/beasts-1/pony",
    "verdict": "accepted",
    "when": "2026-10-27",
    "why": "beasts-1: the most-met beasts; also on dales-pony"

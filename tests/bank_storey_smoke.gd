@@ -119,22 +119,19 @@ func deck_faded(id: String) -> bool:
 	var view: Node3D = app.window.views.get(id) as Node3D
 	return view != null and bool(view.get_meta("deck_faded", false))
 
-## The test's own reading of a room's banks: the rooms of the next storey up of its frame under the open sky whose
-## rectangle lies within half a cell of its own in plan.
 func banks(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array[String]:
 	var layout: MapLayout = map.layout
 	var found: Array[String] = []
-	for other: String in map.rooms:
+	for other: String in map.room_table.ids():
 		if layout.frame_of(other) == layout.frame_of(id) and layout.storey_of(other) == layout.storey_of(id) + 1 \
 				and SkyRule.on(map, overlay, layout).sky(other) == SkyRule.OPEN \
 				and layout.rect_of(id).grow(0.5).intersects(layout.rect_of(other)):
 			found.append(other)
 	return found
 
-## Every room of open water of the frame: water (Vocab "water") under the open sky.
 func open_water(map: MapCatalogue, overlay: MapOverlay, frame: StringName) -> Array[String]:
 	var found: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if map.layout.frame_of(id) == frame and map.layout.terrain_of(id) in Vocab.terrain("water") \
 				and SkyRule.on(map, overlay, map.layout).sky(id) == SkyRule.OPEN:
 			found.append(id)

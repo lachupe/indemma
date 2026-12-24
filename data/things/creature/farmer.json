@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:farmer",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Man_Farmer_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "farmer",
+    "farmer woman",
+    "peasant",
+    "woman"
+   ],
+   "picture": "inventory-1223/man-farmer-female-meshy",
+   "shows": "woman in white headscarf, green dress, stained apron, brown shawl",
+   "source": "meshy/bree-figures-man-farmer-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

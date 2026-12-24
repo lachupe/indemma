@@ -44,7 +44,7 @@ func begin(catalogue: MapCatalogue, body: String, steps_most: int, steps_least: 
 	_queue = []
 	_head = 0
 	_found = {}
-	if catalogue.rooms.has(body):
+	if catalogue.room_table.has(body):
 		_queue.append(body)
 		_found[body] = 0
 	_spent = 0
@@ -127,7 +127,7 @@ func beside(catalogue: MapCatalogue, line: Array[String], width: int) -> Array[S
 	var found: Dictionary[String, int] = {}
 	var order: Array[String] = []
 	for id: String in line:
-		if catalogue.rooms.has(id) and not found.has(id):
+		if catalogue.room_table.has(id) and not found.has(id):
 			found[id] = 0
 			order.append(id)
 	var head: int = 0

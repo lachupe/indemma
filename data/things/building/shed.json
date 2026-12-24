@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:shed",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Small_Shed.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "shed",
+    "small shed",
+    "hut"
+   ],
+   "shows": "a small plank shed on a fieldstone footing, its one door in a long wall (the other closed with the wall's own planks), a window in each gable",
+   "source": "meshy/models-1123/small-shed-one-door.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

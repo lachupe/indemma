@@ -24,6 +24,7 @@ IDLE_S = 1800
 CLIENT_LIMIT_S = 900
 READY_S = 3600
 GAME_PORT = 4242
+NO_UPLOADS = "http://127.0.0.1:9"
 FIRST = -1
 COMMAND_S = 240
 EXACT_S = 5
@@ -38,6 +39,10 @@ def socket_path(name):
 
 class PlayError(RuntimeError):
     pass
+
+
+def client_environment(given, token):
+    return {"INDEMMA_FINDS_URL": NO_UPLOADS, **given, "INDEMMA_PLAY_TOKEN": token, "INDEMMA_NO_PING": "1"}
 
 
 class PlayServer:
@@ -152,7 +157,7 @@ class PlayServer:
                 handle.write("account=%s\npassword=%s\n" % (stand_in.ACCOUNT, stand_in.PASSWORD))
         script = ["--script", "tools/play_driver.gd", "--", "--map=" + os.path.join(ROOT, "data", "map"), "--no-profile", "--link=embedded", "--mume-host=127.0.0.1",
                   "--mume-port=%d" % self.game_port, "--mume-insecure", "--play-port=%d" % self.drive_port, "--login-file=" + login]
-        environment = {**os.environ, "INDEMMA_PLAY_TOKEN": self.token, "INDEMMA_NO_PING": "1"}
+        environment = client_environment(os.environ, self.token)
         limit = 60 * attendance.LONGEST_MINUTES if self.world == "mume" else CLIENT_LIMIT_S
         environment["GODOT_SLOT_TIMEOUT"] = environment["INDEMMA_TIMEOUT"] = str(limit)
         if self.world == "mume":

@@ -9,8 +9,8 @@ import os
 import struct
 import sys
 
-from bake.layout_py import overlay_reads
 from bake.room_rules.model_pool import godot_hash
+from bake.room_rules.room_facts import props_shown
 from bake.room_rules.room_facts.world import kind_of
 from bake.room_tiles import kinds
 from bake.shared import game_file, keyed_table, mapxml
@@ -54,14 +54,6 @@ def plans_of(path):
                 yield room, game_file.decode(bytes(plan))
 
 
-class Items(overlay_reads.OverlayReads):
-    def __init__(self):
-        self.empty = {}
-
-    def place_draws_doorway(self, rid, name):
-        return False
-
-
 def first_state(seed):
     step = (PCG_STREAM * 2 + 1) & WORD
     state = ((step + seed) * PCG_STEP + step) & WORD
@@ -69,7 +61,7 @@ def first_state(seed):
 
 
 def kinds_by_pose(room_key, look):
-    return {first_state(godot_hash("%s:props-v2:%s" % (room_key, item["place_key"]))): kind_of(str(item["prop"])) for item in Items().collect_items("", look)}
+    return {first_state(godot_hash("%s:props-v2:%s" % (room_key, item["place_key"]))): kind_of(str(item["prop"])) for item in props_shown.collect_items("", look)}
 
 
 def hangs(spec):

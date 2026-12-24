@@ -109,7 +109,15 @@
     "pack": "meshy-mumedb-weapons-2026-10-10"
    },
    "job": "things-weapons-longspear",
+   "judged_by": "render",
    "md5": "9caa9e04dd54fa2b51bb831daccada0e",
+   "names": [
+    "spear",
+    "long spear",
+    "longspear"
+   ],
+   "shows": "long wooden spear with a narrow iron head",
+   "source": "meshy/things-weapons-longspear",
    "verdict": "accepted",
    "when": "2026-10-10"
   }

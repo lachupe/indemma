@@ -42,7 +42,7 @@ func report(room: String, every: bool) -> void:
 	var window: MapWindow = app.window
 	var layout: MapLayout = app.catalogue.layout
 	var middle: Vector3 = RectIndex.room_transform(layout, room, window.active_frame, window.origin).origin
-	print("== %s %s middle %s floor %.2f at() %.2f" % [room, app.catalogue.rooms[room].get("name", ""), middle,
+	print("== %s %s middle %s floor %.2f at() %.2f" % [room, app.catalogue.room_table.name_of(room), middle,
 		layout.ground.room_floor(room), layout.ground.at_local(Vector2(middle.x, middle.z), window.origin)])
 	for near: String in window.views:
 		var v: MapRoomView = window.views[near]
@@ -85,8 +85,6 @@ func report(room: String, every: bool) -> void:
 			var g: Vector3 = m.global_position
 			worst = maxf(worst, absf(g.y - float((m.get_meta(Placement.META) as Dictionary).get("lift", 0.0)) - layout.ground.at_local(Vector2(g.x, g.z), window.origin)))
 		print("  border pieces %d, worst off at() %.3f" % [borders.size(), worst])
-	# The models at the ways into spaces near the room (LocalSpaceRoot's icon): where the root and the icon stand off the room's middle, which
-	# way the icon's door faces (-Z), and what ModelFooting and CaveMouth noted on it (mouth_front, inset, footing, entrance_look, mouth_value).
 	for node: Node in window.find_children("Space_*", "", true, false):
 		var space_root: LocalSpaceRoot = node as LocalSpaceRoot
 		if space_root == null or space_root.icon == null:

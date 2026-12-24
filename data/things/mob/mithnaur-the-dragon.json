@@ -80,10 +80,40 @@
  "family": "mob",
  "id": "mob:mithnaur-the-dragon",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Mithnaur_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "mithnaur",
+    "dragon",
+    "wyrm",
+    "drake"
+   ],
+   "picture": "inventory-1223/mithnaur-tripo",
+   "shows": "brown-grey four-legged dragon with large spread wings and horns",
+   "source": "tripo-studio/tc1221/finished/048-mithnaur.glb",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "dragon",
+    "mithnaur",
+    "drake"
+   ],
+   "picture": "tripo/mithnaur-p1/model-rendered.webp",
+   "shows": "dark charcoal dragon with horns, red-tinged neck and folded wings",
+   "source": "tripo/mithnaur-p1",
+   "take_of": "tripo-studio/tc1221/finished/048-mithnaur.glb",
+   "verdict": "candidate"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "mithnaur the dragon"

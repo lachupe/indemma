@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-17",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "warrior",
+    "elf lieutenant"
+   ],
+   "picture": "inventory-1223/elf-warrior-male-2-tripo",
+   "shows": "elf man warrior, long silver hair, dark leather coat",
+   "source": "tripo-studio/player-bodies/pb10",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

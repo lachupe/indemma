@@ -21,7 +21,7 @@ from bake.shared.store import Store  # noqa: E402
 
 ASKED = "2:east|3:west"
 OTHER = "3:east|4:west"
-GROUND = side_ground.ground_of({"1": 2.0, "2": 3.0, "3": "off the land"}, {"1": "crown"}, {"2"}, {"1"})
+GROUND = side_ground.ground_of({"1": 2.0, "2": 3.0, "3": "off the land"}, {"1": "crown"}, {"2"}, {"1"}, {})
 
 
 class SideGround(unittest.TestCase):

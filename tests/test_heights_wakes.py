@@ -108,9 +108,10 @@ with open(asked["answer"], "w", encoding="utf-8") as handle:
     json.dump(said, handle)
 """
 CODE, BYTE, EMPTY = "{old}\n_UNUSED = 1\n", "{old}\n", "{}\n"
+DRY_LINE = json.dumps({"rooms": {"mume:1": {"water_dry": {"ground": "land", "words": "dry"}}}})
 UNUSED = (("data/props/murals.json", EMPTY), ("data/items/room_objects.json", BYTE), ("bake/sockets/socket_fit.py", CODE))
 USED = (("data/overlays/layout_hand.json", BYTE), ("data/overlays/gems_hand.json", BYTE), ("data/world/bake.json", BYTE), ("bake/sockets/gem_nodes.py", CODE),
-        ("bake/land/room_heights.py", CODE))
+        ("bake/land/room_heights.py", CODE), ("data/overlays/readings_water.json", DRY_LINE))
 UNREAD_KINDS = (("people", "people"), ("layout_stair", "layout_rooms"), ("room", "ingest"))
 READ_KINDS = (("area_mask", "area_masks"), ("relief", "relief"), ("terrain_fact", "terrain_facts"), ("terrain_fact_area", "terrain_facts"), ("fact", "facts"),
               ("layout_land", "layout_rooms"), ("room_fact", "rooms"))

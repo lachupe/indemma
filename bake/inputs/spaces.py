@@ -8,7 +8,7 @@ import math
 import os
 import sys
 
-from bake.shared import found_layer
+from bake.shared import dry_ground, found_layer
 from bake.shared.common import PROJECT, log
 from bake.inputs.rect_points import rect_of      # a room's rectangle: the bake's one accessor (FIX.800 step 8)
 
@@ -384,14 +384,17 @@ def mmapper_cells(rooms):
     cells (fit_warp()): the warp is the map's georeference, so a room the hand moves for the layout moves no named
     place, river or road of the fit. Until FIX.303 the fit read the moved cells: 119159 alone stands for Caradhras,
     and moving it 6 cells west re-fitted the thin-plate warp 2 km at Hollin and 5 km at the Dark Stream, which raised
-    Hollin and the Redhorn road by 7 and dropped the Ancient Broken Road by 35. A copy where a room moved."""
+    Hollin and the Redhorn road by 7 and dropped the Ancient Broken Road by 35. For the same reason a room stated dry has the map's own
+    terrain here (FIX.1347): the fit draws its river points from a shuffled list of the rooms named for a river, and 104349 A Small Island in
+    the River Lhun gone from that list drew other points for the whole map, 2166 floors moved by over 0.3. A copy where a room differs."""
     out = {}
     for room_id, room in rooms.items():
-        cell = room.get("mmapper")
-        if cell is None:
-            out[room_id] = room
-        else:
-            out[room_id] = dict(room, x=cell[0], y=cell[1], z=cell[2])
+        cell, own = room.get("mmapper"), {}
+        if cell is not None:
+            own.update(x=cell[0], y=cell[1], z=cell[2])
+        if room.get("terrain") != dry_ground.map_terrain(room):
+            own["terrain"] = dry_ground.map_terrain(room)
+        out[room_id] = dict(room, **own) if own else room
     return out
 
 

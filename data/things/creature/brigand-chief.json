@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:brigand-chief",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Brigand_Chief_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "brigand chief",
+    "bandit leader",
+    "bandit",
+    "dunlending",
+    "man"
+   ],
+   "picture": "inventory-1223/brigand-chief-male-meshy",
+   "shows": "huge black-bearded man in fur mantle, mail and red tunic, bone trinkets",
+   "source": "meshy/dunlending-figures-brigand-chief-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

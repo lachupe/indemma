@@ -629,8 +629,8 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
 - **Props that are things** (`FixtureTies`): a listed fixture (a well, a rack, a lever, a board) whose line drew
   a prop (its evidence names the line, whole or quoted) is that prop: ringed, a left click opens its card, the room menu has its verbs.
 - **Details dialog** (`ExaminePopup`): a right click on a figure sends `examine` and opens it beside the room card:
-  the name, the condition and its health bar, what is known from `data/mobs/mobs.json`, then the line in the room and
-  the description, the equipment (list or view-only Equipment doll); the figure's verbs including Consider and Give in
+  the name, the condition and its health bar, what is known from `data/mobs/mobs.json`, then the description (not the room's line for the figure,
+  which the room card shows), the equipment (list or view-only Equipment doll); the figure's verbs including Consider and Give in
   a column beside (under it where the region is narrow), the marks in a foot row.
 - **Hover card** (`HoverCard`) and the item card (`ItemTooltip`) are the only hover texts in play.
 

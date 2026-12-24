@@ -57,7 +57,6 @@ func _initialize() -> void:
 	print("entrance_position_census: %s" % JSON.stringify(census["counts"], "", true))
 	quit(0)
 
-## Every way measured: {"rows": [...], "counts": {ways, <bucket>: n ..., "skipped": {why: n}, "by": {"<kind>/<bucket>": n}}}.
 static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var buildings := BuildingIndex.new()
@@ -84,7 +83,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 				why = "look_" + str(portal["look"])
 			elif not dir in MapLayout.HORIZONTAL:
 				why = "vertical"
-			elif not catalogue.rooms.has(room):
+			elif not catalogue.room_table.has(room):
 				why = "from_inside_a_space"
 			if not why.is_empty():
 				skipped[why] = int(skipped.get(why, 0)) + 1
@@ -95,7 +94,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 			var piece: String = str(edge.get("piece", ""))
 			var shown: PortalIcon = made.icon
 			var row: Dictionary = {"key": "%s %s" % [room, dir], "space": str(id), "room": room, "dir": dir, "kind": "front" if bool(portal["front"]) else "side",
-				"name": str(catalogue.rooms[room].get("name", "")), "by": str(portal.get("by", "")), "piece": piece, "mouth": str(edge.get("mouth", "")),
+				"name": catalogue.room_table.name_of(room), "by": str(portal.get("by", "")), "piece": piece, "mouth": str(edge.get("mouth", "")),
 				"footprint_by": str(record.get("footprint_by", "")) if bool(portal["front"]) else "", "inside": bool(record.get("inside", false)) if bool(portal["front"]) else bool(portal.get("inside", false)),
 				"sized": portal.has("sized"), "hand_at": portal.has("hand_at"), "frame": str(layout.frame_of(room))}
 			row["drawn"] = str(CaveMouth.drawn_of(catalogue, record, portal).get("drawn", ""))   # the bake's word (fact wayin.drawn)
@@ -111,13 +110,10 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 				var stood: Variant = shown.get_meta(&"front_stand") if shown.has_meta(&"front_stand") else null
 				if stood is Dictionary:
 					row["stood"] = "inside" if bool((stood as Dictionary).get("inside", false)) else "beyond"
-					# the bake's `gap`: a front stood that far past the line on purpose, off the water at the line
 					row["off"] = snappedf(float(row["off"]) - float((stood as Dictionary).get("gap", 0.0)), 0.01)
 				if shown.has_meta("inset"):
 					row["inset"] = snappedf(float(shown.get_meta("inset")), 0.01)
 				row["bucket"] = bucket_of(row)
-				# A seated mouth stands in the face the bake raised behind the side, its pocket of floor laid from the line to it
-				# (bake/planes/mouth_land.py: the seat's `out`): set back, not outside, up to SET_BACK past the line.
 				if row["bucket"] == "outside" and row.has("inset") and float(row["off"]) <= SET_BACK and absf(float(row["aside"])) <= float(row["half"]):
 					row["bucket"] = "set_back"
 			made.free()
@@ -125,8 +121,6 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 	var counts: Dictionary = {"ways": rows.size(), "skipped": skipped, "by": {}}
 	for name: String in BUCKETS:
 		counts[name] = 0
-	# the drawn check of fact wayin.drawn: the ways that draw nothing are exactly the bake's `none` rows (a way the bake gave another word
-	# that drew nothing, or a `none` that drew something, is listed; a way another draws, drawn_elsewhere(), is neither)
 	counts["undrawn_not_none"] = []
 	counts["none_drawn"] = []
 	for row: Dictionary in rows:
@@ -192,14 +186,12 @@ static func point_against(front: Vector3, door: Vector3, layout: MapLayout, room
 		"half": snappedf(float(line["half"]), 0.01),
 		"facing_error": snappedf(rad_to_deg(door.normalized().angle_to(-normal)), 0.1) if door.length() > 0.001 else 180.0}
 
-## A miniature's main way: the door of the room the way comes to (its side back to the room outside), drawn in the world, against
-## the side of the room outside the way leaves by. {"skip": why} where it has no horizontal way from a room of the world.
 static func miniature_row(layout: MapLayout, catalogue: MapCatalogue, id: StringName) -> Dictionary:
 	var way: Dictionary = layout.front_way(id)
 	var room: String = str(way.get("room", ""))
 	var dir: String = str(way.get("dir", ""))
 	var to: String = str(way.get("to", ""))
-	if room.is_empty() or not catalogue.rooms.has(room) or not catalogue.rooms.has(to):
+	if room.is_empty() or not catalogue.room_table.has(room) or not catalogue.room_table.has(to):
 		return {"skip": "miniature_no_way"}
 	if not dir in MapLayout.HORIZONTAL:
 		return {"skip": "miniature_vertical"}
@@ -213,10 +205,9 @@ static func miniature_row(layout: MapLayout, catalogue: MapCatalogue, id: String
 	var enter: Vector3 = there * RectIndex.door_local(layout, to, arrive)
 	var record: Dictionary = layout.space(id)
 	var row: Dictionary = {"key": "%s %s" % [room, dir], "space": str(id), "room": room, "dir": dir, "kind": "miniature",
-		"name": str(catalogue.rooms[room].get("name", "")), "by": "front", "piece": "window", "mouth": "",
+		"name": catalogue.room_table.name_of(room), "by": "front", "piece": "window", "mouth": "",
 		"footprint_by": str(record.get("footprint_by", "")), "inside": bool(record.get("inside", false)), "sized": false, "hand_at": false}
 	row.merge(point_against(enter, there.basis * RectIndex.side_normal(arrive), layout, room, dir))
-	# Its body: the footprint (cells of the world, x east, y north) against the side line, `body` [nearest, furthest] units past it.
 	var fit: Dictionary = record.get("front_fit", {})
 	if fit.get("at") is Vector2 and fit.get("size") is Vector2:
 		var normal := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
@@ -225,8 +216,6 @@ static func miniature_row(layout: MapLayout, catalogue: MapCatalogue, id: String
 		var deep: float = absf((fit["size"] as Vector2).dot(normal.abs())) * 0.5
 		row["body"] = [snappedf((middle - deep - line) * Grid.SIZE, 0.01), snappedf((middle + deep - line) * Grid.SIZE, 0.01)]
 	row["bucket"] = bucket_of(row)
-	# A miniature standing in the room it is entered from, its back on the way's side line, its door facing the room: the place itself
-	# stands against its side (decided by Fable, 2026-11-15: a miniature is the place, walked into; its body is what stands at the side).
 	if row["bucket"] in ["middle", "shallow"] and row.has("body") and absf(float(row["body"][1])) <= EDGE:
 		row["bucket"] = "against_side"
 	return row

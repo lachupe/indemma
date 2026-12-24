@@ -83,10 +83,58 @@
  "family": "mob",
  "id": "mob:old-hobbit",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Shire_Elder_Moss_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "old hobbit",
+    "halfling",
+    "shire"
+   ],
+   "picture": "inventory-1223/shire-elder-moss-tripo",
+   "shows": "old hobbit with grey curls, slate-blue patched coat, ochre waistcoat, pipe, barefoot",
+   "source": "tripo-studio/tc1222f/finished/F08-old-hobbit-slate.glb",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Shire_Elder_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "old hobbit",
+    "halfling",
+    "shire"
+   ],
+   "picture": "inventory-1223/shire-elder-tripo",
+   "shows": "old hobbit with grey curls, slate-blue patched coat, ochre waistcoat, pipe, barefoot",
+   "source": "tripo-studio/tc1222f/finished/F08-old-hobbit-slate.glb",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "old hobbit",
+    "halfling",
+    "shire"
+   ],
+   "picture": "inventory-1223/tc1222f-finished-f08-old-hobbit-glb",
+   "shows": "old hobbit with grey curls, brown patched coat, green waistcoat, pipe, barefoot",
+   "source": "tripo-studio/tc1222f/finished/F08-old-hobbit.glb",
+   "take_of": "tripo-studio/tc1222f/finished/F08-old-hobbit-slate.glb",
+   "verdict": "candidate",
+   "why": "duplicate mesh of F08-old-hobbit-slate; finished but NOT installed in these colours: user chose the slate recolour (tc1222f/tripo-notes.md)"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "old hobbit"

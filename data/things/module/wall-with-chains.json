@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:wall-with-chains",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven_defiled/wall-chains.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "wall with chains",
+    "defiled wall",
+    "wall"
+   ],
+   "shows": "grey dwarven wall defiled by orcs, rusty shackles and chains hanging in a row",
+   "source": "meshy/kit-dwarven/wall-defiled-chains",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

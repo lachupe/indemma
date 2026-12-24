@@ -41,7 +41,15 @@
     "pack": "meshy-urgent-batch-2026-11-06"
    },
    "job": "urgent-bank-cut-face-strip",
+   "judged_by": "render",
    "md5": "6f2cf8480afdb29bf3dcae3e580b5217",
+   "names": [
+    "river bank",
+    "earth bank",
+    "bank"
+   ],
+   "shows": "strip of cut brown earth bank with roots and stones, grass on top",
+   "source": "meshy/urgent-bank-cut-face-strip",
    "verdict": "accepted",
    "when": "2026-11-06",
    "why": "looks right: turf lip over a brown cut face with roots and stones, flat back and bottom; turf green toned down; 3176 triangles, 4 m wide so runs tile"
