@@ -110,3 +110,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: 118101 has its opening in the platform; 60219 has its stone-ringed opening. Still wrong, one room: 104838 Deep inside the Ground, the user's own request picture: a down arrow over solid rock, no opening, as before (104838-player).
+
+## Note 2026-12-24
+
+2026-12-24 refix (branch fix/1233-refix-1224 @ a64dadc7a9, pushed, not landed). Cause of 104838: the patch of the hidden way east (104838:east) is drawn in place of the tiles and was meshed without the vertical ways' cut and lining, so it laid floor back over the way down's shaft, which the shipped tiles do cut. Change: new ways.opened() (cut + lining), used by step.built_parts() and secrets.patches(); patches ease their floor into the cave's before the cut; new test test_a_hidden_ways_patch_keeps_the_shaft_beside_it_open in tests/test_cave_shell_ways.py. Unrun: that test and all others, gate, bake, screenshots (arch closed for runs). Takes effect with the next cave shell bake (7k). Picture must show: in 104838 a round dark opening with rock-lined sides in the floor beside the down arrow (arrow 1.25 units west of the opening's middle). Not changed: patches still do not leave a void's column open (mesh.open_voids is applied to tiles only).
