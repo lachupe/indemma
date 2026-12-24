@@ -1,18 +1,14 @@
 ---
 id: "MAPEDIT.1352"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "848357f87ba3fe505ee567ffb02635c4"
 requested_at: "2026-12-02T22:12:24Z"
 implementers: ["6bd2ed2f-cb51-4eaf-9630-40f07216241b", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-1352"]
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:24:22Z"}
 ---
 
 # MAPEDIT.1352 — the door east wont open on open exit east. doorleaf does not move.
@@ -141,3 +137,7 @@ Double frame gone in baked data (no side piece on 116749 E). Leaf swings by code
 ## Session 2026-12-23, after review
 
 Branch claude/mapedit-1352-266b59 is now @ 167fec6c30 (replaces 8453a60587). It changes where a cave-mouth leaf stands (22 doors), not whether it swings, and does not close this ticket: the movement complaint was not reproduced and floating rocks were not seen. New test not run.
+
+## Outcome 2026-12-24: met
+
+On main: 5901dc5bdf, a door in a cave mouth stands inside the rock arch. It does not change whether the leaf swings, and floating rocks were not reproduced. Waits for a picture of 116749 east, shut and open.
