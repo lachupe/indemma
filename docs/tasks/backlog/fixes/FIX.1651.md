@@ -16,7 +16,7 @@ branch: "fix/1651-character-sheet-one-page-1224"
 worktree: "mume3d-bf-1651"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1651", "branch": "fix/1651-character-sheet-one-page-1224", "started": "2026-12-24T14:54:13Z"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1651"]
-review: {"reviewer": "fresh reviewer FIX.1651", "day": "2026-12-24", "sha": "6a0df605d72b", "verdict": "land", "check": ["character_sheet_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1651.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+review: {"reviewer": "fresh reviewer FIX.1651", "day": "2026-12-24", "sha": "6a0df605d72b", "verdict": "land", "check": ["character_sheet_smoke"], "source": "storage/topics/bugfixing-1223/review-1651.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1651 — character_sheet_smoke fails on main: the full character sheet does not fit one page at 1280x800
@@ -71,3 +71,13 @@ character_sheet_smoke. Seen 2026-12-24 on origin/main 8cbc59f499, rented machine
 ## Cause 2026-12-24
 
 The sheet did not get longer. The loading strip (FIX.1515, 30fd9e4a1a) stays four seconds after loading and holds windows 54 px lower; the smoke measured in that time (558 px of content in 529). The smoke now lets the strip go first; its check is unchanged. In the game the window grows back when the strip goes (by reading: loading_panel.gd queue_layout, hud.gd place_all, window_place.gd fill), except a window the player sized by hand.
+
+## Independent review 2026-12-24 · 6a0df605d72b · fresh reviewer FIX.1651
+
+- reviewer: fresh reviewer FIX.1651
+- day: 2026-12-24
+- sha: 6a0df605d72b
+- verdict: land
+- check: character_sheet_smoke
+- source: storage/topics/bugfixing-1223/review-1651.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
