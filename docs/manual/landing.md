@@ -188,7 +188,7 @@ ending 7 is landed), 75 no slot (below). **Traps**: take `--gate` when main move
 each landing appends a line to `<git common dir>/landing.log` (with how far the verifier is behind main).
 
 **No slot (FIX.1345).** 75 has one meaning along a landing: a Godot of the import, the gate or the bake got no slot or no memory. It is
-neither pass nor failure, and a true red beside it still wins (exit 1, handled as any red). `tools/godot_slot.sh` writes the reason of each
+neither pass nor failure, and a true red beside it still wins (exit 1, handled as any red). The same holds for `run.sh`'s own import of a test or tool script, `tools/place_by_hand.py`'s probe, the preflight and a Python test that raises `NoSlot` (`tools/python_test_timeout.py`; `py_tests.sh` lists it in `noslot.txt`). `tools/godot_slot.sh` writes the reason of each
 such refusal to `godot-slots/refused.log`, and `--refusal=SINCE` prints this worktree's largest one; `land.sh` and `land_package.sh` say it
 as `NO SLOT ...` and end with 75. Nothing is pushed, no branch is dropped, `land/NAME` and its bake stay. A bake step that failed
 after its job was refused ends `bake/release.sh` with 75 and its kept run goes on with the resume. When the import after the merge gets no slot,
