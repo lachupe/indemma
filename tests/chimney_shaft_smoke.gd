@@ -11,6 +11,7 @@ const LEVEL_ROOMS: Array = [
 	["37835"],
 	["34314", "34315", "34316"],
 	["37452", "37453"],
+	["37489"],
 	["37520", "37521"],
 	["37813"],
 	["37770", "37771"],
@@ -124,8 +125,9 @@ func check_levels() -> void:
 		var pocket: Array[Vector2i] = ChimneyLevels.pocket(app.catalogue, level)
 		var taken: Array[Vector2i] = []
 		for cell: Vector2i in pocket:
-			if not layout.rooms_at(level["frame"], Vector3i(cell.x, cell.y, storey)).is_empty():
-				taken.append(cell)
+			for id: Variant in layout.rooms_at(level["frame"], Vector3i(cell.x, cell.y, storey)):
+				if not PieceFloor.stands(app.catalogue, str(id)):
+					taken.append(cell)
 		check(pocket.size() >= 3 and taken.is_empty(), "%s: a pocket of %d free cells round the middle: taken %s" % [level["name"], pocket.size(), taken])
 	var points: Dictionary = {}
 	for level: Dictionary in levels:
@@ -142,7 +144,10 @@ func check_levels() -> void:
 		check(not cells.is_empty() and holes.size() == cells.size() and holes.all(func(hole: Dictionary) -> bool: return bool(hole.get("void", false))),
 			"Storey %d: the rock is cut a void hole a pocket's cell: %d of %d" % [storey, holes.size(), cells.size()])
 		check(towers.has(storey), "Storey %d of the Chimney stands the tower" % storey)
-	check(ChimneyLevels.holes_for(app.catalogue, layout.frame_of("37771"), 3, Vector3i.ZERO).is_empty()
+	var bare: int = 0
+	while levels.any(func(level: Dictionary) -> bool: return int(level["storey"]) == bare):
+		bare += 1
+	check(ChimneyLevels.holes_for(app.catalogue, layout.frame_of("37771"), bare, Vector3i.ZERO).is_empty()
 		and ChimneyLevels.holes_for(app.catalogue, MapLayout.WORLD, 8, Vector3i.ZERO).is_empty(),
 		"No holes on a storey of no level, nor in the world")
 

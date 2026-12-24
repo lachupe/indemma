@@ -18426,6 +18426,33 @@
    "drawn_check": "tests/test_overlay_inheritance.py (PropsShown: the room rules and the paths decide by the one rule)",
    "ticket": "FIX.1133",
    "state": "settled"
+  },
+  {
+   "id": "room.piece_floor",
+   "sees": "a room whose floor is a model (the broken stair of Durin's Chimney, 37489): where its stone is walked and stood on, how the room above hangs the same model as its way, and the course a body takes along it",
+   "stage": "game runtime",
+   "owner": "src/shared/map/piece_floor.gd:strips",
+   "record": "play_zones.json rooms.piece (a hand's row of play_zones_hand.json) and the piece's `floor` in data/props/imported_pieces.json",
+   "readers": [
+    "src/shared/map/room_anchors.gd",
+    "src/shared/rooms/active_area.gd",
+    "src/runtime/ground/drawn_ground.gd",
+    "src/runtime/rooms/room_area.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/piece_floor_view.gd",
+    "src/runtime/map/chimney_levels.gd",
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/app/walker.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/piece_floor_smoke.gd",
+    "tests/test_play_zones.py"
+   ],
+   "drawn_check": "tests/piece_floor_smoke.gd (every body, the items and the fallen, standing and each frame of a walk, against the triangles of the drawn model)",
+   "ticket": "FEAT.755",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

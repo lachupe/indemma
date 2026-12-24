@@ -755,6 +755,8 @@ func stair_point(id: String, direction: String) -> Vector3:
 	var anchors: Dictionary = ports.map.window().places(id)
 	if anchors.has("exit:" + direction):
 		var anchor: Dictionary = anchors["exit:" + direction]
+		if anchor.has(PieceFloor.DOOR):
+			return ports.map.window().in_ground(id, anchor[PieceFloor.DOOR] as Vector3)
 		if anchor.has("way"):
 			var mouth: Vector3 = ports.map.window().in_ground(id, WayShape.in_room(direction, anchor, WayShape.mouth(anchor)))
 			if anchor.has("border"):
@@ -836,6 +838,10 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 		var first: Vector3 = points[1] - points[0]
 		first.y = 0.0
 		figure.face_towards(first if first.length() > 0.01 else off)
+	if anchor.has(PieceFloor.ROUTE):
+		figure.move_path(points, seconds, true)
+		var last: Vector3 = points[route_count - 1] - points[route_count - 2]
+		return Vector3(last.x, 0.0, last.z).normalized()
 	figure.move_path(points, seconds)
 	var walk_speed: float = total / maxf(seconds, 0.01)
 	if not spans.is_empty():

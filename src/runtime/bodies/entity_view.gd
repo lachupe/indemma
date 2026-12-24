@@ -945,14 +945,33 @@ func process_frame_work(_delta: float) -> void:
 func move_to(destination: Vector3, duration: float = 0.18) -> void:
 	move_path(PackedVector3Array([destination]), duration)
 
-func move_path(points: PackedVector3Array, duration: float) -> void:
+func routed(points: PackedVector3Array) -> PackedVector3Array:
+	var whole := PackedVector3Array()
+	if not path_over.is_valid():
+		return whole
+	var from: Vector3 = position
+	var bent: bool = false
+	for point: Vector3 in points:
+		var leg: PackedVector3Array = path_over.call(from, point)
+		bent = bent or not leg.is_empty()
+		if leg.is_empty():
+			leg = PackedVector3Array([point])
+		whole.append_array(leg)
+		from = leg[-1]
+	return whole if bent else PackedVector3Array()
+
+func move_path(points: PackedVector3Array, duration: float, turning: bool = false) -> void:
 	if points.is_empty():
 		return
 	if saddle.mount != null and is_instance_valid(saddle.mount):
 		# The mount carries its rider, at the mount's own gait: see set_mounted().
 		target_position = points[-1]
-		saddle.mount.move_path(points, duration)
+		saddle.mount.move_path(points, duration, turning)
 		return
+	var along: PackedVector3Array = routed(points) if not turning else PackedVector3Array()
+	if not along.is_empty():
+		points = along
+		turning = turning or along.size() > 1
 	if is_down():
 		# A figure that is down does not get up to walk. Sent somewhere all the same -- the player's
 		# own body, say, with MUME's word for its position not yet caught up -- it is put there.
@@ -973,6 +992,7 @@ func move_path(points: PackedVector3Array, duration: float) -> void:
 		return
 	# The walk under way gives way to this one, which plays its own gait at once.
 	stop_moving(false)
+	_turns = turning
 	motion = create_tween()
 	_ground_speed = length / maxf(duration, 0.001)
 	_gait = gait_for(_ground_speed)
@@ -998,6 +1018,9 @@ func move_path(points: PackedVector3Array, duration: float) -> void:
 func _travel(point: Vector3) -> void:
 	if ground_under.is_valid():
 		point.y = TypedRead.num_of(ground_under.call(point))
+	var ahead := Vector3(point.x - position.x, 0.0, point.z - position.z)
+	if _turns and ahead.length() > TURN_LEAST:
+		rotation.y = lerp_angle(rotation.y, atan2(ahead.x, ahead.z), TURN_SHARE)
 	position = point
 	_carry()
 
@@ -1008,6 +1031,11 @@ func _travel(point: Vector3) -> void:
 ## (up to 1.9 under or over the drawn ground on steep Misty Mountains rooms, tools/figures_ground_probe.gd; the user,
 ## 2026-10-02: "mobs (guard, orc) are either sinking in terrain or standing high above").
 var ground_under: Callable = Callable()
+var path_over: Callable = Callable()
+
+const TURN_LEAST: float = 0.005
+const TURN_SHARE: float = 0.35
+var _turns: bool = false
 
 ## Stands the figure, at rest where it is, at `height` in its parent's space, its riders with it: the ground under it
 ## changed (RoomOccupants.settle_heights()). Nothing else of it changes: what it is doing, where it faces.

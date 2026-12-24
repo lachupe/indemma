@@ -133,7 +133,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	play_zone = PlayZone.of(catalogue, id)
 	_side_records.clear()
 	room_build = RoomBuild.begin(self, catalogue, overlay)
-	open_over = catalogue != null and catalogue.room_table.has(id) and StoreyRead.open_above(catalogue.layout, id)
+	open_over = catalogue != null and catalogue.room_table.has(id) and (StoreyRead.open_above(catalogue.layout, id) or PieceFloor.stands(catalogue, id))
 	wall_scale = MapLayout.room_scale(catalogue.layout, id) if catalogue != null and catalogue.room_table.has(id) else 1.0
 	_overlay = overlay
 	RoomGroundFrame.make_ground(self, catalogue.layout.ground.relief_scale(id))
@@ -175,6 +175,8 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	for direction: String in ["up", "down"]:
 		if KnownExits.drawn(catalogue, id, direction): vertical_exits.append(direction)
 	anchors = RoomAnchors.resolve(catalogue, overlay, id, vertical_exits)
+	floor_strips = PieceFloor.strips(catalogue, id, vertical_exits)
+	set_meta(PieceFloor.META, floor_strips)
 	for direction: String in vertical_exits.duplicate():
 		if not anchors.has("exit:" + direction):
 			vertical_exits.erase(direction)
@@ -215,13 +217,16 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var tint: Color = _tint
 	FrameBudget.begin(&"room.ground", id)
 	spiral_share = RoomAnchors.spiral(catalogue, id)
+	var own_strip: PieceFloor.Strip = PieceFloor.own_in(floor_strips)
 	if not spiral_share.is_empty():
 		SpiralStairSteps.build(RoomGroundFrame.ground_node(self), spiral_share)
+	elif own_strip != null:
+		PieceFloorView.build(self, own_strip)
 	else:
 		MapTerrain.build(self, catalogue, patch, overlay)
 		BedStair.build(self)
 	TreeWordsJob.plan(self, catalogue, patch)
-	if spiral_share.is_empty() and StoreyRead.see_through(catalogue.layout, id, catalogue.drawn):
+	if spiral_share.is_empty() and own_strip == null and (not floor_strips.is_empty() or StoreyRead.see_through(catalogue.layout, id, catalogue.drawn)):
 		MapTerrain.see_through_floor(self, catalogue)
 	FrameBudget.end(&"room.ground")
 	if phases != null: phases.lap(RoomPhases.GROUND)
@@ -297,7 +302,10 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 
 func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for direction: String in vertical_exits:
-		if spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
+		var strip: PieceFloor.Strip = PieceFloor.toward(floor_strips, direction)
+		if strip != null and not strip.own:
+			PieceFloorView.hang(self, strip)
+		if spiral_share.is_empty() and strip == null and not RoomExits.in_piece(catalogue, id, direction):
 			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
 			build_vertical_exit(direction, RoomExits.hidden_down(self, catalogue, entry, direction))
 			RoomExits.build_vertical_door(self, catalogue, entry, direction)
@@ -864,6 +872,7 @@ const SCRAMBLE_REACH: float = 3.3
 
 const MARKER_PIXELS: float = 15.0
 
+var floor_strips: Array[PieceFloor.Strip] = []
 var open_over: bool = false
 
 var overhead: bool = false

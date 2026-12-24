@@ -15,6 +15,7 @@ var ways: Array[PackedVector3Array] = []
 var swings: Array[Rect2] = []
 var zone: PackedVector2Array = PackedVector2Array()
 var play_scale: float = 1.0
+var strip: PieceFloor.Strip = null
 
 static func outdoor(stand_point: Vector3, doors: Array[Vector3]) -> ActiveArea:
 	var area := ActiveArea.new()
@@ -45,11 +46,12 @@ const ON_ROAD: float = 0.2
 const SIDE_NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 
 static func of_room(play_zone: Dictionary, anchors: Dictionary, road_lines: Dictionary, sides_known: Array[Dictionary],
-		interior: bool, catalogue: MapCatalogue, room: String) -> ActiveArea:
+		interior: bool, catalogue: MapCatalogue, room: String, floor_strip: PieceFloor.Strip = null) -> ActiveArea:
 	var doors: Array[Vector3] = doors_of(sides_known)
 	var area: ActiveArea
 	if not play_zone.is_empty():
 		area = zoned(PlayZone.outline_of(play_zone), PlayZone.stand_of(play_zone), PlayZone.scale_in(play_zone), doors)
+		area.strip = floor_strip
 	elif interior:
 		var half: float = Grid.SIZE * 0.5
 		area = inside(Rect2(-half, -half, Grid.SIZE, Grid.SIZE), doors)
@@ -228,7 +230,7 @@ func on_way_wholly(point: Vector3, radius: float = 0.0) -> bool:
 	return zone.is_empty() and way_distance(point) <= WAY_HALF - radius + 0.001
 
 func takes(point: Vector3, radius: float = 0.0) -> bool:
-	return holds(point, radius) or on_way_wholly(point, radius)
+	return holds(point, radius) or on_way_wholly(point, radius) or (strip != null and strip.holds(point, radius))
 
 func clamp_in(point: Vector3, margin: float = 0.0) -> Vector3:
 	if not zone.is_empty():

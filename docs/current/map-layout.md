@@ -384,6 +384,12 @@ the ground under its footprint. The rooms of a compact space stand level in thei
   tunnel mouths and stair runs above and below the level, one warm light below; matte stone), for the body's storey, the pocket cut out of the instance's
   rock, wandering walls hanging into the dark, and the one tower (`moria_durins_chimney_tower` sections) rising through
   it. `tests/chimney_shaft_smoke.gd`.
+- **A room that stands on its piece** (`PieceFloor`, `PieceFloorView`; fact `room.piece_floor`): a hand play zone with
+  `piece` names an imported piece whose `floor` block gives the line of its treads, half its width, the stretch bodies
+  stand on and the way it carries. The piece is the room's one floor (no plate, no kit stair); the room at the way's
+  other end draws the same piece hung under it in place of its well. Heights, spots, walks by that way and the shaft's
+  lip (`ChimneyLevels.brink()`) read the line. First user: the broken stair (37489) under Mahal's Way (37452).
+  `tests/piece_floor_smoke.gd`, pictures `tools/piece_floor_capture.gd`.
 - **Spiral stairs** (`SpiralStair`, `SpiralStairSteps`; the Endless Stair, MAPEDIT.17): a room whose name calls it a
   stair, whose words say it spirals or winds, with a way up and down and at most one along the ground, is a quarter turn
   round a newel in one corner of its cell (the user's sketch, 2026-10-25): a few wedge steps with a small rise filling

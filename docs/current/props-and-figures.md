@@ -206,6 +206,8 @@ orbit view, off the camera's side of the player). A spot must be clear (`clear_f
 where they in theory belong (`RoomMobs`) stand by the same rule, and a keeper at his counter stands where
 `RoomSpots.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). On a play zone a figure keeps half
 its own width (`HALF_WIDTH` at its drawn size) in from the edge.
+In a room that stands on its piece (`PieceFloor`) the floor is the stretch of treads the piece states: the crowd spreads
+up the steps, each at its tread's height, and a figure coming or going by the piece's way walks its line.
 
 Everyone fits on the floor (FEAT.757, fact `crowd.spacing`): `RoomOccupantsCrowd.lay_out()` lays the whole room, those
 fighting, the group and the riders with the rest, at a level, and takes the first level at which everyone has a legal

@@ -72,6 +72,8 @@ const TWIN: String = "twin|"
 const TWIN_OF: String = "of|"
 const DARKENED: String = "dark|"
 const DARKENED_OF: String = "dark_of|"
+const PIECE_STONE: String = "piece_stone|"
+const PIECE_STONE_OF: String = "piece_stone_of|"
 const SCALE_KEPT: String = "scaled|"
 const SCALE_KEPT_OF: String = "scaled_of|"
 const RESKINNED: String = "reskinned|"
@@ -310,6 +312,22 @@ static func scale_kept(plain: StandardMaterial3D) -> StandardMaterial3D:
 	made.billboard_keep_scale = true
 	_cache[SCALE_KEPT + id] = made
 	_cache[SCALE_KEPT_OF + id] = plain
+	keep(made)
+	return made
+
+static func piece_stone(plain: BaseMaterial3D) -> BaseMaterial3D:
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	var id: String = str(plain.get_instance_id())
+	if _cache.get(PIECE_STONE_OF + id) == plain:
+		return _cache[PIECE_STONE + id] as BaseMaterial3D
+	var made := plain.duplicate() as BaseMaterial3D
+	made.vertex_color_use_as_albedo = true
+	made.disable_fog = true
+	made.metallic = 0.0
+	made.metallic_specular = 0.2
+	made.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	_cache[PIECE_STONE + id] = made
+	_cache[PIECE_STONE_OF + id] = plain
 	keep(made)
 	return made
 

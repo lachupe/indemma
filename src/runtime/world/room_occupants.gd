@@ -803,14 +803,33 @@ func grounded(point: Vector3) -> Vector3:
 	var at: Vector3 = to_global(point)
 	return to_local(Vector3(at.x, ground_field().stand_y(at.x, at.z, at.y, at.y), at.z))
 
-## The height a figure walking over `point` stands at (EntityView.ground_under, set for every figure of the room):
-## grounded(), but for the player's own mount, which goes where the player goes and as high. The ground is looked for
-## from the room's floor (the crowd's anchor) rather than from the straight line's height, which may stand more than
-## half a storey off the floor over a raised room's slope, where no room answers; then from the line's own height, for a
-## walk off into a room on another level; else the line.
+func strip_height(point: Vector3, goal: Vector3) -> float:
+	var room: MapRoomView = RoomOccupantsFloor.built_view(self)
+	for strip: PieceFloor.Strip in PieceFloor.all_of(room):
+		var local: Vector3 = room.to_local(to_global(point))
+		var height: float = strip.height(local, room.to_local(to_global(goal)))
+		if not is_nan(height):
+			return to_local(room.to_global(Vector3(local.x, height, local.z))).y
+	return NAN
+
+func walk_path(from: Vector3, to: Vector3) -> PackedVector3Array:
+	var path := PackedVector3Array()
+	var room: MapRoomView = RoomOccupantsFloor.built_view(self)
+	if not is_inside_tree():
+		return path
+	for strip: PieceFloor.Strip in PieceFloor.all_of(room):
+		for point: Vector3 in strip.path(room.to_local(to_global(from)), room.to_local(to_global(to))):
+			path.append(to_local(room.to_global(point)))
+		if not path.is_empty():
+			break
+	return path
+
 func walk_ground(point: Vector3, view: EntityView) -> float:
 	if view == own_mount_view() or not is_inside_tree():
 		return point.y
+	var stands: float = strip_height(point, view.target_position)
+	if not is_nan(stands):
+		return stands
 	for hint: float in [anchor.y, point.y]:
 		var at: Vector3 = to_global(Vector3(point.x, hint, point.z))
 		var height: float = ground_field().stand_y(at.x, at.z, at.y, NAN)
@@ -1351,6 +1370,7 @@ func make_figure(id: int, mob: Dictionary) -> EntityView:
 	RoomOccupantsDeparture.cancel_departing(self, id, mob)
 	var view: EntityView = RoomOccupantsBodies.build_view(self, mob)
 	view.ground_under = walk_ground.bind(view)
+	view.path_over = walk_path
 	views[id] = view
 	mark_one(id)
 	return view
@@ -1688,6 +1708,13 @@ func arrive(id: int, direction: String = "") -> void:
 				turn_to_rest(view))
 
 func entrance_seconds(from: Vector3, to: Vector3) -> float:
+	var path: PackedVector3Array = walk_path(from, to)
+	if path.size() > 1:
+		var length: float = 0.0
+		for point: Vector3 in path:
+			length += from.distance_to(point)
+			from = point
+		return length / (WALK_PACE * maxf(room_scale, 0.01))
 	return clampf(flat_distance(from, to) / (ENTRANCE_PACE * maxf(room_scale, 0.01)), ENTRANCE_LEAST, ENTRANCE_MOST)
 
 ## The figure `id` came in without a word of where from: a line saying so may still send it the right way.

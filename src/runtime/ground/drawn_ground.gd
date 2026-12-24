@@ -1,7 +1,14 @@
 class_name DrawnGround
 extends RefCounted
 
+static func own_floor(room: Node) -> bool:
+	return CaveRoomField.of(room) != null or PieceFloor.own_of(room) != null
+
 static func in_room(room: Node, local: Vector3) -> float:
+	var strip: PieceFloor.Strip = PieceFloor.own_of(room)
+	if strip != null:
+		var tread: float = strip.level(local)
+		return tread if not is_nan(tread) else 0.0
 	var field: CaveRoomField = CaveRoomField.of(room)
 	if field != null:
 		return field.floor_at(local.x, local.z)

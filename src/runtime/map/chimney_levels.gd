@@ -28,6 +28,7 @@ const LEVELS: Array[Dictionary] = [
 	{"name": "the remnant", "room": "9631024", "middle": Vector2(0.5, 0.0)},
 	# The arch (37770, 37771): the column splits the bridge at its middle.
 	{"name": "the arch", "room": "4419893", "middle": Vector2(0.5, 0.0)},
+	{"name": "the broken stair", "room": "5576825", "middle": Vector2(3.0, -2.0)},
 	# Azaghal's Way (37216, 37217): south of the one narrow bridge, out of reach.
 	{"name": "Azaghal's Way", "room": "12293280", "middle": Vector2(0.5, -1.6)},
 ]
@@ -84,8 +85,24 @@ static func axis_of(catalogue: MapCatalogue) -> Variant:
 	var cell: Vector3i = catalogue.layout.cell_of(id)
 	return Vector2(cell.x, cell.y) + AXIS_FROM
 
-## The cells of the pocket of a level (levels()): the cells of its storey whose middle is within REACH of the shaft's
-## middle and on which no room stands and no space's footprint lies.
+static func brink(catalogue: MapCatalogue, id: String) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var stands: bool = PieceFloor.stands(catalogue, id)
+	if not stands and not PieceFloor.hangs(catalogue, id):
+		return cells
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(id)
+	var claims: Dictionary = SpaceRead.footprints(layout, frame)
+	for own: Vector3i in layout.cells_under(id):
+		if stands:
+			cells.append(Vector2i(own.x, own.y))
+		for y: int in range(-1, 2):
+			for x: int in range(-1, 2):
+				var cell := Vector3i(own.x + x, own.y + y, own.z)
+				if layout.rooms_at(frame, cell).is_empty() and not claims.has(cell) and not Vector2i(cell.x, cell.y) in cells:
+					cells.append(Vector2i(cell.x, cell.y))
+	return cells
+
 static func pocket(catalogue: MapCatalogue, found: Dictionary) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	if found.is_empty():
@@ -104,19 +121,30 @@ static func pocket(catalogue: MapCatalogue, found: Dictionary) -> Array[Vector2i
 			if not layout.rooms_at(frame, cell).is_empty() or claims.has(cell):
 				continue
 			cells.append(Vector2i(x, y))
+	var rooms: Array[String] = spans(catalogue, found)
+	rooms.append(TypedRead.text(found, "room"))
+	for id: String in rooms:
+		for cell: Vector2i in brink(catalogue, id):
+			if not cell in cells:
+				cells.append(cell)
 	return cells
 
-static func outline_cells(catalogue: MapCatalogue, found: Dictionary) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = pocket(catalogue, found)
+static func spans(catalogue: MapCatalogue, found: Dictionary) -> Array[String]:
+	var rooms: Array[String] = []
 	var layout: MapLayout = catalogue.layout
-	var storey: int = TypedRead.int_of(found, "storey")
 	var middle: Vector2 = found.get("middle", Vector2.ZERO)
 	for server: String in SPANS:
 		var id: String = catalogue.room_table.by_server(server)
 		if id.is_empty() or not catalogue.room_table.has(id) or layout.frame_of(id) != found["frame"] \
-				or layout.storey_of(id) != storey or layout.centre_of(id).distance_to(middle) > REACH + 2.0:
+				or layout.storey_of(id) != TypedRead.int_of(found, "storey") or layout.centre_of(id).distance_to(middle) > REACH + 2.0:
 			continue
-		for cell: Vector3i in layout.cells_under(id):
+		rooms.append(id)
+	return rooms
+
+static func outline_cells(catalogue: MapCatalogue, found: Dictionary) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = pocket(catalogue, found)
+	for id: String in spans(catalogue, found):
+		for cell: Vector3i in catalogue.layout.cells_under(id):
 			if not Vector2i(cell.x, cell.y) in cells:
 				cells.append(Vector2i(cell.x, cell.y))
 	return cells

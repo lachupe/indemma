@@ -262,9 +262,9 @@ static func route(anchor: Dictionary, direction: String) -> PackedVector3Array:
 	var up: bool = direction == "up"
 	var sign_y: float = 1.0 if up else -1.0
 	var points := PackedVector3Array()
-	if anchor.has("ground_route"):
+	if anchor.has("ground_route") or anchor.has(PieceFloor.ROUTE):
 		var into := Basis(Vector3.UP, exit_turn(direction, anchor)).inverse()
-		for p: Vector3 in anchor["ground_route"] as PackedVector3Array:
+		for p: Vector3 in anchor.get(PieceFloor.ROUTE, anchor.get("ground_route")) as PackedVector3Array:
 			points.append(into * (p - point(anchor)))
 		return points
 	if arrow_only(anchor):
