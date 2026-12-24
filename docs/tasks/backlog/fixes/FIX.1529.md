@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Closing review 2026-12-24
+
+Kept open. The full-size houses are whole. The ticket is about the miniature of Bree: missing is one picture of it after nb1233 from 117097 or 117063 with both houses. Review: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md
