@@ -268,6 +268,7 @@ func setup_link() -> void:
 	ports.ui.add_node(weather)
 	weather.listen(ports.session.link_now(), xml_stream)
 	lighting.bind(world_clock, weather)
+	ports.ui.add_node(WindowLight.Night.new(world_clock))
 	ports.ui.add_node(weather_view)
 	weather_view.bind(lighting)
 	ports.ui.add_node(ground_cover)
