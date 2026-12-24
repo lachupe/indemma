@@ -63,6 +63,8 @@ func kinds() -> void:
 	check(band.on_worker() and border.on_worker() and floor.on_worker() and not skirt.on_worker(),
 		"KINDS: bands, borders and the floor go to the worker, the skirt never")
 	check(not skirt.laned() and band.laned() and border.laned() and floor.laned(), "KINDS: the skirt runs without the lane, the rest with it")
+	var deck := DeckJob.new()
+	check(deck.on_worker() and not deck.laned() and deck.deferrable(null), "KINDS: a bridge's carved deck goes to the worker, without the lane")
 	border.kind = "built"
 	border.threaded = true
 	check(not border.deferrable(null), "KINDS: a built border is planned at once")
@@ -95,4 +97,11 @@ func reset() -> void:
 	var fresh: BorderSite = border.reset({}) as BorderSite
 	check(fresh != border and fresh.kind == "natural" and fresh.holder == holder and fresh.at == 3 and not fresh.planned and fresh.out.is_empty(),
 		"RESET: a border reset has the same inputs and where it lays, nothing planned")
+	var deck := DeckJob.new()
+	deck.width = 2.0
+	deck.key = [2.0]
+	deck.made = [ArrayMesh.new()]
+	var again: DeckJob = deck.reset({}) as DeckJob
+	check(deck.usable() and again != deck and again.width == 2.0 and again.key == deck.key and not again.usable(),
+		"RESET: a deck reset has the same inputs and nothing carved")
 	holder.queue_free()

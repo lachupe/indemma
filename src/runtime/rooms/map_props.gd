@@ -482,7 +482,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	var plan: Dictionary = PropArrangement.read(text) if set_of.is_empty() \
 		else PropArrangement.read(text, str(set_of["words"]), str(set_of["plural"]))
 	if not told.strip_edges().is_empty():
-		var placed_by: Dictionary = PropArrangement.place_of(told)
+		var placed_by: Dictionary = PropArrangement.place_of(told, true)
 		if not str(placed_by["kind"]).is_empty():
 			plan["kind"] = placed_by["kind"]
 			plan["toward"] = placed_by["toward"]

@@ -91,7 +91,7 @@ static func build(pieces: Array[Dictionary], door_at: Vector3, door_out: Vector3
 	var tint: Color = (look.get("tint", Palette.COUNTRY) as Color).lerp(Color.WHITE, 0.4)
 	var parts: Array[Array] = []
 	var turf: Color = look.get("turf", TURF)
-	parts.append([hill_mesh(pieces, edges, level), Palette.shade(null, turf, 1.0, 0.0, Palette.DETAIL_NONE), "Turf"])
+	parts.append([hill_mesh(pieces, edges, level), turf_material(turf), "Turf"])
 	var front := front_mesh(pieces, edges, level, false)
 	if front != null:
 		parts.append([front, Palette.shade(null, tint * FIELDSTONE, 1.0, 0.0, Palette.DETAIL_ROCK), "Front"])
