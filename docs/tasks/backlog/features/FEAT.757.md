@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "26 on a deck 2.0 wide and a ramp 3 wide: nobody off the floor or inside another, standing and fighting; size and zoom return"}
+topic_plan: "docs/plan/combat-track.md"
+fast_check: "crowd_smoke"
+deep_check: "bridge_deck_crowd_smoke"
 ---
 
 # FEAT.757 — One floor for fighters: nobody off the playable area; crowd size and camera zoom fit everyone
