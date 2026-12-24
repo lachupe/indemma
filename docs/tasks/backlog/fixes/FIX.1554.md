@@ -114,3 +114,7 @@ PLEASE LAND sent for b7b687a136, with or after perf/18-warm-dressing-1224: the o
 ## Note 2026-12-24
 
 Vegetation adds the rows for its new small plants and the water lilies to data/render/plant_colours.json on its own branch once this is on main (board 3bdd2156b446): nettle, cattail, sedge, lily pads leafy; clover, heather flowers; wildflowers flowers_mild. Agreed; nothing left for Graphics there.
+
+## Note 2026-12-24
+
+2026-12-24 09:25: joined with perf/18-warm-dressing-1224 as 8cf7fe7980 the landing gate PASSED (8 smokes, 30 modules); sent to the coordinator.
