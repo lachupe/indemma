@@ -114,3 +114,7 @@ House kit delivered (board b7132f79a85e, 2026-12-24 12:20; its reviews still ope
 ## Note 2026-12-24
 
 Second look 2026-12-24: LAND AFTER. Screened sides (bramble behind a low wall) lose their wall on slopes: in work. Side file SCHEMA 4 (3 is taken by nb1233); merge main only after nb1233 has landed. Tharbad's eleven sides go on fix/tharbad-walls-1632-1224 on top.
+
+## Note 2026-12-24
+
+House kit withdrew block E's house 4e4d4eaed7 (board dbacb9096ed9, 2026-12-24 12:26): 11567 becomes a walled yard, wall 3.5 to 4 m round the cell, mansion inside, opening at 11509 north. The five block E sides keep their low wall until its final SHA. Low walls 4ef802ee98 stay.
