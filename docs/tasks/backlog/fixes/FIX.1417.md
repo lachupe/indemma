@@ -15,6 +15,7 @@ stage: "in-progress"
 branch: "fix/1417-refix-1224"
 worktree: "mume3d-refix-g"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "fix/1417-refix-1224", "started": "2026-12-24T18:39:10Z"}
+worker_size: "medium"
 ---
 
 # FIX.1417 — 31 framed ways stand well off their path: crossing_shift() ignores the frames of the two rooms
