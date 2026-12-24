@@ -61,3 +61,7 @@ Capture rooms: 1496
 ## Reserved 2026-12-24
 
 House kit takes this ticket (agreed with Laptop Stabilization and Mapedits on the board, 2026-12-24). Work starts after the cities package feat/house-kit-all-1223 has landed; please do not start it elsewhere.
+
+## Note 2026-12-24
+
+Width and the window (bake rule, left open): the flight in 1496 is the bake's way record (placed_by default, slot ne, size 1.8 x 4.15; bake/ways/placed_ways.py, room_slots.place_in_slot); the game only draws it. To take the space (user, FIX.1590 words) the bake must place a way up of a hall against a wall stretch without a window, wall to far newel with no gap behind, and state that stretch's width in the record's size. It needs the side pieces' wall spans when ways are placed, tests on made-up data for room_slots, and a bake to be seen. Not done here; FIX.1590 covers only the passages FarWays draws in openings.
