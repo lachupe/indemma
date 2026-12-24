@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "From End of a Forest Road (21821) the city stands north across a strip of fosse, about one and a half times as large as before, and walking 21829, 21830, 21823, 21824 goes once round the city."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "tests/test_city_fosse_ring.py"
 deep_check: "Pictures of the named rooms after the next bake, near and from above"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "feat/lorien-city-1224"
+worktree: "mume3d-lorien"
+stage_note: "Assigned to House kit on the user's word (2026-12-24: 'Assign it to house kit session then.'); built @ 40dcaf480e, lands with FEAT.751"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-lorien", "branch": "feat/lorien-city-1224", "started": "2026-12-24T21:49:37Z"}
 ---
 
 # MAPEDIT.1526 — Caras Galadhon stands in the middle of its fosse: the four Deep Fosse rooms as narrow strips round the city, 24 x 20 m
