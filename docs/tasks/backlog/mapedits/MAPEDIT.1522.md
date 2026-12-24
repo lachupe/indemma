@@ -127,7 +127,9 @@ its passage. It was missing because the ring's rule named 11215, the room outsid
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Room 11543 reads as a city gate ("This does not look like a city gate"): Tharbad_Gate_Tower stands there as the whole room, at full size, unscaled, centred on the gate line ("Yes, big tower", the user, 2026-12-22).
+- A timber gate hangs in its passage, and the passage stays open to walk.
+- The tower is see-through while the character stands in it.
 
 ## Processing and acceptance
 
@@ -144,3 +146,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Related
 
 MAPEDIT.485 (open) asks for the gateway model at this room (11543).
+
+## Acceptance added 2026-12-24
+
+The independent reviewer replaced the empty Acceptance line with bullets from the user's words of 2026-12-22.
