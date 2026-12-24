@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A chunk renewed after a late model equals one built with the model in"}
+topic_plan: "self"
+fast_check: "forest_filler_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1606 — Forest trees asked for before their model has loaded may keep missing extra trees and dial levels
