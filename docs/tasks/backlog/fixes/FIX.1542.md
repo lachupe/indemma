@@ -10,11 +10,12 @@ verification: {"scenario": "quit with pool work left ends the process every time
 topic_plan: "self"
 fast_check: "smokes compile_wait and small_town quit cases"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1542-quit-hang-1224"
 worktree: "mume3d-bf-1542"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1542", "branch": "fix/1542-quit-hang-1224", "started": "2026-12-24T09:58:35Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1542"]
+review: {"reviewer": "fresh reviewer of batch 6", "model": "opus", "day": "2026-12-24", "sha": "3809ca8b4d00", "verdict": "land", "check": ["quit_pool_smoke"], "source": "<storage>/topics/bugfixing-1223/review-b6-small.md, second round", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1542 — The game can hang at quit on work left in the pool: CompileWait markers and an unfinished small town plan
@@ -58,3 +59,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 Found by reading, 2026-12-22, beside village_lids' hang: a WorkerThreadPool task nobody collects is freed after GDScript has ended and the main thread waits for a lock that is gone. Same leftover on main: CompileWait markers queued at quit (56a24744b5); a SmallTown plan unfinished at quit (e837a2325d). The cure for house plans on feat/house-everywhere-1222: WindowRoofs.end_dropped(). Notes: storage/topics/feat-633/review-43/claude-1221/notes-lids-hang.md.
+
+## Independent review 2026-12-24 · 3809ca8b4d00 · fresh reviewer of batch 6
+
+- reviewer: fresh reviewer of batch 6
+- model: opus
+- day: 2026-12-24
+- sha: 3809ca8b4d00
+- verdict: land
+- check: quit_pool_smoke
+- source: <storage>/topics/bugfixing-1223/review-b6-small.md, second round
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
