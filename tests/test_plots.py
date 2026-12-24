@@ -680,7 +680,7 @@ class LegendHomes(unittest.TestCase):
         return row(x - 0.5, y - 0.5, **facts)
 
     def frames(self, home_rows, parent_rows, frame="space:home", front="2"):
-        return {frame: {"kind": "legendhome", "front": {"room": front, "dir": "north"}, "rooms": home_rows},
+        return {frame: {"kind": "legendhome", "front": {"room": front, "dir": "north"}, "rooms": home_rows, "entrance": "1"},
                 "space:town": {"rooms": parent_rows}}
 
     def part(self, name, town_look=None, rooms=("1",), **facts):
@@ -734,11 +734,22 @@ class LegendHomes(unittest.TestCase):
                          (1, {(0, 0): {"south": plots.Way(2.75, 3.4)}}, {(0, 0): set()}))
         self.assertEqual(place_checks.plot_faults(rows, frames, sides, []), [])
 
+    def test_a_house_of_a_homes_inner_room_is_judged_in_the_homes_own_frame(self):
+        made = {"key": "7", "rooms": ["7"], "kind": "house", "wall": "stone", "state": "kept", "people": "dunedain", "storeys": 1}
+        sides = [way("1", "south", "2"), way("7", "west", "1")]
+        for entrance in ({"entrance": "1"}, {}):
+            home = {"kind": "legendhome", "front": {"room": "2", "dir": "north"}, "rooms": {"1": self.cell_row(0, 1, sky="open"), "7": self.cell_row(1, 1)}, **entrance}
+            frames = {"space:home": home, "space:town": {"rooms": {"2": self.cell_row(0, 0, sky="open")}}}
+            rows = plots.table([made], frames, sides)
+            self.assertEqual(plots.Plot.read(rows[0]["design"]).cells, {(0, 0): {"west": plots.Way(2.75, 3.4)}})
+            self.assertEqual(place_checks.plot_faults(rows, frames, sides, []), [])
+            self.assertTrue(place_checks.plot_faults(rows, frames, sides[:1], []), "a doorway with no way is still a fault")
+
     def test_a_house_beside_a_garden_home_closes_that_side(self):
         table = {**plot_house.table(), "towns": {"space:town": self.TOWN}}
         with mock.patch.object(plot_house, "table", return_value=table):
             house = plot_house.part(self.world("One House", description="A house.", frame="space:home-1", room="1", front_room="2"), ["1"])
-        frames = {"space:home-1": {"kind": "legendhome", "front": {"room": "2", "dir": "north"}, "rooms": {"1": self.cell_row(0, 1)}},
+        frames = {"space:home-1": {"kind": "legendhome", "front": {"room": "2", "dir": "north"}, "rooms": {"1": self.cell_row(0, 1)}, "entrance": "1"},
                   "space:garden": {"kind": "legendhome", "front": {"room": "4", "dir": "north"},
                                    "rooms": {"3": self.cell_row(1, 1, sky="open")}, "entrance": "3"},
                   "space:town": {"rooms": {"2": self.cell_row(0, 0, sky="open"), "4": self.cell_row(1, 0, sky="open")}}}
@@ -776,8 +787,8 @@ class LegendHomes(unittest.TestCase):
             one = plot_house.part(self.world("One House", description="A house.", frame="space:home-1", room="1", front_room="2"), ["1"])
             two = plot_house.part(self.world("Two House", description="A house.", frame="space:home-2", room="3", front_room="4",
                                              frame_rooms=("3",)), ["3"])
-        frames = {"space:home-1": {"kind": "legendhome", "front": {"room": "2", "dir": "north"}, "rooms": {"1": self.cell_row(0, 1)}},
-                  "space:home-2": {"kind": "legendhome", "front": {"room": "4", "dir": "north"}, "rooms": {"3": self.cell_row(1, 1)}},
+        frames = {"space:home-1": {"kind": "legendhome", "front": {"room": "2", "dir": "north"}, "rooms": {"1": self.cell_row(0, 1)}, "entrance": "1"},
+                  "space:home-2": {"kind": "legendhome", "front": {"room": "4", "dir": "north"}, "rooms": {"3": self.cell_row(1, 1)}, "entrance": "3"},
                   "space:town": {"rooms": {"2": self.cell_row(0, 0, sky="open"), "4": self.cell_row(1, 0, sky="open")}}}
         sides = [way("1", "south", "2"), way("3", "south", "4")]
         rows = plots.table([one, two], frames, sides)

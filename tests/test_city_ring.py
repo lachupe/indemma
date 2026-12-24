@@ -11,6 +11,7 @@ import re
 import struct
 import unittest
 from itertools import pairwise
+from types import SimpleNamespace
 from typing import ClassVar
 from unittest import mock
 
@@ -971,6 +972,21 @@ class TownCourse(unittest.TestCase):
         for room, pieces in laid.items():
             self.assertTrue(self.wall(pieces, "Log_Frame"), room)
         self.assertIn("hung", answer)
+
+    def test_only_a_course_gate_cuts_a_way_that_has_a_kit_doorway(self):
+        from bake.side_pieces import side_pieces as sp
+        cut = {"width": 5.9, "height": 2.4, "shape": "open"}
+        window = {"at": [0.0, 8.0], "width": 2.95, "height": 3.5}
+        rows = {"r:north|o:south": {"key": "r:north|o:south", "leaf": {"kind": "none"}, "faces": {
+            "a": {"room": "r", "dir": "north", "frame": "world", "window": dict(window)}, "b": {"room": "o", "dir": "south", "frame": "world", "window": dict(window)}}}}
+        edge = {"key": "r:north|o:south", "a": "r", "dir_a": "north", "b": "o", "dir_b": "south", "kind": "drawn", "doorway": {"opening": [2.95, 3.5]}}
+        for course in (False, True):
+            plan = {"r:north|": {"gate": True, "kind": ring.PALISADE, "cut": cut, "course": course, "ring_wall": ("palisade-a", 8.0, 5.0, 0.9), "ring_kit": ""}}
+            geo = SimpleNamespace(nx=0.0, ny=1.0, dx=1.0, dy=0.0)
+            result = {"pieces": {}, "sides": {}, "composed": {}, "geos": {"ring:1": geo}, "gate_cuts": {"r:north|": cut},
+                      "ring": {"plan": plan, "apart": {"r:north|": "ring:1"}}}
+            answer = sp.face_walls(result, [], rows, {edge["key"]: edge}, {}, None, None, set())[0][edge["key"]]
+            self.assertEqual(((answer.get("opening") or {}).get("width"), answer.get("ring_gate", False)), (5.9 if course else None, course))
 
     def square(self, x0, y0, x1, y1):
         return [(x0 - 0.5, y0 - 0.5), (x0 - 0.5, y1 - 0.5), (x1 - 0.5, y1 - 0.5), (x1 - 0.5, y0 - 0.5), (x0 - 0.5, y0 - 0.5)]

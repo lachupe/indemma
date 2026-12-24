@@ -233,6 +233,7 @@ func open_way_entry() -> void:
 func not_known_yet() -> void:
 	for street: String in ["covered", ""]:
 		var map := town(way_row("covered", street))
+		map.layout.buildings = {"keys": {"home": "home"}, "clusters": {}}
 		var plans: Dictionary = {"home": {"rooms": ["home"], "offsets": [[0.0, 0.0]], "finish": {"material": "plank"}, "wall_top": 4.6}}
 		var policy := DiscoveryPolicy.of(map)
 		for on: bool in [false, true]:

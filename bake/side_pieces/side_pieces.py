@@ -2234,6 +2234,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         hung = ring_gate(faces, gates) if gates and (row.get("leaf") or {}).get("kind", "none") not in ("none", "") else None
         if hung:
             answers[key]["hung"] = hung
+        if gates:
+            answers[key]["ring_gate"] = True
         for f, flanks in flanked.items():
             answers[key]["faces"][f]["flanks"] = flanks
             answers[key]["framed"] = framed
@@ -2242,7 +2244,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             if got:
                 answers[key]["faces"][f]["model"] = got
         keys = [key] + ["%s:%s|" % (face.get("room", ""), face.get("dir", "")) for face in faces.values()]
-        if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")) or any(k in gate_cuts for k in keys):
+        if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")) or (gates and any(k in gate_cuts for k in keys)):
             through_wall = max(a["through"] for a in stands.values())
             cut = house_doorway(row, through_wall) if key in house_doorways else cut_of(row, entrances, pieces, through_wall, gate_cuts)
             if cut:

@@ -1290,7 +1290,7 @@ def encode(result, framed=(), memo=None):
         ps += p
     c = {name: np.concatenate(v) if v else np.zeros(0) for name, v in cols.items()}
     n = len(ps)
-    mesh = sk.mesh_index(ps, sp.MESHES) if n else np.zeros(0, np.uint8)
+    mesh = sk.mesh_index(ps, sp.MESHES) if n else np.zeros(0, np.uint16)
     drawn = set(keys)
     interface = list(dict.fromkeys(k for _, _, r in parts for k in r.get("interface") or () if k not in drawn))
     reserved = drawn.union(interface)
@@ -1347,8 +1347,8 @@ def encode(result, framed=(), memo=None):
                        "over_wall": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("over_wall") or {}).items())),
                        "open_world_kits": "model_inside",
                        "count": n,
-                       "record": "mesh u8, role u8 (the index in roles, | 0x80 where the piece closes its side), x u16, y u16 (of TILE units from the tile's south-west), z i16/100 (off the storey's level in a frame), "
-                                 "yaw u16/65535 turns, w u16 (footprint diameter *100), h u16 (*100), rgb u8x3, edge u32 (index into edges), variant u8 (index into the mesh family's models, data/props/side_families.json); little endian, 22 bytes; "
+                       "record": "variant u8 (index into the mesh family's models, data/props/side_families.json), role u8 (the index in roles, | 0x80 where the piece closes its side), x u16, y u16 (of TILE units from the tile's south-west), z i16/100 (off the storey's level in a frame), "
+                                 "yaw u16/65535 turns, w u16 (footprint diameter *100), h u16 (*100), rgb u8x3, edge u32 (index into edges), mesh u16 (index into meshes); little endian, 23 bytes; "
                                  "a tile row [tx, ty, first, count, frame (index into frames, 0 the world), storey]; "
                                  "after the records, when any kit piece is drawn: 'KTB1', u32 tile count, u32 cumulative block end per tile, and per tile its "
                                  "batches (u32 n, n u32 record indices within the tile, n x 12 f32 MultiMesh 3D rows): the only poses the game draws kit pieces with"}, separators=(",", ":")).encode("utf-8")
