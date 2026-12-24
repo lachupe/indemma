@@ -137,8 +137,9 @@ tint, exposure, zenith, horizon (`SKIES`).
 - A cave's mouth takes `MOUTH_SHARE` = 0.35 of the open sky (0.12 one room in), plus daylight standing in the mouth
   (`build_mouth_lights()`). A dark wood (`gloom`, `canopy`) dims the open sky under its crowns (`DarkWood.under_trees()`; its murk begins past the character, FIX.300).
 - Lamps are lit only within `LAMP_NEAR` = 24 to `LAMP_FAR` = 40 units of the body. The carried light reaches
-  `LANTERN_RANGE` = 26 and follows MUME's light symbol. Under rock, and only there, its strength is `CaveLight.LANTERN` = 1.1 and it falls to half
-  of its light at `CaveLight.LANTERN_POOL` = 3 body lengths; both are proposals until the user has seen them. Orcs and trolls see in the dark (`DARK_SIGHT_RACES`).
+  `LANTERN_RANGE` = 26 and follows MUME's light symbol. Under rock, and only there, its strength is `CaveLight.LANTERN` = 1.8, and the floor
+  `CaveLight.LANTERN_POOL` = 3 body lengths away gets `CaveLight.LANTERN_POOL_SHARE` = a quarter of what the floor under it gets
+  (the slant of the light included); the values are proposals until the user has seen a picture. Orcs and trolls see in the dark (`DARK_SIGHT_RACES`).
 - The zoom never changes the light. `closeness()` (zoom 110 to 220) only thins the falling weather, the horizon's
   relief and the distant map's readable reach.
 - The distant map gets no light. It is darkened through `MapHorizon.set_darkness()` and `set_tint()`.

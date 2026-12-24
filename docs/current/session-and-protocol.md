@@ -37,6 +37,7 @@ not copy them. See ADRs [0213](../adr/0213-one-line-engine-recognise-the-player-
 | `data/place_actions.json`, `data/socials/socials.json`, `data/socials/glyphs.json` | Shipped place actions; MUME's 148 socials; their OpenMoji glyphs |
 | `data/world/exits.json`, `data/items/items.json`, `data/items/item_stats.json` | Collector output as reviewed into main (exits, items; read-only to the client, ADR 0175); players' item numbers |
 | `user://play/items.json`, `exits.json`, `mobs.json` | What this install learned in play, over the shipped files; each saved entry goes as an `update` record in the data program (FEAT.417) |
+| `user://unknown_rooms.json` | The rooms MUME named by id that the loaded map did not hold when met in play (id, name, first day); it stays on this machine, is never sent, and is a history: a row stays after a later map gains the room |
 | `*-state.json`, `place_actions.json`, `action_reports.log`, `captures/` | The player's rules, layers, reports and captures |
 
 ## The MUME link
@@ -192,8 +193,14 @@ the character's vitals and the room's people are known; until MUME has answered 
 `SessionGate.QUIET_SECONDS` (5 s, never below 4) after the latest of the player's last command, its prompt, the fight's
 end, a room change and a delayed action or bash ending. A command the player typed or pressed a button for is never held
 (`QuietRead.ask(..., by_player)`). Owed reads wait for it (`QuietRead.HELD_SOURCES`: the login's `stat` and `prac`, the
-level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle`; any other automatic
-command is dropped and asked again by its window's own schedule. While a quiet read is out (`QuietRead.reading()`),
+level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle`. A trade window's
+opening request (the shop's `list`, the guild's practice table, the trophies) is owed the same way in `TradeState`
+(FIX.1645, `TradeState.HELD_SOURCES`): `request()` with one of those sources keeps it in `owed`, status `waiting` ("The practice table: waiting
+for a quiet moment to ask…"), while another trade runs, a quiet read is out or the gate is shut, and `send_owed()` sends
+it each frame the session is free; closing the window cancels it. Before, it was refused once and never asked again
+(Info, then Guild at once: "The practice table: refused — busy" for good). The innkeeper card's click and the log off
+dialog ask once and say why when they may not. Any other automatic command is dropped and
+asked again by its window's own schedule. While a quiet read is out (`QuietRead.reading()`),
 `auto_wait()` also says `command unanswered` (FIX.1644): MMapper's item command tracker calls a reply ambiguous when two
 commands wait for one prompt, so an automatic `equipment` sent behind the login's `prac` took the practice table as its
 reply. `QuietRead` asks `read_wait()`, the same gate without its own read, so the reads behind it keep their queue.
@@ -629,6 +636,17 @@ sender: a control asks `ActionModel.press(action, target)`, then sends its own c
   block to `user://action_reports.log`.
 - **Noride**: riding beside an exit into a noride room, quick actions offer `lead`; a step that way is sent and
   warned of (`line_sent()`). MUME's refusal teaches the way for the session. Nothing dismounts by itself.
+
+### The room's people as MUME states them
+
+`RoomChars` takes a `Room.Chars.Set` as another room's (`occupants_reset`: everyone is drawn anew) or as the same room
+restated (`apply_restated()`). It is another room's when a `Room.Info` since the last Set had another `id`, or none,
+when that id is 0, when it is the first Set, or after the link was lost; names and people do not count, so a like room is still another. In every
+other case, a `look` included, whoever is no longer listed leaves, whoever is new arrives, whoever changed is updated,
+and nobody else moves or is rebuilt; `order` becomes the Set's and `occupants_restated(looked)` closes it, `looked` where a `Room.Info` came with it: the fallen
+figures then go, as the room's own listing draws their corpses. `people_changed` is said once after each Set, arrival, change or
+departure, when all of it is known, and also where only the order changed: a reader that shows or counts the whole room
+hears that one alone. `mount_pairs()` is worked out once per change of who is there, their names, their order or their mount words.
 
 ### Friend guard and exact targets
 

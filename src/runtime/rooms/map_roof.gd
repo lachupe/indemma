@@ -397,10 +397,11 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 	if pool.is_empty():
 		return false
 	var start: int = absi(anchor_id.hash()) % pool.size()
+	var use: WindowLight.Use = WindowLight.use_of(map_catalogue, HouseKitCrown.house_under(self, anchor_id))
 	for i: int in range(pool.size()):
 		var name: String = pool[(start + i) % pool.size()]
 		var plan: Dictionary = JsonFile.fixed(name) if HouseKitCrown.is_plan(name) else {}
-		var house: HouseDraft = HouseDraft.ready_for(draft, anchor_id, HouseKitCrown.plan_walls(plan), false) if not plan.is_empty() else null
+		var house: HouseDraft = HouseDraft.ready_for(draft, anchor_id, HouseDraft.used_as(HouseKitCrown.plan_walls(plan), use), false) if not plan.is_empty() else null
 		var parts: Array[Array] = HouseKitCrown.plan_parts(plan, house.pour) if house != null \
 			else SmialModel.parts(name) if named_model.is_empty() else file_parts(name)
 		var low: Vector3
@@ -474,7 +475,7 @@ func dress_windows(seat: Transform3D) -> void:
 	var catalogue: MapCatalogue = map_catalogue
 	if named_model.is_empty() or catalogue == null or not rooms.any(func(id: String) -> bool: return RoomWindows.inhabited(catalogue, id)):
 		return
-	window_panes = ModelWindows.dress(self, named_model, seat, anchor_id, RoomWindows.room_text(catalogue, anchor_id))
+	window_panes = ModelWindows.dress(self, named_model, seat, anchor_id, WindowLight.use_of(catalogue, rooms))
 	show_windows()
 
 func show_windows() -> void:

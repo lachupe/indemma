@@ -77,6 +77,10 @@ const PAGED_QUIET_S: float = 360.0
 const PAGED: PackedStringArray = ["shop.list", "shop.pieces", "guild.list", "char.trophies"]
 const COSTLY: PackedStringArray = ["shop.buy", "shop.sell", "shop.mend", "shop.resize", "guild.practise", "inn.rent", "inn.retire"]
 const SERIES: PackedStringArray = ["shop.sell", "guild.practise"]
+## The automatic sources whose request waits for the session to be free rather than being refused (FIX.714, FIX.1645):
+## a trade window's opening list, which the window shows nothing without. The innkeeper card's click and the log off
+## dialog ask once and say why when they may not.
+const HELD_SOURCES: PackedStringArray = [AutoCommands.SOURCE_SHOP, AutoCommands.SOURCE_GUILD, AutoCommands.SOURCE_TROPHIES]
 const CLEAR_STOPS: PackedStringArray = ["closed", "no such thing", "refused", "limit reached"]
 const UNCLEAR_WORDS: Dictionary[String, String] = {
 	"shop.buy": "It may have been bought. Check your purse and inventory.",
@@ -136,6 +140,8 @@ var skills: Dictionary = {}
 ## here.
 var operations: Dictionary = {}
 var current: String = ""
+## The ids of the requests owed (status `waiting`, oldest first): automatic ones not sent yet (owe()).
+var owed: Array[String] = []
 var last_refusal: String = ""
 ## Every request payload sent, for the tests; and how many of each package arrived.
 var sent: Array[Dictionary] = []
@@ -204,46 +210,99 @@ func receive(package: String, payload: Variant) -> void:
 ## Asks MMapper for `action` with `args` and returns the request's id, or "" when it may not be
 ## asked now (last_refusal says why, and operation_changed carries it as a local refusal). With an `auto_source` (one of
 ## AutoCommands' SOURCE_* words) the client asked by itself, not at a click for it: when the request went the Log says
-## so, "· list (auto: shop window)", `said` being the words for it (CommandSink.note_auto()).
+## so, "· list (auto: shop window)", `said` being the words for it (CommandSink.note_auto()). A request of a
+## HELD_SOURCES source is owed (FIX.714 hold-and-retry, FIX.1645): while another request runs or the gate is shut it
+## waits, status `waiting`, and goes when the session is free (send_owed()); the same request asked again while it
+## waits is that one. Any other automatic request is refused while the session's automatic gate is shut (drop).
 func request(action: String, args: Dictionary = {}, auto_source: String = "", said: String = "") -> String:
+	if auto_source in HELD_SOURCES:
+		return owe(action, args, auto_source, said)
 	var reason: String = refusal()
-	# A request of MMapper's still running is the nearer reason: it names what is waited for, where the gate would only
-	# say "trade running" (FIX.759).
 	if reason.is_empty() and busy():
 		reason = "Waiting for MMapper to finish %s." % label_of(str((operations[current] as Dictionary).get("action", "")))
-	# A request a window makes by itself waits for the session's gate like any automatic command (FIX.714).
 	if reason.is_empty() and not auto_source.is_empty() and not sink.auto_refusal().is_empty():
 		reason = "Not now: the room is not quiet (%s)." % sink.auto_refusal()
 	if not reason.is_empty():
-		last_refusal = reason
-		operation_changed.emit({"id": "", "action": action, "status": "refused", "reason": reason, "local": true})
-		return ""
-	last_refusal = ""
+		return refuse(action, reason)
+	return go(next_op(action, args, auto_source, said))
+
+func refuse(action: String, reason: String) -> String:
+	last_refusal = reason
+	operation_changed.emit({"id": "", "action": action, "status": "refused", "reason": reason, "local": true})
+	return ""
+
+func next_op(action: String, args: Dictionary, auto_source: String, said: String) -> Dictionary:
 	_serial += 1
-	var id: String = "m3d-%d" % _serial
-	var payload: Dictionary = {"id": id, "action": action}
-	payload.merge(args.duplicate(true))
+	var at: float = now()
+	return {"id": "m3d-%d" % _serial, "action": action, "args": args.duplicate(true), "status": "sent", "sent_at": at,
+		"heard_at": at, "room": room, "visit": visit, "serial": _serial, "source": auto_source, "said": said}
+
+func go(op: Dictionary) -> String:
+	var id: String = str(op["id"])
+	var payload: Dictionary = {"id": id, "action": op["action"]}
+	payload.merge((op["args"] as Dictionary).duplicate(true))
+	var auto_source: String = str(op["source"])
 	if auto_source.is_empty():
 		sink.send_package(REQUEST, payload)
-	elif not sink.send_auto_by(said, auto_source, func() -> bool: return sink.send_package(REQUEST, payload)):
+	elif not sink.send_auto_by(str(op["said"]), auto_source, func() -> bool: return sink.send_package(REQUEST, payload)):
+		owed.erase(id)
 		last_refusal = "Not connected to MMapper."
-		operation_changed.emit({"id": "", "action": action, "status": "refused", "reason": last_refusal, "local": true})
+		op.merge({"status": "refused", "reason": last_refusal, "local": true}, true)
+		operation_changed.emit(op)
 		return ""
+	owed.erase(id)
+	last_refusal = ""
 	sent.append(payload)
 	var at: float = now()
-	var op: Dictionary = {"id": id, "action": action, "args": args.duplicate(true), "status": "sent",
-		"sent_at": at, "heard_at": at, "room": room, "visit": visit, "serial": _serial}
+	op["status"] = "sent"
+	op["sent_at"] = at
+	op["heard_at"] = at
 	operations[id] = op
 	current = id
 	_trim_operations()
 	operation_changed.emit(op)
 	return id
 
+func owe(action: String, args: Dictionary, auto_source: String, said: String) -> String:
+	var reason: String = hard_refusal()
+	if not reason.is_empty():
+		return refuse(action, reason)
+	for id: String in owed:
+		var waiting: Dictionary = operations[id]
+		if str(waiting["action"]) == action and waiting["args"] == args:
+			operation_changed.emit(waiting)
+			return id
+	var op: Dictionary = next_op(action, args, auto_source, said)
+	op["status"] = "waiting"
+	operations[str(op["id"])] = op
+	owed.append(str(op["id"]))
+	if not ready_to_send():
+		_trim_operations()
+		operation_changed.emit(op)
+		return str(op["id"])
+	return go(op)
+
+## Whether an owed request may go now: none running, and the gate and the session's automatic gate open.
+func ready_to_send() -> bool:
+	return not busy() and refusal().is_empty() and sink.auto_refusal().is_empty()
+
+## The first owed request goes once the session is free; asked each frame, as the gate opens with time.
+func send_owed() -> void:
+	if owed.is_empty() or not ready_to_send():
+		return
+	go(operations[owed[0]])
+
 func cancel(id: String) -> void:
 	if not operations.has(id):
 		return
 	var op: Dictionary = operations[id]
 	if str(op.get("status", "")) in FINISHED:
+		return
+	if owed.has(id):
+		owed.erase(id)
+		op["status"] = "cancelled"
+		op["reason"] = "Cancelled before it was asked."
+		operation_changed.emit(op)
 		return
 	if sink != null and sink.send_package(CANCEL, {"id": id}):
 		sent.append({"cancel": id})
@@ -255,14 +314,19 @@ func cancel(id: String) -> void:
 
 ## Why nothing may be asked now, or "".
 func refusal() -> String:
+	var reason: String = hard_refusal()
+	if reason.is_empty() and gate.is_valid():
+		reason = str(gate.call())
+	return reason
+
+## Why nothing may be asked while this lasts, owed or not: no link, observing, or an MMapper that does not trade.
+func hard_refusal() -> String:
 	if sink == null or sink.link() == null or not sink.link().is_open():
 		return "Not connected to MMapper."
 	if not sink.driving():
 		return "Observing: another client drives this session, so nothing is asked from here."
 	if not supported:
 		return "MMapper does not trade yet (no `trade` in its session state)."
-	if gate.is_valid():
-		return str(gate.call())
 	return ""
 
 ## Whether a request of this client is still on its way.
@@ -376,6 +440,7 @@ func _process(_delta: float) -> void:
 
 func process_frame_work(_delta: float) -> void:
 	expire()
+	send_owed()
 
 func expire() -> void:
 	if not busy():
@@ -401,7 +466,7 @@ func finish(op: Dictionary, status: String, reason: String) -> void:
 func _trim_operations() -> void:
 	while operations.size() > OPERATIONS_KEPT:
 		var oldest: Variant = operations.keys()[0]
-		if str(oldest) == current:
+		if str(oldest) == current or owed.has(str(oldest)):
 			break
 		operations.erase(oldest)
 
@@ -785,6 +850,12 @@ func clear() -> void:
 	skills = {}
 	if busy():
 		finish(operations[current], "stopped", "The link to MMapper went away.")
+	for id: String in owed.duplicate():
+		owed.erase(id)
+		var op: Dictionary = operations[id]
+		op["status"] = "stopped"
+		op["reason"] = "The link to MMapper went away."
+		operation_changed.emit(op)
 	unclear_buy = {}
 	current = ""
 	# The next MMapper may be another build: it says again what it offers.

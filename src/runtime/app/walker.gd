@@ -1174,35 +1174,57 @@ const ROOM_SCALE_SECONDS: float = 0.35
 var _door_sizes: Dictionary[int, float] = {}
 var _door_tweens: Dictionary[int, Tween] = {}
 
+var _room_sizes: Dictionary[int, float] = {}
+var _view_room: float = 1.0
+var _view_crowd: float = 1.0
+var _crowd_lag: float = 1.0
+var _view_peeking: bool = false
+
 func fit_to_room(delta: float) -> void:
 	if ports.map.catalogue() == null or ports.map.loading():
 		return
-	var occupants: RoomOccupants = ports.session.occupants
-	var crowd: float = 1.0
-	if occupants != null:
-		occupants.ease_crowd(delta)
-		crowd = occupants.crowd_shown
-	fit_figure(ports.body.actor, ports.body_view.body_room, crowd)
-	if ports.body_view.peeking:
+	if ports.session.occupants != null:
+		ports.session.occupants.ease_crowd(delta)
+	var peeking: bool = ports.body_view.peeking
+	fit_figure(ports.body.actor, ports.body_view.body_room)
+	if peeking:
 		fit_figure(ports.body.ghost, ports.body_view.current)
 	else:
 		drop_door(ports.body.ghost.get_instance_id())
 		stand_at_size(ports.body.ghost, ports.body.actor.scale.x)
-	var followed: EntityView = ports.body.ghost if ports.body_view.peeking else ports.body.actor
-	room_scale = eased(room_scale, followed.scale.x / (1.0 if ports.body_view.peeking else crowd), delta, PlayScale.ease_seconds(ports.map.catalogue(), self, ports.body_view.current if ports.body_view.peeking else ports.body_view.body_room, ROOM_SCALE_SECONDS))
+	var followed: EntityView = ports.body.ghost if peeking else ports.body.actor
+	var crowd: float = crowd_of(followed)
+	if peeking != _view_peeking:
+		_view_peeking = peeking
+		_crowd_lag = _view_crowd / crowd
+	_crowd_lag = eased(_crowd_lag, 1.0, delta)
+	_view_crowd = crowd * _crowd_lag
+	_view_room = eased(_view_room, room_size_of(followed), delta, PlayScale.ease_seconds(ports.map.catalogue(), self, ports.body_view.current if peeking else ports.body_view.body_room, ROOM_SCALE_SECONDS))
+	room_scale = _view_room * _view_crowd
 	ports.body.rig.room_scale = room_scale
 
-func fit_figure(figure: EntityView, id: String, crowd: float = 1.0) -> void:
+func crowd_of(figure: EntityView) -> float:
+	return ports.session.occupants.crowd_shown if figure == ports.body.actor and ports.session.occupants != null else 1.0
+
+func room_size_of(figure: EntityView) -> float:
+	return _room_sizes.get(figure.get_instance_id(), figure.scale.x)
+
+func stand_in_room(figure: EntityView, size: float) -> void:
+	_room_sizes[figure.get_instance_id()] = size
+	stand_at_size(figure, size * crowd_of(figure))
+
+func fit_figure(figure: EntityView, id: String) -> void:
 	if _door_sizes.has(figure.get_instance_id()):
+		stand_in_room(figure, room_size_of(figure))
 		return
-	stand_at_size(figure, (PlayScale.figure(ports.map.window(), id) if ports.map.catalogue().room_table.has(id) else 1.0) * crowd)
+	stand_in_room(figure, PlayScale.figure(ports.map.window(), id) if ports.map.catalogue().room_table.has(id) else 1.0)
 
 func size_at_door(figure: EntityView, id: String, seconds: float) -> void:
 	var key: int = figure.get_instance_id()
 	var size: float = PlayScale.figure(ports.map.window(), id)
 	drop_door(key)
-	if seconds <= 0.0 or is_equal_approx(size, figure.scale.x):
-		stand_at_size(figure, size)
+	if seconds <= 0.0 or is_equal_approx(size, room_size_of(figure)):
+		stand_in_room(figure, size)
 		return
 	_door_sizes[key] = size
 	var at_door: Tween = figure.create_tween()
@@ -1210,7 +1232,7 @@ func size_at_door(figure: EntityView, id: String, seconds: float) -> void:
 	at_door.tween_callback(func() -> void:
 		_door_sizes.erase(key)
 		_door_tweens.erase(key)
-		stand_at_size(figure, size))
+		stand_in_room(figure, size))
 	_door_tweens[key] = at_door
 
 func door_tween(figure: EntityView) -> Tween:
@@ -1225,7 +1247,7 @@ func drop_door(key: int) -> void:
 func settle_size(figure: EntityView) -> void:
 	var key: int = figure.get_instance_id()
 	if _door_sizes.has(key):
-		stand_at_size(figure, _door_sizes[key])
+		stand_in_room(figure, _door_sizes[key])
 		drop_door(key)
 
 func stand_at_size(figure: EntityView, size: float) -> void:

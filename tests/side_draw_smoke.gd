@@ -155,9 +155,10 @@ func check_filled(pieces: SidePieces) -> void:
 		if not layer.has_meta(SideDraw.META_ROW):
 			continue
 		var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh
-		if NatureKit.is_tree(layer.name.trim_prefix("Side_")):
+		var plain: String = layer.name.trim_prefix("Side_").get_slice("_r_", 0)
+		if NatureKit.is_tree(plain):
 			check((layer as MultiMeshInstance3D).visibility_range_end == 0.0 and not multi.use_colors, "%s is a forest model with no visibility range (FIX.552: never cut by the camera's distance), no cone" % layer.name)
-		if layer.name.trim_prefix("Side_") in SideDraw.SMALL:
+		if plain in SideDraw.SMALL:
 			var row: Array = layer.get_meta(SideDraw.META_ROW)
 			var scale: Vector3 = BatchPoses.from_rows(row[0] as PackedFloat32Array, 0).basis.get_scale()
 			var size: float = multi.mesh.get_aabb().get_longest_axis_size() * maxf(scale.x, maxf(scale.y, scale.z))
@@ -532,7 +533,7 @@ func check_kit_looks() -> void:
 		bare.set_normal(Vector3.BACK)
 		bare.add_vertex(corner)
 	var one: ArrayMesh = GpuReadback.commit(bare)
-	check(front_share(one) == 1.0 and front_share(SideKitDraw.mirrored(one)) == 1.0, "a mesh with no index is wound again when mirrored")
+	check(front_share(one) == 1.0 and front_share(ModelMeshes.mirrored(one)) == 1.0, "a mesh with no index is wound again when mirrored")
 	var base: Mesh = kits.mesh_of("kit:cavekit/template-wall", {"path": "res://assets/cavekit/template-wall.glb"})
 	if base == null:
 		return

@@ -32,7 +32,7 @@ make new models (Meshy, Tripo, the picture library, Meshy kits) with the things 
 | `tools/meshy_kit/split.py`, `install.py`, `stamp_sources.py`, `drop_floaters.py`, `preview.sh` | A Meshy kit split, installed, its sources stamped, strays dropped, previewed |
 | `tools/meshy_kit/picture_normals.py` | A normal map read from a model's own picture, for a source that has none; the catalogue asks for it with `picture_normals` |
 | `data/props/meshy_kits/*.json` | Kit catalogues: what each split item is and which prop kinds draw it |
-| `tools/tripo/tripo.py` | Tripo3D's API |
+| `tools/tripo/tripo.py` | Tripo3D's API: pictures (`image`, `views`), models, rigs |
 | `tools/images/img.py`, `tools/images/bulk_images.py`, `data/images/library.json` | The picture library; pictures in bulk from Codex or the ChatGPT app; the committed index |
 | `tools/things.py`, `tools/thingsdb/core.py`, `data/things/<family>/*.json` | The things database |
 | `docs/model-requests.md` | The one request file for every wanted model (place, ticket and session, importance, status, prompt, triangle class) |
@@ -115,17 +115,28 @@ replacing a pack is a change in one place:
   and native width and height; `ROOT` is `res://assets/nature/<pack>/<file>.glb`. Each pack keeps its own folder
   because each ships its own colour map. `entry_of()` reads `data/props/imported_pieces.json` beside `PIECES`
   (`PIECES` wins a clash). The rustic bushes, tussocks, large tufts and thickets are drawn in code with three levels
-  (`FieldFoliage`); `reduced` entries and Barrier detail Light start at the middle one (FEAT.113).
+  (`FieldFoliage`); `reduced` entries and Barrier detail Light start at the middle one (FEAT.113). They change at
+  `NatureMeshes.BUSH_PIXELS` or `BUSH_PIXELS_FROM_MIDDLE`, by the same `lod_keys()` as authored levels (FIX.1500).
+  That holds where the batch tells Godot how much its plants are enlarged (`DrawReach.levels()`, `far()`): a room's own plants, its
+  barriers and sides, the forest between rooms, and single props. The ground cover, the bands along the ways, the marks and the
+  surround's tufts do not, and change far too early on every preset (FIX.1502).
 - **Plants with authored levels** (a row's `lod`, the levels from near to far): install them with
   `python3 tools/plant_levels.py FULL.glb LEVEL1.glb LEVEL2.glb --to=assets/props/<kit>/<Name>`, never by copying the files.
   A tree's levels are made with the call in its kit row (`lod_made_with`), which takes `--input FULL.glb --output-stem STEM` besides.
   The game draws all levels with the full model's materials, so the tool puts a far card's picture on the full model's sheet,
-  gives each level the full model's material names and moves the two sides of a card apart (FIX.1395). The sizes on the screen at
-  which the levels change are `NatureMeshes.LEVEL_PIXELS`, measured on the plant's height, or on its longest side where it
-  lies flat (`NatureMeshes.level_size()`). The game adds nothing behind the authored levels, so the last one must
-  be light (at most 300 triangles) and show the whole plant, gaps included: many small single-sheet cards, each drawn from the
-  leaves it stands for and facing as they do, as for the four Tevy shrubs (FIX.1413). A few big crossed cards show dark lines
-  where they meet and a spike when seen edge-on. Look at them as the game builds them:
+  gives each level the full model's material names and moves the two sides of a card apart (FIX.1395). A level takes over when the
+  plant, at its model's size, is `NatureMeshes.LEVEL_PIXELS` on the screen, measured on its height, or on its longest side
+  where it lies flat (`NatureMeshes.level_size()`), on every preset: `lod_keys()` counts in the preset's
+  own level-of-detail threshold (`DrawReach.lod_pixels()`, 6 px on Minimum and Laptop, 1 px on the others). That holds inside the
+  room window; in the ring outside it `DrawReach.far_bias()` lets a level in earlier (4 times the size on Laptop, twice on Balanced). An instance scaled down
+  counts at its model's size, so a tree at a third of it changes at a third of that height. With Trees on Light a piece with all its
+  level files is drawn from its middle level on (then `PIXELS_FROM_MIDDLE`), a tree fitted to the height of its stand-in in
+  `model_set.light_of`, which the baked places are made for (`NatureMeshes.light_from_own_levels()`, FEAT.728). A piece without
+  levels, or with a level file missing, is its stand-in; a shrub has none and stays its full model then. Ask
+  `NatureMeshes.drawn_radius_of()` how wide a piece is drawn. The game adds nothing behind the authored levels, so the last one
+  must be light (at most 300 triangles) and show the whole plant, gaps included: many small single-sheet cards, each drawn from
+  the leaves it stands for and facing as they do, as for the four Tevy shrubs (FIX.1413). A few big crossed cards show dark
+  lines where they meet and a spike when seen edge-on. Look at them as the game builds them:
   `tools/bush_lineup.gd --levels=PIECE,...`, never at the raw files.
   `tools/blender/tree_levels.py` makes the levels of a tree whose crown is separate leaf plates (the broad oak, FEAT.321) from
   the tree's own plates, wood and sheet; `tools/blender/tree_reduced_levels.py` those of a tree whose wood is more than a
@@ -284,7 +295,21 @@ because image-to-3D of a whole sheet fuses it into one scene.
 
 ### Tripo
 
-`tools/tripo/tripo.py STEP JOB ...`: `balance`, `image3d` (`--image-id`, a file, or `--from-meshy MESHYJOB`),
+**Pictures from Tripo** (the user, 2026-12-24: "Offer other sessions to render images"): every session may draw a picture it needs.
+
+- `tripo.py image JOB --prompt "..." --image-id things/prop/NAME` draws one with GPT Image 2.5, 10 credits, 2048 px, about 40 seconds;
+  `--model seedream_v5` costs 5. `--ref FILE` or `--ref-id ID` (repeatable) edits a picture or keeps its look, `--transparent`
+  leaves out the background, `--dry` shows the request for free.
+- `tripo.py views JOB --from-id ID` draws front, left, back and right of a finished picture for `multi3d`, 10 credits, 1024 px.
+- Each picture is filed in the picture library with its prompt; commit `data/images/library.json`.
+- Budget: the API account has its own credits, apart from Tripo Studio's (`tripo.py balance`, free). Up to 10 pictures for one task
+  need no question; more, or a picture above 10 credits (`--dear`), needs the user's yes. Models, rigs and textures from these credits always do.
+- One picture is drawn at a time for the whole account; the tool waits its turn.
+- The key lies on the laptop only. A session elsewhere sends the prompts to the session "TripoAI creature bodies batch" on the board
+  (`tools/status.py say --request`): the exact prompt, the picture's library name, reference pictures by library name, views or not.
+- Look first whether we have it: `tools/assets.py find WORDS`. Codex pictures cost nothing and stay first for large batches.
+
+`tools/tripo/tripo.py STEP JOB ...`: `balance`, `image`, `views`, `image3d` (`--image-id`, a file, or `--from-meshy MESHYJOB`),
 `text3d`, `multi3d`, `texture`, `rigcheck` (free), `rig [--type quadruped] [--spec tripo|mixamo|unreal|unity|vrm|actorcore]`
 (bipeds and beasts; a biped gets rig v3.0-20260909 with finger bones unless `--version` says otherwise),
 `animate --anim preset:...`, `task`. The job folder is in the Tripo store, as Meshy's. The key is `TRIPO_API_KEY`

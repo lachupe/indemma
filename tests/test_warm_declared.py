@@ -63,7 +63,6 @@ HELD_ELSEWHERE = {
     "world/window_roofs.gd": "MaterialLibrary.see_through twins of held plain materials, held by ShaderWarmup.twins()",
 }
 NOT_DRAWN = {
-    "editor/selection_marker.gd": "the editor",
     "hud/avatar_portrait.gd": "a 2D canvas shader",
     "render/feature_warm.gd": "the warm-up itself",
     "render/material_library.gd": "the library",
