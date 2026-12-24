@@ -11,12 +11,12 @@ const STEPS: Dictionary[Use, Array] = {
 	Use.HOME: [Vector2(0.65, 0.8), Vector2(0.3, 0.5), Vector2(0.12, 0.35)],
 }
 const RANKED: Array[Use] = [Use.INN, Use.WATCH, Use.SHOP]
-const SERVICES: Dictionary[Use, PackedStringArray] = {
+const SERVICES: Dictionary[Use, Array] = {
 	Use.INN: ["inn"],
 	Use.WATCH: [],
 	Use.SHOP: ["shop", "food shop", "armour shop", "weapon shop", "pet shop", "post", "guild", "scout guild", "mage guild", "cleric guild", "warrior guild", "ranger guild"],
 }
-const WORDS: Dictionary[Use, PackedStringArray] = {
+const WORDS: Dictionary[Use, Array] = {
 	Use.INN: ["inn", "tavern", "taphouse", "alehouse", "pub"],
 	Use.WATCH: ["guard", "guards", "guardhouse", "barracks", "gatehouse", "watchtower"],
 	Use.SHOP: ["shop", "store", "workshop", "forge", "smithy", "bakery", "market"],
@@ -26,7 +26,6 @@ const INWARD: float = 2.0
 const MODEL_UPPER: float = 2.0
 const MODEL_GABLE: float = 5.0
 
-static var _letters: RegEx = RegEx.create_from_string("[a-z]+")
 
 
 static func use_of(catalogue: MapCatalogue, rooms: Array) -> Use:
@@ -41,9 +40,10 @@ static func use_of(catalogue: MapCatalogue, rooms: Array) -> Use:
 
 
 static func use_told(services: PackedStringArray, names: String) -> Use:
-	var said := PackedStringArray()
-	for word: RegExMatch in _letters.search_all(names.to_lower()):
-		said.append(word.get_string())
+	var letters := ""
+	for mark: String in names.to_lower():
+		letters += mark if mark >= "a" and mark <= "z" else " "
+	var said := letters.split(" ", false)
 	for use: Use in RANKED:
 		for service: String in SERVICES[use]:
 			if services.has(service):
