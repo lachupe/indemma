@@ -12,36 +12,23 @@ verification: {}
 # FIX.1630 — way_ends_agree.py names the bake-only causes (the shell's seat(), floor_rises()) and the 33 ends still unexplained: 29 up ends by reach, 13253/13254/13294 pulled, 93651 plate fit
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: follow-up from the review of FIX.1208, round four: the dump writes `seated_by` of both ends and the spot before the seat; the agree tool names the shell seat, and `no_opening` whatever the rules draw; then the up reach, "pulled" and 93651 as real differences of the found tool.
+Outcome: tools/way_ends_agree.py names the bake-only causes and keeps the rest failing. Mending those rest in the found tool is not part of this.
+Depends on: FIX.1208 (tools/way_ends_agree.py is not on main; the branch is stacked on fix/1208-deck-pair-lean-1223@43b416a112 and lands after it).
+Constraints: a difference is excused only where the dump proves it.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changed (the tool reads two dumps).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A spot or reach difference is named as the shell's only when the spot before the seat, or the shell's floor rise, accounts for it.
+- A pulled end, a plate fit without a channel and an unaccounted reach are named and the tool still exits 1.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_way_ends_agree.py. Deeper: tools/way_ends_dump.gd both ways, then tools/way_ends_agree.py.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
