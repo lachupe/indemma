@@ -149,7 +149,6 @@ def main():
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
     tree = greyed()
-    Image.fromarray((np.clip(tree, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)).save(Path(args.out) / "mallorn-tree.jpg", quality=90)
     colour, facing = trees(tree)
     for name, pixels in (("mallorn-leaves", leaves()), ("mallorn-mass", leaf_mass()), ("mallorn-far", colour), ("mallorn-far-normal", facing)):
         Image.fromarray((np.clip(pixels, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)).save(Path(args.out) / (name + ".png"), optimize=True)

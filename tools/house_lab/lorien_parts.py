@@ -16,7 +16,7 @@ from tools.house_lab.ring_parts import BASE, OUTER, TURNED, Part, glb, unit
 FLET, BARK, TURF, BLADES, LEAVES = "lorien_flet", "lorien_mallorn", "lorien_turf", "lorien_blades", "lorien_leaves"
 TREE = Path("assets/props/meshy-trees-1119/Tree_Mallorn.glb")
 PICTURE = TREE.with_name("Tree_Mallorn_Image_0.jpg")
-TREE_PICTURE, MASS_PICTURE, SPRAY_PICTURE = "mallorn-tree.jpg", "mallorn-mass.png", "mallorn-leaves.png"
+MASS_PICTURE, SPRAY_PICTURE = "mallorn-mass.png", "mallorn-leaves.png"
 MASS_SPAN = 2.4
 TREE_SCALE = 1.6
 TREE_AXIS = (0.6, -0.6)
@@ -33,6 +33,7 @@ PROFILE = ((-9.2, -0.2), (-9.0, 0.03), (-7.2, 0.03), (-6.2, 0.12), (-5.7, 0.6), 
            (7.9, -0.9), (8.7, -2.1), (9.5, -3.0), (10.2, -3.4), (11.4, -3.55), (12.6, -3.4), (13.3, -3.0), (14.2, -1.9), (15.0, -0.75), (15.7, -0.12), (16.6, 0.03), (18.4, 0.03), (18.6, -0.2))
 WATER_LEVEL = -3.22
 CORE, SPRAYS, SPRAY_LONG = 0.8, 5600, (1.0, 1.65)
+LEAF_UP, RIM_SHARE, RIM_TURN = 0.2, 0.36, math.cos(math.radians(38.0))
 GROVE_SPRAYS, GROVE_LONG = 800, (1.1, 1.8)
 
 
@@ -570,6 +571,13 @@ def shrunk(least, size):
     return np.concatenate([(corners - heart) * size + heart for corners, heart in shells(least)])
 
 
+def lifted(normals, least=LEAF_UP):
+    """Leaf normals that never look down: the light a leaf lets through reaches the eye below it."""
+    out = np.array(normals, float)
+    out[..., 1] = np.maximum(out[..., 1], least)
+    return out / np.linalg.norm(out, axis=-1, keepdims=True)
+
+
 def mass(corners, tone=1.0):
     """Leaf surfaces that wear the tileable leaf picture in metres, lit as one soft crown."""
     across = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
@@ -583,8 +591,9 @@ def mass(corners, tone=1.0):
     out = corners.reshape(-1, 3) * (1.0, 0.0, 1.0)
     out /= np.maximum(np.linalg.norm(out, axis=1), 1e-9)[:, None]
     normals = 0.6 * soft[spot.ravel()] + 0.35 * out + np.array((0.0, 0.5, 0.0))
-    normals /= np.maximum(np.linalg.norm(normals, axis=1), 1e-9)[:, None]
-    rows = np.concatenate([corners.reshape(-1, 3), normals, np.full((len(normals), 3), tone), np.ones((len(normals), 1)), coords.reshape(-1, 2)], axis=1)
+    shade = tone * (1.0 - 0.16 * np.clip(-soft[spot.ravel()][:, 1], 0.0, 1.0))
+    normals = lifted(normals)
+    rows = np.concatenate([corners.reshape(-1, 3), normals, shade[:, None].repeat(3, 1), np.ones((len(normals), 1)), coords.reshape(-1, 2)], axis=1)
     kept, order = np.unique(np.round(rows, 4), axis=0, return_inverse=True)
     return kept.astype(np.float32), order.reshape(-1, 3).astype(np.uint32)
 
@@ -601,9 +610,44 @@ def card(rows, order, rng, at, ahead, lean, long, heavy=0.16):
     for v, drop in ((0.0, 0.0), (1.0, -heavy)):
         for u, fold in ((0.0, -0.13), (0.5, 0.0), (1.0, -0.13)):
             p = at + ahead * long * v + side * long * (u - 0.5) + lean * long * (fold + drop)
-            normal = unit(0.6 * lean + side * (u - 0.5) * 0.6 + lit)
+            normal = lifted(0.6 * lean + side * (u - 0.5) * 0.6 + lit)
             rows.append((*p, *normal, *np.minimum(tone, 1.0), 1.0, u0 + 0.5 * u, v0 + 0.5 * (1.0 - v)))
     order += [(first + q, first + p, first + t) for q, p, t in ((0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4))]
+
+
+def rims(skin):
+    """The open and the sharp edges of leaf surfaces, each with the way it looks out: where a surface would show as a straight line."""
+    across = np.cross(skin[:, 1] - skin[:, 0], skin[:, 2] - skin[:, 0])
+    face = across / np.maximum(np.linalg.norm(across, axis=1), 1e-9)[:, None]
+    _, spot = np.unique(np.round(skin.reshape(-1, 3), 3), axis=0, return_inverse=True)
+    spot = spot.reshape(-1, 3)
+    held: dict = {}
+    for k, corner in enumerate(spot):
+        for i in range(3):
+            held.setdefault(tuple(sorted((corner[i], corner[(i + 1) % 3]))), []).append((k, i))
+    out = []
+    for users in held.values():
+        k, i = users[0]
+        if len(users) == 1:
+            way = unit(skin[k, i] + skin[k, (i + 1) % 3] - 2.0 * skin[k, (i + 2) % 3])
+        elif float(face[k] @ face[users[1][0]]) < RIM_TURN:
+            way = unit(face[k] + face[users[1][0]] + (0.0, 1e-6, 0.0))
+        else:
+            continue
+        out.append((skin[k, i], skin[k, (i + 1) % 3], way))
+    return [np.array(part) for part in zip(*out, strict=True)]
+
+
+def rim_sprays(skin, count, span, rows, order, rng):
+    a, b, way = rims(skin)
+    long = np.linalg.norm(b - a, axis=1)
+    for k in np.searchsorted(np.cumsum(long) / long.sum(), (np.arange(count) + rng.random(count)) / count):
+        at = a[k] + (b[k] - a[k]) * rng.random()
+        along = (b[k] - a[k]) / max(long[k], 1e-9)
+        ahead = unit(way[k] + along * rng.normal(0, 0.45) + (0.0, -0.25 + rng.normal(0, 0.15), 0.0))
+        lean = unit(np.array((0.0, 0.8, 0.0)) + 0.5 * way[k] + rng.normal(0, 0.25, 3))
+        size = rng.uniform(*span)
+        card(rows, order, rng, at - ahead * size * 0.4, ahead, lean, size)
 
 
 def sprays(skin, count=SPRAYS, span=SPRAY_LONG):
@@ -611,7 +655,9 @@ def sprays(skin, count=SPRAYS, span=SPRAY_LONG):
     across = np.cross(skin[:, 1] - skin[:, 0], skin[:, 2] - skin[:, 0])
     size = np.linalg.norm(across, axis=1)
     rows, order = [], []
-    for k in np.searchsorted(np.cumsum(size) / size.sum(), rng.random(count)):
+    edged = round(count * RIM_SHARE)
+    rim_sprays(skin, edged, span, rows, order, rng)
+    for k in np.searchsorted(np.cumsum(size) / size.sum(), rng.random(count - edged)):
         a, b = sorted(rng.random(2))
         at = skin[k, 0] * a + skin[k, 1] * (b - a) + skin[k, 2] * (1 - b)
         face = across[k] / size[k]
@@ -739,39 +785,42 @@ def far_tree(level):
     return points, whole["normals"].astype(float), coords, faces, wood
 
 
-def own_wear(points, normals, coords, faces):
+def barked(name, points, normals, faces):
+    made = Fine(name)
     used, order = np.unique(faces, return_inverse=True)
-    rows = np.concatenate([points[used], normals[used], np.ones((len(used), 4)), coords[used]], axis=1)
-    return rows.astype(np.float32), order.reshape(-1, 3).astype(np.uint32)
+    rows = [made.vertex(points[i], normals[i], (0.96, 0.96, 0.95), BASE, 0.0) for i in used]
+    made.faces = [tuple(rows[i] for i in face) for face in order.reshape(-1, 3)]
+    return made
 
 
-def far_crown(level):
-    points, normals, coords, faces, wood = far_tree(level)
-    return own_wear(points * TREE_SCALE, normals, coords, faces[~wood])
+def grove_trunk(name):
+    points, normals, _, faces, owner, wood = tree()
+    return barked(name, points / TREE_SCALE, normals, faces[owner == wood])
 
 
-def grove_trunk():
-    points, normals, coords, faces, owner, wood = tree()
-    return own_wear(points / TREE_SCALE, normals, coords, faces[owner == wood])
+def wood_trunk(name):
+    points, normals, _, faces, wood = far_tree(1)
+    return barked(name, points, normals, faces[wood])
 
 
 def leafy_parts():
     grove = np.concatenate([corners for corners, _ in shells(8.0)]) / TREE_SCALE
-    points, normals, coords, faces, wood = far_tree(1)
+    points, _, _, faces, wood = far_tree(1)
+    distant, _, _, plates, stem = far_tree(2)
     return {"mallorn-crown": (*mass(shrunk(15.0, CORE), 0.86), MASS_PICTURE), "mallorn-sprays": (*sprays(shrunk(15.0, 0.93)), SPRAY_PICTURE), "flet-bough-sprays": (*bough_sprays(), SPRAY_PICTURE),
-            "mallorn-crown-mid": (*mass(points[faces[~wood]] * TREE_SCALE), MASS_PICTURE), "mallorn-crown-far": (*far_crown(2), TREE_PICTURE),
-            "mallorn-grove-trunk": (*grove_trunk(), TREE_PICTURE), "mallorn-grove-crown": (*mass(grove), MASS_PICTURE), "mallorn-grove-sprays": (*sprays(grove, GROVE_SPRAYS, GROVE_LONG), SPRAY_PICTURE),
-            "mallorn-wood-trunk": (*own_wear(points, normals, coords, faces[wood]), TREE_PICTURE), "mallorn-wood-crown": (*mass(points[faces[~wood]]), MASS_PICTURE)}
+            "mallorn-crown-mid": (*mass(points[faces[~wood]] * TREE_SCALE), MASS_PICTURE), "mallorn-crown-far": (*mass(distant[plates[~stem]] * TREE_SCALE), MASS_PICTURE),
+            "mallorn-grove-crown": (*mass(grove), MASS_PICTURE), "mallorn-grove-sprays": (*sprays(grove, GROVE_SPRAYS, GROVE_LONG), SPRAY_PICTURE),
+            "mallorn-wood-crown": (*mass(points[faces[~wood]]), MASS_PICTURE)}
 
 
 RAMPARTS = ("rampart-a", "rampart-b", "rampart-c", "rampart-d")
 PARTS = {"flet-deck": (deck, FLET), "flet-gallery": (gallery, FLET), "flet-rail": (rail, FLET), "flet-rail-post": (rail_post, FLET), "flet-step": (step, FLET), "flet-step-straight": (step_straight, FLET),
-         "flet-lamp": (lamp, FLET), "flet-crystal": (crystal, "lorien_crystal"), "flet-chime": (chime, FLET), "flet-limbs": (limbs, BARK), "flet-boughs": (boughs, BARK), "mallorn-bole": (bole, BARK),
+         "flet-lamp": (lamp, FLET), "flet-crystal": (crystal, "lorien_crystal"), "flet-chime": (chime, FLET), "flet-limbs": (limbs, BARK), "flet-boughs": (boughs, BARK), "mallorn-bole": (bole, BARK), "mallorn-grove-trunk": (grove_trunk, BARK), "mallorn-wood-trunk": (wood_trunk, BARK),
          "flet-mid": (flet, "lorien_far"), "flet-far": (flet, "lorien_far"), **{name: (rampart, TURF) for name in RAMPARTS}, **{name.replace("-", "-blades-"): (blades, BLADES) for name in RAMPARTS},
          **{name + "-far": (far_rampart, TURF) for name in RAMPARTS}, **{"lawn-" + kind: (lawn, BLADES) for kind in ("grass", "elanor", "niphredil")}}
 
 
-def leaf_glb(name, rows, order, picture=TREE_PICTURE, cut=False):
+def leaf_glb(name, rows, order, picture):
     import json
     import struct
     data = glb(name, LEAVES, rows, order, ("leaves.png", "leaves_normal.png"))
@@ -779,7 +828,7 @@ def leaf_glb(name, rows, order, picture=TREE_PICTURE, cut=False):
     doc = json.loads(data[20:20 + size])
     doc["images"] = [{"name": Path(picture).stem, "uri": picture}]
     doc["textures"] = [{"source": 0}]
-    doc["materials"] = [{"name": LEAVES, "doubleSided": True, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.8}, **({"alphaMode": "MASK", "alphaCutoff": 0.45} if cut else {})}]
+    doc["materials"] = [{"name": LEAVES, "doubleSided": True, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.8}, "alphaMode": "MASK", "alphaCutoff": 0.45}]
     text = json.dumps(doc, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
     rest = data[20 + size:]
@@ -798,7 +847,7 @@ def main():
         print("lorien_parts: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 2).tolist(), np.round(rows[:, :3].max(0), 2).tolist()))
     for name, (rows, order, picture) in leafy_parts().items():
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
-            handle.write(leaf_glb(name, rows, order, picture, picture != TREE_PICTURE))
+            handle.write(leaf_glb(name, rows, order, picture))
         print("lorien_parts: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 2).tolist(), np.round(rows[:, :3].max(0), 2).tolist()))
 
 

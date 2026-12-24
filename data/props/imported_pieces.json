@@ -14923,7 +14923,7 @@
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 19,
-			"what": "the whole flet in its simplest form, seen from 130 m"
+			"what": "the whole flet in its simplest form, seen from 250 m"
 		},
 		"lorien_mallorn_crown_mid": {
 			"path": "res://assets/house_parts/lorien/mallorn-crown-mid.glb",
@@ -14943,7 +14943,7 @@
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 21,
-			"what": "the crown of the great mallorn, seen from 130 m"
+			"what": "the crown of the great mallorn, seen from 250 m"
 		},
 		"lorien_mallorn_sprays": {
 			"path": "res://assets/house_parts/lorien/mallorn-sprays.glb",

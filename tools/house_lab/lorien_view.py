@@ -20,10 +20,10 @@ UPPER_STEPS = 46
 STRAIGHT_FROM = 1.98
 RAIL_IN = 0.17
 FLETS = ((0.0, 0.0, 0.0, 1.0), (33.0, -47.0, 2.3, 0.8), (40.0, 37.0, 0.82, 0.8), (-35.0, 41.0, -0.7, 0.75), (-54.0, 8.0, -1.42, 0.56))
-NEAR_TO, MID_TO, WALL_NEAR = 48.0, 130.0, 75.0
+NEAR_TO, MID_TO, WALL_NEAR = 48.0, 250.0, 75.0
 ROAD = (92.6, 96.4)
 SLOPE_FROM, SLOPE_TO, FOREST_FLOOR = 97.0, 172.0, -30.0
-FOREST_FROM, FOREST_TO, PICTURES_TO, FOREST_GAP, OUTER = 124.0, 292.0, 1080.0, 15.0, 9000.0
+FOREST_FROM, FOREST_TO, PICTURES_TO, FOREST_GAP, OUTER = 124.0, 190.0, 1080.0, 15.0, 9000.0
 RIVER = ((-3600.0, 760.0), (-2000.0, 900.0), (-1000.0, 590.0), (-430.0, 440.0), (-60.0, 520.0), (300.0, 560.0), (560.0, 780.0), (900.0, 1400.0), (1700.0, 2300.0), (3400.0, 3600.0))
 RIVER_HALF, RIVER_LEVEL = 38.0, -46.0
 MEADOW_TURN, MEADOW_WIDE, LANE_WIDE = 0.215, 0.23, 7.5
@@ -130,7 +130,7 @@ def flet_sets():
     for i, spot in enumerate(parts.bough_points()):
         p = (spot[0], spot[1] + HIGH - 0.05, spot[2])
         near += [piece("flet-lamp", p), piece("flet-crystal", p, wear="crystal")] if i < 2 else [piece("flet-chime", p)]
-    whole = {kind: [piece("flet-" + kind, (0, HIGH, 0)), piece("mallorn-crown-" + kind, (0, -0.1, 0), TREE_TURN, wear=wear)] for kind, wear in (("mid", "mass"), ("far", "mallorn"))}
+    whole = {kind: [piece("flet-" + kind, (0, HIGH, 0)), piece("mallorn-crown-" + kind, (0, -0.1, 0), TREE_TURN, wear=wear)] for kind, wear in (("mid", "mass"), ("far", "mass"))}
     return {"near": near, **whole, "near_to": NEAR_TO, "mid_to": MID_TO, "stand": [[x, round(land_level(x, z), 3), z, turn, size] for x, z, turn, size in FLETS]}
 
 
@@ -212,13 +212,10 @@ def forest(line):
     level[far < 172] = inner - 0.2
     turn, tone = rng.uniform(0, math.tau, far.size), rng.random(far.size)
     rows = np.stack([x * 20, level * 20, z * 20, turn * 1000, size * 1000, tone * 1000], axis=1)
-    near, middle = far < 190, (far >= 190) & (far < FOREST_TO)
-    groups = []
-    for name, held in (("1", near), ("2", middle)):
-        for wear, low, high in (("mallorn", 0.0, 0.5), ("mallorn_deep", 0.5, 0.78), ("mallorn_green", 0.78, 1.01)):
-            chosen = packed(rows[held & (tone >= low) & (tone < high)])
-            worn = (("mallorn-wood-trunk", "mallorn"), ("mallorn-wood-crown", wear.replace("mallorn", "mass"))) if name == "1" else ()
-            groups += [{"file": FOLDER + file, "wear": own, "rows": chosen} for file, own in worn] or [{"file": "props/meshy-trees-1119/Tree_Mallorn_LOD2", "wear": wear, "rows": chosen}]
+    near = far < FOREST_TO
+    groups = [{"file": FOLDER + "mallorn-wood-trunk", "wear": "", "rows": packed(rows[near])}]
+    for wear, low, high in (("mass", 0.0, 0.5), ("mass_deep", 0.5, 0.78), ("mass_green", 0.78, 1.01)):
+        groups.append({"file": FOLDER + "mallorn-wood-crown", "wear": wear, "rows": packed(rows[near & (tone >= low) & (tone < high)])})
     return {"groups": groups, "pictures": packed(rows[far >= FOREST_TO]), "picture": FOLDER + "mallorn-far"}
 
 
@@ -270,7 +267,7 @@ def grove(rng):
             near.append((at, turn, size))
         else:
             far.append((at, turn, size))
-    kinds = (("mallorn-grove-trunk", "mallorn"), ("mallorn-grove-crown", "mass"), ("mallorn-grove-sprays", "sprays")), (("mallorn-wood-trunk", "mallorn"), ("mallorn-wood-crown", "mass"))
+    kinds = (("mallorn-grove-trunk", ""), ("mallorn-grove-crown", "mass"), ("mallorn-grove-sprays", "sprays")), (("mallorn-wood-trunk", ""), ("mallorn-wood-crown", "mass"))
     return [piece(name, at, turn, (size, size, size), wear=wear) for spots, worn in zip((near, far), kinds, strict=True) for name, wear in worn for at, turn, size in spots]
 
 

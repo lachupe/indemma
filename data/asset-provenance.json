@@ -33357,7 +33357,7 @@
 		{
 			"id": "house-parts-lorien-flet",
 			"name": "Parts of Caras Galadhon: the flet with its rail, stair and lamp, the great mallorn, the green wall with its fosse",
-			"author": "modelled by the project with tools/house_lab/lorien_parts.py; mallorn-bole, the crowns and the trunks are cut from the installed Tree_Mallorn.glb (meshy-trees-1119); mallorn-far.png and mallorn-tree.jpg are taken from the same tree and mallorn-leaves.png and mallorn-mass.png are drawn by tools/house_lab/lorien_pictures.py",
+			"author": "modelled by the project with tools/house_lab/lorien_parts.py; mallorn-bole, the crowns and the trunks are cut from the installed Tree_Mallorn.glb (meshy-trees-1119); mallorn-far.png is taken from the same tree and mallorn-leaves.png and mallorn-mass.png are drawn by tools/house_lab/lorien_pictures.py",
 			"url": "",
 			"license": "Indemma: the user's own work",
 			"attribution_required": false,
