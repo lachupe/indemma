@@ -73,3 +73,7 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 Not done here (fix/ground-bumps): the 11-20 acceptance asks to move the East Gate model deeper west into the mountain (and allows 16435 lower), a portal/model placement of space:the-east-gate-of-moria, not a ground bump; for the doors/gates worker.
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01); back to the open pool.
+
+## Note 2026-12-24
+
+The user, 2026-12-24: all Moria tickets belong to the House kit session.
