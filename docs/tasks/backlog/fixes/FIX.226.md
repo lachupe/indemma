@@ -59,3 +59,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: First person in 34276 looking up past the columns: is the band between cornice and vault hewn stone (or gone), not stretched shattered rock.
 
 Pictures:
+
+## Investigation 2026-12-24 (no runs allowed)
+
+Cause not established; no code changed, nothing run (no Godot, tests, bake or screenshots). Read in code and baked data: 34276's wall pieces (side_pieces.bin) top at 4.15, posts at 4.4, no rock piece among them. By the code the room vault springs at about 3.93 (RoomCeiling.standard_edge) and rises from there, with west and east open, so it gives no open band over the north or south wall, and its material is flat colour with value noise (not a stretched rock picture). 34276 and 34277 are not cave shell rooms; 34278, two cells west, is (cave_shell.bin, frame space:moria), so the west view down the hall ends in shell rock. Untested candidates: the instance surround's rock seen through a gap, shell rock of 34278 seen over 34277, the ceiling of the chasm room 34275 at the east end. Next: in the game at 34276, look up and note the compass direction of the band; hide the instance surround, the cave shell and the ceilings in turn to see which one removes it. The capture named in the ticket (great-hall-band-20261016.webp) was not found.
