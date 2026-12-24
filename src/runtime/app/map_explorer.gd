@@ -822,6 +822,7 @@ func refresh_present() -> void:
 		return
 	if mume_room().is_empty() and (body_view.current != body_view.body_room or not (navigator.body_observed() or not game_away.is_empty())):
 		hud.info.show_present(PackedStringArray(), PackedStringArray(), false)
+		hud.info.show_undrawn(0)
 		return
 	var people: Array[Dictionary] = []
 	var opponent: int = combat.targets.opponent_id()
@@ -839,6 +840,7 @@ func refresh_present() -> void:
 		for name: String in room_objects.items:
 			objects.append({"name": name})
 	hud.info.show_present_entries(people, room_objects.fixed.without_inert(objects), true, contents == null or contents.seen)
+	hud.info.show_undrawn(RoomOccupantsDrawn.undrawn(occupants))
 
 func keeper_role(id: int, mob: Dictionary) -> String:
 	var roles: Array[String] = keeper_roles(id, mob)

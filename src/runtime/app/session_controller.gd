@@ -316,10 +316,7 @@ func setup_link() -> void:
 	combat_camera.bind(rig, combat, actor, func() -> bool: return ports.body.first_person(), camera_controller.player_zoom)
 	travel_zoom.locate = func() -> Vector3:
 		return ports.map.window().center(ports.body_view.current) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(ports.body_view.current) else TravelZoom.NOWHERE
-	room_chars.occupants_reset.connect(ports.ui.refresh_present)
-	room_chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void: ports.ui.refresh_present())
-	room_chars.occupant_removed.connect(func(_id: int, _mob: Dictionary) -> void: ports.ui.refresh_present())
-	room_chars.occupant_updated.connect(func(_id: int, _mob: Dictionary, _changed: PackedStringArray) -> void: ports.ui.refresh_present())
+	room_chars.people_changed.connect(ports.ui.refresh_present)
 	ports.session.room_objects.objects_changed.connect(func(_items: PackedStringArray) -> void:
 		ports.ui.refresh_present()
 		if readers != null and readers.text_reader != null:
@@ -514,14 +511,11 @@ func setup_actions(gate: SessionGate) -> void:
 	hud.stats.badges.bind_actions(actions)
 	hud.modes.bind_actions(actions)
 	actions.reported.connect(write_report)
-	for source: Signal in [vitals.vitals_changed, vitals.status_changed, room_chars.occupants_reset,
+	for source: Signal in [vitals.vitals_changed, vitals.status_changed, room_chars.people_changed,
 			group.group_reset, group.following.changed, char_sheet.affects.changed]:
 		source.connect(queue_facts)
 	char_modes.changed.connect(func(_key: String) -> void: queue_facts())
 	char_modes.changed.connect(func(_key: String) -> void: SkillActs.wear(actor, char_modes))
-	room_chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void: queue_facts())
-	room_chars.occupant_removed.connect(func(_id: int, _mob: Dictionary) -> void: queue_facts())
-	room_chars.occupant_updated.connect(func(_id: int, _mob: Dictionary, _changed: PackedStringArray) -> void: queue_facts())
 	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: queue_facts())
 	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: queue_facts())
 	group.member_updated.connect(func(_id: int, _member: Dictionary, _changed: PackedStringArray) -> void: queue_facts())

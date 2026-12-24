@@ -5,10 +5,19 @@ extends RefCounted
 # they are given by the player. Moved out of room_occupants.gd as a group; the state stays on the RoomOccupants it is
 # handed.
 
-## Asks who of the room is the player's own (`party`) and marks their figures (mark_party()). Says whether who
-## they are changed.
+static func own_people(occ: RoomOccupants) -> Array[int]:
+	var said: Dictionary = party_said(occ)
+	var found: Array[int] = []
+	for kind: String in ["players", "followers"]:
+		for id: Variant in said.get(kind, []):
+			found.append(int(id))
+	return found
+
+static func party_said(occ: RoomOccupants) -> Dictionary:
+	return occ.party.call() if occ.party.is_valid() else {}
+
 static func take_party(occ: RoomOccupants) -> bool:
-	var said: Dictionary = occ.party.call() if occ.party.is_valid() else {}
+	var said: Dictionary = party_said(occ)
 	var players: Dictionary[int, bool] = {}
 	var followers: Dictionary[int, bool] = {}
 	for id: Variant in said.get("followers", []):
@@ -24,11 +33,10 @@ static func take_party(occ: RoomOccupants) -> bool:
 	mark_party(occ)
 	return changed
 
-## The group, the followers or the follower picked changed (SessionController.on_group_changed()): the figures are
-## marked afresh, and where who is the player's own changed the room is laid out again, the ones concerned walking.
 static func party_changed(occ: RoomOccupants) -> void:
-	if occ.chars == null or occ._batching:
+	if occ.chars == null:
 		return
+	RoomOccupantsDrawn.settle(occ)
 	if take_party(occ):
 		occ.relayout(true)
 

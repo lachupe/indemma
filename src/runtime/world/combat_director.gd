@@ -148,6 +148,8 @@ var occupants: RoomOccupants:
 	set(value):
 		occupants = value
 		targets.occupants = value
+		if value != null:
+			value.targets = targets
 var actor: EntityView:
 	set(value):
 		actor = value
@@ -299,6 +301,8 @@ func watch_pick() -> void:
 	if chars == null or chars.occupants_reset.is_connected(on_room_reset):
 		return
 	chars.occupants_reset.connect(on_room_reset)
+	if occupants != null:
+		occupants.figure_drawn.connect(on_figure_drawn)
 	chars.occupant_removed.connect(func(id: int, _mob: Dictionary) -> void:
 		_pairs_stale = true
 		if id == targets.selected:
@@ -315,17 +319,24 @@ func watch_pick() -> void:
 			_plates_stale = true
 			targets.track_aim())
 
-## The pick moved (TargetState.picked): the old figure's mark goes, the new one's comes, the pairs' tethers are read again.
 func on_picked(old: int, id: int) -> void:
 	var was: EntityView = occupants.view_of(old) if occupants != null else null
 	if was != null:
 		was.marks.set_selected(false)
 	_pairs_stale = true
+	if occupants != null:
+		RoomOccupantsDrawn.settle(occupants)
 	var fresh: EntityView = occupants.view_of(id) if occupants != null else null
 	if fresh != null:
 		fresh.marks.set_selected(true)
 
-## Room.Chars restated the whole room (a move, a `look`): the pick is kept while its figure is still there.
+func on_figure_drawn(id: int) -> void:
+	_pairs_stale = true
+	_plates.erase(id)
+	_plates_stale = true
+	if id == targets.selected:
+		occupants.views[id].marks.set_selected(true)
+
 func on_room_reset() -> void:
 	_pairs_stale = true
 	_plates.clear()
@@ -341,9 +352,9 @@ func on_room_reset() -> void:
 			targets.lost = false
 	targets.track_aim()
 
-## With nothing picked out, the opponent is the target: that is who a kill or a bash means. Not after the
-## player's own pick was lost: nothing jumps to the next figure by itself.
 func pick_opponent() -> void:
+	if occupants != null:
+		RoomOccupantsDrawn.settle(occupants)
 	if targets.selected < 0 and vitals != null and vitals.engaged() and not targets.lost:
 		var id: int = targets.opponent_id()
 		if id >= 0:
