@@ -30,6 +30,7 @@
     "bake.shared.found_layer",
     "bake.shared.keyed_table",
     "bake.shared.overlay_defaults",
+    "bake.shared.room_materials",
     "bake.shared.grid",
     "bake.shared.ground_reach",
     "bake.shared.hand_layer_files",
