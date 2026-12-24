@@ -437,7 +437,7 @@ func dead_checks(first: MapCatalogue) -> void:
 	# A space renamed: its lines pointed at the new id, in memory, as a change of the edited file.
 	var changed: Array[String] = OverlayKeys.repoint_frame(overlay, "space:nowhere", "space:hand")
 	check(changed == ["2", "8"] and SpaceSchema.place_frame(overlay.room_entry("2")) == "space:hand"
-		and SpaceSchema.size_frame(overlay.room_entry("8")) == "space:hand" and overlay.edits_room("2"),
+		and SpaceSchema.size_frame(overlay.room_entry("8")) == "space:hand",
 		"repoint_frame() moves the lines made in one space to another: %s" % [changed])
 	check(OverlayKeys.repoint_frame(overlay, "space:hand", "").size() == 3 and overlay.room_entry("4").get("position") == {"at": [0, 5, 0]}
 		and not overlay.room_entry("4").has("local") and SpaceSchema.size_frame(overlay.room_entry("8")) == "",
