@@ -6931,12 +6931,12 @@
 				"res://assets/house_parts/dwarven/white-rock_LOD1.glb",
 				"res://assets/house_parts/dwarven/white-rock_LOD2.glb"
 			],
-			"width": 0.66,
-			"depth": 3.76,
-			"height": 1.374,
+			"width": 3.780,
+			"depth": 4.508,
+			"height": 3.794,
 			"centre": false,
 			"kit": "house-parts-dwarven",
-			"what": "a pale rock that juts out of a wall like a sword, chunks missing from its edges; the wall at z 0, its point to z 3.5"
+			"what": "a great pale rock that juts out of a wall like a sword, long and thick at the root, notches picked out of it, cracked wall stone round its root; the wall's face at z -1.2, its broken point to z 2.65, its foot under the floor"
 		},
 		"ks2_dwarven_causeway_corner": {
 			"path": "res://assets/props/meshy-ks2/Dwarven_Causeway_Corner.glb",

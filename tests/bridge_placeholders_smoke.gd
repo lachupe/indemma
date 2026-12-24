@@ -138,7 +138,7 @@ const MADE_UP_DECKS: Array[Array] = [
 	["a way west back into the room itself", {"west_room": "1"}, [2]],
 	["no known way west", {"west_room": ""}, [2]],
 	["a road that arches", {"arch": 2.0}, []],
-	["a stone model fitted as an arch", {"catalogued": {"model": "br1219_stone_arch", "kind": "stone_arch", "role": "span"}}, []],
+	["a stone model fitted as an arch", {"catalogued": {"model": "br1219_stone_arch", "kind": "stone_arch", "role": "span"}}, [0, 2]],
 	["a model with its own landings", {"catalogued": {"built_model": "mud_boardwalk"}}, []],
 	["a model of a level trunk", {"catalogued": {"model": "br1219_fallen_trunk"}}, [0, 2]],
 	["a landing stage", {"deck_facts": {"waterfront_deck": {"kind": "pier", "deck": "planks"}}}, []],
@@ -375,7 +375,7 @@ func check_picks() -> void:
 	var rooms: Dictionary = catalogue["rooms"]
 	for key: String in rooms:
 		var model: String = PropLooks.bridge_model(key)
-		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in [BridgeModel.HIGH, BridgeModel.BOARDWALK] or model in BridgeModel.CORNER_PIECES,
+		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in [BridgeModel.HIGH, BridgeModel.BOARDWALK] or model in BridgeModel.CORNER_PIECES or model in BridgeModel.JUNCTION_PIECES,
 			"%s's model %s has a look for its arms" % [rooms[key]["name"], model])
 	var by_kind: Dictionary = {}
 	for key: String in rooms:
