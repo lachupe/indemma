@@ -1313,7 +1313,8 @@
       "data/props/gate_assembly.json",
       "data/props/way_shapes.json",
       "data/doorway_openings.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/props/free_mouths.json"
      ]
     },
     "side_first": {
