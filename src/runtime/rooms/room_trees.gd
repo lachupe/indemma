@@ -171,6 +171,7 @@ static func side_grounds(view: MapRoomView) -> Array[float]:
 const MODEL_NODE: String = "TreeModel"
 const DECK_TOP: float = 0.13
 const MODEL_SINK: float = 0.3
+const MODEL_LIFT: float = 1.6
 
 static func model_ground(view: MapRoomView, catalogue: MapCatalogue) -> float:
 	var grounds: Array[float] = side_grounds(view)
@@ -188,6 +189,12 @@ static func model_placed(mesh: Mesh, ground: float, deck: float, platform: float
 	return Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), Vector3(0.0, ground - MODEL_SINK, 0.0)) \
 		* Transform3D(Basis.IDENTITY, -base)
 
+static func model_shade(mesh: Mesh, surface: int, tint: Color, saturation: float) -> ShaderMaterial:
+	return Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, Color(tint.r * MODEL_LIFT, tint.g * MODEL_LIFT, tint.b * MODEL_LIFT), saturation)
+
+static func model_material(mesh: Mesh, surface: int, tint: Color, saturation: float) -> Material:
+	return TreeStand.crown_material(model_shade(mesh, surface, tint, saturation), "", mesh, surface)
+
 static func build_tree_model(view: MapRoomView, catalogue: MapCatalogue, piece: String, platform: float) -> bool:
 	var mesh: Mesh = model_mesh(piece, platform)
 	if mesh == null:
@@ -200,7 +207,7 @@ static func build_tree_model(view: MapRoomView, catalogue: MapCatalogue, piece: 
 	model.mesh = mesh
 	model.transform = model_placed(mesh, model_ground(view, catalogue), DECK_TOP, platform, rng.randf_range(0.0, TAU))
 	for surface: int in range(mesh.get_surface_count()):
-		model.set_surface_override_material(surface, Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, view.kit_tint, view.kit_saturation))
+		model.set_surface_override_material(surface, model_material(mesh, surface, view.kit_tint, view.kit_saturation))
 	model.set_meta("decorative", true)
 	view.add_child(model)
 	show_up(view, false)

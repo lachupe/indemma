@@ -21,8 +21,8 @@ CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_ri
         "home_log_gable_half": 200, "home_board_wall": 170, "home_board_gable": 430, "home_board_gable_half": 470, "home_lap_wall": 180, "home_lap_gable": 240,
         "home_lap_gable_half": 150, "home_foot": 240, "home_foot_corner": 150, "home_window": 350, "home_door_frame": 300, "home_barn_door_frame": 340,
         "home_hatch": 300, "home_porch": 820, "home_dormer": 810, "home_chimney": 950, "home_wood_stack": 730, "vale_log": 100,
-        "vale_thatch_couple": 10800, "vale_thatch_traveller": 5900, "vale_thatch_simple": 5300, "vale_thatch_stables": 5400, "vale_thatch_stately": 5800,
-        "vale_thatch_warrior": 5700, "vale_thatch_hag": 6700, "vale_thatch_cosy": 5200, "vale_thatch_chieftain": 4700, "vale_thatch_smith": 5900, "vale_thatch_guard": 2750}
+        "vale_thatch_couple": 10800, "vale_thatch_traveller": 6300, "vale_thatch_simple": 5600, "vale_thatch_stables": 5700, "vale_thatch_stately": 5800,
+        "vale_thatch_warrior": 5700, "vale_thatch_hag": 6700, "vale_thatch_cosy": 5500, "vale_thatch_chieftain": 4700, "vale_thatch_smith": 5900, "vale_thatch_guard": 2750}
 CUT_EDGE = 0.4
 
 
@@ -114,8 +114,7 @@ class HouseParts(unittest.TestCase):
             for file in files_of(name, spec):
                 every = part_mesh.triangles(self.meshes[file])
                 bold = part_mesh.bold(self.meshes[file])
-                least = 0.2 if whole_thatch(name) else 0.3
-                self.assertTrue(bold == every or every * least <= bold <= every * 0.75, "%s: %d of %d" % (file, bold, every))
+                self.assertTrue(bold == every or every * 0.3 <= bold <= every * 0.75, "%s: %d of %d" % (file, bold, every))
 
     def test_the_held_ends_leave_a_middle_to_stretch(self):
         for name, spec in {**TABLE["bays"]["slots"], **TABLE["pieces"]}.items():

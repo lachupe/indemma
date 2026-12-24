@@ -108,7 +108,7 @@ def stood(line, middle):
 def watch(row):
     """The tree with the platform and the ladder of a lone room up a tree, its planks at the room's floor (RoomTrees.model_placed())."""
     x, _, z = spot(row)
-    return {"piece": WATCH_TREE, "at": [x, -SINK, z], "turn": 0.6, "height": round(TREE_HIGH * (row[4] * STOREY_HIGH + DECK_TOP + SINK) / TREE_DECK, 3)}
+    return {"piece": WATCH_TREE, "watch": True, "at": [x, -SINK, z], "turn": 0.6, "height": round(TREE_HIGH * (row[4] * STOREY_HIGH + DECK_TOP + SINK) / TREE_DECK, 3)}
 
 
 def things(rooms):

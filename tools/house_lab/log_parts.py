@@ -23,7 +23,7 @@ FOLDER = ROOT / "assets" / "house_parts" / "vale_village"
 FINE, MIDDLE, CORE = 0.0, 0.7, 1.0
 LOG_LONG, LOG_WIDE = 4.0, 0.56
 COURSE, STRAW_LIFT, TIE = 1.12, 0.12, 0.05
-LEAST_THICK = 0.02
+LEAST_THICK, MIDDLE_SHARE = 0.02, 0.305
 STRAW = ((1.0, 0.93, 0.76), (0.97, 0.89, 0.7), (0.93, 0.85, 0.68), (0.96, 0.87, 0.66))
 MOSS = (0.66, 0.74, 0.46)
 
@@ -370,12 +370,17 @@ class Thatch:
             for p, q, out in ((side, up, side + up), (up, -side, up - side), (-side, side, -up)):
                 self.made.flat([a + p, b + p, b + q, a + q], out, (0.5, 0.42, 0.32), FINE, [(0.0, 0.0), (1.0, 0.0), (1.0, 0.05), (0.0, 0.05)])
 
-    def build(self) -> Shape:
+    def build(self, count: int = 5) -> Shape:
+        """The whole thatch, its middle body of `count` steps up a slope, or of more where that leaves it too small a share of the near one."""
         self.coat()
-        self.plain(5, MIDDLE, 0.1, 0.07)
+        self.plain(count, MIDDLE, 0.1, 0.07)
         self.plain(3, CORE, 0.13, 0.11)
         self.crest()
-        return self.made
+        bold = sum(min(self.made.rows[at][9] for at in face) > 0.5 for face in self.made.faces)
+        if bold > MIDDLE_SHARE * len(self.made.faces):
+            return self.made
+        self.made, self.sheets = Shape(self.made.name), {}
+        return self.build(count + 1)
 
 
 def roofs() -> dict[str, Roof]:

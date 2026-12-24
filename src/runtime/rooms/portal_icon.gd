@@ -1220,7 +1220,8 @@ func build_tree_model_rim(stairwell: Dictionary, look: Dictionary) -> bool:
 	var mesh: Mesh = RoomTrees.model_mesh(WayMouth.tree_model_of(stairwell), platform)
 	if mesh == null:
 		return false
-	add_piece(mesh, RoomTrees.model_placed(mesh, 0.0, LANDING_TOP, platform, 0.0), kit_material(mesh, look), RoomTrees.MODEL_NODE)
+	add_piece(mesh, RoomTrees.model_placed(mesh, 0.0, LANDING_TOP, platform, 0.0),
+		RoomTrees.model_shade(mesh, 0, look.get("tint", Palette.COUNTRY) as Color, float(look.get("saturation", Palette.SATURATION))), RoomTrees.MODEL_NODE)
 	return true
 
 func build_tree_rim(reach: Vector2, look: Dictionary) -> void:
