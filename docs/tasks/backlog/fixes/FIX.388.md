@@ -1,16 +1,12 @@
 ---
 id: "FIX.388"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T22:23:10Z"}
 ---
 
 # FIX.388 — A dock or pier in a realised hand space escapes the bake's dock rule (Hobbiton pier 114593 stands dry)
@@ -68,3 +64,7 @@ Look from the west at the pier over the water, then from the east at the bank.
 MAPEDIT.328, 114593. Today's numbers: the water is at 0.2705 and the pier at 1.25, still dry. The height statement HS.640 is stale and should be looked at with this fix.
 
 Capture lines: `lhun328:114593:orbit:180:0.5:36`
+
+## Outcome 2026-12-24: met
+
+On main since package nb1233 (b0bf5cc589, 2026-12-24). Commits cd5771dbb5 and 367707430f, a dock of a hand space gets the dock rule. Waits for a picture.
