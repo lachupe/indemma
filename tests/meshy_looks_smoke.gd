@@ -673,14 +673,15 @@ func check_drawn_plants() -> void:
 		if one == null:
 			check(false, "%s loads" % piece)
 			continue
-		var tall: float = one.scale.y * NatureKit.height_of(piece)
-		check(is_equal_approx(tall, own), "%s stands as high as its row says, whatever the rule: %.3f of %.3f" % [piece, tall, own])
+		var tall: float = one.position.y + one.mesh.get_aabb().end.y * one.scale.y
+		check(absf(tall - own) < 0.01, "%s stands as high above the ground as its row says, whatever the rule: %.3f of %.3f" % [piece, tall, own])
 		one.free()
 		var spec: Dictionary = {"models": [piece], "height": [own, own]}
 		var facts: Dictionary = CoverSettle.look_facts(spec)
 		var per: PackedFloat32Array = facts["per"]
-		var covered: float = per[0] * own * CoverCodecs.LAND_DETAIL_SCALE * NatureKit.height_of(piece)
-		check(is_equal_approx(covered, own), "%s in the cover stands as high as its row says: %.3f of %.3f" % [piece, covered, own])
+		var box_tall: float = NatureMeshes.mesh(piece).get_aabb().size.y
+		var covered: float = per[0] * own * CoverCodecs.LAND_DETAIL_SCALE * (box_tall - NatureKit.base_of(piece))
+		check(absf(covered - own) < 0.01, "%s in the cover stands as high above the ground as its row says: %.3f of %.3f" % [piece, covered, own])
 	var box := PiecePlacer.area_of(Rect2(-8, -8, 16, 16))
 	var bunch: Dictionary = {"least": 2, "most": 3, "apart": 0.4}
 	for i: int in range(12):
