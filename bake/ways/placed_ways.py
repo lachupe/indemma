@@ -27,7 +27,6 @@ SIDES = presentation.SIDES
 OFFSETS = columns.OFFSETS
 CLIMBS = way_lean.CLIMBS
 ALOFT = "%s; climbed, the room up a tree (WayRules.aloft_climb(), ADR 0228)"
-FITTED_BY = ("described", "toward", "default")
 KEEP = grid.CELL_UNITS * 0.5 - stand.STAND_EDGE
 SHELL = "shell_room:"
 FRONT = "front_stair"
@@ -128,26 +127,6 @@ class Ways:
     def plate_fitted(self, rid, placed):
         finish = room_finish.finish_of_room(self.w, rid) if rid in self.rooms() else ws.FINISHED
         return plate_fit.fit_on_plate(self.laid, rid, placed, finish, None if self.laid.land_holds(rid) else self.depths(rid))
-
-    def fitted_down(self, rid, anchor, far):
-        fitted = self.plate_fitted(rid, anchor)
-        if far and far in self.rooms() and self.w.catalogue.deathtrap(far) and str(fitted.get("plate_fit", "")) == plate_fit.NOWHERE:
-            fitted.pop("fit_plate", None)
-            fitted.pop("plate_fit", None)
-            fitted["facing_way"] = "arrow"
-            fitted["drawn_here"] = False
-            fitted["no_opening"] = True
-        return fitted
-
-    def front_down_fitted(self, rid, anchor):
-        told = self.told(rid, "down")
-        if told.handed or told.modelled or told.death_open or str(anchor.get("placed_by", "")) not in FITTED_BY or "plate_fit" in anchor:
-            return anchor
-        held = self.laid.land_holds(rid) and not self.hand_stairwell(rid, "down")
-        if not (held or plate_fit.channel_of(self.laid, rid)):
-            return anchor
-        fitted = self.fitted_down(rid, anchor, told.far)
-        return fitted if "plate_fit" in fitted else anchor
 
     def leads_back(self, far, direction, rid):
         return rid in self.w.catalogue.targets(far, direction)
@@ -293,13 +272,13 @@ class Ways:
                     placed = rs.place_in_slot(kind, direction, "nw" if direction == "down" else "ne", room_depths, doorways,
                                             self.frame(rid))
             held = laid.land_holds(rid) or (direction == "up" and over and laid.land_holds(far))
-            if by in FITTED_BY and held and not (modelled or self.hand_stairwell(rid, direction)):
+            if by in ("described", "toward", "default") and held and not (modelled or self.hand_stairwell(rid, direction)):
                 who = rid if laid.land_holds(rid) else far
                 lean_side = said_side if by == "described" else columns.toward_side(laid, rid, far) if by == "toward" else -1
                 spot = stand.inside_stand(self, who, direction, placed, lean_side)
                 placed = spot if stand.feature_way(w, who) else stand.shorter_walk([spot, placed], stand.walk_ends(doorways, result))
                 fit_pending = direction == "down" and not handed and not death_open
-            if direction == "down" and not (handed or modelled or death_open) and by in FITTED_BY:
+            if direction == "down" and not (handed or modelled or death_open) and by in ("described", "toward", "default"):
                 fit_pending = fit_pending or bool(plate_fit.channel_of(laid, rid))
             anchor.update(placed)
             if not death_open and by != "shell" and not over and not modelled and ground_reach.applies(laid, rid, far) and not handed:
@@ -309,8 +288,14 @@ class Ways:
             if fit_pending:
                 anchor["way"] = kind
                 anchor["way_door"] = way["door"]
-                anchor = self.fitted_down(rid, anchor, far)
+                anchor = self.plate_fitted(rid, anchor)
                 kind = str(anchor["way"])
+                if far and far in self.rooms() and self.w.catalogue.deathtrap(far) and str(anchor.get("plate_fit", "")) == plate_fit.NOWHERE:
+                    anchor.pop("fit_plate", None)
+                    anchor.pop("plate_fit", None)
+                    anchor["facing_way"] = "arrow"
+                    anchor["drawn_here"] = False
+                    anchor["no_opening"] = True
             if death_open:
                 anchor["facing_way"] = "arrow"
                 anchor["drawn_here"] = False
@@ -412,21 +397,15 @@ class Ways:
             if not exit_rule.exit_of(exits.get(direction)):
                 continue
             anchor = way_encode.decode(front[direction], direction) if direction in front else shown.get(direction, {})
-            if direction == "down" and direction in front and anchor:
-                anchor = self.front_down_fitted(rid, anchor)
             if not anchor:
                 anchor = self.placed_ways(rid, (direction,)).get(direction, {})
             if anchor:
                 anchors[direction] = anchor
         kept = way_encode.kept_of(anchors)
         for direction, anchor in anchors.items():
-            if direction in front and "plate_fit" not in anchor:
+            if direction in front:
                 continue
             row = way_encode.encode(direction, anchor, kept)
-            if direction in front:
-                row.update({field: front[direction][field] for field in ("room_name", "far", "keep_spot") if field in front[direction]})
-                own[direction] = row
-                continue
             row["room_name"] = self.w.catalogue.name(rid)
             far = self.far(rid, direction)
             row["far"] = far
