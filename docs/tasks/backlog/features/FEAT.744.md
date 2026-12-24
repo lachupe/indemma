@@ -1,22 +1,20 @@
 ---
 id: "FEAT.744"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "C++ libraries and sync: finish and land"
+owner: "unassigned"
 verification: {"scenario": "A client that asks gets MUME's bytes both ways, equal to what the stand-in sent, with no pass phrase in them"}
 topic_plan: "self"
 fast_check: "tests/inspector_smoke.gd"
 deep_check: "tools/play_server.py check"
 implementers: ["930ca363-2328-486c-9f19-35345df82498", "C++ libraries and sync", "C++ libraries and sync: finish and land"]
-review: {"reviewer": "independent indemma-reviewer", "model": "Claude Opus 5.6", "day": "2026-12-23", "sha": "3985ae8e6c2a", "verdict": "land", "check": ["inspector_smoke", "mumecore_godot_smoke", "test_play_server.py", "indemma-libs:TestMumeCore"], "source": "storage/reviews/FEAT.744-2026-12-23.md", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
-stage: "baking"
-branch: "feat/mume-wire-1223"
-worktree: "mume3d-wire"
-stage_note: "package nb1225"
-assignment: {"session": "930ca363-2328-486c-9f19-35345df82498", "name": "C++ libraries and sync: finish and land", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-wire", "branch": "feat/mume-wire-1223", "started": "2026-12-23T19:33:16Z"}
+landed: "fea71be3c159 2026-12-24"
+review: {"reviewer": "independent indemma-reviewer", "model": "Claude Opus 5.6", "day": "2026-12-23", "sha": "3985ae8e6c2a", "verdict": "land", "check": ["inspector_smoke", "mumecore_godot_smoke", "test_play_server.py", "indemma-libs:TestMumeCore"], "source": "storage/reviews/FEAT.744-2026-12-23.md", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498", "landed": "fea71be3c159 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (6 commit(s) with changes after the judged 3985ae8e6c2a) \u00b7 planned: scenario \u00b7 A client that asks gets MUME's bytes both ways, equal to what the stand-in sent, with no pass phrase in them"
 ---
 
 # FEAT.744 — MUME's bytes as they come, over the connection to the running game and in test sessions
