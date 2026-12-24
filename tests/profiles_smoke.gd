@@ -9,8 +9,7 @@ extends "res://tests/test_support.gd"
 # aside instead of erasing it. The knowledge keeps each room the body stood in under MUME's id,
 # or the map's id with a fingerprint where MUME gave none, says whether it was a live visit or an
 # offline step, and saves a minute after a change (sooner at a quiet moment). Neither writes anything while told not to
-# keep state. In the whole app, a test run shows no profile screen; opened, the screen puts the
-# overlay editor away and keeps every key off the world, makes a profile from what is filled in
+# keep state. In the whole app, a test run shows no profile screen; opened, the screen keeps every key off the world, makes a profile from what is filled in
 # and gives the player that body -- a Meshy figure animated from the library, with every
 # pose. A visit is live only where MUME's Room.Info and MMapper's position agree, offline only for
 # the explorer's own step, and nothing for a relocation or a bare position; the session's report
