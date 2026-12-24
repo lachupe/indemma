@@ -1,0 +1,88 @@
+# tier: fast
+extends "res://tests/closed_bays_smoke.gd"
+
+const CAVE_ROCK: String = "6b5a48"
+
+class CaveSides extends RoofedSides:
+	func _init() -> void:
+		super()
+		kit_edges = PackedByteArray([1, 1])
+
+func cave_town(inside: String, street: String, built: Dictionary = {}) -> MapCatalogue:
+	var map := elven_town(inside, street)
+	var sides := CaveSides.new()
+	sides.kit_meshes = facts()
+	BakedEdges.of(map).bake_pieces = sides
+	var shells := TileStore.new()
+	shells.owned["lane"] = true
+	shells.rock_of["lane"] = CAVE_ROCK
+	map.set_meta(&"cave_shells", shells)
+	if not built.is_empty():
+		BakedFixture.room_rows(map, {"home": built, "lane": {"sky": BakedRooms.OPEN}, "yard": {"sky": BakedRooms.OPEN}})
+	return map
+
+func drawn_gate(map: MapCatalogue) -> bool:
+	return names_drawn(map).any(func(named: String) -> bool: return named.contains("gate"))
+
+func drawn_wall(map: MapCatalogue) -> bool:
+	return names_drawn(map).any(func(named: String) -> bool: return named.contains("wall"))
+
+func says(map: MapCatalogue, whole: bool, said: String) -> void:
+	check_eq(drawn_gate(map), not whole, said + ": the drawn side %s" % ("has no frame or doorway piece" if whole else "has its doorway"))
+	check(drawn_wall(map), said + ": walls are drawn")
+	check_eq(halved(map), not whole, said + ": the wall %s" % ("is whole" if whole else "has its doorway"))
+	for f: String in ["a", "b"]:
+		var way := hung(map, f)
+		check_eq(way.shown == WayObject.WALLED, whole, "%s, face %s: %s" % [said, f, way.shown])
+		check(not whole or bare(way), "%s, face %s: no frame, leaf, cover or label" % [said, f])
+		check_eq(way.is_found(), not whole, "%s, face %s: the way %s found" % [said, f, "is" if not whole else "is not"])
+		way.get_parent().free()
+
+func unseen_sighted_found() -> void:
+	var map := cave_town("covered", "")
+	var policy := DiscoveryPolicy.of(map)
+	check(HouseDoor.rock_wall_on(map, "home", Grid.SIDES.find("north")), "the side between a built room and a cave room is a rock wall")
+	policy.configure(map, {}, false)
+	says(map, false, "a hidden way into a cave, Discovery off")
+	policy.configure(map, {}, true)
+	says(map, true, "a hidden way into a cave, nothing visited")
+	policy.visit("home")
+	says(map, true, "a hidden way into a cave, only the secret side's room visited")
+	policy.visit("yard")
+	says(map, true, "a hidden way into a cave, a room that tells nothing of it visited")
+	policy.visit("lane")
+	says(map, false, "a hidden way into a cave, the room that names it visited")
+	policy.configure(map, {}, true)
+	policy.learn("home", "north")
+	says(map, false, "a hidden way into a cave, found")
+
+func built_room_in_water() -> void:
+	var map := cave_town("covered", "", {"sky": BakedRooms.ROOFED, "watery": true})
+	DiscoveryPolicy.of(map).configure(map, {}, true)
+	check(not HouseDoor.rock_wall_on(map, "home", Grid.SIDES.find("north")), "a watery room's side beside a cave is no hewn wall")
+	check(halved(map), "its side keeps what the shell leaves")
+
+func open_sky_way() -> void:
+	var map := cave_town("covered", "", {"sky": BakedRooms.OPEN})
+	DiscoveryPolicy.of(map).configure(map, {}, true)
+	check(not HouseDoor.rock_wall_on(map, "home", Grid.SIDES.find("north")), "a way into a room under the open sky stays the shell's mouth")
+
+func rock_worn() -> void:
+	var own: Array = ["afab98", 0.2, "", [1.0, 1.0, 1.0]]
+	check_eq(SideKitDraw.cave_look(["", -1.0, "", [1.0, 1.0, 1.0]], CAVE_ROCK)[0], CAVE_ROCK, "a face that names no palette wears the cave's rock")
+	check_eq(SideKitDraw.cave_look(own, CAVE_ROCK), own, "a face with its own palette keeps it")
+	check_eq(SideKitDraw.cave_look(own, ""), own, "a wall of no cave keeps its look")
+	var map := cave_town("covered", "")
+	var pieces := BakedEdges.of(map).bake_pieces as SidePieces
+	check_eq(pieces.cave_rock(TileStore.of(map), 0, map), CAVE_ROCK, "the rock is the cave room's own")
+	check_eq(pieces.cave_rock(TileStore.of(map), 1, map), CAVE_ROCK, "the side without a way as well")
+
+func run() -> void:
+	own_plans()
+	unseen_sighted_found()
+	built_room_in_water()
+	open_sky_way()
+	rock_worn()
+	JsonFile.forget()
+	print("cave_way_drawn_smoke: %s" % ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)

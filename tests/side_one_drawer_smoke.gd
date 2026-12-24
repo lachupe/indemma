@@ -187,6 +187,8 @@ func rock_walls(map: MapCatalogue, pieces: SidePieces) -> void:
 				or map.layout.frame_of(rooms[0]) != map.layout.frame_of(rooms[1]):
 			continue
 		var built: String = rooms[1] if shells.owns(rooms[0]) else rooms[0]
+		if BakedRooms.flag(map, built, "watery"):
+			continue
 		var face: Array = SidePieces.sides_of(key)[1 if shells.owns(rooms[0]) else 0]
 		var rows_stand: bool = SidePieces.drawer_of(map, built, int(face[1])) != "shell"
 		var way: bool = pieces.entrances.has(key)

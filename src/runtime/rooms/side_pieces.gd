@@ -28,6 +28,8 @@ const JOINED: int = 2
 const KIT: int = 4
 const PLAIN: int = 8
 var _shells: TileStore = null
+var _rock_walls: Dictionary[int, bool] = {}
+var _rock_basis: Vector2i = Vector2i.ZERO
 var kit_edges: PackedByteArray = PackedByteArray()
 var plain_edges: PackedByteArray = PackedByteArray()
 var _role_flags: PackedByteArray = PackedByteArray()
@@ -277,12 +279,34 @@ func shell_gap(edge: int, frame: int, catalogue: MapCatalogue) -> bool:
 	return shell_edge(_shells, edge, frames[frame] if frame >= 0 and frame < frames.size() else "", catalogue)
 
 func rock_wall(shells: TileStore, edge: int, catalogue: MapCatalogue) -> bool:
-	if catalogue == null or shells == null or edge < 0 or edge >= kit_edges.size() or kit_edges[edge] == 0 or room_a[edge].is_empty() or room_b[edge].is_empty():
+	if catalogue == null or shells == null:
+		return false
+	var basis := Vector2i(shells.get_instance_id() & 0x7fffffff, catalogue.get_instance_id() & 0x7fffffff)
+	if basis != _rock_basis:
+		_rock_basis = basis
+		_rock_walls.clear()
+	if not _rock_walls.has(edge):
+		_rock_walls[edge] = _rock_wall_of(shells, edge, catalogue)
+	return _rock_walls[edge]
+
+func _rock_wall_of(shells: TileStore, edge: int, catalogue: MapCatalogue) -> bool:
+	if edge < 0 or edge >= edges.size():
+		push_error("SidePieces: edge %d asked for its rock wall, the table holds %d" % [edge, edges.size()])
+		return false
+	if edge >= kit_edges.size() or kit_edges[edge] == 0 or room_a[edge].is_empty() or room_b[edge].is_empty():
 		return false
 	var rock_first: bool = shells.owns(room_a[edge])
 	if rock_first == shells.owns(room_b[edge]) or catalogue.layout.frame_of(room_a[edge]) != catalogue.layout.frame_of(room_b[edge]):
 		return false
-	return not entrances.has(edges[edge]) or BakedRooms.sky(catalogue, room_b[edge] if rock_first else room_a[edge]) != BakedRooms.OPEN
+	var built: String = room_b[edge] if rock_first else room_a[edge]
+	if BakedRooms.flag(catalogue, built, "watery"):
+		return false
+	return not entrances.has(edges[edge]) or BakedRooms.sky(catalogue, built) != BakedRooms.OPEN
+
+func cave_rock(shells: TileStore, edge: int, catalogue: MapCatalogue) -> String:
+	if not rock_wall(shells, edge, catalogue):
+		return ""
+	return shells.rock_of.get(room_a[edge] if shells.owns(room_a[edge]) else room_b[edge], "")
 
 func shell_edge(shells: TileStore, edge: int, frame: String, catalogue: MapCatalogue) -> bool:
 	if shells == null or shells.owned.is_empty():

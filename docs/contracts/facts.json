@@ -18356,7 +18356,7 @@
   },
   {
    "id": "side.rock_wall",
-   "sees": "who draws the side between a built room and a cave shell's room of the same frame, where the side step laid a kit wall there: the side's own kit pieces, closed or with their doorway, once and with a face to each room, so a door hangs in the opening made for it; the shell's rock stands behind them. A mouth into a room under the open sky stays the shell's, and so does a side into another frame, whose own frame draws it",
+   "sees": "who draws the side between a built room and a cave shell's room of the same frame, where the side step laid a kit wall there: the side's own kit pieces, closed or with their doorway, once and with a face to each room, so a door hangs in the opening made for it; the shell's rock stands behind them. A mouth into a room under the open sky stays the shell's, so does a side of a watery built room, and so does a side into another frame, whose own frame draws it. A face that names no palette of its own wears the cave room's rock colour (SidePieces.cave_rock, TileStore.rock_of), as the shell and a boulder door do",
    "stage": "6 game",
    "owner": "src/runtime/rooms/side_pieces.gd:rock_wall",
    "record": "none stored; read from data/world/side_pieces.bin (the side's kit flag, `entrances`) and the cave shell's rooms (data/world/cave_shell.bin)",
@@ -18366,9 +18366,10 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/side_one_drawer_smoke.gd"
+    "tests/side_one_drawer_smoke.gd",
+    "tests/cave_way_drawn_smoke.gd"
    ],
-   "drawn_check": "tests/side_one_drawer_smoke.gd (m): every such side of the map",
+   "drawn_check": "tests/side_one_drawer_smoke.gd (m): every such side of the map; tests/cave_way_drawn_smoke.gd: one cave way, unseen, sighted and found, by what is drawn",
    "ticket": "FIX.1676",
    "state": "settled"
   },
