@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "No steps are planned into the rock at the five door pairs"}
+topic_plan: "self"
+fast_check: "tests.test_ground_ways"
+deep_check: "whole-map way records before and after; pictures after the bake"
 ---
 
 # FIX.1629 — Five closed cave pairs behind doors keep steps planned into the rock (9361/9362, 109557/109560, 111384/111388, 115081/115088, 116036/116037)
