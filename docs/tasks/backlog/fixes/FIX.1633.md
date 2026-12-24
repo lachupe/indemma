@@ -10,11 +10,12 @@ verification: {"scenario": "Views of a swamp and a river trail show the cattail 
 topic_plan: "self"
 fast_check: "test_side_families and side_draw_smoke"
 deep_check: "captures of rooms 112897 and 8081 and frame_cost_probe"
-implementers: ["17b171e7-3661-40a1-8b39-4734e9f4cfaa", "Vegetation"]
 stage: "in-progress"
 branch: "feat/border-reeds-1224"
 worktree: "mume3d-borderreeds"
 assignment: {"session": "17b171e7-3661-40a1-8b39-4734e9f4cfaa", "name": "Vegetation", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-borderreeds", "branch": "feat/border-reeds-1224", "started": "2026-12-24T09:28:29Z"}
+implementers: ["17b171e7-3661-40a1-8b39-4734e9f4cfaa", "Vegetation"]
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-24", "sha": "395398c8d6", "verdict": "land", "check": ["test_side_families.py", "side_draw_smoke"], "source": "storage/topics/vegetation-1221/review-border-reeds.md", "topic": {}, "recorded_by": "75206043-e4f5-53a8-be5c-65f53e58dfd9"}
 ---
 
 # FIX.1633 — Reeds on room borders are flat green blades made in code; draw them as the same reed plant as inside rooms
@@ -47,3 +48,14 @@ Implemented: the side mesh `reed` draws tevy_cattail_clump_sparse from its first
 Validation: smokes on the test machine pass except stand_ins_smoke (5 meshy-rivendell-roofs rows; test_model_stand_ins fails on the same files at 447ae42b40); pictures of 112897, 8081, 12037, 7538; frame cost no measurable difference. No gate, no bake, no landing.
 Next action: review, then land with FEAT.113.
 Blockers / unverified: data/props/side_families.json is an input of bake step 7s, so a landing will count it as bake-affecting. Short reed rows are miniature cattails; a sedge variant for them needs the bake.
+
+## Independent review 2026-12-24 · 395398c8d6 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: opus
+- day: 2026-12-24
+- sha: 395398c8d6
+- verdict: land
+- check: test_side_families.py, side_draw_smoke
+- source: storage/topics/vegetation-1221/review-border-reeds.md
+- recorded_by: 75206043-e4f5-53a8-be5c-65f53e58dfd9
