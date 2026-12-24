@@ -15,7 +15,7 @@ branch: "fix/1492-door-fade-1223"
 worktree: "mume3d-bf-client"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-client", "branch": "fix/1492-door-fade-1223", "started": "2026-12-23T19:54:15Z"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session", "mume-9f"]
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "0e2d50407865", "verdict": "land", "check": ["body_fade_steps_smoke"], "source": "<storage>/topics/bugfixing-1223/review-client.md; judged as 961436b4b2, the same lines moved onto main by cherry-pick; the Mobile picture was accepted by the user 2026-12-24", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "81f6d9d9827b", "verdict": "land", "check": ["body_fade_steps_smoke"], "source": "<storage>/topics/bugfixing-1223/review-client.md; the user accepted the Mobile picture 2026-12-24", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1492 — On Mobile and Compatibility, figures do not fade in and out at doors: only Forward+ draws a mesh's transparency
@@ -87,4 +87,15 @@ The user, 2026-12-24, on the question whether the fade may land although the leg
 - verdict: land
 - check: body_fade_steps_smoke
 - source: <storage>/topics/bugfixing-1223/review-client.md; judged as 961436b4b2, the same lines moved onto main by cherry-pick; the Mobile picture was accepted by the user 2026-12-24
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Independent review 2026-12-24 · 81f6d9d9827b · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-24
+- sha: 81f6d9d9827b
+- verdict: land
+- check: body_fade_steps_smoke
+- source: <storage>/topics/bugfixing-1223/review-client.md; the user accepted the Mobile picture 2026-12-24
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
