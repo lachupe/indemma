@@ -59,7 +59,7 @@ INPUTS = {
     "data/overlays/sides_hand.json": "solve",              # FIX.798 call C: a face line's height statement is a story bound (bake/side_plan/side_hand.py
                                                            # faces_across(), room_heights()); the planes' side kinds read it again. The side
                                                            # kinds' table is made on the bake's own land, not read from a file; these are
-    "data/overlays/place_culture.json": "read",            # tools/place_culture.py's spread: bake/inputs/folk.py's people step (a room's people), before Godot
+    "data/overlays/place_culture.json": "read",            # the hand-kept spread: bake/inputs/folk.py's people step (a room's people), before Godot
     "data/overlays/readings_place.json": "planes",         # its words, the hand's lines and the waterfronts (the layers' hand sides are
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
     keyed_table.PIECES: "solve",
