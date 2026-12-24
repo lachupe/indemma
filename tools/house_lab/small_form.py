@@ -162,7 +162,7 @@ def small_form(rows: list[dict], rects: list[list[float]] | None = None) -> dict
         near = [row["origin"][1] + row["size"][1] / 2 for row in held if x0 - EAVE_REACH <= row["origin"][0] <= x1 + EAVE_REACH and z0 - EAVE_REACH <= row["origin"][2] <= z1 + EAVE_REACH]
         tops = near or [row["origin"][1] + row["size"][1] / 2 for row in held]
         if tops:
-            y = min(tops) - CEILING_UNDER
+            y = max(tops) - CEILING_UNDER
             faces.append((SHADOW[0], SHADOW[1], [[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]]))
     paints = sorted({(kind, colour) for kind, colour, _ in faces})
     at = {paint: i for i, paint in enumerate(paints)}
