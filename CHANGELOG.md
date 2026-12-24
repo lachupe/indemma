@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-24 — The light you carry is brighter and reaches further in caves.
+
 ## 2026-12-24 — The stone spiral stairs of the Grey Havens are no longer drawn black.
 
 ## 2026-12-24 — Narrow town lanes bend to meet the opening at their end, so Fornost's alley no longer passes beside its doorway.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-24 — The boulder wall closing the gorge east of the river under the creaking bridge stands again.
 
 ## 2026-12-24 — A test or landing check that finds no free Godot slot now says "no slot" instead of reporting a failure.
-
-## 2026-12-24 — none yet (work in progress)
