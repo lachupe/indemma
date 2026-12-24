@@ -12,7 +12,7 @@ Three requests said a way out of an instance was not marked inside. A way with n
 
 ## Decision
 In every instance, each way to a room that is neither in the instance nor in a place inside it (the world, an outer place or a
-neighbouring instance) carries a small "→ name of the room beyond" label at its opening, shown only in the player's own room.
+neighbouring instance) is named by one arrow and the name of the room beyond, shown only in the player's own room. Where an arrow is already drawn for that exit (the arrow of a way up or down, the floor mark of a one-way), the name goes on it and no second arrow is added; any other way carries a small "→ name" label at its opening. The user, 2026-12-24: "One correction, the double labels are not needed. If there is an arrow down already to down exit, annotate this arrow".
 With Discovery mode on, it shows only once that room has been visited, and never for a secret way not yet found (0011).
 
 ## Unseen details, settled in the work
