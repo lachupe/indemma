@@ -33,7 +33,7 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
         self.assertEqual({k: got[k] for k in ("of", "kind", "mesh", "piece", "colour")},
                          {"of": "course", "kind": "drystone_wall", "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6]})
         stones = got["stones"]
-        self.assertTrue(stones and all(s[0] in ("field_wall", "rubble") for s in stones), stones)
+        self.assertTrue(stones and all(s[0] in ("field_wall", "field_wall_short") for s in stones), stones)
         base = sorted((s[2] - s[5] / 2.0, s[2] + s[5] / 2.0) for s in stones if s[3] == 0.0)
         self.assertLessEqual(base[0][0], -WIDTH / 2.0 + 0.01)
         self.assertGreaterEqual(base[-1][1], WIDTH / 2.0 - 0.01)

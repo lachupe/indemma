@@ -151,14 +151,25 @@
     "urgent_dry_stone_field_wall_run"
    ],
    "linear": true,
-   "rule": "field_wall"
+   "rule": "field_wall",
+   "short": "field_wall_short"
+  },
+  "field_wall_short": {
+   "models": [
+    "urgent_dry_stone_field_wall_short_a",
+    "urgent_dry_stone_field_wall_short_b"
+   ],
+   "linear": true,
+   "rule": "place",
+   "pairs": {}
   },
   "wall_broken": {
    "models": [
     "desolation_models_dry_stone_field_wall_broken"
    ],
    "linear": true,
-   "rule": "place"
+   "rule": "place",
+   "short": "field_wall_short"
   },
   "fence_fallen": {
    "models": [

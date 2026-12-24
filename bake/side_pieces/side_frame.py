@@ -87,7 +87,7 @@ def walled_both_sides(ps, uc):
     return any(u < uc for u in course) and any(u > uc for u in course)
 
 
-BUILT_MESHES = ("wall", "field_wall", "wall_broken", "ruin_run", "ruin_breach", "ruin_run_numenorean")
+BUILT_MESHES = ("wall", "field_wall", "field_wall_short", "wall_broken", "ruin_run", "ruin_breach", "ruin_run_numenorean")
 
 
 def built(piece):

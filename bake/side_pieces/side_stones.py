@@ -1,6 +1,6 @@
 """FIX.1632: the dry-stone and ruin wall runs, laid as model pieces (FIX.396's code-made stones are gone). A dry-stone wall is modules of the field wall model
 (mesh `field_wall`, side_variants.extent() gives the chosen model's width and height), a ruin's standing stretch its people's ruin model or else the
-broken field wall; a short run, a stub and a heap are rubble. A module is as long as the model is at the wall's height scale (length and height stretch alike,
+broken field wall; a short run is short pieces of the family `field_wall_short` (a sliver no piece fills reaches into its neighbour at a side's end, else rubble), a stub and a heap are rubble. A module is as long as the model is at the wall's height scale (length and height stretch alike,
 never less than SQUASH of each other), the count rounded to fit the stretch, seeded turn. The functions take the `side_pieces` module as `sp`."""
 import math
 
@@ -62,15 +62,63 @@ def rubble_run(sp, g, rng, kind, role, u, end, tall=None):
     return out
 
 
+def natural(mesh, kind, key, tall, places, model=None):
+    """A model's length at height `tall`, floored at the closing height: the width it has when stretched like its height."""
+    models = side_variants.families()[mesh]["models"]
+    if model is None:
+        _, width, _, height = side_variants.extent(mesh, kind, key, places)
+    else:
+        row = side_variants.pieces()["pieces"][models[model]]
+        width, height = float(row["width"]), float(row["height"])
+    return width * tall / height
+
+
+def short_run(sp, g, rng, kind, role, short, u, end, tall):
+    """A stretch [u, end] too short for a module as n pieces of family `short`, n = round(length / their mean length at the height scale), at least 1,
+    each squeezed no more than SQUASH of its longest model, neighbours turned the opposite way. Where even one piece would be squeezed under SQUASH: a
+    side's end lets one piece of SQUASH of its length reach past the end (into the neighbour or the way's jamb, so no opening narrows), and anywhere
+    else the stretch is rubble."""
+    key = course_key(g)
+    high = max(tall, sp.gap_rule.CLOSE_H + RISEN)
+    nats = [natural(short, kind, key, high, sp.PLACES, model=side_variants.families()[short]["models"].index(m))
+            for m in side_variants.candidates(short, key, sp.PLACES)]
+    mean, most = sum(nats) / len(nats), max(nats)
+    n = max(1, int(round((end - u) / mean)))
+    step = (end - u) / n
+    spans = [(u + step * i, u + step * (i + 1)) for i in range(n)]
+    if step < SQUASH * most:
+        reach = SQUASH * most
+        if end >= g.L - 0.05:
+            spans = [(u, u + reach)]
+        elif u <= 0.05:
+            spans = [(end - reach, end)]
+        else:
+            return rubble_run(sp, g, rng, kind, role, u, end, tall)
+    blo, bhi = sp.SPEC[kind][3:5]
+    flip = rng.random() < 0.5
+    out = []
+    for a, b in spans:
+        uc = (a + b) / 2.0
+        yaw = g.dir + (math.pi if flip else 0.0)
+        flip = not flip
+        out.append(sp.Piece(g, short, role, uc, sp.line(g, kind, uc), (b - a) / 2.0, (b - a) / 2.0, tall, yaw,
+                            sp.fr.wall_tint(sp.SPEC[kind][6], rng), blo, bhi, kind, wr=(b - a) / 2.0))
+    return out
+
+
 def model_run(sp, g, rng, kind, role, mesh, u, end, tall):
-    """A stretch [u, end] as modules of family `mesh`'s model: n = round(length / its length at the height scale), each `tall` high. Rubble where one module
-    would be squeezed under SQUASH of its length at that scale."""
-    _, width, _, height = side_variants.extent(mesh, kind, course_key(g), sp.PLACES)
-    module = width * max(tall, sp.gap_rule.CLOSE_H + RISEN) / height
+    """A stretch [u, end] as modules of family `mesh`'s model: n = round(length / its length at the height scale), each `tall` high. Where one module
+    would be squeezed under SQUASH of its length at that scale, the stretch is short pieces (short_run(), the family's `short`, a hand line's pair);
+    rubble where the family has none."""
+    key = course_key(g)
+    module = natural(mesh, kind, key, max(tall, sp.gap_rule.CLOSE_H + RISEN), sp.PLACES)
     n = max(1, int(round((end - u) / module)))
     step = (end - u) / n
     if step < SQUASH * module:
-        return rubble_run(sp, g, rng, kind, role, u, end, tall)
+        short = side_variants.short_mesh(mesh, key, sp.PLACES)
+        if not short:
+            return rubble_run(sp, g, rng, kind, role, u, end, tall)
+        return short_run(sp, g, rng, kind, role, short, u, end, tall)
     blo, bhi = sp.SPEC[kind][3:5]
     out = []
     for i in range(n):

@@ -81,7 +81,7 @@ FILL_H = gap_rule.CLOSE_H + 0.15
 WAY_HALF_LEN, FILL_ROUNDS = 4.0, 5
 MESHES = ["rock", "stone", "log", "wall", "fence", "post", "mound", "reed", "snow", "ice", "tree", "tuft", "lintel", "mouth", "step", "cobble",
           "rubble", "scree", "thicket", "lip_crag", "crown", "limb", "field_wall",
-          "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"]
+          "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean", "field_wall_short"]
 ROUND_MESHES = ("rock", "mound", "scree", "thicket", "lip_crag")
 ROLES = ["core", "hero", "cover", "small", "enclosure", "join", "filler", "frame", "lintel", "ford", "mouth", "kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth",
          "kit_plain", "kit_lining"]
@@ -129,7 +129,7 @@ SPEC = {
 }
 DEFAULT_KIND = "bramble"
 FOOT_ROUND = 0.5
-GROW = {"wall": 1.4, "fence": 1.4, "log": 1.5, "tree": 1.0, "post": 1.4, "field_wall": 1.4, "lintel": 1.0, "step": 1.0, "cobble": 1.0,
+GROW = {"wall": 1.4, "fence": 1.4, "log": 1.5, "tree": 1.0, "post": 1.4, "field_wall": 1.4, "field_wall_short": 1.4, "lintel": 1.0, "step": 1.0, "cobble": 1.0,
         "wall_broken": 1.4, "fence_fallen": 1.0, "ruin_run": 1.4, "ruin_breach": 1.4, "ruin_run_numenorean": 1.4}
 MIN_H = 0.6
 STRAIGHT_KINDS = ("fence", "field_fence", "drystone_wall", "broken_wall", "ruined_wall", "building_back", "town_wall", "palisade", "rapids")
@@ -137,8 +137,8 @@ WALL_BESIDE = 2.0
 WALL_RUBBLE = (1.5, 1.9)
 NAMED_RUBBLE = (gap_rule.CLOSE_H + 0.05, gap_rule.CLOSE_H + 0.4)
 WALL_BOX_KINDS = ("drystone_wall", "ruined_wall")
-ALONG_MESHES = ("field_wall", "wall_broken")
-LONG_MESHES = ("wall", "field_wall", "fence", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
+ALONG_MESHES = ("field_wall", "field_wall_short", "wall_broken")
+LONG_MESHES = ("wall", "field_wall", "field_wall_short", "fence", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
 DESOLATION: dict = {}
 RUIN_MAKE: dict = {}
 PLACES: dict = {}
