@@ -5,6 +5,9 @@ import json
 import os
 import unittest
 
+from bake.inputs import hand_layers
+from bake.side_pieces import city_ring
+from bake.sockets import socket_bed, socket_fit
 from tools.house_lab import parts as P
 from tools.house_lab import small_blocks, small_rings
 from tools.house_lab.small_form import SHADOW, small_form
@@ -115,6 +118,33 @@ class SmallTownDataTest(unittest.TestCase):
         self.assertEqual(sorted(run["kind"] for run in ring["runs"]), ["palisade", "stone"])
         self.assertEqual(sorted(gate["room"] for gate in ring["gates"]), ["117094", "120219"])
         self.assertTrue(all(gate["inside"] for gate in ring["gates"]))
+
+    def walled_row(self):
+        return next(row for row in hand_layers.gems() if row["id"] == "gem.fornost-town")
+
+    def test_the_walled_settlement_row_is_read_and_gets_its_lines_thickness_and_gate(self):
+        row = self.walled_row()
+        self.assertEqual(hand_layers.gem_fault(row), "")
+        self.assertEqual(hand_layers.settlement_fault(row), "")
+        placed = dict(row, centre=[218, -28], half=[7.5, 7.5], turn=0.0, scale=1.0)
+        line = socket_fit.hedge_line(placed)
+        self.assertEqual(sorted(line["lines"]), ["east", "north", "south", "west"])
+        self.assertGreater(line["thick"], 0.0)
+        gates = socket_bed.gates_of(dict(row, turn=0.0, size=(15.0, 15.0), scale=1.0), {"3373": {"cx": 218, "cy": -29.5}}, (218, -28), ["3373"])
+        self.assertEqual([(gate["side"], gate["room"]) for gate in gates], [("south", "3373")])
+
+    def test_only_a_course_kind_lays_a_baked_ring_so_the_wall_row_lays_none_and_bree_still_does(self):
+        row = self.walled_row()
+        placed = dict(row, centre=[218, -28], half=[7.5, 7.5], turn=0.0, scale=1.0, laid=True, drawn=True, carrier="1")
+        self.assertEqual(city_ring.gem_rings([placed]), [])
+        bree = next(each for each in hand_layers.gems() if each["id"] == "gem.bree")
+        self.assertEqual(bree["enclosure"]["kind"], "hedge")
+        self.assertEqual(city_ring.gem_rings([dict(placed, enclosure=bree["enclosure"])]), [dict(placed, enclosure=bree["enclosure"])])
+
+    def test_a_composed_gem_without_parts_or_kit_is_still_refused_unless_it_is_a_settlement(self):
+        row = dict(self.walled_row())
+        row["settlement"] = False
+        self.assertEqual(hand_layers.gem_fault(row), "a composed gem names its parts or a kit")
 
 
 if __name__ == "__main__":
