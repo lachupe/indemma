@@ -22,6 +22,7 @@ var max_scale: float = MAX_SCALE
 ## What kind of words these are (LabelKinds): their on/off, size and show-distance in third person. The exits' words by default.
 var kind: StringName = LabelKinds.EXITS
 var yields: bool = false
+var liftable: bool = false
 ## Whether the kind's setting or reach hides the label now (scaled to nothing, so that it keeps running and comes back).
 var hidden_by_kind: bool = false
 const HIDDEN_SCALE: float = 0.0001
@@ -127,6 +128,9 @@ func steady() -> void:
 	var local := Vector3(wanted / maxf(inherited.x, 0.0001), wanted / maxf(inherited.y, 0.0001), wanted / maxf(inherited.z, 0.0001))
 	if not scale.is_equal_approx(local):
 		scale = local
+	if liftable:
+		var per_unit: float = 0.0 if camera.is_position_behind(global_position) else LabelKinds.pixels_per_unit(camera, self)
+		offset.y = LabelKinds.lift(self) / per_unit if per_unit > 0.0001 else 0.0
 
 func correction(camera: Camera3D, point: Vector3) -> float:
 	var world: float = LabelKinds.world_per_pixel(camera, point)
@@ -140,6 +144,8 @@ func word_box(camera: Camera3D) -> Rect2:
 	if hidden_by_kind or _drawn <= HIDDEN_SCALE or not is_visible_in_tree():
 		return Rect2()
 	var box: Rect2 = LabelKinds.screen_box(camera, self)
+	if liftable and box.has_area():
+		box.position.y += offset.y * LabelKinds.pixels_per_unit(camera, self)
 	# Measured at the scale it is drawn at now: brought to the one without the crowding.
 	var now: float = maxf(global_transform.basis.get_scale().y, HIDDEN_SCALE)
 	var parent := get_parent() as Node3D
