@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-entrance-hall-6439163",
  "space": "space:the-entrance-hall-2",
- "bundle_hash": "86751671bffc",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A Dunadan tower on a low windswept ridge in the plains by the Old East Road, behind a hidden door of silvery metal. The entrance hall at its base, under oak beams arching to a conical ceiling, has stairs in its west wall rising to a rune-marked door and the oval Council of the Dunedain under the conical roof's oculus, and spiralling down into the floor to the Great Weavehall, a long lamp-lit corridor of tapestries of Numenor's fall and the tale of Radorac's grandson.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "a large room built at the base of the tower"
+   "quote": "a large room built at the base of the tower",
+   "text_hash": "2be83689b08b"
   },
   {
    "key": "mume:3322875",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "this impressive oval chamber, panelled with stout woods"
+   "quote": "this impressive oval chamber, panelled with stout woods",
+   "text_hash": "919324d0e76d"
   },
   {
    "key": "mume:4693922",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "You descend the spiral stairs from the hall above"
+   "quote": "You descend the spiral stairs from the hall above",
+   "text_hash": "d3abeabef505"
   }
  ],
  "ways": [

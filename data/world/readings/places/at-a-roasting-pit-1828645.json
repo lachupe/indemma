@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "at-a-roasting-pit-1828645",
  "space": "space:at-a-roasting-pit",
- "bundle_hash": "bcfa1741ce3c",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hunters' camp on the open grass: a wide sandy pit with a burnt-out roasting fire, wooden stairs up its slope to a hillock north of it, where a crude log outlook stands. A ladder of about a dozen feet climbs from the foot of the stand to its open timber platform, roofless and under the sky, with a wide view over the grasslands.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "broken by a wide, sandy pit"
+   "quote": "broken by a wide, sandy pit",
+   "text_hash": "48f5b6305dab"
   },
   {
    "key": "mume:3680276",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "seemingly highest hillock anywhere within several miles"
+   "quote": "seemingly highest hillock anywhere within several miles",
+   "text_hash": "3799bf9d9f38"
   },
   {
    "key": "mume:12630875",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "There is no ceiling"
+   "quote": "There is no ceiling",
+   "text_hash": "9d43b776aebf"
   }
  ],
  "ways": [

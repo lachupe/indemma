@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "cellar-of-a-citadel-13822303",
  "space": "space:cellar-of-a-citadel",
- "bundle_hash": "40f5ebedd0ee",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "The sunken cellar of a ruined citadel, a stone-lined hole open to the sky, from which a hidden way in the wall leads into narrow crypts dug in the earth under the plains. A walker goes down old stairs from the ruins into the wrecked cellar, squeezes east along winding grave-lined tunnels to a mourning chamber, and through a slab door north into the stone-paved tomb of the citadel's rulers, where wights wait.",

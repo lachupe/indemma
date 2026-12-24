@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "filthy-cave-7926146",
  "space": "space:filthy-cave",
- "bundle_hash": "f7e3d787b0d1",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A trolls' home under a hole dug in the middle of a mountain trail. The hole drops into a filthy cave with a fire whose smoke leaves by the hole in the roof; a sleeping cave lies east of it with a hidden rusty door south to a small clean treasure alcove, and under the first cave is a pit of refuse.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "via the hole in the roof"
+   "quote": "via the hole in the roof",
+   "text_hash": "a0a92eaa3bda"
   },
   {
    "key": "mume:10251605",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This part of the cave is"
+   "quote": "This part of the cave is",
+   "text_hash": "a2c50bf65d4d"
   },
   {
    "key": "mume:6054832",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "cbf56116a109"
   },
   {
    "key": "mume:4556667",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "carved out of the surrounding stone"
+   "quote": "carved out of the surrounding stone",
+   "text_hash": "44d132265891"
   }
  ],
  "ways": [

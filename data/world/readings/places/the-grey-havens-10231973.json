@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-grey-havens-10231973",
  "space": "space:the-grey-havens",
- "bundle_hash": "1b6ef5a98940",
  "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
  "read_on": "2026-10-08",
  "summary": "Harlond, the southern half of the Grey Havens: a walled Elven harbour town on one ground level, entered by the great east gate. A walker goes from the gate along Main Road and Rampart Road past shops, parks, gardens and a small village of homes, through Central Street and Starlight Square, then down the gently sloping Valinor Street to the quays, markets, the lighthouse jetty and the pier where the white ship waits; three perches (the wall-walk, the south watchtower and an oak balcony) stand a storey above the street.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "just inside the city walls of Harlond"
+   "quote": "just inside the city walls of Harlond",
+   "text_hash": "afb4defbbb17"
   },
   {
    "key": "mume:14083787",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The gravel road leads north and south."
+   "quote": "The gravel road leads north and south.",
+   "text_hash": "43f33587a9d6"
   },
   {
    "key": "mume:551801",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "blue sky above it"
+   "quote": "blue sky above it",
+   "text_hash": "c2502aa684ac"
   },
   {
    "key": "mume:14262308",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is the busiest road in the city."
+   "quote": "This is the busiest road in the city.",
+   "text_hash": "57d8e8bd78bb"
   },
   {
    "key": "mume:8426288",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Rampart Road continues north and south here"
+   "quote": "Rampart Road continues north and south here",
+   "text_hash": "adc04d6285b2"
   },
   {
    "key": "mume:7367213",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "This is a large park which seems"
+   "quote": "This is a large park which seems",
+   "text_hash": "a1967d9b2d4f"
   },
   {
    "key": "mume:9758867",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "probably the biggest bakery in the town"
+   "quote": "probably the biggest bakery in the town",
+   "text_hash": "ab94184bceab"
   },
   {
    "key": "mume:5722952",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "You are now in a decent sized building"
+   "quote": "You are now in a decent sized building",
+   "text_hash": "b856e7f6658b"
   },
   {
    "key": "mume:12681340",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a small fountain built directly in the"
+   "quote": "a small fountain built directly in the",
+   "text_hash": "b8b9b311dfaf"
   },
   {
    "key": "mume:3948422",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The road leads north-south, following the city wall"
+   "quote": "The road leads north-south, following the city wall",
+   "text_hash": "fdfd583b9a53"
   },
   {
    "key": "mume:14496210",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "planted with many fruit trees"
+   "quote": "planted with many fruit trees",
+   "text_hash": "77e75a1f49e3"
   },
   {
    "key": "mume:11537900",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A seagull is soaring above you."
+   "quote": "A seagull is soaring above you.",
+   "text_hash": "f69ff4ca815d"
   },
   {
    "key": "mume:7010025",
@@ -123,7 +134,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "You have entered a small house"
+   "quote": "You have entered a small house",
+   "text_hash": "195ea416eeb5"
   },
   {
    "key": "mume:3818166",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "You are on a small street leading"
+   "quote": "You are on a small street leading",
+   "text_hash": "ea869dc230c4"
   },
   {
    "key": "mume:6339026",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The road runs north and south here."
+   "quote": "The road runs north and south here.",
+   "text_hash": "b164ad005ac7"
   },
   {
    "key": "mume:16467537",
@@ -150,7 +164,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The road stops here against the great"
+   "quote": "The road stops here against the great",
+   "text_hash": "ec95f3048bc4"
   },
   {
    "key": "mume:295825",
@@ -159,7 +174,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "elven children play happily in"
+   "quote": "elven children play happily in",
+   "text_hash": "d53985131d5c"
   },
   {
    "key": "mume:6199015",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "tranquil area of the park surrounded"
+   "quote": "tranquil area of the park surrounded",
+   "text_hash": "d7b097f8dd77"
   },
   {
    "key": "mume:10531044",
@@ -177,7 +194,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the busiest road in town, leading north"
+   "quote": "the busiest road in town, leading north",
+   "text_hash": "462c10e98d57"
   },
   {
    "key": "mume:14640314",
@@ -186,7 +204,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "You now stand in the small Harlond library."
+   "quote": "You now stand in the small Harlond library.",
+   "text_hash": "dc2503a2f078"
   },
   {
    "key": "mume:10765941",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A small trail runs between large rocks"
+   "quote": "A small trail runs between large rocks",
+   "text_hash": "bbdba273bece"
   },
   {
    "key": "mume:10465783",
@@ -204,7 +224,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "now on top of the city wall"
+   "quote": "now on top of the city wall",
+   "text_hash": "3217a0d36add"
   },
   {
    "key": "mume:14792783",
@@ -213,7 +234,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The street ends here with the shore"
+   "quote": "The street ends here with the shore",
+   "text_hash": "23f98efdf4ae"
   },
   {
    "key": "mume:938608",
@@ -222,7 +244,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is the house of an old elven"
+   "quote": "This is the house of an old elven",
+   "text_hash": "b91ac4a01a74"
   },
   {
    "key": "mume:3239319",
@@ -231,7 +254,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "You stand on the Main Road, which leads"
+   "quote": "You stand on the Main Road, which leads",
+   "text_hash": "f0efcaceec7b"
   },
   {
    "key": "mume:9938543",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "sandy area is covered with many large rocks"
+   "quote": "sandy area is covered with many large rocks",
+   "text_hash": "0cf1c4bad4c8"
   },
   {
    "key": "mume:1617018",
@@ -249,7 +274,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This small but beautiful temple is often"
+   "quote": "This small but beautiful temple is often",
+   "text_hash": "7e4e45f6cb59"
   },
   {
    "key": "mume:8358962",
@@ -258,7 +284,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Everyone in the streets"
+   "quote": "Everyone in the streets",
+   "text_hash": "181fd38603ed"
   },
   {
    "key": "mm:1691",
@@ -267,7 +294,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This beautiful house is richly decorated"
+   "quote": "This beautiful house is richly decorated",
+   "text_hash": "ce2c734c51ea"
   },
   {
    "key": "mume:202356",
@@ -276,7 +304,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "You can walk in virtually every direction here."
+   "quote": "You can walk in virtually every direction here.",
+   "text_hash": "e388bd33338b"
   },
   {
    "key": "mume:14514991",
@@ -285,7 +314,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This short wooden pier stretches about 200 feet"
+   "quote": "This short wooden pier stretches about 200 feet",
+   "text_hash": "5d7c06a8c4de"
   },
   {
    "key": "mume:968672",
@@ -294,7 +324,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Violent waves crash against the shore"
+   "quote": "Violent waves crash against the shore",
+   "text_hash": "9183d7ecffe9"
   },
   {
    "key": "mm:119422",
@@ -303,7 +334,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This small dwelling leans up against the"
+   "quote": "This small dwelling leans up against the",
+   "text_hash": "9b17efbd9a70"
   },
   {
    "key": "mm:108329",
@@ -312,7 +344,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "You are now in a small square where"
+   "quote": "You are now in a small square where",
+   "text_hash": "d164023da724"
   },
   {
    "key": "mume:9923152",
@@ -321,7 +354,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "grow a large vegetable garden"
+   "quote": "grow a large vegetable garden",
+   "text_hash": "15018a40c506"
   },
   {
    "key": "mm:1690",
@@ -330,7 +364,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Throughout the area are numerous trees"
+   "quote": "Throughout the area are numerous trees",
+   "text_hash": "6d37878a484e"
   },
   {
    "key": "mume:4523459",
@@ -339,7 +374,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The Road continues on to the south"
+   "quote": "The Road continues on to the south",
+   "text_hash": "93afd12d2f1f"
   },
   {
    "key": "mume:10086676",
@@ -348,7 +384,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The sandy shore ends here at the beginning"
+   "quote": "The sandy shore ends here at the beginning",
+   "text_hash": "caad7095c0fa"
   },
   {
    "key": "mume:1062669",
@@ -357,7 +394,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the main construction place for ships"
+   "quote": "the main construction place for ships",
+   "text_hash": "fc655ea1a86b"
   },
   {
    "key": "mm:108331",
@@ -366,7 +404,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This white marble house's small and simple"
+   "quote": "This white marble house's small and simple",
+   "text_hash": "15a27c923fa8"
   },
   {
    "key": "mm:108330",
@@ -375,7 +414,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This simple circular room has been built"
+   "quote": "This simple circular room has been built",
+   "text_hash": "2b6e134197f3"
   },
   {
    "key": "mm:119844",
@@ -384,7 +424,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "359e2f923a96"
   },
   {
    "key": "mm:119421",
@@ -393,7 +434,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This is a small cottage made of pine"
+   "quote": "This is a small cottage made of pine",
+   "text_hash": "7ffbedd5601a"
   },
   {
    "key": "mume:12526040",
@@ -402,7 +444,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This modestly furnished cottage is filled"
+   "quote": "This modestly furnished cottage is filled",
+   "text_hash": "ac7ef4040a5a"
   },
   {
    "key": "mume:6947318",
@@ -411,7 +454,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is the beginning of Central Street."
+   "quote": "This is the beginning of Central Street.",
+   "text_hash": "350f13296e4d"
   },
   {
    "key": "mume:10514579",
@@ -420,7 +464,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "You stand in a dense grove of trees."
+   "quote": "You stand in a dense grove of trees.",
+   "text_hash": "0082e3d24564"
   },
   {
    "key": "mume:3640729",
@@ -429,7 +474,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "continues to the west, sloping slightly downwards"
+   "quote": "continues to the west, sloping slightly downwards",
+   "text_hash": "e0e9039ebf7b"
   },
   {
    "key": "mume:11420320",
@@ -438,7 +484,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "only trees with thick, brushy"
+   "quote": "only trees with thick, brushy",
+   "text_hash": "34c3be3dd72b"
   },
   {
    "key": "mume:8640173",
@@ -447,7 +494,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "glistening with morning dew"
+   "quote": "glistening with morning dew",
+   "text_hash": "f4c86a14043f"
   },
   {
    "key": "mm:119845",
@@ -456,7 +504,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "scattered around this workshop"
+   "quote": "scattered around this workshop",
+   "text_hash": "9597fe154b37"
   },
   {
    "key": "mume:10287829",
@@ -465,7 +514,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is Central Street, which leads north"
+   "quote": "This is Central Street, which leads north",
+   "text_hash": "48b4fca4bf2b"
   },
   {
    "key": "mume:2636163",
@@ -474,7 +524,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The grass is well kept"
+   "quote": "The grass is well kept",
+   "text_hash": "218812ec9eae"
   },
   {
    "key": "mm:1695",
@@ -483,7 +534,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "You have entered a large fenced in area."
+   "quote": "You have entered a large fenced in area.",
+   "text_hash": "2ec0555fa7d4"
   },
   {
    "key": "mume:5985958",
@@ -492,7 +544,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "There is a small slope here"
+   "quote": "There is a small slope here",
+   "text_hash": "6c8df1a48e45"
   },
   {
    "key": "mume:4540133",
@@ -501,7 +554,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Many trees shade this road"
+   "quote": "Many trees shade this road",
+   "text_hash": "19fb57a7e478"
   },
   {
    "key": "mume:4072440",
@@ -510,7 +564,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the Gulf of Lhun is directly north"
+   "quote": "the Gulf of Lhun is directly north",
+   "text_hash": "7979410e25c2"
   },
   {
    "key": "mume:853470",
@@ -519,7 +574,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The street continues north and south, running"
+   "quote": "The street continues north and south, running",
+   "text_hash": "4722d7445182"
   },
   {
    "key": "mume:11387321",
@@ -528,7 +584,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "You have entered Kevlar's armour shop"
+   "quote": "You have entered Kevlar's armour shop",
+   "text_hash": "06a00f5f25e7"
   },
   {
    "key": "mume:14544153",
@@ -537,7 +594,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This shop is very finely furnished."
+   "quote": "This shop is very finely furnished.",
+   "text_hash": "42a128ad1b49"
   },
   {
    "key": "mm:101436",
@@ -546,7 +604,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This large hall is the sanctuary of"
+   "quote": "This large hall is the sanctuary of",
+   "text_hash": "af37c0d89429"
   },
   {
    "key": "mm:101438",
@@ -555,7 +614,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Most of this structure's space is taken"
+   "quote": "Most of this structure's space is taken",
+   "text_hash": "ba4c72cd0c2b"
   },
   {
    "key": "mume:9185173",
@@ -564,7 +624,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The street is sloping east-west here."
+   "quote": "The street is sloping east-west here.",
+   "text_hash": "c4fa5eb5001d"
   },
   {
    "key": "mume:707209",
@@ -573,7 +634,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "an ornately decorated square in the middle"
+   "quote": "an ornately decorated square in the middle",
+   "text_hash": "ab218d01b51e"
   },
   {
    "key": "mume:3128013",
@@ -582,7 +644,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "wooden columns support the roof"
+   "quote": "wooden columns support the roof",
+   "text_hash": "b2a2c4ba1012"
   },
   {
    "key": "mume:1008892",
@@ -591,7 +654,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Fishing-boats arrive with the gifts of the sea"
+   "quote": "Fishing-boats arrive with the gifts of the sea",
+   "text_hash": "00e0cb67d061"
   },
   {
    "key": "mume:16159699",
@@ -600,7 +664,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "You have entered the yard dedicated to"
+   "quote": "You have entered the yard dedicated to",
+   "text_hash": "c97f2219fe41"
   },
   {
    "key": "mume:6267904",
@@ -609,7 +674,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A narrow, sneaky alley this is"
+   "quote": "A narrow, sneaky alley this is",
+   "text_hash": "e07e445992e7"
   },
   {
    "key": "mm:101437",
@@ -618,7 +684,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "This beautiful garden is filled with colourful flowers"
+   "quote": "This beautiful garden is filled with colourful flowers",
+   "text_hash": "003eff5402aa"
   },
   {
    "key": "mume:16388859",
@@ -627,7 +694,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "you can touch the house walls on both"
+   "quote": "you can touch the house walls on both",
+   "text_hash": "e9cc743d52a0"
   },
   {
    "key": "mume:10189406",
@@ -636,7 +704,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This long and proud street is named"
+   "quote": "This long and proud street is named",
+   "text_hash": "532bfbcd7a79"
   },
   {
    "key": "mume:4489293",
@@ -645,7 +714,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "This tower rises about ten feet above"
+   "quote": "This tower rises about ten feet above",
+   "text_hash": "73ac4e63ee99"
   },
   {
    "key": "mume:12302039",
@@ -654,7 +724,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "This is a large pretty garden"
+   "quote": "This is a large pretty garden",
+   "text_hash": "d99391e53d8c"
   },
   {
    "key": "mume:12628308",
@@ -663,7 +734,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is the famous market in Grey Havens"
+   "quote": "This is the famous market in Grey Havens",
+   "text_hash": "72f5ab35a0c3"
   },
   {
    "key": "mume:6643234",
@@ -672,7 +744,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The street turns south-east here"
+   "quote": "The street turns south-east here",
+   "text_hash": "934d6ceaec37"
   },
   {
    "key": "mm:119419",
@@ -681,7 +754,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "This is a quiet, serene garden."
+   "quote": "This is a quiet, serene garden.",
+   "text_hash": "7babad5d981f"
   },
   {
    "key": "mm:101439",
@@ -690,7 +764,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "balcony stands above a beautiful garden"
+   "quote": "balcony stands above a beautiful garden",
+   "text_hash": "465187fa12f4"
   },
   {
    "key": "mume:12235545",
@@ -699,7 +774,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "standing in a narrow square surrounded by"
+   "quote": "standing in a narrow square surrounded by",
+   "text_hash": "67545e025811"
   },
   {
    "key": "mume:501291",
@@ -708,7 +784,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The Valinor Street ends here, not far"
+   "quote": "The Valinor Street ends here, not far",
+   "text_hash": "b41adda33f04"
   },
   {
    "key": "mume:7482987",
@@ -717,7 +794,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "so narrow that a cat could easily"
+   "quote": "so narrow that a cat could easily",
+   "text_hash": "ab1f436fae64"
   },
   {
    "key": "mume:8383801",
@@ -726,7 +804,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The quay is littered"
+   "quote": "The quay is littered",
+   "text_hash": "d7de796f0afb"
   },
   {
    "key": "mume:15041126",
@@ -735,7 +814,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is a small yard that happened"
+   "quote": "This is a small yard that happened",
+   "text_hash": "36c474f0d63b"
   },
   {
    "key": "mume:13745925",
@@ -744,7 +824,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Although the lane is narrow, there is"
+   "quote": "Although the lane is narrow, there is",
+   "text_hash": "380cf9878484"
   },
   {
    "key": "mume:3661236",
@@ -753,7 +834,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The street is crowded"
+   "quote": "The street is crowded",
+   "text_hash": "9a947ca19de9"
   },
   {
    "key": "mume:8517471",
@@ -762,7 +844,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "paved with white, recently cleaned stones"
+   "quote": "paved with white, recently cleaned stones",
+   "text_hash": "3ea1979c94bf"
   },
   {
    "key": "mume:12322771",
@@ -771,7 +854,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The only exit from the small shop"
+   "quote": "The only exit from the small shop",
+   "text_hash": "2a1beae86bb8"
   },
   {
    "key": "mume:9025396",
@@ -780,7 +864,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The narrow street continues north-south between"
+   "quote": "The narrow street continues north-south between",
+   "text_hash": "6a072511450a"
   },
   {
    "key": "mume:13554064",
@@ -789,7 +874,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the air of this tiny but"
+   "quote": "the air of this tiny but",
+   "text_hash": "003a533ea772"
   },
   {
    "key": "mume:8490939",
@@ -798,7 +884,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is where the ferry docks."
+   "quote": "This is where the ferry docks.",
+   "text_hash": "0c3a7caed3db"
   },
   {
    "key": "mume:14664883",
@@ -807,7 +894,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A vast variety of ropes are made here"
+   "quote": "A vast variety of ropes are made here",
+   "text_hash": "bdd6df79a539"
   },
   {
    "key": "mume:12674304",
@@ -816,7 +904,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is the main quay for ships"
+   "quote": "This is the main quay for ships",
+   "text_hash": "672b36fbd09a"
   },
   {
    "key": "mume:11274839",
@@ -825,7 +914,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "You are standing on a narrow jetty"
+   "quote": "You are standing on a narrow jetty",
+   "text_hash": "dc179f741fd4"
   },
   {
    "key": "mume:11253290",
@@ -834,7 +924,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the great ships arrive here"
+   "quote": "the great ships arrive here",
+   "text_hash": "74a60cf56f86"
   },
   {
    "key": "mume:2289376",
@@ -843,7 +934,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The Gulf of Lhun stretches out"
+   "quote": "The Gulf of Lhun stretches out",
+   "text_hash": "abfd9d253432"
   },
   {
    "key": "mume:7638052",
@@ -852,7 +944,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A cold, salt wind blows across the jetty"
+   "quote": "A cold, salt wind blows across the jetty",
+   "text_hash": "739c248f91ed"
   },
   {
    "key": "mume:14821853",
@@ -861,7 +954,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "huge white sails are fluttering"
+   "quote": "huge white sails are fluttering",
+   "text_hash": "dd4bbe5c1187"
   },
   {
    "key": "mume:2836688",
@@ -870,7 +964,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Several large ships, both the slender, elven"
+   "quote": "Several large ships, both the slender, elven",
+   "text_hash": "6fa35c61f635"
   },
   {
    "key": "mume:14084621",
@@ -879,7 +974,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The finest sails on this side"
+   "quote": "The finest sails on this side",
+   "text_hash": "3d746f1101e1"
   },
   {
    "key": "mume:4398192",
@@ -888,7 +984,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is the large market-place where goods"
+   "quote": "This is the large market-place where goods",
+   "text_hash": "dc5c217fce73"
   },
   {
    "key": "mume:5862240",
@@ -897,7 +994,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The great elven ships departing for Valinor"
+   "quote": "The great elven ships departing for Valinor",
+   "text_hash": "86d6879fc71a"
   },
   {
    "key": "mume:79840",
@@ -906,7 +1004,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the pier stands clear of the land"
+   "quote": "the pier stands clear of the land",
+   "text_hash": "6480c9625718"
   }
  ],
  "ways": [

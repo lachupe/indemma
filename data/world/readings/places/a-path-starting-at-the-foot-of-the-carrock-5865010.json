@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-path-starting-at-the-foot-of-the-carrock-5865010",
  "space": "space:a-path-starting-at-the-foot-of-the-carrock",
- "bundle_hash": "e5bbe4b5904f",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "The east bank of the Anduin at the foot of the Carrock, where a ford of flat stones lands and a tree-lined path leaves eastward. A cave opens into the base of the rock on the west, and worn steps cut in the stone climb to a small flat top that looks out over the river and the vale.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a path starts at the bank"
+   "quote": "a path starts at the bank",
+   "text_hash": "7521356e4142"
   },
   {
    "key": "mume:2341534",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A Wholesome Cave inside the Carrock"
+   "quote": "A Wholesome Cave inside the Carrock",
+   "text_hash": "1a69a45bf640"
   },
   {
    "key": "mume:13024052",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "almost square flat area at the top"
+   "quote": "almost square flat area at the top",
+   "text_hash": "d7c507ac72b3"
   }
  ],
  "ways": [

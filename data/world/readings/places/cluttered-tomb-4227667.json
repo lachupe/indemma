@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "cluttered-tomb-4227667",
  "space": "space:cluttered-tomb",
- "bundle_hash": "3e70c7299868",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A barrow-wight's collapsed tomb, sunk six feet into a burial ground, breaks through into dusty rock-cut passages and brick-arched crypts below an ancient temple; a priest keeps a cell off them. The temple itself stands on the ground, built into the hillside, with a hall, a common room with an altar dais, a mortuary and a stone bell tower; a hidden grate in the mortuary floor drops into the passages, and the chute cannot be climbed back.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This tomb is recessed six feet into the ground."
+   "quote": "This tomb is recessed six feet into the ground.",
+   "text_hash": "dccdeee8b336"
   },
   {
    "key": "mume:14744322",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Intersection in an Underground Passage"
+   "quote": "Intersection in an Underground Passage",
+   "text_hash": "2f107a92dc24"
   },
   {
    "key": "mume:11658688",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "roughly cut from the surrounding"
+   "quote": "roughly cut from the surrounding",
+   "text_hash": "7c54aec00ac5"
   },
   {
    "key": "mume:9320081",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "This\npassage was cut roughly from the surrounding stone"
+   "quote": "This\npassage was cut roughly from the surrounding stone",
+   "text_hash": "01c2401be7f0"
   },
   {
    "key": "mume:2518933",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "Some sort of\nchute can be made out in the ceiling"
+   "quote": "Some sort of\nchute can be made out in the ceiling",
+   "text_hash": "dd25040913ac"
   },
   {
    "key": "mume:2496454",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Underground Crypt"
+   "quote": "Underground Crypt",
+   "text_hash": "76b26a817be1"
   },
   {
    "key": "mume:2073976",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The walls and ceiling of this room are made of stone"
+   "quote": "The walls and ceiling of this room are made of stone",
+   "text_hash": "afe594899e65"
   },
   {
    "key": "mume:6791868",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "cut roughly from the surrounding stone"
+   "quote": "cut roughly from the surrounding stone",
+   "text_hash": "33832a218b92"
   },
   {
    "key": "mume:1934006",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Brickwork arches support the walls and ceiling"
+   "quote": "Brickwork arches support the walls and ceiling",
+   "text_hash": "f51fa872c939"
   },
   {
    "key": "mume:9306055",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "This ancient temple was built into the hillside"
+   "quote": "This ancient temple was built into the hillside",
+   "text_hash": "8dd98becb2e8"
   },
   {
    "key": "mume:3160005",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "This long, dusty hall built of rough-cut stone"
+   "quote": "This long, dusty hall built of rough-cut stone",
+   "text_hash": "2f4913a54fd9"
   },
   {
    "key": "mume:1674854",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "supporting a twenty foot\nhigh ceiling"
+   "quote": "supporting a twenty foot\nhigh ceiling",
+   "text_hash": "d04a64a74e22"
   },
   {
    "key": "mume:4617951",
@@ -123,7 +134,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "This room is the base of a tower"
+   "quote": "This room is the base of a tower",
+   "text_hash": "5443f0a25179"
   },
   {
    "key": "mume:6343335",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "Tattered\ntapestries hang on the walls"
+   "quote": "Tattered\ntapestries hang on the walls",
+   "text_hash": "309fab8d41f7"
   },
   {
    "key": "mume:12116158",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "Shelves on the walls still hold"
+   "quote": "Shelves on the walls still hold",
+   "text_hash": "f55afa00946b"
   },
   {
    "key": "mume:4273761",
@@ -150,7 +164,8 @@
    "made": "built",
    "level": 4,
    "basis": "stated",
-   "quote": "The walls and ceiling\nare stone."
+   "quote": "The walls and ceiling\nare stone.",
+   "text_hash": "3355fff7c7ba"
   }
  ],
  "ways": [

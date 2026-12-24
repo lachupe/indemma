@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "filthy-cave-6804124",
  "space": "space:filthy-cave-2",
- "bundle_hash": "a21f165ac241",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A shallow cave in a mountainside with claw-scratched walls, and under a hidden stone trap in its floor a filthy lair: a middle cave, a den east of it behind a hidden door, a refuse-strewn cave west of it, and north of that a prison cell with captives on rotten straw.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A Shallow Cave"
+   "quote": "A Shallow Cave",
+   "text_hash": "a57f098d20a4"
   },
   {
    "key": "mume:12823013",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "This cave looks like it was"
+   "quote": "This cave looks like it was",
+   "text_hash": "c11698032b7b"
   },
   {
    "key": "mume:2584144",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "is roaming the cave"
+   "quote": "is roaming the cave",
+   "text_hash": "bbc179e7566f"
   },
   {
    "key": "mume:11772441",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "72f782211124"
   },
   {
    "key": "mume:8962210",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "ba431aaa276a"
   }
  ],
  "ways": [

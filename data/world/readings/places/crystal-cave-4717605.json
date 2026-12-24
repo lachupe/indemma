@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "crystal-cave-4717605",
  "space": "space:crystal-cave",
- "bundle_hash": "c90ecbe21a98",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hidden cave behind a crystalline boulder on the east flank of a secluded valley: a first chamber with crystal walls, bones and remains of wild creatures, which goes on deeper below ground. Down from it lies a small, hot and humid bear den littered with rocks, where brown bears sleep and a faint breeze comes from the crystal-walled cave above.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The walls of this cave are crystalline"
+   "quote": "The walls of this cave are crystalline",
+   "text_hash": "dd31cc97d32c"
   },
   {
    "key": "mume:11905685",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "This small cave is littered with rocks"
+   "quote": "This small cave is littered with rocks",
+   "text_hash": "f09cc7ca2b8c"
   }
  ],
  "ways": [

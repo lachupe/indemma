@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "rising-ridge-12544727",
  "space": "space:rising-ridge",
- "bundle_hash": "9ce2518a1211",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A hidden valley reached through a boulder-choked chasm from the Rocky Valley Pass: a narrow flowery valley opens east into grassland and a heather crest, with a misty marsh of fens, sedges and swamp to the south and west, and wet meadows rising southward onto a ridge under a limestone precipice. Wild bulls graze it; everything lies under the open sky.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the green grasses that fill the valley"
+   "quote": "the green grasses that fill the valley",
+   "text_hash": "2104f50882ba"
   },
   {
    "key": "mume:12616093",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "widens into a broad plain of green heather"
+   "quote": "widens into a broad plain of green heather",
+   "text_hash": "baf6f10002bf"
   },
   {
    "key": "mume:12494893",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "crests at the top of a grassy hill"
+   "quote": "crests at the top of a grassy hill",
+   "text_hash": "98a9f68581bf"
   },
   {
    "key": "mume:9132446",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "pools of muddy water"
+   "quote": "pools of muddy water",
+   "text_hash": "a4970431c812"
   },
   {
    "key": "mume:15188824",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The flat area is covered"
+   "quote": "The flat area is covered",
+   "text_hash": "736c2f14874d"
   },
   {
    "key": "mume:10701039",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "courses around the murky channels"
+   "quote": "courses around the murky channels",
+   "text_hash": "ee0f4f1dfff1"
   },
   {
    "key": "mume:9781165",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The grasslands extend out towards the north"
+   "quote": "The grasslands extend out towards the north",
+   "text_hash": "ffa9c4db5fa1"
   },
   {
    "key": "mume:221677",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Several pools of mud run through the land"
+   "quote": "Several pools of mud run through the land",
+   "text_hash": "d314429c6005"
   },
   {
    "key": "mume:9325728",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "cover the slope of the ridge"
+   "quote": "cover the slope of the ridge",
+   "text_hash": "06eb34349449"
   },
   {
    "key": "mume:14179942",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the land dips around the small pools"
+   "quote": "the land dips around the small pools",
+   "text_hash": "35361c24b5a4"
   },
   {
    "key": "mume:11103465",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "The ridge rises up to a dark"
+   "quote": "The ridge rises up to a dark",
+   "text_hash": "6a5d41d16f70"
   }
  ],
  "ways": [

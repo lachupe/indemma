@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "cellar-16045416",
  "space": "space:cellar-2",
- "bundle_hash": "cea1ceb7bf89",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A small two-room cellar under the rotted remains of a farmhouse among moss-covered ruins. A door leads down from the ruins into a gloomy, dusty cellar, and a second door east opens on a cramped, mouldy storeroom with a granite slab floor and meat hooks.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "lies beneath the\nremains of a farmhouse"
+   "quote": "lies beneath the\nremains of a farmhouse",
+   "text_hash": "c1634872e222"
   },
   {
    "key": "mume:5552704",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a low arched ceiling"
+   "quote": "a low arched ceiling",
+   "text_hash": "6f73d28e1a3e"
   }
  ],
  "ways": [],

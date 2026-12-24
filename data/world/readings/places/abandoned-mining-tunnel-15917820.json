@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "abandoned-mining-tunnel-15917820",
  "space": "space:abandoned-mining-tunnel",
- "bundle_hash": "7701247bf4f8",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A short abandoned mine dug into a hillside behind a rockslide: one climbs over the boulder pile into a timbered tunnel with rusting rails and a decaying mine cart, and a few steps east the tunnel ends at a cave-in that buried a miner and his cart.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "forming structure for this dig"
+   "quote": "forming structure for this dig",
+   "text_hash": "f9b388782d4e"
   },
   {
    "key": "mume:3063068",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "a giant rockfall further within the cave"
+   "quote": "a giant rockfall further within the cave",
+   "text_hash": "25dde2ad0573"
   }
  ],
  "ways": [],

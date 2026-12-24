@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "beginning-of-a-dike-1934357",
  "space": "space:beginning-of-a-dike",
- "bundle_hash": "f33a1586cfde",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A deep trench dug across Nan Curunir as a defensive line, entered by climbing down its gentler walls from the plains at either end and in the middle. Its floor runs east from the mountain offshoot past a bend, littered with boulders and debris, under high walls that leave only a strip of sky; behind a makeshift rock wall on its south side a dusty collapsed cave opens up to the wastelands above.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "the bottom deeper than the tallest of"
+   "quote": "the bottom deeper than the tallest of",
+   "text_hash": "f1deb69e4390"
   },
   {
    "key": "mume:14065914",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "most of the sky, but parts of it"
+   "quote": "most of the sky, but parts of it",
+   "text_hash": "b1020f04d11a"
   },
   {
    "key": "mume:15062102",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "the plain above create long and deep"
+   "quote": "the plain above create long and deep",
+   "text_hash": "ae69d9e6b6ff"
   },
   {
    "key": "mume:14896978",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "Dug deep, below the plains, a dike"
+   "quote": "Dug deep, below the plains, a dike",
+   "text_hash": "9461fd2404e3"
   },
   {
    "key": "mume:6380456",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "with bare smooth walls on both sides."
+   "quote": "with bare smooth walls on both sides.",
+   "text_hash": "82d6ee394178"
   },
   {
    "key": "mume:2445891",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "does not seem to have eroded naturally"
+   "quote": "does not seem to have eroded naturally",
+   "text_hash": "a98a1a93bd94"
   },
   {
    "key": "mume:14439845",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The dike is deep with smooth earth walls."
+   "quote": "The dike is deep with smooth earth walls.",
+   "text_hash": "205d8cb6b86f"
   },
   {
    "key": "mume:13939420",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "from cracks in the ceiling continuously"
+   "quote": "from cracks in the ceiling continuously",
+   "text_hash": "de1663b90f4a"
   }
  ],
  "ways": [],

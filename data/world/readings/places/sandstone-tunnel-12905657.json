@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "sandstone-tunnel-12905657",
  "space": "space:sandstone-tunnel",
- "bundle_hash": "547a45f957a3",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A water-worn sandstone tunnel full of bats running east under the grasslands between two doors up to the surface: from the Desolate Field one goes down into a tunnel that leads east to a T-junction thick with guano, on east through a broader span to a curving dead end with a door up to Bushy Grassland. North of the junction a wet, narrowing tunnel with pools and eels dips gently to a subterranean pool, a dead end.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "its walls naturally smooth from ancient erosion"
+   "quote": "its walls naturally smooth from ancient erosion",
+   "text_hash": "3fd6bfd395b8"
   },
   {
    "key": "mume:8420326",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "worn by centuries of water flow"
+   "quote": "worn by centuries of water flow",
+   "text_hash": "499c373f78ef"
   },
   {
    "key": "mume:4377863",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the ceiling dipping slightly lower"
+   "quote": "the ceiling dipping slightly lower",
+   "text_hash": "73fd716a776e"
   },
   {
    "key": "mume:15292440",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "formed by uneven erosion over centuries"
+   "quote": "formed by uneven erosion over centuries",
+   "text_hash": "f8a5be4115e6"
   },
   {
    "key": "mume:14698113",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Subterranean Pool"
+   "quote": "Subterranean Pool",
+   "text_hash": "a475cb4f547b"
   },
   {
    "key": "mume:15930431",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling remains steady in height"
+   "quote": "The ceiling remains steady in height",
+   "text_hash": "6f1e2b00aa38"
   }
  ],
  "ways": [],

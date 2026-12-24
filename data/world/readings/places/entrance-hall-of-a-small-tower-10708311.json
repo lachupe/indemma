@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "entrance-hall-of-a-small-tower-10708311",
  "space": "space:entrance-hall-of-a-small-tower",
- "bundle_hash": "c5ec9e43f2ba",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small black tower carved into a granite cliff by the North Downs, entered from a field through a door in a chiselled arch. A spiral stone staircase links the dark ground-floor hall, a damp cellar below it, a kitchen and a witch's living chamber above, and a ladder and trapdoor climb to a flat, fenced roof under the sky. A hidden loose rock in the cellar's north wall opens onto a flooded gorge between granite cliffs.",

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "savage-garden-1035227",
  "space": "space:savage-garden",
- "bundle_hash": "f07339ba7009",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Two rooms of a ruined castle's inner ground under the open sky: a courtyard garden gone savage behind the shut gates, with spiders and vines, and north of it the rubble-strewn courtyard round the old well, ringed by hidden doors into the stable, the keep and through the wall. The third room is not part of that ground at all: a dusky stretch of river running through a narrow cleft below a bridge, with a small cave to the south.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a small garden in the courtyard"
+   "quote": "a small garden in the courtyard",
+   "text_hash": "34f4ac042dcd"
   },
   {
    "key": "mume:3771536",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Once a proud courtyard"
+   "quote": "Once a proud courtyard",
+   "text_hash": "09a4c9ed0225"
   },
   {
    "key": "mume:1984054",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Below the bridge the water"
+   "quote": "Below the bridge the water",
+   "text_hash": "5901f27561ba"
   }
  ],
  "ways": [],

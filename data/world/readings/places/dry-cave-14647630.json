@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dry-cave-14647630",
  "space": "space:dry-cave-2",
- "bundle_hash": "6f7f0cac328a",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A troll's cave in the corner of a deep valley under sheer cliffs. A dry granite front cave leads east into a sleeping cave with three beds of pine needles, and that turns south into a narrow dead end used for refuse.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The cave extends further into the rock"
+   "quote": "The cave extends further into the rock",
+   "text_hash": "cd2eb90c8d7d"
   },
   {
    "key": "mume:12603981",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This dark cave smells of unwashed"
+   "quote": "This dark cave smells of unwashed",
+   "text_hash": "aefe8553fec3"
   },
   {
    "key": "mume:13921007",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The cave dead-ends here"
+   "quote": "The cave dead-ends here",
+   "text_hash": "821533be422f"
   }
  ],
  "ways": [],

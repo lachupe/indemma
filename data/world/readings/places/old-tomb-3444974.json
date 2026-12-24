@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "old-tomb-3444974",
  "space": "space:old-tomb",
- "bundle_hash": "ead6d0afa2a1",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A tomb under a small hill whose rocks were set by hands: one airless room where a hated man lies buried with his head cut off and an iron spike through his heart. Skeletal warriors guard it.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "the poor soul buried here"
+   "quote": "the poor soul buried here",
+   "text_hash": "dd616d77838b"
   }
  ],
  "ways": [],

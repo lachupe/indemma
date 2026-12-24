@@ -16,10 +16,10 @@ opens to the outside. This tool does the mechanical parts round the reading, nev
            SUNDEATH room is under the sky, a NO_SUNDEATH room is not on open ground), every `ways` row an exit that
            exists and none for a RANDOM exit, a row for every way up or down inside, every way out among `openings`.
   store    checks, then writes data/world/readings/places/<place>.json: the reading stamped with the prompt's
-           version, the bundle's hash, the reader and the day.
-  restamp  each stored reading's `bundle_hash` brought to what its place's bundle is now, where the reading still
-           checks (--list: say only; --found=FILE: against another found layer, as tools/place_readings_land.sh does
-           with a dry run's). A bundle carries what the rules find, so a landed batch changes some hashes.
+           version, the reader and the day, each room's row with the sum of that room's own facts (`text_hash`, as a single
+           room's reading has): the place is to be read again when a room's facts are no longer those.
+  recheck  every stored reading checked against its place's bundle as it is now; writes nothing (--found=FILE: against
+           another found layer, as tools/place_readings_land.sh does with a dry run's).
   derive   what a program takes from a stored reading. (a) the layout: `place.runs` rows for tools/pandora_place.py,
            one for every way up or down the reading says runs `along` the ground, with its bearing; (b) the drawing:
            an overlay layer with each room's `sky` and `masonry` as the reading says them, only where a dump of the
@@ -57,7 +57,6 @@ Keys are the overlay's (docs/current/map-layout.md, "The grid and the catalogue"
 import argparse
 import collections
 import datetime
-import hashlib
 import json
 import os
 import re
@@ -260,14 +259,13 @@ def bundle(mm, keys, index, found, match, stored, space, place=''):
             'entered': entered, 'rooms': rooms}
 
 
-def bundle_hash(data):
-    """A hash of the place's own facts as a reader is given them (what the rules found, the rooms outside that lead
-    in, and each room's text, flags, exits and maps): a reading is stale when it changes. The stored reading of a
-    single room (`reading`, a second opinion) is left out: the room readings grew from 13,234 stored rows to 29,937
-    between 2026-10-02 and 2026-10-07 without a word of any room changing, and a place read before its rooms had one
-    is not stale for it."""
-    facts = dict(data, rooms=[{k: v for k, v in row.items() if k != 'reading'} for row in data['rooms']])
-    return hashlib.sha256(json.dumps(facts, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()[:12]
+def stamped_rooms(mm, index, rows):
+    return [dict(row, text_hash=rr.text_hash(mm, index[row['key']])) for row in rows]
+
+
+def changed_rooms(mm, index, reading):
+    return [row['key'] for row in reading['rooms']
+            if row['key'] not in index or row.get('text_hash') != rr.text_hash(mm, index[row['key']])]
 
 
 def bundle_text(prompt, cards, data):
@@ -522,9 +520,9 @@ def cmd_prepare(a):
             json.dump(data, handle, ensure_ascii=False, indent=1)
             handle.write('\n')
     body = len(json.dumps(data, ensure_ascii=False, indent=1))
-    print('%s (%s): %d rooms, %d with a stored reading; the bundle %d characters, the file %d (prompt and lore cards %d): about %d tokens in; hash %s' % (
+    print('%s (%s): %d rooms, %d with a stored reading; the bundle %d characters, the file %d (prompt and lore cards %d): about %d tokens in' % (
         data['place'], a.space, len(data['rooms']), sum(1 for r in data['rooms'] if 'reading' in r), body, len(text), len(text) - body,
-        tokens(len(text)), bundle_hash(data)))
+        tokens(len(text))))
     return 0
 
 
@@ -553,9 +551,9 @@ def cmd_check(a, store=False):
               'every room is written: check again without --partial, then store'))
     if problems or not store:
         return 1 if problems else 0
-    stamped = {'prompt': prompt_version(), 'place': data['place'], 'space': a.space, 'bundle_hash': bundle_hash(data),
+    stamped = {'prompt': prompt_version(), 'place': data['place'], 'space': a.space,
                'reader': a.reader, 'read_on': a.date or datetime.date.today().isoformat()}
-    stamped.update(body)
+    stamped.update(body, rooms=stamped_rooms(mm, index, body['rooms']))
     os.makedirs(a.out_dir, exist_ok=True)
     path = os.path.join(a.out_dir, '%s.json' % data['place'])
     with open(path, 'w', encoding='utf-8') as handle:
@@ -565,50 +563,24 @@ def cmd_check(a, store=False):
     return 0
 
 
-def restamp(loaded_world, places_dir, readings_dir, write):
-    """Each stored reading's `bundle_hash` brought to what the place's bundle is now: (restamped, failed, same).
-    A bundle carries what the rules find (the found layer's skies, notes and evidence), so applying a place's own
-    lines and refreshing the found layer changes its hash though the reading still fits. A reading is restamped only
-    where check() passes against today's bundle; one that fails (a room left the place) is listed with its problems
-    and left as it is. Only the hash's own characters are rewritten."""
-    mm, keys, index, found, match = loaded_world
-    stored = stored_of(readings_dir)
-    restamped, failed, same = [], [], 0
-    for place, reading in stored_places(places_dir):
+def cmd_recheck(a):
+    mm, keys, index, found, match = loaded(a)
+    stored = stored_of(a.readings)
+    passed, failed = 0, []
+    for place, reading in stored_places(a.out_dir):
         try:
             data = bundle(mm, keys, index, found, match, stored, reading['space'], place)
-        except (SystemExit, KeyError) as gone:       # the rules no longer find the space
+        except (SystemExit, KeyError) as gone:
             failed.append((place, ['the space %s is not found: %s' % (reading['space'], gone)]))
-            continue
-        now = bundle_hash(data)
-        if now == reading.get('bundle_hash'):
-            same += 1
             continue
         problems = check(data, {k: reading[k] for k in ('summary', 'kind', 'rooms', 'ways', 'levels', 'openings', 'doubts') if k in reading})
         if problems:
             failed.append((place, problems))
-            continue
-        restamped.append((place, reading.get('bundle_hash'), now))
-        if write:
-            path = os.path.join(places_dir, '%s.json' % place)
-            with open(path, encoding='utf-8') as handle:
-                text = handle.read()
-            old = '"bundle_hash": "%s"' % reading.get('bundle_hash')
-            if text.count(old) != 1:
-                raise SystemExit('restamp: %s does not hold its hash once' % path)
-            with open(path, 'w', encoding='utf-8') as handle:
-                handle.write(text.replace(old, '"bundle_hash": "%s"' % now))
-    return restamped, failed, same
-
-
-def cmd_restamp(a):
-    restamped, failed, same = restamp(loaded(a), a.out_dir, a.readings, not a.list)
-    for place, was, now in restamped:
-        print('%s: %s to %s' % (place, was, now))
+        else:
+            passed += 1
     for place, problems in failed:
         print('FAILS %s: %s' % (place, '; '.join(problems[:3])))
-    print('restamp: %d readings %s, %d fail their check and are left, %d as they were' % (
-        len(restamped), 'would be restamped (--list)' if a.list else 'restamped', len(failed), same))
+    print('recheck: %d readings check, %d fail' % (passed, len(failed)))
     return 1 if failed else 0
 
 
@@ -814,7 +786,7 @@ def cmd_plan(a):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('command', choices=('prepare', 'check', 'store', 'derive', 'propose', 'place', 'draft', 'plan', 'restamp'))
+    ap.add_argument('command', choices=('prepare', 'check', 'store', 'derive', 'propose', 'place', 'draft', 'plan', 'recheck'))
     ap.add_argument('--areas', default=os.path.join(ROOT, 'data', 'world', 'pandora_areas.json'), help='place: the Pandora areas')
     ap.add_argument('--no-runs', action='store_true', help="place: the placer's layer without the reading's ways along the ground")
     ap.add_argument('--hand', help="place: a JSON object laid over the area's `place` (a hand's moves, rooms, bearing)")
@@ -852,8 +824,8 @@ def main(argv=None):
         if a.partial:
             ap.error('store takes a whole reading: no --partial')
         return cmd_check(a, store=True)
-    if a.command == 'restamp':
-        return cmd_restamp(a)
+    if a.command == 'recheck':
+        return cmd_recheck(a)
     if a.command == 'derive':
         return cmd_derive(a)
     if a.command == 'propose':

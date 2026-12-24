@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "sleeping-quarters-6751533",
  "space": "space:sleeping-quarters",
- "bundle_hash": "5be9caa471bd",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An abandoned cottage at the edge of a forest glade in Mirkwood, entered by an outer door from the gloomy woods into a windowless dormitory of grey bunk beds, or by a sturdy door from the glade into a dusty kitchen with boarded windows. A hatch in the kitchen floor opens on small ladders down into a cellar dug into the dark soil, where a ghost lingers.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the room contains beds, beds and beds"
+   "quote": "the room contains beds, beds and beds",
+   "text_hash": "576c316c75fc"
   },
   {
    "key": "mume:7914179",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "this room is clearly an old kitchen"
+   "quote": "this room is clearly an old kitchen",
+   "text_hash": "e3d978506bf4"
   },
   {
    "key": "mume:6515548",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "a hole of few square yards dug into the ground"
+   "quote": "a hole of few square yards dug into the ground",
+   "text_hash": "24d6957ea65f"
   }
  ],
  "ways": [

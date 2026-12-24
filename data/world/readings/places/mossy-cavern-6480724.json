@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "mossy-cavern-6480724",
  "space": "space:mossy-cavern",
- "bundle_hash": "70ccbebcd6cc",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A troll den in the dry hills: from the hills one walks west into a cave mouth where some sunlight still falls on red and green moss and heavy footprints cross the dirt floor, then deeper west into a dark grotto floored with bulbous boulders, tree roots poking through its earthen walls and a mound of dug dirt at its western wall. The grotto is a dead end.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "reaches partway into this cave"
+   "quote": "reaches partway into this cave",
+   "text_hash": "0238a29bd2ea"
   },
   {
    "key": "mume:9318221",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "No natural light reaches"
+   "quote": "No natural light reaches",
+   "text_hash": "163c7cbeadc0"
   }
  ],
  "ways": [],

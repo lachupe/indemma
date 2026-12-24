@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "underground-river-9133554",
  "space": "space:underground-river",
- "bundle_hash": "2cd87c7c1002",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A smugglers' den dug under a dry gully, reached down a hatch and a spiral earthen stair to storerooms, an office and propped-up tunnels, which a spiral dirt ramp in a vertical shaft joins to a natural, water-carved warren of muddy tunnels along a low-roofed underground river and its pools. From the river level two muddy slopes lead down to dripping passages and swirling pools, one of which sinks to a submerged passage that comes up into a leech-infested pool beside a chamber of polished bones; two other ways climb back out to the gully and the gulch above.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "hatch set in the earthen ceiling"
+   "quote": "hatch set in the earthen ceiling",
+   "text_hash": "d2309f161c68"
   },
   {
    "key": "mume:13590147",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "winds its way around this dark excavation"
+   "quote": "winds its way around this dark excavation",
+   "text_hash": "3e618ea65f5f"
   },
   {
    "key": "mume:3990115",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "appears a mix of natural cavities"
+   "quote": "appears a mix of natural cavities",
+   "text_hash": "f156edb908db"
   },
   {
    "key": "mume:9844631",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "cut through the earth and rock"
+   "quote": "cut through the earth and rock",
+   "text_hash": "cee15b3b29ce"
   },
   {
    "key": "mume:12765698",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "Water drips from the ceiling"
+   "quote": "Water drips from the ceiling",
+   "text_hash": "f41aa3ac302a"
   },
   {
    "key": "mume:7096858",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "The excavated tunnels form a junction here"
+   "quote": "The excavated tunnels form a junction here",
+   "text_hash": "2efeb383a91d"
   },
   {
    "key": "mume:4313113",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "shelves have been set into the dirt walls"
+   "quote": "shelves have been set into the dirt walls",
+   "text_hash": "5f2d86406d9f"
   },
   {
    "key": "mume:10771168",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "chamber of dirt and rock has been hollowed"
+   "quote": "chamber of dirt and rock has been hollowed",
+   "text_hash": "ee7976891288"
   },
   {
    "key": "mume:6117856",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "A thick layer of packed mud coats"
+   "quote": "A thick layer of packed mud coats",
+   "text_hash": "10fc473074e6"
   },
   {
    "key": "mume:6731012",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "pits that show the excavators"
+   "quote": "pits that show the excavators",
+   "text_hash": "2cbae25ae442"
   },
   {
    "key": "mume:3724254",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "This cavern has been made into an office"
+   "quote": "This cavern has been made into an office",
+   "text_hash": "8d02f33bfd6d"
   },
   {
    "key": "mume:14698830",
@@ -114,7 +124,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "hacked through the clay and earth"
+   "quote": "hacked through the clay and earth",
+   "text_hash": "af2313582bd6"
   },
   {
    "key": "mume:8242394",
@@ -123,7 +134,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "curves up around the tunnel walls"
+   "quote": "curves up around the tunnel walls",
+   "text_hash": "65a3a9f1ec79"
   },
   {
    "key": "mume:1459732",
@@ -132,7 +144,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "the walls of this vertical tunnel"
+   "quote": "the walls of this vertical tunnel",
+   "text_hash": "e3e27b1a5623"
   },
   {
    "key": "mume:5514595",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "boreholes marring the walls"
+   "quote": "boreholes marring the walls",
+   "text_hash": "f51ff702b825"
   },
   {
    "key": "mume:1905342",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling hangs low over this underground river"
+   "quote": "The ceiling hangs low over this underground river",
+   "text_hash": "719a48cc881f"
   },
   {
    "key": "mume:13230273",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "shoreline of an underground river"
+   "quote": "shoreline of an underground river",
+   "text_hash": "b9fa3758934b"
   },
   {
    "key": "mume:1263918",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the ceiling drops abruptly with the bend"
+   "quote": "the ceiling drops abruptly with the bend",
+   "text_hash": "6fead1fa6c5f"
   },
   {
    "key": "mume:14531217",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "ceiling, and are covered with a thick"
+   "quote": "ceiling, and are covered with a thick",
+   "text_hash": "227778ed7228"
   },
   {
    "key": "mume:7041216",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "reaches the tunnel shore to the north"
+   "quote": "reaches the tunnel shore to the north",
+   "text_hash": "84fe605206de"
   },
   {
    "key": "mume:9133554",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "An underground river flows through the dank tunnel"
+   "quote": "An underground river flows through the dank tunnel",
+   "text_hash": "b1b1fa43d895"
   },
   {
    "key": "mume:13384665",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "stalactites hang from the ceiling"
+   "quote": "stalactites hang from the ceiling",
+   "text_hash": "10404b988da9"
   },
   {
    "key": "mume:13372387",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Ledge along an Underground River"
+   "quote": "Ledge along an Underground River",
+   "text_hash": "e47a4ca50221"
   },
   {
    "key": "mume:5875710",
@@ -222,7 +244,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the black depths of the underground river"
+   "quote": "the black depths of the underground river",
+   "text_hash": "571c739dd964"
   },
   {
    "key": "mume:8147965",
@@ -231,7 +254,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "slick brown walls guiding it"
+   "quote": "slick brown walls guiding it",
+   "text_hash": "9778578c2eb9"
   },
   {
    "key": "mume:13384288",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "terrain:TUNNEL"
+   "quote": "terrain:TUNNEL",
+   "text_hash": "3c8aca2e3871"
   },
   {
    "key": "mume:2397518",
@@ -249,7 +274,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The tunnel continues to the east"
+   "quote": "The tunnel continues to the east",
+   "text_hash": "f32c2b3ae3d7"
   },
   {
    "key": "mume:10142875",
@@ -258,7 +284,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "stalactites hang from the ceiling"
+   "quote": "stalactites hang from the ceiling",
+   "text_hash": "410937b032d6"
   },
   {
    "key": "mume:12119062",
@@ -267,7 +294,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The underground river narrows here"
+   "quote": "The underground river narrows here",
+   "text_hash": "84c6bcd35327"
   },
   {
    "key": "mume:8876453",
@@ -276,7 +304,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "surrounded by rock on all sides"
+   "quote": "surrounded by rock on all sides",
+   "text_hash": "5a0a19c24113"
   },
   {
    "key": "mume:15896988",
@@ -285,7 +314,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "This hollow in the side of the tunnel"
+   "quote": "This hollow in the side of the tunnel",
+   "text_hash": "de2f22500118"
   },
   {
    "key": "mume:2980289",
@@ -294,7 +324,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The tunnel slopes steeply here"
+   "quote": "The tunnel slopes steeply here",
+   "text_hash": "89db640ca977"
   },
   {
    "key": "mume:7330770",
@@ -303,7 +334,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "leaving little room for air"
+   "quote": "leaving little room for air",
+   "text_hash": "1783a9983e6c"
   },
   {
    "key": "mume:4978348",
@@ -312,7 +344,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the tunnel continues its way through the"
+   "quote": "the tunnel continues its way through the",
+   "text_hash": "a13b94cfea81"
   },
   {
    "key": "mume:9609189",
@@ -321,7 +354,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "near:Underground River"
+   "quote": "near:Underground River",
+   "text_hash": "5166a25351c6"
   },
   {
    "key": "mume:8513960",
@@ -330,7 +364,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Stalactites have been begun to form overhead"
+   "quote": "Stalactites have been begun to form overhead",
+   "text_hash": "26423d191b1e"
   },
   {
    "key": "mume:5161944",
@@ -339,7 +374,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A few roots poke through the ceiling"
+   "quote": "A few roots poke through the ceiling",
+   "text_hash": "8ebe8f75de14"
   },
   {
    "key": "mume:10173086",
@@ -348,7 +384,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The muddy walls close in here"
+   "quote": "The muddy walls close in here",
+   "text_hash": "70b8ef62803a"
   },
   {
    "key": "mume:4162968",
@@ -357,7 +394,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The dark passage continues its muddy way"
+   "quote": "The dark passage continues its muddy way",
+   "text_hash": "8613d6caf513"
   },
   {
    "key": "mume:16396039",
@@ -366,7 +404,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "covers the walls, floor, and ceiling"
+   "quote": "covers the walls, floor, and ceiling",
+   "text_hash": "69be1f2f6b36"
   },
   {
    "key": "mume:4381890",
@@ -375,7 +414,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A round, muddy cave has hollowed out"
+   "quote": "A round, muddy cave has hollowed out",
+   "text_hash": "af1c25fa8bfd"
   },
   {
    "key": "mume:12400869",
@@ -384,7 +424,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The muddy tunnel bends sharply here"
+   "quote": "The muddy tunnel bends sharply here",
+   "text_hash": "f5097b194e66"
   },
   {
    "key": "mume:6765166",
@@ -393,7 +434,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "carved from some great rush of water"
+   "quote": "carved from some great rush of water",
+   "text_hash": "74106571a71f"
   },
   {
    "key": "mume:14677100",
@@ -402,7 +444,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "curves down into the depths"
+   "quote": "curves down into the depths",
+   "text_hash": "1f8515b9c494"
   },
   {
    "key": "mume:8773573",
@@ -411,7 +454,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The tunnel curves sharply"
+   "quote": "The tunnel curves sharply",
+   "text_hash": "e0dd1bc12c77"
   },
   {
    "key": "mume:15493030",
@@ -420,7 +464,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "wet walls of dirt and clay surround"
+   "quote": "wet walls of dirt and clay surround",
+   "text_hash": "942f52c10c26"
   },
   {
    "key": "mume:4731953",
@@ -429,7 +474,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The muddy tunnel slopes upward here"
+   "quote": "The muddy tunnel slopes upward here",
+   "text_hash": "20f76232f81d"
   },
   {
    "key": "mume:3514170",
@@ -438,7 +484,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "ceiling are pockmarked with deep indentations"
+   "quote": "ceiling are pockmarked with deep indentations",
+   "text_hash": "1c9a7388829c"
   },
   {
    "key": "mume:3353509",
@@ -447,7 +494,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "come to a surface far above"
+   "quote": "come to a surface far above",
+   "text_hash": "e7ff89f12bcf"
   },
   {
    "key": "mume:768812",
@@ -456,7 +504,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "the muck-covered walls closing in"
+   "quote": "the muck-covered walls closing in",
+   "text_hash": "da37d34b372d"
   },
   {
    "key": "mume:7482496",
@@ -465,7 +514,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The walls and ceiling covered in"
+   "quote": "The walls and ceiling covered in",
+   "text_hash": "5c2ab187197a"
   },
   {
    "key": "mume:14393380",
@@ -474,7 +524,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Water swirls around this cavern"
+   "quote": "Water swirls around this cavern",
+   "text_hash": "6174b76f5069"
   },
   {
    "key": "mume:16115890",
@@ -483,7 +534,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "polished bones covers the cavern floor"
+   "quote": "polished bones covers the cavern floor",
+   "text_hash": "f2337d155929"
   }
  ],
  "ways": [

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-a-farmhouse-9383626",
  "space": "space:inside-a-farmhouse",
- "bundle_hash": "eb56403cf85c",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An elven farmhouse by a pasture near the Grey Havens, its several rooms along one corridor read as one room: a main room with a great oven, table and beds, and a storeroom, all lit by windows. A trapdoor at the end of the corridor leads down a set of stairs into a dug root cellar propped with planks and floored with flat stones.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This farmhouse consists of a several rooms"
+   "quote": "This farmhouse consists of a several rooms",
+   "text_hash": "8aac64fdbcf7"
   },
   {
    "key": "mume:5898411",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "this crude cellar was dug"
+   "quote": "this crude cellar was dug",
+   "text_hash": "2b3f07c440e2"
   }
  ],
  "ways": [

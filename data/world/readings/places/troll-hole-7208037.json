@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "troll-hole-7208037",
  "space": "space:troll-hole",
- "bundle_hash": "53e49abbcb61",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "Dug-out troll holes under a dark forest, where smoke comes out of holes in the ground. Two holes lead down, one into the entrance with a path north through trash, the other into a stinking hole lit from the opening above; tunnels join them at an intersection, and west of it lie the main cave with its cooking pot, a grill room and a hidden treasure room.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The hole was dug out"
+   "quote": "The hole was dug out",
+   "text_hash": "c6d22786c0b0"
   },
   {
    "key": "mume:614533",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "main part of this underground area"
+   "quote": "main part of this underground area",
+   "text_hash": "8d1ca60a662f"
   },
   {
    "key": "mume:6500740",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "Water is dropping from the ceiling"
+   "quote": "Water is dropping from the ceiling",
+   "text_hash": "cb9f5af824dd"
   },
   {
    "key": "mume:1134821",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:Tunnel Intersection"
+   "quote": "near:Tunnel Intersection",
+   "text_hash": "434960119797"
   },
   {
    "key": "mume:15111286",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "that comes from the opening above"
+   "quote": "that comes from the opening above",
+   "text_hash": "b7d3e37e7dc1"
   },
   {
    "key": "mume:14326347",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:Main Cave"
+   "quote": "near:Main Cave",
+   "text_hash": "c70833fa31b6"
   },
   {
    "key": "mume:350159",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "edae107114c3"
   }
  ],
  "ways": [],

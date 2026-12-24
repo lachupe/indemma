@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "farm-house-11588525",
  "space": "space:farm-house",
- "bundle_hash": "a80f2fb27427",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A small thatched farmhouse on the south side of a farmyard in the Anduin Vale, with thick wooden walls, small windows, a red-tiled floor, a stove and hams hanging from the roof. A cellar door in the floor opens on a hatch and ladder down to a stone-walled storage basement of labelled jars and a chest.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "hang from the straw-thatched roof"
+   "quote": "hang from the straw-thatched roof",
+   "text_hash": "bd66175767f0"
   },
   {
    "key": "mume:3821180",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "Built underneath one of the buildings"
+   "quote": "Built underneath one of the buildings",
+   "text_hash": "e641a357fb98"
   }
  ],
  "ways": [

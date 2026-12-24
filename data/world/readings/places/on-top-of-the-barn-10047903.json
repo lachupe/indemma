@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "on-top-of-the-barn-10047903",
  "space": "space:on-top-of-the-barn",
- "bundle_hash": "6f3bd1249ab1",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "The flat roof of a barn amid tall trees, reached by a ramp up from inside the barn. From the roof a thin board bridge leads east and a climb through branches leads west to two platforms slightly above it, a dark storage shack stands on the roof to the north with a rope down a hole to the forest floor, and a climb up the trees reaches a treetop with a view in all directions.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "On Top of the Barn"
+   "quote": "On Top of the Barn",
+   "text_hash": "bb9eaf749671"
   },
   {
    "key": "mume:5703727",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the roof of this small shack"
+   "quote": "the roof of this small shack",
+   "text_hash": "22dad98eb8e8"
   },
   {
    "key": "mume:8327296",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A small wooden platform without any railing"
+   "quote": "A small wooden platform without any railing",
+   "text_hash": "b53d50b8d458"
   },
   {
    "key": "mume:15534308",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Looking over the edge of the platform"
+   "quote": "Looking over the edge of the platform",
+   "text_hash": "398e85482490"
   },
   {
    "key": "mume:11821289",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "nothing hinders your vision"
+   "quote": "nothing hinders your vision",
+   "text_hash": "a763d77a459b"
   }
  ],
  "ways": [

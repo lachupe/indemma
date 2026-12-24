@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "mines-12866561",
  "space": "space:mines",
- "bundle_hash": "e2266bb59538",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An orkish iron mine of the Urughash running from a mountain pass down to an orc camp on the plain. From the pass a natural rock ladder drops into the Sullen Cave and an underground lake; behind a hidden rubble door a collapsed orkish tunnel turns into a long, level, torchlit mine with cart rails running south past a bonfire hall to a wooden door, a hand-delved supply cave and, up from it, the base of a wooden watchtower inside a canopied camp whose ladder climbs to a boarded lookout.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Within the cavern lie dark slabs"
+   "quote": "Within the cavern lie dark slabs",
+   "text_hash": "59d0d4dd1bae"
   },
   {
    "key": "mume:16765254",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "reaches a small underground lake"
+   "quote": "reaches a small underground lake",
+   "text_hash": "a36ff90aabf3"
   },
   {
    "key": "mm:20794",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The orkish tunnel has entirely collapsed here"
+   "quote": "The orkish tunnel has entirely collapsed here",
+   "text_hash": "b9b2a6d7ea81"
   },
   {
    "key": "mm:22105",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling consists of dark roughened rock"
+   "quote": "The ceiling consists of dark roughened rock",
+   "text_hash": "cc0bc1562f60"
   },
   {
    "key": "mm:20793",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "the dusty air of the orkish tunnels"
+   "quote": "the dusty air of the orkish tunnels",
+   "text_hash": "0106bb574e2e"
   },
   {
    "key": "mm:20792",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "A deep hole has been cut"
+   "quote": "A deep hole has been cut",
+   "text_hash": "b735b2f6cdce"
   },
   {
    "key": "mm:20791",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "broken from the solid rock walls"
+   "quote": "broken from the solid rock walls",
+   "text_hash": "0f284abf22f9"
   },
   {
    "key": "mm:20790",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The tunnel here has been enlarged greatly"
+   "quote": "The tunnel here has been enlarged greatly",
+   "text_hash": "301a452ab4fe"
   },
   {
    "key": "mm:20789",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The tunnel walls of black rock gleam"
+   "quote": "The tunnel walls of black rock gleam",
+   "text_hash": "57ec9246e1ed"
   },
   {
    "key": "mm:20788",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "the orkish mine of the Urughash"
+   "quote": "the orkish mine of the Urughash",
+   "text_hash": "c6c570d2b0c5"
   },
   {
    "key": "mm:20787",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The tunnel has dimmed considerably"
+   "quote": "The tunnel has dimmed considerably",
+   "text_hash": "276c03ca7af2"
   },
   {
    "key": "mm:20786",
@@ -114,7 +124,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The black stones that line the cave"
+   "quote": "The black stones that line the cave",
+   "text_hash": "bba6dc50a12d"
   },
   {
    "key": "mume:15071435",
@@ -123,7 +134,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "This shallow cave was delved using"
+   "quote": "This shallow cave was delved using",
+   "text_hash": "806d85dbd44d"
   },
   {
    "key": "mume:7867603",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "the watchtower's thick support beams"
+   "quote": "the watchtower's thick support beams",
+   "text_hash": "406f8dcb4a30"
   },
   {
    "key": "mume:13019343",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "canopy hangs overhead, blocking out any natural light"
+   "quote": "canopy hangs overhead, blocking out any natural light",
+   "text_hash": "d6dd6a41d29a"
   },
   {
    "key": "mume:15431693",
@@ -150,7 +164,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "top of the tower is a cramped lookout"
+   "quote": "top of the tower is a cramped lookout",
+   "text_hash": "b72c3af5e01a"
   }
  ],
  "ways": [

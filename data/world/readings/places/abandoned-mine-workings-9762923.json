@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "abandoned-mine-workings-9762923",
  "space": "space:abandoned-mine-workings",
- "bundle_hash": "80fb44b6639e",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An abandoned sandstone mine entered by a tunnel mouth below the cliffs of the Scarred Land, where bandits guard a level cart staging area between a cave-in and the rail tunnel west. A ladder drops from a pillared chamber to a rail tunnel, a second pillared chamber leads through a hatch down to deeper hewn tunnels, a flooded side chamber and a gated passage, which end in natural waterlogged caves; a hole in their ceiling and a muddy chasm climb up into a ruined shack sunk in the ground by a trail near the river.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "the passage slopes gently down into the earth"
+   "quote": "the passage slopes gently down into the earth",
+   "text_hash": "49585a86176e"
   },
   {
    "key": "mume:12484883",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The roof above is comprised of a single"
+   "quote": "The roof above is comprised of a single",
+   "text_hash": "5f9d49597fbe"
   },
   {
    "key": "mume:11895854",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "sturdy old wooden posts shore up the roof"
+   "quote": "sturdy old wooden posts shore up the roof",
+   "text_hash": "afddbb2c89c3"
   },
   {
    "key": "mume:15192812",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the roof is held firmly aloft"
+   "quote": "the roof is held firmly aloft",
+   "text_hash": "4af33610fac7"
   },
   {
    "key": "mume:13106566",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "a large hole in the roof"
+   "quote": "a large hole in the roof",
+   "text_hash": "81ae8984afcc"
   },
   {
    "key": "mume:9192676",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "supporting the roof above"
+   "quote": "supporting the roof above",
+   "text_hash": "58a579bdd09e"
   },
   {
    "key": "mume:196264",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "hole in the roof, which can be covered"
+   "quote": "hole in the roof, which can be covered",
+   "text_hash": "1af6dc31050a"
   },
   {
    "key": "mume:14307470",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "dripping slowly into it from the ceiling"
+   "quote": "dripping slowly into it from the ceiling",
+   "text_hash": "75ce0826572b"
   },
   {
    "key": "mume:12057215",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "set here to support the roof"
+   "quote": "set here to support the roof",
+   "text_hash": "d8ab919e485e"
   },
   {
    "key": "mume:11004411",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "too large for its roof"
+   "quote": "too large for its roof",
+   "text_hash": "79f0a39fb794"
   },
   {
    "key": "mume:12564663",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "ceiling high above, causing a constant sloshing"
+   "quote": "ceiling high above, causing a constant sloshing",
+   "text_hash": "98858124f238"
   },
   {
    "key": "mume:2330961",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "a constant stream of dripping water from above"
+   "quote": "a constant stream of dripping water from above",
+   "text_hash": "899261105ab6"
   },
   {
    "key": "mume:3306794",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "surrounded by slimy, muddy walls"
+   "quote": "surrounded by slimy, muddy walls",
+   "text_hash": "575b1abd88ad"
   },
   {
    "key": "mume:3451497",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "shack's roof has all but integrated into the earth"
+   "quote": "shack's roof has all but integrated into the earth",
+   "text_hash": "cf52c5c3b3da"
   }
  ],
  "ways": [

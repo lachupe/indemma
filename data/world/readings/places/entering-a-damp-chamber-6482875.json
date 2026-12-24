@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "entering-a-damp-chamber-6482875",
  "space": "space:entering-a-damp-chamber",
- "bundle_hash": "19ce2c093149",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An orc hovel dug half into the ground beside the Concealed Camp at the Anduin: through a small wooden gate a crude chamber of piled rocks and debris with a roaring fire, guarded by orcs of the Morgundul. Straight ahead a short slope leads down into filthy living quarters dug into the earth under the fields, and a flimsy ladder climbs through a hole in the rocky ceiling and a short tunnel to a crude watchtower, a walled ledge under a debris roof looking out over the lands.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "serve as the needed shelter it was"
+   "quote": "serve as the needed shelter it was",
+   "text_hash": "e65915dcd6fc"
   },
   {
    "key": "mume:6078405",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the protection from the fields above"
+   "quote": "the protection from the fields above",
+   "text_hash": "fb4a86794f62"
   },
   {
    "key": "mume:8159981",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "The ceiling consists of a sloping hoard"
+   "quote": "The ceiling consists of a sloping hoard",
+   "text_hash": "d679b9a74910"
   }
  ],
  "ways": [

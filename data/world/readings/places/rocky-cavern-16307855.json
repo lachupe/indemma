@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "rocky-cavern-16307855",
  "space": "space:rocky-cavern-2",
- "bundle_hash": "f31de20479e5",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A bear's den under the hills: from a shaded trough on a hillside one drops below the ground into a narrow, root-laced tunnel that zig-zags east through earth and rock, past a cylindrical rock tunnel scratched by claws and a rubble-strewn bend, to a tear-shaped cavern whose floor slants east. A hidden rock in the cavern's roof opens up onto the crest of a hill.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A tear-shaped cavern is here beneath the earth"
+   "quote": "A tear-shaped cavern is here beneath the earth",
+   "text_hash": "411812cb8a4a"
   },
   {
    "key": "mume:11917517",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling is low"
+   "quote": "The ceiling is low",
+   "text_hash": "cfc74a017a83"
   },
   {
    "key": "mume:9771174",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Sharp, bare rock covers all sides"
+   "quote": "Sharp, bare rock covers all sides",
+   "text_hash": "54446c90a64e"
   },
   {
    "key": "mume:3511799",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Roots from bushes and trees above"
+   "quote": "Roots from bushes and trees above",
+   "text_hash": "4cbf303981a5"
   }
  ],
  "ways": [],

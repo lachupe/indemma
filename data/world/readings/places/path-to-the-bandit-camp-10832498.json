@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "path-to-the-bandit-camp-10832498",
  "space": "space:path-to-the-bandit-camp",
- "bundle_hash": "d74f02282fe2",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A trail breaks south off a bend of the Ancient Broken Road into a bandit camp built in an abandoned walled settlement: open yards of trampled field between patched-up stone buildings and wooden barricades. A walker passes churned ground, open drill grounds, a training field, an execution ground with heads on poles, a kitchen garden, a storage yard where prisoners toil, a corral and an unused field, all on one level under the sky, and can leave by a patched breach in the old wall to the south-east.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the trail fades into a plain"
+   "quote": "the trail fades into a plain",
+   "text_hash": "2829fc496d4d"
   },
   {
    "key": "mume:16404383",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The path heads further south into"
+   "quote": "The path heads further south into",
+   "text_hash": "c1569d1da11c"
   },
   {
    "key": "mume:11850890",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "somewhat bare\nand churned out ground"
+   "quote": "somewhat bare\nand churned out ground",
+   "text_hash": "4e5c0b658cfe"
   },
   {
    "key": "mume:13318637",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "there are more open spaces"
+   "quote": "there are more open spaces",
+   "text_hash": "077054ccdb3d"
   },
   {
    "key": "mume:14741038",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:SUNDEATH"
+   "quote": "flag:SUNDEATH",
+   "text_hash": "22c1b110435b"
   },
   {
    "key": "mume:4995734",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "kept mostly clean and level"
+   "quote": "kept mostly clean and level",
+   "text_hash": "a023784ed94c"
   },
   {
    "key": "mume:8495969",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Piles of stone and building materials"
+   "quote": "Piles of stone and building materials",
+   "text_hash": "b96dc04b1177"
   },
   {
    "key": "mume:9206252",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "with a garden area making up"
+   "quote": "with a garden area making up",
+   "text_hash": "fd611e1ea7f6"
   },
   {
    "key": "mume:9404181",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This flat and open field"
+   "quote": "This flat and open field",
+   "text_hash": "f13be95f3951"
   },
   {
    "key": "mume:3732807",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A swallow flies high above the ground."
+   "quote": "A swallow flies high above the ground.",
+   "text_hash": "3e68b716c7c2"
   },
   {
    "key": "mume:8166287",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the same\nwiry grass and coarse shrubs"
+   "quote": "the same\nwiry grass and coarse shrubs",
+   "text_hash": "bac755206355"
   },
   {
    "key": "mume:5395234",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Picket pins and hitching posts dot"
+   "quote": "Picket pins and hitching posts dot",
+   "text_hash": "88de3582471a"
   }
  ],
  "ways": [],

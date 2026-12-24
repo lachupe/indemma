@@ -14,7 +14,7 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 |---|---|
 | `tools/room_reading.py` | Room readings: `plan`, `prepare`, `check`, `merge`, `store`, `stale`, `restamp`, `zone`, `runner-args`, `keys` |
 | `tools/room_reading_workflow.js` | The runner (a Workflow script): hands batches to readers, keeps no state |
-| `tools/place_reading.py` | Place readings: `prepare`, `check`, `store`, `restamp`, `derive` |
+| `tools/place_reading.py` | Place readings: `prepare`, `check`, `store`, `recheck`, `derive` |
 | `tools/place_readings_apply.py`, `tools/place_readings_land.sh` | What stored place readings would change, in batches; the batch check and landing |
 | `tools/reading_targets.py`, `tools/sides_findings.py` | The rooms worth a sides reading and why; findings checked against neighbours |
 | `tools/proofreading_rules_probe.gd`, `tools/proofreading_rules.py` | Today's rules' answers per room; joined with the readings into disagreement classes |
@@ -73,7 +73,7 @@ The client never reads the readings: generator tools turn them into layers, and 
   rows feed `side_facts.py` and `readings_sides.py`.
 - **Place readings (pr-1).** One reader reads all rooms of one local space: what the place is, each room's setting,
   how each way up or down runs, the openings. `place_reading.py prepare|check|store` stamps the prompt version, the
-  bundle's hash (what the rules found), the reader and the day. 547 places are stored.
+  reader and the day, and each room's `text_hash`: a place is read again when a room's own facts change. 547 places are stored.
   `place_readings_apply.py table` sorts what they would change into batches. Rules: only `stated`, or `implied` with a
   quote naming the thing; a hand layer and the sun flag win; a way's `run` is never taken from one reading.
   Accepted rows go into `places_accept.json`, then `readings_places.py` writes the layer.

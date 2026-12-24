@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "muddy-entrance-14321418",
  "space": "space:muddy-entrance",
- "bundle_hash": "1c640368422a",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A grizzly bears' den dug into the soft soil under a muddy field: a muddy hole drops from the grass into a small cave of caked mud, and a dark recess to the east opens into a damp, trampled chamber where the bears and their cubs live. Both rooms are clawed out of earth; the only way out is back up the hole.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "This small cave is dug out of the soft"
+   "quote": "This small cave is dug out of the soft",
+   "text_hash": "842bfc1c5295"
   },
   {
    "key": "mume:6680061",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "dug by a large animal"
+   "quote": "dug by a large animal",
+   "text_hash": "6d1dd1d8bb95"
   }
  ],
  "ways": [],

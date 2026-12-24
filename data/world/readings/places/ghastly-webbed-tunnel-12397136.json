@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "ghastly-webbed-tunnel-12397136",
  "space": "space:ghastly-webbed-tunnel",
- "bundle_hash": "023694f1067a",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Spider tunnels under Mirkwood. A hidden way down through the roots of the forest floor leads into a narrow, webbed tunnel cleared between the roots of great trees, which zigzags east past a dried-up spring and on north to a collapsed tunnel mouth whose slope climbs back up to a forest glade. Under a hidden boulder at the spring a vast pit cave, its top closed by one immense web, holds the spiders' bloody lair and a narrow burrow strewn with the remains of their victims.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "creating a treacherous underground path"
+   "quote": "creating a treacherous underground path",
+   "text_hash": "b97d7cf59d13"
   },
   {
    "key": "mume:3809343",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "which are mainly what holds the ceiling"
+   "quote": "which are mainly what holds the ceiling",
+   "text_hash": "ec721d610b1e"
   },
   {
    "key": "mume:15863739",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "create a twisting tunnel"
+   "quote": "create a twisting tunnel",
+   "text_hash": "b7163fdef29f"
   },
   {
    "key": "mume:15516631",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "covers the entire upper body of the cave"
+   "quote": "covers the entire upper body of the cave",
+   "text_hash": "54ecbbfafe8e"
   },
   {
    "key": "mume:6448865",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A tunnel opening has collapsed"
+   "quote": "A tunnel opening has collapsed",
+   "text_hash": "b168064c0f8d"
   },
   {
    "key": "mume:1153063",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Immense cobwebs drape the ceiling of the cavern."
+   "quote": "Immense cobwebs drape the ceiling of the cavern.",
+   "text_hash": "03c5a540582b"
   },
   {
    "key": "mume:11417585",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The cave ends in a narrow hollow"
+   "quote": "The cave ends in a narrow hollow",
+   "text_hash": "615a1ba70e34"
   }
  ],
  "ways": [

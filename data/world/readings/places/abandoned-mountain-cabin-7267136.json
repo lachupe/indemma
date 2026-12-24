@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "abandoned-mountain-cabin-7267136",
  "space": "space:abandoned-mountain-cabin",
- "bundle_hash": "15c4872471bf",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "An abandoned mountaineers' cabin nested among high rocks, with a hatch in the corner of its rotten floor down to a dark cellar. Behind the cellar's rotten south wall a troll-dug tunnel of wet earth runs west to a dead end where the trolls keep their digging tools.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The cabin seems to be abandoned"
+   "quote": "The cabin seems to be abandoned",
+   "text_hash": "37a6068ac421"
   },
   {
    "key": "mume:7373282",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "The southern wall of the cellar"
+   "quote": "The southern wall of the cellar",
+   "text_hash": "0e6475bc4077"
   },
   {
    "key": "mume:13392838",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "an underground tunnel system probably made"
+   "quote": "an underground tunnel system probably made",
+   "text_hash": "bb85894c6e54"
   },
   {
    "key": "mume:16089649",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "a large tunnel going east-west"
+   "quote": "a large tunnel going east-west",
+   "text_hash": "ca9a7d9c2af5"
   },
   {
    "key": "mume:3671603",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "the end of this tunnel"
+   "quote": "the end of this tunnel",
+   "text_hash": "f9bfa24ed6d2"
   }
  ],
  "ways": [

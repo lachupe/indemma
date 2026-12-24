@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "smelly-chamber-710965",
  "space": "space:smelly-chamber",
- "bundle_hash": "18570384eb38",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An orc den in a natural cavern under the pebbly highland fields, entered through a door at the foot of a steep slope in a rocky depression where a stream runs in. The dark, rubbish-strewn first chamber leads east through a hidden wooden door to a shelved storage alcove and south to a smoky living chamber with carpet, furniture and a fireplace, above which the ceiling vanishes into a climb up to a boulder-covered crevice in a small cliff.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This dark cavern opens as wide as high"
+   "quote": "This dark cavern opens as wide as high",
+   "text_hash": "ec7d77ad986c"
   },
   {
    "key": "mume:13213027",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "more like a small alcove than any"
+   "quote": "more like a small alcove than any",
+   "text_hash": "9a3fd91e371b"
   },
   {
    "key": "mume:4133582",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the cavern ceiling seems to disappear"
+   "quote": "the cavern ceiling seems to disappear",
+   "text_hash": "22ba6282cca5"
   }
  ],
  "ways": [],

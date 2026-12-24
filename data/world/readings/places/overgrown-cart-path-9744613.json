@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "overgrown-cart-path-9744613",
  "space": "space:overgrown-cart-path",
- "bundle_hash": "aa45d313fdd5",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An old, half-abandoned farmstead in a narrow valley between wooded hills: a faint cart path comes down a grassy hill from the north past a broken windmill, runs south to a barn with a dilapidated shed on a rise beside it, while a horse trail branches west and down past a stable, a large tent, a leaning hovel and abandoned fields with fresh unmarked graves to a farmhouse at the valley's end. Everything here but the shed is open ground under the sky; the buildings round it are entered through their doors.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A faint cart path travels over a grassy hill"
+   "quote": "A faint cart path travels over a grassy hill",
+   "text_hash": "be7a85a0da5e"
   },
   {
    "key": "mume:1292327",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "It travels up a hill to the north"
+   "quote": "It travels up a hill to the north",
+   "text_hash": "d0fa661c476d"
   },
   {
    "key": "mume:11962649",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "traverses a narrow valley between the steep wooded"
+   "quote": "traverses a narrow valley between the steep wooded",
+   "text_hash": "eb40bb7aef20"
   },
   {
    "key": "mume:4779355",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The walls and ceiling are built from roughly cut"
+   "quote": "The walls and ceiling are built from roughly cut",
+   "text_hash": "afcf463be9e4"
   },
   {
    "key": "mume:7045916",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A footpath passes through a neglected field"
+   "quote": "A footpath passes through a neglected field",
+   "text_hash": "047e6631c353"
   },
   {
    "key": "mume:8492309",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "travels over a rise in the grassy earth"
+   "quote": "travels over a rise in the grassy earth",
+   "text_hash": "90f53175a61c"
   },
   {
    "key": "mume:3496929",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A thin path turns through long abandoned fields"
+   "quote": "A thin path turns through long abandoned fields",
+   "text_hash": "c33f5d52d204"
   },
   {
    "key": "mume:15565022",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Nestled at the end of this valley"
+   "quote": "Nestled at the end of this valley",
+   "text_hash": "033c0b1eaf16"
   }
  ],
  "ways": [],

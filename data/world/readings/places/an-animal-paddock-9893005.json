@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "an-animal-paddock-9893005",
  "space": "space:an-animal-paddock",
- "bundle_hash": "e546531328b6",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A farmyard pair: from the pasture to the west a gate leads into a fenced animal paddock under the sky, with hay rack, trough and pack horses, and a small door in the farmhouse's back wall leads east into the log-walled main hall of a large farmhouse, whose main door opens east onto overgrown fields.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "surrounded by a sturdy wooden fence"
+   "quote": "surrounded by a sturdy wooden fence",
+   "text_hash": "57fd9763b519"
   },
   {
    "key": "mume:3059387",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the main\nhall of this farmhouse"
+   "quote": "the main\nhall of this farmhouse",
+   "text_hash": "d2b8e0a4dcbf"
   }
  ],
  "ways": [],

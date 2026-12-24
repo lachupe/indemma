@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "flooded-basement-1316054",
  "space": "space:flooded-basement",
- "bundle_hash": "ccc7053f5294",
  "reader": "claude-sonnet-5-5",
  "read_on": "2026-11-25",
  "summary": "A set of ancient stone cellars and a rubble-strewn corridor under a ruined castle, entered by a hatch in the ceiling of the first hallway. The corridor runs east to a collapsed dead end, from which a hidden wall door leads to a half-ruined flooded basement whose eastern side opens onto a river.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Water covers the floor of this concealed basement"
+   "quote": "Water covers the floor of this concealed basement",
+   "text_hash": "a10aae3f7774"
   },
   {
    "key": "mume:16474715",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The roof of the tunnel has given way"
+   "quote": "The roof of the tunnel has given way",
+   "text_hash": "84b7589e3130"
   },
   {
    "key": "mume:10427186",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Dry, stale air hangs in this quiet stone hallway"
+   "quote": "Dry, stale air hangs in this quiet stone hallway",
+   "text_hash": "b31e8e2b9107"
   },
   {
    "key": "mume:2635586",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "leading up towards a heavy hatch in the ceiling"
+   "quote": "leading up towards a heavy hatch in the ceiling",
+   "text_hash": "8a179d8518ed"
   },
   {
    "key": "mume:14598429",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This ancient storage room"
+   "quote": "This ancient storage room",
+   "text_hash": "6793325dcd33"
   }
  ],
  "ways": [],

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dark-cave-4810749",
  "space": "space:dark-cave-4",
- "bundle_hash": "d701b69aa50b",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A troll burrow clawed into the mountainside: from the rocky slopes a filthy, perilous crack leads east into the Dark Cave, whose claw-scored walls and ceiling slope downward. The burrow goes on down to the Smelly Cavern, a dug-out den floored with bones and filth where the trolls keep a straw pallet for bedding.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "claw marks across the walls and ceiling"
+   "quote": "claw marks across the walls and ceiling",
+   "text_hash": "bd598bf1672d"
   },
   {
    "key": "mume:13545980",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "excavated\nout of the mountain"
+   "quote": "excavated\nout of the mountain",
+   "text_hash": "28ed55efad9f"
   }
  ],
  "ways": [

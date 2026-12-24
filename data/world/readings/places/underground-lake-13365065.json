@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "underground-lake-13365065",
  "space": "space:underground-lake-2",
- "bundle_hash": "7083be6834f8",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A hewn stone tunnel entered by a door down from the Rocky Promontory runs south and then west, sloping down and growing wet and muddy, into a dark, ice-cold underground lake under a low stone roof. The lake bends north to a dry ledge in a man-made tunnel that dead-ends northwards, and a hidden slit in the ledge's west wall opens on a crypt with a secret stone door to an abandoned tomb guarded by stone beasts.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the beginning of an underground tunnel"
+   "quote": "the beginning of an underground tunnel",
+   "text_hash": "c7a3cfd67127"
   },
   {
    "key": "mume:3187484",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The walls of the tunnel are damp,"
+   "quote": "The walls of the tunnel are damp,",
+   "text_hash": "4f2accc847f7"
   },
   {
    "key": "mume:6738152",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "As the tunnel continues westwards,"
+   "quote": "As the tunnel continues westwards,",
+   "text_hash": "a75c2ecbdb1e"
   },
   {
    "key": "mume:13365065",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the roof becomes lower and lower"
+   "quote": "the roof becomes lower and lower",
+   "text_hash": "8f70bb526ad2"
   },
   {
    "key": "mume:918255",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the distance between the water and the roof"
+   "quote": "the distance between the water and the roof",
+   "text_hash": "b09125857f27"
   },
   {
    "key": "mume:7825967",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the distance between the roof and the water"
+   "quote": "the distance between the roof and the water",
+   "text_hash": "bceb5d028047"
   },
   {
    "key": "mume:15687024",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "a roof made of stone"
+   "quote": "a roof made of stone",
+   "text_hash": "3d776afad22b"
   },
   {
    "key": "mume:13322086",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The tunnel comes to an end here."
+   "quote": "The tunnel comes to an end here.",
+   "text_hash": "2a86893ec187"
   },
   {
    "key": "mume:12210448",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "drops of water are dripping from the roof."
+   "quote": "drops of water are dripping from the roof.",
+   "text_hash": "30bc7c44bb00"
   },
   {
    "key": "mume:8376307",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "this place was made by cunning people."
+   "quote": "this place was made by cunning people.",
+   "text_hash": "6458f73c2b5b"
   }
  ],
  "ways": [],

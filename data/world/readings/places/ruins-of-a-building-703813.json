@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "ruins-of-a-building-703813",
  "space": "space:ruins-of-a-building",
- "bundle_hash": "9d28ece90087",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A derelict building in a dip in the plains of the central Anduin Vale, its upper levels fallen long ago. Its littered ground floor has smoke drifting up through cracks in the floor and a door down into a damp stone cellar where orcs of the Morgundul keep shackles stained with blood, and beyond it to the south their damp sleeping quarters.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Inside the building, broken objects scatter the floor"
+   "quote": "Inside the building, broken objects scatter the floor",
+   "text_hash": "db1843bc49c4"
   },
   {
    "key": "mume:2990930",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "the moist stone walls of the cellar"
+   "quote": "the moist stone walls of the cellar",
+   "text_hash": "81b378749179"
   },
   {
    "key": "mume:3213249",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:A Damp Cellar"
+   "quote": "near:A Damp Cellar",
+   "text_hash": "60ef5c966966"
   }
  ],
  "ways": [

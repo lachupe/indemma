@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "mirkwood-forest-7615219",
  "space": "space:mirkwood-forest",
- "bundle_hash": "3f4f1e37c148",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A short stretch of dark Mirkwood floor off the forest further north: a dead-end thicket in the west, a ravaged forest room with a rotting corpse in the middle, and in the east a great boulder among fallen trees at the lip of an abrupt drop. Under the boulder a hidden way leads down into a collapsed cave outside the place.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The forest has been heavily ravaged"
+   "quote": "The forest has been heavily ravaged",
+   "text_hash": "3e111a0b1844"
   },
   {
    "key": "mume:1377144",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "great swathes of fallen trees"
+   "quote": "great swathes of fallen trees",
+   "text_hash": "8cf12b038c2a"
   },
   {
    "key": "mume:10600191",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "moss and gravel on the uneven ground"
+   "quote": "moss and gravel on the uneven ground",
+   "text_hash": "0b500897bc48"
   }
  ],
  "ways": [],

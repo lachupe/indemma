@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "an-overgrown-courtyard-7428479",
  "space": "space:an-overgrown-courtyard",
- "bundle_hash": "b1b73e09efd7",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Through a crude wooden gate under a ruined arch one enters the shaded, overgrown courtyard of an old fortified farm, with a well, an apple tree and elven Marchwardens on guard. West a door leads into the patched-up remnants of a pen, east one climbs a high heap of collapsed masonry with a wide view, north lie the farm's blackened walls and a hidden way leads down the well.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "concealing in the shade the chaos"
+   "quote": "concealing in the shade the chaos",
+   "text_hash": "d7628b7b9ce5"
   },
   {
    "key": "mume:3433122",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "provides a great view to the landscape"
+   "quote": "provides a great view to the landscape",
+   "text_hash": "b0d5dffac2b1"
   },
   {
    "key": "mume:11515534",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "replaced by rough planks or bound dead"
+   "quote": "replaced by rough planks or bound dead",
+   "text_hash": "f80ce8671c78"
   }
  ],
  "ways": [

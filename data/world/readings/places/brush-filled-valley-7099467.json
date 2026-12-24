@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "brush-filled-valley-7099467",
  "space": "space:brush-filled-valley",
- "bundle_hash": "fae51096d15a",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hidden way down through the roots under the Heart of a Thistle Patch leads into a short root-lined earthen tunnel running west. At its western end the roots overhead part onto a sunken, brush-choked valley above, walled by steep earthen and rocky sides, that branches into several thorny dead-ends full of creeping vines, thistles and snakes.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "An odd tunnel has been formed here underground"
+   "quote": "An odd tunnel has been formed here underground",
+   "text_hash": "40f4c8125963"
   },
   {
    "key": "mume:4167395",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A narrow, cramped tunnel has been formed underground"
+   "quote": "A narrow, cramped tunnel has been formed underground",
+   "text_hash": "63e897d42454"
   },
   {
    "key": "mume:13134865",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "Steep, rocky walls rise up in the west"
+   "quote": "Steep, rocky walls rise up in the west",
+   "text_hash": "b2ad226e1aa8"
   },
   {
    "key": "mume:5890447",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "The valley walls bend southward and westward."
+   "quote": "The valley walls bend southward and westward.",
+   "text_hash": "d081ad25e13d"
   },
   {
    "key": "mume:12171880",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "The valley walls are rocky and"
+   "quote": "The valley walls are rocky and",
+   "text_hash": "4b833471eef1"
   },
   {
    "key": "mume:1894019",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "with a tall, rocky, earthen"
+   "quote": "with a tall, rocky, earthen",
+   "text_hash": "485e628e9bcc"
   },
   {
    "key": "mume:1408584",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "The earthen valley walls are dry and"
+   "quote": "The earthen valley walls are dry and",
+   "text_hash": "908f531a6565"
   },
   {
    "key": "mume:16062588",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 1,
    "basis": "context",
-   "quote": "near:Brushy Dead-end"
+   "quote": "near:Brushy Dead-end",
+   "text_hash": "cf7177682953"
   },
   {
    "key": "mume:2769137",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "the walls of the valley are earthen"
+   "quote": "the walls of the valley are earthen",
+   "text_hash": "80646b9c772a"
   },
   {
    "key": "mume:2461468",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "rock tumble down the valley walls"
+   "quote": "rock tumble down the valley walls",
+   "text_hash": "f9584e592910"
   },
   {
    "key": "mume:1540485",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "clumps of dirt tumble down the valley walls"
+   "quote": "clumps of dirt tumble down the valley walls",
+   "text_hash": "eb8e4f3d5f3a"
   },
   {
    "key": "mume:11345931",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "Vines and roots hang down from the"
+   "quote": "Vines and roots hang down from the",
+   "text_hash": "208ff4ec47af"
   },
   {
    "key": "mume:7848399",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "wall to the north, west, and south"
+   "quote": "wall to the north, west, and south",
+   "text_hash": "c6d4de7c2254"
   }
  ],
  "ways": [

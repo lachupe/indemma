@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-entrance-hall-2508372",
  "space": "space:the-entrance-hall-3",
- "bundle_hash": "4b0dba135e4b",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "The keep of the castle of Minhiriath: one enters by iron doors at the top of marble steps into a marble entrance hall beside the kitchens, with a damp looted wine cellar below. An iron stair and an unseen way up lead to the Great Hall and the Hall of Heroes, joined by a hidden door; a spiral stone stair climbs to the lords' private chambers, and a hidden trapdoor leads into an attic in the rafters, which opens west to a glassless observatory and through a hidden oak panel east onto the battlements.",

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "old-mine-tunnel-8251808",
  "space": "space:old-mine-tunnel",
- "bundle_hash": "30158e10c050",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An abandoned iron mine in the Tower Hills, entered by a rough-cut tunnel in a rock face where a broken cart lies. The tunnel runs north to a junction; north again a steep ventilation shaft with hacked steps and a hand-rail climbs up to a dell above the mine, and east a side-tunnel opens into a vast circular cavern of banded minerals, from which a narrowing, exhausted ore vein winds south to a dead end.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The rough-cut tunnel extends far into"
+   "quote": "The rough-cut tunnel extends far into",
+   "text_hash": "920adfef5044"
   },
   {
    "key": "mume:10649631",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "Red staining around the ceiling"
+   "quote": "Red staining around the ceiling",
+   "text_hash": "c2c942b92459"
   },
   {
    "key": "mume:6742847",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "has been cut into the rock"
+   "quote": "has been cut into the rock",
+   "text_hash": "b83275a64897"
   },
   {
    "key": "mume:6058954",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "opens out into a vast, circular cavern"
+   "quote": "opens out into a vast, circular cavern",
+   "text_hash": "3424942639e7"
   },
   {
    "key": "mume:6824043",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The tunnel narrows here, twisting and turning"
+   "quote": "The tunnel narrows here, twisting and turning",
+   "text_hash": "5e6555197775"
   }
  ],
  "ways": [],

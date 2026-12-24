@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-trail-through-a-great-tree-10478321",
  "space": "space:a-trail-through-a-great-tree",
- "bundle_hash": "1718e85b2f72",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Two enormous Mirkwood beeches grown into each other leave a cave-like hollow at their base, through which a forest trail runs east and west. From it one climbs the trunk to a perch in the crown, high above the forest roof, with a view south over plains and brush.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "create a large underground cavern"
+   "quote": "create a large underground cavern",
+   "text_hash": "71f203e7c159"
   },
   {
    "key": "mume:5746805",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "The tree on whose crown you now perch"
+   "quote": "The tree on whose crown you now perch",
+   "text_hash": "b07ad5799cce"
   }
  ],
  "ways": [

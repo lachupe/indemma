@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-zarboff-smial-6972820",
  "space": "space:the-zarboff-smial",
- "bundle_hash": "62d4ed4ad02b",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "The Zarboff Smial is a hobbit hole off a dusty road by the Brandywine: a door from the road opens into a large, neat, guarded foyer. North of it lies the big family living room with couches along the walls; a way down from the foyer leads to Master Zippo's untidy bedroom, a room dug below the hall.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The Zarboff Smial"
+   "quote": "The Zarboff Smial",
+   "text_hash": "5af76cf785e1"
   },
   {
    "key": "mume:5152600",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:The Zarboff Smial"
+   "quote": "near:The Zarboff Smial",
+   "text_hash": "8446f50ca1fa"
   },
   {
    "key": "mume:6501036",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "near:The Zarboff Smial"
+   "quote": "near:The Zarboff Smial",
+   "text_hash": "96dffe9255b9"
   }
  ],
  "ways": [

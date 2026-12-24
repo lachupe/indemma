@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-cramped-earth-tunnel-12365082",
  "space": "space:a-cramped-earth-tunnel",
- "bundle_hash": "18049bdabcc6",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A short, cramped earth tunnel running straight under the soft soil of Mirkwood, from the Entangled Forest in the south to the Dark Forest in the north. Its roof sheds clumps of earth; it was dug by someone or something, straight as an arrow.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "fall from the tunnel's roof occasionally"
+   "quote": "fall from the tunnel's roof occasionally",
+   "text_hash": "68aad4d7f941"
   },
   {
    "key": "mume:1679753",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "not a\nnatural thing"
+   "quote": "not a\nnatural thing",
+   "text_hash": "2c2215b555d4"
   }
  ],
  "ways": [],

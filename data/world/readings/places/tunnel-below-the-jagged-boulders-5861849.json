@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "tunnel-below-the-jagged-boulders-5861849",
  "space": "space:tunnel-below-the-jagged-boulders",
- "bundle_hash": "6d088ea5d2bc",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hidden rock-shelter under leaning boulders in a bramble thicket off the Hill of Jagged Rocks, from which a murky tunnel runs west into a tall circular cavern inside the hill, littered with bones, and on south to a beast's stinking lair. From the lair a steep twisting passage climbs to a narrow ledge near the cavern's ceiling, which crosses the cavern north to a bat-haunted hidden cave; from there a crack in the floor gives an almost vertical climb back down to the cavern floor.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "formed between and under giant boulders"
+   "quote": "formed between and under giant boulders",
+   "text_hash": "587dba561cd1"
   },
   {
    "key": "mume:8508564",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Inside the hill, the twisting tunnel"
+   "quote": "Inside the hill, the twisting tunnel",
+   "text_hash": "4f8b2ea1112d"
   },
   {
    "key": "mume:13767634",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "ends in a small, stinking cave"
+   "quote": "ends in a small, stinking cave",
+   "text_hash": "ac3f0a74b6fd"
   },
   {
    "key": "mume:6611129",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "near the cavern's ceiling"
+   "quote": "near the cavern's ceiling",
+   "text_hash": "92007a560ee2"
   },
   {
    "key": "mume:4529061",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "Surrounded by stalagmites, irregular rock formations"
+   "quote": "Surrounded by stalagmites, irregular rock formations",
+   "text_hash": "3490fad5e5ae"
   }
  ],
  "ways": [

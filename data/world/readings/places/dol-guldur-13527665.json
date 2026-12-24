@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dol-guldur-13527665",
  "space": "space:dol-guldur-2",
- "bundle_hash": "455707c00057",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An out-of-game prison for the Enemy's players, named as dungeons deep beneath Barad-dur: a row of four rooms with no way in or out, from a dungeon cavern with a board and a chessboard, east through the pits with a mailbox and a hidden pit with another board, to a still, utterly black pool that seems to sink below Arda.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "In the deep foundations of Lugburz"
+   "quote": "In the deep foundations of Lugburz",
+   "text_hash": "bd1179e0d1d0"
   },
   {
    "key": "mume:54237",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "delved exceedingly deep beneath the tower of"
+   "quote": "delved exceedingly deep beneath the tower of",
+   "text_hash": "4c862ab11468"
   },
   {
    "key": "mume:7158160",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "never reached by the light of the sun"
+   "quote": "never reached by the light of the sun",
+   "text_hash": "6ecb7d4e9f81"
   },
   {
    "key": "mume:15868283",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "deep down below Barad-dur"
+   "quote": "deep down below Barad-dur",
+   "text_hash": "8b3b42e7198e"
   }
  ],
  "ways": [],

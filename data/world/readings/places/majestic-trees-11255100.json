@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "majestic-trees-11255100",
  "space": "space:majestic-trees",
- "bundle_hash": "6aa68bf28dfc",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A stand of giant brethil-like trees in the Lindon forests of the Lhun Valley, entered from the forest to the north and east. From the forest floor a good climber goes straight up one of the trunks to a swaying perch on its highest branches, with a view over the lands of Lindon.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "terrain:FOREST"
+   "quote": "terrain:FOREST",
+   "text_hash": "b2948cb322d4"
   },
   {
    "key": "mume:3545066",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "caused by your weight and the wind"
+   "quote": "caused by your weight and the wind",
+   "text_hash": "0afe5ad8e285"
   }
  ],
  "ways": [

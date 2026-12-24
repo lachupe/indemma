@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "hall-of-heroes-5213486",
  "space": "space:hall-of-heroes-2",
- "bundle_hash": "06f205d3849e",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A high dwarven guard tower at the end of the Worn Trail: a fire-lit, garrisoned ground floor whose long spiral staircase climbs to a flat lookout roof over the Nan Duin valley. A hidden door down from the tower leads to a carved Stone Hallway, and beyond a second hidden door lies the Hall of Heroes, a dwarven home of statue-lined halls on two storeys under the ground, with an assembly hall, barracks, quarters, a tavern and an armoury off them.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The thick stone walls of this tower"
+   "quote": "The thick stone walls of this tower",
+   "text_hash": "28d8ffcde7f3"
   },
   {
    "key": "mume:8947224",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "reached the flat roof of the high"
+   "quote": "reached the flat roof of the high",
+   "text_hash": "4936b79d1ae3"
   },
   {
    "key": "mume:9694423",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "near:Dwarven Guard Tower"
+   "quote": "near:Dwarven Guard Tower",
+   "text_hash": "e08482818ce5"
   },
   {
    "key": "mm:17807",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "near:Stone Hallway"
+   "quote": "near:Stone Hallway",
+   "text_hash": "6c124067b7c7"
   },
   {
    "key": "mm:17808",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Stone Hallway"
+   "quote": "near:Stone Hallway",
+   "text_hash": "7d90e465b93e"
   },
   {
    "key": "mm:17815",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "near:Hall of Heroes"
+   "quote": "near:Hall of Heroes",
+   "text_hash": "1214c9441a09"
   },
   {
    "key": "mm:17812",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "the walls are solid granite"
+   "quote": "the walls are solid granite",
+   "text_hash": "1e25f1cf5525"
   },
   {
    "key": "mm:17809",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "near:Hall of Heroes"
+   "quote": "near:Hall of Heroes",
+   "text_hash": "15a68a48e65f"
   },
   {
    "key": "mm:17811",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "context",
-   "quote": "near:Hall of Heroes"
+   "quote": "near:Hall of Heroes",
+   "text_hash": "44795334f94c"
   },
   {
    "key": "mm:18913",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "veins of precious ores can be seen"
+   "quote": "veins of precious ores can be seen",
+   "text_hash": "3f79b22ac875"
   },
   {
    "key": "mm:18912",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "context",
-   "quote": "near:Hall of Heroes"
+   "quote": "near:Hall of Heroes",
+   "text_hash": "e7313f98681f"
   },
   {
    "key": "mm:17810",
@@ -114,7 +124,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "Carved from the dense limestone prevalent"
+   "quote": "Carved from the dense limestone prevalent",
+   "text_hash": "1827af98f76d"
   },
   {
    "key": "mm:17814",
@@ -123,7 +134,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "Carved from dense igneous bedrock"
+   "quote": "Carved from dense igneous bedrock",
+   "text_hash": "227e5bb95b39"
   },
   {
    "key": "mm:17813",
@@ -132,7 +144,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "context",
-   "quote": "near:Hall of Heroes"
+   "quote": "near:Hall of Heroes",
+   "text_hash": "9b53a1b0068f"
   }
  ],
  "ways": [

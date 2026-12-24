@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "trolls-sleeping-cave-2524805",
  "space": "space:trolls-sleeping-cave",
- "bundle_hash": "b5e214ae1b69",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
  "summary": "A dark, stinking troll cave behind a hidden rock door at the end of a trail in the hills. Great wooden doors lead from the entrance cave north and east into two sleeping caves, and under the eastern one a door in the floor leads down to a cellar the trolls use as prison and treasure room.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a dark, smelly cave"
+   "quote": "a dark, smelly cave",
+   "text_hash": "4bf7972dabad"
   },
   {
    "key": "mume:5720453",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "numerous bones lie on the floor"
+   "quote": "numerous bones lie on the floor",
+   "text_hash": "362d9e88005a"
   },
   {
    "key": "mume:239603",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the sleeping cave for large"
+   "quote": "the sleeping cave for large",
+   "text_hash": "5d640fd5a068"
   },
   {
    "key": "mume:1131342",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Dark Cellar"
+   "quote": "Dark Cellar",
+   "text_hash": "9a65bfd1a70f"
   }
  ],
  "ways": [

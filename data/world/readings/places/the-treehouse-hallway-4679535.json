@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-treehouse-hallway-4679535",
  "space": "space:the-treehouse-hallway",
- "bundle_hash": "39a4ee769d12",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A small player house up in the single old oak on a lonely hilltop beside the road: a door leads up from the hill into a large hallway inside the tree, whose bark runs from floor to ceiling. From it a training room with weapon racks lies north and a dwarven warrior's bedroom west, all on one floor.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "In this room, the tree's bark runs"
+   "quote": "In this room, the tree's bark runs",
+   "text_hash": "e50e748e4481"
   },
   {
    "key": "mume:7201019",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "personal protection are hung against the wall"
+   "quote": "personal protection are hung against the wall",
+   "text_hash": "abf23487b925"
   },
   {
    "key": "mume:4614520",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Cracked walls, shaded windows and an old"
+   "quote": "Cracked walls, shaded windows and an old",
+   "text_hash": "0df7981d9b8f"
   }
  ],
  "ways": [],

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "entangled-trees-11595215",
  "space": "space:entangled-trees",
- "bundle_hash": "eee790476dcf",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hidden thicket of entangled, web-hung Mirkwood forest in a valley under the Emyn-nu-Fuin, entered through thorny creepers from the Snarled Hollow in the west and left through foliage onto a forested slope in the north-east. Along the forest floor a walker can climb up into a spider-held canopy of branch platforms and silk tunnels, a hundred feet up, or go down a hidden rift into a dark cavern; further east a beast's den is dug under a fallen tree, and the ground begins to climb towards the mountains.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Heavy, low-hanging branches bar the narrow gaps"
+   "quote": "Heavy, low-hanging branches bar the narrow gaps",
+   "text_hash": "2587ea533f48"
   },
   {
    "key": "mume:4315041",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "this rounded dip in the valley"
+   "quote": "this rounded dip in the valley",
+   "text_hash": "0505e668b6ad"
   },
   {
    "key": "mume:8106558",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "This deep cavern exists below the trees"
+   "quote": "This deep cavern exists below the trees",
+   "text_hash": "f64951424e36"
   },
   {
    "key": "mume:8626003",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Ragged briars spread across the ground"
+   "quote": "Ragged briars spread across the ground",
+   "text_hash": "5e5433b57ce5"
   },
   {
    "key": "mume:240116",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "shrouds the lower forest canopy"
+   "quote": "shrouds the lower forest canopy",
+   "text_hash": "de4a872e7ba0"
   },
   {
    "key": "mume:14762062",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Thick roots snake across broken terrain"
+   "quote": "Thick roots snake across broken terrain",
+   "text_hash": "359b6e6706bf"
   },
   {
    "key": "mume:9142067",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "reach only to the tops of the trees"
+   "quote": "reach only to the tops of the trees",
+   "text_hash": "35269e8dca58"
   },
   {
    "key": "mume:8037088",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "narrow platforms that serve as perilous pathways"
+   "quote": "narrow platforms that serve as perilous pathways",
+   "text_hash": "d34bbd9f12d3"
   },
   {
    "key": "mume:13534999",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "woven from spider silk, smaller branches"
+   "quote": "woven from spider silk, smaller branches",
+   "text_hash": "86b8144f5997"
   },
   {
    "key": "mume:5679133",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "cover the forest floor in an eternal darkness"
+   "quote": "cover the forest floor in an eternal darkness",
+   "text_hash": "be0905ed4b47"
   },
   {
    "key": "mume:6359930",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "form a slender platform which is snaking"
+   "quote": "form a slender platform which is snaking",
+   "text_hash": "30ee0d7c46e5"
   },
   {
    "key": "mume:16586272",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "tunnel zig-zags within the canopy"
+   "quote": "tunnel zig-zags within the canopy",
+   "text_hash": "6d0719e26e63"
   },
   {
    "key": "mume:9545835",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Gnarled oaks and towering firs stand strong"
+   "quote": "Gnarled oaks and towering firs stand strong",
+   "text_hash": "625b9e17d64b"
   },
   {
    "key": "mume:13723562",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "block out all natural light from"
+   "quote": "block out all natural light from",
+   "text_hash": "828e61eb2281"
   },
   {
    "key": "mume:12234650",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "lies a dark silent grove"
+   "quote": "lies a dark silent grove",
+   "text_hash": "5f053fa82427"
   },
   {
    "key": "mume:13421581",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "make up the forest floor"
+   "quote": "make up the forest floor",
+   "text_hash": "f21b2143b868"
   },
   {
    "key": "mume:1210808",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "beneath the impervious canopy"
+   "quote": "beneath the impervious canopy",
+   "text_hash": "fcd876d2a5ea"
   },
   {
    "key": "mume:7796956",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "no breeze will penetrate the mighty canopy"
+   "quote": "no breeze will penetrate the mighty canopy",
+   "text_hash": "21fd275bdca5"
   },
   {
    "key": "mume:14724147",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "climbs sharply upward toward the mountains"
+   "quote": "climbs sharply upward toward the mountains",
+   "text_hash": "1d756b8a49af"
   },
   {
    "key": "mume:14599807",
@@ -186,7 +204,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "has been dug out to form a sizeable den"
+   "quote": "has been dug out to form a sizeable den",
+   "text_hash": "2e7fe39c5006"
   },
   {
    "key": "mume:5420767",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Ascending Forest"
+   "quote": "Ascending Forest",
+   "text_hash": "b43749554fb6"
   }
  ],
  "ways": [

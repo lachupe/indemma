@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "stone-walled-corridor-11881971",
  "space": "space:stone-walled-corridor",
- "bundle_hash": "7b6eee4b6077",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A small natural cave at the foot of the tower's hill, entered from a damp forest, whose smooth east wall is a hidden door into the abandoned basement of the tower above. Behind it, dark corridors of grey stone blocks lead past a plundered armoury to an old forge whose furnace heated the tower, and further corridors run on to an empty larder.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The walls of this cave are uneven"
+   "quote": "The walls of this cave are uneven",
+   "text_hash": "27c8a4ad5e93"
   },
   {
    "key": "mume:13450026",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A narrow, stone corridor is lined"
+   "quote": "A narrow, stone corridor is lined",
+   "text_hash": "458738550120"
   },
   {
    "key": "mume:9594169",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "large square blocks of smooth grey"
+   "quote": "large square blocks of smooth grey",
+   "text_hash": "8eae897c4ce5"
   },
   {
    "key": "mume:8760583",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This room was apparently an armoury"
+   "quote": "This room was apparently an armoury",
+   "text_hash": "115c13aa6f76"
   },
   {
    "key": "mume:1483108",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "deep within the basement to spread heat"
+   "quote": "deep within the basement to spread heat",
+   "text_hash": "c8db3f35bdfb"
   },
   {
    "key": "mume:4020862",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "constructed of large square blocks"
+   "quote": "constructed of large square blocks",
+   "text_hash": "aff65f640291"
   },
   {
    "key": "mume:8394640",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling is arched"
+   "quote": "The ceiling is arched",
+   "text_hash": "32bb3592c091"
   }
  ],
  "ways": [],

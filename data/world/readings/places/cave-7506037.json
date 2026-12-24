@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "cave-7506037",
  "space": "space:cave",
- "bundle_hash": "c2205f137b80",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "An old dwarven mine just inside the mountain at the end of a flooded path, now the home of cave trolls. From the first cut cave the trolls' lair and the troll mother's hidden grotto lie west, and a low flooded mining tunnel leads north and then east, past caved-in side tunnels, to an empty storage cave deep inside the mountain.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "a small cave room just inside the mountain"
+   "quote": "a small cave room just inside the mountain",
+   "text_hash": "26a9ba5de243"
   },
   {
    "key": "mume:1875214",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "an old, long abandoned mining tunnel"
+   "quote": "an old, long abandoned mining tunnel",
+   "text_hash": "57b71fced1ab"
   },
   {
    "key": "mume:1783501",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "lying in the corners of the cave"
+   "quote": "lying in the corners of the cave",
+   "text_hash": "142e1c592fa1"
   },
   {
    "key": "mume:5793610",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "This mining tunnel was built by dwarves"
+   "quote": "This mining tunnel was built by dwarves",
+   "text_hash": "3f1fafcfb222"
   },
   {
    "key": "mume:12979588",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "forms the walls of the hidden grotto"
+   "quote": "forms the walls of the hidden grotto",
+   "text_hash": "3bcc34b56d82"
   },
   {
    "key": "mume:11446823",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "this deep inside the mountain"
+   "quote": "this deep inside the mountain",
+   "text_hash": "98c0428a636a"
   }
  ],
  "ways": [],

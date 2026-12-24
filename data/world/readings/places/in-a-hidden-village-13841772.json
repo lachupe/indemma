@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "in-a-hidden-village-13841772",
  "space": "space:in-a-hidden-village",
- "bundle_hash": "04e4adb9bacf",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A poor, hidden village of brush-and-mud huts on a river bluff, entered from the north: a ground-level hall and bedchambers, from which the walker goes down south and north into earth-walled sunken rooms (a fishing platform, a common room with a hearth, a guard room). Beneath the fishing platform's boards a flooded, stone-walled artificial chamber fed by a sluice drains south into a canyon stream.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "thatched over with mud and canes"
+   "quote": "thatched over with mud and canes",
+   "text_hash": "03f09b327396"
   },
   {
    "key": "mume:10029234",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The outside walls are windowless"
+   "quote": "The outside walls are windowless",
+   "text_hash": "e3a2220c03f3"
   },
   {
    "key": "mume:7613609",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "depressed far below the dwellings north"
+   "quote": "depressed far below the dwellings north",
+   "text_hash": "9adf2f47f556"
   },
   {
    "key": "mume:8533069",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "clearly below the surface of the ground"
+   "quote": "clearly below the surface of the ground",
+   "text_hash": "826ed9456750"
   },
   {
    "key": "mume:5702096",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "The stone walls are completely sheer"
+   "quote": "The stone walls are completely sheer",
+   "text_hash": "8a40f3807a5b"
   },
   {
    "key": "mume:7316228",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "Walls of dried and hard-packed earth"
+   "quote": "Walls of dried and hard-packed earth",
+   "text_hash": "4d20e7d4b8d7"
   }
  ],
  "ways": [

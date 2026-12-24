@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "ranger-outpost-4698379",
  "space": "space:ranger-outpost",
- "bundle_hash": "4703522d35da",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small stone ranger outpost stands like a watchtower on the summit of Ranger's Hill, entered from the hill to the south: one clean, deserted room with windows on all sides, a bed and a table. Under the bed a hidden door lets a walker down into the Dark Pit, a dripping, bowl-shaped stone hollow with no way back up, whose only way on is west into the water-hollowed Cave Hollow.",

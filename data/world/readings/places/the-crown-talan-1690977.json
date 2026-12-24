@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-crown-talan-1690977",
  "space": "space:the-crown-talan",
- "bundle_hash": "52faa872b084",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A rope ladder climbs from the Golden Wood to a small border flet in the lower branches of a mallorn; from there a walker crosses west over the archers' flet to a hidden observation perch a third of the way up the tallest mallorn, watching the Celebrant. A hidden branchtop door leads far up the same trunk to the Crown Talan, a narrow platform ringing the tree-top in four rooms, each with a wide view under the sky.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "secured among the lower branches of a tall"
+   "quote": "secured among the lower branches of a tall",
+   "text_hash": "4be4ff730f83"
   },
   {
    "key": "mume:7875875",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "catch a glimpse of the shimmering waters"
+   "quote": "catch a glimpse of the shimmering waters",
+   "text_hash": "4b8f37024bfd"
   },
   {
    "key": "mume:7359114",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "providing a vantage point to observe traffic along Celebrant."
+   "quote": "providing a vantage point to observe traffic along Celebrant.",
+   "text_hash": "22d85d32411b"
   },
   {
    "key": "mume:11888925",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "A truly breath-taking view"
+   "quote": "A truly breath-taking view",
+   "text_hash": "2329656f1e66"
   },
   {
    "key": "mume:3377264",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "The Misty Mountains raise"
+   "quote": "The Misty Mountains raise",
+   "text_hash": "fb8dcd55eee3"
   },
   {
    "key": "mume:15760912",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "A spectacular view opens"
+   "quote": "A spectacular view opens",
+   "text_hash": "a889c39ad22a"
   },
   {
    "key": "mume:10551075",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "this perch provides one a view even"
+   "quote": "this perch provides one a view even",
+   "text_hash": "a1531989c40e"
   }
  ],
  "ways": [

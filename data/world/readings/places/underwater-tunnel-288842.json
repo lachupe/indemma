@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "underwater-tunnel-288842",
  "space": "space:underwater-tunnel",
- "bundle_hash": "17ac121ae858",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "Two flooded passages under western Rohan that share no exit. From the bed of the River Isen a diver goes down into a water-smoothed channel, east along it, down where the floor drops away and east again to a dead end, where a wooden trapdoor in the ceiling leads up into the Crumbling Chamber. Apart from it, a hidden stone slab under the Waterlogged Cavern drops into hewn Numenorean catacombs, flooded and lined with shelves of the dead, that wind south and east to a ladder; the ladder climbs through a pool under the altar to the domed Tomb Chamber, which opens south to the Battlefield Tomb.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "smooth from centuries of rushing water"
+   "quote": "smooth from centuries of rushing water",
+   "text_hash": "eed48b73ac59"
   },
   {
    "key": "mume:7049958",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the floor of the tunnel drops away"
+   "quote": "the floor of the tunnel drops away",
+   "text_hash": "85d3e9c50e78"
   },
   {
    "key": "mume:14552960",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The walls of the tunnel"
+   "quote": "The walls of the tunnel",
+   "text_hash": "4e8ee2e1a2ce"
   },
   {
    "key": "mume:10584932",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "dark wood is jammed into the ceiling"
+   "quote": "dark wood is jammed into the ceiling",
+   "text_hash": "c4e52cc9090d"
   },
   {
    "key": "mume:13795741",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "This tunnel has been purposely made"
+   "quote": "This tunnel has been purposely made",
+   "text_hash": "0120d9d440e8"
   },
   {
    "key": "mume:7801535",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "above you the ceiling is cracked"
+   "quote": "above you the ceiling is cracked",
+   "text_hash": "6a981a5e7493"
   },
   {
    "key": "mume:6271798",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The catacomb bends to the south"
+   "quote": "The catacomb bends to the south",
+   "text_hash": "f6395fbdc9d6"
   },
   {
    "key": "mume:6752978",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "lined with shelves from floor to ceiling"
+   "quote": "lined with shelves from floor to ceiling",
+   "text_hash": "9577871e2472"
   },
   {
    "key": "mume:2771518",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "This section of the catacombs, now flooded"
+   "quote": "This section of the catacombs, now flooded",
+   "text_hash": "58ce56ad9c3a"
   },
   {
    "key": "mume:10745525",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "An icy pool of water forms the floor"
+   "quote": "An icy pool of water forms the floor",
+   "text_hash": "64985c561216"
   },
   {
    "key": "mume:16595081",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "A large, domed tomb opens up before"
+   "quote": "A large, domed tomb opens up before",
+   "text_hash": "7526f179b017"
   }
  ],
  "ways": [

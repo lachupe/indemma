@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "sloping-corridor-11747211",
  "space": "space:sloping-corridor",
- "bundle_hash": "5a8e4ecf77d1",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "An ancient Dwarven hall under the mountain, now a dragon's lair, with the mine under it. The walker scrambles down a crumbling slanted shaft into a pick-hewn tunnel that widens eastward into carved, domed caverns and a grand entranceway whose road breaks off at a cliff; from the halls a great corridor slopes west and down, bending south, to a vast cavern at the mountain's root where the dragon sleeps, and from there ladders go down a shaft several hundred feet deep to a flooded bottom. The only way out is through the icy water, which sweeps a swimmer west through a tube to the foot of a waterfall.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": -6,
    "basis": "implied",
-   "quote": "through a narrow cleft barely big enough"
+   "quote": "through a narrow cleft barely big enough",
+   "text_hash": "a2a80a2ca0a9"
   },
   {
    "key": "mume:7131583",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -6,
    "basis": "implied",
-   "quote": "The tube steadily contracts as it goes"
+   "quote": "The tube steadily contracts as it goes",
+   "text_hash": "ec37d5d3b0ee"
   },
   {
    "key": "mume:12630047",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -6,
    "basis": "implied",
-   "quote": "You are in a small tube"
+   "quote": "You are in a small tube",
+   "text_hash": "65418921ff35"
   },
   {
    "key": "mume:13100919",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": -6,
    "basis": "stated",
-   "quote": "The shaft is completely flooded with"
+   "quote": "The shaft is completely flooded with",
+   "text_hash": "b5f1e27cf46f"
   },
   {
    "key": "mume:11511820",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": -5,
    "basis": "stated",
-   "quote": "the rough-hewn walls surround you like a tomb"
+   "quote": "the rough-hewn walls surround you like a tomb",
+   "text_hash": "86c42769a512"
   },
   {
    "key": "mm:8157",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -5,
    "basis": "stated",
-   "quote": "the tunnel follows the grain of the rock"
+   "quote": "the tunnel follows the grain of the rock",
+   "text_hash": "06e838bb3f69"
   },
   {
    "key": "mume:12110244",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -4,
    "basis": "implied",
-   "quote": "a ladder leading into the inky deepness"
+   "quote": "a ladder leading into the inky deepness",
+   "text_hash": "1d586ed4fec6"
   },
   {
    "key": "mm:8156",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -5,
    "basis": "stated",
-   "quote": "Uncountable tons of stone surround you"
+   "quote": "Uncountable tons of stone surround you",
+   "text_hash": "d84ab0528df2"
   },
   {
    "key": "mume:12240948",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "stated",
-   "quote": "A mineshaft extends from the cavern like"
+   "quote": "A mineshaft extends from the cavern like",
+   "text_hash": "d1a37cce1748"
   },
   {
    "key": "mume:12554521",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "implied",
-   "quote": "safe from daylight and stinging swords"
+   "quote": "safe from daylight and stinging swords",
+   "text_hash": "0250db898007"
   },
   {
    "key": "mume:6341363",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "stated",
-   "quote": "encased here with you, deep below the earth"
+   "quote": "encased here with you, deep below the earth",
+   "text_hash": "6344861c9226"
   },
   {
    "key": "mume:16402488",
@@ -114,7 +124,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "stated",
-   "quote": "No sunshine from above could ever reach"
+   "quote": "No sunshine from above could ever reach",
+   "text_hash": "b447b25ae7c9"
   },
   {
    "key": "mume:16705680",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "The cave is smaller than the one"
+   "quote": "The cave is smaller than the one",
+   "text_hash": "158a128bd0da"
   },
   {
    "key": "mume:13206174",
@@ -132,7 +144,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "stated",
-   "quote": "carved deep into the living rock"
+   "quote": "carved deep into the living rock",
+   "text_hash": "8559cd9c0ec6"
   },
   {
    "key": "mume:7650017",
@@ -141,7 +154,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "stated",
-   "quote": "the tunnel opens into an enormous cavern"
+   "quote": "the tunnel opens into an enormous cavern",
+   "text_hash": "c0ae2d230281"
   },
   {
    "key": "mume:15581701",
@@ -150,7 +164,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "descend to the very root of the great mountain"
+   "quote": "descend to the very root of the great mountain",
+   "text_hash": "5ac8a2e9fd5d"
   },
   {
    "key": "mm:8145",
@@ -159,7 +174,8 @@
    "made": "hewn",
    "level": -4,
    "basis": "stated",
-   "quote": "This shaft runs vertically for many feet"
+   "quote": "This shaft runs vertically for many feet",
+   "text_hash": "33c70051065d"
   },
   {
    "key": "mume:3437136",
@@ -168,7 +184,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "the corridor delves its way into the mountain"
+   "quote": "the corridor delves its way into the mountain",
+   "text_hash": "1fefd7ab69a5"
   },
   {
    "key": "mm:8146",
@@ -177,7 +194,8 @@
    "made": "hewn",
    "level": -5,
    "basis": "implied",
-   "quote": "corridors branching off from this shaft"
+   "quote": "corridors branching off from this shaft",
+   "text_hash": "91e272659b29"
   },
   {
    "key": "mume:5905677",
@@ -186,7 +204,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "Ruined statues of Dwarven-lords line the walls"
+   "quote": "Ruined statues of Dwarven-lords line the walls",
+   "text_hash": "e03695d61391"
   },
   {
    "key": "mume:5374711",
@@ -195,7 +214,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "has been carved and polished with such skill"
+   "quote": "has been carved and polished with such skill",
+   "text_hash": "a3d53abf05a6"
   },
   {
    "key": "mume:9084288",
@@ -204,7 +224,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "A large domed chamber stretches off"
+   "quote": "A large domed chamber stretches off",
+   "text_hash": "14905083f71c"
   },
   {
    "key": "mume:4293754",
@@ -213,7 +234,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "the arched ceiling rises high above"
+   "quote": "the arched ceiling rises high above",
+   "text_hash": "597e6575f367"
   },
   {
    "key": "mume:9763418",
@@ -222,7 +244,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "The large tunnel here slopes down to the west"
+   "quote": "The large tunnel here slopes down to the west",
+   "text_hash": "3dbebe9711ca"
   },
   {
    "key": "mume:201242",
@@ -231,7 +254,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "The large tunnel here slopes up to the east"
+   "quote": "The large tunnel here slopes up to the east",
+   "text_hash": "c80ec0d79e48"
   },
   {
    "key": "mume:11747211",
@@ -240,7 +264,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "the road ends abruptly at a sheer cliff"
+   "quote": "the road ends abruptly at a sheer cliff",
+   "text_hash": "69b88e91bab3"
   },
   {
    "key": "mume:12343186",
@@ -249,7 +274,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "The passageway here gets progressively smaller as"
+   "quote": "The passageway here gets progressively smaller as",
+   "text_hash": "355a435e7a67"
   },
   {
    "key": "mume:14519104",
@@ -258,7 +284,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "The passageway gets progressively larger as it"
+   "quote": "The passageway gets progressively larger as it",
+   "text_hash": "63e49cc5776e"
   },
   {
    "key": "mume:7855578",
@@ -267,7 +294,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "The wind whistles through your hair"
+   "quote": "The wind whistles through your hair",
+   "text_hash": "b7bb662a662b"
   },
   {
    "key": "mm:8163",
@@ -276,7 +304,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "the walls and ceilings are scarred as if by picks"
+   "quote": "the walls and ceilings are scarred as if by picks",
+   "text_hash": "e19c7ae56557"
   },
   {
    "key": "mume:3071024",
@@ -285,7 +314,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "it was hewn by picks from the hard grey stone"
+   "quote": "it was hewn by picks from the hard grey stone",
+   "text_hash": "3c7bf58d023a"
   },
   {
    "key": "mume:13186082",
@@ -294,7 +324,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "This is a sharply-slanted shaft whose floor"
+   "quote": "This is a sharply-slanted shaft whose floor",
+   "text_hash": "0f57757f421c"
   }
  ],
  "ways": [

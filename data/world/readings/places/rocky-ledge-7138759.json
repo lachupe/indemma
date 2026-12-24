@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "rocky-ledge-7138759",
  "space": "space:rocky-ledge",
- "bundle_hash": "3a82ed112b5b",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A cliff face in the low hills of Mirkwood above the Old Forest Road, carrying two ledges in the open air. One climbs up from the forest onto a lower ledge running east and west just under the canopy, takes a steep tunnel in the rock up into a narrow crack open to a strip of sky, and comes out on a high ledge that runs round the mountain above the treetops, past fractures, boulders and stone giants, to a boulder-strewn shelf by a cave mouth; three places allow a climb back down into the forest.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A shred of the sky is visible"
+   "quote": "A shred of the sky is visible",
+   "text_hash": "92e213475501"
   },
   {
    "key": "mume:9291586",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A wide ledge, littered with loose rocks"
+   "quote": "A wide ledge, littered with loose rocks",
+   "text_hash": "b3960c667b1a"
   },
   {
    "key": "mume:3185978",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The ledge goes on to the east and west"
+   "quote": "The ledge goes on to the east and west",
+   "text_hash": "6a9f71f8ad02"
   },
   {
    "key": "mume:13692886",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A rocky ledge lies just below the forest canopy"
+   "quote": "A rocky ledge lies just below the forest canopy",
+   "text_hash": "27cdf2720058"
   },
   {
    "key": "mume:16511897",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "a thin shred of sky is visible above"
+   "quote": "a thin shred of sky is visible above",
+   "text_hash": "c8a4b4882e58"
   },
   {
    "key": "mume:12067725",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "The cliff drops steeply to the west"
+   "quote": "The cliff drops steeply to the west",
+   "text_hash": "b730425cde43"
   },
   {
    "key": "mume:12084422",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "there is a clear view of the Mountains"
+   "quote": "there is a clear view of the Mountains",
+   "text_hash": "424de745f298"
   },
   {
    "key": "mume:1101480",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "the view shows a great expanse"
+   "quote": "the view shows a great expanse",
+   "text_hash": "6fdcebc1168d"
   },
   {
    "key": "mume:3652019",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "This ledge clings precariously to the side"
+   "quote": "This ledge clings precariously to the side",
+   "text_hash": "c5c6be3bffee"
   },
   {
    "key": "mume:11615506",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "the great green canopy of Mirkwood spreads out"
+   "quote": "the great green canopy of Mirkwood spreads out",
+   "text_hash": "72ccf63343f6"
   },
   {
    "key": "mume:5980010",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "the forest floor lies far below"
+   "quote": "the forest floor lies far below",
+   "text_hash": "4de923e5fe37"
   },
   {
    "key": "mume:8313590",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "The ledge gets wider here"
+   "quote": "The ledge gets wider here",
+   "text_hash": "0cd629eb65e4"
   },
   {
    "key": "mume:12742830",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "rises over a hundred feet above the canopy"
+   "quote": "rises over a hundred feet above the canopy",
+   "text_hash": "7481307f0c35"
   },
   {
    "key": "mume:5398385",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "A rugged mountainside rises steeply to the south"
+   "quote": "A rugged mountainside rises steeply to the south",
+   "text_hash": "0c297b37e4bb"
   }
  ],
  "ways": [

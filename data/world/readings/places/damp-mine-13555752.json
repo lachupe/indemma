@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "damp-mine-13555752",
  "space": "space:damp-mine",
- "bundle_hash": "0ec0e7360ae3",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A small, damp mine dug under the rolling hills, entered from the grass by a way down. Its first gallery is braced by a lattice of giant wooden beams, its smooth-cut walls trickling with water, the ground sloping sharply up on the west towards the way out; east of it a second gallery ends at an uneven wall and rubble, where a miner works by a mine cart at the end of the rails.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "this damp underground dig"
+   "quote": "this damp underground dig",
+   "text_hash": "7ef1c1a2eeac"
   },
   {
    "key": "mume:5190082",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The black, rocky walls here are cut"
+   "quote": "The black, rocky walls here are cut",
+   "text_hash": "11e0a79216de"
   }
  ],
  "ways": [],

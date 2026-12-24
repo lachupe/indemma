@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-green-pasture-9089232",
  "space": "space:a-green-pasture",
- "bundle_hash": "78ca18a6e4c9",
  "reader": "claude-sonnet-5-5",
  "read_on": "2026-11-25",
  "summary": "A fenced farm pasture with a part-roofed livestock shelter and a manure heap, all under the open sky. It is entered through a hidden gap from the barn yard to the north, or through a thorny rose thicket behind the shelter that opens by a hidden door.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A fence prevents animals"
+   "quote": "A fence prevents animals",
+   "text_hash": "80dc979df919"
   },
   {
    "key": "mume:3509834",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The grass here is short"
+   "quote": "The grass here is short",
+   "text_hash": "abb4a497f545"
   },
   {
    "key": "mm:123209",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Very dense bushes have grown large"
+   "quote": "Very dense bushes have grown large",
+   "text_hash": "3ddbec643efb"
   },
   {
    "key": "mume:4714288",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Grass grows in a variety of shades"
+   "quote": "Grass grows in a variety of shades",
+   "text_hash": "27bcf572842f"
   },
   {
    "key": "mm:123210",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Large rose-bushes have grown inmidst"
+   "quote": "Large rose-bushes have grown inmidst",
+   "text_hash": "daf38bfd84bc"
   },
   {
    "key": "mume:15739196",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Steaming piles of manure have been heaped"
+   "quote": "Steaming piles of manure have been heaped",
+   "text_hash": "fbd1d291848b"
   }
  ],
  "ways": [],

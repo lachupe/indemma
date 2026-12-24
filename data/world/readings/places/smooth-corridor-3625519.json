@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "smooth-corridor-3625519",
  "space": "space:smooth-corridor",
- "bundle_hash": "bb7d29e49ead",
  "reader": "claude-sonnet-5-5",
  "read_on": "2026-11-25",
  "summary": "A short natural limestone cave reached by a way down from a grassy shelf on the downs. A smooth water-worn corridor, with fungi, leads east to a broader dripping cave of stalactites, columns and a pool.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The tunnel's limestone walls are pale and smooth"
+   "quote": "The tunnel's limestone walls are pale and smooth",
+   "text_hash": "e4213cf27b07"
   },
   {
    "key": "mume:3884091",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Stalactites and"
+   "quote": "Stalactites and",
+   "text_hash": "509d69f05288"
   }
  ],
  "ways": [],

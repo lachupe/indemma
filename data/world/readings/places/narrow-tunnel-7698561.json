@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "narrow-tunnel-7698561",
  "space": "space:narrow-tunnel-2",
- "bundle_hash": "9bba0816d18c",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hidden door in the cracked floor of a sunken canyon in the plains opens on a narrow earthen tunnel, held up by roots, that runs gently down eastward into a wide mossy cavern deep below the plains. The cavern floor slopes east into a dark, walled pool, and from the pool a walker dives down to its sandy, lightless bottom.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "from the ceiling, making it hard"
+   "quote": "from the ceiling, making it hard",
+   "text_hash": "810836660055"
   },
   {
    "key": "mume:11507231",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "opens up here, deep below the plains"
+   "quote": "opens up here, deep below the plains",
+   "text_hash": "8919aa58916d"
   },
   {
    "key": "mume:5070666",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "occupies the eastern part of the cavern"
+   "quote": "occupies the eastern part of the cavern",
+   "text_hash": "b26c2849885d"
   },
   {
    "key": "mm:96433",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "penetrate the surface above. The bottom of"
+   "quote": "penetrate the surface above. The bottom of",
+   "text_hash": "eb59313256a0"
   }
  ],
  "ways": [

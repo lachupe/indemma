@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dilapidated-hut-14527810",
  "space": "space:dilapidated-hut",
- "bundle_hash": "7ad87b1be2b0",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A tumbledown travellers' hut on a flat plain by the Anduin, its roof propped on log columns, hides a secret hatch in its floor. Below it lies a small orc warren of the Morgundul: a guarded bottleneck entrance cavern, barracks to the east, warg kennels to the west, and north a throne hall with a bonfire, the warchief's quarters beyond it and a chained gate into a carved slave cell.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:SUNDEATH"
+   "quote": "flag:SUNDEATH",
+   "text_hash": "2cc90bfaa583"
   },
   {
    "key": "mume:5773219",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "from this underground network"
+   "quote": "from this underground network",
+   "text_hash": "99fc272df074"
   },
   {
    "key": "mume:16754503",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "terrain:CAVERN"
+   "quote": "terrain:CAVERN",
+   "text_hash": "0250bc7311c1"
   },
   {
    "key": "mume:13528290",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The parallel walls of this cavern"
+   "quote": "The parallel walls of this cavern",
+   "text_hash": "e3c70a603751"
   },
   {
    "key": "mume:16485617",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "this tiny,\nfilthy cavern"
+   "quote": "this tiny,\nfilthy cavern",
+   "text_hash": "fc354f0eaf02"
   },
   {
    "key": "mume:1510498",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "near:Morbid Throne Hall"
+   "quote": "near:Morbid Throne Hall",
+   "text_hash": "5fe1c715edfa"
   },
   {
    "key": "mume:6047929",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "Carved into the stone, this chamber"
+   "quote": "Carved into the stone, this chamber",
+   "text_hash": "6ef76f408b83"
   }
  ],
  "ways": [

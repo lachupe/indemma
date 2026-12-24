@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "deserted-smial-11972712",
  "space": "space:deserted-smial",
- "bundle_hash": "f7365d23e1ed",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An ancient, deserted smial in the wooded hills, entered by a door from the forest to the north; its one room is strewn with broken furniture and soil, and footprints lead to a hidden hatch. Below it a rickety ladder goes down to a cold, damp cellar, from which a storage room of pipe-weed lies west and a secret door south opens on the smugglers' hideout, dining hall, kitchen, sleeping room and their boss's quarters, all on one level under the smial.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "standing in an ancient smial"
+   "quote": "standing in an ancient smial",
+   "text_hash": "4b2e1eb6dd61"
   },
   {
    "key": "mume:11054264",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "This is a cold, damp cellar."
+   "quote": "This is a cold, damp cellar.",
+   "text_hash": "afaa7a8bd85b"
   },
   {
    "key": "mume:16713626",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "compared with the deserted room above"
+   "quote": "compared with the deserted room above",
+   "text_hash": "de18632db1a1"
   },
   {
    "key": "mume:7824307",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "near:Cavern below the Deserted Smial"
+   "quote": "near:Cavern below the Deserted Smial",
+   "text_hash": "da2cea585b8d"
   },
   {
    "key": "mume:6180723",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "near:Pipeweed Smugglers' Hideout"
+   "quote": "near:Pipeweed Smugglers' Hideout",
+   "text_hash": "362344d292f5"
   },
   {
    "key": "mume:8106543",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "A small hole in the ceiling"
+   "quote": "A small hole in the ceiling",
+   "text_hash": "8864282b19e2"
   },
   {
    "key": "mume:9774273",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "near:Pipeweed Smugglers' Dining Hall"
+   "quote": "near:Pipeweed Smugglers' Dining Hall",
+   "text_hash": "b104d87477e5"
   },
   {
    "key": "mume:8708490",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "near:Pipeweed Smugglers' Dining Hall"
+   "quote": "near:Pipeweed Smugglers' Dining Hall",
+   "text_hash": "616bbd6cca06"
   }
  ],
  "ways": [

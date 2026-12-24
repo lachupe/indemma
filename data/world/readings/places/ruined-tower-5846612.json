@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "ruined-tower-5846612",
  "space": "space:ruined-tower-2",
- "bundle_hash": "86e2e108375f",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
  "summary": "A broken-down round stone tower at a crossing of trails. A wooden staircase follows the wall up to the battlemented top, and under rubble a way leads down to a dusty wine cellar where shadows move.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The stone walls of this circular building"
+   "quote": "The stone walls of this circular building",
+   "text_hash": "e2fc701fabd0"
   },
   {
    "key": "mume:11996681",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "The top of this tower"
+   "quote": "The top of this tower",
+   "text_hash": "9fa4f9afd51b"
   },
   {
    "key": "mume:5916629",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "This dark and dusty cellar"
+   "quote": "This dark and dusty cellar",
+   "text_hash": "e35791459496"
   }
  ],
  "ways": [

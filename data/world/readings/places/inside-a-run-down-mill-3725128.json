@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-a-run-down-mill-3725128",
  "space": "space:inside-a-run-down-mill",
- "bundle_hash": "8cc3e7738766",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A run-down stone mill by the fields north of Bree: a door on the east leads into the ground floor with its central post and grain sacks, a sturdy wooden staircase climbs through the ceiling to the millstone floor, and a way down leads to a cramped, filthy cellar dug into the dirt under the mill.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "disappearing into the wooden ceiling."
+   "quote": "disappearing into the wooden ceiling.",
+   "text_hash": "e9422cdab463"
   },
   {
    "key": "mume:11381800",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "gaps in the ivy that covers the windows"
+   "quote": "gaps in the ivy that covers the windows",
+   "text_hash": "7dec5c39d685"
   },
   {
    "key": "mume:15496844",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The dirt ground underneath the thick layer"
+   "quote": "The dirt ground underneath the thick layer",
+   "text_hash": "e21603a6b1f2"
   }
  ],
  "ways": [

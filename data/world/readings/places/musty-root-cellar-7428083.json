@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "musty-root-cellar-7428083",
  "space": "space:musty-root-cellar",
- "bundle_hash": "fbe07ae25973",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "Under the largest collapsed outbuilding of the Overgrown Ruins, stairs lead down into a musty stone-walled root cellar where dripping water runs off into a dark hole in the corner. Down the hole is a flooded dirt tunnel; behind a hidden clog of slime at its south end, a small slimy tunnel runs south through two rooms to a dead-end pool of slime in a low, clammy cavern.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "old, stone walls and collects"
+   "quote": "old, stone walls and collects",
+   "text_hash": "30a43bdd4c35"
   },
   {
    "key": "mume:9004013",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "A tunnel of loose dirt leads down"
+   "quote": "A tunnel of loose dirt leads down",
+   "text_hash": "d446b0b82668"
   },
   {
    "key": "mume:14808468",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "covers the bottom of this small tunnel"
+   "quote": "covers the bottom of this small tunnel",
+   "text_hash": "36fbdad7d804"
   },
   {
    "key": "mume:6204439",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "Sludge walls turn to muck"
+   "quote": "Sludge walls turn to muck",
+   "text_hash": "2d25b6c053fa"
   },
   {
    "key": "mume:5737348",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "A short ceiling is crowded, round and clammy"
+   "quote": "A short ceiling is crowded, round and clammy",
+   "text_hash": "81ac62e2fde3"
   }
  ],
  "ways": [

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "an-old-decaying-farmhouse-6455447",
  "space": "space:an-old-decaying-farmhouse",
- "bundle_hash": "4439eb8e7a8e",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A decayed two-storey timber farmhouse beside a trail, entered from the east through its ruined doorway into the main room with a fireplace and an oaken table. North of it lies the kitchen, where a hidden hatch in the floor drops to a cold earth food cellar dug into the ground; rotten stairs from the main room climb to a mildewed bedroom on the upper floor.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This is an old, two story farmhouse."
+   "quote": "This is an old, two story farmhouse.",
+   "text_hash": "ed1b495bcfa4"
   },
   {
    "key": "mume:6714301",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is clearly a room for food preparation."
+   "quote": "This is clearly a room for food preparation.",
+   "text_hash": "4bdfafa16461"
   },
   {
    "key": "mume:14449646",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "The ceiling is in reasonable condition"
+   "quote": "The ceiling is in reasonable condition",
+   "text_hash": "e995f332445a"
   },
   {
    "key": "mume:12459654",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "a cold earth cellar dug into the ground"
+   "quote": "a cold earth cellar dug into the ground",
+   "text_hash": "3c85b7c09460"
   }
  ],
  "ways": [

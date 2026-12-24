@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dense-tangled-bushes-8269571",
  "space": "space:dense-tangled-bushes",
- "bundle_hash": "a0f5918408b6",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A thicket of dense, thorny bushes and wild roses in the fields north of the Road to Fornost, entered through a hidden gap in the tangles from the Low Ridge to the west or through a door in the bushes from the creek slope to the south. In the northern thicket a hidden way down under a bush drops into a damp tunnel dug through the earth and propped with rotting timber, which runs north past a dripping pool to a ladder climbing up into a vine-covered hole by a brook outside.",

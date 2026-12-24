@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "underground-camp-site-15604118",
  "space": "space:underground-camp-site",
- "bundle_hash": "418d24619566",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small crack in the eastern slope of a sunken bowl in the plains leads into a round, warm cavern used as a camp, with a circle of stones for a fire and a carved niche. From its north wall carved pillars frame steps up into a natural stair of cracks in the rock, which climbs to a narrow opening in the ceiling and out onto an open rock shelf a little above the plain, overlooking the hollow.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "area opens up inside the rock"
+   "quote": "area opens up inside the rock",
+   "text_hash": "c968789ee34b"
   },
   {
    "key": "mume:11548547",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "a narrow opening in the ceiling"
+   "quote": "a narrow opening in the ceiling",
+   "text_hash": "fc7c40128e8c"
   },
   {
    "key": "mume:12542305",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "under the vastness of the sky"
+   "quote": "under the vastness of the sky",
+   "text_hash": "73c1ddbc27b9"
   }
  ],
  "ways": [

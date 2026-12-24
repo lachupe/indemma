@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "abandoned-dwarven-mine-8998838",
  "space": "space:abandoned-dwarven-mine",
- "bundle_hash": "6cd46a171394",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A short abandoned dwarven iron mine entered from the slopes of the Blue Mountains: a scorched timbered tunnel climbs down east to a dead end. A hidden slab in the entrance floor opens on the Forgotten Tunnels, dark smoke-blackened passages that rise to a hot room over a glowing hole; climbing down it leads to a frail platform over a lava pit, ringed by deathtraps, whose only other way is a drop down a glass-smooth shaft into the lower tunnel.",

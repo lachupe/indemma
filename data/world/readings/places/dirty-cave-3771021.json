@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dirty-cave-3771021",
  "space": "space:dirty-cave",
- "bundle_hash": "670a238c1652",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hidden slit in the north wall of a narrow mountain pass opens into the Dirty Cave, a slimy chamber that looks carved on purpose. From it a tunnel-like descent leads down into the depths of the mountain to A Dark Cavern, a filthy den of refuse and corpses held by a pack of renegade uruks.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "condensation on the ceiling"
+   "quote": "condensation on the ceiling",
+   "text_hash": "4b4586779331"
   },
   {
    "key": "mume:4657439",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "the air is stale and thin"
+   "quote": "the air is stale and thin",
+   "text_hash": "abf9da45c65e"
   }
  ],
  "ways": [

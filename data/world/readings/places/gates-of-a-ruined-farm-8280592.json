@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "gates-of-a-ruined-farm-8280592",
  "space": "space:gates-of-a-ruined-farm",
- "bundle_hash": "a458e0992cdc",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An abandoned farmstead south of the Ancient Broken Road: a trail ends at a wooden gate in a high fence, and inside lies an open yard with a stable to the east, a barn to the west and a stone farmhouse with a fallen-in straw roof to the south. Goblin raiders now camp in the ruins, and a hidden cellar door in the yard leads down to a wine cellar.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A distinct trail can be seen"
+   "quote": "A distinct trail can be seen",
+   "text_hash": "f82e25043fef"
   },
   {
    "key": "mume:10793598",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a chimney that\nprotrudes into the sky"
+   "quote": "a chimney that\nprotrudes into the sky",
+   "text_hash": "bc94cae8c181"
   },
   {
    "key": "mume:1598381",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "a wooden roof to shield the animals"
+   "quote": "a wooden roof to shield the animals",
+   "text_hash": "5081a33c88b8"
   },
   {
    "key": "mume:13146912",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "its stone walls are still standing"
+   "quote": "its stone walls are still standing",
+   "text_hash": "947c46ce8a70"
   },
   {
    "key": "mume:418930",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the walls now clearly show the decaying"
+   "quote": "the walls now clearly show the decaying",
+   "text_hash": "f09fb4da4c1f"
   }
  ],
  "ways": [],

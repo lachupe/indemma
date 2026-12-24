@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "front-hall-10610642",
  "space": "space:front-hall",
- "bundle_hash": "643f300f5428",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
  "summary": "A large Dunlending farmhouse: a front hall, a dining room, a kitchen with a hidden door to the bedroom. A ladder in the bedroom leads up to the children's loft, and a ladder under the kitchen leads down to a food cellar dug in the earth.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the front entry hall of the farmhouse"
+   "quote": "the front entry hall of the farmhouse",
+   "text_hash": "2d68a3ef85dc"
   },
   {
    "key": "mume:13408172",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The kitchen looks tidy and well kept"
+   "quote": "The kitchen looks tidy and well kept",
+   "text_hash": "72d47f049921"
   },
   {
    "key": "mume:5707488",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The floor is made of wood"
+   "quote": "The floor is made of wood",
+   "text_hash": "76340c3a2667"
   },
   {
    "key": "mume:786863",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This is a very homely room"
+   "quote": "This is a very homely room",
+   "text_hash": "fbf9233b856e"
   },
   {
    "key": "mume:8880047",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "dug from the earth, with no stone walls"
+   "quote": "dug from the earth, with no stone walls",
+   "text_hash": "03da8407b3e1"
   },
   {
    "key": "mume:14666315",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "the master bedroom below"
+   "quote": "the master bedroom below",
+   "text_hash": "5b78e51aebe4"
   }
  ],
  "ways": [

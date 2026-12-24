@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-grey-tiled-tunnel-1003782",
  "space": "space:the-grey-tiled-tunnel",
- "bundle_hash": "3232c1b41823",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
  "summary": "The lower caves of the Urughash orcs, reached down a cracked slope from the caves above. Natural tunnels and a passage paved with grey tiles lead north past a hall of rituals and the shaman's chamber to a ledge over an underground river, which carries a swimmer out through the cliff; west lie the slave pen, new-dug tunnels and a mining shaft cut steeply down.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A swift underground stream"
+   "quote": "A swift underground stream",
+   "text_hash": "a4caba2e6791"
   },
   {
    "key": "mume:11388886",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "The ledge ends here"
+   "quote": "The ledge ends here",
+   "text_hash": "6c082593f94d"
   },
   {
    "key": "mume:2428891",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "stated",
-   "quote": "The tunnel makes a sharp turn"
+   "quote": "The tunnel makes a sharp turn",
+   "text_hash": "f244bcaf901a"
   },
   {
    "key": "mume:10184038",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "stated",
-   "quote": "intricate carving on the eastern wall"
+   "quote": "intricate carving on the eastern wall",
+   "text_hash": "17aa53c3fc5f"
   },
   {
    "key": "mume:11719120",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "The neatly paved passage continues west"
+   "quote": "The neatly paved passage continues west",
+   "text_hash": "7001175a3c09"
   },
   {
    "key": "mume:7740460",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "the air of this cavern"
+   "quote": "the air of this cavern",
+   "text_hash": "59059358cbb7"
   },
   {
    "key": "mume:13681466",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "the grey tiling that paves the floor"
+   "quote": "the grey tiling that paves the floor",
+   "text_hash": "537bbac4a42d"
   },
   {
    "key": "mume:8546000",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "stated",
-   "quote": "burnt into solid rock"
+   "quote": "burnt into solid rock",
+   "text_hash": "44e9346cae84"
   },
   {
    "key": "mume:7904744",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "The tunnels meeting here are natural"
+   "quote": "The tunnels meeting here are natural",
+   "text_hash": "1e2963b83c7f"
   },
   {
    "key": "mume:16449462",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "stated",
-   "quote": "only recently extended and carved"
+   "quote": "only recently extended and carved",
+   "text_hash": "3c5a0787541b"
   },
   {
    "key": "mume:972793",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "isolate this part of the cavern"
+   "quote": "isolate this part of the cavern",
+   "text_hash": "22e5d5f87bf9"
   },
   {
    "key": "mume:1985686",
@@ -114,7 +124,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "stated",
-   "quote": "Although only recently dug, this passage"
+   "quote": "Although only recently dug, this passage",
+   "text_hash": "0dad5b118e9e"
   },
   {
    "key": "mume:15819145",
@@ -123,7 +134,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "stated",
-   "quote": "a completely new tunnel dug into the mountains"
+   "quote": "a completely new tunnel dug into the mountains",
+   "text_hash": "8f6a9c6995a2"
   },
   {
    "key": "mume:5329429",
@@ -132,7 +144,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "stated",
-   "quote": "This cave was dug for the female orcs"
+   "quote": "This cave was dug for the female orcs",
+   "text_hash": "1111f8ace291"
   },
   {
    "key": "mume:4226165",
@@ -141,7 +154,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "cut at an extremely steep angle"
+   "quote": "cut at an extremely steep angle",
+   "text_hash": "0dd922fe3571"
   },
   {
    "key": "mume:1870745",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "along the walls of this cavern"
+   "quote": "along the walls of this cavern",
+   "text_hash": "be849af7bc3b"
   }
  ],
  "ways": [

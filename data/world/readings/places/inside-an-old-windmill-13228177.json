@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-an-old-windmill-13228177",
  "space": "space:inside-an-old-windmill",
- "bundle_hash": "6a8ced44086d",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An old round windmill standing in neglected fields: a door on its south wall opens from the Poorly-tended Fields into a light ground-floor room with a flour trough and some furniture. A narrow staircase climbs to the millstone floor, and from there a hidden plank hatch beside the thickest axle leads up to the small top floor, where a platform circles the mill's engine and a hole in the wall shows the wings.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This round windmill has one light"
+   "quote": "This round windmill has one light",
+   "text_hash": "d9858fe1f965"
   },
   {
    "key": "mume:14071736",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "The upper floor of the windmill"
+   "quote": "The upper floor of the windmill",
+   "text_hash": "353db841780e"
   },
   {
    "key": "mume:2094758",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "the top floor of the mill"
+   "quote": "the top floor of the mill",
+   "text_hash": "ec483759d9ff"
   }
  ],
  "ways": [

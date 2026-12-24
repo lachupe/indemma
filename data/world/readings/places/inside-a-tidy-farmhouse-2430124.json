@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-a-tidy-farmhouse-2430124",
  "space": "space:inside-a-tidy-farmhouse",
- "bundle_hash": "f56ae61f99e0",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small timber farmhouse in the Tower Hills with a lofty barn joined to it by a door, both opening east onto the yard and the fields. A hatch in the barn floor leads down rickety stairs to rat-infested cellars, and hidden doors from them open into rats' nests and low earthen tunnels, which climb west and then up to a collapsed tunnel, whence one drops back east into a storage cellar through a hole in its ceiling.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "In this cosy house a gambrel roof"
+   "quote": "In this cosy house a gambrel roof",
+   "text_hash": "7a6868aab77e"
   },
   {
    "key": "mume:14732662",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling is high and triangular"
+   "quote": "The ceiling is high and triangular",
+   "text_hash": "76f563269a96"
   },
   {
    "key": "mume:14999208",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "a dirty cellar floor to a wooden hatch overhead"
+   "quote": "a dirty cellar floor to a wooden hatch overhead",
+   "text_hash": "fad0303413f5"
   },
   {
    "key": "mume:568018",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "a poor base for a root cellar"
+   "quote": "a poor base for a root cellar",
+   "text_hash": "3847042d5fbb"
   },
   {
    "key": "mume:11453196",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "Storage Cellar"
+   "quote": "Storage Cellar",
+   "text_hash": "1504712bb205"
   },
   {
    "key": "mume:3762241",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "A small tunnel is a veritable mishmash"
+   "quote": "A small tunnel is a veritable mishmash",
+   "text_hash": "c9b3f57646f1"
   },
   {
    "key": "mume:5116758",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "covers most of a small tunnel"
+   "quote": "covers most of a small tunnel",
+   "text_hash": "008ba8edd3d6"
   },
   {
    "key": "mume:10304420",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "form veritable banners that line the tunnel"
+   "quote": "form veritable banners that line the tunnel",
+   "text_hash": "d9e469c3938f"
   },
   {
    "key": "mume:14958367",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "A large hole overhead is one of"
+   "quote": "A large hole overhead is one of",
+   "text_hash": "f91bc07a3dbd"
   },
   {
    "key": "mume:16688001",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "The tunnel is only five feet high"
+   "quote": "The tunnel is only five feet high",
+   "text_hash": "e45a8a5a95d6"
   },
   {
    "key": "mume:10415058",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "thick roots poke out through the ceiling"
+   "quote": "thick roots poke out through the ceiling",
+   "text_hash": "ce8dde859f88"
   },
   {
    "key": "mume:4139476",
@@ -114,7 +124,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the walls and ceiling are barely holding up"
+   "quote": "the walls and ceiling are barely holding up",
+   "text_hash": "54dba936be8f"
   }
  ],
  "ways": [

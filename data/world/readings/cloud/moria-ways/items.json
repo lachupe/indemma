@@ -3,7 +3,6 @@
   "GENERATED once by tools/readings_cloud/make_items.py and committed: a reading session never makes it again. The work list of the Moria ways check (TASK.md beside it). `where` and the items' faults, flags and moves are for summary_ways.py; a reader is given the batch files only."
  ],
  "space": "space:moria",
- "bundle_hash": "805d5e06b237",
  "map_sha256": "9c10a6c64e509b86e19a81cbf1bc5cf185c7580cd80405805c344a6ee39abe83",
  "pandora_blob": "a4c259a5c45d49ca95390e929625b7967a21f852",
  "counts": {
@@ -27597,8 +27596,7 @@
  "pandora_also": [
   {
    "blob": "6099f3a0874766abbe36890e27d85cac57522f2b",
-   "why": "Durin's Tower and the peak out of Moria's space (pandora_areas.json place.release, 2026-10-09): the five rooms stay in the items, no way of the reading moves (readings_ways.py writes the same layer)",
-   "bundle_hash": "040d2090602f"
+   "why": "Durin's Tower and the peak out of Moria's space (pandora_areas.json place.release, 2026-10-09): the five rooms stay in the items, no way of the reading moves (readings_ways.py writes the same layer)"
   }
  ]
 }

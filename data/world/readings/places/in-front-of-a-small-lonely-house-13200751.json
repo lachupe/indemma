@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "in-front-of-a-small-lonely-house-13200751",
  "space": "space:in-front-of-a-small-lonely-house",
- "bundle_hash": "0f0aed930af9",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A neglected hobbit farm in the light forest off the Road: from the forest a path leads north to the yard before a ruined house, whose hidden door opens west into one dusty room, while a trampled path runs east to a water well beside a pig pen and a broken-down barn with a hayloft above it. Climbing down the well puts the walker chest deep in cold spring water at its stone-walled bottom, where a hidden stone opens east into a beamed secret room holding a prisoner.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "surrounded by a light forest"
+   "quote": "surrounded by a light forest",
+   "text_hash": "d58836c95550"
   },
   {
    "key": "mume:13681855",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "bordered by a light forest"
+   "quote": "bordered by a light forest",
+   "text_hash": "b71e84a3a613"
   },
   {
    "key": "mume:1041185",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This lonely little house is as badly neglected"
+   "quote": "This lonely little house is as badly neglected",
+   "text_hash": "9297e1c3b35c"
   },
   {
    "key": "mume:7283852",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the water well that\nstands here"
+   "quote": "the water well that\nstands here",
+   "text_hash": "55674df765df"
   },
   {
    "key": "mume:1272449",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the neglected pig pen"
+   "quote": "the neglected pig pen",
+   "text_hash": "98cb8fa68d00"
   },
   {
    "key": "mume:13622541",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "On the bottom of the well"
+   "quote": "On the bottom of the well",
+   "text_hash": "293b130fff06"
   },
   {
    "key": "mume:2128685",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "this broken down old barn"
+   "quote": "this broken down old barn",
+   "text_hash": "d247002cc659"
   },
   {
    "key": "mume:2676561",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "a room inside of a well"
+   "quote": "a room inside of a well",
+   "text_hash": "88ee60ee9f02"
   },
   {
    "key": "mume:410803",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "The floor of this loft creaks"
+   "quote": "The floor of this loft creaks",
+   "text_hash": "16a945689f72"
   }
  ],
  "ways": [

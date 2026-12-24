@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "in-the-treetops-243809",
  "space": "space:in-the-treetops",
- "bundle_hash": "fa7bbc2d314f",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An elven dwelling high in a great mallorn of the Golden Forest, reached by a climb up from the forest floor. One comes up onto a wooden platform on the strong branches, which runs on north into a flet hidden in a dense canopy of leaves, furnished with a pallet, a chest and elven ornaments.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "a stable wooden platform has been built"
+   "quote": "a stable wooden platform has been built",
+   "text_hash": "f51d58b116ad"
   },
   {
    "key": "mume:14868717",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "this part of the large platform"
+   "quote": "this part of the large platform",
+   "text_hash": "9a9c06099520"
   }
  ],
  "ways": [],

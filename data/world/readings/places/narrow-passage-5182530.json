@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "narrow-passage-5182530",
  "space": "space:narrow-passage",
- "bundle_hash": "bb8b779cc9ff",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An old, abandoned mine in black basalt under the hills of Southern Mirkwood, entered from a tunnel mouth in a narrow canyon under a stone bridge or by a steep shaft from an abandoned mine on the hillside; a steep path drops to a lower level of mine tunnels ending at a rubble pile. Behind a hidden earthdoor the mine breaks into an ancient Elven passage of grey stone slabs, painted with the wyrm's story, through a hall of statues to a chamber whose dragon-skull opening leads into the vast natural cavern of a dragon's hoard.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "A dark tunnel runs north into darkness"
+   "quote": "A dark tunnel runs north into darkness",
+   "text_hash": "db684de840f9"
   },
   {
    "key": "mume:4628006",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "One wall of the tunnel has collapsed inward"
+   "quote": "One wall of the tunnel has collapsed inward",
+   "text_hash": "a59236e9d2a1"
   },
   {
    "key": "mume:12793130",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "No light penetrates this section of the tunnel."
+   "quote": "No light penetrates this section of the tunnel.",
+   "text_hash": "b16fa96730f1"
   },
   {
    "key": "mume:13302730",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "deep fissures in the ceiling"
+   "quote": "deep fissures in the ceiling",
+   "text_hash": "5e25c9f3f171"
   },
   {
    "key": "mume:14674440",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "carved into the black basalt rock"
+   "quote": "carved into the black basalt rock",
+   "text_hash": "046b0400396e"
   },
   {
    "key": "mume:730462",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "An old mineshaft extends to the west"
+   "quote": "An old mineshaft extends to the west",
+   "text_hash": "59425079f673"
   },
   {
    "key": "mume:14758150",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "the bottom level of an old mine shaft"
+   "quote": "the bottom level of an old mine shaft",
+   "text_hash": "77a15639719f"
   },
   {
    "key": "mume:323452",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "showing the black basalt rock behind"
+   "quote": "showing the black basalt rock behind",
+   "text_hash": "4bd99c145928"
   },
   {
    "key": "mume:4067241",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "The ceiling is a mix of great cracks"
+   "quote": "The ceiling is a mix of great cracks",
+   "text_hash": "57602d4d846d"
   },
   {
    "key": "mume:13180900",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the hall is three times as high"
+   "quote": "the hall is three times as high",
+   "text_hash": "3f59fc3f41e9"
   },
   {
    "key": "mume:781784",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "building material stands stacked against the walls"
+   "quote": "building material stands stacked against the walls",
+   "text_hash": "e25883f16b7a"
   },
   {
    "key": "mume:15413060",
@@ -114,7 +124,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "top of the tunnel is bare rock"
+   "quote": "top of the tunnel is bare rock",
+   "text_hash": "79e5c82af43a"
   },
   {
    "key": "mume:15663627",
@@ -123,7 +134,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "this underground passageway connects to a larger chamber"
+   "quote": "this underground passageway connects to a larger chamber",
+   "text_hash": "411d9535dd12"
   },
   {
    "key": "mume:5467372",
@@ -132,7 +144,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "lies at the end of this passage"
+   "quote": "lies at the end of this passage",
+   "text_hash": "8beed5548457"
   },
   {
    "key": "mume:8086606",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "this large, open chamber"
+   "quote": "this large, open chamber",
+   "text_hash": "1da828d39af3"
   },
   {
    "key": "mume:9383659",
@@ -150,7 +164,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "walls of slabs of grey rock"
+   "quote": "walls of slabs of grey rock",
+   "text_hash": "4ab3ed69225f"
   },
   {
    "key": "mume:11397908",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A vast cavern of epic proportions"
+   "quote": "A vast cavern of epic proportions",
+   "text_hash": "f70c4add7b40"
   },
   {
    "key": "mume:13149498",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling so high"
+   "quote": "The ceiling so high",
+   "text_hash": "9b98097498a2"
   },
   {
    "key": "mume:2662158",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Ancient items litter this cavern."
+   "quote": "Ancient items litter this cavern.",
+   "text_hash": "4a99ee4a9ec6"
   },
   {
    "key": "mume:9137249",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "these vast caves extended to the north"
+   "quote": "these vast caves extended to the north",
+   "text_hash": "0c620764329a"
   },
   {
    "key": "mume:10100901",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the ground is slightly lower than the"
+   "quote": "the ground is slightly lower than the",
+   "text_hash": "43203873bced"
   },
   {
    "key": "mume:5716185",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "make up the walls and ceiling"
+   "quote": "make up the walls and ceiling",
+   "text_hash": "97c654f5c7c7"
   }
  ],
  "ways": [

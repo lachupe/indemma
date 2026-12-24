@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "before-the-top-of-the-hill-14069779",
  "space": "space:before-the-top-of-the-hill",
- "bundle_hash": "7d61e758eafd",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A steep, boulder-strewn hillside in Eregion where four paths meet below a hilltop, and a climb up it to the open summit. A walker comes onto the slope from the flat land, the hill path, the slopes to the east or the high cliff to the west, and climbs up and eastwards to the top of the hill, which looks out over the road, the river, the plains and the Misty Mountains far to the east.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "quickly turns into a steep slope"
+   "quote": "quickly turns into a steep slope",
+   "text_hash": "a46ccc8878a5"
   },
   {
    "key": "mume:6308436",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "This place offers the most amazing view"
+   "quote": "This place offers the most amazing view",
+   "text_hash": "d150eaaa4f30"
   }
  ],
  "ways": [

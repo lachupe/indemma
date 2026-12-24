@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "damp-ledge-4045295",
  "space": "space:damp-ledge",
- "bundle_hash": "915f5f6a146e",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Two separate ledges above a black chasm, not joined to each other. The Damp Ledge is where the Murky Cave widens out at its north end into a long, steep, worn ledge with a draft going down out of sight to the chasm floor outside the lair; the Precarious Ledge lies outside a yawning cavern entrance, strewn with skeletons, reached from the Overlook into Darkness, with a steep drop of unknown depth into the dark fissure below.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The cave to the south widens here"
+   "quote": "The cave to the south widens here",
+   "text_hash": "812d7403000f"
   },
   {
    "key": "mume:5605894",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "edges of a cavern entrance."
+   "quote": "edges of a cavern entrance.",
+   "text_hash": "6ab17260d1c6"
   }
  ],
  "ways": [],

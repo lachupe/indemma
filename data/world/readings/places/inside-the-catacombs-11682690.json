@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-the-catacombs-11682690",
  "space": "space:inside-the-catacombs",
- "bundle_hash": "95f957fb4f56",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "TarnGurth, an abandoned, unfinished mine entered through a rubbled archway in a strange hill: hot, steaming hewn corridors lead north past a storeroom, an office and a flooded cellar to a fork. East, the tunnels turn to natural rock, cooling towards a damp cave that ends at the bottom of a sinkhole open to the sky; west and north they reach a mining cavern made a gravepit, then web-choked catacombs and a spider's natural cavern, whose hidden crack drops one way into a secret smugglers' tunnel between the Bleak Hills and the Old East Road.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "no support save the rock above it"
+   "quote": "no support save the rock above it",
+   "text_hash": "74d67360173b"
   },
   {
    "key": "mume:12667050",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "This small cut in the rock"
+   "quote": "This small cut in the rock",
+   "text_hash": "3a20923de37b"
   },
   {
    "key": "mume:2975057",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "descend further into the earth"
+   "quote": "descend further into the earth",
+   "text_hash": "b409844d61a1"
   },
   {
    "key": "mume:10991450",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "in the depths of these mines"
+   "quote": "in the depths of these mines",
+   "text_hash": "d27ac58ef298"
   },
   {
    "key": "mume:9809812",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "main passageway of the mine"
+   "quote": "main passageway of the mine",
+   "text_hash": "4b9b7dbc8ae4"
   },
   {
    "key": "mume:14759199",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "plunge you further down into the dark"
+   "quote": "plunge you further down into the dark",
+   "text_hash": "a62ba8f43613"
   },
   {
    "key": "mume:13699307",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "this was to have been a side corridor"
+   "quote": "this was to have been a side corridor",
+   "text_hash": "da2e72cc9a74"
   },
   {
    "key": "mume:4698885",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "the entrance to the caverns of TarnGurth"
+   "quote": "the entrance to the caverns of TarnGurth",
+   "text_hash": "a6bfdbb73755"
   },
   {
    "key": "mume:2853327",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "reflecting back off the shining rocks"
+   "quote": "reflecting back off the shining rocks",
+   "text_hash": "c5d455648121"
   },
   {
    "key": "mume:2177404",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The tunnel twists and curves here"
+   "quote": "The tunnel twists and curves here",
+   "text_hash": "a4040d5dd46a"
   },
   {
    "key": "mume:16334992",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "near:Side Shaft"
+   "quote": "near:Side Shaft",
+   "text_hash": "a72908eaf0b5"
   },
   {
    "key": "mume:7800609",
@@ -114,7 +124,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "a section of the roof still standing"
+   "quote": "a section of the roof still standing",
+   "text_hash": "bd22b1a88302"
   },
   {
    "key": "mume:1253743",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "sparkling down the length of the tunnel"
+   "quote": "sparkling down the length of the tunnel",
+   "text_hash": "5041e6570f85"
   },
   {
    "key": "mume:4452349",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the moist earthen walls"
+   "quote": "the moist earthen walls",
+   "text_hash": "37974520b62a"
   },
   {
    "key": "mume:8610073",
@@ -141,7 +154,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:Westward Passage"
+   "quote": "near:Westward Passage",
+   "text_hash": "3453fdda17f6"
   },
   {
    "key": "mume:4912550",
@@ -150,7 +164,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "Stepping down into the cellar"
+   "quote": "Stepping down into the cellar",
+   "text_hash": "2571ad3b0355"
   },
   {
    "key": "mume:7980240",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "echos from the walls ahead"
+   "quote": "echos from the walls ahead",
+   "text_hash": "84c4db1a9f43"
   },
   {
    "key": "mume:3580481",
@@ -168,7 +184,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "This large open cavern"
+   "quote": "This large open cavern",
+   "text_hash": "dd67b992ee9f"
   },
   {
    "key": "mume:4749400",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a crevice in the ceiling"
+   "quote": "a crevice in the ceiling",
+   "text_hash": "ad845a914526"
   },
   {
    "key": "mume:1895021",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "near:Opened Cavern"
+   "quote": "near:Opened Cavern",
+   "text_hash": "ff9439d4a326"
   },
   {
    "key": "mume:6528445",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the bottom of a huge blackened sinkhole"
+   "quote": "the bottom of a huge blackened sinkhole",
+   "text_hash": "8551e9758d79"
   },
   {
    "key": "mume:4486565",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "near:Inside the Catacombs"
+   "quote": "near:Inside the Catacombs",
+   "text_hash": "04901da2f38e"
   },
   {
    "key": "mume:7505102",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "hanging from the walls and and corridors"
+   "quote": "hanging from the walls and and corridors",
+   "text_hash": "a0d72d485783"
   },
   {
    "key": "mume:16549577",
@@ -222,7 +244,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "threads of web spindle to the ceiling"
+   "quote": "threads of web spindle to the ceiling",
+   "text_hash": "9b86b60b345e"
   },
   {
    "key": "mume:6548497",
@@ -231,7 +254,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "near:Inside the Catacombs"
+   "quote": "near:Inside the Catacombs",
+   "text_hash": "4409b642c2ea"
   },
   {
    "key": "mume:5923554",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Thick cobwebs cover the tunnel"
+   "quote": "Thick cobwebs cover the tunnel",
+   "text_hash": "efa65813a199"
   },
   {
    "key": "mume:10851000",
@@ -249,7 +274,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "associated with this entire cavern"
+   "quote": "associated with this entire cavern",
+   "text_hash": "3c96384ecf91"
   },
   {
    "key": "mume:8448260",
@@ -258,7 +284,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "from the high vaulted ceiling"
+   "quote": "from the high vaulted ceiling",
+   "text_hash": "0737bb299a6b"
   }
  ],
  "ways": [

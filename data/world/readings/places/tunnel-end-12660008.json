@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "tunnel-end-12660008",
  "space": "space:tunnel-end",
- "bundle_hash": "2255761c2e7f",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A ruffians' hideout dug under a ruined building: a ladder from a trap door drops into a pick-marked tunnel that leads to a smoky living chamber and a storeroom with a hidden crack into a small dark tunnel, while a sloping tunnel runs north down into a chain of flooded, partly hewn tunnels. The water tunnels wind north to a natural water chamber, and from a junction a side room holds a black-altared temple whose musty corridor leads through a metal door into a damp cave with more tunnels beyond.",

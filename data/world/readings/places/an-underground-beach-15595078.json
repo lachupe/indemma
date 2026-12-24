@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "an-underground-beach-15595078",
  "space": "space:an-underground-beach",
- "bundle_hash": "ec7e8d562ef3",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A tight crack in the bank of the Sirannon's streambed opens south into a dark cave where still water laps a narrow rocky beach. At the beach's west end the cave widens into a deep cavern running into the mountainside, too large for a light to fill and full of flitting bat-like creatures.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The crack to the north is quite a squeeze"
+   "quote": "The crack to the north is quite a squeeze",
+   "text_hash": "38ddcb21e743"
   },
   {
    "key": "mume:6317953",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The cave ventures deep into the mountainside."
+   "quote": "The cave ventures deep into the mountainside.",
+   "text_hash": "a81be8ee512e"
   }
  ],
  "ways": [],

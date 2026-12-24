@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dark-tunnel-2713166",
  "space": "space:dark-tunnel",
- "bundle_hash": "719cadae28f1",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A limestone cave system and smugglers' den. From a crevice behind rubble at a cliff foot one climbs down into a huge stalagmite cavern, takes carved stairs down to a dark cave that opens onto a narrow canyon open to the sky, then follows dripping tunnels past a barricade into a cellar, up a trapdoor into the smugglers' map room and storerooms, through propped tunnels and up a ladder to a narrow tunnel that opens west onto a field above the canyon.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "hanging down from the ceiling"
+   "quote": "hanging down from the ceiling",
+   "text_hash": "a18b2d0c9a81"
   },
   {
    "key": "mume:12193622",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "sleeping here, hanging from the ceiling"
+   "quote": "sleeping here, hanging from the ceiling",
+   "text_hash": "32a53073da04"
   },
   {
    "key": "mume:1936867",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The northwestern corner of the huge cavern"
+   "quote": "The northwestern corner of the huge cavern",
+   "text_hash": "5b4346e0a00f"
   },
   {
    "key": "mume:7527580",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "seemingly holding up the whole"
+   "quote": "seemingly holding up the whole",
+   "text_hash": "44a47196728d"
   },
   {
    "key": "mume:1264437",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The cavern ceiling is quite high above"
+   "quote": "The cavern ceiling is quite high above",
+   "text_hash": "cc8e4812ecf1"
   },
   {
    "key": "mume:6345922",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The cavern ceiling is too high"
+   "quote": "The cavern ceiling is too high",
+   "text_hash": "071e4614c2b3"
   },
   {
    "key": "mume:5993625",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "like some sort of an underground rocky"
+   "quote": "like some sort of an underground rocky",
+   "text_hash": "056201594cda"
   },
   {
    "key": "mume:11678918",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The cavern seems to"
+   "quote": "The cavern seems to",
+   "text_hash": "933da6964ad4"
   },
   {
    "key": "mume:12859486",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "carved into the soft limestone in the"
+   "quote": "carved into the soft limestone in the",
+   "text_hash": "730d32ce4503"
   },
   {
    "key": "mume:2028597",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "The cavern walls are quite smooth and damp"
+   "quote": "The cavern walls are quite smooth and damp",
+   "text_hash": "6303df64ad46"
   },
   {
    "key": "mume:2561176",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "The walls of the canyon are pretty close"
+   "quote": "The walls of the canyon are pretty close",
+   "text_hash": "c7af77ea1c4c"
   },
   {
    "key": "mume:14884171",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "a small outcropping that provides some"
+   "quote": "a small outcropping that provides some",
+   "text_hash": "50f2bfdfaad5"
   },
   {
    "key": "mume:2713166",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "In a Narrow Canyon"
+   "quote": "In a Narrow Canyon",
+   "text_hash": "db2339fb61ec"
   },
   {
    "key": "mume:3891549",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "The worn and uneven walls of the tunnel"
+   "quote": "The worn and uneven walls of the tunnel",
+   "text_hash": "5cc1d243ef83"
   },
   {
    "key": "mume:5488644",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "the tunnel's ceiling grows higher and"
+   "quote": "the tunnel's ceiling grows higher and",
+   "text_hash": "0de587def95a"
   },
   {
    "key": "mume:10190665",
@@ -150,7 +164,8 @@
    "made": "built",
    "level": -2,
    "basis": "context",
-   "quote": "terrain:TUNNEL"
+   "quote": "terrain:TUNNEL",
+   "text_hash": "56d17d616223"
   },
   {
    "key": "mume:7561329",
@@ -159,7 +174,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "the uneven floor of the cellar"
+   "quote": "the uneven floor of the cellar",
+   "text_hash": "061aec7ebffa"
   },
   {
    "key": "mume:10781013",
@@ -168,7 +184,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "is built at the end of the tunnel"
+   "quote": "is built at the end of the tunnel",
+   "text_hash": "c5fa9729fe2e"
   },
   {
    "key": "mume:11356748",
@@ -177,7 +194,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "a wooden walkway leading into the dark tunnel"
+   "quote": "a wooden walkway leading into the dark tunnel",
+   "text_hash": "c60ef1d2ef13"
   },
   {
    "key": "mume:10749353",
@@ -186,7 +204,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "is dug into the rock here"
+   "quote": "is dug into the rock here",
+   "text_hash": "280034e27ad2"
   },
   {
    "key": "mume:8479569",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "propped up to hold the northeastern corner"
+   "quote": "propped up to hold the northeastern corner",
+   "text_hash": "f0f39c5edbca"
   },
   {
    "key": "mume:8507158",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "An intersection of tunnels sits on a slight slope"
+   "quote": "An intersection of tunnels sits on a slight slope",
+   "text_hash": "ba7033b31854"
   },
   {
    "key": "mume:8127113",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "connects the northern and southern tunnels"
+   "quote": "connects the northern and southern tunnels",
+   "text_hash": "fac8b8adfdd5"
   },
   {
    "key": "mume:3960368",
@@ -222,7 +244,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The walls and ceiling of the tunnel"
+   "quote": "The walls and ceiling of the tunnel",
+   "text_hash": "1be533b289e2"
   },
   {
    "key": "mume:1503318",
@@ -231,7 +254,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "the tunnel ends at a cave-in"
+   "quote": "the tunnel ends at a cave-in",
+   "text_hash": "fc084dfb1015"
   },
   {
    "key": "mume:16144848",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "dark walls closing in from all"
+   "quote": "dark walls closing in from all",
+   "text_hash": "b5c43b6d91ae"
   },
   {
    "key": "mume:7365946",
@@ -249,7 +274,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "This narrow tunnel angles downward"
+   "quote": "This narrow tunnel angles downward",
+   "text_hash": "e0a6df2c4f81"
   }
  ],
  "ways": [

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "rushey-11114787",
  "space": "space:rushey",
- "bundle_hash": "046fee41526d",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "Rushey is a small hobbit village of houses on the Brandywine's west bank, entered from the Causeway into its central square with a stone fountain. Off the square lie a mushroom market, an old hobbit's home behind a hidden door, the River Inn with its stables and an upstairs reception hiding a secret room behind the desk, and an above-ground timber-and-stone cottage whose trapdoor opens on stairs down into a luxurious smial and its bedchamber, with round windows over the river.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the central square of the village of Rushey"
+   "quote": "the central square of the village of Rushey",
+   "text_hash": "11686def5c70"
   },
   {
    "key": "mume:1690896",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a finely crafted, hand-built counter"
+   "quote": "a finely crafted, hand-built counter",
+   "text_hash": "c323fe006451"
   },
   {
    "key": "mume:8986711",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the southern end of the central square"
+   "quote": "the southern end of the central square",
+   "text_hash": "a3bee1c9fd9e"
   },
   {
    "key": "mume:9010334",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "upon entering this home"
+   "quote": "upon entering this home",
+   "text_hash": "6c008bbb40cc"
   },
   {
    "key": "mume:11999839",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "this dwelling is above ground"
+   "quote": "this dwelling is above ground",
+   "text_hash": "e3d05b9bc356"
   },
   {
    "key": "mume:11995625",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the common room of the River Inn"
+   "quote": "the common room of the River Inn",
+   "text_hash": "7d625e02923a"
   },
   {
    "key": "mume:16124015",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "made out of logs with a thatched roof"
+   "quote": "made out of logs with a thatched roof",
+   "text_hash": "be704a79e97e"
   },
   {
    "key": "mume:16086090",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The earthen walls are rubbed completely smooth"
+   "quote": "The earthen walls are rubbed completely smooth",
+   "text_hash": "5bf7229d71ea"
   },
   {
    "key": "mume:11197268",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "As you step into the room"
+   "quote": "As you step into the room",
+   "text_hash": "18fdd3949e7a"
   },
   {
    "key": "mume:5079313",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Well-appointed Smial"
+   "quote": "near:Well-appointed Smial",
+   "text_hash": "27d8ea02868f"
   },
   {
    "key": "mume:1903660",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "squeeze through the opening behind the desk"
+   "quote": "squeeze through the opening behind the desk",
+   "text_hash": "3364a71adce0"
   }
  ],
  "ways": [

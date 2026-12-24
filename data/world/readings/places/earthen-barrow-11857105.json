@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "earthen-barrow-11857105",
  "space": "space:earthen-barrow",
- "bundle_hash": "cbfcdde4a05f",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A low log-and-stone barrow half sunk into the earth in front of a pine thicket off the trail: one pushes through ferns on its east side into a six-foot chamber with a stone slab, bones and pottery shards, and through a collapsed part of its south wall into a natural earthen hollow beyond, roots through its dirt ceiling, where a werewolf keeps a lair.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The upper half"
+   "quote": "The upper half",
+   "text_hash": "1b9ad230584d"
   },
   {
    "key": "mume:4517450",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "this earthy hollow was not made by man"
+   "quote": "this earthy hollow was not made by man",
+   "text_hash": "09bae9ee6f4c"
   }
  ],
  "ways": [],

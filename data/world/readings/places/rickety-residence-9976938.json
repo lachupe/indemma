@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "rickety-residence-9976938",
  "space": "space:rickety-residence",
- "bundle_hash": "ae3fe3b1fff0",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "The ruins of a stately farmhouse on an overgrown estate north of Bree, entered by a door from the thistle-grown lawns to the west. The main chamber is half wrecked, its fallen upper storey and smashed beams letting light and vines in, while an intact kitchen and a cramped servants' room lie beyond it to the east and south, and stairs lead down to a stone-lined food cellar under the house.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the boards creak loudly"
+   "quote": "the boards creak loudly",
+   "text_hash": "c03d532a10e9"
   },
   {
    "key": "mume:2565337",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "this room is intact. The ceiling is"
+   "quote": "this room is intact. The ceiling is",
+   "text_hash": "a525120b6d31"
   },
   {
    "key": "mume:3202687",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "Stairs lead down into a large food cellar"
+   "quote": "Stairs lead down into a large food cellar",
+   "text_hash": "3a7c2baabcc5"
   },
   {
    "key": "mume:14968549",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This small room sits off the kitchen"
+   "quote": "This small room sits off the kitchen",
+   "text_hash": "57a46e57b77e"
   }
  ],
  "ways": [

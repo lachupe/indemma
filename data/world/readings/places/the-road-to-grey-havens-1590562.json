@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-road-to-grey-havens-1590562",
  "space": "space:the-road-to-grey-havens",
- "bundle_hash": "06554316db01",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A low earthen tunnel, hobbit-high, opens from the muddy bank of a slow river and runs south and west past fallen earth, boulders, dead frogs and fungus into a foul, sticky chamber. High above that chamber an opening leads up into an outhouse: the place is the sump under a privy, reached the back way from the river.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "earth have come loose from the ceiling"
+   "quote": "earth have come loose from the ceiling",
+   "text_hash": "7b1f802a4e5a"
   },
   {
    "key": "mume:14381311",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The tunnel consists mostly of a hollowed"
+   "quote": "The tunnel consists mostly of a hollowed",
+   "text_hash": "576942e95bbb"
   },
   {
    "key": "mume:358816",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "Stagnant air combined with an inexplicable heat"
+   "quote": "Stagnant air combined with an inexplicable heat",
+   "text_hash": "64bbe1670e10"
   },
   {
    "key": "mume:10327792",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The tunnel leads from here to"
+   "quote": "The tunnel leads from here to",
+   "text_hash": "e3e20502521f"
   },
   {
    "key": "mume:1137977",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "Discoloured water drips from the"
+   "quote": "Discoloured water drips from the",
+   "text_hash": "793fa7419dab"
   }
  ],
  "ways": [],

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "lorien-10036531",
  "space": "space:lorien",
- "bundle_hash": "0cd14d1862f7",
  "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; a second reading, read whole once, written in 2 sittings",
  "read_on": "2026-10-08",
  "summary": "Caras Galadhon, the city of the Galadhrim: a green hill of mallorns inside a broad green wall and a deep fosse, entered from the south over an arched bridge and through gates set in a deep lane between the walls. From the gates white-stone and winding paths climb the slopes past vineyard, orchard, peleryn and Galadriel's garden to the crown, a lawn with the shimmering fountain, a wooden pavilion and the great mallorn of Celeborn and Galadriel, while the fountain stream runs down past the garden and under a white bridge to leave beneath the wall. On the north slope ladders climb from the forest floor to a web of flets joined by rope bridges, and ladders and climbs lead from the foot of the hill onto the wall walk and the archers' platforms above the gate.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "stretches across the deep, shadowed fosse"
+   "quote": "stretches across the deep, shadowed fosse",
+   "text_hash": "fcdde84ef3dd"
   },
   {
    "key": "mume:6623912",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "In the deep lane formed between"
+   "quote": "In the deep lane formed between",
+   "text_hash": "c1a43bf3edad"
   },
   {
    "key": "mume:5527791",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "climbs the gently sloping hill"
+   "quote": "climbs the gently sloping hill",
+   "text_hash": "5f24d6954a2e"
   },
   {
    "key": "mume:8901556",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "A few steps of marble"
+   "quote": "A few steps of marble",
+   "text_hash": "fb17fd847a49"
   },
   {
    "key": "mume:10019152",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "at the foot of a large mallorn"
+   "quote": "at the foot of a large mallorn",
+   "text_hash": "a3e11ec92c55"
   },
   {
    "key": "mume:374912",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "North, up the slope of the hill"
+   "quote": "North, up the slope of the hill",
+   "text_hash": "cc799272fac4"
   },
   {
    "key": "mume:3885680",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "on the southern slope of the hill"
+   "quote": "on the southern slope of the hill",
+   "text_hash": "292604f91b3b"
   },
   {
    "key": "mume:5780396",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Skirting the great wall, the trail"
+   "quote": "Skirting the great wall, the trail",
+   "text_hash": "ee3241652e1c"
   },
   {
    "key": "mume:11813710",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "on top of the green wall"
+   "quote": "on top of the green wall",
+   "text_hash": "d603685e6db4"
   },
   {
    "key": "mume:9370014",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "just below the crest of the hill"
+   "quote": "just below the crest of the hill",
+   "text_hash": "5c7ade5aa395"
   },
   {
    "key": "mume:16018574",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "grows on the bank of the fountain stream"
+   "quote": "grows on the bank of the fountain stream",
+   "text_hash": "b05164f8c4f0"
   },
   {
    "key": "mume:779060",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "ascends the hillside, beckoning travellers to climb"
+   "quote": "ascends the hillside, beckoning travellers to climb",
+   "text_hash": "a1e3b64d1e22"
   },
   {
    "key": "mume:5370924",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "allowing the light of heavens to fall"
+   "quote": "allowing the light of heavens to fall",
+   "text_hash": "16bfda65d771"
   },
   {
    "key": "mume:16688957",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "High up on the broad southern wall"
+   "quote": "High up on the broad southern wall",
+   "text_hash": "50bc32724cc1"
   },
   {
    "key": "mume:4910039",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "On the outside it is walled"
+   "quote": "On the outside it is walled",
+   "text_hash": "c2e9384f6b19"
   },
   {
    "key": "mume:12845006",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "high on the western slope just below"
+   "quote": "high on the western slope just below",
+   "text_hash": "61bc2ec97d80"
   },
   {
    "key": "mume:14849454",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "Working its way up the slope"
+   "quote": "Working its way up the slope",
+   "text_hash": "c5a36557f6ed"
   },
   {
    "key": "mume:13400585",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "Hurrying down the slope, the water"
+   "quote": "Hurrying down the slope, the water",
+   "text_hash": "88011f158b23"
   },
   {
    "key": "mume:15279034",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The slope is rather level here"
+   "quote": "The slope is rather level here",
+   "text_hash": "279a97e0a302"
   },
   {
    "key": "mume:5066816",
@@ -186,7 +204,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The bridge is cut out of white stone"
+   "quote": "The bridge is cut out of white stone",
+   "text_hash": "8467a0d1e6e4"
   },
   {
    "key": "mume:6532217",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "let the sun and stars shine unhindered"
+   "quote": "let the sun and stars shine unhindered",
+   "text_hash": "0b6076aee871"
   },
   {
    "key": "mume:8544577",
@@ -204,7 +224,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "a splendid view above the surrounding forest"
+   "quote": "a splendid view above the surrounding forest",
+   "text_hash": "b81a6dba7871"
   },
   {
    "key": "mume:11674173",
@@ -213,7 +234,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "Above the wall, a large platform"
+   "quote": "Above the wall, a large platform",
+   "text_hash": "5c446524e3ec"
   },
   {
    "key": "mume:15752667",
@@ -222,7 +244,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "Stretching along the slope of the hill"
+   "quote": "Stretching along the slope of the hill",
+   "text_hash": "fcb700d0cbd8"
   },
   {
    "key": "mume:7485007",
@@ -231,7 +254,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "almost halfway up the western slope"
+   "quote": "almost halfway up the western slope",
+   "text_hash": "b332dad057ba"
   },
   {
    "key": "mume:14727413",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "upon the grass on the western slope"
+   "quote": "upon the grass on the western slope",
+   "text_hash": "aaea5bf278a5"
   },
   {
    "key": "mume:1757624",
@@ -249,7 +274,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "Flowing gently down the slope, heading southeast"
+   "quote": "Flowing gently down the slope, heading southeast",
+   "text_hash": "dbeb5b5af521"
   },
   {
    "key": "mume:6484931",
@@ -258,7 +284,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "making its way down the slope slowly"
+   "quote": "making its way down the slope slowly",
+   "text_hash": "1e4d0a2022a4"
   },
   {
    "key": "mume:15418117",
@@ -267,7 +294,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "the top of the green and broad wall"
+   "quote": "the top of the green and broad wall",
+   "text_hash": "e5df795b53b4"
   },
   {
    "key": "mume:13325595",
@@ -276,7 +304,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "yet open to the skies above"
+   "quote": "yet open to the skies above",
+   "text_hash": "61e14e0b2b80"
   },
   {
    "key": "mume:13599144",
@@ -285,7 +314,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The small glittering stream gains speed here"
+   "quote": "The small glittering stream gains speed here",
+   "text_hash": "2f65e4c0786f"
   },
   {
    "key": "mume:6757524",
@@ -294,7 +324,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "High above the ground, this elevated platform"
+   "quote": "High above the ground, this elevated platform",
+   "text_hash": "0f189d829736"
   },
   {
    "key": "mume:9309017",
@@ -303,7 +334,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "Under its sprawling branches the smiths"
+   "quote": "Under its sprawling branches the smiths",
+   "text_hash": "fb884f644722"
   },
   {
    "key": "mume:3401711",
@@ -312,7 +344,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "the path reaches the crown of the hill"
+   "quote": "the path reaches the crown of the hill",
+   "text_hash": "9659f750787c"
   },
   {
    "key": "mume:6112482",
@@ -321,7 +354,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "the twisting trail runs up the slope"
+   "quote": "the twisting trail runs up the slope",
+   "text_hash": "d1167e154b09"
   },
   {
    "key": "mume:689314",
@@ -330,7 +364,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "By the foot of the western slope"
+   "quote": "By the foot of the western slope",
+   "text_hash": "be5174f833c9"
   },
   {
    "key": "mume:1133092",
@@ -339,7 +374,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "Built of the finest wood covered"
+   "quote": "Built of the finest wood covered",
+   "text_hash": "0150a2a2bb41"
   },
   {
    "key": "mume:4637073",
@@ -348,7 +384,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "is crowned by a lush green lawn"
+   "quote": "is crowned by a lush green lawn",
+   "text_hash": "f69389fcca5f"
   },
   {
    "key": "mume:6888391",
@@ -357,7 +394,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "on the eastern slope of the hill"
+   "quote": "on the eastern slope of the hill",
+   "text_hash": "f07d4e49762a"
   },
   {
    "key": "mume:14236101",
@@ -366,7 +404,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the shadows below the bridge are friendly"
+   "quote": "the shadows below the bridge are friendly",
+   "text_hash": "d70b27e918a2"
   },
   {
    "key": "mume:3345983",
@@ -375,7 +414,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "the wall here faces almost due west"
+   "quote": "the wall here faces almost due west",
+   "text_hash": "14d1962e2587"
   },
   {
    "key": "mume:8855483",
@@ -384,7 +424,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "From this high ledge on the green wall"
+   "quote": "From this high ledge on the green wall",
+   "text_hash": "9c809152e622"
   },
   {
    "key": "mume:1324557",
@@ -393,7 +434,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "a small forge with a roof supported"
+   "quote": "a small forge with a roof supported",
+   "text_hash": "496c76619bb9"
   },
   {
    "key": "mume:3196460",
@@ -402,7 +444,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "rests comfortably among the branches high"
+   "quote": "rests comfortably among the branches high",
+   "text_hash": "73cd101d5954"
   },
   {
    "key": "mume:12486651",
@@ -411,7 +454,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "on the northern slope of the large hill"
+   "quote": "on the northern slope of the large hill",
+   "text_hash": "d70460784548"
   },
   {
    "key": "mume:1294328",
@@ -420,7 +464,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "Running along the slope of the hill"
+   "quote": "Running along the slope of the hill",
+   "text_hash": "cb56473380b7"
   },
   {
    "key": "mume:12711706",
@@ -429,7 +474,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "Surrounded by grass, the white marble fountain"
+   "quote": "Surrounded by grass, the white marble fountain",
+   "text_hash": "0ed93812e5e2"
   },
   {
    "key": "mume:5711174",
@@ -438,7 +484,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "almost touching the sky as they stretch"
+   "quote": "almost touching the sky as they stretch",
+   "text_hash": "fd129126cdb2"
   },
   {
    "key": "mume:15754379",
@@ -447,7 +494,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "On the western slope of the hill"
+   "quote": "On the western slope of the hill",
+   "text_hash": "cb9141b3eb5d"
   },
   {
    "key": "mume:15713852",
@@ -456,7 +504,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "along the slope of the hill"
+   "quote": "along the slope of the hill",
+   "text_hash": "6d9c29a40a0a"
   },
   {
    "key": "mume:15363595",
@@ -465,7 +514,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "High trees arch above the trail"
+   "quote": "High trees arch above the trail",
+   "text_hash": "98856111d527"
   },
   {
    "key": "mume:15083015",
@@ -474,7 +524,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "High and broad, this strong wall"
+   "quote": "High and broad, this strong wall",
+   "text_hash": "9e36baa829b4"
   },
   {
    "key": "mume:10098525",
@@ -483,7 +534,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "On the northern slope of the high hill"
+   "quote": "On the northern slope of the high hill",
+   "text_hash": "6c0f3db1c651"
   },
   {
    "key": "mume:5891100",
@@ -492,7 +544,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "the top of the great green wall"
+   "quote": "the top of the great green wall",
+   "text_hash": "68715da27f22"
   },
   {
    "key": "mume:2466404",
@@ -501,7 +554,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "some way up the northern slope"
+   "quote": "some way up the northern slope",
+   "text_hash": "5efc5acb15a3"
   },
   {
    "key": "mume:2303576",
@@ -510,7 +564,8 @@
    "made": "built",
    "level": 2,
    "basis": "implied",
-   "quote": "hung in pouches from the branches"
+   "quote": "hung in pouches from the branches",
+   "text_hash": "47043c617b09"
   },
   {
    "key": "mume:12905124",
@@ -519,7 +574,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "running along the gentle slope"
+   "quote": "running along the gentle slope",
+   "text_hash": "66bd33668be9"
   },
   {
    "key": "mume:12778027",
@@ -528,7 +584,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "placed along the edge of the flet"
+   "quote": "placed along the edge of the flet",
+   "text_hash": "1fe41667527f"
   },
   {
    "key": "mume:4947844",
@@ -537,7 +594,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "Following the slope, the trail curves gently"
+   "quote": "Following the slope, the trail curves gently",
+   "text_hash": "d24b1d3c4d2d"
   },
   {
    "key": "mume:3995759",
@@ -546,7 +604,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the ground levels out until the slope"
+   "quote": "the ground levels out until the slope",
+   "text_hash": "9c7806be4367"
   },
   {
    "key": "mume:8925006",
@@ -555,7 +614,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "its branches reaching high up into the sky"
+   "quote": "its branches reaching high up into the sky",
+   "text_hash": "c89cff0ae34b"
   },
   {
    "key": "mume:12284345",
@@ -564,7 +624,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "Positioned on the great defensive walls"
+   "quote": "Positioned on the great defensive walls",
+   "text_hash": "541176fdbc9a"
   },
   {
    "key": "mume:8717608",
@@ -573,7 +634,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "by the wall on the northern slope"
+   "quote": "by the wall on the northern slope",
+   "text_hash": "482c58d67a1e"
   },
   {
    "key": "mume:7830074",
@@ -582,7 +644,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "The dense foliage forms a canopy"
+   "quote": "The dense foliage forms a canopy",
+   "text_hash": "d67dbe6f4bb9"
   },
   {
    "key": "mume:7538363",
@@ -591,7 +654,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "the broad city walls rise high"
+   "quote": "the broad city walls rise high",
+   "text_hash": "90bf6ad5f466"
   },
   {
    "key": "mume:15278304",
@@ -600,7 +664,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "stones are laid out, covering the ground"
+   "quote": "stones are laid out, covering the ground",
+   "text_hash": "db24f2abe80c"
   },
   {
    "key": "mume:16368415",
@@ -609,7 +674,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "rest amid the thick branches"
+   "quote": "rest amid the thick branches",
+   "text_hash": "ab29877472f3"
   },
   {
    "key": "mume:13299555",
@@ -618,7 +684,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "What must have been a clearing"
+   "quote": "What must have been a clearing",
+   "text_hash": "b641de9be9c3"
   },
   {
    "key": "mume:1611450",
@@ -627,7 +694,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "closer to the wall the woods"
+   "quote": "closer to the wall the woods",
+   "text_hash": "4750e94f8a99"
   },
   {
    "key": "mume:4996265",
@@ -636,7 +704,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "In the centre of this small clearing"
+   "quote": "In the centre of this small clearing",
+   "text_hash": "3bc3b08c69f8"
   },
   {
    "key": "mume:14360365",
@@ -645,7 +714,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "walls hung with instruments"
+   "quote": "walls hung with instruments",
+   "text_hash": "55c64aaea915"
   },
   {
    "key": "mume:6694844",
@@ -654,7 +724,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "among the well-trodden paths"
+   "quote": "among the well-trodden paths",
+   "text_hash": "45bf8992b6ec"
   },
   {
    "key": "mume:854190",
@@ -663,7 +734,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "the leaves that act as a roof"
+   "quote": "the leaves that act as a roof",
+   "text_hash": "3008246565ac"
   },
   {
    "key": "mume:5252282",
@@ -672,7 +744,8 @@
    "made": "built",
    "level": 3,
    "basis": "stated",
-   "quote": "A low railing encircles the flet"
+   "quote": "A low railing encircles the flet",
+   "text_hash": "d03baba5f0f4"
   },
   {
    "key": "mume:10314218",
@@ -681,7 +754,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "the wall rises high above the ground"
+   "quote": "the wall rises high above the ground",
+   "text_hash": "20f42c182ed3"
   },
   {
    "key": "mume:5160164",
@@ -690,7 +764,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "close to the towering wall that surrounds"
+   "quote": "close to the towering wall that surrounds",
+   "text_hash": "1987f9fb7cd4"
   },
   {
    "key": "mume:11264062",
@@ -699,7 +774,8 @@
    "made": "built",
    "level": 3,
    "basis": "implied",
-   "quote": "This white talan is rather small"
+   "quote": "This white talan is rather small",
+   "text_hash": "6028c68442b1"
   },
   {
    "key": "mume:16326956",
@@ -708,7 +784,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "on the eastern slope of Caras Galadhon"
+   "quote": "on the eastern slope of Caras Galadhon",
+   "text_hash": "d59ba0dc9044"
   },
   {
    "key": "mume:7194745",
@@ -717,7 +794,8 @@
    "made": "natural",
    "level": 2,
    "basis": "implied",
-   "quote": "look out over the golden forest"
+   "quote": "look out over the golden forest",
+   "text_hash": "12517a4453ac"
   },
   {
    "key": "mume:5701788",
@@ -726,7 +804,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "This large wooden platform high among"
+   "quote": "This large wooden platform high among",
+   "text_hash": "b033d41497af"
   },
   {
    "key": "mume:2762253",
@@ -735,7 +814,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "allows a few elves to walk abreast"
+   "quote": "allows a few elves to walk abreast",
+   "text_hash": "c51e9fb5126a"
   },
   {
    "key": "mume:14534821",
@@ -744,7 +824,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "this large wooden platform rests securely"
+   "quote": "this large wooden platform rests securely",
+   "text_hash": "451de0468ad0"
   },
   {
    "key": "mume:14734960",
@@ -753,7 +834,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "From atop the great green wall"
+   "quote": "From atop the great green wall",
+   "text_hash": "56af9e5ed2b9"
   },
   {
    "key": "mume:11038634",
@@ -762,7 +844,8 @@
    "made": "built",
    "level": 3,
    "basis": "stated",
-   "quote": "stand along the low wooden railing"
+   "quote": "stand along the low wooden railing",
+   "text_hash": "b8c2ed41263a"
   },
   {
    "key": "mume:128088",
@@ -771,7 +854,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "High upon the slightly curving wall"
+   "quote": "High upon the slightly curving wall",
+   "text_hash": "95c54919b488"
   },
   {
    "key": "mume:5725280",
@@ -780,7 +864,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "the post on the eastern wall"
+   "quote": "the post on the eastern wall",
+   "text_hash": "d9dccde32b3c"
   },
   {
    "key": "mume:14212126",
@@ -789,7 +874,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "perched on top of the great defensive walls"
+   "quote": "perched on top of the great defensive walls",
+   "text_hash": "ed756819c1b8"
   }
  ],
  "ways": [

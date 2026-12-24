@@ -101,7 +101,7 @@
   "tests/input_routing_smoke.gd": 877,
   "src/runtime/bodies/object_variety.gd": 876,
   "src/runtime/world/combat_director.gd": 839,
-  "tools/place_reading.py": 875,
+  "tools/place_reading.py": 847,
   "tools/proofreading_rules.py": 867,
   "src/runtime/hud/profile_screen.gd": 871,
   "tools/special_places.py": 859,

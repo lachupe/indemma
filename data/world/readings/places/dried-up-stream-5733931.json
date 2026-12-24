@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dried-up-stream-5733931",
  "space": "space:dried-up-stream",
- "bundle_hash": "0f9b84a7e496",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A small dry limestone cave by Fangorn's mountains, entered through a hidden granite slab from a mountain cirque into the bed of a vanished stream carved into dry pots. East it runs almost flat to a moss-walled end hung with white stalactites, where a door leads up onto a limestone plateau by a rough dolmen.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "between the granite and limestone layers"
+   "quote": "between the granite and limestone layers",
+   "text_hash": "caacf465d2ba"
   },
   {
    "key": "mume:16730011",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This almost flat cave ends here"
+   "quote": "This almost flat cave ends here",
+   "text_hash": "876332c330bb"
   }
  ],
  "ways": [],

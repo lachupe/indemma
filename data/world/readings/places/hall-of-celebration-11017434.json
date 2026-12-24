@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "hall-of-celebration-11017434",
  "space": "space:hall-of-celebration",
- "bundle_hash": "c023fe23871e",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A shadowed hill trail ends at a crude stone shelter half cut into the hillside; a hidden trapdoor in the floor of its dark side room drops into hewn tunnels, and hidden doors lead down to obsidian passages and up again into an obsidian throne hall. South of it lies the ruined Elven palace dug under the hills of Eregion: the white Friendship Hall, a wet corridor and the pillared Halls of Celebration with throne room, kitchen, living quarters and a burned workshop, left by a half-collapsed tunnel west to the Worn Stairs that climb to the surface.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the trail continues to the east and west"
+   "quote": "the trail continues to the east and west",
+   "text_hash": "34649c5b6f23"
   },
   {
    "key": "mume:13503248",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Around you are dark trees looming high above"
+   "quote": "Around you are dark trees looming high above",
+   "text_hash": "af85fb53e871"
   },
   {
    "key": "mume:1154186",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This crude shelter seems very sturdy."
+   "quote": "This crude shelter seems very sturdy.",
+   "text_hash": "14919e1034b6"
   },
   {
    "key": "mume:13928041",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "carved into the very hillside"
+   "quote": "carved into the very hillside",
+   "text_hash": "c1627cbed643"
   },
   {
    "key": "mume:6946344",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "terrain:TUNNEL"
+   "quote": "terrain:TUNNEL",
+   "text_hash": "42e1ccf45e0a"
   },
   {
    "key": "mume:16070344",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "the stone passage makes a corner"
+   "quote": "the stone passage makes a corner",
+   "text_hash": "709fca898b00"
   },
   {
    "key": "mume:7747752",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "condensing on the walls, this tunnel is"
+   "quote": "condensing on the walls, this tunnel is",
+   "text_hash": "005c0e4d5561"
   },
   {
    "key": "mume:413728",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "The tunnel ends abruptly here,"
+   "quote": "The tunnel ends abruptly here,",
+   "text_hash": "e15493f18692"
   },
   {
    "key": "mume:15422431",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "The entire room is inlaid in obsidian"
+   "quote": "The entire room is inlaid in obsidian",
+   "text_hash": "1ed389cec768"
   },
   {
    "key": "mume:13658174",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Friendship Hall"
+   "quote": "near:Friendship Hall",
+   "text_hash": "d9459808992a"
   },
   {
    "key": "mume:9482105",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Friendship Hall"
+   "quote": "near:Friendship Hall",
+   "text_hash": "16665298b956"
   },
   {
    "key": "mume:15421591",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "dug in the hard rocks under Eregion"
+   "quote": "dug in the hard rocks under Eregion",
+   "text_hash": "95c174b6081e"
   },
   {
    "key": "mume:16731636",
@@ -123,7 +134,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Wet Corridor"
+   "quote": "near:Wet Corridor",
+   "text_hash": "fc8f6554c09b"
   },
   {
    "key": "mume:4940075",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "dug in the calcarian rocks under the hills"
+   "quote": "dug in the calcarian rocks under the hills",
+   "text_hash": "c32d775e2b3c"
   },
   {
    "key": "mume:6863385",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "The domed ceiling is supported by an"
+   "quote": "The domed ceiling is supported by an",
+   "text_hash": "94606ea517c8"
   },
   {
    "key": "mume:1984166",
@@ -150,7 +164,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Hall of Celebration"
+   "quote": "near:Hall of Celebration",
+   "text_hash": "89cecd20bfab"
   },
   {
    "key": "mume:1278328",
@@ -159,7 +174,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Hall of Celebration"
+   "quote": "near:Hall of Celebration",
+   "text_hash": "d871dd00b51f"
   },
   {
    "key": "mume:12888745",
@@ -168,7 +184,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Hall of Celebration"
+   "quote": "near:Hall of Celebration",
+   "text_hash": "b5c2af71ff42"
   },
   {
    "key": "mume:12984728",
@@ -177,7 +194,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Hall of Celebration"
+   "quote": "near:Hall of Celebration",
+   "text_hash": "50acf352508c"
   },
   {
    "key": "mume:4922335",
@@ -186,7 +204,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Hall of Celebration"
+   "quote": "near:Hall of Celebration",
+   "text_hash": "464b3e9d4288"
   },
   {
    "key": "mume:4445574",
@@ -195,7 +214,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Hall of Celebration"
+   "quote": "near:Hall of Celebration",
+   "text_hash": "372e99626019"
   },
   {
    "key": "mume:10979848",
@@ -204,7 +224,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "the chimney are now filled with earth"
+   "quote": "the chimney are now filled with earth",
+   "text_hash": "c5ad5b8c8efa"
   },
   {
    "key": "mume:15951300",
@@ -213,7 +234,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "the ceiling has collapsed under"
+   "quote": "the ceiling has collapsed under",
+   "text_hash": "b6d5e33e95d2"
   },
   {
    "key": "mume:5193093",
@@ -222,7 +244,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "the tunnel is partially filled with earth"
+   "quote": "the tunnel is partially filled with earth",
+   "text_hash": "6ae69d67559a"
   },
   {
    "key": "mm:13424",
@@ -231,7 +254,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "the stone passage makes a corner"
+   "quote": "the stone passage makes a corner",
+   "text_hash": "a696d17d4458"
   }
  ],
  "ways": [

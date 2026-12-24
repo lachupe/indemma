@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-the-old-hobbit-mill-8611828",
  "space": "space:inside-the-old-hobbit-mill",
- "bundle_hash": "e35997d8cc68",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small, half-ruined round hobbit mill of rough stones on the eastern hillside, entered from the west through a hidden door. Inside, the millstones fill a grinding room whose ceiling has fallen to rubble; through two holes in its floor one climbs down into a narrow stone cellar where a wooden waterwheel turns over a waterway running down the slope.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the circular walls of this old building"
+   "quote": "the circular walls of this old building",
+   "text_hash": "18f28f3c48a9"
   },
   {
    "key": "mume:16594391",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "In this narrow cellar there is"
+   "quote": "In this narrow cellar there is",
+   "text_hash": "dd136aac65bc"
   }
  ],
  "ways": [

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "old-outpost-14844327",
  "space": "space:old-outpost",
- "bundle_hash": "1667bb006fe2",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "The ruin of an old outpost on a ring of hilltops above the plains: a hidden way through thick bushes leads onto a juniper slope, which climbs north to a level hilltop inside a broken stone wall, its northern end windswept over a cliff, with a hewn entry going down into the rock. East of it lie a grassy summit with a blocked well and a hidden stone slab down into a cave, a long-used camp on the hill's southern slope, and two juniper hilltops above a sheer drop to a trail.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The ground slopes down southward"
+   "quote": "The ground slopes down southward",
+   "text_hash": "46aad210cd44"
   },
   {
    "key": "mume:11282197",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "Ground is quite level"
+   "quote": "Ground is quite level",
+   "text_hash": "7cd29d6c6c38"
   },
   {
    "key": "mume:10699175",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Upon this large hill"
+   "quote": "Upon this large hill",
+   "text_hash": "c97463f05ded"
   },
   {
    "key": "mume:7646365",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "The wind blows hard here high above the plains"
+   "quote": "The wind blows hard here high above the plains",
+   "text_hash": "c351df5763f6"
   },
   {
    "key": "mume:6822537",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "The grass grows thick upon this hill top."
+   "quote": "The grass grows thick upon this hill top.",
+   "text_hash": "43b95a319db8"
   },
   {
    "key": "mume:204704",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The hill slopes steadily upwards to the north."
+   "quote": "The hill slopes steadily upwards to the north.",
+   "text_hash": "ac424d77f457"
   },
   {
    "key": "mume:12488060",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "The hill slopes southward."
+   "quote": "The hill slopes southward.",
+   "text_hash": "44dd35937a6f"
   }
  ],
  "ways": [

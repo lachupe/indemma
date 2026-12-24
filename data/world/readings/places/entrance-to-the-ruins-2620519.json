@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "entrance-to-the-ruins-2620519",
  "space": "space:entrance-to-the-ruins",
- "bundle_hash": "5ce4bdc9d919",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small abandoned, burnt-out town on the Road to Tharbad (ruined Andrath): one walks south from the field through a gap in a palisade of tree trunks, past a dusty well, stables and a fallen watchtower, down a debris-strewn street to a market square, a roofless storeroom and the end of the road among wrecked houses. Under two of the houses hidden hatches lead down into a dug root cellar and a web of low tunnels, haunted by spirits and choked with fungus, which join the two houses underground.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Smooth tree trunks stuck into the dirt"
+   "quote": "Smooth tree trunks stuck into the dirt",
+   "text_hash": "f306e3a35626"
   },
   {
    "key": "mume:2692972",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This is a large courtyard"
+   "quote": "This is a large courtyard",
+   "text_hash": "487b57b2d9c2"
   },
   {
    "key": "mume:3306239",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "piles of collapsed wood on rotting hay"
+   "quote": "piles of collapsed wood on rotting hay",
+   "text_hash": "078f0da6fed9"
   },
   {
    "key": "mume:5511960",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Wheel ruts are vaguely identifiable in the dirt"
+   "quote": "Wheel ruts are vaguely identifiable in the dirt",
+   "text_hash": "f84c742c3be8"
   },
   {
    "key": "mume:7754105",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a small, square roof collapsed"
+   "quote": "a small, square roof collapsed",
+   "text_hash": "93b04990c295"
   },
   {
    "key": "mume:14350978",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The road through town curves to"
+   "quote": "The road through town curves to",
+   "text_hash": "514c5d2fb5dc"
   },
   {
    "key": "mume:10743087",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "remains to cover most of the first floor"
+   "quote": "remains to cover most of the first floor",
+   "text_hash": "725e271713d7"
   },
   {
    "key": "mume:510300",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "stalls appeared open to the air"
+   "quote": "stalls appeared open to the air",
+   "text_hash": "a0f02cba21d0"
   },
   {
    "key": "mume:16307071",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the roof has long been absent"
+   "quote": "the roof has long been absent",
+   "text_hash": "970a49173486"
   },
   {
    "key": "mume:3796674",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "with more open space in front of the"
+   "quote": "with more open space in front of the",
+   "text_hash": "e0e472ba7ced"
   },
   {
    "key": "mume:2399021",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "taken there as opposed to the roughly-carved walls"
+   "quote": "taken there as opposed to the roughly-carved walls",
+   "text_hash": "5b140ab11b3b"
   },
   {
    "key": "mume:15576431",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:SUNDEATH"
+   "quote": "flag:SUNDEATH",
+   "text_hash": "4ca12525a219"
   },
   {
    "key": "mume:10419218",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The roof of the tunnel is low"
+   "quote": "The roof of the tunnel is low",
+   "text_hash": "d93605a99bbc"
   },
   {
    "key": "mume:605228",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "the depth of the tunnel"
+   "quote": "the depth of the tunnel",
+   "text_hash": "c4b3fc317a6b"
   },
   {
    "key": "mume:1487330",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "A short tunnel leads to an unusually large room"
+   "quote": "A short tunnel leads to an unusually large room",
+   "text_hash": "964a0a091b17"
   },
   {
    "key": "mume:15031799",
@@ -150,7 +164,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "consists of the floorboards and support beams"
+   "quote": "consists of the floorboards and support beams",
+   "text_hash": "ea7ae748653c"
   }
  ],
  "ways": [

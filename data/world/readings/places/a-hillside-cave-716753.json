@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-hillside-cave-716753",
  "space": "space:a-hillside-cave",
- "bundle_hash": "ecb292d28986",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small earthen den hidden in the thickets of the Anduin's east bank, used by brown bears, with a hidden door in its dirt floor. Below it a dark bat cave forms a nexus of short tunnels: a narrowing cave to the north, a dead end to the east, a web-choked cave-in to the south, and to the west a sloping, half-flooded tunnel that plunges into a water-filled chamber beneath the Anduin.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a small cave has been"
+   "quote": "a small cave has been",
+   "text_hash": "4de1a5be0925"
   },
   {
    "key": "mume:7466617",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "a small, dark nexus of these caves"
+   "quote": "a small, dark nexus of these caves",
+   "text_hash": "7cb4378bdd97"
   },
   {
    "key": "mume:2925054",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "slowly opens up to a small cave"
+   "quote": "slowly opens up to a small cave",
+   "text_hash": "cb5bbc6015dd"
   },
   {
    "key": "mume:14598071",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The tunnel comes to an abrupt stop"
+   "quote": "The tunnel comes to an abrupt stop",
+   "text_hash": "2cab825ddd58"
   },
   {
    "key": "mume:9685106",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "blocked by fallen rocks and a caved-in"
+   "quote": "blocked by fallen rocks and a caved-in",
+   "text_hash": "890c89d7fb50"
   },
   {
    "key": "mume:9648032",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "hollowed-out cavern\nsystem beneath the Anduin"
+   "quote": "hollowed-out cavern\nsystem beneath the Anduin",
+   "text_hash": "0a3941e04403"
   },
   {
    "key": "mume:9635295",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "The cave is completely filled with water"
+   "quote": "The cave is completely filled with water",
+   "text_hash": "9f5aeb4b4273"
   }
  ],
  "ways": [

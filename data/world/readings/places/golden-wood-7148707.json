@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "golden-wood-7148707",
  "space": "space:golden-wood",
- "bundle_hash": "05b24271ce4b",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A clearing of bare mallorn trunks in the Golden Wood, open to the sky through the golden boughs, with a rose bush on the ground and four ways out into the wood. High overhead hangs a square flet wedged in the branches; it is climbed to with no obvious hold, and up there the talan lies open to sun and wind with a mesh ladder heaped in its corner and a view over the roof of the wood.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "golden against the blue, grey or black"
+   "quote": "golden against the blue, grey or black",
+   "text_hash": "8c8c08b33671"
   },
   {
    "key": "mume:6496201",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "open to sun and wind"
+   "quote": "open to sun and wind",
+   "text_hash": "66ace81bc2bf"
   }
  ],
  "ways": [

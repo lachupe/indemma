@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "an-enchanting-glade-16142877",
  "space": "space:an-enchanting-glade",
- "bundle_hash": "ec50edee986d",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hidden glade behind a screen of greenery north of the Rolling Forestland: an open, mellyrn-ringed glade with a polished stump table, then a path north past the foot of a great old mallorn and under silver boughs to a closed, circular forest glen. From the foot of the venerable mallorn one climbs high up into the tree to a cosy roofed flet, Ithildir's dwelling, with a view of the rivers and mountains.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "but\nopen to the vaulted sky"
+   "quote": "but\nopen to the vaulted sky",
+   "text_hash": "7e345b27cc73"
   },
   {
    "key": "mume:11973395",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "terrain:FOREST"
+   "quote": "terrain:FOREST",
+   "text_hash": "a58b2c152c2a"
   },
   {
    "key": "mume:3366439",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Sparkling boughs interweave their limbs above"
+   "quote": "Sparkling boughs interweave their limbs above",
+   "text_hash": "49618825be1b"
   },
   {
    "key": "mume:3108464",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "this flet undoubtedly stays warm and dry"
+   "quote": "this flet undoubtedly stays warm and dry",
+   "text_hash": "4164b2de8031"
   },
   {
    "key": "mm:111029",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "an almost perfect\ncircle-shaped enclosure"
+   "quote": "an almost perfect\ncircle-shaped enclosure",
+   "text_hash": "4782b284f359"
   }
  ],
  "ways": [

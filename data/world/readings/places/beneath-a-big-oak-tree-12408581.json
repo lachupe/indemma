@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "beneath-a-big-oak-tree-12408581",
  "space": "space:beneath-a-big-oak-tree",
- "bundle_hash": "dca19ea4c3f9",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A lone ancient oak towering over the open plains of the Anduin Vale, reached from the grassland on all four sides. Behind a hidden screen of vines a walker climbs the trunk into its branches, a leafy perch under the sky with a wide view to the Anduin, a grassy mound and the meadows.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "towering above the surrounding plains"
+   "quote": "towering above the surrounding plains",
+   "text_hash": "3b87859eb087"
   },
   {
    "key": "mume:1162353",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "Thick green leaves rustle in the wind"
+   "quote": "Thick green leaves rustle in the wind",
+   "text_hash": "15398d44fa90"
   }
  ],
  "ways": [

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-chief-s-tent-470455",
  "space": "space:the-chief-s-tent",
- "bundle_hash": "0565965b511e",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "The chief's tent is the biggest tent of the Thieves' Camp, entered from the camp to its south through a hidden door. It is a roofed tent full of costly furniture, and under its fine carpet a hidden trapdoor opens onto a ladder down into an earth-walled cache dug beneath it.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This tent is filled with lots"
+   "quote": "This tent is filled with lots",
+   "text_hash": "653455f49006"
   },
   {
    "key": "mume:8178697",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The walls are only plain earth"
+   "quote": "The walls are only plain earth",
+   "text_hash": "b96759cdee49"
   }
  ],
  "ways": [

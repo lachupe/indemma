@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "sunlit-passage-10908878",
  "space": "space:sunlit-passage",
- "bundle_hash": "b037648e4431",
  "reader": "claude-sonnet-5-5",
  "read_on": "2026-11-25",
  "summary": "A short sandstone cave reached by a way down from a brushy ledge on the hillside. A crevice lit by sun through cracks leads east to a wider rock-strewn cave of spiders and south down a gently sloping, narrowing passage.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a small crevice in the sandstone"
+   "quote": "a small crevice in the sandstone",
+   "text_hash": "1a66831d8980"
   },
   {
    "key": "mume:4724174",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "fallen from the uneven sandstone ceiling"
+   "quote": "fallen from the uneven sandstone ceiling",
+   "text_hash": "112895147969"
   },
   {
    "key": "mume:10125694",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the walls tapering as the passage narrows"
+   "quote": "the walls tapering as the passage narrows",
+   "text_hash": "8c9e25c61e5b"
   }
  ],
  "ways": [

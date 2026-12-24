@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "smugglers-burrow-8082597",
  "space": "space:smugglers-burrow",
- "bundle_hash": "03f78ac0c025",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A smugglers' den dug into the earth under a forested hillside: a stream slips through a hidden curtain of vines under a root-packed overhang into an underground lake with a wooden boat landing, and a door leads on into timbered burrows of crates, a depository with a hidden nook and the chief's office. A damp escape tunnel climbs through hidden boulders up to a hillock above.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the forest floor above forms a natural roof"
+   "quote": "the forest floor above forms a natural roof",
+   "text_hash": "8a71a1810683"
   },
   {
    "key": "mume:14408757",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "with hand-worked walls and ceiling"
+   "quote": "with hand-worked walls and ceiling",
+   "text_hash": "710b2e0df83a"
   },
   {
    "key": "mume:1876779",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "runs upwards through the natural roof"
+   "quote": "runs upwards through the natural roof",
+   "text_hash": "e90df8bd45f2"
   },
   {
    "key": "mume:7871354",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "ducking under a very low ceiling"
+   "quote": "ducking under a very low ceiling",
+   "text_hash": "53613b100a08"
   },
   {
    "key": "mume:5232528",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "Hairy roots poke through the ceiling"
+   "quote": "Hairy roots poke through the ceiling",
+   "text_hash": "089fcc0217c1"
   },
   {
    "key": "mume:5068592",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:Smugglers' Burrow"
+   "quote": "near:Smugglers' Burrow",
+   "text_hash": "99e727369ef2"
   },
   {
    "key": "mume:12864466",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "installed to keep the ceiling from collapsing"
+   "quote": "installed to keep the ceiling from collapsing",
+   "text_hash": "fa02dfac1c4e"
   },
   {
    "key": "mume:226351",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "forms the walls, floor and ceiling"
+   "quote": "forms the walls, floor and ceiling",
+   "text_hash": "fcebbadb83b5"
   },
   {
    "key": "mume:1198516",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "chamber cut out from hard, rocky soil"
+   "quote": "chamber cut out from hard, rocky soil",
+   "text_hash": "1183c09c5d5f"
   }
  ],
  "ways": [],

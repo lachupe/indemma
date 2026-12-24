@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "left-wing-of-a-dunadan-mansion-4280968",
  "space": "space:left-wing-of-a-dunadan-mansion",
- "bundle_hash": "30e8578782f1",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An old wooden Dunadan mansion hidden in a desolate valley behind thick shrubs, lately patched and tarred. From the plateau a walker enters its left wing, a kitchen and sleeping room with chalk circles on the floor, crosses the large main room with its meeting table, and ends in the sheet-draped right wing where a strange book is bolted to a pedestal.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the iron bars in the old fireplace"
+   "quote": "the iron bars in the old fireplace",
+   "text_hash": "cdec6fcfc010"
   },
   {
    "key": "mume:4325513",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "by patching the roof and covering the walls"
+   "quote": "by patching the roof and covering the walls",
+   "text_hash": "41130afb43d3"
   },
   {
    "key": "mume:9843537",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "is hanging\nfrom the ceiling and focuses"
+   "quote": "is hanging\nfrom the ceiling and focuses",
+   "text_hash": "2bba06c62ff2"
   }
  ],
  "ways": [],
