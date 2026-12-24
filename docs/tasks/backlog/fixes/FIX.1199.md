@@ -1,7 +1,7 @@
 ---
 id: "FIX.1199"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,6 @@ fast_check: "tests/test_face_cover.py"
 deep_check: "tests/way_object_smoke.gd check_covers and check_kit_fronts"
 implementers: ["36f60157-aa50-45f7-9bd0-54ab25b2770b", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
 landed: "ece4ca4536bc 2026-12-19"
-stage: "shots"
-branch: "claude/fix-928-1199-doors-2ba7d1"
-stage_note: "Verifier \u00b7 visual \u00b7 with Discovery on 3029 north, 6859 east, 106590 east, 5617 west and 891 show the face's own wall across the doorway; found, the door \u00b7 capture --queue"
 requests: ["5f6d1301c6de5ccdc1522e4ee6f7df4a", "MAPEDIT.1385", "MAPEDIT.1391", "MAPEDIT.1410", "MAPEDIT.1429"]
 dropped_requests: ["FIX.1192"]
 ---
@@ -176,3 +173,33 @@ FIX.1192 is only the refinement that split this ticket off (requests 5f6d1301c6d
 ## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
 
 NOT-FIXED fix: 926ecf006f, ece4ca4536; check: tests/test_face_cover.py why: only course covers were changed; record: "6859, 106590 and 5617 are untouched (shell and kit covers)", and the user's last word on 106590 was "Still exactly the same". Stored cameras too. not checked: whether another ticket has since changed those covers; a picture of 106590 east would settle it.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: at 106590 east the found picture (106590-s2-player.png) shows a large flat smooth tan rectangular block filling the east doorway behind the webs, a plain block/stretched piece and not the cave's own rock nor the opened stickywebs door; this repeats the earlier 106590 failure ("wtf is this quare block again?").
+
+Look at: room 106590, east side, with Discovery on (unfound) and found
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/891-s1-player.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/3029-s1-player.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/6859-s1-player.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/106590-s1-player.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/5617-s1-player.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/3029-s1-overview.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/6859-s1-overview.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/106590-s1-overview.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/5617-s1-overview.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/891-s1-overview.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/891-s2-player.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/3029-s2-player.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/6859-s2-player.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/106590-s2-player.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/5617-s2-player.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/3029-s2-overview.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/6859-s2-overview.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/106590-s2-overview.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/5617-s2-overview.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1199/891-s2-overview.png

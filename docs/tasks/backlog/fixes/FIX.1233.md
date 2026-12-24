@@ -1,7 +1,7 @@
 ---
 id: "FIX.1233"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,6 @@ fast_check: "Focused down-way floor opening rule test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
 landed: "db056fd04385 2026-12-19"
-stage: "shots"
-branch: "fix/1233-down-way-floor-opening-1219@e8389c8967b9948c0f6d855c12053c3a834a090b"
-stage_note: "Verifier \u00b7 visual \u00b7 Top of an Enormous Yew (118101) and similar rooms show a visible opening in their floor for a down climb drawn below \u00b7 capture --queue"
 requests: ["11a326afc443f2b094d41791ff5dc51a", "15d0d61b64fb4cd75615dc24029e1cbb", "MAPEDIT.1407"]
 dropped_requests: ["FIX.1008"]
 ---
@@ -90,3 +87,18 @@ two requests the intake held for this ticket, and the report its request quotes 
 ## Request link 2026-12-22
 
 FIX.1008 is only the pack that listed this report (requests 11a326afc443f2b094d41791ff5dc51a, 15d0d61b64fb4cd75615dc24029e1cbb, MAPEDIT.1407. dropped FIX.1008, which held camera unclear: the text of FIX.1008 names MAPEDIT.1373; say whose request it is with task_index.py set FIX.1008 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 118101 now shows a square opening in the wooden platform floor at the down glyph with foliage/branch shapes seen inside (118101-down.png, 118101-player.png) and 60219 shows its stone-ringed floor opening (60219-player.png), but similar room 104838 still shows only the down-arrow glyph on a solid rock floor with no opening at all (104838-player.png), so the asked change is not visible on the whole similar-room set.
+
+Look at: room 104838, the floor at the down-arrow glyph
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1233/104838-player.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1233/60219-player.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1233/118101-player.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1233/118101-down.png
+- <storage>/verify-queue/deepseek-1224/b06/FIX.1233/118101-overview.png

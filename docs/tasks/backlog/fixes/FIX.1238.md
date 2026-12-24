@@ -106,3 +106,9 @@ Reopened 2026-12-22: request camera in request 9a6da16ab024d823fb290aa494be9bb4 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 9a6da16ab024d823fb290aa494be9bb4)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): stills cannot show this: the ask includes a click on the scree door selecting the door instead of the Lhun Valley region label, and no picture shows a click, cursor, selected target or its result. The two stills do show 891 zoomed in with no region mark drawn, but the click-target outcome is not shown.
+Missing view: room 891, zoomed in, a captured click/hover on the scree door showing the door selected (not Lhun Valley), plus zoomed well in showing no region marks
+Capture plan: 858c321c370caafe28f8019b37c79a86fdb4e882414c88a16629a618387d4708
