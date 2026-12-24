@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-22 (Big Stabilization)
 
 Leftovers of MAPEDIT.1469, found in batch 3. default_family() needs the sky to tell a building from a cave.
+
+## Note 2026-12-24
+
+103125 Dugout Room has a packed earth floor by its words, and the roof rule gives it a built finish. Accepted: the finish is used only round up and down ways and the room has level exits only, so nothing drawn changes.
