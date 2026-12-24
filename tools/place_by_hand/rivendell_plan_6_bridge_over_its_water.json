@@ -1,21 +1,35 @@
 {
 	"name": "rivendell-plan-6-bridge-over-its-water",
 	"who": "the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 6, Bridge over its water)",
-	"note": "Before / after, one line per room (x, y of the south-west corner, width x depth, cells of 16 m; the plan of 24 Dec 2026, \"The moves in order\"): 8035 Gracefully Arched Bridge: 388.5, -29.5, 1x1 -> 388.5, -32.5, 1x4 | 7988 Under the Graceful Bridge: 391.5, -32.5, 1x1 -> 388.5, -32.5, 1x1 | 20660 Small Rapids in the River Bruinen: 390.5, -32.5, 1x1 -> 387.5, -32.5, 1x1 | 7987 Peaceful Stretch in the River Bruinen: 392.5, -32.5, 1x1 -> 389.5, -32.5, 4x1 | 7998 Meeting of the Paths: 388.5, -30.5, 1x1 -> 388.5, -33.5, 1x1 | 7997 Bottom of a Steep Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 | 7995 Steeply Sloping Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 | 7996 Top of a Steeply Sloping Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 | 7994 A Sloping Path: 388.5, -30.5, 1x1 -> 388.5, -33.5, 1x1 | 7993 Path through Some Trees: 389.5, -30.5, 1x1 -> 389.5, -33.5, 1x1 | 17786 At the Top of a Valley: 389.5, -30.5, 1x1 -> 389.5, -33.5, 1x1",
+	"note": "Before / after, one line per room (x, y of the south-west corner, width x depth, cells of 16 m; the plan of 24 Dec 2026, \"The moves in order\"): 8035 Gracefully Arched Bridge: 388.5, -29.5, 1x1 -> 388.5, -32.5, 1x1 | 8036 Meeting of the Trails: 388.5, -28.5, 1x1 -> 388.5, -31.5, 1x4 | 7988 Under the Graceful Bridge: 391.5, -32.5, 1x1 -> 388.5, -32.5, 1x1 | 20660 Small Rapids in the River Bruinen: 390.5, -32.5, 1x1 -> 387.5, -32.5, 1x1 | 7987 Peaceful Stretch in the River Bruinen: 392.5, -32.5, 1x1 -> 389.5, -32.5, 4x1 | 7998 Meeting of the Paths: 388.5, -30.5, 1x1 -> 388.5, -33.5, 1x1 | 7997 Bottom of a Steep Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 | 7995 Steeply Sloping Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 | 7996 Top of a Steeply Sloping Path: 387.5, -30.5, 1x1 -> 387.5, -33.5, 1x1 | 7994 A Sloping Path: 388.5, -30.5, 1x1 -> 388.5, -33.5, 1x1 | 7993 Path through Some Trees: 389.5, -30.5, 1x1 -> 389.5, -33.5, 1x1 | 17786 At the Top of a Valley: 389.5, -30.5, 1x1 -> 389.5, -33.5, 1x1",
 	"rooms": [
 		{
 			"room": "map:8035",
 			"frame": "space:rivendell-2",
 			"at": [
 				389.0,
-				-30.5,
+				-32.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "8035 Gracefully Arched Bridge: 388.5, -29.5, 1x1 -> 388.5, -32.5, 1x1 (cells x, y south-west corner, width x depth). The bridge is one cell, as in the agreed plan, over its 16 m of water 7988 (\"In a single curving span this bridge leaps twenty feet over the Bruinen\"): the span and the water are as long as each other, and it keeps touching the south bank 7998 and the path 8036 at its north end. \"In a single curving span this bridge leaps twenty feet over the Bruinen\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:8036",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-29.5,
 				-2.0
 			],
 			"size": [
 				1.0,
 				4.0
 			],
-			"evidence": "8035 Gracefully Arched Bridge: 388.5, -29.5, 1x1 -> 388.5, -32.5, 1x4 (cells x, y south-west corner, width x depth). The bridge stands over the Bruinen (\"In a single curving span this bridge leaps twenty feet over the Bruinen\"): four cells deep, so that it keeps touching the Meeting of the Trails 8036 at its north end and the south bank 7998 at its south end; the water 7988 under its south cell stands on the same storey, a bridge's deck is no clash. \"In a single curving span this bridge leaps twenty feet over the Bruinen\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+			"evidence": "8036 Meeting of the Trails: 388.5, -28.5, 1x1 -> 388.5, -31.5, 1x4 (cells x, y south-west corner, width x depth). The path up the bank north of the bridge, four cells: the agreed plan, \"The bank north of the bridge becomes three cells of path\" (the cell of the Meeting of the Trails and three of path). The user said on 2026-11-14 (MAPEDIT.785, at this room): \"make this room normal size\", which made it one cell; the user said on 2026-12-24 of the plan: \"Override if needed.\", and the plan keeps the bank as one path, so the plan stands over the older word. \"To the east a large house sits atop the steep bank\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
 		},
 		{
 			"room": "map:7988",
