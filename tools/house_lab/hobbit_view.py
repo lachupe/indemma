@@ -6,6 +6,8 @@ import math
 import random
 from pathlib import Path
 
+import numpy as np
+
 from tools.house_lab import hobbit_parts
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -121,11 +123,11 @@ def soil_at(x, z, lot):
 
 
 def garden():
-    """The tended beds the words tell of, a low fence and a thorn hedge, from pieces the project has."""
+    """The tended beds the words tell of, a hedge along the lane, from pieces the project has."""
     lot, rows = random.Random("michel-delving"), []
     def thing(piece, x, z, high, turn=None):
         rows.append({"piece": piece, "at": [round(x, 2), 0.0, round(z, 2)], "height": high, "turn": round(lot.uniform(0, math.tau) if turn is None else turn, 3), "tint": "none"})
-    flowers = ("towers_primrose_red", "towers_primrose_purple", "towers_wildflower_yellow_orange", "towers_wildflower_red", "forest_flowers_white_leafy", "m1121l_flower_patch")
+    flowers = ("towers_primrose_red", "towers_primrose_purple", "towers_wildflower_yellow_orange", "towers_wildflower_red", "forest_flowers_white_leafy")
     beds = {"great-house": ((-6.6, -2.7, 5.1), (2.0, 8.0, 7.7)), "stone-cottage": ((-4.4, -1.5, 3.95), (1.5, 4.4, 3.95)), "smial-front": ((-4.4, -1.5, 0.95), (1.5, 4.4, 0.95))}
     for name, runs in beds.items():
         (px, pz), turn = PLACES[name]
@@ -134,11 +136,9 @@ def garden():
             while along < high:
                 x, z = turned(along, front + lot.uniform(-0.2, 0.25), turn)
                 thing(lot.choice(flowers), px + x, pz + z, lot.uniform(0.32, 0.55))
-                along += lot.uniform(0.35, 0.55)
-    for i in range(5):
-        thing("rustic_fence_low_braced", 5.2 + i * 2.05 + (1.6 if i > 1 else 0.0), -3.6, 0.8, 0.0)
-    for x in (-19.0, -16.4, 3.0, 5.6, 19.5):
-        thing("next_hedgerow_run_laid", x, 4.2, 1.1, 0.0)
+                along += lot.uniform(0.2, 0.32)
+    for x in (*np.arange(-23.0, 9.5, 2.1), 17.0, 19.1, 21.2, 23.3):
+        thing("next_hedgerow_run_laid", x, 4.3, 1.0, 0.0)
     for model, x, high in (("Hobbit_Stone_Cottage", -17.0, 7.0), ("Hobbit_Thatched_Cottage", -5.0, 6.0), ("Hobbit_Hole", 6.0, 4.0)):
         thing("props/meshy-houses/" + model, x, 50.0, high, math.pi)
     return rows
@@ -150,8 +150,7 @@ def scene():
     wide, lot = 2 * round(EXTENT / SPACING) + 1, random.Random("gravel")
     axis = [-EXTENT, SPACING, wide]
     spots = [(-EXTENT + i * SPACING, -EXTENT + j * SPACING) for j in range(wide) for i in range(wide)]
-    trees = [{"piece": "trees_1119_elm", "at": [x, -0.1, z], "turn": turn, "height": high} for x, z, turn, high in ((-21.0, -20.0, 0.4, 13.0), (24.0, -25.0, 2.0, 12.0), (-14.0, 15.0, 1.1, 10.0), (30.0, 12.0, 3.0, 11.0))]
-    return {"origin": [0.0, 0.0], "parts": standing(table), "props": garden(), "trees": trees,
+    return {"origin": [0.0, 0.0], "parts": standing(table), "props": garden(),
             "land": {"x": axis, "z": axis, "height": [round(100 * bank_high(bank, x, z)) for x, z in spots], "soil": [soil_at(x, z, lot) for x, z in spots]}}
 
 

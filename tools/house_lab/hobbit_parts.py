@@ -22,6 +22,7 @@ SURFACES = ("body", "trim", "accent")
 FINE, KEPT = 0.0, 1.0
 OVERHANG, THICK, REVEAL, MARGIN = 0.55, 0.26, 0.34, 0.12
 COURSE = 0.78
+STRAW = 3.4
 SIDES = ("front", "east", "back", "west")
 MOSSY = np.array((0.7, 0.74, 0.58))
 
@@ -35,6 +36,7 @@ class Solid:
     def __init__(self, surface="body", level=KEPT, tone=(1.0, 1.0, 1.0), smooth=42.0):
         self.surface, self.level, self.tone, self.smooth = surface, level, tone, smooth
         self.points, self.tones, self.marks, self.faces, self.known = [], [], [], [], {}
+        self.laid, self.about = {}, 0.0
 
     def at(self, point, tone=None, mark=(0.0, 0.0)):
         key = tuple(round(float(c), 4) + 0.0 for c in point)
@@ -122,6 +124,10 @@ class Solid:
                 around[v].append(f)
         limit, found, rows, order = math.cos(math.radians(self.smooth)), {}, [], []
         for f, face in enumerate(faces):
+            along = {}
+            if all(v in self.laid for v in face):
+                most = max(self.laid[v][0] for v in face)
+                along = {v: self.laid[v][0] + self.about * (most - self.laid[v][0] > self.about / 2) for v in face}
             for v in face:
                 held = [g for g in around[v] if way[g] @ way[f] > limit] or [f]
                 normal = flat[held].sum(axis=0)
@@ -129,12 +135,12 @@ class Solid:
                 normal = normal / size if size > 1e-12 else np.array((0.0, 1.0, 0.0))
                 if normal @ way[f] <= 0:
                     normal = way[f] if area[f] > 1e-12 else normal
-                key = (v, tuple(np.round(normal, 3)))
+                key = (v, tuple(np.round(normal, 3)), round(along.get(v, 0.0), 3))
                 if key not in found:
                     found[key] = len(rows)
                     p = points[v]
                     side = int(np.argmax(np.abs(normal)))
-                    uv = {0: (p[2], -p[1]), 1: (p[0], p[2]), 2: (p[0], -p[1])}[side]
+                    uv = (along[v], self.laid[v][1]) if along else {0: (p[2], -p[1]), 1: (p[0], p[2]), 2: (p[0], -p[1])}[side]
                     rows.append((*p, *normal, *np.clip(self.tones[v], 0.0, 1.0), self.level, *uv, *self.marks[v]))
                 order.append(found[key])
         return np.array(rows, float), np.array(order, np.uint32).reshape(-1, 3)
@@ -310,7 +316,7 @@ def loaf(block, openings, turf, coarse=False):
     lot = random.Random(str(block["at"]))
     waves = [(lot.uniform(0.6, 1.7), lot.uniform(0.6, 1.7), lot.uniform(0.0, 6.0)) for _ in range(4)]
     made = Solid("body", smooth=62.0 if turf else 50.0)
-    arc = 2 if coarse else 5
+    arc = 2 if coarse else 6
     each = [max(1, math.ceil(2 * (half - block["corner"]) / (2.2 if coarse else 1.25))) for half in (block["half"][1], block["half"][0])]
     slope = math.hypot(deep, rise)
 
@@ -353,6 +359,13 @@ def loaf(block, openings, turf, coarse=False):
             over.append(ring(inset, 0.075, shade=1.0))
     over.append(ring(deep, 0.0))
     made.loft([*under, *over])
+    if not turf:
+        eave = np.array([made.points[v] for v in over[0]])[:, [0, 2]]
+        steps = np.linalg.norm(np.roll(eave, -1, axis=0) - eave, axis=1)
+        made.about = STRAW * round(steps.sum() / STRAW)
+        starts = np.concatenate([[0.0], np.cumsum(steps)[:-1]]) * made.about / steps.sum()
+        for ring_ids in over:
+            made.laid |= {v: (starts[k], made.marks[v][1]) for k, v in enumerate(ring_ids)}
     return made
 
 
@@ -512,8 +525,10 @@ def carved_leaf(spec):
         if share < 0.74:
             petal = abs(math.cos(4.0 * t))
             edge = 0.2 + 0.46 * petal ** 0.8
-            z += 0.04 * smoothstep(edge + 0.03, edge - 0.06, r) * (0.45 + 0.55 * petal)
-            shade -= 0.42 * math.exp(-((r - edge - 0.02) / 0.045) ** 2)
+            raised = smoothstep(edge + 0.03, edge - 0.05, r)
+            z += 0.055 * raised * (0.45 + 0.55 * petal)
+            shade *= 0.66 + 0.34 * raised
+            shade -= 0.2 * math.exp(-((r - edge - 0.02) / 0.045) ** 2)
         return z, max(0.4, shade)
     rings = [[made.at((x, y, -0.31), np.ones(3) * 0.4) for x, y in line], [made.at((x, y, -0.21), np.ones(3) * 0.6) for x, y in line]]
     for share in (0.985, 0.94, 0.9, 0.86, 0.82, 0.78, 0.74, 0.68, 0.61, 0.54, 0.47, 0.4, 0.33, 0.25, 0.16):
@@ -576,23 +591,6 @@ def feet(block):
     return made
 
 
-def blades(rows, name):
-    """Tufts of grass that hang over an edge, each one closed blade."""
-    lot, made = random.Random(name), []
-    for spot, out in rows:
-        spot, out = np.array(spot, float), np.array(out, float)
-        side = np.array((out[2], 0.0, -out[0]))
-        for _ in range(3):
-            root = spot + side * lot.uniform(-0.16, 0.16) - out * lot.uniform(0.0, 0.18)
-            tip = root + out * lot.uniform(0.08, 0.22) + side * lot.uniform(-0.08, 0.08) + np.array((0.0, lot.uniform(-0.2, 0.1), 0.0))
-            blade = Solid("body", FINE, np.array((0.95, 1.0, 0.8)) * lot.uniform(0.8, 1.15), 20.0)
-            ids = [blade.at(p) for p in (root - side * 0.02, root + side * 0.02, root + np.array((0.0, 0.03, 0.0)), tip)]
-            for a, b, c in ((0, 1, 2), (0, 1, 3), (1, 2, 3), (2, 0, 3)):
-                blade.face(ids[a], ids[b], ids[c])
-            made.append(blade)
-    return made
-
-
 def moved(solids, at):
     for solid in solids:
         solid.points = [(p[0] + at[0], p[1], p[2] + at[1]) for p in solid.points]
@@ -604,7 +602,7 @@ def coloured(solid, tone):
     return solid
 
 
-GLASS_FAR, LEAF_FAR = (0.13, 0.16, 0.2), {"great-house": (0.36, 0.25, 0.16), "stone-cottage": (0.14, 0.27, 0.12), "smial-front": (0.55, 0.38, 0.11)}
+GLASS_FAR, LEAF_FAR = (0.02, 0.03, 0.045), {"great-house": (0.13, 0.055, 0.025), "stone-cottage": (0.02, 0.065, 0.018), "smial-front": (0.3, 0.13, 0.015)}
 
 
 def far_openings(table, house, block):
@@ -691,33 +689,17 @@ class Bank:
 
     def brow(self, coarse=False):
         """The turf that lies over the wall's head and hangs before it."""
-        reach, made, edge = self.spec["half"] + self.spec["bend"], Solid("body", smooth=60.0), []
+        reach, made = self.spec["half"] + self.spec["bend"], Solid("body", smooth=60.0)
         rings, lot = [], random.Random("brow")
         for x in np.linspace(-reach, reach, 7 if coarse else 41):
             base, out = self.line(x)
-            top, sway = self.top(x), 0.0 if coarse else lot.uniform(-0.035, 0.035)
+            top, sway = self.top(x), 0.0 if coarse else lot.uniform(-0.02, 0.02)
             row = []
-            for off, up, shade in ((-1.5, -0.55, 0.6), (-1.5, 0.12, 1.0), (-0.75, 0.3, 1.0), (0.0, 0.27, 1.0), (0.26 + sway, 0.13, 1.0), (0.33 + sway, -0.03, 0.8), (0.24 + sway, -0.13 + sway, 0.5), (0.0, -0.1, 0.4)):
+            for off, up, shade in ((-1.5, -0.55, 0.6), (-1.5, 0.12, 1.0), (-0.75, 0.3, 1.0), (0.0, 0.27, 1.0), (0.26 + sway, 0.13, 1.0), (0.33 + sway, -0.03, 0.8), (0.24 + sway, -0.13, 0.5), (0.0, -0.1, 0.4)):
                 flat = base + out * off
                 row.append(made.at((flat[0], top + up, flat[1]), np.ones(3) * shade))
             rings.append(row)
-            flat = base + out * 0.3
-            edge += [((flat[0], top + 0.08, flat[1]), (out[0], 0.0, out[1])), ((flat[0] - out[0] * 0.25, top + 0.24, flat[1] - out[1] * 0.25), (out[0], 0.0, out[1]))]
-        return [made.loft(rings), *([] if coarse else blades(edge, "brow"))]
-
-
-def eave_edge(block, openings):
-    a, b, r = block["half"][0] + OVERHANG, block["half"][1] + OVERHANG, block["corner"] + OVERHANG
-    rows = []
-    for x in np.arange(-a + r, a - r, 0.3):
-        rows += [((x, block["eave"] - 0.02 + brow(block, openings, x, z, 0.0), z), (0.0, 0.0, math.copysign(1.0, z))) for z in (b - 0.01, 0.01 - b)]
-    for z in np.arange(-b + r, b - r, 0.3):
-        rows += [((x, block["eave"] - 0.02, z), (math.copysign(1.0, x), 0.0, 0.0)) for x in (a - 0.01, 0.01 - a)]
-    for sx, sz in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        for t in np.linspace(0.1, math.pi / 2 - 0.1, 7):
-            way = np.array((sx * math.cos(t), 0.0, sz * math.sin(t)))
-            rows.append(((sx * (a - r) + way[0] * (r - 0.01), block["eave"] - 0.02, sz * (b - r) + way[2] * (r - 0.01)), way))
-    return rows
+        return [made.loft(rings)]
 
 
 def parts(table):
@@ -740,7 +722,7 @@ def parts(table):
             made[house + "-walls"], made[house + "-roof"], walls, roof, doors = [], [], [], [], []
             for block in spec["blocks"]:
                 made[house + "-walls"] += moved([Walls(table, block).build(), *feet(block)], block["at"])
-                made[house + "-roof"] += moved([loaf(block, openings, turf), *(blades(eave_edge(block, openings), house) if turf else [comb(block)])], block["at"])
+                made[house + "-roof"] += moved([loaf(block, openings, turf), *([] if turf else [comb(block)])], block["at"])
                 walls += moved([Walls(table, block, True).build()], block["at"])
                 roof += moved([loaf(block, openings, turf, True)], block["at"])
                 doors += moved(far_openings(table, house, block), block["at"])

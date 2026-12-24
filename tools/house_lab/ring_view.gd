@@ -3,6 +3,7 @@ extends SceneTree
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const GROUND: Shader = preload("res://tools/house_lab/ring_ground.gdshader")
+const LAID: Shader = preload("res://tools/house_lab/laid_thatch.gdshader")
 const TURF: Shader = preload("res://tools/house_lab/turf.gdshader")
 const SCENE: String = "res://tools/house_lab/bree_ring_view.json"
 const GATES: String = "res://data/props/gate_assembly.json"
@@ -47,7 +48,6 @@ func run() -> void:
 	hang_leaves(TypedRead.arr(doc, "leaves"))
 	stand_houses(TypedRead.arr(doc, "houses"))
 	stand_parts(TypedRead.arr(doc, "parts"))
-	stand_trees(TypedRead.arr(doc, "trees"))
 	stand_props(TypedRead.arr(doc, "props"))
 	print("CHECK ring_view triangles %d" % triangles)
 	var camera := Camera3D.new()
@@ -287,28 +287,10 @@ func look_for(said: Array) -> Material:
 				maps[parameter] = load(LandTable.GROUND_MAPS[parameter]) as Texture
 			looks[key] = MaterialLibrary.shaded_with(TURF, maps)
 		else:
-			looks[key] = HouseKitCrown._crown_material(kind, paint)
+			looks[key] = HouseKitCrown.material_for(kind, paint, LAID)
+			if looks[key] is ShaderMaterial and kind.begins_with("thatch"):
+				(looks[key] as ShaderMaterial).set_shader_parameter("roof_courses", true)
 	return looks[key]
-
-
-func stand_trees(rows: Array) -> void:
-	var colours: Array = Palette.for_room({})
-	var tint: Color = colours[0]
-	for said: Variant in rows:
-		var row := TypedRead.dict_of(said)
-		var mesh: Mesh = NatureMeshes.mesh(TypedRead.text(row, "piece"))
-		if mesh == null:
-			push_error("ring_view: no tree %s" % TypedRead.text(row, "piece"))
-			continue
-		var node := MeshInstance3D.new()
-		node.mesh = mesh
-		for surface: int in mesh.get_surface_count():
-			var own: ShaderMaterial = Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, tint, TypedRead.num_of(colours[1]))
-			node.set_surface_override_material(surface, TreeStand.crown_material(own, "", mesh, surface))
-		var share: float = TypedRead.num(row, "height") / mesh.get_aabb().size.y
-		node.transform = Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")) * Basis.from_scale(Vector3.ONE * share), triple(row, "at"))
-		stage.add_child(node)
-		triangles += count_of(mesh)
 
 
 func stand_props(rows: Array) -> void:

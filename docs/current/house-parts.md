@@ -372,7 +372,7 @@ A round doorway is always a frame with its door in a wall; the family has no fre
 | Level | What stands |
 |---|---|
 | near | every triangle |
-| middle | the triangles whose vertex alpha is over a half: the frames' single stones, the carving and the grass blades go |
+| middle | the triangles whose vertex alpha is over a half: the frames' single stones and the carving go |
 | far | the one mesh `<house>-far` |
 
 It is a sample of the lab: no plan and no room uses it yet. See it with `tools/house_lab/ring_view.gd` and

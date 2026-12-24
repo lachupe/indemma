@@ -148,7 +148,11 @@ void fragment() {
 		vec3 down = cross(eave, n);
 		vec3 along_local = normalize(eave * mat3(MODEL_MATRIX));
 		vec3 down_local = normalize(down * mat3(MODEL_MATRIX));
+#ifdef LAID_COURSES
+		courses = UV;
+#else
 		courses = vec2(dot(course_position, along_local), dot(course_position, down_local));
+#endif
 		vec2 uv = courses / scale_m;
 		vec2 look = vec2(dot(view_w, eave), dot(view_w, down));
 		vec2 at = hs_pom(uv, look, pdepth, slice_index);
