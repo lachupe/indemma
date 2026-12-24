@@ -61,3 +61,7 @@ The user on the sample pictures: "I think it fits well. We have an issue with lo
 ## The city's place outside: decided, 24 December 2026
 
 The user, asked whether the city should stand in the middle of the four rooms A Deep Fosse (21829, 21830, 21823, 21824) with these as narrow strips round it: "Go for it". The way in stays north of 21821 over the white bridge, 22495 gets narrower, no other room moves.
+
+## Place on the map 2026-12-24
+
+MAPEDIT.1526 (40dcaf480e on feat/lorien-city-1224): the city stands in the middle of its fosse, 24 x 20 m, the four Deep Fosse rooms as strips round it. Needs a found refresh and a bake.
