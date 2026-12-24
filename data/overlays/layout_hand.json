@@ -1369,6 +1369,15 @@
 			"position": {"at": [452.0, -53.0, 0.0], "evidence": "MAPEDIT.45 item 6: up with the trail (8256) in a whole cell (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [452.0, -54.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 item 6; the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
 		},
+		"mume:10742512": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:10743946": {
 			"position": {"at": [396.0, -57.0, 0.0], "evidence": "Rocky and Foggy Path (7543) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [397.0, -57.0, 0.0]}
 		},
@@ -1446,6 +1455,15 @@
 			"local": {"at": [328.0, -66.0, -2.0], "evidence": "The whole underground part moved three cells west and four north, a storey under the stair, so that A Chamber in the Rock 5611 stands right under the Winding Stairwell 5614 (MAPEDIT.1179, the user, 2026-11-25: \"there is a strange jump between lower room and this room. This is one place, one instance. The connection should be close\"; answer 2026-12-08: \"5611 may move, yes. The whole underground part may be adjusted as needed\"; 2026-12-10: \"Please, finish all open points\"); the Narrow Winding Stair 5619 since stands over its foot 5613 (east-temple-iron-stair, MAPEDIT.1433). Undo: drop this line (the user, 2026-12-08) (tools/place_by_hand.py, east-temple-crypt-under-stair)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [331.0, -70.0, -2.0]},
 			"materials": {"evidence": "the crypt, \"one enormous natural cavern\", its \"dome-like ceiling lost in the dark\": a high cave roof over all five rooms (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "walls": "living_rock"}
 		},
+		"mume:10891203": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"quite hard, packed down from the tread of boot and hoof\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:10893253": {
 			"local": {"at": [350.0, -33.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [353.0, -18.0, -3.0]}
 		},
@@ -1515,6 +1533,15 @@
 		},
 		"mume:10977145": {
 			"elevation": 0.1
+		},
+		"mume:10979760": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:10979848": {
 			"local": {"at": [333.0, -162.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Burned Workshop 13405 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-160) to (333,-162), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -160.0, -1.0]},
@@ -1656,6 +1683,15 @@
 		},
 		"mume:11118874": {
 			"local": {"at": [313.0, -248.5, 0.0], "evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): the Stables re-seated half a cell south (full size): north to Trail through an Ancient Monument (14428), east to Training Ground (14421), which stays in its cell under Trail before the Gates (the user, 2026-10-04) (tools/place_by_hand.py, dunland-tents)", "origin": "hand", "space": "space:between-the-gates", "was": [313.0, -248.0, 0.0]}
+		},
+		"mume:11122356": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "33271d",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"packed mud that gives a bit with each step\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:1112788": {
 			"local": {"at": [340.0, -200.5, -2.0], "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Smooth Black Tunnel 13749 east of the junction (a door), bottom level, two cells deep so the way east from the Dust-filled Chamber 13757 (a level up) comes down into it too. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [338.0, -203.0, 0.0]},
@@ -2297,6 +2333,19 @@
 			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
 			"note": "MAPEDIT.878 (the user, 2026-11-16, at the Village Square of Dwaling 17234: \"again, house 1n sealed with walls, though its a model\"): the Bakery 17239 north of the square is drawn as a Shire hobbit house model (the grey thatched round house, the Smial's own pick) but had no house_model of its own, so the side bake laid a ring of kit walls round the model; given the model as its hand house_model (Hobbit_Small_Hole_A, the look now drawn) it counts as a building model (Settlements.building_model(), EdgeTable.building_models(), bake/side_small.py model_rooms()): no wall or course of its own, its ways the model's doors. Undo: drop this line (tools/place_by_hand.py, hand_20261116_dwaling)"
 		},
+		"mume:1197413": {
+			"accents": ["stump"],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.5,
+			"ground_color": "463a2c",
+			"hand": [
+				{"anchor": "floor", "at": [-4.6, -3.9], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"mostly barren, save for a few burnt stumps and chopped up roots\". Undo: drop this line", "facing": 50.0, "height": 0.5, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "#3b3532"},
+				{"anchor": "floor", "at": [5.1, -5.2], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"mostly barren, save for a few burnt stumps and chopped up roots\". Undo: drop this line", "facing": 190.0, "height": 0.6, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "#3b3532"}
+			],
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"mostly barren, save for a few burnt stumps and chopped up roots\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:11975354": {
 			"position": {"at": [467.0, -60.0, -1.0], "evidence": "MAPEDIT.75 round 2 (the user, 2026-10-20: \"8349 really bad place, at least one west one south would be great. 8429 - not a miniature, just a room with storey room below. Or instance room, if needed. 8290 may pretty well be placed like north of 8298. 8346 should probably be an instance ... a small hovel with rock in the mountain leading to some shallow path etc. Just 8346 and one room to the south of it.\"): A Pit (95121), the storey straight under Rocky Plains (8429), its way up", "origin": "hand", "was": [467.0, -59.0, -1.0]}
 		},
@@ -2900,6 +2949,15 @@
 			"local": {"at": [114.875, -209.625, -6.0], "evidence": "from ways reading S12 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S12 (flat today): \"and ascending to the west.\" (stated: up gentle, mume:12733598 west mume:11873875) [from (114.875, -209.625) at -27.6 to (114.875, -209.625) at -26.6, units over the main floor; Pandora's line: pandora:mume2015:4354]", "origin": "reading", "space": "space:moria", "was": [114.875, -209.625, -6.0]},
 			"note": "from ways reading S12 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:12736657": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "33271d",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"This muddy path\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:12737092": {
 			"position": {"at": [190.0, -93.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [167.0, -120.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -2957,6 +3015,15 @@
 		"mume:12800779": {
 			"elevation": 2.3,
 			"local": {"at": [107.0, -211.75, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (110.5, -198.25) at -9.2 to (107, -211.75) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:21016]", "origin": "reading", "space": "space:moria", "was": [110.5, -198.25, -2.0]}
+		},
+		"mume:12808689": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:128088": {
 			"local": {"at": [428.0, -142.0, 1.0], "evidence": "FIX.212: the Eastern Wall (22037) on its own cell of the city's ring (MMapper's 428,-142), a storey up on the green earth wall, not stacked over the city room under it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [427.0, -142.0, 1.0]}
@@ -3970,6 +4037,15 @@
 			"elevation": 9.2,
 			"local": {"at": [355.0, -188.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Underground Lake (MMapper 60187): east of the corridor: \"To the east, beyond a granite door, there is a dark lake\" (cell and storey as today)", "origin": "hand", "space": "space:dunland"}
 		},
+		"mume:14304935": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "33271d",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"very muddy here with deep, thick boot prints\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:14306091": {
 			"local": {"at": [230.0, -186.0, 2.0], "evidence": "MAPEDIT.830 (the user, 2026-11-15, at Muddy Cellar 93650: \"place this room in the same instance as 93648 and next to it (north of it)\"): the Muddy Cellar north of In a Long, Dark Corridor 93648 (230,-187, storey 2), in the dungeons' instance, so the way north from the corridor meets it; it stood at its MMapper cell, nine rows away. Undo: drop this line (the user, 2026-11-14/15 (mapedit requests 830 at the Tharbad dungeons; batch mapedit-1115)) (tools/place_by_hand.py, hand-20261115-tharbad-dungeon)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [229.0, -177.0, 0.0]}
 		},
@@ -4481,6 +4557,15 @@
 		"mume:14895762": {
 			"local": {"at": [217.0, -191.0, -1.0], "evidence": "MAPEDIT.432: Bottom of Some Stairs, the foot of the Back Alley's stairs (11573), on the ledge below the bridge Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [222.0, -199.0, 0.0]}
 		},
+		"mume:14900360": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:14906072": {
 			"local": {"at": [20.5, -36.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 73 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [22.0, -39.0, -1.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
@@ -4800,6 +4885,15 @@
 			"position": {"at": [60.75, -81.0, 0.0], "evidence": "MAPEDIT.247 + 248 (the user, 2026-10-31: \"there is at least 1 full room to the west for it\"; \"it could also take one full room\"; 2026-11-01: \"at least a 1-room house, not just an entrance-icon house\"): A Sandy Field 108297 keeps the west half of its cell (61,-81) for the quarry 108325's east half; its north way to Sandy Beach 1370 and its south way to 1372 still meet across its half-width side (\"The rear of a wooden building stands directly east\"). Undo: drop this line (spec hand-20261107-e2-harlond) (the user, 2026-10-31 and 2026-11-01 (mapedit batch e2-harlond, 2026-11-07: MAPEDIT.231-257)) (tools/place_by_hand.py, hand-20261107-e2-harlond)", "origin": "hand", "was": [61.0, -81.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.247 + 248 (the user, 2026-10-31; the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-e2-harlond)", "origin": "hand"}
 		},
+		"mume:15320792": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.5,
+			"ground_color": "2a2521",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"the strip of cleared land outside the palisade (116615)\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:15327657": {
 			"local": {"at": [369.0, -138.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [370.0, -138.0, 0.0]}
 		},
@@ -4952,6 +5046,24 @@
 		},
 		"mume:15491885": {
 			"position": {"at": [601.0, -82.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Depression in the Forest 111833 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -84.0, 0.0]}
+		},
+		"mume:15492691": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
+		"mume:15492865": {
+			"accents": ["stump"],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.5,
+			"ground_color": "463a2c",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"all the trees have been cut down here\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:15496063": {
 			"elevation": 2.0
@@ -5246,6 +5358,24 @@
 		"mume:15896248": {
 			"local": {"at": [509.0, -66.0, 0.0], "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"): room 9706 in the instance of Beorn's Hall at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:beorns-hall", "was": [509.0, -66.0, 0.0]}
 		},
+		"mume:15899885": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"hand": [
+				{"anchor": "floor", "at": [-5.8, -6.3], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line", "facing": 15.0, "height": 0.6, "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "prop": "stumps", "tint": "#3b3532"},
+				{"anchor": "floor", "at": [4.9, -6.5], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line", "facing": 200.0, "height": 0.8, "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "prop": "stumps", "tint": "#3b3532"},
+				{"anchor": "floor", "at": [-2.6, -6.2], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line", "facing": 80.0, "height": 0.55, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "none"},
+				{"anchor": "floor", "at": [6.9, -5.4], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line", "facing": 310.0, "height": 0.45, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "none"},
+				{"anchor": "floor", "at": [1.6, -6.6], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Broken branches, roots and stumps litter the ground at the base of the wall\". Undo: drop this line", "facing": 12.0, "height": 0.45, "pieces": ["m1121_log_fallen"], "prop": "log", "tint": "none"},
+				{"anchor": "floor", "at": [-3.4, 0.9], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"with just a few roots winding across like snakes\". Undo: drop this line", "facing": 35.0, "height": 0.22, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "none"},
+				{"anchor": "floor", "at": [2.7, -0.7], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"with just a few roots winding across like snakes\". Undo: drop this line", "facing": 160.0, "height": 0.22, "pieces": ["made_roots_tangled"], "prop": "roots", "tint": "none"}
+			],
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:15906380": {
 			"local": {"at": [356.0, -37.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the Crumbling Passage stands with 109714 over 109713, its way down, and 109718 straight north of 109746, its way south, one piece with the warrens. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [356.0, -37.0, -4.0]}
 		},
@@ -5254,6 +5384,12 @@
 			"size": {"cells": [1.0, 2.0], "evidence": "MAPEDIT.1008 (the user, 2026-11-18, at Entangled Cavern 113941; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-dol-guldur)", "origin": "hand"}
 		},
 		"mume:15909493": {
+			"accents": [],
+			"canopy": 0.0,
+			"gloom": 0.35,
+			"ground_color": "33271d",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"most of the trees have been cut down or ripped up, although there are a few smaller ones still living beside the path\". Undo: drop these fields",
+			"road_style": "dirt",
 			"suppress": ["house"]
 		},
 		"mume:15911067": {
@@ -5345,6 +5481,15 @@
 		},
 		"mume:160301": {
 			"position": {"at": [510.0, -153.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Barren Hillocks 115146 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [508.0, -158.0, 0.0]}
+		},
+		"mume:16052553": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:1605287": {
 			"local": {"at": [350.0, -188.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Entrance to a Small Cavern (MMapper 60193): west of the Pathway: \"to the west the entrance of a small natural cavern\" (as today)", "origin": "hand", "space": "space:dunland"}
@@ -5803,6 +5948,21 @@
 			"local": {"at": [449.0, -69.0, -2.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Back Cave (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:sloping-corridor", "was": [450.0, -69.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
+		"mume:16715593": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"hand": [
+				{"anchor": "floor", "at": [6.2, -5.6], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a large pile of basalt rocks stacked up next to it\". Undo: drop this line", "facing": 30.0, "height": 1.3, "pieces": ["m1121_rock_angular"], "prop": "boulder", "tint": "#4a4a50"},
+				{"anchor": "floor", "at": [4.9, -6.3], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a large pile of basalt rocks stacked up next to it\". Undo: drop this line", "facing": 150.0, "height": 0.95, "pieces": ["m1121_rock_angular"], "prop": "boulder", "tint": "#4a4a50"},
+				{"anchor": "floor", "at": [6.7, -4.2], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a large pile of basalt rocks stacked up next to it\". Undo: drop this line", "facing": 260.0, "height": 0.8, "pieces": ["m1121_rock_angular"], "prop": "boulder", "tint": "#4a4a50"},
+				{"anchor": "floor", "at": [5.4, -4.9], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a large pile of basalt rocks stacked up next to it\". Undo: drop this line", "facing": 75.0, "height": 1.7, "pieces": ["m1121_rock_angular"], "prop": "boulder", "tint": "#4a4a50"}
+			],
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a large pile of basalt rocks\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:16723394": {
 			"local": {"at": [340.0, -70.0, 0.0], "evidence": "MAPEDIT.1360 (the user, 2026-12-05, at Dark Dip in the Valley 6923: \"and this room should be part of the instance 1n of it\"), MAPEDIT.1196 (the user, 2026-11-25: \"add this room to the western instance\"; 2026-12-08: \"Yes, this is the instance, west is the door, north also leads into the same instance through fall room\"): the slide stays straight over Sinister-looking Cave 6919 (its way down) and stands level with the Dip it is entered from; its words: \"slopes steeply into the dark inside of the hill\". Undo: drop this line and the space's line (spec mapedit-20261221-dark-dip) together, and apply tools/place_by_hand/arrows.json again for 6923's old place (the user, 2026-12-05) (tools/place_by_hand.py, mapedit-20261221-dark-dip)", "origin": "hand", "space": "space:entrance-to-a-dreadful-cave", "was": [341.0, -70.0, 0.0]}
 		},
@@ -5813,6 +5973,21 @@
 		"mume:16726495": {
 			"local": {"at": [12.0, -36.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Khazad-Gundu 97400 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [16.0, -39.0, -1.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
+		},
+		"mume:16729221": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"hand": [
+				{"anchor": "floor", "at": [-6.3, -6.6], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Rough weeds grow at the base of the wall\". Undo: drop this line", "facing": 20.0, "height": 0.6, "pieces": ["m1121_dock_weeds", "m1121_bracken"], "prop": "bracken", "tint": "none"},
+				{"anchor": "floor", "at": [-3.1, -7.0], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Rough weeds grow at the base of the wall\". Undo: drop this line", "facing": 140.0, "height": 0.8, "pieces": ["m1121_dock_weeds", "m1121_bracken"], "prop": "bracken", "tint": "none"},
+				{"anchor": "floor", "at": [3.8, -6.7], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Rough weeds grow at the base of the wall\". Undo: drop this line", "facing": 250.0, "height": 0.55, "pieces": ["m1121_dock_weeds", "m1121_bracken"], "prop": "bracken", "tint": "none"},
+				{"anchor": "floor", "at": [6.6, -6.4], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"Rough weeds grow at the base of the wall\". Undo: drop this line", "facing": 90.0, "height": 0.7, "pieces": ["m1121_dock_weeds", "m1121_bracken"], "prop": "bracken", "tint": "none"}
+			],
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"smooth earth packed down\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:16731636": {
 			"local": {"at": [333.0, -158.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Entrance of the Friendship Hall 13410 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-156) to (333,-158), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -156.0, -1.0]},
@@ -5972,6 +6147,19 @@
 			"local": {"at": [246.0, -113.75, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: its south edge moves in 8 m. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [246.0, -114.0, 0.0]},
 			"scale": 1,
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
+		},
+		"mume:1880278": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"hand": [
+				{"anchor": "floor", "at": [5.6, -5.1], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A few rocks and weeds peek out\". Undo: drop this line", "facing": 20.0, "height": 0.3, "pieces": ["m1121_rock_angular"], "prop": "boulder", "tint": "none"},
+				{"anchor": "floor", "at": [-5.9, 5.3], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A few rocks and weeds peek out\". Undo: drop this line", "facing": 100.0, "height": 0.4, "pieces": ["m1121_dock_weeds"], "prop": "bracken", "tint": "none"}
+			],
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"smooth dirt, worn flat\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:1895895": {
 			"position": {"at": [82.75, -70.0, 0.0], "evidence": "MAPEDIT.227 (the user, 2026-10-31, of Small Shelf 113726: \"this should be a normal room, not a miniature. Normal room taking place on top of the hill, or its western \\\"shelf\\\" side\"): the shelf leaves the chimney's miniature and is a normal world room on the hill's western side, east of High, Flat ledge (113727, its west exit), in the west half of Rocky Deadend's cell (83,-70); its way down is the climb into the Natural Chimney (113725). Undo: drop this line (tools/place_by_hand/tower_hills_chimney.json) (the user, 2026-10-17 (MAPEDIT.48) and 2026-10-31 (MAPEDIT.226, 227)) (tools/place_by_hand.py, tower-hills-chimney)", "origin": "hand", "was": [80.0, -70.0, -1.0]},
@@ -6737,6 +6925,15 @@
 			"elevation": 1.5333,
 			"local": {"at": [345.0, -192.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Mossy Chamber (MMapper 60320): behind the moss door", "origin": "hand", "space": "space:dunland"}
 		},
+		"mume:3080492": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:309002": {
 			"position": {"at": [451, -47.25, 0.0], "evidence": "MAPEDIT.54 L2 (the user, 2026-10-17, of the cliff below the ledge): \"8571 to 8570 must stay on the same side of the valley. Squeeze into the same room, the 8571. 8569 and 8551 take the free space to the east, one room. The ledge room then naturally has exit down leading to the room northwards to 8563.\": North of a Huge Rock 8571 the south half of its cell (451,-47) (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch)", "origin": "hand", "was": [451.0, -47.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.54 L2 (the user, 2026-10-17, of the cliff below the ledge); the size its position's evidence gives (tools/place_by_hand.py, layout-batch)", "origin": "hand"}
@@ -6766,10 +6963,33 @@
 		"mume:3131070": {
 			"position": {"at": [425.0, -60.0, 0.0], "evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest's block (MMapper 422..424,-71..-69, 7841 in the hole of MAPEDIT.119) drawn at full size as land rooms in the world cells 423..425,-61..-59 west of A Way through the Burned Forest 7832 (426,-61), the block as MMapper lays it, 7840 against 7832's west side under its way down; this room at (425,-60). Undo: drop this line and the rejection of space:burned-forest (tools/place_by_hand/mapedit137_burned_forest.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit137-burned-forest)", "origin": "hand", "was": [424.0, -70.0, 0.0]}
 		},
+		"mume:3143924": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"hand": [
+				{"anchor": "floor", "at": [-5.2, 5.0], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\". Undo: drop this line", "facing": 10.0, "height": 0.55, "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "prop": "stumps", "tint": "none"},
+				{"anchor": "floor", "at": [4.6, -5.6], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\". Undo: drop this line", "facing": 130.0, "height": 0.7, "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "prop": "stumps", "tint": "none"},
+				{"anchor": "floor", "at": [6.4, 3.9], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\". Undo: drop this line", "facing": 220.0, "height": 0.5, "pieces": ["m1121_stump_cut", "m1121_stump_splintered", "single_stump_timeworn"], "prop": "stumps", "tint": "none"}
+			],
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:3150966": {
 			"elevation": -9.2,
 			"local": {"at": [100.0, -217.0, -2.0], "evidence": "from ways reading R014 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R014 (wrong way today): \"twisting this way and that as it descends\" (implied: down gentle, mume:12718401 east mume:6988293) [from (100, -217) at -9.2 to (100, -217) at -18.4, units over the main floor; Pandora's line: pandora:mume2015:~none:south; no Pandora room; a cell south of mume:6988293]", "origin": "reading", "space": "space:moria", "was": [100.0, -217.0, -2.0]},
 			"note": "from ways reading R014 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:315190": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:3153083": {
 			"local": {"at": [211.0, -196.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [211.0, -197.0, 0.0]}
@@ -7177,6 +7397,19 @@
 		"mume:3666142": {
 			"region": "goblin_caves"
 		},
+		"mume:3667675": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"hand": [
+				{"anchor": "floor", "at": [-5.0, 2.4], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"there are some rocks on the trail here\". Undo: drop this line", "facing": 70.0, "height": 0.45, "pieces": ["m1121_rock_angular"], "prop": "boulder", "tint": "none"},
+				{"anchor": "floor", "at": [4.2, 4.6], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"there are some rocks on the trail here\". Undo: drop this line", "facing": 200.0, "height": 0.35, "pieces": ["m1121_rock_angular"], "prop": "boulder", "tint": "none"}
+			],
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:3670699": {
 			"position": {"at": [201.0, -89.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [178.0, -116.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -7207,6 +7440,15 @@
 		},
 		"mume:3705555": {
 			"local": {"at": [219.0, -5.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Guild Street (3896), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918) (+0, -4 from MMapper's cell) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [219.0, -1.0, 0.0]}
+		},
+		"mume:3708183": {
+			"accents": ["stump"],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.5,
+			"ground_color": "2a2521",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"the forest has been cut and burned back all around the tower and many charred stumps dot the ground\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:3717915": {
 			"position": {"at": [579.0, -87.0, 1.0], "evidence": "MAPEDIT.1084 (as above): Tree-top Nest 111781 a storey over Stygian Depths 111779, its way down, which moved with the block. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [579.0, -90.0, 0.0]}
@@ -9108,6 +9350,15 @@
 		"mume:6446024": {
 			"local": {"at": [504.0, -68.0, 0.0], "evidence": "MAPEDIT.1034 (the user, 2026-11-18, at Bee-keeper's Abode 9576: \"this house is the only piece of instance and shall be placed as a house icon between the rooms N and S\"): the Bee-keeper's Abode, the only room of its instance, at its MMapper cell in its own frame. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:bee-keepers-abode", "was": [504.0, -68.0, 0.0]}
 		},
+		"mume:6452676": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:6460537": {
 			"local": {"at": [508.0, -64.0, 0.0], "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 115029 in the farmstead instance at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:beorns-farmstead", "was": [508.0, -64.0, 0.0]}
 		},
@@ -9773,6 +10024,15 @@
 			"local": {"at": [101.0, -217.0, -7.0], "evidence": "from the ways reading (readings_ways.json, retired 2026-10-24): readings:moria-ways: DERIVED D-UNDERWATER (worker \"ledger\", 2026-10-09, from C020 and C026; not the reader's own move, undo with --skip-derived=D-UNDERWATER): the fix says \"Put Underwater Tunnel under the Whirlpool: game (112.5,-200.5,-16) to about (102,-217,-8), a storey or two below the whirlpool's water (-4), with Under the Whirlpool (west of it) beside it; the ways on from the tunnel (Underwater Torrent south, An Air-filled Crevice east) then stretch instead.\"; laid as: the cell west of the tunnel, level with it [from (111.5, -200.5) at -36.8 to (101, -217) at -27.6, units over the main floor; Pandora's line: pandora:mume2015:~none:west; no Pandora room; a cell west of mume:7575805]", "origin": "reading", "space": "space:moria", "was": [111.5, -200.5, -8.0]},
 			"note": "from the ways reading (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:7459110": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:7466362": {
 			"position": {"at": [199.0, -84.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) A loosely connected Old Forest room that makes way for the bank and the hills of the block, or keeps its neighbour in reach. Every pair of rooms whose exit met on the map still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [199.0, -82.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -10004,6 +10264,15 @@
 		},
 		"mume:7744848": {
 			"position": {"at": [578.0, -84.0, 0.0], "evidence": "MAPEDIT.1084 (the user, 2026-11-18, at Stygian Shadows of an Ominous Forest 111809: \"this whole area, like this line of 5 rooms and rooms all s - like 5x4 level may be placed at least 2n\"): the Stygian rooms, the line of Stygian Shadows 111802 to Shattered Outcrop 111793 and the rooms south of it to Dead-end 112015 (18 rooms, 578-582, -86..-89 as MMapper has them), two cells north, into the cells the Underground Channel left (MAPEDIT.1083); Stygian Shadows beneath a Dark Canopy 111802 (578,-84). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [578.0, -86.0, 0.0]}
+		},
+		"mume:7756947": {
+			"accents": ["stump"],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.5,
+			"ground_color": "463a2c",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:7762862": {
 			"local": {"at": [62.0, -89.0, 0.0], "evidence": "MAPEDIT.255 (the user, 2026-11-15, acceptance: \"110540 and 110541 got to swap places. They are in incorrect positions\"): in the kitchen miniature the Whitewashed Kitchen 110540 takes the west cell (62,-89), the Large Garden 110541 the east cell (63,-89, its storey 1 kept), so the kitchen's way east meets the garden and its way west meets Path by a Back Door 110539. Undo: drop this line (the user, 2026-11-15 (acceptance of 02:08 and mapedit requests; batch mapedit/trivial-1115)) (tools/place_by_hand.py, hand-20261115-trivial)", "origin": "hand", "space": "space:whitewashed-kitchen", "was": [63.0, -89.0, 0.0]},
@@ -10344,6 +10613,23 @@
 			"elevation": 4.7,
 			"instance_grade": 0.9
 		},
+		"mume:8246345": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"hand": [
+				{"anchor": "floor", "at": [-1.7, 2.6], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes, leads through the courtyard to a large stone building\". Undo: drop this line", "facing": 90.0, "height": 1.1, "pieces": ["dungeon_iron_fence_spiked_short"], "prop": "fence_run", "tint": "none"},
+				{"anchor": "floor", "at": [-1.7, 4.4], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes, leads through the courtyard to a large stone building\". Undo: drop this line", "facing": 90.0, "height": 1.1, "pieces": ["dungeon_iron_fence_spiked_short"], "prop": "fence_run", "tint": "none"},
+				{"anchor": "floor", "at": [-1.7, 6.2], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes, leads through the courtyard to a large stone building\". Undo: drop this line", "facing": 90.0, "height": 1.1, "pieces": ["dungeon_iron_fence_spiked_short"], "prop": "fence_run", "tint": "none"},
+				{"anchor": "floor", "at": [1.7, 2.6], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes, leads through the courtyard to a large stone building\". Undo: drop this line", "facing": 90.0, "height": 1.1, "pieces": ["dungeon_iron_fence_spiked_short"], "prop": "fence_run", "tint": "none"},
+				{"anchor": "floor", "at": [1.7, 4.4], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes, leads through the courtyard to a large stone building\". Undo: drop this line", "facing": 90.0, "height": 1.1, "pieces": ["dungeon_iron_fence_spiked_short"], "prop": "fence_run", "tint": "none"},
+				{"anchor": "floor", "at": [1.7, 6.2], "evidence": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes, leads through the courtyard to a large stone building\". Undo: drop this line", "facing": 90.0, "height": 1.1, "pieces": ["dungeon_iron_fence_spiked_short"], "prop": "fence_run", "tint": "none"}
+			],
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "gravel"
+		},
 		"mume:8253386": {
 			"local": {"at": [456.0, -65.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Steaming Lake (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "space": "space:dark-cave-2", "was": [456.0, -69.0, 0.0]}
 		},
@@ -10592,6 +10878,15 @@
 		"mume:8569214": {
 			"local": {"at": [514.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [514.0, -173.0, 1.0]}
 		},
+		"mume:8579348": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "33271d",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"the trail has seen a lot of traffic here, leaving the ground muddy and slippery\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:8582754": {
 			"elevation": 0.0,
 			"local": {"at": [356.0, -190.0, -9.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: In the Crack (MMapper 60212): south of it: the foot of the crack (its head is the tunnel's, a level up: a cut)", "origin": "hand", "space": "space:dunland"}
@@ -10640,6 +10935,15 @@
 			"elevation": 9.2,
 			"local": {"at": [106.0, -208.0, -6.0], "evidence": "from ways reading S07 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S07 (flat today): \"smooth and gradually descending into the darkness.\" (stated: down gentle, mume:11696290 east mume:11679076) [from (106, -208) at -27.6 to (106, -208) at -18.4, units over the main floor; Pandora's line: pandora:mume2015:4107]", "origin": "reading", "space": "space:moria", "was": [106.0, -208.0, -6.0]},
 			"note": "from ways reading S07 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:863269": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "33271d",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A muddy path with red, slimy footprints\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:8635804": {
 			"position": {"at": [198.0, -88.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [175.0, -115.0, 0.0]},
@@ -10732,6 +11036,15 @@
 		"mume:8783311": {
 			"local": {"at": [354.0, -194.0, -5.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: In the Crack (MMapper 60211): north of it, behind the crack: the crack's head", "origin": "hand", "space": "space:dunland"}
 		},
+		"mume:8784294": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
+		},
 		"mume:8796098": {
 			"local": {"at": [379.0, -126.0, -3.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1263 (the user, 2026-11-28, at Dark, Cramped Cavern 119261: \"this room should be 1w, then the exit down may be a slope or stair going D E\"): one cell west, from (380,-126) to (379,-126), against Low Roofed Tunnel 118903 (its hidden door west); Low-ceilinged Tunnel 119256 stays below at (380,-126), so the way down is no longer stacked and is drawn as one narrow stair in the lower room climbing west to this room (ADR 0098): going down, it leads east. Undo: drop this line (spec hand-20261129-troll-caves) (the user, 2026-11-28 (MAPEDIT.1259, 1263, 1266, 1268, 1293, 1295; the Troll Caves; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-troll-caves)", "origin": "hand", "space": "space:the-troll-caves", "was": [379.0, -126.0, -3.0]}
 		},
@@ -10755,6 +11068,15 @@
 		},
 		"mume:8835236": {
 			"local": {"at": [364.0, -139.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [365.0, -139.0, 0.0]}
+		},
+		"mume:8835391": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:8835815": {
 			"elevation": 2.001,
@@ -10838,6 +11160,15 @@
 		"mume:893898": {
 			"position": {"at": [205.0, -87.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [183.0, -116.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mume:8941476": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:8944781": {
 			"elevation": 0.0
@@ -11419,6 +11750,15 @@
 			"elevation": -9.2,
 			"local": {"at": [99.0, -206.0, 14.0], "evidence": "from ways reading S21 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S21 (flat today): \"rising steadily in its eastward progression.\" (stated: up gentle, mume:6652182 east mume:5434879) [from (99, -206) at +66.7 to (99, -206) at +55.2, units over the main floor; Pandora's line: pandora:mume2015:4167]", "origin": "reading", "space": "space:moria", "was": [99.0, -206.0, 14.0]},
 			"note": "from ways reading S21 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:9725966": {
+			"accents": [],
+			"canopy": 0.0,
+			"dead_trees": 0.0,
+			"gloom": 0.35,
+			"ground_color": "4a3b2b",
+			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
+			"road_style": "dirt"
 		},
 		"mume:9732316": {
 			"position": {"at": [516.0, -153.0, 0.0], "evidence": "MAPEDIT.73 H (\"115322 115323 115324 and 115325 115326 115327 is one canyon floor. ... they should be placed right in the canyon, like south and down from 115303 and all the way south from there\"): the Dead-end, the free cell south of the bridge; replaces arrow census A044's line (the part shifted [0, -7, -1], a storey down: taken out of tools/place_by_hand/arrows.json) (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "was": [516.0, -145.0, 0.0]},

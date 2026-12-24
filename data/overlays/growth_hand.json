@@ -1,4 +1,172 @@
 {
 	"schema": 1,
-	"rooms": {}
+	"rooms": {
+		"mume:8941476": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:10979760": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:10891203": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"quite hard, packed down from the tread of boot and hoof\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:16729221": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"smooth earth packed down\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:15899885": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:315190": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:8784294": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:16715593": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a large pile of basalt rocks\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:8579348": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"the trail has seen a lot of traffic here, leaving the ground muddy and slippery\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:14304935": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"very muddy here with deep, thick boot prints\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:15492691": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:7459110": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:9725966": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:16052553": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:12736657": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"This muddy path\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:6452676": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:14900360": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:1880278": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"smooth dirt, worn flat\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:3667675": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:12808689": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:15909493": {
+			"trees": "scattered",
+			"under": "few",
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"most of the trees have been cut down or ripped up, although there are a few smaller ones still living beside the path\".",
+			"request": "FEAT.753"
+		},
+		"mume:863269": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A muddy path with red, slimy footprints\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:8246345": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"A gravel path, lined with vicious metal spikes\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:11122356": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"packed mud that gives a bit with each step\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:8835391": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:3143924": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"a few cut stumps indicate this land used to be part of Mirkwood\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:3080492": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:10742512": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:1197413": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"mostly barren, save for a few burnt stumps and chopped up roots\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:3708183": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"the forest has been cut and burned back all around the tower and many charred stumps dot the ground\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:15492865": {
+			"trees": "none",
+			"under": "patches",
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"all the trees have been cut down here\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:7756947": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		},
+		"mume:15320792": {
+			"bare": true,
+			"reason": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"the strip of cleared land outside the palisade (116615)\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip.",
+			"request": "FEAT.753"
+		}
+	}
 }
