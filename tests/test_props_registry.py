@@ -4,6 +4,7 @@ Rules, not today's numbers: every kind a stored reading names (a prop's kind, a 
 row; no row is `undecided`; every `draw` names client kinds of rules.json and a builder; every `alias` ends in a draw; every
 reason-bearing decision gives its reason. UNDECIDED_ALLOWED was 498 at stage 0 and is gone: it is 0 by rule.
 """
+import json
 import os
 import sys
 import unittest
@@ -46,6 +47,20 @@ class RegistryTest(unittest.TestCase):
     def test_every_client_kind_says_whether_words_fill(self):
         for k in self.client:
             self.assertIsInstance(self.reg[k].get('words_fill'), bool, k)
+
+    def test_a_throne_with_no_named_look_draws_no_chair(self):
+        with open(os.path.join(ROOT, 'data', 'props', 'rules.json'), encoding='utf-8') as f:
+            kinds = json.load(f)['kinds']
+
+        def models(part):
+            if isinstance(part, list):
+                return set().union(*[models(p) for p in part]) if part else set()
+            if not isinstance(part, dict):
+                return set()
+            own = {part['piece']} if 'piece' in part else set()
+            return own.union(part.get('any', []), *[models(v) for k, v in part.items() if k != 'any'])
+
+        self.assertEqual(models(kinds['throne']['pieces']) & models(kinds['chair']), set())
 
     def test_keys_are_normalised(self):
         for k in self.reg:

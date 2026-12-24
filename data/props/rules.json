@@ -2457,17 +2457,8 @@
 			"footprint": 0.9,
 			"pieces": [
 				{
-					"piece": "temple_wooden_chair",
-					"any": [
-						"temple_wooden_chair",
-						"img_chair_plain_oak"
-					],
-					"height": 1.35
-				},
-				{
-					"piece": "night_banner_pole",
-					"height": 2.6,
-					"dz": -0.55
+					"piece": "bmh_obsidian_throne",
+					"height": 2.2
 				}
 			],
 			"max": 1,
