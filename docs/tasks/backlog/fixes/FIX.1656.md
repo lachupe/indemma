@@ -16,7 +16,7 @@ worktree: "mume3d-bf-1656"
 stage_note: "Sonnet worker solves; the Bugfixing session reviews"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1656", "branch": "fix/1656-cut-face-land-kind-1224", "started": "2026-12-24T19:30:11Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "indemma-fixer subagent af03d05221198d6df"]
-review: {"reviewer": "Bug fixes session (main), not the builder", "day": "2026-12-24", "sha": "187db44e3552", "verdict": "land", "check": ["test_frame_land.py"], "remaining": "After the bake: a look at 119733 west; low steps in rocky land turn from clay to rock in 26 of 622 frames", "source": "storage/topics/bugfixing-1224b/1656-findings.md; three review rounds, 2026-12-24", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Bug fixes session (main), not the builder", "day": "2026-12-24", "sha": "187db44e3552", "verdict": "land", "check": ["test_frame_land.py"], "source": "storage/topics/bugfixing-1224b/1656-findings.md; three review rounds, 2026-12-24", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1656 — Clay-brown strip where a home is cut into a rock cliff (Fornost garden 119733)
@@ -66,5 +66,15 @@ Request: found by House kit's cliff worker. Behind the garden 119733 a strip of 
 - verdict: land
 - check: test_frame_land.py
 - remaining: After the bake: a look at 119733 west; low steps in rocky land turn from clay to rock in 26 of 622 frames
+- source: storage/topics/bugfixing-1224b/1656-findings.md; three review rounds, 2026-12-24
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-24 · 187db44e3552 · Bug fixes session (main), not the builder
+
+- reviewer: Bug fixes session (main), not the builder
+- day: 2026-12-24
+- sha: 187db44e3552
+- verdict: land
+- check: test_frame_land.py
 - source: storage/topics/bugfixing-1224b/1656-findings.md; three review rounds, 2026-12-24
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
