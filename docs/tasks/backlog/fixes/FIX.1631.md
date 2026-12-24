@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "2a756297ce05", "verdict": "land", "check": ["indoor_bridge_ground_smoke"], "source": "storage/topics/bugfixing-1223/review-1631.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 verification: {"test": "indoor_bridge_ground_smoke: an indoor bridge room lays no ground below its deck unless stated"}
 topic_plan: "self"
 fast_check: "indoor_bridge_ground_smoke"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
+worktree: "mume3d"
+stage_note: "In the joint branch for the next bake with 17 other Bugfixing tickets; same gate."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:32:26Z"}
 ---
 
 # FIX.1631 — Indoor bridge rooms lay paving below the bridge where the words name none (5110 Bridge across the Fissure)
