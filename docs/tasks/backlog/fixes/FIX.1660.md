@@ -68,3 +68,7 @@ Blockers / unverified: <explicit, or none>
 - check: test_coarse_bodies.py, test_side_hand.py
 - source: storage/topics/bugfixing-1223/review-1660.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+Finished for the next bake, in the joint branch fix/bugfixing-bake-b-1224. Composed over 76816 edges one main piece changes: 98679 south | 98690 north from hedgerow to drystone wall; 225 side word sets in 94 rooms change without a new piece (full list: <storage>/topics/bugfixing-1223/review-1660.md). Red proof: probe e7fb211c59, 71 tests, 2 failures and 1 error with the old code. After the bake look at 98679 south and east, 98690 north. Left as they are: two older splitters with their own rules, bake/planes/barrier_words.py:71 and tools/relief_read.py:400.
