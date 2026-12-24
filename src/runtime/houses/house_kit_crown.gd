@@ -926,15 +926,15 @@ static func crown_openings(catalogue: MapCatalogue, crown: Dictionary) -> Array[
 	return openings
 
 
-static func storey_target(catalogue: MapCatalogue, crown: Dictionary, room: String, offset: Vector3) -> Dictionary:
+static func storey_target(catalogue: MapCatalogue, crown: Dictionary, offset: Vector3) -> Dictionary:
 	var openings := crown_openings(catalogue, crown)
-	return storey_plan(shut_bays(catalogue, crown), offset, openings, storey_blind(catalogue, room))
+	return storey_plan(shut_bays(catalogue, crown), offset, openings)
 
 
-static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB], blind := PackedStringArray()) -> Dictionary:
+static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB]) -> Dictionary:
 	var skin := crown.duplicate()
 	var rows := TypedRead.arr(crown, "placements")
-	var fitted := _fitted_bays(rows, openings, blind)
+	var fitted := _fitted_bays(rows, openings)
 	var pieces: Array = []
 	var broken: Dictionary[String, bool] = {}
 	for home: String in fitted:
@@ -957,7 +957,7 @@ static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB
 	return {"crown": skin, "shift": offset + Vector3.UP * Grid.LEVEL_HEIGHT}
 
 
-static func _fitted_bays(rows: Array, openings: Array[AABB], blind: PackedStringArray) -> Dictionary[String, Array]:
+static func _fitted_bays(rows: Array, openings: Array[AABB]) -> Dictionary[String, Array]:
 	var fitted: Dictionary[String, Array] = {}
 	var bays := HouseKitParts.bays_in(rows)
 	for home: String in bays:
@@ -977,25 +977,19 @@ static func _fitted_bays(rows: Array, openings: Array[AABB], blind: PackedString
 			var here := Transform3D(turn, foot + Vector3.UP * Grid.LEVEL_HEIGHT).affine_inverse() * gap
 			if here.intersects(span):
 				way = here
-		var areas: Dictionary[String, Rect2] = {}
-		if way.has_volume():
-			var lintel := HouseKitParts._row_at(rows, bay, "lintel")
-			var post := HouseKitParts.point(HouseKitParts._row_at(rows, bay, "jamb-left"), "size").x
-			var beam := HouseKitParts.point(lintel, "size")
-			var over := turn.inverse() * (HouseKitParts.point(lintel, "origin") - foot)
-			var clear := AABB(Vector3(over.x - beam.x * 0.5, 0.0, -1.0), Vector3(beam.x, over.y - beam.y * 0.5, 2.0))
-			if lintel.is_empty() or part == "door" and clear.grow(HouseKitParts.LEAST).encloses(way):
-				continue
-			areas = _doorway_areas(half, top, way, post, beam.y)
-		elif blind.has(facing_side(turn)):
-			areas["field-left"] = Rect2(-half, 0.0, half * 2.0, top)
-		else:
+		if not way.has_volume():
 			continue
-		var made: Array = []
-		if way.has_volume():
-			anchor = anchor.duplicate()
-			anchor["part"] = "door"
-			made.append(anchor)
+		var lintel := HouseKitParts._row_at(rows, bay, "lintel")
+		var post := HouseKitParts.point(HouseKitParts._row_at(rows, bay, "jamb-left"), "size").x
+		var beam := HouseKitParts.point(lintel, "size")
+		var over := turn.inverse() * (HouseKitParts.point(lintel, "origin") - foot)
+		var clear := AABB(Vector3(over.x - beam.x * 0.5, 0.0, -1.0), Vector3(beam.x, over.y - beam.y * 0.5, 2.0))
+		if lintel.is_empty() or part == "door" and clear.grow(HouseKitParts.LEAST).encloses(way):
+			continue
+		var areas := _doorway_areas(half, top, way, post, beam.y)
+		anchor = anchor.duplicate()
+		anchor["part"] = "door"
+		var made: Array = [anchor]
 		for tail: String in areas:
 			var area := areas[tail]
 			var source := HouseKitParts._row_at(rows, bay, tail)
@@ -1034,24 +1028,6 @@ static func _fitted_row(row: Dictionary, anchor: Dictionary, area: Rect2) -> Dic
 	made["origin"] = [at.x, at.y, at.z]
 	made["size"] = [area.size.x, area.size.y, HouseKitParts.point(row, "size").z]
 	return made
-
-
-static func facing_side(turn: Basis) -> String:
-	for side: int in Grid.SIDES.size():
-		if RectIndex.side_normal(side).dot(turn.z) > 0.99:
-			return Grid.SIDES[side]
-	return ""
-
-
-static func storey_blind(catalogue: MapCatalogue, room: String) -> PackedStringArray:
-	var blind := PackedStringArray()
-	if catalogue == null or catalogue.layout == null or not WayRecords.ours(catalogue):
-		return blind
-	for side: int in Grid.SIDES.size():
-		for other: String in catalogue.layout.beside(room, side):
-			if BakedRooms.look_sky(catalogue, other) != BakedRooms.OPEN and not blind.has(Grid.SIDES[side]):
-				blind.append(Grid.SIDES[side])
-	return blind
 
 
 static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB]:
@@ -1105,9 +1081,9 @@ static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 					used[member] = true
 				var delta: Vector3i = roof.cells[i] - anchor_cell
 				var shift := Vector3(float(delta.x) * Grid.SIZE, 0.0, -float(delta.y) * Grid.SIZE)
-				targets.append(storey_target(roof.map_catalogue, crown, rid, shift))
+				targets.append(storey_target(roof.map_catalogue, crown, shift))
 		elif outside.has(anchor_id):
-			targets.append(storey_target(roof.map_catalogue, TypedRead.dict(outside, anchor_id), anchor_id, Vector3.ZERO))
+			targets.append(storey_target(roof.map_catalogue, TypedRead.dict(outside, anchor_id), Vector3.ZERO))
 	for target: Dictionary in targets:
 		target["crown"] = shut_plan(roof.map_catalogue, TypedRead.dict(target, "crown"), house_under(roof, anchor_id))
 	return targets

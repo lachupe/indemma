@@ -209,11 +209,11 @@ func unknown() -> void:
 	check(filled.taken.is_empty() and filled.laid.is_empty(), "A bay with a row the table does not know keeps its boxes")
 
 
-func fitted(rows: Array, gaps: Array[AABB], blind := PackedStringArray()) -> Dictionary[String, Dictionary]:
+func fitted(rows: Array, gaps: Array[AABB]) -> Dictionary[String, Dictionary]:
 	var left: Dictionary[String, Dictionary] = {}
 	for each: Dictionary in rows:
 		each["ground"] = true
-	var plan := TypedRead.dict(HouseKitCrown.storey_plan({"placements": rows}, Vector3.DOWN * Grid.LEVEL_HEIGHT, gaps, blind), "crown")
+	var plan := TypedRead.dict(HouseKitCrown.storey_plan({"placements": rows}, Vector3.DOWN * Grid.LEVEL_HEIGHT, gaps), "crown")
 	for each: Dictionary in TypedRead.arr(plan, "placements"):
 		left[TypedRead.text(each, "key").trim_prefix("w/0-4/")] = each
 	return left
@@ -230,13 +230,9 @@ func whole_bay() -> Array:
 
 
 func bays_round_ways() -> void:
-	check(fitted(whole_bay(), []).has("glass"), "A window that sees the sky stays")
-	var shut := fitted(whole_bay(), [], PackedStringArray(["south"]))
-	check_eq(shut.keys(), ["field-left"], "Where a house stands across, the bay is one plain wall")
-	check(is_equal_approx(HouseKitParts.point(shut["field-left"], "size").x, 4.0), "The plain wall closes the whole bay")
-	check(fitted(whole_bay(), [], PackedStringArray(["north"])).has("glass"), "Only the side that looks at the house is closed")
+	check(fitted(whole_bay(), []).has("glass"), "A window no way goes through stays")
 	for wide: float in [1.1, 2.6]:
-		var cut := fitted(whole_bay(), way_through(wide, 2.6), PackedStringArray(["south"]))
+		var cut := fitted(whole_bay(), way_through(wide, 2.6))
 		check(not cut.has("glass") and not cut.has("sill") and TypedRead.text(cut["anchor"], "part") == "door", "A way turns a window into a doorway")
 		check(cut.has("lintel") and cut.has("field-head"), "A doorway keeps its lintel and the wall over it")
 		var clear := AABB(Vector3(-wide * 0.5, 0, -1), Vector3(wide, 2.6, 2)).grow(-HouseKitParts.LEAST)

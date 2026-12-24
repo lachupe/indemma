@@ -12426,6 +12426,8 @@
    "readers": [
     "bake/side_pieces/side_kits.py:airless",
     "bake/side_pieces/side_frames.py:stands_before",
+    "bake/edges/plots.py:blank_walls",
+    "tools/house_lab/bree_crowns.py:walled_in",
     "tools/windows_census.py"
    ],
    "mirrors": [],

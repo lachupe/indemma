@@ -2,12 +2,16 @@
 import unittest
 
 from bake.coarse_plan import plan_world as pw
+from bake.edges import plots
 from bake.inputs import open_air, town_ring
 from bake.room_rules import wall_kits
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.side_pieces import city_ring
 from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_kits as sk
+from tests.test_plots import FRAME as PLOTS
+from tests.test_plots import house
+from tools.house_lab import bree_crowns, plan, plot_houses, trade_front
 
 FRAME = "space:test-home"
 KIT = {"cause": "building", "family": "worked", "hewn": False, "plain": False, "built": True, "kit": "elven_house", "roofed": True, "look": "",
@@ -114,6 +118,42 @@ class LaidWalls(unittest.TestCase):
     def test_a_closed_rooms_wall_on_an_open_yard_and_on_a_gallery_keeps_its_windows(self):
         self.assertGreater(self.windows(sky="open")["between"], 0)
         self.assertGreater(self.windows(name="A Covered Gallery")["between"], 0)
+
+
+class PlannedHouses(unittest.TestCase):
+    ROWS = {"1": row(0, 0), "2": row(1, 0, "open")}
+
+    def design(self, tall, side="west", **more):
+        wall = open_air.Stand(open_air.WALL, 2.0, -100.0, 100.0, 0.0, tall)
+        made = plots.table([house("1", storeys=2, **more)], {PLOTS: {"rooms": self.ROWS}}, [], plots.Sight(walls={("1", side): [wall]}))
+        return plots.Plot.read(made[0]["design"])
+
+    def windows(self, plot, side):
+        yaw = trade_front.YAW[side]
+        crown = plot_houses.built(plot.name)
+        return {round(p["origin"][1] / LEVEL_HEIGHT) for p in [*crown["placements"], *crown["miniature_ground"]]
+                if p["part"] == "window" and p["shape"] == "anchor" and round(p["yaw"]) % 360 == yaw and p["layer"] != "roof"}
+
+    def test_a_town_wall_blanks_the_storeys_it_stands_before_and_leaves_the_rest(self):
+        low, tall = self.design(6.0), self.design(20.0)
+        self.assertEqual((low.closed[(0, 0)], low.low), (set(), {(0, 0): {"west"}}))
+        self.assertEqual((tall.closed[(0, 0)], tall.low), ({"west"}, {}))
+        plain = plots.Plot.read(plots.table([house("1", storeys=2)], {PLOTS: {"rooms": self.ROWS}}, [])[0]["design"])
+        both = self.windows(plain, "west")
+        self.assertEqual(len(both), 2)
+        self.assertEqual(self.windows(low, "west"), {max(both)})
+        self.assertEqual(self.windows(tall, "west"), set())
+        for plot in (low, tall):
+            self.assertEqual(self.windows(plot, "north"), both)
+
+    def test_a_towns_house_loses_the_window_its_neighbour_stands_before(self):
+        rows = {"a": row(0, 0), "b": row(1, 0)}
+        fixture, anchor = bree_crowns._multi_room_fixture("t", [(0, 0)], 2, "x", "thatch", 45.0, plan.Face())
+        for tops, storeys in (({}, {1}), ({"b": 2 * LEVEL_HEIGHT}, set())):
+            left = bree_crowns.glazed(fixture, anchor, rows, ["a"], bree_crowns.walled_in(rows, ["a"], plots.Sight(tops=tops)))
+            floors = {room.key: room.storey for room in fixture.rooms}
+            self.assertEqual({floors[o.room] for o in left.openings if o.side == "east"}, storeys)
+            self.assertEqual([o for o in left.openings if o.side != "east"], [o for o in fixture.openings if o.side != "east"])
 
 
 if __name__ == "__main__":
