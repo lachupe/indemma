@@ -14,9 +14,9 @@ fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
 landed: "01bdd0946b37 2026-12-19"
-stage: "shots"
-branch: "mapedit/1474-1475-lake-shore-606-1219@01bdd0946b371a427211af753f344a5e1bc643db"
-stage_note: "Verifier \u00b7 visual \u00b7 Lake water visible at On the Shore of a Lake 606 \u00b7 capture --queue"
+visual_proof: {"landed": "01bdd0946b37 2026-12-19", "scope": "99ada8fe110424f0e35260ee4cf90fc2b844f914905f8850fc3c11cbc043bb22", "cameras": ["606|162.09:43.16:400.29:6.6:33.9"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1475/573ec709e6057c2c16e3c8487e8e919c45669f21bd6ecb1cbc7fb1bd91333c15-2026-12-24-606-player.png", "<keep>/finds/after-pictures/MAPEDIT.1475/f6b133f37efbb5db140f5dd8f099473b6a92aca0f065decd9e82af35c06d4d91-2026-12-24-606-overview.png"], "condition": "Lake water visible at On the Shore of a Lake 606", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: lake water is visible in the natural rock-rimmed pond at the lower centre of 606-player.png (room 606) and at the centre of 606-overview.png; the request picture's bare cliff basin now has an open water-filled lake beside it."}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1475 — and where it the lace, btw?
@@ -137,3 +137,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1475.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1475/573ec709e6057c2c16e3c8487e8e919c45669f21bd6ecb1cbc7fb1bd91333c15-2026-12-24-606-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1475/f6b133f37efbb5db140f5dd8f099473b6a92aca0f065decd9e82af35c06d4d91-2026-12-24-606-overview.png

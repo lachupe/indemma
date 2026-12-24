@@ -159,3 +159,9 @@ User re-confirmed both icons and the grey basement under the newer one. Prototyp
 ## Note 2026-12-21
 
 Isolated on fix/bree-miniature-1221 at 2956ba0404 from win1221r. Both roads present in release terrain data. Single enclosure and east bridge separate commits. 22 Python tests, 994 Godot checks passed. Not in active bake. Verify both approaches and grey plinth before closure.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows room 117063 or its west side, so the western miniature/socket transition and the return at near and far distances cannot be checked; the queue only has 117097 player, side-east, down and overview.
+Missing view: room 117063, west side, near and far at eye height, plus the return transition to room 117097 east
+Capture plan: 82589811601f9a60b8c17fd801973fdc623bfa6894cc23f60bc47c30b929631a

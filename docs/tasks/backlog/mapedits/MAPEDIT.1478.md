@@ -143,3 +143,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Surveyed foundations and storey elevation. Compare the three West Gate plots after entry and return. Keep individual visual acceptance pending.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the West Gate houses' walls meeting the ground: 117094-player is taken from above with a thatched roof filling the right half and its eave reaching the grass at the bottom left, so whether that house's walls stand above the ground or sink cannot be read; 117094-overview is top-down and shows only roofs. The cream pyramid roof from the request no longer stands there.
+Missing view: room 117094, street eye height, facing the thatched house south-east of the player and the dark house north, showing walls, doors and eaves down to the ground
+Capture plan: e26b2d43870b363ac60ca260d1689718c7d32c0c93b548a3388fe1108192315b

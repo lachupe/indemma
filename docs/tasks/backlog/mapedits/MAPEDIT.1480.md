@@ -161,3 +161,9 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Note 2026-12-22
 
 Cause found 2026-12-22, storage topics/feat-633/review-43/claude-1221/partial-reports.md. The pale see-through shelf is the front window: its pane edges glow (house shader, with PERF.183). Being fixed on fix/partial-reports-1222.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): stills cannot show this: whether the walls jump with the terrain needs motion (walk in and out, orbit, zoom). The second ask is visible: 117690-player shows the inner walls replaced by the house kit's plaster and stone walls, no old plank and camo walls.
+Missing view: room 117690, a recording walking in and out and orbiting the courtyard, then returning, watching the walls against the terrain
+Capture plan: aa496f2ede4c276b133ac6e91b3687486ae901fe309de4ef34ac2873eddee48d

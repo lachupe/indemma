@@ -145,3 +145,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Use bree_houses_probe.gd and inspect the bed from outside and through the cutaway. Keep individual visual acceptance pending.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the house the bed stuck out of: in the request it stands east of the yard (right), but 117661-player faces the north house, whose closed half-timbered wall has no bed in it, with the east side out of frame in shadow; 117661-overview shows only roofs.
+Missing view: room 117661, eye height from the yard facing east at the house where the bed was, and through its cut-away inside
+Capture plan: bd1a83f1125b2982aa2ed09e8e1e2903c6b731f075744720f08a0d07b8bb9009

@@ -150,3 +150,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Test active-storey ownership and shared supports during the requested pan. Keep individual visual acceptance pending.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): stills cannot show this: flicker needs a slow pan and zoom. 117092-player is also mostly covered by a thatched roof's camera cut-away; the stone ground-floor wall it shows has none of the request's orange/black terrain patches, and 117092-overview shows only roofs.
+Missing view: room 117092, street eye height facing the half-timbered house wall, a recording with a slow pan and zoom in both directions, then toward the West Gate and back
+Capture plan: d74ec1cda27302497a09aa0a1365d516412e9b81424b77240c78e1a0fc2ec0c1

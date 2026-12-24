@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1483"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,9 +14,6 @@ verification: {"visual": "The flat Open Yard at 117661 reads as tended ground wi
 deep_check: "Check the yard and west fence from both sides. Preserve the entrances of the real houses and north and south travel. Compare the original camera with a view from the path."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "89cca6448a11 2026-12-22"
-landed_work: "e545d9f8942c"
-stage: "shots"
-stage_note: "landed 2026-12-22: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1483 — Why is this terrain so plain?
@@ -147,3 +144,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Inspect the courtyard transition over shared outdoor terrain. Keep individual visual acceptance pending.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 117661-player shows the Open Yard as a flat grass lawn with a few tufts and bare-earth patches beside the cobbles; no paths, gravel, planting or water anywhere in the yard, so it is still plain ground. 117661-overview shows the same plain green plot.
+
+Look at: room 117661, the whole Open Yard floor and its edge to the street, eye height
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b17/MAPEDIT.1483/117661-player.png
+- <storage>/verify-queue/deepseek-1224/b17/MAPEDIT.1483/117661-overview.png
