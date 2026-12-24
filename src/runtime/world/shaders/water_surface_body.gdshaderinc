@@ -51,7 +51,7 @@ void fragment() {
 	float waves_level = wave_tile_level(p);
 	float margin = 8.0;
 	if (room_look) {
-		margin = where_at(local_point).a * 10.0 - 2.0;
+		margin = has_where ? where_at(local_point).a * 10.0 - 2.0 : 8.0;
 	}
 	float open = room_look ? smoothstep(-0.25, 0.15, margin) : 1.0;
 	if (open <= 0.0) {

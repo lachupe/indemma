@@ -1,11 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The water sheet of a room and its picture (MapTerrain.build_floor_water, WaterLook.fit_sheet, FloorPicture.attach): the sheet
-# waits hidden for the room's picture and is shown when it settles, at once, late, or with no row (full water to the edge); a
-# picture that never settles keeps it hidden; the sheet reads the shore from the same texture as the floor; the sea bottom's
-# sheet needs no picture; the cover goes to a sheet and never to a sea bottom's floor.
-
 var failed: bool = false
 
 func _initialize() -> void:
@@ -67,6 +62,9 @@ func settles_without_a_row() -> void:
 	picture.settle(null, null)
 	check(sheet.visible, "a room with no row (edited by hand) shows its water")
 	check_eq(param(sheet, &"has_where"), false, "to the edge")
+	var body_code: String = (load("res://src/runtime/world/shaders/water_surface_body.gdshaderinc") as ShaderInclude).code
+	check(body_code.contains("margin = has_where ? where_at(local_point).a * 10.0 - 2.0 : 8.0;"), "without a row the shore margin is the full 8, not the picture's -2")
+	check(not body_code.contains("margin = where_at("), "and the margin is not read from the picture alone")
 	sheet.free()
 
 func never_settles() -> void:
