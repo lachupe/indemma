@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.728"
 kind: "mapedit"
-status: "blocked"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -95,3 +95,7 @@ Cause: the gate side 5047 north is left bare by side_city.interface_keys() altho
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.1548 (a hand-lined side near a town).
+
+## Outcome 2026-12-24: met
+
+The bare gate side was FIX.1548. On main since b0bf5cc589 or later (checked 2026-12-24). Waits for a picture of this place.
