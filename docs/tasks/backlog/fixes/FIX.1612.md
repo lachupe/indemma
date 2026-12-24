@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "CodeKey passes under a simulated 4 ms clock"}
 topic_plan: "self"
 fast_check: "test_bake_manifest"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1612-code-key-clock-1224"
+worktree: "mume3d-bf-1612"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1612", "branch": "fix/1612-code-key-clock-1224", "started": "2026-12-24T09:58:51Z"}
 ---
 
 # FIX.1612 — test_bake_manifest CodeKey fails now and then on the rented machine: two same-size writes in one clock tick
