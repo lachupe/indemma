@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"scenario": "every caller names the family by the room and its sky"}
 topic_plan: "self"
 fast_check: "test_room_materials"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/1458-family-asks-the-sky-1224"
+worktree: "mume3d-bf-1458"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1458", "branch": "fix/1458-family-asks-the-sky-1224", "started": "2026-12-24T18:34:39Z"}
 ---
 
 # FIX.1458 — Four callers still ask the default masonry family without the room's sky (finish_of_room, wall_depths, frames.py, legend_house)
