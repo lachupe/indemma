@@ -128,7 +128,8 @@ func read_sides(id: String) -> Array[Dictionary]:
 		if not wall.is_empty() and is_nan(floor):
 			floor = SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))
 		found.append({"drawn": drawn_by_bake(id, side), "walled": not wall.is_empty(),
-			"top": pieces.wall_top(wall, floor) if pieces != null else 0.0, "foot": pieces.wall_foot(wall, floor) if pieces != null else INF,
+			"top": pieces.wall_top(wall, floor) if pieces != null else 0.0,
+			"own_top": pieces.own_wall_top(id, key, floor) if pieces != null and not wall.is_empty() else 0.0, "foot": pieces.wall_foot(wall, floor) if pieces != null else INF,
 			"stretches": pieces.room_spans(layout, key, id, side, pieces.wall_spans(wall)) if not wall.is_empty() else [],
 			"outside_model": pieces != null and not pieces.covered_rooms(catalogue, key).is_empty()})
 		var course := TypedRead.dict(courses, key)
@@ -174,10 +175,17 @@ static func wall_top(view: MapRoomView, side_index: int) -> float:
 	var normal := view.normals[side_index] if side_index >= 0 and side_index < view.normals.size() else Vector3.ZERO
 	return raised_top(side(view, side_index), normal, view.ground_facts.relief)
 
-static func raised_top(facts: Dictionary, normal: Vector3, relief: PackedFloat32Array) -> float:
+static func own_top(view: MapRoomView, side_index: int) -> float:
+	var facts := side(view, side_index)
+	if float(facts.get("own_top", 0.0)) <= 0.0:
+		return wall_top(view, side_index)
+	var normal := view.normals[side_index] if side_index >= 0 and side_index < view.normals.size() else Vector3.ZERO
+	return raised_top(facts, normal, view.ground_facts.relief, "own_top")
+
+static func raised_top(facts: Dictionary, normal: Vector3, relief: PackedFloat32Array, field: String = "top") -> float:
 	if facts.has("storey_top"):
 		return float(facts["storey_top"])
-	var top: float = float(facts.get("top", 0.0))
+	var top: float = float(facts.get(field, 0.0))
 	if top <= 0.0 or normal == Vector3.ZERO:
 		return top
 	var middle := normal * Grid.SIZE * 0.5

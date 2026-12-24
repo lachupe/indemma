@@ -33,6 +33,15 @@ func crowned_rooms() -> Dictionary[String, PackedStringArray]:
 func run() -> void:
 	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "natural", "", "") == RoomCeiling.ROCK, "A cave has rock over it")
 	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "worked", "worked", "") == RoomCeiling.HEWN, "A hall cut into the rock has a hewn vault")
+	var posted := MapRoomView.new()
+	posted.bake_sides = [{"top": 4.4, "own_top": 4.15}, {"top": 4.4}, {"top": 4.4, "own_top": 4.15, "storey_top": 9.2}] as Array[Dictionary]
+	check_eq(RoomBuild.wall_top(posted, 0), 4.4, "A wall's top for a roof counts the posts at its ends")
+	check_eq(RoomBuild.own_top(posted, 0), 4.15, "The ceiling meets the wall's own top, not its posts: a post is no wall over its length")
+	check_eq(RoomBuild.own_top(posted, 1), 4.4, "A side without an own top keeps the top it has")
+	check_eq(RoomBuild.own_top(posted, 2), 9.2, "A storey's top is the storey's")
+	check_eq(RoomSides.side_top(posted, 0, false), 4.15, "A skirt under a ceiling starts at the wall's own top")
+	check_eq(RoomSides.side_top(posted, 0, true), 4.4, "A roof is seated on the tallest of the wall and its posts")
+	posted.free()
 	var kit_view := MapRoomView.new()
 	kit_view.wall_kit = "dwarven"
 	var hewn_plan: Dictionary = {"kind": RoomCeiling.HEWN, "family": "worked"}
