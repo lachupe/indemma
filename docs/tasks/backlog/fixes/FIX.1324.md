@@ -7,7 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
-blocked_on: "user"
 ---
 
 # FIX.1324 — Dunlending village 13233 and 13234 lost their house models and 13235 has no building: round huts in the player's picture, square rooms today
