@@ -654,6 +654,7 @@
 		},
 		"Rivendell": {
 			"region": "rivendell",
+			"elven_roof": "weathered_shingle",
 			"town_edge": "low_wall"
 		},
 		"Eregion": {
