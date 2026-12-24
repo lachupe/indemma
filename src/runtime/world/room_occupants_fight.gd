@@ -282,12 +282,13 @@ static func field_by_player(occ: RoomOccupants, muster: Muster, deck: Deck, way:
 	var s: float = occ.unit()
 	var field := Field.new(occ.viewer, way)
 	field.by_player = true
-	field.player_first = occ.line.stands_first(RoomChars.PLAYER)
+	var hit: bool = occ.line.stands_first(RoomChars.PLAYER)
+	field.player_first = hit and (deck == null or turn == 0)
 	field.deck = deck
 	field.gap = RoomOccupants.PAIR_GAP * s
 	if field.player_first:
 		field.gap = player_reach(occ, -1) * s
-	else:
+	elif not hit:
 		var ranks: int = ceili(float(muster.members(Camp.OURS, true).size()) / (2.0 * FRONT_HALF / FILE_PITCH + 1.0))
 		field.front = LINE_GAP * s + float(maxi(0, ranks - 1)) * RANK_PITCH * occ.spacing()
 	if deck == null:
@@ -295,12 +296,12 @@ static func field_by_player(occ: RoomOccupants, muster: Muster, deck: Deck, way:
 		return field
 	keep_front(occ, field)
 	var least: float = -INF
-	if turn == 0 and not field.player_first:
+	if turn == 0 and not hit:
 		var ranks: int = ceili(float(muster.members(Camp.OURS, true).size()) / float(files_of(occ, deck)))
 		least = occ.person_room() + (float(ranks) - 0.5) * occ.spacing()
 	if not fit_on_deck(occ, muster, field, least):
 		return null
-	if field.player_first and (field.front < FOE_ROOM * occ.spacing() - field.gap or (turn == 0 and field.front > 0.001)):
+	if field.front < FOE_ROOM * occ.spacing() - field.gap or (field.player_first and field.front > 0.001):
 		return null
 	return field
 
