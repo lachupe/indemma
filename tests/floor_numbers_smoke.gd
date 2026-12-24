@@ -165,10 +165,9 @@ func numbers_decide_the_digest() -> void:
 	var rounded: Dictionary = with({"road_widths": Vector4(1.0 + 1.0 / FloorNumbers.STEP / 8.0, 0.0, 0.0, 0.0)})
 	check_eq(FloorNumbers.digest(rounded), FloorNumbers.digest(road), "a difference below the rounding step keeps the digest")
 	var dressed: Dictionary = road.duplicate()
-	dressed["floor_kind"] = 3
-	dressed["culture_floor"] = 1
 	dressed["prop_at"] = Vector3(4.0, 0.0, 1.0)
 	check_eq(FloorNumbers.digest(dressed), FloorNumbers.digest(road), "a dressing the runtime adds does not change the digest")
+	check(FloorNumbers.digest(with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0), "floor_kind": 3})) != FloorNumbers.digest(road), "the floor's kind is a number of its own")
 	var secret: Dictionary = with({"road_widths": Vector4(1.0, 0.0, 0.0, 0.0), "road_offsets": PackedFloat32Array([0.5, 0.0])})
 	check(FloorNumbers.digest(secret) != FloorNumbers.digest(road), "a road offset changes the digest")
 	var relief: Dictionary = with({"relief": PackedFloat32Array([0.0, 1.0, 0.5, 0.2]), "holes": [] as Array[Rect2]})
