@@ -259,3 +259,7 @@ feat/sound-recordings-1223 @ 467de02fce: 14 sounds, 40 or so takes from Freesoun
 ## Note 2026-12-24
 
 2026-12-24: recordings (d651911cf1) and the model's takes (80d5387e17) landed, reviewed LAND. Not heard in the game. Open: own locking of a door (MMapper must mark the player's own click in RoomDoors), mount and dismount, climbing, deep-water splash; the deathtrap scream is unproven in a live death. The worktree setup restores stored sounds over new takes: push the pack before running it.
+
+## The user's fourth and fifth listen, 2026-12-24 (verbatim)
+
+Fourth: 'place.stable: keep' / 'pt.wolves: keep, 2' (read as: only take 2 stays; take 1 parked). Fifth, the sound model's trial: 'ai.arrow.body: drop, 3,4,5,6 are distorted, unusable. 1 and 2 are okayish' / 'ai.arrow.flight_body: keep, 1,2,3 ok' / 'ai.arrow.armour: drop, All are too little impact.' / 'ai.stable: keep, 1'. All applied and on main. Every verdict of the five listens is applied; nothing waits for the user's ear except the game itself.
