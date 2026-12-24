@@ -27,6 +27,15 @@ func the_place_wears_its_look(laid: BakedMapLoad.Loaded) -> void:
 		check(MapRoof.look_of_place(room, "white_tile", laid.catalogue) == str(asked[room]), "a lid over room %s wears %s: %s"
 			% [room, asked[room], MapRoof.look_of_place(room, "white_tile", laid.catalogue)])
 
+func wears_shingle(roof: MapRoof) -> bool:
+	for child: Node in roof.find_children("Roof*", "MeshInstance3D", true, false):
+		var worn := (child as MeshInstance3D).material_override as ShaderMaterial
+		if worn == null:
+			worn = (child as MeshInstance3D).get_active_material(0) as ShaderMaterial
+		if worn != null and worn.get_shader_parameter("roof_courses") == true:
+			return true
+	return false
+
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
@@ -47,6 +56,8 @@ func run() -> void:
 	var drawn: Dictionary[String, bool] = {}
 	var wrong: Array[String] = []
 	var parted: Array[String] = []
+	var old_lids := 0
+	var unlike: Array[String] = []
 	for id: String in laid.catalogue.rooms:
 		var key: String = index.key_of(id)
 		if key.is_empty() or seen.has(key):
@@ -70,6 +81,10 @@ func run() -> void:
 		if roof.covering != "elven" and roof.covering != "turf":
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
 				laid.catalogue.rooms[str(building["anchor"])].get("name", ""), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])
+		if roof.elven_look == "weathered_shingle" and not roof.kit.is_empty():
+			old_lids += 1
+			if not wears_shingle(roof):
+				unlike.append(key)
 		var over := HouseKitRoofs.over(roof)
 		for at: int in over.size():
 			var room := roof.rooms[roof.cells.find(roof.covered_cells[at])]
@@ -86,6 +101,7 @@ func run() -> void:
 	check(wrong.is_empty(), "every lid over a building in an elven place is elven: %d are not" % wrong.size())
 	var missed: Array = plans.keys().filter(func(room: String) -> bool: return not drawn.has(room))
 	check(not plans.is_empty() and missed.is_empty(), "every room with a planned roof draws it: %d of %d do not: %s" % [missed.size(), plans.size(), missed])
+	check(old_lids > 0 and unlike.is_empty(), "an older lid of Rivendell wears the shingle of the planned roofs: %d of %d do not: %s" % [unlike.size(), old_lids, unlike])
 	check(parted.is_empty(), "with everything known, every room of a joined house draws its share of the one roof: %s" % [parted])
 	the_homes(laid)
 	the_place_wears_its_look(laid)

@@ -9,7 +9,7 @@ func run() -> void:
 	field()
 	curved()
 	var roof := MapRoof.new()
-	var surface := HouseKitCrown._crown_material("shingle", "")
+	var surface := HouseKitCrown.crown_material("shingle", "")
 	roof.add_mesh(BoxMesh.new(), surface, "HouseKitCrown")
 	var piece := roof.pieces.front() as MeshInstance3D
 	roof.set_faded(true)
@@ -114,5 +114,5 @@ func field() -> void:
 	for i: int in points.size():
 		check(coords[i].is_equal_approx(Vector2(points[i].y - 2, 6 - points[i].y)), "Exposure describes distances from eave and ridge")
 	for material: String in ["shingle", "thatch", "slate", "ridge", "plaster", "timber"]:
-		var mat := HouseKitCrown._crown_material(material, "") as ShaderMaterial
+		var mat := HouseKitCrown.crown_material(material, "") as ShaderMaterial
 		check(mat != null and (mat.get_shader_parameter("roof_courses") == true) == (material not in ["plaster", "timber"]), "Weather follows only roof materials")

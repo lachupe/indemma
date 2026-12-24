@@ -57,7 +57,7 @@ const LID_KITS: Dictionary = {
 		"single": {"piece": "rv1129_roof_square", "ridge_share": 0.71},
 	},
 	"weathered_shingle": {
-		"own_colour": true, "slates": true,
+		"own_colour": true, "shingled": true,
 		"span": {"piece": "rv1129_roof_span"},
 		"end": {"piece": "rv1129_roof_gable_end", "ridge": "z", "out": 1, "ridge_share": 0.66},
 		"single": {"piece": "rv1129_roof_square", "ridge_share": 0.71},
@@ -70,6 +70,7 @@ const LID_KITS: Dictionary = {
 	},
 }
 const KIT_SHADE: float = 0.2
+const CLEAR_OF_EDGES := Vector2(4.0, 4.0)
 const ELVEN_SAG: float = 0.6
 const ELVEN_KICK: float = 0.4
 const ELVEN_STEPS: int = 8
@@ -95,6 +96,7 @@ func holds(room: String) -> bool:
 	return room in rooms or room in capped_by or room in drawn_with
 var covering: String = "thatch"
 var elven_look: String = ""
+static var shingle_materials: Dictionary[String, Material] = {}
 var kit: String = ""
 var rise: float = RISE
 var anchor_id: String = ""
@@ -798,6 +800,9 @@ func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		var built: ArrayMesh = GpuReadback.made(surfaces[piece])
 		if built == null or built.get_surface_count() == 0:
 			continue
+		if bool(slots.get("shingled", false)):
+			add_mesh(coursed(built), shingles(kit_name), "Roof")
+			continue
 		add_mesh(built, slated(meshes[piece], kit_name) if bool(slots.get("slates", false))
 			else kit_material(look, meshes[piece].surface_get_material(0) as StandardMaterial3D,
 			float(slots.get("saturation", -1.0)) if own_colour else -1.0), "Roof")
@@ -813,6 +818,31 @@ func kit_material(look: Dictionary, source: StandardMaterial3D, saturation: floa
 		return covering_material(look, source)
 	var tint: Color = Color.WHITE.lerp(look.get("tint", Palette.COUNTRY) as Color, KIT_SHADE) * weathering()
 	return Palette.both(Palette.shade(source, tint, saturation, 0.0, Palette.DETAIL_NONE))
+
+static func coursed(mesh: ArrayMesh) -> ArrayMesh:
+	var arrays: Array = GpuReadback.arrays(mesh, 0).duplicate()
+	var count := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var plain := PackedVector2Array()
+	plain.resize(count)
+	var marks := plain.duplicate()
+	marks.fill(CLEAR_OF_EDGES)
+	arrays[Mesh.ARRAY_TEX_UV] = plain
+	arrays[Mesh.ARRAY_TEX_UV2] = marks
+	arrays[Mesh.ARRAY_COLOR] = null
+	var made := ArrayMesh.new()
+	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return made
+
+func shingles(look_name: String) -> Material:
+	var looks := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ELVEN_LOOKS_PATH)), "looks")
+	var covering_row := TypedRead.dict(TypedRead.dict(looks, look_name), "covering")
+	var tones := TypedRead.arr(covering_row, "tones")
+	var tone := TypedRead.text(covering_row, "colour") if tones.is_empty() else str(tones[absi(("shingle:" + anchor_id).hash()) % tones.size()])
+	var kind := TypedRead.text(covering_row, "material")
+	var key := "%s|%s" % [kind, tone]
+	if not shingle_materials.has(key):
+		shingle_materials[key] = HouseKitCrown.crown_material(kind, tone)
+	return shingle_materials[key]
 
 func slated(mesh: Mesh, look_name: String) -> ShaderMaterial:
 	return Palette.both(Palette.as_colour(mesh, 0, slate_tone(look_name) * weathering(), Palette.DETAIL_NONE))

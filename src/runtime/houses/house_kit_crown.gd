@@ -598,10 +598,12 @@ static func shade_of(house: String) -> float:
 	return spread * (2.0 * fposmod(house.hash() * GOLDEN, 1.0) - 1.0)
 
 
-static func _crown_material(kind: String, colour: String) -> Material:
+static func crown_material(kind: String, colour: String) -> Material:
 	var mat := material_for(kind, colour)
-	if TypedRead.flag(TypedRead.dict(TypedRead.dict(_spec_doc(), "materials"), kind), "courses") and mat is ShaderMaterial:
+	var entry := TypedRead.dict(TypedRead.dict(_spec_doc(), "materials"), kind)
+	if TypedRead.flag(entry, "courses") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
+		(mat as ShaderMaterial).set_shader_parameter("scatter", TypedRead.num(entry, "scatter"))
 	return mat
 
 
@@ -648,7 +650,7 @@ class Pour:
 
 	func material_of(key: String) -> Material:
 		if not materials.has(key):
-			materials[key] = HouseKitCrown._crown_material(kinds[key][0], kinds[key][1])
+			materials[key] = HouseKitCrown.crown_material(kinds[key][0], kinds[key][1])
 		return materials[key]
 
 	func tool_of(kind: String, colour: String, held: Dictionary[String, SurfaceTool] = tools) -> SurfaceTool:
