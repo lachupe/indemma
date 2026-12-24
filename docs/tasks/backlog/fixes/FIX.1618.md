@@ -29,8 +29,15 @@ tests/test_landing.py
 ## Handoff / resume
 
 Updated: 2026-12-23
-Commit: e0924674c7 (fix/delete-landed-branches)
+Commit: 269142a535 (fix/delete-landed-branches)
 Implemented: drop_landed_branches in tools/land.sh, one test, one line in docs/manual/landing.md.
 Validation: tests/test_landing.py 82 passed on the test machine; the new test fails without the change.
-Next action: fresh review, gate, hand over.
+Next action: land alone between packages.
 Blockers / unverified: no real landing has run it yet.
+
+## Independent review
+
+2026-12-24, a fresh Claude Opus 5.6 subagent. Judged e0924674c7 (hold: a later package naming a deleted branch failed whole;
+`release` could be deleted), 6eb9b6178d (hold: the skip ran after the room checks) and 269142a535, the merge with origin/main:
+land. Checks: test_landing.py, test_land_package.py; both passed in the landing gate (82 and 59 tests). Not covered by a test:
+`--resume --drop` with a listed branch that has landed, checked by reading only.
