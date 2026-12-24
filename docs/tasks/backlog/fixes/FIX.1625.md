@@ -10,11 +10,12 @@ verification: {"scenario": "In Discovery, walking into a newly found building pu
 topic_plan: "self"
 fast_check: "ground_model_smoke"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1625-found-building-ground-1224"
 worktree: "mume3d-bf-1625"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1625", "branch": "fix/1625-found-building-ground-1224", "started": "2026-12-24T09:59:51Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1625"]
+review: {"reviewer": "fresh reviewer b6-bake", "day": "2026-12-24", "sha": "e3ac6536252b", "verdict": "land", "check": ["test_ground_model.py", "road_offsets_parity_smoke"], "remaining": "ground_model_smoke green on the baked map", "source": "storage/topics/bugfixing-1223/review-b6-bake.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1625 — A building found while walking in Discovery gets no ground under it until the land is rebuilt (the baked watch list is always empty)
@@ -53,3 +54,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-24 · e3ac6536252b · fresh reviewer b6-bake
+
+- reviewer: fresh reviewer b6-bake
+- day: 2026-12-24
+- sha: e3ac6536252b
+- verdict: land
+- check: test_ground_model.py, road_offsets_parity_smoke
+- remaining: ground_model_smoke green on the baked map
+- source: storage/topics/bugfixing-1223/review-b6-bake.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
