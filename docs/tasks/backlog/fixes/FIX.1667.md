@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No sun-lit strip on the floor of a roofed room; rooms open to the sky keep their sun"}
+topic_plan: "self"
+fast_check: "a ceiling smoke that is red without the fix"
+deep_check: "pictures of the elven hall of FEAT.748 before and after"
 ---
 
 # FIX.1667 — Dark strip on the floor along a wall in roofed rooms: the sun seems to shine through the ceiling
