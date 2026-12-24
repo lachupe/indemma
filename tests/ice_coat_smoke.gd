@@ -54,7 +54,7 @@ func drawn_coats(window: MapWindow) -> Array:
 					missing += 1
 				elif IceCoat.coated(shape) and absf(float(over.get_shader_parameter("amount")) - amount) > 0.001:
 					missing += 1
-			if missing > 0 or all.is_empty() or absf(float(view.get_meta("ice_coat", 0.0)) - amount) > 0.001:
+			if missing > 0 or (all.is_empty() and not (view.floor_laid and view.floor_undrawn)) or absf(float(view.get_meta("ice_coat", 0.0)) - amount) > 0.001:
 				bare.append("%s (%d of %d)" % [id, missing, all.size()])
 			var mobs: Node = view.get_node_or_null(IceCoat.MOBS_GROUP)
 			if mobs != null:
