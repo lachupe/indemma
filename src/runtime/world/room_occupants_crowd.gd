@@ -1,9 +1,6 @@
 class_name RoomOccupantsCrowd
 extends RefCounted
 
-# The crowd on the floor: everyone's place, handed out group by group, and the spots the places taken so far leave
-# free. Moved out of room_occupants.gd as a group; the state stays on the RoomOccupants it is handed.
-
 const TIGHT_LEVEL: int = 4
 const LAST_LEVEL: int = 50
 
@@ -190,9 +187,6 @@ static func lay_rings(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 		taken.append(Vector3(at.x, at.z, occ.fight_rooms[id]))
 	return occ._overflow.is_empty()
 
-## Brings what is known of the floor's places up to `taken` (x, z, room): for each of _spots, the distance to the
-## nearest of them (_spot_near) and whether it stands inside the room one of them keeps (_spot_crowded). Only the
-## places added since the last call are gone through; a `taken` that is not the last one grown starts it afresh.
 static func fold_taken(occ: RoomOccupants, taken: Array[Vector3]) -> void:
 	var known: int = occ._folded.size()
 	var count: int = occ._spots.size()
