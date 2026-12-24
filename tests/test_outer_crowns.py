@@ -99,11 +99,11 @@ class OuterCrownsTest(unittest.TestCase):
         return {"way": row}
 
     def test_a_home_stands_at_the_way_with_a_door_of_its_own_size(self):
-        for kind in homes.TABLE["types"]:
+        for kind in homes.table()["types"]:
             for side in ("north", "south", "east", "west"):
                 doc = outer.home_plan(kind, "test", "", ("back",), False, "test", ["in"], self.entrance_rows(side))
                 leaf, = [p for p in doc["placements"] if p["part"] == "door_leaf"]
-                self.assertEqual(leaf["size"][:2], homes.TABLE["doors"][homes.TABLE["types"][kind]["door"]])
+                self.assertEqual(leaf["size"][:2], homes.table()["doors"][homes.table()["types"][kind]["door"]])
                 self.assertEqual(doc["door_side"], side)
                 self.assertEqual(doc["way_opening"], [2.95, 3.5])
                 self.assertEqual(doc["leaf_kind"], "plank")

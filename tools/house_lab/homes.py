@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import math
@@ -7,7 +8,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TABLE = json.loads((ROOT / "data" / "house_kit" / "homes.json").read_text(encoding="utf-8"))
 FAMILY = "home"
 PITCH = math.tan(math.radians(48.0))
 SIDES = {"zp": 0.0, "xp": 90.0, "zn": 180.0, "xn": 270.0}
@@ -22,13 +22,18 @@ WINDOW_AT = 1.5
 DORMER = 1.3
 
 
+@functools.cache
+def table() -> dict:
+    return json.loads((ROOT / "data" / "house_kit" / "homes.json").read_text(encoding="utf-8"))
+
+
 def pick(options: list, *words):
     seed = hashlib.sha256("|".join(map(str, words)).encode()).digest()
     return options[int.from_bytes(seed[:4], "big") % len(options)]
 
 
-def said(table: dict[str, list[str]], text: str) -> str:
-    return next((key for key, words in table.items() if any(word in text for word in words)), "")
+def said(words_of: dict[str, list[str]], text: str) -> str:
+    return next((key for key, words in words_of.items() if any(word in text for word in words)), "")
 
 
 @dataclass(frozen=True)
@@ -54,10 +59,10 @@ class Look:
 
 
 def look_of(kind: str, seed: str, text: str = "", open_sides: tuple[str, ...] = ("back", "left", "right")) -> Look:
-    spec = TABLE["types"][kind]
+    spec = table()["types"][kind]
     choose = lambda name, options: pick(options, seed, name)
-    wall = said(TABLE["said_walls"], text) if said(TABLE["said_walls"], text) in spec["walls"] else choose("wall", spec["walls"])
-    paint = said(TABLE["said_paint"], text) if wall != "log" else ""
+    wall = said(table()["said_walls"], text) if said(table()["said_walls"], text) in spec["walls"] else choose("wall", spec["walls"])
+    paint = said(table()["said_paint"], text) if wall != "log" else ""
     smoke = choose("chimney", spec["chimney"])
     sides = [side for side in ("left", "right") if side in open_sides] or ["left", "right"]
     if smoke == "end":
@@ -68,8 +73,8 @@ def look_of(kind: str, seed: str, text: str = "", open_sides: tuple[str, ...] = 
     shift = choose("shift", spec["shift"])
     dormer = choose("dormer", spec.get("dormer", [""])) == "dormer"
     return Look(kind, choose("length", spec["length"]), choose("depth", spec["depth"]), spec["high"], spec["front"], spec["door"], shift, wall,
-                paint or ("" if wall == "log" else choose("paint", TABLE["paints"][wall])), TABLE["trims"]["painted" if paint and wall == "lap" else "plain"],
-                choose("shutter", TABLE["shutters"]), choose("straw", TABLE["straws"]), tuple(ends), choose("porch", spec["porch"]) == "porch", dormer, smoke,
+                paint or ("" if wall == "log" else choose("paint", table()["paints"][wall])), table()["trims"]["painted" if paint and wall == "lap" else "plain"],
+                choose("shutter", table()["shutters"]), choose("straw", table()["straws"]), tuple(ends), choose("porch", spec["porch"]) == "porch", dormer, smoke,
                 choose("extra", spec["extras"]), tuple(open_sides))
 
 
@@ -88,7 +93,7 @@ class Build:
     def __post_init__(self) -> None:
         self.half = {"zp": self.look.depth / 2, "zn": self.look.depth / 2, "xp": self.look.length / 2, "xn": self.look.length / 2}
         self.wide = {"zp": self.look.length, "zn": self.look.length, "xp": self.look.depth, "xn": self.look.depth}
-        self.scale = self.look.depth / TABLE["spans"][TABLE["types"][self.look.kind]["span"]]
+        self.scale = self.look.depth / table()["spans"][table()["types"][self.look.kind]["span"]]
         self.rise = self.look.depth / 2 * PITCH
         self.front = "zp" if self.look.front == "long" else "xp"
 
@@ -134,7 +139,7 @@ class Build:
 
     def door(self) -> None:
         look, side = self.look, self.front
-        wide, high = TABLE["doors"][look.door]
+        wide, high = table()["doors"][look.door]
         at = look.shift
         self.lay("door/frame", "home_door_frame" if look.door == "home" else "barn_door_frame", self.on(side, at, high / 2, SKIN[look.wall]), SIDES[side], (0.0, 0.0, 0.0), "home_timber", look.trim)
         half = wide / 2 + 0.12
@@ -151,9 +156,9 @@ class Build:
             self.lay("door/porch", "home_porch", self.on(side, at, 0.0, SKIN[look.wall]), SIDES[side], material="home_stone")
 
     def walls(self) -> None:
-        look, spec = self.look, TABLE["types"][self.look.kind]
+        look, spec = self.look, table()["types"][self.look.kind]
         self.door()
-        half_door = TABLE["doors"][look.door][0] / 2 + (0.92 if look.porch else 0.35)
+        half_door = table()["doors"][look.door][0] / 2 + (0.92 if look.porch else 0.35)
         around = {"zp": {"zp": "front", "xp": "right", "zn": "back", "xn": "left"}, "xp": {"xp": "front", "zn": "right", "xn": "back", "zp": "left"}}[self.front]
         for side, word in around.items():
             edge = self.wide[side] / 2 - 0.25
@@ -192,9 +197,9 @@ class Build:
                      "home_log" if look.wall == "log" else "home_board", look.paint)
             if look.wall != "log":
                 self.beam("tie", side, (-look.depth / 2 - 0.05, look.high), (look.depth / 2 + 0.05, look.high), 0.24, 0.2)
-            if TABLE["types"][look.kind].get("frame"):
+            if table()["types"][look.kind].get("frame"):
                 self.frame(side)
-        if TABLE["types"][look.kind].get("hatch"):
+        if table()["types"][look.kind].get("hatch"):
             self.lay("hatch", "home_hatch", self.on(self.front, 0.0, look.high + 0.95, 0.06), SIDES[self.front], material="home_board", colour=look.paint)
 
     def frame(self, side: str) -> None:
@@ -213,7 +218,7 @@ class Build:
 
     def long_frame(self) -> None:
         look = self.look
-        if not TABLE["types"][look.kind].get("frame"):
+        if not table()["types"][look.kind].get("frame"):
             return
         for side in ("zp", "zn"):
             if side == self.front:
@@ -227,7 +232,7 @@ class Build:
                 self.beam(f"brace{hand}", side, (hand * (look.length / 2 - 0.1), 1.2), (hand * (look.length / 2 - step + 0.2), look.high - 0.15), 0.15, 0.13)
 
     def roof(self) -> None:
-        look, span = self.look, TABLE["types"][self.look.kind]["span"]
+        look, span = self.look, table()["types"][self.look.kind]["span"]
         tall, deep = 8.0 * self.scale, 8.0 * self.scale
         lo, hi = -look.length / 2 + INNER, look.length / 2 - INNER
         count = max(1, round((hi - lo) / 2.3))
