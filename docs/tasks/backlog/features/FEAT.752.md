@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the baked village in the game: ring, gate by the door's state, log houses, street, fountain"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_vale_parts tests.test_log_houses tests.test_gate_assembly"
+deep_check: "the landing package's bake and the town pictures of Ingrove"
 ---
 
 # FEAT.752 — The Beorning walled village in the Vale of Anduin on the house kit: green wall, gate, houses
