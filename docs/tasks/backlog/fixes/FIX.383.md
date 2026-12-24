@@ -55,3 +55,7 @@ Named checks: redhorn_pass_smoke and room_mobs_smoke are rewritten as rules or d
 Next action: a fresh worker takes redhorn_pass_smoke, ways_ends_smoke and test_place_reading.py (one branch each), then the two
 small pins in notables_smoke
 Blockers / unverified: the stale mark's home in test_place_reading needs the readings tool's owner (tools/facts.py who place reading)
+
+## Note 2026-12-24
+
+fix/383-refix-1224 @ 69b47257b1 (pushed, not gated, not landed). redhorn_pass_smoke keeps only map-wide rules; ways_ends_smoke has no room ids and checks every sampled own-way down mouth. NOTHING RUN (no Godot, tests, gate, gdlint): the new mouth check (stones under 2 high, within 0.6 of the land) may go red on real defects or need tolerance. No longer held by any test: a hidden door's leaf standing on drawn ground (15257 rock screen), props standing on drawn ground in the pass rooms, 15161 scree, neighbours' held sides/rock sides, Redhorn height orders and cliffs. Remaining, so the ticket stays open: test_place_reading.py STALE_READINGS (waits on fix/936-input-stamps-1224) and the two notables_smoke pins.
