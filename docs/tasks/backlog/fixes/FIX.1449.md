@@ -64,3 +64,7 @@ Scope after review (2026-12-23): 211 pairs in 210 rooms change, all from no plac
 ## Note 2026-12-24
 
 House kit, 2026-12-24 (55d8243e5fdd): no conflict, land any time.
+
+## Note 2026-12-24
+
+Pictures before/after viewed 2026-12-24: torches hang along the walls (38135, 11590), shelves and stands along walls. The dark box new in 38135 seen from above is most likely the room's bench (text: benches and tables; room record: bench drawn), standing where the single torch hung before. Waits for the user's look.
