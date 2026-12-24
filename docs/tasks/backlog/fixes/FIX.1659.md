@@ -10,12 +10,13 @@ verification: {"scenario": "The path runs through the middle of the opening from
 topic_plan: "self"
 fast_check: "room_materials_smoke"
 deep_check: "room_materials_smoke and side_draw_smoke on the baked world"
-stage: "in-progress"
-branch: "fix/fornost-alley-1659-1224"
-worktree: "mume3d-alley-1659"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-alley-1659", "branch": "fix/fornost-alley-1659-1224", "started": "2026-12-24T16:22:39Z"}
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 review: {"reviewer": "agent a7846d7eff992ca32", "day": "2026-12-24", "sha": "d6ec7546e8", "verdict": "land", "check": ["lane_bend_smoke", "room_materials_smoke"], "source": "storage/topics/feat-633/review-43/claude-1221/review-1659-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+stage: "baking"
+branch: "fix/fornost-alley-1659-1224"
+worktree: "mume3d-alley-1659"
+stage_note: "package wide1224h"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-alley-1659", "branch": "fix/fornost-alley-1659-1224", "started": "2026-12-24T16:22:39Z"}
 ---
 
 # FIX.1659 — Fornost alley (rooms 3894/3918): the doorway opening misses the path, which runs beside it
