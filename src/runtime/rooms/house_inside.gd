@@ -11,7 +11,7 @@ static func floor_name(stated: String, terrain: String) -> String:
 	return "earth" if terrain in EARTH_INSIDE else ""
 
 static func wanted(view: MapRoomView, catalogue: MapCatalogue) -> bool:
-	return view.surfaced and not view.floor_laid and catalogue.layout.house_floor(view.id) \
+	return view.surfaced and catalogue.layout.house_floor(view.id) \
 		and BakedRooms.look_sky(catalogue, view.id) != BakedRooms.OPEN
 
 static func follow(view: MapRoomView, catalogue: MapCatalogue, inside: bool) -> void:

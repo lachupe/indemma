@@ -26,7 +26,8 @@ func walk_in(world: MapCatalogue, visuals: MapOverlay, house: String) -> bool:
 	window.update_boundaries()
 	window.settle_now()
 	var roof := model_over(window, house)
-	if roof != null:
+	var modelled: bool = roof != null
+	if modelled:
 		var view: MapRoomView = window.views[house]
 		WindowRoofs.follow_way_lids(window.views, roof, false)
 		check(floor_of(view) == null, "%s keeps the land under its model seen from outside" % house)
@@ -39,7 +40,7 @@ func walk_in(world: MapCatalogue, visuals: MapOverlay, house: String) -> bool:
 				"%s: the land is cut inside its walls" % house)
 	window.queue_free()
 	await process_frame
-	return roof != null
+	return modelled
 
 func run() -> void:
 	check(HouseInside.floor_name("", "INDOORS").is_empty() and HouseInside.floor_name("planks", "FOREST") == "planks" \
