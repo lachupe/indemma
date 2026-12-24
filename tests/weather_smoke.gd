@@ -842,7 +842,7 @@ func roof_snow() -> void:
 
 func stand_at(catalogue: MapCatalogue, ids: Array, height: float) -> void:
 	var made: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		made[id] = catalogue.layout.ground_record(id).duplicate()
 		if id in ids:
 			made[id]["f"] = height
