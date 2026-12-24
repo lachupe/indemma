@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["House kit worker"]
+review: {"reviewer": "fresh reviewer, 24 Dec", "day": "2026-12-24", "sha": "63065fc2d7d2", "verdict": "land", "check": ["test_town_roads.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-house-tickets-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1592 — Tharbad: the road north of 11603 stops short of the town, because the map does not flag that way as a road
@@ -49,3 +51,13 @@ Blockers / unverified: <explicit, or none>
 ## Found, 2026-12-23
 
 Found by FIX.1591 (Bree's roads run into the town). 11603 north into Tharbad has no ROAD flag on the map; only a hand's 'trodden' marks it, and the road paint does not read that, so the rule of FIX.1591 does not reach it. Details: storage/topics/bree-finish/1223/road-into-bree.md and road-into-bree-review.md.
+
+## Independent review 2026-12-24 · 63065fc2d7d2 · fresh reviewer, 24 Dec
+
+- reviewer: fresh reviewer, 24 Dec
+- day: 2026-12-24
+- sha: 63065fc2d7d2
+- verdict: land
+- check: test_town_roads.py
+- source: storage/topics/feat-633/review-43/claude-1221/review-house-tickets-1224.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
