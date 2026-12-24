@@ -51,6 +51,7 @@ var bridge: bool = false
 var shape_back := Basis.IDENTITY
 var spiral_share: Dictionary = {}
 var deck_front: Dictionary = {}
+var roof_walk: RoofWalk = null
 var aloft: bool = false
 var tree_model: String = ""
 var frontage: int = 0
@@ -131,6 +132,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	name = "MapRoom_" + id
 	_catalogue = catalogue
 	play_zone = PlayZone.of(catalogue, id)
+	roof_walk = RoofWalk.of(catalogue, id)
 	_side_records.clear()
 	room_build = RoomBuild.begin(self, catalogue, overlay)
 	open_over = catalogue != null and catalogue.room_table.has(id) and StoreyRead.open_above(catalogue.layout, id)
@@ -215,13 +217,15 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var tint: Color = _tint
 	FrameBudget.begin(&"room.ground", id)
 	spiral_share = RoomAnchors.spiral(catalogue, id)
-	if not spiral_share.is_empty():
+	if roof_walk != null:
+		roof_walk.build(self)
+	elif not spiral_share.is_empty():
 		SpiralStairSteps.build(RoomGroundFrame.ground_node(self), spiral_share)
 	else:
 		MapTerrain.build(self, catalogue, patch, overlay)
 		BedStair.build(self)
 	TreeWordsJob.plan(self, catalogue, patch)
-	if spiral_share.is_empty() and StoreyRead.see_through(catalogue.layout, id, catalogue.drawn):
+	if roof_walk == null and spiral_share.is_empty() and StoreyRead.see_through(catalogue.layout, id, catalogue.drawn):
 		MapTerrain.see_through_floor(self, catalogue)
 	FrameBudget.end(&"room.ground")
 	if phases != null: phases.lap(RoomPhases.GROUND)
@@ -239,7 +243,7 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 
 func build_side_piece(catalogue: MapCatalogue, side: int) -> void:
 	var closed: Dictionary = shell_facts.sides[side]
-	if bool(closed[ShellFacts.SEGMENTED]):
+	if roof_walk == null and bool(closed[ShellFacts.SEGMENTED]):
 		if phases != null: phases.lap(RoomPhases.SIDE_FACTS)
 		FrameBudget.begin(&"room.sides", id)
 		RoomSides.build_segments(self, catalogue, side, closed)
@@ -278,6 +282,8 @@ func take_side(side: int, closed: Dictionary) -> void:
 	doors_away.append(bool(closed[ShellFacts.AWAY]))
 
 func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	if roof_walk != null:
+		return
 	FrameBudget.begin(&"room.tail")
 	RoomCliffs.build_corner_masses(self)
 	RoomPlinths.build_terrace(self, catalogue, overlay)
@@ -296,19 +302,22 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 
 func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for direction: String in vertical_exits:
-		if spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
+		var beside := roof_walk.way_at(direction) if roof_walk != null else Vector3.INF
+		var stepped := roof_walk == null or (roof_walk.walked() and not beside.is_finite())
+		if stepped and spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
 			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
 			build_vertical_exit(direction, RoomExits.hidden_down(self, catalogue, entry, direction))
 			RoomExits.build_vertical_door(self, catalogue, entry, direction)
 		else:
 			var arrow: Label3D = way_arrow(direction)
-			arrow.position = WayShape.point(anchors["exit:" + direction]) + Vector3.UP * 0.35
+			arrow.position = (beside if beside.is_finite() else WayShape.point(anchors["exit:" + direction])) + Vector3.UP * 0.35
 			RoomGroundFrame.ground_node(self).add_child(arrow)
 		if KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
 			RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
-	build_way_fills()
-	RoomWindows.build(self, catalogue)
-	PathClimbs.build(self, catalogue)
+	if roof_walk == null or roof_walk.walked():
+		build_way_fills()
+		RoomWindows.build(self, catalogue)
+		PathClimbs.build(self, catalogue)
 	if phases != null: phases.lap(RoomPhases.WAYS)
 	WayObject.hang_all(self, id, catalogue, overlay)
 	if RoomArea.built_interior(self):
@@ -613,6 +622,8 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	var ground: Node3D = RoomGroundFrame.ground_node(self)
 	var anchor: Dictionary = anchors["exit:" + direction]
 	well.transform = WayShape.frame(direction, anchor)
+	if roof_walk != null:
+		well.position.y += roof_walk.height(well.position)
 	ground.add_child(well)
 	var stairs := Node3D.new()
 	stairs.name = "Pieces"
@@ -670,6 +681,8 @@ func _notification(what: int) -> void:
 		edge_layer.release(self)
 
 func floor_drawn() -> bool:
+	if roof_walk != null:
+		return roof_walk.walked() and is_visible_in_tree()
 	if ground == null or not is_instance_valid(ground):
 		return false
 	var surface := ground.get_node_or_null(RoomAttach.GROUND_NODE) as Node3D
@@ -777,7 +790,8 @@ func build_boundary(side: int, opening: bool, door: bool, across: Dictionary, no
 	shell.add_child(surface)
 	wall_groups.append(surface)
 	surface.set_meta("plane_center", normals[side] * Grid.SIZE / 2)
-	RoomSides.build_side(self, side, opening, door, shell, surface, across, nobody)
+	if roof_walk == null:
+		RoomSides.build_side(self, side, opening, door, shell, surface, across, nobody)
 
 var soil: Dictionary = {}
 

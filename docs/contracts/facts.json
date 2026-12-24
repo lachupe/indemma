@@ -10081,6 +10081,31 @@
    "state": "settled"
   },
   {
+   "id": "house.roof_walk",
+   "sees": "the roofs the player walks: their form and rise, the timber crossing over a street, the ladders and plain walls under them, the height a figure stands at and the way it takes from roof to roof; rooms that are only a fall draw nothing. The kit roof of the house below (hipped at the lowest pitch or flat, no chimney, no parapet) lies under the walked surface and stays while the player stands on it",
+   "stage": "6 game",
+   "owner": "src/runtime/houses/roof_walk.gd:height",
+   "record": "data/house_kit/roof_walks.json `rooms`; data/house_kit/plot_houses.json `walked`, carried in the design's name",
+   "readers": [
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/ground_field.gd",
+    "src/runtime/ground/drawn_ground.gd",
+    "src/runtime/app/walker.gd",
+    "src/runtime/world/window_roofs.gd",
+    "bake/room_rules/side_records/plot_house.py",
+    "tools/house_lab/plot_houses.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_roof_walk.py",
+    "tests/roof_walk_smoke.gd"
+   ],
+   "drawn_check": "tests/roof_walk_smoke.gd asks the drawn surface's own points for the height a figure stands at",
+   "ticket": "FEAT.692",
+   "state": "settled"
+  },
+  {
    "id": "house.legend_garden",
    "sees": "whether a legend home is a garden in a town that has the town look: a legend home (house.plot_design) whose layout space record says door_look garden (its rooms' names a garden, layout_placement.GARDEN_WORDS) and whose parent town frame has a row in data/house_kit/plot_houses.json `towns`. One record in the layout's space, read alike by bake and game: it takes no plot house and stands as wall-kit walls and gate under the open sky inside and out with no lid, its wall face on the closed-side line (HouseKitCrown.PROUD outside the cell); the sky over its rooms is not read from this record: the sky is asked while the layout is built, before a home's legend_house and garden record exist, so a garden's rooms are open by the terrain's and sun's answer, or by a hand row in the `open` table of data/house_kit/house_types.json (bake sky.py and the found SkyRule both read that one table; 3874, 102587 and 102596 are open by it, 102594, 108508 and 119733 need no row); any other legend home takes its stored plot house or its roofed kit house",
    "stage": "3 bake layout and the game",

@@ -17,6 +17,8 @@ OPEN = "open"
 PLOT, FITTED = "plot", "fitted"
 FULL, HALF, LEVEL = 1.0, 0.5, 0.01
 TOWN = "town"
+WALKED_HIP, WALKED_PLANKS = "walkhip", "walkplanks"
+WALKED_ROOFS = (WALKED_HIP, WALKED_PLANKS)
 
 
 class BadJoin(ValueError):
@@ -65,12 +67,17 @@ def walked_over(w, rooms):
                for room in rooms for to in w.catalogue.targets(room, "up") if to in w.catalogue.rooms)
 
 
+def walked_row(w, rooms):
+    held = table()["walked"]
+    return next((held[key] for key in (w.catalogue.keys.get(room, "") for room in rooms) if key in held), {})
+
+
 def in_a_fort(w, rooms):
     return any(kit_house.says(words.room_words(w.catalogue, room)["name"].lower(), table()["forts"]) for room in rooms)
 
 
 def stands_alone(w, rooms, said):
-    if walked_over(w, rooms) or in_a_fort(w, rooms):
+    if (walked_over(w, rooms) and not walked_row(w, rooms)) or in_a_fort(w, rooms):
         return False
     if said.type not in house_type.buildings() or not house_type.is_house(said, [w.catalogue.field(room, "terrain") for room in rooms]):
         return False
@@ -276,11 +283,11 @@ def plot_part(w, rooms, found):
     read = {fact for room in ground for fact, value in (w.resolve(room).get("materials") or {}).items() if value}
     wall = table()["types"][said.type].get("wall") or ("walls" not in read and town.get("wall")) or kit_house.wall_of(w, ground, kind)
     state = ("state" not in read and town.get("state")) or kit_house.state_of(w, ground, kind)
-    roof = kit_house.roof_over(w, rooms)
+    roof = walked_row(w, rooms).get("roof") or kit_house.roof_over(w, rooms)
     return {"rooms": ground, "over_or_under": [room for room in rooms if room not in ground], "kind": said.type, "wall": table()["dresses"][people].get("walls", {}).get(wall, wall), "state": state,
             "people": people, "storeys": max(stacked(w, rooms, ground), town.get("storeys", 1)), "key": w.catalogue.keys[ground[0]], "fronts": fronts_of(w, rooms, said.type, found["ways"]),
             "windowless": [room for room in ground if kit_house.says(kit_house.said_by(w, room), table()["windowless"])],
-            **({"roof": roof} if roof in (kit_house.HOLED, kit_house.HALF) else {}),
+            **({"roof": roof} if roof in (kit_house.HOLED, kit_house.HALF, *WALKED_ROOFS) else {}),
             **({"joined": True} if joined_row(w, rooms) else {})}
 
 

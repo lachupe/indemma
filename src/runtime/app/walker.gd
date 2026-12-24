@@ -146,6 +146,9 @@ func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
 func step_way(from: String, to: String, walked: String = "") -> String:
 	if ports.map.catalogue() == null or from.is_empty() or not ports.map.catalogue().room_table.has(from):
 		return ""
+	var over: String = roof_way(from, to)
+	if not over.is_empty():
+		return over
 	var crossing: Dictionary = RectIndex.crossing(ports.map.catalogue().layout, from, to) if ports.map.catalogue().room_table.has(to) else {}
 	if not crossing.is_empty():
 		if TypedRead.flag(crossing, "jump"):
@@ -212,8 +215,33 @@ func passage_way(from: String, to: String) -> String:
 			return direction
 	return ""
 
+func roof_way(from: String, to: String) -> String:
+	var catalogue := ports.map.catalogue()
+	if RoofWalk.of(catalogue, from) == null or RoofWalk.of(catalogue, to) == null:
+		return ""
+	for direction: String in catalogue.room_table.exits(from):
+		if to not in catalogue.room_table.leads(from, direction):
+			continue
+		var flags: Array = catalogue.room_table.exit_of(from, direction)["flags"]
+		if not ("FALL" in flags or "RANDOM" in flags or "SPECIAL" in flags):
+			return direction
+	return ""
+
+func roof_route(from: String, to: String) -> PackedVector3Array:
+	var window := ports.map.window()
+	if window == null or roof_way(from, to).is_empty():
+		return PackedVector3Array()
+	var catalogue := ports.map.catalogue()
+	return RoofWalk.route(RoofWalk.of(catalogue, from), RoofWalk.of(catalogue, to), window.center(from), window.center(to))
+
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:
 	settle_size(figure)
+	var ridge := roof_route(from, to)
+	if not ridge.is_empty():
+		var ahead := RectIndex.flat(ridge[-1] - figure.position)
+		figure.face_towards(ahead)
+		figure.move_path(ridge, duration)
+		return ahead
 	var way: String = step_way(from, to, walked)
 	if way == "enter" or way == "leave":
 		var arrive: String = arrival_side(from, to)
@@ -556,6 +584,11 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 	if ports.map.catalogue() == null or ports.map.window() == null:
 		return point
 	var view: MapRoomView = ports.map.window().views.get(room) if not room.is_empty() else null
+	var roof := (view.roof_walk if view != null else RoofWalk.of(ports.map.catalogue(), room)) if not room.is_empty() else null
+	if roof != null:
+		var centre := ports.map.window().center(room)
+		point.y = centre.y + roof.height(point - centre)
+		return point
 	if view != null and view.ground_facts.has_relief():
 		point.y = view.global_transform.origin.y + DrawnGround.in_room(view, view.to_local(point))
 		return point
@@ -581,6 +614,8 @@ func street_arrival(id: String) -> bool:
 			and StreetDressing.is_street(catalogue, id) and not PlayZone.has(catalogue, id)
 
 func spot_in_room(id: String, came_from: String) -> Vector3:
+	if RoofWalk.of(ports.map.catalogue(), id) != null:
+		return ports.map.window().center(id)
 	var anchor: Dictionary = ports.map.window().places(id).get("spot:player", {})
 	if came_from.is_empty() or TypedRead.flag(anchor, "by_hand"):
 		return ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "player")

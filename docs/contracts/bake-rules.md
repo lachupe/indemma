@@ -284,6 +284,9 @@ reads ways or secrets, so no window tells of a hidden one.
 *Held by* `tests/test_open_air.py`; `tools/windows_census.py` measures the baked windows.
 *From* FIX.1638.
 
+**5.16 A house under a walked roof is a plot house only by name.** A house with an open room over it gets no plot house (`plot_house.walked_over`), unless `walked` in `data/house_kit/plot_houses.json` names one of its rooms.
+The row gives the roof (`walkhip` or `walkplanks`), the design's name carries it, and it stands before the roof the room's words ask for. The game draws the walked surface over it from `data/house_kit/roof_walks.json`.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,

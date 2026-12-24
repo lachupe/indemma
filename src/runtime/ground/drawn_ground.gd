@@ -2,6 +2,9 @@ class_name DrawnGround
 extends RefCounted
 
 static func in_room(room: Node, local: Vector3) -> float:
+	var walked := room as MapRoomView
+	if walked != null and walked.roof_walk != null:
+		return walked.roof_walk.height(local)
 	var field: CaveRoomField = CaveRoomField.of(room)
 	if field != null:
 		return field.floor_at(local.x, local.z)
