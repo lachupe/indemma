@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "The village is seen two cells west of 5409, under the ledge; 5409's exits and sides are unchanged and no way or arrow leads to it"}
 topic_plan: "self"
 fast_check: "rule test: a gem only seen lays no way and no arrow"
 deep_check: "bake, then pictures of mapedit739:5409:side:west"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1392-seen-only-place-1224"
+worktree: "mume3d-refix-c"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1392-seen-only-place-1224", "started": "2026-12-24T18:17:49Z"}
 ---
 
 # FIX.1392 — A place that is only seen: a model in view of a room with no way to it
