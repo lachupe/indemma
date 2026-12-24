@@ -37,7 +37,7 @@ hand, MMapper's auto-map mode in the sandbox saves server ids, names, descriptio
 
 ## Validation
 
-Named checks: a new test: test_fallback_rooms_listed.py (to be written by the fix: a room the client cannot find in the map is listed once with its server id when the client falls back).
+Named checks: position_sync_smoke (a room the client cannot find in the map is listed once with its server id) and profiles_smoke (through the real session).
 
 ## Capture
 
