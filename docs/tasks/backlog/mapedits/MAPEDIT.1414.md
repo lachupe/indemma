@@ -133,3 +133,8 @@ Outcome / batch / undo / visual acceptance: pending.
 The user's words (tools/accept.py, 2026-12-17-2224.json):
 
 > Yes, removed. But SOME instance entrance is needed.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the ugly icon is gone (2423-player, 2423-close, 2423-overview), but the user's last 'broken' asks for SOME instance entrance, and no picture shows the new way in as an entrance: from above, 2423-close and 2423-play-north show one tree with its roots at the south end standing in the gap of the low white wall, not readable as an arch to walk through, and no picture looks west at eye height
+Missing view: room 2423 Hobbiton Village, eye height facing west at the gap in the low stone wall, showing the living-tree arch (Grown_Arch_Living) as the way into Farthing Lane

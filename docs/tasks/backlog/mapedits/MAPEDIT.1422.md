@@ -12,8 +12,9 @@ follows: "MAPEDIT.1009"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "d7f378fa94794b5f3ba5f7faca9a4236dff517677795dffdc29b5e3bfcea55c4", "cameras": ["200|517.8:33.78:180.91:32.1:36.4"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1422/2026-12-24-200-player.png", "<keep>/finds/after-pictures/MAPEDIT.1422/2026-12-24-200-play-south.png", "<keep>/finds/after-pictures/MAPEDIT.1422/2026-12-24-200-side-south.png", "<keep>/finds/after-pictures/MAPEDIT.1422/2026-12-24-200-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1422/2026-12-24-200-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: a large raised grey hill now fills the south side of 200 and a wide cave mouth with stone jambs and lintel and a dark opening is set in its south face under the hill, labelled scree (200-side-south, 200-play-south, 200-close, 200-overview); the south side is no longer bare flat ground with a floating label."}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1422 — the cave to the south may be much more impressive - there is a whole room for that on the map . rais
@@ -128,3 +129,12 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1422.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1422/2026-12-24-200-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1422/2026-12-24-200-play-south.png
+- <keep>/finds/after-pictures/MAPEDIT.1422/2026-12-24-200-side-south.png
+- <keep>/finds/after-pictures/MAPEDIT.1422/2026-12-24-200-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1422/2026-12-24-200-close.png

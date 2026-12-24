@@ -11,8 +11,9 @@ requested_at: "2026-12-09T23:25:36Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
-stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+visual_proof: {"landed": "65489570f3c4 2026-12-22", "scope": "1074882dbd37fb3d0effda90d5ce9367dd01ede6870a1628273a8b96f3b4cc4c", "cameras": ["1021|692.86:27.67:582.73:349.3:42.7"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-player.png", "<keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-play-north.png", "<keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-side-north.png", "<keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: Old Ruins 1020 north of Plains 1021 now has a tall open doorway in the wall facing 1021, with the ground and sky seen through it, and the ruin is open, not the sealed cottage of the request picture (1021-side-north, 1021-close, 1021-player)"}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # MAPEDIT.1419 — no exit north. its fully sealed. Who intalled who model
@@ -133,3 +134,12 @@ No edit needed: ALREADY MET in the current data, picture not yet checked. The ex
 ## Pictures 2026-12-21
 
 `<storage>/mapedit-batch/1221/plains-ruin/` (7 views, main f8f05de054). The request itself is met: 1020 is open from 1021 and from 985. Not ready to close: a whole flat roof hangs over the ruin with no wall under it. The words say the roof has fallen in, so the map-edit package of 2026-12-21 sets 1020 open to the sky (package rows_ruin.py; undo in the row). The cause in code is FIX.1396. Take new pictures after that bake.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-play-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-side-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1419/2026-12-24-1021-close.png
