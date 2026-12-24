@@ -125,6 +125,7 @@ func check_side_rebuild(window: MapWindow) -> void:
 	window.mark_stale(id)
 	old.freed_sides.clear()
 	check(window.wants_build(id) and window.stale(id), "a room stale for another reason as well is still built again once the side is not wanted")
+	window._stale.erase(id)
 	old.freed_sides = sides
 	window.update_owners(id)
 	window.ladder.settle()
