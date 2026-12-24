@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "no crown inside hut 104736 north"}
+topic_plan: "self"
+fast_check: "a rule test of the placer found"
+deep_check: "landing gate"
 ---
 
 # FIX.1653 — Crowns of trees outside come through the walls of a small house: hut 104736, north wall
