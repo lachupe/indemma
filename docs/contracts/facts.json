@@ -1383,6 +1383,24 @@
    "state": "settled"
   },
   {
+   "id": "land.rim_level",
+   "sees": "on a side where a hand line stands something on a drop's edge, the room's floor holds its level up to the side's line and the land falls beyond it (the user, 2026-12-24, FIX.1455)",
+   "stage": "3 bake Python",
+   "owner": "bake/planes/rim_level.py:held",
+   "record": "data/world/height_fine.bin",
+   "readers": [
+    "bake/planes/planes_region.py",
+    "bake/planes/canyon_planes.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_rim_level.py"
+   ],
+   "ticket": "FIX.1455",
+   "state": "settled"
+  },
+  {
    "id": "exit.is_exit",
    "sees": "whether a face of the map is an exit and which rooms it leads to: every <exit> MMapper does not flag NO_EXIT, NO_MATCH (MUME's exits line leaves the way out: a hint) one like any other (FIX.925; the user: \"in general the game supports \\\"no exits\\\" movement ... usually i just did not map the connection\"); its rooms the <to> rooms of the map in the file's order. The side letters of heights.json, the edges, the client's ways and every bake and tool reader ask it; the door of a side from its two faces (FIX.928) sits beside it",
    "stage": "shared rule",

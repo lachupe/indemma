@@ -928,6 +928,7 @@
     "bake.planes.planes_guard",
     "bake.planes.planes_keep",
     "bake.planes.planes_region",
+    "bake.planes.rim_level",
     "bake.planes.room_planes",
     "bake.planes.side_angle",
     "bake.planes.side_kinds",

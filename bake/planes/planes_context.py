@@ -22,6 +22,7 @@ class PlanesContext:
     abrupt_faces: dict = field(default_factory=dict)
     hill_exclusions: dict = field(default_factory=dict)
     hand_slopes: dict = field(default_factory=dict)
+    rim_sides: dict = field(default_factory=dict)
     canyons: list = field(default_factory=list)
     crests: list = field(default_factory=list)
     saddles: list = field(default_factory=list)

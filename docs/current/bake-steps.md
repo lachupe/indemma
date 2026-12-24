@@ -439,6 +439,10 @@ Both pieces belong to the step `planes.land`: a changed code file or table that 
 | a neighbour failed | the tile sees the land that stood there, and is solved again if that is another one |
 | a tile vanished, a new one, another colour order | the list of the tiles is an input of every tile: all are solved |
 
+**Rim sides.** Where a hand line stands something on a drop's edge (`side_hand.rim_sides()`), the solve holds the room's points from its
+middle to that side's line at its plane, and with no room across the second and third points past the line at the land's own lower level
+(`bake/planes/rim_level.py`, FIX.1455).
+
 A bed that would stand as a needle settles against the ring round it (`bake/shared/land_mask.py`), and such a change could run from point to point. No distance has to be
 trusted for that: `seen` holds the points themselves.
 

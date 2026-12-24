@@ -27,6 +27,8 @@ HAND_KINDS = {"cliff": "cliff_face", "chasm": "crevice", "slope": "steep_hillsid
               "ruin": "ruined_wall", "wall": "drystone_wall", "rock_slope": "scree", "bank": "bank", "ditch": "ditch", "gully": "gully", "reeds": "reed_bed", "shore": "shore",
               "rapids": "rapids", "palisade": "palisade"}      # rocks across a river, the one kind laid in water (side_water.HAND_WET_KINDS)
 SIDES = ("north", "east", "south", "west")
+RIM_KINDS = ("boulder_field", "crag", "hedgerow", "bramble", "forest_edge", "fence", "palisade", "drystone_wall", "ruined_wall")
+RIM_FALL = 1.5
 FACE_KINDS = ("cliff_face", "earth_bank", "ledge")    # S4 B1: kinds whose closing element is the land's step (a face, a shelf); side_compose reads them here
 # FIX.798 call C: a hand line of a face kind is a height statement across its side: the land beyond stands `way` (up: over the room, down:
 # under it) by `by_at_least` at the least, FACE_HEIGHT where the line gives none (side_facts' hand cliff of no stated height; tools/word_cliffs.py
@@ -59,6 +61,17 @@ def hand_sides(overlays_dir):
             if side not in SIDES:
                 raise HandLineError("sides_hand.json line %r: side %r is not '<room> north|east|south|west'" % (name, text))
             out[(rid, side)] = (kind, name)
+    return out
+
+
+def rim_sides(overlays_dir):
+    """{map room id: side letters} of the sides where a hand line stands something on a drop's edge: a kind of RIM_KINDS, or a face line
+    whose land beyond is `down`."""
+    down = {(rid, side) for rid, side, way, _height, _name in face_lines(overlays_dir)[0] if way == "down"}
+    out = {}
+    for (rid, side), (kind, _name) in sorted(hand_sides(overlays_dir).items()):
+        if kind in RIM_KINDS or (rid, side) in down:
+            out[rid] = out.get(rid, "") + side[0]
     return out
 
 

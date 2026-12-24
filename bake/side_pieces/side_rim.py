@@ -13,7 +13,6 @@ from bake.side_pieces import side_small as small
 from bake.side_plan import side_hand
 
 RIM = 0.3
-FALL = 1.5
 LOOK_OUT = 5.0
 DEEPEST = 3.0
 OUTMOST = 2.0
@@ -117,7 +116,7 @@ def places(g):
 
 def falls(g, ground, sign, floor):
     h, _ = profile(g, ground, sign, floor, np.arange(-1.0, LOOK_OUT + 0.01, 2.0 * STEP))
-    return float(np.median(-h.min(axis=1))) >= FALL and float((h.max(axis=1) >= gap_rule.CLOSE_H).mean()) < 0.5
+    return float(np.median(-h.min(axis=1))) >= side_hand.RIM_FALL and float((h.max(axis=1) >= gap_rule.CLOSE_H).mean()) < 0.5
 
 
 def rims(P, world, edges, by_key, sides, geos, ground):

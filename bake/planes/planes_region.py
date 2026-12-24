@@ -17,7 +17,7 @@ import numpy as np
 
 from bake.shared import exit_rule, way_shape
 from bake.planes import planes_faces as pf
-from bake.planes import abrupt_face, blade_census, canyon_planes, crest_planes, side_angle
+from bake.planes import abrupt_face, blade_census, canyon_planes, crest_planes, rim_level, side_angle
 from bake.land import face_line
 from bake.edges import doorways
 from bake.inputs import core_claims
@@ -100,6 +100,7 @@ class RegionContext:
     band_t: np.ndarray
     fp_list: list
     hill_held: np.ndarray
+    rim_held: np.ndarray
     canyon_part: np.ndarray; canyon_v: np.ndarray; canyon_deck: np.ndarray; canyon_held: np.ndarray; crest_part: np.ndarray; crest_v: np.ndarray; crest_report: dict  # noqa: E702
     core_narrowed: dict
     ledge_w: np.ndarray
@@ -1250,6 +1251,8 @@ def held_points_step(ctx):
     hill = abrupt_face.hill_points(ctx, pf.W_BAND)
     abrupt_face.hold(fixed, rfix, B, hill, ctx.band_t)
     ctx.hill_held = hill
+    ctx.rim_held, rim_v = rim_level.of_tile(ctx, free=~edge & ~abut & ~door)
+    abrupt_face.hold(fixed, rfix, B, ctx.rim_held, rim_v)
 
 
 def membrane_step(ctx):
@@ -1332,7 +1335,7 @@ def water_step(ctx):
     keep_off_rooms = surface_math.circle_extreme(rooms_cores.astype(np.float64), blade_census.CENSUS_WIDTH + 1, True) > 0
     ctx.carve_keep_off = (keep_off_dry, keep_off_rooms); C.canyon_halves = canyon_planes.bed_halves(getattr(ctx.pc, "canyons", None))
     h, wet_new, _level, water_info = pf.carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land,
-                                                     fine_today, runs_today, levels_today, box, ctx.carve_keep_off, ctx.pc.waded, abrupt_face.wall_points(ctx.canyon_part, ctx.canyon_held) | ctx.hill_held,
+                                                     fine_today, runs_today, levels_today, box, ctx.carve_keep_off, ctx.pc.waded, abrupt_face.wall_points(ctx.canyon_part, ctx.canyon_held) | ctx.hill_held | ctx.rim_held,
                                                      ctx.pc.waterways)
     timing["water"] = round(time.time() - t, 2)
     ctx.game_water, ctx.h, ctx.wet_new = {name: water_info[name] for name in WATER_READ}, h, wet_new

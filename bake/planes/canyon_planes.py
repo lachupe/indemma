@@ -393,10 +393,10 @@ def result(ctx):
         ctx.report["cores_narrowed"] = narrowed
     if held is None:
         return None, ctx.canyon_report
-    m = (held | ctx.hill_held) & ctx.region
+    m = (held | ctx.hill_held | ctx.rim_held) & ctx.region
     jj, ii = np.nonzero(m)
     parts = ctx.canyon_part[jj, ii].astype(np.int8)
-    hills = ctx.hill_held[jj, ii]
+    hills = (ctx.hill_held | ctx.rim_held)[jj, ii]
     parts[hills] = abrupt_face.WALL
     crest_part = getattr(ctx, "crest_part", None)
     if crest_part is None:
