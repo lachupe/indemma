@@ -9,6 +9,8 @@ OUT_SIDES = ("north", "east", "south", "west")
 TAKEN = 0.05
 SKY_AT = 8
 TERRAIN_AT = 9
+WALLS_AT = 7
+ALOFT_LETTER = "a"
 CLOSED_SKIES = ("underground", "roofed")
 NO_LAND = tuple(vocab.terrain("water_and_under")) + tuple(vocab.terrain("town"))
 
@@ -26,7 +28,10 @@ def bounded_rooms(rows, shell, order):
     the room, and the land beyond is that kept room's, not rock. claim() is that reach less one grid step, so the first point past the rock
     is under the drawn rock's edge whatever face the client skips. Underground or roofed rooms, rooms of water or under it, and built ones
     (the terrain sets water_and_under and town: no open ground beyond them) and storeys of shell rooms alone keep the
-    nearer() claim without a limit."""
+    nearer() claim without a limit. A frame with a room up a tree (the walls' letter ALOFT: its rooms stand in the crowns, FIX.1367, and a
+    tunnel beside such a room is a canopy tunnel) keeps the nearer() claim whole: ground at that height is no land to give."""
+    if any(ALOFT_LETTER in row[WALLS_AT] for row in rows.values()):
+        return []
     def open_sky(rid):
         return rows[rid][SKY_AT] not in CLOSED_SKIES
     if not any(open_sky(rid) for rid in order if rid not in shell):

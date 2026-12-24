@@ -292,9 +292,23 @@ class ShellFrame(unittest.TestCase):
         unchanged = shell_rock.nearer({k: shell_rock.lattice_rect(r) for k, r in rows.items()}, ["1"], ["2"], *fl.point_axes(land.west, land.north, land.wide, land.deep))
         self.assertTrue(np.array_equal(unchanged, shell_rock.shell_rock({k: shell_rock.lattice_rect(r) for k, r in rows.items()}, ["1"], sorted(rows), *fl.point_axes(land.west, land.north, land.wide, land.deep))))
 
+    def test_a_frame_with_a_room_up_a_tree_is_unchanged(self):
+        """FIX.1673: the canopy tunnels of a frame with a room up a tree (walls' letter ALOFT) keep nearer()'s claim: no land is given at that height,
+        the kind plane and the surround's plane are the same as with no limit at all."""
+        kept = row(12, 0, 0, sky="open", terrain="FOREST")
+        kept[shell_rock.WALLS_AT] = "aaaa"
+        rows = {"1": row(0, 0, 0, sky="open", terrain="TUNNEL"), "2": kept}
+        self.assertEqual(shell_rock.bounded_rooms(rows, ["1"], sorted(rows)), [])
+        land, away = self.beyond(rows, {"1"}, "1")
+        far = (away > shell_rock.claim()) & (away < 4.0)
+        self.assertTrue(np.all(land.kind[far] == fl.SHELL), "land given beside a canopy tunnel")
+        rows["2"] = row(12, 0, 0, sky="open", terrain="FOREST")
+        self.assertEqual(shell_rock.bounded_rooms(rows, ["1"], sorted(rows)), ["1"])
+
     def test_the_sky_and_terrain_columns_are_the_frame_rows(self):
         self.assertEqual(shell_rock.SKY_AT, fl.ROW.index("sky"))
         self.assertEqual(shell_rock.TERRAIN_AT, fl.ROW.index("terrain"))
+        self.assertEqual(shell_rock.WALLS_AT, fl.ROW.index("walls"))
 
     def test_shell_planes_round_trip(self):
         caves = {"1": row(0, 0, 0, sky="underground", terrain="CAVERN"), "3": row(4, 0, 0, sky="roofed", terrain="INDOORS")}
