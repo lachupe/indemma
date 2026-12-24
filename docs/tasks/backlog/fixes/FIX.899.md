@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f95d00e10355 2026-12-18"
+review: {"reviewer": "Bugfixing sweep 2026-12-24", "day": "2026-12-24", "sha": "d38933cfd401", "verdict": "land", "check": ["test_gate_tokens.py", "test_quick_gate_gate.py"], "source": "storage/topics/bugfixing-1223/sweep-oldest-50.md", "landed": "f95d00e10355 2026-12-18", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.899 — Gate tokens: a FIFO in quick_gate.sh, at most 3 worktrees gating at once, 1 while a package gates
@@ -75,3 +76,13 @@ Pictures:
 ## Refresh 2026-12-22
 
 Landed 2026-12-17: f95d00e103, d38933cfd4. The verdict "failed" of 2026-12-19 judged the old line "Implemented: nothing" in the handoff, not the code. Open: the live round of four gates on the test machine and the named check (tests/test_gate_tokens.py). Reviewed before landing (the record did not say so): PASS (<storage>/ticket-analysis-1216/oldbugs-19-review.md).
+
+## Independent review 2026-12-24 · d38933cfd401 · Bugfixing sweep 2026-12-24
+
+- reviewer: Bugfixing sweep 2026-12-24
+- day: 2026-12-24
+- sha: d38933cfd401
+- verdict: land
+- check: test_gate_tokens.py, test_quick_gate_gate.py
+- source: storage/topics/bugfixing-1223/sweep-oldest-50.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
