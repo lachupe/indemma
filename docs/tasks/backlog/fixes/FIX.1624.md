@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"test": "way_rules_smoke and tests/test_bridge_one_owner.py answer a climb beside a side passage as the bake does, one refused and one kept"}
 topic_plan: "self"
 fast_check: "tests/way_rules_smoke.gd and tests/test_bridge_one_owner.py"
 deep_check: "none: only the --rules path without baked way records changes"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1624-refix-1224"
+worktree: "mume3d-refix-d"
+stage_note: "Branch stacked on origin/fix/1208-deck-pair-lean-1223 @ 43b416a112 (reset from origin/main before any commit). No Godot, tests or gate: arch closed for runs."
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "fix/1624-refix-1224", "started": "2026-12-24T18:39:56Z"}
 ---
 
 # FIX.1624 — The found tool's own way rules let a climb lean inside a side passage
