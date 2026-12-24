@@ -151,3 +151,7 @@ Look at: room 117075, the far terrain east and south-east at eye height and from
 Pictures:
 - <storage>/verify-queue/deepseek-1224/b18/MAPEDIT.1491/117075-player.png
 - <storage>/verify-queue/deepseek-1224/b18/MAPEDIT.1491/117075-overview.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: from 117075 the land beyond the town and to the south east is bare smeared brown and green, no fields, trees or paths. No commit addressed this ticket.
