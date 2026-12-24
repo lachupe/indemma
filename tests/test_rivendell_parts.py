@@ -16,7 +16,7 @@ from tools.house_lab import part_mesh
 FOLDER = Path(__file__).resolve().parents[1] / "assets" / "house_parts" / "rivendell"
 HAVENS = FOLDER.with_name("grey_havens")
 DOOR_PARTS = ("corner", "gate", "door-leaf", "pillar-foot", "pillar-shaft", "pillar-head")
-LEVELS = ("", "-mid", "-far")
+LEVELS = ("",)
 HAVENS_PARTS = ("bay-plain", "bay-half", "bay-window", "balustrade-run", "balustrade-post", *DOOR_PARTS, *("gate-small" + level for level in LEVELS))
 GREEN = FOLDER.with_name("rivendell_green")
 GREEN_CAP, GREEN_PICTURE = 500, "leaves.png"
@@ -36,7 +36,7 @@ GREEN_BOXES = {
 }
 CAPS = {"bay-plain": 400, "bay-window": 900, "pier": 600, "arch": 1400, "balustrade-run": 600, "balustrade-post": 600, "panel": 420, "panel-window": 430,
         "bay-half": 400, "panel-half": 400, "band": 600, "band-corner": 200, "eave-strut": 300,
-        "corner": 700, "gate": 1604, "gate-small": 1999, "gate-carved": 1999, "gate-small-mid": 700, "gate-carved-mid": 700, "gate-small-far": 60, "gate-carved-far": 60, "door-leaf": 400, "pillar-foot": 600, "pillar-shaft": 112, "pillar-head": 600}
+        "corner": 700, "gate": 1604, "gate-small": 1999, "gate-carved": 1999, "door-leaf": 400, "pillar-foot": 600, "pillar-shaft": 112, "pillar-head": 600}
 BOXES = {
     **{"gate-carved" + level: ((-2.2, 0.0, -0.7), (2.2, 4.15, 0.7)) for level in LEVELS},
     "bay-plain": ((-2.0, 0.0, -0.6), (2.0, 4.15, 0.0)), "bay-window": ((-2.0, 0.0, -0.6), (2.0, 4.15, 0.0)),
@@ -208,15 +208,13 @@ class DoorsAndPosts(unittest.TestCase):
             self.assertEqual(openings["leaves"]["house_parts/%s/door-leaf" % folder], openings["leaves"][OLD_KIT + "door-leaf"])
 
 
-class ArchLevels(unittest.TestCase):
+class Arches(unittest.TestCase):
     CLEAR = {"gate-small": (HAVENS, 1.8, 2.4), "gate-carved": (FOLDER, 1.7, 3.3)}
 
-    def test_each_arch_has_three_levels_each_far_lighter_than_the_one_before(self):
+    def test_each_arch_is_one_light_part_the_import_makes_its_levels_of(self):
         for name, (folder, _, _) in self.CLEAR.items():
-            counts = [part_mesh.triangles(part_mesh.read(folder / (name + level + ".glb"))) for level in LEVELS]
-            self.assertLess(counts[0], 2000, name)
-            self.assertLess(counts[1], counts[0] * 0.5, name)
-            self.assertLess(counts[2], 60, name)
+            self.assertLess(part_mesh.triangles(part_mesh.read(folder / (name + ".glb"))), 2000, name)
+            self.assertFalse(list(folder.glob(name + "-*.glb")), name)
 
     def test_every_level_cuts_the_same_opening_the_table_has(self):
         openings = json.loads((FOLDER.parents[2] / "data" / "doorway_openings.json").read_text(encoding="utf-8"))["openings"]
