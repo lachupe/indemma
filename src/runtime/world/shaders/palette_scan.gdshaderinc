@@ -66,7 +66,7 @@ ScanRead scan_read(vec2 uv, vec3 world, vec3 face, vec3 normal, vec3 to_eye, flo
 	vec2 lean = mapped.rg * 2.0 - 1.0;
 	vec2 rough_lean = (fine_read.rg * 2.0 - 1.0) * bump;
 
-	float broad = cover_noise(world.xz * 0.31 + world.y * vec2(0.23, 0.41)) * 0.65 + cover_noise(world.xz * 1.1 + world.y * vec2(0.9, 0.7) + 17.0) * 0.35;
+	float broad = cover_noise_at(world.xz * 0.31 + world.y * vec2(0.23, 0.41)) * 0.65 + cover_noise_at(world.xz * 1.1 + world.y * vec2(0.9, 0.7) + 17.0) * 0.35;
 	float stone = fract(kind * 0.618034) - 0.5;
 	ScanRead read;
 	read.colour = mix(vec3(1.0), colour.rgb / SCAN_MEAN, grain) * (1.0 + worn * ((broad - 0.5) * 0.16 + (kind < 4.5 ? stone * 0.1 : 0.0)));
