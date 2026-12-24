@@ -8,6 +8,7 @@ extends RefCounted
 ## The file's layout: FrameLandFile.
 
 const Shore = preload("res://src/runtime/world/frame_shore.gd")
+const Fields = preload("res://src/runtime/world/frame_fields.gd")
 const OPEN: int = FrameLandFile.OPEN
 const ROOM: int = FrameLandFile.ROOM
 const ROCK: int = FrameLandFile.ROCK
@@ -61,7 +62,7 @@ static func window_z(land: Dictionary, per: int, origin: Vector3i, j: int) -> fl
 	return (float(j) / per - float(land["north"]) - 0.5 + origin.y) * Grid.SIZE
 
 static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, grounds: Array, shown: int, floors: Array = [],
-		voids: Array[Rect2] = []) -> Dictionary:
+		voids: Array[Rect2] = [], farmed: bool = false) -> Dictionary:
 	var e: Dictionary = land.entry(frame)
 	var header: Dictionary = land.header
 	var body: PackedByteArray = land.body
@@ -182,6 +183,10 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if w != 0 and sheet_shown(e, w, shown, cut + lift):
 				sheet_quad(sheets, w, water_level(e, w) - lift, x0, x1, z0, z1)
 			i = run
+	var plants: Dictionary = {}
+	if farmed:
+		Fields.tint(verts, cols, origin)
+		plants = Fields.plants(e, per, origin, kinds, waters, heights, corners, blocked)
 	for j: int in range(deep):
 		for i: int in range(wide - 1):
 			var k: int = j * wide + i
@@ -240,7 +245,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
-	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE}
+	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "plants": plants,
+		"map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE}
 
 static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
 		wide: int, deep: int, spacing: float) -> PackedVector3Array:
@@ -724,7 +730,7 @@ static func meshes_of(made: Dictionary) -> Dictionary:
 	var meshes: Dictionary = {}
 	for id: Variant in made["water"]:
 		meshes[id] = mesh_of(made["water"][id])
-	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"]}
+	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "plants": made["plants"], "map_origin": made["map_origin"]}
 
 ## build_from()'s node under `parent`, where there is a land.
 static func add_to(parent: Node3D, made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material) -> void:
@@ -747,6 +753,7 @@ static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName,
 		DrawReach.none(view)
 		view.layers = RenderLayers.OUTSIDE_LAYER
 		root.add_child(view)
+	Fields.add_to(root, made.get("plants", {}))
 	var e: Dictionary = file.entry(frame)
 	for id: Variant in made["water"]:
 		var sheet: ArrayMesh = made["water"][id]

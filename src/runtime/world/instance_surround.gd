@@ -63,6 +63,7 @@ const TileShader: Shader = preload("res://src/runtime/world/shaders/horizon.gdsh
 const ReliefShader: Shader = preload("res://src/runtime/world/shaders/horizon_relief.gdshader")
 const TILE_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_wedge.gdshader")
 const RELIEF_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_relief_wedge.gdshader")
+const FrameFields = preload("res://src/runtime/world/frame_fields.gd")
 const FRAME_SOIL := preload("res://src/runtime/world/shaders/frame_soil.gdshader")
 
 static func warm_drawn() -> Array[Dictionary]:
@@ -227,9 +228,11 @@ static func front_land(catalogue: MapCatalogue, overlay: MapOverlay, space: Stri
 	var first: Color = front_ground(catalogue, overlay, space)
 	var grounds: Array[Color] = [first]
 	var green: float = 0.5
+	var farmed: bool = false
 	if catalogue.rooms.has(front_room) and layout.frame_of(front_room) == MapLayout.WORLD:
 		var tally: Dictionary[String, int] = {}
 		var leafy: int = 0
+		var fields: int = 0
 		var total: int = 0
 		for id: String in RectIndex.near(layout, front_room, 3, 40):
 			if layout.frame_of(id) != MapLayout.WORLD or not catalogue.drawn(id):
@@ -238,6 +241,8 @@ static func front_land(catalogue: MapCatalogue, overlay: MapOverlay, space: Stri
 			total += 1
 			if country in ["FIELD", "FOREST", "BRUSH", "HILLS"]:
 				leafy += 1
+			if country == "FIELD":
+				fields += 1
 			if country in Vocab.terrain("surround_skipped"):
 				continue
 			var colour: String = room_ground(catalogue, overlay, id).to_html(false)
@@ -249,7 +254,8 @@ static func front_land(catalogue: MapCatalogue, overlay: MapOverlay, space: Stri
 				grounds.append(Color(colour))
 		if total > 0:
 			green = float(leafy) / total
-	return {"grounds": grounds, "green": green}
+			farmed = float(fields) / total >= FrameFields.FIELD_SHARE
+	return {"grounds": grounds, "green": green, "farmed": farmed}
 
 static func rock_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array[String]) -> Color:
 	var families: Dictionary[String, int] = {}
@@ -615,6 +621,9 @@ static func gather_end(state: Dictionary) -> Dictionary:
 			job["under_sea"] = {"y": level - RectIndex.units(origin).y, "rect": bounds}
 		job["cache"] = "%d|%s|%s" % [seed, look, holes.hash()]
 	var land_values: Dictionary = SurroundMesh.land_values(catalogue, space, origin, land["grounds"], storey, job["floors"]) if bool(state["land"]) else {}
+	if bool(state["land"]):
+		land_values["farmed"] = land["farmed"]
+		job["cache"] += "|farmed %s" % land["farmed"]
 	job["cache"] += "|land %s" % [land_values.get("key", "")]
 	return {"job": job, "frame": space, "level": storey, "kinds": state["kinds"], "counts": state["counts"], "land": land_values,
 		"looking_out": (state["looking_out"] as Dictionary).duplicate(true), "ground": land["grounds"][0], "rock": rock,

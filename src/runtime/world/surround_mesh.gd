@@ -21,7 +21,7 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 			if bool(hole.get("void", false)):
 				voids.append(hole["rect"] as Rect2)
 		land_arrays = FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]),
-			land.get("floors", []), voids)
+			land.get("floors", []), voids, bool(land.get("farmed", false)))
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
 		"sea": mesh_of(made.get("sea_arrays", [])), "land": FrameLand.meshes_of(land_arrays)}
 	return made
