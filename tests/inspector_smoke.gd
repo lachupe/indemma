@@ -236,6 +236,7 @@ func run() -> void:
 	await keeps_no_phrase("phrase-%d" % OS.get_process_id(), "plover-77")
 	registry.set_developer(false)
 	await commands_typed()
+	await popup_buttons()
 	check(app.inspector.record.entries.is_empty() and app.inspector.phrases_kept() == 0, "options off: neither record nor phrase is kept")
 	check(not app.inspector.recording, "options off: the record is gone")
 	finish()
@@ -472,6 +473,45 @@ func commands_typed() -> void:
 	app.commands.run_typed("#drive set hud.hints.hold_seconds 9")
 	await settle(3)
 	check("\n".join(app.console.all_lines()).contains("needs Player scripts"), "a refusal is told")
+
+func popup_buttons() -> void:
+	var dialog := AcceptDialog.new()
+	dialog.ok_button_text = "Press me here"
+	var confirmed: Array[int] = [0]
+	dialog.confirmed.connect(func() -> void: confirmed[0] += 1)
+	app.hud.add_child(dialog)
+	var scale_before: float = root.content_scale_factor
+	root.content_scale_factor = 1.25
+	dialog.popup_centered(Vector2i(300, 120))
+	await settle(3)
+	var told: Dictionary = await app.game_hands.perform("press", "Press me here")
+	await settle(3)
+	check(confirmed[0] == 1, "press reaches a button of a popup window: %s" % [told])
+	dialog.popup_centered(Vector2i(300, 120))
+	await settle(3)
+	var listed: Dictionary = await app.game_hands.perform("buttons", "Press me here")
+	var rows: Array = listed.get("buttons", [])
+	if not rows.is_empty():
+		var at: Array = (rows[0] as Dictionary)["at"]
+		var button: Button = dialog.get_ok_button()
+		var expected: Vector2 = root.get_final_transform() * (Vector2(dialog.position) + button.get_global_rect().get_center())
+		check(expected.distance_to(Vector2(at[0], at[1])) < 2.0, "a popup's button is told in picture pixels: %s, %s" % [at, expected])
+		await app.game_hands.perform("click", "%d %d" % [at[0], at[1]])
+		await settle(3)
+	check(confirmed[0] == 2, "a click at the told place presses it: %s" % [listed])
+	dialog.title = "Probe popup"
+	var registry: WindowRegistry = app.hud.menu.windows
+	registry.add("probe_panel", "Probe panel", Callable(), Callable(), func() -> bool: return true)
+	registry.add("probe_popup", "Probe popup", Callable(), Callable(), func() -> bool: return dialog.visible)
+	dialog.popup_centered(Vector2i(300, 120))
+	await settle(3)
+	var open: Array = (await app.game_hands.perform("windows", "")).get("open", [])
+	check(open.has("probe_panel 'Probe panel'"), "windows names an open registered window: %s" % [open])
+	check(open.filter(func(listed: String) -> bool: return listed.ends_with("'Probe popup'")).size() == 1,
+		"a popup window is named once: %s" % [open])
+	root.content_scale_factor = scale_before
+	dialog.queue_free()
+	await settle(2)
 
 func slow_entries() -> Array:
 	return app.inspector.record.entries.filter(func(entry: Dictionary) -> bool: return entry["from"] == "frame")

@@ -17,6 +17,19 @@ func room(id: String, terrain: String, description: String, sundeath: String, po
 		"fields": {"terrain": [terrain], "description": [description], "sundeath": [sundeath]},
 		"exits": {}}
 
+func crowned_rooms() -> Dictionary[String, PackedStringArray]:
+	var found: Dictionary[String, PackedStringArray] = {}
+	var crowns := TypedRead.dict(JsonFile.fixed(HouseKitCrown.FORNOST_PATH), "crowns")
+	for anchor: String in crowns:
+		var crown := TypedRead.dict(crowns, anchor)
+		var family := TypedRead.text(crown, "family")
+		var held: PackedStringArray = found.get(family, PackedStringArray())
+		for member: String in TypedRead.arr(crown, "rooms"):
+			if held.size() < 2:
+				held.append(member)
+		found[family] = held
+	return found
+
 func run() -> void:
 	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "natural", "", "") == RoomCeiling.ROCK, "A cave has rock over it")
 	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "worked", "worked", "") == RoomCeiling.HEWN, "A hall cut into the rock has a hewn vault")
@@ -75,7 +88,21 @@ func run() -> void:
 		made["name"] = each[1]
 		houses.index_room(made)
 		looks.set_room_entry(str(each[0]), stone_reading)
+	var crowned := crowned_rooms()
+	check(crowned.has("castle") and crowned.has("timber_house"), "The crowns hold a stone building and a framed one")
+	var row := 60
+	for family: String in crowned:
+		for id: String in crowned[family]:
+			var made := room(id, "INDOORS", "A plain room.", "NO_SUNDEATH", [row, 0, 0])
+			made["name"] = "A plain room"
+			houses.index_room(made)
+			row += 3
+		looks.set_room_entry(crowned[family][1], stone_reading)
 	bake_made_up(houses, looks)
+	for family: String in crowned:
+		var over := RoomCeiling.VAULT if family == "castle" else RoomCeiling.TIMBER
+		check_eq(RoomCeiling.ceiling_kind(houses, looks, crowned[family][0]), over, "A room without materials has its %s crown's ceiling" % family)
+		check_eq(RoomCeiling.ceiling_kind(houses, looks, crowned[family][1]), over, "and one with stone walls the same")
 	for id: String in ["11", "14"]:
 		check(RoomCeiling.ceiling_kind(houses, looks, id) == RoomCeiling.TIMBER, "Stone walls alone put no vault over a house's room (%s)" % id)
 	for id: String in ["12", "13", "15", "16"]:
@@ -255,7 +282,7 @@ func run() -> void:
 		var counts: Dictionary = {}
 		var silent: Dictionary = {}
 		var strays: Array = []
-		for id: String in world.rooms:
+		for id: String in world.room_table.ids():
 			var sky: String = SkyRule.on(world, visuals).sky(id)
 			if sky == SkyRule.OPEN:
 				continue
@@ -264,6 +291,8 @@ func run() -> void:
 			counts[kind] = int(counts.get(kind, 0)) + 1
 			var patch: Dictionary = visuals.resolve(world, id)
 			var roof: Array = RoomCeiling.roof_of(patch.get("materials"))
+			if not bool(roof[1]) and HouseKitCrown.stone_crown(id):
+				roof[0] = RoomCeiling.VAULT
 			if sky == SkyRule.ROOFED and not bool(roof[1]):
 				silent[kind] = int(silent.get(kind, 0)) + 1
 				if SkyRule.on(world, visuals).look_sky(id) == SkyRule.ROOFED and not StoreyRead.open_above(world.layout, id):
@@ -286,7 +315,7 @@ func run() -> void:
 		check(strays.is_empty(), "Timber frames have boards under an unspecified roof and masonry vaults retain stone: %d do not, %s" % [strays.size(), strays.slice(0, 8)])
 		for pair: Array in [["982", 3, "17692"], ["1361", -1, "1387"]]:
 			var from: String = pair[0]
-			if not world.rooms.has(from) or not world.rooms.has(str(pair[2])):
+			if not world.room_table.has(from) or not world.room_table.has(str(pair[2])):
 				continue
 			var towards: int = int(pair[1])
 			if towards < 0:
@@ -297,10 +326,10 @@ func run() -> void:
 				continue
 			var between: Dictionary = MapPresentation.boundary(world, visuals, from, towards)
 			check(str(between["kind"]) == "stone" and bool(between["opening"]),
-				"%s and %s have a wall with an opening between them: %s" % [world.rooms[from]["name"], world.rooms[str(pair[2])]["name"], between])
+				"%s and %s have a wall with an opening between them: %s" % [world.room_table.name_of(from), world.room_table.name_of(str(pair[2])), between])
 		var sides: Dictionary = {}
 		var walls: Dictionary = {}
-		for id: String in world.rooms:
+		for id: String in world.room_table.ids():
 			if RoomCeiling.ceiling_kind(world, visuals, id).is_empty():
 				continue
 			var outline: Dictionary = RoomCeiling.outline_of(world, visuals, id)
@@ -331,14 +360,14 @@ func run() -> void:
 		var roofless: Array[String] = []
 		for id: String in read.data["rooms"]:
 			var proposed: Variant = (read.data["rooms"][id] as Dictionary).get("ceiling_rise")
-			if not world.rooms.has(id) or proposed == null:
+			if not world.room_table.has(id) or proposed == null:
 				continue
 			var resolved: Variant = visuals.resolve(world, id).get("ceiling_rise")
 			var hand: Variant = resolved if (resolved is float or resolved is int) and not is_equal_approx(float(resolved), float(proposed)) else null
 			var wanted: float = float(hand) if hand != null else float(proposed)
 			wanted = maxf(wanted, float(RoomCeiling.hall_of(world, visuals, id).get("rise", 0.0)))
 			if RoomCeiling.ceiling_kind(world, visuals, id).is_empty():
-				roofless.append("%s %s" % [id, world.rooms[id].get("name", "")])
+				roofless.append("%s %s" % [id, world.room_table.name_of(id)])
 				continue
 			var vaulted: Dictionary = RoomCeiling.outline_of(world, visuals, id)
 			var limit: float = float(vaulted["cap"]) - (float(vaulted["edge"]) - float(vaulted["lift"])) if vaulted["cap"] != INF else INF
@@ -351,14 +380,14 @@ func run() -> void:
 			given += 1
 			hand_wins += int(hand != null and not is_equal_approx(float(hand), float(proposed)))
 			if wanted > limit + 0.01:
-				capped.append("%s %s (%s -> %s)" % [id, world.rooms[id].get("name", ""), wanted, whole])
+				capped.append("%s %s (%s -> %s)" % [id, world.room_table.name_of(id), wanted, whole])
 		print("The readings' ceilings: %d rooms rise as said, a hand's value over the reading's in %d; under no ceiling (open sky) %d: %s; capped by a room overhead %d: %s"
 			% [given, hand_wins, roofless.size(), roofless, capped.size(), capped])
 		check(given > 0, "The readings' ceilings reach the rooms: %d" % given)
 		var unseen: int = 0
 		var unseen_wrong: Array[String] = []
 		for id: String in read.data["rooms"]:
-			if not world.rooms.has(id) or (read.data["rooms"][id] as Dictionary).get("ceiling_unseen") != true \
+			if not world.room_table.has(id) or (read.data["rooms"][id] as Dictionary).get("ceiling_unseen") != true \
 					or visuals.resolve(world, id).get("ceiling_rise") != null \
 					or RoomCeiling.ceiling_kind(world, visuals, id).is_empty():
 				continue
@@ -368,14 +397,14 @@ func run() -> void:
 				unseen_wrong.append("%s %s" % [id, dark])
 		print("The readings' ceilings out of sight: %d rooms" % unseen)
 		for id: String in ["34314", "34315", "37452", "37453", "37520", "37521", "37770", "37771", "37216", "37959"]:
-			if world.rooms.has(id) and not RoomCeiling.ceiling_kind(world, visuals, id).is_empty():
+			if world.room_table.has(id) and not RoomCeiling.ceiling_kind(world, visuals, id).is_empty():
 				check(bool(RoomCeiling.outline_of(world, visuals, id)["unseen"]), "Durin's Chimney (%s) has the dark over it" % id)
 		check(unseen > 0 and unseen_wrong.is_empty(), "A ceiling out of sight has no form and its walls go up (%d rooms): %s" % [unseen, unseen_wrong.slice(0, 3)])
-		if world.rooms.has("119186"):
+		if world.room_table.has("119186"):
 			var stone: Dictionary = RoomCeiling.outline_of(world, visuals, "119186")
 			check(hand_wins > 0 and is_equal_approx(float(stone["rise"]) + float(stone["lift"]), 12.0),
 				"The Stone Hall keeps the hand's 12 m over the reading's 14: %s" % stone)
-		if world.rooms.has("37831"):
+		if world.room_table.has("37831"):
 			var dining: Dictionary = RoomCeiling.outline_of(world, visuals, "37831")
 			check(is_equal_approx(float(dining["rise"]) + float(dining["lift"]), 14.0) and float(dining["lift"]) > 2.0,
 				"Moria's Dining Hall rises 14 m by its reading, its walls with it: %s" % dining)
@@ -384,7 +413,7 @@ func run() -> void:
 		var as_laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.layers())
 		as_laid_rounds = as_laid if as_laid.catalogue != null and as_laid.overlay != null else null
 		check(as_laid.catalogue != null and as_laid.overlay != null, "The map lays out as the game lays it")
-		if as_laid.catalogue != null and as_laid.overlay != null and as_laid.catalogue.rooms.has("42130"):
+		if as_laid.catalogue != null and as_laid.overlay != null and as_laid.catalogue.room_table.has("42130"):
 			var hall_south: Dictionary = RoomCeiling.outline_of(as_laid.catalogue, as_laid.overlay, "42137")
 			for id: String in ["42130", "42129"]:
 				var hall_member: Dictionary = RoomCeiling.outline_of(as_laid.catalogue, as_laid.overlay, id)
@@ -396,7 +425,7 @@ func run() -> void:
 			var hall_heights: Dictionary = {}
 			var hall_uneven: Array[String] = []
 			for key: Variant in as_laid.overlay.data["rooms"]:
-				if not as_laid.catalogue.rooms.has(str(key)) or RoomCeiling.hall_of(as_laid.catalogue, as_laid.overlay, str(key)).is_empty():
+				if not as_laid.catalogue.room_table.has(str(key)) or RoomCeiling.hall_of(as_laid.catalogue, as_laid.overlay, str(key)).is_empty():
 					continue
 				var hall_room: Dictionary = RoomCeiling.outline_of(as_laid.catalogue, as_laid.overlay, str(key))
 				var hall_group: String = "%s %s" % [RoomCeiling.hall_of(as_laid.catalogue, as_laid.overlay, str(key))["id"], hall_room["kind"]]
@@ -407,7 +436,7 @@ func run() -> void:
 			print("Halls as the game lays them: %d groups of one hall and kind" % hall_heights.size())
 			check(not hall_heights.is_empty() and hall_uneven.is_empty(), "The rooms of a hall under one kind of ceiling stand at one height (%d groups): %s" % [hall_heights.size(), hall_uneven])
 		for centre: String in ["1", "34285", "9232", "747", "37246", "37815", "102655", "9242", "112064"]:
-			if not world.rooms.has(centre):
+			if not world.room_table.has(centre):
 				continue
 			var near := MapWindow.new()
 			near.radius = 4
@@ -417,7 +446,7 @@ func run() -> void:
 			near.update_boundaries()
 			near.roofing.set_ceilings(true)
 			var found: Dictionary = survey_ceilings(near)
-			print("Round %s (%s): %s" % [centre, world.rooms[centre].get("name", ""), found])
+			print("Round %s (%s): %s" % [centre, world.room_table.name_of(centre), found])
 			check(int(found["hanging"]) == 0, "Round %s no ceiling hangs over an opening onto nothing: %s" % [centre, found["hanging_at"]])
 			check(int(found["void"]) == 0, "Round %s looking up always shows a ceiling: %s" % [centre, found["void_at"]])
 			check(int(found["floating"]) == 0, "Round %s every wall piece stands on the floor: %s" % [centre, found["floating_at"]])
@@ -726,7 +755,7 @@ func furniture_of(piece: Node, group: Node) -> Node:
 
 func risen_walls(laid: LayoutPipeline.LayoutResult) -> void:
 	for centre: String in ["1", "34285", "9232", "747", "37246", "37815", "102655", "9242", "112064"]:
-		if not laid.catalogue.rooms.has(centre):
+		if not laid.catalogue.room_table.has(centre):
 			continue
 		var near := MapWindow.new()
 		near.radius = 4
@@ -860,7 +889,7 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 					found["void"] += 1
 					if (found["void_at"] as Array).size() < 4:
 						found["void_at"].append("%s at %s" % [id, at])
-		var coordinate: Vector3i = window.catalogue.coordinate(id)
+		var coordinate: Vector3i = window.catalogue.room_table.coordinate(id)
 		for side: int in range(4):
 			var state: String = plan["room_sides"][side]
 			if state == RoomCeiling.WALL:
@@ -868,7 +897,7 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 			var normal: Vector3 = RoomCeiling.NORMALS[side]
 			var tangent := Vector3(-normal.z, 0.0, normal.x)
 			var other: MapRoomView = null
-			for candidate: String in window.catalogue.cells.get(coordinate + Grid.OFFSETS[side], []):
+			for candidate: String in window.catalogue.room_table.rooms_at(coordinate + Grid.OFFSETS[side]):
 				if window.views.has(candidate):
 					other = window.views[candidate]
 			if state == RoomCeiling.OPEN and (other == null or not drawn_ceiling(other) or int(other.id) < int(id)):

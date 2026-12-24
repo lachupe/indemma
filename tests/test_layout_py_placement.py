@@ -2,11 +2,12 @@ import os
 import random
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import rect_index, space_doors, storey_rule, storeys
+from bake.layout_py import layout_placement, map_layout, rect_index, space_doors, space_schema, storey_rule, storeys
 from bake.layout_py.godot_values import GodotObject, Rect2, Vector2, Vector2i, Vector3i
 
 
@@ -93,6 +94,40 @@ class SpaceDoorsTest(unittest.TestCase):
     def test_a_hand_front_is_read_along_the_side_and_snapped(self):
         self.assertEqual(space_doors.hand_front("north", Vector2(3.333, 8.0), Vector2(4.0, 2.0)), {"along": 3.33, "width": 4.0, "depth": 2.0})
         self.assertEqual(space_doors.hand_front("up", Vector2(1.0, 1.0), None), {})
+
+    def test_a_hand_portal_on_an_exit_without_a_target_stands_and_invents_none(self):
+        layout = layout_of({"1": (0, 0, 0), "2": (5, 0, 0)})
+        layout.rooms["1"]["exits"] = {"east": {"flags": ["EXIT"], "outgoing": []}, "west": {"flags": ["EXIT"], "outgoing": ["2"]},
+                                    "south": {"flags": [], "outgoing": []}}
+        record = {"hand_ways": [{"room": "1", "side": side, "display": "portal"} for side in ("east", "west", "north", "south")]}
+        with mock.patch.object(space_doors.ml, "resolve_key", lambda _layout, key: key):
+            self.assertEqual(space_doors.unmapped_ways(layout, record), [["1", "east", ""]])
+
+    def test_an_unmapped_way_said_drawn_gets_its_door_and_portal_and_one_said_bare_gets_none(self):
+        rooms = {rid: {"map_position_enu": [x, 0, 0], "exits": {}, "fields": {}} for rid, x in (("1", 0), ("2", 10), ("3", 20), ("4", 30))}
+        for rid in ("1", "4"):
+            rooms[rid]["exits"]["east"] = {"flags": ["EXIT"], "outgoing": []}
+        layout = map_layout.new(GodotObject("MapCatalogue", {"rooms": rooms, "cells": {}, "server_ids": {}}))
+        front = {"room": "2", "dir": "down", "to": "3"}
+        entry = {"front": "2 down", "portals": {"1 east": {"look": "model"}, "4 east": {"look": "none"}}}
+        layout.frames.spaces["space:s"] = {"display": "portal", "front": front, "parent": "", "claimed": ["3"], "members": ["3"], "icon": "path",
+                                           "entry": entry, "hand_ways": space_schema.said_ways(entry)}
+        layout.doors.front_ways["space:s"] = front
+        with mock.patch.object(space_doors.ml, "resolve_key", lambda _layout, key: key):
+            space_doors.place_side_doors(layout)
+        self.assertEqual(list(layout.doors.side_doors), ["1"])
+        self.assertEqual([(p["key"], p["look"], p["to"], p["by"]) for p in layout.doors.portals["space:s"]], [("1 east", "model", "", "hand")])
+
+    def test_a_size_alone_on_a_front_portal_is_its_width_and_depth_and_moves_nothing(self):
+        entry = {"front": "out east", "portals": {"out east": {"size": [0.5, 0.25]}}}
+        stated = layout_placement.hand_footprint(space_schema.said_fit(entry), {})
+        self.assertEqual(space_doors.hand_front("east", None, stated["size"]), {"width": 4.0, "depth": 8.0})
+
+    def test_how_far_a_front_stands_over_its_line_reaches_the_hand_front(self):
+        entry = {"front": "out east", "portals": {"out east": {"size": [0.5, 0.25], "over_line": 4}}}
+        stated = layout_placement.hand_footprint(space_schema.said_fit(entry), {})
+        self.assertEqual(space_doors.hand_front("east", None, stated["size"], space_schema.said_fit(entry)["over_line"]),
+                         {"width": 4.0, "depth": 8.0, "over_line": 4.0})
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i) -> void:
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": ["FIELD"]}, "exits": {}})
 
 func link_rooms(map: MapCatalogue, id: String, direction: String, target: String) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]})
 
 ## A press and its release, Alt held with it or not.
 func send(code: Key, alt_held: bool) -> void:

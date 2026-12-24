@@ -1,11 +1,41 @@
 {
  "by": "tools/doorway_openings.py: measured on each doorway piece's model and each leaf model (FIX.922)",
+ "floors": {
+  "props/meshy-icons/Old_Castle_Gatehouse": [
+   0.3,
+   0.34
+  ],
+  "props/meshy-mapedits-c/Tharbad_Gate_Tower": [
+   0.23,
+   0.3
+  ],
+  "wallkits/numenorean/gate": [
+   0.26,
+   0.27
+  ],
+  "wallkits/troll/gate": [
+   0.0,
+   0.02
+  ]
+ },
  "leaves": {
   "dungeonkit/gate-door": {
    "depth": 0.8,
    "height": 3.6,
    "shape": "arch",
    "width": 3.0
+  },
+  "house_parts/bree_line/gate-leaf": {
+   "depth": 0.27,
+   "height": 4.83,
+   "shape": "arch",
+   "width": 2.76
+  },
+  "house_parts/bree_line/iron-leaf": {
+   "depth": 0.16,
+   "height": 4.42,
+   "shape": "arch",
+   "width": 2.16
   },
   "house_parts/elven/gate-wide-leaf": {
    "depth": 0.12,
@@ -81,6 +111,12 @@
    "shape": "arch",
    "width": 2.7
   },
+  "house_parts/bree_line/gate-frame": {
+   "depth": 0.42,
+   "height": 4.9,
+   "shape": "square",
+   "width": 5.6
+  },
   "house_parts/dwarven/gate-wide": {
    "depth": 1.1,
    "height": 3.45,
@@ -104,6 +140,12 @@
    "height": 3.55,
    "shape": "arch",
    "width": 1.3
+  },
+  "props/meshy-p1/Gate_Arch": {
+   "depth": 1.49,
+   "height": 4.45,
+   "shape": "arch",
+   "width": 2.2
   },
   "wallkits/dwarven/gate": {
    "depth": 0.9,

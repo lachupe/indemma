@@ -313,13 +313,13 @@ static func expected(window: MapWindow, lines: Node) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var found: Dictionary = {}
 	for id: String in window.desired:
-		for direction: String in catalogue.rooms[id]["exits"]:
+		for direction: String in catalogue.room_table.exits(id):
 			if not direction in ["north", "east", "south", "west", "up", "down"]:
 				continue
-			var flags: Array = catalogue.rooms[id]["exits"][direction]["flags"]
+			var flags: Array = catalogue.room_table.exit_of(id, direction)["flags"]
 			if "RANDOM" in flags or "SPECIAL" in flags:
 				continue
-			for to: String in ExitRule.of_room(catalogue.rooms, id, direction):
+			for to: String in catalogue.room_table.leads(id, direction):
 				if to == id or layout.frame_of(to) != layout.frame_of(id) or not leaps(layout, id, direction, to):
 					continue
 				if not lines.inside_places and ExitLines.inside_place(layout, id, to):
@@ -331,8 +331,8 @@ static func expected(window: MapWindow, lines: Node) -> Dictionary:
 					if path != null and (path.to == to or path.from == to):
 						continue
 				var back: String = MapPresentation.opposite(direction)
-				var back_flags: Array = (catalogue.rooms[to]["exits"].get(back, {}) as Dictionary).get("flags", [])
-				var two_way: bool = not "FALL" in flags and id in ExitRule.of_room(catalogue.rooms, to, back) \
+				var back_flags: Array = catalogue.room_table.exit_of(to, back).get("flags", [])
+				var two_way: bool = not "FALL" in flags and id in catalogue.room_table.leads(to, back) \
 					and not ("FALL" in back_flags or "RANDOM" in back_flags or "SPECIAL" in back_flags)
 				found[key_of(id, direction, to, two_way)] = true
 	return found
@@ -394,7 +394,7 @@ func path_switch(lines: Node, layout: MapLayout) -> void:
 	for pair: Array in [["7519", "7522"], ["8579", "8580"], ["8738", "8739"], ["8195", "8196"]]:
 		var a: String = pair[0]
 		var b: String = pair[1]
-		check(app.catalogue.rooms.has(a) and app.catalogue.rooms.has(b), "Rooms %s and %s are in the map" % [a, b])
+		check(app.catalogue.room_table.has(a) and app.catalogue.room_table.has(b), "Rooms %s and %s are in the map" % [a, b])
 		check(lines_between(lines, a, b).is_empty() and jumps_between(lines, a, b).is_empty(),
 			"With the paths on, no line joins %s and %s: %s" % [a, b, jumps_between(lines, a, b)])
 
@@ -430,7 +430,7 @@ func real_map(map_path: String) -> void:
 	check(item >= 0 and menu.is_item_checkable(menu.get_item_index(item)), "The View menu has an Exit lines switch, with no key")
 	for spot: Dictionary in HOT_SPOTS + IN_SPACES:
 		var room: String = spot["room"]
-		if not app.catalogue.rooms.has(room):
+		if not app.catalogue.room_table.has(room):
 			check(false, "Room %s is in the map" % room)
 			continue
 		var before: int = app.window.exit_lines.build_count
@@ -446,7 +446,7 @@ func real_map(map_path: String) -> void:
 		for line: Dictionary in lines.lines:
 			heights += int(absf(window.center(line["from"]).y - window.center(line["to"]).y) > 0.01)
 		var said: String = "%s (%s %s, %s): %d lines joining %d pairs of rooms -- %d to rooms of the window, %d towards rooms outside it, %d with an arrowhead, %d between rooms at different heights -- built in %.1f ms, %d corners" % [
-			spot["name"], room, app.catalogue.rooms[room]["name"], "the world" if window.active_frame == MapLayout.WORLD else str(window.active_frame),
+			spot["name"], room, app.catalogue.room_table.name_of(room), "the world" if window.active_frame == MapLayout.WORLD else str(window.active_frame),
 			stats["lines"], stats["pairs"], stats["joined"], stats["far"], stats["arrows"], heights, stats["ms"], stats["corners"]]
 		var in_place: bool = window.active_frame != MapLayout.WORLD
 		if spot.has("after"):
@@ -490,13 +490,13 @@ func real_map(map_path: String) -> void:
 	var two_way: int = 0
 	var mazes: int = 0
 	var deadly: int = 0
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if MazeRule.of(app.catalogue).is_maze(id):
 			mazes += 1
-		for direction: String in app.catalogue.rooms[id]["exits"]:
+		for direction: String in app.catalogue.room_table.exits(id):
 			if not ExitLines.OPPOSITE.has(direction):
 				continue
-			for to: String in ExitRule.of_room(app.catalogue.rooms, id, direction):
+			for to: String in app.catalogue.room_table.leads(id, direction):
 				if to != id and MapPresentation.is_deathtrap(app.catalogue, to) and layout.frame_of(to) == layout.frame_of(id) \
 						and ExitLines.jump(layout, id, direction, to):
 					deadly += 1

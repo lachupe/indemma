@@ -224,7 +224,7 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 		watch_knowledge(catalogue)
 	if prepare_walls:
 		settle_knowledge(catalogue)
-		for id: String in catalogue.rooms:
+		for id: String in catalogue.room_table.ids():
 			_to_close.append(id)
 		_to_close.reverse()
 
@@ -355,10 +355,9 @@ func step(until: int, block: bool = false) -> void:
 
 func _start_faces(catalogue: MapCatalogue) -> void:
 	faces_begun = true
-	var ids: Array[String] = []
-	for id: Variant in catalogue.rooms:
-		ids.append(str(id))
-		_face_floors[str(id)] = _floor_of(str(id))
+	var ids: Array[String] = catalogue.room_table.ids()
+	for id: String in ids:
+		_face_floors[id] = _floor_of(id)
 	var overlay: MapOverlay = _overlay
 	var floors: Dictionary[String, ArrayMesh] = _face_floors
 	var batch := Batch.new(ids, func(id: String) -> Dictionary: return faces_of(catalogue, overlay, id, floors[id]))
@@ -533,7 +532,7 @@ func settle_knowledge(catalogue: MapCatalogue) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if _closed_configured != policy.configured_at or _closed_version != catalogue.layout.version:
 		halt_batches()
-		_walls.lay_out(catalogue.rooms)
+		_walls.lay_out(catalogue.room_table.ids())
 		_closed_configured = policy.configured_at
 		_closed_version = catalogue.layout.version
 		_closed_at = policy.map_revision

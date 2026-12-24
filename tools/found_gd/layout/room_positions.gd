@@ -48,7 +48,7 @@ static func meet_neighbours(layout: MapLayout, members: Array, held: Dictionary[
 	var placed: Array[String] = []
 	for room: Variant in members:
 		var id: String = str(room)
-		if not layout.rooms.has(id) or layout.rects.realised.has(id):
+		if not layout.room_table.has(id) or layout.rects.realised.has(id):
 			continue
 		placed.append(id)
 		if layout.terrain_of(id) != BUILDING_TERRAIN:
@@ -145,7 +145,7 @@ static func take_hand_rect(layout: MapLayout, id: String, frame: StringName, cel
 static func apply_world_sizes(layout: MapLayout) -> void:
 	for key: Variant in layout.places.hand:
 		var id: String = str(key)
-		if not layout.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD:
+		if not layout.room_table.has(id) or layout.frame_of(id) != MapLayout.WORLD:
 			continue
 		var size: Vector2 = hand_size(layout, id, MapLayout.WORLD)
 		var scale: float = hand_scale(layout, id)
@@ -226,7 +226,7 @@ static func place_by_hand(layout: MapLayout) -> void:
 	ids.sort()
 	for key: Variant in ids:
 		var id: String = str(key)
-		if not layout.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD:
+		if not layout.room_table.has(id) or layout.frame_of(id) != MapLayout.WORLD:
 			continue
 		var local: Dictionary = layout.hand_local(id)
 		if not local.is_empty():
@@ -309,7 +309,7 @@ static func place_detached(layout: MapLayout) -> void:
 					else ("beside its way up, raised" if direction == "up" else "beside its way down, sunk")
 			var distance: int = absi(offset.x) + absi(offset.y) + absi(offset.z)
 			var evidence: String = "%s (%s) leads %s to %s, which MMapper drew %d cell%s from there" % [
-				str(layout.rooms[anchor].get("name", "")), anchor, direction, "it" if group.size() == 1 else "this group of %d" % group.size(),
+				layout.room_table.name_of(anchor), anchor, direction, "it" if group.size() == 1 else "this group of %d" % group.size(),
 				distance, "" if distance == 1 else "s"]
 			var starts: Dictionary[String, Vector3i] = {}
 			for room: String in group:
@@ -323,14 +323,14 @@ static func place_detached(layout: MapLayout) -> void:
 	place_treetops(layout)
 
 static func place_cellars(layout: MapLayout) -> void:
-	var ids: Array = layout.rooms.keys()
+	var ids: Array = layout.room_table.ids()
 	ids.sort()
 	for key: Variant in ids:
 		var room: String = str(key)
 		var anchor: String = cellar_anchor(layout, room)
 		if anchor.is_empty():
 			continue
-		var exits: Dictionary = layout.rooms[room]["exits"]
+		var exits: Dictionary = layout.room_table.exits(room)
 		var rise: int = -1 if exits.has("up") else 1
 		var to: Vector3i = layout.cell_of(anchor) + Vector3i(0, 0, rise)
 		var from: Vector3i = layout.cell_of(room)
@@ -343,8 +343,8 @@ static func place_cellars(layout: MapLayout) -> void:
 			continue
 		move_world_room(layout, room, to, {"by": "rule", "rule": "under its way up" if rise < 0 else "over its way down",
 			"evidence": "%s (%s) is INDOORS and leads only %s, to %s (%s): a cellar or a hollow %s it" % [
-				str(layout.rooms[room].get("name", "")), room, "up" if rise < 0 else "down",
-				str(layout.rooms[anchor].get("name", "")), anchor, "under" if rise < 0 else "over"],
+				layout.room_table.name_of(room), room, "up" if rise < 0 else "down",
+				layout.room_table.name_of(anchor), anchor, "under" if rise < 0 else "over"],
 			"from": from, "anchor": anchor})
 
 static func cellar_anchor(layout: MapLayout, room: String) -> String:
@@ -355,11 +355,11 @@ static func cellar_anchor(layout: MapLayout, room: String) -> String:
 
 static func place_treetops(layout: MapLayout) -> void:
 	var words: RegEx = WordLists.rx("room_positions.TREETOP_WORDS")
-	var ids: Array = layout.rooms.keys()
+	var ids: Array = layout.room_table.ids()
 	ids.sort()
 	for key: Variant in ids:
 		var room: String = str(key)
-		var exits: Dictionary = layout.rooms[room]["exits"]
+		var exits: Dictionary = layout.room_table.exits(room)
 		if not exits.has("down") or not treetop_words(layout, room, words):
 			continue
 		var anchor: String = only_way_anchor(layout, room)
@@ -376,20 +376,19 @@ static func place_treetops(layout: MapLayout) -> void:
 			continue
 		move_world_room(layout, room, to, {"by": "rule", "rule": "over its way down, up its tree",
 			"evidence": "%s (%s) leads only down, to %s (%s), and its words put it up a tree: the tree's crown over its foot" % [
-				str(layout.rooms[room].get("name", "")), room, str(layout.rooms[anchor].get("name", "")), anchor],
+				layout.room_table.name_of(room), room, layout.room_table.name_of(anchor), anchor],
 			"from": from, "anchor": anchor})
 
 static func treetop_words(layout: MapLayout, room: String, words: RegEx) -> bool:
-	var text: String = str(layout.rooms[room].get("name", ""))
-	var fields: Dictionary = layout.rooms[room].get("fields", {})
-	if fields.has("description") and not (fields["description"] as Array).is_empty():
-		text += " " + str(fields["description"][0])
+	var text: String = layout.room_table.name_of(room)
+	if layout.room_table.has_field(room, "description"):
+		text += " " + layout.room_table.field(room, "description")
 	return words.search(text) != null
 
 static func only_way_anchor(layout: MapLayout, room: String) -> String:
 	if layout.frame_of(room) != MapLayout.WORLD or layout.places.moved.has(room) or layout.kept(room) or layout.deathtrap(room):
 		return ""
-	var exits: Dictionary = layout.rooms[room]["exits"]
+	var exits: Dictionary = layout.room_table.exits(room)
 	var anchor: String = ""
 	var ways: int = 0
 	for direction: String in exits:
@@ -399,8 +398,8 @@ static func only_way_anchor(layout: MapLayout, room: String) -> String:
 		if not direction in MapLayout.VERTICAL:
 			return ""
 		ways += 1
-		for target: String in entry["outgoing"]:
-			if target == room or not layout.rooms.has(target):
+		for target: String in layout.room_table.outgoing(room, direction):
+			if target == room or not layout.room_table.has(target):
 				continue
 			if not anchor.is_empty() and anchor != target:
 				return ""
@@ -414,17 +413,16 @@ static func only_way_anchor(layout: MapLayout, room: String) -> String:
 	return anchor
 
 static func misplaced_exits(layout: MapLayout) -> Array[Array]:
-	if layout.places.misplaced_rooms == layout.rooms.size():
+	if layout.places.misplaced_rooms == layout.room_table.size():
 		return layout.places.misplaced
 	layout.places.misplaced = []
-	layout.places.misplaced_rooms = layout.rooms.size()
-	var ids: Array = layout.rooms.keys()
+	layout.places.misplaced_rooms = layout.room_table.size()
+	var ids: Array = layout.room_table.ids()
 	ids.sort()
 	for key: Variant in ids:
 		var anchor: String = str(key)
-		var room: Dictionary = layout.rooms[anchor]
-		var here: Array = room["map_position_enu"]
-		var exits: Dictionary = room["exits"]
+		var here: Vector3i = layout.room_table.coordinate(anchor)
+		var exits: Dictionary = layout.room_table.exits(anchor)
 		for direction: String in exits:
 			var side: int = MapLayout.HORIZONTAL.find(direction)
 			if side < 0 and direction != "up" and direction != "down":
@@ -433,11 +431,10 @@ static func misplaced_exits(layout: MapLayout) -> Array[Array]:
 			if not (entry["flags"] as Array).has("EXIT"):
 				continue
 			var offset: Vector3i = Grid.OFFSETS[side] if side >= 0 else Vector3i(0, 0, 1 if direction == "up" else -1)
-			for target: String in entry["outgoing"]:
-				if target == anchor or not layout.rooms.has(target):
+			for target: String in layout.room_table.leads(anchor, direction):
+				if target == anchor:
 					continue
-				var there: Array = layout.rooms[target]["map_position_enu"]
-				if int(there[0]) - int(here[0]) != offset.x or int(there[1]) - int(here[1]) != offset.y or int(there[2]) - int(here[2]) != offset.z:
+				if layout.room_table.coordinate(target) - here != offset:
 					layout.places.misplaced.append([anchor, direction, target])
 	return layout.places.misplaced
 
@@ -468,14 +465,14 @@ static func belongs_at(layout: MapLayout, anchor: String, direction: String, tar
 		for side: int in sides:
 			var beside_cell: Vector3i = from + Grid.OFFSETS[side]
 			var through: bool = false
-			for other: String in ExitRule.of_room(layout.rooms, anchor, MapLayout.HORIZONTAL[side]):
+			for other: String in layout.room_table.leads(anchor, MapLayout.HORIZONTAL[side]):
 				through = through or other != target
 			if not through:
 				found.append(beside_cell)
 		return found
 	var side: int = MapLayout.HORIZONTAL.find(direction)
 	for back: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-		if anchor in ExitRule.of_room(layout.rooms, target, back) and back != MapPresentation.opposite(direction):
+		if anchor in layout.room_table.leads(target, back) and back != MapPresentation.opposite(direction):
 			return found
 	found.append(from + Grid.OFFSETS[side])
 	return found
@@ -492,8 +489,8 @@ static func detached_group(layout: MapLayout, start: String, anchor: String, mos
 		if layout.water(room) or layout.places.moved.has(room) or layout.kept(room):
 			return []
 		var near_rooms: Array[String] = []
-		for direction: String in layout.rooms[room]["exits"]:
-			for other: String in ExitRule.of_room(layout.rooms, room, direction):
+		for direction: String in layout.room_table.exits(room):
+			for other: String in layout.room_table.leads(room, direction):
 				near_rooms.append(other)
 		for other: Variant in layout.frames.incoming.get(room, []):
 			near_rooms.append(str(other))
@@ -549,7 +546,7 @@ static func stored_detached_holds(layout: MapLayout, stored: Array) -> bool:
 		var room: String = str(move[0])
 		var why: Dictionary = move[2]
 		var anchor: String = str(why.get("anchor", ""))
-		if seen.has(room) or cells.has(move[1]) or not layout.rooms.has(room) or not layout.rooms.has(anchor):
+		if seen.has(room) or cells.has(move[1]) or not layout.room_table.has(room) or not layout.room_table.has(anchor):
 			return false
 		seen[room] = true
 		cells[move[1]] = true
@@ -575,8 +572,8 @@ static func detached_moves_of(layout: MapLayout) -> Array[Dictionary]:
 		var start: String = str(group[0])
 		var anchor: String = str(layout.places.moved[start]["anchor"])
 		var way: String = ""
-		for direction: String in layout.rooms[anchor]["exits"]:
-			if way.is_empty() and start in (layout.rooms[anchor]["exits"][direction] as Dictionary).get("outgoing", []):
+		for direction: String in layout.room_table.exits(anchor):
+			if way.is_empty() and start in layout.room_table.outgoing(anchor, direction):
 				way = direction
 		for n: int in range(group.size()):
 			var room: String = str(group[n])

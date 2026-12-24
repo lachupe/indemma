@@ -47,6 +47,7 @@ begin (the map, overlays, readings into the store)
   6e 6c 6w                                asked of the land: edge answers, cave shell members, way ends
   7 7p 7v 7c 7y 7s 7sy 7k 7ky             what stands on it: answered edges, paint, cover, sides, cave shell, and their verifies
   8s 8w 8 8o 8i 8x 8y 8g 8f 8t 8tp 8te    on the final world: ways, layout, ground, far levels, room tiles
+  8c 8ce 8m                               the side tiles' rows, the packed room table
   9 10 11 12                              manifest, verify, place into data/world, store push
 ```
 
@@ -201,6 +202,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features | store `room_tiles.in`, `.ground`, `.trees`, `.file`, `.held` |
 | 8tp | room tiles packed | Python | 38 s | store room tile kinds | store `room_tiles.tile`, `.tile_of` |
 | 8te | room tiles export | Python | 1 s | store room tile kinds | `room_tiles.bin` **E** |
+| 8m | room table | Python | 4 s | the map seed | `map.var` **E** |
 | 9 | manifest | Python | 7 s | every release file | `manifest.json` **E** |
 | 10 | verify | Python | 18 s | every release file, 9; store every earlier verdict, edges, layout, far tiles | `verified.json` **E**; verdict pieces |
 | 11 | place | Python | small | every release file, 9, 10 | `data/world/` |
@@ -504,10 +506,13 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 
 - **7p paint** (`bake/paint/paint_stage.py`): the constraints are made again from the pickled surface inputs, each plate
   moved to where the planes stage left it, the paint made on them; `corridors.bin` gets the final floors. Per paint tile.
+  A marked road into a site drawn beside its rooms (Bree) runs up to its entrance (`bake/paint/site_roads.py`, from the sockets of `surface.json`);
+  world.json `surface.paint.site_roads` lists these roads.
 - **7v ring gates** (`bake/ways/gate_pieces.py`): the ways through a gem's ring gate, from the sockets of surface.json's piece `surface_doc.world`.
 - **7c cover** (`bake/surface/cover_stage.py`): each open room's ground from its reading, filled from its neighbours and its
   area's vote, spread to cells, voted regionally (FEAT.290); then the ground field per tile (PERF.62), and the final
   `world.json`/`.var`.
+  The road into a town, from 7p's `site_roads`, is worn as the most used (`road_surfaces.used_most()`).
 - **7y verify of the land** (`bake/tools/verify.py --stage=land`): every check whose files are finished here, so a bad
   land stops the bake before the side pieces, the cave shell, the far levels and the room tiles. It writes verdicts only.
   **7sy** does the same for the sides and **7ky** for the caves, as **3y** does for the edges before step 5 and **8y** for the ways, the
@@ -598,6 +603,20 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **Traps**: 8t reads the props only inside 8's `overlay.var` (no bridge). It is to become Python (FEAT.586, rule 1.6 of
   [the rules of the bake](../contracts/bake-rules.md)). The file format: appendix.
 - **Tickets**: PERF.36, FEAT.603.
+
+### 8m: the room table
+
+- **8m** (`bake/rooms/map_table.py`): `map.var`, the seed as the columns the game's `RoomTable` holds
+  (`src/shared/map/room_table.gd`), read through `bake/layout_py/map_catalogue.py`. It reads the seed and `map_lineage.json`.
+  Only 9, 10 and 11 read its file, so it wakes no calculation. It is a step of its own for that reason: every other step that
+  reads the seed also feeds later steps, and a file written there would tie the two reasons to run together.
+  The head holds the format's number and the seed's hash: the game takes the file only where both match, else it reads the
+  seed's text (an edited checkout, the bake's own Godot steps).
+- **Redo**: whole map after any edit of the seed, of `map_lineage.json` or of `way_shapes.json` (its reader stands in the code
+  8m imports), 4.4 s (one run by hand on a busy machine), of which the parse of the seed alone takes 2.0 s. The whole map is
+  needed because the answer is one file: rooms share their records, exit sets and names by number, and a new or dropped record
+  moves the numbers of the rooms after it. Equal bytes are not written again.
+- **Tickets**: PERF.168.
 
 ### 9, 10, 11, 12: manifest, verify, place, push
 

@@ -340,7 +340,7 @@ func refresh_leg(map_path: String) -> void:
 	AtomicFile.write_text(since + "/refresh_spaces.json", empty_layer)
 	var reader: FoundTool = tool_loaded()
 	var both: Dictionary = {}
-	for id: Variant in reader.catalogue.rooms:
+	for id: Variant in reader.catalogue.room_table.ids():
 		var stable: String = OverlayKeys.stable_key(reader.catalogue, str(id))
 		both[stable.get_slice(":", 0)] = true
 		check(reader.room_key(stable) == stable and reader.grid_cell(stable) != FoundTool.NO_CELL, "a layer's key %s is the room's" % stable)

@@ -52,9 +52,8 @@ func run() -> void:
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	LayoutOrder.add_room(map, "40", Vector3i(50, 50, 0))
 	LayoutOrder.add_room(map, "31", Vector3i(0, 1, 0), "FIELD", {"south": "40", "north": "40"})
-	map.rooms["31"]["exits"]["south"]["flags"] = ["EXIT", "DOOR"]
+	map.room_table.change_exit("31", "south", {"flags": ["EXIT", "DOOR"]})
 	map.layout.ground = GroundHeight.new()
-	# a model's front gate, a double leaf on hinges at x -1 and 1 on its z = 6 wall; a stone block on its x = 6 wall
 	var box := BoxMesh.new()
 	box.size = Vector3(1.0, 2.0, 0.1)
 	var parts: Dictionary = {

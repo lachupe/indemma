@@ -5,10 +5,18 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 const TOWER_ROOM: String = "117641"
 const GATE: String = "120219"
+const EAVES: float = 1.3
+const MODEL_REACH: float = 2.5
+const OPEN_MOST: float = 0.9
+const OPEN_SLACK: float = 0.5
+
+enum Stand {INSIDE, OUTSIDE, EITHER}
 
 var failed: bool = false
 var app: MapExplorer
 var tower_id: StringName
+var hidden_walls_drawn: PackedStringArray = []
+var outer_walls_missing: PackedStringArray = []
 
 func settle_scene() -> void:
 	if await await_frames_until(func() -> bool: return app.window.drawn_whole()):
@@ -44,19 +52,61 @@ func run() -> void:
 func inner_walls(space: StringName) -> Vector2i:
 	var under: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space)
 	var found := Vector2i.ZERO
+	hidden_walls_drawn.clear()
+	outer_walls_missing.clear()
 	if under == null:
 		return found
+	var walls: Dictionary[StringName, Array] = {}
 	for tile: Vector4i in app.window.sides.built:
 		for holder: Node in app.window.sides.built[tile].get_children():
 			var rooms: PackedStringArray = holder.get_meta("rooms", PackedStringArray())
-			if not Array(rooms).any(func(room: String) -> bool: return room in under.wanted):
-				continue
-			found.x += 1
-			var drawn: bool = (holder as Node3D).is_visible_in_tree() and holder.get_children().any(func(layer: Node) -> bool:
-				var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh if layer is MultiMeshInstance3D else null
-				return (layer as Node3D).visible and multi != null and multi.instance_count > 0 and multi.visible_instance_count != 0)
-			found.y += 1 if drawn else 0
+			if Array(rooms).any(func(room: String) -> bool: return room in under.wanted):
+				walls.get_or_add(holder.name, []).append(holder)
+				found += Vector2i(1, 1 if is_wall_drawn(holder as Node3D) else 0)
+	for wall: StringName in walls:
+		var stands: Stand = stand_of(under, walls[wall])
+		if stands == Stand.INSIDE and walls[wall].any(is_wall_drawn):
+			hidden_walls_drawn.append(wall)
+		elif stands == Stand.OUTSIDE and not walls[wall].all(is_wall_drawn):
+			outer_walls_missing.append(wall)
 	return found
+
+func is_wall_drawn(holder: Node3D) -> bool:
+	return holder.is_visible_in_tree() and holder.get_children().any(func(layer: Node) -> bool:
+		var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh if layer is MultiMeshInstance3D else null
+		return (layer as Node3D).visible and multi != null and multi.instance_count > 0 and multi.visible_instance_count != 0)
+
+func stand_of(under: LocalSpaceRoot, holders: Array) -> Stand:
+	var rooms: PackedStringArray = (holders[0] as Node3D).get_meta("rooms")
+	var own: Array = Array(rooms).filter(func(room: String) -> bool: return room in under.wanted)
+	var upstairs: bool = own.any(func(room: String) -> bool: return RectIndex.authored_cell(app.catalogue.layout, room).z != 0)
+	var way_in: bool = app.catalogue.layout.portals_of(under.space).any(func(portal: Dictionary) -> bool:
+		return "_%s_%s" % [portal["room"], portal["dir"]] in str((holders[0] as Node3D).name))
+	if under.shell == null or upstairs or way_in or (rooms.size() > 1 and own.size() == rooms.size()):
+		return Stand.INSIDE
+	var ends: PackedVector3Array = []
+	for holder: Node3D in holders:
+		for end: Vector3 in holder.get_meta("plane_span", []):
+			ends.append(holder.global_transform * end)
+	if ends.is_empty():
+		return Stand.EITHER
+	var open: float = open_stretch(under.shell.global_transform * under.shell.extent, ends)
+	if absf(open - OPEN_MOST) < OPEN_SLACK:
+		return Stand.EITHER
+	return Stand.INSIDE if open < OPEN_MOST else Stand.OUTSIDE
+
+func open_stretch(model: AABB, ends: PackedVector3Array) -> float:
+	var along: int = Vector3.AXIS_X if absf(ends[1].x - ends[0].x) > absf(ends[1].z - ends[0].z) else Vector3.AXIS_Z
+	var across: int = Vector3.AXIS_Z if along == Vector3.AXIS_X else Vector3.AXIS_X
+	var first: float = ends[0][along]
+	var last: float = first
+	for end: Vector3 in ends:
+		first = minf(first, end[along])
+		last = maxf(last, end[along])
+	var off: float = maxf(model.position[across] - ends[0][across], ends[0][across] - model.end[across])
+	if off > MODEL_REACH or model.end[along] <= first or model.position[along] >= last:
+		return last - first
+	return maxf(model.position[along] - first, last - model.end[along])
 
 func walls_after(room: String, space: StringName) -> Vector2i:
 	app.navigator.request_room(room, true)
@@ -74,18 +124,22 @@ func walls_follow(space: StringName, outside: String, inside: String) -> void:
 	for room: String in under.wanted:
 		if room != inside and app.catalogue.layout.storey_of(room) == app.catalogue.layout.storey_of(inside):
 			another = room
-	check(street.x > 0 and street.y == 0, "From %s none of %s's own walls is drawn: %d laid, %d drawn" % [outside, space, street.x, street.y])
+	check_from_outside(outside, space, street)
 	var walked: Vector2i = await walls_after(inside, space)
 	check(walked.y > 0, "Walked into %s its walls are drawn: %d of %d" % [inside, walked.y, walked.x])
 	if not another.is_empty():
 		var next: Vector2i = await walls_after(another, space)
 		check(next.y > 0, "In %s, another of its rooms, they stay drawn: %d of %d" % [another, next.y, next.x])
 	var back: Vector2i = await walls_after(outside, space)
-	check(back.x > 0 and back.y == 0, "Back in %s they are hidden again: %d laid, %d drawn" % [outside, back.x, back.y])
+	check_from_outside(outside, space, back)
+
+func check_from_outside(outside: String, space: StringName, walls: Vector2i) -> void:
+	check(walls.x > 0 and hidden_walls_drawn.is_empty(), "From %s no wall inside %s or under its model is drawn: %d laid, %d drawn: %s" % [outside, space, walls.x, walls.y, hidden_walls_drawn])
+	check(outer_walls_missing.is_empty(), "From %s the outer walls of %s its model leaves uncovered are drawn, missing: %s" % [outside, space, outer_walls_missing])
 
 func tower_checks(layout: MapLayout) -> void:
 	var record: Dictionary = layout.space(tower_id)
-	check(str(record.get("model", "")).ends_with("Bree_East_Gate_Tower.glb"), "The gate tower has its model: %s" % record.get("model"))
+	check(str(record.get("model", "")).ends_with("shells/bree-east-gate-tower.json"), "The gate tower has its plan: %s" % record.get("model"))
 	app.navigator.request_room(GATE, true)
 	await settle_scene()
 	var tower: LocalSpaceRoot = app.window.local_spaces.space_roots.get(tower_id)
@@ -97,10 +151,10 @@ func tower_checks(layout: MapLayout) -> void:
 	tower.update_lids(camera, gate.global_position, true, GATE)
 	var box: AABB = tower.shell.global_transform * tower.shell.extent
 	var half: Vector3 = (gate.global_transform.basis * Vector3(Grid.SIZE * 0.5, 0.0, Grid.SIZE * 0.5)).abs()
-	var gate_box := AABB(gate.global_position - half + Vector3(0.05, 0.0, 0.05), half * 2.0 - Vector3(0.1, -20.0, 0.1))
+	var gate_box := AABB(gate.global_position - half + Vector3(EAVES, 0.0, EAVES), half * 2.0 - Vector3(EAVES * 2.0, -20.0, EAVES * 2.0))
 	print("The gate tower: %s, the gate's cell %s" % [box, gate_box])
-	check(tower.shell.visible and box.size.y > 20.0 and box.size.y <= 24.1 and not box.intersects(gate_box),
-		"It stands its storeys tall (model_height 24), clear of the gate's own cell: %s, gate %s" % [box, gate_box])
+	check(tower.shell.visible and box.end.y > gate.global_position.y + 13.8 and box.end.y < gate.global_position.y + 16.0 and not box.intersects(gate_box),
+		"It stands its three storeys and its railing tall, its eaves at most over the edge of the gate's own cell: %s, gate %s" % [box, gate_box])
 	check(tower.shell.find_children("ShellGround", "", true, false).is_empty(), "The model lays no ground of its own")
 	var parent_frame: StringName = layout.parent_of(tower_id)
 	var claims: Dictionary = SpaceRead.footprints(layout, parent_frame)

@@ -792,7 +792,7 @@ def extras(map_path, edges_table, floors, overlays_dir, out_dir):
     import copy
     from bake.inputs.spaces import land_floors
     table = copy.deepcopy(edges_table() if callable(edges_table) else edges_table)
-    world = load_world(map_path, floors, overlays_dir, table.get("world"), landform_field.hill_of(out_dir))
+    world = load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
     from bake.sockets import gem_fronts
     gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))
     result = plan(world, table["edges"])
@@ -877,7 +877,7 @@ def main(argv=None):
     with open(args.heights, encoding="utf-8") as handle:
         floors = {rid: r["floor"] for rid, r in json.load(handle)["rooms"].items()}
     table = read_edges(args.edges)
-    world = load_world(args.map, floors, args.overlays, table.get("world"), landform_field.hill_of(os.path.dirname(os.path.abspath(args.edges))))
+    world = load_world(args.map, floors, args.overlays, table.get("world"), *landform_field.hill_and_dry(os.path.dirname(os.path.abspath(args.edges))))
     result = plan(world, table["edges"])
     text = report_text(result, table["edges"])
     print(text)

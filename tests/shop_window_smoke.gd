@@ -185,10 +185,10 @@ func build() -> void:
 	items.set_process(false)
 	app.features.append(items)
 	app.catalogue = MapCatalogue.new()
-	app.catalogue.rooms["smithy"] = {"fields": {"mobflag": ["SHOP", "WEAPON_SHOP"]}}
-	app.catalogue.rooms["armoury"] = {"fields": {"mobflag": ["SHOP", "ARMOUR_SHOP"]}}
-	app.catalogue.rooms["bakery"] = {"fields": {"mobflag": ["FOOD_SHOP"]}}
-	app.catalogue.rooms["market"] = {"fields": {"mobflag": ["SHOP"]}}
+	app.catalogue.room_table.add(room_record("smithy", {"fields": {"mobflag": ["SHOP", "WEAPON_SHOP"]}}))
+	app.catalogue.room_table.add(room_record("armoury", {"fields": {"mobflag": ["SHOP", "ARMOUR_SHOP"]}}))
+	app.catalogue.room_table.add(room_record("bakery", {"fields": {"mobflag": ["FOOD_SHOP"]}}))
+	app.catalogue.room_table.add(room_record("market", {"fields": {"mobflag": ["SHOP"]}}))
 	app.body_room = "market"
 	feature = TradeWindowsScript.new()
 	feature.use_state(TradeState.new())
