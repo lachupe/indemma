@@ -1,18 +1,14 @@
 ---
 id: "MAPEDIT.1335"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "553498d634ba13a51d43e435c4d8af8d"
 requested_at: "2026-12-01T21:14:23Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "e68d552e-e3dc-45c1-812c-64d79604dbf4", "mapedit-1335"]
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:24:08Z"}
 ---
 
 # MAPEDIT.1335 — may be move this room next to the rooms with exit D into it and just lower it a little bit. Like pla
@@ -140,3 +136,7 @@ FIX.1355 and the bake of 13:00 are on main (89cca6448a). The edit itself is not 
 ## Session 2026-12-23
 
 Cause: the hand line of MAPEDIT.1048 holds 109292 a storey under 109291, so rock lay between them; FIX.1355 (on main) opens a same-storey pair with a floor step, but nothing had moved the room. Change: spec tools/place_by_hand/hand_mapedit.1335_submerged_cavern.json (515,-71, storey -1, elevation -2.0), branch claude/mapedit-1335-40423d @ 48d57b417e. NOT APPLIED: the lead runs place_by_hand.py apply --force (Godot). Expected from the code, not baked: the side to 109291 opens with steps; the side to 109290 stays rock (its way down is one-way, and no hand line removes a rib: bake/cave_shell/rooms.py reads no boundaries). Views: submerged-cavern:109292:orbit:0:0.6:30
+
+## Outcome 2026-12-24: met
+
+On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 3b362d979e, 109292 beside the rooms that lead down to it. Waits for a picture.
