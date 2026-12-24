@@ -80,6 +80,9 @@ static func dress_lone(groups: Dictionary[String, Array], site: DressingSite, rn
 			stood += 1
 
 const NAMED_DROP: float = 1.0
+const NEAR_STEP: float = 0.5
+const NEAR_LIMIT: float = 15.0
+const ROOM_HALF: float = 7.5
 
 static func stand_named(groups: Dictionary[String, Array], site: DressingSite, places: Array[Vector3],
 		kind: String, yaw: float) -> void:
@@ -120,7 +123,7 @@ static func stand_named(groups: Dictionary[String, Array], site: DressingSite, p
 
 static func nearest_free(site: DressingSite, kind: String, from: Vector3, tall: float, yaw: float) -> Vector3:
 	var floor_: float = float(site.ground.call(Vector3.ZERO))
-	for place: Vector3 in DressingKeepOuts.near_places(from):
+	for place: Vector3 in near_places(from):
 		if KeptClear.in_wells(site.wells, place, 0.6) or floor_ - float(site.ground.call(place)) > NAMED_DROP:
 			continue
 		var trial: Dictionary[String, Array] = {}
@@ -129,6 +132,18 @@ static func nearest_free(site: DressingSite, kind: String, from: Vector3, tall: 
 		if not (trial.get(kind, []) as Array).is_empty():
 			return place
 	return Vector3.INF
+
+static func near_places(from: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for ring: int in range(1, int(NEAR_LIMIT / NEAR_STEP) + 1):
+		var radius: float = ring * NEAR_STEP
+		var around: int = maxi(8, int(TAU * radius / NEAR_STEP))
+		for i: int in range(around):
+			var angle: float = TAU * i / around
+			var at: Vector3 = from + Vector3(cos(angle), 0.0, sin(angle)) * radius
+			if absf(at.x) <= ROOM_HALF and absf(at.z) <= ROOM_HALF:
+				out.append(at)
+	return out
 
 static func closed_sides(catalogue: MapCatalogue, id: String, knowledge: WayKnowledge) -> Array[int]:
 	var sides: Array[int] = []

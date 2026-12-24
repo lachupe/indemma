@@ -8,8 +8,7 @@ extends "res://tests/test_support.gd"
 #
 #   - a crown in a roofed room next door goes, one beside its wall stays, a thing that is not a tree stays;
 #   - a roofed room at another height (a floor half a level or more away) or up a tree pushes nothing; one at the same height does;
-#   - each kit is judged by its own crown, and a room drawn smaller is read through its drawn scale;
-#   - a room's last tree is moved to a free place (its mark written back, a named one first), and one that finds none is counted lost.
+#   - each kit is judged by its own crown, a room drawn smaller is read through its drawn scale, and a roof's places are told apart.
 
 const BIRCH: String = "trees_1119_birch"
 const HOUSE_X: float = 10.0
@@ -72,36 +71,6 @@ func run() -> void:
 	small.apply(shrunk, false)
 	left = standing(shrunk)
 	check(left == [10.0], "A room drawn a quarter size reads its trees through that scale: %s" % [left])
-
-	var lone: Dictionary[String, Array] = {BIRCH: [tree_at(HOUSE_X, 0.0)]}
-	var site: DressingSite = DressingSite.warm()
-	site.keep_outs = keep
-	site.counted = [lone[BIRCH][0]]
-	keep.call("apply_keeping", lone, site)
-	var moved: Array = lone[BIRCH]
-	check(moved.size() == 1, "The room's last tree is moved, not dropped (%d left)" % moved.size())
-	if moved.size() == 1:
-		var at: Vector3 = (moved[0] as Transform3D).origin
-		var again: Dictionary[String, Array] = {BIRCH: [moved[0]]}
-		keep.apply(again, false)
-		check((again[BIRCH] as Array).size() == 1, "The moved tree stands clear of the roof: %s" % [at])
-		check(absf(at.x) <= DressingKeepOuts.ROOM_HALF and absf(at.z) <= DressingKeepOuts.ROOM_HALF, "It stays in its own room: %s" % [at])
-		check(site.counted.size() == 1 and site.counted[0] == moved[0], "Its stored mark follows it")
-
-	var named: Transform3D = tree_at(HOUSE_X, 2.0)
-	var pair: Dictionary[String, Array] = {BIRCH: [tree_at(HOUSE_X, -2.0), named]}
-	site.fixed = [named]
-	keep.call("apply_keeping", pair, site)
-	check((pair[BIRCH] as Array).size() == 1 and site.fixed.size() == 1 and site.fixed[0] == (pair[BIRCH] as Array)[0],
-		"Of two trees going, the named one is the one that stays")
-
-	var walled: DressingSite = DressingSite.warm()
-	walled.keep_outs = keep
-	walled.wells = [Rect2(-8.0, -8.0, 16.0, 16.0)]
-	var none: Dictionary[String, Array] = {BIRCH: [tree_at(HOUSE_X, 0.0)]}
-	var lost_before: int = int(keep.get("lost"))
-	keep.call("apply_keeping", none, walled)
-	check(int(keep.get("lost")) == lost_before + 1 and (none[BIRCH] as Array).is_empty(), "A last tree that finds no place is counted lost, not hidden")
 
 	var trial: Dictionary[String, Array] = {BIRCH: [tree_at(HOUSE_X, 0.0)]}
 	check(bool(keep.call("roofed_out", trial, false)), "A place the roof takes is told apart")

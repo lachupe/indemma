@@ -2,26 +2,17 @@ class_name DressingKeepOuts
 extends RefCounted
 
 const ROOF_SEARCH: int = 2
-const MOVE_STEP: float = 0.5
-const MOVE_LIMIT: float = 15.0
-const ROOM_HALF: float = 7.5
-const COVER_WELL: float = 0.6
 
-var room: String = ""
 var roads: Dictionary = {}
 var kept_clear: Array[Rect2] = []
 var cut: Array[Rect2] = []
 var roofed: Array[Rect2] = []
 var middle := Vector2.ZERO
 var drawn := Vector2.ONE
-var dropped: int = 0
-var moved: int = 0
-var lost: int = 0
 var fell_back: int = 0
 
 static func of(catalogue: MapCatalogue, id: String, kept: Array[Rect2], room_roads: Dictionary, relief_scale: float = 1.0) -> DressingKeepOuts:
 	var out := DressingKeepOuts.new()
-	out.room = id
 	out.roads = room_roads
 	out.kept_clear = kept.duplicate()
 	out.middle = catalogue.layout.centre_of(id)
@@ -61,79 +52,6 @@ static func is_tree(group: String, light: bool) -> bool:
 func apply(groups: Dictionary[String, Array], light: bool) -> void:
 	apply_standing(groups, light)
 	drop_under_roofs(groups, light)
-
-func apply_keeping(groups: Dictionary[String, Array], site: DressingSite) -> void:
-	apply_standing(groups, site.light)
-	if roofed.is_empty() or tree_count(groups, site.light) == 0:
-		return
-	var gone: Array[Dictionary] = drop_under_roofs(groups, site.light)
-	dropped += gone.size()
-	if gone.is_empty() or tree_count(groups, site.light) > 0:
-		return
-	var last: Dictionary = last_to_go(gone, site)
-	var group: String = str(last["group"])
-	var before: Transform3D = last["pose"]
-	var after: Variant = nearest_clear(site, group, before)
-	if after == null:
-		lost += 1
-		push_warning("Room %s: its last tree (%s) found no place out of the roofs" % [room, group])
-		return
-	moved += 1
-	if not groups.has(group):
-		groups[group] = []
-	(groups[group] as Array).append(after)
-	rewrite(site.counted, before, after)
-	rewrite(site.fixed, before, after)
-
-static func last_to_go(gone: Array[Dictionary], site: DressingSite) -> Dictionary:
-	for entry: Dictionary in gone:
-		if entry["pose"] in site.fixed or entry["pose"] in site.counted:
-			return entry
-	return gone[0]
-
-static func rewrite(poses: Array, before: Transform3D, after: Transform3D) -> void:
-	var at: int = poses.find(before)
-	if at >= 0:
-		poses[at] = after
-
-func tree_count(groups: Dictionary[String, Array], light: bool) -> int:
-	var total: int = 0
-	for group: String in groups:
-		if is_tree(group, light):
-			total += (groups[group] as Array).size()
-	return total
-
-func nearest_clear(site: DressingSite, group: String, pose: Transform3D) -> Variant:
-	for at: Vector3 in near_places(pose.origin):
-		var trial := Transform3D(pose.basis, at)
-		if stands_free(site, group, trial):
-			return trial
-	return null
-
-func stands_free(site: DressingSite, group: String, pose: Transform3D) -> bool:
-	var reach: float = maxf(pose.basis.x.length(), pose.basis.z.length())
-	var trunk: float = NatureKit.radius_of(group, site.light) * reach * TerrainPlacing.TRUNK_SHARE
-	if not TerrainPlacing.fits(site.area, pose.origin, trunk, -1.0, site.roads):
-		return false
-	if KeptClear.in_wells(site.wells, pose.origin, COVER_WELL):
-		return false
-	if site.ground.is_valid() and float(site.ground.call(Vector3.ZERO)) - float(site.ground.call(pose.origin)) > CanopyStand.NAMED_DROP:
-		return false
-	var trial: Dictionary[String, Array] = {group: [pose]}
-	apply(trial, site.light)
-	return not (trial[group] as Array).is_empty()
-
-static func near_places(from: Vector3) -> Array[Vector3]:
-	var out: Array[Vector3] = []
-	for ring: int in range(1, int(MOVE_LIMIT / MOVE_STEP) + 1):
-		var radius: float = ring * MOVE_STEP
-		var around: int = maxi(8, int(TAU * radius / MOVE_STEP))
-		for i: int in range(around):
-			var angle: float = TAU * i / around
-			var at: Vector3 = from + Vector3(cos(angle), 0.0, sin(angle)) * radius
-			if absf(at.x) <= ROOM_HALF and absf(at.z) <= ROOM_HALF:
-				out.append(at)
-	return out
 
 func roofed_out(groups: Dictionary[String, Array], light: bool) -> bool:
 	if roofed.is_empty():
