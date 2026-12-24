@@ -80,3 +80,7 @@ No code changed; fix/534-refix-1224 stays at 95d38da78b. Nothing run (no Godot, 
 ## Question for the user
 
 - The elven archways at rooms 1685 (north) and 8050 (north) stand in open air, with plain town-wall stone beside the arch. Your rule of 2026-11-25 says no kit walls in the outside world. Keep that rule and close this item as is (recommended), or make an exception so these two get elven kit walls and the elven gate?
+
+## Note 2026-12-24
+
+The user to the verification session, 2026-12-24, on the archways at 1685 north and 8050 north: "They should be elven. Send to house kit anyways. He is reworking the city". So both get elven walls and gate (an exception to the open-world kit rule, ADR 0135), and House kit does it. Rooms: 1685 (Grey Havens, "an open space lies north through a small arch") and 8050 (Rivendell, "A white, graceful archway leads towards another section of the Last Homely Home").
