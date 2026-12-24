@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "No steps or ladder are planned into the rock at the six pairs, and 119382 has a climb on its open face"}
+topic_plan: "self"
+fast_check: "Python tests of the way plan"
+deep_check: "whole-map way records before and after; pictures after the bake"
 ---
 
 # FIX.1453 — Six closed cave pairs keep steps or a ladder planned into the rock, and 119382's ledge has no climb on its open face
