@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## The user's words 2026-12-25
+
+To the buttons Noon Clear Dry under the minimap - add some small button to start / stop cycling randomly. May be reset to normal sunny day with no weather and stop randomly cycling. Press again and it goes on. Also the buttons are not quite clear. When its night the button says Night. But you click n it and it becomes day
