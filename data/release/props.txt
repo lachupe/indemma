@@ -2563,11 +2563,11 @@ tevy-shrubs/Tevy_Hazel_Shrub_hazel_bark_color_64.png
 tevy-shrubs/Tevy_Hazel_Shrub_hazel_bark_normal_64.png
 tevy-shrubs/Tevy_Hazel_Shrub_hazel_leaves_levels_color.png
 tevy-shrubs/Tevy_Hazel_Shrub_hazel_leaves_levels_normal.png
-tevy-shrubs/Tevy_Heather_Clump.glb
-tevy-shrubs/Tevy_Heather_Clump_LOD1.glb
-tevy-shrubs/Tevy_Heather_Clump_LOD2.glb
-tevy-shrubs/Tevy_Heather_Clump_heather_levels_color.png
-tevy-shrubs/Tevy_Heather_Clump_heather_levels_normal.png
+tevy-shrubs/Tevy_Heather_Carpet.glb
+tevy-shrubs/Tevy_Heather_Carpet_LOD1.glb
+tevy-shrubs/Tevy_Heather_Carpet_LOD2.glb
+tevy-shrubs/Tevy_Heather_Carpet_heather_levels_color.png
+tevy-shrubs/Tevy_Heather_Carpet_heather_levels_normal.png
 tevy-shrubs/Tevy_Juniper_Shrub.glb
 tevy-shrubs/Tevy_Juniper_Shrub_LOD1.glb
 tevy-shrubs/Tevy_Juniper_Shrub_LOD2.glb

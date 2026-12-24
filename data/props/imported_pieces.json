@@ -12799,10 +12799,10 @@
 			"what": "low bilberry shrub about 35 cm tall with small oval leaves and a few ripe blue berries"
 		},
 		"tevy_heather_clump": {
-			"path": "res://assets/props/tevy-shrubs/Tevy_Heather_Clump.glb",
+			"path": "res://assets/props/tevy-shrubs/Tevy_Heather_Carpet.glb",
 			"lod": [
-				"res://assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD1.glb",
-				"res://assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD2.glb"
+				"res://assets/props/tevy-shrubs/Tevy_Heather_Carpet_LOD1.glb",
+				"res://assets/props/tevy-shrubs/Tevy_Heather_Carpet_LOD2.glb"
 			],
 			"width": 0.7315,
 			"depth": 0.689,
