@@ -8193,8 +8193,8 @@
   {
    "id": "prop.side_course",
    "sees": "how far into a side's hedge, rock or fence course a standing prop may stand: what is built or carved (the reading's make) stands in none of them, what grows or lies (natural, grown) may stand in a hedge or among rocks but not in a fence; the centre may be no deeper than COURSE_TOUCH inside a closing piece's footprint, and a prop with no free place keeps the place of least depth; what hangs on a wall and the trees are not asked. The circles come from the side pieces the room owns (SidePieces.course_circles), never from a second copy of the side's geometry",
-   "stage": "game runtime",
-   "owner": "src/shared/rooms/prop_plan.gd:in_course",
+   "stage": "bake",
+   "owner": "src/shared/rooms/prop_plan.gd:course_depth",
    "record": "data/world/room_tiles.bin",
    "readers": [
     "bake/room_tiles/room_emit.gd"

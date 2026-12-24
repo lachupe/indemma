@@ -36,6 +36,11 @@ func run() -> void:
 		push_error(world.error)
 		done(1)
 		return
+	var closing: SidePieces = SidePieces.of(BakedEdges.of(world.catalogue))
+	if closing == null or not closing.loaded:
+		push_error("room_tiles: %s is missing or unreadable in the world files" % SidePieces.FILE)
+		done(1)
+		return
 	var loaded: int = Time.get_ticks_msec()
 	var catalogue: MapCatalogue = world.catalogue
 	var requested: Variant = held["rooms"]

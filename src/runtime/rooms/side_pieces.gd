@@ -815,7 +815,6 @@ func course_circles(ways: BakedEdges, layout: MapLayout, id: String, kinds: Pack
 	var circles: Array[Vector3] = []
 	var rect: Rect2 = layout.rect_of(id)
 	var centre := Vector3(rect.get_center().x, 0.0, -rect.get_center().y) * Grid.SIZE
-	var scale: float = MapLayout.room_scale(layout, id)
 	for side: int in range(4):
 		for key: String in keys_along(ways, layout, id, side):
 			if key.is_empty() or not draws(key):
@@ -825,8 +824,11 @@ func course_circles(ways: BakedEdges, layout: MapLayout, id: String, kinds: Pack
 				if data[offset + 1] & CLOSES_BIT == 0 or not meshes[data.decode_u16(offset + MESH_AT)] in kinds:
 					continue
 				var at: Vector3 = place_of_row(id, row) - centre
-				circles.append(Vector3(at.x / scale, at.z / scale, data.decode_u16(offset + 10) / 200.0 / scale))
+				circles.append(drawn_circle(at, data.decode_u16(offset + 10) / 200.0, rect.size))
 	return circles
+
+static func drawn_circle(at: Vector3, radius: float, cells: Vector2) -> Vector3:
+	return Vector3(at.x / cells.x, at.z / cells.y, radius / sqrt(cells.x * cells.y))
 
 static func _kit_base_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	if facts.has("look"):

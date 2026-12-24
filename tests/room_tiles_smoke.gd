@@ -506,13 +506,40 @@ func check_course_rule() -> void:
 	var whole: Array[Vector3] = [Vector3(0.0, 0.0, 40.0)]
 	rng.seed = 91
 	var kept: Dictionary = PropPlan.placement(spec, sides, area, [] as Array[Vector3], rng, PropPlan.UNIT_FACES, whole)
-	check(not kept.is_empty(), "course: a prop with no free place keeps the place of least depth")
+	check(not kept.is_empty(), "course: a prop with no free place keeps a place")
+	var deep: Array[Vector3] = [Vector3(0.0, 0.0, 40.0), Vector3(0.0, 0.0, 41.0)]
+	var spread: Array[float] = []
+	for slot_course: Array[Vector3] in [deep, [Vector3(0.0, 0.0, 41.0), Vector3(0.0, 0.0, 40.0)] as Array[Vector3]]:
+		rng.seed = 91
+		var least: Dictionary = PropPlan.placement(spec, sides, area, [] as Array[Vector3], rng, PropPlan.UNIT_FACES, slot_course)
+		var where: Vector3 = least["slot"]["position"]
+		spread.append(PropPlan.course_depth(Vector3(where.x, 0.0, where.z), slot_course))
+	check(absf(spread[0] - spread[1]) < 0.0001, "course: the fallback takes the least deep place whatever the order")
+	var graded: Array[Vector3] = [Vector3(-8.0, 0.0, 30.0), Vector3(8.0, 0.0, 12.0)]
+	rng.seed = 91
+	var shallow: Dictionary = PropPlan.placement(spec, sides, area, [] as Array[Vector3], rng, PropPlan.UNIT_FACES, graded)
+	var shallow_at: Vector3 = shallow["slot"]["position"]
+	var cheapest: float = INF
+	rng.seed = 91
+	for slot: Dictionary in PropPlan.floor_order("edge", spec, 0.45, sides, {}, rng):
+		var spot: Vector3 = slot["position"]
+		cheapest = minf(cheapest, PropPlan.course_depth(Vector3(spot.x, 0.0, spot.z), graded))
+	check(absf(PropPlan.course_depth(Vector3(shallow_at.x, 0.0, shallow_at.z), graded) - cheapest) < 0.0001, "course: the fallback takes the least deep of all places")
 	var made_by: Array[bool] = []
 	for make: String in ["built", "carved", "grown", ""]:
 		made_by.append(PropPlan.made({"make": make}))
 	check_eq(made_by, [true, true, false, false] as Array[bool], "course: only what is built or carved is made")
 	check(PropPlan.in_course(at, course), "course: the first place is inside the course")
 	check(not PropPlan.in_course(Vector3(at.x + 1.8, 0.0, at.z), course), "course: a touch at the course's rim is allowed")
+	for mesh: String in ["thicket", "rock", "fence"]:
+		check(mesh in SidePieces.COURSE_MESHES, "course: what is made keeps clear of %s" % mesh)
+	check("fence" in SidePieces.FENCE_MESHES, "course: a natural prop keeps clear of a fence")
+	check(not "thicket" in SidePieces.FENCE_MESHES and not "rock" in SidePieces.FENCE_MESHES, "course: a natural prop may stand in a hedge or among rocks")
+	var wide: Vector3 = SidePieces.drawn_circle(Vector3(8.0, 0.0, 0.0), 0.5, Vector2(2.0, 1.0))
+	check(is_equal_approx(wide.x, 4.0) and is_equal_approx(wide.y, 0.0), "course: a room of two cells by one is read per axis")
+	check(is_equal_approx(wide.z, 0.5 / sqrt(2.0)), "course: its radius is read by the mean of its two sides")
+	var square: Vector3 = SidePieces.drawn_circle(Vector3(3.0, 0.0, -2.0), 0.5, Vector2.ONE)
+	check(square == Vector3(3.0, -2.0, 0.5), "course: a one-cell room is read as it was")
 	view.free()
 
 func check_hand_pose() -> void:
