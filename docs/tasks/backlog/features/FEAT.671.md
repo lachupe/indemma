@@ -52,3 +52,7 @@ Implemented: ticket only.
 Validation: none.
 Next action: census of Moria walkway/platform/column rooms.
 Blockers / unverified: none
+
+## Note 2026-12-24
+
+The user, 2026-12-24: all Moria tickets belong to the House kit session.
