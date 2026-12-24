@@ -124,3 +124,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.640/118148-play-south.png
 - <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.640/118148-overview.png
 - <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.640/118148-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: 118148's walls are sawn planks in a squared timber frame on a plank floor. The words ask for walls of logs. The way in from 118143 was not pictured.
