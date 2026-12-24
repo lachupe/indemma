@@ -86,3 +86,7 @@ Correction for 118677, MAPEDIT.1237, 2026-11-26. The user: "flickers. i guess th
 ## Note 2026-12-24
 
 Counted on the world of 24 December: 105 cave rooms state a built floor and draw rock (flagstones 57, planks 24, rushes 19, tiles 3, marble 2); 119135 and 119136 among them, 2454 no longer a cave room. Five lie under water and keep rock (97961 116030 117982 60848 112621), 100 are left. Plan (Bugfixing): one surface, no second floor over the shell's (it would flicker). The bake sorts the shell's own floor triangles by floor kind (the heaviest room at the triangle's centre) into surfaces of their own; room_floors.decide() stays the owner of the kind; the game dresses each surface with the paving of floor_kind. About 330 lines in 9 files. The hard part is the shader: floor_kind lives in terrain_body.gdshaderinc, which the shell's shader does not include, and cut_away, floor_holes and shell_cell_hidden must keep working. Needs a bake and pictures while it is built, so it waits for whoever has both. Findings: storage/topics/bugfixing-1223/b6-747-findings.md
+
+## Note 2026-12-24
+
+2026-12-24: taken by the Shaders track, after PERF.216. The shader step changes with PERF.214 (perf/214-all-1224): terrain_body.gdshaderinc is deleted, floor materials come from FloorSlots and data/render/floor_tiles.json.
