@@ -13,7 +13,7 @@ links its plan or ticket; the current goals are in [goals.md](goals.md).
 Run `tools/status.py brief` for the order. See [room builds](room-build-track.md), [bake](bake-track.md)
 and [visuals](visuals-track.md) for the corresponding designs.
 
-Goal 8 follows the [House kit prototype roadmap](house-kit-track.md#prototype-roadmap). Bree structural fixes come first. Expansion waits for the user’s recheck.
+Goal 8 follows the [House kit roadmap of 24 December](house-kit-track.md#roadmap-24-december-2026-the-user-wins-over-every-older-order-in-this-file): outside cities, then towers and forts, then the Blue Mountains with the dwarven kit, all dwarf places and Moria; in parallel all houses and buildings of the outer world.
 
 Goal 11 follows [Land improvement](land-improvement-track.md) from a Shire meadow to the surrounding valley.
 

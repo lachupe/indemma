@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-21
+checked: 2026-12-24
 ---
 # House kit track — one building from the approach to the interior
 
@@ -8,6 +8,28 @@ Goal 8 in [the goals](goals.md). The user made this one track on 2026-12-18. On 
 reaffirmed the worldwide repair of ordinary buildings and the exterior miniature as core outcomes.
 Use [ADR 0448](../adr/0448-track-the-player-outcome-from-discussion-through-review.md) at every checkpoint
 and [ADR 0449](../adr/0449-settlement-studies-prove-relationships-across-views.md) for settlement evidence.
+
+## Roadmap, 24 December 2026 (the user; wins over every older order in this file)
+
+The user: "Start 2 parallel sessions on lorien city and vale city (near beorn)"; "one more session on the dol guldurs settlement!";
+"This would cover all outside cities I think. There are some bigger places, still. Some towers and forts. Add them to the track.
+Otherwise, next big thing after outside cities is the blue mountains and dwarven kit, then all dwarf places and moria. And the same
+time in parallel - all houses and buildings in the outer world." Several places may be in work at once now, each with its own worktree.
+Every place goes the same way: read and look, plan, one sample the user sees, build, review, bake, look in the game.
+
+| Stage | Places | State on 24 December |
+|---|---|---|
+| 1. Outside cities | Fornost, both Grey Havens, Rivendell, Bree | In the bake of 24 December (package nb1233). After it: home roofs MAPEDIT.1444, inside walls FEAT.743. Then the bake after: Rivendell's one look FEAT.748 |
+| | Tharbad (FEAT.633) | In work: city wall, gate tower, street fronts, landing. Then south gate, mansion and Golden Knife, the inn's roof walk |
+| | Caras Galadhon in Lórien (FEAT.751), the Beorning village in the Vale (FEAT.752), the orc camp before Dol Guldur (FEAT.753) | Study, plan and sample in work |
+| | Not in the user's list, found by the count of 24 December: Hobbiton and the Shire villages, Michel Delving, Greenholm, the elven village 1585, the ruins of Ost-in-Edhil, the villages 5280 and 9191, Dunland's settlements, Carn Dûm in Angmar | Not started. Proposal: hobbit and small villages with stage 4, Ost-in-Edhil and Carn Dûm with stage 2 |
+| 2. Towers and forts | Rohan's North Tower and South Fort 18806-18819; the castle on the road to Tharbad 11426-11449; the castle on the Old East Road 5045-5047; Dunland's fortress and watchtowers 14350-14424, 18176; the Fortress in the Plains 9176-9181; Elostirion and the White Towers 1191, 1494; the tower hall in the Tower Hills 112901; Weathertop's ruins 5108, 17758-17760; the black towers 117249-117251, 117448-117452; the Trollshaws fortress 6561 and tower 17770; the orc outposts 114103-114115, 114357, 111710-111721, 112240-112256; the Ranger Outpost 2163; the Redhorn watchtower 15333; the ruined keeps 4574, 66711, 116454, 101155; single watchtowers | Not started. On the castle and tower parts of FEAT.652, orc places on the orc parts of FEAT.753. A ruin stays a ruin. First step: one table of all towers and forts, large ones first |
+| 3. Dwarves | The Blue Mountains and the dwarven kit first; then every dwarf place (Khuzur, the Lhun Valley guard tower and outposts, the small sites); then Moria | After stage 1. The old cave kit walls (part of FEAT.399, handed over by Graphics on the user's word: "this would be its next topic after all the cities") and FEAT.104's underground scale belong here |
+| 4. In parallel with stages 2 and 3 | All houses and buildings in the outer world: farms, inns, huts, mills, barns, hobbit homes (FEAT.692, FEAT.690, FIX.1293) | Starts when stage 1's cities are handed over. By building type, with counts of done, fallback and exception |
+
+Shared with others: the low wall of round stones (`drystone_wall`) is replaced by Graphics (FIX.1632); House kit names its look in cities
+and the post and beam parts at gates. Count behind this table: `<storage>/topics/feat-633/review-43/claude-1221/places-census-1224.txt`
+(clusters of CITY and INDOORS rooms by map distance, towers and forts by room name; not every room was read).
 
 ## The user's decisions, 21 December 2026, late evening
 
@@ -33,7 +55,7 @@ uses the actual door, sees the matching interior and returns to the same buildin
 on ordinary isolated buildings and a town. Keep the existing exterior where replacement remains unproved.
 Keep Fornost's outside entrance, Tharbad's stable over the river and the accepted south gatehouse silhouette.
 
-**One topic at a time, 21 December evening.** Only step 1 is active. The House Kit lead owns the queue,
+**One topic at a time, 21 December evening (lifted by the user on 24 December, see the roadmap above).** Then only step 1 was active. The House Kit lead owns the queue,
 the coordinator owns releases. Existing in-progress tickets record work already started. They do not
 authorise parallel work. Add new suggestions to the relevant row. At each stop record the tested build,
 screenshots, walk result and ticket disposition, obtain the required review, update the board and choose
@@ -68,6 +90,8 @@ one next step. If blocked, record the dependency. Keep prototypes separate from 
    using any worker patches. Keep unresolved cases individually visible in the linked review.
 
 ### Worldwide replacement and regional work
+
+The order of these rows follows the roadmap of 24 December above. The completion tests below still hold.
 
 | Order | Topic and completion test |
 |---|---|
