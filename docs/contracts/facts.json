@@ -17584,18 +17584,21 @@
   },
   {
    "id": "building.elven_roof_plan",
-   "sees": "the roof over an elven house of the Grey Havens and Rivendell: one roof over all houses that touch, with its ridges, hips, valleys, gables and eaves, its curve, and whether it is grey slate or white tile; for the rooms a hand joined also their shares of one roof over their rectangle, its ridge along the longer side, drawn only while they stand as one house (house.one_house)",
+   "sees": "the roof over an elven house or player's home of the Grey Havens and Rivendell: one roof over all houses that touch, with its ridges, hips, valleys, gables and eaves, its curve, and whether it is grey slate or white tile; for the rooms a hand joined also their shares of one roof over their rectangle, its ridge along the longer side, drawn only while they stand as one house (house.one_house)",
    "stage": "house kit export",
    "owner": "tools/house_lab/elven_roofs.py:build",
-   "record": "data/house_kit/elven_roofs.json `roofs`: each room's own roof, and `joined`, what differs in its share of the joined house's, and `alone`, what differs while the secret house `without` beside it is away (house.secret); `houses`: `joined`, the rooms of a hand's row in plot_houses.json, and `runs_on`, the corners where their outer wall passes from room to room and no other wall meets it",
+   "record": "data/house_kit/elven_roofs.json `roofs`: each room's own roof, and `joined`, what differs in its share of the joined house's, and `alone`, a list of what differs while the secret houses and hidden homes `without` are away, the most of them first (house.secret); `homes`: the same for each player's home on a street of the place, its form and rise by the stable key, no placements where it is open or lies under a room; `houses`: `joined`, the rooms of a hand's row in plot_houses.json, and `runs_on`, the corners where their outer wall passes from room to room and no other wall meets it",
    "readers": [
     "src/runtime/houses/house_kit_roofs.gd",
-    "tools/house_drawers.py"
+    "src/runtime/rooms/legend_house.gd",
+    "tools/house_drawers.py",
+    "tools/roofs_through_floors.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/elven_lids_map_smoke.gd",
+    "tests/legend_home_smoke.gd",
     "tests/test_family_parts.py",
     "tests/test_house_drawers_ratchet.py"
    ],

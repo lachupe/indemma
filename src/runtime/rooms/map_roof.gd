@@ -93,6 +93,7 @@ var base: float = BASE
 var bearings: Dictionary[String, PackedFloat32Array] = {}
 var bearing: MeshInstance3D
 var wall_head: Dictionary = {}
+var own_measure: Vector3 = Vector3.ONE
 var fits_wall_top: bool = false
 var framed: bool = false
 var map_catalogue: MapCatalogue
@@ -627,7 +628,8 @@ func seat_on_plan(building: RoomBuild) -> void:
 		var heights := PackedFloat32Array()
 		for side: int in facts.size():
 			var top := RoomBuild.raised_top(facts[side], RectIndex.side_normal(side), relief)
-			heights.append(top if RoomFaces.full_wall(facts[side], true) else 0.0)
+			var post: float = maxf(TypedRead.num(facts[side], "top") - building.own_top_by_bake(room, side), 0.0) if not facts[side].has("storey_top") else 0.0
+			heights.append(top - post if RoomFaces.full_wall(facts[side], true) else 0.0)
 			if top > 0.0:
 				supported.append(top)
 		bearings[room] = heights
@@ -678,6 +680,8 @@ func fit_bearings() -> void:
 				bearing.material_override = Chamber.translucent_copy(finish)
 	else:
 		bearing.mesh = mesh
+	if bearing != null:
+		bearing.scale = own_measure
 
 func wall_top(view: MapRoomView, side: int) -> float:
 	var top: float = RoomSides.side_top(view, side, true)

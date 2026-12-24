@@ -423,6 +423,12 @@ func check_kits() -> void:
 	check(made.from_raw(raw), "a kit file reads: " + made.reason)
 	var wall: Array = made.wall_layout("1:east|2:west")
 	check(is_equal_approx(made.wall_top(wall, 10.0), 4.2) and made.wall_top(wall, 9.0) == 0.0, "wall height follows the live floor")
+	made.roles[2] = SidePieces.POST
+	made.data.encode_u16(2 * SidePieces.RECORD + 12, 500)
+	check(is_equal_approx(made.own_wall_top("1", "1:east|2:west", 10.0), 4.2) and made.own_wall_top("1", "1:east|2:west", 9.0) == 0.0
+		and made.own_wall_top("1", "3:east|", 10.0) == 0.0, "a taller corner post is no part of the wall's own top")
+	made.roles[2] = "kit_seam"
+	made.data.encode_u16(2 * SidePieces.RECORD + 12, 420)
 	var view := MapRoomView.new()
 	view.wall_kit = "timber"
 	view.bake_sides.append({"drawn": true, "stretches": made.wall_spans(wall)})

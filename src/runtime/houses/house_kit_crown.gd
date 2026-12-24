@@ -174,7 +174,7 @@ static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw
 	_hull_faces(tool, verts, faces, pose, size.x)
 
 
-static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant, xform: Transform3D) -> void:
+static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant, xform: Transform3D, fall: Dictionary = {}) -> void:
 	if not points_v is Array or not faces_v is Array:
 		return
 	var points_arr: Array = points_v
@@ -182,10 +182,10 @@ static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant,
 	for pv: Variant in points_arr:
 		at.append(_as_vec3(pv))
 	var faces: Array = faces_v
-	_hull_faces(tool, at, faces, xform, 0.0)
+	_hull_faces(tool, at, faces, xform, 0.0, fall)
 
 
-static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array, xform: Transform3D, cap_length: float) -> void:
+static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array, xform: Transform3D, cap_length: float, fall: Dictionary = {}) -> void:
 	if at.is_empty():
 		return
 	var centre := Vector3.ZERO
@@ -209,6 +209,10 @@ static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array,
 			low = minf(low, vertex.y)
 			high = maxf(high, vertex.y)
 		mid /= float(face.size())
+		var top := high
+		if not fall.is_empty():
+			low = _as_float(fall["eave"])
+			high = _as_float(fall["ridge"])
 		var first: Vector3 = at[_as_int(face[0])]
 		for k: int in range(1, face.size() - 1):
 			var b: Vector3 = at[_as_int(face[k])]
@@ -227,8 +231,22 @@ static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array,
 					tool.set_uv2(Vector2(-1, (pt.x / cap_length + 0.5) * ties))
 				else:
 					tool.set_uv2(Vector2(pt.y - low, high - pt.y))
+				if not fall.is_empty():
+					tool.set_uv(_course_mark(fall, pt, xform * pt, top, wn))
 				tool.add_vertex(xform * pt)
 	tool.set_uv2(Vector2.ZERO)
+	if not fall.is_empty():
+		tool.set_uv(Vector2.ZERO)
+
+
+static func _course_mark(fall: Dictionary, at: Vector3, laid: Vector3, top: float, normal: Vector3) -> Vector2:
+	if normal.y < 0.05 or normal.y > 0.999:
+		return Vector2.ZERO
+	var down := Vector3.UP.cross(normal).normalized().cross(normal)
+	var along := _as_float(fall["run"]) + (top - at.y) / -down.y
+	var valley := TypedRead.arr(fall, "valley")
+	var near := _as_float(valley[0]) + _as_float(valley[1]) * at.x + _as_float(valley[2]) * at.z if valley.size() == 3 else 0.0
+	return Vector2(near, along - laid.dot(down))
 
 
 static func _append_primitive(tool: SurfaceTool, arrays: Array, xform: Transform3D) -> void:
@@ -255,18 +273,25 @@ static func _append_primitive(tool: SurfaceTool, arrays: Array, xform: Transform
 		tool.add_vertex(xform * verts[k])
 
 
+const HEAD_DEEP: float = 0.32
+const HEAD_BACK: float = 0.18
+
+
 static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
 	var any := false
+	var gable := TypedRead.num(roof.wall_head, "deep")
+	var deep := gable if gable > 0.0 else HEAD_DEEP
+	var back := 0.0 if gable > 0.0 else HEAD_BACK
 	var plan := TypedRead.dict(BuildingIndex.resolved(roof.map_catalogue, "crowns"), roof.anchor_id)
 	for i: int in roof.rooms.size():
 		var ground := BuildingIndex.room_rect(plan, roof.rooms[i])
 		var planned := ground.has_area()
 		if planned and roof.rooms.find(roof.rooms[i]) != i:
 			continue
-		var plot := (ground.size if planned else BuildingIndex.plot_of(plan)) * Grid.SIZE
+		var plot := (ground.size if planned else BuildingIndex.plot_of(plan)) * Grid.SIZE / Vector2(roof.own_measure.x, roof.own_measure.z)
 		var heights: PackedFloat32Array = roof.bearings.get(roof.rooms[i], PackedFloat32Array())
 		for side: int in heights.size():
 			var foot := heights[side]
@@ -278,8 +303,8 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 			var out := MapRoof.offset(step).normalized()
 			var middle := Vector3(ground.get_center().x, 0.0, -ground.get_center().y) * Grid.SIZE if planned else MapRoof.offset(roof.cells[i] - anchor)
 			middle.y = (roof.base + foot) * 0.5
-			middle += out * ((plot.x if step.x else plot.y) * 0.5 - 0.18)
-			var size := Vector3(0.32, roof.base - foot, plot.y) if step.x else Vector3(plot.x, roof.base - foot, 0.32)
+			middle += out * ((plot.x if step.x else plot.y) * 0.5 - back)
+			var size := Vector3(deep, roof.base - foot, plot.y) if step.x else Vector3(plot.x, roof.base - foot, deep)
 			_append_box(tool, size, Transform3D(Basis.IDENTITY, middle))
 			any = true
 	return GpuReadback.made(tool) if any else null
@@ -476,7 +501,7 @@ static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: St
 		else:
 			_append_box(tool, sz, xform)
 	elif kind in ["hull", "profile"]:
-		_append_hull(tool, p.get("points"), p.get("faces"), xform)
+		_append_hull(tool, p.get("points"), p.get("faces"), xform, TypedRead.dict(p, "fall"))
 	else:
 		_append_primitive(tool, stock.solid(p, sz), xform)
 
@@ -516,6 +541,7 @@ class Pour:
 		if not held.has(key):
 			var tool := SurfaceTool.new()
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+			tool.set_uv(Vector2.ZERO)
 			tool.set_uv2(Vector2.ZERO)
 			tool.set_color(Color.WHITE)
 			held[key] = tool
@@ -593,12 +619,13 @@ class Sheet:
 			if drawn[Mesh.ARRAY_VERTEX] is PackedVector3Array:
 				var points: PackedVector3Array = drawn[Mesh.ARRAY_VERTEX]
 				var facing: PackedVector3Array = drawn[Mesh.ARRAY_NORMAL]
+				var slides: PackedVector2Array = drawn[Mesh.ARRAY_TEX_UV]
 				var courses: PackedVector2Array = drawn[Mesh.ARRAY_TEX_UV2]
 				var painted: PackedColorArray = drawn[Mesh.ARRAY_COLOR]
 				vertices.append_array(points)
 				normals.append_array(facing)
 				marks.append_array(courses)
-				coords.resize(vertices.size())
+				coords.append_array(slides)
 				tones.append_array(painted)
 		return PackedInt32Array(range(from, vertices.size()))
 

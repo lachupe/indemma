@@ -36,14 +36,14 @@ static func measure(window: MapWindow, catalogue: MapCatalogue) -> Array[Diction
 		if not root.visible:
 			continue
 		for key: String in root.roofs:
-			var one: Dictionary = measure_lid(window, catalogue, root.roofs[key], key, str(space))
+			var one: Dictionary = home_lid(catalogue, root, root.roofs[key], key) if SpaceSchema.legend_house(root.record) \
+					else measure_lid(window, catalogue, root.roofs[key], key, str(space))
 			if not one.is_empty():
 				found.append(one)
+	settle_bare(found)
 	return found
 
-static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoof, key: String, space: String) -> Dictionary:
-	if roof.pieces.is_empty() or roof.covering == "turf" or not roof.is_visible_in_tree():
-		return {}
+static func lid_box(roof: MapRoof) -> AABB:
 	var lid := AABB()
 	var first: bool = true
 	for piece: MeshInstance3D in roof.pieces:
@@ -52,7 +52,22 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 		var box: AABB = piece.global_transform * piece.mesh.get_aabb()
 		lid = box if first else lid.merge(box)
 		first = false
-	if first:
+	return lid
+
+static func home_lid(catalogue: MapCatalogue, root: LocalSpaceRoot, roof: MapRoof, key: String) -> Dictionary:
+	var lid: AABB = lid_box(roof)
+	if roof.pieces.is_empty() or not roof.is_visible_in_tree() or not lid.has_surface():
+		return {}
+	return {"key": key, "space": str(root.space), "anchor": roof.anchor_id, "home": true, "lid": lid, "span": roof.global_transform.basis.get_scale(),
+		"stand": FootRead.footprint_rect(catalogue.layout, root.space), "name": str((catalogue.rooms.get(roof.anchor_id, {}) as Dictionary).get("name", "")),
+		"scale": maxf(roof.global_transform.basis.get_scale().y, 0.001), "rooms": [] as Array[String], "sides": [0.0, 0.0, 0.0, 0.0] as Array[float],
+		"gap": NAN, "faults": [] as Array[String], "base": roof.base, "covering": roof.covering, "walls": NAN, "grounded": false, "panes": 0, "planned": false}
+
+static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoof, key: String, space: String) -> Dictionary:
+	if roof.pieces.is_empty() or roof.covering == "turf" or not roof.is_visible_in_tree():
+		return {}
+	var lid: AABB = lid_box(roof)
+	if not lid.has_surface():
 		return {}
 	var crown: bool = roof.get_node_or_null("HouseKitCrown") != null
 	var authored: Dictionary = {"placements": [], "panes": [], "grounded": false}
@@ -88,7 +103,17 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 		return {}
 	var drawn: Vector3 = roof.global_transform.basis.get_scale()
 	var scale: float = maxf(drawn.y, 0.001)
-	var planned: bool = roof.map_catalogue != null and not HouseKitCrown.roofs_over(roof, roof.anchor_id).is_empty()
+	var plans: Array[Dictionary] = [] if roof.map_catalogue == null else HouseKitCrown.roofs_over(roof, roof.anchor_id)
+	var planned: bool = not plans.is_empty()
+	var layout: MapLayout = null if roof.map_catalogue == null else roof.map_catalogue.layout
+	if planned and bare(plans):
+		var centres: Array[Vector2] = []
+		for room: String in built:
+			centres.append(layout.centre_of(room))
+		return {"key": key, "space": space, "anchor": roof.anchor_id, "bare": true, "centres": centres, "floors": floors,
+			"name": str((catalogue.rooms.get(roof.anchor_id, {}) as Dictionary).get("name", "")), "scale": scale, "rooms": built,
+			"sides": [0.0, 0.0, 0.0, 0.0] as Array[float], "gap": NAN, "faults": [] as Array[String], "base": roof.base,
+			"covering": roof.covering, "walls": NAN, "grounded": false, "panes": 0, "planned": true}
 	var sides: Array[float] = edge_gaps(lid, floors, true_scale(drawn, roof.pieces[0].scale, planned))
 	var faults: Array[String] = []
 	if crown:
@@ -136,6 +161,43 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 		"rooms": built, "sides": sides, "gap": gap, "faults": faults, "base": roof.base, "covering": roof.covering,
 		"walls": NAN if walls_top == -INF else (walls_top - floors.position.y) / scale,
 		"grounded": grounded, "panes": panes.size(), "planned": planned}
+
+static func settle_bare(found: Array[Dictionary]) -> void:
+	var group: Dictionary = {}
+	for one: Dictionary in found:
+		if not bool(one.get("bare", false)):
+			continue
+		var home: int = -1
+		for at: int in found.size():
+			var stand: Rect2 = found[at].get("stand", Rect2())
+			if bool(found[at].get("home", false)) and stand.has_area() \
+					and (one["centres"] as Array[Vector2]).all(func(centre: Vector2) -> bool: return stand.grow(0.01).has_point(centre)):
+				home = at
+				break
+		if home < 0:
+			(one["faults"] as Array[String]).append("no roof over it")
+		else:
+			group[home] = (group.get(home, []) as Array) + [one]
+	for at: int in group:
+		var home: Dictionary = found[at]
+		var stand: Rect2 = home["stand"]
+		var reference: Dictionary = (group[at] as Array)[0]
+		var near: AABB = reference["floors"]
+		var from: Vector2 = (reference["centres"] as Array[Vector2])[0]
+		var corner: Vector2 = (stand.position - from) * Grid.SIZE
+		var far: Vector2 = (stand.end - from) * Grid.SIZE
+		var origin: Vector3 = near.get_center()
+		var floors := AABB(Vector3(origin.x + corner.x, near.position.y, origin.z - far.y), Vector3(far.x - corner.x, 0.0, far.y - corner.y))
+		for one: Dictionary in group[at]:
+			floors = floors.merge(one["floors"])
+		var sides: Array[float] = edge_gaps(home["lid"], floors, home["span"])
+		var faults: Array[String] = side_faults(sides)
+		for one: Dictionary in group[at]:
+			one["sides"] = sides
+			(one["faults"] as Array[String]).append_array(faults)
+
+static func bare(plans: Array[Dictionary]) -> bool:
+	return plans.all(func(plan: Dictionary) -> bool: return TypedRead.arr(TypedRead.dict(plan, "crown"), "placements").is_empty())
 
 static func true_scale(root: Vector3, piece: Vector3, planned: bool) -> Vector3:
 	return root * piece if planned else root
@@ -364,6 +426,9 @@ static func _placement_vertices(place: Dictionary) -> Array[Vector3]:
 					out.append(xform * v)
 	return out
 
+static func flags_of(place: Dictionary) -> int:
+	return _flags(place)
+
 static func _flags(place: Dictionary) -> int:
 	var flags: int = 0
 	var part: String = str(place.get("part", ""))
@@ -371,7 +436,7 @@ static func _flags(place: Dictionary) -> int:
 	var ground: bool = bool(place.get("ground", false))
 	if layer == "walls":
 		flags = flags | WALL
-	if ground and part in ["wall", "wall_half", "base_course", "ashlar", "ashlar_half"]:
+	if ground and part in HouseKitCrown.WALL_BODY_PARTS:
 		flags = flags | GROUND_WALL
 	if ground and part == "plinth":
 		flags = flags | PLINTH
