@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+blocked_on: "user"
 ---
 
 # FIX.1324 — Dunlending village 13233 and 13234 lost their house models and 13235 has no building: round huts in the player's picture, square rooms today
@@ -53,3 +54,7 @@ House kit's ground. The user's picture MAPEDIT.1390 shows round huts on the east
 ## Cause 2026-12-24
 
 Cause found by reading and the main checkout's layout.var of 12-24 17:20; nothing run or baked. Since touching rooms in an instance are separate buildings (ADR 0434, MAPEDIT.1471), 13233 has ways out north and west and 13234 south and west. The only Dunland round hut model (Dunland_Round_House) has one doorway, its front, and its look has no other piece and no kit design, so door_models.standing_for() returns no model (fit() wants a doorway on every side with a way) and nothing says so. 13227, 13229, 13231, 13393 have one way out and keep their hut. Not a hand-chosen model that was dropped: the pick is the rule's (hut_model). 13235 has no building record; FIX.934 lists it as open sky (its sky reading was not re-checked). No code changed: what should stand there is the user's choice. After the answer: A is a change in door_models.fit for ways between buildings of one instance; B needs a per-group hand join (one_roof covers a whole space, so it would rejoin the other huts); C is model work. Branch fix/1324-refix-1224 is unchanged at origin/main 95d38da78b and not pushed. Pickup was refused (no verification method set).
+
+## Question for the user
+
+- Dunlending village: the Chieftain's Quarters 13233 and Storage Hut 13234 each have doors on two sides, and the round hut model has only one doorway, so no hut stands. Which do you want? (A, recommended) two separate round huts as in your picture, with no door drawn on the hut for the way between them; (B) one round hut over both rooms; (C) a new round hut model with a second doorway. 13235, the horse corral, stays an open yard unless you say otherwise.
