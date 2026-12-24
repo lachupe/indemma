@@ -126,3 +126,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked twice (reviewer and verification session) on main 8cbc59f499. Already right: thick trees and thorny bushes close the room's north side and its east and west edges (112121-close top, 112121-play-north). A few young conifers now stand in the open part (112121-play-south). Still wrong: the floor where the player stands is open grey rock with one small bush (112121-close centre), exactly the user's 'only on the sides, does not really cover'. Look at: FIX.798 step 3. The read thicket (whole) and thorns (patches) reach only the ground paint and the side barriers. Standing undergrowth must cover the floor (a standing vegetation kind or a cover rule that plants across the floor).
+
+## Note 2026-12-24
+
+mapedit/refix-h-1224: under=whole now also lays low shrubs (height <= ActiveArea.LOW, step 0.75) across the whole floor; tall shrubs stay at the sides. Unchecked: no tests, gate, bake or pictures run (machine held). The play area keeps about 35% of low pieces on the disc and ways, so density there may need a picture check.
