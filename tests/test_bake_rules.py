@@ -612,7 +612,7 @@ def check_settle(expect):
     low = settle_surface(Settling(rooms, cell, facts, lambda x, y: land.get((x, y), 0.0)))["surface"]
     expect(abs(low["b"] - 1.5) < 1e-9, "over low banks the deck stands at the higher bank's level, no guess of the water lifts it: %s" % low["b"])
     expect(low["v"] == 1.5 and abs(low["u"] - max(-2.0, low["b"] - STEP_MAX)) < 1e-9,
-           "and a bank further than a step under the deck rises to the step (FIX.798 step 5, settle.deck_ends()): %s %s" % (low["u"], low["v"]))
+           "and a bank further than a step under the deck rises to the step (FIX.798 step 5, settle.bank_steps()): %s %s" % (low["u"], low["v"]))
     # A vessel afloat on the river, and a bridge over a gorge (a stream beside it, no river under it).
     facts = {"surface_ids": list(rooms), "under": [["r2", "b", "r1", "r3"]], "bridges": ["b"], "afloat": ["b"]}
     afloat = settle_surface(Settling(rooms, cell, facts, lambda x, y: land.get((x, y), 0.0)))["surface"]

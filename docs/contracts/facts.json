@@ -1185,8 +1185,8 @@
    "id": "bridge.deck_end",
    "sees": "where a bridge's or deck's end meets the room it leads to: within a walkable step (bake.json heights.step_max) of that room's floor, the bank brought to the step, for every bridge (no per-bridge statement)",
    "stage": "3 bake Python",
-   "owner": "bake/land/settle.py:deck_ends",
-   "record": "heights.json `deck_ends`: `pairs` [[deck, bank]] (settle.deck_banks(), the pairs the rule holds) and `unmet` (a built bank, a deathtrap, a bank between two decks too far apart); the banks' floors go on as the specs' floors in bake/land/fine_stage.py",
+   "owner": "bake/land/settle.py:bank_steps",
+   "record": "heights.json `deck_ends`: `pairs` [[deck, bank]] (settle.deck_banks(), the pairs the rule holds) `unmet` (a built bank, a deathtrap, a bank between two decks too far apart) and `sides` [[bank, other]] (settle.bank_sides(): a moved bank's sides that stood level before the move); the banks' floors go on as the specs' floors in bake/land/fine_stage.py",
    "readers": [
     "bake/land/fine_stage.py",
     "bake/verification/checks.py"
@@ -1196,7 +1196,7 @@
    "guards": [
     "bake/verification/checks.py"
    ],
-   "drawn_check": "bake/verification/checks.py deck_end_faults(): every recorded pair read back against the floors the bake wrote last with the rule's own measure settle.deck_end_gap() (count_bands deck_ends); tests/test_statement_intent.py DeckEnds (the rule on made-up rooms)",
+   "drawn_check": "bake/verification/checks.py deck_end_faults(): every recorded pair read back against the floors the bake wrote last with the rule's own measure settle.deck_end_gap() (count_bands deck_ends) and deck_side_faults(): every recorded side read back, a note listing the cliffs a move made (a statement of both rooms excepted); tests/test_statement_intent.py DeckEnds (the rule on made-up rooms)",
    "ticket": "FIX.798 step 5",
    "state": "open"
   },
