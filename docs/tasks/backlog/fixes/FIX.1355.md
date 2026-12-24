@@ -6,12 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"scenario": "Cave rooms on one storey with a floor step between them have an open passage"}
-topic_plan: "self"
-fast_check: "The made-up case of the acceptance as a rule test"
-deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "76766a4e4085 2026-12-22"
+verification: {"scenario": "made-up pair has no rib and 109292's cause of no change is named"}
+topic_plan: "self"
+fast_check: "the made-up case of the acceptance"
+deep_check: "landing gate"
 ---
 
 # FIX.1355 — Cave rooms on one storey with a floor step between them get a rock rib instead of an open passage
