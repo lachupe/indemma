@@ -7,6 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f0273c15be46 2026-12-18"
+verification: {"measurement": "FLOW pairs of a channel that rise downstream, before and after"}
+topic_plan: "self"
+fast_check: "test_water_rules"
+deep_check: "landing gate"
 ---
 
 # FIX.943 — Nine river FLOW pairs rise downstream in the solve's final heights: the knowledge layer's area solves and the canyons' sink and clamps undo the channel cut
