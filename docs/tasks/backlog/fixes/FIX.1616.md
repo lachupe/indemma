@@ -1,7 +1,7 @@
 ---
 id: "FIX.1616"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "A knowledge change or closing the map during the fac
 topic_plan: "self"
 fast_check: "unit test of RoomFill's faces task with a held pool"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1616"]
 landed: "9afc29ca0a59 2026-12-24"
 landed_work: "9c6abc1de00a"
-review: {"reviewer": "fresh reviewer b6-small", "day": "2026-12-24", "sha": "3bd9b8903bdc", "verdict": "land", "check": ["fill_facts_wait_smoke"], "source": "storage/topics/bugfixing-1223/review-b6-small.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "9afc29ca0a59 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 3bd9b8903bdc) \u00b7 planned: scenario \u00b7 A knowledge change or closing the map during the faces task leaves no stale face and no task running on freed data"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1616"]
+review: {"reviewer": "fresh reviewer 1616 (last commit)", "day": "2026-12-24", "sha": "9afc29ca0a59", "verdict": "land", "check": ["fill_facts_wait_smoke"], "source": "storage/topics/bugfixing-1223/review-1616.md", "landed": "9afc29ca0a59 2026-12-24", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+closed: "2026-12-24"
 ---
 
 # FIX.1616 — The room fill's faces task reads discovery knowledge while the main loop writes it, and is not waited for at teardown
@@ -68,3 +67,13 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-24
 
 The review saw 3bd9b8903b. After it only 9afc29ca0a: four private fields renamed to public names (architecture_smoke forbids a test's reach into private ones), no other change; fill_facts_wait_smoke and architecture_smoke green in the joint gate.
+
+## Independent review 2026-12-24 · 9afc29ca0a59 · fresh reviewer 1616 (last commit)
+
+- reviewer: fresh reviewer 1616 (last commit)
+- day: 2026-12-24
+- sha: 9afc29ca0a59
+- verdict: land
+- check: fill_facts_wait_smoke
+- source: storage/topics/bugfixing-1223/review-1616.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
