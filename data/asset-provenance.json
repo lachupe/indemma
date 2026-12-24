@@ -32886,34 +32886,34 @@
 			"added": "2026-12-24",
 			"notes": [
 				"Tevy library entry 'nettle-clump' version 1, CC0-1.0, fetched 2026-12-22: /models/nettle-clump/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
-				"Installed with tools/plant_levels.py: the levels share the full model's sheets and material names; the originals are in keep/tevy/small-plants-2026-12-24."
+				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
 			],
 			"imported": "assets/props/tevy-plants",
 			"files": [
 				{
 					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump.glb",
-					"bytes": 973168,
-					"sha256": "a84d09fef3b78cfbfd125c396a6ce08e527162e71d9415777ee5c798cda11c8d"
+					"bytes": 1411000,
+					"sha256": "16f467d1d4e6cb923d9ba5375c2b1bca8bec145d0bc0b9cea6924a99142426cb"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_LOD1.glb",
 					"bytes": 206460,
-					"sha256": "3c9d6a8a16cd05df65c747d02d5e3b65b630fc3c3c89d7da4450298b985adab0"
+					"sha256": "85f16035f1c0f58635baa6167ebfc8c27f1d9f6848723eea1ce82ca5581b9bd7"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_LOD2.glb",
-					"bytes": 44668,
-					"sha256": "576472ce77213d5cfe802bcee704e0bbb1adc85846cccb792a3976f31d5bc0f8"
+					"bytes": 29288,
+					"sha256": "8e56484ff08d7cce2dd8d1dc8966233ab8b796e6d7c499546fb4821320c601c4"
 				},
 				{
-					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_nettle_color.png",
-					"bytes": 353957,
-					"sha256": "e81298c55ea433040e282f8217654273acf454d0b8aa9586d7f6af4f12d9d029"
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_nettle_levels_color.png",
+					"bytes": 562029,
+					"sha256": "e5925823a92775cd5f84524b08468546bb8071d59fffe23a78b39fb3040707da"
 				},
 				{
-					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_nettle_normal.png",
-					"bytes": 57578,
-					"sha256": "a664bda23c3b9382d2fc338b3d41aa7767f974ec8db600fb5210e9deb8b83603"
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_nettle_levels_normal.png",
+					"bytes": 287324,
+					"sha256": "0d7e35b87be0ef12a075bb2fc45b3e31b9c3cd6a45937a11a20d281ed835fe75"
 				}
 			]
 		},
@@ -32931,34 +32931,34 @@
 			"added": "2026-12-24",
 			"notes": [
 				"Tevy library entry 'wildflower-patch' version 1, CC0-1.0, fetched 2026-12-22: /models/wildflower-patch/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
-				"Installed with tools/plant_levels.py: the levels share the full model's sheets and material names; the originals are in keep/tevy/small-plants-2026-12-24."
+				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
 			],
 			"imported": "assets/props/tevy-plants",
 			"files": [
 				{
 					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch.glb",
-					"bytes": 948948,
-					"sha256": "0479fe545be089f5175ba13b514bffff073ddf9a8f4b65f9bd29854b2305cbe3"
+					"bytes": 1343044,
+					"sha256": "d0c45cfba90ebe9683146b5c71c5fd143a562abe0ffc9b33b0e81f1777bb0d2f"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD1.glb",
 					"bytes": 141452,
-					"sha256": "47da328510541e41bcc80d4bf504d2366f896115e45de84ed9ac041c89414c29"
+					"sha256": "955d3c8ecf8bfe989a184871d8e4d22bf04c7c2c734dee83d6395dcc243e08e9"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD2.glb",
-					"bytes": 62748,
-					"sha256": "a626a84183082c4b24bb632bf8559fce352fab23aa66e01ca839d7d4833824f2"
+					"bytes": 29296,
+					"sha256": "58a9a673684dea3af4ed16c39bc13fffd53145b83a2afaa05e168f36b9cbaa2f"
 				},
 				{
-					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_wildflower_color_1024.png",
-					"bytes": 470694,
-					"sha256": "29bc92b10e82aa8c8730a7d4d35fc50463196f87d2c12f0a6e3ad1b14b41d415"
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_wildflower_levels_color.png",
+					"bytes": 620652,
+					"sha256": "56fb6d37665fe5452bbc895ff86d2e7263577ab20dd4c8873690d35d677bf79b"
 				},
 				{
-					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_wildflower_normal.png",
-					"bytes": 60745,
-					"sha256": "46f6eb00f2d0fc3bc839f02f43454c7ec2aba7c57b3f1c212b16ad2734c44a9e"
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_wildflower_levels_normal.png",
+					"bytes": 304874,
+					"sha256": "9ce12517adb2418ddf47d9cc288b915f500532a6025613572183fd7925934bb2"
 				}
 			]
 		},
@@ -32976,34 +32976,34 @@
 			"added": "2026-12-24",
 			"notes": [
 				"Tevy library entry 'clover-patch' version 1, CC0-1.0, fetched 2026-12-22: /models/clover-patch/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
-				"Installed with tools/plant_levels.py: the levels share the full model's sheets and material names; the originals are in keep/tevy/small-plants-2026-12-24."
+				"Installed with tools/plant_levels.py. The near and far levels are not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
 			],
 			"imported": "assets/props/tevy-plants",
 			"files": [
 				{
 					"path": "assets/props/tevy-plants/Tevy_Clover_Patch.glb",
-					"bytes": 895572,
-					"sha256": "24440e7b0a1bf82ef5ad3923fc90c99c6842bad7df465a3b33e3b4c900b2a6a6"
+					"bytes": 2081684,
+					"sha256": "691b72da86f8368df777d0808b14bc8904ef041841138e485e4d307782629445"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_LOD1.glb",
-					"bytes": 100576,
-					"sha256": "c020092fc39509b8d7b6dd5585582d43e623f262b4fe1cfe6699c818cb0951e0"
+					"bytes": 80432,
+					"sha256": "824c381f92a66a0e383db3b04153ac7cdcd77fc8f913a490aaef8df5048cefc6"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_LOD2.glb",
-					"bytes": 19036,
-					"sha256": "64574193e6ec94c824acef6243a817659c2daf2c4cdc558ab7692f0bacf30e03"
+					"bytes": 27788,
+					"sha256": "a796672e52ad0067793a8403928daafc9ffc57bb550d939ddb3d59c908d63020"
 				},
 				{
-					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_color.png",
-					"bytes": 381764,
-					"sha256": "4d17d5cd260c2e563271e34492ba721a9a58698d597a89f3add27f199dd00364"
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_levels_color.png",
+					"bytes": 1271841,
+					"sha256": "98d52b3f0dd13e7879956ed86cc39dab1551f524c929a4fc39f8284f7bae773d"
 				},
 				{
-					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_normal.png",
-					"bytes": 43581,
-					"sha256": "0db6ab058964a1e607388e15c90011258cc9756e7648d3596105ee4c7f70b1bb"
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_levels_normal.png",
+					"bytes": 339597,
+					"sha256": "f89c4a486fe1d5639f80a8a15ed7e861ac91f4cb932e6afd7a6a2a96bd256ae1"
 				}
 			]
 		},
@@ -33021,34 +33021,34 @@
 			"added": "2026-12-24",
 			"notes": [
 				"Tevy library entry 'cattail-clump-sparse' version 1, CC0-1.0, fetched 2026-12-22: /models/cattail-clump-sparse/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
-				"Installed with tools/plant_levels.py: the levels share the full model's sheets and material names; the originals are in keep/tevy/small-plants-2026-12-24."
+				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
 			],
 			"imported": "assets/props/tevy-plants",
 			"files": [
 				{
 					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse.glb",
-					"bytes": 525336,
-					"sha256": "b6f2374e34873ef6a94985577f866f65774c3dd1297d7c0566372479aeb08175"
+					"bytes": 796504,
+					"sha256": "2399ddf2305b14aad5550c88c5078fe650b25c54f5bffe5ead8d1b7ff74af341"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD1.glb",
 					"bytes": 83296,
-					"sha256": "a92e2b8ff290c6e6437f44f3356ccd3d4a7fd7567545d26ac80aa9ee51569d47"
+					"sha256": "d75c6d7845ba2416e1af0beb8cb3be9549ff07eb1cf1ada0f3275e4e7836ce9f"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD2.glb",
-					"bytes": 38364,
-					"sha256": "c74236f87e085b324570dca8b881d0eeadcdd8a39b1b7e1b5ed292ab41b54f52"
+					"bytes": 29296,
+					"sha256": "c74b227b7f1d6b686765cccaf02f68a7ab3ff68ace23d34e6309bfb728102f62"
 				},
 				{
-					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_color.png",
-					"bytes": 166653,
-					"sha256": "1dfeb485828b673d25d65fd84afe0fbf08df442a705b5401bcc911e2b6beec24"
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_levels_color.png",
+					"bytes": 381014,
+					"sha256": "bfec72868ce7ef7c3c15842d0c4371a9b873f0cdf2d6ce039d9e72b087788b07"
 				},
 				{
-					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_normal.png",
-					"bytes": 107052,
-					"sha256": "8836ff1e859025615b2cbc96b36fd3796e941c9df322f4d434914bf7fc5c737c"
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_levels_normal.png",
+					"bytes": 163844,
+					"sha256": "88d4b3294cf3f5c24fdcee5cd1ce5e2ee0a76f9246b7eda7d2876af73bb43094"
 				}
 			]
 		},
@@ -33066,34 +33066,34 @@
 			"added": "2026-12-24",
 			"notes": [
 				"Tevy library entry 'sedge-tuft' version 1, CC0-1.0, fetched 2026-12-22: /models/sedge-tuft/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
-				"Installed with tools/plant_levels.py: the levels share the full model's sheets and material names; the originals are in keep/tevy/small-plants-2026-12-24."
+				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
 			],
 			"imported": "assets/props/tevy-plants",
 			"files": [
 				{
 					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft.glb",
-					"bytes": 268964,
-					"sha256": "ea777a27ed0d491aeb0f707aab12a45f0949effc31f916aab3033f05afda93f7"
+					"bytes": 667048,
+					"sha256": "10903ac70bb88ec2138c9e9ed249cf89b312def1274f1a522a921f1f9492092b"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD1.glb",
 					"bytes": 100904,
-					"sha256": "50d3261c6f1dad6a6fe084cb3140fa138d62dfe7e41648c7174a598c5b110c5f"
+					"sha256": "26e4810da171e08c329b5b546dc3d188ffe4856546ae413c868895b2ef5f6d1a"
 				},
 				{
 					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD2.glb",
-					"bytes": 30204,
-					"sha256": "939b5383e0d17245b51dcbbbc03086cbf958a7a6759d515a7167873fa71f8c4c"
+					"bytes": 29292,
+					"sha256": "6dc9029b98bb1dc71ff8c18eaaf67884cbadb559f9c6e1d67df678954d3f0cd2"
 				},
 				{
-					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_swamp_sedge_color.png",
-					"bytes": 15023,
-					"sha256": "cd5eb5b1f67636b3703954919932d736421cd9db9728cb4ebf6fda7a8a099845"
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_swamp_sedge_levels_color.png",
+					"bytes": 185110,
+					"sha256": "13654bd254541eaf677e5afd3ac7d6d766d2341c55ed676fc402a3eccf94312e"
 				},
 				{
-					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_swamp_sedge_normal.png",
-					"bytes": 71210,
-					"sha256": "d25738c0266f16abc024c5dcbd545d68169b0cc864450fe01fd928a6b8b8a4bd"
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_swamp_sedge_levels_normal.png",
+					"bytes": 299190,
+					"sha256": "08cce0be0ae3d0ae684d7193fdb0c1d8da8deeacc43d366291eff32410ded1e4"
 				}
 			]
 		},
