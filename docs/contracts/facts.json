@@ -15346,11 +15346,12 @@
   },
   {
    "id": "render.window_light",
-   "sees": "how many windows of a house glow in the evening and how strongly: by floor and by the house's use (inn, watch, shop, home), the same each evening and from near and far",
+   "sees": "how many windows of a house glow in the evening and how strongly: by floor and by the house's use (inn, watch, shop, home), the same each evening and from near and far; and when a home or shop goes dark at night, by the game hour, seeded per house (inns and the watch stay lit, an unknown hour is the evening)",
    "stage": "runtime: rooms",
    "owner": "src/runtime/houses/window_light.gd:pane",
-   "record": "the custom data of every window glass MultiMesh: strength, warmth",
+   "record": "the custom data of every window glass MultiMesh: strength, warmth, round pane, hours from bedtime until the house goes dark",
    "readers": [
+    "src/runtime/app/session_controller.gd",
     "src/runtime/houses/house_draft.gd",
     "src/runtime/houses/house_kit_crown.gd",
     "src/runtime/houses/small_town.gd",

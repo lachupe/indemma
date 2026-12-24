@@ -740,21 +740,11 @@ class Panes:
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_custom_data = true
 		batch.mesh = HouseKitCrown._pane_mesh()
-		batch.instance_count = poses.size()
-		var rows := PackedFloat32Array()
-		for i: int in poses.size():
-			var pose := poses[i]
-			var seen := data[i]
-			var b := pose.basis
-			rows.append_array(PackedFloat32Array([
-				b.x.x, b.y.x, b.z.x, pose.origin.x,
-				b.x.y, b.y.y, b.z.y, pose.origin.y,
-				b.x.z, b.y.z, b.z.z, pose.origin.z,
-				seen.r, seen.g, seen.b, seen.a]))
-		batch.buffer = rows
+		var rows := WindowLight.lay(batch, poses, data)
 		var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(poses))
 		view.name = "HouseKitWindowPanes"
 		view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
+		WindowLight.follow_night(view, rows)
 		return view
 
 

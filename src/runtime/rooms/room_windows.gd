@@ -92,7 +92,7 @@ static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionar
 				continue
 			var light: Color = WindowLight.pane(room.id, use, WindowLight.Floor.GROUND, "", "%d|%d" % [side, idx])
 			found.append({"side": side, "along": along, "at": normal * out + tangent * along + Vector3.UP * middle_y,
-				"yaw": atan2(normal.x, normal.z), "normal": normal, "tangent": tangent, "lit": light.r, "warm": light.g, "sx": 1.0, "sy": 1.0})
+				"yaw": atan2(normal.x, normal.z), "normal": normal, "tangent": tangent, "light": light, "sx": 1.0, "sy": 1.0})
 	return found
 
 static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
@@ -113,7 +113,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	pane_batch.transform_format = MultiMesh.TRANSFORM_3D
 	pane_batch.use_custom_data = true
 	pane_batch.mesh = pane_mesh
-	pane_batch.instance_count = placements.size()
+	var pane_poses: Array[Transform3D] = []
+	var lights: Array[Color] = []
 	for i: int in range(placements.size()):
 		var p: Dictionary = placements[i]
 		var sx: float = TypedRead.num(p, "sx", 1.0)
@@ -123,8 +124,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 		var normal: Vector3 = p["normal"]
 		poses.append(Transform3D(basis, at))
 		frame_batch.set_instance_transform(i, poses[i])
-		pane_batch.set_instance_transform(i, Transform3D(basis, at + normal * (FRAME_DEPTH * 0.5 + 0.015)))
-		pane_batch.set_instance_custom_data(i, Color(TypedRead.num(p, "lit", 0.0), TypedRead.num(p, "warm", 0.5), 0.0, 0.0))
+		pane_poses.append(Transform3D(basis, at + normal * (FRAME_DEPTH * 0.5 + 0.015)))
+		lights.append(p["light"])
+	var laid: PackedFloat32Array = WindowLight.lay(pane_batch, pane_poses, lights)
 	var frames: MultiMeshInstance3D = DrawReach.batch(frame_batch, FarLevels.bias_of(poses))
 	frames.name = "RoomWindowFrames"
 	frames.material_override = Palette.shade(MaterialLibrary.standard(Color(0.20, 0.15, 0.11), 0.85), Color.WHITE, 0.85, 0.0, Palette.DETAIL_TIMBER)
@@ -136,6 +138,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
 	DrawReach.none(panes)
 	DrawReach.camera_end(panes, REACH)
+	WindowLight.follow_night(panes, laid)
 	room.add_child(panes)
 	if not trim_xforms.is_empty():
 		var trim_mat: ShaderMaterial = Palette.shade(MaterialLibrary.standard(Color(0.23, 0.17, 0.12), 0.82), Color.WHITE, 0.85, 0.0, Palette.DETAIL_TIMBER)

@@ -122,14 +122,14 @@ static func dress(holder: Node3D, path: String, to_local: Transform3D, house: St
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_custom_data = true
 	batch.mesh = ShapeLibrary.make_quad(Vector2.ONE)
-	batch.instance_count = panes.size()
 	for i: int in range(panes.size()):
-		batch.set_instance_transform(i, panes[i])
-		batch.set_instance_custom_data(i, Color(lights[i].r, lights[i].g, round_flag, 0.0))
+		lights[i].b = round_flag
+	var laid: PackedFloat32Array = WindowLight.lay(batch, panes, lights)
 	var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(panes))
 	view.name = "ModelWindowPanes"
 	view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
 	DrawReach.none(view)
 	DrawReach.camera_end(view, REACH)
+	WindowLight.follow_night(view, laid)
 	holder.add_child(view)
 	return view

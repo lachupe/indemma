@@ -25,6 +25,20 @@ const TOGETHER: float = 0.75
 const INWARD: float = 2.0
 const MODEL_UPPER: float = 2.0
 const MODEL_GABLE: float = 5.0
+const AWAKE: Array[Use] = [Use.INN, Use.WATCH]
+const NOON: float = 12.0
+const BEDTIME: float = 21.0
+const AFTER_DUSK: float = 2.0
+const TO_BED := Vector2(0.1, 3.0)
+const UP_LATE := Vector2(4.0, 7.0)
+const LATE_SHARE: float = 0.15
+const NIGHT_WINDOW_SHARE: float = 0.2
+const NIGHT_WINDOW: float = 0.35
+const HOUR_UNKNOWN: float = -1.0
+const ROW: int = 16
+const LIT: int = 12
+const WARM: int = 13
+const REST: int = 15
 
 
 static func use_of(catalogue: MapCatalogue, rooms: Array) -> Use:
@@ -92,10 +106,145 @@ static func pane(house: String, use: Use, storey: Floor, room: String, window: S
 	var alone := own.randf()
 	var step := step_of(use, storey)
 	var lit := (shared.randf() if agrees else alone) < step.x
-	return Color(step.y if lit else 0.0, own.randf(), 0.0, 0.0)
+	return Color(step.y if lit else 0.0, own.randf(), 0.0, rest_of(house, use))
+
+
+static func rest_of(house: String, use: Use) -> float:
+	if use in AWAKE:
+		return 0.0
+	var draws := _draws(house + "|night")
+	var kind := draws.randf()
+	if kind < LATE_SHARE:
+		return draws.randf_range(UP_LATE.x, UP_LATE.y)
+	var rest := draws.randf_range(TO_BED.x, TO_BED.y)
+	return -rest if kind < LATE_SHARE + NIGHT_WINDOW_SHARE else rest
+
+
+static func asleep(rest: float, hour: float, dawn: float, dusk: float) -> bool:
+	if is_zero_approx(rest) or hour < 0.0:
+		return false
+	var since := fposmod(hour - NOON, 24.0)
+	var to_bed := maxf(BEDTIME, dusk + AFTER_DUSK) - NOON + absf(rest)
+	var day := NOON + dawn + 1.0 + fposmod(absf(rest) * 8.0, 1.0)
+	return since >= to_bed and since < day
+
+
+static func lay(batch: MultiMesh, poses: Array[Transform3D], lights: Array[Color]) -> PackedFloat32Array:
+	var rows := PackedFloat32Array()
+	for i: int in poses.size():
+		var at := poses[i].origin
+		var b := poses[i].basis
+		var seen := lights[i]
+		rows.append_array(PackedFloat32Array([
+			b.x.x, b.y.x, b.z.x, at.x,
+			b.x.y, b.y.y, b.z.y, at.y,
+			b.x.z, b.y.z, b.z.z, at.z,
+			seen.r, seen.g, seen.b, seen.a]))
+	batch.instance_count = poses.size()
+	batch.buffer = rows
+	return rows
+
+
+static func follow_night(view: MultiMeshInstance3D, rows: PackedFloat32Array) -> void:
+	var glass := Glass.new(view.multimesh, rows)
+	if glass.houses.is_empty():
+		glass.free()
+		return
+	view.add_child(glass)
 
 
 static func _draws(name: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = name.hash()
 	return rng
+
+
+class Glass:
+	extends Node
+
+	const GROUP: StringName = &"window_glass"
+
+	var batch: MultiMesh
+	var evening: PackedFloat32Array
+	var rows: PackedFloat32Array
+	var houses: Dictionary[float, PackedInt32Array] = {}
+	var sleeping: Dictionary[float, bool] = {}
+
+	func _init(drawn: MultiMesh, laid: PackedFloat32Array) -> void:
+		name = "WindowNight"
+		batch = drawn
+		evening = laid
+		rows = laid.duplicate()
+		for at: int in range(0, laid.size(), ROW):
+			var rest := laid[at + REST]
+			if laid[at + LIT] > 0.0 and not is_zero_approx(rest):
+				var had: PackedInt32Array = houses.get(rest, PackedInt32Array())
+				had.append(at)
+				houses[rest] = had
+
+	func _enter_tree() -> void:
+		add_to_group(GROUP)
+		var night := get_tree().get_first_node_in_group(Night.GROUP) as Night
+		if night != null:
+			show_hour(night.hour, night.clock.dawn_hour, night.clock.dusk_hour)
+
+	func show_hour(hour: float, dawn: float, dusk: float) -> bool:
+		var changed := false
+		for rest: float in houses:
+			var dark := WindowLight.asleep(rest, hour, dawn, dusk)
+			var was: bool = sleeping.get(rest, false)
+			if dark != was:
+				sleeping[rest] = dark
+				_turn(rest, dark)
+				changed = true
+		if changed:
+			batch.buffer = rows
+		return changed
+
+	func _turn(rest: float, dark: bool) -> void:
+		var kept := _night_window(rest) if dark and rest < 0.0 else Vector2(-1.0, -1.0)
+		for at: int in houses[rest]:
+			var light := evening[at + LIT]
+			if dark:
+				light = minf(light, NIGHT_WINDOW) if kept == Vector2(light, evening[at + WARM]) else 0.0
+			rows[at + LIT] = light
+
+	func _night_window(rest: float) -> Vector2:
+		var found := Vector2(INF, INF)
+		for at: int in houses[rest]:
+			var window := Vector2(evening[at + LIT], evening[at + WARM])
+			if window < found:
+				found = window
+		return found
+
+
+class Night:
+	extends Node
+
+	const GROUP: StringName = &"window_night"
+	const LOOK_SECONDS: float = 1.0
+
+	var clock: WorldClock
+	var hour: float = HOUR_UNKNOWN
+	var _timer := Timer.new()
+
+	func _init(world_clock: WorldClock) -> void:
+		name = "WindowNight"
+		clock = world_clock
+		add_to_group(GROUP)
+		_timer.wait_time = LOOK_SECONDS
+		_timer.autostart = true
+		_timer.timeout.connect(look)
+		add_child(_timer)
+		clock.changed.connect(look)
+		hour = clock.hour if clock.known() else HOUR_UNKNOWN
+
+	func _ready() -> void:
+		look()
+
+	func look() -> void:
+		hour = clock.hour if clock.known() else HOUR_UNKNOWN
+		if not is_inside_tree():
+			return
+		for node: Node in get_tree().get_nodes_in_group(Glass.GROUP):
+			(node as Glass).show_hour(hour, clock.dawn_hour, clock.dusk_hour)
