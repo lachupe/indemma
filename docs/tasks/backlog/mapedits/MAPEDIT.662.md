@@ -107,3 +107,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.662/115023-play-south.png
 - <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.662/115023-overview.png
 - <storage>/verify-queue/deepseek-1224/b27/MAPEDIT.662/115023-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: the trail in 115023 is a short two-rut stub that starts and stops in grass and joins neither the second stub nor The Lost Trail; the ground is short grass and dirt, not overgrown.
