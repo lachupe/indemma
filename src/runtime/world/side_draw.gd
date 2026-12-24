@@ -331,8 +331,7 @@ func _renew_tile(tile: Vector4i, id: int) -> void:
 	var node: Node3D = built.get(tile)
 	if node != null and node.get_instance_id() == id:
 		_mesh_waits += 1
-		release(tile)
-		_ring_dirty = true
+		_fill.again(tile)
 
 func follow_body(body: String) -> void:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
@@ -521,6 +520,7 @@ func reach_now() -> float:
 var _near_since: int = -1
 var _last_near_ms: int = -1
 var _mesh_waits: int = 0
+var facts_gen: int = 0
 var _upload_worst: int = 0
 var _upload_bytes_worst: int = 0
 var _upload_spent := PackedInt32Array()
@@ -689,6 +689,9 @@ func upload(tile: Vector4i) -> int:
 
 func upload_steps(tile: Vector4i) -> Array[Callable]:
 	var posed: Dictionary = _fill.posed.get(tile, EMPTY_POSED)
+	if facts_stale(posed):
+		_fill.again(tile)
+		return []
 	var node := Node3D.new()
 	node.name = "Tile_%d_%d_%d_%d" % [tile.x, tile.y, tile.z, tile.w]
 	node.position = tile_position(tile)
@@ -832,6 +835,23 @@ func shared_facts() -> Dictionary:
 		_facts.make_read_only()
 	return _facts
 
+func _forget_fact(fact: String) -> void:
+	if not _facts.has(fact):
+		return
+	if _facts.is_read_only():
+		_facts = _facts.duplicate()
+	_facts.erase(fact)
+	facts_gen += 1
+
+func facts_stale(posed: Dictionary) -> bool:
+	if int(posed.get("gen", facts_gen)) == facts_gen:
+		return false
+	var used: Dictionary = posed["facts"]
+	for name: String in used:
+		if not _facts.has(name) or _facts[name] != used[name]:
+			return true
+	return false
+
 func learn(names: PackedStringArray) -> void:
 	for fact: String in names:
 		if _facts.has(fact):
@@ -860,10 +880,12 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 	var customs: Dictionary = {}
 	var edges: Dictionary = {}
 	var frame_edges: Dictionary[String, String] = {}
+	var used: Dictionary = {}
 	for n: int in int(decoded["count"]):
 		var one: Dictionary = SideChunks.row(rows, n)
 		var mesh_name: String = names[int(one["mesh"])]
 		var drawn: String = drawn_names[n]
+		used[drawn] = facts.get(drawn, {})
 		var flags: int = one["flags"]
 		var local: Vector3 = one["position"]
 		var colour: Color = one["rgb"]
@@ -871,6 +893,7 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 		if flags & SideChunks.TREE_ROW:
 			mesh_name = drawn
 			var tree: Dictionary = facts.get(FACT_TREE + drawn, {})
+			used[FACT_TREE + drawn] = tree
 			if tree.is_empty() or not facts.has(drawn):
 				continue
 			var rise: float = float(one["h"]) / maxf(float(tree["height"]), 0.001)
@@ -952,7 +975,7 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 	var lines: Dictionary = {}
 	for line: Dictionary in decoded["lines"] as Array:
 		lines[edge_names[int(line["edge"])]] = [line["sum"], int(line["count"]), line["z"], line["x"], float(line["lo"]), float(line["hi"])]
-	return {"layers": made, "banks": banks, "kits": kits, "lines": lines, "edges": game_edges}
+	return {"layers": made, "banks": banks, "kits": kits, "lines": lines, "edges": game_edges, "facts": used}
 
 static func piece_pose(mesh_name: String, drawn: String, w: float, h: float, yaw: float, local: Vector3, layer: Dictionary) -> Transform3D:
 	var fit: Vector2 = layer["fit"]
@@ -967,6 +990,7 @@ static func piece_pose(mesh_name: String, drawn: String, w: float, h: float, yaw
 
 func course_stones(stones: Array) -> Node3D:
 	var poses: Dictionary = {}
+	var owns: Dictionary = {}
 	var colours: Dictionary = {}
 	var box := AABB()
 	var first: bool = true
@@ -991,13 +1015,14 @@ func course_stones(stones: Array) -> Node3D:
 		if not poses.has(drawn):
 			poses[drawn] = []
 			colours[drawn] = []
+			owns[drawn] = bool(layer["own"])
 		(poses[drawn] as Array).append(pose)
 		(colours[drawn] as Array).append(Color.html(str(row[8])))
 	if poses.is_empty():
 		return null
 	var node := Node3D.new()
 	for drawn: String in poses:
-		var own: bool = bool((_facts[drawn] as Dictionary)["own"])
+		var own: bool = owns[drawn]
 		var mesh: Mesh = mesh_of(shape_of(drawn))
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
@@ -1104,7 +1129,7 @@ func canopy_material(shape: Mesh) -> Material:
 	return shape.get_meta(&"side_canopy_material")
 
 func mesh_of(mesh_name: String) -> Mesh:
-	return ModelMeshes.keep(_meshes, mesh_name, piece_mesh.bind(mesh_name))
+	return ModelMeshes.keep(_meshes, mesh_name, piece_mesh.bind(mesh_name), _forget_fact)
 
 static func piece_mesh(key: String) -> Mesh:
 	var mesh_name: String = key.trim_suffix(CLOSING)
