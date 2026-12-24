@@ -200,7 +200,10 @@ def picture_body(args, prompt):
 
 def make_picture(args):
     """One picture from words, or from words and reference pictures; filed in the picture library."""
-    prompt = open(args.prompt_file).read().strip() if args.prompt_file else args.prompt
+    prompt = args.prompt
+    if args.prompt_file:
+        with open(args.prompt_file) as words:
+            prompt = words.read().strip()
     if not prompt:
         sys.exit("tripo.py: image wants --prompt or --prompt-file")
     price = picture_price(args.model, args.size, args.quality)
