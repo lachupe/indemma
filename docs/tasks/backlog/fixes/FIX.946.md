@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "26aacfad8089 2026-12-18"
+implementers: ["the session of 2026-12-17"]
+review: {"reviewer": "fresh reviewer 2026-12-24", "day": "2026-12-24", "sha": "26aacfad8089", "verdict": "land", "check": ["test_world_bake.py"], "source": "<storage>/topics/bugfixing-1223/review-946.md", "landed": "26aacfad8089 2026-12-18", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.946 — A hand lift pins a room before the step clamps; apply it after them
@@ -87,3 +89,13 @@ Pictures:
 ## Refresh 2026-12-22
 
 Landed 2026-12-17: 26aacfad80. No hand lift is listed on main, so nothing on the map shows the change and pictures cannot judge it. Reviewed before landing (the record did not say so): LAND (<storage>/ticket-analysis-1216/review-950-946.md). Open: the named check (tests/test_world_bake.py, HandLifts).
+
+## Independent review 2026-12-24 · 26aacfad8089 · fresh reviewer 2026-12-24
+
+- reviewer: fresh reviewer 2026-12-24
+- day: 2026-12-24
+- sha: 26aacfad8089
+- verdict: land
+- check: test_world_bake.py
+- source: <storage>/topics/bugfixing-1223/review-946.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
