@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: a hanging bridge or stacked room with no room under it takes its height by the same rule as its like, from its storey or its banks.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,10 +21,13 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Rope bridge 21924 hangs at the height its storey and its banks give it.
+- 106065 and the four other stacked rooms with nothing under them are named, each with its height before and after or the reason it stays.
+- Every room whose height changes is counted.
 
 ## Validation
+
+- `test_ground_model`: a made-up bridge a storey up with no room under it takes the height of its storey.
 
 <Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
 Name the actual checks for this ticket and any required visual or live follow-up.
