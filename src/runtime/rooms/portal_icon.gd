@@ -451,7 +451,9 @@ func build_smial(across: float, deep: float, look: Dictionary) -> void:
 	var spec: Dictionary = {"rect": rect, "sides": ["bank", "front", "bank", "bank"], "banks": [bank, 0.0, bank, bank]}
 	var door_at := Vector3(0.0, 0.0, rect.position.y - Smial.FACE_OUT)
 	for part: Array in Smial.build([spec], door_at, Vector3.FORWARD, look, look_seed()):
-		add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
+		var piece: MeshInstance3D = add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
+		if str(part[2]) == "Turf":
+			piece.set_meta("faded_material", Palette.faded(Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE)))
 
 static func front_aside(record: Dictionary, across: float) -> float:
 	var placement: Transform3D = record.get("placement", Transform3D.IDENTITY)
