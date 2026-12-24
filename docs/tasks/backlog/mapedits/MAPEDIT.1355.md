@@ -5,14 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits"
 request_id: "f67c86a71c3e566e0767804b574b5132"
 requested_at: "2026-12-02T22:11:53Z"
-implementers: ["6bd2ed2f-cb51-4eaf-9630-40f07216241b", "mapedit-1352"]
 verification: {"visual": "116749 east shows one cave opening, its door inside the rock arch, no floating rocks"}
 topic_plan: "self"
 fast_check: "tests of its branch"
 deep_check: "bake verification of the landing package"
+implementers: ["6bd2ed2f-cb51-4eaf-9630-40f07216241b", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-1352"]
+stage: "in-progress"
+branch: "claude/mapedit-1352-266b59"
+worktree: "mume3d-take-ticket"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "claude/mapedit-1352-266b59", "started": "2026-12-24T01:52:21Z"}
 ---
 
 # MAPEDIT.1355 — things are still floating. this rocks left and right of the entrance. THe entrance also has a huge s
