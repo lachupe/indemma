@@ -35,3 +35,15 @@ smaller than their cell (Cobblestone Street 110560), and Hobbiton (space:north-f
 
 ## Sources
 FEAT.271 "Plan 2026-11-25" step 1b; bake/side_houses.py; tools/found_gd/edges/kit_face.gd.
+
+## Amendment 2026-12-24 (FIX.534 item 1): two named elven archways
+> They should be elven. Send to house kit anyways. He is reworking the city.
+
+The user said it of the archway of Crab Lane north to the Back Yard (1685 north, 1686 south, Grey Havens) and of the Stairway north to the
+Graceful Archway (8050 north, 105212 south, Rivendell). These two ways, and only these, are laid as a whole elven kit wall across the side with
+the elven gate doorway (`wallkits/elven/gate-open`) in place of a client arch in a course of `town_wall` pieces. They are named in
+`tools/place_by_hand/house_exceptions.json` under `kit_ways` (edge key, the room's words, the user's words); `side_kits.named_ways()` reads the
+table and `side_kits.decide()` returns "lay" for a named way that has its doorway, in the open world as elsewhere. No room id stands in code.
+The rule above stands for every other side; the ratchet in tests/test_open_world_kits.py stays at 0 and exempts these two keys by name.
+Not done here: the black plank wall of 105212 (FIX.1672), carvings and climbing plants (no such elven wall part exists), a low small arch for
+the Havens lane (the elven kit has only the 3.6 m gate-open).
