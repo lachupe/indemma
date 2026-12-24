@@ -5,12 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+owner: "Bug fix tickets"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/859-staircase-hole-1224"
 worktree: "mume3d-bf-859"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-859", "branch": "fix/859-staircase-hole-1224", "started": "2026-12-24T10:21:40Z"}
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-859", "branch": "fix/859-staircase-hole-1224", "started": "2026-12-24T10:21:40Z"}
 ---
 
 # FIX.859 — Natural Staircase 105603: the cavern below shows through a wide gap in the floor, its stair to 105602 not drawn from above
