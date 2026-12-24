@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/887-under-bridge-dip-1224"
+worktree: "mume3d-bf-887"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-887", "branch": "fix/887-under-bridge-dip-1224", "started": "2026-12-24T00:12:09Z"}
 ---
 
 # FIX.887 — A walking figure dips 0.11 under a bridge deck at a long frame (under_bridge_smoke red 1 run in 4, bake1204)
