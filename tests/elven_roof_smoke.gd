@@ -154,19 +154,7 @@ func run() -> void:
 	check(trim.material_override == wood and elven.pieces[0].material_override == slate, "and comes back")
 	elven.take_off(true)
 	check(not elven.visible, "and comes off over whoever is inside")
-	var shade: Node3D = elven.lid_shade
-	check(shade != null and shade.visible and shade.get_parent() == elven.get_parent() and shade.transform == elven.transform,
-		"but its shade stays beside it, where it stood")
-	var shading: int = 0
-	var seen: int = 0
-	if shade != null:
-		for twin: MeshInstance3D in shade.find_children("*", "MeshInstance3D", true, false):
-			shading += int(twin.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
-			seen += int(twin.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
-	check(shading > 0 and seen == 0 and shading == elven.pieces.filter(func(piece: MeshInstance3D) -> bool: return piece.visible).size(),
-		"every piece of the lid keeps the sun off the floor without being drawn: %d, %d drawn" % [shading, seen])
 	elven.take_off(false)
-	check(not shade.visible, "and the shade goes when the lid stands again")
 	var again := MapRoof.new()
 	again.map_catalogue = holder.get("catalogue")
 	again.map_overlay = holder.get("overlay")

@@ -111,8 +111,6 @@ var pieces: Array[MeshInstance3D] = []
 var labels: Array[String] = []
 var faded: bool = false
 var taken_inside: bool = false
-var lid_shade: Node3D = null
-const LID_SHADE: String = "LidShade"
 var window_panes: MultiMeshInstance3D = null
 var glows: Array[MeshInstance3D] = []
 var roof_facts: Dictionary = {}
@@ -1385,43 +1383,7 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	pieces.append(view)
 	labels.append(label)
 
-func put_away(piece: MeshInstance3D) -> bool:
-	return not keeps_inside and (turf_front.is_empty() or not label_of(piece) in FRONT_PARTS)
-
-func shade_lid(inside: bool) -> void:
-	var up: bool = lid_shade != null and lid_shade.visible
-	if inside == up:
-		return
-	if not inside:
-		lid_shade.visible = false
-		return
-	var holder := get_parent() as Node3D
-	if holder == null:
-		return
-	if lid_shade != null:
-		lid_shade.queue_free()
-	lid_shade = Node3D.new()
-	lid_shade.name = LID_SHADE
-	lid_shade.transform = transform
-	for piece: MeshInstance3D in pieces:
-		if not piece.visible or not (put_away(piece) or piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF):
-			continue
-		var twin := MeshInstance3D.new()
-		twin.mesh = piece.mesh
-		twin.transform = piece.transform
-		twin.layers = piece.layers
-		twin.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		DrawReach.shadow_only(twin)
-		lid_shade.add_child(twin)
-	holder.add_child(lid_shade)
-
-func _exit_tree() -> void:
-	if lid_shade != null and is_instance_valid(lid_shade):
-		lid_shade.queue_free()
-	lid_shade = null
-
 func take_off(inside: bool) -> void:
-	shade_lid(inside)
 	if keeps_inside or turf_front.is_empty():
 		visible = keeps_inside or not inside
 		return

@@ -1,0 +1,82 @@
+# tier: map own
+extends "res://tests/test_support.gd"
+
+# FIX.1667: the roofed sky keeps a residual sun and a lid casts no shadow (and goes away over the body), so the floor of a
+# roofed room took the sun along a wall. One rule: a ray from the floor of a roofed room towards the sun meets a shadow
+# caster of that room, whether it has a roof of its own, a room over it, or neither; the floor of a room under the open
+# sky meets none. Held in the map camera and in first person.
+#
+#   ./run.sh --headless --script tests/room_shade_smoke.gd
+
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const TOWARDS_SUN: Vector3 = Vector3(0.3, 1.0, 0.2)
+
+var failed: bool = false
+
+func _initialize() -> void: call_deferred("run")
+
+func joined(id: String, terrain: String, position: Array, exits: Dictionary, sundeath: String = "NO_SUNDEATH") -> Dictionary:
+	var entry: Dictionary = {"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {}, "map_position_enu": position,
+		"fields": {"terrain": [terrain], "description": ["A quiet room."], "sundeath": [sundeath]}, "exits": {}}
+	for direction: String in exits:
+		entry["exits"][direction] = {"outgoing": [exits[direction]], "door_name": "", "flags": ["EXIT"],
+			"door_flags": [], "fields": {}, "attributes": {"dir": direction}}
+	return entry
+
+func casters_over(view: MapRoomView) -> int:
+	var from: Vector3 = view.global_transform * Vector3(0.0, 0.1, 0.0)
+	var way: Vector3 = TOWARDS_SUN.normalized()
+	var top: float = RoomCeiling.edge_of(view) + view.global_position.y
+	var found: int = 0
+	for node: Node in view.find_children("*", "MeshInstance3D", true, false):
+		var piece := node as MeshInstance3D
+		if piece.mesh == null or not piece.is_visible_in_tree() or piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			continue
+		var faces: PackedVector3Array = piece.mesh.get_faces()
+		var to_world: Transform3D = piece.global_transform
+		for at: int in range(0, faces.size() - 2, 3):
+			var hit: Variant = Geometry3D.ray_intersects_triangle(from, way, to_world * faces[at], to_world * faces[at + 1], to_world * faces[at + 2])
+			if hit != null and (hit as Vector3).y >= top - 0.5:
+				found += 1
+				break
+	return found
+
+func check_rooms(window: MapWindow, when: String) -> void:
+	for id: String in ["10", "11", "12"]:
+		var view: MapRoomView = window.views[id]
+		check(view.sky == BakedRooms.ROOFED, "Room %s is roofed (%s)" % [id, when])
+		check(casters_over(view) > 0, "The sun is kept off the floor of roofed room %s (%s)" % [id, when])
+	check(casters_over(window.views["20"]) == 0, "and not off the floor of the room under the open sky (%s)" % when)
+
+func run() -> void:
+	var map := MapCatalogue.new()
+	map.index_room(joined("10", "INDOORS", [0, 0, 0], {}))
+	map.index_room(joined("11", "INDOORS", [3, 0, 0], {"up": "12"}))
+	map.index_room(joined("12", "INDOORS", [3, 0, 1], {"down": "11"}))
+	map.index_room(joined("20", "FIELD", [6, 0, 0], {}, "SUNDEATH"))
+	var overlay := MapOverlay.new()
+	overlay.set_room_entry("20", {"vegetation": 0.0})
+	bake_made_up(map, overlay)
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, overlay, "10")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	check(window.views.has("10") and window.views.has("11") and window.views.has("12") and window.views.has("20"), "The window built the rooms")
+	if window.views.size() < 4:
+		end_test(1)
+		return
+	window.roofing.set_ceilings(false)
+	var camera := Camera3D.new()
+	window.add_child(camera)
+	window.roofing.update_roofs(camera, window.views["10"].global_position)
+	check_rooms(window, "map camera, body inside")
+	window.roofing.set_ceilings(true)
+	window.roofing.update_roofs(camera, window.views["10"].global_position)
+	check_rooms(window, "first person, body inside")
+	window.queue_free()
+	await process_frame
+	if failed:
+		end_test(1)
+		return
+	print("PASS: the floor of every roofed room is shaded from the sun, and the open sky's is not")
+	end_test(0)

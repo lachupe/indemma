@@ -684,13 +684,6 @@ func hill_checks(roof: MapRoof, hole: Dictionary, world: MapCatalogue) -> void:
 			"and the door is drawn from inside as well as from the lane")
 		var inside_at: Vector3 = roof.global_transform * middle
 		var outward: Vector3 = roof.global_transform.basis * out
-		var shade: Node3D = roof.lid_shade
-		var hill_shaded: bool = false
-		if shade != null:
-			for twin: MeshInstance3D in shade.find_children("*", "MeshInstance3D", true, false):
-				hill_shaded = hill_shaded or (turf != null and twin.mesh == turf.mesh
-					and twin.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
-		check(hill_shaded, "The hill that comes off still keeps the sun out of the rooms")
 		check(roof.front_blocks(inside_at + outward * 30.0 + Vector3.UP * 20.0, inside_at)
 			and not roof.front_blocks(inside_at - outward * 30.0 + Vector3.UP * 20.0, inside_at),
 			"and it is in the way of a camera out in front of it only")
