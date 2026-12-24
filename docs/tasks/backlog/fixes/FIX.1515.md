@@ -1,7 +1,7 @@
 ---
 id: "FIX.1515"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,10 @@ verification: {"scenario": "In play during loading the strip stands under the st
 topic_plan: "self"
 fast_check: "tests/startup_in_game_smoke.gd"
 deep_check: "tests/start_service_window_fit_smoke.gd"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a Sonnet worker led by the Bugfixing session, which wrote the last commits", "mume-9f"]
 landed: "7b5b5bfcce8b 2026-12-24"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "642968fd0485", "verdict": "land", "check": ["startup_in_game_smoke"], "source": "<storage>/topics/bugfixing-1223/review-hud.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7b5b5bfcce8b 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged 642968fd0485) \u00b7 planned: scenario \u00b7 In play during loading the strip stands under the status strip and covers no button or log line"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a Sonnet worker led by the Bugfixing session, which wrote the last commits", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "0786aa6219ee", "verdict": "land", "check": ["startup_in_game_smoke"], "source": "<storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session", "landed": "7b5b5bfcce8b 2026-12-24", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+closed: "2026-12-24"
 ---
 
 # FIX.1515 — In play the loading strip stands at the top centre, a slim line under the status strip
@@ -65,4 +64,15 @@ Next action: build in a later round
 - verdict: land
 - check: startup_in_game_smoke
 - source: <storage>/topics/bugfixing-1223/review-hud.md; review started by the Bugfixing session, which led the builder
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Independent review 2026-12-24 · 0786aa6219ee · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-24
+- sha: 0786aa6219ee
+- verdict: land
+- check: startup_in_game_smoke
+- source: <storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
