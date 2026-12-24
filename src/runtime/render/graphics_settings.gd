@@ -22,8 +22,8 @@ const TEXTURES_KEY: String = "model_textures"
 const CULTURE_FLOORS_KEY: String = "culture_floors"
 const LAND_FEATURES_KEY: String = "land_features"
 const LAND_DETAIL_KEY: String = "land_detail"
-const LAND_DETAIL_CHOICES: Array[String] = ["off", "low", "medium", "high"]
-const LAND_DETAIL_DEFAULT: String = "medium"
+const LAND_DETAIL_CHOICES: Array[String] = ["off", "on"]
+const LAND_DETAIL_DEFAULT: String = "on"
 const LAND_MESH_KEY: String = "land_mesh"
 const LAND_MESH_CHOICES: Array[String] = ["4", "adaptive", "2", "1"]
 const LAND_MESH_DEFAULT: String = "adaptive"
@@ -115,12 +115,12 @@ const PRESETS: Dictionary[String, Dictionary] = {
 		"anti_aliasing": "off", "model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
 		"barrier": "light", "cache_max": 4096},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "low", "land_mesh": "2", "fine": false, "water": "plain", "atmosphere": "classic",
+		"land": "on", "land_mesh": "2", "fine": false, "water": "plain", "atmosphere": "classic",
 		"cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
-		"land": "medium", "fine": true, "water": "low", "atmosphere": "enhanced", "cascades": 2,
+		"land": "on", "fine": true, "water": "low", "atmosphere": "enhanced", "cascades": 2,
 		"anti_aliasing": "auto", "cache_max": 0},
-	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "high",
+	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "on",
 		"fine": true, "water": "high", "atmosphere": "enhanced", "cascades": 4,
 		"anti_aliasing": "auto", "cache_max": 0},
 }
@@ -416,11 +416,20 @@ static func hand_water(held: int) -> int:
 		RenderingServer.global_shader_parameter_set("water_detail", 1.0 if detail else 0.0)
 	return now
 
+static func land_word(stored_word: Variant) -> String:
+	if not stored_word is String or str(stored_word).is_empty():
+		return LAND_DETAIL_DEFAULT
+	return "off" if stored_word == "off" else "on"
+
+static func _stored_land(path: String) -> String:
+	var raw: Variant = stored(LAND_DETAIL_KEY, "", path)
+	return land_word(raw) if raw is String and not str(raw).is_empty() else ""
+
 static func land_detail_in(path: String = CFG) -> String:
-	return _word(stored(LAND_DETAIL_KEY, LAND_DETAIL_DEFAULT, path), LAND_DETAIL_CHOICES, LAND_DETAIL_DEFAULT)
+	return land_word(stored(LAND_DETAIL_KEY, LAND_DETAIL_DEFAULT, path))
 
 static func live_land_detail() -> String:
-	return _word(live(LAND_DETAIL_KEY, LAND_DETAIL_DEFAULT), LAND_DETAIL_CHOICES, LAND_DETAIL_DEFAULT)
+	return land_word(live(LAND_DETAIL_KEY, LAND_DETAIL_DEFAULT))
 
 static func write_land_detail(word: String, path: String = CFG) -> bool:
 	return word in LAND_DETAIL_CHOICES and store(LAND_DETAIL_KEY, word, path)
@@ -704,7 +713,7 @@ static func preset_rows(path: String = CFG) -> Dictionary:
 	var overrides: Dictionary = _lighting_overrides(RendererChoice._open(path))
 	return {"scale": scale if scale > 0.0 else 1.0, "fps": maxi(RendererChoice.fps_in(path), 0),
 		"shadows": shadows_in(path), "props": prop_detail_in(path), "trees": trees if not trees.is_empty() else TREES_DEFAULT,
-		"tree_shadows": tree_shadows_in(path), "land": str(stored(LAND_DETAIL_KEY, "", path)),
+		"tree_shadows": tree_shadows_in(path), "land": _stored_land(path),
 		"fine": stored(GROUND_FINE_KEY, "", path), "water": str(stored(WATER_KEY, "", path)),
 		"atmosphere": str(stored(ATMOSPHERE_KEY, "", path)),
 		"cascades": cascades_in(path) if not str(stored(CASCADES_KEY, "", path)).is_empty() else "",

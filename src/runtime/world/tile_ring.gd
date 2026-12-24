@@ -9,14 +9,28 @@ class Inflate:
 	var source: Object
 	var tile: Vector2i
 	var images: Array[Image] = []
+	var argument: Variant = null
+	var with_argument: bool = false
+	var first: int = 0
+	var count: int = -1
 
-	func _init(reader: Callable, at: Vector2i) -> void:
+	func _init(reader: Callable, at: Vector2i, extra: Variant = null, has_extra: bool = false) -> void:
 		read = reader
 		source = reader.get_object()
 		tile = at
+		argument = extra
+		with_argument = has_extra
 
 	func run() -> void:
-		images = read.call(tile)
+		images = read.call(tile, argument) if with_argument else read.call(tile)
+
+class Upload:
+	extends RefCounted
+	var tile: Vector2i
+	var images: Array[Image] = []
+	var next: int = 0
+	var last: int = 0
+	var argument: Variant = null
 
 var ring: int = 3
 var pictures: int = 1
@@ -31,12 +45,23 @@ var _named: Dictionary[Vector2i, Vector2i] = {}
 var _settled: Dictionary[Vector2i, bool] = {}
 var _shown: Dictionary[Vector2i, Array] = {}
 var _dropped: Dictionary[Vector2i, Array] = {}
+var _renewed: Dictionary[Vector2i, Vector2i] = {}
+var _taken: Dictionary[Vector2i, Variant] = {}
+var _upload: Upload = null
+var layers_a_frame: int = 0
+var last_pushed: int = 0
+var pushed_total: int = 0
+var keeps: bool = true
+var wanted: Callable
 var _task: int = -1
 var _job: Inflate = null
 var _key: String = ""
 
-func _init(ring_tiles: int, array: Texture2DArray, first_layer: int, layers_a_tile: int, has: Callable, read: Callable) -> void:
+func _init(ring_tiles: int, array: Texture2DArray, first_layer: int, layers_a_tile: int, has: Callable, read: Callable, layers_per_frame: int = 0,
+		keep_pictures: bool = true) -> void:
 	ring = ring_tiles
+	layers_a_frame = layers_per_frame
+	keeps = keep_pictures
 	pictures = layers_a_tile
 	texture = array
 	base_layer = first_layer
@@ -85,23 +110,41 @@ func follow(new_first: Vector2i) -> void:
 			if was == tile:
 				continue
 			if was != UNSET:
-				if _shown.has(was):
+				if keeps and _shown.has(was):
 					dropped[was] = _shown[was]
 				_shown.erase(was)
 				_settled.erase(was)
+				_renewed.erase(was)
+				_taken.erase(was)
+				if _upload != null and _upload.tile == was:
+					_upload = null
 				renamed = true
 			held &= ~(1 << slot_index(tile))
 			_named[slot] = tile
 	if not dropped.is_empty():
 		_dropped = dropped
 
+func renew(tile: Vector2i, first_layer: int = 0, count: int = -1) -> void:
+	if not inside(tile) or not _settled.has(tile) or not _has.call(tile):
+		return
+	_renewed[tile] = Vector2i(first_layer, count)
+	_settled.erase(tile)
+
+func shown_with(tile: Vector2i) -> Variant:
+	return _taken.get(tile)
+
+func uploading() -> bool:
+	return _upload != null
+
 func step(near: Vector2i) -> bool:
+	if _upload != null:
+		return _push(_upload)
 	if _task >= 0:
 		if not Workers.is_done(_task):
 			return false
 		var job: Inflate = _job
 		settle()
-		return _show(job.tile, job.images)
+		return _show(job)
 	var best := UNSET
 	var best_d: int = 0
 	for slot: Vector2i in _named:
@@ -121,45 +164,85 @@ func step(near: Vector2i) -> bool:
 		var images: Array[Image] = []
 		images.assign(_dropped[best])
 		_dropped.erase(best)
-		return _show(best, images)
-	var job := Inflate.new(_read, best)
+		var kept := Inflate.new(_read, best)
+		kept.images = images
+		return _show(kept)
+	var job: Inflate = Inflate.new(_read, best, wanted.call(best), true) if wanted.is_valid() else Inflate.new(_read, best)
+	var range_: Vector2i = _renewed.get(best, Vector2i(0, -1))
+	_renewed.erase(best)
+	job.first = range_.x
+	job.count = range_.y
 	var task: int = Workers.start(func() -> void: job.run(), _key, true, "TileRing tile", true)
 	if task >= 0:
 		_task = task
 		_job = job
 	return false
 
-func _show(tile: Vector2i, images: Array[Image]) -> bool:
+func _show(job: Inflate) -> bool:
+	var tile: Vector2i = job.tile
 	if not inside(tile) or _named.get(slot_of(tile, ring), UNSET) != tile:
 		return false
-	_settled[tile] = true
-	if images.size() != pictures:
+	if job.images.size() != pictures:
+		_settled[tile] = true
 		return false
+	var upload := Upload.new()
+	upload.tile = tile
+	upload.images = job.images
+	upload.next = job.first
+	upload.last = pictures if job.count < 0 else mini(pictures, job.first + job.count)
+	upload.argument = job.argument
+	_upload = upload
+	return _push(upload)
+
+func _push(upload: Upload) -> bool:
+	var tile: Vector2i = upload.tile
 	var base: int = base_layer + slot_index(tile) * pictures
-	for n: int in range(pictures):
-		texture.update_layer(images[n], base + n)
-	_shown[tile] = images
+	var left: int = layers_a_frame if layers_a_frame > 0 else pictures
+	last_pushed = 0
+	while upload.next < upload.last and left > 0:
+		texture.update_layer(upload.images[upload.next], base + upload.next)
+		upload.next += 1
+		left -= 1
+		last_pushed += 1
+		pushed_total += 1
+	if upload.next < upload.last:
+		return false
+	_upload = null
+	_settled[tile] = true
+	_shown[tile] = upload.images if keeps else []
+	_taken[tile] = upload.argument
 	held |= 1 << slot_index(tile)
 	return true
 
 func fill() -> void:
 	settle()
+	var limit: int = layers_a_frame
+	layers_a_frame = 0
+	if _upload != null:
+		_push(_upload)
 	for slot: Vector2i in _named:
 		var tile: Vector2i = _named[slot]
 		if not _settled.has(tile):
-			var images: Array[Image] = []
+			var job: Inflate = Inflate.new(_read, tile, wanted.call(tile), true) if wanted.is_valid() else Inflate.new(_read, tile)
+			var range_: Vector2i = _renewed.get(tile, Vector2i(0, -1))
+			_renewed.erase(tile)
+			job.first = range_.x
+			job.count = range_.y
 			if _has.call(tile):
-				images = _read.call(tile)
-			_show(tile, images)
+				job.run()
+			_show(job)
+	layers_a_frame = limit
 
 func settled_all() -> bool:
+	if _upload != null:
+		return false
 	for slot: Vector2i in _named:
 		if not _settled.has(_named[slot]):
 			return false
 	return not _named.is_empty()
 
 func busy() -> bool:
-	return _task >= 0
+	return _task >= 0 or _upload != null
 
 func settle() -> void:
 	if _task >= 0:

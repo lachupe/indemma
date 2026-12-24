@@ -60,7 +60,7 @@ static func whole_tiles(tiles: Array[Vector2i]) -> Rect2i:
 	return Rect2i(low, high - low + Vector2i.ONE)
 
 func follow(centre: Vector2, world_origin: Vector2) -> void:
-	var at: Vector2 = centre + GroundFieldWindow.offset_of(world_origin)
+	var at: Vector2 = centre + LandPlace.field_offset(world_origin)
 	var streamed: int = rings.size() - 1
 	for level: int in range(streamed):
 		rings[level].follow(file.tile_of(level, at) - Vector2i(RING / 2, RING / 2))

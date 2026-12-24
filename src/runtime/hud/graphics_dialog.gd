@@ -282,7 +282,7 @@ func refresh() -> void:
 	fill("barrier", GraphicsSettings.BARRIER_DETAIL_CHOICES, ["Auto (Full on Forward+)", "Full", "Light"],
 		GraphicsSettings.barrier_detail_in(path))
 	notes["barrier"].text = NOTE_BARRIER
-	fill("land", GraphicsSettings.LAND_DETAIL_CHOICES, ["Off (drawn live)", "Low", "Medium", "High"],
+	fill("land", GraphicsSettings.LAND_DETAIL_CHOICES, ["Off (far levels only)", "On"],
 		GraphicsSettings.land_detail_in(path))
 	fill("land_mesh", GraphicsSettings.LAND_MESH_CHOICES, ["4x4 (sharp cliffs)", "Adaptive (4x4 at cliffs)", "2x2", "1x1"],
 		GraphicsSettings.land_mesh_in(path))
