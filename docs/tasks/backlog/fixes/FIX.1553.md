@@ -77,3 +77,7 @@ Asked whether a closed side may lay its own wall behind a neighbour's gate (exce
 ## Note 2026-12-24, Rivendell
 
 The user: "rivendell is being reshaped anyway". House kit asked whether its reshaping removes the 17 Rivendell sides (7991 included); the other 25 sides stay open.
+
+## Decision 2026-12-24 (House kit, asked on the user's word)
+
+Yes to the cure: a closed side whose line belongs to a neighbour's wall with an opening lays its own WHOLE wall in its own kit, set back into its own room; the one stated exception to ADR 0505 (write it there). The setback comes from the depth of the owner's piece (0.85 is right for a gate 1.4 deep). The side walls run on to the line so that no gap shows. In a room under 8 m deep across that side: report, do not lay. One rule for all sides, the secret ones first (3883 N, 112399 S, 21673 E). House kit's new Rivendell layout (feat/town-hillside-1224 @ 4da3b46033, next bake) parts 10 of the 14 Rivendell rows it finds and keeps 7991 E, 8046 S, 8057 W, 8057 E; rerun the census on that layout before building. Props must move in with the wall. A blank back on the line was rejected: the gate's frame reaches past it.
