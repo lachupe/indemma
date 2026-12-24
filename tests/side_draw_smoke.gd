@@ -93,6 +93,14 @@ func run() -> void:
 		for n: Vector3 in normals:
 			sound = sound and n.is_finite() and absf(n.length() - 1.0) < 0.01
 		check(sound, "the wall's normals are unit")
+		var held: Array = wall.get(&"_surfaces")
+		var levels: Array = (held[0] as Dictionary).get("lods", []) as Array
+		var width: int = 2 if wall.surface_get_array_len(0) < 65536 else 4
+		var counts: Array[int] = [wall.surface_get_array_index_len(0) / 3]
+		for level: Variant in levels:
+			counts.append(((level as Dictionary)["index_data"] as PackedByteArray).size() / width / 3)
+		print("SIDE_WALL_LODS triangles per level, nearest first: ", counts)
+		check(not levels.is_empty(), "the wall model keeps distance levels through the copy the side drawer makes: %s" % str(counts))
 	draw.free()
 	check_lips()
 	check_kits()
