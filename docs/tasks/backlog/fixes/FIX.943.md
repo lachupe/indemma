@@ -138,3 +138,7 @@ Landed: 372874b0bd (2026-12-16) and f0273c15be. The verdict of 2026-12-19 read t
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: f0273c15be. That is the landed commit. Verdict: LAND, after two rounds with verdict FIX. The picture check of 2026-12-19 failed after it. Original: <storage>/ticket-analysis-1216/review-943.md.
+
+## Note 2026-12-24
+
+The user's rule of 17 December is on main (670ce80bb9): none of the ticket's nine pairs rises, 7431 over 7457 is a dry bank. Two pairs were left, Glanduin Delta into Marsh (11861 to 11862 by 0.625, 11856 to 116451 by 0.375), because a room named marsh was no channel; the branch takes it in. After the next bake: recount from the floors, look at 116451 to 11873 (walked step 0.34 becomes about 0.71) and 11862 beside 11877.
