@@ -12,17 +12,18 @@ verification: {}
 # FIX.1629 — Five closed cave pairs behind doors keep steps planned into the rock (9361/9362, 109557/109560, 111384/111388, 115081/115088, 116036/116037)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the independent review of FIX.1453 (2026-12-24): a door does not excuse steps planned into the rock; the five pairs behind doors get their own ticket.
+Outcome: the five closed cave pairs behind doors climb at the shared side, or take a sloping side passage where the words name a slope.
+Depends on: FIX.1453 (its branch holds the closed-pair rule)
+Constraints: ADR 0506, docs/contracts/bake-rules.md
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: ground ways (bake/ways/ground_placed.py, shell_ways.py; mirror tools/found_gd/ways/way_rules.gd)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The way records of 9361/9362, 109557/109560, 111384/111388, 115081/115088 and 116036/116037 hold no steps into the rock.
+- Where the words name a slope (109557/109560), the pair takes a side passage, not a ladder.
+- A hand line naming a kind that is no climb keeps its plain way.
 
 ## Validation
 
