@@ -46,8 +46,7 @@ static func plan(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay
 		bool(fit.get(BridgeModel.FIT_ARCH, false)), TypedRead.arr(fit, "openings"))
 	if job.mouths.is_empty() or not job.kept().is_empty():
 		return
-	if not RoomPlans.plan(view, job):
-		job.lay(view, 0)
+	RoomPlans.plan(view, job)
 
 func take_seat(walk: Dictionary, grown: float, yaw: float, arch: bool) -> void:
 	var box: AABB = mesh.get_aabb()
@@ -98,8 +97,12 @@ func keep() -> void:
 func laned() -> bool:
 	return false
 
+func apart() -> bool:
+	return true
+
 func prepare(_kit: Dictionary) -> void:
-	surfaces = MeshCarve.surfaces(mesh)
+	if surfaces.is_empty():
+		surfaces = MeshCarve.surfaces(mesh)
 
 func compute(frozen: bool) -> void:
 	if not frozen and surfaces.is_empty():
