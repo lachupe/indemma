@@ -246,6 +246,7 @@ Tharbad's walls are the cut stone of `assets/house_parts/tharbad/`, made by `pyt
 (1.5 m) stand on the middle of their foot with X along the wall.
 `city-wall-a` and `city-wall-b` (4.0 x 6.0 x 1.4 m, walk at 5.315 m) are the city wall of every stone ring: `city_ring.py` lays them in turn, end to end, without an overlap. `inner-face-a` and `inner-face-b`
 (4.1 m high, front on z 0) are the city side below the walk: `SideKitDraw.stand_face` stands them before the plain core of a ring wall's foot when the world is drawn, not in the bake.
+`gate-tower` (30.8 x 17.5 x 23.9 m) and `corner-tower` (9.9 x 9.0 x 6.8 m) are made by `python3 -m tools.house_lab.city_towers --out assets/house_parts/tharbad`, the towers of the same rings (`city_ring.py` GATEHOUSE, TOWER).
 A face whose slot (UV2.x) is 0.3 has its joints drawn by the shader: UV0 is metres along the wall and up it, and the finish's `blocks` in `data/house_kit/materials.json` is the mean length and the height of a stone.
 
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless

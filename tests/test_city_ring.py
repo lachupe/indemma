@@ -263,7 +263,7 @@ class Corners(unittest.TestCase):
 
 class OneOwner(unittest.TestCase):
     """The contract: the ring's models and its rules live in bake/side_pieces/city_ring.py (bake/tools/ only reads a bake); the ways FIX.535 deleted stay deleted."""
-    MODELS = re.compile(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|Tharbad_Gate_Tower|tharbad/city-wall|Palisade_Run_Village|Palisade_Ring_Corner")
+    MODELS = re.compile(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|Tharbad_Gate_Tower|tharbad/(?:city-wall|corner-tower|gate-tower)|Palisade_Run_Village|Palisade_Ring_Corner")
     OLD = re.compile(r"\bring_pieces\(|\bWALL_EDGES\b|\bbuild_wall_tower\(|\bRING_INSET\b")
 
     def files(self, folder, ends):
@@ -284,7 +284,7 @@ class OneOwner(unittest.TestCase):
 
     def test_the_game_stands_no_town_wall_of_its_own(self):
         hits = [os.path.relpath(p, ROOT) for p in self.files("src", ".gd")
-                if re.search(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|tharbad/city-wall", text(p))]
+                if re.search(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|tharbad/(?:city-wall|corner-tower)", text(p))]
         self.assertEqual(hits, [])
 
 
@@ -901,7 +901,7 @@ class TownCourse(unittest.TestCase):
             "Log_Run": (4.0, 5.0, 1.0), "Log_Tower": (1.6, 9.0, 2.0), "Log_Frame": (3.6, 4.6, 0.4), "Log_Bridge": (3.4, 1.2, 1.4), "Log_Leaf": (1.7, 4.2, 0.3),
             "Log_Arch": (9.0, 6.0, 1.4), "Log_Post": (2.0, 9.0, 2.0), "Log_Buttress": (1.0, 6.0, 1.0),
             "Gate_Arch": (7.3824, 6.5, 2.1103), "city-wall-a": (4.0, 6.0, 1.4), "city-wall-b": (4.0, 6.0, 1.4),
-            "Town_Wall_Corner_Tower": (5.0, 14.0, 5.0), "Ruin_Wall_Run_Mannish": (4.0, 2.03, 0.49)}
+            "corner-tower": (5.0, 14.0, 5.0), "Ruin_Wall_Run_Mannish": (4.0, 2.03, 0.49)}
 
     def setUp(self):
         from bake.side_pieces import side_kits
@@ -1044,7 +1044,7 @@ class TownCourse(unittest.TestCase):
         self.assertTrue(walls and towers)
         self.assertEqual(len(towers), 4, "one tower at each corner of the square course")
         self.assertFalse(self.wall(pieces, "city-wall-a"))
-        self.assertFalse(self.wall(pieces, "Town_Wall_Corner_Tower"))
+        self.assertFalse(self.wall(pieces, "corner-tower"))
         half = self.wall_half()
         rect = (152.0, 152.0, 168.0, 168.0)
         for p in walls:

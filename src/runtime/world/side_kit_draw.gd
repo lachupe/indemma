@@ -1379,7 +1379,8 @@ static func follow_inside(built: Dictionary, room: String) -> void:
 			if holder.has_meta(InsideOnly.META):
 				(holder as Node3D).visible = inside_shows(holder, room)
 
-const FADE_OVER: Dictionary[String, Array] = {"Tharbad_Gate_Tower": [Vector3(0.74, 1.0, 1.0), Vector3(1.0, 0.46, 0.32)]}
+const FADE_OVER: Dictionary[String, Array] = {"Tharbad_Gate_Tower": [Vector3(0.74, 1.0, 1.0), Vector3(1.0, 0.46, 0.32)],
+	"tharbad/gate-tower": [Vector3(0.74, 1.0, 1.0), Vector3(1.0, 0.46, 0.32)]}
 
 const FADE_BODY: float = 1.0
 const FADE_ORTHO: float = 200.0

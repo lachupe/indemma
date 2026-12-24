@@ -1,13 +1,13 @@
 {
  "by": "tools/doorway_openings.py: measured on each doorway piece's model and each leaf model (FIX.922)",
  "floors": {
+  "house_parts/tharbad/gate-tower": [
+   0.27,
+   0.28
+  ],
   "props/meshy-icons/Old_Castle_Gatehouse": [
    0.3,
    0.34
-  ],
-  "props/meshy-mapedits-c/Tharbad_Gate_Tower": [
-   0.23,
-   0.3
   ],
   "wallkits/numenorean/gate": [
    0.26,
@@ -134,6 +134,12 @@
    "height": 3.6,
    "shape": "arch",
    "width": 2.8
+  },
+  "house_parts/tharbad/gate-tower": {
+   "depth": 22.84,
+   "height": 9.15,
+   "shape": "arch",
+   "width": 6.6
   },
   "props/meshy-desolation-models/Ruin_Doorway_Mannish": {
    "depth": 0.8,

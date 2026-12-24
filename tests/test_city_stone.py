@@ -5,18 +5,19 @@ from pathlib import Path
 
 import numpy as np
 
-from tools.house_lab import city_stone, part_mesh
+from tools.house_lab import city_stone, city_towers, part_mesh
 
 FOLDER = Path(__file__).resolve().parents[1] / "assets" / "house_parts" / "tharbad"
+PARTS = {**city_stone.PARTS, **city_towers.PARTS}
 SIZES = {"city-wall-a": (4.0, 6.0, 1.4), "city-wall-b": (4.0, 6.0, 1.4), "low-wall": (4.0, 1.2, 0.6), "low-wall-short": (1.5, 1.2, 0.6)}
 INNER_FACE = ((-2.0, -0.35, -1.6), (2.0, 4.1, 0.0))
-MOST = {"city-wall-a": 700, "city-wall-b": 700, "inner-face-a": 320, "inner-face-b": 320, "low-wall": 600, "low-wall-short": 300}
+MOST = {"gate-tower": 10000, "corner-tower": 2600, "city-wall-a": 700, "city-wall-b": 700, "inner-face-a": 320, "inner-face-b": 320, "low-wall": 600, "low-wall-short": 300}
 
 
 class CityStone(unittest.TestCase):
     def test_every_part_is_the_file_its_script_makes(self):
-        self.assertEqual({p.stem for p in FOLDER.glob("*.glb")}, set(city_stone.PARTS))
-        for name, make in city_stone.PARTS.items():
+        self.assertEqual({p.stem for p in FOLDER.glob("*.glb")}, set(PARTS))
+        for name, make in PARTS.items():
             made, _ = make(name).arrays()
             held = np.concatenate([each["vertices"] for each in part_mesh.read(FOLDER / f"{name}.glb")])
             self.assertEqual(held.shape, made[:, :3].shape, name)
@@ -34,8 +35,19 @@ class CityStone(unittest.TestCase):
             bounds = part_mesh.bounds(part_mesh.read(FOLDER / f"{name}.glb"))
             self.assertTrue(np.allclose(bounds, INNER_FACE, atol=0.02), f"{name}: {bounds}")
 
+    def test_the_towers_keep_the_size_of_the_models_they_replace(self):
+        for name, size in {"gate-tower": (30.83, 17.5, 23.94), "corner-tower": (9.912, 9.0, 6.826)}.items():
+            low, high = part_mesh.bounds(part_mesh.read(FOLDER / f"{name}.glb"))
+            self.assertTrue(np.allclose(high - low, size, atol=0.03), name)
+
+    def test_the_gates_passage_is_clear(self):
+        mesh = part_mesh.read(FOLDER / "gate-tower.glb")[0]
+        middle = mesh["vertices"][mesh["triangles"]].mean(axis=1)
+        inside = (abs(middle[:, 0]) < 3.1) & (middle[:, 1] > 0.35) & (middle[:, 1] < 7.0) & (abs(middle[:, 2]) < 11.0)
+        self.assertEqual(int(inside.sum()), 0)
+
     def test_faces_look_out_and_wear_the_scans(self):
-        for name in city_stone.PARTS:
+        for name in PARTS:
             mesh = part_mesh.read(FOLDER / f"{name}.glb")
             self.assertEqual({each["surface"] for each in mesh}, {city_stone.FINISH}, name)
             self.assertEqual(part_mesh.turned_away(mesh), 0, name)

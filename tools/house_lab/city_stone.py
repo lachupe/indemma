@@ -190,12 +190,12 @@ PARTS = {"city-wall-a": city_wall, "city-wall-b": city_wall, "inner-face-a": inn
          "low-wall": lambda name: low_wall(name, 4.0), "low-wall-short": lambda name: low_wall(name, 1.5)}
 
 
-def main():
+def main(parts=None):
     parser = argparse.ArgumentParser(description="Models the cut stone of Tharbad's walls (docs/current/house-parts.md)")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
-    for name, make in PARTS.items():
+    for name, make in (parts or PARTS).items():
         rows, order = make(name).arrays()
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
             handle.write(ring_parts.glb(name, FINISH, rows, order))

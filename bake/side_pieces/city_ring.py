@@ -97,8 +97,8 @@ MODULE = {STONE: ("house_parts/tharbad/city-wall-a", 4.0, 6.0, 1.4), PALISADE: (
           "ruin": ("props/meshy-urgent/Ruin_Wall_Run_Mannish", 4.0, 2.03, 0.49), LOW_WALL: (sk.wall_kits.kit_file(sk.CRESTS[sk.ELVEN_LOW][0]), 4.0, 1.0, 0.5)}
 IN_TURN = {MODULE[STONE][0]: (MODULE[STONE][0], "house_parts/tharbad/city-wall-b")}
 WALL_WALK = {"props/meshy-p1/Wall_Ashlar_Straight": 3.83, "house_parts/tharbad/city-wall-a": 5.315}
-TOWER = ("props/meshy-urgent/Town_Wall_Corner_Tower", 9.0)
-GATEHOUSE = "props/meshy-mapedits-c/Tharbad_Gate_Tower"
+TOWER = ("house_parts/tharbad/corner-tower", 9.0)
+GATEHOUSE = "house_parts/tharbad/gate-tower"
 OUTSIDE_MOST = 1.3
 COURSE_LINE_TOL = 0.01
 RUIN_SHARE = 0.45
