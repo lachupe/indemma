@@ -10,12 +10,13 @@ verification: {"scenario": "A face cut into a hill has the kind of the land it i
 topic_plan: "self"
 fast_check: "a rule test on a made-up hill with a cut plot"
 deep_check: "pictures of 119733 and two other homes after the bake"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1656-cut-face-land-kind-1224"
 worktree: "mume3d-bf-1656"
 stage_note: "Sonnet worker solves; the Bugfixing session reviews"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1656", "branch": "fix/1656-cut-face-land-kind-1224", "started": "2026-12-24T19:30:11Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "indemma-fixer subagent af03d05221198d6df"]
+review: {"reviewer": "Bug fixes session (main), not the builder", "day": "2026-12-24", "sha": "187db44e3552", "verdict": "land", "check": ["test_frame_land.py"], "remaining": "After the bake: a look at 119733 west; low steps in rocky land turn from clay to rock in 26 of 622 frames", "source": "storage/topics/bugfixing-1224b/1656-findings.md; three review rounds, 2026-12-24", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1656 — Clay-brown strip where a home is cut into a rock cliff (Fornost garden 119733)
@@ -56,3 +57,14 @@ Blockers / unverified: <explicit, or none>
 ## Found on the pictures of FIX.1614, 24 December 2026
 
 Request: found by House kit's cliff worker. Behind the garden 119733 a strip of the High Cliff is brown. The bake gives rock there, but the game cuts the hill at the garden's plot and colours the new face with the clay default (FAMILY_DEFAULT in frame_land.gd). Outcome: a face cut into a hill takes the kind of the land it is cut from. It reaches every home cut into a hill, so it needs before and after pictures of a few of them. Seen on a trial land, not on a bake: look again after the bake that carries FIX.1614.
+
+## Independent review 2026-12-24 · 187db44e3552 · Bug fixes session (main), not the builder
+
+- reviewer: Bug fixes session (main), not the builder
+- day: 2026-12-24
+- sha: 187db44e3552
+- verdict: land
+- check: test_frame_land.py
+- remaining: After the bake: a look at 119733 west; low steps in rocky land turn from clay to rock in 26 of 622 frames
+- source: storage/topics/bugfixing-1224b/1656-findings.md; three review rounds, 2026-12-24
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
