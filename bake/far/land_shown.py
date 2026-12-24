@@ -230,8 +230,8 @@ def water_levels(runs, reaches, sheet, shape):
 
 
 class Points:
-    def __init__(self, box, heights, paint, levels):
-        self.box, self.heights, self.paint, self.levels = box, heights, paint, levels
+    def __init__(self, box, heights, cuts, paint, levels):
+        self.box, self.heights, self.cuts, self.paint, self.levels = box, heights, cuts, paint, levels
 
     def window(self, left, top, cells):
         rows, columns = self.heights.shape
@@ -243,4 +243,5 @@ class Points:
         laid = np.zeros((len(j), 2 * len(i), 4), np.uint8)
         laid[:, :len(i), 0], laid[:, :len(i), 1], laid[:, :len(i), 3] = paint[..., 0], 255, paint[..., 1]
         laid[:, len(i):, :2] = 255
-        return (self.heights[at].astype("<f2"), laid, np.where(inside, self.levels[at], DRY).astype("<f4"))
+        cuts = np.zeros(inside.shape, np.uint8) if self.cuts is None else np.where(inside, self.cuts[at], 0).astype(np.uint8)
+        return (self.heights[at].astype("<f2"), cuts, laid, np.where(inside, self.levels[at], DRY).astype("<f4"))

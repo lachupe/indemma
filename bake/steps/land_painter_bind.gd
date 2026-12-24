@@ -18,7 +18,7 @@ static func field(materials: Array[ShaderMaterial], texture: Texture2DArray, uni
 		each.set_shader_parameter("ground_field", texture)
 		each.set_shader_parameter("field_first", Vector2i.ZERO)
 		each.set_shader_parameter("field_held", 1)
-		each.set_shader_parameter("field_pictures", CoverCodecs.FIELD_PICTURES)
+		each.set_shader_parameter("field_pictures", texture.get_layers())
 		each.set_shader_parameter("field_unit", unit)
 		each.set_shader_parameter("field_corner", corner + Vector2.ONE * unit * 0.5)
 
@@ -29,9 +29,12 @@ static func classes(materials: Array[ShaderMaterial], texture: Texture2D) -> voi
 
 
 static func near(materials: Array[ShaderMaterial], heights: Texture2DArray, rect: Vector4) -> void:
+	var pitch: float = rect.z * Grid.SIZE / heights.get_width()
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("world_near", heights)
 		each.set_shader_parameter("near_rect", rect)
+		each.set_shader_parameter("near_cuts_on", true)
+		each.set_shader_parameter("spacing", pitch)
 
 
 static func water_levels(texture: Texture2D, rect: Vector4) -> void:

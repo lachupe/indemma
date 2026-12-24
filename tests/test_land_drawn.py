@@ -1,6 +1,7 @@
 # tier: fast
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -12,8 +13,11 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 import numpy as np  # noqa: E402
+import test_land_bind  # noqa: E402
 from bake.far import far_geometry as geo, far_levels as fl, far_levels_file as flf, land_drawn, land_shown  # noqa: E402
 from bake.shared import code_ran, manifest, pool_size, store as store_mod  # noqa: E402
+from bake.land_inputs import land_inputs  # noqa: E402
+from bake.surface import cover_field, land_table  # noqa: E402
 from far_draw_fake import Drawer, built  # noqa: E402
 from test_cover_field import made_up  # noqa: E402
 from test_far_levels import BOX, World  # noqa: E402
@@ -126,12 +130,13 @@ class Resume(unittest.TestCase):
             self.addCleanup(patch.stop)
         self.world = World(made_up(31, 70, 54, -23, -9))
         self.world.arrays["classes"][0][..., :3] = 0
+        self.cuts = np.zeros(tuple(8 * n for n in (BOX["north"] - BOX["south"] + 1, BOX["east"] - BOX["west"] + 1)), np.uint8)
 
     def near(self, world):
         classes = world.arrays["classes"][0]
         rng = np.random.default_rng(2)
         shape = tuple(8 * n for n in (BOX["north"] - BOX["south"] + 1, BOX["east"] - BOX["west"] + 1))
-        points = land_shown.Points(BOX, rng.random(shape).astype(np.float16), rng.integers(0, 256, shape + (2,), np.uint8),
+        points = land_shown.Points(BOX, rng.random(shape).astype(np.float16), self.cuts, rng.integers(0, 256, shape + (2,), np.uint8),
                                    np.full(shape, land_shown.DRY, np.float32))
         feet = [land_shown.Footprint("space:a", (1.0, -9.0, 1.0, 1.0), "FOREST"), land_shown.Footprint("space:b", (9.0, -9.0, 1.0, 1.0), "FIELD")]
         reads = world.reads()
@@ -186,6 +191,27 @@ class Resume(unittest.TestCase):
         drawer = Drawer()
         self.draw(after, drawer)
         self.assertEqual(self.near_keys(drawer), ["20_6"])
+
+    def test_only_the_near_tiles_over_a_changed_cut_are_drawn_again(self):
+        self.draw(self.world, Drawer())
+        self.cuts[8 * (BOX["north"] + 6), 8 * (20 - BOX["west"])] = 1
+        drawer = Drawer()
+        self.draw(self.world, drawer)
+        self.assertEqual(drawer.calls, [["20_6"]])
+
+    def test_a_near_tile_is_handed_the_fields_own_grass(self):
+        _, near = self.near(self.world)
+        corner, units = fl.tile_place((20, 6))
+        side = geo.side_of(fl.PLACE)
+        cells = fl.near_window(corner, units)[2]
+        raw = zlib.decompress(near.given(corner, units))
+        self.assertEqual(len(raw), side * side * 4 * 6 + (8 * cells) ** 2 * 15)
+        grass = np.frombuffer(raw, np.uint8)[side * side * 4 * 5:side * side * 4 * 6].reshape(-1, 4)
+        along = (np.arange(side) + 0.5) * fl.PLACE["texel"]
+        east, south = np.meshgrid(corner[0] + along, corner[1] + along)
+        want = cover_field.at_points(self.world.window, east, south, land_table.NEAR_FADE)[:, cover_field.GRASS_AT:cover_field.GRASS_AT + 4]
+        self.assertTrue(want.any())
+        self.assertTrue(np.array_equal(grass, want))
 
     def test_the_code_that_reduced_a_miniature_is_the_tiles_own_too(self):
         self.draw(self.world, Drawer())
@@ -267,18 +293,23 @@ class Handover(unittest.TestCase):
         self.assertEqual(self.kept, [])
 
 
-class OldBytes(unittest.TestCase):
-    def test_a_far_tile_within_one_step_of_the_kept_one_stands(self):
-        old = np.full(64, 100, np.uint8)
-        near, far = old.copy(), old.copy()
-        near[3], far[3] = 101, 102
-        packed = [zlib.compress(a.tobytes()) for a in (old, near, far)]
-        self.assertTrue(fl.same_look(packed[0], packed[1]))
-        self.assertFalse(fl.same_look(packed[0], packed[2]))
-        self.assertFalse(fl.same_look(None, packed[1]))
+def number(rel, name):
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
+        return float(re.search(r"^const %s: \w+ = ([\d.]+)" % name, handle.read(), re.M).group(1))
 
 
 class Rows(unittest.TestCase):
+    def test_the_near_points_stand_as_far_apart_as_the_rings_the_live_painter_draws_on(self):
+        finest = number("src/runtime/world/land_rings.gd", "FINEST")
+        self.assertEqual(fl.CELL / number("src/shared/map/world_surface.gd", "FINE_PER_CELL"), finest)
+        self.assertEqual(fl.CELL / land_shown.POINTS, finest)
+        self.assertGreaterEqual(finest, fl.PLACE["texel"])
+
+    def test_every_input_of_the_place_painter_is_bound_pinned_or_left(self):
+        known = (test_land_bind.binder_names() | set(land_inputs.PALETTE) | set(land_table.FAR_UNBOUND) | {"bake_pass"}
+                 | set().union(land_table.BAKE_SET, land_table.FAR_SET, land_table.PLACE_SET, land_table.FAR_GLOBALS, land_table.PLACE_GLOBALS))
+        self.assertEqual(sorted(test_land_bind.producer_uniforms("bake/land_painter/land_tone.gdshader") - known), [])
+
     def test_the_near_window_holds_three_cells_round_every_tile(self):
         for key in ((23, 4), (-3, -7), (0, 0)):
             corner, units = fl.tile_place(key)

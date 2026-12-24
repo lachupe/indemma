@@ -4,10 +4,9 @@ const FAR_SHADER: Shader = preload("res://bake/land_painter/world_terrain_bake.g
 const PLACE_SHADER: Shader = preload("res://bake/land_painter/land_tone.gdshader")
 const Painter = preload("res://bake/steps/land_painter_bind.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const FIELD_PICTURES: int = 5
 const LYING_MOST: int = 8
 const WAIT_MS: int = 10
-const NEAR_POINTS: int = 8
+const NEAR_POINTS: int = WorldSurfaceScript.FINE_PER_CELL
 const FAR: String = "far"
 const MINI: String = "mini"
 
@@ -17,6 +16,7 @@ class Rig extends RefCounted:
 
 class Near extends RefCounted:
 	var heights: Image
+	var cuts: Image
 	var paint: Image
 	var levels: Image
 
@@ -52,7 +52,7 @@ func run() -> void:
 	named.close()
 	DirAccess.rename_absolute(jobs.path_join("driver.json.part"), jobs.path_join("driver.json"))
 	var rows: Array[Dictionary] = []
-	rows.assign(TypedRead.arr(order as Dictionary, "tiles"))
+	rows.assign(list_of(order as Dictionary, "tiles"))
 	if rows.is_empty():
 		print("far_tiles: 0 tiles in 0.0 s on %s" % driver)
 		done(0)
@@ -77,7 +77,19 @@ func run() -> void:
 	done(0)
 
 static func kind_of(row: Dictionary) -> String:
-	return TypedRead.text(row, "kind", FAR)
+	var kind: String = row.get("kind", FAR)
+	return kind
+
+static func list_of(row: Dictionary, name: String) -> Array:
+	var read: Array = row[name]
+	return read
+
+static func num(row: Dictionary, name: String) -> float:
+	var read: float = row[name]
+	return read
+
+static func whole(row: Dictionary, name: String) -> int:
+	return int(num(row, name))
 
 func set_globals(table: Dictionary) -> void:
 	for name: String in table:
@@ -87,7 +99,7 @@ func make_rigs(jobs: String, rows: Array[Dictionary]) -> String:
 	var far_passes: int = 0
 	var place_passes: int = 0
 	for row: Dictionary in rows:
-		var passes: int = TypedRead.int_of(row, "passes")
+		var passes: int = whole(row, "passes")
 		if kind_of(row) == FAR:
 			far_passes = maxi(far_passes, passes)
 		else:
@@ -124,9 +136,9 @@ func bind_inputs(jobs: String, materials: Array[ShaderMaterial]) -> String:
 	if not refused.is_empty():
 		return refused
 	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(jobs.path_join("far_rasters.json")))
-	if not meta is Dictionary or TypedRead.int_of(meta as Dictionary, "width") != surface.width or TypedRead.int_of(meta as Dictionary, "height") != surface.height:
+	if not meta is Dictionary or whole(meta as Dictionary, "width") != surface.width or whole(meta as Dictionary, "height") != surface.height:
 		return "far_rasters.json does not hold the rasters of the surface's %d x %d cells" % [surface.width, surface.height]
-	var per: int = TypedRead.int_of(meta as Dictionary, "mask_texels")
+	var per: int = whole(meta as Dictionary, "mask_texels")
 	var chain: PackedByteArray = FileAccess.get_file_as_bytes(jobs.path_join("mask.bin"))
 	var mask := Image.create_from_data(surface.width * per, surface.height * per, true, Image.FORMAT_R8, chain)
 	var noise := ImageTexture.create_from_image(LandBind.noise_image())
@@ -196,8 +208,8 @@ func raster_of(jobs: String, name: String) -> Image:
 		FileAccess.get_file_as_bytes(jobs.path_join("%s.bin" % name)))
 
 static func vector_of(row: Dictionary, name: String) -> Vector2:
-	var pair: Array = row[name]
-	return Vector2(TypedRead.num_of(pair[0]), TypedRead.num_of(pair[1]))
+	var pair := PackedFloat32Array(list_of(row, name))
+	return Vector2(pair[0], pair[1])
 
 static func lying(jobs: String) -> int:
 	var count: int = 0
@@ -222,18 +234,18 @@ func turn(jobs: String, row: Dictionary) -> bool:
 static func corner_of(row: Dictionary) -> Vector2:
 	if row.has("corner"):
 		return vector_of(row, "corner") * 2.0
-	var texel: float = TypedRead.num(row, "texel")
-	return Vector2(TypedRead.num(row, "x"), TypedRead.num(row, "s")) * texel * TypedRead.num(row, "tile") - Vector2.ONE * texel * TypedRead.num(row, "apron")
+	var texel: float = num(row, "texel")
+	return Vector2(num(row, "x"), num(row, "s")) * texel * num(row, "tile") - Vector2.ONE * texel * num(row, "apron")
 
 static func pixels_of(row: Dictionary) -> Vector2i:
 	if row.has("size"):
-		return Vector2i(vector_of(row, "size") * 2.0 / TypedRead.num(row, "texel"))
-	return Vector2i.ONE * (TypedRead.int_of(row, "tile") + 2 * TypedRead.int_of(row, "apron"))
+		return Vector2i(vector_of(row, "size") * 2.0 / num(row, "texel"))
+	return Vector2i.ONE * (whole(row, "tile") + 2 * whole(row, "apron"))
 
 func draw_row(jobs: String, row: Dictionary) -> bool:
 	var place: bool = kind_of(row) != FAR
 	var rig: Rig = place_rig if place else far_rig
-	var texel: float = TypedRead.num(row, "texel")
+	var texel: float = num(row, "texel")
 	var pixels: Vector2i = pixels_of(row)
 	var corner: Vector2 = corner_of(row)
 	var units: Vector2 = Vector2(pixels) * texel
@@ -248,7 +260,7 @@ func draw_row(jobs: String, row: Dictionary) -> bool:
 	if plane == null or plane.size != units or plane_texel != texel:
 		plane = Painter.quad(units, texel)
 		plane_texel = texel
-	var passes: int = TypedRead.int_of(row, "passes")
+	var passes: int = whole(row, "passes")
 	for bake_pass: int in range(passes):
 		if not place:
 			rig.materials[bake_pass].set_shader_parameter("spacing", texel)
@@ -266,22 +278,26 @@ func draw_row(jobs: String, row: Dictionary) -> bool:
 	return DirAccess.rename_absolute(path + ".part", path) == OK
 
 func given_of(jobs: String, row: Dictionary, side: int, near: Near) -> Texture2DArray:
-	var points: int = TypedRead.int_val(TypedRead.arr(row, "window")[2]) * NEAR_POINTS if row.has("window") else 0
+	var points: int = int(PackedFloat32Array(list_of(row, "window"))[2]) * NEAR_POINTS if row.has("window") else 0
+	var pictures: int = CoverCodecs.FIELD_NEAR_PICTURES if points > 0 else CoverCodecs.FIELD_PICTURES
 	var picture_size: int = side * side * 4
-	var size: int = picture_size * FIELD_PICTURES + points * points * (2 + 8 + 4)
+	var size: int = picture_size * pictures + points * points * (2 + 1 + 8 + 4)
 	var name: String = "cover_%s.bin" % row["name"]
 	var raw: PackedByteArray = BakeFolder.inflate(jobs.path_join(name), size)
 	if raw.is_empty():
 		push_error("far_tiles: %s does not inflate to %d bytes" % [name, size])
 		return null
 	var layers: Array[Image] = []
-	for picture: int in range(FIELD_PICTURES):
+	for picture: int in range(pictures):
 		layers.append(Image.create_from_data(side, side, false, Image.FORMAT_RGBA8, raw.slice(picture * picture_size, (picture + 1) * picture_size)))
 	if points > 0:
-		var heights_at: int = picture_size * FIELD_PICTURES
-		var paint_at: int = heights_at + points * points * 2
+		var heights_at: int = picture_size * pictures
+		var cuts_at: int = heights_at + points * points * 2
+		var paint_at: int = cuts_at + points * points
 		var levels_at: int = paint_at + points * points * 8
-		near.heights = Image.create_from_data(points, points, false, Image.FORMAT_RH, raw.slice(heights_at, paint_at))
+		near.heights = Image.create_from_data(points, points, false, Image.FORMAT_RH, raw.slice(heights_at, cuts_at))
+		near.cuts = Image.create_from_data(points, points, false, Image.FORMAT_R8, raw.slice(cuts_at, paint_at))
+		near.cuts.convert(near.heights.get_format())
 		near.paint = Image.create_from_data(points * 2, points, false, Image.FORMAT_RGBA8, raw.slice(paint_at, levels_at))
 		near.levels = Image.create_from_data(points, points, false, Image.FORMAT_RF, raw.slice(levels_at))
 	var field := Texture2DArray.new()
@@ -289,10 +305,10 @@ func given_of(jobs: String, row: Dictionary, side: int, near: Near) -> Texture2D
 	return field
 
 func bind_near(materials: Array[ShaderMaterial], near: Near, row: Dictionary) -> void:
-	var window: Array = row["window"]
-	var rect := Vector4(TypedRead.num_of(window[0]), TypedRead.num_of(window[1]), TypedRead.num_of(window[2]), 1.0)
+	var window := PackedFloat32Array(list_of(row, "window"))
+	var rect := Vector4(window[0], window[1], window[2], 1.0)
 	var heights := Texture2DArray.new()
-	heights.create_from_images([near.heights])
+	heights.create_from_images([near.heights, near.cuts])
 	var paint := ImageTexture.create_from_image(near.paint)
 	var levels := ImageTexture.create_from_image(near.levels)
 	near_held = [heights, paint, levels]
