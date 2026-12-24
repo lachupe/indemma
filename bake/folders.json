@@ -154,6 +154,7 @@
     "bake.room_rules.room_facts.overlay",
     "bake.room_rules.room_facts.people",
     "bake.room_rules.room_facts.presentation",
+    "bake.room_rules.room_facts.props_shown",
     "bake.room_rules.room_facts.reads",
     "bake.room_rules.room_facts.secrets_hidden",
     "bake.room_rules.room_facts.sky",
