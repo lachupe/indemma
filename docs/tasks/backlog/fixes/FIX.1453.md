@@ -29,7 +29,8 @@ Fact and owner: ground ways (bake/ways/ground_placed.py, ground_plan.py)
 
 ## Acceptance
 
-- The way records of the six closed pairs hold no steps or ladder into the rock.
+- The way records of the closed pairs without a door (8132, 112314, 60204/60205, 8607/8608, 119381/119382) hold no steps into the rock; the pairs behind a door have their own ticket.
+- A hand line that names the way's kind still wins.
 - 119382 has a climb on its ledge's open face.
 - The whole-map difference of the way records shows no other room changed without a reason.
 
