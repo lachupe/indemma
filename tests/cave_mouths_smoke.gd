@@ -49,8 +49,8 @@ func hand_mouth_model_is_a_mouth() -> void:
 	var frames: Array[MeshInstance3D] = labelled(stood, "Frame")
 	var mesh: Mesh = frames[0].mesh if not frames.is_empty() else null
 	check(mesh != null and frames[0].material_override == mesh.surface_get_material(0), "The hand's knob keeps the model's own colours")
-	check(not LocalSpaceRoot.lays_footprint_ground({"icon": "cave"}) and LocalSpaceRoot.lays_footprint_ground({"icon": "house"})
-		and LocalSpaceRoot.lays_footprint_ground({"icon": "cave"}, "miniature"), "A cave's way in lays no footprint ground; a house's and a miniature's do")
+	check(not FootNumbers.lays_footprint_ground({"icon": "cave"}) and FootNumbers.lays_footprint_ground({"icon": "house"})
+		and FootNumbers.lays_footprint_ground({"icon": "cave"}, "miniature"), "A cave's way in lays no footprint ground; a house's and a miniature's do")
 	holder.free()
 
 const POCKET_BACK: float = 0.6 - 0.2 + 0.25 - CaveMouth.SEAT_FRONT

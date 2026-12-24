@@ -57,7 +57,6 @@ var grid_enabled: bool:
 var transparent_walls: bool = true
 var created_count: int = 0
 var room_phases: RoomPhases
-var plans := RoomPlans.new()
 var edges := EdgeLayer.new()
 var warmer := KitWarmer.new()
 var barrier_preload := BarrierPreload.new()

@@ -344,6 +344,9 @@ func ease_floors(delta: float) -> void:
 			next = target
 		if material != null and next != now:
 			material.set_shader_parameter("cover", next)
+		var sheet: ShaderMaterial = sheet_material(view)
+		if sheet != null and sheet.get_shader_parameter("cover") != next:
+			sheet.set_shader_parameter("cover", next)
 		if next.length_squared() > 0.0:
 			shown[id] = next
 	publish_map()
@@ -443,9 +446,15 @@ func land_holds(id: String) -> bool:
 		and catalogue.layout.ground.land_holds(id)
 
 static func floor_material(view: MapRoomView) -> ShaderMaterial:
-	if view == null:
+	if view == null or int(view.floor_inputs.get("terrain_type", 0)) == FloorSlots.UNDERWATER:
 		return null
 	return RoomAttach.floor_material(view)
+
+static func sheet_material(view: MapRoomView) -> ShaderMaterial:
+	if view == null or not int(view.floor_inputs.get("terrain_type", 0)) in FloorSlots.WATER_TYPES:
+		return null
+	var sheet: MeshInstance3D = MapTerrain.sheet_of(view)
+	return sheet.material_override as ShaderMaterial if sheet != null else null
 
 func describe(id: String) -> String:
 	var cover: Vector4 = believed.get(id, Vector4.ZERO)

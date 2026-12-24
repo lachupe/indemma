@@ -43,7 +43,7 @@ WHOLE = "it reads the files of 8f, which runs Godot"
 LEFT_OUT = {
     "8g": GODOT,
     "8f": GODOT,
-    "8t": GODOT + "; its pieces are made up from the map's rooms (stand_in()), for 8tp and 8te",
+    "8t": GODOT + "; its pieces are made up from the map's rooms (stand_in()), for 8tp, 8te and 8u",
     "9": WHOLE + ", and the record of every step",
     "10": WHOLE + ", and step 9's manifest",
     "11": "it writes data/world",
@@ -363,7 +363,13 @@ def stand_in(map_path):
                  "index": np.arange(3, dtype=np.int32).tobytes()}
         record = game_file.encode({"batches": [{"part": "ground", "record": {"room": room.id}}]}, native=True)
         emit = game_file.encode({"frame": "world", "storey": z, "cell": [x, y], "batches": [batch], "record": record}, native=True)
+        held = {"key": str(room.id), "hidden": False, "lift": 0.0, "terrain_type": 0, "ground_color": [0.4, 0.41, 0.35, 1.0],
+                "map_origin": [16.0 * x, 16.0 * y], "room_scale": [1.0, 1.0]}
+        if corners[0, 0] < 0.5:
+            held.update(road_widths=[3.6, 0.0, 3.6, 0.0], edge_widths=[3.6, 0.0, 3.6, 0.0], road_styles=[1.0] * 4, road_offsets=[float(corners[1, 1])] * 4)
+        raw = game_file.encode(held, native=True)
         made.append({"id": str(room.id), "frame": "world", "storey": z, "cell": [x, y], "asks": [], "overlay": b"\1" * 8,
+                     "numbers": {"digest": hashlib.sha256(raw).hexdigest(), "raw": raw, "asks": [], "others": []},
                      "families": {"ground": {"stamp": hashlib.sha256(said).hexdigest(), "emit": emit}}})
     store = Store(paths.bake_store())
     try:

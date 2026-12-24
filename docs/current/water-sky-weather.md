@@ -31,7 +31,7 @@ reported. The client invents detail inside a state, never a state.
 | `src/runtime/world/horizon_view.gd` | `HorizonView`: the relief of distant ranges and the landmark meshes, built once per map |
 | `src/runtime/map/horizon_landmarks.gd` | `HorizonLandmarks`: `data/landmarks.json` resolved to cells; which parts a room sees |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map batch, darkened with `set_darkness()` and `set_tint()` (residency is in the world-streaming doc) |
-| `src/runtime/world/shaders/water_reach.gdshader`, `waterfall.gdshader`, `water_surface.gdshader`, `water_waves.gdshaderinc`, `water.gdshaderinc`, `water_level.gdshaderinc` | reach water, falls, the sheet over a room under water, the waves of reaches and sheets read from `assets/noise/wave_tile.png` (`tools/fbm_tile.py`; `WaterShaders` binds it), the ripples a room's water floor works out, the reaches' levels for the land shader |
+| `src/runtime/world/shaders/water_reach.gdshader`, `waterfall.gdshader`, `water_surface.gdshader`, `water_waves.gdshaderinc`, `water.gdshaderinc`, `water_level.gdshaderinc` | reach water, falls, the sheet of a room's water and over a room under water, the waves of reaches and sheets read from `assets/noise/wave_tile.png` (`tools/fbm_tile.py`; `WaterShaders` binds it), the reaches' levels for the land shader |
 | `src/runtime/world/shaders/sky.gdshader`, `sky_dome.gdshaderinc` | the dome and its body; colours authored in sRGB, converted once on Forward+ and Mobile |
 | `src/runtime/world/shaders/horizon_relief.gdshader`, `horizon.gdshader` | the horizon's relief and landmarks; the distant map's tiles (`sky_tint`) |
 | `data/landmarks.json` | the horizon's landmarks (`ered_luin`, `fornost`) |
@@ -56,9 +56,11 @@ The water comes from three sources.
      floor draws its own water, so nothing is drawn twice.
    - `publish_levels()` hands the reaches' levels to the land's shader (`water_level.gdshaderinc`), which paints bed
      and wet shore by `ground < level`.
-2. **A room's own water floor** (`RoomAttach`, `terrain_water.gdshader` with `water.gdshaderinc`). It has ripples, streaks
-   and foam carried by the flow. A room at the bottom of water gets a see-through sheet a storey up
-   (`build_water_over()`, `water_surface.gdshader`). Over a sea-floor room that sheet takes the open sea's look
+2. **A room's own water** (`MapTerrain.build_floor_water()`, `water_surface.gdshader` with its room look). The floor's own mesh plus
+   0.04, so that it falls and rises with the floor, draws the shore, depth, tint, lap line, foam seams, rapids, marsh, caustics and the ice fade from the room's `FloorPicture`
+   (`where.a` is the shore margin) and `WaterLook.sheet_inputs()`; the floor under it is bed and bank. Ripples and foam are carried
+   by the flow. A room at the bottom of water gets a see-through sheet a storey up
+   (`build_water_over()`, the same maker). Over a sea-floor room that sheet takes the open sea's look
    (`sea_color`, the swell).
 3. **Falls between rooms** (`waterfalls.gd`). A room's overlay `waterfall` names its `partner` ("across" a side,
    "down", "up", "wall") and optionally `side`, `corner` and `behind` ("opening").

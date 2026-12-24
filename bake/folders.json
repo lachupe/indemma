@@ -1808,6 +1808,42 @@
      "code": "side_chunks_export"
     }
    }
+  },
+  "floor_pictures": {
+   "modules": [
+    "bake.floor_pictures",
+    "bake.floor_pictures.export",
+    "bake.floor_pictures.file",
+    "bake.floor_pictures.floor_numbers",
+    "bake.floor_pictures.kinds",
+    "bake.floor_pictures.materials",
+    "bake.floor_pictures.noise_picture",
+    "bake.floor_pictures.picture",
+    "bake.floor_pictures.produce",
+    "bake.floor_pictures.renderer",
+    "bake.floor_pictures.room"
+   ],
+   "imports": {},
+   "code": {
+    "floor_pictures": {
+     "python": [
+      "bake.floor_pictures.produce"
+     ]
+    },
+    "floor_pictures_export": {
+     "python": [
+      "bake.floor_pictures.export"
+     ]
+    }
+   },
+   "rows": {
+    "floor_pictures": {
+     "code": "floor_pictures"
+    },
+    "floor_pictures_export": {
+     "code": "floor_pictures_export"
+    }
+   }
   }
  },
  "above": [
