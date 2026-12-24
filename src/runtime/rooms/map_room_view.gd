@@ -470,7 +470,6 @@ const WAY_FILL_ENERGY: float = 0.8
 const WAY_FILL_DOWN: float = 0.6
 const WAY_FILL_OVER: float = 3.0
 const WAY_FILL_ANGLE: float = 34.0
-const WAY_FILL_COLOR := Color(1.0, 0.93, 0.82)
 const WAY_FILL: String = "WayFill_"
 
 func build_way_fills() -> void:
@@ -502,7 +501,7 @@ func build_way_fills() -> void:
 		light.spot_angle = WAY_FILL_ANGLE
 		light.spot_attenuation = 0.6
 		light.spot_angle_attenuation = 1.6
-		light.light_color = WAY_FILL_COLOR
+		light.light_color = MapLighting.WAY_FILL_COLOR
 		light.light_specular = 0.0
 		light.shadow_enabled = false
 		light.light_energy = 0.0
@@ -533,7 +532,7 @@ func build_vault_fill(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	light.spot_angle = VAULT_FILL_ANGLE
 	light.spot_attenuation = 0.5
 	light.spot_angle_attenuation = 0.8
-	light.light_color = WAY_FILL_COLOR
+	light.light_color = MapLighting.WAY_FILL_COLOR
 	light.light_specular = 0.0
 	light.shadow_enabled = false
 	light.light_energy = 0.0

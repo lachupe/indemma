@@ -31,6 +31,7 @@ const SKIES: Dictionary = {
 	},
 }
 
+const WAY_FILL_COLOR := Color(1.0, 0.93, 0.82)
 const MOUTH_SHARE: float = 0.35
 const NEAR_MOUTH_SHARE: float = 0.12
 const MOUTH_SUN_FILL: float = 0.6

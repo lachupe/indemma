@@ -1360,6 +1360,9 @@ func rebuild() -> void:
 	for id: int in views:
 		place(id)
 
+func still_lying() -> Array[EntityView]:
+	return _fallen.duplicate()
+
 func fade_fallen() -> void:
 	for fallen: EntityView in _fallen:
 		if is_instance_valid(fallen) and not fallen.is_queued_for_deletion():

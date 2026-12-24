@@ -173,8 +173,8 @@ func check_fallen(id: String, view: MapRoomView, strip: PieceFloor.Strip) -> voi
 		app.occupants.mark_dead(who)
 		app.link.feed([[Protocol.ROOM_CHARS_REMOVE, who]])
 	await watch_walks(id, view, "after two fell")
-	check(app.occupants._fallen.size() == 2, "%s: two lie where they fell: %d" % [id, app.occupants._fallen.size()])
-	for fallen: EntityView in app.occupants._fallen:
+	check(app.occupants.still_lying().size() == 2, "%s: two lie where they fell: %d" % [id, app.occupants.still_lying().size()])
+	for fallen: EntityView in app.occupants.still_lying():
 		var on: Vector3 = strip.project(view.to_local(fallen.global_position))
 		check(off_stone(fallen) <= OFF_STONE and on.x <= strip.stand_to, "%s: the fallen lies on stone: %.2f off, %.1f along" % [id, off_stone(fallen), on.x])
 	check_standing(id, view, strip, "the rest after two fell")

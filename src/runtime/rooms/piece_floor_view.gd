@@ -50,7 +50,7 @@ static func light(view: MapRoomView, over: Vector3, index: int) -> void:
 	fill.spot_angle = FILL_ANGLE
 	fill.spot_attenuation = 0.6
 	fill.spot_angle_attenuation = 1.2
-	fill.light_color = MapRoomView.WAY_FILL_COLOR
+	fill.light_color = MapLighting.WAY_FILL_COLOR
 	fill.light_specular = 0.0
 	fill.shadow_enabled = false
 	fill.light_energy = 0.0
