@@ -5,17 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Mapedits"
+owner: "Mapedit workers session"
 verification: {"visual": "the four ways in look as the ticket's table"}
 topic_plan: "self"
 fast_check: "a unit test: a front with an arch model and no built wall is refused"
 deep_check: "census over every front after the bake"
-stage: "in-progress"
-branch: "claude/me-1367-branch-e2b0e0"
-worktree: "me-1367-branch-e2b0e0"
-assignment: {"session": "d6177741-1a27-41cf-b18f-e6d5bf2ea732", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1367-branch-e2b0e0", "branch": "claude/me-1367-branch-e2b0e0", "started": "2026-12-23T22:25:10Z"}
-implementers: ["Mapedits", "d6177741-1a27-41cf-b18f-e6d5bf2ea732", "me-1367-branch"]
 review: {"reviewer": "wave 2b reviewer (read-only agent, wrote none of the code)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "3c430cb817a3", "verdict": "land", "check": ["test_no_arch_front.py"], "remaining": "Pictures of 5426 W, 5427 E and 117006 S after the bake. 117006 S is a high palisade with gate posts but no gate leaf (MUME has no door there): open point before the ticket closes. First review held; its other faults are met.", "source": "<storage>/mapedit-batch/1223/reports/review-relook-1224.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits", "d6177741-1a27-41cf-b18f-e6d5bf2ea732", "me-1367-branch"]
+stage: "handed-over"
+branch: "claude/me-1367-branch-e2b0e0@6b324ee122"
+worktree: "mume3d-take-ticket"
+stage_note: "in tonight's bake (Bake cee9fdc72d9f); gate-arch-1615c still runs"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "claude/me-1367-branch-e2b0e0@6b324ee122", "started": "2026-12-24T01:18:45Z"}
 ---
 
 # FIX.1615 — Four places' way in stands a lone arch model in the open
