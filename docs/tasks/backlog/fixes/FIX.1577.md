@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"measurement": "how far each listed bridge end closes the way, before and after"}
 topic_plan: "self"
 fast_check: "cave_mouths_smoke"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/1577-bridge-end-in-way-1224"
+worktree: "mume3d-bf-1577"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1577", "branch": "fix/1577-bridge-end-in-way-1224", "started": "2026-12-24T13:27:06Z"}
 ---
 
 # FIX.1577 — A bridge's solid end may stand in an ordinary way out of the room under it (12826, 12833, 38154, 96425, 98125)
