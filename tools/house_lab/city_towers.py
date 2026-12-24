@@ -22,15 +22,28 @@ SLOT = (0.26, 10.3, 11.95)
 LEDGES = (0.64, 6.24, 11.72, 12.12)
 
 
+def weathered(at, tone, slot):
+    if slot not in (BASE, COURSED) or max(tone) < 0.3:
+        return tone
+    x, y, z = at
+    foot = 1.0 - 0.16 * math.exp(-max(y, 0.0) / 3.0)
+    under = 1.0 - 0.12 * math.exp(-max(WALL_TOP - y, 0.0) / 1.2) if y <= WALL_TOP else 1.0
+    patch = 1.0 + 0.05 * math.sin(0.55 * x + 1.7) * math.sin(0.5 * z + 0.35 * y + 0.4) + 0.025 * math.sin(1.9 * x - 1.1 * z + 0.8 * y)
+    warm = 0.012 * math.sin(0.37 * x + 0.9 * y) * math.cos(0.43 * z)
+    light = foot * under * patch
+    return (tone[0] * light * (1 + warm), tone[1] * light, tone[2] * light * (1 - warm * 1.4))
+
+
 class Coursed(Part):
     """A part some faces of which have their joints drawn by the scan's shader: their first coordinates are metres along the wall and up it."""
 
     def __init__(self, name):
         super().__init__(name)
         self.spot = (0.0, 0.0)
+        self.weather = False
 
     def vertex(self, at, normal, tone, slot, seed, soil=0.0):
-        index = super().vertex(at, normal, tone, slot, seed, soil)
+        index = super().vertex(at, normal, weathered(at, tone, slot) if self.weather else tone, slot, seed, soil)
         self.rows[index] = (*self.rows[index], *self.spot)
         return index
 
@@ -173,7 +186,7 @@ def gate_front(made, index):
 
 
 def repair(made, put, way):
-    """A breach walled up with smaller stone and shored with timber."""
+    """A breach walled up with smaller stone."""
     rng, (x0, y0, x1, y1) = made.rng, PATCH
     left, right = sorted((way * x0, way * x1))
     made.quad([put(u, v, 0.012) for u, v in ((left, y0), (right, y0), (right, y1), (left, y1))], MORTAR, BASE, 0.0)
@@ -181,11 +194,6 @@ def repair(made, put, way):
         for u0, u1 in lengths(rng, x0, x1, 0.72, 0.25):
             a, b = sorted((way * u0, way * u1))
             dressed(made, (a, v0, b, v1), lambda u, v, d: put(u, v, d + 0.01), tone_of(rng, 0.9, 0.1), rng.uniform(0, 8), rng.uniform(0.05, 0.09), edge=0.035)
-    for a, b, wide, proud in (((x0 - 0.35, y0 - 0.16), (x1 + 0.3, y0 - 0.12), 0.17, 0.12), ((x0 - 0.1, y0 - 0.5), (x0 - 0.16, y1 + 0.25), 0.15, 0.2), ((x1 + 0.12, y0 - 1.5), (x1 + 0.02, y1 + 0.9), 0.17, 0.2)):
-        start, stop = np.array(put(way * a[0], a[1], proud)), np.array(put(way * b[0], b[1], proud))
-        out = np.array(put(way * a[0], a[1], proud + 1.0)) - start
-        across = np.cross(stop - start, out)
-        made.beam(tuple(start), tuple(stop), tuple(across / np.linalg.norm(across)), tuple(out), wide, 0.12, tuple(v * 1.1 for v in oak(rng)), FRAME, rng.uniform(0, 8), 3, 0.025, 0.015)
 
 
 def sorted_box(u0, v0, u1, v1):
@@ -326,6 +334,7 @@ def masonry_damp(top):
 
 def gate_tower(name):
     made = Coursed(name)
+    made.weather = True
     made.dirt = masonry_damp(WALL_TOP)
     made.hold = (HALF_WIDE, HALF_DEEP)
     for index in (1, 5):

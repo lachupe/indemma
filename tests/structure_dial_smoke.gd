@@ -83,7 +83,7 @@ class HouseRow extends SidePieces:
 
 func piece_rule() -> void:
 	for file: String in SideKitDraw.INNER_FACE:
-		var made := HouseKitCrown.piece_material(CaveKit.loaded(file, "res://assets/%s.glb" % file))
+		var made := HouseScans.piece_material(CaveKit.loaded(file, "res://assets/%s.glb" % file))
 		check(made != null and made.shader == Palette.HOUSE_WALL, "A part in the houses' scans is drawn with their wall shader: %s" % file)
 		check(made != null and made.get_shader_parameter("blocks") is Vector2, "The finish says its block size: %s" % file)
 
@@ -549,7 +549,7 @@ func whole_post() -> int:
 	var bases: Array[AABB] = []
 	SideKitDraw.corner_blocks(Vector3.ZERO, Vector3.ZERO, 4.15, 0.0, true, bases, one)
 	var post := Node3D.new()
-	HouseKitCrown.add_course(post, "CornerPost", one, HouseKitCrown.material_for("timber"))
+	HouseKitCrown.add_course(post, "CornerPost", one, HouseScans.material_for("timber"))
 	var whole := points_of(post.get_child(0) as MeshInstance3D).size()
 	post.free()
 	return whole
@@ -868,14 +868,14 @@ func house_wall_rule() -> void:
 	var street := draw.wall_finish("street:north|house:south", finishes)
 	check(street != null, "A house finish applies to the actual edge even when the street owns it")
 	if street != null:
-		var plaster := HouseKitCrown.material_for("plaster") as ShaderMaterial
+		var plaster := HouseScans.material_for("plaster") as ShaderMaterial
 		var frame := draw.piece_finish(street, "kit:wallkits/timber/gate")
 		check(frame != null and frame != street and Palette.cuts(frame) and Palette.fades(frame), "Timber frames follow the wall cut and fade")
 		check_eq(Palette.faded(street).get_shader_parameter("frame_layer"), frame.get_shader_parameter("layer"), "The timber survives wall fading")
 		check_eq(draw.piece_finish(street, "kit:look/earth/gate:m"), frame, "Mirrored gate keeps the same reveal")
 		check_eq(draw.piece_finish(street, "kit:look/earth/wall"), street, "Gate material leaves the actual lining intact")
 		check(draw.piece_finish(null, "kit:wallkits/timber/gate") == null, "Unplanned gates keep their own materials")
-		var plank := HouseKitCrown.material_for("plank") as ShaderMaterial
+		var plank := HouseScans.material_for("plank") as ShaderMaterial
 		check_eq(street.get_shader_parameter("layer"), plaster.get_shader_parameter("layer"), "The room keeps its planned plaster")
 		check_eq(street.get_shader_parameter("outer_layer"), plank.get_shader_parameter("layer"), "Exterior boards stay outside")
 		check_eq(street.get_shader_parameter("outer_metres"), plank.get_shader_parameter("metres"), "Outside board scale follows the outer material")
@@ -992,7 +992,7 @@ func house_wall_rule() -> void:
 	HouseKitCrown.draw_plans(pale, "a", [{"crown": plan, "shift": Vector3.ZERO}])
 	pale.bearings["a"] = PackedFloat32Array([0.0, 5.0, 3.0, 5.0])
 	pale.seat_on(5.0, 3.0)
-	var gable := HouseKitCrown.material_for("white_plaster", "f0ede6") as ShaderMaterial
+	var gable := HouseScans.material_for("white_plaster", "f0ede6") as ShaderMaterial
 	var head := pale.bearing.material_override as ShaderMaterial
 	for field: String in ["layer", "tint"]:
 		check_eq(head.get_shader_parameter(field), gable.get_shader_parameter(field), "A lower wall is closed in the wall its plan names")

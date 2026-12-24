@@ -381,7 +381,7 @@ the straw of its field. A thatched ridge never sags. The city seen small keeps p
 A wall kit's part has one material and its own picture; `SideKitDraw` shades that picture by its kit's colour and the room's tone, never by the names of its surfaces.
 
 A part of a wall, gate or fence can wear the houses' scans instead: its first surface has a material named in `materials.json` under `pieces`, which says the
-scan of its body, its iron (`outer`) and its foot (`frame`). `HouseKitCrown.piece_material()` makes the material with the houses' own shader, for the wall runs and the
+scan of its body, its iron (`outer`) and its foot (`frame`). `HouseScans.piece_material()` makes the material with the houses' own shader, for the wall runs and the
 hung leaves alike. The model carries the rest a corner at a time: colour is the stone's or beam's tone, alpha is 1 less the damp, the second UV is the scan (0 body, 1 iron,
 -1 foot, 2 body with the grain turned) and a shift that gives each stone another part of the picture. It needs no picture of its own.
 

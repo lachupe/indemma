@@ -140,6 +140,21 @@ class Gates(unittest.TestCase):
         self.assertNotIn("t1:west|", rows)                  # a side with no way under the room above keeps side_city's rule
 
 
+class GateGap(unittest.TestCase):
+    def test_a_gap_in_modules_that_do_not_overlap_adds_nothing_to_the_way(self):
+        for file in ring.IN_TURN:
+            self.assertEqual(ring.module_overlap(file), 1.0)
+        self.assertEqual(ring.module_overlap("props/meshy-p1/Wall_Ashlar_Straight"), ring.MODULE_OVERLAP)
+        self.assertEqual(ring.module_overlap("props/meshy-p1/Wall_Ashlar_Straight", ring.LOW_WALL), 1.0)
+
+    def test_the_stone_modules_are_laid_without_overlap_exactly_where_the_gap_says_so(self):
+        source = ring.MODULE[ring.STONE][0]
+        self.assertIn(source, ring.IN_TURN)
+        way = 3.2
+        wide = way + 2.0 * (ring.SLOT * (ring.module_overlap(source) - 1.0) / 2.0 + ring.GATE_EDGE)
+        self.assertAlmostEqual(wide, way + 2.0 * ring.GATE_EDGE)
+
+
 class Exceptions(unittest.TestCase):
     def test_no_ring_on_a_pier_a_stated_open_side_or_where_the_words_state_a_way_out(self):
         world, edges = town({"t1": (0, 0), "t2": (1, 0), "t3": (2, 0), "t4": (3, 0)}, names={"t1": "On the Long Pier"},

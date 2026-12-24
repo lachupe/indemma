@@ -315,6 +315,16 @@ func check_water_decks(map: MapCatalogue) -> void:
 					if str(prop.get_meta("kind", "")) == "boat_afloat":
 						var at: Vector3 = (prop as Node3D).position
 						check(maxf(absf(at.x), absf(at.z)) > Grid.SIZE / 2, "%s's boat lies on the water across a side, off the deck (%s)" % [id, at])
+		if str(pin[1]) == "pier" and deck != null:
+			var boards: int = 0
+			var flat: int = 0
+			for node: Node in deck.find_children("*", "MeshInstance3D", true, false):
+				var material: Material = (node as MeshInstance3D).material_override
+				if material is ShaderMaterial and (material as ShaderMaterial).shader == Palette.HOUSE_WALL:
+					boards += 1
+				elif material is StandardMaterial3D and (node as MeshInstance3D).mesh is BoxMesh and ((node as MeshInstance3D).mesh as BoxMesh).size.x == 0.5:
+					flat += 1
+			check(boards >= 8 and flat == 0, "%s's deck boards are the weathered plank material, none a flat colour (%d plank, %d flat)" % [id, boards, flat])
 		var pieces: int = deck_pieces(deck)
 		if id == "1618":
 			whole = pieces

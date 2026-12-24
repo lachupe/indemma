@@ -1143,7 +1143,7 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                 wide = float((gate_model or {}).get("width") or 0.0)
                 if not wide:
                     way_w = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY)
-                    wide = min(GATE[STONE], way_w + 2.0 * (SLOT * (MODULE_OVERLAP - 1.0) / 2.0 + GATE_EDGE))
+                    wide = min(GATE[STONE], way_w + 2.0 * (SLOT * (module_overlap(file) - 1.0) / 2.0 + GATE_EDGE))
                 lo, hi = max(0.0, at - wide / 2.0), min(run_geo.L, at + wide / 2.0)
                 if hi - lo < 0.1:
                     continue
@@ -1475,6 +1475,10 @@ def register():
     sk.PROPS[TOWER[0]] = 0.0
 
 
+def module_overlap(file, kind=STONE):
+    return 1.0 if kind == LOW_WALL or file in IN_TURN else MODULE_OVERLAP
+
+
 def module_key(kind):
     """The MODULE key a ring of `kind` is laid of: its own, a ruined ring's sound stretches the stone one."""
     return kind if kind in MODULE else STONE
@@ -1563,7 +1567,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         wide = (float((gate_model or {}).get("width") or 0.0) or GATE[kind]) * k
         if not gate_model and kind in (STONE, RUINED, LOW_WALL):
             way = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY * k)
-            wide = min(wide, way + 2.0 * (SLOT * k * (MODULE_OVERLAP - 1.0) / 2.0 + GATE_EDGE * k))
+            wide = min(wide, way + 2.0 * (SLOT * k * (module_overlap(module_of(row, module_key(kind))[0], kind) - 1.0) / 2.0 + GATE_EDGE * k))
         at = min(max(at, lo + wide / 2.0), hi - wide / 2.0) if hi - lo > wide else (lo + hi) / 2.0
         row["cut"] = None if gate_model or fenced_inside(e) else gate_cut(row, kind, wide, k)
         spans = [(a, b) for a, b in ((lo, at - wide / 2.0), (at + wide / 2.0, hi)) if b - a > 0.05]
