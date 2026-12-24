@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "On Mobile with Enhanced glow, at the smallest window and render scale 0.5, the game and both dev probes log no glow mip, unused-attachment or null-pipeline line"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Rule test in tests/subviewport_jobs_smoke.gd against the engine's mip rule"
 deep_check: "One Mobile start on the test machine at the smallest window and scale 0.5, plus both dev probes on Mobile"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1432-refix-1224"
+worktree: "mume3d-refix-c"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1432-refix-1224", "started": "2026-12-24T18:41:23Z"}
 ---
 
 # FIX.1432 — Mobile with Enhanced glow: a game window whose 3D size is under 256 px on its long side reads past the glow buffer's last mip every frame
