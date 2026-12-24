@@ -690,85 +690,6 @@ func free_frame(frame: Dictionary) -> void:
 	node.add_child(posts)
 	fade_with_side(node)
 
-class StoneGatehouse:
-	var stone := SurfaceTool.new()
-	var trim := SurfaceTool.new()
-	var oak := SurfaceTool.new()
-	var iron := SurfaceTool.new()
-
-	func block(tool: SurfaceTool, at: Vector3, size: Vector3) -> void:
-		HouseKitCrown._append_box(tool, size, Transform3D(Basis.IDENTITY, at))
-
-	func arch(radius: float, spring: float) -> void:
-		var centre := Vector3.UP * spring
-		var deep := Vector3.BACK * 4.0
-		for i: int in 13:
-			var a := PI * i / 13.0
-			var b := PI * (i + 1) / 13.0
-			var left := centre + Vector3(cos(b), sin(b), 0) * radius - Vector3.BACK * 0.75
-			var right := centre + Vector3(cos(a), sin(a), 0) * radius - Vector3.BACK * 0.75
-			var top_left := Vector3(left.x, 4.6, left.z)
-			var top_right := Vector3(right.x, 4.6, right.z)
-			HouseKitCrown._emit_quad(stone, left, top_left, top_right, right, Vector3.FORWARD)
-			HouseKitCrown._emit_quad(stone, left + deep, right + deep, top_right + deep, top_left + deep, Vector3.BACK)
-			HouseKitCrown._emit_quad(stone, left, right, right + deep, left + deep, (right - left).cross(deep).normalized())
-			var angle := (a + b) * 0.5
-			var radial := Vector3(cos(angle), sin(angle), 0)
-			var length := 0.7 if i == 6 else 0.5
-			var width := 2.0 * (radius + length * 0.5) * tan((b - a) * 0.5)
-			var depth := 4.48 if i == 6 else 4.3 + 0.06 * (i % 2)
-			var at := centre + radial * (radius + length * 0.5) + Vector3.BACK * 1.25
-			HouseKitCrown._append_box(trim, Vector3(length, width, depth), Transform3D(Basis(Vector3.BACK, angle), at))
-
-	func tower(sign_x: float, radius: float) -> void:
-		var x := sign_x * (radius + 1.55)
-		block(stone, Vector3(x, 3.1, 1.25), Vector3(3.1, 6.4, 4.4))
-		block(trim, Vector3(x, 0.3, 1.25), Vector3(3.46, 0.8, 4.8))
-		block(trim, Vector3(x, 2.53, 1.25), Vector3(3.28, 0.26, 4.65))
-		block(trim, Vector3(x, 6.52, 1.25), Vector3(3.66, 0.44, 4.96))
-		block(stone, Vector3(x, 7.0, 1.25), Vector3(3.5, 0.52, 4.8))
-		for s: float in [-1.0, 1.0]:
-			for dx: float in [-1.37, 0.0, 1.37]:
-				block(stone, Vector3(x + dx, 7.67, 1.25 + 2.02 * s), Vector3(0.76, 0.82, 0.76))
-				block(trim, Vector3(x + dx, 6.04, 1.25 + 2.26 * s), Vector3(0.37, 0.52, 0.34))
-			for z: float in [0.58, 1.92]:
-				block(stone, Vector3(x + 1.37 * s, 7.67, z), Vector3(0.76, 0.82, 0.76))
-			for dx: float in [-0.29, 0.29]:
-				block(trim, Vector3(x + dx, 4.45, 1.25 + 2.25 * s), Vector3(0.4, 1.45, 0.25))
-			for y: float in [3.65, 5.25]:
-				block(trim, Vector3(x, y, 1.25 + 2.26 * s), Vector3(1.16, 0.19, 0.35))
-
-	func build(opening: Vector2, radius: float) -> Node3D:
-		var materials := {stone:"stone", trim:"stone", oak:"oak", iron:"iron"}
-		for tool: SurfaceTool in materials:
-			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var half := opening.x * 0.5
-		for sign_x: float in [-1.0, 1.0]:
-			tower(sign_x, radius)
-			var x := sign_x * (radius + half) * 0.5
-			block(oak, Vector3(x, opening.y * 0.5, -0.49), Vector3(radius - half, opening.y, 0.2))
-			for y: float in [0.28, 1.28, 2.28]:
-				block(iron, Vector3(x, y, -0.49), Vector3(radius - half, 0.15, 0.26))
-			block(iron, Vector3(sign_x * (half + 0.07), opening.y * 0.5, -0.49), Vector3(0.14, opening.y, 0.24))
-		block(oak, Vector3(0, opening.y + 0.16, -0.49), Vector3(2 * radius, 0.32, 0.22))
-		for i: int in range(-4, 5):
-			var x := radius * i / 5.0
-			var height := sqrt(radius * radius - x * x) - 0.27
-			block(iron, Vector3(x, opening.y + 0.32 + height * 0.5, -0.49), Vector3(0.095, height, 0.095))
-		arch(radius, opening.y)
-		block(stone, Vector3(0, 5.2, 1.25), Vector3(2 * radius, 1.2, 4.0))
-		block(trim, Vector3(0, 5.74, 1.25), Vector3(2 * radius, 0.22, 4.34))
-		for dx: float in [-0.8, 0.8]:
-			block(stone, Vector3(dx, 6.2, 1.25), Vector3(0.68, 0.7, 4.0))
-		var node := Node3D.new()
-		for tool: SurfaceTool in materials:
-			var piece := MeshInstance3D.new()
-			piece.mesh = GpuReadback.made(tool)
-			piece.material_override = HouseScans.material_for(str(materials[tool]), "8b877d" if tool == stone else "")
-			piece.set_meta("opaque_material", piece.material_override)
-			node.add_child(piece)
-		return node
-
 class TowerGate:
 	const JAMB: float = 0.24
 	const LINTEL: float = 0.4
@@ -824,6 +745,45 @@ class TowerGate:
 			node.add_child(piece)
 		return node
 
+const PART_FOLDER: String = "house_parts/tharbad/"
+
+static func part_mesh(part: String) -> Mesh:
+	return CaveKit.loaded(PART_FOLDER + part, "res://assets/%s%s.glb" % [PART_FOLDER, part])
+
+static func part_piece(part: String, piece_name: String) -> MeshInstance3D:
+	var mesh := part_mesh(part)
+	if mesh == null:
+		return null
+	var piece := MeshInstance3D.new()
+	piece.name = piece_name
+	piece.mesh = mesh
+	var material: Material = HouseScans.piece_material(mesh)
+	if material != null:
+		piece.material_override = material
+		piece.set_meta("opaque_material", material)
+	return piece
+
+static func gatehouse_node(part: String) -> Node3D:
+	var piece := part_piece(part, "Gatehouse")
+	if piece == null:
+		return null
+	var node := Node3D.new()
+	node.add_child(piece)
+	return node
+
+func great_leaves(node: Node3D, leaves: Dictionary) -> void:
+	var half: float = TypedRead.num(leaves, "half")
+	var high: float = TypedRead.num(leaves, "high")
+	for hand: float in [-1.0, 1.0]:
+		var piece := part_piece(TypedRead.text(leaves, "left" if hand < 0.0 else "right"), "LeafPiece")
+		if piece == null:
+			continue
+		node.add_child(piece)
+		var hinge := Vector3(hand * half, 0.0, 0.0)
+		WayLid.hang_leaf(room_view(), piece, Transform3D.IDENTITY, Vector3.DOWN if hand > 0.0 else Vector3.UP, hinge, Vector3.ONE,
+			Transform3D(Basis(), -hinge), WayLid.DOOR_SWING)
+	node.add_child(collider(Vector3(half * 2.0, high, 0.3), Vector3(0.0, high * 0.5, 0.0)))
+
 const GATE_TOWER: float = 6.5
 const GATE_TOWER_OUT: float = 2.6
 
@@ -831,15 +791,14 @@ func frame_node(ground: Callable) -> void:
 	var frame: Dictionary = row.get("frame", {}) if row.get("frame") is Dictionary else {}
 	if not seats(row).has(face):
 		return
-	if str(frame.get("kind", "")) == "kit_gate" and hangs_leaf(row, face) and not covered(row, face):
-		var model := HouseKitCrown.gate_model(str(row.get("key", "")))
-		var radius := TypedRead.num(model, "arch_radius")
-		var opening := leaf_size()
-		if radius > opening.x * 0.5 and opening.y + radius < 4.6:
-			var gate := StoneGatehouse.new().build(opening, radius)
-			gate.name = FRAME_NODE
-			add_child(gate)
-			fade_with_side(gate)
+	if str(frame.get("kind", "")) == "kit_gate":
+		var part := TypedRead.text(HouseKitCrown.gate_model(str(row.get("key", ""))), "gatehouse")
+		if not part.is_empty() and hangs_leaf(row, face) and not covered(row, face):
+			var gate := gatehouse_node(part)
+			if gate != null:
+				gate.name = FRAME_NODE
+				add_child(gate)
+				fade_with_side(gate)
 		return
 	if str(frame.get("kind", "")) == KeptClear.GATE_TOWER:
 		if hangs_leaf(row, face) and not covered(row, face):
@@ -1348,6 +1307,10 @@ func leaf_node() -> Node3D:
 	add_child(node)
 	if WayRecords.hangs_own_gate(row, face):
 		hang_own_gate(node, TypedRead.dict(leaf, "hung"))
+		return node
+	var great := TypedRead.dict(HouseKitCrown.gate_model(str(row.get("key", ""))), "leaves")
+	if not great.is_empty():
+		great_leaves(node, great)
 		return node
 	var pivot: String = str(leaf.get("pivot", "left"))
 	var side_pivot: String = pivot if face == "a" else ("right" if pivot == "left" else "left")

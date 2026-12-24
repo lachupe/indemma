@@ -894,7 +894,7 @@ def build_crowns() -> dict:
             crown["placements"].append(inn_sign(dict(crown, placements=crown["miniature_ground"]), *sign))
         crown["small"] = small_form(crown["miniature_ground"] + crown["placements"])
     return {"schema": "house-kit-crowns-1", "space": TOWN_FRAMES[0], "crowns": crowns,
-            "gate_models": {"11507:south|11602:north": {"arch_radius": 1.35},
+            "gate_models": {"11507:south|11602:north": {"gatehouse": "south-gatehouse", "leaves": {"left": "south-gate-leaf-left", "right": "south-gate-leaf-right", "half": 2.08, "high": 5.4}},
                             "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7,
                                                       "outer_pair": "opening_door_leaf_studded_gate"}}}
 
