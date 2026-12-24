@@ -119,3 +119,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1159/112047-side-west.png
 - <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1159/112047-overview.png
 - <storage>/verify-queue/deepseek-1224/b30/MAPEDIT.1159/112047-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked twice (reviewer and verification session) on main 8cbc59f499. Already right: by numbers 112047 is now the local top (heights.json floor 31.19 over 112090 west 29.69, 112089 north 27.31, 112044 25.72; summit_solve met). Pines and broadleaf trees now stand on its west and south edges (112047-close left and bottom right, 112047-side-west). Still wrong: the middle of the room is a bare grey rock clearing with one bush (112047-close). It does not read as a peak. The great rock ridge just east stands higher (112047-play-north right half), and from inside the ground rises ahead to the north (112047-side-north), so the user's 'equal to 1n and 1w' still holds to the eye. Look at: FIX.798 step 3 (the read `trees` row has no reader for a MOUNTAINS room, so trees must cover the floor, not only the rim) and the peak's prominence against the east ridge, not only against 112089/112090.
