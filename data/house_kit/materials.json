@@ -55,12 +55,17 @@
     "lead": {"colour": "707880", "rough": 0.6, "metal": 0.3},
     "paint": {"colour": "c8a040", "rough": 0.7, "metal": 0.0},
     "wrought_iron": {"layer": "worn_mossy_plasterwall", "metres": 0.9, "tint": "4d4843", "rough": 0.62, "bump": 0.7, "coat": 0.0},
+    "mallorn_wood": {"layer": "rough_wood", "metres": 1.6, "tint": "f8efda", "gain": 1.12, "rough": 0.72, "bump": 0.7, "coat": 0.72},
+    "mallorn_bark": {"layer": "rough_wood", "metres": 3.0, "tint": "c6c8c2", "gain": 1.05, "rough": 0.85, "bump": 1.2, "coat": 0.92},
+    "silver_inlay": {"layer": "worn_mossy_plasterwall", "metres": 0.8, "tint": "d4dbe2", "rough": 0.28, "bump": 0.15, "coat": 1.0},
     "iron": {"colour": "303030", "rough": 0.7, "metal": 0.3},
     "prancing_pony": {"picture": "res://assets/house_parts/sign-prancing-pony.webp", "colour": "7c8272", "rough": 0.85}
   },
   "pieces": {
     "bree_masonry": {"base": {"material": "ashlar"}, "outer": {"material": "wrought_iron"}},
-    "bree_timber": {"base": {"material": "timber"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "ashlar"}}
+    "bree_timber": {"base": {"material": "timber"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "ashlar"}},
+    "lorien_flet": {"base": {"material": "mallorn_wood"}, "outer": {"material": "silver_inlay"}},
+    "lorien_mallorn": {"base": {"material": "mallorn_bark"}}
   },
   "variation": {"house": 0.07},
   "shades": {

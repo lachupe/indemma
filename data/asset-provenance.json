@@ -33356,10 +33356,10 @@
 		},
 		{
 			"id": "house-parts-lorien-flet",
-			"name": "Flet parts of Caras Galadhon (deck, rail, stair, lamp)",
-			"author": "modelled by the project with tools/blender/lorien_parts.py (Blender); the plank picture is drawn by the script",
+			"name": "Parts of Caras Galadhon: the flet with its rail, stair and lamp, the great mallorn, the green wall with its fosse",
+			"author": "modelled by the project with tools/house_lab/lorien_parts.py; mallorn-bole and mallorn-crown are cut from the installed Tree_Mallorn.glb (meshy-trees-1119)",
 			"url": "",
-			"license": "project work, no outside source",
+			"license": "Indemma: the user's own work",
 			"attribution_required": false,
 			"redistribution_allowed": true,
 			"imported": "assets/house_parts/lorien",
@@ -33368,7 +33368,7 @@
 			],
 			"added": "2026-12-24",
 			"notes": [
-				"Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/lorien_parts.py -- --out assets/house_parts/lorien"
+				"The wood wears the scans of assets/house_materials (data/house_kit/materials.json, pieces); the crown names the tree's own picture. Remake: python3 -m tools.house_lab.lorien_parts --out assets/house_parts/lorien"
 			]
 		},
 		{
