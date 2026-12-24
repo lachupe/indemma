@@ -40,10 +40,11 @@ from bake.props import prop_queue, transform_props
 from bake.props import kinds as props_kinds
 from bake.room_rules import settle_input
 from bake.room_rules.side_records import split_way
+from bake.floor_pictures import kinds as floor_pictures_kinds
 from bake.room_tiles import kinds as room_tiles_kinds, produce as room_tiles_producer
 from bake.side_chunks import kinds as side_chunks_kinds
 from bake.side_pieces import tile_pieces
-from bake.rooms import map_table, transform_rooms
+from bake.rooms import map_table, room_floors, transform_rooms
 from bake.shared import code_ran, found_layer, hand_layer_files, land_surface_pieces, room_ids, surface_resume, way_shape, world_io
 from bake.shared.common import PROJECT
 from bake.shared.manifest import WAYS_RECORDS
@@ -130,7 +131,7 @@ LAND_KINDS = BAKE_KINDS + tuple("%s.land%s" % (kind, end) for kind in ("land_cel
     "planes.land." + part for part in PLANES_KINDS)
 HEIGHTS_KINDS = heights_pieces.PASS_KINDS + heights_pieces.RETIRED
 HANDED_KINDS = (land_surface_pieces.kind("land"), constraint_pieces.inputs_kind("world"), hand_receipts.book_kind("world"), WORLD_META[1],
-                WORLD_SURFACE[1]) + side_ground.KINDS
+                WORLD_SURFACE[1], room_floors.KIND) + side_ground.KINDS
 SIDE_KINDS = ("side_batches.code", "side_batches:out", "side_batches_view.code", "side_batches_view:common", "side_batches_view:in",
               "side_index.code", "side_index:out", "side_index_view.code", "side_index_view:common", "side_index_view:in",
               "frame_land.code", "frame_land:out", "frame_land_view.code", "frame_land_view:common", "frame_land_view:in", "frame_storeys.code",
@@ -146,7 +147,7 @@ SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water
               "mouth_seats.json", "planes_faces.json", "side_land.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
 RELEASE_FILES = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                  ("3l", "front_stairs.var")) + world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("8w", hand_receipts.FILE), ("8", "*"), ("8o", "*"),
-                 ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8te", "room_tiles.bin"), ("8ce", side_chunks_kinds.OUT), ("8m", map_table.OUT))
+                 ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8te", "room_tiles.bin"), ("8ue", floor_pictures_kinds.OUT), ("8ce", side_chunks_kinds.OUT), ("8m", map_table.OUT))
 LAND_VERIFY_FILES = ("classes.bin", "cuts.bin", "edges.json.gz", "faces.bin", "height.bin", "height_fine.bin", "heights.json", "landform_groups.json",
                      "mouth_seats.json", "paint.bin", "paint_classes.bin", "paint_ways.bin", "planes_faces.json", "rock.bin",
                      "room_land.json.gz", "sea_mask.bin", "sea_mask.json", "side_probes.json", "sites.json", "surface.json", "surface_mask.bin",
@@ -300,13 +301,19 @@ RELEASE_STEPS = {
                reads=GROUND_READS + FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS + ("land_inputs.tile",) + FAR_RASTER_KINDS),
                writes=tuple("far_levels.%d.bin" % part for part in range(4)) + tuple(("store", prefix + part) for prefix in ("far_levels.", "far_packed.") for part in TILE_PARTS)),
     "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), entry="bake.room_tiles.produce",
-               reads=ROOM_TILES_READS, writes=ROOM_TILE_PIECES + (("store", room_tiles_kinds.FILE), ("store", room_tiles_kinds.HELD))),
+               reads=ROOM_TILES_READS, writes=ROOM_TILE_PIECES + (("store", room_tiles_kinds.NUMBERS), ("store", room_tiles_kinds.FILE), ("store", room_tiles_kinds.HELD))),
     "8tp": Code(rows=("room_tiles_packed",), entry="bake.room_tiles.packed",
                 reads=ROOM_TILE_PIECES,
                 writes=tuple(("store", kind) for kind in (room_tiles_kinds.TILE, room_tiles_kinds.TILE_OF, "room_tiles_packed.code"))),
     "8te": Code(rows=("room_tiles_export",), entry="bake.room_tiles.export",
                 reads=tuple(("store", kind) for kind in (room_tiles_kinds.TILE, room_tiles_kinds.TILE_OF, room_tiles_kinds.FILE)),
                 writes=(room_tiles_kinds.OUT, ("store", room_tiles_kinds.EXPORT))),
+    "8u": Code(rows=("floor_pictures",), files=floor_pictures_kinds.SHADERS,
+               entry="bake.floor_pictures.produce", reads=(("store", floor_pictures_kinds.NUMBERS),),
+               writes=(("store", floor_pictures_kinds.PICTURE),)),
+    "8ue": Code(rows=("floor_pictures_export",), entry="bake.floor_pictures.export",
+                reads=(("store", floor_pictures_kinds.PICTURE),),
+                writes=(floor_pictures_kinds.OUT, ("store", floor_pictures_kinds.EXPORT))),
     "8c": Code(rows=("side_chunks",), entry="bake.side_chunks.produce",
                reads=(("store", tile_pieces.KIND),),
                writes=tuple(("store", kind) for kind in (side_chunks_kinds.IN, side_chunks_kinds.ROWS, side_chunks_kinds.CODE))),

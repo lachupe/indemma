@@ -86,6 +86,41 @@ static func deck_profile(t: float) -> float:
 	var s: float = sin(PI * t)
 	return s * s
 
+static func road_lift(profile: PackedFloat32Array, t: float) -> float:
+	if t <= 0.0 or t >= 1.0:
+		return 0.0
+	var index := t * (profile.size() - 1)
+	var lower := mini(floori(index), profile.size() - 2)
+	return lerpf(profile[lower], profile[lower + 1], index - lower)
+
+static func arm_share(arm: Rect2, z: float) -> float:
+	return deck_profile(0.5 + 0.5 * clampf(arm_out(arm, z), 0.0, 1.0))
+
+const CROWN_WITHIN: float = 0.05
+
+static func arm_at_crown(profile: PackedFloat32Array, arm: Rect2, span: float) -> bool:
+	var crown: float = -INF
+	for level: float in profile:
+		crown = maxf(crown, level)
+	return crown - road_lift(profile, arm.get_center().x / span + 0.5) <= CROWN_WITHIN
+
+static func arm_out(arm: Rect2, z: float) -> float:
+	return (z * signf(arm.get_center().y) - minf(absf(arm.position.y), absf(arm.end.y))) / arm.size.y
+
+static func half_lift(profile: PackedFloat32Array, arm: Rect2, z: float) -> float:
+	return road_lift(profile, 0.5 + 0.5 * clampf(arm_out(arm, z), 0.0, 1.0))
+
+static func arm_lift(profile: PackedFloat32Array, arm: Rect2, at: Vector2, span: float) -> float:
+	if arm_out(arm, at.y) > 0.0 and not arm_at_crown(profile, arm, span):
+		return road_lift(profile, at.x / span + 0.5) * arm_share(arm, at.y)
+	return crown_lift(profile, arm, at, span)
+
+static func crown_lift(profile: PackedFloat32Array, arm: Rect2, at: Vector2, span: float) -> float:
+	var road: float = road_lift(profile, at.x / span + 0.5)
+	if arm_out(arm, at.y) <= 0.0:
+		return road
+	return half_lift(profile, arm, at.y) + (road - road_lift(profile, 0.5)) * arm_share(arm, at.y)
+
 static func deck_lift(view: Node3D, point: Vector3) -> float:
 	if view == null or not view.has_meta(DECK_ARCH):
 		return 0.0
@@ -95,15 +130,19 @@ static func deck_lift(view: Node3D, point: Vector3) -> float:
 		return 0.0
 	var origin: Vector3 = record.get("origin", Vector3.ZERO)
 	var along: Vector3 = record.get("along", Vector3.RIGHT)
-	var from: Vector3 = view.global_transform.affine_inverse() * point - origin
+	var local: Vector3 = view.global_transform.affine_inverse() * point
+	var from: Vector3 = local - origin
 	var t := from.dot(along) / length + 0.5
 	if record.has("profile"):
-		if t <= 0.0 or t >= 1.0:
-			return 0.0
 		var profile: PackedFloat32Array = record["profile"]
-		var index := t * (profile.size() - 1)
-		var lower := mini(floori(index), profile.size() - 2)
-		return lerpf(profile[lower], profile[lower + 1], index - lower)
+		var lift: float = road_lift(profile, t)
+		if record.has("arms"):
+			var to_deck: Transform3D = record["to_deck"]
+			var on_deck: Vector3 = to_deck * local
+			for arm: Rect2 in record["arms"]:
+				if on_deck.x >= arm.position.x and on_deck.x <= arm.end.x and arm_out(arm, on_deck.z) > 0.0:
+					lift = arm_lift(profile, arm, Vector2(on_deck.x, on_deck.z), TypedRead.num(record, "span"))
+		return lift
 	return TypedRead.num(record, "rise") * deck_profile(t)
 
 static func catalogue_of(room: Node) -> MapCatalogue:

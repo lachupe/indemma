@@ -1120,9 +1120,13 @@ func check_leaving() -> void:
 	check(trade.busy() and bool(trade.operation(id).get("cancelling", false)), "which is over only when MMapper says so")
 	var before: int = mark()
 	feature.open_shop("Angdil")
-	check(requests(before).is_empty() and shop.status.text.begins_with("Waiting for MMapper to finish"), "until then a new open asks nothing: %s" % shop.status.text)
+	check(requests(before).is_empty() and "waiting for a quiet moment" in shop.status.text, "until then a new open asks nothing and says it waits: %s" % shop.status.text)
 	feed("MMapper.Trade.Operation", {"id": id, "action": "shop.list", "status": "cancelled"})
-	check(not trade.busy() and shop.status.text == "The list: cancelled.", "then it is: %s" % shop.status.text)
+	check(not trade.busy() and requests(before).is_empty(), "then the old one is over and nothing is asked before the frame's look")
+	trade.process_frame_work(0.0)
+	var asked: Array[Dictionary] = requests(before)
+	check(asked.size() == 1 and asked[0]["action"] == "shop.list" and trade.busy(), "the open's list is asked once the session is free: %s" % str(asked))
+	finish()
 	# Leaving the room closes it and a new room's shop starts empty.
 	shop.choose(636)
 	app.last_remote_position = {"serverId": 101}

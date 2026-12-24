@@ -190,6 +190,8 @@ func report(op: Dictionary, receipt: ActionReceipt, what: String) -> void:
 	match how:
 		"unclear":
 			receipt.unclear(TradeState.unclear_words(op))
+		"waiting":
+			receipt.pending("%s: waiting for a quiet moment to ask…" % what, false)
 		"sent":
 			receipt.pending("%s: asked MMapper…" % what, false)
 		"running":

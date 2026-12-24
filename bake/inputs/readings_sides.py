@@ -583,11 +583,11 @@ def plan(mm, keys, readings, hand, waterfronts=None):
 
 def side_sentences(text, side):
     """(sentence, clause) for each sentence of `text` with a clause naming compass side `side` (a name) and a gate, a
-    wicket or a fence: clauses split at ';', ', and', ', but' and 'while', so "Tall weeds lie far to the south, and a
+    wicket or a fence: clauses split by words.clauses_of() (';', ', and', ', but', 'while', and 'and' before a fronted side phrase), so "Tall weeds lie far to the south, and a
     fenced paddock to the east" names no fence to the south."""
     out = []
     for sentence in sentences(text):
-        for clause in re.split(r';|,\s*(?:and|but|while)\b|\swhile\s', sentence):
+        for clause in word_lists.clauses_of(sentence):
             if re.search(r'(?<!-)\b' + side + r'(?:ern|wards?)?\b(?![- ]?(?:east|west))', clause, re.I) \
                     and GATE_WORDS.search(clause) and not FAR.search(clause):
                 out.append((sentence, clause))

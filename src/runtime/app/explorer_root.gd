@@ -153,7 +153,6 @@ static func register_settings(explorer: MapExplorer) -> void:
 static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.start_controller.session_controller = explorer.session_controller
 	explorer.start_controller.profiles_controller = explorer.profiles_controller
-	explorer.start_controller.editor = explorer.editor
 	explorer.start_controller.loading_panel = explorer.loading_panel
 	explorer.start_controller.guide = explorer.guide
 	explorer.loading_panel.gate = explorer.hud.gate
@@ -163,7 +162,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.zones.camera = explorer.camera_controller
 	var cameras: CameraController = explorer.camera_controller
 	cameras.walker = explorer.walker
-	cameras.editor = explorer.editor
 	cameras.discovery = explorer.discovery
 	var body: Contexts.BodyContext = explorer.contexts.body
 	body.host_set_zoom_base = func(value: float) -> void: explorer.zoom_base = value
@@ -228,7 +226,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	link_session.char_sheet = explorer.char_sheet
 	link_session.char_modes = explorer.char_modes
 	link_session.examine_popup = explorer.examine_popup
-	link_session.editor = explorer.editor
 	link_session.main_menu = explorer.main_menu
 	explorer.main_menu.client_port = explorer.client_port
 	link_session.commands = explorer.commands
@@ -286,13 +283,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	session.host_set_knowledge = func(node: ProfileKnowledgeScript) -> void: explorer.knowledge = node
 	session.host_set_race_table = func(table: ProfileRacesScript) -> void: explorer.race_table = table
 	session.host_set_mume_upstream = func(state: String) -> void: explorer.mume_upstream = state
-	var writer: OverlayDocument = explorer.document
-	writer.editor = explorer.editor
-	writer.discovery = explorer.discovery
-	writer.walker = explorer.walker
-	writer.navigator = explorer.navigator
-	writer.camera_controller = explorer.camera_controller
-	writer.startup_watch = explorer.startup_watch
 	var loader: StartupWatch = explorer.startup_watch
 	loader.map_match = explorer.readers.map_match
 	loader.startup = explorer.startup
@@ -300,7 +290,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	loader.navigator = explorer.navigator
 	loader.discovery = explorer.discovery
 	loader.camera_controller = explorer.camera_controller
-	loader.editor = explorer.editor
 	loader.zones = explorer.zones
 	loader.mob_panel = explorer.mob_panel
 	loader.room_menu = explorer.room_menu
@@ -311,7 +300,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	players.main_menu = explorer.main_menu
 	players.navigator = explorer.navigator
 	players.camera_controller = explorer.camera_controller
-	players.editor = explorer.editor
 	players.commands = explorer.commands
 	players.loading_panel = explorer.loading_panel
 	var runner: CommandRunner = explorer.commands
@@ -333,20 +321,14 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	input.room_menu = explorer.room_menu
 	input.thing_card = explorer.thing_card
 	input.profiles_controller = explorer.profiles_controller
-	input.document = explorer.document
-	input.editor = explorer.editor
 	input.search = explorer.search
 	input.mob_panel = explorer.mob_panel
 	input.collector = explorer.collector
 	input.map_picker = explorer.map_picker
-	input.overlay_picker = explorer.overlay_picker
-	input.save_picker = explorer.save_picker
 	var found: DiscoveryController = explorer.discovery
 	found.walker = explorer.walker
 	found.zones = explorer.zones
-	found.editor = explorer.editor
 	found.navigator = explorer.navigator
-	found.document = explorer.document
 	found.mob_panel = explorer.mob_panel
 	found.main_menu = explorer.main_menu
 	found.camera_controller = explorer.camera_controller
@@ -361,13 +343,10 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	main.input_controller = explorer.input_controller
 	main.commands = explorer.commands
 	main.discovery = explorer.discovery
-	main.document = explorer.document
-	main.editor = explorer.editor
 	main.navigator = explorer.navigator
 	main.mob_panel = explorer.mob_panel
 	var menu: RoomMenu = explorer.room_menu
 	menu.commands = explorer.commands
-	menu.editor = explorer.editor
 	menu.walker = explorer.walker
 	menu.navigator = explorer.navigator
 	menu.camera_controller = explorer.camera_controller

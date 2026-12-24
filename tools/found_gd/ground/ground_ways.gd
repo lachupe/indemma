@@ -16,7 +16,7 @@ const HAND_PIECES: Dictionary = {"stairs": "steps", "winding": "steps", "slope":
 const KIND_OF: Dictionary = {"path": "slope", "steps": "stairs", "ladder": "ladder", "rope": "rope_ladder", "arrow": "slope",
 	"model": "stairs", "ledge": "slope"}
 
-static func applies(layout: MapLayout, id: String, far: String, laid: bool = false) -> bool:
+static func applies(layout: MapLayout, id: String, far: String, laid: bool = false, deck: String = "") -> bool:
 	if layout == null or far.is_empty() or far == id or not layout.room_table.has(far) or not layout.room_table.has(id):
 		return false
 	if layout.frame_of(id) != layout.frame_of(far):
@@ -28,7 +28,7 @@ static func applies(layout: MapLayout, id: String, far: String, laid: bool = fal
 	var b: Rect2 = layout.rect_of(far)
 	if a.intersects(b) and not (a.end.x <= b.position.x + 0.001 or b.end.x <= a.position.x + 0.001
 			or a.end.y <= b.position.y + 0.001 or b.end.y <= a.position.y + 0.001):
-		return layout.ground.is_fixed(id) or layout.ground.is_fixed(far)
+		return layout.ground.is_fixed(id) or layout.ground.is_fixed(far) or (not deck.is_empty() and deck in [id, far])
 	var apart: Vector2 = b.get_center() - a.get_center()
 	return maxf(absf(apart.x), absf(apart.y)) <= REACH_CELLS and not crosses_room(layout, id, far)
 
@@ -75,9 +75,12 @@ static func on_land(layout: MapLayout, a: String, b: String) -> bool:
 	var ground: GroundHeight = layout.ground
 	return ground.has_land() and layout.frame_of(a) == MapLayout.WORLD and ground.land_holds(a) and ground.land_holds(b)
 
+static func aloft_climb(ground: GroundHeight, lo: String, hi: String, a: Vector3, b: Vector3) -> String:
+	return "ladder" if (ground.is_aloft(lo) or ground.is_aloft(hi)) and absf(b.y - a.y) >= FACE_LEAST else ""
+
 static func plan(layout: MapLayout, id: String, far: String, hand: String = "", model: String = "", beside: int = -1,
-		words: String = "", text: String = "", fall_aside: float = 0.0, deck: String = "", deck_edge: float = 0.0) -> Dictionary:
-	if not applies(layout, id, far, not model.is_empty()):
+		words: String = "", text: String = "", fall_aside: float = 0.0, deck: String = "", deck_edge: float = 0.0, deck_room: String = "") -> Dictionary:
+	if not applies(layout, id, far, not model.is_empty(), deck_room):
 		return {}
 	var lo: String = id if id < far else far
 	var hi: String = far if lo == id else id
@@ -94,8 +97,8 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 		way["builder"] = drawer(layout, lo if lower else hi, hi if lower else lo)
 		return way
 	var ladder: Dictionary = {}
-	if layout.rect_of(lo).intersects(layout.rect_of(hi)) and (ground.is_fixed(lo) or ground.is_fixed(hi)):
-		var deck_id: String = lo if ground.is_fixed(lo) else hi
+	if layout.rect_of(lo).intersects(layout.rect_of(hi)) and (ground.is_fixed(lo) or ground.is_fixed(hi) or not deck_room.is_empty()):
+		var deck_id: String = deck_room if not deck_room.is_empty() else (lo if ground.is_fixed(lo) else hi)
 		var under: String = hi if deck_id == lo else lo
 		var edge: Vector3 = way_end(layout, deck_id, under)
 		var foot := Vector3(edge.x, ground.at(edge.x, edge.z) if ground.land_holds(under) else ground.stand_height(under), edge.z)
@@ -122,9 +125,12 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 		b = spanned[1]
 	var pair: Array = [lo, hi]
 	pair.sort()
-	var result: Dictionary = between(layout, a, b, on_land(layout, lo, hi), hand, not ladder.is_empty() or
+	var climb: String = aloft_climb(ground, lo, hi, a, b) if hand.is_empty() else ""
+	var result: Dictionary = between(layout, a, b, on_land(layout, lo, hi), climb if hand.is_empty() else hand, not ladder.is_empty() or
 		(beside < 0 and (not is_nan(WayRules.deck_drop(layout, lo, hi, "up")) or not is_nan(WayRules.deck_drop(layout, lo, hi, "down")))),
 		false, ground.has_land() and ground.land_holds(lo), ground.has_land() and ground.land_holds(hi), words, wide_enough(layout, lo, hi))
+	if not climb.is_empty():
+		result["chosen_by"] = "aloft"
 	if beside >= 0:
 		result["beside"] = beside
 	if not ladder.is_empty():
@@ -341,36 +347,87 @@ const LADDER_LEAST: float = 1.0
 const LADDER_OUT: float = 0.3
 const LADDER_HALF: float = 0.35
 const LADDER_FOOT_OUT: float = 0.2
+const LADDER_FOOT_IN: float = 0.15
+const BANK_ABOVE: float = 1.5
+const BANK_SLOPE_MOST: float = 1.2
+
+static func ladder_frame(layout: MapLayout, deck: String, side: int) -> Array[Vector3]:
+	var middle: Vector2 = layout.rect_of(deck).get_center()
+	return [Vector3(middle.x * Grid.SIZE, 0.0, -middle.y * Grid.SIZE), Vector3(Grid.OFFSETS[side].x, 0.0, -Grid.OFFSETS[side].y)]
+
+static func ladder_low(layout: MapLayout, under: String, point: Vector3) -> float:
+	var ground: GroundHeight = layout.ground
+	return ground.at(point.x, point.z) if ground.land_holds(under) else ground.stand_height(under)
+
+static func ladder_hung(layout: MapLayout, under: String, water: float, head: Vector3, out: Vector3, across: Vector3) -> Dictionary:
+	var high: float = -INF
+	var low: float = INF
+	for reach_out: float in [-LADDER_FOOT_IN, 0.0, LADDER_FOOT_OUT]:
+		for shift: float in [-LADDER_HALF, 0.0, LADDER_HALF]:
+			var height: float = ladder_low(layout, under, head + out * reach_out + across * shift)
+			high = maxf(high, height)
+			low = minf(low, height)
+	var bank: bool = is_nan(water) or high >= water - 0.05
+	return {"foot": Vector3(head.x, high if bank else water, head.z), "bank": bank, "bed": high, "spread": high - low}
+
+static func ladder_found(deck: String, head: Vector3, out: Vector3, hung: Dictionary) -> Dictionary:
+	var foot: Vector3 = hung["foot"]
+	var bank: bool = bool(hung["bank"])
+	var drop: float = head.y - foot.y
+	if drop <= 0.0 or (bank and drop < LADDER_LEAST):
+		return {}
+	var found: Dictionary = {"head": head, "foot": foot, "pier": not bank, "out": out, "deck": deck}
+	if drop < LADDER_LEAST:
+		found["base"] = Vector3(foot.x, maxf(float(hung["bed"]), head.y - LADDER_LEAST), foot.z)
+	return found
+
+static func ladder_water(layout: MapLayout, under: String) -> float:
+	return layout.ground.reach_level(under) if layout.water(under) else NAN
 
 static func deck_ladder(layout: MapLayout, deck: String, under: String, side: int, aside: float = 0.0) -> Dictionary:
+	if not WayRules.spans(layout, deck, under):
+		return end_ladder(layout, deck, under, side)
 	var ground: GroundHeight = layout.ground
-	var middle: Vector2 = layout.rect_of(deck).get_center()
-	var centre := Vector3(middle.x * Grid.SIZE, 0.0, -middle.y * Grid.SIZE)
-	var along := Vector3(Grid.OFFSETS[side].x, 0.0, -Grid.OFFSETS[side].y)
+	var frame: Array[Vector3] = ladder_frame(layout, deck, side)
+	var centre: Vector3 = frame[0]
+	var along: Vector3 = frame[1]
 	var top: float = ground.stand_height(deck)
-	var land: bool = ground.land_holds(under)
-	var water: float = ground.reach_level(under) if layout.water(under) else NAN
+	var water: float = ladder_water(layout, under)
+	var under_floor: float = water if not is_nan(water) else ground.stand_height(under)
 	var on_pier: Dictionary = {}
+	var high_bank: Dictionary = {}
+	var span: float = Grid.SIZE - 2.0 * BESIDE_IN
 	for sign: float in ([aside] if aside != 0.0 else [1.0, -1.0]):
 		var out := Vector3(-along.z, 0.0, along.x) * sign
 		var t: float = 0.0
-		while t <= Grid.SIZE * 0.5 - BESIDE_IN:
+		while t <= span:
 			var head: Vector3 = centre + along * (Grid.SIZE * 0.5 - BESIDE_IN - t) + out * (WayShape.deck_width() * 0.5 + LADDER_OUT)
 			head.y = top
-			var low: float = -INF
-			for p: Vector3 in [head + along * LADDER_HALF, head - along * LADDER_HALF, head + out * LADDER_FOOT_OUT,
-					head + out * LADDER_FOOT_OUT + along * LADDER_HALF, head + out * LADDER_FOOT_OUT - along * LADDER_HALF]:
-				low = maxf(low, ground.at(p.x, p.z) if land else ground.stand_height(under))
-			var bank: bool = is_nan(water) or low >= water - 0.05
-			var foot := Vector3(head.x, low if bank else water, head.z)
-			if top - foot.y >= LADDER_LEAST:
-				var found: Dictionary = {"head": head, "foot": foot, "pier": not bank, "out": out, "deck": deck}
-				if bank:
+			var hung: Dictionary = ladder_hung(layout, under, water, head, out, along)
+			var found: Dictionary = ladder_found(deck, head, out, hung)
+			if not found.is_empty():
+				var foot: Vector3 = found["foot"]
+				var bank: bool = bool(hung["bank"])
+				if bank and foot.y <= under_floor + BANK_ABOVE and float(hung["spread"]) <= BANK_SLOPE_MOST:
 					return found
-				if on_pier.is_empty():
+				if not bank and on_pier.is_empty():
 					on_pier = found
+				if bank and (high_bank.is_empty() or foot.y < ((high_bank["foot"]) as Vector3).y):
+					high_bank = found
 			t += SAMPLE
-	return on_pier
+	return on_pier if not on_pier.is_empty() else high_bank
+
+static func end_ladder(layout: MapLayout, deck: String, under: String, side: int) -> Dictionary:
+	if side < 0:
+		return {}
+	var frame: Array[Vector3] = ladder_frame(layout, deck, side)
+	var out: Vector3 = frame[1]
+	var rect: Rect2 = layout.rect_of(deck)
+	var reach: float = (rect.size.x if Grid.OFFSETS[side].x != 0 else rect.size.y) * Grid.SIZE * 0.5
+	var head: Vector3 = frame[0] + out * (reach + LADDER_OUT)
+	head.y = layout.ground.stand_height(deck)
+	var hung: Dictionary = ladder_hung(layout, under, ladder_water(layout, under), head, out, Vector3(-out.z, 0.0, out.x))
+	return ladder_found(deck, head, out, hung)
 
 static func way_end(layout: MapLayout, id: String, far: String) -> Vector3:
 	var ground: GroundHeight = layout.ground

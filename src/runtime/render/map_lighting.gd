@@ -357,13 +357,17 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
 	gloom = gloom_of(catalogue, overlay, id) if wanted == BakedRooms.OPEN else 0.0
+	outside_gloom = gloom if wanted == BakedRooms.OPEN else gloom_beyond(wanted, catalogue, overlay, id)
 	if jump:
 		snap(wanted)
 		return
 	sky = wanted
 
+func light_outside() -> Dictionary:
+	return DarkWood.under_trees(outdoor(), outside_gloom, first_person)
+
 func keep_outside_light() -> void:
-	_outside_sun = lerpf(_outside_sun, float(outdoor()["sun"]), _outside_share)
+	_outside_sun = lerpf(_outside_sun, float(light_outside()["sun"]), _outside_share)
 	_outside_open = lerpf(_outside_open, 1.0, _outside_share)
 
 static func mouth_share(catalogue: MapCatalogue, id: String) -> float:
@@ -469,7 +473,7 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 			roof["ambient"] = float(roof["ambient"]) * lerpf(0.8, 1.0, outside)
 			roof["sun_color"] = open_now["sun_color"]
 			roof["tint"] = open_now["tint"]
-			if in_instance and outside_seen:
+			if outside_seen:
 				for key: String in ["background", "zenith", "horizon"]:
 					roof[key] = open_now[key]
 				roof["fog_color"] = open_now["horizon"]
@@ -479,12 +483,23 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 	return SKIES[BakedRooms.UNDERGROUND]
 
 var gloom: float = 0.0
+var outside_gloom: float = 0.0
 var first_person: bool = false
 
 static func gloom_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
 	if BakedRooms.look_sky(catalogue, id) != BakedRooms.OPEN:
 		return 0.0
 	return clampf(maxf(float(overlay.resolve(catalogue, id).get("gloom", 0.0)), Canopy.gloom_of(BakedRooms.canopy(catalogue, id), catalogue.field(id, "light", "") == "DARK")), 0.0, 1.0)
+
+static func gloom_beyond(wanted: String, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
+	if wanted != BakedRooms.ROOFED or catalogue == null or overlay == null or not catalogue.room_table.has(id):
+		return 0.0
+	var beyond: float = 0.0
+	for direction: String in _WAYS:
+		for other: String in catalogue.room_table.leads(id, direction):
+			if other != id and catalogue.room_table.has(other) and BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
+				beyond = maxf(beyond, gloom_of(catalogue, overlay, other))
+	return beyond
 
 static func through_mouth(open_now: Dictionary, share: float) -> Dictionary:
 	var rock: Dictionary = SKIES[BakedRooms.UNDERGROUND]
@@ -648,7 +663,7 @@ func process_frame_work(delta: float) -> void:
 	warm_step(delta)
 
 const WARM_AT := Vector3(0.0, -3000.0, 0.0)
-const WARM_FIRST: Array[String] = ["terrain_land.gdshader", "terrain_water.gdshader", "terrain_bottom.gdshader",
+const WARM_FIRST: Array[String] = ["terrain_floor.gdshader", "terrain_floor_cut.gdshader",
 	"palette.gdshader", "palette_fade.gdshader", "palette_both.gdshader", "palette_canopy.gdshader", "water_surface.gdshader", "water_surface_ssr.gdshader",
 	"water_reach.gdshader", "water_reach_ssr.gdshader"]
 static var _warmed: bool = false
@@ -1075,6 +1090,7 @@ func apply() -> void:
 	var open_gain: float = lerpf(1.0, ENHANCED_SUN_CLEAR, clear_day) if atmosphere_enhanced else 1.0
 	outside *= lerpf(1.0, open_gain, _outside_open)
 	rock *= lerpf(open_gain, 1.0, _under)
+	split = split or absf(outside - rock) > 0.02
 	sun.light_energy = ((outside if split else rock) + FLASH_SUN * burst) * RenderPath.sun_gain()
 	sun.light_color = (shown.get("sun_color", SKIES[BakedRooms.OPEN]["sun_color"]) as Color).lerp(SkyModel.FLASH_COLOR, clampf(burst, 0.0, 1.0))
 	var apart: bool = split or _warm_view != null
@@ -1159,7 +1175,7 @@ func apply_outside(shining: float, open_gain: float) -> void:
 	var extra_fill: float = 0.0
 	var open_now: Dictionary = {}
 	if in_instance:
-		open_now = outdoor()
+		open_now = light_outside()
 		extra_sun = maxf(float(open_now["sun"]) * open_gain - shining, 0.0) * RenderPath.sun_gain()
 		extra_fill = (float(open_now["ambient"]) - float(shown["ambient"])) * OUTSIDE_FILL
 		extra_sun *= _outside_share

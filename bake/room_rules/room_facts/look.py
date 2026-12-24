@@ -106,8 +106,13 @@ def cellar_house(catalogue, overlay, sky, rid):
     return above
 
 
-def default_family(terrain, sky="", up_a_tree=False):
+def default_family(terrain, sky, up_a_tree):
     return "natural" if hollow(terrain, sky, up_a_tree) else "worked"
+
+
+def family_of(patch, terrain, up_a_tree):
+    sky = str(patch.get("look_sky", patch.get("sky", "")))
+    return str(patch.get("masonry", default_family(terrain, sky, up_a_tree)))
 
 
 def kit_base(kit):
@@ -492,8 +497,7 @@ def resolve(catalogue, overlay, people, floors, sky, rid):
     if said is not result.get("materials"):
         result["materials"] = said
     kit = kit_for(str(result.get("culture", "")), str(said.get("state", "")) if isinstance(said, dict) else "",
-                  str(result.get("masonry", default_family(terrain, str(result.get("look_sky", result.get("sky", ""))),
-                                                           cave(terrain) and trees.up_a_tree(catalogue, overlay, rid)))),
+                  family_of(result, terrain, trees.up_a_tree(catalogue, overlay, rid)),
                   roofed(terrain, result), wall_look(said),
                   str(said.get("walls", "")) if isinstance(said, dict) else "")
     if cut_kit:
