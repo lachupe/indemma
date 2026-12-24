@@ -1183,6 +1183,12 @@ class SeenBeyond(unittest.TestCase):
         self.assertIn('well', self.baked(way=False)[0])
         self.assertIn('well', self.baked(beyond_has=False)[0])
 
+    def test_the_ford_seen_through_the_way_is_only_beyond(self):
+        ford = 'You can ford the river here.'
+        square, beyond, _ = self.baked(kind='ford', square=ford, quotes=('ford the river', 'ford the river'))
+        self.assertNotIn('ford', square)
+        self.assertIn('ford', beyond)
+
     def test_a_fence_running_on_stands_in_both(self):
         fence = 'An old wooden fence runs along the road to the south.'
         square, beyond, _ = self.baked(kind='fence', square=fence, quotes=('old wooden fence', 'old wooden fence'))

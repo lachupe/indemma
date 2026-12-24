@@ -841,11 +841,11 @@ class Baker:
             r.items.append(dict(item, evidence=evidence + ' [the second of several]', _second=True))
 
     def landmark_side(self, item):
-        """(kind, side) of a baked item that is a landmark (LANDMARK_PLACES, one a room) placed on one side (north, east, south,
-        west), else (kind, '')."""
+        """(kind, side) of a baked item that is a landmark (LANDMARK_PLACES, one a room, or a kind the rules mark `landmark`) placed on one side
+        (north, east, south, west), else (kind, '')."""
         kind = kind_of(item['prop'])
         spec = self.kinds.get(kind, NO_KIND)
-        if spec.place not in LANDMARK_PLACES or spec.max != 1:
+        if not spec.landmark and (spec.place not in LANDMARK_PLACES or spec.max != 1):
             return kind, ''
         side = where_of(item.get('where', ''), False)[0]
         return kind, side if side in SIDE_EXIT else ''

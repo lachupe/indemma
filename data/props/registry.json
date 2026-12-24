@@ -2443,8 +2443,10 @@
    "words_fill": false
   },
   "icicles": {
-   "decision": "alias",
-   "to": "stalagmites"
+   "decision": "none",
+   "why": "hanging ice needs a ceiling model",
+   "sort": "icicles",
+   "queue": "models"
   },
   "impaled_head": {
    "decision": "none",
@@ -4416,10 +4418,18 @@
    "rooms": 4
   },
   "stalactite": {
-   "decision": "alias",
-   "to": "stalagmites"
+   "decision": "none",
+   "why": "ceiling formation needs a hanging model",
+   "sort": "stalactites",
+   "queue": "models"
   },
   "stalactites": {
+   "decision": "none",
+   "why": "ceiling formation needs a hanging model",
+   "sort": "stalactites",
+   "queue": "models"
+  },
+  "stalagmite": {
    "decision": "alias",
    "to": "stalagmites"
   },

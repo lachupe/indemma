@@ -77,6 +77,7 @@ class Kind(typing.NamedTuple):
     on_land: bool = False
     posts_each: int | None = None
     regions: list | None = None
+    landmark: bool = False
 
 
 NO_KIND = Kind()

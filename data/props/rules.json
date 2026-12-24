@@ -3818,6 +3818,7 @@
 		},
 		"ford": {
 			"place": "edge",
+			"landmark": true,
 			"footprint": 1.3,
 			"pieces": [
 				{
@@ -8292,7 +8293,7 @@
 			"props": [
 				"stalagmites"
 			],
-			"contents": "\\b(?:stalagmites?|stalactites?|dripstone|flowstone)\\b",
+			"contents": "\\b(?:stalagmites?)\\b",
 			"terrain": [
 				"TUNNEL",
 				"CAVERN"
@@ -8304,7 +8305,7 @@
 			"props": [
 				"stalagmites"
 			],
-			"description": "\\b(?:stalagmites?|stalactites?|dripstone|flowstone)\\b",
+			"description": "\\b(?:stalagmites?)\\b",
 			"terrain": [
 				"TUNNEL",
 				"CAVERN"

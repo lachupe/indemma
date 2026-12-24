@@ -6523,7 +6523,7 @@
   },
   {
    "id": "prop.room",
-   "sees": "the room a landmark the words see stands in (a well, a fountain, ruins, a tent): the room it is in, never also the room beside it whose words see it through the way",
+   "sees": "the room a landmark the words see stands in (a well, a fountain, ruins, a tent, a ford): the room it is in, never also the room beside it whose words see it through the way",
    "stage": "props bake",
    "owner": "bake/props/decide.py:drop_seen_beyond",
    "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props",
