@@ -80,3 +80,7 @@ Review faults fixed on claude/feat-325-way-labels-466ed2 @ ad89d57877: neighbour
 ## Note 2026-12-24
 
 Pictures of claude/feat-325-fact-owner (run claude-feat-325-fact-owner-1224-003614-3969698 on arch, seven views): trail-above, cave-119319, gate-3902, farmhouse-929 and catacombs-eyes looked at by the author session; every label reads whole. Not an independent verification.
+
+## Note 2026-12-24
+
+claude/feat-325-fact-owner @ a64abab5c2: the way-out arrow turns with the camera (FiraSans, diagonals from the DejaVu fallback); a crowded name stacks a line higher (929 lost two names from the east and north). 8 of 8 smokes and 9 pictures on the rented machine, looked at by the author only. Not run: quick gate, review, landing.
