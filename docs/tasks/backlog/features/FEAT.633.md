@@ -801,3 +801,7 @@ Told Bugfixing yes: 85 elven rooms (59 Grey Havens, 15 Rivendell) take elven pav
 ## Decided: Rivendell in the style of the user's pictures (24 Dec)
 
 The user, 24 Dec, on the two pictures of keep/reference/rivendell-look/: "Go for the style on the pictures, sewrch for some more yourself. Get some lore, tolkien writings etc". It replaces the white tile roofs of ADR 0174 for Rivendell: grey-green weathered shingle, dark green patina on rails, crests and finials. An ADR goes with the branch that switches it on. Lore and pictures: mume3d-knowledge/readings/rivendell-look-2026-12-24/.
+
+## Farms and barns approved, 2026-12-24
+
+The user, on the side-by-sides of barn 2389 and farmhouse 11009 (feat/outer-homes-1224 @ f7e54ad6c2): "Great barnhouses and farm houses, they look amazing." The look stays as it is and is the standard for the other farms and barns of Men in the open land.
