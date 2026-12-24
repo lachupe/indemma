@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the baked world is the same without the editor's shared functions"}
+topic_plan: "self"
+fast_check: "overlay_layers_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1666 — Shared map code that only the retired prop editor called is still there
