@@ -21,6 +21,7 @@ const CORE_SUPPORTS_SET: String = "Core.Supports.Set"
 
 # -- MUME's packages, relayed verbatim -----------------------------------------------------------------------
 
+const CHAR_LOGIN: String = "Char.Login"
 const CHAR_NAME: String = "Char.Name"
 const CHAR_STATUS_VARS: String = "Char.StatusVars"
 const CHAR_VITALS: String = "Char.Vitals"

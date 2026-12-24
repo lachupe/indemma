@@ -58,6 +58,7 @@ class Entry:
 
 var release: String = ""
 var platform: String = ""
+var platforms: PackedStringArray = []
 ## A delta's base release; in an installed manifest the base it was installed from.
 var base: String = ""
 ## An installed manifest's: the release the player went back from (the launcher's Go back), not installed again until
@@ -102,6 +103,16 @@ static func parse(text: String, where: String = "manifest") -> ReleaseManifest:
 		return manifest
 	manifest.release = str(data.get("release", ""))
 	manifest.platform = str(data.get("platform", ""))
+	var served: Variant = data.get("platforms", [])
+	if not served is Array:
+		manifest.problems.append("%s: platforms is not a list" % where)
+		return manifest
+	var served_list: Array = served
+	for item: Variant in served_list:
+		if not item is String:
+			manifest.problems.append("%s: a platform is not a string" % where)
+			return manifest
+		manifest.platforms.append(str(item))
 	manifest.base = str(data.get("base", ""))
 	manifest.held = str(data.get("held", ""))
 	manifest.kind = str(data.get("kind", ""))

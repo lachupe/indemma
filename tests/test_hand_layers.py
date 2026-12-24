@@ -2,7 +2,7 @@
   - a hand layer that is not JSON stops the bake with the file and the error named (it baked as if the user had said nothing before);
   - an id twice in one file (across kinds: `at` and `above`), an entry without an id, a statement of no known kind or a key twice in
     one object stops it too; a missing file is quiet;
-  - the readers of the statements read the file they are given (the bake's --statements), never the shipped one beside it;
+  - the readers of the statements read the file they are given (a trial's), never the shipped one beside it;
   - lint: no module of tools/ but hand_layers.py names a hand layer's file in code, and the old swallowing readers are gone;
   - the reading facts' one reader (bake.land.readings.read_reading_facts()): load_reading_facts() and room_planes.story_orders() both
     skip a fact naming a room not on the map (the file carries no map stamp), and a broken terrain_facts_hand.json stops them;
