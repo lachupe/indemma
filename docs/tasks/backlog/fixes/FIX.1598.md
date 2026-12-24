@@ -10,11 +10,12 @@ verification: {"visual": "the way in stands on the pond bed under the surface at
 topic_plan: "self"
 fast_check: "cave_mouths_smoke"
 deep_check: "pictures after the bake"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
 stage: "in-progress"
 branch: "claude/me-1598-pond-59ea94"
 worktree: "mume3d-take-ticket"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "claude/me-1598-pond-59ea94", "started": "2026-12-23T23:02:15Z"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "me-1598-pond"]
+review: {"reviewer": "wave 2 reviewer (fresh read-only agent)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "a6ac31c8d48e", "verdict": "land", "check": ["test_wayin_drawn.py", "cave_mouths_smoke"], "remaining": "The review was ordered by the ticket's lead session; the reviewer wrote none of the code. Pictures of 3157 N, 3166 E and 14674 E after the bake; the secret leaf 18161 N stands at the water level (follow-up). After the review one line changed: the height goes through Placement (c8be64efc7), read by the lead.", "source": "reports/review-wave2.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 ---
 
 # FIX.1598 — A way in from an underwater room stands on the pond's surface instead of under it (3166 east)
@@ -61,3 +62,15 @@ From MAPEDIT.319 (Door of Inside a Pond stands far from its water). An underwate
 ## Views
 
 Capture rooms: 3166, 3157, 18161, 14674
+
+## Independent review 2026-12-24 · a6ac31c8d48e · wave 2 reviewer (fresh read-only agent)
+
+- reviewer: wave 2 reviewer (fresh read-only agent)
+- model: Opus 5.6
+- day: 2026-12-24
+- sha: a6ac31c8d48e
+- verdict: land
+- check: test_wayin_drawn.py, cave_mouths_smoke
+- remaining: The review was ordered by the ticket's lead session; the reviewer wrote none of the code. Pictures of 3157 N, 3166 E and 14674 E after the bake; the secret leaf 18161 N stands at the water level (follow-up). After the review one line changed: the height goes through Placement (c8be64efc7), read by the lead.
+- source: reports/review-wave2.md
+- recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
