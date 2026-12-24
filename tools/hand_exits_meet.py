@@ -10,7 +10,8 @@ and storeys are compared in their frame; where one has none, the line's room is 
 `at` - `was` and the other stays on its cell. The pair is separated when the two stand in one frame and no longer
 meet: not on one storey side by side across that side, or not a storey apart one over the other. Where a hillside is stated on their frame
 (`hillside`, bake/inputs/hillside_spec.py) and one of them stands on it, they meet side by side where their floors do, whatever their
-storeys and the exit's word (bake/layout_py/town_hill.py beside()).
+storeys and the exit's word (bake/layout_py/town_hill.py beside()); a way up or down between two of them side by side is a stair where
+the upper floor lies on the exit's side, at most a storey higher.
 tools/place_by_hand.py apply refuses a spec whose lines separate a pair the layer did not already separate;
 tests/test_hand_exits_meet.py holds the shipped layer to the ceiling of tests/hand_exits_meet_ratchet.json."""
 from __future__ import annotations
@@ -207,7 +208,8 @@ def drawn_meet(low: str, high: str, frames: frozenset, a: Box, b: Box, direction
     for side in [direction] if direction in LEVEL else LEVEL:
         if beside(a, level, side):
             point = line_between(a, b, side)
-            return abs(floor_of(hill, high, b, point) - floor_of(hill, low, a, point)) <= FLOORS_MEET
+            rise = floor_of(hill, high, b, point) - floor_of(hill, low, a, point)
+            return abs(rise) <= FLOORS_MEET or direction in VERTICAL and 0.0 < rise * VERTICAL[direction] <= LEVEL_HEIGHT
     return False
 
 

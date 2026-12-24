@@ -121,6 +121,11 @@ func check_shown_storey(map: MapCatalogue) -> void:
 	for row: Array in [[0.4, 0], [FLOOR, 1], [9.3, 2], [40.0, 2]]:
 		map.layout.grounds[HIGH] = {"f": row[0], "ed": slope_edge(RISE)}
 		check_eq(window.shown_storey(HIGH), row[1], "%.1f up the slope the storeys under it are drawn" % row[0])
+	check_eq(window.shown_storey(LOW), 0, "a room beside the slope draws its own storey")
+	(map.layout.frames.spaces[&"town"]["entry"] as Dictionary)["hillside"] = {"storey": 1, "rooms": [LOW], "ramps": {}}
+	map.layout.grounds[LOW] = {"f": 1.2}
+	check_eq(window.shown_storey(LOW), 1, "a ledge below the storey the slope is measured from draws that storey, whose land it is")
+	(map.layout.frames.spaces[&"town"]["entry"] as Dictionary).erase("hillside")
 	window.free()
 
 func check_walked_floor(map: MapCatalogue) -> void:

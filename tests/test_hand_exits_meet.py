@@ -77,6 +77,10 @@ class Rule(unittest.TestCase):
         self.assertEqual(meet.separated(climb, foot, MEMBERS), [])
         beside_the_top = dict(foot, rooms=layer(r1=line((11, 13, 0), (10, 10, 0)), r2=line((10, 12, 0), (10, 10, 1), size=(1, 3)))["rooms"])
         self.assertEqual(meet.separated(climb, beside_the_top, MEMBERS), [("1", "2", "up")])
+        beside_the_foot = dict(foot, rooms=layer(r1=line((11, 11, 0), (10, 10, 0)), r2=line((10, 12, 0), (10, 10, 1), size=(1, 3)))["rooms"])
+        self.assertEqual(meet.separated(climb, beside_the_foot, MEMBERS), [])
+        falls = rooms(room(1, 10, 10, 0, down=2), room(2, 10, 10, -1, up=1))
+        self.assertEqual(meet.separated(falls, beside_the_foot, MEMBERS), [("1", "2", "down")])
 
     def test_rooms_of_two_frames_are_not_judged(self):
         members = {"mm:1": {SPACE}, "mm:2": {"space:other"}}

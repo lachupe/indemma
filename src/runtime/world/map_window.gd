@@ -1447,9 +1447,10 @@ func shown_storey(id: String) -> int:
 	var layout: MapLayout = catalogue.layout
 	var storey: int = layout.storey_of(id)
 	var frame: StringName = layout.frame_of(id)
-	if layout.ground.on_slope(id):
+	var least: int = StoreyRead.hill_storey(layout, id)
+	if layout.ground.on_slope(id) or least > storey:
 		var risen: int = maxi(floori(layout.ground.room_floor(id) / Grid.LEVEL_HEIGHT), 0)
-		return clampi(storey + risen, storey, maxi(storey, StoreyRead.highest_storey(layout, frame)))
+		return clampi(storey + risen, least, maxi(least, StoreyRead.highest_storey(layout, frame)))
 	if frame == MapLayout.WORLD or not StoreyRead.bank_rooms(layout, frame, storey).has(id):
 		return storey
 	return storey + 1
