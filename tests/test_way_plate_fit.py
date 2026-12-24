@@ -1,13 +1,14 @@
 import math
 import os
 import sys
+import types
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.shared import plate_rim  # noqa: E402
+from bake.shared import exit_rule, plate_rim  # noqa: E402
 from bake.shared import way_shape as ws  # noqa: E402
-from bake.ways import plate_fit  # noqa: E402
+from bake.ways import placed_ways, plate_fit, way_encode  # noqa: E402
 
 
 class Plates:
@@ -170,6 +171,59 @@ class PlateKernel(unittest.TestCase):
                 searched += 1
                 self.assertEqual((float(got[0]), float(got[1])), (float(want[0]), float(want[1])))
         self.assertGreater(searched, 10)
+
+
+class FrontStairsOnThePlate(unittest.TestCase):
+    def ways(self, radius, front, held=True):
+        class Laid(Plates):
+            def land_holds(self, rid):
+                return held
+
+            def frame_of(self, rid):
+                return "world"
+
+        laid = Laid(radius)
+        told = types.SimpleNamespace(far="2", handed=False, modelled=False, death_open=False)
+        stub = types.SimpleNamespace(laid=laid, w=types.SimpleNamespace(catalogue=types.SimpleNamespace(deathtrap=lambda far: False)),
+                                     told=lambda rid, direction: told, hand_stairwell=lambda rid, direction: False,
+                                     rooms=lambda: {"1": {}, "2": {}}, exits_of=lambda rid: {"down": {"flags": [exit_rule.EXIT]}},
+                                     front_of=lambda rid: front, placed_ways=lambda rid, asked=(): {}, far=lambda rid, direction: "2")
+        stub.plate_fitted = lambda rid, placed: plate_fit.fit_on_plate(laid, rid, placed, ws.FINISHED)
+        for name in ("fitted_down", "front_down_fitted", "records"):
+            setattr(stub, name, types.MethodType(getattr(placed_ways.Ways, name), stub))
+        return stub
+
+    def row(self, at, by="default"):
+        place = way("hole", at)
+        place["placed_by"] = by
+        place["way_door"] = False
+        row = way_encode.encode("down", place)
+        row.update(room_name="Room", far="2", keep_spot=True)
+        return row
+
+    def test_a_front_way_down_off_its_plate_is_fitted_like_any_other(self):
+        row = self.row((5.5, 6.5))
+        rows = self.ways(3.0, {"down": row}).records("1")
+        fitted = rows["down"]
+        self.assertEqual(fitted["plate_fit"], "moved")
+        plate = plate_rim.plate_from(Plates(3.0).plate("1"), (0.0, 0.0))
+        place = way_encode.decode(fitted, "down")
+        self.assertTrue(plate_rim.opening_on(plate, plate_fit.opening_outline(place, (ws.F(place["at"][0]), ws.F(place["at"][1])))))
+        self.assertEqual((fitted["room_name"], fitted["far"], fitted["keep_spot"]), ("Room", "2", True))
+
+    def test_a_front_way_already_on_its_plate_keeps_its_spot(self):
+        row = self.row((0.0, 0.0))
+        fitted = self.ways(6.0, {"down": row}).records("1")["down"]
+        self.assertEqual(fitted["at"], row["at"])
+
+    def test_a_room_the_land_does_not_hold_keeps_its_front_row(self):
+        row = self.row((5.5, 6.5))
+        kept = self.ways(3.0, {"down": row}, held=False).records("1")["down"]
+        self.assertNotIn("plate_fit", kept)
+
+    def test_a_front_way_put_by_hand_is_not_moved(self):
+        row = self.row((5.5, 6.5), by="hand")
+        self.assertNotIn("plate_fit", self.ways(3.0, {"down": row}).records("1")["down"])
 
 
 if __name__ == "__main__":
