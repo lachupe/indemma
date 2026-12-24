@@ -71,3 +71,7 @@ Built on fix/stair-width-1590-1223 @ 45ceeea9b8, no bake needed. far_ways_smoke,
 ## Note 2026-12-24
 
 The user, 2026-12-24: all Moria tickets belong to the House kit session.
+
+## Parked 2026-12-24
+
+Parked (status unchanged, in verification). On main; m37879-side-north.png shows the stair jamb to jamb, no black beside it. Missing: a flight going down, an independent review. Stage 1a. Related fault with no ticket: every hall-to-hall stair is 6 units wide whatever the words say (37597), part of stage 3a. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
