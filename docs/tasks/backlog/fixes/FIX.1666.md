@@ -10,11 +10,12 @@ verification: {"scenario": "the baked world is the same without the editor's sha
 topic_plan: "self"
 fast_check: "overlay_layers_smoke"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1666-editor-leftovers-1224"
 worktree: "mume3d-bf-1666"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1666", "branch": "fix/1666-editor-leftovers-1224", "started": "2026-12-24T18:49:03Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
+review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "e3140d7e8387", "verdict": "land", "check": ["scripts_compile_smoke"], "source": "storage/topics/bugfixing-1223/review-1666.md; judged 7339091621, then only FEAT.765's reviewed tip merged", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1666 — Shared map code that only the retired prop editor called is still there
@@ -55,3 +56,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-24 · e3140d7e8387 · fresh Opus reviewer, 24 Dec
+
+- reviewer: fresh Opus reviewer, 24 Dec
+- day: 2026-12-24
+- sha: e3140d7e8387
+- verdict: land
+- check: scripts_compile_smoke
+- source: storage/topics/bugfixing-1223/review-1666.md; judged 7339091621, then only FEAT.765's reviewed tip merged
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
