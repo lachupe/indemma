@@ -372,7 +372,7 @@ def bank_steps(st, surface, step=STEP_MAX):
     return moved, unmet
 
 
-def bank_sides(st, surface, moved):
+def moved_bank_sides(st, surface, moved):
     """The sides a raised or lowered bank leaves level: every pair (bank, other) of a bank in `moved` (bank_steps()'s) and a room it leads to
     on `surface` (no water, bridge, deck or deathtrap) that stood within a step of the bank before the move. Recorded as heights.json
     `deck_ends.sides` for the verify's read-back of the final floors: such a side is not to become a cliff by the move. Sorted, each pair once."""
@@ -390,7 +390,7 @@ def bank_sides(st, surface, moved):
 
 def settle_surface(st, start=None):
     """settle_surface(): {"surface": {room: height}, "dips", "banks", "deck_water", "shifts",
-    "sea_floors", "touched": the rooms a rule changed, "deck_ends", "deck_ends_unmet": bank_steps()'s, "deck_end_pairs": deck_banks()'s, "deck_end_sides": bank_sides()'s}. `start` gives some rooms another land than the cell's (the
+    "sea_floors", "touched": the rooms a rule changed, "deck_ends", "deck_ends_unmet": bank_steps()'s, "deck_end_pairs": deck_banks()'s, "deck_end_sides": moved_bank_sides()'s}. `start` gives some rooms another land than the cell's (the
     bake's own floors); every other room stands on the land of its cell."""
     start = start or {}
     surface = {}
@@ -514,7 +514,7 @@ def settle_surface(st, start=None):
     touched = {room for room in surface if abs(surface[room] - base[room]) > 1e-9}
     return {"surface": surface, "dips": dips, "banks": banks, "deck_water": dict(st.deck_water),
             "shifts": shifts, "sea_floors": sea_floors, "touched": touched,
-            "deck_ends": ends, "deck_ends_unmet": ends_unmet, "deck_end_pairs": end_pairs, "deck_end_sides": bank_sides(st, surface, ends)}
+            "deck_ends": ends, "deck_ends_unmet": ends_unmet, "deck_end_pairs": end_pairs, "deck_end_sides": moved_bank_sides(st, surface, ends)}
 
 
 def land_means(coarse, box, texels, width):

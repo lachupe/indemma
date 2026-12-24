@@ -1186,7 +1186,7 @@
    "sees": "where a bridge's or deck's end meets the room it leads to: within a walkable step (bake.json heights.step_max) of that room's floor, the bank brought to the step, for every bridge (no per-bridge statement)",
    "stage": "3 bake Python",
    "owner": "bake/land/settle.py:bank_steps",
-   "record": "heights.json `deck_ends`: `pairs` [[deck, bank]] (settle.deck_banks(), the pairs the rule holds) `unmet` (a built bank, a deathtrap, a bank between two decks too far apart) and `sides` [[bank, other]] (settle.bank_sides(): a moved bank's sides that stood level before the move); the banks' floors go on as the specs' floors in bake/land/fine_stage.py",
+   "record": "heights.json `deck_ends`: `pairs` [[deck, bank]] (settle.deck_banks(), the pairs the rule holds), `unmet` (a built bank, a deathtrap, a bank between two decks too far apart) and `sides` [[bank, other]] (settle.moved_bank_sides(): a moved bank's sides that stood level before the move); the banks' floors go on as the specs' floors in bake/land/fine_stage.py",
    "readers": [
     "bake/land/fine_stage.py",
     "bake/verification/checks.py"

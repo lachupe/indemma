@@ -1102,23 +1102,27 @@ def deck_end_faults(heights, step=STEP_MAX, tolerance=STATEMENT_SHORT):
 
 
 def deck_side_faults(heights, step=STEP_MAX, tolerance=STATEMENT_SHORT):
-    """The sides a moved bank left level (heights.json `deck_ends.sides`, settle.bank_sides()) read against the floors the bake wrote last: a
-    side more than a walkable step apart now is a cliff the move or a later pass made, unless a hand statement names both rooms (it asks
-    for the height). A side whose floors the bake no longer writes is skipped. Returns (faults [(bank, other, gap)], held)."""
+    """The sides a moved bank left level (heights.json `deck_ends.sides`, settle.moved_bank_sides()) read against the floors the bake wrote
+    last: a side more than a walkable step apart now is a cliff the move or a later pass made, unless a hand statement of a kind that asks
+    for a height (not `level`, not `share`) names both rooms. A side whose floors the bake no longer writes is unread.
+    Returns (faults [(bank, other, gap)], held, unread, excepted)."""
     floors = {k: float(v["floor"]) for k, v in (heights.get("rooms") or {}).items() if "floor" in v}
     floors.update({k: float(v["floor"]) for k, v in (heights.get("fixed") or {}).items() if "floor" in v})
-    asked = [set(map(str, row.get("rooms") or ())) for row in heights.get("statements") or ()]
-    faults, held = [], 0
+    asked = [set(map(str, row.get("rooms") or ())) for row in heights.get("statements") or () if row.get("kind") not in ("level", "share")]
+    faults, held, unread, excepted = [], 0, 0, 0
     for bank, other in (heights.get("deck_ends") or {}).get("sides") or ():
         bank, other = str(bank), str(other)
-        if bank not in floors or other not in floors or any(bank in rooms and other in rooms for rooms in asked):
+        if bank not in floors or other not in floors:
+            unread += 1
             continue
         gap = floors[other] - floors[bank]
-        if abs(gap) > step + tolerance:
-            faults.append((bank, other, round(gap, 2)))
-        else:
+        if abs(gap) <= step + tolerance:
             held += 1
-    return faults, held
+        elif any(bank in rooms and other in rooms for rooms in asked):
+            excepted += 1
+        else:
+            faults.append((bank, other, round(gap, 2)))
+    return faults, held, unread, excepted
 
 
 def deck_passage_faults(heights, water, slack=1e-3):
@@ -1160,10 +1164,13 @@ def verify_deck_ends(heights, expect):
     faults.sort(key=lambda row: -abs(row[2]))
     expect.count("deck_ends", len(faults) + unread, "deck ends: every bridge's end within %.1f of its bank's floor: %d held, %d off %s, %d unread" % (
         STEP_MAX, held, len(faults), faults[:6], unread))
-    sides, kept = deck_side_faults(heights)
+    if "sides" not in (heights.get("deck_ends") or {}):
+        expect.note("deck_end_sides", "deck ends: not checked, a heights.json without the banks' sides", held=0, cliffs=0, checked=False)
+        return
+    sides, kept, unread_sides, excepted = deck_side_faults(heights)
     sides.sort(key=lambda row: -abs(row[2]))
-    expect.note("deck_end_sides", "deck ends: a moved bank's level sides stay within %.1f: %d held, %d cliffs %s" % (STEP_MAX, kept, len(sides), sides[:6]),
-                held=kept, cliffs=len(sides))
+    expect.note("deck_end_sides", "deck ends: a moved bank's level sides stay within %.1f: %d held, %d cliffs %s, %d unread, %d excepted by a statement" % (
+        STEP_MAX, kept, len(sides), sides, unread_sides, excepted), held=kept, cliffs=len(sides), unread=unread_sides, excepted=excepted, checked=True)
 
 
 def guarantee_faults(folder, tolerance=STATEMENT_SHORT):
