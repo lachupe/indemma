@@ -23,8 +23,9 @@ const CORE: float = 3.0
 const EDGE_CLIP: float = -0.015
 const WORN: float = 0.5
 const ROAD_RAISE: float = 0.006
+const ROAD_LAYER: float = 0.0004
 const ROAD_STEP: float = 4.0
-const CURVE: float = 4.0
+const CURVE: float = 6.0
 const CURVE_STEPS: int = 4
 const STREET: float = 2.8
 const HIGH_STREET: float = 4.0
@@ -679,12 +680,12 @@ func add_ground(made: Form) -> void:
 					var paint := turf(corner.x, corner.z)
 					made.point(at(corner.x, corner.y, corner.z), normals[node], paint)
 	for road: Road in roads:
-		add_road(made, road, xs, zs, tall, paints)
+		add_road(made, road, xs, zs, tall, paints, roads.find(road))
 	for mouth: Mouth in mouths:
 		add_mouth(made, mouth, paints[2])
 
 
-func add_road(made: Form, road: Road, xs: PackedFloat32Array, zs: PackedFloat32Array, tall: PackedFloat32Array, paints: Array[Color]) -> void:
+func add_road(made: Form, road: Road, xs: PackedFloat32Array, zs: PackedFloat32Array, tall: PackedFloat32Array, paints: Array[Color], layer: int) -> void:
 	var path := rounded(road.points)
 	var samples: Array[Vector2] = []
 	for n: int in path.size() - 1:
@@ -709,7 +710,7 @@ func add_road(made: Form, road: Road, xs: PackedFloat32Array, zs: PackedFloat32A
 		var row := PackedVector3Array()
 		for share: float in shares:
 			var spot := samples[n] + side * share
-			row.append(Vector3(spot.x, maxf(ground_at(xs, zs, tall, spot), 0.0) + ROAD_RAISE, spot.y))
+			row.append(Vector3(spot.x, maxf(ground_at(xs, zs, tall, spot), 0.0) + ROAD_RAISE + ROAD_LAYER * layer, spot.y))
 		rows.append(row)
 	for n: int in rows.size() - 1:
 		for strip: int in 3:

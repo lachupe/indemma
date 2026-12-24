@@ -19,7 +19,7 @@ SIDES = ("north", "south", "east", "west")
 WALKED = ("drawn", "open", "opening")
 KINDS = {
     "stone": {"height": 5.0, "merlon": 1.0, "thick": 1.6, "paint": ["stone", ""], "cap": ["stone", "b8b4aa"]},
-    "palisade": {"height": 3.4, "thick": 0.6, "paint": ["plank", ""], "cap": ["plank", ""]},
+    "palisade": {"height": 3.4, "merlon": 0.8, "pitch": 1.0, "share": 0.8, "thick": 0.6, "paint": ["plank", ""], "cap": ["plank", ""]},
 }
 TOWER = {"width": 7.0, "height": 8.5, "paint": ["stone", ""], "cap": ["stone", "b8b4aa"]}
 CAP_OVER = 0.35
