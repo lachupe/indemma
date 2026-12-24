@@ -7,7 +7,7 @@ import socket
 from tools.play_server import wire
 
 HOST = "127.0.0.1"
-ASK, ANSWER, FLOW, READY = "Indemma.Do", "Indemma.Answer", "Indemma.Flow", "Indemma.Ready"
+ASK, ANSWER, FLOW, WIRE, READY = "Indemma.Do", "Indemma.Answer", "Indemma.Flow", "Indemma.Wire", "Indemma.Ready"
 CHUNK = 1 << 20
 ANSWER_MOST = 1 << 26
 ASK_MOST = 1 << 20

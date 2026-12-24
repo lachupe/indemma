@@ -29,7 +29,7 @@ func run() -> void:
 		printerr("play_driver: no play server came to port %s" % HeadlessWorld.argument("play-port"))
 		quit(2)
 		return
-	hands.tell_flow("on")
+	hands.tell_flow("all")
 	var problem: String = ""
 	if await hands.until(func() -> bool: return not hands.own_client or (app.catalogue != null and app.session_controller.sink.entry_refusal().is_empty()), WORLD_S):
 		if not hands.own_client:

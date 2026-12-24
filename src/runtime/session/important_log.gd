@@ -2,6 +2,7 @@ class_name ImportantLog
 extends Node
 
 signal line_added(entry: Dictionary)
+signal judged(fields: Dictionary, verdict: Dictionary)
 signal incoming(verdict: Dictionary)
 signal availability_changed(on: bool)
 signal watch_line(watch: String, entry: Dictionary)
@@ -87,6 +88,8 @@ func _is_recent_local_group_tell(plain: String) -> bool:
 
 func add_line(fields: Dictionary, live: bool = false) -> void:
 	var verdict: Dictionary = fate.call(fields) if fate.is_valid() else {}
+	if not verdict.is_empty():
+		judged.emit(fields, verdict)
 	if live:
 		var sequence: int = TypedRead.int_of(fields, "seq", -1)
 		var fresh: bool = sequence < 0 or sequence > _last_sequence

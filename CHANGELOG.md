@@ -6,6 +6,20 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-24 — Recorded sounds for iron gates, portcullises, stables, frogs, owls, wolves, trolls, bears and the undead, and an arrow you hear fly in and strike.
+
+## 2026-12-24 — Trolls, wolves and other creatures growl and mutter, arrows are heard striking, owls hoot in woods and hills on dry nights, gates and portcullises have their own sounds, and a death in a deathtrap ends in a falling scream.
+
+## 2026-12-24 — The game no longer freezes for many seconds once after the world opens, while the land's ground is prepared.
+
+## 2026-12-24 — While recording, any line on screen can be traced back to the bytes it came from: each read, the original text, the rules that changed it and where it was shown, all with times.
+
+## 2026-12-24 — While recording, any line on screen can be traced back to the bytes it came from: each read, the original text, the rules that changed it and where it was shown, all with times.
+
+## 2026-12-24 — A MUD client connected to the running game can also ask for MUME's own bytes, exactly as they came, with the pass phrase and account name masked.
+
+## 2026-12-24 — A potion you quaff leaves your inventory list, and the weapon you put away when you draw another appears in it.
+
 ## 2026-12-24 — While several shaders compile together, the loading line says how many instead of naming one of them.
 
 ## 2026-12-24 — The game goes on preparing its shaders while its window is hidden or covered, and a shader counts as prepared only once it was really drawn.
@@ -283,17 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — Three small elven houses in Harlond and Rivendell no longer push their roof into the room beside them.
 
 ## 2026-12-23 — Elven roof tiles no longer come up through the floor of the room above beside them.
-
-## 2026-12-23 — Nine secret doors that no room text mentions are no longer drawn openly before they are found, and the kennel gates in Goblin-town are iron as described.
-
-## 2026-12-23 — The three-walled stable at the garden's edge and the burned hut in Angmar keep their old roofs until open sides can be built.
-
-## 2026-12-23 — Ten hidden doors no longer show in the outside walls of their houses.
-
-## 2026-12-23 — The study beside the hall in Rivendell has its own south wall too.
-
-## 2026-12-23 — An overgrown house near Fornost and two Dunlending houses now fill their rooms, with walls that stay put as you enter.
-
-## 2026-12-23 — Seven houses show the doors their rooms describe, Jasper's Tavern among them.
-
-## 2026-12-23 — Trees named in a room's description now have the size, kind and place the words give them: great oaks in the middle of a crossing, fruit trees in front of houses, fallen trunks lying down.
