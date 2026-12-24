@@ -62,50 +62,5 @@ class World:
         return [name for name, _ in self.room_items(rid)]
 
     def room_items(self, rid):
-        return items_of(self.resolve(rid))
-
-
-def items_of(patch):
-    """The props a resolved patch shows (MapOverlay._shown_items(): seeded ones and doorways a place draws left out): [(name, entry)]."""
-    items = []
-    if "props" in patch:
-        items = [("list", entry_name(v), "listed", None, v) for v in patch["props"]]
-    else:
-        items = [("baked", str(v["prop"]), str(v.get("origin", "") or ""), v, v) for v in patch.get("baked_props", [])]
-    for added in patch.get("add", []):
-        name = entry_name(added)
-        kind = kind_of(name)
-        items = [i for i in items if not (kind_of(i[1]) == kind or (is_span(kind) and is_span(kind_of(i[1])))) or i[0] == "reading"]
-        evidence = dict(added) if isinstance(added, dict) else {"prop": name}
-        note = str(patch.get("note", ""))
-        if "evidence" not in evidence and note and not note.startswith("props: "):
-            evidence["evidence"] = note
-        items.append(("reading", name, str(evidence.get("origin", "reading")), evidence, added))
-    items.extend(("hand", entry_name(v), str(v.get("origin", "hand")) if isinstance(v, dict) else "hand", None, v) for v in patch.get("hand", []))
-    removed = patch.get("remove", [])
-    suppressed = patch.get("suppress", [])
-    prints = patch.get("fingerprints", {})
-    counted = {}
-    shown = []
-    for list_name, name, origin, entry, value in items:
-        ordinal = counted.get((list_name, name), 0)
-        counted[(list_name, name)] = ordinal + 1
-        item_id = "%s:%s#%d" % (list_name, name, ordinal)
-        if origin == "seeded":
-            continue
-        hand = origin == "hand"
-        stale = item_id in prints and entry is not None and str(prints[item_id]) != fingerprint(name, entry, origin)
-        if not hand and ((item_id in removed and not stale) or name in suppressed or kind_of(name) in suppressed):
-            continue
-        shown.append((name, value if isinstance(value, dict) else {}))
-    return shown
-
-
-def fingerprint(name, entry, origin):
-    import hashlib
-    where = str(entry.get("at", [])) if origin == "seeded" else ""
-    return hashlib.md5(("%s|%s|%s" % (name, entry.get("evidence", ""), where)).encode("utf-8")).hexdigest()[:8]
-
-
-def entry_name(value):
-    return str(value["prop"]) if isinstance(value, dict) else str(value)
+        from bake.room_rules.room_facts import props_shown
+        return [(str(item["prop"]), item["source"]) for item in props_shown.shown_items(rid, self.resolve(rid))]
