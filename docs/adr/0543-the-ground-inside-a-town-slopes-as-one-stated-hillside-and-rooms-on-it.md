@@ -23,7 +23,7 @@ One statement is easy to move and cannot disagree with itself; heights stated ro
 
 ## Consequences
 Refines 0018 and 0180 inside a town: the hand's height is a slope there, not one level a room. The rule stands in
-docs/contracts/bake-rules.md 5.15, the fact is `town.hillside`. A lane keeps to 17 percent. Open: the storey shown to a walker on a
+docs/contracts/bake-rules.md 5.16, the fact is `town.hillside`. A lane keeps to 17 percent. Open: the storey shown to a walker on a
 path whose two ends lie two storeys apart is that of its room, not of the point he stands at.
 
 ## Sources
