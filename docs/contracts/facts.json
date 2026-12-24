@@ -2497,7 +2497,7 @@
   },
   {
    "id": "way.style",
-   "sees": "what a way between two rooms is drawn as (trail, dirt with ruts, gravel, paved) and how wide: the hand's line first (the side's `trodden`, the room's `road_style`), then paved in a room under a roof or in rock whose words lay a stone floor (flagstones, cobbles, tiles, marble, broken: LAID_STONE), then the terrain's own; under the open sky the terrain decides, whatever the floor. Paved over laid stone shows the bare floor only because the shader says so: terrain_body.gdshaderinc floor_is_street() answers true for every kind of LAID_STONE and a paved way there draws the ground itself; a kind left out of it would lay setts on that floor (tests/test_way_style.py works the shader's own expressions out for every kind). The floor it reads is the room's resolved materials.floor, which must be the floor room_floors.json lays (verify rule way_floors)",
+   "sees": "what a way between two rooms is drawn as (trail, dirt with ruts, gravel, paved) and how wide: the hand's line first (the side's `trodden`, the room's `road_style`), then paved in a room under a roof or in rock whose words lay a stone floor (flagstones, cobbles, tiles, marble, broken: LAID_STONE), then the terrain's own; under the open sky the terrain decides, whatever the floor. A ROAD room under a roof or in rock whose resolved materials.floor is rock or not stated, and whose words name no cart track or rut (map_presentation.CART_TRACK_WORDS), is a trail, the one style the shader draws without ruts (tests/test_road_ruts.py). Paved over laid stone shows the bare floor only because the shader says so: terrain_body.gdshaderinc floor_is_street() answers true for every kind of LAID_STONE and a paved way there draws the ground itself; a kind left out of it would lay setts on that floor (tests/test_way_style.py works the shader's own expressions out for every kind). The floor it reads is the room's resolved materials.floor, which must be the floor room_floors.json lays (verify rule way_floors)",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/room_facts/presentation.py:way_style",
    "record": "data/world/rooms.json.gz rooms.*.exits.*.road and rooms.*.roads (style, width, edge_width, partner_style), and its twin rooms.var",
@@ -2517,6 +2517,7 @@
    ],
    "forbid": [],
    "guards": [
+    "tests/test_road_ruts.py",
     "tests/test_way_style.py",
     "tests/way_style_smoke.gd",
     "bake/verification/place_checks.py"
@@ -4766,6 +4767,7 @@
       "bake/coarse_plan/plan_world.py",
       "bake/coarse_plan/coarse_bodies.py",
       "bake/side_pieces/city_ring.py",
+      "bake/side_pieces/side_compose.py",
       "bake/side_pieces/side_rim.py"
      ],
      "known": [
@@ -12759,7 +12761,7 @@
   },
   {
    "id": "layout.shared_place",
-   "sees": "which two rooms of one frame and storey may stand in one place by design, so that the layout does not warn of it and the editor lists no clash: a bridge or a deck with any room, a river with the bridge over it, and a dry room inside a water room's rectangle, smaller than it, with a way down to it (a pier over half its shallows, FIX.1353). Dry and water are MUME's terrain of the room (map_layout.water()), never the water the land draws: a water room the readings or a hand state dry is still water here. The layout's warning also excuses a room with bridge in its name; that is the warning's own and no part of this rule",
+   "sees": "which two rooms of one frame and storey may stand in one place by design, so that the layout does not warn of it and the editor lists no clash: a bridge or a deck with any room, a river with the bridge over it, and a dry room inside a water room's rectangle, smaller than it, with a way down to it (a pier over half its shallows, FIX.1353). Dry and water are MUME's terrain of the room (map_layout.water()), never the water the land draws: a water room the readings or a hand state dry is still water here.",
    "stage": "3l",
    "owner": "bake/layout_py/land_read.py:shares_by_design",
    "record": "",

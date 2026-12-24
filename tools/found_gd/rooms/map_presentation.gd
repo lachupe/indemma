@@ -5,6 +5,7 @@ const SIDES: Array[String] = ["west", "north", "east", "south"]
 const OFFSETS: Array[Vector3i] = [Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(1, 0, 0), Vector3i(0, -1, 0)]
 const BOUNDARY_RANK: Dictionary = {"none": 0, "fence": 1, "hedge": 2, "rock": 3, "stone": 4}
 const LAID_STONE: Array[String] = ["flagstones", "cobbles", "tiles", "marble", "broken"]
+const BARE_FLOORS: Array[String] = ["", "rock"]
 const ROAD_WIDTH: Dictionary = {"trail": 1.6, "dirt": 3.6, "gravel": 2.8, "paved": 3.8}
 const MapElevationScript = preload("res://tools/found_gd/ground/map_elevation.gd")
 
@@ -753,6 +754,12 @@ static func stands_on_laid_stone(catalogue: MapCatalogue, overlay: MapOverlay, i
 	return materials is Dictionary and str((materials as Dictionary).get("floor", "")) in LAID_STONE \
 		and SkyRule.on(catalogue, overlay).look_sky(id) != SkyRule.OPEN
 
+static func bare_rock_without_tracks(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var materials: Variant = overlay.resolve(catalogue, id).get("materials")
+	var laid: String = str((materials as Dictionary).get("floor", "")) if materials is Dictionary else ""
+	return laid in BARE_FLOORS and SkyRule.on(catalogue, overlay).look_sky(id) != SkyRule.OPEN \
+		and WordLists.rx("map_presentation.CART_TRACK_WORDS").search(room_text(catalogue, id)) == null
+
 static func way_style(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String) -> String:
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	var said: Variant = (patch.get("trodden", {}) as Dictionary).get(direction, patch.get("road_style"))
@@ -763,7 +770,9 @@ static func way_style(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 		return "paved"
 	if terrain in ["HILLS", "MOUNTAINS", "TUNNEL", "CAVERN"]:
 		return "gravel"
-	return "dirt" if terrain == "ROAD" else "trail"
+	if terrain == "ROAD":
+		return "trail" if bare_rock_without_tracks(catalogue, overlay, id) else "dirt"
+	return "trail"
 
 static func road(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String, whole: bool = false) -> Dictionary:
 	var entry: Dictionary = (catalogue.room_table.exits(id) if whole else catalogue.exits_of(id)).get(direction, {})
