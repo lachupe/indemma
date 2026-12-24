@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.911"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,11 +12,11 @@ verification: {"visual": "The rampart west of Ruined Park 3851 stays outside bui
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check the split west gate and south return against the occupied footprints and west aperture at 3851."
 deep_check: "Orbit from 3851 and 3853, approach the west threshold and return. Check neighbouring roof edges and compare the exterior from 3373."
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "89cca6448a11 2026-12-22"
 landed_work: "e545d9f8942c"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_city_ring.py"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "89cca6448a11 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
+closed: "2026-12-24"
 ---
 
 # MAPEDIT.911 — west of here the city wall goes through the buildings
@@ -101,3 +101,14 @@ Covered by FEAT.633 for the split city wall footing in 31244c7133. Verify from t
 ## Outcome pending visual review, 2026-12-21
 
 Local 1cd2c7a5eb joins the two halves of the measured garden threshold across a tile seam. Inspect 3851 west and 119733 on return. Do not count as part of the landed release.
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: test_city_ring.py
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
