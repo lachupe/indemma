@@ -14676,13 +14676,7 @@
       "src/runtime/rooms/room_attach.gd"
      ],
      "known": [
-      "src/runtime/rooms/room_hedges.gd",
-      "src/runtime/rooms/soil_skirt.gd",
-      "src/runtime/rooms/room_materials.gd",
-      "src/runtime/rooms/stand_clear.gd",
-      "src/runtime/rooms/ground_field.gd",
-      "src/runtime/rooms/room_borders.gd",
-      "src/runtime/world/ground_cover.gd"
+      "src/runtime/rooms/stand_clear.gd"
      ],
      "removed_by": "PERF.36 session 4+ (readers take the ground from the room's sink, not its node: RS instances at 2a)"
     },
@@ -14724,6 +14718,30 @@
    ],
    "drawn_check": "tests/room_tiles_smoke.gd (made-up rooms of land and of water, flat, with relief, let down under a deck and hidden: the producer's ground put, packed and exported by the room tiles steps (tests/room_tiles_sample.py), read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
    "ticket": "PERF.36 session 3",
+   "state": "open"
+  },
+  {
+   "id": "room.floor_facts",
+   "sees": "what a room's floor is told (terrain type, water edges, pool, course, land sides, floor kind, culture floor, wall grime): swimming, footing, borders, hedges, the soil skirt and the floor's look read them from the view, whether or not a floor node is drawn",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/room_attach.gd:set_floor_fact",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/ground_field.gd",
+    "src/runtime/rooms/room_borders.gd",
+    "src/runtime/rooms/room_hedges.gd",
+    "src/runtime/rooms/soil_skirt.gd",
+    "src/runtime/rooms/room_materials.gd",
+    "src/runtime/rooms/map_terrain.gd",
+    "src/runtime/world/ground_cover.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ground_field_smoke.gd"
+   ],
+   "drawn_check": "tests/ground_field_smoke.gd (undrawn floors: facts, heights and waters against the record and the land)",
+   "ticket": "PERF.214",
    "state": "open"
   },
   {
@@ -15274,6 +15292,55 @@
    ],
    "drawn_check": "tests/io_queue_smoke.gd (path-scoped read_text and settle return immediately without waiting on an unrelated slow IoQueue.run job)",
    "ticket": "PERF.50",
+   "state": "settled"
+  },
+  {
+   "id": "water.waves",
+   "sees": "the ripples of rivers, lakes, shore foam and the water in rooms: their height and slope, and how the current carries them",
+   "stage": "world rendering",
+   "owner": "src/runtime/world/shaders/water_waves.gdshaderinc:carried_waves",
+   "record": "assets/noise/wave_tile.png (built by tools/fbm_tile.py), bound as the material uniform wave_tile by src/runtime/render/water_shaders.gd:bind_surface and bind_reach; the water floor of a room still works its ripples out with water.gdshaderinc:flowing, an input of the world bake",
+   "readers": [
+    "src/runtime/world/shaders/water_reach_body.gdshaderinc",
+    "src/runtime/world/shaders/water_surface_body.gdshaderinc",
+    "src/runtime/render/water_shaders.gd:bind_surface",
+    "src/runtime/render/water_shaders.gd:bind_reach"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(flowing|ripples)\\s*\\(\\s*\\w",
+     "files": [
+      "src/runtime/world/shaders/water_*.gdshader",
+      "src/runtime/world/shaders/water_*.gdshaderinc"
+     ],
+     "allow": [],
+     "known": [],
+     "sample": [
+      "\t\tswell = flowing(p * 0.4, way * 0.4, 0.25, 3.1, TIME);"
+     ],
+     "removed_by": "PERF.194"
+    },
+    {
+     "pattern": "set_shader_parameter\\s*\\(\\s*&?\"wave_tile\"",
+     "paths": [
+      "src/*/*.gd",
+      "src/*/*/*.gd",
+      "src/*/*/*/*.gd"
+     ],
+     "allow": [
+      "src/runtime/render/water_shaders.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.194"
+    }
+   ],
+   "guards": [
+    "tests/test_wave_tile.py",
+    "tests/water_shore_smoke.gd"
+   ],
+   "drawn_check": "tests/water_shore_smoke.gd (a water surface and a water reach hold the wave tile through every swap of the shader variant)",
+   "ticket": "PERF.194",
    "state": "settled"
   },
   {
@@ -15958,6 +16025,67 @@
    ],
    "drawn_check": "tests/room_materials_smoke.gd (verifies shared ground textures, town floor material dressing, the wall_grime_sides uniform, and on the released map where wall dirt stands, where it ends and that no secret way gets a gap or fan; FEAT.716 is not yet judged on pictures)",
    "ticket": "FEAT.613, FEAT.629, FEAT.630, FEAT.632, FEAT.716",
+   "state": "settled"
+  },
+  {
+   "id": "world.floor_shader",
+   "sees": "which shader draws a floor: dry ground, water, or the bottom of the sea",
+   "stage": "runtime: ground",
+   "owner": "src/runtime/rooms/room_attach.gd:floor_shader",
+   "record": "terrain_type in the floor's parameters: 0 to 3 terrain_land, 4 to 6 terrain_water, 7 terrain_bottom",
+   "readers": [
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/world/local_space_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bMapTerrain\\.GROUND_SHADER\\b|(pre)?load\\(\"res://src/runtime/world/shaders/terrain(_land|_water|_bottom)?\\.gdshader\"\\)",
+     "sample": [
+      "\tmaterial.shader = MapTerrain.GROUND_SHADER",
+      "const FLOOR: Shader = preload(\"res://src/runtime/world/shaders/terrain_water.gdshader\")"
+     ],
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/rooms/room_attach.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.18 (one owner picks a floor's shader)"
+    }
+   ],
+   "guards": [
+    "tests/room_materials_smoke.gd",
+    "tests/test_terrain_variants.py"
+   ],
+   "drawn_check": "tests/room_materials_smoke.gd (check_floor_shaders: the material's shader for each terrain_type)",
+   "ticket": "PERF.18",
+   "state": "settled"
+  },
+  {
+   "id": "ground.rock_floor",
+   "sees": "how a rock floor looks (terrain_type 2, floor_kind 7): its plates and seams, broad tone, strata, grit and the slope of its relief, read from the prepared noise tile",
+   "stage": "runtime: ground",
+   "owner": "src/runtime/world/shaders/terrain_body.gdshaderinc:rock_floor",
+   "record": "assets/noise/fbm_tile.png (built by tools/fbm_tile.py from the shared cell_hash), bound as the material uniform fbm_tile by src/runtime/rooms/room_attach.gd:ground_material, the one maker of floor materials, for each of the three floor shaders; tests/test_fbm_tile.py forbids any other script naming a floor shader to a maker, and a floor shader held in a variable before it reaches a maker stays a review item",
+   "readers": [
+    "src/runtime/world/shaders/terrain_land.gdshader",
+    "src/runtime/world/shaders/terrain_water.gdshader",
+    "src/runtime/world/shaders/terrain_bottom.gdshader",
+    "src/runtime/rooms/room_attach.gd:ground_material",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/world/local_space_root.gd:ground_piece"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/rock_floor_detail_smoke.gd",
+    "tests/room_materials_smoke.gd",
+    "tests/test_fbm_tile.py"
+   ],
+   "drawn_check": "tests/rock_floor_detail_smoke.gd (the rock floor shows crisp local detail and tonal relief with ground_fine off, and differs from the same floor with a white tile)",
+   "ticket": "PERF.181",
    "state": "settled"
   },
   {

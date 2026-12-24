@@ -161,12 +161,12 @@ func bridge_water(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array:
 	view.build_map_room(map, overlay, id)
 	var sheet: float = NAN
 	var course: Variant = null
-	var surface: MeshInstance3D = view.get_node_or_null("Ground/TerrainSurface")
-	if surface != null and surface.mesh != null:
+	var floor_mesh: ArrayMesh = floor_mesh_of_view(view, map, overlay) if view.floor_laid else null
+	if floor_mesh != null:
 		sheet = -INF
-		for point: Vector3 in surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-			sheet = maxf(sheet, point.y + surface.position.y)
-		course = (surface.material_override as ShaderMaterial).get_shader_parameter("course")
+		for point: Vector3 in floor_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			sheet = maxf(sheet, point.y + view.floor_transform.origin.y)
+		course = view.floor_inputs.get("course")
 	var result: Array = [sheet, course, view.ground_across, view.bridge]
 	view.free()
 	return result

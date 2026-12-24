@@ -262,6 +262,16 @@ static func built_fields(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 		var floor_view := child as MeshInstance3D
 		if floor_view != null and str(floor_view.name).begins_with("TerrainSurface") and floor_view.mesh != null:
 			floors.append(str(floor_view.mesh.get_aabb()))
+	if view.floor_undrawn:
+		var held: Variant = view.get_meta("floor_mesh") if view.has_meta("floor_mesh") else null
+		var keys: Array = view.floor_inputs.keys()
+		keys.sort()
+		var facts: PackedStringArray = []
+		for key: Variant in keys:
+			var value: Variant = view.floor_inputs[key]
+			facts.append("%s=%s" % [key, "object" if value is Object else str(value)])
+		floors.append("undrawn %s %s %s" % [str((held as ArrayMesh).get_aabb()) if held is ArrayMesh else "-", str(view.floor_transform),
+			",".join(facts).hash()])
 	for pattern: String in ["Face*", "Plinth*"]:
 		for holder: Node in view.find_children(pattern, "", true, false):
 			var meshes: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false)

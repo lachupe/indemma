@@ -70,7 +70,7 @@ func run() -> void:
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.build_map_room(framed, floor_overlay, room_id)
-		var surface := view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
+		var surface := view.get_node_or_null("Ground/" + RoomAttach.GROUND_NODE) as MeshInstance3D
 		var material := surface.material_override as ShaderMaterial if surface != null else null
 		check(surface != null and surface.mesh != null and material != null and int(material.get_shader_parameter("terrain_type")) == int(spec[1]),
 			"the instance room %s builds its %s floor mesh" % [room_id, PlaceFloor.terrain_of(framed, room_id)])
@@ -108,7 +108,7 @@ func run() -> void:
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.build_map_room(hall, rock_overlay, str(spec[0]))
-		var surface := view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
+		var surface := view.get_node_or_null("Ground/" + RoomAttach.GROUND_NODE) as MeshInstance3D
 		var material := surface.material_override as ShaderMaterial if surface != null else null
 		check(material != null and int(material.get_shader_parameter("terrain_type")) == int(spec[1]),
 			"room %s draws its floor as terrain type %d" % [spec[0], int(spec[1])])

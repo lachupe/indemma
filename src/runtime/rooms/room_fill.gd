@@ -596,7 +596,9 @@ func ground_sink(row: int) -> RoomSink:
 		return held
 	var source: RoomSink = _waiting_sink(row)
 	for batch: Dictionary in source.of_part(RoomSink.GROUND):
-		source.floors.append(make_floor(batch))
+		var record: Dictionary = batch["record"]
+		var unseen: bool = bool(record.get("hidden", false)) and not bool(record.get("relief", false))
+		source.floors.append(null if unseen else make_floor(batch))
 	for batch: Dictionary in source.batches:
 		batch["arrays"] = []
 		batch.erase(GroundProducer.INPUTS)

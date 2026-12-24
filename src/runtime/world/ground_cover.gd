@@ -336,7 +336,7 @@ func ease_floors(delta: float) -> void:
 		if material != null:
 			var applied: Variant = material.get_shader_parameter("cover")
 			now = applied if applied is Vector4 else Vector4.ZERO
-		elif view == null or not land_holds(id):
+		elif view == null or not (land_holds(id) or view.floor_laid):
 			continue
 		var target: Vector4 = believed.get(id, Vector4.ZERO)
 		var next: Vector4 = now.lerp(target, weight)
@@ -445,10 +445,7 @@ func land_holds(id: String) -> bool:
 static func floor_material(view: MapRoomView) -> ShaderMaterial:
 	if view == null:
 		return null
-	var surface: MeshInstance3D = view.get_node_or_null("Ground/TerrainSurface") as MeshInstance3D
-	if surface == null:
-		return null
-	return surface.material_override as ShaderMaterial
+	return RoomAttach.floor_material(view)
 
 func describe(id: String) -> String:
 	var cover: Vector4 = believed.get(id, Vector4.ZERO)

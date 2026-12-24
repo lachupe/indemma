@@ -247,8 +247,11 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 		check_eq(sink.floors.size(), grounds.size(), "%s: every ground batch has a ready floor" % id)
 		var again: RoomSink = RoomTiles.sink_of(catalogue, id, overlay, policy)
 		for k: int in mini(sink.floors.size(), again.floors.size()):
+			var record: Dictionary = grounds[k]["record"]
+			var unseen: bool = bool(record.get("hidden", false)) and not bool(record.get("relief", false))
+			check((sink.floors[k] == null) == unseen, "%s: a flat hidden floor has no mesh, every other floor has one" % id)
 			check(sink.floors[k] == again.floors[k], "%s: a floor is made once and kept" % id)
-			check(sink.floors[k].get_surface_count() <= 1, "%s: a floor is one surface at most" % id)
+			check(sink.floors[k] == null or sink.floors[k].get_surface_count() <= 1, "%s: a floor is one surface at most" % id)
 	fill_makes_every_dressing(fill, chosen, policy)
 	fill_prepares_shell_facts(fill, chosen, policy)
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
@@ -551,6 +554,14 @@ static func nodes_of(view: MapRoomView) -> Array[Dictionary]:
 		var material := node.material_override as ShaderMaterial
 		found.append({"transform": node.transform, "visible": node.visible, "box": node.mesh.get_aabb(),
 			"shader": material.shader if material != null else null, "material": material, "floor": view.has_meta("floor_mesh") and view.get_meta("floor_mesh") == node.mesh})
+	if found.is_empty() and view.floor_undrawn and view.room_sink != null:
+		var batches: Array[Dictionary] = view.room_sink.of_part(RoomSink.GROUND)
+		if not batches.is_empty():
+			var held: Variant = view.get_meta("floor_mesh") if view.has_meta("floor_mesh") else null
+			var mesh: ArrayMesh = held as ArrayMesh if held != null else (view.room_sink.floors[0] if not view.room_sink.floors.is_empty() and view.room_sink.floors[0] != null else RoomFill.make_floor(batches[0]))
+			var drawn: ShaderMaterial = RoomAttach.ground_material(null, view.floor_inputs)
+			found.append({"transform": view.floor_transform, "visible": false, "box": mesh.get_aabb(), "shader": drawn.shader, "material": drawn,
+				"floor": held != null and held == mesh})
 	return found
 
 func same_ground(id: String, kind: String, made: Dictionary, stored: Dictionary) -> void:

@@ -967,7 +967,13 @@ static func warm_drawn() -> Array[Dictionary]:
 	var planks := MeshInstance3D.new()
 	planks.mesh = ceiling.mesh
 	planks.material_override = MaterialLibrary.shaded(PLANK_SHADER)
-	return [{"piece": ceiling}, {"piece": planks}]
+	var drawn: Array[Dictionary] = [{"piece": ceiling}, {"piece": planks}]
+	for lost: StandardMaterial3D in [CaveLight.lost_toned(), CaveLight.lost_veil()]:
+		var lost_piece := MeshInstance3D.new()
+		lost_piece.mesh = ceiling.mesh
+		lost_piece.material_override = lost
+		drawn.append({"piece": lost_piece})
+	return drawn
 
 static func ceiling_entry(catalogue: MapCatalogue, id: String) -> Variant:
 	return ((MURALS.data as Dictionary).get("ceilings", {}) as Dictionary).get(OverlayKeys.stable_key(catalogue, id))
