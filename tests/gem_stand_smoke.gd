@@ -42,7 +42,7 @@ func run() -> void:
 	risen["rise"] = 1.2
 	var up: Transform3D = GemStand.part_spot(risen, float(flat["sink"]))
 	check(absf(up.origin.y - GemStand.part_spot(flat["parts"][0], float(flat["sink"])).origin.y - 1.2) <= 1e-4, "a risen part stands its rise higher: %.3f" % up.origin.y)
-	for space: String in ["space:old-watchtower", "space:ranger-outpost"]:
+	for space: String in ["space:ranger-outpost"]:
 		var icon := PortalIcon.new()
 		check(HouseKitCrown.build_portal(icon, space), "%s stands as its plan" % space)
 		var foot: Vector3 = icon.get_meta(HouseKitCrown.DOOR_FOOT_META)

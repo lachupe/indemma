@@ -33374,7 +33374,7 @@
 		},
 		{
 			"id": "house-parts-fort",
-			"name": "The outsides of the forts and towers of the open land: the old watchtower and its planked door, the ranger outpost, the walls, keep and yard of the Old Castle of the Lone-lands, the fortress at the Last Bridge",
+			"name": "The outsides of the forts and towers of the open land: the ranger outpost, the walls, keep and yard of the Old Castle of the Lone-lands, the fortress at the Last Bridge",
 			"author": "modelled by the project with tools/blender/fort_outsides.py",
 			"url": "",
 			"license": "Indemma: the user's own work",
