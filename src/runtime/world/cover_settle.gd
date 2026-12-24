@@ -35,6 +35,9 @@ const CUSTOM: int = 2
 const START: int = 3
 const COUNTED: int = 4
 const MADE_OF: int = 5
+const KIND: int = 6
+const BUNCH: int = 7
+const REDUCED: String = "|reduced"
 
 var layer: String = ""
 var layout: MapLayout = null
@@ -221,8 +224,10 @@ func all(rows: Array) -> Array:
 func settle_row(row: Array) -> Array:
 	var piece: String = row[0]
 	var p: Vector2 = row[1]
+	var height: float = float(row[3])
 	if piece == "marsh_blades" and not is_nan(layout.ground.water_near(p.x, p.y, WET_REACH)):
 		piece = "reed"
+		height = CoverPlan.height_of(piece, CoverPlan.hash_at(p, 96))
 	var trail: String = path_layer(piece, row, layer)
 	var distance: float
 	if trail == "wheat":
@@ -231,7 +236,6 @@ func settle_row(row: Array) -> Array:
 		distance = 1.0
 	else:
 		distance = path_distance(p, west, north, paint, paint_origin, trail)
-	var height: float = float(row[3])
 	if layer == "grass" and piece != "fine_worn" and distance < WORN_EDGE:
 		var adjusted: Array = adjust_row(piece, row, layer, distance)
 		if adjusted.is_empty():
@@ -256,7 +260,9 @@ func settle_row(row: Array) -> Array:
 	var scale_y: float = float(look[2]) * height
 	var at := Vector3(p.x - origin.x * Grid.SIZE, y - origin.z * Grid.LEVEL_HEIGHT - float(look[3]) * scale_y, p.y + origin.y * Grid.SIZE)
 	var custom := Color(start, float(row[6]), float(row[7]), 0.0) if dial_on and row.size() > 7 else Color(0, 0, 0, 0)
-	return [look[0], Transform3D(scale_basis(piece, row, float(row[2]), float(look[2]), height), at - base), custom, start, counted, look[4]]
+	var bunch: Variant = row[CoverPlan.ROW_BUNCH] if row.size() > CoverPlan.ROW_BUNCH else null
+	return [look[0], Transform3D(scale_basis(piece, row, float(row[2]), float(look[2]), height), at - base), custom, start, counted, look[4],
+		piece, bunch]
 
 static func adjust_row(piece: String, row: Array, layer: String, distance: float) -> Array:
 	var height: float = float(row[3])
@@ -419,11 +425,15 @@ static func look_facts(spec: Dictionary) -> Dictionary:
 	var sink := PackedFloat32Array()
 	for name: String in models:
 		var own: bool = name.begins_with("lcplants_") or name.begins_with("desolation_models_")
-		per.append(float(spec.get("size", 1.0)) / middle if own else NatureKit.scale_for(name, 1.0))
+		var drawn: float = NatureKit.drawn_height(name)
+		if drawn > 0.0:
+			per.append(NatureKit.scale_for(name, drawn) / middle)
+		else:
+			per.append(float(spec.get("size", 1.0)) / middle if own else NatureKit.scale_for(name, 1.0))
 		sink.append(float(NatureKit.entry_of(name).get("sink", 0.0)) + NatureKit.base_of(name))
 	var clump: String = spec.get("clump", "")
 	return {"models": models, "per": per, "sink": sink, "clump": clump if CoverPlan.CLUMPS.has(clump) else "",
-		"stand_scale": float(spec.get("stand_scale", 1.0))}
+		"stand_scale": float(spec.get("stand_scale", 1.0)), "reduced": bool(spec.get("reduced", false))}
 
 static func look_row(table: Dictionary, piece: String, tint: Color, pick: float) -> Array:
 	var facts: Dictionary = table.get(piece, {})
@@ -432,7 +442,8 @@ static func look_row(table: Dictionary, piece: String, tint: Color, pick: float)
 	var models: Array[String] = facts["models"]
 	if not models.is_empty():
 		var at: int = mini(int(pick * models.size()), models.size() - 1)
-		return ["model|" + models[at], "model", (facts["per"] as PackedFloat32Array)[at], (facts["sink"] as PackedFloat32Array)[at], models[at]]
+		var key: String = "model|" + models[at] + (REDUCED if bool(facts["reduced"]) else "")
+		return [key, "model", (facts["per"] as PackedFloat32Array)[at], (facts["sink"] as PackedFloat32Array)[at], models[at]]
 	var clump: String = facts["clump"]
 	if clump.is_empty():
 		return []

@@ -7,6 +7,7 @@ numbers.
 import os
 import sys
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -15,6 +16,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.cave_shell import mesh, rooms as R, step, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
+from bake.ways import way_lean  # noqa: E402
 
 
 SIZE = {"hole": [2.0, 2.0], "stairs": [1.8, 5.0], "climb": [2.2, 1.3], "tree": [2.2, 2.2], "ladder": [1.4, 1.3]}
@@ -818,7 +820,8 @@ class FloorStep(unittest.TestCase):
     def place(self, terrain="CAVERN", hidden=False, **scene):
         from tests.test_ground_ways import cave_ways
         ways = cave_ways(step=self.STEP, **scene)
-        ends = {rid: ways.records(rid) for rid in ("1", "2")}
+        with mock.patch.object(way_lean, "lean"):
+            ends = {rid: ways.records(rid) for rid in ("1", "2")}
         row = lambda west, floor, kind: [west, 0.0, 1.0, 1.0, 0, floor, 1.0, "", "", kind]
         edge = {"key": "1|down", "a": "1", "b": "2", "dir_a": "down", "dir_b": "up", "exit_a": True, "exit_b": True, "passage": "vertical",
                 "kind": "vertical", "way_kind": "slope", "discovery": {"secret": hidden}}

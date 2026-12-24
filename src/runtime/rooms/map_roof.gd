@@ -262,16 +262,15 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		return
 	if not fronted:
 		var edges := Smial.exterior_edges(specs)
-		add_mesh(Smial.hill_mesh(specs, edges, level),
-			Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
+		add_mesh(Smial.hill_mesh(specs, edges, level), Smial.turf_material(look.get("turf", Smial.TURF)), "Turf")
 		if TypedRead.flag(roof_facts, "wall_entrances"):
 			var stack := Smial.hillside_chimney(specs, edges, anchor_id, level)
 			if stack != null:
-				add_mesh(stack, HouseKitCrown.material_for("stone"), "SmialChimney")
+				add_mesh(stack, HouseScans.material_for("stone"), "SmialChimney")
 		if not turf_open.is_empty():
 			var trim := Smial.eaves_mesh(specs, edges, level)
 			if trim != null:
-				add_mesh(trim, HouseKitCrown.material_for("stone"), "Eaves")
+				add_mesh(trim, HouseScans.material_for("stone"), "Eaves")
 		turf_extent = AABB()
 		for spec: Dictionary in specs:
 			var rect: Rect2 = (spec["rect"] as Rect2).grow(Smial.WALL_OUT)
@@ -381,8 +380,8 @@ func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level
 	turf_extent = hill[0].get_aabb()
 	turf_colour = turf_of(catalogue, str(turf_open[0][2]))
 	add_mesh(hill[0], Smial.turf_material(turf_colour), "Turf")
-	add_mesh(hill[1], HouseKitCrown.material_for("stone"), "Eaves")
-	add_mesh(hill[2], HouseKitCrown.material_for("stone"), "SmialChimney")
+	add_mesh(hill[1], HouseScans.material_for("stone"), "Eaves")
+	add_mesh(hill[2], HouseScans.material_for("stone"), "SmialChimney")
 
 func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -> bool:
 	var drawn := Rect2()
@@ -401,10 +400,11 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 	if pool.is_empty():
 		return false
 	var start: int = absi(anchor_id.hash()) % pool.size()
+	var use: WindowLight.Use = WindowLight.use_of(map_catalogue, HouseKitCrown.house_under(self, anchor_id))
 	for i: int in range(pool.size()):
 		var name: String = pool[(start + i) % pool.size()]
 		var plan: Dictionary = JsonFile.fixed(name) if HouseKitCrown.is_plan(name) else {}
-		var house: HouseDraft = HouseDraft.ready_for(draft, anchor_id, HouseKitCrown.plan_walls(plan), false) if not plan.is_empty() else null
+		var house: HouseDraft = HouseDraft.ready_for(draft, anchor_id, HouseDraft.used_as(HouseKitCrown.plan_walls(plan), use), false) if not plan.is_empty() else null
 		var parts: Array[Array] = HouseKitCrown.plan_parts(plan, house.pour) if house != null \
 			else SmialModel.parts(name) if named_model.is_empty() else file_parts(name)
 		var low: Vector3
@@ -460,7 +460,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
 		var apron: bool = not keeps_inside and dug_in and not on_land()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),
-			Palette.shade(null, turf, 1.0, 0.0, Palette.DETAIL_NONE), "TurfApron")
+			Smial.turf_material(turf), "TurfApron")
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
 			Palette.DETAIL_NONE), "TurfWorn")
 		set_meta("turf_model", name)
@@ -478,7 +478,7 @@ func dress_windows(seat: Transform3D) -> void:
 	var catalogue: MapCatalogue = map_catalogue
 	if named_model.is_empty() or catalogue == null or not rooms.any(func(id: String) -> bool: return RoomWindows.inhabited(catalogue, id)):
 		return
-	window_panes = ModelWindows.dress(self, named_model, seat, anchor_id, RoomWindows.room_text(catalogue, anchor_id))
+	window_panes = ModelWindows.dress(self, named_model, seat, anchor_id, WindowLight.use_of(catalogue, rooms))
 	show_windows()
 
 func show_windows() -> void:
@@ -671,12 +671,12 @@ func fit_bearings() -> void:
 			bearing.queue_free()
 			bearing = null
 	elif bearing == null:
-		var finish := HouseKitCrown.material_for(TypedRead.text(wall_head, "material", "timber"), TypedRead.text(wall_head, "colour"))
+		var finish := HouseScans.material_for(TypedRead.text(wall_head, "material", "timber"), TypedRead.text(wall_head, "colour"))
 		add_mesh(mesh, finish, "WallHead")
 		bearing = pieces.back()
 		bearing.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(anchor_id))
 		if faded:
-			if finish is ShaderMaterial and (finish as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
+			if finish is ShaderMaterial and (finish as ShaderMaterial).shader == HouseScans.RELIEF_SHADER:
 				bearing.set_instance_shader_parameter("house_cutaway", true)
 			else:
 				bearing.material_override = Chamber.translucent_copy(finish)
@@ -815,9 +815,9 @@ static func slate_tone(look_name: String) -> Color:
 	var covering := TypedRead.dict(TypedRead.dict(looks, look_name), "covering")
 	var kind := TypedRead.text(covering, "material")
 	var colour := TypedRead.text(covering, "colour")
-	var drawn := HouseKitCrown.material_for(kind, colour) as ShaderMaterial
+	var drawn := HouseScans.material_for(kind, colour) as ShaderMaterial
 	var lift: float = (drawn.get_shader_parameter("tint") as Color).g / Color(colour).g if drawn != null else 1.0
-	return HouseKitCrown.mean_tone(kind, colour) * Color(lift, lift, lift)
+	return HouseScans.mean_tone(kind, colour) * Color(lift, lift, lift)
 
 static func kit_frame(entry: Dictionary, mesh: Mesh) -> Dictionary:
 	var piece: String = str(entry["piece"])
@@ -1434,7 +1434,7 @@ func set_faded(value: bool) -> void:
 	show_windows()
 	for piece: MeshInstance3D in pieces:
 		var material: Material = piece.get_meta("opaque_material") as Material
-		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
+		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseScans.RELIEF_SHADER:
 			piece.set_instance_shader_parameter("house_cutaway", value)
 			continue
 		piece.material_override = seen_through(material) if value else material

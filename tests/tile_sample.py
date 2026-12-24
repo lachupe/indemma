@@ -22,7 +22,7 @@ def geometry():
         {"room": 3, "material": 0, "points": points[:12] + [0, 0.5, 0], "normals": normals[:12], "triangles": triangles[:4] % 12,
          "layers": rng.integers(0, 256, (12, 2)), "uvs": rng.uniform(-2, 3, (12, 2)), "uvs2": rng.uniform(-9, 30, (12, 2))},
         {"room": 3, "material": 1, "points": points[12:20], "normals": normals[12:20], "triangles": triangles[4:6] % 8, "layers": np.zeros((8, 0), np.int64), "uvs2": rng.uniform(-1, 1, (8, 2))},
-    ], {3: {"shader": "terrain_land", "edge": 1.25}}
+    ], {3: {"shader": "terrain_floor", "edge": 1.25}}
 
 
 def instances():

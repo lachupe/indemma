@@ -11,9 +11,9 @@ from bake.shared import piece_runner, tile_pieces
 from bake.shared.tile_pieces import digest_of
 
 PACKED = "far_packed"
-
-
-MIP_RULE = "box 2x2 (sum+2)//4 on the stored bytes, to the last mip the apron holds a whole texel"
+ROAD_CHANNELS = {2: 1}
+MIP_RULE = ("box 2x2 (sum+2)//4 on the stored bytes, to the last mip the apron holds a whole texel; "
+            "the road share of pass 2 is halfway from that box to the strongest of the four")
 
 
 def box(pixels):
@@ -22,16 +22,24 @@ def box(pixels):
     return ((total + 2) // 4).astype(np.uint8)
 
 
-def mip_chain(level, pixels):
+def road_mip(shares):
+    strongest = np.maximum.reduce([shares[0::2, 0::2], shares[1::2, 0::2], shares[0::2, 1::2], shares[1::2, 1::2]])
+    return ((box(shares).astype(np.uint16) + strongest + 1) // 2).astype(np.uint8)
+
+
+def mip_chain(level, pixels, road=None):
     chain = [np.asarray(pixels, np.uint8)]
     for _side in flf.mip_sides(level)[1:]:
-        chain.append(box(chain[-1]))
+        above, below = chain[-1], box(chain[-1])
+        if road is not None:
+            below[..., road] = road_mip(above[..., road])
+        chain.append(below)
     return chain
 
 
-def encode_pass(level, pixels):
+def encode_pass(level, pixels, road=None):
     out = []
-    for mip in mip_chain(level, pixels):
+    for mip in mip_chain(level, pixels, road):
         pad = flf.blocked(len(mip)) - len(mip)
         out.append(bc3.encode(np.pad(mip, ((0, pad), (0, pad), (0, 0)), mode="edge")))
     return b"".join(out)
@@ -42,7 +50,7 @@ def pack_drawn(level, raw):
     size = side * side * 4
     passes = [np.frombuffer(raw[k * size:(k + 1) * size], np.uint8).reshape(side, side, 4)
               for k in range(level["passes"])]
-    return flf.blob_of(level, [encode_pass(level, p) for p in passes])
+    return flf.blob_of(level, [encode_pass(level, p, ROAD_CHANNELS.get(k)) for k, p in enumerate(passes)])
 
 
 def pack_step(levels, drawn, store=None, say=print):

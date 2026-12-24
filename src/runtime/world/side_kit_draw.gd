@@ -67,20 +67,13 @@ static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 		base = cut_piece(base, facts)
 	if base != null and facts.has("flat"):
 		base = flattened(base, float(facts["flat"]))
-	return mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
+	return ModelMeshes.mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
 
 static func cut_piece(source: Mesh, facts: Dictionary) -> Mesh:
 	var box: AABB = source.get_aabb()
 	var made: ArrayMesh = WayObject.cut_to_window(source, Vector2(TypedRead.num(facts, "width"), TypedRead.num(facts, "height")),
 			Vector2(box.position.z, box.end.z), TypedRead.num(facts, "cut"), 1, true)
-	return named_as(source, made) if made != null else null
-
-static func named_as(source: Mesh, made: ArrayMesh) -> ArrayMesh:
-	made.resource_name = source.resource_name
-	for key: StringName in source.get_meta_list():
-		if not GpuReadback.own_meta(key) and key != FarLevels.MADE:
-			made.set_meta(key, source.get_meta(key))
-	return made
+	return ModelMeshes.named_as(source, made) if made != null else null
 
 static func flattened(source: Mesh, share: float) -> Mesh:
 	var made := ArrayMesh.new()
@@ -108,7 +101,7 @@ static func flattened(source: Mesh, share: float) -> Mesh:
 			arrays[Mesh.ARRAY_TANGENT] = tangents
 		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
-	return named_as(source, made)
+	return ModelMeshes.named_as(source, made)
 
 static func plain_box(file: Mesh) -> Mesh:
 	if file == null:
@@ -160,51 +153,13 @@ static func plain_box(file: Mesh) -> Mesh:
 	made.surface_set_material(0, rock)
 	return made
 
-static func mirrored(source: Mesh) -> Mesh:
-	var made := ArrayMesh.new()
-	for surface: int in range(source.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(source, surface)
-		if arrays.is_empty():
-			continue
-		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for i: int in range(vertices.size()):
-			vertices[i].x = -vertices[i].x
-		arrays[Mesh.ARRAY_VERTEX] = vertices
-		if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array:
-			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-			for i: int in range(normals.size()):
-				normals[i].x = -normals[i].x
-			arrays[Mesh.ARRAY_NORMAL] = normals
-		if arrays[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
-			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
-			for i: int in range(0, tangents.size(), 4):
-				tangents[i] = -tangents[i]
-				tangents[i + 3] = -tangents[i + 3]
-			arrays[Mesh.ARRAY_TANGENT] = tangents
-		var index: PackedInt32Array
-		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array and not (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
-			index = arrays[Mesh.ARRAY_INDEX]
-		else:
-			index = PackedInt32Array()
-			index.resize(vertices.size())
-			for i: int in range(vertices.size()):
-				index[i] = i
-		for i: int in range(0, index.size() - 2, 3):
-			var keep: int = index[i + 1]
-			index[i + 1] = index[i + 2]
-			index[i + 2] = keep
-		arrays[Mesh.ARRAY_INDEX] = index
-		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
-		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
-	return named_as(source, made)
-
 func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: Dictionary = {}) -> ShaderMaterial:
 	var key: String = "%s|%s|%d" % [mesh_name.trim_suffix(":m"), str(look), shade]
 	return ModelMeshes.keep(_materials, key, _make_material.bind(mesh, look, shade, facts)) as ShaderMaterial
 
 func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> ShaderMaterial:
 	KitLoad.note_stand_ins(KitLoad.paths_of(mesh))
-	var scanned := HouseKitCrown.piece_material(mesh)
+	var scanned := HouseScans.piece_material(mesh)
 	if scanned != null:
 		return scanned
 	var patch: Dictionary = {}
@@ -239,7 +194,7 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
 				source = candidate
 				break
-		made = Palette.with_relief(Palette.shade(source, tint * step * tone, saturation))
+		made = WallSurfaces.dressed(Palette.shade(source, tint * step * tone, saturation))
 	return made
 
 static func lining_of(finish: Dictionary, side: String) -> Dictionary:
@@ -274,7 +229,7 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 		var timber := TypedRead.text(finish, "frame_colour") if exterior else ""
 		var key := "house|%s|%s|%s|%s|%d|%s|%s|%s" % [kind, paint, reverse_kind, coat, side, exterior, boards, timber]
 		if not _materials.has(key):
-			var mat := HouseKitCrown.material_for(kind, paint, Palette.HOUSE_WALL) as ShaderMaterial
+			var mat := HouseScans.material_for(kind, paint, Palette.HOUSE_WALL) as ShaderMaterial
 			if mat == null:
 				return null
 			var frame := frame_material(timber)
@@ -286,7 +241,7 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 			mat.set_shader_parameter("outer_normal", Vector3(step.x, 0, -step.y))
 			var reverse_mat: ShaderMaterial = mat
 			if reverse_kind != kind or coat != paint:
-				reverse_mat = HouseKitCrown.material_for(reverse_kind, coat) as ShaderMaterial
+				reverse_mat = HouseScans.material_for(reverse_kind, coat) as ShaderMaterial
 			if reverse_mat == null:
 				return null
 			for field: String in ["layer", "metres", "bump", "rough", "tint"]:
@@ -442,12 +397,12 @@ func piece_finish(finish: ShaderMaterial, mesh_name: String) -> ShaderMaterial:
 func frame_material(paint: String = "") -> ShaderMaterial:
 	var key := "house|gate|" + paint
 	if not _materials.has(key):
-		_materials[key] = HouseKitCrown.material_for("timber", paint, Palette.HOUSE_WALL) as ShaderMaterial
+		_materials[key] = HouseScans.material_for("timber", paint, Palette.HOUSE_WALL) as ShaderMaterial
 	return _materials[key]
 
 static func warm_drawn() -> Array[Dictionary]:
 	var kit := SideKitDraw.new()
-	var finish := HouseKitCrown.material_for("plaster", "", Palette.HOUSE_WALL) as ShaderMaterial
+	var finish := HouseScans.material_for("plaster", "", Palette.HOUSE_WALL) as ShaderMaterial
 	var drawn: Array[Dictionary] = []
 	for faded: bool in [false, true]:
 		var holder := Node3D.new()
@@ -455,7 +410,7 @@ static func warm_drawn() -> Array[Dictionary]:
 			var poses: Array[Transform3D] = [Transform3D.IDENTITY]
 			kit.panel_batch(holder, poses, 1, finish, [], glass)
 		HouseKitCrown.add_course(holder, "HouseFrame", [AABB(Vector3.ZERO, Vector3.ONE)], kit.frame_material())
-		HouseKitCrown.add_course(holder, "Foundation", [AABB(Vector3.ZERO, Vector3.ONE)], HouseKitCrown.material_for("stone"))
+		HouseKitCrown.add_course(holder, "Foundation", [AABB(Vector3.ZERO, Vector3.ONE)], HouseScans.material_for("stone"))
 		for look: String in BakedRooms.PIECE_LOOKS:
 			for piece: String in WallPieces.PIECES:
 				for box: bool in [false, true]:
@@ -693,7 +648,7 @@ static func join_corner(holder: Node3D, pieces: SidePieces, catalogue: MapCatalo
 		var foot := maxf(wall_bed(catalogue, rooms, tile.y, bed), laid)
 		corner_blocks(corner, RectIndex.side_normal(side) + RectIndex.side_normal(next), head - corner.y, maxf(0.0, seat.x - foot), timber, bases, posts)
 	if not posts.is_empty():
-		HouseKitCrown.add_course(holder, "CornerPost", posts, HouseKitCrown.material_for("timber", TypedRead.text(finish, "frame_colour")))
+		HouseKitCrown.add_course(holder, "CornerPost", posts, HouseScans.material_for("timber", TypedRead.text(finish, "frame_colour")))
 	return relied
 
 static func tile_holds(corner: Vector3, next: int) -> bool:
@@ -924,7 +879,7 @@ static func ring_house(holder: Node3D, design: String, edge: String, catalogue: 
 	var apron := wall_apron(run, centre + normal * Grid.SIZE * 0.5, normal)
 	if apron.has_volume():
 		foundation = foundation.merge(apron)
-	HouseKitCrown.add_course(holder, "Quay", [foundation], HouseKitCrown.material_for("stone"))
+	HouseKitCrown.add_course(holder, "Quay", [foundation], HouseScans.material_for("stone"))
 	HouseKitCrown.stand_house(holder, design, centre, edge)
 
 
@@ -949,14 +904,90 @@ static func ring_foot(apron: AABB, gate: bool, run: AABB) -> AABB:
 		foot.size.y = maxf(foot.size.y, walk - foot.position.y)
 	return foot
 
-static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mesh: Mesh, rows: PackedFloat32Array,
+
+const INNER_FACE: Array[String] = ["house_parts/tharbad/inner-face-a", "house_parts/tharbad/inner-face-b"]
+const FACE_LONG: float = 4.0
+const FACE_TOP: float = 4.1
+const FACE_BEHIND: float = 0.1
+
+
+static func face_poses(foot: AABB, normal: Vector3, floor_y: float) -> Array[Transform3D]:
+	var poses: Array[Transform3D] = []
+	var along := Vector3.UP.cross(-normal)
+	var length := foot.size.dot(along.abs())
+	var tall := (foot.end.y - floor_y) / FACE_TOP
+	if tall <= 0.0:
+		return poses
+	var count := maxi(1, roundi(length / FACE_LONG))
+	var front := foot.get_center() - normal * foot.size.dot(normal.abs()) * 0.5
+	front.y = floor_y
+	var turned := Basis(along, Vector3.UP, -normal) * Basis.from_scale(Vector3(length / (count * FACE_LONG), tall, 1.0))
+	for i: int in count:
+		poses.append(Transform3D(turned, front + along * length * ((i + 0.5) / count - 0.5)))
+	return poses
+
+
+static func behind_face(foot: AABB, normal: Vector3) -> AABB:
+	var core := foot
+	core.size -= normal.abs() * FACE_BEHIND + Vector3.UP * FACE_BEHIND
+	core.position += normal.max(Vector3.ZERO) * FACE_BEHIND
+	return core
+
+
+func stand_face(holder: Node3D, foot: AABB, normal: Vector3, floor_y: float) -> void:
+	var poses := face_poses(foot, normal, floor_y)
+	for kind: int in INNER_FACE.size():
+		var laid: Array[Transform3D] = []
+		for i: int in range(kind, poses.size(), INNER_FACE.size()):
+			laid.append(poses[i])
+		var file := INNER_FACE[kind]
+		var facts := {"path": "res://assets/%s.glb" % file, "own": [1.0, 1.0, 1.0]}
+		var shape := mesh_of("kit:" + file, facts)
+		if laid.is_empty() or shape == null:
+			continue
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.mesh = shape
+		multi.instance_count = laid.size()
+		for i: int in laid.size():
+			multi.set_instance_transform(i, laid[i])
+		var layer := DrawReach.batch(multi, FarLevels.bias_of(laid))
+		layer.name = "InnerFace%d" % kind
+		layer.material_override = material_of(shape, "kit:" + file, [], 0, facts)
+		layer.set_meta("opaque_material", layer.material_override)
+		DrawReach.cast(layer)
+		layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		holder.add_child(layer)
+
+
+func wall_runs(groups: Dictionary, pieces: SidePieces, paired: bool, merged: bool) -> Array[AABB]:
+	var runs: Array[AABB] = []
+	for group: String in groups:
+		var row: Array = groups[group]
+		if row.size() <= 7 or not bool(row[7]):
+			continue
+		if paired and str(row[0]).ends_with(":lining"):
+			continue
+		var facts: Dictionary = row[8] if row.size() > 8 else pieces.kit_meshes.get(str(row[0]), {})
+		var shape: Mesh = wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts)
+		var rows: PackedFloat32Array = row[4]
+		if shape == null or rows.is_empty():
+			continue
+		var run := BatchPoses.from_rows(rows, 0) * shape.get_aabb()
+		for at: int in range(12, rows.size(), 12):
+			run = run.merge(BatchPoses.from_rows(rows, at) * shape.get_aabb())
+		if merged and not runs.is_empty():
+			runs[0] = runs[0].merge(run)
+		else:
+			runs.append(run)
+	return runs
+
+
+func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, run: AABB,
 		holder: Node3D, design: String, ring: Array, pieces: SidePieces) -> AABB:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
-	if tile.x == 0 or layout == null or rows.is_empty() or (ring.is_empty() and SidePieces.is_ring(edge)):
+	if tile.x == 0 or layout == null or not run.has_volume() or (ring.is_empty() and SidePieces.is_ring(edge)):
 		return AABB()
-	var run := BatchPoses.from_rows(rows, 0) * mesh.get_aabb()
-	for at: int in range(12, rows.size(), 12):
-		run = run.merge(BatchPoses.from_rows(rows, at) * mesh.get_aabb())
 	var boundary := edge if ring.is_empty() else str(ring[0])
 	for face: String in boundary.trim_prefix(SidePieces.REST).split("|", false):
 		var id := face.get_slice(":", 0)
@@ -988,7 +1019,11 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 			if gate:
 				var opening := pieces.entrance_of(BakedEdges.of(catalogue), id, side)
 				apron = gate_threshold(apron, centre, normal, opening)
-			return ring_foot(apron, gate, run)
+			var foot := ring_foot(apron, gate, run)
+			if gate:
+				return foot
+			stand_face(holder, foot, normal, apron.end.y)
+			return behind_face(foot, normal)
 	return AABB()
 
 # Closed outdoor boundaries can have a surveyed fence instead of house
@@ -1022,9 +1057,9 @@ static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height:
 			for level: float in [0.17, 0.78, 1.0]:
 				rails.append(Transform3D(face, (top + last) * 0.5 + Vector3.UP * height * level))
 		last = top
-	HouseKitCrown.add_course(holder, "FenceBoards", HouseKitCrown.lapped(pales, normal), HouseKitCrown.material_for("boards", "987854"))
-	HouseKitCrown.add_course(holder, "FencePosts", posts, HouseKitCrown.material_for("oak", "664932"))
-	HouseKitCrown.add_beams(holder, "FenceRails", rails, HouseKitCrown.material_for("oak", "664932"))
+	HouseKitCrown.add_course(holder, "FenceBoards", HouseKitCrown.lapped(pales, normal), HouseScans.material_for("boards", "987854"))
+	HouseKitCrown.add_course(holder, "FencePosts", posts, HouseScans.material_for("oak", "664932"))
+	HouseKitCrown.add_beams(holder, "FenceRails", rails, HouseScans.material_for("oak", "664932"))
 
 static func stand_fence(holder: Node3D, pieces: SidePieces, edge: String, tile: Vector4i, catalogue: MapCatalogue, height: float) -> bool:
 	if catalogue == null:
@@ -1199,6 +1234,12 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			groups = arch.over(groups) if arch != null else groups
 		if joins:
 			groups = JoinedWalls.of_side(pieces, catalogue, edge, tile).over(groups)
+		if spans.is_empty() and not holder.has_meta(InsideOnly.META):
+			var ring := TypedRead.arr(pieces.ring_faces, edge)
+			for run: AABB in wall_runs(groups, pieces, paired, not ring.is_empty()):
+				var apron := pave_wall(catalogue, edge, tile, run, holder, TypedRead.text(pieces.ring_houses, edge), ring, pieces)
+				if apron.has_volume():
+					bases.append(apron)
 		for group: String in groups:
 			var row: Array = groups[group]
 			var facts: Dictionary = row[8] if row.size() > 8 else pieces.kit_meshes.get(str(row[0]), {})
@@ -1210,11 +1251,6 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			if shape == null:
 				continue
 			var rows: PackedFloat32Array = row[4]
-			if row.size() > 7 and bool(row[7]) and not holder.has_meta(InsideOnly.META):
-				var apron := pave_wall(catalogue, edge, tile, shape, rows, holder,
-						TypedRead.text(pieces.ring_houses, edge), TypedRead.arr(pieces.ring_faces, edge), pieces)
-				if apron.has_volume():
-					bases.append(apron)
 			var count := rows.size() / 12
 			var multi := MultiMesh.new()
 			multi.transform_format = MultiMesh.TRANSFORM_3D
@@ -1238,7 +1274,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.add_child(layer)
 			made += Vector2i(count, 1)
 		if not bases.is_empty():
-			HouseKitCrown.add_course(holder, "Foundation", bases, HouseKitCrown.material_for("stone"))
+			HouseKitCrown.add_course(holder, "Foundation", bases, HouseScans.material_for("stone"))
 		if not headers.is_empty():
 			HouseKitCrown.add_course(holder, "HouseFrame", headers, frame_material() if timbers.is_empty() else finish)
 		node.add_child(holder)
@@ -1320,7 +1356,7 @@ static func follow_inside(built: Dictionary, room: String) -> void:
 			if holder.has_meta(InsideOnly.META):
 				(holder as Node3D).visible = inside_shows(holder, room)
 
-const FADE_OVER: Dictionary[String, Array] = {"Tharbad_Gate_Tower": [Vector3(0.74, 1.0, 1.0), Vector3(1.0, 0.46, 0.32)]}
+const FADE_OVER: Dictionary[String, Array] = {"tharbad/gate-tower": [Vector3(0.74, 1.0, 1.0), Vector3(1.0, 0.46, 0.32)]}
 
 const FADE_BODY: float = 1.0
 const FADE_ORTHO: float = 200.0

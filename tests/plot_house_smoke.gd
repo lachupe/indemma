@@ -61,7 +61,7 @@ func check_design(path: String) -> void:
 	for i: int in rooms.size():
 		check(frames.get(rooms[i], {}) == TypedRead.dict(design, "frames").get(cells[i], {}), path + " frames each side of its own room")
 	for finish: String in ["lining", "material"]:
-		check(HouseKitCrown.material_for(TypedRead.text(TypedRead.dict(plan, "finish"), finish)) != null, "%s: its %s is a material" % [path, finish])
+		check(HouseScans.material_for(TypedRead.text(TypedRead.dict(plan, "finish"), finish)) != null, "%s: its %s is a material" % [path, finish])
 	await drawn_in_steps(path, plan)
 
 func note_step(began: int, what: String) -> void:
@@ -103,7 +103,10 @@ func drawn_in_steps(path: String, plan: Dictionary) -> void:
 	var began := Time.get_ticks_usec()
 	var drawn := HouseKitCrown.draw_plans(roof, path, targets)
 	note_step(began, path + " stood up")
-	check(drawn and not roof.pieces.is_empty(), path + " is drawn")
+	if TypedRead.arr(plan, "placements").is_empty():
+		check(roof.pieces.is_empty(), path + " is a bare plan and draws no piece")
+	else:
+		check(drawn and not roof.pieces.is_empty(), path + " is drawn")
 	check(roof.pieces.all(func(piece: MeshInstance3D) -> bool: return meshes.has(piece.mesh)), path + " stands with the meshes made in steps")
 	root.remove_child(roof)
 	roof.free()
