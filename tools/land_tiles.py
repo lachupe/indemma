@@ -4,10 +4,13 @@ drawing (bake/land_painter/ground_tile.gdshader, on the machine's graphics chip,
 and the form of the two arrays: every layer with its own mips, written as a DX10 DDS array (the form tests/land_array_mips_smoke.gd loads).
 
     python3 tools/land_tiles.py ground LAYER [--size N] [--out DIR]     draw one ground and write its look and slope as pictures
+    python3 tools/land_tiles.py set --noise FILE [--size N] --out DIR   draw every layer, write DIR/raw/*.png, DIR/manifest.json and the json
+    python3 tools/land_tiles.py pack --out DIR                          pack DIR/encoded/*.bc7 into the two DDS arrays
 """
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import struct
 import sys
@@ -21,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bake.shared import cover_codecs as cc  # noqa: E402
 
 TEXELS = 512
-TONE_UNIT = 2.0
+TONE_UNIT = 0.5
 GROUND_SHADER = "bake/land_painter/ground_tile.gdshader"
 GROUND_LOOK = "assets/ground/ground_albedo_height.webp"
 GROUND_SLOPE = "assets/ground/ground_normals.webp"
@@ -39,6 +42,12 @@ SLOPE_SPAN = 6.4
 LIFT = 2.0
 BLOCK = 16
 DXGI_BC7 = 98
+STONE_SHADER = "bake/land_painter/stone_tile.gdshader"
+STONE_PIXEL = 1.4142
+NOISE_SIDE = 256
+LAND_JSON = "data/render/land_tiles.json"
+LAND_LOOK_DDS = "assets/floors/land_look.dds"
+LAND_SLOPE_DDS = "assets/floors/land_slope.dds"
 
 
 def soft(picture, units, period):
@@ -94,6 +103,45 @@ def cover_tables():
     return flat
 
 
+def noise_chain(noise):
+    chain, side, at = [], NOISE_SIDE, 0
+    flat = np.asarray(noise, np.uint8).ravel()
+    while side:
+        chain.append(flat[at:at + side * side * 4].reshape(side, side, 4))
+        at += side * side * 4
+        side //= 2
+    return chain
+
+
+def stone_fitted(text):
+    import re
+    text = re.sub(r"stones_noise\(xz / ([\d.]+)", r"stones_noise(xz / stone_fit(\1)", text)
+    text = text.replace("stones_noise(xz / 0.5)", "stones_noise(xz / stone_fit(0.5))")
+    steps = (("ivec2 c = b + ivec2(i, j);", "ivec2 c = b + ivec2(i, j); c = ivec2(stone_wrap(c.x, cell), stone_wrap(c.y, cell));"),
+             ("vec2 grid = xz / (course * vec2(4.5, 1.0));", "vec2 grid = xz / (course * vec2(4.5, 1.0)); vec2 low = floor(grid);"),
+             ("vec4 corners = lattice_hash(ivec2(floor(grid)));", "ivec2 g0 = ivec2(low); ivec2 g1 = g0 + 1; g0 = ivec2(stone_wrap(g0.x, course * 4.5), stone_wrap(g0.y, course)); "
+              "g1 = ivec2(stone_wrap(g1.x, course * 4.5), stone_wrap(g1.y, course)); vec4 corners = vec4(cell_hash(g0), cell_hash(ivec2(g1.x, g0.y)), cell_hash(ivec2(g0.x, g1.y)), cell_hash(g1));"),
+             ("float rh = cell_hash(ivec2(int(row), 7919));", "int lane = stone_wrap(int(row), size.y); float rh = cell_hash(ivec2(lane, 7919));"),
+             ("float along = xz.x + cell_hash(ivec2(int(row), 104729)) * len;", "len = stone_fit(len); float unit_len = len; float along = xz.x + cell_hash(ivec2(lane, 104729)) * len;"))
+    for a, b in steps:
+        if text.count(a) != 1:
+            raise SystemExit("stone shader: %r found %d times" % (a, text.count(a)))
+        text = text.replace(a, b)
+    start = text.index("ivec2 road_stone_cell(")
+    end = text.index("return ivec2(int(col), int(row));", start)
+    body = re.sub(r"road_joint_shift\(int\(col\)( \+ 1)?, int\(row\)\)", lambda m: "road_joint_shift(stone_wrap(int(col)%s, unit_len), lane)" % (m[1] or ""), text[start:end])
+    tail = "return ivec2(int(col), int(row));"
+    return text[:start] + body + "return ivec2(stone_wrap(int(col), unit_len), lane);" + text[end + len(tail):]
+
+
+def table_of(flat, name):
+    import gen_cover_codecs as gen
+    rows = gen.tables()[name]
+    at = gen.offsets_of(list(gen.tables()))[0][name]
+    width = gen.WIDTH[name]
+    return np.asarray(flat[at:at + len(rows) * width], np.float64).reshape(len(rows), width)
+
+
 def ground_cuts():
     cuts = []
     for rel in (GROUND_LOOK, GROUND_SLOPE):
@@ -104,20 +152,32 @@ def ground_cuts():
 
 
 class GpuDraw:
-    def __init__(self, where=None):
+    def __init__(self, where=None, noise=None):
         import land_tiles_gl as gl
         self.gl = gl
         self.g = gl.GL(where or os.environ.get("LAND_TILES_GPU", "weak"))
         self.program = gl.program(self.g, GROUND_SHADER)
-        look, slope = ground_cuts()
-        self.vals = {"gs_albedo_map": self.g.tex(look, aniso=4), "gs_normal_map": self.g.tex(slope, aniso=4), "cover_all_tables": cover_tables(),
-                     "ground_surface_on": 1, "ground_fine_on": 1}
+        self.cuts = ground_cuts()
+        self.vals = {"gs_albedo_map": self.g.tex(self.cuts[0], aniso=4), "gs_normal_map": self.g.tex(self.cuts[1], aniso=4),
+                     "cover_all_tables": cover_tables(), "ground_surface_on": 1, "ground_fine_on": 1}
+        self.stones = None
+        if noise is not None:
+            chain = noise_chain(noise)
+            self.vals["noise_map"] = self.g.tex(chain[0], chain=chain[1:])
+            self.stones = gl.program(self.g, STONE_SHADER, edit=stone_fitted)
 
-    def __call__(self, layer, scale, pixel, period, fine, broad, size):
-        v = dict(self.vals, tile_layer=layer, tile_period=period, tile_scale=scale, tile_road=0.0, tile_square=0.0, fine_lattice=fine,
-                 broad_lattice=broad, tile_pixel=pixel)
-        a, b = self.gl.draw(self.g, self.program, v, (0.0, 0.0, 1.0), size, step=0.25, targets=2)
+    def __call__(self, layer, scale, pixel, period, fine, broad, size, road=False, square=False):
+        v = dict(self.vals, tile_layer=layer, tile_period=period, tile_scale=scale, tile_road=float(road), tile_square=float(square),
+                 fine_lattice=fine, broad_lattice=broad, tile_pixel=pixel)
+        a, b = self.gl.draw(self.g, self.program, v, (0.0, 0.0, 1.0), size, step=COARSE_PIXEL, targets=2)
         return a[..., :3] * DRAWN_OVER, b[..., :2], b[..., 2]
+
+    def stone(self, kind, period, pixel, wear, grain, size):
+        v = dict(self.vals, stone_period=period, stone_pixel=pixel * STONE_PIXEL, stone_kind=kind, stone_wear=(*wear, 0), stone_grain=grain)
+        return self.gl.draw(self.g, self.stones, v, (0.0, 0.0, 1.0), size, step=COARSE_PIXEL, targets=2)
+
+    def rock(self, layer):
+        return self.cuts[0][layer]
 
 
 def box_mips(layer):
@@ -154,17 +214,73 @@ def dds_array(chains, encode):
     return bytes(header) + bytes(body)
 
 
+class Blocks:
+    def __init__(self, side, data):
+        self.shape = (side, side)
+        self.data = data
+
+
+def raw_names(layer, mip):
+    return "look_%03d_%02d" % (layer, mip), "slope_%03d_%02d" % (layer, mip)
+
+
+def write_raw(land, out, json_path):
+    raw = os.path.join(out, "raw")
+    os.makedirs(raw, exist_ok=True)
+    for n, (look, slope) in enumerate(land.layers):
+        for m, (a, b) in enumerate(zip(look, slope)):
+            names = raw_names(n, m)
+            Image.fromarray(a, "RGBA").save(os.path.join(raw, names[0] + ".png"))
+            Image.fromarray(b, "RGBA").save(os.path.join(raw, names[1] + ".png"))
+    with open(os.path.join(out, "manifest.json"), "w") as handle:
+        json.dump({"size": land.size, "layers": len(land.layers), "mips": len(land.layers[0][0])}, handle)
+    with open(json_path, "w") as handle:
+        json.dump(land.tables(), handle, separators=(",", ":"))
+        handle.write("\n")
+
+
+def pack(out, look_path, slope_path):
+    with open(os.path.join(out, "manifest.json")) as handle:
+        made = json.load(handle)
+    for which, path in (("look", look_path), ("slope", slope_path)):
+        chains = []
+        for n in range(made["layers"]):
+            chain = []
+            for m in range(made["mips"]):
+                with open(os.path.join(out, "encoded", raw_names(n, m)[which == "slope"] + ".bc7"), "rb") as handle:
+                    chain.append(Blocks(made["size"] >> m, handle.read()))
+            chains.append(chain)
+        with open(path, "wb") as handle:
+            handle.write(dds_array(chains, lambda level: level.data))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("what", choices=("ground",))
-    parser.add_argument("layer", type=int)
+    parser.add_argument("what", choices=("ground", "set", "pack"))
+    parser.add_argument("layer", type=int, nargs="?", default=0)
     parser.add_argument("--size", type=int, default=TEXELS)
     parser.add_argument("--out", default=".")
+    parser.add_argument("--noise", help="the noise map's bytes with their mips, dumped by tools/land_tiles_encode.gd --noise-out")
+    parser.add_argument("--json", default=os.path.join(ROOT, LAND_JSON))
     args = parser.parse_args()
-    look, slope, row = GroundTiles(GpuDraw(), args.size).tile(args.layer)
-    Image.fromarray(look, "RGBA").save(os.path.join(args.out, "land_look_%d.png" % args.layer))
-    Image.fromarray(slope, "RGBA").save(os.path.join(args.out, "land_slope_%d.png" % args.layer))
-    print(row)
+    if args.size & (args.size - 1):
+        raise SystemExit("the size must be a power of two")
+    if args.what == "pack":
+        pack(args.out, os.path.join(ROOT, LAND_LOOK_DDS), os.path.join(ROOT, LAND_SLOPE_DDS))
+        return 0
+    if args.what == "ground":
+        look, slope, row = GroundTiles(GpuDraw(), args.size).tile(args.layer)
+        Image.fromarray(look, "RGBA").save(os.path.join(args.out, "land_look_%d.png" % args.layer))
+        Image.fromarray(slope, "RGBA").save(os.path.join(args.out, "land_slope_%d.png" % args.layer))
+        print(row)
+        return 0
+    import land_tiles_set as made
+    from bake.inputs import regions
+    from bake.land_inputs import land_inputs
+    noise = np.fromfile(args.noise, np.uint8)
+    land = made.LandSet(GpuDraw(noise=noise), noise_chain(noise)[0], cover_tables(), land_inputs.palette(regions.load()), args.size,
+                        report=lambda *a: print(*a, flush=True))
+    write_raw(land, args.out, args.json)
     return 0
 
 

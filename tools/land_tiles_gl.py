@@ -159,7 +159,8 @@ def convert(flat,scene,stage):
 
 def flat(name, defs=()):
     def read(path):
-        text = open(os.path.join(ROOT, path)).read() + "\n"
+        with open(os.path.join(ROOT, path)) as handle:
+            text = handle.read() + "\n"
         return re.sub(r'#include\s+"res://([^"]+)"', lambda m: read(m[1]), text)
     told = ["-DRENDERER_COMPATIBILITY=0", "-DRENDERER_MOBILE=1", "-DRENDERER_FORWARD_PLUS=2", "-DCURRENT_RENDERER=2"] + ["-D" + d for d in defs]
     done = subprocess.run(["cpp", "-P", "-undef", "-nostdinc", "-w"] + told, input=read(name), capture_output=True, text=True)
@@ -202,8 +203,11 @@ def swap(text, pairs):
     return text
 
 
-def program(g, name, pairs=(), defs=(), keep=None):
-    text = swap(flat(name, defs), pairs)
+def program(g, name, pairs=(), defs=(), keep=None, edit=None):
+    text = flat(name, defs)
+    if edit:
+        text = edit(text)
+    text = swap(text, pairs)
     scene = {"px": 1, "set": {}}
     v = convert(text, scene, "v")
     f = convert(text, scene, "f")
