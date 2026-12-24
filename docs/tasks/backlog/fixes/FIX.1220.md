@@ -67,3 +67,7 @@ Implemented: nothing; filed from FIX.369's closure (its remainder) and MAPEDIT.2
 Validation: none
 Next action: take a picture of 104303 looking north-east on current main to see whether the hard edge is still there.
 Blockers / unverified: whether a bake since 2026-12-01 changed the edge.
+
+## Pictures of main 220527f020, 2026-12-25
+
+Still there: r104303-ne.png and r104303-over.png in storage/rented/results/tmp-shots-bugfix-main-1224-1224-235450-3940171/pics show the blue sheet ending in a straight cut against the dark painted river. No floating or cut rocks seen in these two views. Cause: course RV.12's sheet ends at full width because valleys.fed() (bake/land/valleys.py) counts the painted river as water beyond. Choice for the user: (A) the sheet tapers into the paint, a small change; (B) the sheet runs on along the painted river, more work, nearer the request. Findings: storage/topics/bugfixing-1224b/1220-findings.md.
