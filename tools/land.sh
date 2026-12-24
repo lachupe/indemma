@@ -441,6 +441,19 @@ fi
 release() {
   if (( mine )); then rm -rf "$lock"; mine=0; note "lock released"; fi
 }
+drop_landed_branches() {
+  local added sha ref leases=() refs=() said=()
+  added="$(git rev-list "$1..HEAD")" || return 0
+  while read -r sha ref; do
+    case "$ref" in refs/heads/main|refs/heads/release|refs/heads/ledger) continue ;; esac
+    [[ -n "$sha" ]] && grep -qx "$sha" <<< "$added" || continue
+    echo "${ref#refs/heads/} $sha" >> "$common/landed-branches.log"
+    leases+=("--force-with-lease=$ref:$sha") refs+=(":$ref") said+=("${ref#refs/heads/}@${sha:0:10}")
+  done <<< "$2"
+  (( ${#refs[@]} )) || return 0
+  if git push -q "${leases[@]}" "$remote" "${refs[@]}"; then note "landed, so removed from $remote: ${said[*]}"
+  else note "some landed branches stay on $remote (git, above), of: ${said[*]}" >&2; fi
+}
 cleanup_exit() { (( pushed )) || undo_changelog; release; land_turn_release; }
 # The CHANGELOG entry (tools/changelog_add.py): the file and/or the text when given, else the branch's Changelog: trailers (the
 # commits that are not on main: $1..HEAD, merges excluded), as one commit; rolls the old entries (tools/changelog_roll.py).
@@ -807,6 +820,7 @@ for round in 1 2 3; do
 
   # 5. The push (MMapper's half first, AGT.12).
   if ! mm_push; then undo_changelog; exit 4; fi
+  heads_before="$(git ls-remote --heads "$remote")" || note "the branches of $remote could not be listed; the landed ones stay there" >&2
   if ! git push -q "$remote" HEAD:main; then
     undo_changelog
     note "push refused; run land.sh again" >&2; exit 4
@@ -849,6 +863,7 @@ for round in 1 2 3; do
       || note "the asset list was not written (above); the landing stands" >&2
   fi
   if [[ -n "$stage_pending" ]]; then release; stage_landed "$moved"; fi
+  drop_landed_branches "$moved" "$heads_before"
   if (( cleanup )); then
     git fetch -q "$remote" main 2>/dev/null
     if git merge-base --is-ancestor HEAD FETCH_HEAD 2>/dev/null; then

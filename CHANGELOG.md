@@ -6,6 +6,110 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-24 — Everyone in a room now fits on its floor, fights included: on a narrow bridge people stand closer, then all get smaller together and the camera comes closer.
+
+## 2026-12-24 — The second hobbit warrior and the woman mage have new bodies with natural faces and clear eyes.
+
+## 2026-12-24 — Twelve player faces, the elf scout among them, have clear eyes instead of pale ones.
+
+## 2026-12-24 — A guild, shop or trophy window opened while the client is reading something waits and asks when it is free, instead of staying refused as busy.
+
+## 2026-12-24 — Bree's windows light by floor and by the house's use: bedrooms late, shops early dark, the inn alive into the night.
+
+## 2026-12-24 — The developer menu no longer has the overlay editor (Edit the overlay, Load, Save, Default overlay, Indoor / outdoor, Keep room props) or Ctrl+Shift+E; map changes go through requests.
+
+## 2026-12-24 — Bree's windows light by floor and by the house's use: bedrooms late, shops early dark, the inn alive into the night.
+
+## 2026-12-24 — Trees, bushes, flowers, straw and dead wood show their own colours instead of a grey-brown wash; Mirkwood and Lórien still lean them their own way.
+
+## 2026-12-24 — The developer menu no longer has the overlay editor (Edit the overlay, Load, Save, Default overlay, Indoor / outdoor, Keep room props) or Ctrl+Shift+E; map changes go through requests.
+
+## 2026-12-24 — In a crowded room everyone gets a figure as soon as there is room, the room card says how many more there are, and a look in a fight no longer moves anyone.
+
+## 2026-12-24 — Client Settings shows key names in full in small windows.
+
+## 2026-12-24 — Trees, bushes, flowers, straw and dead wood show their own colours instead of a grey-brown wash; Mirkwood and Lórien still lean them their own way.
+
+## 2026-12-24 — The earthquake wave no longer draws a stray dark dot at its centre.
+
+## 2026-12-24 — The earthquake wave no longer draws a stray dark dot at its centre.
+
+## 2026-12-24 — Changing the graphics preset while playing also renews the bushes and ground plants already on the screen.
+
+## 2026-12-24 — On the Laptop and Minimum settings, bushes and tall grass no longer turn into a few huge leaves a short way off.
+
+## 2026-12-24 — On the Laptop and Minimum settings, hazel, juniper, bilberry and heather are drawn with lighter models near the character.
+
+## 2026-12-24 — On the Laptop and Minimum settings, trees and shrubs keep their finer models until they are small on the screen.
+
+## 2026-12-24 — On the Laptop and Minimum settings, trees are drawn with their own shape, bark and leaves instead of simple stand-in trees.
+
+## 2026-12-24 — Turf roofs and hills wear grass instead of a flat green sheet, map lines no longer run through houses, and the land seen from a house beside a dark wood is as dark as the wood.
+
+## 2026-12-24 — A creature you cannot see is drawn grey until you learn who it is: "Someone" as a faceless hooded figure, "Something" as a grey beast.
+
+## 2026-12-24 — After the link drops and the character logs in again, the room header shows the map room number and its copy button at once, without a step.
+
+## 2026-12-24 — The inventory no longer stays empty when the client asks for it while its practice list is still coming.
+
+## 2026-12-24 — Forests no longer stay short of trees when their models load late
+
+## 2026-12-24 — A white bar no longer hangs inside The Mathom-house in the Shire; the way past it is no longer drawn across the house.
+
+## 2026-12-24 — A white bar no longer hangs inside The Mathom-house in the Shire; the way past it is no longer drawn across the house.
+
+## 2026-12-24 — #createticket now answers in the Log, and hints name the menus where things really are.
+
+## 2026-12-24 — Snow, frost and ash on the ground are now a light dusting.
+
+## 2026-12-24 — Ice, snow, mud, puddles and other ground cover that the rooms describe now show on the ground.
+
+## 2026-12-24 — Stepping out of a house beside a dark wood no longer dims the light for a moment before it settles.
+
+## 2026-12-24 — Stepping out of a house beside a dark wood no longer flashes the land brighter.
+
+## 2026-12-24 — A small grass-hill house seen through keeps its green.
+
+## 2026-12-24 — From a house beside a dark wood, the land outside is as dim as it is when you stand in it.
+
+## 2026-12-24 — Grass hills over houses show grass instead of a flat grey-green sheet.
+
+## 2026-12-24 — The stone bridge across the fissure under Weathertop has a side arm of the same stone to its way east.
+
+## 2026-12-24 — Torches, shelves and stands that a room's text puts on the walls now hang and stand along them.
+
+## 2026-12-24 — Caves and their rubble no longer stall the game while a shader is prepared for the first time.
+
+## 2026-12-24 — The arrow on a way-out label points where that way goes, and turns with the camera.
+
+## 2026-12-24 — Inside a cave, a house or another place drawn on its own, each way out is now labelled with where it leads.
+
+## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
+
+## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
+
+## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
+
+## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
+
+## 2026-12-24 — Grass, plants and stones no longer grow through the floor of small houses drawn on the land.
+
+## 2026-12-24 — Grass, plants and stones no longer grow through the floor of small houses drawn on the land.
+
+## 2026-12-24 — Grass, plants and stones no longer grow on the floor of small houses drawn on the land.
+
+## 2026-12-24 — Grass, plants and stones no longer show at the wall foot inside small houses drawn on the land.
+
+## 2026-12-24 — Grass, plants and stones no longer grow through the floor of small houses standing on the land.
+
+## 2026-12-24 — Where a cave stair goes down through a hole in the floor, the hole now shows the stair going down instead of a flat green patch.
+
+## 2026-12-24 — Through the open door of a hut standing on the land, the sky has its daylight colour and no longer shows black.
+
+## 2026-12-24 — The Noon / Clear / Dry buttons under the minimap line up with the place picture beside them.
+
+## 2026-12-24 — A figure walking onto or off a bridge no longer sinks into the deck at its end.
+
 ## 2026-12-24 — The Redhorn Pass check finds the rock screen on the side it hangs.
 
 ## 2026-12-24 — The tent camp in the rolling hills now opens to the west, and the farmyard's back ways show as paths.
@@ -193,107 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-24 — Every model we ever generated can be found by plain words, with its state, the mobs that use it and its picture
 
 ## 2026-12-24 — The black moth and the dragonflies fly, and the giant slug is as long as its description says.
-
-## 2026-12-24 — Fungi, vines, toads, crabs, children, the animated skeleton and some thirty more creatures have bodies of their own.
-
-## 2026-12-24 — The player bodies have sharper faces with clear, matching eyes.
-
-## 2026-12-24 — Forest, hill and cave trolls, scrawny goblins, the master assassin and venomous snakes wear bodies of their own, and a viper strikes when it bites.
-
-## 2026-12-24 — Bandits, thugs, ruffians and smugglers wear bodies of their own, and the more dangerous ones look it.
-
-## 2026-12-24 — The shadow of a troll is drawn as a wraith, not as the troll; troll chiefs stand above ordinary trolls.
-
-## 2026-12-24 — Orcs, goblins and trolls keep their full names on their name plates.
-
-## 2026-12-24 — Orcs, goblins and trolls are drawn by their rank: the ragged, the soldiers, veterans, shamans, leaders, and trolls from infant to hill troll.
-
-## 2026-12-24 — Frag, the dwarven overseer, Malindon, Kraksh, the weaponsmith and the armourer keep the bodies that fit their descriptions.
-
-## 2026-12-24 — Dwarven, elven and human smiths, elven loremasters, captains and craftsmen, orc drillmasters, uruk captains, old hobbits and ents have new bodies of their own.
-
-## 2026-12-24 — Saruman carries his staff.
-
-## 2026-12-24 — The Witch-king, Elrond, Glorfindel, Celeborn, Saruman, Treebeard, Muranog, Elladan and Elrohir, Huor and Adragor have bodies of their own.
-
-## 2026-12-24 — Unqalome, the Dead Knight, Nagash, the wraiths of Angmar, the barrow-wights, the dwarven statue, Morthan Blacksoul, the Chief of Tharbad, the evil priest and the Willow's Soul have detailed bodies of their own.
-
-## 2026-12-24 — The human mage woman and the troll weapon-warrior woman have matching eyes.
-
-## 2026-12-24 — Townsfolk-looking mobs such as Bree's guards, Barliman, Mrs. Brown, Lobelia and Otho, the songbirds and the Barrow beasts now wear a body of their own kind.
-
-## 2026-12-24 — Beorn's horse, pony and dog now use the detailed Tripo bodies instead of the old low-poly kit models.
-
-## 2026-12-24 — The human mage woman and the troll weapon-warrior woman have sharper faces and clothes.
-
-## 2026-12-24 — The female orc shaman's face, hair and war paint are much sharper.
-
-## 2026-12-24 — Hobbit, dwarf and elf youngsters, Stoors, old dwarves, Dunlending hunters, road-worn men, farm and shepherd's dogs, birches, yews and gnarled trees have bodies of their own.
-
-## 2026-12-24 — The female orc shaman has a new body whose two lower tusks show.
-
-## 2026-12-24 — Shamans, she-trolls, sorcerers, hunters, elven officers and some fifty other mobs have more detailed bodies that fit their descriptions.
-
-## 2026-12-24 — Rain, snow, lightning, lost rooms and the newest creatures no longer stop the game when they are first drawn.
-
-## 2026-12-24 — Rock floors in caves, tunnels and mountains draw several times faster and start sooner.
-
-## 2026-12-24 — Rivers, lakes and water in rooms draw two to five times faster on weak graphics chips: their waves come from one prepared picture instead of being worked out for every pixel.
-
-## 2026-12-24 — The water and sea-bottom floors are warmed up before play, so no shader compiles when you first walk into the water.
-
-## 2026-12-24 — The first start prepares the water floors in less time and memory.
-
-## 2026-12-24 — Rock floors draw up to four times faster on weak graphics chips: their stone grain comes from one prepared noise tile instead of 55 noise calculations per pixel.
-
-## 2026-12-24 — Arrows strike with four different sounds, and the stable has more life in it.
-
-## 2026-12-24 — Recorded sounds for iron gates, portcullises, stables, frogs, owls, wolves, trolls, bears and the undead, and an arrow you hear fly in and strike.
-
-## 2026-12-24 — Trolls, wolves and other creatures growl and mutter, arrows are heard striking, owls hoot in woods and hills on dry nights, gates and portcullises have their own sounds, and a death in a deathtrap ends in a falling scream.
-
-## 2026-12-24 — The game no longer freezes for many seconds once after the world opens, while the land's ground is prepared.
-
-## 2026-12-24 — While recording, any line on screen can be traced back to the bytes it came from: each read, the original text, the rules that changed it and where it was shown, all with times.
-
-## 2026-12-24 — While recording, any line on screen can be traced back to the bytes it came from: each read, the original text, the rules that changed it and where it was shown, all with times.
-
-## 2026-12-24 — A MUD client connected to the running game can also ask for MUME's own bytes, exactly as they came, with the pass phrase and account name masked.
-
-## 2026-12-24 — A potion you quaff leaves your inventory list, and the weapon you put away when you draw another appears in it.
-
-## 2026-12-24 — While several shaders compile together, the loading line says how many instead of naming one of them.
-
-## 2026-12-24 — The game goes on preparing its shaders while its window is hidden or covered, and a shader counts as prepared only once it was really drawn.
-
-## 2026-12-24 — Closing the game while it prepares its shaders no longer loses that work: the next start goes on with the shaders that are left.
-
-## 2026-12-24 — After an update that changes shaders, the next start prepares them before the world opens, and the start after that is quick.
-
-## 2026-12-24 — The game no longer stops for up to a second at a time while it prepares the walls after the world opens.
-
-## 2026-12-24 — A cavern now counts as ready only when the rock and dark around it stand.
-
-## 2026-12-24 — A town the game has let go of to save memory no longer keeps its walls in memory.
-
-## 2026-12-24 — The forest test no longer fails on a busy machine: it waits until every tree chunk is finished.
-
-## 2026-12-24 — Spider webs, hidden figures, glowing things and social pictures no longer stop the game for a moment the first time they are seen.
-
-## 2026-12-24 — Hiding, sneaking, glowing and tinted figures no longer make the game stop to prepare a shader during play.
-
-## 2026-12-24 — The remains of an inn, and every place without walls of its own, finish drawing instead of staying busy for ever.
-
-## 2026-12-24 — The connection to MUME's wait is told to a text client only when a connect is waiting.
-
-## 2026-12-24 — While the game prepares its shaders it does not connect to MUME yet; it says so and connects by itself when they are ready.
-
-## 2026-12-24 — A game update can now reach Linux, Windows or macOS on its own while the other systems stay on the version they have.
-
-## 2026-12-24 — Releasing the left mouse button always ends a map drag, and clicks still work.
-
-## 2026-12-24 — In first person the bridge and houses above you stay solid when you look up from the water.
-
-## 2026-12-24 — Releasing the left mouse button now always ends a map drag.
-
-## 2026-12-24 — While the game loads, the progress line is a slim line at the top centre and no longer covers the fight buttons or the log.
