@@ -324,7 +324,7 @@ def door_leaf_ruined(hinge, w=0.6, h=1.3, boards=5, name="door-leaf-ruined"):
         low = -h + (0.12 if i == 2 else 0.0)
         part.add(block((a + 0.002, low, -0.03), (b - 0.002, top, 0.03 - rng.uniform(0, 0.005)), 0.01, "long", "y"), "body", "y", rng.uniform(0.7, 0.95))
     ledge = h - 0.35
-    for y, span in ((-ledge, 1.0), (0.0, 0.62)):
+    for y, span in ((-ledge, 1.0), (0.0, 1.0)):
         lo, hi = (-w + 0.04, w - 0.04) if hinge > 0 else (-w + 0.04, w - 0.04)
         cut = (hi - lo) * (1.0 - span)
         lo, hi = (lo + cut, hi) if hinge < 0 else (lo, hi - cut)
@@ -334,20 +334,20 @@ def door_leaf_ruined(hinge, w=0.6, h=1.3, boards=5, name="door-leaf-ruined"):
     half = math.hypot(rise, run) / 2
     part.add(block((-half, -0.055, -0.058), (half, 0.055, -0.028)), "body", tone=0.78, fine=True,
              move=lambda co: turn @ co + Vector((0, -ledge + ledge / 2, 0)))
-    y = -ledge + 0.05
     root, tip = hinge * (w + 0.004), -hinge * w * 0.5
     low, high = sorted((root, tip))
-    part.add(block((low, y - 0.042, 0.026), (high, y + 0.042, 0.04), 0.004, "face"), "body", tone=0.2, fine=True)
+    for y in (-ledge + 0.05, ledge - 0.05):
+        part.add(block((low, y - 0.042, 0.026), (high, y + 0.042, 0.04), 0.004, "face"), "body", tone=0.2, fine=True)
     at = -hinge * (w - 0.18)
     for side in (1, -1):
         front = 0.026 if side > 0 else -0.026
-        plate = block((at - 0.05, -0.17, min(front, front + side * 0.016)), (at + 0.05, 0.17, max(front, front + side * 0.016)))
+        plate = block((at - 0.05, -0.17, min(front, front + side * 0.026)), (at + 0.05, 0.17, max(front, front + side * 0.026)))
         part.add(plate, "accent", "y", 1.0, fine=True)
         ring = bmesh.new()
         turns, sides, reach, thick = 12, 5, 0.092, 0.014
         grid = [[ring.verts.new(Vector((at + (reach + thick * math.cos(math.tau * j / sides)) * math.sin(math.tau * i / turns),
                                         -0.08 + (reach + thick * math.cos(math.tau * j / sides)) * math.cos(math.tau * i / turns),
-                                        side * (0.058 + thick * math.sin(math.tau * j / sides))))) for j in range(sides)] for i in range(turns)]
+                                        side * (0.072 + thick * math.sin(math.tau * j / sides))))) for j in range(sides)] for i in range(turns)]
         for i in range(turns):
             for j in range(sides):
                 ring.faces.new((grid[i][j], grid[(i + 1) % turns][j], grid[(i + 1) % turns][(j + 1) % sides], grid[i][(j + 1) % sides]))

@@ -1,13 +1,17 @@
 from __future__ import annotations
 
 import itertools
+import json
 import math
+import os
 from dataclasses import replace
 
 from tools.house_lab import rough
 from tools.house_lab.rough import mixed
 from tools.house_lab.rough_houses import DEEP, SEAM, SIDES, Body, Build, Hole, broken_roof, roofed_end
 
+with open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "house_kit", "detail_levels.json"), encoding="utf-8") as handle:
+    LEVELS = json.load(handle)["levels"]
 OPPOSITE = {"south": "north", "north": "south", "east": "west", "west": "east"}
 WALL_DEEP = 0.62
 EAVE = 2.7
@@ -21,15 +25,18 @@ FLOOR_CREST = 0.95
 BURNT = ("35302b", "443a31", "2f2b27", "5a4a3a")
 OAK = "6a5846"
 SOOT = "2c2824"
+WORN_OAK = "7d6c58"
 SLAB = "9a948a"
 WINDOW = (1.05, 1.0, 2.05)
 STACK_BELOW = -0.4
-NEAR, MIDDLE, WHOLE = 0, 1, 2
+NEAR, MIDDLE, WHOLE = (LEVELS[name] for name in ("near", "middle", "whole"))
 DETAIL_BY_PART = {"tuft": NEAR, "bank": MIDDLE, "log": MIDDLE}
 SMALL_STONE = 0.45
 PLASTER = "d9cfb6"
 OLD_OAK = "5a4a3a"
 TABLE_SIDES = 24
+TABLE_AT = (0.2, -0.14)
+WALKER = 0.9
 
 
 def rng_share(rng) -> float:
@@ -423,14 +430,14 @@ class Ruin:
         self.block("stack", side, c - 0.66, c + 0.66, (2.71,) * 2, (left, right), 0.6, 0.02, part="chimney")
         self.block("stack/chip", side, c - 0.66, c - 0.2, (left - 0.02,) * 2, (left + 0.28, left + 0.1), 0.52, 0.1, part="chimney")
         self.block("shoulder", side, c - 1.1, c - 0.7, (1.7,) * 2, (1.9, 1.78), 0.8, 0.1, part="chimney")
-        breast = inner - 0.66
+        breast = inner - 1.05
         opening = 0.66
         self.block("breast", side, c - 1.2, c - opening, (0.0, 0.0), (2.5, 2.2), inner, breast, part="chimney")
         self.block("breast", side, c + opening, c + 1.2, (0.0, 0.0), (1.05, 0.7), inner, breast, part="chimney")
         self.block("breast", side, c - opening - 0.01, c - 0.05, (1.3,) * 2, (1.62, 1.58), inner, breast, part="chimney")
         self.block("breast", side, c - 1.2, c - opening, (2.5, 2.2), (2.62, 2.28), inner - 0.04, breast + 0.1, part="chimney")
         self.block("soot", side, c - opening, c + opening, (0.1,) * 2, (1.3,) * 2, inner - 0.01, inner - 0.05, "stone", SOOT, part="chimney")
-        self.block("hearth", side, c - 1.05, c + 1.05, (0.0,) * 2, (0.11,) * 2, inner - 0.3, inner - 1.9, "rock", SLAB, part="rubble")
+        self.block("hearth", side, c - 1.05, c + 1.05, (0.0,) * 2, (0.11,) * 2, inner - 0.3, inner - 2.3, "rock", SLAB, part="rubble")
         mantel = body.on(side, c - 0.9, 1.45, breast - 0.02), body.on(side, c - 0.05, 1.3, breast - 0.02)
         site.pole("mantel", *mantel, 0.11, 0.1, BURNT[0], sides=5, leans=False)
         site.pole("mantel/fallen", body.on(side, c + 0.2, 0.2, inner - 1.0), body.on(side, c + 0.95, 0.12, inner - 1.35), 0.11, 0.1, BURNT[1], sides=5, leans=False)
@@ -441,14 +448,19 @@ class Ruin:
 
     def table(self) -> None:
         body, site, rng = self.body, self.site, self.rng
-        a, c = body.along * 0.16, -body.across * 0.12
+        a, c = body.along * TABLE_AT[0], body.across * TABLE_AT[1]
         spot = body.put(a, 0.0, c)
         top, radius, thick = 0.78, 0.62, 0.07
         sides = TABLE_SIDES
         tilt = 0.03
-        ring = [[(spot[0] + radius * math.cos(math.tau * i / sides), spot[1] + y + tilt * radius * math.cos(math.tau * i / sides) * 0.5, spot[2] + radius * math.sin(math.tau * i / sides))
+        reach = [radius * (0.8 if i in (3, 4) else 1.0) for i in range(sides)]
+        ring = [[(spot[0] + reach[i] * math.cos(math.tau * i / sides), spot[1] + y + tilt * radius * math.cos(math.tau * i / sides) * 0.5, spot[2] + reach[i] * math.sin(math.tau * i / sides))
                  for i in range(sides)] for y in (top, top + thick)]
-        site.prism("table/top", "log", *ring, "oak", "", leans=False)
+        site.prism("table/top", "log", *ring, "oak", WORN_OAK, leans=False)
+        crack = [[(spot[0] + math.cos(turn) * d - math.sin(turn) * w, spot[1] + top + thick + 0.003 + tilt * radius * math.cos(turn) * 0.5, spot[2] + math.sin(turn) * d + math.cos(turn) * w)
+                  for d, w in ((0.12, -0.012), (0.58, -0.02), (0.58, 0.02), (0.12, 0.012))] for turn in (math.tau * 0.19,)] * 2
+        crack[1] = [(x, y + 0.004, z) for x, y, z in crack[1]]
+        site.prism("table/crack", "log", *crack, "timber", SOOT, leans=False)
         site.pole("table/post", (spot[0], 0.0, spot[2]), (spot[0], top, spot[2]), 0.13, 0.11, OAK, sides=8, leans=False)
         for k in range(3):
             turn = math.tau * k / 3 + 0.4
@@ -528,7 +540,7 @@ class Ruin:
             slide = rng.uniform(-0.9, 0.9)
             top = body.on(side, t, high - 0.12, -0.3)
             foot = body.on(side, t + slide, 0.14, -0.3 - reach)
-            if not (self.inside(foot, 0.5) and self.free(foot, 0.7)):
+            if not (self.inside(foot, 0.5) and self.free(foot, 0.7) and self.clear_of_table(top, foot)):
                 continue
             thick = rng.uniform(0.1, 0.17)
             site.pole("timber/lean", top, foot, thick, thick * 0.85, rng.choice(BURNT), sides=5, leans=False)
@@ -566,12 +578,15 @@ class Ruin:
         if self.cottage:
             hearth = self.body.on(self.hearth, self.at, 0.0, -1.3)
             out.append((hearth[0], hearth[2], 2.0))
-            table = self.spot_of(self.body.along * 0.16, -self.body.across * 0.12)
+            table = self.spot_of(self.body.along * TABLE_AT[0], self.body.across * TABLE_AT[1])
             out.append((table[0], table[1], 1.0))
+            centre = self.spot_of(0.0, 0.0)
+            out.append((centre[0], centre[1], WALKER))
         return out
 
     def clear_of_table(self, p: tuple, q: tuple) -> bool:
-        return all(math.dist((p[0], p[2]), (x, z)) > r and math.dist((q[0], q[2]), (x, z)) > r for x, z, r in self.keep_clear())
+        along = [(p[0] + (q[0] - p[0]) * k / 6, p[2] + (q[2] - p[2]) * k / 6) for k in range(7)]
+        return all(math.dist(at, (x, z)) > r for at in along for x, z, r in self.keep_clear())
 
     def floor(self) -> None:
         body, site, rng = self.body, self.site, self.rng

@@ -7,9 +7,7 @@ const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
-const DETAIL_NEAR: int = 0
-const DETAIL_MIDDLE: int = 1
-const DETAIL_WHOLE: int = 2
+const DETAIL_PATH: String = "res://data/house_kit/detail_levels.json"
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
@@ -23,6 +21,10 @@ const WALL_BODY_PARTS: Array[String] = [
 	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
 	"pier_corner", "pier_wall", "pier_inner",
 ]
+
+
+static func detail_levels() -> Dictionary:
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(DETAIL_PATH)), "levels")
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -729,6 +731,7 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 	var filled := HouseKitParts.fill(src, stock)
 	if not stock.parts_short.is_empty():
 		return
+	var levels := detail_levels()
 	body.waits.append_array(filled.waits)
 	foot.waits.append_array(filled.waits)
 	for at: Vector3 in filled.lanterns:
@@ -771,11 +774,11 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 				continue
 			held = pour.far if filled.taken[at] == HouseKitParts.Level.FAR else pour.plain
 		else:
-			match TypedRead.int_of(p, "detail", DETAIL_WHOLE):
-				DETAIL_NEAR:
-					held = pour.only_near
-				DETAIL_MIDDLE:
-					held = pour.near_middle
+			var level := TypedRead.int_of(p, "detail", TypedRead.int_of(levels, "whole"))
+			if level == TypedRead.int_of(levels, "near"):
+				held = pour.only_near
+			elif level == TypedRead.int_of(levels, "middle"):
+				held = pour.near_middle
 		_emit_piece(pour.tool_of(mat_name, colour, held), p, part, kind, sz, pose, stock)
 
 
