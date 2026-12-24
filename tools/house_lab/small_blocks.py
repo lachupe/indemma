@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -70,16 +71,54 @@ def quad_facing(corners: list[list[float]], outward: tuple[float, float, float])
     return corners if sum(n * o for n, o in zip(normal, outward, strict=True)) > 0 else corners[::-1]
 
 
+EAVE = 0.6
+RISE = 0.6
+WINDOW = (1.2, 1.9)
+WINDOW_PITCH = 6.0
+
+
 def block_form(wide: float, deep: float, high: float) -> dict:
-    x, z = wide / 2, deep / 2
-    sides = (((x, 0, -z), (-x, 0, -z), (-x, high, -z), (x, high, -z), (0, 0, -1)), ((-x, 0, z), (x, 0, z), (x, high, z), (-x, high, z), (0, 0, 1)),
-             ((x, 0, z), (x, 0, -z), (x, high, -z), (x, high, z), (1, 0, 0)), ((-x, 0, -z), (-x, 0, z), (-x, high, z), (-x, high, -z), (-1, 0, 0)))
+    along_z = deep >= wide
+    short, long = (wide, deep) if along_z else (deep, wide)
+    u, v = short / 2, long / 2
+    top = high + u * RISE
+
+    def at(a: float, y: float, b: float) -> list[float]:
+        return [a, y, b] if along_z else [b, y, a]
+
+    sides = ((((u, 0, -v), (-u, 0, -v), (-u, high, -v), (u, high, -v)), (0, 0, -1)), (((-u, 0, v), (u, 0, v), (u, high, v), (-u, high, v)), (0, 0, 1)),
+             (((u, 0, v), (u, 0, -v), (u, high, -v), (u, high, v)), (1, 0, 0)), (((-u, 0, -v), (-u, 0, v), (-u, high, v), (-u, high, -v)), (-1, 0, 0)))
     paints = sorted([list(MASS_WALL), list(MASS_ROOF)])
     wall, roof = paints.index(list(MASS_WALL)), paints.index(list(MASS_ROOF))
-    faces = [[wall, *(round(v, 2) for corner in quad_facing([list(c) for c in side[:4]], side[4]) for v in corner)] for side in sides]
-    top = quad_facing([[-x, high, -z], [x, high, -z], [x, high, z], [-x, high, z]], (0, 1, 0))
-    faces.append([roof, *(round(v, 2) for corner in top for v in corner)])
-    return {"paints": paints, "faces": faces, "panes": []}
+    faces = []
+    for corners, out in sides:
+        cs = [at(a, y, b) for a, y, b in corners]
+        faces.append([wall, *(round(c, 2) for corner in quad_facing(cs, way_out(out, along_z)) for c in corner)])
+    for end in (-v, v):
+        tri = [at(-u, high, end), at(u, high, end), at(0, top, end)]
+        faces.append([wall, *(round(c, 2) for corner in quad_facing(tri, way_out((0, 0, 1 if end > 0 else -1), along_z)) for c in corner)])
+    for side in (-1, 1):
+        plane = [at(side * (u + EAVE), high - EAVE * RISE, -v - EAVE), at(side * (u + EAVE), high - EAVE * RISE, v + EAVE), at(0, top, v + EAVE), at(0, top, -v - EAVE)]
+        faces.append([roof, *(round(c, 2) for corner in quad_facing(plane, way_out((side * RISE, 1, 0), along_z)) for c in corner)])
+    panes = []
+    for side in (-1, 1):
+        count = max(1, round(long / WINDOW_PITCH / 2))
+        for n in range(count):
+            along = -v + long * (n + 0.5) / count
+            yaw = (90.0 if side > 0 else 270.0) if along_z else (0.0 if side > 0 else 180.0)
+            panes.append(window(at(side * u, 0.0, along), yaw, high))
+    return {"paints": paints, "faces": faces, "panes": panes}
+
+
+def way_out(vector: tuple[float, float, float], along_z: bool) -> tuple[float, float, float]:
+    return vector if along_z else (vector[2], vector[1], vector[0])
+
+
+def window(base: list[float], yaw: float, high: float) -> list[float]:
+    a = math.radians(yaw)
+    ax, n = (math.cos(a), -math.sin(a)), (math.sin(a), math.cos(a))
+    return [round(base[0] - ax[0] * WINDOW[0] / 2 + n[0] * 0.05, 2), round(high * 0.45, 2), round(base[2] - ax[1] * WINDOW[0] / 2 + n[1] * 0.05, 2),
+            WINDOW[0], WINDOW[1], yaw]
 
 
 def massing(frame_rows: dict[str, list], owned: set[str]) -> dict[str, dict]:
