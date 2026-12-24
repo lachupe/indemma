@@ -222,6 +222,8 @@ func stair_model_checks() -> void:
 		var box: AABB = node.transform * node.mesh.get_aabb()
 		check(absf(box.size.y - h) < 0.05 and absf(box.position.y - (0.0 if up else -h)) < 0.05,
 			"The spiral stands the way's reach, %s from the floor: %s" % [direction, str(box)])
+		check(node.transform.basis.determinant() > 0.0, "The spiral %s is not drawn through a mirroring transform" % direction)
+		check(faces_agree_with_normals(node), "and its faces wind with its normals, %s" % direction)
 		check(box.size.x > 2.6 and box.size.x < 3.4 and box.size.z > 2.6 and box.size.z < 3.4,
 			"and about the built steps' width across: %s" % str(box.size))
 		check(towards(node, box, up, 0.75).normalized().dot(Vector2(0.0, -1.0)) > 0.9,
@@ -235,6 +237,35 @@ func stair_model_checks() -> void:
 			check(high.y > 0.3 if up else high.y < -0.3, "and %s to the back: its high end at %s" % ["rises" if up else "falls", str(high)])
 			flight.free()
 		node.free()
+
+func spiral_turn_checks() -> void:
+	var source: Mesh = NatureMeshes.mesh(NatureKit.way_pieces("winding", "stone")[0])
+	for mirror: bool in [false, true]:
+		var node := MeshInstance3D.new()
+		node.mesh = RoomWaysBuilder.spiral_mesh(source, 0.7, mirror)
+		check(faces_agree_with_normals(node), "A spiral turning %s has its faces wound with its normals" % ["left" if mirror else "right"])
+		node.free()
+
+func faces_agree_with_normals(node: MeshInstance3D) -> bool:
+	var lit: int = 0
+	var total: int = 0
+	for surface: int in range(node.mesh.get_surface_count()):
+		var arrays: Array = node.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i: int in range(0, index.size() - 2, 3):
+			var a: Vector3 = node.transform * vertices[index[i]]
+			var b: Vector3 = node.transform * vertices[index[i + 1]]
+			var c: Vector3 = node.transform * vertices[index[i + 2]]
+			var face: Vector3 = (b - a).cross(c - a)
+			if face.length_squared() < 0.000001:
+				continue
+			var normal: Vector3 = node.transform.basis * (normals[index[i]] + normals[index[i + 1]] + normals[index[i + 2]])
+			total += 1
+			if face.dot(normal) < 0.0:
+				lit += 1
+	return total > 0 and float(lit) / float(total) > 0.99
 
 func way_pick_parity() -> void:
 	var fixture: Dictionary = TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/way_pick.json")))
@@ -290,6 +321,7 @@ func stepped_checks() -> void:
 			if direction == "down" and kind != "winding":
 				check(mesher.edges > 0, "The opening of a %s down of %s has an edge round it" % [kind, material])
 	stair_model_checks()
+	spiral_turn_checks()
 	var catalogue := MapCatalogue.new()
 	var plain: Array[String] = ["Plain rock and a floor."]
 	var carved: Array[String] = ["Steps are carved into the rock here, leading up."]
