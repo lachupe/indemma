@@ -77,7 +77,7 @@ func note_visit(id: String, from: String, walk: bool = false) -> void:
 ## A room MMapper has the body in: a live visit when the Room.Info before it named that room, which
 ## is used up either way, since a Room.Info tells of the one arrival it came with. A room the map
 ## knows no MUME id for is taken on the step into it by a way the map knows, and keeps the id.
-func note_live_visit(id: String, from: String) -> void:
+func note_live_visit(id: String, from: String, walked: String = "") -> void:
 	var said: String = _room_info_pending
 	_room_info_pending = ""
 	if said.is_empty() or not ports.session.link.is_open() or ports.session.mume_upstream() != "connected":
@@ -87,7 +87,7 @@ func note_live_visit(id: String, from: String) -> void:
 	if not discovery_character_matches():
 		return
 	var server: String = str(ports.map.catalogue().rooms[id].get("server_id", ""))
-	var stepped: bool = server.is_empty() and not from.is_empty() and from != id and not walker.step_way(from, id).is_empty()
+	var stepped: bool = server.is_empty() and not from.is_empty() and from != id and not walker.step_way(from, id, walked).is_empty()
 	if server != said and not stepped:
 		return
 	ports.session.knowledge().record_visit(ports.map.catalogue(), id, "live", -1, _room_info_arrival, said if stepped else "")

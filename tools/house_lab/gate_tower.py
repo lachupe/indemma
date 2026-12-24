@@ -34,6 +34,8 @@ SACK = (1.05, 0.42, 0.62)
 SACK_LINE = (-34.0, 50.0)
 HALL_DEEP = 1.8
 HALL_DARK = "1d1813"
+SPUR_TOP, SPUR_HALF, SPUR_INTO = 6.0, 0.62, 0.35
+SPUR_CAP = (0.3, 0.14)
 
 
 def reach(y: float) -> float:
@@ -159,13 +161,44 @@ class Tower:
                 if layer < 2 or i % 5 != 3:
                     self.sack(SACK_LINE[0] + more + step * (i + 0.5) + rng.uniform(-0.8, 0.8), out, low - 0.02, SACKS[(i + layer) % 3])
 
-    def build(self) -> list[dict]:
+    def face_stone(self, part: str, x: tuple[float, float], y: tuple[float, float], z: float, hand: float, colour: str) -> None:
+        rims = [[(a, b, z + hand * out) for a, b in ((x[0] + cut, y[0] + cut), (x[1] - cut, y[0] + cut), (x[1] - cut, y[1] - cut), (x[0] + cut, y[1] - cut))]
+                for cut, out in ((0.0, -0.05), (0.0, 0.05), (BEVEL, 0.05 + BEVEL))]
+        faces = [list(range(4)), list(range(8, 12))] + [[ring * 4 + i, ring * 4 + (i + 1) % 4, ring * 4 + 4 + (i + 1) % 4, ring * 4 + 4 + i] for ring in range(2) for i in range(4)]
+        self.site.hull(f"spur/{part}", part, [point for rim in rims for point in rim], faces, "ashlar", colour)
+
+    def spur(self, wall: float) -> None:
+        rng, z = self.site.rng, self.centre[1]
+        first, last, top = self.centre[0] + NECK - 0.4, wall + SPUR_INTO, SPUR_TOP - SPUR_CAP[0]
+        core = [(z - SPUR_HALF, DEEP), (z + SPUR_HALF, DEEP), (z + SPUR_HALF, top), (z - SPUR_HALF, top)]
+        self.site.prism("spur/spur_core", "spur_core", *([(x, y, side) for side, y in core] for x in (first, last)), "ashlar", MORTAR)
+        for hand in (-1.0, 1.0):
+            low, course = 0.0, 0
+            while low < top - 0.01:
+                high = low + COURSES[course % len(COURSES)]
+                high = top if top - high < 0.45 else high
+                count = round((last - first) / STONE_WIDE)
+                step = (last - first) / count
+                shift = 0.5 * (course % 2)
+                seams = [first, *(first + step * (i + shift + rng.uniform(-0.13, 0.13)) for i in range(1, count)), last]
+                for a, b in itertools.pairwise(seams):
+                    self.face_stone("spur_stone", (a + JOINT / 2, b - JOINT / 2), (low + JOINT / 2, high - JOINT / 2), z + hand * SPUR_HALF, hand, rng.choice(STONES))
+                low, course = high, course + 1
+        count = round((last - first) / STONE_WIDE)
+        half = SPUR_HALF + SPUR_CAP[1]
+        for i in range(count):
+            a, b = (mixed(first, last, (i + k) / count) + (0.5 - k) * JOINT for k in (0, 1))
+            section = [(z - half, top), (z + half, top), (z + half, SPUR_TOP - BEVEL), (z + half - BEVEL, SPUR_TOP), (z - half + BEVEL, SPUR_TOP), (z - half, SPUR_TOP - BEVEL)]
+            self.site.prism("spur/spur_cap", "spur_cap", *([(x, y, side) for side, y in section] for x in (a, b)), "ashlar", STONES[i % 3])
+
+    def build(self, wall: float) -> list[dict]:
         self.ring("tower_core", [(DEEP, FOOT + 0.02), (0.0, FOOT + 0.02), (FOOT_TOP, SHAFT + 0.02), (NECK_AT, NECK + 0.02), (RING[0], NECK + 0.02)], "ashlar", MORTAR)
         self.masonry()
         self.crown()
         self.slits()
         self.iron()
         self.sacks()
+        self.spur(wall)
         self.box("tower_hatch", 60.0, 1.4, FLOORS[3] + 0.16, (1.3, 0.1, 1.3), "oak", HATCH)
         return self.site.rows
 

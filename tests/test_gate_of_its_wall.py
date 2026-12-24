@@ -34,7 +34,7 @@ def built_kits():
 
 def two_rooms(cells, frames=("space:x", "space:x"), storeys=(0, 0)):
     layout = SimpleNamespace(of=lambda rid: {"centre": [cells[rid], 0.0], "size": [1.0, 1.0]}, frame_of=lambda rid: frames[rid == "2"], storey_of=lambda rid: storeys[rid == "2"])
-    return SimpleNamespace(layout=layout, catalogue=SimpleNamespace(rooms=set(cells), keys={}))
+    return SimpleNamespace(layout=layout, catalogue=SimpleNamespace(rooms=set(cells), keys={}), resolve=lambda _rid: {})
 
 
 def annotated(step, record):

@@ -914,6 +914,7 @@ func a_command_under_way() -> void:
 
 func a_quiet_listing() -> void:
 	var reader := QuietRead.new()
+	settle_reads_at_once(reader)
 	reader.playing = true
 	reader.quiet = 1
 	var asked: Array[Dictionary] = []
@@ -1212,6 +1213,7 @@ func check_late_show() -> void:
 	check(shop.show_pane.text == "First description." and shop.mine.is_empty(), "finished operations detach once")
 	var quiet := QuietRead.new()
 	app.add_child(quiet)
+	settle_reads_at_once(quiet)
 	quiet.playing = true
 	quiet.quiet = 1
 	quiet.send_package = link.send_package

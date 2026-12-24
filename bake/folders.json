@@ -108,6 +108,7 @@
     "bake.inputs.curtain_spec",
     "bake.inputs.ditch_spec",
     "bake.inputs.earthworks_spec",
+    "bake.inputs.town_hedge",
     "bake.inputs.drawn_rooms",
     "bake.inputs.folk",
     "bake.inputs.gate_assembly",
@@ -1206,6 +1207,7 @@
     "bake.side_pieces.battlements",
     "bake.side_pieces.canyon_dress",
     "bake.side_pieces.city_ring",
+    "bake.side_pieces.hedge_ring",
     "bake.side_pieces.closer_band",
     "bake.side_pieces.entrance_stretch",
     "bake.side_pieces.frame_coast",
@@ -1463,6 +1465,7 @@
    "modules": [
     "bake.paint.paint_stage",
     "bake.paint.paint_tiles",
+    "bake.paint.site_roads",
     "bake.paint.surface_paint"
    ],
    "imports": {
@@ -1491,7 +1494,7 @@
     "bake.land_inputs.land_inputs"
    ],
    "imports": {
-    "bake.ground_owners.ground_owners": "the land's plates are the rooms the ground owner's rule says the land does not draw (read, land_draws, plain)",
+    "bake.ground_owners.ground_owners": "the land's plates are the rooms the ground owner's rule says the land does not draw, and the rooms it keeps until their floor draws (read, land_draws, land_waits, world_cells_laid, plain)",
     "bake.layout.baked_layout": "the layout step's interface: the land inputs read the baked layout's frames, rects, places and cells"
    },
    "code": {

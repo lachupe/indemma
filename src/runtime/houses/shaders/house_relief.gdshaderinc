@@ -33,6 +33,8 @@ uniform float frame_bump = 1.0;
 uniform float frame_rough = 0.9;
 uniform float frame_paint = 0.0;
 uniform vec3 frame_tint : source_color = vec3(1.0);
+uniform bool piece = false;
+uniform bool piece_turns = false;
 #endif
 
 uniform bool roof_courses = false;
@@ -52,6 +54,10 @@ void vertex() {
 vec3 hs_unpack(vec4 s, float strength) {
 	vec2 xy = (s.rg * 2.0 - 1.0) * strength * 1.4;
 	return vec3(xy, sqrt(max(1.0 - dot(xy, xy), 0.0)));
+}
+
+vec2 hs_way(vec2 v, bool turned) {
+	return turned ? v.yx : v;
 }
 
 vec2 hs_pom(vec2 uv, vec2 dir, float depth, float slice_index) {
@@ -89,6 +95,24 @@ void fragment() {
 	ALPHA = opacity;
 #endif
 	vec3 n = normalize(world_normal);
+	vec3 at_grain = world_position;
+	vec3 view_w = normalize(CAMERA_POSITION_WORLD - world_position);
+	bool turned = false;
+	float soil = 0.0;
+#ifdef HOUSE_WALL
+	mat3 own = mat3(1.0);
+	if (piece) {
+		turned = UV2.x > 1.5;
+		soil = 1.0 - COLOR.a;
+		if (piece_turns) {
+			own = mat3(normalize(MODEL_MATRIX[0].xyz), normalize(MODEL_MATRIX[1].xyz), normalize(MODEL_MATRIX[2].xyz));
+			at_grain = (world_position - MODEL_MATRIX[3].xyz) * own;
+			n = n * own;
+			view_w = view_w * own;
+		}
+		at_grain += vec3(1.7, 2.9, 2.3) * UV2.y;
+	}
+#endif
 	vec3 w = hs_weights(n);
 	float slice_index = layer;
 	float scale_m = metres;
@@ -107,7 +131,7 @@ void fragment() {
 		roughness = frame_rough;
 		pigment = frame_tint;
 		paint = frame_paint;
-	} else if (facing > 0.0) {
+	} else if (facing > 0.0 || (piece && UV2.x > 0.5 && !turned)) {
 		slice_index = outer_layer;
 		scale_m = outer_metres;
 		strength = outer_bump;
@@ -116,8 +140,7 @@ void fragment() {
 		paint = outer_paint;
 	}
 #endif
-	vec3 p = world_position / scale_m;
-	vec3 view_w = normalize(CAMERA_POSITION_WORLD - world_position);
+	vec3 p = at_grain / scale_m;
 	float ndv = abs(dot(view_w, n));
 	float pdepth = clamp(0.036 * strength, 0.0, 0.055) * smoothstep(0.15, 0.55, ndv) / max(ndv, 0.35);
 	vec4 a;
@@ -141,9 +164,9 @@ void fragment() {
 		vec3 detail = hs_unpack(m, strength);
 		bent = normalize(eave * detail.x - down * detail.y + n * detail.z);
 	} else {
-		vec2 ux = hs_pom(vec2(p.z * sign(n.x), -p.y), vec2(view_w.z * sign(n.x), -view_w.y), pdepth, slice_index);
-		vec2 uy = hs_pom(vec2(p.x, -p.z * sign(n.y)), vec2(view_w.x, -view_w.z * sign(n.y)), pdepth, slice_index);
-		vec2 uz = hs_pom(vec2(-p.x * sign(n.z), -p.y), vec2(-view_w.x * sign(n.z), -view_w.y), pdepth, slice_index);
+		vec2 ux = hs_pom(hs_way(vec2(p.z * sign(n.x), -p.y), turned), hs_way(vec2(view_w.z * sign(n.x), -view_w.y), turned), pdepth, slice_index);
+		vec2 uy = hs_pom(hs_way(vec2(p.x, -p.z * sign(n.y)), turned), hs_way(vec2(view_w.x, -view_w.z * sign(n.y)), turned), pdepth, slice_index);
+		vec2 uz = hs_pom(hs_way(vec2(-p.x * sign(n.z), -p.y), turned), hs_way(vec2(-view_w.x * sign(n.z), -view_w.y), turned), pdepth, slice_index);
 		vec4 ax = texture(albedo_height, vec3(ux, slice_index));
 		vec4 ay = texture(albedo_height, vec3(uy, slice_index));
 		vec4 az = texture(albedo_height, vec3(uz, slice_index));
@@ -155,6 +178,11 @@ void fragment() {
 		vec3 tx = hs_unpack(nx, strength);
 		vec3 ty = hs_unpack(ny, strength);
 		vec3 tz = hs_unpack(nz, strength);
+		if (turned) {
+			tx.xy = -tx.yx;
+			ty.xy = -ty.yx;
+			tz.xy = -tz.yx;
+		}
 		tx = vec3(tx.x * sign(n.x), tx.y, tx.z);
 		tz = vec3(-tz.x * sign(n.z), tz.y, tz.z);
 		ty = vec3(ty.x, ty.y * sign(n.y), ty.z);
@@ -163,7 +191,7 @@ void fragment() {
 		vec3 bz = vec3(tz.x + n.x, tz.y + n.y, abs(tz.z) * n.z);
 		bent = normalize(bx * w.x + by * w.y + bz * w.z);
 	}
-	vec3 grain_position = roof_courses ? course_position : world_position;
+	vec3 grain_position = roof_courses ? course_position : at_grain;
 	float macro = hs_macro(grain_position);
 	float micro = hs_micro(grain_position);
 #ifdef HOUSE_WALL
@@ -188,6 +216,16 @@ void fragment() {
 		float cap = 1.05 + 0.42 * (1.0 - smoothstep(0.0, 0.035, below));
 		float groove = 1.0 - smoothstep(0.0, 0.028 + blur, abs(below - 0.12));
 		colour *= mix(cap, panel, smoothstep(0.10, 0.13, below)) * (1.0 - 0.65 * groove * 0.028 / (0.028 + blur));
+	}
+	if (piece) {
+		bent = own * bent;
+		float streak = hs_noise(vec2((at_grain.x + at_grain.z) * 5.3, at_grain.y * 0.55)) * 0.65 + micro * 0.35;
+		float wet = clamp(soil * 1.35 - 0.62 * streak, 0.0, 1.0);
+		colour *= mix(vec3(1.0), vec3(0.40, 0.385, 0.34), wet);
+		float moss = smoothstep(0.42, 0.72, hs_noise(vec2(at_grain.x + at_grain.z, at_grain.y * 1.3) * 2.6) * 0.55 + micro * 0.45);
+		moss *= clamp(soil * 1.5 - 0.25, 0.0, 1.0) * (UV2.x > 0.5 && !turned ? 0.0 : 1.0);
+		colour = mix(colour, vec3(0.085, 0.105, 0.042) * (0.6 + 0.8 * micro), moss * 0.55);
+		roughness += 0.05 * moss - 0.12 * wet;
 	}
 	if (exterior && facing > 0.5) {
 		float rain = hs_noise(world_position.xz * 2.4 + vec2(0.0, 7.0));

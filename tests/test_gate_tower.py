@@ -20,6 +20,10 @@ def is_tower(row):
     return row["key"].startswith("tower/")
 
 
+def is_spur(row):
+    return row["key"].startswith("spur/")
+
+
 def span(row, axis):
     low, high = gate_tower.box_of([row])
     return low[axis], high[axis]
@@ -34,7 +38,8 @@ class GateTower(unittest.TestCase):
             cls.shell = json.load(handle)
         cls.rows = [row for row in cls.shell["placements"] if row["shape"] != "anchor"]
         cls.tower = [row for row in cls.rows if is_tower(row)]
-        cls.house = [row for row in cls.rows if not is_tower(row)]
+        cls.spur = [row for row in cls.rows if is_spur(row)]
+        cls.house = [row for row in cls.rows if not is_tower(row) and not is_spur(row)]
         cls.centre = bree_crowns.GATE_TOWER_AT[0] + CELL / 2, bree_crowns.GATE_TOWER_AT[1] + CELL / 2
 
     def test_the_shell_is_the_crown_moved_to_the_middle_of_its_rooms(self):
@@ -46,6 +51,18 @@ class GateTower(unittest.TestCase):
         self.assertGreater(min(self.centre[0] - west, south - self.centre[1]), 3.0)
         self.assertLess(max(span(row, 0)[1] for row in self.tower), east - 5.0)
         self.assertGreater(min(span(row, 2)[0] for row in self.tower), north)
+
+    def test_the_spur_joins_the_tower_to_the_town_wall_without_a_slot(self):
+        wall = TOWER_CELL[2]
+        core = next(row for row in self.spur if row["part"] == "spur_core")
+        self.assertLess(span(core, 0)[0], self.centre[0] + gate_tower.NECK - 0.2)
+        self.assertGreater(span(core, 0)[1], wall + 0.2)
+        self.assertLess(span(core, 1)[0], -1.0)
+        for row in self.spur:
+            self.assertLess(span(row, 0)[1], wall + 0.5, row["key"])
+            self.assertGreater(span(row, 2)[0], TOWER_CELL[1], row["key"])
+            self.assertLess(span(row, 2)[1], TOWER_CELL[3], row["key"])
+        self.assertEqual({row["material"] for row in self.spur}, {"ashlar"})
 
     def test_no_slot_opens_between_the_tower_and_the_guardhouse(self):
         for y in (0.0, gate_tower.FOOT_TOP, 4.6, gate_tower.NECK_AT):

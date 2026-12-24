@@ -286,7 +286,7 @@ unlabelled `#action PATTERN=` with no commands takes that one away (powwow). Eve
 fires, in file order. An action may send to MUME (the player's own; keeping within MUME's rules is the player's call);
 a shipped one would only show. Lines are heard from `MMapper.Terminal.Output` of source `mud` or `simulated-output`
 (`CommandEngine.hear_output()`: whole lines, the prompt at a go-ahead heard by none, a glued prompt taken off by
-`LineFates.clean()`). An action never hears the player's own echoed command, nor a line that arrives while a command
+`LineFates.clean()`). An action never hears a line that arrives while a command
 runs (what that command produced: the loop bound), nor anything while no character is in the game (`CommandEngine.listening`); each run is bounded as an alias's; one firing more than
 `FIRE_LIMIT` times in `FIRE_WINDOW_S` is switched off for the session and says so.
 
@@ -617,8 +617,8 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
 - **Props that are things** (`FixtureTies`): a listed fixture (a well, a rack, a lever, a board) whose line drew
   a prop (its evidence names the line, whole or quoted) is that prop: ringed, a left click opens its card, the room menu has its verbs.
 - **Details dialog** (`ExaminePopup`): a right click on a figure sends `examine` and opens it beside the room card:
-  the name, the condition and its health bar, what is known from `data/mobs/mobs.json`, then the line in the room and
-  the description, the equipment (list or view-only Equipment doll); the figure's verbs including Consider and Give in
+  the name, the condition and its health bar, what is known from `data/mobs/mobs.json`, then the description (not the room's line for the figure,
+  which the room card shows), the equipment (list or view-only Equipment doll); the figure's verbs including Consider and Give in
   a column beside (under it where the region is narrow), the marks in a foot row.
 - **Hover card** (`HoverCard`) and the item card (`ItemTooltip`) are the only hover texts in play.
 

@@ -8,14 +8,7 @@ extends Node
 # their packages of the reply (MMapper.Char.Skills, MMapper.Char.Level), before the reply, and those are what the
 # client reads: the reply's `lines` are not read and not kept.
 #
-# This changes how a read goes, never when: nothing here sends by itself. A read MMapper refused, or that failed or
-# was stopped, is told to whoever asked (and said in the Info tab, TranscriptFilter) and is not sent again; no timer
-# asks, nothing is polled. MMapper lets only
-# commands that read through (refused as `not allowed` otherwise), and a look at a person is never asked for here.
-#
-# One request is out at a time (MMapper refuses a second as `busy`): a few more wait their turn and go when the
-# reply comes, and a request for a line that is already out or waiting is dropped. Only while a character is in the
-# game and `may_send` allows it (this client drives, no trade runs), as the senders it replaces checked.
+# docs/current/session-and-protocol.md, "Quiet reads", says when a waiting read goes and which refusals are tried again.
 #
 # FIX.714: a read the client asks for by itself (a `source`, not the player's own) also waits for the session's gate
 # (SessionGate.auto_wait(): no fight in the room, the character and the room known, quiet since the player's last
@@ -40,6 +33,7 @@ const HELD_SOURCES: PackedStringArray = [AutoCommands.SOURCE_SKILLS, AutoCommand
 	AutoCommands.SOURCE_CHARACTER_SHEET]
 ## MMapper's refusal of a quiet command while MUME is not idle.
 const NOT_IDLE: String = "not idle"
+const SETTLE_SECONDS: float = 0.5
 ## How many reads may wait for the gate.
 const HELD_LIMIT: int = 4
 
@@ -67,6 +61,7 @@ var queue: Array[Dictionary] = []
 var held: Array[Dictionary] = []
 ## How many requests went as a quiet command.
 var sent_quiet: int = 0
+var _settled_at: float = -INF
 var _serial: int = 0
 
 func _init() -> void:
@@ -90,10 +85,13 @@ func listen(link: MumeLink) -> void:
 func ask(text: String, on_reply: Callable = Callable(), source: String = "", said: String = "", by_player: bool = false, window: Node = null) -> Way:
 	if not playing or not allowed():
 		return Way.NONE
-	if quiet < 1 or waiting_for(text) or not send_package.is_valid():
+	if quiet < 1 or not send_package.is_valid():
 		return Way.NONE
 	var request: Dictionary = {"window": window, "text": text, "on_reply": on_reply, "source": source,
 		"said": said if not said.is_empty() else text, "auto": not source.is_empty() and not by_player}
+	var taken: bool = not bool(request["auto"]) and take_over(request)
+	if waiting_for(text):
+		return Way.NONE
 	if bool(request["auto"]) and not gate_open():
 		if source in HELD_SOURCES and held.size() < HELD_LIMIT:
 			held.append(request)
@@ -101,9 +99,10 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 		return Way.NONE
 	if not bool(request["auto"]) and gate != null:
 		gate.player_sent(text)
-	if out.is_empty():
+	if out.is_empty() and queue.is_empty() and settled():
 		dispatch(request)
-	elif queue.size() < QUEUE_LIMIT:
+	elif taken or queue.size() < QUEUE_LIMIT:
+		request["again"] = true
 		queue.append(request)
 	else:
 		return Way.NONE
@@ -113,6 +112,7 @@ func cancel_pending(window: Node) -> void:
 	var sent: Dictionary = out.get("request", {})
 	if sent.get("window") == window:
 		sent["auto"] = false
+		sent["again"] = false
 	var cancelled: Array[Dictionary] = []
 	for pending: Array[Dictionary] in [held, queue]:
 		for index: int in range(pending.size() - 1, -1, -1):
@@ -122,6 +122,24 @@ func cancel_pending(window: Node) -> void:
 				pending.remove_at(index)
 	for request: Dictionary in cancelled:
 		end_unsent(request, "stopped", "window closed", false)
+
+func settled() -> bool:
+	return now() >= _settled_at
+
+func holds(text: String) -> bool:
+	return (held + queue).any(func(one: Dictionary) -> bool: return one["text"] == text and bool(one["auto"]))
+
+func take_over(request: Dictionary) -> bool:
+	var taken: bool = false
+	for waiting: Array[Dictionary] in [held, queue]:
+		for index: int in range(waiting.size() - 1, -1, -1):
+			var owed: Dictionary = waiting[index]
+			if owed["text"] == request["text"] and bool(owed["auto"]):
+				waiting.remove_at(index)
+				taken = true
+				if owed["on_reply"] != request["on_reply"]:
+					end_unsent(owed, "stopped", "asked by the player", false)
+	return taken
 
 ## Whether an automatic read may go now (SessionGate.auto_wait()).
 func gate_open() -> bool:
@@ -158,29 +176,29 @@ func receive(package: String, payload: Variant) -> void:
 	if not out.is_empty() and str(reply.get("id", "")) == str(out["id"]):
 		finish(reply)
 
-## The request that is out is over: whoever asked is told, and the next one waiting goes.
 func finish(reply: Dictionary) -> void:
 	var on_reply: Callable = out.get("on_reply", Callable())
 	var request: Dictionary = out.get("request", {})
 	out = {}
-	# MMapper refuses a quiet command at once while MUME is not idle (FIX.714): an owed read waits for the gate again.
+	_settled_at = now() + SETTLE_SECONDS
 	if str(reply.get("status", "")) == "refused" and str(reply.get("reason", "")) == NOT_IDLE and bool(request.get("auto", false)) \
 			and str(request.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
 		held.append(request)
 		if gate != null:
 			gate.stir()
-		send_next()
+		return
+	if str(reply.get("status", "")) == "refused" and str(reply.get("reason", "")) == NOT_IDLE and bool(request.get("again", false)):
+		request["again"] = false
+		queue.push_front(request)
 		return
 	if on_reply.is_valid():
 		on_reply.call(reply)
 	ended.emit(reply)
-	send_next()
 
 func send_next() -> void:
-	while out.is_empty() and not queue.is_empty():
+	while out.is_empty() and settled() and not queue.is_empty():
 		var next: Dictionary = queue.pop_front()
 		if bool(next.get("auto", false)) and not gate_open():
-			# Its turn came while the gate is shut (a fight began): owed reads wait for it, the rest are dropped.
 			if str(next.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
 				held.append(next)
 			else:
@@ -188,7 +206,6 @@ func send_next() -> void:
 		elif playing and quiet >= 1 and allowed() and send_package.is_valid():
 			dispatch(next)
 		else:
-			# Its turn came when this client may not send: it never left, and is not kept for later.
 			end_unsent(next, "refused", "not sent", true)
 
 ## Ends a request here, with a reply of the client's own making.
@@ -216,6 +233,7 @@ func on_session_state(payload: Dictionary) -> void:
 func stop() -> void:
 	playing = false
 	quiet = 0
+	_settled_at = -INF
 	drop("disconnected")
 
 ## Whoever waits is told the wait is over; nothing is written about it, and nothing is sent.
@@ -248,7 +266,8 @@ func tick() -> void:
 	# The gate's clock counts from when a fight, an unanswered command or a delayed action ended: looked at every frame.
 	if gate != null and gate.in_game:
 		gate.sample()
-	if out.is_empty() and queue.is_empty() and not held.is_empty() and playing and quiet >= 1 and allowed() \
+	send_next()
+	if out.is_empty() and queue.is_empty() and settled() and not held.is_empty() and playing and quiet >= 1 and allowed() \
 			and send_package.is_valid() and gate_open():
 		dispatch(held.pop_front())
 	if not out.is_empty() and now() - float(out["at"]) >= ANSWER_SECONDS:

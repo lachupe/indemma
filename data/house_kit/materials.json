@@ -54,8 +54,13 @@
     "glass": {"colour": "3a4a58", "rough": 0.08, "metal": 0.2},
     "lead": {"colour": "707880", "rough": 0.6, "metal": 0.3},
     "paint": {"colour": "c8a040", "rough": 0.7, "metal": 0.0},
+    "wrought_iron": {"layer": "worn_mossy_plasterwall", "metres": 0.9, "tint": "4d4843", "rough": 0.62, "bump": 0.7, "coat": 0.0},
     "iron": {"colour": "303030", "rough": 0.7, "metal": 0.3},
     "prancing_pony": {"picture": "res://assets/house_parts/sign-prancing-pony.webp", "colour": "7c8272", "rough": 0.85}
+  },
+  "pieces": {
+    "bree_masonry": {"base": {"material": "ashlar"}, "outer": {"material": "wrought_iron"}},
+    "bree_timber": {"base": {"material": "timber"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "ashlar"}}
   },
   "variation": {"house": 0.07},
   "shades": {

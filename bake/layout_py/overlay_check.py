@@ -34,6 +34,7 @@ FIELDS = {
     "saturation": "scale", "environment": "environment", "sky": "sky", "look_sky": "sky", "building": "flag", "road_style": "road_style",
     "streets": "streets", "complex": "flag", "boundaries": "boundaries", "town_edge": "town_edge", "elven_roof": "elven_roof",
     "door_leaves": "door_leaves", "door_looks": "door_looks", "door_sizes": "door_sizes", "one_sided_doors": "one_sided_doors",
+    "doorway_kits": "doorway_kits",
     "side_kinds": "side_kinds", "tree_scale": "scale", "vegetation": "scale", "variant": "variant", "canopy": "scale",
     "tree_height": "span", "dead_trees": "scale", "cobwebs": "variant", "eyes": "scale", "gloom": "scale", "filler": "filler",
     "snow": "scale", "land": "land", "suppress": "names", "accents": "names", "props": "props", "add": "props",
@@ -283,6 +284,8 @@ def valid_portal_field(field, given, said, across):
         return isinstance(given, bool)
     if field == "claim":
         return given is True and "size" in said
+    if field == "over_line":
+        return across and finite_number(given) and 0.0 < float(given) <= FOOTPRINT_REACH and "size" in said
     if field == "look":
         return among(given, PORTAL_LOOKS)
     if field == "stands":
@@ -773,7 +776,7 @@ def valid_filler(value):
 def valid_earthworks(value):
     if not isinstance(value, dict):
         return False
-    if any(key not in ("storey", "bank", "fosse", "spans", "evidence") for key in value):
+    if any(key not in ("storey", "bank", "fosse", "spans", "landings", "hedge", "evidence") for key in value):
         return False
     if "storey" in value:
         storey = value["storey"]
@@ -791,6 +794,14 @@ def valid_earthworks(value):
         line = said["line"]
         if len(line) < 2 or not all(isinstance(point, list) and len(point) == 2 and finite_number(point[0]) and finite_number(point[1])
                                     for point in line):
+            return False
+    landings = value.get("landings", [])
+    if not isinstance(landings, list) or not all(isinstance(box, list) and len(box) == 4 and all(finite_number(v) for v in box)
+                                                 and box[0] < box[2] and box[1] < box[3] for box in landings):
+        return False
+    if "hedge" in value:
+        from bake.inputs import town_hedge
+        if town_hedge.fault(value["hedge"]):
             return False
     return "spans" not in value or (isinstance(value["spans"], list) and all(valid_room_key(key) for key in value["spans"]))
 
@@ -901,7 +912,7 @@ def valid_mist(value):
 
 def valid_waterfall(value):
     if not isinstance(value, dict) or not among(value.get("side", ""), ("", "west", "north", "east", "south")) \
-            or not among(value.get("partner", "across"), ("across", "down", "up")) or not among(value.get("role", ""), ("", "top", "foot")):
+            or not among(value.get("partner", "across"), ("across", "down", "up", "wall")) or not among(value.get("role", ""), ("", "top", "foot")):
         return False
     partner, side = value.get("partner", "across"), value.get("side", "")
     if partner != "across" and not side:
@@ -1008,6 +1019,7 @@ CHECKS = {
     "door_sizes": lambda value: per_side(value, lambda scale: finite_number(scale) and DOOR_SIZE_RANGE[0] <= float(scale) <= DOOR_SIZE_RANGE[1]),
     "door_leaves": lambda value: per_side(value, lambda word: not blank(word)),
     "one_sided_doors": lambda value: per_side(value, lambda word: not blank(word)),
+    "doorway_kits": lambda value: per_side(value, lambda word: not blank(word)),
     "side_kinds": valid_side_kinds,
     "ways": lambda value: way_shape.valid_ways(value),
     "house_model": lambda value: valid_house_model(value),

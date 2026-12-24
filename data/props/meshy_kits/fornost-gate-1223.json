@@ -5,6 +5,7 @@
  "dest": "assets/props/meshy-fornost-gate",
  "piece_prefix": "fg1223_",
  "texture": 1024,
+ "picture_normals": 1024,
  "angle": 30,
  "weld": true,
  "provenance": {

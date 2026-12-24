@@ -1175,6 +1175,10 @@ static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2, low: float
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
 		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
 		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(points.size()))
+		var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+		var slots: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2] if arrays[Mesh.ARRAY_TEX_UV2] != null else PackedVector2Array()
+		var coloured: bool = colours.size() == points.size()
+		var slotted: bool = slots.size() == points.size()
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var laid: int = 0
@@ -1189,19 +1193,18 @@ static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2, low: float
 					for k: int in 3:
 						var at: int = order[t + k]
 						polygon.append([lay * (points[at] + shift), (turn * (normals[at] if at < normals.size() else Vector3.BACK)).normalized(),
-								uvs[at] if at < uvs.size() else Vector2.ZERO])
+								uvs[at] if at < uvs.size() else Vector2.ZERO,
+								colours[at] if coloured else Color.WHITE, slots[at] if slotted else Vector2.ZERO])
 					for plane: Vector2i in WINDOW_PLANES:
 						polygon = clipped(polygon, plane.x, plane.y, limits[plane.x * 2 + (1 if plane.y > 0 else 0)])
 						if polygon.size() < 3:
 							break
 					for k: int in range(1, polygon.size() - 1):
 						for corner: Array in [polygon[0], polygon[k], polygon[k + 1]]:
-							tool.set_normal(corner[1])
-							tool.set_uv(corner[2])
-							tool.add_vertex(corner[0])
+							cut_vertex(tool, corner, corner[1], coloured, slotted)
 							laid += 1
 					if closed and polygon.size() >= 3:
-						close_cut(tool, polygon, limits, past, near + box.size.z * press * 0.5)
+						close_cut(tool, polygon, limits, past, near + box.size.z * press * 0.5, coloured, slotted)
 		if laid == 0:
 			continue
 		if not uvs.is_empty():
@@ -1210,7 +1213,7 @@ static func cut_to_window(wall: Mesh, window: Vector2, span: Vector2, low: float
 		result.surface_set_material(result.get_surface_count() - 1, wall.surface_get_material(surface))
 	return result if result.get_surface_count() > 0 else null
 
-static func close_cut(tool: SurfaceTool, polygon: Array, limits: Array[float], past: Array[float], middle: float) -> void:
+static func close_cut(tool: SurfaceTool, polygon: Array, limits: Array[float], past: Array[float], middle: float, coloured: bool, slotted: bool) -> void:
 	for plane: Vector2i in WINDOW_PLANES:
 		var at: int = plane.x * 2 + (1 if plane.y > 0 else 0)
 		if past[at] <= CUT_LEAST:
@@ -1224,13 +1227,24 @@ static func close_cut(tool: SurfaceTool, polygon: Array, limits: Array[float], p
 			var to: Vector3 = next[0]
 			if absf(from[plane.x] - limits[at]) > ON_THE_CUT or absf(to[plane.x] - limits[at]) > ON_THE_CUT:
 				continue
-			var corners: Array = [here, next, [Vector3(to.x, to.y, middle), normal, next[2]], [Vector3(from.x, from.y, middle), normal, here[2]]]
+			var corners: Array = [here, next, [Vector3(to.x, to.y, middle), normal, next[2], next[3], next[4]], [Vector3(from.x, from.y, middle), normal, here[2], here[3], here[4]]]
 			if (to - from).cross(Vector3(0.0, 0.0, middle - from.z)).dot(normal) > 0.0:
 				corners.reverse()
 			for k: int in [0, 1, 2, 0, 2, 3]:
-				tool.set_normal(normal)
-				tool.set_uv(corners[k][2])
-				tool.add_vertex(corners[k][0])
+				cut_vertex(tool, corners[k], normal, coloured, slotted)
+
+static func cut_vertex(tool: SurfaceTool, corner: Array, normal: Vector3, coloured: bool, slotted: bool) -> void:
+	var at: Vector3 = corner[0]
+	var uv: Vector2 = corner[2]
+	tool.set_normal(normal)
+	tool.set_uv(uv)
+	if coloured:
+		var tone: Color = corner[3]
+		tool.set_color(tone)
+	if slotted:
+		var slot: Vector2 = corner[4]
+		tool.set_uv2(slot)
+	tool.add_vertex(at)
 
 static func clipped(polygon: Array, axis: int, side: int, limit: float) -> Array:
 	var out: Array = []
@@ -1243,7 +1257,8 @@ static func clipped(polygon: Array, axis: int, side: int, limit: float) -> Array
 			out.append(here)
 		if (a < 0.0 and b > 0.0) or (a > 0.0 and b < 0.0):
 			var t: float = a / (a - b)
-			out.append([(here[0] as Vector3).lerp(next[0], t), (here[1] as Vector3).lerp(next[1], t).normalized(), (here[2] as Vector2).lerp(next[2], t)])
+			out.append([(here[0] as Vector3).lerp(next[0], t), (here[1] as Vector3).lerp(next[1], t).normalized(), (here[2] as Vector2).lerp(next[2], t),
+				(here[3] as Color).lerp(next[3], t), (here[4] as Vector2).lerp(next[4], t)])
 	return out
 
 static func ring_cut(cover: Dictionary) -> Array:
@@ -1264,7 +1279,10 @@ static func ring_span(cover: Dictionary) -> Vector2:
 	var ends: Array = TypedRead.arr(cover, "span")
 	return Vector2(TypedRead.num_of(ends[0]), TypedRead.num_of(ends[1])) if ends.size() == 2 else Vector2.ZERO
 
-static func ring_material(mesh: Mesh, shade: int) -> Material:
+static func ring_material(mesh: Mesh, shade: int, turns: bool = false) -> Material:
+	var scanned := HouseKitCrown.piece_material(mesh, turns)
+	if scanned != null:
+		return scanned
 	var source := mesh.surface_get_material(0) as StandardMaterial3D
 	for surface: int in range(mesh.get_surface_count()):
 		var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
@@ -1307,13 +1325,19 @@ func course_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomV
 	node.add_child(laid)
 	node.add_child(collider(Vector3(size.x, box.end.y, span.y - span.x), Vector3(0.0, box.end.y * 0.5, (span.x + span.y) * 0.5)))
 
+static func seat_near(leaf: Dictionary, window: Dictionary, mouth: Dictionary, planned: bool) -> void:
+	if not mouth.is_empty():
+		leaf["near"] = 0.0
+	elif window.has("near") and not planned:
+		leaf["near"] = window["near"]
+
 func leaf_node() -> Node3D:
 	var size: Vector3 = window_size()
 	var leaf: Dictionary = seated_leaf(row, face)
 	var kind: String = leaf_kind()
 	var window := TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "faces"), face), "window")
-	if window.has("near") and not in_planned_wall(_catalogue, face_rooms(row)):
-		leaf["near"] = window["near"]
+	seat_near(leaf, window, mouth_of(_catalogue, TypedRead.dict(TypedRead.dict(row, "faces"), face)),
+			window.has("near") and in_planned_wall(_catalogue, face_rooms(row)))
 	if kind == "iron_gate" and not secret_way():
 		var model := HouseKitCrown.gate_model(str(row.get("key", "")))
 		if not model.is_empty():
@@ -1398,7 +1422,7 @@ func hang_own_gate(node: Node3D, hung: Dictionary) -> void:
 	var turned: float = PI if TypedRead.flag(stand, "turned") else 0.0
 	var frame := Transform3D(Basis(Vector3.UP, turned), Vector3(0.0, TypedRead.num(stand, "foot"), TypedRead.num(stand, "out")))
 	var offset := Transform3D(Basis.IDENTITY, triple(hung, "offset"))
-	var material: Material = ring_material(mesh, TypedRead.int_of(hung, "shade"))
+	var material: Material = ring_material(mesh, TypedRead.int_of(hung, "shade"), true)
 	var size: Vector3 = triple(hung, "size")
 	var middle := Vector3(0.0, size.y * 0.5, 0.0)
 	for said: Variant in TypedRead.arr(hung, "leaves"):

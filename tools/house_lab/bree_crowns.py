@@ -120,6 +120,7 @@ MULTI_ANCHORS = {
 GATE_TOWER = ("117641", "117642", "117643", "117644")
 GATE_TOWER_SPACE = "space:guard-tower"
 GATE_TOWER_AT = (-4.0, -12.0)
+GATE_TOWER_WALL = 8.0
 SHELL_PATH = ROOT / "data" / "house_kit" / "shells" / "bree-east-gate-tower.json"
 
 LININGS = {
@@ -792,7 +793,7 @@ def gate_tower_crown(cells: list[tuple[int, int]], ways: dict, rows: dict, aroun
     crown = _extract_crown(*guardhouse(cells[:3]), house, cells[:3], {room: ways[room] for room in house if room in ways}, rows, around)
     crown["rooms"] = list(GATE_TOWER)
     crown["placements"] = [row for row in crown["placements"] if "/stoop-curb-" not in row["key"]]
-    crown["placements"] += gate_tower.Tower("bree-east-gate-tower", GATE_TOWER_AT).build()
+    crown["placements"] += gate_tower.Tower("bree-east-gate-tower", GATE_TOWER_AT).build(GATE_TOWER_WALL)
     return crown
 
 
@@ -854,11 +855,8 @@ def build_crowns() -> dict:
         if sign:
             crown["placements"].append(inn_sign(dict(crown, placements=crown["miniature_ground"]), *sign))
         crown["small"] = small_form(crown["miniature_ground"] + crown["placements"])
-    east_gate = "120214:west|120219:east"
-    if sides[east_gate]["leaf"]["kind"] != "iron_gate":
-        raise ValueError(f"{east_gate}: expected the paired iron gate")
     return {"schema": "house-kit-crowns-1", "space": TOWN_FRAMES[0], "crowns": crowns,
-            "gate_models": {east_gate: {"bars": 5}, "11507:south|11602:north": {"arch_radius": 1.35},
+            "gate_models": {"11507:south|11602:north": {"arch_radius": 1.35},
                             "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7,
                                                       "outer_pair": "opening_door_leaf_studded_gate"}}}
 

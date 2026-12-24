@@ -327,7 +327,10 @@ by the room's own kind of way. Deathtraps are never drawn; the room beside one s
 [world-streaming.md](world-streaming.md#the-instance-surround).
 
 `SpaceEntries.place_side_doors()` stands a model at a portal's other ways in from open ground (in the cell across the
-side where it is free, else inside the room against that side); a hand's `entrances` add more. Every way in is drawn
+side where it is free, else inside the room against that side); a hand's `entrances` add more. A hand's
+Portal on an exit with no known target, said drawn (`look` model, an icon or a model;
+`SpaceEntries.unmapped_ways()`), stands there as an entrance of its space; it leads to no room, `to` "". One said `look`
+none, or that only places or notes the way, adds nothing, and the space's front is not such a way. Every way in is drawn
 (FEAT.83 step 8, "Every way in, not one-ways out though"): from any frame the room outside is drawn in, into a tunnel
 or a building as a cave's mouth or a hut, into open land, a street or water as a small muted waymark standing in the room beside the way, taking no cell and leaving the side open
 (`PortalIcon.build_waymark()`, `MapLayout.side_models_of()`). A

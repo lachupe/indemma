@@ -46,6 +46,7 @@
     }
    ],
    "name": "Havens_Harlond_Leaf",
+   "picture_normals": 1024,
    "piece": "harlond_leaf",
    "what": "the LEFT door leaf of Harlond's gate: pale wood sheathed in worn silver with one swan-prowed ship on waves, three hinge plates on its -X edge, apex at the +X (inner) edge, a finished back (2.1 m wide, 0.5 m thick, 6.4 m tall); the right leaf is this model mirrored",
    "source_file": {"path": "havens-gate-1223/repair/leaf-harlond-fit-w.glb", "name": "leaf-harlond-fit-w.glb", "md5": "54120a7a6a7f82b26d0f804e4e46a90a", "time": "2026-12-23T13:21:58Z", "bytes": 4546324},
@@ -134,6 +135,7 @@
     }
    ],
    "name": "Havens_Forlond_Leaf",
+   "picture_normals": 1024,
    "piece": "forlond_leaf",
    "what": "the LEFT door leaf of Forlond's gate: dark oak planks standing close, broad black iron strips with wave-shaped ends, hinges on its -X edge, apex at the +X (inner) edge, a finished back (2.0 m wide, 0.4 m thick, 6.5 m tall); the right leaf is this model mirrored. Stretched in Blender 11 % wider than high",
    "source_file": {"path": "havens-gate-1223/repair/leaf-forlond-fit.glb", "name": "leaf-forlond-fit.glb", "md5": "dac72a691668127539a2cccfcab2fbd0", "time": "2026-12-23T12:41:52Z", "bytes": 5686076},

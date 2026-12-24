@@ -56,6 +56,7 @@ PATCH_VALUES = {
     "door_sizes": ({"west": 0.25}, {"west": 2.5}),
     "door_leaves": ({"south": "oak"}, {"south": " "}),
     "one_sided_doors": ({"north": "in"}, {"north": 1.0}),
+    "doorway_kits": ({"north": "numenorean"}, {"up": "numenorean"}),
     "side_kinds": ({"north": {"kind": "fence", "gate": True, "seen": True}}, {"north": {"kind": "cliff", "gate": True}}),
     "ways": ({"up": WAY}, {"up": "no such way"}),
     "house_model": (MODEL, "res://nothing/here.glb"),
@@ -121,12 +122,23 @@ SPACE_VALUES = {
     "space_walls": ("dungeon", "stone"),
     "space_land": ("seat", "land"),
     "way": ("12 north", "12 inside"),
-    "portals": ({"front": {"at": [1.0, 2.0], "icon": "gate", "sized": 4.0, "sink": 1.0}, "4 up": {"look": "door"}},
+    "portals": ({"front": {"at": [1.0, 2.0], "icon": "gate", "sized": 4.0, "sink": 1.0, "size": [0.5, 0.25], "over_line": 4.0},
+                 "4 up": {"look": "door"}},
                 {"4 up": {"icon": "gate"}}),
 }
 
 
 class PatchChecks(unittest.TestCase):
+    def test_a_front_stands_over_its_line_only_by_a_sized_front_and_a_real_distance(self):
+        for said in ({"over_line": 4.0}, {"size": [0.5, 0.25], "over_line": 0.0}, {"size": [0.5, 0.25], "over_line": "4"}):
+            self.assertFalse(oc.valid_portals({"front": said}), said)
+
+    def test_a_dikes_landings_are_boxes(self):
+        works = {"fosse": {"line": [[0.0, 0.0], [1.0, 1.0]], "depth": 2.0}}
+        self.assertTrue(oc.valid_earthworks(dict(works, landings=[[0.0, 0.0, 0.5, 0.25]])))
+        for wrong in ([0.0, 0.0, 0.5, 0.25], [[0.0, 0.0, 0.5]], [[0.5, 0.0, 0.0, 0.25]], {}):
+            self.assertFalse(oc.valid_earthworks(dict(works, landings=wrong)), wrong)
+
     def test_every_patch_kind_takes_a_good_value_and_refuses_a_bad_one(self):
         self.assertEqual(set(PATCH_VALUES), set(oc.FIELDS.values()))
         for kind, (good, bad) in PATCH_VALUES.items():
@@ -152,6 +164,10 @@ class PatchChecks(unittest.TestCase):
         rails = {row["rail"] for row in wall_kits.table()["kits"].values() if row.get("rail")}
         self.assertEqual(set(oc.RAIL_MAKES), rails)
         self.assertLessEqual(rails, side_kits.RAILS)
+
+    def test_a_waterfall_down_a_wall_names_its_side(self):
+        self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall"}))
+        self.assertFalse(oc.valid_waterfall({"side": "", "partner": "wall"}))
 
     def test_an_unknown_kind_is_refused(self):
         self.assertFalse(oc.valid_value("weather", "rain"))
@@ -255,7 +271,7 @@ class RingCourseFault(unittest.TestCase):
             ("not an object", []),
             ("key other than", {"parts": [], "other": 1}),
             ("parts is not", {}),
-            ("no stone wall", {"parts": [{"kind": "open", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"}]}),
+            ("no wall part", {"parts": [{"kind": "open", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"}]}),
             ("part is not", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r", "note": "x"}]}),
             ("not a height over 0", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"},
                                                {"kind": "open", "points": [[1.0, 0.0], [0.0, 0.0]], "reason": "r", "rise": -1.0}]}),
@@ -290,7 +306,7 @@ class RingCourseFault(unittest.TestCase):
         self.assertEqual(ring_course.fault([course(square)]), "")
         self.assertIn("wrong way round", ring_course.fault([course(square[::-1])]))
         self.assertEqual(ring_course.fault([course(square[1:4], open=True)]), "")
-        self.assertIn("wrong way round", ring_course.fault([course(square[1:4][::-1], open=True)]))
+        self.assertEqual(ring_course.fault([course(square[1:4][::-1], open=True)]), "", "an open course may bend out from its town")
         self.assertEqual(ring_course.fault([course([[0.0, 0.0], [3.0, 0.0]], open=True)]), "")
         self.assertIn("not chained", ring_course.fault([course(square[1:4])]))
         self.assertIn("said open and closes", ring_course.fault([course(square, open=True)]))

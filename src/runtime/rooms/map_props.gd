@@ -493,7 +493,17 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 		plan["named"] = true
 	if not set_of.is_empty():
 		return arrange_along(group, room, catalogue, overlay, kind, spec, set_of, plan, name, item, index, taken, firm, records)
-	if not bool(plan["named"]) or room.terrain in Vocab.terrain("water_and_under") \
+	var piled: bool = (spec.get("appearances", {}) as Dictionary).has("pier") and room.terrain in Vocab.terrain("water_and_under") \
+			and PropArrangement.pier_words(told, "%s %s" % [RoomWords.room_texts(catalogue, room.id)["name"], text])
+	if piled:
+		if told_count == 0:
+			told_count = PiecePlacer.pieces(PropAmounts.of(item), int(spec.get("max", 1)), PropAmounts.cells_of(room, catalogue),
+				PropAmounts.seed_of(OverlayKeys.stable_key(catalogue, room.id), item))
+		if told_count < 2:
+			return -1
+		plan["count"] = told_count
+		plan["kind"] = "pier"
+	elif not bool(plan["named"]) or room.terrain in Vocab.terrain("water_and_under") \
 			or (room.sky == BakedRooms.OPEN and not room.terrain in ["CITY", "INDOORS"]):
 		return -1
 	var walled: Array[bool] = []
@@ -507,10 +517,11 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 		wide.append(side < room.wide_sides.size() and room.wide_sides[side])
 	var rect: Vector2 = RectIndex.authored_rect(catalogue.layout, room.id).size
 	var small: bool = minf(rect.x, rect.y) < PropArrangement.SMALL or room.scale.x < PropArrangement.SMALL
-	var spots: Array[Dictionary] = PropArrangement.spots(plan, room.normals, walled, open, wide, small, catalogue.layout.dims_of(room.id))
+	var spots: Array[Dictionary] = PropArrangement.pier(told_count, open, text, catalogue.layout.dims_of(room.id)) if piled \
+		else PropArrangement.spots(plan, room.normals, walled, open, wide, small, catalogue.layout.dims_of(room.id))
 	if spots.is_empty():
 		return 0
-	var appearance: String = PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
+	var appearance: String = "pier" if piled else PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 	var radius: float = float(spec.get("footprint", 0.5))
 	var stood: int = 0
 	for slot: Dictionary in spots:
@@ -521,8 +532,10 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 		if PropSlots.in_stairwell(room, slot["position"], radius):
 			continue
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
-		own_pillar(holder, room, catalogue)
-		reach_ceiling(holder, room, catalogue, overlay); PropArrangement.slim(holder)
+		if not piled:
+			own_pillar(holder, room, catalogue)
+			reach_ceiling(holder, room, catalogue, overlay)
+		PropArrangement.slim(holder)
 		holder.name = kind
 		holder.set_meta("name", name)
 		holder.set_meta("kind", kind)

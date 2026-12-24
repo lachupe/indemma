@@ -129,7 +129,7 @@ GATE_TALL = 8.0
 GATE_LOOK = {"elven": "city_gate_elven", "dunedain": "city_gate_dunedain", "mannish": "city_gate_mannish", "": "city_gate_mannish"}
 LETTER = vocab.letters(4)
 NORMAL = {"n": (0, 1), "s": (0, -1), "e": (1, 0), "w": (-1, 0)}
-HAND_KEYS = ("along", "width", "depth", "drop")
+HAND_KEYS = ("along", "width", "depth", "over_line", "drop")
 OLD_KEYS = ("inside",)
 CLIFF_SET = ("cliff",)
 ROCK_DOOR = "rockdoor"
@@ -547,6 +547,8 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
         if not houses or not house_faults.drawn({"piece": m["piece"]}):
             return None
         return house_faults.clash(house_faults.box_cells(trial, m["side"], plate), str(m["room"]), houses)
+    if "over_line" in hand:
+        return from_water(m, row, hd, out, along, floor, held, width, depth, at0)
     sx, sy = NORMAL[m["side"]]
     tx, ty = (0, 1) if m["side"] in "ew" else (1, 0)
     cx, cy = ml.middle(plate)
@@ -652,6 +654,28 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
         return None, row, None
     row.update(width=round(width, 2), depth=round(depth, 2), unlaid=outside)
     return None, row, None
+
+
+def from_water(m, row, hd, out, along, floor, held, width, depth, at):
+    from bake.planes import mouth_land as ml
+    past = float(m["hand"]["over_line"])
+    if not m.get("on_water") or not 0.0 < past < depth:
+        why = "`over_line` %.2f is for a house standing from the water, less than its depth %.2f" % (past, depth)
+        raise ValueError("building front %s: %s" % (m["key"], why))
+    row.update(width=round(width, 2), depth=round(depth, 2), gap=-past, on_water=True)
+    if at:
+        row["along"] = round(at, 2)
+    high = (out >= -past) & (out <= depth - past + POINT / 2.0) & (np.abs(along - at) <= width / 2.0) & (hd > floor) & ~held
+    if not high.any():
+        return None, row, None
+    new = np.where(high, floor, hd)
+    up, down = ml.rim_steps(new, high)
+    up_most, down_most = ml.rim_most("outcrop")
+    if up > up_most or down > down_most:
+        row["outside"] = "the land under it is not cut: it would make a cliff of its own (%.1f up, %.1f down)" % (up, down)
+        return None, row, None
+    row["cut_most"] = round(float((hd - new).max()), 2)
+    return new.astype(np.float32), row, high
 
 
 def face_rise(hd, box, floor):
@@ -937,9 +961,10 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             rows.append(aside(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid="the window leaves the map")))
             continue
         wet_here = wet[j0:j1, i0:i1]
+        texels = None if "over_line" in (m.get("hand") or {}) else classes_wet
         class_here = None
-        if classes_wet is not None and reads_class_water(dict(zip(("width", "depth"), size_of(m)))):
-            class_here = classes_wet[j0:j1, i0:i1]
+        if texels is not None and reads_class_water(dict(zip(("width", "depth"), size_of(m)))):
+            class_here = texels[j0:j1, i0:i1]
             wet_here = wet_here | class_here
         keep = held[j0:j1, i0:i1] | wet_here | ml.corridor_lines(
             [r for r in ml.near_rows(corridors, boxes, win, box) if {str(r[0]), str(r[1])} != {str(m["room"]), ml.across_of({"key": m["key"], "room": m["room"]})}], win, box)
@@ -968,8 +993,8 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
                 keep[y0 - j0:y1 - j0, x0 - i0:x1 - i0] |= part
         new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box, keep, m["key"],
                              wet_here, house_doors, own_core, houses, class_here, rise)
-        if row is not None and classes_wet is not None and max(size_of(m)) > CLASS_WET_LARGEST and reads_class_water(row):
-            drawn_wet = classes_wet[j0:j1, i0:i1]
+        if row is not None and texels is not None and max(size_of(m)) > CLASS_WET_LARGEST and reads_class_water(row):
+            drawn_wet = texels[j0:j1, i0:i1]
             new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box,
                                  keep | drawn_wet, m["key"], wet_here | drawn_wet, house_doors, own_core, houses, drawn_wet, rise)
         if row is None:
