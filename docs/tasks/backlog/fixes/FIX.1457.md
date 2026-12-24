@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "both readers agree for every space of the map"}
+topic_plan: "self"
+fast_check: "a rule test of the ground room"
+deep_check: "landing gate"
 ---
 
 # FIX.1457 — Two readers pick a different ground room for a space with several portals (spaces.py first, the other last)
