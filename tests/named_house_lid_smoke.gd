@@ -232,6 +232,5 @@ func _every_hill_lid_and_apron_wears_the_turf_picture() -> void:
 	for piece: MeshInstance3D in plain.pieces:
 		if plain.label_of(piece) == "Turf":
 			lid = piece
-	if lid != null:
-		check(_wears_turf_picture(lid.material_override), "a hill without a front wears the turf picture")
+	check(lid != null and _wears_turf_picture(lid.material_override), "a hill without a front wears the turf picture")
 	plain.free()
