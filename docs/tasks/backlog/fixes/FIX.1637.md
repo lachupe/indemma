@@ -10,11 +10,12 @@ verification: {"visual": "No grass inside hut 104736"}
 topic_plan: "self"
 fast_check: "a smoke of the clearing rule"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1637-grass-in-houses-1224"
 worktree: "mume3d-bf-1637"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1637", "branch": "fix/1637-grass-in-houses-1224", "started": "2026-12-24T11:07:17Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1637"]
+review: {"reviewer": "fresh reviewer FIX.1637", "day": "2026-12-24", "sha": "e5ec49849180", "verdict": "land", "check": ["cover_plan_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1637.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1637 — Land grass grows through the floor of a small hut standing on the land (104736)
@@ -43,3 +44,13 @@ Findings: `storage/topics/bugfixing-1223/b6-1622-findings.md`. Pictures: the aft
 ## Note 2026-12-24
 
 Not the hut alone: tower 97493 is full of tall grass as well (/home/aza/mume/storage/rented/results/fix-1622-hut-black-sky-1224-1224-114359-787053/pics/tower97493-noon.png). Hut 105509 is clean.
+
+## Independent review 2026-12-24 · e5ec49849180 · fresh reviewer FIX.1637
+
+- reviewer: fresh reviewer FIX.1637
+- day: 2026-12-24
+- sha: e5ec49849180
+- verdict: land
+- check: cover_plan_smoke
+- source: <storage>/topics/bugfixing-1223/review-1637.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
