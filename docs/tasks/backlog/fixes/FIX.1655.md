@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
-review: {"reviewer": "claude-1221", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "ac240ec46650", "verdict": "hold", "check": ["house_floor_map_smoke", "test_way_kinds.py", "test_way_shapes.py", "test_edges_door_look.py"], "remaining": "slab still drawn, needs bake; acceptance empty; bake hand-over lists missing; 760 bank needs sign-off; frame cost unmeasured", "source": "<storage>/topics/feat-633/review-43/claude-1221/review-1655-1224.md", "holders": ["claude-1221"], "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+review: {"reviewer": "claude-1221", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "a163bd1d965d", "verdict": "land", "check": ["house_floor_map_smoke", "test_way_kinds.py", "test_way_shapes.py", "test_edges_door_look.py", "way_openings_smoke"], "remaining": "slab lid changes at next bake, verify then; wall board in 760 bank open; frame cost unmeasured", "source": "<storage>/topics/feat-633/review-43/claude-1221/review-1655-1224-b.md", "held_by": ["claude-1221"], "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1655 — Michel Delving: the hidden way down lies as a big flat door before the Mathom-house
@@ -71,3 +71,16 @@ House kit takes it whole, as the first place of the hobbit batch (census A10/A11
 ## Goal, acceptance, validation (24 Dec, House kit)
 
 Goal: Michel Delving's Mathom-house 17700 and the hobbit houses on a slope: the floor inside whole with no sky at its edge, the pavement unbroken, and no grey slab with a down arrow before the house. Decided by House kit's lead 24 Dec: the branch lands now as code (floors, footing, pavement need no bake); the slab's lid in 1880 changes with the next bake, so the ticket stays open (needs-verification after that bake). The earth bank inside 760, 707, 776 is accepted: these houses are dug into a slope. Acceptance, now: floor whole and no sky at its edge in 17700, 760, 707 (tests/house_floor_map_smoke.gd on the test machine). Acceptance, after the next bake: no grey slab with an arrow before the Mathom-house (the lid in 1880 reads as planks, the way opens as wide as its lid); a picture of 17700 from the south. Validation: tests/house_floor_map_smoke.gd, tests/way_openings_smoke.gd, tests/test_way_kinds.py, tests/test_way_shapes.py, tests/test_edges_door_look.py; bake hand-over lists in docs/contracts/bake-rules.md rule 5.18. Open, not done: a wall board hanging in the bank in 760 (and any wall piece the bank covers) is still drawn. No code knows the bank where wall pieces are placed (the bank is land, the board is a baked wall piece), so a rule is not small; left for House kit. Frame cost is not measured (land_edge is 128 view_ground calls per entry).
+
+## Independent review 2026-12-24 · a163bd1d965d · claude-1221
+
+- reviewer: claude-1221
+- model: claude-sonnet-5-5
+- day: 2026-12-24
+- sha: a163bd1d965d
+- verdict: land
+- check: house_floor_map_smoke, test_way_kinds.py, test_way_shapes.py, test_edges_door_look.py, way_openings_smoke
+- remaining: slab lid changes at next bake, verify then; wall board in 760 bank open; frame cost unmeasured
+- source: <storage>/topics/feat-633/review-43/claude-1221/review-1655-1224-b.md
+- held_by: claude-1221
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
