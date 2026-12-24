@@ -10582,6 +10582,31 @@
    "state": "settled"
   },
   {
+   "id": "way.framed_side",
+   "sees": "a way with a frame (gate, arch, portal) is crossed at the middle of the side, where the frame stands: the walk and its path take no seeded shift there, from either room. Which way has a frame is way.side's (way_sides.frame_of()); this is the sides of rooms those rows mark",
+   "stage": "4 edges",
+   "owner": "bake/edges/edge_pieces.py:framed_sides",
+   "record": "not stored by the edge step: read from its side_row pieces (rows whose frame.kind is not none) by step 3r, and by step 8, which writes it into the baked layout as layout/framed_sides {room: side bits}",
+   "readers": [
+    "bake/room_rules/side_records/geometry.py:crossing_shift",
+    "src/shared/map/rect_index.gd:crossing_shift"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/room_rules/side_records/geometry.py",
+     "of": "src/shared/map/rect_index.gd",
+     "parity": "tests/test_crossing_framed.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_crossing_framed.py"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.1417",
+   "state": "open"
+  },
+  {
    "id": "way.window_at",
    "sees": "where on a room's side a way's window stands: where a hand stood the front of a portal that does not shut (`hand_front.along`, way_sides.py:hand_placed()), else the middle of the stretch its two rooms share, whatever the way's kind and whether it shuts (centre_windows(), MAPEDIT.1490); where they share none (another frame or storey, or apart), the middle of the cell of the side its exit leads across, else of the first stretch nobody else stands on, else of the middle stretch",
    "stage": "4 edges",

@@ -283,6 +283,12 @@ func shifts() -> void:
 		if absf(at.y - rect.get_center().y) > 0.0001:
 			still.append("%s-%s at %s" % [pair[0], pair[1], at])
 	check(still.is_empty(), "No shift between a town's streets, through a gate, or beside a room of two cells: %s" % [still])
+	for framed: Array in [["100", 2], ["101", 0]]:
+		layout.framed_sides = {str(framed[0]): 1 << int(framed[1])}
+		var held: Vector2 = RectIndex.way_crossing(layout, "100", "101")
+		check(is_zero_approx(held.y) and held.is_equal_approx(RectIndex.way_crossing(layout, "101", "100")),
+			"A framed way crosses at the middle of its side, asked from either room, framed at %s: %s" % [framed[0], held])
+	layout.framed_sides = {}
 	print("Roads smoke: along a road of 8 rooms %d of 7 crossings shift, the widest %.2f units; none in a town, at a gate or beside a room of two cells" % [
 		shifted, widest])
 

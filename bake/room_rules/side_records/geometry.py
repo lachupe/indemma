@@ -137,7 +137,7 @@ def crossing_shift(w, a, b, side, line, shared):
     if any(layout.of(r).get("fronts_from", False) or layout.of(r).get("has_side_doors", False) for r in (a, b)):
         return 0.0
     for room, at in ((a, side), (b, (side + 2) % 4)):
-        if "DOOR" in w.catalogue.exits_of(room).get(HORIZONTAL[at], {}).get("flags", ()):
+        if layout.framed(room, at) or "DOOR" in w.catalogue.exits_of(room).get(HORIZONTAL[at], {}).get("flags", ()):
             return 0.0
     reach = min(float(CROSSING_SHIFT), (float(shared[1] - shared[0]) * float(GRID_SIZE) - float(CROSSING_ROOM)) * 0.5)
     if reach <= 0.0:

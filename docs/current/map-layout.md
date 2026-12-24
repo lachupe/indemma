@@ -158,7 +158,8 @@ its shape at the room's scale (`LocalSpaceRoot.unstretch_by()`), and its people 
 ([room-rendering.md](room-rendering.md#what-bounds-a-side)). The way between two rooms beside each other crosses at
 the middle of the stretch they share (`RectIndex.way_crossing()`), moved off it by the pair's own small seeded shift,
 at most `CROSSING_SHIFT` (2 units), between two one-cell rooms of open country (`crossing_shift()`); both rooms' road
-ends, the opening and the exit's marker stand there. A road through a room eases from crossing to crossing and
+ends, the opening and the exit's marker stand there. A way with a frame takes no shift: its gate, arch or portal stands
+at the middle of the side (`MapLayout.framed_sides`, fact `way.framed_side`). A road through a room eases from crossing to crossing and
 meanders (`road_line.gdshaderinc`, `RoadLines.road_line()`), the same lines on the floor and on the land. The window
 holds the rooms whose rectangle meets a square of `reach` units round the body's room, same frame and storey, nearest
 first (`MapWindow`, `RectIndex.near_point()`).

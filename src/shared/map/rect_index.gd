@@ -301,6 +301,8 @@ static func crossing_shift(layout: MapLayout, a: String, b: String, side: int, l
 	if layout.frames.fronts_from.has(a) or layout.frames.fronts_from.has(b) or layout.doors.has_side_doors(a) or layout.doors.has_side_doors(b):
 		return 0.0
 	for pair: Array in [[a, side], [b, (side + 2) % 4]]:
+		if int(layout.framed_sides.get(str(pair[0]), 0)) & (1 << int(pair[1])) != 0:
+			return 0.0
 		var entry: Dictionary = layout.room_table.exit_of(str(pair[0]), MapLayout.HORIZONTAL[int(pair[1])])
 		if "DOOR" in (entry.get("flags", []) as Array):
 			return 0.0

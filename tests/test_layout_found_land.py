@@ -58,7 +58,7 @@ class TheFoundText(unittest.TestCase):
 
 class TheStep(unittest.TestCase):
     def test_the_map_is_laid_out_once_and_its_own_layers_are_the_games(self):
-        made = SimpleNamespace(state=SimpleNamespace(overlay="the layers", catalogue="the map"))
+        made = SimpleNamespace(state=SimpleNamespace(overlay="the layers", catalogue="the map", layout=SimpleNamespace(props={})))
         land = SimpleNamespace(people={})
         done = []
 
@@ -68,15 +68,16 @@ class TheStep(unittest.TestCase):
                 mock.patch.object(solve, "lay_out", side_effect=step("laid out", made)), \
                 mock.patch.object(transform_layout, "baked", side_effect=step("records", "the state")), \
                 mock.patch.object(overlay_bake, "write", side_effect=step("overlay", None)):
-            state = transform_layout.produce("map", "in", "out", {}, {}, {}, (), "project")
+            state = transform_layout.produce("map", "in", "out", {}, {}, {}, (), "project", framed={"1": 4})
         self.assertEqual(state, "the state")
+        self.assertEqual(made.state.layout.props, {"framed_sides": {"1": 4}})
         self.assertEqual(done, [("laid out", ("map", {}, {}, solve.PROPS_LAYER, "project", land)), ("records", (made,)),
                                 ("overlay", ("the layers", "the map", "out", solve.PROPS_LAYER))])
 
     def test_step_8_refuses_missing_way_records(self):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaises(transform_layout.NoLandHere):
-                transform_layout.produce("unused.mm2", folder, os.path.join(folder, "out"), {}, {}, {}, ())
+                transform_layout.produce("unused.mm2", folder, os.path.join(folder, "out"), {}, {}, {}, (), framed={})
 
 
 class TheGameOverlay(unittest.TestCase):

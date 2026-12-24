@@ -42,6 +42,7 @@ var fit_answers: Dictionary[StringName, Dictionary] = {}
 var superseded: Dictionary[StringName, StringName] = {}
 var rejected: Array[StringName] = []
 var falls: Dictionary[String, bool] = {}
+var framed_sides: Dictionary[String, int] = {}
 var in_world: Array[StringName] = []
 var apply_ms: Dictionary = {}
 var seat_ms: float = 0.0

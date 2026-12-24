@@ -535,6 +535,14 @@ class LiveLayout(room_layout.Layout):
     def has_elevation(self, value):
         pass
 
+    @property
+    def framed_sides(self):
+        return self.emit.layout.framed_sides
+
+    @framed_sides.setter
+    def framed_sides(self, value):
+        pass
+
     def beside_stamp(self):
         return ml.version_stamp(self.emit.layout)
 

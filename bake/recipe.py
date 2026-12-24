@@ -274,7 +274,7 @@ RELEASE_STEPS = {
     "8": Code(sources=PLACEMENT, rows=("layout",), entry="bake.layout.transform_layout",
               reads=world_files(name for name in WORLD_FILES if name not in TAIL_FILES["7k"] + ("ground.bin",))
               + (("8w", WAYS_RECORDS), ("8w", "ways.var")) + ROOM_IDS + (("store", "entry"), ("store", "props_room"), ("store", "people"), ("store", "layout_stair"),
-                 ("store", "shell_room"), ("store", "shell_frame")),
+                 ("store", "shell_room"), ("store", "shell_frame"), ("store", "side_row")),
               writes=("overlay.var",) + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8o": Code(
         entry="bake.ground_owners.ground_owners",
