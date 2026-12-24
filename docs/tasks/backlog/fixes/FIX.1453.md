@@ -10,11 +10,12 @@ verification: {"measurement": "No steps or ladder are planned into the rock at t
 topic_plan: "self"
 fast_check: "Python tests of the way plan"
 deep_check: "whole-map way records before and after; pictures after the bake"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1453-closed-cave-pairs-b-1224"
 worktree: "mume3d-bf-1453"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1453", "branch": "fix/1453-closed-cave-pairs-b-1224", "started": "2026-12-24T00:36:33Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "37b5b2a6d373", "verdict": "land", "check": ["test_ground_ways.py"], "remaining": "way_placement_smoke, ways_ends_smoke, ways_on_ground_smoke, vertical_entrance_smoke; pictures of 119381 west, 8607 south, 112314 east after the bake", "source": "<storage>/topics/bugfixing-1223/review-1453.md; the changes checked line by line by the Bugfixing session", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1453 — Six closed cave pairs keep steps or a ladder planned into the rock, and 119382's ledge has no climb on its open face
@@ -59,3 +60,15 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-22 (Big Stabilization)
 
 From FIX.1355's review and advice (ADVICE2.md): pairs of the kind climb stay closed by design, but the record still plans the way into rock. 119382 is a ledge open to its cavern and wants a climb there; 14179 names a rope and gets steps (ADR 0506).
+
+## Independent review 2026-12-24 · 37b5b2a6d373 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-24
+- sha: 37b5b2a6d373
+- verdict: land
+- check: test_ground_ways.py
+- remaining: way_placement_smoke, ways_ends_smoke, ways_on_ground_smoke, vertical_entrance_smoke; pictures of 119381 west, 8607 south, 112314 east after the bake
+- source: <storage>/topics/bugfixing-1223/review-1453.md; the changes checked line by line by the Bugfixing session
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
