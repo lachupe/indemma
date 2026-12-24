@@ -28,7 +28,6 @@ class Profile:
     eave: float
     verge: float
     thick: float
-    lap: float
     gable: float
     foot: float = 0.0
 
@@ -282,15 +281,15 @@ class Rows:
         if len(clean) < 3 or abs(H.area(clean)) < 1e-6:
             return
         p = self.profile
-        top = self.plane(fall, t0, self.height(t0), t1, self.height(t1) + p.lap)
+        top = self.plane(fall, t0, self.height(t0), t1, self.height(t1))
         under = self.plane(fall, t0, self.height(t0) - p.thick, t1, self.height(t1) - p.thick)
         self.hull(f"roof/{key}", "roof_plane", H.column(clean, under, [top]), self.look["covering"])
 
     def hull(self, key: str, part: str, made: tuple, finish: dict) -> None:
         points, faces = made
         lo, hi = H.bounds(points)
-        middle = [(a + b) / 2 for a, b in zip(lo, hi, strict=True)]
-        self.rows.append({**self.base(key, part, "hull", finish), "origin": [round(v, ROUND) for v in middle],
+        middle = [round((a + b) / 2, ROUND) for a, b in zip(lo, hi, strict=True)]
+        self.rows.append({**self.base(key, part, "hull", finish), "origin": middle,
                           "size": [round(b - a, ROUND) for a, b in zip(lo, hi, strict=True)], "yaw": 0.0, "pitch": 0.0,
                           "points": [[round(p[i] - middle[i], ROUND) for i in range(3)] for p in points], "faces": faces})
 

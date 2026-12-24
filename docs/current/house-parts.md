@@ -160,7 +160,7 @@ sweep that eases towards the eave (ADR 0530), with plain verge boards, a triple 
 swept, with knobs on the ridge and curled verge feet). Foot and lift together are 0.4 m in every shape: the lip then lies in the trough of the eave part. To change, put a name in
 `shape` and run `python3 -m tools.house_lab.elven_roofs`; to compare first, add `--shape slender --out FILE`.
 `tools/house_lab/block_roof.py` plans a block of any outline: the longest runs of cells carry the ridges, a run that ends on another joins it, runs side by side share a
-gutter. Every quarter of a cell is a slope, a hip or a valley, so a corner never gets a pyramid. The curve is laid as strips, 5 cm from it at most.
+gutter. Every quarter of a cell is a slope, a hip or a valley, so a corner never gets a pyramid. The curve is laid as strips, 5 cm from it at most; neighbouring strips share their edge, with no step between them.
 Each strip's row says where it lies in its whole slope (`fall`: the heights of eave and ridge, the length already run from the ridge, the way to a valley), so the tile courses and the weathering run on over the bends.
 The white tile is a pale, weathered silver-grey with courses of 0.2 m (`white_tile` in `data/house_kit/materials.json`).
 Where the next room belongs to another house, each house closes its own half with a wall under the tiles: whoever enters one house never sees the attic of the next.

@@ -161,6 +161,35 @@ class BlockRoofs(unittest.TestCase):
                         self.assertEqual([len(n) for n in near], [1, 1], (shape, name, x, y, side, v))
                         self.assertAlmostEqual(near[0][0], near[1][0], delta=0.03, msg=(shape, name, x, y, side, v))
 
+    def test_the_strips_of_a_slope_share_their_edges_with_no_step_and_no_gap(self):
+        written = json.loads((ROOT / "data" / "house_kit" / "elven_roofs.json").read_text(encoding="utf-8"))
+        roofs = {f"{part}/{key}": roof["placements"] for part in ("roofs", "homes") for key, roof in written[part].items()}
+        for shape, (name, spots) in itertools.product(SHAPES, BLOCKS.items()):
+            roofs.update({f"{shape}/{name}/{key}": rows for key, rows in planned(spots, shape).items()})
+        joints = 0
+        for name, rows in roofs.items():
+            solids = sheets({"0:0": rows})
+            for fall, (dx, dz) in B.SIDES.items():
+                ends: dict[int, dict[str, set]] = {}
+                for row in (r for r in rows if r["part"] == "roof_plane" and r["key"].startswith(f"roof/{fall}-")):
+                    strip = int(row["key"].split("-")[1])
+                    spots_of = [tuple(a + b for a, b in zip(p, row["origin"], strict=True)) for p in row["points"]]
+                    down = [round(p[0] * dx + p[2] * dz, 6) for p in spots_of]
+                    for end, at in (("near", min(down)), ("far", max(down))):
+                        edge = [p for p, d in zip(spots_of, down, strict=True) if d == at]
+                        ends.setdefault(strip, {"near": set(), "far": set()})[end].add((at, round(max(p[1] for p in edge), 6)))
+                        middle = [(min(p[i] for p in edge) + max(p[i] for p in edge)) / 2 for i in range(3)]
+                        if (end == "near" and strip == 0) or max(p[2 if dx else 0] for p in edge) - min(p[2 if dx else 0] for p in edge) < 0.1:
+                            continue
+                        inward = 0.001 if end == "near" else -0.001
+                        self.assertEqual(len(tops(solids, middle[0] + dx * inward, middle[2] + dz * inward)), 1, (name, row["key"], end))
+                for strip, held in ends.items():
+                    if strip + 1 in ends:
+                        joints += 1
+                        self.assertEqual(held["far"], ends[strip + 1]["near"], (name, fall, strip))
+                        self.assertEqual(len(held["far"]), 1, (name, fall, strip))
+        self.assertGreater(joints, 1000)
+
     def test_a_roof_meets_its_wall_all_round(self):
         for shape, (name, spots) in itertools.product(SHAPES, BLOCKS.items()):
             held = set(spots)
@@ -238,7 +267,7 @@ class BlockRoofs(unittest.TestCase):
                 solids = sheets({c.cell.key: B.rows_of(c, profile, look, inner[c.cell.key]) for c in held})
                 for px, pz in itertools.product((-7.9, -7.3, 0.3, 7.3, 7.9), repeat=2):
                     for top in tops(solids, ax * CELL_UNITS + px, -ay * CELL_UNITS + pz):
-                        self.assertLessEqual(top, storey + profile.lap, (shape, name, ax, ay, px, pz))
+                        self.assertLessEqual(top, storey + 1e-6, (shape, name, ax, ay, px, pz))
 
     def test_an_eave_that_meets_a_higher_floor_at_its_corner_ends_at_the_corner(self):
         profile, _ = SHAPES[LOOKS["shape"]]
