@@ -78,3 +78,7 @@ Request: found by House kit's cliff worker. Behind the garden 119733 a strip of 
 - check: test_frame_land.py
 - source: storage/topics/bugfixing-1224b/1656-findings.md; three review rounds, 2026-12-24
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Note 2026-12-24
+
+Look after the bake: the cliff west of garden 119733. The change reaches further than cut homes: low steps in rocky land turn from clay to rock in 26 of 622 frames (sandstone 1, ice 1). Tagged drops are unchanged. Not seen in the game yet.
