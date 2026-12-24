@@ -52,3 +52,7 @@ FEAT.682 (ruin models, landed 2026-12-20, unverified) already replaced a number 
 ## Performance and looks, the user 2026-12-24
 
 The user, 2026-12-24: 'When replacing such models, keep performance in mind. We need LODs, we need looks'. Every replacement records triangles near and far, instances and draw calls before and after, and has working distance levels.
+
+## Count of 2026-12-24
+
+Side pieces still drawn from code shapes: reed 16,307 (flat colour; textured lcplants_reed_clump_c is installed, 2,131 triangles, needs a light level), limb 538, post 329 (Bree 103), lintel 16; the stone wall 'block' 102,218 is FIX.1632. Code-built meshes under src/runtime not surveyed. storage/topics/untextured-models-1224/census.md.
