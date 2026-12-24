@@ -336,7 +336,7 @@ func side_ways() -> void:
 			var where: String = ""
 			var apart: float = 0.0
 			var step: float = 0.0
-			for across: float in ([-1.3, -0.75, -0.4, 0.0, 0.4, 0.75, 1.3] if at_crown else [-0.75, -0.4, 0.0, 0.4, 0.75]) as Array[float]:
+			for across: float in ([-1.3, -0.75, -0.4, 0.02, 0.4, 0.75, 1.3] if at_crown else [-0.75, -0.4, 0.02, 0.4, 0.75]) as Array[float]:
 				var x: float = middle.x + across
 				var previous: float = DrawnGround.road_lift(profile, x / ObjectBridges.DECK_LENGTH + 0.5)
 				for n: int in range(33):
