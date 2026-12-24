@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-24
+
+Seen after the bake nb1233, v105212-eyes.png and v105212-play.png in storage/topics/feat-633/review-43/claude-1221/after-bake-1224/. The east wall is look/timber/gate taken from the neighbour 105219. Needs a bake. feat/town-hillside-1224 and feat/rivendell-town-plan-1224 change this pair of rooms: check there first. Triage: storage/topics/feat-633/review-43/claude-1221/after-bake-triage-1224.md
