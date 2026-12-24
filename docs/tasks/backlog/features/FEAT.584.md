@@ -6,11 +6,12 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
 landed: "80d5387e1789 2026-12-24"
 landed_work: "80d5387e1789"
+implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
+review: {"reviewer": "independent Opus and Sonnet reviewers", "day": "2026-12-24", "sha": "80d5387e1789", "verdict": "land", "check": ["fight_sounds_smoke", "skill_sounds_smoke"], "remaining": "an arrow on mail, a missed arrow in earth or wood, sneak's start, a kick's own thud", "source": "<storage>/sounds-1222/review-recordings.md, review-model.md", "landed": "80d5387e1789 2026-12-24", "topic": {}, "recorded_by": "fdac586b-80ce-54e8-b504-721b8751231e"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+stage_note: "Missing to close: finished work (status open); the rest of the work: an arrow on mail, a missed arrow in earth or wood, sneak's start, a kick's own thud"
 ---
 
 # FEAT.584 — Skill sounds: bash, kick, backstab, rescue, track and the other skills sound when used, on you and on others
@@ -103,3 +104,14 @@ The triggers of 2a4e1e1af6 are on main. Reopened: the work named under 'Left' ab
 ## Note 2026-12-24
 
 2026-12-24: arrow strikes and stable landed. Open: an arrow on mail (the model's takes had too little impact), a missed arrow in earth or wood, sneak's start, a kick's own thud.
+
+## Independent review 2026-12-24 · 80d5387e1789 · independent Opus and Sonnet reviewers
+
+- reviewer: independent Opus and Sonnet reviewers
+- day: 2026-12-24
+- sha: 80d5387e1789
+- verdict: land
+- check: fight_sounds_smoke, skill_sounds_smoke
+- remaining: an arrow on mail, a missed arrow in earth or wood, sneak's start, a kick's own thud
+- source: <storage>/sounds-1222/review-recordings.md, review-model.md
+- recorded_by: fdac586b-80ce-54e8-b504-721b8751231e
