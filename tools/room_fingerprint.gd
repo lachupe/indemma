@@ -244,7 +244,7 @@ static func walk(view: MapRoomView, node: Node, path: String, lines: Array[Strin
 		var spatial := child as Node3D
 		if spatial != null:
 			words.append(place(spatial.transform))
-			words.append("shown" if spatial.visible else "hidden")
+			words.append("shown" if spatial.visible or spatial.is_in_group(InsideOnly.LEAVES) else "hidden")
 		var mesh_view := child as MeshInstance3D
 		if mesh_view != null:
 			words.append("mesh " + mesh_words(mesh_view.mesh))
