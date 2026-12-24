@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The solved floors and the baked rooms named under Acceptance meet every line there"}
+topic_plan: "self"
+fast_check: "hand-built case in tests/test_landform_field.py for the rule that changes"
+deep_check: "step 5h floors of all rooms compared, then the baked rooms in pictures"
 ---
 
 # FIX.1584 — Lifted hills leave a few odd steps beside valley floors and paths
