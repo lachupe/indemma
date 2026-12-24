@@ -274,6 +274,7 @@ func floor_step_checks() -> void:
 		{"id": 240, "open": false, "step": STEP, "flag": "", "back": false, "said": "A low cavern."},
 		{"id": 250, "open": false, "step": 4.6, "flag": "", "back": true, "said": "A ladder leads down."}]
 	WayRules.shell_rooms = {}
+	var raised: Dictionary = {}
 	for one: Dictionary in cases:
 		var at: int = int(one["id"])
 		var high: Dictionary = room(str(at), "CAVERN", "Low Cavern", str(one["said"]), [at, 0, 0], {"down": str(at + 1)})
@@ -284,8 +285,8 @@ func floor_step_checks() -> void:
 					(entry["exits"][direction]["flags"] as Array).append(str(one["flag"]))
 			catalogue.index_room(entry)
 			WayRules.shell_rooms[str(entry["room_id"])] = true
-		if float(one["step"]) > 0.0:
-			overlay.set_room_entry(str(at + 1), {"elevation": -float(one["step"])})
+		raised[at] = float(one["step"])
+	BakedFixture.land(catalogue.layout, func(x: int, _y: int) -> float: return 5.0 + float(raised.get(x, 0.0)))
 	bake_made_up(catalogue, overlay)
 	var layout: MapLayout = catalogue.layout
 	for one: Dictionary in cases:
