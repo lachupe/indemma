@@ -247,6 +247,17 @@ class Plan(unittest.TestCase):
         self.assertIn('The Hall', rooms['k:2']['materials']['evidence'])
         self.assertNotIn('k:3', rooms)
 
+    def test_a_cellar_below_lends_no_walls_to_the_room_above(self):
+        def below(name):
+            upper = dict(room(name='Ransacked Farmhouse'), exs={'d': [2]}, xf={'d': set()})
+            lower = dict(room(name=name), exs={'u': [1]}, xf={'u': set()})
+            return self.run_plan({1: upper, 2: lower}, {
+                1: reading(ground=('x', 'guess')),
+                2: reading([('built', 'walls_inside', 'earth', 'stated', 'earth walls')], ground=('x', 'guess'))})[0]
+        self.assertNotIn('walls', below('Cellar beneath a Farmhouse').get('k:1', {}).get('materials', {}))
+        self.assertNotIn('walls', below('Dark Basement').get('k:1', {}).get('materials', {}))
+        self.assertEqual(below('Lower Hall')['k:1']['materials']['walls'], 'earth')
+
     def test_building_floor_fill(self):
         stated = [('built', 'floor_material', 'planks', 'stated', 'a floor of planks')]
         mm = {1: room([2, 3], name='The Front Room'), 2: room([1, 4, 5]), 3: room([1]),

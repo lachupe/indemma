@@ -275,7 +275,7 @@ The house of a legend's home seen from the street asks the same rules. No code n
 *Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`.
 *From* 0174, FEAT.407.
 
-**5.16 A window stands only where there is open air before it.** What stands before a stretch of wall is one fact
+**5.15 A window stands only where there is open air before it.** What stands before a stretch of wall is one fact
 (wall.stands_before, `bake/inputs/open_air.py`): another closed room, rock, raised earth, the town's wall or a lane's house within three units,
 judged at the window's own height over the whole three units. A wall between a closed room and an open one is asked from the closed room; a yard's own wall from the yard. The side step lays the same kit's plain wall there and the edge step names the plot house whose wall is blank there;
 neither has a rule of its own. Three units, because everything that blocks a window stands within 2.2 (touching, or the town's wall outside its

@@ -19,6 +19,9 @@ extends RefCounted
 const SHADER: Shader = preload("res://src/runtime/world/shaders/palette.gdshader")
 const HOUSE_WALL: Shader = preload("res://src/runtime/houses/shaders/house_wall.gdshader")
 const HOUSE_WALL_FADE: Shader = preload("res://src/runtime/houses/shaders/house_wall_fade.gdshader")
+const SCAN_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan.gdshader")
+const SCAN_CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan_cut.gdshader")
+const CUT: StringName = &"storey_cut"
 const CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_cut.gdshader")
 const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
@@ -173,7 +176,7 @@ static func shade(source: StandardMaterial3D, tint: Color,
 	_materials[key] = material
 	return material
 
-## `material` with the parallax of a wall kit's own painted stone (palette.gdshader `relief`). Not on the cave and dungeon kits, whose picture is a strip of flat
+## `material` with the parallax of the kit's own painted stone (palette.gdshader `relief`). Not on the cave and dungeon kits, whose picture is a strip of flat
 ## colours with no relief to read.
 static func with_relief(material: ShaderMaterial) -> ShaderMaterial:
 	var picture: Texture2D = material.get_shader_parameter("source_texture")
@@ -184,6 +187,39 @@ static func with_relief(material: ShaderMaterial) -> ShaderMaterial:
 			return material
 	material.set_shader_parameter("relief", WALL_RELIEF)
 	return material
+
+static func marked(name: StringName) -> Array[ShaderMaterial]:
+	var found: Array[ShaderMaterial] = []
+	for key: Variant in _materials:
+		if _materials[key].has_meta(name):
+			found.append(_materials[key])
+	return found
+
+static func lay_scan(material: ShaderMaterial, values: Dictionary[String, Variant]) -> void:
+	_scan(material, SCAN_SHADER, values)
+	for twin_cut: ShaderMaterial in _cuts_of(material):
+		_scan(twin_cut, SCAN_CUT_SHADER, values)
+
+static func lift_scan(material: ShaderMaterial, pictures: Array) -> void:
+	var none: Dictionary[String, Variant] = {}
+	for name: String in pictures:
+		none[name] = null
+	_scan(material, SHADER, none)
+	for twin_cut: ShaderMaterial in _cuts_of(material):
+		_scan(twin_cut, CUT_SHADER, none)
+
+static func _cuts_of(material: ShaderMaterial) -> Array[ShaderMaterial]:
+	var found: Array[ShaderMaterial] = []
+	var cuts_of: String = "cut|%d|" % material.get_instance_id()
+	for key: String in _faded:
+		if key.begins_with(cuts_of):
+			found.append(_faded[key])
+	return found
+
+static func _scan(material: ShaderMaterial, shader: Shader, values: Dictionary[String, Variant]) -> void:
+	material.shader = shader
+	for name: String in values:
+		material.set_shader_parameter(name, values[name])
 
 ## What the palette's shader makes of a texel (palette_albedo()): pulled towards its own brightness, then tinted. In
 ## sRGB, as every colour here. Linear in the texel, so the mean of a texture drawn is this of the texture's mean.
@@ -286,7 +322,7 @@ static func for_room(patch: Dictionary) -> Array:
 ## compiled into the transparent pass whether or not anything is actually transparent, and
 ## every wall and tree in the world is drawn with this.
 static func fades(material: ShaderMaterial) -> bool:
-	return material != null and material.shader in [SHADER, ROCK_SHADER, HOUSE_WALL]
+	return material != null and material.shader in [SHADER, SCAN_SHADER, ROCK_SHADER, HOUSE_WALL]
 
 static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 	var copy := ShaderMaterial.new()
@@ -324,12 +360,19 @@ static func cut(material: ShaderMaterial, cut_y: float) -> ShaderMaterial:
 	var key: String = "cut|%d|%.3f" % [material.get_instance_id(), cut_y]
 	if _faded.has(key):
 		return _faded[key]
-	var copy: ShaderMaterial = (material.duplicate() as ShaderMaterial) if material.shader == HOUSE_WALL else twin(material, CUT_SHADER)
+	var whole: bool = material.shader == HOUSE_WALL or material.shader == SCAN_SHADER
+	var copy: ShaderMaterial = (material.duplicate() as ShaderMaterial) if whole else twin(material, CUT_SHADER)
+	if material.shader == SCAN_SHADER:
+		copy.shader = SCAN_CUT_SHADER
 	if material.shader == SHADER:
 		copy.set_shader_parameter("relief", material.get_shader_parameter("relief"))
 	copy.set_shader_parameter("cut_y", cut_y)
+	copy.set_meta(CUT, true)
 	_faded[key] = copy
 	return copy
+
+static func is_cut(material: Material) -> bool:
+	return material != null and material.has_meta(CUT)
 
 static func canopy(material: ShaderMaterial, from_above: bool = true) -> ShaderMaterial:
 	return leaf_twin(material, from_above, 0.0)
@@ -399,7 +442,7 @@ static func both(material: ShaderMaterial) -> ShaderMaterial:
 	return copy
 
 static func opens(material: ShaderMaterial) -> bool:
-	return material != null and material.shader in [SHADER, BOTH_SHADER]
+	return material != null and material.shader in [SHADER, BOTH_SHADER, SCAN_SHADER]
 
 static func opened(material: ShaderMaterial) -> ShaderMaterial:
 	var whole := both(material)
@@ -411,13 +454,16 @@ static func opened(material: ShaderMaterial) -> ShaderMaterial:
 	return copy
 
 static func is_palette(shader: Shader) -> bool:
-	return shader in [SHADER, CUT_SHADER, FADE_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]
+	return shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, FADE_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]
 
 static func warm_drawn() -> Array[Dictionary]:
 	var cut_mat := StandardMaterial3D.new()
 	cut_mat.albedo_texture = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
 	cut_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	var plain: ShaderMaterial = shade(null, Color.WHITE, 1.0)
+	var scanned: ShaderMaterial = plain.duplicate() as ShaderMaterial
+	_scan(scanned, SCAN_SHADER, {})
 	var on: Array[String] = [SHADER.resource_path]
-	return [{"material": shade(cut_mat, Color.WHITE), "on": on}, {"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
-		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": [SHADER.resource_path, ROCK_SHADER.resource_path]}]
+	return [{"material": scanned, "on": on}, {"material": cut(scanned, 4.5), "on": on},
+		{"material": shade(cut_mat, Color.WHITE), "on": on}, {"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
+		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": [SHADER.resource_path, SCAN_SHADER.resource_path, ROCK_SHADER.resource_path]}]

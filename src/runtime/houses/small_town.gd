@@ -552,7 +552,7 @@ func add_ground(made: Form) -> void:
 			var south := mini(j + 1, zs.size() - 1)
 			normals[j * wide + i] = Vector3((tall[j * wide + west] - tall[j * wide + east]) / ((xs[east] - xs[west]) * scale), 1.0,
 				(tall[north * wide + i] - tall[south * wide + i]) / ((zs[south] - zs[north]) * scale)).normalized()
-	var paints: Array[Color] = [Color.WHITE, HouseKitCrown.mean_tone("earth"), HouseKitCrown.mean_tone(PAVING[0], PAVING[1])]
+	var paints: Array[Color] = [Color.WHITE, HouseScans.mean_tone("earth"), HouseScans.mean_tone(PAVING[0], PAVING[1])]
 	for j: int in zs.size() - 1:
 		for i: int in wide - 1:
 			var kind := ground[j * wide + i]
@@ -609,7 +609,7 @@ func add_houses(made: Form) -> void:
 		var shade := 1.0 + HouseKitCrown.shade_of(anchor) * 1.6
 		var tones: Array[Color] = []
 		for paint: Array in TypedRead.arr(small, "paints"):
-			var tone := HouseKitCrown.mean_tone(TypedRead.text_of(paint[0]), TypedRead.text_of(paint[1]))
+			var tone := HouseScans.mean_tone(TypedRead.text_of(paint[0]), TypedRead.text_of(paint[1]))
 			tones.append((tone.srgb_to_linear() * Color(shade, shade, shade)).linear_to_srgb())
 		for face: Array in TypedRead.arr(small, "faces"):
 			var corners := PackedVector3Array()
