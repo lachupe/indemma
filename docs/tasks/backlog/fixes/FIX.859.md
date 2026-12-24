@@ -1,18 +1,17 @@
 ---
 id: "FIX.859"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
-review: {"reviewer": "fresh reviewer of the staircase hole", "model": "opus", "day": "2026-12-24", "sha": "3412b878cded", "verdict": "land", "check": ["land_holes_smoke"], "source": "<storage>/topics/bugfixing-1223/review-859.md, second look", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+owner: "unassigned"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.859"]
-stage: "baking"
-branch: "fix/859-staircase-hole-b-1224@a4b8f7e515bd015bf23c839b67bc221228d54243"
-worktree: "mume3d-bf-859"
-stage_note: "package wide1224"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-859", "branch": "fix/859-staircase-hole-b-1224@a4b8f7e515bd015bf23c839b67bc221228d54243", "started": "2026-12-24T11:40:55Z"}
+landed: "a4b8f7e515bd 2026-12-24"
+landed_work: "a4b8f7e515bd"
+review: {"reviewer": "fresh reviewer of the staircase hole", "model": "opus", "day": "2026-12-24", "sha": "3412b878cded", "verdict": "land", "check": ["land_holes_smoke"], "source": "<storage>/topics/bugfixing-1223/review-859.md, second look", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "a4b8f7e515bd 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: camera unclear: the text of FIX.859 names FIX.795; say whose request it is with task_index.py set FIX.859 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.859 — Natural Staircase 105603: the cavern below shows through a wide gap in the floor, its stair to 105602 not drawn from above

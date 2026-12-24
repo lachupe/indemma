@@ -1,18 +1,16 @@
 ---
 id: "FIX.1124"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
-review: {"reviewer": "fresh reviewer first start", "day": "2026-12-24", "sha": "f4dc39ee0da3", "verdict": "land", "check": ["config_include_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1124.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+owner: "unassigned"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1124"]
-stage: "baking"
-branch: "fix/1124-first-start-dirs-b-1224@f4dc39ee0da39ed870eb55bfafd2f1380b171a77"
-worktree: "mume3d-bf-1124"
-stage_note: "package wide1224"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1124", "branch": "fix/1124-first-start-dirs-b-1224@f4dc39ee0da39ed870eb55bfafd2f1380b171a77", "started": "2026-12-24T12:09:16Z"}
+landed: "f4dc39ee0da3 2026-12-24"
+landed_work: "f4dc39ee0da3"
+review: {"reviewer": "fresh reviewer first start", "day": "2026-12-24", "sha": "f4dc39ee0da3", "verdict": "land", "check": ["config_include_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1124.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "f4dc39ee0da3 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1124 — First start logs 'Couldn't open directory' for user://config/system and user://config/templates

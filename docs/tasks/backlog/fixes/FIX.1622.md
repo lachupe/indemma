@@ -1,22 +1,20 @@
 ---
 id: "FIX.1622"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"visual": "104736 east at noon shows no black sky"}
 topic_plan: "self"
 fast_check: "a smoke of the rule found"
 deep_check: "landing gate"
-review: {"reviewer": "fresh reviewer of the hut's sky", "model": "sonnet", "day": "2026-12-24", "sha": "a65fb7feaf61", "verdict": "land", "check": ["lighting_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1622.md; its two changes were to the ticket's text and are made", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1622"]
-stage: "baking"
-branch: "fix/1622-hut-black-sky-1224@a65fb7feaf614007879a9abd95a0e201a2e5b464"
-worktree: "mume3d-bf-1622"
-stage_note: "package wide1224"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1622", "branch": "fix/1622-hut-black-sky-1224@a65fb7feaf614007879a9abd95a0e201a2e5b464", "started": "2026-12-24T11:10:27Z"}
+landed: "a65fb7feaf61 2026-12-24"
+landed_work: "a65fb7feaf61"
+review: {"reviewer": "fresh reviewer of the hut's sky", "model": "sonnet", "day": "2026-12-24", "sha": "a65fb7feaf61", "verdict": "land", "check": ["lighting_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1622.md; its two changes were to the ticket's text and are made", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "a65fb7feaf61 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1622 — Black sky at noon through the open door of the Lumberjack's Hut (104736 east), the wood outside is dark
