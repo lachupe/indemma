@@ -1,16 +1,12 @@
 ---
 id: "FIX.481"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T22:23:28Z"}
 ---
 
 # FIX.481 — Piers and docks under water or missing pillars: 709 On a Dock, 99150 Receding Pier (5 rectangular pillars on an S line); class: decks above their water, pillar count from the words
@@ -86,3 +82,7 @@ water (rule test with synthetic readings), then 99150 as its check.
 MAPEDIT.542 (99150 Receding Pier) and MAPEDIT.543 (99152 Flooded Pier), both 2026-11-09: "this is actually a pier". Please add 99152 to the acceptance. Its words name "A few stone posts", so posts should stand out of the water there.
 
 Capture lines: `receding-pier:99150:orbit:90:0.5:40`, `pier-posts:99152:orbit:90:0.5:40`
+
+## Outcome 2026-12-24: met
+
+On main since package nb1233 (b0bf5cc589, 2026-12-24). Commits a03f833114 and fcbe8dc47e, pillars in their stated number, beside the ways. Waits for a picture.
