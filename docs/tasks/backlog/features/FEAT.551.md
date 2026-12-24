@@ -119,3 +119,7 @@ feat/sound-mob-arrow-1223 @ 2a4e1e1af6, handed over, no bake. Done: mob notice a
 ## Landed in part, 2026-12-23
 
 The triggers of 2a4e1e1af6 are on main. Reopened: the work named under 'Left' above is still to do.
+
+## Note 2026-12-24
+
+2026-12-24: recordings landed (d651911cf1). Open: special attacks (typed kinds in mumetext first), heavy-hurt takes, other players' voices. No new work started: waits for the user's word.
