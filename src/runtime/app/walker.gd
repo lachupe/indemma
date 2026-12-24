@@ -546,10 +546,10 @@ func decks_walked(from: Vector3, to: Vector3, shares: Array[float]) -> Dictionar
 	looked.append_array(shares)
 	for share: float in looked:
 		for held: Variant in field.level_candidates(from.lerp(to, share)):
-			if not is_instance_valid(held):
+			if not is_instance_valid(held) or not held is MapRoomView:
 				continue
-			var view: MapRoomView = held as MapRoomView
-			if view == null or not view.bridge or decks.has(view) or not view.is_inside_tree() or not view.is_visible_in_tree():
+			var view: MapRoomView = held
+			if not view.bridge or decks.has(view) or not view.is_inside_tree() or not view.is_visible_in_tree():
 				continue
 			var start: Vector3 = view.to_local(from)
 			var end: Vector3 = view.to_local(to)
