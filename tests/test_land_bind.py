@@ -18,6 +18,7 @@ SURFACE = "src/shared/map/world_surface.gd"
 PRODUCER = "src/shared/world/shaders/world_terrain_bake.gdshader"
 RING = {"spacing", "coarse", "ring_half", "skirt_depth", "split_on"}
 OTHERS = {
+    "bake/steps/land_painter_bind.gd": "the bake painter's own binder, for the painter in bake/land_painter/",
     "src/shared/map/world_surface.gd": "WorldSurface.bind and bind_faces, which LandBind.surface and LandBind.land call",
     "src/runtime/world/horizon_view.gd": "the horizon's own shader, its own base",
     "src/runtime/world/instance_surround.gd": "the instances' land shift of their own origin",
@@ -39,8 +40,8 @@ def shader_inputs_reach():
     return manifest.shader_reach(PRODUCER)
 
 
-def producer_uniforms():
-    code = shader_inputs.preprocess(PRODUCER, {}, "rd")
+def producer_uniforms(shader=PRODUCER):
+    code = shader_inputs.preprocess(shader, {}, "rd")
     functions = shader_inputs.functions_of(code)
     words = set()
     for name in shader_inputs.reachable(functions):

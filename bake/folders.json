@@ -1444,6 +1444,7 @@
    "modules": [
     "bake.paint.paint_stage",
     "bake.paint.paint_tiles",
+    "bake.paint.secret_walks",
     "bake.paint.surface_paint"
    ],
    "imports": {
@@ -1499,11 +1500,20 @@
     "bake.far.far_levels_file",
     "bake.far.far_packed",
     "bake.far.far_rasters",
-    "bake.far.far_world"
+    "bake.far.far_world",
+    "bake.far.land_drawn",
+    "bake.far.land_place",
+    "bake.far.land_place_check",
+    "bake.far.land_place_file",
+    "bake.far.land_shown"
    ],
    "imports": {
+    "bake.coarse_plan.coarse_bodies": "far lights the forest band by the coarse plan's own rule of which cells a forest reaches",
+    "bake.edge_land.land_cells": "far asks the land's cells what is land through the edges' own reader of them, for the lit forest band",
     "bake.land_inputs.land_inputs": "far draws the land's pictures from the land inputs' pieces, read back through the owner's from_pieces and file_bytes",
+    "bake.layout.baked_layout": "far reads the miniatures' footprints from the layout's pieces through the layout's own reader of them",
     "bake.layout.room_rows": "far reads the layout's room rows piece through the layout's own reader of it",
+    "bake.paint.secret_walks": "the secret walks' patches are read back through the paint step's own reader of its pieces",
     "bake.surface.cover_field": "far draws the ground field's own rule at the far fade (at_points, Window): one rule for the near field and the far pictures",
     "bake.surface.land_table": "the land shader's binding table (the far fade, the ground maps, the far bindings) is one table for the near and far pictures"
    },
@@ -1516,6 +1526,11 @@
     "far_rasters": {
      "python": [
       "bake.far.far_rasters"
+     ]
+    },
+    "land_place": {
+     "python": [
+      "bake.far.land_place"
      ]
     }
    },
@@ -1531,7 +1546,7 @@
       "bake/steps/far_tiles.gd"
      ],
      "shader_reach": [
-      "src/shared/world/shaders/world_terrain_bake.gdshader"
+      "bake/land_painter/world_terrain_bake.gdshader"
      ]
     },
     "far_packed": {
@@ -1547,6 +1562,25 @@
      "godot": [
       "bake/steps/far_rasters.gd"
      ]
+    },
+    "land_drawn": {
+     "python": [
+      "bake.far.far_levels"
+     ],
+     "stop": [
+      "bake.far.far_packed"
+     ],
+     "godot": [
+      "bake/steps/far_tiles.gd",
+      "bake/steps/land_painter_bind.gd"
+     ],
+     "shader_reach": [
+      "bake/land_painter/land_tone.gdshader",
+      "bake/land_painter/world_terrain_bake.gdshader"
+     ]
+    },
+    "land_place": {
+     "code": "land_place"
     }
    }
   },

@@ -1284,6 +1284,7 @@ class FarTilesReach(unittest.TestCase):
     HARNESS = "bake/steps/far_tiles.gd"
     DRAW_A_TILE = frozenset({
         "bake/steps/bake_step.gd",
+        "bake/steps/land_painter_bind.gd",
         HARNESS,
         "src/shared/core/grid.gd",
         "src/shared/map/bake_folder.gd",

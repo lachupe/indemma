@@ -28,6 +28,7 @@ import numpy as np
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
+from bake.paint import secret_walks  # noqa: E402
 from bake.shared import ctx  # noqa: E402
 from bake.shared.common import log  # noqa: E402
 from bake.shared.ctx import tiles_of  # noqa: E402
@@ -102,7 +103,7 @@ def final_corridors(C, world, rows):
     return changed
 
 
-def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=None):
+def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=None, answers=None):
     """The stage on the world folder `folder`, its files written into `out` (`folder` unless given); returns its report {plates_moved,
     corridors_new_ends, paint: stats, entry: world.json `surface.paint`'s fields it sets (merge_entry())}. Without `out` it writes world.json
     with them (paint_files.merge_entry()); with `out` (a release step) world.json is the cover step's, which merges them."""
@@ -120,6 +121,7 @@ def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=
     C.owned = owned_cells(C)
     if not (read_mask(world, meta["surface"]["mask"]) == C.owned).all():
         say("paint after the planes: WARNING: the owned cells made again are not surface_mask.bin's")
+    C.secret_pairs = secret_walks.secret_pairs(answers or {}, {**C.rooms, **C.bridges, **C.beds})
     moved = final_plates(C, surface["plates"])
     clock.lap("owned_cells, final_plates")
     pieces = None
@@ -130,7 +132,7 @@ def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=
     clock.lap("paint_layers")
     if paint is None:
         say("paint after the planes: nothing owned, no paint")
-        return {"plates_moved": len(moved), "corridors_new_ends": 0, "paint": None, "entry": {}}
+        return {"plates_moved": len(moved), "corridors_new_ends": 0, "paint": None, "entry": {}, "secrets": {}}
     written = write_paint(world, {"paint": paint["paint"], "ways": paint["ways"], "cells": paint["cells"], "stats": paint["stats"]})
     entry = {"points": written["points"], "ways": written["ways"], "written": True, "file": "paint.bin", "cells": paint["cells"], "stats": paint["stats"]}
     if out is None:
@@ -146,7 +148,8 @@ def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=
     say(clock.line("paint_stage"))
     say("paint after the planes: %d plates moved by the planes stage, paint over %s cells, %d walks' ends at the final floors, in %.0fs; written once: %s" % (
         len(moved), paint["cells"], new_ends, time.time() - t0, ", ".join(names)))
-    return {"plates_moved": len(moved), "corridors_new_ends": new_ends, "paint": paint["stats"], "entry": entry}
+    return {"plates_moved": len(moved), "corridors_new_ends": new_ends, "paint": paint["stats"], "entry": entry,
+            "secrets": {pair: secret_walks.pack(patch, C.secret_pairs[pair]) for pair, patch in paint["secrets"].items()}}
 
 
 def release(in_dir, out_dir, stage, say=log):
@@ -161,12 +164,15 @@ def release(in_dir, out_dir, stage, say=log):
     store = Store(path, create=False)
     try:
         inputs = constraint_pieces.inputs_of(store.reader(), stage)
+        answers = secret_walks.answers_of(store.reader())
     finally:
         store.close()
-    report = run(in_dir, inputs, say=say, store_step="paint." + stage, out=out_dir, given=world_io.stored_given(stage, (world_io.META, world_io.SURFACE)))
+    report = run(in_dir, inputs, say=say, store_step="paint." + stage, out=out_dir, given=world_io.stored_given(stage, (world_io.META, world_io.SURFACE)),
+                 answers=answers)
     store = Store(path)
     try:
         put_entry(store, stage, report["entry"])
+        secret_walks.put(store, report["secrets"], "paint." + stage)
     finally:
         store.close()
     return report
