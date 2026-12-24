@@ -252,6 +252,10 @@ static func shifted_end(layout: MapLayout, id: String, end: Vector3, aside: Vect
 		moved = meet_floor(layout, id, moved)
 	return moved
 
+static func within(layout: MapLayout, rid: String, point: Vector3) -> bool:
+	var rect: Rect2 = layout.rect_of(rid)
+	return point.x >= rect.position.x * Grid.SIZE and point.x <= rect.end.x * Grid.SIZE and point.z >= -rect.end.y * Grid.SIZE and point.z <= -rect.position.y * Grid.SIZE
+
 static func over_the_water(layout: MapLayout, lo: String, hi: String, a: Vector3, b: Vector3) -> Array[Vector3]:
 	var ground: GroundHeight = layout.ground
 	var same: Array[Vector3] = [a, b]
@@ -282,6 +286,12 @@ static func over_the_water(layout: MapLayout, lo: String, hi: String, a: Vector3
 	var last: int = count
 	while last > first + 1 and heights[last - 1] >= top - FLAT:
 		last -= 1
+	var below: String = lo if rising else hi
+	var above: String = hi if rising else lo
+	while first > 0 and not within(layout, below, points[first]):
+		first -= 1
+	while last < count and not within(layout, above, points[last]):
+		last += 1
 	var foot := Vector3(points[first].x, maxf(heights[first], bottom), points[first].z)
 	var head := Vector3(points[last].x, maxf(heights[last], top), points[last].z)
 	var spanned: Array[Vector3] = [foot, head]

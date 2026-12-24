@@ -11,6 +11,7 @@ from bake.shared import exit_rule, way_shape
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from bake.ways import way_records
 from bake.ways.deck_ends import LADDER_HALF, LADDER_LEAST, LADDER_OUT
+from bake.ways.ground_faces import CLIMB_RISE_LEAST
 from bake.ways.way_encode import ARRIVE_MOST, decode
 from bake.ways.way_heights import BY_HAND, BY_LAND, BY_PLANE, BY_SHELL, BY_SPOT, LEAST, MOST_STOREYS, samples
 from bake.ways.way_lean import CLIMBS, HANGING, SUPPORT_REACH
@@ -102,9 +103,16 @@ def kind_faults(edges, ends):
     return faults
 
 
-def ground_faults(ends, rects, land_at):
-    """A way over the ground whose ends are not its two rooms', whose rise is not its ends', whose end stands off its own room or off the land."""
-    out, points, named = [], [], []
+def waterside(way, surfaces):
+    """Whether ground way `way` climbs from one water to another, so an end over the bed stands on the water: `surfaces` {room: (reach, level)}."""
+    low, high = surfaces.get(str(way.get("lo"))), surfaces.get(str(way.get("hi")))
+    return bool(low and high and low[0] != high[0] and abs(low[1] - high[1]) >= CLIMB_RISE_LEAST)
+
+
+def ground_faults(ends, rects, land_at, surfaces=None):
+    """A way over the ground whose ends are not its two rooms', whose rise is not its ends', whose end stands off its own room or off the land;
+    a way between two waters (waterside()) ends on its room's water where the land lies under it."""
+    out, points, named, waters = [], [], [], []
     for room, direction, end in rows(ends):
         way = way_records.ground_way(end) if end.get("ground") else None
         if not way:
@@ -131,10 +139,12 @@ def ground_faults(ends, rects, land_at):
         if way.get("land"):
             points.append(here)
             named.append(name)
+            waters.append(surfaces[room][1] if waterside(way, surfaces or {}) else None)
     if points:
-        for name, point, land in zip(named, points, land_at(np.asarray(points, np.float64)), strict=True):
-            if abs(point[1] - land) > SNAP:
-                out.append("%s: ends at %.2f, the land at %.2f" % (name, point[1], land))
+        for name, point, land, water in zip(named, points, land_at(np.asarray(points, np.float64)), waters, strict=True):
+            under = water is not None and land < water
+            if abs(point[1] - (water if under else land)) > SNAP:
+                out.append("%s: ends at %.2f, the %s at %.2f" % (name, point[1], *(("water", water) if under else ("land", land))))
     return out
 
 
