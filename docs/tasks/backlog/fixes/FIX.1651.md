@@ -11,11 +11,12 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "character_sheet_smoke"
 deep_check: "a picture at 1280x800"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1651-character-sheet-one-page-1224"
 worktree: "mume3d-bf-1651"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1651", "branch": "fix/1651-character-sheet-one-page-1224", "started": "2026-12-24T14:54:13Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1651"]
+review: {"reviewer": "fresh reviewer FIX.1651", "day": "2026-12-24", "sha": "6a0df605d72b", "verdict": "land", "check": ["character_sheet_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1651.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1651 — character_sheet_smoke fails on main: the full character sheet does not fit one page at 1280x800
@@ -56,3 +57,13 @@ Blockers / unverified: <explicit, or none>
 ## Validation
 
 character_sheet_smoke. Seen 2026-12-24 on origin/main 8cbc59f499, rented machine: 'at 1280x800 with full data the character sheet fits on one page without vertical scrolling', 109 checks ran, 1 failed.
+
+## Independent review 2026-12-24 · 6a0df605d72b · fresh reviewer FIX.1651
+
+- reviewer: fresh reviewer FIX.1651
+- day: 2026-12-24
+- sha: 6a0df605d72b
+- verdict: land
+- check: character_sheet_smoke
+- source: <storage>/topics/bugfixing-1223/review-1651.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
