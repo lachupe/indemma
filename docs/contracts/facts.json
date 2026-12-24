@@ -13799,7 +13799,7 @@
   },
   {
    "id": "house.side_concealed",
-   "sees": "how the side of a hidden way looks before the player knows it: with Discovery on, a way some face of which is secret and covered, not found from either face, and not seen (no room was visited whose own face is an exit that shows it), counts as no way. The street follows every such way, at a house or not: an unbroken pavement, no trodden entry, no rise to a threshold. The wall follows it only where a house stands (HouseDoor.house_on(): a planned house, or a room under a roof of the kit that fits it, its own or that of the upper room of its house straight over it: HouseKitRoofs.roofed()) and lays one: whole wall, a planned house's own frame, under a kit roof the bays beside the way (house.closed_bays), no opening, leaf, cover or label (a painted door may stand on it: house.shut); any other wall keeps its cover. Props keep clear of the door in every state (FIX.1284)",
+   "sees": "how the side of a hidden way looks before the player knows it: with Discovery on, a way some face of which is secret and covered, not found from either face, and not seen (no room was visited whose own face is an exit that shows it), counts as no way. The street follows every such way, at a house or not: an unbroken pavement, no trodden entry, no rise to a threshold. The wall follows it only where a house stands (HouseDoor.house_on(): a planned house, or a room under a roof of the kit that fits it, its own or that of the upper room of its house straight over it: HouseKitRoofs.roofed()) and lays one: whole wall, a planned house's own frame, under a kit roof the bays beside the way (house.closed_bays), no opening, leaf, cover or label (a painted door may stand on it: house.shut); so does the kit wall between a built room and a cave shell's room (side.rock_wall); any other wall keeps its cover. Props keep clear of the door in every state (FIX.1284)",
    "stage": "6 game",
    "owner": "src/runtime/profile/discovery_policy.gd:side_concealed",
    "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret, covered, exit; WayRecords.side_concealed() asks it for the street, HouseDoor.walled_up() for a wall that a planned house, or a house under a fitting roof of the kit (data/house_kit/elven_roofs.json), really lays",
@@ -18352,6 +18352,24 @@
    ],
    "drawn_check": "bake/verification/checks.py surface_floors(): every plate's floor is the land at its centre unless it carries `slab`; bake/verification/place_checks.py standing_house_faults(): no way down over the river",
    "ticket": "MAPEDIT.1505",
+   "state": "settled"
+  },
+  {
+   "id": "side.rock_wall",
+   "sees": "who draws the side between a built room and a cave shell's room of the same frame, where the side step laid a kit wall there: the side's own kit pieces, closed or with their doorway, once and with a face to each room, so a door hangs in the opening made for it; the shell's rock stands behind them. A mouth into a room under the open sky stays the shell's, and so does a side into another frame, whose own frame draws it",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/side_pieces.gd:rock_wall",
+   "record": "none stored; read from data/world/side_pieces.bin (the side's kit flag, `entrances`) and the cave shell's rooms (data/world/cave_shell.bin)",
+   "readers": [
+    "src/runtime/rooms/house_door.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/side_one_drawer_smoke.gd"
+   ],
+   "drawn_check": "tests/side_one_drawer_smoke.gd (m): every such side of the map",
+   "ticket": "FIX.1676",
    "state": "settled"
   },
   {
