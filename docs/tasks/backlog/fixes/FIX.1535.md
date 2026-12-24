@@ -11,12 +11,12 @@ verification: {"scenario": "Standing under the deck: seen through in high view a
 topic_plan: "self"
 fast_check: "tests/bank_storey_smoke.gd"
 deep_check: "tests/under_bridge_smoke.gd on the real map"
-implementers: ["26d77c52-2f2b-4d5e-add6-d10774e65f63", "FIX.1535, 1533: Tharbad bridge from below, north exit", "fix-1535-1533 Greyflood bridge"]
 landed: "c33f8932f281 2026-12-24"
 landed_work: "c33f8932f281"
 review: {"reviewer": "fresh Opus agent a8bf8c24bd6f178bf", "model": "opus", "day": "2026-12-23", "sha": "c33f8932f281", "verdict": "land", "check": ["bank_storey_smoke"], "source": "storage/topics/stabilize-1223/review-FIX.1535.md", "topic": {}, "recorded_by": "26d77c52-2f2b-4d5e-add6-d10774e65f63", "landed": "c33f8932f281 2026-12-24"}
 stage: "shots"
 stage_note: "landed 2026-12-24; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Standing under the deck: seen through in high view and third person, solid in first person, both ways without a step"
+implementers: ["26d77c52-2f2b-4d5e-add6-d10774e65f63", "FIX.1535, 1533: Tharbad bridge from below, north exit", "fix-1535-1533 Greyflood bridge"]
 ---
 
 # FIX.1535 — Ceiling disappears seen from below in first person at The Greyflood (11593)
