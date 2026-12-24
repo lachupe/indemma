@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1127-title-numbers-1224"
 worktree: "mume3d-bf-1127"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1127", "branch": "fix/1127-title-numbers-1224", "started": "2026-12-24T09:57:53Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "worker FIX.1127"]
+review: {"reviewer": "fresh reviewer b6-small", "day": "2026-12-24", "sha": "fdd12a663a62", "verdict": "land", "check": ["test_verify_tickets.py"], "source": "storage/topics/bugfixing-1223/review-b6-small.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1127 — verify_tickets.rooms_of reads any bare number in a title as a room (PERF.53 'RTX 5060' -> #goto 5060)
@@ -48,3 +49,13 @@ Blockers / unverified: none
 ## Measured 2026-12-23 (Bugfixing)
 
 Two tries, neither landed. (1) A rule that lists the words that may not stand beside a number (units, counted things): right on every title of today, but about 100 special words. (2) A rule by the title's shape only (room N, mume:N, parentheses, N:, beside a compass side or the map's own name): removes all 9 wrong rooms (FIX.165, 191, 305, 311, 745, 907, 1127, PERF.53, PERF.163) and loses 71 true rooms in 61 titles, because 'in 7829 stands' and 'within 1200 frames' have the same shape. A title cannot carry this fact. The cure at the source would be a rooms field in the record, written when the ticket is filed, with the title no longer read; that is a change of the record format, not of this function. Evidence: <storage>/topics/bugfixing-1223/FIX.1127-measured.md and 1127-first-try.patch.
+
+## Independent review 2026-12-24 · fdd12a663a62 · fresh reviewer b6-small
+
+- reviewer: fresh reviewer b6-small
+- day: 2026-12-24
+- sha: fdd12a663a62
+- verdict: land
+- check: test_verify_tickets.py
+- source: storage/topics/bugfixing-1223/review-b6-small.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
