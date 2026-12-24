@@ -15,14 +15,15 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import room_record  # noqa: E402
+
 from bake.inputs import pandora_survey, room_materials, room_reading  # noqa: E402
+from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
 from bake.rooms import room_floors  # noqa: E402
 from bake.shared import call_cache, code_ran, keyed_table  # noqa: E402
 from bake.shared import keys as room_keys  # noqa: E402
 from bake.surface import cover_stage, desolation, road_surfaces  # noqa: E402
 from bake.tools import road_looks_census  # noqa: E402
-from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
-import room_record  # noqa: E402
 
 KEY = "mume:1"
 LOW = {"state": "worn", "floor": "marble", "how": {"floor": "stated"}}

@@ -2,8 +2,8 @@
 takes them from the layer files (the desolation record, the roads, the room floors and the materials census, the road looks census).
 
 resolve() reads every layer of overlay_defaults.DEFAULTS but the found layer in that order, lowest first, and a layer's `materials` of a room
-replaces the lower layer's whole, as the game's merge does (room_facts/overlay.py layer(); merge_patch in src/shared/map/map_overlay.gd): a hand layer's one `state` is the room's state and its floor the room's floor, while a hand row with no floor
-leaves the room none. A layer's file that is missing is refused, never read as no materials: what a step keeps by its inputs is not the
+replaces the lower layer's whole, as the game's merge does (room_facts/overlay.py layer(); merge_patch in src/shared/map/map_overlay.gd): a hand layer's one `state` is the room's state and its floor the room's floor,
+while a hand row with no floor leaves the room none. A layer's file that is missing is refused, never read as no materials: what a step keeps by its inputs is not the
 record when a layer is gone.
 
 The layers are read as keyed_table reads them. resolve() takes the fields the bake steps use (READ) and which rooms a layer gives a materials
