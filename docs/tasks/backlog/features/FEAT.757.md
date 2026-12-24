@@ -5,16 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Combat"
+owner: "Playing area"
 verification: {"test": "26 on a deck 2.0 wide and a ramp 3 wide: nobody off the floor or inside another, standing and fighting; size and zoom return"}
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke"
 deep_check: "bridge_deck_crowd_smoke"
-implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Combat"]
-stage: "in-progress"
-branch: "feat/757-one-floor-for-fighters"
+implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Combat", "Playing area"]
+stage: "handed-over"
+branch: "feat/757-one-floor-for-fighters@aa476316897b190f5073ccad06a8be893dc7ac20"
 worktree: "mume3d-combat2"
-assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Combat", "machine": "archalpha", "worktree": "mume3d-combat2", "branch": "feat/757-one-floor-for-fighters", "started": "2026-12-24T18:29:11Z"}
+stage_note: "ready for coordinator, no bake, lands after FIX.1640"
+assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Playing area", "machine": "archalpha", "worktree": "mume3d-combat2", "branch": "feat/757-one-floor-for-fighters@aa476316897b190f5073ccad06a8be893dc7ac20", "started": "2026-12-24T19:43:49Z"}
 ---
 
 # FEAT.757 — One floor for fighters: nobody off the playable area; crowd size and camera zoom fit everyone
