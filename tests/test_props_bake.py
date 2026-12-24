@@ -931,16 +931,16 @@ class ContentsSource(unittest.TestCase):
         for noun, key in data['kinds'].items():
             self.assertIn(key, REG, 'contents_kinds.json maps %r to %r: no such registry row' % (noun, key))
 
-
-if __name__ == '__main__':
-    unittest.main()
-
     def test_hanging_formations_have_no_floor_prop(self):
         for kind in ('stalactite', 'stalactites', 'icicles', 'stalagmites'):
             with self.subTest(kind=kind):
                 desc = 'Stalactites and icicles hang from the ceiling.'
                 entry, _, _ = bake(props=[prop(kind, desc)], desc=desc, terrain='CAVERN')
                 self.assertEqual(names(entry), [])
+
+
+if __name__ == '__main__':
+    unittest.main()
 
 
 class UnderItsSky(unittest.TestCase):
