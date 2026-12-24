@@ -1,6 +1,5 @@
 import collections
 import copy
-import json
 import struct
 import sys
 import time
@@ -35,7 +34,7 @@ def land_stage(ctx):
         inputs.shaping)
     recipe, arda, areas, height = ctx.recipe, ctx.arda, ctx.layer["surface"], ctx.height
     hand_courses, hand_summits, hand_horns = copy.deepcopy(read_hand_rivers()), read_hand_summits(), horns.read_hand_horns()
-    falls, pieces = settle_rows.solve_part(getattr(ctx, "settle", None)).get("fall_cells") or [], land_pieces.of(ctx.args)
+    falls, pieces = settle_rows.solve_part(getattr(ctx, "settle", None)).get("fall_cells") or [], land_pieces.of(ctx.pass_name)
     heights, land_inputs = recipe["heights"], inputs
     height_report, added, coast_carved = {}, {}, None
     if not areas:

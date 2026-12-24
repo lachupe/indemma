@@ -4,6 +4,7 @@ arch kind with no side (bake/props/decide.py, `no_wall`), the hand layers stand 
 never stands (bake/side_pieces/side_frame.py frame_stands()), no hand gem stands an arch model outside its curtain, no kind
 draws a ring of free arches. tests/test_lone_arches_baked.py judges the made world by the same rule."""
 import json
+import math
 import os
 import re
 import sys
@@ -31,6 +32,7 @@ RULES = os.path.join(ROOT, 'data', 'props', 'rules.json')
 GEMS = os.path.join(ROOT, 'data', 'overlays', 'gems_hand.json')
 ARCH_MODEL = re.compile(r'(?:^|[_:-])arch(?:$|[_-])')
 CURTAIN_SLACK = 1.0
+COURSE_CELL = 16.0
 
 
 def arch_kinds():
@@ -51,34 +53,80 @@ def arch_framed(row):
     return frame in fr.WALLED_FRAMES or row[2] in fr.ARCH_TYPES and frame != 'none'
 
 
-def lone_arch_pieces(head, rec):
+def drawn_depths(head, rec):
+    across = rec['w'] / 100.0
+    meshes = (head.get('kits') or {}).get('meshes') or {}
+    for i, name in enumerate(head.get('meshes') or ()):
+        row = meshes.get(name)
+        if row:
+            across[rec['mesh'] == i] = sk.depth_of(name[4:].partition(':')[0]) * row['depth'] * row.get('flat', 1.0)
+    return across
+
+
+def drawn_spans(at, rec, depths, i, x, y, yaw):
+    dx, dy = at['x'][i] - x, at['y'][i] - y
+    turn = rec['yaw'][i] / 65535.0 * math.tau - yaw
+    co, sn = np.abs(np.cos(turn)), np.abs(np.sin(turn))
+    wide, deep = rec['w'][i] / 100.0, depths[i]
+    return (dx * math.cos(yaw) + dy * math.sin(yaw), (co * wide + sn * deep) / 2.0,
+            dy * math.cos(yaw) - dx * math.sin(yaw), (sn * wide + co * deep) / 2.0)
+
+
+def arch_judgements(head, rec):
     at = spf.placed(head, rec)
     roles = [head['roles'][r & 0x7f] for r in rec['role']]
+    depths = drawn_depths(head, rec)
+    rounding = float(head['tile']) / 65535.0 + 0.005
     by_edge = defaultdict(list)
     for i, e in enumerate(rec['edge']):
         by_edge[int(e)].append(i)
+    course = np.flatnonzero([role not in fr.OPENING_ROLES for role in roles])
+    cells = defaultdict(list)
+    for i, frame, storey, x, y in zip(course.tolist(), at['frame'][course].tolist(), at['storey'][course].tolist(),
+                                      (at['x'][course] // COURSE_CELL).tolist(), (at['y'][course] // COURSE_CELL).tolist(), strict=False):
+        cells[frame, storey, x, y].append(i)
+    course_reach = float(np.hypot(rec['w'][course] / 100.0, depths[course]).max(initial=0.0)) / 2.0
     framed = {k for k, row in (head.get('entrances') or {}).items() if arch_framed(row)}
-    lone = []
+    walled = {}
     for e, ii in sorted(by_edge.items()):
         key = head['edges'][e]
         arch = [i for i in ii if roles[i] == 'kit_door' or key in framed and roles[i] in fr.FRAME_ROLES]
         if not arch:
             continue
         xs, ys = at['x'][ii], at['y'][ii]
-        axis = at['x'] if np.ptp(xs) >= np.ptp(ys) else at['y']
+        axis, heading = (at['x'], 0.0) if np.ptp(xs) >= np.ptp(ys) else (at['y'], math.pi / 2.0)
         uc = float(np.mean([axis[i] for i in arch]))
-        course = [i for i in ii if roles[i] not in fr.OPENING_ROLES]
-        if not fr.walled_both_sides([type('P', (), {'u': float(axis[i]), 'role': roles[i]}) for i in course], uc):
-            lone.append(key)
-    return lone
+        lead = max(arch, key=lambda i: rec['w'][i])
+        x, y, yaw = at['x'][lead], at['y'][lead], rec['yaw'][lead] / 65535.0 * math.tau
+        if math.cos(yaw - heading) < 0.0:
+            yaw += math.pi
+        s, half, v, thick = drawn_spans(at, rec, depths, np.array(arch), x, y, yaw)
+        lo, hi, back, front = (s - half).min(), (s + half).max(), (v - thick).min(), (v + thick).max()
+        mid = (lo + hi) / 2.0
+        reach = math.hypot(max(-lo, hi), max(-back, front)) + course_reach
+        near = [i for cx in range(int((x - reach) // COURSE_CELL), int((x + reach) // COURSE_CELL) + 1)
+                for cy in range(int((y - reach) // COURSE_CELL), int((y + reach) // COURSE_CELL) + 1)
+                for i in cells.get((int(at['frame'][lead]), int(at['storey'][lead]), cx, cy), ()) if rec['edge'][i] != e]
+        s, half, v, thick = drawn_spans(at, rec, depths, np.array(near, int), x, y, yaw)
+        touching = ((v + thick >= back - rounding) & (v - thick <= front + rounding)
+                    & (s + half >= lo - rounding) & (s - half <= hi + rounding))
+        own = [(float(axis[i]), roles[i]) for i in ii]
+        other = [(uc + float(u) - mid, roles[near[n]]) for n, u in enumerate(s) if touching[n]]
+        walled[key] = fr.walled_both_sides([type('P', (), {'u': u, 'role': role}) for u, role in own + other], uc)
+    return walled
+
+
+def lone_arch_pieces(head, rec):
+    return [key for key, walled in arch_judgements(head, rec).items() if not walled]
 
 
 def side_file(pieces, entrances):
     roles = ['core', 'frame', 'lintel', 'kit_wall', 'kit_door', 'kit_post']
     edges = sorted({p[0] for p in pieces})
     rec = np.zeros(len(pieces), spf.RECORD)
-    for n, (key, role, x, y) in enumerate(pieces):
+    for n, (key, role, x, y, *yaw) in enumerate(pieces):
         rec[n]['role'], rec[n]['x'], rec[n]['y'], rec[n]['edge'] = roles.index(role), round(x / 64.0 * 65535), round(y / 64.0 * 65535), edges.index(key)
+        rec[n]['w'], rec[n]['yaw'] = 200, round(sum(yaw) / 360.0 * 65535)
     head = {'tile': 64.0, 'tiles': [[0, 0, 0, len(pieces), 0, 0]], 'roles': roles, 'edges': edges, 'entrances': entrances}
     return head, rec
 
@@ -94,6 +142,33 @@ class NeverALoneArch(unittest.TestCase):
                               {'a': arch, 'b': arch})
         self.assertEqual(lone_arch_pieces(head, rec), ['b', 'd'])
 
+    def test_wall_under_the_arch_key_counts_on_either_side_of_it_however_far(self):
+        for name, west, east in (('far along the line', (5.0, 5.0), (20.0, 5.0)), ('off the line', (10.0, 8.0), (14.0, 8.0))):
+            with self.subTest(name):
+                head, rec = side_file([('arch', 'kit_door', 12.0, 5.0), ('arch', 'kit_wall', *west), ('arch', 'kit_wall', *east)], {})
+                self.assertEqual(lone_arch_pieces(head, rec), [])
+        head, rec = side_file([('arch', 'kit_door', 12.0, 5.0), ('arch', 'kit_wall', 8.0, 5.0), ('arch', 'kit_wall', 10.0, 5.0)], {})
+        self.assertEqual(lone_arch_pieces(head, rec), ['arch'])
+
+    def test_own_wall_on_one_side_and_touching_wall_of_another_key_on_the_other_count_together(self):
+        for turn in (0, 180):
+            for own, other, lone in ((5.0, 14.0, []), (20.0, 10.0, []), (5.0, 15.0, ['arch']), (20.0, 14.0, ['arch'])):
+                with self.subTest(turn=turn, own=own, other=other):
+                    head, rec = side_file([('arch', 'kit_door', 12.0, 5.0, turn), ('arch', 'kit_wall', own, 5.0),
+                                           ('next', 'kit_wall', other, 5.0)], {})
+                    self.assertEqual(lone_arch_pieces(head, rec), lone)
+
+    def test_wall_on_the_arch_line_counts_whichever_key_holds_it(self):
+        head, rec = side_file([('arch', 'kit_door', 12.0, 5.0), ('west', 'kit_wall', 10.0, 5.0), ('east', 'kit_wall', 14.0, 5.0)], {})
+        self.assertEqual(lone_arch_pieces(head, rec), [])
+
+    def test_an_arch_without_wall_touching_both_sides_on_its_line_is_lone(self):
+        for name, east in (('no wall on one side', []), ('wall one unit short', [('east', 'kit_wall', 15.0, 5.0)]),
+                           ('wall on a parallel line', [('east', 'kit_wall', 14.0, 8.0)]),
+                           ('wall running across', [('east', 'kit_wall', 14.0, 8.0, 90)])):
+            with self.subTest(name):
+                head, rec = side_file([('arch', 'kit_door', 12.0, 5.0), ('west', 'kit_wall', 10.0, 5.0), *east], {})
+                self.assertEqual(lone_arch_pieces(head, rec), ['arch'])
 
     def test_there_are_arch_kinds_to_guard(self):
         self.assertTrue({'archway', 'portcullis', 'opening_grown_arch_living'} <= set(arch_kinds()))

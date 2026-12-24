@@ -4,6 +4,7 @@ import os
 import shutil
 import sys
 import tempfile
+from collections import namedtuple
 from itertools import pairwise
 
 import numpy as np
@@ -17,7 +18,8 @@ HALF, TOP = C.WIDE / 2, C.HIGH
 
 DEEP, FACE, BAND = 0.6, -0.05, 3.85
 FOOT = ((0.0, -0.02), (0.02, 0.0), (0.27, 0.0), (0.3, -0.022), (0.325, -0.022), (0.34, FACE))
-HEAD = ((3.79, FACE), (3.805, -0.028), (3.835, -0.028), (BAND, -0.04), (TOP, -0.04))
+HEAD = ((3.79, FACE), (3.805, -0.012), (3.835, 0.0), (BAND, 0.0), (3.866, -0.03), (4.054, -0.03), (4.07, 0.0), (TOP, 0.0))
+HEAD_FIELD = 4
 
 CLEAR, SILL, SPRING, RIM = 0.9, 1.1, 2.2, 0.12
 ROUND = 20
@@ -48,8 +50,12 @@ LEAF = ((0.0, 0.0), (0.05, 0.085), (0.098, 0.13), (0.127, 0.225), (0.06, 0.183),
 LIGHT, CARVED = 0.765, 0.62
 FRIEZE = (-1.222, 0.224, 0.44, 1.176)
 TILE = 1.0
-WHITE = (0.9, 0.89, 0.868)
-HONEY, PALE, PANE = (0.69, 0.485, 0.245), (0.77, 0.655, 0.49), (0.71, 0.75, 0.71)
+Finish = namedtuple("Finish", "white mottle grain frame waves")
+FINISHES = {
+    "rivendell": Finish((0.9, 0.89, 0.868), 0.035, 0.22, (0.69, 0.485, 0.245), False),
+    "havens": Finish((0.835, 0.862, 0.872), 0.075, 0.42, (0.62, 0.635, 0.615), True),
+}
+PALE, PANE = (0.77, 0.655, 0.49), (0.71, 0.75, 0.71)
 STAINED = (0.335, 0.24, 0.165)
 
 
@@ -68,19 +74,19 @@ def clouds(wide, high, spans, seed):
     return out / 7
 
 
-def whitened(patch):
+def whitened(patch, finish):
     grey = patch.mean(2, keepdims=True) / LIGHT
-    return np.clip(np.array(WHITE) * (1.0 - (1.0 - grey) * CARVED), 0.0, 1.0)
+    return np.clip(np.array(finish.white) * (1.0 - (1.0 - grey) * CARVED), 0.0, 1.0)
 
 
-def stone(gate, wide, high):
+def stone(gate, finish, wide, high):
     metres = C.WIDE / wide
     x, y = np.meshgrid(np.arange(wide) * metres, np.arange(high) * metres)
     left, low, span, rise = 1.7, 2.97, 0.45, 0.42
     there_and_back = lambda v, length: length - np.abs(v % (2 * length) - length)
     grain = E.taken(gate, left + there_and_back(x, span), low + there_and_back(y, rise)).mean(2)
-    tone = 1.0 + 0.035 * clouds(wide, high, ((3, 1.0), (9, 0.7), (26, 0.45)), 407) + 0.22 * (grain - grain.mean())
-    return np.clip(np.array(WHITE) * tone[..., None], 0.0, 1.0)
+    tone = 1.0 + finish.mottle * clouds(wide, high, ((3, 1.0), (9, 0.7), (26, 0.45)), 407) + finish.grain * (grain - grain.mean())
+    return np.clip(np.array(finish.white) * tone[..., None], 0.0, 1.0)
 
 
 def wood(colour, wide, high, streaks, seed, sideways=False):
@@ -108,48 +114,69 @@ def shade(colour, wide=128, high=64):
     return np.clip(np.array(colour) * np.repeat(tone, wide, 1), 0.0, 1.0)
 
 
-def region(gate, place, fine):
+def waves(finish, across, along, count, rows, turned=True):
+    high, wide = (across, along) if turned else (along, across)
+    y, x = np.mgrid[0:high, 0:wide]
+    run, up = (x + 0.5) / wide * count, (y + 0.5) / high * rows
+    line = np.zeros(run.shape)
+    for row in range(-1, rows + 1):
+        crest = 1.0 - np.abs(np.sin(math.pi * (run + 0.5 * (row % 2)))) ** 0.65
+        line = np.maximum(line, np.exp(-(((up - row - 0.2 - 0.55 * crest) / 0.16) ** 2)))
+    lit = np.clip(-np.gradient(line, axis=0) * high / rows / 40.0, -0.12, 0.12)
+    picture = np.clip(np.array(finish.white) * (0.8 + 0.2 * line + lit)[..., None], 0.0, 1.0)
+    return picture.transpose(1, 0, 2) if turned else picture
+
+
+def region(gate, finish, place, fine):
     left, wide, low, high = place
     columns, rows = round(wide * fine), round(high * fine)
     x = left + wide * (1.0 - (np.arange(columns) + 0.5) / columns)
     y = low + high * (1.0 - (np.arange(rows) + 0.5) / rows)
     around = [E.taken(gate, *np.meshgrid(x + dx, y + dy)) for dx in (-0.003, 0.003) for dy in (-0.003, 0.003)]
-    return whitened(np.mean(around, 0))
+    return whitened(np.mean(around, 0), finish)
 
 
-def ribbon(vine):
+def ribbon(vine, finish):
     rim = round(vine.shape[1] * 0.17)
     out = np.pad(vine, ((0, 0), (rim, rim), (0, 0)), "edge")
     edge = np.minimum(np.arange(out.shape[1]), np.arange(out.shape[1])[::-1]) / rim
     tone = np.interp(edge, (0.0, 0.15, 0.7, 0.86, 1.0), (0.9, 1.03, 1.0, 0.86, 0.74))
-    out[:, edge < 1.0] = (np.array(WHITE) * tone[:, None])[edge < 1.0]
+    out[:, edge < 1.0] = (np.array(finish.white) * tone[:, None])[edge < 1.0]
     return np.clip(out, 0.0, 1.0)
 
 
-def stone_sheet(gate, carved=(), fine=150, half=False):
+def carving(gate, finish, kind):
+    if kind == "arch":
+        return whitened(E.patches(gate)[1], finish)
+    if kind == "palm":
+        return region(gate, finish, PALM, 430)
+    if finish.waves:
+        return {"frieze": lambda: waves(finish, 96, 506, 4, 2), "vine": lambda: waves(finish, 96, 667, 1, 14, False), "ribbon": lambda: ribbon(waves(finish, 96, 667, 5, 1), finish)}[kind]()
+    return {"frieze": lambda: region(gate, finish, FRIEZE, 430), "vine": lambda: region(gate, finish, JAMB, 430), "ribbon": lambda: ribbon(region(gate, finish, JAMB, 430), finish)}[kind]()
+
+
+def stone_sheet(gate, finish, carved=(), fine=150, half=False):
     sheet = G.Sheet()
-    vine = region(gate, JAMB, 430) if carved else None
-    drawn = {"vine": lambda: vine, "ribbon": lambda: ribbon(vine), "palm": lambda: region(gate, PALM, 430), "arch": lambda: whitened(E.patches(gate)[1]),
-             "frieze": lambda: region(gate, FRIEZE, 430)}
     for kind in carved:
-        sheet.put(kind, drawn[kind]())
-    plain = stone(gate, round(C.WIDE * fine), round(C.HIGH * fine))
+        if not (kind == "palm" and finish.waves):
+            sheet.put(kind, carving(gate, finish, kind))
+    plain = stone(gate, finish, round(C.WIDE * fine), round(C.HIGH * fine))
     sheet.put("stone", halved(plain) if half else plain)
-    sheet.put("stone-shade", shade(WHITE))
+    sheet.put("stone-shade", shade(finish.white))
     return sheet
 
 
-def window_sheet(gate):
-    sheet = stone_sheet(gate)
-    sheet.put("oak", wood(HONEY, 256, 256, 60, 1))
-    sheet.put("oak-shade", shade(HONEY))
+def window_sheet(gate, finish):
+    sheet = stone_sheet(gate, finish, ("frieze",))
+    sheet.put("oak", wood(finish.frame, 256, 256, 60, 1))
+    sheet.put("oak-shade", shade(finish.frame))
     y = np.linspace(1.03, 0.95, 128)[:, None, None]
     sheet.put("pane", np.array(PANE) * np.repeat(y, 128, 1))
     sheet.put("pane-shade", shade(PANE, 64))
     return sheet
 
 
-def panel_sheet(_gate, half=False):
+def panel_sheet(_gate, _finish, half=False):
     sheet, boards = G.Sheet(), wood(PALE, 880, 913, 260, 3)
     sheet.put("board", boards[:, :440] if half else boards)
     sheet.put("board-shade", shade(PALE))
@@ -157,7 +184,7 @@ def panel_sheet(_gate, half=False):
     return sheet
 
 
-def strut_sheet(_gate):
+def strut_sheet(_gate, _finish):
     sheet = G.Sheet()
     sheet.put("stained", wood(STAINED, 256, 512, 40, 5))
     sheet.put("stained-shade", shade(STAINED))
@@ -193,10 +220,22 @@ def back(solid, depth, hole=None, half=HALF):
     solid.fill([(-half, 0.0), (half, 0.0), (half, TOP), (-half, TOP)], lambda x, y: (x, y, -depth), [hole] if hole else [])
 
 
+def tiles(half):
+    return [-half + TILE * i for i in range(round(2 * half / TILE) + 1)]
+
+
+def friezed(solid, pair, half=HALF):
+    for i, (left, right) in enumerate(pairwise(tiles(half))):
+        solid.pictured(*([(x, ((x, y, z), ("frieze", across, float((x == right) ^ (i % 2 == 1))))) for x in (left, right)] for across, (y, z) in enumerate(pair)))
+
+
 def masonry(seat=None, hole=None, half=HALF):
     solid = C.Solid(wide=2 * half)
     strips(solid, FOOT, (), (0.94, 1.0, 1.0, 0.92, 0.95, 0.88), half=half)
-    strips(solid, HEAD, (), (0.86, 1.0, 1.0, 0.95, 1.0), half=half)
+    known = [(x, y) for x in tiles(half) for y, _ in HEAD[HEAD_FIELD:HEAD_FIELD + 2]]
+    strips(solid, HEAD[:HEAD_FIELD + 1], known, (0.86, 1.0, 1.0, 1.0, 0.8), half=half)
+    friezed(solid, HEAD[HEAD_FIELD:HEAD_FIELD + 2], half)
+    strips(solid, HEAD[HEAD_FIELD + 1:], known, (0.8, 1.0, 1.0), half=half)
     solid.fill([(-half, FOOT[-1][0]), (half, FOOT[-1][0]), (half, HEAD[0][0]), (-half, HEAD[0][0])], lambda x, y: (x, y, FACE), [seat] if seat else [])
     ends(solid, [*FOOT, *HEAD], DEEP, half)
     back(solid, DEEP, hole, half)
@@ -346,6 +385,8 @@ def balustrade_run(part):
     C.laid(part, rail([(-0.09, 0.85), (0.09, 0.85), (0.15, 0.89), (0.15, 0.96), (0.11, 1.0), (-0.11, 1.0), (-0.15, 0.96), (-0.15, 0.89)]))
     for hand in (-1, 1):
         C.laid(part, woven(hand))
+    if "palm" not in part.sheet.places:
+        return
     for root, turn, size in (((-0.12, 0.3), 0.0, 0.95), ((0.12, 0.69), math.pi, 0.95), ((-0.5, 0.56), 0.0, 0.75), ((0.5, 0.43), math.pi, 0.75)):
         C.laid(part, palmette(root, turn, size))
 
@@ -398,12 +439,10 @@ def ledge_tones(at):
 
 def band(part):
     solid = C.Solid()
-    marks = [-HALF + TILE * i for i in range(round(2 * HALF / TILE) + 1)]
+    marks = tiles(HALF)
     for at, pair in enumerate(pairwise(LEDGE)):
         if at == FIELD:
-            for i, (left, right) in enumerate(pairwise(marks)):
-                rows = [[(x, ((x, y, z), ("frieze", across, float((x == right) ^ (i % 2 == 1))))) for x in (left, right)] for across, (y, z) in enumerate(pair)]
-                solid.pictured(*rows)
+            friezed(solid, pair)
         else:
             solid.band(*([(x, (x, y, z)) for x in marks] for y, z in pair), ledge_tones(at))
     solid.band(*([(x, (x, y, 0.0)) for x in marks] for y in (0.0, LEDGE[-1][0])))
@@ -444,12 +483,13 @@ def eave_strut(part, half=0.06, lift=1.5):
         C.laid(part, each, lambda point: down((point[0], point[1] - lift, point[2])))
 
 
-PARTS = {"bay-plain": (bay_plain, lambda gate: stone_sheet(gate, fine=200)), "bay-window": (bay_window, window_sheet),
-         "pier": (pier, lambda gate: stone_sheet(gate, ("vine",))), "arch": (arch, lambda gate: stone_sheet(gate, ("arch",))),
-         "balustrade-run": (balustrade_run, lambda gate: stone_sheet(gate, ("ribbon", "palm"))), "balustrade-post": (balustrade_post, lambda gate: stone_sheet(gate, ("vine",))),
+PARTS = {"bay-plain": (bay_plain, lambda gate, finish: stone_sheet(gate, finish, carved=("frieze",), fine=200)), "bay-window": (bay_window, window_sheet),
+         "pier": (pier, lambda gate, finish: stone_sheet(gate, finish, ("vine",))), "arch": (arch, lambda gate, finish: stone_sheet(gate, finish, ("arch",))),
+         "balustrade-run": (balustrade_run, lambda gate, finish: stone_sheet(gate, finish, ("ribbon", "palm"))), "balustrade-post": (balustrade_post, lambda gate, finish: stone_sheet(gate, finish, ("vine",))),
          "panel": (lambda part: panelling(part, False), panel_sheet), "panel-window": (lambda part: panelling(part, True), panel_sheet),
-         "bay-half": (bay_half, lambda gate: stone_sheet(gate, fine=200, half=True)), "panel-half": (lambda part: panelling(part, False, QUARTER), lambda gate: panel_sheet(gate, True)),
-         "band": (band, lambda gate: stone_sheet(gate, ("frieze",))), "band-corner": (band_corner, lambda gate: stone_sheet(gate, fine=60)), "eave-strut": (eave_strut, strut_sheet)}
+         "bay-half": (bay_half, lambda gate, finish: stone_sheet(gate, finish, carved=("frieze",), fine=200, half=True)), "panel-half": (lambda part: panelling(part, False, QUARTER), lambda gate, finish: panel_sheet(gate, finish, True)),
+         "band": (band, lambda gate, finish: stone_sheet(gate, finish, ("frieze",))), "band-corner": (band_corner, lambda gate, finish: stone_sheet(gate, finish, fine=60)), "eave-strut": (eave_strut, strut_sheet)}
+FINISHED = {"rivendell": tuple(PARTS), "havens": ("bay-plain", "bay-window", "bay-half", "balustrade-run", "balustrade-post")}
 
 
 def modelled(name, sheet):
@@ -460,17 +500,19 @@ def modelled(name, sheet):
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    parser = argparse.ArgumentParser(description="Models the wall parts of Rivendell's great house (docs/current/house-parts.md) and writes one GLB each")
+    parser = argparse.ArgumentParser(description="Models the elven wall parts of Rivendell and of the Grey Havens (docs/current/house-parts.md) and writes one GLB each")
+    parser.add_argument("--finish", choices=sorted(FINISHED), default="rivendell")
     parser.add_argument("--out", required=True)
     parser.add_argument("--part", action="append", choices=sorted(PARTS))
     args = parser.parse_args(argv)
     source = os.path.join(E.KIT, E.FROM + ".glb")
     if not os.path.isfile(source):
         raise SystemExit("rivendell_parts: %s is missing, nothing written (tools/store.sh pull)" % source)
-    names = args.part or list(PARTS)
+    names = args.part or list(FINISHED[args.finish])
+    finish = FINISHES[args.finish]
     with tempfile.TemporaryDirectory() as folder:
         gate = G.picture(E.FROM, folder, E.KIT)
-        made = {name: G.write(name, PARTS[name][1](gate), folder, folder, lambda sheet, name=name: modelled(name, sheet)) for name in names}
+        made = {name: G.write(name, PARTS[name][1](gate, finish), folder, folder, lambda sheet, name=name: modelled(name, sheet)) for name in names}
         os.makedirs(args.out, exist_ok=True)
         for name in names:
             shutil.copyfile(os.path.join(folder, name + ".glb"), os.path.join(args.out, name + ".glb"))

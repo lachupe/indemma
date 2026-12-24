@@ -1,14 +1,17 @@
 from bake.shared import vocab
+from bake.side_pieces import side_houses
 from bake.side_pieces.closer_band import COVER_MOST
 from bake.side_pieces.gap_rule import GAP_MOST, merge
 
 HOLDERS = ("model", "twin")
 SPAN_HOLDERS = ("icon", "gem", "mouth")
 TAKEN_OFF = ("building", "storey", "portal")
-SPANS, MODEL, TWIN, COVERED, WAY, OPEN_BY, DRAWER = "spans", "model", "twin", "covered", "way", "open_by", "drawer"
+TOWN_OPEN = side_houses.OPEN
+SPANS, MODEL, TWIN, COVERED, WAY, OPEN_BY, OPEN_GROUND, DRAWER = "spans", "model", "twin", "covered", "way", "open_by", "open_ground", "drawer"
 HOLD_PROOFS = {"icon": SPANS, "gem": SPANS, "mouth": SPANS, "model": MODEL, "twin": TWIN, "stretch": COVERED,
                "open": WAY, "knob": WAY, "aloft": WAY, "ring": WAY, "over_wall": WAY, "small_room": WAY,
-               "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY, "gate_tower": OPEN_BY,
+               "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY, "gate_tower": OPEN_BY, "course_wall": OPEN_BY,
+               TOWN_OPEN: OPEN_GROUND,
                "bridge": SPANS, "miniature": DRAWER}
 HOLD_TICKETS = {}
 OPEN_HELD = "open"
@@ -31,7 +34,7 @@ def open_by(e):
 
 def header_proof(reason, e):
     """Whether held reason `reason` of edge `e` is proven by the facts the header has (WAY, OPEN_BY); None for a proof made elsewhere
-    (SPANS, MODEL, TWIN, COVERED by the stage, DRAWER by the census after the bake); False for a reason HOLD_PROOFS does not name."""
+    (SPANS, MODEL, TWIN, COVERED, OPEN_GROUND by the stage, DRAWER by the census after the bake); False for a reason HOLD_PROOFS does not name."""
     kind = HOLD_PROOFS.get(reason)
     if kind is None:
         return False

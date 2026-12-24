@@ -10,7 +10,9 @@ sys.path.insert(0, ROOT)
 
 from bake.layout_py import overlay_check as oc
 from bake.layout_py import overlay_load
+from bake.room_rules import wall_kits  # noqa: E402
 from bake.room_rules.room_facts import world
+from bake.side_pieces import side_kits  # noqa: E402
 
 PROP = next(iter(world.prop_rules()["kinds"]))
 PIECE = next(iter(oc.imported_pieces()))
@@ -77,6 +79,7 @@ PATCH_VALUES = {
     "envelope": (ENVELOPE, dict(ENVELOPE, reach=100.0)),
     "lamp": ({"kind": "torch", "from": "above"}, {"kind": "torch", "from": "inside"}),
     "water_pace": ({"pace": 1.0, "origin": "x"}, 5.0),
+    "water_dry": ({"ground": "bed", "origin": "reading", "evidence": "x"}, {"ground": "marsh"}),
     "landmark": ({"family": "x", "slot": "edge_north"}, {"family": "x", "slot": "middle"}),
 }
 
@@ -108,6 +111,9 @@ SPACE_VALUES = {
     "space_flag": (False, "yes"),
     "town_gate": ("great", "small"),
     "earthworks": ({"bank": {"line": [[0.0, 0.0], [1.0, 1.0]], "top": 2.0}, "storey": 1.0}, {"bank": {"line": [[0.0, 0.0]], "top": 2.0}}),
+    "ring_course": ([{"parts": [{"kind": "stone", "points": [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]],
+                                 "reason": "quoted"}], "towers": [{"at": [0.0, 0.0], "reason": "stated"}]}],
+                    [{"parts": [{"kind": "stone", "points": [[0.0, 0.0]], "reason": "quoted"}]}]),
     "frame": ({"base": [1.0, 2.0, 0.0], "toward": [0.0, 1.0, 0.0]}, {"base": [1.5, 2.0, 0.0]}),
     "space_parent": ("p", 1.0),
     "space_number": (2.0, 2.5),
@@ -121,6 +127,12 @@ SPACE_VALUES = {
 
 
 class PatchChecks(unittest.TestCase):
+    def test_a_dikes_landings_are_boxes(self):
+        works = {"fosse": {"line": [[0.0, 0.0], [1.0, 1.0]], "depth": 2.0}}
+        self.assertTrue(oc.valid_earthworks(dict(works, landings=[[0.0, 0.0, 0.5, 0.25]])))
+        for wrong in ([0.0, 0.0, 0.5, 0.25], [[0.0, 0.0, 0.5]], [[0.5, 0.0, 0.0, 0.25]], {}):
+            self.assertFalse(oc.valid_earthworks(dict(works, landings=wrong)), wrong)
+
     def test_every_patch_kind_takes_a_good_value_and_refuses_a_bad_one(self):
         self.assertEqual(set(PATCH_VALUES), set(oc.FIELDS.values()))
         for kind, (good, bad) in PATCH_VALUES.items():
@@ -134,6 +146,18 @@ class PatchChecks(unittest.TestCase):
         self.assertFalse(oc.valid_value("house_model", "res://src/runtime/houses/sentry_box.gd"))
         self.assertFalse(oc.valid_value("house_model", "res://src/runtime/houses/unregistered.tscn"))
         self.assertFalse(oc.valid_value("house_model", "res://scenes/world.tscn"))
+
+    def test_a_railing_names_the_balustrade_it_is_made_as_and_nothing_else_does(self):
+        for make in oc.RAIL_MAKES:
+            self.assertTrue(oc.valid_value("side_kinds", {"east": {"kind": "railing", "make": make}}))
+        for entry in ({"kind": "railing"}, {"kind": "railing", "make": "no such rail"}, {"kind": "railing", "make": 1.0},
+                      {"kind": "fence", "make": oc.RAIL_MAKES[0]}):
+            self.assertFalse(oc.valid_value("side_kinds", {"east": entry}), entry)
+
+    def test_a_hand_may_name_every_balustrade_of_the_wall_kits_and_no_other(self):
+        rails = {row["rail"] for row in wall_kits.table()["kits"].values() if row.get("rail")}
+        self.assertEqual(set(oc.RAIL_MAKES), rails)
+        self.assertLessEqual(rails, side_kits.RAILS)
 
     def test_an_unknown_kind_is_refused(self):
         self.assertFalse(oc.valid_value("weather", "rain"))
@@ -182,7 +206,7 @@ class SpaceChecks(unittest.TestCase):
     def test_a_space_names_its_first_fault(self):
         self.assertEqual(oc.space_error({"name": "x", "walls": "dungeon"}), "")
         self.assertEqual(oc.space_error({"size": 2.0}), "Unknown field 'size'")
-        self.assertEqual(oc.space_error({"model": "res://x.glb"}), "Invalid value for 'model': res://x.glb is not the res:// path of an existing .glb")
+        self.assertEqual(oc.space_error({"model": "res://x.glb"}), "Invalid value for 'model': res://x.glb is not the res:// path of an existing .glb or shell plan")
 
 
 class LayerRead(unittest.TestCase):
@@ -209,6 +233,84 @@ class LayerRead(unittest.TestCase):
                 with self.assertRaises(overlay_load.OverlayError) as caught:
                     self.read(self.layer(**groups))
                 self.assertEqual(str(caught.exception), said)
+
+
+
+class RingCourseFault(unittest.TestCase):
+    def test_the_one_validator_holds_the_ring_course_row(self):
+        from bake.inputs import ring_course
+        good = {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]], "reason": "quoted"}],
+                "towers": []}
+        self.assertEqual(ring_course.fault([good]), "")
+        cliff = {"parts": [{"kind": "stone", "points": [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]], "reason": "quoted"},
+                           {"kind": "open", "points": [[0.0, 0.0], [0.0, 1.0]], "reason": "quoted", "rise": 91.0}]}
+        self.assertEqual(ring_course.fault([cliff]), "")
+        self.assertTrue(oc.valid_space_value("ring_course", [good]))
+        logs = {"kind": "palisade", "points": [[0.0, 0.0], [0.0, 1.0]], "reason": "quoted", "assembly": "log-gate", "beyond": "space:ruins"}
+        fenced = {"parts": [cliff["parts"][0], logs]}
+        self.assertEqual(ring_course.fault([fenced]), "")
+        self.assertEqual([len(ring_course.segments_beyond(fenced, space)) for space in ("space:ruins", "space:town", "", None)], [1, 0, 0, 0])
+        rects = {"near": (-0.5, 0.0, 0.5, 1.0), "inside": (0.5, 0.0, 1.5, 1.0), "past": (-0.5, 5.0, 0.5, 6.0), "far": (-2.5, 0.5, -1.5, 1.5)}
+        self.assertEqual(ring_course.beside(ring_course.segments_beyond(fenced, "space:ruins")[0], rects), ["inside", "near"])
+        for said, part in (("names no assembly", {k: v for k, v in logs.items() if k != "assembly"}), ("names no assembly", dict(logs, assembly="")),
+                           ("beyond is no space", dict(logs, beyond="ruins")), ("only a palisade", dict(logs, kind="open")),
+                           ("only a palisade", dict(logs, kind="stone")), ("a wall could have", {"kind": "open", "points": logs["points"], "reason": "r", "assembly": "log-gate"})):
+            with self.subTest(said=said, part=part):
+                self.assertIn(said, ring_course.fault([{"parts": [cliff["parts"][0], part]}]))
+        bad = [
+            ("not an object", []),
+            ("key other than", {"parts": [], "other": 1}),
+            ("parts is not", {}),
+            ("no wall part", {"parts": [{"kind": "open", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"}]}),
+            ("part is not", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r", "note": "x"}]}),
+            ("not a height over 0", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"},
+                                               {"kind": "open", "points": [[1.0, 0.0], [0.0, 0.0]], "reason": "r", "rise": -1.0}]}),
+            ("only an open side", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r", "rise": 9.0}]}),
+            ("kind", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]], "reason": "r"},
+                                 {"kind": "wood", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"}]}),
+            ("no reason", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": " "}]}),
+            ("points is not", {"parts": [{"kind": "stone", "points": [[0.0, 0.0]], "reason": "r"}]}),
+            ("points is not", {"parts": [{"kind": "stone", "points": [[float("nan"), 0.0], [1.0, 0.0]], "reason": "r"}]}),
+            ("straight axis", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 1.0], [0.0, 0.0]], "reason": "r"}]}),
+            ("not chained", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [1.0, 0.0]], "reason": "r"},
+                                       {"kind": "stone", "points": [[1.0, 1.0], [0.0, 1.0], [0.0, 0.0]], "reason": "r"}]}),
+            ("tower at is not", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]],
+                                            "reason": "r"}], "towers": [{"at": [0.0], "reason": "r"}]}),
+            ("tower has no reason", {"parts": [{"kind": "stone", "points": [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]],
+                                                "reason": "r"}], "towers": [{"at": [0.0, 0.0], "reason": ""}]}),
+        ]
+        for said, value in bad:
+            with self.subTest(said=said):
+                self.assertIn(said, ring_course.fault([value]))
+                self.assertFalse(oc.valid_space_value("ring_course", [value]))
+        for value in (good, [], None):
+            self.assertIn("not a list of courses", ring_course.fault(value))
+        self.assertIn("no reason", ring_course.fault([good, bad[8][1]]), "every course of the list is held")
+
+    def test_the_town_lies_on_the_right_of_the_walk_and_an_open_course_says_so(self):
+        from bake.inputs import ring_course
+
+        def course(points, **said):
+            return dict({"parts": [{"kind": "stone", "points": points, "reason": "quoted"}]}, **said)
+        square = [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]]
+        self.assertEqual(ring_course.fault([course(square)]), "")
+        self.assertIn("wrong way round", ring_course.fault([course(square[::-1])]))
+        self.assertEqual(ring_course.fault([course(square[1:4], open=True)]), "")
+        self.assertEqual(ring_course.fault([course(square[1:4][::-1], open=True)]), "", "an open course may bend out from its town")
+        self.assertEqual(ring_course.fault([course([[0.0, 0.0], [3.0, 0.0]], open=True)]), "")
+        self.assertIn("not chained", ring_course.fault([course(square[1:4])]))
+        self.assertIn("said open and closes", ring_course.fault([course(square, open=True)]))
+        for said in (False, 1, "yes"):
+            self.assertIn("only as true", ring_course.fault([course(square, open=said)]))
+
+    def test_a_way_through_an_assemblys_wall_names_it_from_the_town_side_only(self):
+        from bake.inputs import ring_course
+        courses = [{"open": True, "parts": [{"kind": "stone", "points": [[0.0, 1.0], [2.0, 1.0]], "reason": "r", "assembly": "log-gate"},
+                                            {"kind": "stone", "points": [[2.0, 1.0], [2.0, 0.0]], "reason": "r"}]}]
+        room, past = [1.0, 0.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0]
+        self.assertEqual([ring_course.assembly_at(courses, room, side) for side in ("north", "east", "south", "west")], ["log-gate", "", "", ""])
+        self.assertEqual([ring_course.assembly_at(courses, past, side) for side in ("north", "east", "south", "west")], ["", "", "", ""])
+        self.assertEqual(ring_course.assembly_at(None, room, "north"), "")
 
 
 if __name__ == "__main__":

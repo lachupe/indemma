@@ -8,15 +8,16 @@ const SOURCES: Array[String] = ["res://tools/found_gd/layout/space_rules.gd", "r
 	"res://tools/found_gd/rooms/found_family.gd", "res://tools/found_gd/rooms/space_kind.gd", "res://src/shared/map/exit_rule.gd"]
 
 const RULE_READS: Dictionary[String, String] = {"MapCatalogue": "input", "MapOverlay": "input", "MapLayout": "input",
-	"RuleSettings": "input", "Grid": "value", "WordLists": "value", "Vocab": "value", "SpaceSchema": "value"}
+	"RuleSettings": "input", "Grid": "value", "WordLists": "value", "Vocab": "value", "SpaceSchema": "value",
+	"JsonFile": "value", "TypedRead": "value"}
 
 const RULE_WORDS: Array[String] = ["space_rules_map.DEATH_FIRE", "space_rules_map.DEATH_WATER", "space_rules_map.DEATH_FALL",
 	"found_family.PERCH_WORDS", "found_family.CAVE_WORDS", "found_family.DEN_WORDS", "found_family.PATCH_WORDS", "found_family.BUILDING_WORDS",
 	"space_kind.VILLAGE_NAMES", "space_kind.TOWN_NAMES"]
 
-const RULES_VERSION: int = 15
+const RULES_VERSION: int = 16
 
-const RULES_CODE: String = "41afca710fcacf230d9c78364b391f4c"
+const RULES_CODE: String = "8a7de6819532664ecfa126163d50f37f"
 
 static func stamp(settings: RuleSettings = null) -> String:
 	return ("%d|%s" % [RULES_VERSION, rules_constants(settings)]).md5_text()
@@ -42,4 +43,4 @@ static func rules_constants(settings: RuleSettings = null) -> String:
 	if settings == null:
 		settings = RuleSettings.new()
 	return "|".join(PackedStringArray([settings.digest(), str(SkyRule.POCKET_ROOMS), str(SkyRule.WATER_ROOMS),
-		str(Grid.OFFSETS), RoomKey.SERVER_PREFIX, "|".join(PackedStringArray(RULE_WORDS.map(WordLists.pattern))), str(Vocab.terrain("water")), SpaceSchema.LEGEND_DOOR]))
+		str(Grid.OFFSETS), RoomKey.SERVER_PREFIX, "|".join(PackedStringArray(RULE_WORDS.map(WordLists.pattern))), str(Vocab.terrain("water")), SpaceSchema.LEGEND_DOOR, SkyRule.open_keys()]))

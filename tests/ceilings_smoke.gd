@@ -17,6 +17,19 @@ func room(id: String, terrain: String, description: String, sundeath: String, po
 		"fields": {"terrain": [terrain], "description": [description], "sundeath": [sundeath]},
 		"exits": {}}
 
+func crowned_rooms() -> Dictionary[String, PackedStringArray]:
+	var found: Dictionary[String, PackedStringArray] = {}
+	var crowns := TypedRead.dict(JsonFile.fixed(HouseKitCrown.FORNOST_PATH), "crowns")
+	for anchor: String in crowns:
+		var crown := TypedRead.dict(crowns, anchor)
+		var family := TypedRead.text(crown, "family")
+		var held: PackedStringArray = found.get(family, PackedStringArray())
+		for member: String in TypedRead.arr(crown, "rooms"):
+			if held.size() < 2:
+				held.append(member)
+		found[family] = held
+	return found
+
 func run() -> void:
 	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "natural", "", "") == RoomCeiling.ROCK, "A cave has rock over it")
 	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "worked", "worked", "") == RoomCeiling.HEWN, "A hall cut into the rock has a hewn vault")
@@ -75,7 +88,21 @@ func run() -> void:
 		made["name"] = each[1]
 		houses.index_room(made)
 		looks.set_room_entry(str(each[0]), stone_reading)
+	var crowned := crowned_rooms()
+	check(crowned.has("castle") and crowned.has("timber_house"), "The crowns hold a stone building and a framed one")
+	var row := 60
+	for family: String in crowned:
+		for id: String in crowned[family]:
+			var made := room(id, "INDOORS", "A plain room.", "NO_SUNDEATH", [row, 0, 0])
+			made["name"] = "A plain room"
+			houses.index_room(made)
+			row += 3
+		looks.set_room_entry(crowned[family][1], stone_reading)
 	bake_made_up(houses, looks)
+	for family: String in crowned:
+		var over := RoomCeiling.VAULT if family == "castle" else RoomCeiling.TIMBER
+		check_eq(RoomCeiling.ceiling_kind(houses, looks, crowned[family][0]), over, "A room without materials has its %s crown's ceiling" % family)
+		check_eq(RoomCeiling.ceiling_kind(houses, looks, crowned[family][1]), over, "and one with stone walls the same")
 	for id: String in ["11", "14"]:
 		check(RoomCeiling.ceiling_kind(houses, looks, id) == RoomCeiling.TIMBER, "Stone walls alone put no vault over a house's room (%s)" % id)
 	for id: String in ["12", "13", "15", "16"]:

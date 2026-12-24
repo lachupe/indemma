@@ -12812,6 +12812,20 @@
 			"item": 4,
 			"what": "flowering heather clump about 40 cm tall with dark green shoots and purple flower spikes"
 		},
+		"tevy_water_lily_pads": {
+			"path": "res://assets/props/tevy-plants/Tevy_Water_Lily_Pads.glb",
+			"lod": [
+				"res://assets/props/tevy-plants/Tevy_Water_Lily_Pads_LOD1.glb",
+				"res://assets/props/tevy-plants/Tevy_Water_Lily_Pads_LOD2.glb"
+			],
+			"width": 2.0353,
+			"depth": 1.9839,
+			"height": 0.0726,
+			"centre": true,
+			"kit": "tevy-plants",
+			"item": 1,
+			"what": "floating bed of white water lilies about 2 m across: round notched pads with open white flowers and closed buds"
+		},
 		"mural_dw-tall-durin-portrait": {
 			"path": "res://assets/murals/dw-tall-durin-portrait.tscn",
 			"width": 1.8,
@@ -14390,6 +14404,330 @@
 			"what": "cave: a faint decorative carving almost faded to nothing: traces of figures and borders barely visible",
 			"picture": "cave/murals/worn-frieze-faint-carving",
 			"on_rock": "res://assets/murals/worn-frieze-faint-carving_rock.png"
+		},
+		"fg1223_cabin": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Guard_Cabin.glb",
+			"width": 3.6255,
+			"depth": 3.2287,
+			"height": 3.399,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 5,
+			"what": "the guard cabin beside the gate, rough timber with a roof and a door on its +X side (3.4 m tall, about 3.6 wide, 3.2 deep)"
+		},
+		"fg1223_frame": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Frame.glb",
+			"width": 6.8,
+			"depth": 0.5222,
+			"height": 5.39,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 6,
+			"what": "the gate's frame: two posts, a head beam, a stop strip behind each hinge gap and iron plates, made in Blender from the leaf's own timber and hinge plates (6.8 m wide, 5.4 m tall); origin the middle of the opening at ground level"
+		},
+		"fg1223_leaf": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Leaf.glb",
+			"width": 2.7766,
+			"depth": 0.5222,
+			"height": 4.898,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 3,
+			"what": "the left leaf of the double gate: heavy dark planks with iron bands, hinge sleeves on its -X edge, a dark board set inside to close the gaps (2.8 m wide, 4.9 m tall); the right leaf is this model mirrored"
+		},
+		"fg1223_palisade": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Palisade.glb",
+			"width": 7.9305,
+			"depth": 0.9661,
+			"height": 5,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 4,
+			"what": "one run of the heavy sharpened log palisade wall beside the gate (about 7.9 m long, 5 m tall, 1 m thick)"
+		},
+		"fg1223_tower": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Tower.glb",
+			"width": 4.0156,
+			"depth": 3.9555,
+			"height": 8.997,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 1,
+			"what": "a tall square timber watch tower of dark logs with a roofed platform, one of the pair that flank Fornost's palisade gate (9 m tall, about 2.9 m square)"
+		},
+		"fg1223_walkway": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Walkway.glb",
+			"width": 6.5006,
+			"depth": 2.3386,
+			"height": 1.333,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 2,
+			"what": "a timber walkway beam with a plank deck and a rail that spans the gate between its two towers (6.5 m long, 2.3 m deep); one stray spike cut, repaired"
+		},
+		"hg1223_harlond_arch": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Arch.glb",
+			"width": 6.6861,
+			"depth": 1.5717,
+			"height": 8.565,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 1,
+			"what": "the gate arch of Harlond, the Grey Havens' city gate: a pointed arch of white marble with a carved wave field and a big shell on its crown, an empty opening about 4.2 m wide and 6.3 m high (6.7 m wide, 1.6 m deep, 8.6 m tall); no towers, no leaves. Stretched in Blender 15 % wider and deeper than high (10.35 x 10.35 x 9.0 of the model's own size)"
+		},
+		"hg1223_harlond_buttress": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Buttress.glb",
+			"width": 1.1317,
+			"depth": 1.1167,
+			"height": 7.324,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 5,
+			"what": "the buttress with a shell finial that stands against Harlond's wall over the joint of two runs (1.1 m square, 7.3 m tall)"
+		},
+		"hg1223_harlond_leaf": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Leaf.glb",
+			"width": 2.3956,
+			"depth": 0.4809,
+			"height": 6.376,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 2,
+			"what": "the LEFT door leaf of Harlond's gate: pale wood sheathed in worn silver with one swan-prowed ship on waves, three hinge plates on its -X edge, apex at the +X (inner) edge, a finished back (2.1 m wide, 0.5 m thick, 6.4 m tall); the right leaf is this model mirrored"
+		},
+		"hg1223_harlond_tower": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Tower.glb",
+			"width": 2.5377,
+			"depth": 2.4352,
+			"height": 9.992,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 3,
+			"what": "the slender eight-sided gatehouse tower of Harlond: foot moulding, one slit, open lantern with pointed arches, tapering cap with a shell; used twice, one each side of the arch (2.5 m across, 10 m tall)"
+		},
+		"hg1223_harlond_wall": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Wall.glb",
+			"width": 4,
+			"depth": 1.4515,
+			"height": 6,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 4,
+			"what": "one run of Harlond's white wall: foot moulding, three shallow blind arches, a wave band, a flowing parapet, a narrow ledge behind the band at 5.1 m; exactly 4.000 m long with a clean closed stone cap at both ends so runs tile with no overlap, every other run mirrored so each joint meets its own mirror image (1.45 m deep, 6.000 m tall; tools/blender/cut_to_length.py)"
+		},
+		"hg1223_harlond_watchtower": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Watchtower.glb",
+			"width": 2.7979,
+			"depth": 2.7198,
+			"height": 9.507,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 6,
+			"what": "the eight-sided watchtower that ends each side of Harlond's wall: foot moulding, two slits, open lantern, pointed cap with a shell (2.7 m across, 9.5 m tall)"
+		},
+		"hg1223_forlond_arch": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Arch.glb",
+			"width": 8.9182,
+			"depth": 2.3137,
+			"height": 9.407,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 7,
+			"what": "the gate arch of Forlond, the Grey Havens' city gate: a pointed arch between two short side buttresses on a dark battered foot, a small lantern spire on the crown, an empty opening about 4.0 m wide and 6.3 m high (8.9 m wide, 2.3 m deep, 9.4 m tall); no leaves. Stretched in Blender 8 % wider and 13 % shallower than high (10.7 x 8.6 x 9.88 of the model's own size)"
+		},
+		"hg1223_forlond_leaf": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Leaf.glb",
+			"width": 1.9905,
+			"depth": 0.4086,
+			"height": 6.512,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 8,
+			"what": "the LEFT door leaf of Forlond's gate: dark oak planks standing close, broad black iron strips with wave-shaped ends, hinges on its -X edge, apex at the +X (inner) edge, a finished back (2.0 m wide, 0.4 m thick, 6.5 m tall); the right leaf is this model mirrored. Stretched in Blender 11 % wider than high"
+		},
+		"hg1223_forlond_wall": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Wall.glb",
+			"width": 4,
+			"depth": 0.889,
+			"height": 6,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 9,
+			"what": "one run of Forlond's wall: a dark sea-worn battered foot to about 1.9 m, white stone above with blind arches, a wave band and a low flat parapet at 5.9 m, no walk; exactly 4.000 m long with a clean closed stone cap at both ends so runs tile with no overlap, unmirrored left of the gate and mirrored right of it (0.89 m deep, 6.000 m tall; tools/blender/cut_to_length.py)"
+		},
+		"hg1223_forlond_watchtower": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Watchtower.glb",
+			"width": 3.7256,
+			"depth": 3.6475,
+			"height": 9.507,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 10,
+			"what": "the tapering watchtower that ends each side of Forlond's wall, on a dark battered foot: lantern, pointed cap (3.6 m across at the foot, 9.5 m tall)"
+		},
+		"bree_hedge_a": {
+			"path": "res://assets/house_parts/bree_line/hedge-a.glb",
+			"width": 4.4952,
+			"depth": 3.9,
+			"height": 6.1708,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 1,
+			"what": "4 m of Bree's great hedge, 5 m high, 3.8 m thick, old trunks and a closed dark heart at the foot; its ends are the same on every length and its leaves reach over the next"
+		},
+		"bree_hedge_b": {
+			"path": "res://assets/house_parts/bree_line/hedge-b.glb",
+			"width": 4.4996,
+			"depth": 3.9019,
+			"height": 6.17,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 2,
+			"what": "a second stretch of the great hedge"
+		},
+		"bree_hedge_c": {
+			"path": "res://assets/house_parts/bree_line/hedge-c.glb",
+			"width": 4.4729,
+			"depth": 3.9,
+			"height": 6.1709,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 3,
+			"what": "a third stretch of the great hedge"
+		},
+		"bree_hedge_d": {
+			"path": "res://assets/house_parts/bree_line/hedge-d.glb",
+			"width": 4.4975,
+			"depth": 3.9,
+			"height": 6.17,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 4,
+			"what": "a fourth stretch of the great hedge"
+		},
+		"bree_wall": {
+			"path": "res://assets/house_parts/bree_line/wall-a.glb",
+			"width": 4.0,
+			"depth": 1.6,
+			"height": 6.0,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 5,
+			"what": "4 m of Bree's town wall, 6 m high, 1.6 m thick at its coping, in the stone and courses of the round gate tower"
+		},
+		"bree_wall_b": {
+			"path": "res://assets/house_parts/bree_line/wall-b.glb",
+			"width": 4.0,
+			"depth": 1.6,
+			"height": 6.0,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 6,
+			"what": "a second 4 m of Bree's town wall, its courses meeting the first's at both ends"
+		},
+		"bree_wall_c": {
+			"path": "res://assets/house_parts/bree_line/wall-c.glb",
+			"width": 4.0,
+			"depth": 1.6,
+			"height": 6.0,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 7,
+			"what": "a third 4 m of Bree's town wall"
+		},
+		"bree_wall_pier": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/bree_line/wall-pier.glb",
+			"width": 2.24,
+			"depth": 2.24,
+			"height": 6.97,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 8,
+			"what": "the square pier at a corner and an end of Bree's town wall, 7 m high"
+		},
+		"bree_wall_gate": {
+			"path": "res://assets/house_parts/bree_line/wall-gate.glb",
+			"width": 8.56,
+			"depth": 2.1,
+			"height": 7.1,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 9,
+			"what": "the arch of Bree's east gate with its two piers, the opening 4.4 m wide and 4.5 m high"
+		},
+		"bree_iron_leaf": {
+			"stand_in": "door_leaf",
+			"path": "res://assets/house_parts/bree_line/iron-leaf.glb",
+			"width": 2.16,
+			"depth": 0.156,
+			"height": 4.4193,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 10,
+			"what": "the left leaf of Bree's iron gate, barred over a riveted plate, its hinge on its -X edge; the right leaf is this model mirrored"
+		},
+		"bree_gate_apron": {
+			"path": "res://assets/house_parts/bree_line/gate-apron.glb",
+			"width": 5.138,
+			"depth": 5.2,
+			"height": 0.25,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 16,
+			"what": "the stone slabs in and before Bree's east gate, 5.2 m along the road: as far as the ground its two leaves turn over"
+		},
+		"bree_timber_post": {
+			"path": "res://assets/house_parts/bree_line/timber-post.glb",
+			"width": 1.04,
+			"depth": 1.04,
+			"height": 6.1,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 11,
+			"what": "the squared iron-bound oak post between Bree's west gate and its log wall, 6.1 m high"
+		},
+		"bree_palisade": {
+			"path": "res://assets/house_parts/bree_line/palisade-a.glb",
+			"width": 7.9305,
+			"depth": 0.966,
+			"height": 5.0002,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 12,
+			"what": "7.93 m of the log wall at Bree's west gate: round pointed oak stakes behind two bolted rails on a stone footing, 5 m high"
+		},
+		"bree_palisade_b": {
+			"path": "res://assets/house_parts/bree_line/palisade-b.glb",
+			"width": 7.9305,
+			"depth": 0.966,
+			"height": 5.0,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 13,
+			"what": "a second 7.93 m of the log wall, its stakes of other heights"
+		},
+		"bree_gate_frame": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/bree_line/gate-frame.glb",
+			"width": 6.8,
+			"depth": 0.576,
+			"height": 5.3999,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 14,
+			"what": "the two iron-strapped posts and the lintel of Bree's west gate, 6.8 m wide, 5.4 m high"
+		},
+		"bree_gate_leaf": {
+			"stand_in": "door_leaf",
+			"path": "res://assets/house_parts/bree_line/gate-leaf.glb",
+			"width": 2.7589,
+			"depth": 0.2667,
+			"height": 4.83,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 15,
+			"what": "the left leaf of Bree's west gate: oak boards, ledges and braces behind, three strap hinges, its hinge on its -X edge; the right leaf is this model mirrored"
 		}
 	}
 }

@@ -6,7 +6,7 @@ hill, perch, fall, trench, patch (and FEAT.227's crest, saddle, vantage: land_cr
 
 Writes OUT (the objects), room_land.json.gz beside it (per room: h_rel, objects, roles, name_facts, the land reading's form and rock
 (FEAT.289: land_world.form_row(), rock_row()), sides merged lc > sd-2 > rr-6, edges n/e/s/w: walk, smooth, face or open; see land_edges.py), and contradictions.txt beside it. Both json files are gitignored work files; `status` is "computed". The bake
-compiles its own copy at the start of every run (compile_into(), world_bake.py): bake/land/landform_field.py reads it; the inputs (the map,
+compiles its own copy at the start of every run (compile_into(), bake/land/heights_step.py): bake/land/landform_field.py reads it; the inputs (the map,
 data/world/readings, the overlays' ceilings, places and land reading, data/vocab/landform_words.json) are bake/shared/manifest.py's, so bake/needs.py sees them.
 """
 import argparse
@@ -25,6 +25,7 @@ from bake.surface import land_patch  # noqa: E402
 from bake.surface import land_sides  # noqa: E402
 from bake.surface import land_trench  # noqa: E402
 from bake.surface import land_world  # noqa: E402
+from bake.shared import dry_ground  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
 INPUTS = {'readings': land_world.READINGS, 'ceilings': land_world.CEILINGS, 'places': land_world.PLACES,
@@ -77,18 +78,24 @@ def surface_of(settle):
     return {str(i) for i in settle.get('surface_ids') or ()}
 
 
-def compile_into(map_path, out, settle=None, spaces=None, found=None, allow_stale=False):
-    """The bake's call (world_bake.py, at the start of every run): the objects for the map into OUT/landform_groups.json and
-    OUT/room_land.json.gz, which bake/land/landform_field.py reads in every stage after; their inputs are the manifest's (bake/needs.py), the
-    settle's bridges among them (`settle`), and the drawn layout the bake stamps (`spaces`, `found`: world_bake's --spaces and
-    --found, bake/inputs/spaces.py client_spaces())."""
+def dry_laid(rooms, settle):
+    record = dry_ground.of_settle(settle, lambda rid: rooms[int(rid)].terrain if int(rid) in rooms else None)
+    return {**rooms, **{int(rid): rooms[int(rid)]._replace(terrain=row['terrain']) for rid, row in record.items()}}, record
+
+
+def compile_into(map_path, out, settle, found):
+    """The bake's call (bake/land/heights_step.py, at the start of step 5h): the objects for the map into OUT/landform_groups.json and
+    OUT/room_land.json.gz, which bake/land/landform_field.py reads in every stage after (step 5 takes them as
+    pieces); their inputs are the manifest's (bake/needs.py), the settle's bridges among them (`settle`), and the drawn layout the
+    bake stamps, out of a fresh found layer (`found`: bake/inputs/spaces.py client_spaces())."""
     from bake.land import landform_field
     from bake.inputs.hand_readers import read_land_extras
     from bake.side_plan.open_sides import hand_open_sides
-    rooms = land_world.load(map_path)
-    layout = land_world.read_drawn(map_path, spaces, found, allow_stale)
+    rooms, dry = dry_laid(land_world.load(map_path), settle)
+    layout = land_world.read_drawn(map_path, None, found, False)
     doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides(map_path)[0], read_land_extras()['not_canyon'],
                         not_crest=read_land_extras()['not_crest'], layout=layout)
+    doc[dry_ground.RECORD] = dry
     os.makedirs(out, exist_ok=True)
     dump(os.path.join(out, landform_field.GROUPS), doc)
     dump(os.path.join(out, landform_field.ROOMS), {'status': 'computed', 'rooms': land_sides.room_rows(rooms, doc, layout)})

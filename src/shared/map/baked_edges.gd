@@ -11,6 +11,7 @@ const WHOLE_SIDE: String = "*"
 const EDGES: String = "edges"
 const EXIT_DOORS: String = "exit_doors"
 const KEPT: int = 4096
+const FORNOST_CROWNS_PATH: String = "res://data/house_kit/fornost_crowns.json"
 
 var rows: WorldRows = null
 var refused: String = ""
@@ -18,8 +19,20 @@ var doors: EdgeDoors = EdgeDoors.new()
 var bake_pieces: Object = null
 var hung: Dictionary = {}
 var _catalogue: WeakRef = null
+var _secret_sides: Dictionary[String, int] = {}
+var _secret_sides_read: bool = false
 var _ways: Dictionary[int, EdgeWay] = {}
 var _lock: Mutex = Mutex.new()
+
+static func crown_groups() -> Dictionary:
+	var doc: Dictionary = JsonFile.fixed(FORNOST_CROWNS_PATH)
+	var crowns := TypedRead.dict(doc, "crowns")
+	var groups := {}
+	for anchor: String in crowns:
+		var rooms := TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms")
+		if rooms.size() > 1:
+			groups[anchor] = rooms
+	return groups
 
 static func of(catalogue: MapCatalogue) -> BakedEdges:
 	if catalogue == null:
@@ -31,6 +44,9 @@ static func of(catalogue: MapCatalogue) -> BakedEdges:
 		catalogue.set_meta(HELD, made)
 	var held: Object = catalogue.get_meta(HELD)
 	return held as BakedEdges
+
+static func stands(catalogue: MapCatalogue) -> bool:
+	return catalogue.has_meta(HELD) or WorldPack.exists(MapBake.in_map(catalogue, NAME))
 
 static func install(catalogue: MapCatalogue, table: WorldRows) -> BakedEdges:
 	var made := BakedEdges.new()
@@ -73,6 +89,8 @@ func take(table: WorldRows) -> void:
 	rows = table
 	doors = EdgeDoors.of_rows(table) if table != null else EdgeDoors.new()
 	_ways.clear()
+	_secret_sides.clear()
+	_secret_sides_read = false
 	_lock.unlock()
 	bake_pieces = null
 
@@ -86,6 +104,15 @@ static func exit_door_named_from(catalogue: MapCatalogue, id: String, direction:
 
 static func secret_exit(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return TypedRead.flag_of(exit_door_value(catalogue, id, direction, "secret"))
+
+func secret_sides() -> Dictionary[String, int]:
+	if rows != null and not _secret_sides_read:
+		_secret_sides_read = true
+		for key: String in rows.keys(EXIT_DOORS):
+			var side: int = SIDE_DIRS.find(key.get_slice(":", 1))
+			if side >= 0 and TypedRead.flag_of(rows.value(EXIT_DOORS, key, "secret")):
+				_secret_sides[key] = side
+	return _secret_sides
 
 static func seamless(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return TypedRead.flag_of(exit_door_value(catalogue, id, direction, "seamless"))

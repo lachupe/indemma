@@ -214,6 +214,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for sub: Variant in [reach_preload, resting_pool, local_spaces, roofing, wall_fade, ladder]:
 			sub.unlink()
+		warmer.drop_shells()
 
 func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -> void:
 	catalogue = map_data
@@ -821,6 +822,9 @@ const ARRIVAL_ROOMS: int = 9
 
 func can_predict() -> bool:
 	return not reach_preload.memory_short() and (not budget.pacing.online or budget.pacing.reason == "clear")
+
+func shell_draft(space: StringName) -> HouseDraft:
+	return warmer.shell_drafts.get(space)
 
 func warm_ahead(until: int) -> void:
 	if not warmer.enabled or KitLoad.reader.closed() or Time.get_ticks_usec() >= until:
