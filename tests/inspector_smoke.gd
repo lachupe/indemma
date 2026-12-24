@@ -419,7 +419,8 @@ func name_cut_over_two_reads() -> void:
 func cuts_hide_nothing() -> void:
 	var secrets: Array[PackedStringArray] = [PackedStringArray(["natter-box", Inspector.PASS_PHRASE]), PackedStringArray(["Anna", Inspector.ACCOUNT])]
 	var texts: PackedStringArray = ["account Anna", "account \u001b[32mAnna, natter-box", "Annatter-box Anna", "say \\nAnna, natter-box", "say \\\\nAnna, natter-box",
-		"say \\u001b[32mAnna, natter-box", "say \\u001B[1;32mAnna, natter-box", "say \\\\u001b[32mAnna, natter-box", "say \\\\ Anna, natter-box \\\\"]
+		"say \\u001b[32mAnna, natter-box", "say \\u001B[1;32mAnna, natter-box", "say \\\\u001b[32mAnna, natter-box", "say \\\\ Anna, natter-box \\\\",
+		"say \\u001b[38;2;255;100;100;48;2;10;10;10mAnna, natter-box", "say \u001b[38;2;255;100;100;48;2;10;10;10mAnna, natter-box", "say \\u001B[38;2;255;100;100;48;2;10;10;10mAnna, natter-box"]
 	for text: String in texts:
 		var bytes: PackedByteArray = text.to_utf8_buffer()
 		for size: int in range(1, bytes.size() + 1):
@@ -441,6 +442,10 @@ func held_text_comes_out() -> void:
 	check(WireBytes.begun("a\\u001B[3".to_utf8_buffer(), secrets) == 8 and WireBytes.begun("a\\u00".to_utf8_buffer(), secrets) == 4, "an open escape is held from its backslash")
 	check(WireBytes.begun("a\\\\x".to_utf8_buffer(), secrets) == 0 and WireBytes.begun("a\\u001b[32mx".to_utf8_buffer(), secrets) == 0 and WireBytes.begun("a\\u00zz".to_utf8_buffer(), secrets) == 0,
 		"an escape that ended or proved to be none holds nothing")
+	var open_code: String = "\\u001b[38;2;255;100;100;48;2;10;10;1"
+	check(WireBytes.begun(("say " + open_code).to_utf8_buffer(), secrets) == open_code.length() and WireBytes.begun(("say \u001b[38;2;255;100;100;48;2;10;10;1").to_utf8_buffer(), secrets) == open_code.length() - 5, "an open long colour code is held whole")
+	var chained: int = WireBytes.begun(("x " + "ann".repeat(500) + "an").to_utf8_buffer(), secrets)
+	check(chained >= 2 and chained < 400, "overlapping name starts hold a bounded run: %d" % chained)
 	var emptied: Dictionary = WireBytes.masked_entry({"bytes": Marshalls.raw_to_base64("Anna".to_utf8_buffer()), "from": MumeLink.FROM_MUME}, PackedByteArray())
 	check(str(emptied["bytes"]).is_empty() and bool(emptied["masked"]) and int(emptied["size"]) == 4, "a piece that masking emptied is written as an empty string")
 

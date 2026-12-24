@@ -2,7 +2,9 @@ class_name WireBytes
 extends RefCounted
 
 const LOGIN: String = Protocol.CHAR_LOGIN + " "
-const BEFORE_MOST: int = 24
+const CODE_MOST: int = 128
+const BEFORE_MOST: int = CODE_MOST + 8
+const CHAIN_SPELLINGS: int = 2
 const ESCAPED: String = "u001b"
 const VERBS: Dictionary[int, String] = {TelnetLines.DO: "DO", TelnetLines.DONT: "DONT", TelnetLines.WILL: "WILL", TelnetLines.WONT: "WONT"}
 const OPTIONS: Dictionary[int, String] = {TelnetLines.ECHO: "ECHO", 24: "TTYPE", 31: "NAWS", 39: "NEW-ENVIRON", TelnetLines.CHARSET: "CHARSET",
@@ -90,12 +92,16 @@ static func begun(bytes: PackedByteArray, secrets: Array[PackedStringArray]) -> 
 			if same(bytes, bytes.size() - length, spelling, 0, length):
 				from = mini(from, bytes.size() - length)
 				break
+	var longest: int = 0
+	for spelling: PackedByteArray in written:
+		longest = maxi(longest, spelling.size())
+	var limit: int = maxi(0, bytes.size() - longest * CHAIN_SPELLINGS - BEFORE_MOST)
 	var moved: bool = from < bytes.size()
 	while moved:
 		moved = false
 		for spelling: PackedByteArray in written:
 			var at: int = place_of(bytes, spelling, maxi(0, from - spelling.size() + 1))
-			if at >= 0 and at < from:
+			if at >= limit and at < from:
 				from = at
 				moved = true
 	return bytes.size() - escape_start(bytes, from)
