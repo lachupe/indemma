@@ -12,17 +12,19 @@ verification: {}
 # FEAT.765 — Retire the prop editor and remove all its tests
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-24, asked "may I retire the prop editor?": "Retire, remove all of its testa" [tests]. It takes back "Keep the props editor, retire geometry editor" (2026-11-29).
+Outcome: the game has no prop editor: its window, menu lines, key, command, saving, recovery and undo code are gone, with every test, tool part and document that serves only it. Props and room spots already placed by hand stay on the map as they are; hand changes come through specs (tools/place_by_hand.py).
+Depends on: none; closes FIX.1433 and FIX.1658 (its save faults) without landing them
+Constraints: no visible change of the world; reading the hand layers stays; no saved overlay file of a player is deleted; the blocking-call and size lists only shrink.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No menu line, key, window or command opens an editor, with the developer switch on or off.
+- No class, test, allowlist row, fact row or document names the prop editor except history and decisions.
+- The hand-placed props drawn before are drawn after: same layer content, shown by a test that stays.
+- A decision record says that it is retired, and why.
 
 ## Validation
 
