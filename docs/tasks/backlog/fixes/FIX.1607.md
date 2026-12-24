@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["Graphics"]
+review: {"reviewer": "Exit line reviewer, 2026-12-24", "model": "sonnet", "day": "2026-12-24", "sha": "3bc80cd34c1f", "verdict": "land", "check": ["lighting_smoke"], "remaining": "The gloom of the land outside is not eased; with several ways the darkest counts.", "source": "<storage>/topics/sheet-speckle-1467/review-lines.md, Final look", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
 ---
 
 # FIX.1607 — From a house beside a gloomy wood the land outside is drawn too bright and steps at the door
@@ -61,3 +63,15 @@ Review HOLD (same file): leaving the house flashes because keep_outside_light() 
 ## Note 2026-12-24
 
 Fixed and reviewed, fix/flat-surfaces-1467-1224 @ c86f1fdd09; picture of 7360 before and after in storage/topics/sheet-speckle-1467/pairs/wood-7360.png: the land outside is a little darker, nothing else changed. Lands with FIX.1467 after the coming bake.
+
+## Independent review 2026-12-24 · 3bc80cd34c1f · Exit line reviewer, 2026-12-24
+
+- reviewer: Exit line reviewer, 2026-12-24
+- model: sonnet
+- day: 2026-12-24
+- sha: 3bc80cd34c1f
+- verdict: land
+- check: lighting_smoke
+- remaining: The gloom of the land outside is not eased; with several ways the darkest counts.
+- source: <storage>/topics/sheet-speckle-1467/review-lines.md, Final look
+- recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
