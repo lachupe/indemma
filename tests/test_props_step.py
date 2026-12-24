@@ -229,6 +229,17 @@ class Run(unittest.TestCase):
         counts, _ = self.run_step()
         self.assertGreater(counts["computed"], 0, "a sky fact is read by the props")
 
+    def test_a_ruined_house_keeps_what_the_reading_names_and_gains_the_ruin_props(self):
+        path = os.path.join(self.tmp.name, "ruin.xml")
+        rooms = list(ROOMS)
+        rooms[0] = (rooms[0][0], rooms[0][1], "Ruined Farmhouse", *rooms[0][3:])
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(test_ingest.xml(rooms))
+        self.seed = transform_props.RUN["map"] = map_import.fresh_seed(path)
+        self.write_readings([WELL_READING])
+        _, after = self.run_step()
+        self.assertLessEqual({"well", "rubble", "lumber:broken"}, set(self.names(after, KEYS[1])))
+
     def test_a_room_without_a_reading_gets_no_props_but_a_piece(self):
         self.write_readings([WELL_READING])
         _, rooms = self.run_step()
@@ -240,6 +251,22 @@ class WordRules(unittest.TestCase):
         room = {"room_id": "1", "server_id": "1", "name": name, "key": "mume:1", "coord": (0, 0, 0), "exits": {},
                 "fields": {"terrain": [terrain], "description": [description], "contents": [contents]}}
         return Catalogue({"1": room})
+
+    def test_a_ruined_house_takes_broken_furniture_and_rubble_with_a_roof_and_without_one(self):
+        for name, description, terrain in (("Ruined Farmhouse", "You enter the remains of a farmhouse.", "FIELD"),
+                                           ("A Ruined Cottage", "The walls are bare.", "INDOORS"),
+                                           ("Grassland", "You stand in the ruins of an old house.", "FIELD")):
+            with self.subTest(name=name):
+                made = word_rules.derive(self.catalogue(name, description, terrain), "1")
+                self.assertEqual([(r["kind"], r["appearance"], r.get("fill")) for r in made if r["rule"] == "ruined-house"],
+                                 [("rubble", "", True), ("lumber", "broken", True)])
+
+    def test_a_whole_house_and_a_ruin_seen_from_beside_it_take_no_ruin_props(self):
+        for name, description in (("A Farmhouse", "A sturdy house."), ("Outside a Ruined Cottage", "The door hangs open."),
+                                  ("A Musty Cellar", "This must be the cellar of the ruined farmhouse."),
+                                  ("Grassland", "Far off you see the remains of a house."), ("Ruined Tower", "Stones.")):
+            with self.subTest(name=name):
+                self.assertNotIn("ruined-house", [r["rule"] for r in word_rules.derive(self.catalogue(name, description), "1")])
 
     def test_a_landmark_the_name_says_is_a_record_with_its_rule_and_evidence(self):
         records = word_rules.derive(self.catalogue("The Old Well", "Grass."), "1")

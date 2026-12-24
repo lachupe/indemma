@@ -10127,6 +10127,25 @@
    "state": "settled"
   },
   {
+    "id": "prop.ruined_house",
+    "sees": "which rooms take a ruined house's props (broken furniture, rubble): a room whose own words say it is itself a ruined house, never one seen from beside it; its walls and roof stay with house.ruin",
+    "stage": "bake (props)",
+    "owner": "data/props/rules.json",
+    "record": "data/world/bake.json (the room's baked_props, rule ruined-house)",
+    "readers": [
+      "bake/props/word_rules.py:derive",
+      "bake/props/decide.py:fill_words"
+    ],
+    "mirrors": [],
+    "forbid": [],
+    "guards": [
+      "tests/test_props_step.py"
+    ],
+    "drawn_check": "tests/test_props_step.py (a made-up ruined house keeps what its reading names and gains the ruin props)",
+    "ticket": "FIX.1358",
+    "state": "open"
+  },
+  {
    "id": "house.ruin",
    "sees": "whether a house is a named ruin: a room's name says ruin, ruins, ruined or roofless, or the state of its roof (fact house.roof_state) is gone. A named ruin's building cluster and lid are dropped and its walls stay, and a house model keeps its inside; the room's sky, indoors, rain, light and sound facts keep their own owners (roofed, indoor true, roofed light and weather, room acoustics)",
    "stage": "bake (the buildings' roof facts and kit house design)",

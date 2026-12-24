@@ -122,7 +122,7 @@ class Rules:
             "landmark": bool(source.get("landmark", False)),
             "indoor": -1 if "indoor" not in source else (1 if bool(source["indoor"]) else 0),
             "terrain": source.get("terrain", []), "loadflags": source.get("loadflags", []), "mobflags": source.get("mobflags", []),
-            "unless": source.get("unless", []), "roof": source.get("roof", []), "appearance": None, "not": None, "requires": None, "patterns": {},
+            "unless": source.get("unless", []), "roof": source.get("roof", []), "fill": bool(source.get("fill", False)), "appearance": None, "not": None, "requires": None, "patterns": {},
         }
         for name in rule["props"]:
             if kind_of(str(name)) not in self.kinds:
@@ -388,7 +388,7 @@ def derive(catalogue, rid, book=None, tally=None):
                         break
                     counts[kind] = counts.get(kind, 0) + 1
                     records.append({"kind": kind, "appearance": appearance, "side": side, "source": firing[0], "evidence": evidence,
-                                    "rule": rule["id"]})
+                                    "rule": rule["id"]} | ({"fill": True} if rule["fill"] else {}))
     return records[:cap]
 
 
@@ -429,7 +429,7 @@ def answer(catalogue, rid, book=None):
     book = book or rules()
     tally = {}
     words = [{"kind": r["kind"], "appearance": r["appearance"], "side": r["side"], "source": r["source"], "rule": r["rule"],
-              "evidence": r["evidence"]} for r in derive(catalogue, rid, book, tally)]
+              "evidence": r["evidence"]} | ({"fill": True} if r.get("fill") else {}) for r in derive(catalogue, rid, book, tally)]
     doors, open_sides = [], []
     exits = catalogue.exits_of(rid)
     for side in SIDES:
