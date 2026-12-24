@@ -10,7 +10,7 @@ func run() -> void:
 	check_markers_left()
 	check_owed_task_left()
 	print("Quit pool smoke: %s" % ("FAIL" if failed else "ok"))
-	quit(1 if failed else 0)
+	end_test(1 if failed else 0)
 
 func check_markers_left() -> void:
 	var wait := CompileWait.new()
