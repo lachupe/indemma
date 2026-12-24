@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a plain regeneration changes nothing"}
+topic_plan: "self"
+fast_check: "test_readings_ground"
+deep_check: "landing gate"
 ---
 
 # FIX.1328 — readings_ground.json is out of step with its tool: a plain regeneration drops the ground cover of four rooms
