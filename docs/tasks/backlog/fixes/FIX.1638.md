@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["aabaf842bb54b2f79"]
+review: {"reviewer": "adcee3989243a1acb", "day": "2026-12-24", "sha": "33e6b4b623", "verdict": "land", "check": ["test_open_air.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-windows-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1638 — Windows only where there is open air before them: none into a neighbour's wall, another building, or an instance's rock
@@ -49,3 +51,13 @@ Blockers / unverified: <explicit, or none>
 ## Request (the user, 24 Dec 2026)
 
 The user, with a picture of the inn 3926 in Fornost: "SOmething I noticed / The window are quite nice, nut often face in the direction of a wall, other building or in the instance into the rock (haven't seen this one myself lately)". Measured by House kit on the baked world: 1011 sides carry a windowed wall-kit piece; 205 lie between two rooms with the other room roofed, 30 more stand against a roofed room with no way; windows of the planned houses (tools/house_lab, kit_crown, plot houses) are not in that count. Wanted: one rule, a window stands only where there is open air before it; otherwise a plain wall of the same kit.
+
+## Independent review 2026-12-24 · 33e6b4b623 · adcee3989243a1acb
+
+- reviewer: adcee3989243a1acb
+- day: 2026-12-24
+- sha: 33e6b4b623
+- verdict: land
+- check: test_open_air.py
+- source: storage/topics/feat-633/review-43/claude-1221/review-windows-1224.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
