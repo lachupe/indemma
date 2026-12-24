@@ -5,18 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "Bug fixes"
 verification: {"scenario": "A face cut into a hill has the kind of the land it is cut from"}
 topic_plan: "self"
 fast_check: "a rule test on a made-up hill with a cut plot"
 deep_check: "pictures of 119733 and two other homes after the bake"
-stage: "in-progress"
-branch: "fix/1656-cut-face-land-kind-1224"
-worktree: "mume3d-bf-1656"
-stage_note: "Sonnet worker solves; the Bugfixing session reviews"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1656", "branch": "fix/1656-cut-face-land-kind-1224", "started": "2026-12-24T19:30:11Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "indemma-fixer subagent af03d05221198d6df"]
 review: {"reviewer": "Bug fixes session (main), not the builder", "day": "2026-12-24", "sha": "187db44e3552", "verdict": "land", "check": ["test_frame_land.py"], "source": "storage/topics/bugfixing-1224b/1656-findings.md; three review rounds, 2026-12-24", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bug fixes", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "indemma-fixer subagent af03d05221198d6df"]
+stage: "handed-over"
+branch: "fix/1656-cut-face-land-kind-1224@187db44e355231781a9c40165fa755ca1deea97f"
+worktree: "mume3d-bf-1656"
+stage_note: "ready; needs a bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bug fixes", "machine": "archalpha", "worktree": "mume3d-bf-1656", "branch": "fix/1656-cut-face-land-kind-1224@187db44e355231781a9c40165fa755ca1deea97f", "started": "2026-12-24T20:49:23Z"}
 ---
 
 # FIX.1656 — Clay-brown strip where a home is cut into a rock cliff (Fornost garden 119733)
