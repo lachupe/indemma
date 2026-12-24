@@ -10,11 +10,12 @@ verification: {"scenario": "The dwarven and elven_house walls of 1496, 13353, 37
 topic_plan: "self"
 fast_check: "tests/material_library_smoke.gd"
 deep_check: "tests/shader_compile_smoke.gd"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 stage: "in-progress"
 branch: "feat/wall-surfaces-743-1223"
 worktree: "mume3d-walls-743"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-walls-743", "branch": "feat/wall-surfaces-743-1223", "started": "2026-12-23T19:52:19Z"}
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+review: {"reviewer": "independent Opus review, fresh context", "day": "2026-12-24", "sha": "17eb09cd67", "verdict": "land", "check": ["test_shader_materials.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-743.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FEAT.743 — Walls inside rooms wear scanned stone, plaster and wood with real relief, as the new houses do
@@ -57,3 +58,13 @@ Blockers / unverified: <explicit, or none>
 ## Request and first findings 2026-12-23
 
 The user: "Why are the textures and walls so plain - will this be improved?" Measured: the dwarven and elven_house wall pieces (assets/wallkits, 4 x 4.2 units) and Ruined_Stone_Cottage have one 1024 x 1024 colour picture for the whole piece, front, back and top together, and no normal and no roughness picture. The plain elven bay's plaster lies at about 41 texels a unit (FIX.1575). The game adds a relief from the colour alone (Palette.with_relief). The houses built in FEAT.633 wear scanned materials with height, normals and roughness (data/house_kit/materials.json, house_relief.gdshader). Outcome: the wall kits' surfaces take those scanned materials (more layers where a culture needs its own stone), the models keep their shape, carving and colour; long walls do not repeat piece by piece; no worse frame time on the laptop. Order: a trial on the dwarven and the elven house kit, same views before and after in the game, the user looks; then the other kits (numenorean, mannish, ruined, orcish, troll, timber), gates and columns, then old one-picture ruins and houses.
+
+## Independent review 2026-12-24 · 17eb09cd67 · independent Opus review, fresh context
+
+- reviewer: independent Opus review, fresh context
+- day: 2026-12-24
+- sha: 17eb09cd67
+- verdict: land
+- check: test_shader_materials.py
+- source: storage/topics/feat-633/review-43/claude-1221/review-743.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
