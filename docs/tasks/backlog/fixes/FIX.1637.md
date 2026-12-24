@@ -10,12 +10,13 @@ verification: {"visual": "No grass inside hut 104736"}
 topic_plan: "self"
 fast_check: "a smoke of the clearing rule"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1637-grass-in-houses-1224"
-worktree: "mume3d-bf-1637"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1637", "branch": "fix/1637-grass-in-houses-1224", "started": "2026-12-24T11:07:17Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1637"]
 review: {"reviewer": "fresh reviewer FIX.1637", "day": "2026-12-24", "sha": "e5ec49849180", "verdict": "land", "check": ["cover_plan_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1637.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1637"]
+stage: "handed-over"
+branch: "fix/1637-grass-in-houses-c-1224@e5ec498491807af573d3cac28b1ef1444ea0bb40"
+worktree: "mume3d-bf-1637"
+stage_note: "gate passed, no bake"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1637", "branch": "fix/1637-grass-in-houses-c-1224@e5ec498491807af573d3cac28b1ef1444ea0bb40", "started": "2026-12-24T16:01:06Z"}
 ---
 
 # FIX.1637 — Land grass grows through the floor of a small hut standing on the land (104736)
