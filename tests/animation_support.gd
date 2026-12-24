@@ -9,17 +9,15 @@ extends "res://tests/test_support.gd"
 # installed, and otherwise read straight from the downloads folder.
 
 const SideBySide = preload("res://tests/side_by_side.gd")
-const KNIGHT: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"
+const KNIGHT: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb"
 const GOBLIN: String = "res://assets/creatures/meshy/Goblin_Scout_Meshy.glb"
 const WIZARD: String = "res://assets/creatures/meshy/Man_Wizard_Male_Meshy.glb"
 const DWARF: String = "res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
 const NECROMANCER: String = "res://assets/creatures/meshy/Necromancer_Sorcerer_Male_Meshy.glb"
 const CHILD: String = "res://assets/creatures/meshy/Man_Child_Meshy.glb"
-## The library's own people, on the rig the clips were made for: the floor checks' bodies (the Modular Men Farmer has the
-## King's rig and clips; the King was deleted by FEAT.399).
-const FARMER: String = "res://assets/creatures/quaternius/people/Farmer.glb"
+const TRAVELLER: String = "res://assets/creatures/quaternius/people/Traveller_Female.glb"
 const WOMAN: String = "res://assets/creatures/quaternius/people/Medieval_Woman.gltf"
-const HUNTER: String = "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+const HUNTER: String = "res://assets/creatures/meshy/Man_Ranger_Male_Meshy.glb"
 const HEIGHT: float = 1.7
 ## The bones of the trunk, which a body lying or sitting on the floor rests on.
 const TORSO: PackedStringArray = ["Hips", "Spine", "Chest", "UpperChest", "pelvis.L", "pelvis.R", "Pelvis"]
@@ -27,7 +25,7 @@ const TORSO: PackedStringArray = ["Hips", "Spine", "Chest", "UpperChest", "pelvi
 const SETTLE: float = 1.8
 ## The bodies the weapon hand is checked on: a Meshy scout, a Modular person, a Meshy orc.
 const HAND_BODIES: Array[String] = [
-	"res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb",
+	"res://assets/creatures/meshy/Man_Ranger_Male_Meshy.glb",
 	"res://assets/creatures/quaternius/people/Medieval_Woman.gltf",
 	"res://assets/creatures/meshy/Orc_Warrior_Meshy.glb",
 ]

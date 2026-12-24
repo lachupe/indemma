@@ -543,7 +543,7 @@ func body_checks() -> void:
 	# A Meshy body ships no clips of its own; it borrows the animation library's.
 	var view := EntityView.new()
 	root.add_child(view)
-	view.configure_creature({"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb",
+	view.configure_creature({"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb",
 		"height": 1.8, "tint": Color.WHITE}, "Knight")
 	await process_frame
 	for action: String in ["attack", "hit_head", "hit_body", "parry", "dodge", "die", "fidget",

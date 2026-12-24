@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:overgrown-hobbit-hole",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Hobbit_Overgrown.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "overgrown hobbit hole",
+    "abandoned hobbit hole",
+    "hobbit hole"
+   ],
+   "shows": "an abandoned hobbit hole under rank grass, a crooked round door under a sagging porch, a broken window, a fallen chimney",
+   "source": "meshy/buildings-1123/010-hobbit-overgrown-hole.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

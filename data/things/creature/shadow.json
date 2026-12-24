@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:shadow",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Shadow_Spirit_Shapeless_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "shadow",
+    "shadow spirit",
+    "shade",
+    "wraith",
+    "spirit"
+   ],
+   "picture": "inventory-1223/shadow-spirit-shapeless-meshy",
+   "shows": "dark grey hooded shade with trailing ragged sleeves, flaring into a pool at the base",
+   "source": "meshy/dol-guldur-figures-shadow-spirit-shapeless",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

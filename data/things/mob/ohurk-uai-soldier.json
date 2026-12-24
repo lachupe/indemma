@@ -80,7 +80,23 @@
  "family": "mob",
  "id": "mob:ohurk-uai-soldier",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Ohurk_Uai_Grunt_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "uruk",
+    "orc",
+    "orc soldier"
+   ],
+   "picture": "things/mob/ohurk-uai-soldier-model",
+   "shows": "broad uruk grunt, dark leather and iron, brown kilt",
+   "source": "tripo-studio/orcs-trolls-1/ohurk-uai-soldier",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "orcs-trolls-1",
@@ -91,7 +107,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "ohurk-uai soldier"

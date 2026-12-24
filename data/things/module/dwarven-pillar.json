@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:dwarven-pillar",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven/pillar.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarven pillar",
+    "column",
+    "pillar"
+   ],
+   "shows": "thick grey dwarven stone pillar with a stepped foot and head",
+   "source": "meshy/moria/pillars/dwarven-pillar",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

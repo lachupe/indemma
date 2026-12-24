@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:scout",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Man_Scout_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "scout",
+    "hunter",
+    "woman",
+    "breelander"
+   ],
+   "picture": "inventory-1223/man-scout-female-meshy",
+   "shows": "woman with tied-up hair, rust cape, green tunic, quiver or axe on back",
+   "source": "meshy/bree-figures-man-scout-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

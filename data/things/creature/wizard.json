@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:wizard",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Man_Wizard_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "wizard",
+    "alchemist",
+    "herbalist",
+    "woman"
+   ],
+   "picture": "inventory-1223/man-wizard-female-meshy",
+   "shows": "woman with hair bun, patched dark green robe, stained apron, vials",
+   "source": "meshy/bree-figures-man-wizard-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:spider",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "spider",
+    "brood mother",
+    "broodmother",
+    "giant spider"
+   ],
+   "picture": "tripo/broodmother-p1/model-rendered.webp",
+   "shows": "large olive-brown spider with a huge pale lumpy egg-sac abdomen",
+   "source": "tripo/broodmother-p1",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

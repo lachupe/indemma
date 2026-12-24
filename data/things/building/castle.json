@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:castle",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "castle",
+    "fortress",
+    "keep"
+   ],
+   "picture": "inventory-1223/fornost-1123-castle",
+   "shows": "dark mossy green castle with one keep and battlements",
+   "source": "meshy/fornost-1123/castle.glb",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

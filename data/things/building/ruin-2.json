@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:ruin-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "ruin",
+    "ruin stairs",
+    "stairs"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-ancient-ruin-stairs",
+   "shows": "grey ruin with a flight of stairs turning over an arched doorway",
+   "source": "meshy/shortlist-2026-10-07/ancient-ruin-stairs",
+   "take_of": "meshy/single-ruin-stairs",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

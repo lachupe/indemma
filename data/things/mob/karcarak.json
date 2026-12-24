@@ -65,10 +65,27 @@
  "family": "mob",
  "id": "mob:karcarak",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Karcarak_Guardchief_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "karcarak",
+    "troll",
+    "troll chief",
+    "guard"
+   ],
+   "picture": "inventory-1223/karcarak-guardchief-tripo",
+   "shows": "Karcarak: broad green-brown troll chief, bead belt, rough hide shirt",
+   "source": "tripo-studio/supermobs-1119/karcarak",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "karcarak"

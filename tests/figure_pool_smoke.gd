@@ -23,7 +23,7 @@ extends "res://tests/test_support.gd"
 # - The room freed, the pool is empty, no node is left, and the engine reported nothing (`rest_updated` among it).
 
 const ORC: String = "res://assets/creatures/meshy/Orc_Warrior_Meshy.glb"
-const HUNTER: String = "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+const HUNTER: String = "res://assets/creatures/meshy/Man_Ranger_Male_Meshy.glb"
 const WOMAN: String = "res://assets/creatures/quaternius/people/Medieval_Woman.gltf"
 ## A four-legged body: the Quaternius husky (the pack's wolf is a clip source only since FEAT.399).
 const WOLF: String = "res://assets/creatures/quaternius/animals/Husky.gltf"
