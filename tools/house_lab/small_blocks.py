@@ -14,8 +14,10 @@ from tools.house_lab.small_form import small_form
 
 KIT = ROOT / "data" / "house_kit"
 EDGES = ROOT / "data" / "world" / "edges.json.gz"
+CELL = 16.0
 FORNOST = "space:fornost-erain"
 FORNOST_FILE = KIT / "fornost_crowns.json"
+BREE_FILE = KIT / "bree_crowns.json"
 PLOTS = KIT / "plots"
 
 
@@ -35,8 +37,17 @@ def offsets_of(rooms: list[str], frame_rows: dict[str, list]) -> list[list[float
     return [[round(centre(frame_rows[room])[0] - here[0], 4), round(centre(frame_rows[room])[1] - here[1], 4)] for room in rooms]
 
 
-def attach(crown: dict, lift: float = 0.0) -> dict:
-    crown["small"] = small_form(rows_of(crown, lift))
+def rects_of(crown: dict, frame_rows: dict[str, list] | None = None) -> list[list[float]]:
+    found = []
+    for at, (dx, dy) in enumerate(crown["offsets"]):
+        wide, deep = (frame_rows[crown["rooms"][at]][2:4] if frame_rows else crown["size"])
+        x, z = dx * (1.0 if frame_rows else wide) * CELL, -dy * (1.0 if frame_rows else deep) * CELL
+        found.append([round(x - wide * CELL / 2, 3), round(z - deep * CELL / 2, 3), round(x + wide * CELL / 2, 3), round(z + deep * CELL / 2, 3)])
+    return found
+
+
+def attach(crown: dict, lift: float = 0.0, frame_rows: dict[str, list] | None = None) -> dict:
+    crown["small"] = small_form(rows_of(crown, lift), rects_of(crown, frame_rows))
     return crown
 
 
@@ -45,7 +56,7 @@ def fornost_crowns(frame_rows: dict[str, list]) -> dict:
     doc = {"schema": doc["schema"], "space": FORNOST, **{key: value for key, value in doc.items() if key not in ("schema", "space")}}
     for crown in doc["crowns"].values():
         crown["offsets"] = offsets_of(crown["rooms"], frame_rows)
-        attach(crown, float(P.LEVEL))
+        attach(crown, float(P.LEVEL), frame_rows)
     return doc
 
 
@@ -61,6 +72,10 @@ def main() -> None:
     with gzip.open(EDGES, "rt", encoding="utf-8") as handle:
         frame_rows = json.load(handle)["frames"][FORNOST]["rooms"]
     FORNOST_FILE.write_text(text_of(fornost_crowns(frame_rows)), encoding="utf-8")
+    bree = json.loads(BREE_FILE.read_text(encoding="utf-8"))
+    for crown in bree["crowns"].values():
+        attach(crown)
+    BREE_FILE.write_text(text_of(bree), encoding="utf-8")
     kept = 0
     for path, design in plot_designs().items():
         attach(design)

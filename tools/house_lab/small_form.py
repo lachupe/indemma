@@ -5,6 +5,9 @@ import math
 WALLS = frozenset(("wall", "wall_half", "plain_end", "mono_wall", "storey_course", "base_course", "ashlar", "ashlar_half", "ashlar_end"))
 RAILS = frozenset(("sill_beam", "top_rail", "mid_rail"))
 POSTS = frozenset(("stud", "gable_post"))
+QUOINS = frozenset(("quoin", "pier_corner"))
+SHADOW = ("shadow", "1c1814")
+CEILING_UNDER = 0.1
 SLANTS = frozenset(("bargeboard", "gable_beam"))
 PANES = frozenset(("blind_glass", "window_pane"))
 ROOFS = frozenset(("roof_plane", "thatch_ridge", "ridge", "chimney", "dormer_roof", "dormer_wall", "tower_core", "tower_cap", "tower_band", "roof_parapet"))
@@ -106,7 +109,7 @@ def _upright(row: dict) -> bool:
     return row["shape"] == "box" and not row.get("pitch") and not row.get("roll")
 
 
-def small_form(rows: list[dict]) -> dict:
+def small_form(rows: list[dict], rects: list[list[float]] | None = None) -> dict:
     drawn = [row for row in rows if row["shape"] != "anchor"]
     faces: list[tuple[str, str, list]] = []
 
@@ -134,6 +137,11 @@ def small_form(rows: list[dict]) -> dict:
                 if abs(normal[1]) < 0.5 and shows(row, normal):
                     add(row, corners)
     for row in drawn:
+        if row["part"] in QUOINS and _upright(row):
+            for corners, normal in _solid(row):
+                if abs(normal[1]) < 0.5:
+                    add(row, corners)
+    for row in drawn:
         if row["part"] == "shutter":
             add(row, _front(row, TIMBER_PROUD))
         elif row["part"] == "gable":
@@ -148,6 +156,11 @@ def small_form(rows: list[dict]) -> dict:
             top = row["origin"][1] - row["size"][1] / 2
             leaf = dict(row, material=DOOR[0], colour=DOOR[1], origin=[row["origin"][0], top / 2, row["origin"][2]], size=[row["size"][0], top, row["size"][2]])
             add(leaf, _front(leaf))
+    tops = [row["origin"][1] + row["size"][1] / 2 for row in drawn if row["part"] in WALLS and _upright(row)]
+    for x0, z0, x1, z1 in rects or ():
+        if tops:
+            y = max(tops) - CEILING_UNDER
+            faces.append((SHADOW[0], SHADOW[1], [[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]]))
     paints = sorted({(kind, colour) for kind, colour, _ in faces})
     at = {paint: i for i, paint in enumerate(paints)}
     panes = [row for row in drawn if row["part"] in PANES]

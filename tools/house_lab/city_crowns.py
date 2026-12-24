@@ -961,7 +961,7 @@ def build_fornost_crowns() -> dict:
     for crown in crowns.values():
         crown["wall_top"] = _wall_top(crown)
         crown["offsets"] = small_blocks.offsets_of(crown["rooms"], frooms)
-        small_blocks.attach(crown, float(P.LEVEL))
+        small_blocks.attach(crown, float(P.LEVEL), frooms)
     room_groups = {}
     for crown in crowns.values():
         group = crown["rooms"]

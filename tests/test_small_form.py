@@ -6,7 +6,8 @@ import unittest
 
 from PIL import Image
 
-from tools.house_lab.small_form import _normal, small_form
+from tools.house_lab import small_blocks
+from tools.house_lab.small_form import SHADOW, _normal, small_form
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KIT = os.path.join(ROOT, "data", "house_kit")
@@ -32,13 +33,13 @@ class SmallFormTest(unittest.TestCase):
 
     def test_the_small_form_is_the_streets_own_rows(self):
         for anchor, crown in self.crowns.items():
-            self.assertEqual(drawn(crown["small"]), drawn(small_form(crown["miniature_ground"] + crown["placements"])),
+            self.assertEqual(drawn(crown["small"]), drawn(small_form(crown["miniature_ground"] + crown["placements"], small_blocks.rects_of(crown))),
                              f"{anchor}: older than its rows, run python3 -m tools.house_lab.bree_crowns")
 
     def test_the_small_form_paints_only_with_the_houses_paints(self):
         for anchor, crown in self.crowns.items():
             rows = crown["miniature_ground"] + crown["placements"]
-            own = {(row["material"], row.get("colour", "")) for row in rows} | {("oak", "3b2a1e")}
+            own = {(row["material"], row.get("colour", "")) for row in rows} | {("oak", "3b2a1e"), SHADOW}
             self.assertLessEqual({tuple(paint) for paint in crown["small"]["paints"]}, own, anchor)
 
     def test_every_house_has_walls_and_a_roof_seen_from_outside(self):

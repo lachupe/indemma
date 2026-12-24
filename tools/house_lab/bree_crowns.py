@@ -20,7 +20,7 @@ from tools.house_lab import bree, broken_roof, framing, gate_tower, laid_town
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.past_walls import Higher, higher_rooms
-from tools.house_lab.small_form import small_form
+from tools.house_lab import small_blocks
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_PATH = ROOT / "data" / "house_kit" / "bree_crowns.json"
@@ -854,7 +854,7 @@ def build_crowns() -> dict:
         sign = LOOKS["own"].get(crown["rooms"][0], {}).get("sign")
         if sign:
             crown["placements"].append(inn_sign(dict(crown, placements=crown["miniature_ground"]), *sign))
-        crown["small"] = small_form(crown["miniature_ground"] + crown["placements"])
+        small_blocks.attach(crown)
     return {"schema": "house-kit-crowns-1", "space": TOWN_FRAMES[0], "crowns": crowns,
             "gate_models": {"11507:south|11602:north": {"arch_radius": 1.35},
                             "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7,

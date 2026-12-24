@@ -7,7 +7,7 @@ import unittest
 
 from tools.house_lab import parts as P
 from tools.house_lab import small_blocks, small_rings
-from tools.house_lab.small_form import small_form
+from tools.house_lab.small_form import SHADOW, small_form
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KIT = os.path.join(ROOT, "data", "house_kit")
@@ -40,8 +40,21 @@ class SmallTownDataTest(unittest.TestCase):
     def test_every_fornost_crown_has_a_small_form_of_its_own_rows(self):
         for anchor, crown in self.fornost["crowns"].items():
             self.assertTrue(crown["small"]["faces"], anchor)
-            self.assertEqual(drawn(crown["small"]), drawn(small_form(small_blocks.rows_of(crown, float(P.LEVEL)))),
+            self.assertEqual(drawn(crown["small"]), drawn(small_form(small_blocks.rows_of(crown, float(P.LEVEL)), small_blocks.rects_of(crown, self.rows))),
                              f"{anchor}: older than its rows, run python3 -m tools.house_lab.small_blocks")
+
+    def test_every_small_house_has_something_dark_behind_its_roof_and_corners(self):
+        forms = [crown["small"] for crown in self.fornost["crowns"].values()] + [design["small"] for design in small_blocks.plot_designs().values()]
+        for form in forms:
+            self.assertIn(list(SHADOW), form["paints"])
+            self.assertTrue(any(form["paints"][face[0]] == list(SHADOW) for face in form["faces"]))
+
+    def test_the_corner_stones_of_a_stone_house_are_drawn(self):
+        quoined = [c for c in self.fornost["crowns"].values() if any(p["part"] == "quoin" for p in c["placements"])]
+        self.assertTrue(quoined)
+        for crown in quoined:
+            reach = max(abs(x) for x, _, _ in corners(crown["small"]))
+            self.assertGreater(reach, 7.9)
 
     def test_a_crown_has_an_offset_for_each_room(self):
         for anchor, crown in self.fornost["crowns"].items():
@@ -63,7 +76,7 @@ class SmallTownDataTest(unittest.TestCase):
 
     def test_every_plot_design_has_a_small_form_of_its_own_rows(self):
         for path, design in small_blocks.plot_designs().items():
-            self.assertEqual(drawn(design["small"]), drawn(small_form(small_blocks.rows_of(design))), f"{path.name}: run python3 -m tools.house_lab.small_blocks")
+            self.assertEqual(drawn(design["small"]), drawn(small_form(small_blocks.rows_of(design), small_blocks.rects_of(design))), f"{path.name}: run python3 -m tools.house_lab.small_blocks")
 
     def test_the_rings_are_what_the_hand_course_and_the_edges_say(self):
         self.assertEqual(small_rings.build(), read("small_rings.json"), "run python3 -m tools.house_lab.small_rings")
