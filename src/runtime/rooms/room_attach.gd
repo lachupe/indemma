@@ -262,7 +262,7 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 	if not found and street.y == 0.0:
 		return {}
 	var params := {"wall_runs": RoadLines.span_vectors(spans), "wall_feet": feet, "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}
-	if street.y > 0.0:
+	if street.y > 0.0 and not StreetDressing.walls_both(HouseKitCrown.street_profile(view.id), 2 if street.w > 0.5 else 0):
 		params["street_widths"] = street
 	return params
 

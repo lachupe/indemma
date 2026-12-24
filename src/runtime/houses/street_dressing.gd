@@ -43,6 +43,9 @@ static func keeps_width(profile: Dictionary, across: int, sign: float) -> bool:
 			return true
 	return false
 
+static func walls_both(profile: Dictionary, across: int) -> bool:
+	return keeps_width(profile, across, 1.0) and keeps_width(profile, across, -1.0)
+
 static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: bool) -> PackedVector3Array:
 	var plot := breadth(view.catalogue_of(), view.id)
 	var within := inward / Vector3(plot.x, 1.0, plot.y)

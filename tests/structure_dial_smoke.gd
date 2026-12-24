@@ -1219,6 +1219,7 @@ func front_walks() -> void:
 	check(not StreetDressing.keeps_width(made_up, 2, signf(south_normal.z)), "A flank that is not walled still follows the lane")
 	check(not StreetDressing.keeps_width(made_up, 0, signf(north_normal.z)), "A walled side is not taken for the one across it")
 	check(not StreetDressing.keeps_width({"axis": "ew", "centre": 5.5}, 2, signf(north_normal.z)), "A lane without a walled list follows the lane everywhere")
+	check(StreetDressing.walls_both({"walled": ["north", "south"]}, 2) and not StreetDressing.walls_both(made_up, 2), "Only a lane walled on both flanks is left out of the ground's verge")
 	var north := HouseKitCrown.street_widths("117077")
 	var centre_widths := HouseKitCrown.street_widths("117076")
 	var south := HouseKitCrown.street_widths("117075")
