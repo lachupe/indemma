@@ -84,3 +84,7 @@ Pictures of claude/feat-325-fact-owner (run claude-feat-325-fact-owner-1224-0036
 ## Note 2026-12-24
 
 claude/feat-325-fact-owner @ a64abab5c2: the way-out arrow turns with the camera (FiraSans, diagonals from the DejaVu fallback); a crowded name stacks a line higher (929 lost two names from the east and north). 8 of 8 smokes and 9 pictures on the rented machine, looked at by the author only. Not run: quick gate, review, landing.
+
+## User's decision
+
+2026-12-24, on the nine pictures of a64abab5c2 (farmhouse 929 from three sides): "Yes, land them".
