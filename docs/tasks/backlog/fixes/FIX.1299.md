@@ -6,7 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "hand_receipts.json after the package bake holds one receipt for every line of the land, water and plant fields"}
+worker_size: "medium"
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_land_receipts tests.test_way_receipts tests.test_hand_field_answers"
+deep_check: "tests/test_hand_receipts_baked.py after the package bake"
 ---
 
 # FIX.1299 — Land, water and plant fields answer in the receipt book (FIX.832 child 6)
