@@ -121,3 +121,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b03/FIX.371/8563-down.png
 - <storage>/verify-queue/deepseek-1224/b03/FIX.371/8563-overview.png
 - <storage>/verify-queue/deepseek-1224/b03/FIX.371/8563-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Nothing of the request is built: 8551 to 8563 is still a tall dark cliff of angular fins with a narrow stair up its face, not a ramp or switchback (8563-play-south, 8551-play-south).
