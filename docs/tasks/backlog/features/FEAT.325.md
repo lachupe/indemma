@@ -88,3 +88,7 @@ claude/feat-325-fact-owner @ a64abab5c2: the way-out arrow turns with the camera
 ## User's decision
 
 2026-12-24, on the nine pictures of a64abab5c2 (farmhouse 929 from three sides): "Yes, land them".
+
+## User's correction
+
+2026-12-24, after "Yes, land them": "One correction, the double labels are not needed. If there is an arrow down already to down exit, annotate this arrow". So a way that already has a drawn arrow gets its name on that arrow, no second arrow. a64abab5c2 does not land as is.
