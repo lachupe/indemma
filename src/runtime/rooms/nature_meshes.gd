@@ -210,6 +210,7 @@ static func making_entry(piece: String) -> Dictionary:
 	entry = entry.duplicate()
 	entry["light"] = GraphicsSettings.live_barrier_detail() == "light"
 	entry[FieldFoliage.MATERIAL] = FieldFoliage.material_of(entry)
+	entry[FieldFoliage.SHARE] = FieldFoliage.bush_share()
 	return entry
 
 static func geometry_of_scene(scene: PackedScene) -> Mesh:

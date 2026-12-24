@@ -570,6 +570,7 @@ prop_tooltip_pointer_smoke fast
 far_levels_smoke fast
 prop_variants_smoke fast
 kit_darken_smoke fast
+plant_colour_smoke fast
 side_dressing_wood_smoke fast
 deck_one_walk_smoke fast
 land_way_out_smoke fast
@@ -872,6 +873,7 @@ dry_bridge_floor_smoke fast
 figure_states_smoke fast
 drag_release_smoke fast
 capture_setup_smoke fast
+window_light_smoke map
 body_fade_steps_smoke fast
 indoor_bridge_ground_smoke fast
 dressing_roofed_keep_out_smoke fast
