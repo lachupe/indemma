@@ -16,7 +16,7 @@ SUPERSAMPLE = 4
 SIGMA = 0.45
 SLOTS = 26
 BED_SLOT = 25
-AREA_TEXELS = 64
+AREA_TEXELS = 128
 AREA_BOX = (-8, -8, 8, 8)
 
 
@@ -143,10 +143,18 @@ class Pictures:
         n = len(ids)
         area = np.zeros(max(n, 1))
         base = np.full((4, 3), 0.3)
+        for i in range(min(n, 2)):
+            base[i] = colours[i]
+        deviation = float("inf") if ids[0] is None else 0.0
         for g in range((n + 3) // 4):
-            a = self.run(p, AREA_TEXELS, AREA_TEXELS, AREA_BOX, 1, (ids, slot, fl, colours), base, (0, 0), g)[0]
+            a, b = self.run(p, AREA_TEXELS, AREA_TEXELS, AREA_BOX, 1, (ids, slot, fl, colours), base, (0, 0), g)[:2]
             m = a.reshape(-1, 4).mean(0)
             area[4 * g:4 * g + 4] += m[:len(area[4 * g:4 * g + 4])]
+            if g == 0 and ids[0] is not None:
+                share = a.reshape(-1, 4)[:, :2]
+                other = (share[:, 1] / np.maximum(share.sum(1), 1e-3))[:, None]
+                shown = (base[0] * (1 - other) + base[1] * other) * b.reshape(-1, 4)[:, :3]
+                deviation = float(np.abs(shown - base[0]).max() * 255)
         order = list(np.argsort(-area, kind="stable"))
         if ids[0] is not None:
             order.remove(0)
@@ -167,7 +175,7 @@ class Pictures:
         more = (len(grounds) > 2 and free > 0, len(grounds) > 3 and free > 1)
         if which(p) == "water" and np.any(np.asarray(p.get("land_sides", [0])) != 0):
             more = (False, False)
-        return {"ids": grounds, "colours": [colours[i] for i in order], "area": area[order], "slot": new, "flat": fl, "C": first, "D": second, "more": more}
+        return {"ids": grounds, "colours": [colours[i] for i in order], "area": area[order], "slot": new, "flat": fl, "deviation": deviation, "C": first, "D": second, "more": more}
 
     def room(self, p, texels=128, quality=None):
         q = quality or self.slots(p)

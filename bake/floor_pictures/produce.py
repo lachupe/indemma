@@ -14,7 +14,7 @@ STEP = "floor_pictures"
 WORKERS_MOST = 4
 SEA_BOTTOM = 7
 THREAD_LIMITS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")
-LEAST_BORDER_AREA = 0.005
+LEAST_STEPS = 1.5
 CELLS = 9
 RECTS = 16
 
@@ -63,7 +63,7 @@ def parameters(entry):
 def needs_a_picture(p, q):
     if p["terrain_type"] >= 4 or any(w > 0 for w in p.get("road_widths", [])):
         return True
-    return len(q["ids"]) > 1 and bool((q["area"][1:] > LEAST_BORDER_AREA).any())
+    return q["deviation"] > LEAST_STEPS
 
 
 _PICTURES = None
