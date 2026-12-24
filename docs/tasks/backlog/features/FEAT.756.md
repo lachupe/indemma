@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "13 against 13 and three sides on made-up floors: halves, front line only who is hit, a rescue swaps, nobody walks for hitting"}
+topic_plan: "docs/plan/combat-track.md"
+fast_check: "crowd_smoke, fight_wells_smoke, combat_smoke"
+deep_check: "bridge_deck_crowd_smoke"
 ---
 
 # FEAT.756 — Battle line: sides, tanks in front, casters, shooters and assisters behind, the rescued thrown back
