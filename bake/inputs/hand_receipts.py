@@ -16,7 +16,8 @@ fields with the receipts. The book is a plain dict kept in the story (bake/land/
 The way lines (FIX.1297) are noted at release step 8w from the finished records (bake/ways/way_receipts.py): an incremental bake decides only the
 woken rooms, the book answers every line. A `way_models` line is `taken` where its way stands and carries it; whether the model is drawn is
 the game's choice (tests/hand_edits_hold_smoke.gd looks at the drawn world). The door and wall look lines (FIX.1296) are noted at the same step
-from the finished room facts, door pieces and edge records (bake/edges/look_receipts.py).
+from the finished room facts, door pieces and edge records (bake/edges/look_receipts.py). The hand's river courses and summits (FIX.1302) are
+noted there too, from the heights step's report (bake/land/layer_receipts.py); LAYER_ANSWERS names how each other hand layer's rows answer.
 
 Slice a (UI Fixes): the rooms' `elevation` (layout_hand.json, readings.json) and the heights' `set_in` statements. Slices b and c
 (the models, the door and side fields) note theirs here too; the Godot stages hand theirs in through their own record's `hand` section.
@@ -38,6 +39,8 @@ ROOM_FILES = tuple(hand_layer_files.LAYERS[layer][0] for layer in ROOM_LAYERS) +
 HOLD_SMOKE = "tests/hand_edits_hold_smoke.gd"
 WAY_RECEIPTS = "bake/ways/way_receipts.py"
 LOOK_RECEIPTS = "bake/edges/look_receipts.py"
+LAYER_RECEIPTS = "bake/land/layer_receipts.py"
+LAYERS_OPEN = "FIX.1302"
 HOUSES, SPACES, LOOKS, LAND, PROPS = "FIX.1295", "FIX.1301", "FIX.1298", "FIX.1299", "FIX.1300"
 ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
@@ -62,6 +65,11 @@ ROOM_FIELD_ANSWERS = {
                                            "snow", "land", "relief_scale", "scale", "water_pace", "waterfall", "waterfront",
                                            "town_edge", "envelope")},
     **{field: ("open", PROPS) for field in ("props", "add", "baked_props", "remove", "accents", "place", "landmark")},
+}
+LAYER_ANSWERS = {
+    ("rivers", "courses"): ("receipt", LAYER_RECEIPTS),
+    ("land", "summits"): ("receipt", LAYER_RECEIPTS),
+    **{layer: ("open", LAYERS_OPEN) for layer in (("gems", "gems"), ("landmarks", "landmarks"), ("instances", "spaces"), ("layout", "spaces"))},
 }
 TOLERANCE = 0.05                # a floor this close to what the line asks is taken as written (the story's STORY_LEVEL_TOLERANCE is wider)
 
