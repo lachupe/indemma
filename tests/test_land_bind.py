@@ -40,8 +40,8 @@ def shader_inputs_reach():
     return manifest.shader_reach(PRODUCER)
 
 
-def producer_uniforms():
-    code = shader_inputs.preprocess(PRODUCER, {}, "rd")
+def producer_uniforms(shader=PRODUCER):
+    code = shader_inputs.preprocess(shader, {}, "rd")
     functions = shader_inputs.functions_of(code)
     words = set()
     for name in shader_inputs.reachable(functions):

@@ -112,14 +112,15 @@ class NearPoints(unittest.TestCase):
         self.assertEqual(level[1].tolist(), [dry, dry, 4.0, 3.5, 4.0, dry, dry, dry])
         self.assertEqual(level[2].tolist(), [8.5, 9.0] + [dry] * 6)
 
-    def test_a_window_past_the_edge_holds_the_edges_height_no_paint_and_no_water(self):
+    def test_a_window_past_the_edge_holds_the_edges_height_no_cut_no_paint_and_no_water(self):
         box = {"west": 0, "east": 1, "south": 0, "north": 1}
         heights = np.arange(256, dtype=np.float16).reshape(16, 16)
-        points = land_shown.Points(box, heights, np.full((16, 16, 2), 7, np.uint8), np.full((16, 16), 2.0, np.float32))
-        height, paint, level = points.window(-1, -2, 2)
+        points = land_shown.Points(box, heights, np.full((16, 16), 3, np.uint8), np.full((16, 16, 2), 7, np.uint8), np.full((16, 16), 2.0, np.float32))
+        height, cuts, paint, level = points.window(-1, -2, 2)
         self.assertEqual(height[0, 0], 0.0)
         self.assertEqual(height[0, 9], heights[0, 1])
         self.assertEqual(height[9, 9], heights[1, 1])
+        self.assertEqual((cuts[7, 9], cuts[8, 7], cuts[8, 8]), (0, 0, 3))
         self.assertEqual(paint[7, 9].tolist(), [0, 255, 0, 0])
         self.assertEqual(paint[8, 8].tolist(), [7, 255, 0, 7])
         self.assertTrue((paint[:, 16:] == (255, 255, 0, 0)).all())

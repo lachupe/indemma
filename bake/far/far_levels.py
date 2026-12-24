@@ -54,6 +54,8 @@ CLASS_FILTER = 4.0
 PLACE = geo.level(land_drawn.TEXEL, 1024, land_drawn.PASSES, 16)
 SHOWN_FILE = "classes_shown.bin"
 CELL = cover_field.CELL
+PLACE_PICTURES = cover_field.GRASS_AT // 4 + 1
+NEAR_PARTS = ("near", "cuts", "paint", "levels")
 
 
 class Grid:
@@ -109,9 +111,9 @@ def cover_window(window, rect):
     return window.cut(c0, r0, c1 - c0, r1 - r0)
 
 
-def pictures(points, side):
-    drawn = points.reshape(side, side, cover_field.BYTES)[..., :cover_field.DRAWN_BYTES]
-    return np.ascontiguousarray(drawn.reshape(side, side, cover_field.DRAWN_LAYERS, 4).transpose(2, 0, 1, 3)).tobytes()
+def pictures(points, side, layers=cover_field.DRAWN_LAYERS):
+    drawn = points.reshape(side, side, cover_field.LAYERS, 4)[:, :, :layers]
+    return np.ascontiguousarray(drawn.transpose(2, 0, 1, 3)).tobytes()
 
 
 def cover_pictures(window, key):
@@ -381,13 +383,6 @@ def tile_inputs(reads, keys, names, record, files):
     return out
 
 
-def same_look(old, new):
-    if old is None:
-        return False
-    a, b = np.frombuffer(zlib.decompress(old), np.uint8), np.frombuffer(zlib.decompress(new), np.uint8)
-    return a.size == b.size and not (np.maximum(a, b) - np.minimum(a, b) > 1).any()
-
-
 class FarTiles:
     def __init__(self, reads, keys, folder, driver, store, say):
         self.reads, self.keys, self.say = reads, keys, say
@@ -418,10 +413,8 @@ class FarTiles:
     def keep(self, key, data):
         name = self.names[key]
         self.record.new["tile_in"][name]["field"] = self.files.digests[key]
-        old = self.record.d.get_bytes(self.record.kind("tile"), name)
-        stands = same_look(old, data)
-        self.drawn[key] = old if stands else data
-        self.record.keep(name, None if stands else data)
+        self.drawn[key] = data
+        self.record.keep(name, data)
 
     def finish(self):
         self.say("  far levels (pieces, %s): %s" % (STEP, tile_pieces.summary(self.record, {self.names[k] for k in self.todo}, list(self.replayed))))
@@ -485,7 +478,7 @@ class NearLand:
     def ctx(self):
         return dict(self.reads.shared, method=land_table.FAR_METHOD, tone=digest_of(land_drawn.TONE_TEXEL),
                     level=digest_of(sorted(PLACE.items())), place=digest_of((land_table.PLACE_SET, land_table.PLACE_GLOBALS, land_table.FAR_SET)),
-                    field=digest_of((cover_field.VERSION, cover_field.BYTES, cover_field.REACH)),
+                    field=digest_of((cover_field.VERSION, cover_field.BYTES, cover_field.REACH, PLACE_PICTURES)),
                     bound=digest_of(sorted((name, grid.array.dtype.str, grid.array.shape, grid.left, grid.top, grid.per_cell)
                                            for name, grid in self.grids.items())))
 
@@ -501,14 +494,14 @@ class NearLand:
             out[name] = digest_of(grid.cut(cells_round(corner, units, reach[name] + PLACE["texel"])))
         if self.coarse is not None:
             out["height"] = digest_of(self.coarse.cut(cells_round(corner, units, HEIGHT_RING)))
-        out.update(zip(("near", "paint", "levels"), (digest_of(part) for part in self.points.window(*near_window(corner, units))), strict=True))
+        out.update(zip(NEAR_PARTS, (digest_of(part) for part in self.points.window(*near_window(corner, units))), strict=True))
         return out
 
     def given(self, corner, units):
         side = int(max(units) / PLACE["texel"])
         along = (np.arange(side) + 0.5) * PLACE["texel"]
         pe, ps = np.meshgrid(corner[0] + along, corner[1] + along)
-        field = pictures(cover_field.at_points(self.cover(corner, (max(units),) * 2), pe, ps, land_table.NEAR_FADE), side)
+        field = pictures(cover_field.at_points(self.cover(corner, (max(units),) * 2), pe, ps, land_table.NEAR_FADE), side, PLACE_PICTURES)
         near = b"".join(part.tobytes() for part in self.points.window(*near_window(corner, units)))
         return zlib.compress(field + near, 1)
 
@@ -887,7 +880,7 @@ class Handed:
 
 
 def points_of(handed, store):
-    from bake.shared import land_codecs, world_io
+    from bake.shared import land_codecs, land_samples, world_io
     surface = handed.meta["surface"]
     for name in ("height_fine.bin", "water.bin", "water_sheet.bin"):
         handed.named(name)
@@ -896,20 +889,21 @@ def points_of(handed, store):
     raw = zlib.decompress(handed.world.read_bytes(handed.named(sheet["file"])))
     levels = land_shown.water_levels(world_io.read_runs(handed.world), handed.spec("water.json")["reaches"],
                                      land_codecs.decode_sheet(raw, int(sheet["runs_count"]), int(sheet["points"])), fine.shape)
-    return land_shown.Points(handed.box, fine, land_shown.painted(store.reader().all_bytes(land_shown.PAINT_KIND), fine.shape), levels)
+    return land_shown.Points(handed.box, fine, land_samples.load_cuts(handed.world),
+                             land_shown.painted(store.reader().all_bytes(land_shown.PAINT_KIND), fine.shape), levels)
 
 
-def shown_classes(handed, layout, fine):
+def shown_classes(handed, layout, points):
     from bake.edge_land.land_cells import CellFile
     from bake.inputs import regions
     from bake.shared import land_samples
     box = handed.box
-    cells, cuts = CellFile(handed.world), land_samples.load_cuts(handed.world)
+    cells = CellFile(handed.world)
     classes = handed.raster(handed.meta["classes"], 4)
     filler = keyed_table.column(keyed_table.load(regions.REGIONS)["regions"], "filler")
     world = land_shown.forest_world(layout["forest"], filler, land_shown.taken_cells(layout),
                                     lambda x, y: bool(cells.land(np.array([x]), np.array([y]))[0]), classes, box,
-                                    lambda cell: land_samples.sample_drawn(fine, cuts, box, cell[0], cell[1]))
+                                    lambda cell: land_samples.sample_drawn(points.heights, points.cuts, box, cell[0], cell[1]))
     return land_shown.forested(classes, land_shown.band(world), filler, box)
 
 
@@ -925,7 +919,7 @@ def near_of(handed, reads, store, say=print):
     layout = {name: baked_layout.plain(value) for name, value in held.items()}
     points = points_of(handed, store)
     tiles = geo.near_tiles(reads.land, outdoor_cells(reads.grids["fields.grounds"]))
-    near = NearLand(reads, points, shown_classes(handed, layout, points.heights), land_shown.footprints(layout), handed.box, tiles)
+    near = NearLand(reads, points, shown_classes(handed, layout, points), land_shown.footprints(layout), handed.box, tiles)
     say("  land drawn: %d near tiles and %d miniatures over the shown land, read in %.1f s" % (len(near.tiles), len(near.minis), time.monotonic() - started))
     return near
 
