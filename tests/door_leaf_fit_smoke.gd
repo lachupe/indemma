@@ -324,7 +324,7 @@ func check_shell_arch_filled() -> void:
 	for look: String in ["boulder", "heap", "plug"]:
 		var holder := Node3D.new()
 		view.add_child(holder)
-		check(WayLooks.build(view, holder, Transform3D.IDENTITY, Grid.SIDES.find("west"), {"kind": look}, look, "rock",
+		check(WayLooks.build(view, holder, Grid.SIDES.find("west"), {"kind": look}, look, "rock",
 				Vector2(2.7, 3.4), "", false, map), "%s in a shell's arch: a leaf hangs" % look)
 		var leaf: MeshInstance3D = leaf_in(holder)
 		if leaf != null:
