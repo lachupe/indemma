@@ -29,7 +29,7 @@ PROFILE = ((-9.2, -0.2), (-9.0, 0.03), (-7.2, 0.03), (-6.2, 0.12), (-5.7, 0.6), 
            (1.25, 7.55), (1.5, 8.05), (1.8, 8.36), (2.2, 8.42), (2.6, 8.25), (2.9, 7.75), (3.2, 7.0), (4.0, 4.8), (4.8, 2.6), (5.4, 0.95), (5.85, 0.3), (6.6, 0.08), (7.3, -0.15),
            (7.9, -0.9), (8.7, -2.1), (9.5, -3.0), (10.2, -3.4), (11.4, -3.55), (12.6, -3.4), (13.3, -3.0), (14.2, -1.9), (15.0, -0.75), (15.7, -0.12), (16.6, 0.03), (18.4, 0.03), (18.6, -0.2))
 WATER_LEVEL = -3.22
-SPRAYS = (0.66, 0.55, 0.45)
+CORE, SPRAYS, SPRAY_LONG = 0.8, 4600, (1.25, 1.9)
 
 
 def pale(rng, light=0.95, spread=0.07):
@@ -194,14 +194,23 @@ def limbs(name):
         start = np.array((x * 0.2, low - 0.9, -0.2))
         end = np.array((x, -0.5, z))
         path = []
-        for t in np.linspace(0.0, 1.0, 9):
+        for t in np.linspace(0.0, 1.0, 22) ** 1.5:
             at = start + (end - start) * t
             at[1] = low + (-0.5 - low) * (1.0 - (1.0 - t) ** 1.7)
             at[0] += 0.22 * math.sin(5.0 * t + x)
             path.append(at)
         wave = [[rng.uniform(0.92, 1.08) for _ in range(12)] for _ in path]
-        made.round([(p, 0.62 - 0.42 * t ** 0.7 + 0.45 * max(0.0, 1.0 - t / 0.4) ** 1.5, w) for p, t, w in zip(path, np.linspace(0.0, 1.0, 9), wave, strict=True)], (0.95, 0.95, 0.95), BASE, rng.uniform(0, 9), 12, capped=True)
+        thick = collar(path, 0.6 - 0.4 * (np.linspace(0.0, 1.0, 22) ** 1.5) ** 0.7)
+        made.round([(p, r, w) for p, r, w in zip(path, thick, wave, strict=True)], (0.95, 0.95, 0.95), BASE, rng.uniform(0, 9), 12, capped=True)
     return made
+
+
+def collar(path, thick, spread=0.55):
+    out = []
+    for p, r in zip(path, thick, strict=True):
+        beyond = max(0.0, math.hypot(p[0], p[2]) - 2.5)
+        out.append(r + spread * math.exp(-beyond / 0.5))
+    return out
 
 
 def bough_path(side):
@@ -221,7 +230,9 @@ def boughs(name):
     tone = (0.95, 0.95, 0.95)
     for side in (-1, 1):
         path = bough_path(side)
-        made.round([(p, 0.36 * (1.0 - i / 10.0) ** 0.8 + 0.025 + 0.42 * max(0.0, 1.0 - i / 3.2) ** 1.5, [rng.uniform(0.9, 1.1) for _ in range(8)]) for i, p in enumerate(path)], tone, BASE, rng.uniform(0, 9), 8, capped=True)
+        fine = [path[0] + (path[1] - path[0]) * i / 5 for i in range(5)] + path[1:]
+        plain = [0.36] * 5 + [0.36 * (1.0 - i / 10.0) ** 0.8 + 0.025 for i in range(1, 11)]
+        made.round([(p, r, [rng.uniform(0.93, 1.07) for _ in range(10)]) for p, r in zip(fine, collar(fine, plain, 0.4), strict=True)], tone, BASE, rng.uniform(0, 9), 10, capped=True)
         for i, turn in ((4, -1), (6, 1), (7, -1), (8, 1)):
             thick = 0.36 * (1.0 - i / 10.0) ** 0.8 * 0.6
             ahead = unit(path[i + 1] - path[i])
@@ -336,48 +347,56 @@ def chime(name):
     return made
 
 
-def cyclic(rng, waves, count, climb=1.3):
-    return [(rng.randint(-waves, waves), rng.uniform(0.25, 1.0) * climb, rng.uniform(0, math.tau), rng.uniform(0.4, 1.0)) for _ in range(count)]
+def lattice(rng, across, down=48):
+    return np.array([[rng.uniform(-1.0, 1.0) for _ in range(down)] for _ in range(across)])
 
 
-def lumps(tables, x, s):
-    ends = min(1.0, max(0.0, (abs(x) - WALL_LONG / 2 + 3.0) / 3.0))
+def smooth(table, x, s, long):
+    across, down = table.shape
+    u, v = (x / WALL_LONG + 0.5) * across, s / long + 7.0
+    i, j = math.floor(u), math.floor(v)
+    a, b = u - i, v - j
+    a, b = a * a * (3 - 2 * a), b * b * (3 - 2 * b)
+    at = lambda m, n: float(table[m % across, n % down])
+    return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b
+
+
+def lumps(tables, x, s, long):
+    ends = min(1.0, max(0.0, (abs(x) - WALL_LONG / 2 + 4.0) / 4.0))
     ends = ends * ends * (3.0 - 2.0 * ends)
-    own, shared = (sum(w * math.sin(math.tau * k * x / WALL_LONG + v * s + p) for k, v, p, w in table) / math.sqrt(len(table)) for table in tables)
+    own, shared = (smooth(table, x, s, long) for table in tables)
     return own * (1.0 - ends) + shared * ends
 
 
-def crest_drop(x, dips):
-    return max((1.0 - min(1.0, abs((x - at + WALL_LONG / 2) % WALL_LONG - WALL_LONG / 2) / wide) ** 2.4) * deep for at, wide, deep in dips)
+def crest_lift(x, tables, dips):
+    lift = 0.42 * lumps(tables[0], x, 90.0, 5.0) + 0.24 * lumps(tables[1], x, 90.0, 2.3)
+    gone = max(((1.0 - min(1.0, abs(x - at) / wide) ** 2) * deep for at, wide, deep in dips), default=0.0)
+    return lift - gone
 
 
 def rampart_point(x, z, y, s, tables, dips, slope):
-    keep = min(1.0, (z - EDGE_IN) / 0.9, (EDGE_OUT - z) / 0.9)
-    swell = (0.2 * lumps(tables[0], x, s) + 0.09 * lumps(tables[1], x, s)) * max(0.0, keep)
-    if 7.56 < y and 1.2 < z < 3.0:
-        y -= crest_drop(x, dips) * min(1.0, (y - 7.45) / 0.5)
-        swell *= 0.8
+    keep = max(0.0, min(1.0, (z - EDGE_IN) / 0.9, (EDGE_OUT - z) / 0.9))
+    walk = 0.25 if -2.0 < z < 1.0 and y > 7.0 else 1.0
+    swell = (0.3 * lumps(tables[0], x, s, 5.0) + 0.13 * lumps(tables[1], x, s, 2.3)) * keep * walk
+    if 1.0 < z < 3.6 and y > 6.0:
+        y += crest_lift(x, tables, dips) * min(1.0, (z - 1.0) / 0.5, (3.6 - z) / 0.7)
     return np.array((x, y + swell * slope[1], z + swell * slope[0]))
 
 
-def rampart(name):
+def rampart(name, columns=52, step=0.8):
     made = Fine(name)
     rng = made.rng
     shared = random.Random("rampart-ends")
-    tables = ((cyclic(rng, 4, 7), cyclic(shared, 4, 7)), (cyclic(rng, 9, 12, 2.4), cyclic(shared, 9, 12, 2.4)))
-    dips, at = [], rng.uniform(1.2, 2.2)
-    while at < WALL_LONG - 1.6:
-        dips.append((at, rng.uniform(0.6, 1.5), rng.uniform(0.12, 0.5)))
-        at += rng.uniform(3.2, 7.0)
+    tables = [(lattice(rng, n), lattice(shared, n)) for n in (3, 7)]
+    dips = [(rng.uniform(-4.5, 4.5), rng.uniform(0.6, 1.3), rng.uniform(0.25, 0.7)) for _ in range(rng.randint(0, 2))]
     line = []
     for (z0, y0), (z1, y1) in pairwise(PROFILE):
-        parts = max(1, round(math.hypot(z1 - z0, y1 - y0) / 0.8))
+        parts = max(1, round(math.hypot(z1 - z0, y1 - y0) / step))
         line += [(z0 + (z1 - z0) * i / parts, y0 + (y1 - y0) * i / parts) for i in range(parts)]
     line.append(PROFILE[-1])
     along = [0.0]
     for (z0, y0), (z1, y1) in pairwise(line):
         along.append(along[-1] + math.hypot(z1 - z0, y1 - y0))
-    columns = 52
     grid = np.zeros((columns + 1, len(line), 3))
     for j, (z, y) in enumerate(line):
         a, b = line[max(j - 1, 0)], line[min(j + 1, len(line) - 1)]
@@ -391,9 +410,9 @@ def rampart(name):
             before, after = grid[(i - 1) % columns if i in (0, columns) else i - 1, j].copy(), grid[(i + 1) % columns if i == columns else i + 1, j].copy()
             before[0], after[0] = grid[i, j, 0] - WALL_LONG / columns, grid[i, j, 0] + WALL_LONG / columns
             normal = unit(np.cross(grid[i, min(j + 1, len(line) - 1)] - grid[i, max(j - 1, 0)], after - before))
-            worn = max(0.0, 1.0 - abs(z + 0.35 + 0.25 * lumps(tables[0], grid[i, j, 0], 0.0)) / 1.25)
+            worn = max(0.0, 1.0 - abs(z + 0.35 + 0.3 * lumps(tables[0], grid[i, j, 0], 60.0, 5.0)) / 1.25)
             bed = max(0.0, 1.0 - abs(z - 11.4) / 1.9)
-            bare = max(0.0, 0.35 * lumps(tables[1], grid[i, j, 0], along[j]) * 1.6 - 0.35) if 0.3 < y < 7.0 or y < -0.6 else 0.0
+            bare = max(0.0, 1.7 * lumps(tables[1], grid[i, j, 0], along[j], 2.3) - 0.75) if 0.3 < y < 7.0 or y < -0.6 else 0.0
             ids[i, j] = made.vertex(grid[i, j], normal, (min(1.0, 1.1 * worn + 0.9 * bed + bare), min(1.0, 1.2 * bed), max(0.0, min(1.0, max(EDGE_IN + 1.0 - z, z - EDGE_OUT + 1.0)))), BASE, 0.0)
     for i in range(columns):
         for j in range(len(line) - 1):
@@ -401,6 +420,10 @@ def rampart(name):
             made.faces += [(a, c, b), (a, d, c)] if (i + j) % 2 else [(a, d, b), (b, d, c)]
     made.surface = grid
     return made
+
+
+def far_rampart(name):
+    return rampart(name.removesuffix("-far"), 13, 2.4)
 
 
 def blades(name, count=5200):
@@ -528,38 +551,150 @@ def rounded(made, longest):
 
 def crown():
     points, normals, coords, faces, owner, wood = tree()
-    rng = random.Random("mallorn-crown")
-    rows, order = [], []
+    rows, order, skin = [], [], []
     for shell in sorted(set(owner.tolist()) - {wood}):
         used, own = np.unique(faces[owner == shell], return_inverse=True)
         spots = points[used]
         if spots[:, 1].min() <= 15.0:
             continue
-        heart, half = (spots.min(0) + spots.max(0)) / 2, (spots.max(0) - spots.min(0)) / 2
-        for share in SPRAYS:
-            turn = rng.uniform(-0.9, 0.9)
-            about = np.array(((math.cos(turn), 0.0, math.sin(turn)), (0.0, 1.0, 0.0), (-math.sin(turn), 0.0, math.cos(turn))))
-            put = heart + half * np.array((rng.uniform(-0.6, 0.6), rng.uniform(-0.2, 0.75), rng.uniform(-0.6, 0.6)))
-            first = sum(len(r) for r in rows)
-            rows.append(np.concatenate([(spots - heart) * share @ about.T + put, normals[used] @ about.T, np.ones((len(used), 4)), coords[used]], axis=1))
-            order.append(own.reshape(-1, 3) + first)
-    return np.concatenate(rows).astype(np.float32), np.concatenate(order).astype(np.uint32)
+        heart = (spots.min(0) + spots.max(0)) / 2
+        first = sum(len(r) for r in rows)
+        rows.append(np.concatenate([(spots - heart) * CORE + heart, normals[used], np.ones((len(used), 4)), coords[used]], axis=1))
+        order.append(own.reshape(-1, 3) + first)
+        skin.append(((spots - heart) * 0.93 + heart)[own.reshape(-1, 3)])
+    return np.concatenate(rows).astype(np.float32), np.concatenate(order).astype(np.uint32), np.concatenate(skin)
 
 
+def sprays(skin):
+    rng = np.random.default_rng(1224)
+    across = np.cross(skin[:, 1] - skin[:, 0], skin[:, 2] - skin[:, 0])
+    size = np.linalg.norm(across, axis=1)
+    rows, order = [], []
+    for k in np.searchsorted(np.cumsum(size) / size.sum(), rng.random(SPRAYS)):
+        a, b = sorted(rng.random(2))
+        at = skin[k, 0] * a + skin[k, 1] * (b - a) + skin[k, 2] * (1 - b)
+        face = across[k] / size[k]
+        out = unit(np.array((at[0], 0.0, at[2])) + rng.normal(0, 5.0, 3) * (1, 0, 1))
+        lean = unit(face * 0.55 + np.array((0.0, 0.75 if face[1] > -0.25 else -0.35, 0.0)) + rng.normal(0, 0.28, 3))
+        ahead = unit(out + np.array((0.0, -0.3 + rng.normal(0, 0.18), 0.0)))
+        ahead = unit(ahead - lean * float(ahead @ lean))
+        side = np.cross(ahead, lean)
+        long = rng.uniform(*SPRAY_LONG)
+        cell = rng.integers(0, 4)
+        u0, v0 = 0.5 * (cell % 2), 0.5 * (cell // 2)
+        tone = rng.uniform(0.84, 1.1) * np.array((1.0, 1.0, 1.0) if rng.random() < 0.72 else (0.8, 0.94, 0.8))
+        first = len(rows)
+        for v, drop in ((0.0, 0.0), (1.0, -0.16)):
+            for u, fold in ((0.0, -0.13), (0.5, 0.0), (1.0, -0.13)):
+                p = at + ahead * long * (v - 0.35) + side * long * (u - 0.5) + lean * long * (fold + drop)
+                normal = unit(lean + side * (u - 0.5) * 0.7 + face * 0.4)
+                rows.append((*p, *normal, *np.minimum(tone, 1.0), 1.0, u0 + 0.5 * u, v0 + 0.5 * (1.0 - v)))
+        order += [(first + q, first + p, first + t) for q, p, t in ((0, 1, 4), (0, 4, 3), (1, 2, 5), (1, 5, 4))]
+    return np.array(rows, np.float32), np.array(order, np.uint32)
+
+
+def lawn(name):
+    made = Fine(name)
+    rng = made.rng
+    kind = name.split("-")[1]
+    for _ in range(100 if kind == "grass" else 70):
+        root = np.array((rng.gauss(0, 0.42), -0.01, rng.gauss(0, 0.42)))
+        tall = rng.uniform(0.07, 0.2) * (1.35 if kind == "grass" else 0.9)
+        lean = unit(np.array((rng.uniform(-0.6, 0.6), 1.0, rng.uniform(-0.6, 0.6))))
+        turn = rng.uniform(0, math.tau)
+        side = np.array((math.cos(turn), 0.0, math.sin(turn))) * rng.uniform(0.005, 0.011)
+        dry = rng.random() ** 2
+        tone = np.array((0.27, 0.36, 0.11)) * (1 - dry * 0.7) + np.array((0.47, 0.45, 0.2)) * dry * 0.7
+        made.faces.append(tuple(made.vertex(q, (0.0, 1.0, 0.0), tone * lit, BASE, 0.0) for q, lit in ((root - side, 0.75), (root + side, 0.75), (root + lean * tall, 1.3))))
+    for _ in range({"grass": 0, "elanor": 15, "niphredil": 13}[kind]):
+        root = np.array((rng.gauss(0, 0.36), 0.0, rng.gauss(0, 0.36)))
+        head = root + np.array((rng.uniform(-0.03, 0.03), rng.uniform(0.09, 0.17), rng.uniform(-0.03, 0.03)))
+        made.faces.append(tuple(made.vertex(q, (0.0, 1.0, 0.0), (0.27, 0.38, 0.13), BASE, 0.0) for q in (root - (0.004, 0, 0), root + (0.004, 0, 0), head)))
+        first = rng.uniform(0, math.tau)
+        for k in range(5):
+            a, b = first + math.tau * k / 5, 0.5
+            at = lambda r, t, up, head=head: head + np.array((r * math.cos(t), up, r * math.sin(t)))
+            if kind == "elanor":
+                ring, tones = (at(0.0, a, 0.0), at(0.019, a - b, 0.006), at(0.036, a, 0.01), at(0.019, a + b, 0.006)), ((0.8, 0.5, 0.08), (0.98, 0.78, 0.16))
+            else:
+                ring, tones = (at(0.0, a, 0.0), at(0.018, a - b, -0.014), at(0.021, a, -0.038), at(0.018, a + b, -0.014)), ((0.72, 0.84, 0.62), (0.97, 0.97, 0.93))
+            ids = [made.vertex(q, (0.0, 1.0, 0.0), tones[1 if i else 0], BASE, 0.0) for i, q in enumerate(ring)]
+            made.faces += [(ids[0], ids[1], ids[2]), (ids[0], ids[2], ids[3])]
+    return made
+
+
+
+def flet(name):
+    """The whole flet without its crown as one mesh of one material: base is the pale wood, outer the bark."""
+    fine = name.endswith("mid")
+    made = Fine(name)
+    wood, bark, up = (0.93, 0.92, 0.9), (0.95, 0.95, 0.94), np.array((0.0, 1.0, 0.0))
+    ring = [(x, z - CELL) for x, z in deck_outline()]
+    for y, way, lit in ((0.03, up, 1.0), (-0.5, -up, 0.85)):
+        made.turned([made.vertex((x, y, z), way, [c * lit for c in wood], BASE, 0.0) for x, z in ring], way)
+    around = [*ring, ring[0]]
+    for (xa, za), (xb, zb) in pairwise(around):
+        out = unit(np.array(((xa + xb) / 2, 0.0, (za + zb) / 2 + CELL)))
+        made.turned([made.vertex(p, out, wood, BASE, 0.0) for p in ((xa, 0.03, za), (xb, 0.03, zb), (xb, -0.5, zb), (xa, -0.5, za))], out)
+        a, b = (np.array((x * 0.98, 0.88, (z + CELL) * 0.98 - CELL)) for x, z in ((xa, za), (xb, zb)))
+        made.stick(a, b, 0.05, 0.045, wood, BASE, 0.0)
+        count = max(1, round(float(np.linalg.norm(b - a)) / 2.0))
+        if fine:
+            made.stick(a - 0.72 * up, b - 0.72 * up, 0.035, 0.03, wood, BASE, 0.0)
+            for i in range(count):
+                p, q = a + (b - a) * i / count, a + (b - a) * (i + 1) / count
+                made.stick(p - 0.9 * up, p + 0.16 * up, 0.05, 0.05, wood, BASE, 0.0, (1.0, 0.0, 0.0))
+                for low, high in ((p, q), (q, p)):
+                    made.stick(low - 0.72 * up, high, 0.016, 0.016, wood, BASE, 0.0)
+    for low, high in ((0.02, 1.0), (-0.3, -1.0)):
+        corners = [(-GALLERY_HALF, -DECK_HALF - 0.2), (GALLERY_HALF, -DECK_HALF - 0.2), (GALLERY_HALF, -2.0), (-GALLERY_HALF, -2.0)]
+        made.turned([made.vertex((x, low, z), up * high, wood, BASE, 0.0) for x, z in corners], up * high)
+    sides = 10 if fine else 6
+    levels = (-18.1, -16.5, -14.6, -12.0, -6.0, 0.0, 6.0, 12.0) if fine else (-18.1, -15.8, -10.0, 8.0)
+    wide = [bole_grow(y + 18.1) for y in levels]
+    made.round([((0.0, y, 0.0), r, [1.0] * sides) for y, r in zip(levels, wide, strict=True)], bark, OUTER, 0.0, sides)
+    for x, z, low in ((-4.6, -12.2, -5.2), (4.6, -12.2, -5.8), (-4.9, -19.6, -4.0), (4.9, -19.6, -4.4)):
+        start, end = np.array((x * 0.2, low - 0.9, -0.2)), np.array((x, -0.5, z))
+        path = [start + (end - start) * t + up * (-0.4 - low) * ((1.0 - (1.0 - t) ** 1.7) - t) for t in np.linspace(0.0, 1.0, 5 if fine else 3)]
+        made.curve(path, np.linspace(0.62, 0.2, len(path)), bark, OUTER, 0.0, 6 if fine else 3)
+    each = 4 if fine else 12
+    for first, count, way in ((math.radians(50.0), 89, 1), (-math.radians(50.0), 46, -1)):
+        marks = [*range(0, count, each), count]
+        for i, j in pairwise(marks):
+            (a, b), (c, d) = ([np.array((r * math.cos(t), y, r * math.sin(t))) for r in (STEP_IN, STEP_OUT)] for t, y in ((first + way * k * STEP_TURN - math.pi / 2 if way < 0 else first + k * STEP_TURN - math.pi / 2, -way * k * STEP_RISE) for k in (i, j)))
+            for normal in (up, -up):
+                made.turned([made.vertex(p + normal * 0.07, normal, wood, BASE, 0.0) for p in (a, b, d, c)], normal)
+            out = unit((b + d) / 2 * np.array((1.0, 0.0, 1.0)))
+            made.turned([made.vertex(p, out, wood, BASE, 0.0) for p in (b + 0.07 * up, d + 0.07 * up, d - 0.3 * up, b - 0.3 * up)], out)
+            if fine:
+                made.stick(b * (0.985, 1, 0.985) + 0.9 * up, d * (0.985, 1, 0.985) + 0.9 * up, 0.04, 0.035, wood, BASE, 0.0)
+                made.stick(b * (0.985, 1, 0.985), b * (0.985, 1, 0.985) + 0.9 * up, 0.02, 0.02, wood, BASE, 0.0, (1.0, 0.0, 0.0))
+    return made
+
+
+def far_crown(name):
+    whole = part_mesh.read(TREE.with_name("Tree_Mallorn_LOD%d.glb" % (1 if name.endswith("mid") else 2)))[0]
+    points = (whole["vertices"].astype(float) - np.array((TREE_AXIS[0], 0.0, TREE_AXIS[1]))) * TREE_SCALE
+    rows = np.concatenate([points, whole["normals"], np.ones((len(points), 4)), whole["coords"]], axis=1).astype(np.float32)
+    return rows, whole["triangles"].astype(np.uint32)
+
+
+RAMPARTS = ("rampart-a", "rampart-b", "rampart-c", "rampart-d")
 PARTS = {"flet-deck": (deck, FLET), "flet-gallery": (gallery, FLET), "flet-rail": (rail, FLET), "flet-rail-post": (rail_post, FLET), "flet-step": (step, FLET), "flet-step-straight": (step_straight, FLET),
          "flet-lamp": (lamp, FLET), "flet-crystal": (crystal, "lorien_crystal"), "flet-chime": (chime, FLET), "flet-limbs": (limbs, BARK), "flet-boughs": (boughs, BARK), "mallorn-bole": (bole, BARK),
-         "rampart-a": (rampart, TURF), "rampart-b": (rampart, TURF), "rampart-blades-a": (blades, BLADES), "rampart-blades-b": (blades, BLADES)}
+         "flet-mid": (flet, "lorien_far"), "flet-far": (flet, "lorien_far"), **{name: (rampart, TURF) for name in RAMPARTS}, **{name.replace("-", "-blades-"): (blades, BLADES) for name in RAMPARTS},
+         **{name + "-far": (far_rampart, TURF) for name in RAMPARTS}, **{"lawn-" + kind: (lawn, BLADES) for kind in ("grass", "elanor", "niphredil")}}
 
 
-def leaf_glb(rows, order):
+def leaf_glb(name, rows, order, picture=TREE_PICTURE, cut=False):
     import json
     import struct
-    data = glb("mallorn-crown", LEAVES, rows, order, ("leaves.png", "leaves_normal.png"))
+    data = glb(name, LEAVES, rows, order, ("leaves.png", "leaves_normal.png"))
     size = struct.unpack_from("<I", data, 12)[0]
     doc = json.loads(data[20:20 + size])
-    doc["images"] = [{"name": "Tree_Mallorn_Image_0", "uri": TREE_PICTURE}]
+    doc["images"] = [{"name": Path(picture).stem, "uri": picture}]
     doc["textures"] = [{"source": 0}]
-    doc["materials"] = [{"name": LEAVES, "doubleSided": True, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.8}}]
+    doc["materials"] = [{"name": LEAVES, "doubleSided": True, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.8}, **({"alphaMode": "MASK", "alphaCutoff": 0.45} if cut else {})}]
     text = json.dumps(doc, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
     rest = data[20 + size:]
@@ -576,10 +711,13 @@ def main():
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
             handle.write(glb(name, finish, rows, order))
         print("lorien_parts: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 2).tolist(), np.round(rows[:, :3].max(0), 2).tolist()))
-    rows, order = crown()
-    with open(os.path.join(args.out, "mallorn-crown.glb"), "wb") as handle:
-        handle.write(leaf_glb(rows, order))
-    print("lorien_parts: mallorn-crown %d triangles %s %s" % (len(order), np.round(rows[:, :3].min(0), 2).tolist(), np.round(rows[:, :3].max(0), 2).tolist()))
+    rows, order, skin = crown()
+    leafy = {"mallorn-crown": (rows, order), "mallorn-sprays": sprays(skin), "mallorn-crown-mid": far_crown("mallorn-crown-mid"), "mallorn-crown-far": far_crown("mallorn-crown-far")}
+    for name, (rows, order) in leafy.items():
+        own = name == "mallorn-sprays"
+        with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
+            handle.write(leaf_glb(name, rows, order, "mallorn-leaves.png" if own else TREE_PICTURE, own))
+        print("lorien_parts: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 2).tolist(), np.round(rows[:, :3].max(0), 2).tolist()))
 
 
 if __name__ == "__main__":

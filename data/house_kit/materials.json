@@ -65,6 +65,7 @@
     "bree_masonry": {"base": {"material": "ashlar"}, "outer": {"material": "wrought_iron"}},
     "bree_timber": {"base": {"material": "timber"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "ashlar"}},
     "lorien_flet": {"base": {"material": "mallorn_wood", "colour": "fdf3e2"}, "outer": {"material": "silver_inlay", "colour": "e2e8ee"}},
+    "lorien_far": {"base": {"material": "mallorn_wood", "colour": "fdf3e2"}, "outer": {"material": "mallorn_bark", "colour": "dfe0d8"}},
     "lorien_mallorn": {"base": {"material": "mallorn_bark", "colour": "dfe0d8"}}
   },
   "variation": {"house": 0.07},
