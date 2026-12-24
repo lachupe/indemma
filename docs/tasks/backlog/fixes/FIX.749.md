@@ -62,3 +62,7 @@ Look from the south at the cliff of 14677, and from the east from inside 14679.
   proved; 14676's ledge stands at least 8 over 14679 (heights_hand, MAPEDIT.1281), so rocks seen overhead may be on that ledge.
 Picture wanted of today's main: 14679 eyes 180 (looking up at 14676's ledge) and 14677 orbit looking north at the door.
 Close when both are clean.
+
+## Note 2026-12-24
+
+Pictures of main 4dcbcb31f4 looked at 2026-12-24 (storage/rented/results/pictures-bugfixing-c-1224-1224-031912-526599/pics/r14677-orbit.png, r14679-e180.png). 14677: no black square; the dark slits by the cliff are the shaded sides of rock columns. 14679: no stump and no rocks overhead. Not clean: the big boulder left of the way shows its underside over the slope, so it may not be seated. Open for that boulder alone.
