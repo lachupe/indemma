@@ -4,8 +4,9 @@ holding both floors), on made-up rooms:
     for rooms of the open side by side) as the drop; a pair the readings or facts name keeps its own drop, either way round;
   - no fall for a dive (a room UNDERWATER), a marsh, nor a room of land over a room of water;
   - water_falls.bake_water_falls() lists them with the hand's;
-  - hand.water_floors(): the floors read back (levels -> floors -> got): the top's floor stands at its raised level, so that the top over the foot reads
-    the whole drop, not the drop less the rise (heights.json `unmet` kept a `water` row for 16426: 3.125 of 3.6);
+  - hand.water_floors() raises no floor: the water stage, run again on the floors it made, finds the same levels (a fall's top is raised once);
+    story.story_finish() reads a top at its reach's level (`levels`), so that the top over the foot reads the whole drop (heights.json `falls`
+    and `unmet`);
   - water_falls.back_water_up(): the water above a fall's top backs up to the top's level, by touching cells or by a way (exit_feeds()), never
     over the lowest land beside it (`banks`), never to the foot's side, no floor moved (the pool behind the dam stood 3 under the dam);
   - water_bake.room_reaches(): without the fall the two rooms at one floor are one reach (the bug); with it two, the foot's level its drop under
@@ -13,12 +14,16 @@ holding both floors), on made-up rooms:
 
     python3 -m unittest tests.test_water_held_updown
 """
+import json
 import os
 import sys
+import tempfile
 import unittest
 
+import numpy as np
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake.land import hand, water_falls  # noqa: E402
+from bake.land import hand, story, water_falls  # noqa: E402
 from bake.water import water_bake  # noqa: E402
 
 
@@ -141,6 +146,23 @@ class BackWater(unittest.TestCase):
         self.assertAlmostEqual(levels["2"], POOL["2"], places=2)
 
 
+class BackWaterGate(unittest.TestCase):
+    def raised(self, level):
+        reaches = [{"level": 1.0, "rooms": ["1"]}, {"level": level, "rooms": ["2"]}, {"level": -9.0, "rooms": ["3"]}]
+        nbrs = {0: {1, 2}, 1: {0}, 2: {0}}
+        water_falls.back_water_up(0, 2, nbrs, reaches, set(), 1.0, {})
+        return reaches[1]["level"], reaches[2]["level"]
+
+    def test_water_within_the_same_level_of_the_top_stays(self):
+        self.assertEqual(self.raised(1.0 - water_falls.SAME_LEVEL + 0.05)[0], 1.0 - water_falls.SAME_LEVEL + 0.05)
+
+    def test_water_lower_than_that_is_raised(self):
+        self.assertEqual(self.raised(1.0 - water_falls.SAME_LEVEL - 0.05)[0], 1.0)
+
+    def test_the_foots_reach_is_never_raised(self):
+        self.assertEqual(self.raised(0.0)[1], -9.0)
+
+
 class Tail(unittest.TestCase):
     """A river's last room stands over the water before it (11275 under the Greyflood's rapids): beyond a let-down reach it is let down too, the
     river never rises there; a higher room with water of its own beyond it (a tributary) stays."""
@@ -169,20 +191,42 @@ class Tail(unittest.TestCase):
 
 
 class ReadBack(unittest.TestCase):
-    def floors(self):
+    def passes(self):
         rooms = dam()
         specs = [{"id": i, "rect": (r["x"], r["y"], 1.0, 1.0), "f": FLOORS[i]} for i, r in rooms.items()]
         falls = water_falls.updown_falls(rooms, [])
-        hand.water_floors(specs, rooms, {}, {}, set(), {}, falls)
-        return {spec["id"]: spec["f"] for spec in specs}
+        levels = {}
+        hand.water_floors(specs, rooms, {}, {}, set(), {}, falls, reach_levels=levels)
+        floors = {spec["id"]: spec["f"] for spec in specs}
+        pairs, drops = water_falls.fall_pairs(falls, rooms)
+        again, reach_of = water_bake.room_reaches(water_rooms(rooms), floors, LINKS, set(), pairs, drops=drops)
+        return levels, floors, {i: again[k]["level"] for i, k in reach_of.items()}
 
-    def test_the_top_over_the_foot_reads_the_whole_drop(self):
-        floors = self.floors()
-        self.assertGreaterEqual(floors["3"] - floors["4"], 3.6 - 0.05)
+    def test_the_water_stage_finds_the_same_levels_on_the_floors_it_made(self):
+        levels, floors, again = self.passes()
+        for i, level in levels.items():
+            self.assertAlmostEqual(again[i], level, places=2)
 
-    def test_the_rise_is_no_more_than_hand_rise(self):
-        floors = self.floors()
-        self.assertLessEqual(floors["3"] - FLOORS["3"], water_falls.HAND_RISE + 1e-3)
+    def test_no_floor_of_water_is_raised(self):
+        levels, floors, again = self.passes()
+        for i, floor in floors.items():
+            self.assertLessEqual(floor, FLOORS[i] + 1e-6)
+
+    def test_the_story_reads_the_top_at_its_reach_level(self):
+        rooms = dam()
+        falls = water_falls.updown_falls(rooms, [])
+        levels, floors, _ = self.passes()
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "heights_hand.json")
+            with open(path, "w") as handle:
+                json.dump({"statements": []}, handle)
+            tale = story.story_begin(rooms, set(rooms), set(), hand_path=path, decided={"storeys": {}}, water_falls=[(f["top"], f["foot"], f["drop"], f["basis"]) for f in falls])
+            fine_rooms = {i: {"floor": f} for i, f in floors.items()}
+            done = story.story_finish(tale, rooms, np.zeros((4, 4), np.float32), fine_rooms, {"west": 0, "north": 4, "east": 4, "south": 0}, None, levels)
+        self.assertAlmostEqual(done["floors"]["3"], levels["3"], places=2)
+        row = next(r for r in story.story_fall_rows(tale["water_falls"], done["floors"]) if r["top"] == "3")
+        self.assertAlmostEqual(row["got"], levels["3"] - floors["4"], places=2)
+        self.assertGreaterEqual(row["got"], 3.6 - 0.05)
 
 
 if __name__ == "__main__":

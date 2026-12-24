@@ -112,7 +112,8 @@ def story_updown_need(upper, lower):
     """(need, words) of the way up or down between two rooms: the step their words give (story_step()), and STORY_UPDOWN_LEAST where the two
     stand outdoors side by side and say less (`words` the step they said, else None)."""
     need = story_step(upper, lower)
-    if upper.get("terrain") not in STORY_INDOOR and lower.get("terrain") not in STORY_INDOOR and rects_touch(rect_of(upper), rect_of(lower)) and need < STORY_UPDOWN_LEAST:
+    outdoors = upper.get("terrain") not in STORY_INDOOR and lower.get("terrain") not in STORY_INDOOR
+    if outdoors and rects_touch(rect_of(upper), rect_of(lower)) and need < STORY_UPDOWN_LEAST:
         return STORY_UPDOWN_LEAST, need
     return need, None
 
@@ -1144,13 +1145,18 @@ def statement_held(row, ends):
     return out
 
 
-def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
+def story_finish(story, rooms, fine, fine_rooms, box, fixed=None, levels=None):
     """After fine_field(): reads every floor back as the client will, checks the pairs and the statements, and returns what
     heights.json and unstacked_ups.json add: {"floors": {room: floor}, "unmet": [...], "statements": [...], "unstacked":
     [...], "summary": {...}}. Unmet pair rows are {a, b, dir, need, got, why} (SPEC section 4): `got` is the rise in the
     direction of the exit (an up exit's target over its room, a down exit's room over its target), the pair is unmet where
-    it is short of `need`."""
+    it is short of `need`. `levels` ({room of water: its reach's level}, hand.water_floors()'s `reach_levels`): a fall's top is read at its reach's
+    level, the water stage's raise, so that the top over the foot reads the whole drop."""
     floors = story_floors(story, rooms, fine, fine_rooms, box, fixed)
+    for row in story.get("water_falls") or ():
+        top = row["top"]
+        if top in floors and (levels or {}).get(top, floors[top]) > floors[top]:
+            floors[top] = levels[top]
     seats = storey_seats(story, rooms, floors)
     storey_moved, storey_short = seat_storeys(floors, stacked_storeys(story.get("storeys") or {}), seats)
     held_why = story.get("held_why") or {}

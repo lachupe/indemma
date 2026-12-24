@@ -404,7 +404,7 @@ def fine_field_stage(ctx):
         fine = fine_extra["surface"]["fine"]
     log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("fine_stage (stamp, surface)")  # noqa: E702
     mark("fine_field")
-    finished = story_finish(story, rooms, fine, fine_rooms, box, fine_extra["fixed"])
+    finished = story_finish(story, rooms, fine, fine_rooms, box, fine_extra["fixed"], fine_extra.get("reach_levels"))
     if os.path.exists(os.path.join(args.out, "edges.json.gz")):
         realised, levels = spaces_source.get("realised") or {}, spaces_source.get("levels") or {}
         off_storey = miniature_levels.off_storey_rows(realised, levels, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, realised))

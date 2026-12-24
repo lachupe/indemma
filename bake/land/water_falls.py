@@ -106,7 +106,8 @@ def updown_falls(rooms, named):
                 if (top, foot) in taken:
                     continue
                 taken.add((top, foot))
-                out.append({"top": top, "foot": foot, "side": side_across(rooms, top, foot), "drop": round(story_updown_held(rooms[top], rooms[foot]), 3), "basis": "updown:%s" % top})
+                drop = round(story_updown_held(rooms[top], rooms[foot]), 3)
+                out.append({"top": top, "foot": foot, "side": side_across(rooms, top, foot), "drop": drop, "basis": "updown:%s" % top})
     return out
 
 
@@ -196,8 +197,8 @@ def back_water_up(kt, kf, nbrs, reaches, held, before, banks):
 
 
 def exit_feeds(rooms, reached):
-    """The pairs of rooms of `reached` (those with a reach) joined by a way north, east, south or west: the river's course where the rooms lie further apart than
-    WATER_GAP (11243 to 12034 to 11244 above the dam), which water_links() does not join."""
+    """The pairs of rooms of `reached` (those with a reach) joined by a way north, east, south or west: the river's course where the rooms
+    lie further apart than WATER_GAP (11243 to 12034 to 11244 above the dam), which water_links() does not join."""
     return [(i, str(j)) for i in sorted(reached, key=int) for d, ts, _f in rooms[i].get("exits") or () if d in ("north", "east", "south", "west")
             for j in ts if str(j) in reached and str(j) != i]
 
@@ -230,7 +231,6 @@ def hand_fall_levels(falls, reaches, reach_of, links, floor, drops=None, rise=Tr
             above = [reaches[n]["level"] for n in nbrs[kt] if n != kf and reaches[n]["level"] > lt]
             lt = float(f16(max(lt, min([min(floor[i] for i in reaches[kt]["rooms"]) + HAND_RISE] + above))))
             reaches[kt]["level"] = lt
-        if rise and not (set(reaches[kt]["rooms"]) & (held or set())):
             back_water_up(kt, kf, fnbrs, reaches, held or set(), before, banks or {})
         want = float(f16_down(lt - (drops or {}).get((top, foot), HAND_FALL)))
         if reaches[kf]["level"] <= want:
