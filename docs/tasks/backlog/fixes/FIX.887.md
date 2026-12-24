@@ -83,3 +83,7 @@ Next action (a bake branch, its own worker): make the bank's drawn edge towards 
 the drawn ground within a unit of a deck's end is never under min(deck, bank floor) - clearance; and make under_bridge_smoke read the
 ground along the walk's path (deterministic) instead of the frames it happens to sample. Needs a bake and a near picture of 5012's east end
 on today's main (the step at the deck's end, from the road of 5024). Not a client-only fix.
+
+## Note 2026-12-24
+
+2026-12-24: cell_room() reading of 12-17 refuted (used for colour only). Lead: ShapedRooms.surface_room takes the first floor within 0.5 of the hint, not the nearest; candidate order changes while rooms build. Being proved on made-up rooms. Findings: storage topics/bugfixing-1223/b5-887-findings.md.
