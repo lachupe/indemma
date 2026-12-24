@@ -289,6 +289,7 @@ func _ready() -> void:
 	ui.context_providers = context_providers
 	ui.flag_sources = flag_sources
 	ui.console = console
+	ui.status.told.connect(console.write_status)
 	ui.host_discovery_enabled = discovery.discovery_enabled
 	ui.host_trade_windows = func() -> Object: return trade_windows
 	ui._add_feature = add_feature

@@ -361,7 +361,7 @@ the character leaves. `SendCap` holds the one cap on what actions, timers and sc
 **Output zones** (`OutputZones`): `#show ZONE [TEXT]` shows TEXT (in an action with none, the matched line) in `log`
 (the Log, a line of the client's own), `comms`, `combat`, `group`, `info` (the console's sorted tabs; their strip is
 hidden, the full reader shows them), `notice` (beside the player frame, `HighlightNotice`), `banner` (over the fight
-band, `GroupCalls.show_banner()`), `status` (the menu bar's status line, `StatusNotice`). `bubble` (over the speaker)
+band, `GroupCalls.show_banner()`), `status` (the client's status words, `StatusNotice`: they go to the Log, a repeat of the last ones left out). `bubble` (over the speaker)
 has no place yet. A zone only shows.
 
 `CommandRunner.add(name, about, handler, group, label)` is the one registry of the game's built-ins; help pages

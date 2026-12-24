@@ -667,6 +667,8 @@ func control_checks(registry: MenuRegistry) -> void:
 	app.commands.prompt.cancel()
 	app.commands.run_typed("#createticket the door is missing")
 	check("\n".join(app.console.lines_of("log")).contains("#createticket: "), "the answer to #createticket is in the Log")
+	app.contexts.ui.tell("Profile updated.")
+	check("\n".join(app.console.lines_of("log")).contains("Profile updated."), "what the status line is told is in the Log")
 	texts_name_entries_that_exist(registry, "res://src")
 	var page_entry: MenuRegistry.Entry = registry.find(&"help.map_requests")
 	check(page_entry != null and page_entry.path == SettingsWindow.PATH + "/" + SettingsWindow.DATA and page_entry.label == MapRequestsPage.MENU_WORDS,
