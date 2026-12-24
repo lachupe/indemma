@@ -5,10 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 request_id: "ba0991f0501921086f750b9b29cada74"
 requested_at: "2026-11-13T20:12:58Z"
 landed: "0b5f16233bb8 2026-12-19"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "mapedit/refix-f-1224"
+worktree: "mume3d-refix-f"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "mapedit/refix-f-1224", "started": "2026-12-24T16:07:13Z"}
 ---
 
 # MAPEDIT.640 — the descritpion suggest walls of logs, i.e. quite village like house
