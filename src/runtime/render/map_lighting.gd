@@ -1090,6 +1090,7 @@ func apply() -> void:
 	var open_gain: float = lerpf(1.0, ENHANCED_SUN_CLEAR, clear_day) if atmosphere_enhanced else 1.0
 	outside *= lerpf(1.0, open_gain, _outside_open)
 	rock *= lerpf(open_gain, 1.0, _under)
+	split = split or absf(outside - rock) > 0.02
 	sun.light_energy = ((outside if split else rock) + FLASH_SUN * burst) * RenderPath.sun_gain()
 	sun.light_color = (shown.get("sun_color", SKIES[BakedRooms.OPEN]["sun_color"]) as Color).lerp(SkyModel.FLASH_COLOR, clampf(burst, 0.0, 1.0))
 	var apart: bool = split or _warm_view != null
