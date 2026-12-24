@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a plain run of the culture tool cannot undo a corrected row"}
+topic_plan: "self"
+fast_check: "test_room_materials"
+deep_check: "landing gate"
 ---
 
 # FIX.1654 — place_culture.json says GENERATED, but its tool no longer writes it: a plain run gives 1638 rooms, the file holds 1711 and 14 corrected rows
