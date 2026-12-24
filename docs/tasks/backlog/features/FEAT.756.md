@@ -46,7 +46,7 @@ Plan: [combat track](../../../plan/combat-track.md)
 
 ## Validation
 
-Not chosen yet: a fast headless smoke on made-up floors per acceptance line, set with tools/task_index.py route at pickup.
+Test-only checks on made-up floors: crowd_smoke (13 against 13 and three sides: halves, front and back line, one coming or going), fight_wells_smoke (who is hit is in front, hitting and bashing move nobody, a rescue swaps the two, narrow decks), combat_smoke (the rescue as MUME tells it). Deeper: bridge_deck_crowd_smoke on the real map. Then pictures for the user before the landing.
 
 ## Decisions and evidence
 
