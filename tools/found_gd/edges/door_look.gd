@@ -930,16 +930,21 @@ const ARCH_FORMS: Array[Array] = [["small", "\\b(?:small|low)\\s+arch(?:way)?\\b
 	["carved", "\\barch(?:way)?\\b[^.;]{0,60}\\bcarv\\w*|\\bcarv\\w*[^.;]{0,60}\\barch(?:way)?\\b"]]
 const OPEN_SIDE_WORDS: Array[String] = ["open (?:to|onto|towards?|on|air|side|edge)", "rails?", "railings?", "balustrades?", "parapets?", "unwalled"]
 
-static func arch_form(facts: Dictionary, kit: String) -> String:
+static func arch_form(texts: Array) -> String:
 	for entry: Array in ARCH_FORMS:
-		var form: String = str(entry[0])
-		if not WallKits.has_piece(kit, "gate_" + form):
-			continue
 		var rx: RegEx = RegEx.create_from_string(str(entry[1]))
-		for room: Dictionary in facts.get("rooms", []):
-			if rx.search(str(room.get("text", "")).replace("\n", " ").to_lower()) != null:
-				return form
+		for text: Variant in texts:
+			if rx.search(str(text).replace("\n", " ").to_lower()) != null:
+				return str(entry[0])
 	return ""
+
+static func with_form(arch: Dictionary, texts: Array) -> Dictionary:
+	if arch.is_empty() or str(arch.get("kind", "")) != "elven_open" or not str(arch.get("form", "")).is_empty():
+		return arch
+	var form: String = arch_form(texts)
+	if not form.is_empty():
+		arch["form"] = form
+	return arch
 
 static func elven_open(facts: Dictionary) -> Dictionary:
 	var kit: String = str(facts.get("kit", ""))
@@ -959,12 +964,8 @@ static func elven_open(facts: Dictionary) -> Dictionary:
 	var city: bool = bool(facts.get("city", false))
 	if not (city or bool(facts.get("exit_here", false))):
 		return {}
-	var arch: Dictionary = {"kind": "elven_open", "kit": kit, "bars": false,
+	return {"kind": "elven_open", "kit": kit, "bars": false,
 		"by": "the side's %s kit has an open archway; %s (DoorLook.elven_open())" % [kit, "in a city every open way" if city else "outside a city the way is an exit's"]}
-	var form: String = arch_form(facts, kit)
-	if not form.is_empty():
-		arch["form"] = form
-	return arch
 
 
 const MOUTH_WATER: Array[String] = ["WATER", "SHALLOW", "RAPIDS"]

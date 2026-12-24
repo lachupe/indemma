@@ -554,15 +554,22 @@ def arch_of(reading, culture, side_kit, growth):
     return {"kind": "kit", "kit": kit, "bars": bars}
 
 
-def arch_form(facts, kit):
-    """The form the words give an open archway ("small", "carved"), when the kit has a part of that form, else ""."""
+def arch_form(texts):
+    """The form the words of an open archway's rooms give it ("small", "carved"), else ""."""
     for form, rx in ARCH_FORMS:
-        if not wall_kits.has_piece(kit, "gate_" + form):
-            continue
-        for room in facts.get("rooms", ()):
-            if re.search(rx, str(room.get("text", "")).replace("\n", " ").lower()):
+        for text in texts:
+            if re.search(rx, str(text).replace("\n", " ").lower()):
                 return form
     return ""
+
+
+def with_form(arch, texts):
+    """The one place an open elven archway gets its form, whichever path made it; the kit falls back to the plain gate when it has no such part."""
+    if arch and str(arch.get("kind", "")) == "elven_open" and not arch.get("form"):
+        form = arch_form(texts)
+        if form:
+            arch["form"] = form
+    return arch
 
 
 def elven_open(facts):
@@ -586,9 +593,6 @@ def elven_open(facts):
     arch = {"kind": "elven_open", "kit": kit, "bars": False,
             "by": "the side's %s kit has an open archway; %s (DoorLook.elven_open())"
                   % (kit, "in a city every open way" if city else "outside a city the way is an exit's")}
-    form = arch_form(facts, kit)
-    if form:
-        arch["form"] = form
     return arch
 
 
