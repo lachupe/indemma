@@ -1,7 +1,7 @@
 ---
 id: "BAKE.188"
 kind: "bake"
-status: "open"
+status: "parked"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -12,36 +12,25 @@ verification: {}
 # BAKE.188 — Run bakes and tests in one pinned Docker image (parked: plan made, not started)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
-
-## Acceptance
-
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
-
-## Validation
-
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Request: the user, 2026-12-24 (session "Rented server maintenance"): "Arch is also not frozen in time, i regularly update it. We need
+this docker container for baking and development even on my machine." Then: "Put your research into a ticket. This actually
+makes things more complicated now."
+Outcome: bakes and tests run in one pinned image on arch, the laptop and a rented machine; the host stays Arch. Not started;
+parked until the user takes it up.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Full plan (proposal, checked against code only in part; nothing built or run): [docs/plan/docker-image.md](../../../plan/docker-image.md):
+  image layers, mounts, every bake step's input and output, stages with checks, open decisions D1-D14, data flow diagram.
+- Rented bake of bf1b677627 against arch: 59 of 78 release outputs identical, 19 differ, the differences looked at tiny
+  (storage/rented/bake-compare-1223/FINDINGS.md). BLAS as the cause is an inference, not proven.
+- Worth doing even without Docker: a step's "interpreter" record holds only the Python and numpy versions
+  (bake/shared/manifest.py `versions()`), so an update of BLAS, glibc or zlib can change bake bytes with no step rerunning.
+- Cost: one full rebake and a new world pack for players; bwrap needs extra options inside Docker; NVIDIA container toolkit
+  is not installed on arch.
+- First check if taken up: the land step alone in the image on arch and on the rented machine, compared byte for byte.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: none until the user asks.
+Blockers / unverified: everything marked [unverified] in the plan.
