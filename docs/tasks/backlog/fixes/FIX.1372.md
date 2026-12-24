@@ -5,16 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "Bug fix tickets"
 verification: {"visual": "8343 has rock on three sides and a fence with a gate on the north, without its hand line"}
 topic_plan: "self"
 fast_check: "Python rule test of the side pieces"
 deep_check: "whole-map count before and after; pictures after the bake"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/1371-1372-side-readings-1224"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318"
 worktree: "mume3d-bf-1371"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1371", "branch": "fix/1371-1372-side-readings-1224", "started": "2026-12-24T00:23:12Z"}
+stage_note: "In the joint branch for the next bake with 17 other Bugfixing tickets. Gate on this tip (gate-joint-e.log): 16 of 16 smokes passed; red only test_door_fit (Bree's gate, House kit) and test_gate_lists (red on main too). After the bake: storage/topics/bugfixing-1223/joint-bake-branch.md."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1371", "branch": "fix/bugfixing-bake-b-1224@47237ae19ac86e7861a5bc8a9f7107eeb5536318", "started": "2026-12-24T18:30:57Z"}
 ---
 
 # FIX.1372 — What a reading says about a side does not reach the side's pieces
