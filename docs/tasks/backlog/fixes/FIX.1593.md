@@ -1,22 +1,20 @@
 ---
 id: "FIX.1593"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-d5"
+owner: "unassigned"
 verification: {"test": "test_audio_no_game_text.py and fight_sounds_smoke pass"}
 topic_plan: "self"
 fast_check: "tests/test_audio_no_game_text.py"
 deep_check: "fight_sounds_smoke"
-stage: "baking"
-branch: "fix/audio-game-text-1223@900254082d"
-worktree: "mume3d-sound"
-stage_note: "package bake1223"
-assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "fix/audio-game-text-1223@900254082d", "started": "2026-12-23T19:40:05Z"}
 implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
-review: {"reviewer": "independent reviewer", "day": "2026-12-23", "sha": "900254082d5d", "verdict": "land", "check": ["test_audio_no_game_text.py", "fight_sounds_smoke"], "source": "reviewer's hand-back to session mume-d5, 2026-12-23", "topic": {}, "recorded_by": "fdac586b-80ce-54e8-b504-721b8751231e"}
+landed: "900254082d5d 2026-12-24"
+landed_work: "900254082d5d"
+review: {"reviewer": "independent reviewer", "day": "2026-12-23", "sha": "900254082d5d", "verdict": "land", "check": ["test_audio_no_game_text.py", "fight_sounds_smoke"], "source": "reviewer's hand-back to session mume-d5, 2026-12-23", "topic": {}, "recorded_by": "fdac586b-80ce-54e8-b504-721b8751231e", "landed": "900254082d5d 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1593 — Creature idle cries hold MUME's position words in the audio code: test_audio_no_game_text is red on main
