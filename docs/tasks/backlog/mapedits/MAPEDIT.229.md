@@ -134,3 +134,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: 113720 is one stable building filling the room. No L-shaped house takes the west and north sides, and the west side is a closed stall wall, not an entrance.
+
+## Note 2026-12-24
+
+Refix on mapedit/refix-e-1224 @ c159384002. User: "L shaped house in the norther west corner of the room", "wide one west side and north sides are entrances", "house takes W NW and N sides", "not taking too much of the room". Cause: the L model was never placed (gem fit refuses Way_Station_Gamma); the north way drew one default house and the west way was held at look none. The room with north and west entrances is Wagon Trail 113719, not the stable 113720. Cells: N of 113719 = long farmhouse, held west, door = way to 113722; W = long thatched house, held north, door = way to 113720; NW = the two meet at the corner only (two models, not one L mesh; no notch filled); centre, E, S = nothing. Exits unchanged. Unchecked: Godot, tests, gate, bake, screenshots, the place_by_hand Godot probe; whether the wings are slid or shrunk by the land. Picture: from 113719, a long house along the north and along the west, each with its door to the road.
