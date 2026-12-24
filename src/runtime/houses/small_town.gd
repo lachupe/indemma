@@ -21,7 +21,6 @@ const CREST: float = 1.6
 const VERGE: float = 8.0
 const STREET: float = 2.8
 const HIGH_STREET: float = 4.0
-const WORN: float = 1.4
 const GATE_SHARE: float = 0.5
 const FACE: float = 6.0
 const TURF := Color("61703f")
@@ -502,7 +501,7 @@ func lines(axis: int) -> PackedFloat32Array:
 		elif plot.kind == HOME:
 			marks.append_array([low - EDGE, low + EDGE, lerpf(low, high, 0.25), lerpf(low, high, 0.5), lerpf(low, high, 0.75), high - EDGE, high + EDGE])
 	for road: Road in roads:
-		marks.append_array([road.rect.position[axis], road.rect.end[axis], road.rect.position[axis] - WORN, road.rect.end[axis] + WORN])
+		marks.append_array([road.rect.position[axis], road.rect.end[axis]])
 	for verge: Rect2 in verges:
 		marks.append_array([verge.position[axis], verge.end[axis]])
 	marks.sort()
@@ -565,9 +564,8 @@ func heights(xs: PackedFloat32Array, zs: PackedFloat32Array) -> PackedFloat32Arr
 		elif totals[node] > 0.0:
 			found[node] = sums[node] / totals[node]
 	for road: Road in roads:
-		var worn := road.rect.grow(WORN)
-		var cols := span(xs, worn.position.x, worn.end.x)
-		var rows := span(zs, worn.position.y, worn.end.y)
+		var cols := span(xs, road.rect.position.x, road.rect.end.x)
+		var rows := span(zs, road.rect.position.y, road.rect.end.y)
 		for j: int in range(rows.x, rows.y + 1):
 			for i: int in range(cols.x, cols.y + 1):
 				found[j * wide + i] = maxf(found[j * wide + i], LIFT)
@@ -610,14 +608,15 @@ func add_ground(made: Form) -> void:
 			for i: int in range(cols.x, cols.y):
 				if road.rect.has_point(Vector2(xs[i] + xs[i + 1], zs[j] + zs[j + 1]) * 0.5):
 					ground[j * wide + i] = maxi(ground[j * wide + i], 2 if road.paved else 1)
+	var worn := PackedByteArray()
+	worn.resize(tall.size())
 	for road: Road in roads:
-		var worn := road.rect.grow(WORN)
-		var cols := span(xs, worn.position.x, worn.end.x)
-		var rows := span(zs, worn.position.y, worn.end.y)
-		for j: int in range(rows.x, rows.y):
-			for i: int in range(cols.x, cols.y):
-				if ground[j * wide + i] == 0 and worn.has_point(Vector2(xs[i] + xs[i + 1], zs[j] + zs[j + 1]) * 0.5):
-					ground[j * wide + i] = 3
+		var cols := span(xs, road.rect.position.x - FINEST, road.rect.end.x + FINEST)
+		var rows := span(zs, road.rect.position.y - FINEST, road.rect.end.y + FINEST)
+		for j: int in range(rows.x, rows.y + 1):
+			for i: int in range(cols.x, cols.y + 1):
+				if road.rect.grow(FINEST).has_point(Vector2(xs[i], zs[j])) and not road.rect.grow(-FINEST).has_point(Vector2(xs[i], zs[j])):
+					worn[j * wide + i] = 1
 	var built := standing()
 	for plot: Plot in plots:
 		if not built.has(plot.id):
@@ -647,7 +646,8 @@ func add_ground(made: Form) -> void:
 			for corner: int in corners:
 				var x := xs[corner % wide]
 				var z := zs[floori(float(corner) / wide)]
-				made.point(at(x, tall[corner], z), normals[corner], paints[kind] if kind > 0 else turf(x, z))
+				var paint := paints[kind] if kind > 0 else (paints[3] if worn[corner] == 1 else turf(x, z))
+				made.point(at(x, tall[corner], z), normals[corner], paint)
 	for mouth: Mouth in mouths:
 		add_mouth(made, mouth, paints[2])
 
