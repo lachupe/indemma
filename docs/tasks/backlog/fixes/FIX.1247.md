@@ -12,11 +12,12 @@ fast_check: "Focused multi-storey shell/roof visibility smoke test"
 deep_check: "quick_gate --landing + visual check"
 landed: "e3f10bb67424 2026-12-19"
 requests: ["63b7e970ec0c8add78278086d7593d87", "MAPEDIT.1472"]
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "agy-ca702afd"]
 stage: "in-progress"
 branch: "fix/1247-refix-1224"
 worktree: "mume3d-refix-i"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-i", "branch": "fix/1247-refix-1224", "started": "2026-12-24T17:56:59Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "agy-ca702afd"]
+review: {"reviewer": "verify-reviewer-1224", "model": "sonnet", "day": "2026-12-24", "sha": "612ec9b427b0", "verdict": "land", "check": ["storey_rendering_smoke"], "remaining": "run shader_compile_smoke; picture of 115506 going up (no crown or trunk inside the walls, not reproduced yet)", "source": "<storage>/verify-queue/review-green-1224.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1247 — Going up, the model of the room below tears through the upper room, and storeys disappear (115506 Guard Tower; 11593, MAPEDIT.1472)
@@ -95,3 +96,15 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 Re-fix pushed: fix/1247-refix-1224 @ 612ec9b427. Cause (from code reading, not reproduced): the storey cut reaches only MeshInstance3D pieces of rooms under an upper room; trees are canopy-shader batches, many of neighbouring outdoor rooms, so a tall crown stood inside the upper room. Changed: WallFade sets global storey_room/storey_floor to the figure's indoor room volume over a lower storey; palette_canopy discards inside it; storey_rendering_smoke extended; facts row window.storey_rendering updated (facts check passes). Unrun: Godot, all tests (storey_rendering_smoke, shader_compile_smoke), gate, screenshots. Unconfirmed: which drawer owns the crown, and that it uses the canopy shader. Picture for 115506 going up (player, down): no crown or trunk inside the walls above the floor, back left especially; trees outside the walls stand; going down they return. Limit: only the figure's own room volume; canopy plants of that room above its floor are cleared too.
+
+## Independent review 2026-12-24 · 612ec9b427b0 · verify-reviewer-1224
+
+- reviewer: verify-reviewer-1224
+- model: sonnet
+- day: 2026-12-24
+- sha: 612ec9b427b0
+- verdict: land
+- check: storey_rendering_smoke
+- remaining: run shader_compile_smoke; picture of 115506 going up (no crown or trunk inside the walls, not reproduced yet)
+- source: <storage>/verify-queue/review-green-1224.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
