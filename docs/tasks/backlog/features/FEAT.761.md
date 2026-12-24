@@ -40,3 +40,7 @@ Capture rooms: 106309, 106311, 106510, 106596
 ## Decisions and evidence
 
 Picture: `storage/rented/results/fix-859-staircase-hole-b-1224-1224-120007-921484/pics/r106309-above.png`. Cave surfaces: FEAT.453.
+
+## Note 2026-12-24
+
+Graphics takes it (board 8196f6f91a01, 2026-12-24).
