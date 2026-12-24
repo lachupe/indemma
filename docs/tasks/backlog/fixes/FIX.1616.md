@@ -10,11 +10,12 @@ verification: {"scenario": "A knowledge change or closing the map during the fac
 topic_plan: "self"
 fast_check: "unit test of RoomFill's faces task with a held pool"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/1616-fill-faces-task-1224"
 worktree: "mume3d-bf-1616"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1616", "branch": "fix/1616-fill-faces-task-1224", "started": "2026-12-24T09:59:45Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "worker FIX.1616"]
+review: {"reviewer": "fresh reviewer b6-small", "day": "2026-12-24", "sha": "3bd9b8903bdc", "verdict": "land", "check": ["fill_facts_wait_smoke"], "source": "storage/topics/bugfixing-1223/review-b6-small.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1616 — The room fill's faces task reads discovery knowledge while the main loop writes it, and is not waited for at teardown
@@ -53,3 +54,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-24 · 3bd9b8903bdc · fresh reviewer b6-small
+
+- reviewer: fresh reviewer b6-small
+- day: 2026-12-24
+- sha: 3bd9b8903bdc
+- verdict: land
+- check: fill_facts_wait_smoke
+- source: storage/topics/bugfixing-1223/review-b6-small.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
