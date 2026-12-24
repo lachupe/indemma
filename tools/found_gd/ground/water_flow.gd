@@ -17,7 +17,7 @@ static var _lock := Mutex.new()
 static func field(catalogue: MapCatalogue, layout: MapLayout = null) -> Dictionary:
 	if layout == null:
 		layout = catalogue.layout
-	var key: Array = [layout.version, layout.surface_version, layout.places.version, catalogue.rooms.size()]
+	var key: Array = [layout.version, layout.surface_version, layout.places.version, catalogue.room_table.size()]
 	_lock.lock()
 	var kept: Dictionary = layout.get_meta("water_flow", {}) if layout.has_meta("water_flow") else {}
 	_lock.unlock()
@@ -36,7 +36,7 @@ static func paces(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var rooms: Dictionary = overlay.rooms()
 	for id: Variant in rooms:
 		var entry: Variant = rooms[id]
-		if not entry is Dictionary or not (entry as Dictionary).has("water_pace") or not catalogue.rooms.has(str(id)):
+		if not entry is Dictionary or not (entry as Dictionary).has("water_pace") or not catalogue.room_table.has(str(id)):
 			continue
 		var value: Variant = entry["water_pace"]
 		if value is Dictionary:
@@ -70,7 +70,7 @@ static func solve(catalogue: MapCatalogue, layout: MapLayout = null) -> Dictiona
 	if layout == null:
 		layout = catalogue.layout
 	var water: Dictionary[String, bool] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "terrain", "") in WATERY:
 			water[id] = true
 	var near: Dictionary[String, Dictionary] = {}
@@ -79,7 +79,7 @@ static func solve(catalogue: MapCatalogue, layout: MapLayout = null) -> Dictiona
 	for id: String in water:
 		for side: int in range(4):
 			var way: Vector2 = WORLD[SIDES[side]]
-			for other: String in ExitRule.of_room(catalogue.rooms, id, SIDES[side]):
+			for other: String in catalogue.room_table.leads(id, SIDES[side]):
 				if water.has(other) and other != id:
 					(near[id] as Dictionary)[other] = way
 					if not (near[other] as Dictionary).has(id):
@@ -94,13 +94,13 @@ static func solve(catalogue: MapCatalogue, layout: MapLayout = null) -> Dictiona
 	var seeds: Dictionary[String, int] = {}
 	for id: String in water:
 		for side: int in range(4):
-			var entry: Dictionary = catalogue.rooms[id]["exits"].get(SIDES[side], {})
+			var entry: Dictionary = catalogue.room_table.exit_of(id, SIDES[side])
 			if not "FLOW" in entry.get("flags", []):
 				continue
 			var way: Vector2 = WORLD[SIDES[side]]
 			seeded[id] = seeded.get(id, Vector2.ZERO) + way
 			seeds[id] = seeds.get(id, 0) + 1
-			for other: String in ExitRule.of_room(catalogue.rooms, id, SIDES[side]):
+			for other: String in catalogue.room_table.leads(id, SIDES[side]):
 				if water.has(other):
 					seeded[other] = seeded.get(other, Vector2.ZERO) + way
 					seeds[other] = seeds.get(other, 0) + 1

@@ -53,12 +53,14 @@ func check_said_up_a_tree() -> void:
 	var up: Dictionary = {"flags": ["EXIT"], "outgoing": ["11", "12"]}
 	var down: Dictionary = {"flags": ["EXIT"], "outgoing": ["10"]}
 	var catalogue := MapCatalogue.new()
-	catalogue.rooms = {
+	var given: Dictionary = {
 		"10": {"name": "Muddy Path", "fields": {"terrain": ["FOREST"]}, "exits": {"up": up}},
 		"11": {"name": "Thick Boughs", "fields": {"terrain": ["FOREST"]}, "exits": {"down": down}},
 		"12": {"name": "A Wide Branch", "fields": {"terrain": ["FOREST"]}, "exits": {"down": down}},
 		"13": {"name": "On a Flet", "fields": {"terrain": ["FOREST"]}, "exits": {}},
 	}
+	for id: String in given:
+		catalogue.room_table.add(room_record(id, given[id]))
 	var said := MapOverlay.new()
 	said.data["rooms"] = {"12": {"up_a_tree": false}, "13": {"up_a_tree": true}}
 	check(RoomFacts.climbed_into_tree(catalogue, "11") and RoomFacts.climbed_into_tree(catalogue, "12"),

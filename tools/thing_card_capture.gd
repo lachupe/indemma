@@ -109,7 +109,7 @@ func street() -> void:
 		thing(CHEST, "A wooden chest stands in the corner.", null, 1, "chest", {"open": false, "locked": true, "known": 1790000000}),
 		thing(CORPSE, "The corpse of a big orc is lying here.", null, 1, "corpse"),
 		thing(SWORD, "A long sword has been left here.", "a long sword")]}
-	var server: String = str(app.catalogue.rooms[app.body_view.body_room].get("server_id", ""))
+	var server: String = app.catalogue.room_table.server_of(app.body_view.body_room)
 	if server.is_valid_int():
 		payload["serverId"] = int(server)
 	link.feed([[Protocol.MMAPPER_ROOM_CONTENTS, payload]])
@@ -305,7 +305,6 @@ func run() -> void:
 	print("thing card capture: done, in %s" % out)
 	quit(0)
 
-## The fixtures' pictures (--mode=fixtures): the room's saved contents listed as MUME would, and the props they drew clicked.
 func fixture_pictures() -> void:
 	var room: String = app.body_view.body_room
 	var objects: Array = []
@@ -314,14 +313,13 @@ func fixture_pictures() -> void:
 	objects.append(thing(objects.size(), "The corpse of a big orc is lying here.", null, 1, "corpse"))
 	objects.append(thing(objects.size(), "A leather sack lies here.", null, 1, "sack", {"open": true}))
 	var payload: Dictionary = {"seen": true, "entered": true, "objects": objects}
-	var server: String = str(app.catalogue.rooms[room].get("server_id", ""))
+	var server: String = app.catalogue.room_table.server_of(room)
 	if server.is_valid_int():
 		payload["serverId"] = int(server)
 	app.link.feed([[Protocol.ROOM_CHARS_SET, []]])
 	app.link.feed([[Protocol.MMAPPER_ROOM_CONTENTS, payload]])
 	await HeadlessWorld.frames(self, 150)
 	await rest()
-	# The shipped Right on item examines what has a word (FEAT.125); unbound here, the right click shows the room menu.
 	app.commands.engine.core.bindings[InputBindings.PLAY + "|Right on item"] = ""
 	for line: Variant in objects:
 		print("CARD listed %s fixed=%s" % [(line as Dictionary)["line"], app.readers.room_objects.fixed.is_fixed(line)])

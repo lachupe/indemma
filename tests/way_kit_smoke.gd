@@ -297,7 +297,7 @@ func laid_out() -> Array:
 	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The overlay loads: " + overlay.error)
 	var positions: Dictionary = {}
 	var ids: Array = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if id == "1":
 			continue
 		ids.append(id)

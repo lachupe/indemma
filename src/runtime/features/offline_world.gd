@@ -243,8 +243,9 @@ func place_buttons() -> void:
 	var right: float = hud.map_corner.end.x
 	if hud.art_corner.visible and hud.info.art_thumb.visible:
 		right = hud.art_corner.position.x - BUTTON_GAP
+		size.y = maxf(size.y, hud.art_corner.size.y)
 	buttons.size = size
-	buttons.position = Vector2(right - size.x, hud.map_corner.end.y + BUTTON_GAP)
+	buttons.position = Vector2(right - size.x, hud.map_corner.end.y + Hud.MARGIN)
 	buttons.visible = on and hud.minimap.visible and not hud.map_large
 
 func show_state() -> void:

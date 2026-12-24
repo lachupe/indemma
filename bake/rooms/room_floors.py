@@ -31,6 +31,7 @@ import collections
 import json
 import os
 
+from bake.room_rules.room_facts import look
 from bake.shared import keys as room_keys
 from bake.shared.mapxml import read_map
 from bake.shared.paths import ROOT
@@ -40,7 +41,7 @@ KINDS_FILE = os.path.join(ROOT, "data", "floor_kinds.json")
 MATERIALS = os.path.join(ROOT, "data", "overlays", "readings_materials.json")
 REGIONS = os.path.join(ROOT, "data", "overlays", "regions.json")
 HAND = os.path.join(ROOT, "data", "overlays", "readings.json")   # the hand layer over the readings' materials (MapOverlay order)
-BUILT = ("flagstones", "cobbles", "tiles", "marble", "planks", "rushes", "broken")   # the floors a built place states, on any terrain
+BUILT = look.BUILT_FLOORS
 STREET_ONLY = ("earth", "sand", "gravel")
 CITY_KINDS = STREET_ONLY + ("rock",)
 WATER = ("WATER", "SHALLOW", "RAPIDS")

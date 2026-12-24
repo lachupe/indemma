@@ -22,7 +22,7 @@ static func room_text(catalogue: MapCatalogue, id: String) -> String:
 	return RoomWords.joined(catalogue, id).to_lower()
 
 static func inhabited(catalogue: MapCatalogue, id: String) -> bool:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return false
 	if BakedRooms.look_sky(catalogue, id) != BakedRooms.ROOFED or BakedRooms.flag(catalogue, id, "cave"):
 		return false
@@ -35,14 +35,14 @@ static func inhabited(catalogue: MapCatalogue, id: String) -> bool:
 static func open_outside(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	if catalogue == null or catalogue.layout == null:
 		return false
-	if not ExitRule.of_room(catalogue.rooms, id, Grid.SIDES[side]).is_empty():
+	if not catalogue.room_table.leads(id, Grid.SIDES[side]).is_empty():
 		return false
 	var neighbours: Array = catalogue.layout.beside(id, side)
 	if neighbours.is_empty():
 		return false
 	for other: Variant in neighbours:
 		var other_id: String = str(other)
-		if other_id != id and catalogue.rooms.has(other_id) and BakedRooms.look_sky(catalogue, other_id) == BakedRooms.OPEN:
+		if other_id != id and catalogue.room_table.has(other_id) and BakedRooms.look_sky(catalogue, other_id) == BakedRooms.OPEN:
 			return true
 	return false
 

@@ -1,0 +1,81 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Part 3, one door leaf. One single separate building piece for a game model kit, cut out of the timber gate in the reference picture: the same weathered grey-brown squared oak, the same black iron, the same worn grey ruin stone and the same colours. ONLY this one piece is shown, nothing else of the gate. A high three-quarter view from the front left, so that the front, the left side and the top are all clearly seen and the true depth can be read; the whole piece in frame and filling it, nothing cut off. ONE single leaf of the gate, only the left leaf, a tall upright rectangle about twice as high as it is wide, as thick as a man's forearm is long. Heavy vertical oak planks, straight at the top, the bottom and both sides, a strong timber frame, three broad flat black iron bands right across with big round nails, and at the left edge three thick iron hinge sleeves. No bar, no lock, no ring, no second leaf, no posts, no wall. Thick chunky solid parts, no thin sticks, clear edges. Sober and well made by the Dunedain of the North. Realistic, muted, worn, detailed game art, never low-poly. Even soft light from all sides, no cast shadow, no fire, no torches. It stands on nothing: no ground, no earth, no base plate, no grass. Plain light grey background. No people, no text, no letters, no frame.",
+   "category": "prop",
+   "culture": "Dunedain of the North",
+   "look": "weathered grey-brown squared oak, black iron, worn grey ruin stone; muted, sober",
+   "placement": "Fornost palisade gate, room 3902 (FEAT.633): the left leaf of the gate, hinge sleeves on its -X edge; the right leaf is the same model mirrored; repaired in Blender (a dark board set inside to close the gaps)",
+   "provenance": {
+    "request": "FEAT.633",
+    "who": "the user, 2026-12-23: the gate has to open",
+    "writer": "claude-sonnet-5-5",
+    "written_on": "2026-12-23"
+   },
+   "tool": "Tripo page / GPT Image 2.5 picture from the reference gate C-take2; Meshy image-to-3D",
+   "when": "2026-12-23",
+   "why": "the left leaf of the gate, hinge sleeves on its -X edge; the right leaf is the same model mirrored; repaired in Blender (a dark board set inside to close the gaps)"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:fornost-gate-leaf",
+ "jobs": [
+  {
+   "at": "2026-12-23",
+   "credits": 15,
+   "job": "fornost-gate-1223-leaf",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a2a04e-6a5c-7404-b820-71ba14687fcb",
+   "tool": "meshy"
+  },
+  {
+   "at": "2026-12-23",
+   "credits": 15,
+   "job": "fornost-gate-1223-leaf-rejected",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a2a04f-c55b-75da-87ff-5a5df351c396",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the gate session, off-screen stills against the picture and the assembled gate, 2026-12-23",
+   "bytes": 6165912,
+   "file": "leaf.glb",
+   "installed": {
+    "asset": "assets/props/meshy-fornost-gate/Gate_Leaf.glb",
+    "pack": "meshy-fornost-gate-1223"
+   },
+   "job": "fornost-gate-1223-leaf",
+   "made_with": "Meshy image-to-3D meshy-t2.5 smart topology, meshy-n1 paint, from the picture 3-leaf-take2",
+   "md5": "843dccb127d18578bb5f1bb98013b9fb",
+   "verdict": "accepted",
+   "when": "2026-12-23",
+   "why": "the left leaf of the gate, hinge sleeves on its -X edge; the right leaf is the same model mirrored; repaired in Blender (a dark board set inside to close the gaps); installed unplaced, placing at 3902 later"
+  },
+  {
+   "by": "the gate session, 2026-12-23",
+   "bytes": 6166724,
+   "file": "leaf2.glb",
+   "job": "fornost-gate-1223-leaf-rejected",
+   "md5": "fb4334183de18d51836e8b75f5960dac",
+   "verdict": "rejected",
+   "when": "2026-12-23",
+   "why": "second leaf try: rejected"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

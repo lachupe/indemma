@@ -24,7 +24,7 @@ static func _quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vect
 	_triangle(tool, a, c, d, out)
 
 static func breadth(catalogue: MapCatalogue, id: String) -> Vector2:
-	return RectIndex.room_units(catalogue.layout, id) if catalogue != null and catalogue.layout != null and catalogue.rooms.has(id) else Vector2.ONE
+	return RectIndex.room_units(catalogue.layout, id) if catalogue != null and catalogue.layout != null and catalogue.room_table.has(id) else Vector2.ONE
 
 # Return to the ordinary curb at a square. Matching street ends use the
 # same width from either room. Keep the centre line free at the tightest point.
@@ -118,7 +118,7 @@ static func front_runs(face: Dictionary, tangent: Vector3, long: float = 1.0) ->
 static func _runs(catalogue: MapCatalogue, id: String, side: int, placing := false) -> Array[Vector2]:
 	var direction := Grid.SIDES[side]
 	var face := {}
-	if (placing or not WayRecords.side_concealed(catalogue, id, direction)) and not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
+	if (placing or not WayRecords.side_concealed(catalogue, id, direction)) and not catalogue.room_table.leads(id, direction).is_empty():
 		face = HouseDoor.entry_face(catalogue, id, direction)
 		var far := TypedRead.text(face, "far")
 		if far.is_empty() or BakedRooms.sky(catalogue, far) != BakedRooms.ROOFED:
@@ -162,7 +162,7 @@ static func reaches(runs: Array, end: int) -> bool:
 	return false
 
 static func _incoming(catalogue: MapCatalogue, id: String, across: int, along: int) -> bool:
-	var targets := ExitRule.of_room(catalogue.rooms, id, Grid.SIDES[across])
+	var targets := catalogue.room_table.leads(id, Grid.SIDES[across])
 	for other: String in catalogue.layout.beside(id, across):
 		if other in targets and is_street(catalogue, other) and reaches(_runs(catalogue, other, along), (across + 2) % 4):
 			return true
@@ -191,7 +191,6 @@ static func edge_material(surface: String, curb: bool, shader: Shader = HouseKit
 
 const FENCES := "res://data/house_kit/street_fences.json"
 
-# Both the side renderer and the prop pass must accept the same boundary.
 static func fence_side(catalogue: MapCatalogue, edge: String, room: String) -> int:
 	var layout := catalogue.layout
 	var found := -1
@@ -201,9 +200,9 @@ static func fence_side(catalogue: MapCatalogue, edge: String, room: String) -> i
 	for face: Array in faces:
 		var id := str(face[0])
 		var side := TypedRead.int_val(face[1])
-		if side < 0 or not layout.rooms.has(id) or not is_equal_approx(layout.scale_of(id), 1.0) or BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
+		if side < 0 or not layout.room_table.has(id) or not is_equal_approx(layout.scale_of(id), 1.0) or BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
 			return -1
-		if not ExitRule.of_room(catalogue.rooms, id, Grid.SIDES[side]).is_empty():
+		if not catalogue.room_table.leads(id, Grid.SIDES[side]).is_empty():
 			return -1
 		if id == room:
 			found = side

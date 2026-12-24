@@ -19,8 +19,8 @@ func run() -> void:
 		"fields": {"terrain": ["CAVERN"], "description": ["A dark alcove in the rock."]}, "exits": {}})
 	map.index_room({"room_id": "6", "server_id": "706", "name": "A Tunnel", "map_position_enu": [0, -1, 0],
 		"fields": {"terrain": ["CAVERN"]}, "exits": {}})
-	map.rooms["5"]["exits"]["south"] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "scree", "outgoing": ["6"]}
-	map.rooms["6"]["exits"]["north"] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "scree", "outgoing": ["5"]}
+	map.room_table.set_exit("5", "south", {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "scree", "outgoing": ["6"]})
+	map.room_table.set_exit("6", "north", {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "scree", "outgoing": ["5"]})
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false

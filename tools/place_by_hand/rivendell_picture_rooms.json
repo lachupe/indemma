@@ -10,7 +10,11 @@
 				-10.0,
 				0.0
 			],
-			"evidence": "Rivendell's picture rooms (the user, 2026-11-25: \"new rooms added inside an instance or a legend home join it\"): the Hidden Corridor (123229), behind the picture in the Private Stair's north wall (8060 north, a hidden door named picture), on the stair's own storey straight north of it, under Arwen's Suite (103175): \"The back side of the Last Homely Home stays close to a steep slope here, and this passage leads to the small house built near the top of the hill\". Undo: drop this line"
+			"evidence": "Rivendell's picture rooms (the user, 2026-11-25: \"new rooms added inside an instance or a legend home join it\"): the Hidden Corridor (123229), behind the picture in the Private Stair's north wall (8060 north, a hidden door named picture), on the stair's own storey straight north of it, under Arwen's Suite (103175): \"The back side of the Last Homely Home stays close to a steep slope here, and this passage leads to the small house built near the top of the hill\". Undo: drop this line",
+			"fields": {
+				"sky": "roofed"
+			},
+			"note": "Sky roofed (our reading of the room's own words, not a word of the user): \"just a few candles light it ... keeping the designed darkness\", a passage made \"a metre above the second floor of elrond's house\". This is a room under a roof, not the open sky; the baked sky open came from its terrain CITY. Undo: drop `fields` and this note."
 		},
 		{
 			"room": "map:123230",
@@ -20,7 +24,11 @@
 				-9.0,
 				0.0
 			],
-			"evidence": "Rivendell's picture rooms (the user, 2026-11-25: \"new rooms added inside an instance or a legend home join it\"): A Small House (123230) at the corridor's north end (123229 north), on its storey, a small pine-walled room \"built near the top of the hill\". Undo: drop this line"
+			"evidence": "Rivendell's picture rooms (the user, 2026-11-25: \"new rooms added inside an instance or a legend home join it\"): A Small House (123230) at the corridor's north end (123229 north), on its storey, a small pine-walled room \"built near the top of the hill\". Undo: drop this line",
+			"fields": {
+				"sky": "roofed"
+			},
+			"note": "Sky roofed (our reading of the room's own words, not a word of the user): \"the only window is draped with a thick curtain, and the room is mostly lit with soft light of quaint candles secured on pine walls\". This is a room under a roof, not the open sky; the baked sky open came from its terrain CITY. Undo: drop `fields` and this note."
 		},
 		{
 			"room": "map:123231",

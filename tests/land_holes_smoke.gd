@@ -2,6 +2,10 @@
 extends "res://tests/test_support.gd"
 
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
+const SpaceFixture = preload("res://tests/space_fixture.gd")
+
+const CAVE: StringName = &"inst:cave"
+const WAY_DOWN: Dictionary = {"way": "stairs", "at": [2.4, 4.2], "facing": 270.0, "size": [1.8, 3.4], "shell_cut": true}
 
 var failed: bool = false
 
@@ -102,7 +106,53 @@ func run() -> void:
 	land.queue_free()
 	view.queue_free()
 	hidden.queue_free()
+	check_shell_well()
+	check_shell_wiring()
 	end_test(1 if failed else 0)
+
+func cave_land() -> FrameLandFile:
+	var land := FrameLandFile.new()
+	var count: int = 128
+	land.header = {"per": 4, "frames": {"space:cave": {"west": 0, "north": 0, "wide": 4, "deep": 2, "offset": 0, "count": count,
+		"base": 0.0, "storeys": [0, 1], "bodies": []}}}
+	land.body.resize(6 * count)
+	for k: int in range(count):
+		land.body[2 * count + k] = FrameLandFile.ROOM
+		land.body[5 * count + k] = 2
+	land.loaded = true
+	return land
+
+func land_over(land: FrameLandFile, rect: Rect2, voids: Array[Rect2]) -> int:
+	var ground: Array = FrameLand.make(land, &"space:cave", Vector3i.ZERO, [Color.WHITE], 1, [], voids)["ground"]
+	var points: PackedVector3Array = ground[0]
+	var normals: PackedVector3Array = ground[1]
+	var covered: int = 0
+	for j: int in range(5):
+		for i: int in range(5):
+			var at: Vector2 = rect.position + rect.size * Vector2(i + 0.5, j + 0.5) / 5.0
+			for k: int in range(0, points.size(), 3):
+				if normals[k].y > 0.5 and Geometry2D.point_is_inside_triangle(at, Vector2(points[k].x, points[k].z),
+						Vector2(points[k + 1].x, points[k + 1].z), Vector2(points[k + 2].x, points[k + 2].z)):
+					covered += 1
+					break
+	return covered
+
+func check_shell_well() -> void:
+	var anchor: Dictionary = {"way": "stairs", "at": [2.4, 4.2], "facing": 270.0, "size": [1.8, 3.4], "shell_cut": true}
+	var well: Rect2 = LandHoles.shell_well(anchor, Transform3D.IDENTITY)
+	check(near(well, Rect2(0.4, -5.4, 3.7, 2.4)), "a shell way down's well is its opening, 3.7 by 2.4 for a 1.8 by 3.4 flight: %s" % [well])
+	var moved: Rect2 = LandHoles.shell_well(anchor, Transform3D(Basis.IDENTITY, Vector3(16.0, 0.0, -32.0)))
+	check(near(moved, Rect2(16.4, -37.4, 3.7, 2.4)), "it stands where its room stands: %s" % [moved])
+	var land: FrameLandFile = cave_land()
+	var none: Array[Rect2] = []
+	var inside: Rect2 = LandHoles.shell_well(anchor, Transform3D(Basis.IDENTITY, Vector3(8.0, 0.0, 8.0)))
+	var open: Array[Rect2] = [inside]
+	check(land_over(land, inside, none) == 25, "the frame's land fills the opening of a shell room's way down unless it is cut (%d of 25)" % land_over(land, inside, none))
+	check(land_over(land, inside, open) == 0, "the land is cut at the opening, so the way's lining and its top steps show (%d of 25 still covered)" % land_over(land, inside, open))
+	var beside := Rect2(inside.end.x + 8.0, inside.position.y, 3.0, 2.0)
+	var whole: int = land_over(land, beside, none)
+	check(whole > 0, "there is land beside the opening to compare (%d of 25)" % whole)
+	check(land_over(land, beside, open) == whole, "and stays as it was beside it (%d of 25 against %d)" % [land_over(land, beside, open), whole])
 
 func check_window(grid: LandCutGrid) -> void:
 	var side: int = LandWindow.SIDE
@@ -126,3 +176,129 @@ func check_window(grid: LandCutGrid) -> void:
 		"below the mask, its rows hold the cut grid float for float (%d differ)" % cut_differ)
 	window.forget_detail()
 	check(window.image.get_pixel(0, 0).r == 0.0 and window.image.get_height() == side + grid.rows_at(side), "a forgotten mask leaves the cuts")
+
+func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary) -> void:
+	var built: Dictionary = {}
+	for direction: String in exits:
+		var hidden: bool = str(exits[direction]).begins_with("*")
+		built[direction] = {"flags": ["DOOR", "EXIT"] if hidden else ["EXIT"], "outgoing": [str(exits[direction]).trim_prefix("*")],
+			"door_name": "", "door_flags": ["HIDDEN"] if hidden else [], "fields": {}}
+	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {}, "map_position_enu": [cell.x, cell.y, cell.z],
+		"fields": {"terrain": ["TUNNEL"], "description": [""]}, "exits": built})
+
+func cave_map() -> MapCatalogue:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i(0, 0, 0), {"east": "d1"})
+	var at: Dictionary = {"d": 2, "u": 6, "s": 10, "w": 14}
+	var rooms: Array[String] = []
+	var positions: Dictionary = {}
+	var held: Dictionary = {}
+	for letter: String in at:
+		var up: String = letter + "1"
+		var down: String = letter + "0"
+		var x: int = int(at[letter])
+		add_room(map, up, Vector3i(10 + x, 0, 1), {"down": ("*" if letter == "s" else "") + down})
+		add_room(map, down, Vector3i(10 + x, 0, 0), {"up": up})
+		for id: String in [up, down]:
+			rooms.append(id)
+			positions[id] = {"local": {"space": str(CAVE), "at": [x, 0, 1 if id == up else 0], "origin": "hand"}}
+		held[up] = {"down": WayRecords.encode("down", WAY_DOWN).merged({"room_name": "Room " + up})}
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({str(CAVE): {"rooms": rooms, "front": "1 east", "origin": "hand",
+		"display": "instance", "name": "cave"}}), null, positions)
+	map.set_meta(WayRecords.LAID_MAP, true)
+	map.set_meta(FrontStairsRead.HELD, held)
+	var records := WayRecords.new()
+	records.side_rows = {"row": {"faces": {"a": {"room": "s1", "dir": "down", "secret": true}}}}
+	map.set_meta(WayRecords.HELD, records)
+	var secret := {"secret": true, "seamless": false, "delayed": false, "label": ""}
+	BakedFixture.room_rows(map, {})
+	BakedFixture.edge_rows(map, {"exit_doors": {"s1:down": secret}})
+	records.found = true
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	policy.enabled = true
+	for id: String in rooms:
+		if id != "u1":
+			policy.visited[id] = true
+	return map
+
+func cave_frame(map: MapCatalogue, water_at: Vector2) -> void:
+	var land := FrameLandFile.new()
+	var per: int = 4
+	var count: int = 20 * per * 8 * per
+	land.header = {"per": per, "frames": {str(CAVE): {"west": -2, "north": 4, "wide": 20, "deep": 8, "offset": 0, "count": count,
+		"base": 0.0, "storeys": [0, 1], "bodies": [{"id": 1, "level": 0.0, "storey": 0, "kind": "river", "kind_by": "world", "rooms": [],
+		"opens": "west"}]}}}
+	land.body.resize(6 * count)
+	for k: int in range(count):
+		land.body[2 * count + k] = FrameLandFile.ROOM
+		land.body[5 * count + k] = 2
+	for dx: int in range(-8, 9):
+		for dz: int in range(-8, 9):
+			var index: int = land.index_of(CAVE, water_at + Vector2(dx, dz) / float(per) + Vector2(0.5, 0.5))
+			if index >= 0:
+				land.body[2 * count + index] = FrameLandFile.WATER
+				land.body[4 * count + index] = 1
+	land.loaded = true
+	map.set_meta(FrameLandFile.HELD, land)
+
+func mesh_over(meshes: Array, rect: Rect2) -> int:
+	var covered: int = 0
+	for j: int in range(5):
+		for i: int in range(5):
+			var at: Vector2 = rect.position + rect.size * Vector2(i + 0.5, j + 0.5) / 5.0
+			var hit: bool = false
+			for mesh: Variant in meshes:
+				var faces: PackedVector3Array = (mesh as ArrayMesh).get_faces() if mesh != null else PackedVector3Array()
+				for k: int in range(0, faces.size(), 3):
+					if Geometry2D.point_is_inside_triangle(at, Vector2(faces[k].x, faces[k].z), Vector2(faces[k + 1].x, faces[k + 1].z),
+							Vector2(faces[k + 2].x, faces[k + 2].z)):
+						hit = true
+						break
+				if hit:
+					break
+			covered += 1 if hit else 0
+	return covered
+
+func wired_land(map: MapCatalogue, wired: bool) -> Dictionary:
+	var left: Dictionary[String, bool] = {}
+	var state: Dictionary = InstanceSurround.gather_state(map, null, CAVE, 1, Vector3i.ZERO, "cave", &"", left)
+	InstanceSurround.gather_some(state, -1)
+	if not wired:
+		(state["wells"] as Array[Rect2]).clear()
+	var grounds: Array = [Color(0.42, 0.45, 0.34)]
+	var holes: Array[Dictionary] = state["holes"].duplicate()
+	holes.append({"rect": Rect2(-400.0, -400.0, 16.0, 16.0), "floor": 0.0, "sky": SkyRule.UNDERGROUND})
+	var look: Dictionary = {"rock": InstanceSurround.ROCK_EARTH, "grounds": grounds, "green": 0.8}
+	var land: Dictionary = InstanceSurround.land_of(state, grounds, [])
+	return {"state": state, "made": SurroundMesh.make_all(holes, look, 3, land)}
+
+func check_shell_wiring() -> void:
+	var map: MapCatalogue = cave_map()
+	var layout: MapLayout = map.layout
+	var opening: Dictionary = {}
+	for id: String in ["d1", "u1", "s1", "w1"]:
+		opening[id] = LandHoles.shell_well(WAY_DOWN, GroundTable.pose_of(layout.rect_of(id), 1, Vector3i.ZERO))
+	var water_at: Vector2 = layout.rect_of("w1").get_center()
+	cave_frame(map, water_at)
+	check(FrameLandFile.has(map, CAVE) and layout.frame_of("d1") == CAVE and layout.rect_of("d1").get_center().is_equal_approx(Vector2(2.0, 0.0)),
+		"the made-up cave is a frame with a land, its rooms where they were put: %s %s" % [layout.frame_of("d1"), layout.rect_of("d1")])
+	var cut: Dictionary = wired_land(map, true)
+	var whole: Dictionary = wired_land(map, false)
+	var wells: Array[Rect2] = cut["state"]["wells"]
+	check(wells.size() == 1 and wells[0].is_equal_approx(opening["d1"]), "the rooms gathered give one well, the drawn room's opening: %s" % [wells])
+	var made: Dictionary = (cut["made"] as Dictionary).get("meshes", {})
+	var plain: Dictionary = (whole["made"] as Dictionary).get("meshes", {})
+	check(not made.is_empty() and not plain.is_empty(), "the surround is made with its land, cut and whole")
+	if made.is_empty() or plain.is_empty():
+		return
+	var ground: Array = [made["land"]["ground"]]
+	var uncut: Array = [plain["land"]["ground"]]
+	for id: String in ["d1", "u1", "s1"]:
+		check(mesh_over(uncut, opening[id]) > 0, "%s: with no wells the land covers its opening (%d of 25)" % [id, mesh_over(uncut, opening[id])])
+	check(mesh_over(ground, opening["d1"]) == 0, "a drawn room's way down: the land is cut at its opening, the lining and top steps show (%d of 25 covered)" % mesh_over(ground, opening["d1"]))
+	check(mesh_over(ground, opening["u1"]) == mesh_over(uncut, opening["u1"]), "a room not yet found keeps its land whole, no hole into nothing (%d of 25)" % mesh_over(ground, opening["u1"]))
+	check(mesh_over(ground, opening["s1"]) == mesh_over(uncut, opening["s1"]), "a secret way down not yet found keeps its land whole (%d of 25)" % mesh_over(ground, opening["s1"]))
+	var sheets: Array = (made["land"]["water"] as Dictionary).values()
+	var sheets_whole: Array = (plain["land"]["water"] as Dictionary).values()
+	check(mesh_over(sheets_whole, opening["w1"]) > 0 and mesh_over(sheets, opening["w1"]) == mesh_over(sheets_whole, opening["w1"]),
+		"a room in a water body keeps its sheet whole (%d of 25, without wells %d)" % [mesh_over(sheets, opening["w1"]), mesh_over(sheets_whole, opening["w1"])])
