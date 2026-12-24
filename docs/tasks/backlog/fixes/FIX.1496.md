@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Closing review 2026-12-24
+
+Kept open. Proved after nb1233: 8015, 8056, 8057, 103176, 105212. Missing: one picture inside 8048 looking east and one inside 1709 looking west. Review: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md
