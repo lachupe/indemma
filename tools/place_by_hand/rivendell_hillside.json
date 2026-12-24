@@ -30,6 +30,20 @@
 				1.0
 			],
 			"evidence": "8062 Patio: 393.5, -25.5, 1x1 -> 393.5, -25.5, 0.5x1 (cells x, y south-west corner, width x depth). It stays over the Entrance 8064, half a cell wide with it: the garden path 105227 climbs past its floor beside it. Undo: drop this line"
+		},
+		{
+			"room": "map:7989",
+			"frame": "space:rivendell-2",
+			"at": [
+				393.125,
+				-31.0,
+				-2.0
+			],
+			"size": [
+				0.75,
+				1.0
+			],
+			"evidence": "7989 Pier on the Bruinen: 392.5, -31.5, 1x1 -> 392.75, -31.5, 0.75x1 (cells x, y south-west corner, width x depth). It leaves its west quarter to the garden 111189 and the ledge 111188 beside it, which would lie under its floor; it runs down from the River House 7990 to the water. \"a pier on the Bruinen which lies to the east\" (111189). Undo: drop this line"
 		}
 	],
 	"spaces": {
@@ -505,7 +519,7 @@
 						]
 					},
 					{
-						"x": 392.5,
+						"x": 392.75,
 						"points": [
 							[
 								-31.5,
@@ -541,11 +555,11 @@
 							],
 							[
 								-20.1,
-								14.658
+								14.705
 							],
 							[
 								-17.5,
-								14.658
+								14.705
 							],
 							[
 								-14.0,
@@ -554,7 +568,7 @@
 						]
 					},
 					{
-						"x": 392.52,
+						"x": 392.77,
 						"points": [
 							[
 								-31.5,
@@ -582,11 +596,11 @@
 							],
 							[
 								-20.1,
-								14.662
+								14.708
 							],
 							[
 								-17.5,
-								14.662
+								14.708
 							],
 							[
 								-14.0,
@@ -1067,6 +1081,7 @@
 		105226,
 		105227,
 		8064,
-		8062
+		8062,
+		7989
 	]
 }

@@ -130,15 +130,15 @@
 			"room": "map:111185",
 			"frame": "space:rivendell-2",
 			"at": [
-				390.75,
+				390.875,
 				-30.25,
 				-3.0
 			],
 			"size": [
-				0.5,
+				0.75,
 				1.5
 			],
-			"evidence": "111185 At the Bottom of a Steep Staircase: 388, -8, 1x1 (in the place of the path over the Bruinen) -> 390.5, -31, 0.5x1.5, storey -3 (cells x, y south-west corner, width x depth). The foot of the steep stair, one floor under 104155 and 104156. \"A set of stairs leads upward toward the Last Pavilion\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"evidence": "111185 At the Bottom of a Steep Staircase: 388, -8, 1x1 (in the place of the path over the Bruinen) -> 390.5, -31, 0.75x1.5, storey -3 (cells x, y south-west corner, width x depth). The foot of the steep stair, one floor under 104155 and 104156. \"A set of stairs leads upward toward the Last Pavilion\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
 			"fields": {
 				"side_kinds": {
 					"south": {
@@ -153,7 +153,7 @@
 			"room": "map:111186",
 			"frame": "space:rivendell-2",
 			"at": [
-				391.25,
+				391.5,
 				-30.75,
 				-3.0
 			],
@@ -161,7 +161,7 @@
 				0.5,
 				0.5
 			],
-			"evidence": "111186 On a Graceful Bridge: 389, -8, 1x1 (in the place of the path over the Bruinen) -> 391, -31, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The graceful bridge on the ledge, white tile. \"covered by an arched roof of white tile\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"evidence": "111186 On a Graceful Bridge: 389, -8, 1x1 (in the place of the path over the Bruinen) -> 391.25, -31, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The graceful bridge on the ledge, white tile. \"covered by an arched roof of white tile\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
 			"fields": {
 				"side_kinds": {
 					"south": {
@@ -176,7 +176,7 @@
 			"room": "map:111187",
 			"frame": "space:rivendell-2",
 			"at": [
-				391.75,
+				392.0,
 				-30.75,
 				-3.0
 			],
@@ -184,7 +184,7 @@
 				0.5,
 				0.5
 			],
-			"evidence": "111187 A Ledge above the Bruinen: 390, -8, 1x1 (in the place of the path over the Bruinen) -> 391.5, -31, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The ledge above the Bruinen, open to the river. \"a natural roof\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"evidence": "111187 A Ledge above the Bruinen: 390, -8, 1x1 (in the place of the path over the Bruinen) -> 391.75, -31, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The ledge above the Bruinen, open to the river. \"a natural roof\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
 			"fields": {
 				"side_kinds": {
 					"south": {
@@ -199,7 +199,7 @@
 			"room": "map:111188",
 			"frame": "space:rivendell-2",
 			"at": [
-				392.25,
+				392.5,
 				-30.75,
 				-3.0
 			],
@@ -207,7 +207,7 @@
 				0.5,
 				0.5
 			],
-			"evidence": "111188 A Narrow Ledge over the Bruinen: 391, -8, 1x1 (in the place of the path over the Bruinen) -> 392, -31, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The narrow ledge over the Bruinen, open to the river. \"beneath an overhanging mass of stone\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"evidence": "111188 A Narrow Ledge over the Bruinen: 391, -8, 1x1 (in the place of the path over the Bruinen) -> 392.25, -31, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The narrow ledge over the Bruinen, open to the river. \"beneath an overhanging mass of stone\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
 			"fields": {
 				"side_kinds": {
 					"south": {
@@ -222,7 +222,7 @@
 			"room": "map:111189",
 			"frame": "space:rivendell-2",
 			"at": [
-				392.25,
+				392.5,
 				-31.25,
 				-3.0
 			],
@@ -230,7 +230,7 @@
 				0.5,
 				0.5
 			],
-			"evidence": "111189 A Natural Garden: 391, -9, 1x1 (in the place of the path over the Bruinen) -> 392, -31.5, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The garden at the end of the walk: the map has no way from it to the pier 7989 east of it, so none is drawn. \"a pier on the Bruinen which lies to the east\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"evidence": "111189 A Natural Garden: 391, -9, 1x1 (in the place of the path over the Bruinen) -> 392.25, -31.5, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The garden at the end of the walk: the map has no way from it to the pier 7989 east of it, so none is drawn. \"a pier on the Bruinen which lies to the east\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
 			"fields": {
 				"side_kinds": {
 					"south": {
