@@ -4,11 +4,7 @@ extends RefCounted
 const GROUND_NODE: String = "TerrainSurface"
 const LAND_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor.gdshader")
 const LAND_CUT_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_floor_cut.gdshader")
-const WATER_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_water.gdshader")
-const BOTTOM_FLOOR: Shader = preload("res://src/runtime/world/shaders/terrain_bottom.gdshader")
-const FLOOR_NOISE: Texture2D = preload("res://assets/noise/fbm_tile.png")
-const FLOOR_NOISE_PARAM: StringName = &"fbm_tile"
-const WARM_FLOORS: Array[int] = [0, GroundKinds.TYPES["WATER"], GroundKinds.TYPES["UNDERWATER"]]
+const WARM_FLOORS: Array[int] = [0]
 
 const FLOOR_MAPS: StringName = &"room_floor_maps"
 
@@ -84,22 +80,11 @@ static func frontage(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
 		params["street_widths"] = street
 	return params
 
-static func floor_shader(terrain_type: int, cut: bool = false) -> Shader:
-	if terrain_type == GroundKinds.TYPES["UNDERWATER"]:
-		return BOTTOM_FLOOR
-	if terrain_type >= GroundKinds.TYPES["WATER"]:
-		return WATER_FLOOR
+static func floor_shader(cut: bool = false) -> Shader:
 	return LAND_CUT_FLOOR if cut else LAND_FLOOR
 
-static func is_land_floor(shader: Shader) -> bool:
-	return shader == LAND_FLOOR or shader == LAND_CUT_FLOOR
-
 static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: bool = false, picture: FloorPicture = null) -> ShaderMaterial:
-	var shader := floor_shader(int(params.get("terrain_type", 0)), params.get("land_sides", Vector4.ZERO) != Vector4.ZERO)
-	if not is_land_floor(shader):
-		var made := MaterialLibrary.of_shader(shader, params) as ShaderMaterial
-		made.set_shader_parameter(FLOOR_NOISE_PARAM, FLOOR_NOISE)
-		return made
+	var shader := floor_shader(params.get("land_sides", Vector4.ZERO) != Vector4.ZERO)
 	if catalogue != null:
 		var maps: Variant = catalogue.derived_get(FLOOR_MAPS, GroundProducer.LAND)
 		if maps is Dictionary:
@@ -178,13 +163,12 @@ static func floor_material(view: MapRoomView) -> ShaderMaterial:
 
 static func set_floor_fact(view: MapRoomView, name: String, value: Variant) -> void:
 	view.floor_inputs[name] = value
+	if name in ["terrain_type", "floor_kind"]:
+		MapTerrain.refresh_sheet(view)
 	var material: ShaderMaterial = floor_material(view)
 	if material == null:
 		return
-	if is_land_floor(material.shader):
-		set_land_fact(material, view.floor_inputs, name)
-	else:
-		material.set_shader_parameter(name, value)
+	set_land_fact(material, view.floor_inputs, name)
 
 static func ground_mesh(batch: Dictionary, plans: RoomPlans) -> ArrayMesh:
 	if not RoomSink.whole(batch) and plans != null:

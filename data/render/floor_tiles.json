@@ -1146,6 +1146,18 @@
   "8": "earth",
   "9": "sand"
  },
+ "beds": {
+  "terrain_types": {
+   "4": "river_bed",
+   "5": "marsh",
+   "6": "river_bed",
+   "7": "bottom_pebbles"
+  },
+  "floor_kinds": {
+   "8": "sand",
+   "10": "wet_gravel"
+  }
+ },
  "road_styles": {
   "0": "trail",
   "1": "dirt",

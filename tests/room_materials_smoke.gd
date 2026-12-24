@@ -43,11 +43,14 @@ func check_frontage() -> void:
 
 
 func check_floor_shaders() -> void:
-	for terrain_type: int in [0, 1, 2, 3]:
-		check(RoomAttach.ground_material(null, {"terrain_type": terrain_type}).shader == RoomAttach.LAND_FLOOR, "dry ground %d draws with the land's shader" % terrain_type)
-	for terrain_type: int in [4, 5, 6]:
-		check(RoomAttach.ground_material(null, {"terrain_type": terrain_type}).shader == RoomAttach.WATER_FLOOR, "water %d draws with the water's shader" % terrain_type)
-	check(RoomAttach.ground_material(null, {"terrain_type": 7}).shader == RoomAttach.BOTTOM_FLOOR, "the sea bottom draws with its own shader")
+	for terrain_type: int in [0, 1, 2, 3, 4, 5, 6, 7]:
+		check(RoomAttach.ground_material(null, {"terrain_type": terrain_type}).shader == RoomAttach.LAND_FLOOR, "ground %d draws with the floor's shader" % terrain_type)
+		check(RoomAttach.ground_material(null, {"terrain_type": terrain_type, "land_sides": Vector4(1.0, 0.0, 0.0, 0.0)}).shader == RoomAttach.LAND_CUT_FLOOR,
+			"ground %d with a land cut draws with the cutting shader" % terrain_type)
+	for terrain_type: int in FloorSlots.WATER_TYPES:
+		check(RoomAttach.ground_material(null, {"terrain_type": terrain_type}).get_shader_parameter("water_floor") == true, "water %d masks its cover by its shore" % terrain_type)
+	check(RoomAttach.ground_material(null, {"terrain_type": 7}).get_shader_parameter("water_floor") == false, "the sea bottom has no shore mask")
+	check(RoomAttach.ground_material(null, {"terrain_type": 0}).get_shader_parameter("water_floor") == false, "dry ground has no shore mask")
 
 func check_floor_maps() -> void:
 	var catalogue := MapCatalogue.new()
@@ -72,7 +75,7 @@ func check_floor_maps() -> void:
 	check(street.get_shader_parameter("floor_grain_on") == true, "room streets enable the installed scans")
 	for key: String in maps:
 		check(street.get_shader_parameter(key) == maps[key], "the floor shares the world's %s" % key)
-		check(river.get_shader_parameter(key) == null, "water omits the floor's %s" % key)
+		check(river.get_shader_parameter(key) == maps[key], "water shares the world's %s" % key)
 	for key: String in ["earth_sample", "gravel_sample", "stone_sample", "rock_sample"]:
 		var profile: Vector4 = street.get_shader_parameter(key)
 		var layer: int = int(profile.w)
@@ -89,16 +92,10 @@ func check_floor_noise() -> void:
 		var params: Dictionary = {"terrain_type": terrain_type, "floor_kind": 7}
 		var made := RoomAttach.ground_material(MapCatalogue.new(), params)
 		var names: Array = made.shader.get_shader_uniform_list().map(func(each: Dictionary) -> String: return each["name"])
-		if RoomAttach.is_land_floor(made.shader):
-			check(not String(RoomAttach.FLOOR_NOISE_PARAM) in names and "floor_look" in names, "the dry ground %d reads the prepared pictures, no noise tile" % terrain_type)
-			for key: StringName in FloorSlots.arrays():
-				check(made.get_shader_parameter(key) == FloorSlots.arrays()[key], "ground %d binds %s" % [terrain_type, key])
-			check(params == {"terrain_type": terrain_type, "floor_kind": 7}, "the floor maker keeps the facts of ground %d" % terrain_type)
-			continue
-		check(made.get_shader_parameter(RoomAttach.FLOOR_NOISE_PARAM) == RoomAttach.FLOOR_NOISE, "ground %d reads the prepared noise tile" % terrain_type)
-		check(String(RoomAttach.FLOOR_NOISE_PARAM) in names, "the shader of ground %d has the noise tile" % terrain_type)
-		check(made.get_shader_parameter("floor_kind") == 7 and params == {"terrain_type": terrain_type, "floor_kind": 7},
-			"the floor maker keeps the facts of ground %d" % terrain_type)
+		check(not "fbm_tile" in names and "floor_look" in names, "the ground %d reads the prepared pictures, no noise tile" % terrain_type)
+		for key: StringName in FloorSlots.arrays():
+			check(made.get_shader_parameter(key) == FloorSlots.arrays()[key], "ground %d binds %s" % [terrain_type, key])
+		check(params == {"terrain_type": terrain_type, "floor_kind": 7}, "the floor maker keeps the facts of ground %d" % terrain_type)
 
 func check_vocabulary() -> void:
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_MATERIALS_LAYER))

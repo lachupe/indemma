@@ -11,14 +11,16 @@ var shade: Texture2D = null
 var kinds := PackedInt32Array([-1, -1, -1, -1])
 var colours := PackedColorArray([Color.BLACK, Color.BLACK, Color.BLACK, Color.BLACK])
 var textures: FloorTextures = null
-var _users: Array[WeakRef] = []
+var _users: Array[Dictionary] = []
 
-func attach(material: ShaderMaterial) -> void:
+func attach(material: ShaderMaterial, fitting: Callable = Callable()) -> void:
+	if not fitting.is_valid():
+		fitting = FloorSlots.refit
 	material.set_meta(KEPT, self)
 	if settled:
-		bind(material)
+		fitting.call(material)
 	else:
-		_users.append(weakref(material))
+		_users.append({"material": weakref(material), "fitting": fitting})
 
 func settle(from: FloorTextures, data: FloorPictureData) -> void:
 	settled = true
@@ -35,18 +37,16 @@ func settle(from: FloorTextures, data: FloorPictureData) -> void:
 		flags = data.flags
 		kinds = data.kinds
 		colours = data.colours
-	for held: WeakRef in _users:
-		var material: ShaderMaterial = held.get_ref() as ShaderMaterial
-		if material != null:
-			bind(material)
+	for user: Dictionary in _users:
+		var material: ShaderMaterial = (user["material"] as WeakRef).get_ref() as ShaderMaterial
+		var fitting: Callable = user["fitting"]
+		if material != null and fitting.is_valid():
+			fitting.call(material)
 	_users.clear()
 
-func bind(material: ShaderMaterial) -> void:
-	FloorSlots.refit(material)
-
 func wanted() -> bool:
-	for held: WeakRef in _users:
-		if held.get_ref() != null:
+	for user: Dictionary in _users:
+		if (user["material"] as WeakRef).get_ref() != null:
 			return true
 	return false
 

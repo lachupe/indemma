@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddy3cuvhkxaxk"
-path="res://.godot/imported/fbm_tile.png-aac5c5dad8f2ceeb2e2d8fe68c2f6946.ctex"
+uid="uid://chjji5ol7hbjt"
+path="res://.godot/imported/wave_tile.png-46e08e9f7cbc61b8db11169728de352d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/noise/fbm_tile.png"
-dest_files=["res://.godot/imported/fbm_tile.png-aac5c5dad8f2ceeb2e2d8fe68c2f6946.ctex"]
+source_file="res://assets/noise/wave_tile.png"
+dest_files=["res://.godot/imported/wave_tile.png-46e08e9f7cbc61b8db11169728de352d.ctex"]
 
 [params]
 

@@ -1,4 +1,5 @@
 #include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
+#include "res://src/shared/world/shaders/cover_icing.gdshaderinc"
 #ifndef GROUND_COVER_INCLUDED
 #define GROUND_COVER_INCLUDED
 
@@ -44,9 +45,6 @@ float cover_noise_at(vec2 p) {
 	return mix(mix(v.x, v.y, f.x), mix(v.z, v.w, f.x), f.y);
 }
 
-float cover_icing(float ice) {
-	return smoothstep(0.0, 1.0, ice) * 0.85;
-}
 vec3 cover_ice(vec2 p, float ice) {
 	float crack = 1.0 - smoothstep(0.0, 0.035, abs(cover_noise_at(p * 0.9) - 0.5));
 	vec3 colour = mix(vec3(0.44, 0.53, 0.59), vec3(0.58, 0.64, 0.70), cover_noise_at(p * 0.35));

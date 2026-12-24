@@ -989,6 +989,7 @@ RAW = {
 }
 
 KINDS = {0: "grass", 1: "forest", 2: "rock", 3: "street_flags", 4: "river_bed", 5: "marsh", 8: "earth", 9: "sand"}
+BEDS = {"terrain_types": {4: "river_bed", 5: "marsh", 6: "river_bed", 7: "bottom_pebbles"}, "floor_kinds": {8: "sand", 10: "wet_gravel"}}
 ROAD_STYLES = {0: "trail", 1: "dirt", 2: "stony", 3: "paving"}
 
 _POP = {}
@@ -1312,6 +1313,7 @@ def table(albedo, normals):
                              "stain2": stains.index(entry["stain2"]) if entry["stain2"] else -1, "mean": held[name]}
                       for name, entry in rows.items()},
         "kinds": {str(k): v for k, v in KINDS.items()},
+        "beds": {name: {str(k): v for k, v in rows_of.items()} for name, rows_of in BEDS.items()},
         "road_styles": {str(k): v for k, v in ROAD_STYLES.items()},
         "stain": {"texels": STAIN_TEXELS, "period": STAIN_PERIOD, "layers": {name: i for i, name in enumerate(STAINS)}}}
 
