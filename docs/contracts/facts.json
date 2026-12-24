@@ -16940,7 +16940,6 @@
       "src/runtime/render/material_library.gd"
      ],
      "known": [
-      "src/runtime/app/third_person_keys.gd",
       "src/runtime/bodies/ground_items_view.gd",
       "src/runtime/bodies/nameplate.gd",
       "src/runtime/bodies/social_billboard.gd",
