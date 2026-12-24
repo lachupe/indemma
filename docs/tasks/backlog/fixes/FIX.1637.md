@@ -34,3 +34,7 @@ Focused check: a smoke of the clearing rule with a small house on the land.
 ## Decisions and evidence
 
 Findings: `storage/topics/bugfixing-1223/b6-1622-findings.md`. Pictures: the after picture named there, 104736 east at eye height.
+
+## Note 2026-12-24
+
+Not the hut alone: tower 97493 is full of tall grass as well (/home/aza/mume/storage/rented/results/fix-1622-hut-black-sky-1224-1224-114359-787053/pics/tower97493-noon.png). Hut 105509 is clean.
