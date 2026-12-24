@@ -605,7 +605,7 @@ def walked(record):
 
 
 def piece_in(record, family, door, mouth, arch, open_arch):
-    if walked(record) or not door and client_arch(record):
+    if walked(record) or (not door and client_arch(record)):
         return ""
     if mouth:
         return mouth_piece(family)
