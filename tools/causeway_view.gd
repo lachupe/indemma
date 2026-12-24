@@ -85,45 +85,35 @@ func probe(id: String) -> void:
 		print("PROBE ", id, " no view")
 		return
 	var to_room: Transform3D = view.global_transform.affine_inverse()
+	var layers: Array[Node] = app.window.find_children("Side_*", "MultiMeshInstance3D", true, false)
+	print("PROBE %s: %d side layers in the window" % [id, layers.size()])
 	for line: Array in [["E", Vector3.RIGHT], ["N", Vector3.FORWARD]]:
 		var normal: Vector3 = line[1]
-		var shown: int = 0
-		for node: Node in view.find_children("*", "VisualInstance3D", true, false):
-			var thing := node as VisualInstance3D
-			if thing is Label3D or not thing.is_visible_in_tree() or shown >= 400:
+		var tangent := Vector3(-normal.z, 0.0, normal.x)
+		var boxes: Array[Array] = []
+		for node: Node in layers:
+			var layer := node as MultiMeshInstance3D
+			var multi: MultiMesh = layer.multimesh
+			if multi == null or multi.mesh == null:
 				continue
-			var box: AABB = to_room * thing.global_transform * thing.get_aabb()
-			var near: float = box.get_center().dot(normal)
-			if absf(near - Grid.SIZE / 2.0) > 3.0:
-				continue
-			shown += 1
-			print("PROBE %s %s %s %s box %s" % [id, line[0], view.get_path_to(thing), thing.get_class(), box])
-			var here: Transform3D = to_room * thing.global_transform
-			print("   world %s room %s scale %s yaw %.1f" % [thing.global_transform.origin, here.origin, here.basis.get_scale(), rad_to_deg(here.basis.get_euler().y)])
-			if thing is MeshInstance3D:
-				describe_mesh(thing as MeshInstance3D)
-			elif thing is MultiMeshInstance3D:
-				describe_multi(thing as MultiMeshInstance3D, to_room, normal)
-
-func describe_mesh(node: MeshInstance3D) -> void:
-	var mesh: Mesh = node.mesh
-	if mesh == null:
-		return
-	print("   mesh %s path %s own aabb %s surfaces %d" % [mesh.resource_name, mesh.resource_path, mesh.get_aabb(), mesh.get_surface_count()])
-	describe_material(node.material_override)
-	for surface: int in range(mesh.get_surface_count()):
-		describe_material(node.get_active_material(surface))
-
-func describe_multi(node: MultiMeshInstance3D, to_room: Transform3D, normal: Vector3) -> void:
-	var multi: MultiMesh = node.multimesh
-	if multi == null or multi.mesh == null:
-		return
-	print("   multimesh %s count %d own aabb %s" % [multi.mesh.resource_name, multi.instance_count, multi.mesh.get_aabb()])
-	describe_material(node.material_override)
-	for at: int in range(multi.instance_count):
-		var pose: Transform3D = to_room * node.global_transform * multi.get_instance_transform(at)
-		if absf(pose.origin.dot(normal) - Grid.SIZE / 2.0) < 3.0:
-			print("   inst %d room %s scale %s yaw %.1f" % [at, pose.origin, pose.basis.get_scale(), rad_to_deg(pose.basis.get_euler().y)])
+			for at: int in range(multi.instance_count):
+				var pose: Transform3D = to_room * layer.global_transform * multi.get_instance_transform(at)
+				var box: AABB = pose * multi.mesh.get_aabb()
+				if absf(box.get_center().dot(normal) - Grid.SIZE / 2.0) > 3.0 or absf(box.get_center().dot(tangent)) > Grid.SIZE / 2.0 + 1.0:
+					continue
+				var across: Vector2 = Vector2(box.position.dot(tangent), box.end.dot(tangent))
+				var lo: float = minf(minf(box.position.dot(tangent), box.end.dot(tangent)), minf(pose.origin.dot(tangent), pose.origin.dot(tangent)))
+				var hi: float = maxf(box.position.dot(tangent), box.end.dot(tangent))
+				boxes.append([snappedf(box.position.y, 0.1), lo, hi, str(layer.name), at])
+				print("PROBE %s %s %s #%d room %s scale %s yaw %.1f mesh %s box %s across %s" % [id, line[0], layer.name, at, pose.origin, pose.basis.get_scale(),
+						rad_to_deg(pose.basis.get_euler().y), multi.mesh.resource_name, box, across])
+				print("   own aabb %s surfaces %d" % [multi.mesh.get_aabb(), multi.mesh.get_surface_count()])
+				describe_material(layer.material_override)
+		boxes.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+		for k: int in range(1, boxes.size()):
+			if boxes[k][0] == boxes[k - 1][0]:
+				print("PROBE %s %s course %.1f: %s #%d to %s #%d gap %.3f (from %.3f to %.3f)" % [id, line[0], boxes[k][0], boxes[k - 1][3], boxes[k - 1][4], boxes[k][3], boxes[k][4],
+						float(boxes[k][1]) - float(boxes[k - 1][2]), boxes[k - 1][2], boxes[k][1]])
 
 func describe_material(material: Material) -> void:
 	if material == null:
