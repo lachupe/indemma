@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-25
+
+Found by Bugfixing on 2026-12-25 while judging FIX.1675's pictures, main 220527f020, not asked for by the user. storage/topics/bugfixing-1224b/1675-crops.png, top left: standing in the ruin, noon, camera above, the half of the floor nearer the camera is flat black with grass standing in it; the other half is a plain grey floor. Cause not looked at: a hole cut in the land under the house, a missing floor piece or the cutaway view are guesses. First step: a picture from the opposite side, to see whether the black half follows the camera. Capture rooms: 113746
