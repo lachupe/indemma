@@ -25,9 +25,9 @@ STEP_RISE, STEP_TURN, STEP_IN, STEP_OUT = 0.18, math.radians(4.5), 2.5, 4.5
 RAIL_LONG = 2.0
 WALL_LONG, WALL_TOP, FOSSE_DEEP = 16.0, 7.4, 3.4
 EDGE_IN, EDGE_OUT = -7.2, 16.6
-PROFILE = ((-9.2, -0.14), (-7.2, 0.0), (-6.2, 0.12), (-5.7, 0.6), (-4.9, 2.3), (-4.1, 4.3), (-3.3, 6.3), (-2.9, 7.1), (-2.5, 7.52), (-2.05, 7.56), (-1.7, 7.4), (-1.0, 7.33), (0.0, 7.3), (0.85, 7.35),
+PROFILE = ((-9.2, -0.2), (-9.0, 0.03), (-7.2, 0.03), (-6.2, 0.12), (-5.7, 0.6), (-4.9, 2.3), (-4.1, 4.3), (-3.3, 6.3), (-2.9, 7.1), (-2.5, 7.52), (-2.05, 7.56), (-1.7, 7.4), (-1.0, 7.33), (0.0, 7.3), (0.85, 7.35),
            (1.25, 7.55), (1.5, 8.05), (1.8, 8.36), (2.2, 8.42), (2.6, 8.25), (2.9, 7.75), (3.2, 7.0), (4.0, 4.8), (4.8, 2.6), (5.4, 0.95), (5.85, 0.3), (6.6, 0.08), (7.3, -0.15),
-           (7.9, -0.9), (8.7, -2.1), (9.5, -3.0), (10.2, -3.4), (11.4, -3.55), (12.6, -3.4), (13.3, -3.0), (14.2, -1.9), (15.0, -0.75), (15.7, -0.12), (16.6, 0.0), (18.6, -0.14))
+           (7.9, -0.9), (8.7, -2.1), (9.5, -3.0), (10.2, -3.4), (11.4, -3.55), (12.6, -3.4), (13.3, -3.0), (14.2, -1.9), (15.0, -0.75), (15.7, -0.12), (16.6, 0.03), (18.4, 0.03), (18.6, -0.2))
 WATER_LEVEL = -3.22
 SPRAYS = (0.66, 0.55, 0.45)
 
@@ -191,7 +191,7 @@ def limbs(name):
     made = Fine(name)
     rng = made.rng
     for x, z, low in ((-4.6, -12.2, -5.2), (4.6, -12.2, -5.8), (-4.9, -19.6, -4.0), (4.9, -19.6, -4.4)):
-        start = np.array((x * 0.2, low - 0.5, -1.0))
+        start = np.array((x * 0.2, low - 0.9, -0.2))
         end = np.array((x, -0.5, z))
         path = []
         for t in np.linspace(0.0, 1.0, 9):
@@ -200,7 +200,7 @@ def limbs(name):
             at[0] += 0.22 * math.sin(5.0 * t + x)
             path.append(at)
         wave = [[rng.uniform(0.92, 1.08) for _ in range(12)] for _ in path]
-        made.round([(p, 0.62 - 0.42 * t ** 0.7, w) for p, t, w in zip(path, np.linspace(0.0, 1.0, 9), wave, strict=True)], (0.95, 0.95, 0.95), BASE, rng.uniform(0, 9), 12, capped=True)
+        made.round([(p, 0.62 - 0.42 * t ** 0.7 + 0.45 * max(0.0, 1.0 - t / 0.4) ** 1.5, w) for p, t, w in zip(path, np.linspace(0.0, 1.0, 9), wave, strict=True)], (0.95, 0.95, 0.95), BASE, rng.uniform(0, 9), 12, capped=True)
     return made
 
 
@@ -221,7 +221,7 @@ def boughs(name):
     tone = (0.95, 0.95, 0.95)
     for side in (-1, 1):
         path = bough_path(side)
-        made.round([(p, 0.36 * (1.0 - i / 10.0) ** 0.8 + 0.025 + 0.3 * max(0.0, 1.0 - i / 2.5), [rng.uniform(0.9, 1.1) for _ in range(8)]) for i, p in enumerate(path)], tone, BASE, rng.uniform(0, 9), 8, capped=True)
+        made.round([(p, 0.36 * (1.0 - i / 10.0) ** 0.8 + 0.025 + 0.42 * max(0.0, 1.0 - i / 3.2) ** 1.5, [rng.uniform(0.9, 1.1) for _ in range(8)]) for i, p in enumerate(path)], tone, BASE, rng.uniform(0, 9), 8, capped=True)
         for i, turn in ((4, -1), (6, 1), (7, -1), (8, 1)):
             thick = 0.36 * (1.0 - i / 10.0) ** 0.8 * 0.6
             ahead = unit(path[i + 1] - path[i])
@@ -249,7 +249,7 @@ def rail(name):
             path = [(way * (0.08 + 0.42 * phase + 0.2 * math.sin(math.pi * (t + 0.5 * phase)) * (1 if phase else 1.4) + 0.34 * t * (1 - phase)), 0.15 + 0.7 * t, 0.012 * way * (1 if phase else -1)) for t in np.linspace(0.0, 1.0, 7)]
             made.curve(path, [0.019, 0.017, 0.016, 0.015, 0.015, 0.016, 0.018], tone, BASE, 3.0 + phase, 4)
         base = np.array((way * 0.42, 0.5, 0.0))
-        for end, wide in ((np.array((way * 0.62, 0.69, 0.0)), 0.036), (np.array((way * 0.23, 0.36, 0.0)), 0.03)):
+        for end, wide in ((np.array((way * 0.53, 0.63, 0.0)), 0.022), (np.array((way * 0.32, 0.41, 0.0)), 0.018)):
             side = unit(np.cross(end - base, (0.0, 0.0, 1.0))) * wide
             for z, normal in ((0.02, 1.0), (-0.02, -1.0)):
                 middle = (base + end) / 2
@@ -426,7 +426,7 @@ def blades(name, count=5200):
             root = p + np.array((rng.gauss(0, 0.07), 0.0, rng.gauss(0, 0.07)))
             root = root - out * float((root - p) @ out) - out * 0.02
             lean = unit(out * 0.55 + np.array((rng.uniform(-0.6, 0.6), 0.8, rng.uniform(-0.6, 0.6))))
-            side = unit(np.cross(lean, (rng.uniform(-1, 1), 0.1, rng.uniform(-1, 1)))) * rng.uniform(0.018, 0.038)
+            side = unit(np.cross(lean, (rng.uniform(-1, 1), 0.1, rng.uniform(-1, 1)))) * rng.uniform(0.01, 0.022)
             tip = root + lean * tall * rng.uniform(0.7, 1.2) + np.array((rng.uniform(-1, 1), -0.4, rng.uniform(-1, 1))) * tall * 0.3
             made.faces.append(tuple(made.vertex(q, out + lean * 0.4, tone * lit, BASE, 0.0) for q, lit in ((root - side, 0.75), (root + side, 0.75), (tip, 1.35))))
             left -= 1

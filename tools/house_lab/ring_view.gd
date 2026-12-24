@@ -17,7 +17,7 @@ const DOMES_TO: float = 480.0
 const SECTORS: int = 12
 const SHEET_FROM: float = 760.0
 const SHEET_RINGS: int = 34
-const LEAF_TINT := Color(1.12, 1.06, 0.72)
+const LEAF_TINT := Color(1.14, 1.09, 0.82)
 const CRYSTAL := Color(0.86, 0.94, 1.0)
 const LEVEL_DISTANCES: Array[float] = [6.0, 20.0, 45.0, 90.0, 180.0]
 
@@ -318,7 +318,7 @@ func ring_mesh(inner: float, outer: float) -> ArrayMesh:
 
 func crown_spot(i: int, j: int, gap: float) -> Vector3:
 	var lot: int = hash(Vector2i(i, j))
-	return Vector3((i + 0.5 * posmod(j, 2) + 0.34 * ((lot & 255) / 255.0 - 0.5)) * gap, ((lot >> 16) & 255) / 255.0, (j * 0.866 + 0.34 * (((lot >> 8) & 255) / 255.0 - 0.5)) * gap)
+	return Vector3((i + 0.5 * posmod(j, 2) + 0.8 * ((lot & 255) / 255.0 - 0.5)) * gap, ((lot >> 16) & 255) / 255.0, (j * 0.866 + 0.8 * (((lot >> 8) & 255) / 255.0 - 0.5)) * gap)
 
 
 func lay_forest(said: Dictionary) -> void:
@@ -354,7 +354,7 @@ func lay_forest(said: Dictionary) -> void:
 			if far < inner or far > SHEET_FROM:
 				continue
 			var tone: float = heart.y
-			var high: float = top + 5.0 * (tone - 0.5) + 5.0 * swell.get_noise_2d(heart.x, heart.z)
+			var high: float = top + 6.5 * (tone - 0.5) + 5.0 * swell.get_noise_2d(heart.x, heart.z)
 			var sector: int = posmod(floori((atan2(heart.x, heart.z) / TAU) * SECTORS), SECTORS)
 			var tool: SurfaceTool = tools[sector]
 			var first: int = counts[sector]
@@ -373,7 +373,7 @@ func lay_forest(said: Dictionary) -> void:
 				var domed: bool = far < DOMES_TO
 				tool.set_color(Color(tone, 0.0, 0.0, 0.0))
 				tool.set_normal((out + Vector3.UP * 0.35).normalized())
-				tool.add_vertex(Vector3(rim.x, high - 0.4 * gap, rim.z))
+				tool.add_vertex(Vector3(rim.x, high - 0.8 * gap, rim.z))
 				if domed:
 					var bulge: float = 0.6 + 0.16 * (crown_spot(i * 7 + k, j, gap).y - 0.5)
 					tool.set_color(Color(tone, 0.0, 0.0, 0.75))

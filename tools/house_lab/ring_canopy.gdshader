@@ -1,7 +1,7 @@
 shader_type spatial;
 
 uniform vec3 haze : source_color = vec3(0.7, 0.78, 0.85);
-uniform float haze_distance = 1500.0;
+uniform float haze_distance = 2400.0;
 uniform float haze_cap = 0.88;
 uniform float river = 0.0;
 uniform float river_wide = 95.0;
@@ -49,16 +49,17 @@ void fragment() {
 		up = normalize(vec3(away.x * 1.6 * seen, 1.0, away.y * 1.6 * seen));
 	}
 	float leaf = 0.5 * grain(at.xz / 2.1 + at.y * 0.4) + 0.5 * grain(at.xz / 0.85 - at.y);
+	float clump = smoothstep(0.2, 0.8, 0.6 * grain(at.xz / 4.1 + at.y * 0.3 + 11.0) + 0.4 * grain(at.zx / 2.3 - at.y * 0.4));
 	float broad = grain(at.xz / 140.0 + 5.0);
-	vec3 gold = mix(vec3(0.27, 0.27, 0.06), vec3(0.5, 0.385, 0.07), smoothstep(0.2, 0.8, 0.55 * tone + 0.45 * broad));
-	vec3 crown = gold * (0.35 + 0.65 * smoothstep(0.0, 0.7, open)) * (0.7 + 0.6 * leaf);
-	up = normalize(up + 0.7 * vec3(grain(at.xz / 1.7 + 40.0) - 0.5, 0.0, grain(at.xz / 1.7 + 80.0) - 0.5));
+	vec3 gold = mix(vec3(0.36, 0.36, 0.055), vec3(0.66, 0.5, 0.06), smoothstep(0.2, 0.8, 0.55 * tone + 0.45 * broad));
+	vec3 crown = gold * (0.35 + 0.65 * smoothstep(0.0, 0.7, open)) * (0.7 + 0.6 * leaf) * (0.62 + 0.76 * clump);
+	up = normalize(up + 1.5 * vec3(grain(at.xz / 3.6 + 40.0) - 0.5, 0.0, grain(at.xz / 3.6 + 80.0) - 0.5));
 	float water = 0.0;
 	if (river > 0.0) {
 		float middle = river + 70.0 * sin(at.x / 260.0) + 35.0 * sin(at.x / 97.0 + 1.0);
 		water = 1.0 - smoothstep(river_wide * 0.5 - 5.0, river_wide * 0.5 + 5.0, abs(at.z - middle) + 14.0 * (grain(at.xz / 30.0) - 0.5));
 	}
-	float veil = mix(haze_cap * (1.0 - exp(-max(far - 200.0, 0.0) / haze_distance)), 1.0, smoothstep(2500.0, 7500.0, far));
+	float veil = mix(haze_cap * (1.0 - exp(-max(far - 350.0, 0.0) / haze_distance)), 1.0, smoothstep(2500.0, 7500.0, far));
 	vec3 silver = mix(haze, vec3(1.0), 0.55);
 	ALBEDO = crown * (1.0 - veil) * (1.0 - water);
 	EMISSION = mix(haze * veil, silver, water * (1.0 - 0.4 * veil));

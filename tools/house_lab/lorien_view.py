@@ -113,9 +113,9 @@ def land_level(x, z):
     if first < here < last:
         return min(wall_level(min(last, max(first, here + step))) for step in (-SPACING, 0.0, SPACING)) - 0.35
     swell = 0.35 * math.sin(x / 11.0 + 0.4) * math.sin(z / 13.0) + 0.12 * math.sin(x / 4.3) * math.cos(z / 5.1)
-    away = min(1.0, max(0.0, far - 9.0) / 8.0) * min(1.0, max(0.0, min(abs(here - first), abs(here - last)) - 1.0) / 6.0)
+    away = min(1.0, max(0.0, far - 9.0) / 8.0) * min(1.0, max(0.0, min(abs(here - first), abs(here - last)) - 2.6) / 6.0)
     share = min(1.0, max(0.0, (far - SLOPE_FROM) / (SLOPE_TO - SLOPE_FROM)))
-    return swell * away * (1.0 + 2.0 * share) - 0.02 + FOREST_FLOOR * share * share * (3.0 - 2.0 * share)
+    return swell * away * (1.0 + 2.0 * share) - 0.03 + FOREST_FLOOR * share * share * (3.0 - 2.0 * share)
 
 
 def great_tree():

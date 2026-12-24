@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
+
 varying vec3 way;
 
 void vertex() {
@@ -8,7 +10,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 tone = pow(COLOR.rgb, vec3(2.2));
+	vec3 tone = srgb_tone(COLOR.rgb);
 	ALBEDO = tone;
 	BACKLIGHT = tone * 0.5;
 	ROUGHNESS = 0.9;
