@@ -77,3 +77,7 @@ Capture rooms: 4602
 ## Note 2026-12-24
 
 Finished for the next bake: in the joint branch fix/bugfixing-bake-b-1224. After the bake look at 4602 north, and at the three old rock doors 14967, 15279 and 113001, which must look as before.
+
+## Note 2026-12-24
+
+2026-12-24: review of the found tool's mirror, low finding, left open: boundary.stated_side() works the side out again from room == rid, so a side that leads back to its own room with only the opposite side stated would raise KeyError. No such row in the data.
