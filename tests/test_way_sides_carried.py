@@ -64,6 +64,25 @@ class Carried(unittest.TestCase):
         self.assertEqual((drifted("res://a/house.json"), drifted("res://a/house.json", yard=True)), ([], []))
         self.assertEqual(drifted("res://a/hut.glb"), ["k"])
 
+    def test_a_ring_gate_may_write_only_its_own_cut_and_frame(self):
+        def drifted(change=None, by=way_records.COURSE_GATE_BY):
+            decided = dict(self.ROW, by={"window": "the doorway piece's opening"}, frame={"kind": "gate_towers", "file": "", "piece": "low"})
+            row = json.loads(json.dumps(decided))
+            row.update(by={"ring_gate": by}, opening={"width": 4.0, "height": 6.0}, frame={"kind": "none", "file": "", "piece": ""})
+            row["leaf"].update(size=[4.0, 6.0], hung={"path": "res://assets/a.glb"})
+            row["faces"]["a"]["window"].update(width=4.0, height=6.0)
+            row["faces"]["b"]["frame"] = "space:g"
+            if change:
+                change(row)
+            return way_rules.drifted({"schema": 1, "rows": {"k": decided}}, {"schema": 1, "rows": {"k": row}})
+        self.assertEqual(drifted(), [])
+        self.assertEqual(drifted(by="another"), ["k"])
+        for wrong in (lambda row: row["leaf"].update(size=[4.0, 5.0]), lambda row: row["faces"]["a"]["window"].update(width=3.0),
+                      lambda row: row["faces"]["a"]["window"].update(at=[1.0, -8.0]), lambda row: row["leaf"].pop("hung"),
+                      lambda row: row["frame"].update(kind="kit_gate"), lambda row: row["faces"]["b"].update(frame="space:h"),
+                      lambda row: row["leaf"].update(kind="field_gate"), lambda row: row.pop("opening")):
+            self.assertEqual(drifted(wrong), ["k"])
+
     def test_only_the_shell_moves_a_window_along_its_side(self):
         def moved(row):
             row["faces"]["a"]["window"]["at"] = [1.5, -8.0]

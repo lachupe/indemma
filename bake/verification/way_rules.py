@@ -325,6 +325,30 @@ def yardless(row):
     return out
 
 
+def ring_restored(decided, carried):
+    """`carried` with the fields a town ring's own gate may write (way_records.COURSE_GATE_BY) set back to `decided`, each only where its new value is
+    the gate's: a window's or the leaf's size that equals the row's opening, watch towers gone where the ring hung its own leaf, a face's frame that is
+    the frame `decided` names on the other face. Any other value stays and counts as drift."""
+    if (carried.get("by") or {}).get("ring_gate") != way_records.COURSE_GATE_BY:
+        return carried
+    out = json.loads(json.dumps(carried))
+    cut = out.get("opening") or {}
+    size = [cut.get("width"), cut.get("height")]
+    was, now = decided.get("leaf") or {}, out.get("leaf") or {}
+    if None not in size and "size" in was and now.get("size") == size:
+        now["size"] = was["size"]
+    if now.get("hung") and (decided.get("frame") or {}).get("kind") == "gate_towers" and (out.get("frame") or {}).get("kind") == "none":
+        out["frame"] = decided["frame"]
+    before = decided.get("faces") or {}
+    for f, face in (out.get("faces") or {}).items():
+        old, window = before.get(f) or {}, face.get("window") or {}
+        if None not in size and [window.get("width"), window.get("height")] == size and {"width", "height"} <= (old.get("window") or {}).keys():
+            window.update(width=old["window"]["width"], height=old["window"]["height"])
+        if face.get("frame") != old.get("frame") and face.get("frame") in [row.get("frame") for g, row in before.items() if g != f]:
+            face["frame"] = old.get("frame")
+    return out
+
+
 def house_cut(carried):
     """Whether a face meets a standing house's own doorway: way_records.set_walls() gives the way that doorway's opening."""
     return any(model_doors.standing_opening(face["model"]) for face in (carried.get("faces") or {}).values() if face.get("model"))
@@ -391,7 +415,7 @@ def drifted(decided, carried, shells=()):
         if a[key] == b[key]:
             continue
         cut, free = cut_of(a[key]) or house_cut(b[key]), free_framed(b[key])
-        was, now = unstaged(a[key], cut, shells, free), unstaged(b[key], cut, shells, free)
+        was, now = unstaged(a[key], cut, shells, free), unstaged(ring_restored(a[key], b[key]), cut, shells, free)
         if plain(was) != plain(now) and not gem_drawn(was, now) and not yard_gated(was, now):
             out.append(key)
     return sorted(out)
