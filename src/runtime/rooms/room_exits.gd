@@ -110,9 +110,8 @@ static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, dire
 	var holder := Node3D.new()
 	holder.name = WAY_OUT + direction
 	var arrow := view.find_child(WAY_ARROW + direction, true, false) as SteadyLabel
-	var under: Node3D = view if arrow == null else arrow
-	under.add_child(holder)
-	var at: Vector3 = point + Vector3.UP * WAY_OUT_LIFT if arrow == null else Vector3.ZERO
+	view.add_child(holder)
+	var at: Vector3 = point + Vector3.UP * WAY_OUT_LIFT if arrow == null else place_in(view, arrow)
 	var label: Label3D = way_marker(view, catalogue, far, at, holder, direction)
 	if arrow != null:
 		(label as SteadyLabel).name_beside(arrow)
@@ -123,6 +122,14 @@ static func build_way_out_label(view: MapRoomView, catalogue: MapCatalogue, dire
 	label.outline_render_priority = 1
 	label.outline_size = WAY_OUT_OUTLINE
 	label.visible = false
+
+static func place_in(view: MapRoomView, piece: Node3D) -> Vector3:
+	var place: Vector3 = piece.position
+	var above := piece.get_parent() as Node3D
+	while above != null and above != view:
+		place = above.transform * place
+		above = above.get_parent() as Node3D
+	return place
 
 static func name_at_mark(view: MapRoomView, direction: String) -> void:
 	var holder: Node = view.get_node_or_null(WAY_OUT + direction)
