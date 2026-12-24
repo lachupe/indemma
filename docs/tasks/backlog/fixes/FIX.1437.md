@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "The whole-map count of cave ways down hidden from some camera turn falls to 0, or each left is named with its reason"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_cave_shell"
+deep_check: "whole-map count before and after; a picture of one changed room after the bake"
 ---
 
 # FIX.1437 — 17 cave ways down (ladders, slopes, none a pit) hide their arrow behind the rock's height from some camera turns
