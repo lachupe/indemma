@@ -79,3 +79,7 @@ Read from the light layout at ab828686b3, heights over the courtyard at the midd
 ## The ledge below the house 2026-12-24
 
 On the same statement: upper ledge -0.5 to -0.7, lower ledge -3.4, river -3.85, the pier 7989 falling from -0.55 to -3.3 at 17 percent, the river track 8029 from 0 to -3.3. The ledge note's table gave the river -5.0 and the high path one metre over the room under it; both are changed for a pier one can walk and a floor one can stand under. The ways ratchet stands at 0.
+
+## Handed over 2026-12-24
+
+Tip ed7efc3c4f, rented run 17 of 17. Left: merge the plan e2fc88c707, the bake rule's number, solid sides for the ledge stairs, the seat of the oak place, pictures, FIX.1672. The order, commands and traps stand at the top of storage/topics/feat-633/review-43/claude-1221/hillside-1224.md.
