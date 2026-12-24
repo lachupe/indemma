@@ -13,9 +13,8 @@ from typing import NamedTuple
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
 if not __package__:
-    sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bake.inputs import open_air, ring_course, town_ring
 from bake.room_rules import wall_kits
@@ -24,6 +23,7 @@ from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from bake.side_pieces import frame_land, side_city, side_pieces_file
 from bake.side_plan import side_hand
 
+ROOT = Path(paths.ROOT)
 KIT = ROOT / "data" / "house_kit"
 REACH = 8.0
 STEP = 0.1

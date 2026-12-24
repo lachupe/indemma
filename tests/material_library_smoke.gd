@@ -32,6 +32,11 @@ func run() -> void:
 static func solid(material: StandardMaterial3D, albedo: Color) -> bool:
 	return material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and material.albedo_color == albedo
 
+static func see_through(material: Material) -> bool:
+	if material is ShaderMaterial:
+		return not Palette.fades(material as ShaderMaterial)
+	return (material as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
+
 func check_library() -> void:
 	var tan := Color(0.36, 0.23, 0.12)
 	var a: StandardMaterial3D = MaterialLibrary.standard(tan, 0.85)
@@ -139,17 +144,17 @@ func check_props() -> void:
 	var before: Array[Material] = materials_of(deck)
 	var colours: Array[Color] = []
 	for material: Material in before:
-		colours.append((material as StandardMaterial3D).albedo_color)
+		colours.append((material as StandardMaterial3D).albedo_color if material is StandardMaterial3D else Color.WHITE)
 	WallFade.fade_all(deck, true)
 	var faded: Array[Material] = materials_of(deck)
 	var copies: bool = true
 	for index: int in range(faded.size()):
-		copies = copies and faded[index] != before[index] and (faded[index] as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
+		copies = copies and faded[index] != before[index] and see_through(faded[index])
 	check(copies, "a faded bridge is drawn in see-through copies")
 	check(materials_of(other) == before, "the other bridge still holds the shared materials")
 	var untouched: bool = true
 	for index: int in range(before.size()):
-		untouched = untouched and solid(before[index] as StandardMaterial3D, colours[index])
+		untouched = untouched and not see_through(before[index]) and (not (before[index] is StandardMaterial3D) or solid(before[index] as StandardMaterial3D, colours[index]))
 	check(untouched, "the shared materials stay solid and their colour while a bridge is faded")
 	WallFade.fade_all(deck, false)
 	check(materials_of(deck) == before, "the faded bridge gets the shared materials back")

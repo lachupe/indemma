@@ -722,7 +722,7 @@ static func deck_iron(plates: bool = false) -> Material:
 static func build_plank_deck(view: RoomObjectView, length: float, width: float, thickness: float) -> void:
 	var shades: Array[Material] = []
 	for tint: String in PLANK_TINTS:
-		shades.append(HouseScans.material_for("plank", tint, Palette.HOUSE_WALL))
+		shades.append(HouseScans.shared_for("plank", tint, Palette.HOUSE_WALL))
 	var beam: StandardMaterial3D = view.material(Color(0.37, 0.27, 0.17))
 	var count: int = int(length / 0.5)
 	# The boards touch: a hairline between each, the dark under the deck through it, shimmered as the camera moved (the
@@ -827,7 +827,7 @@ const PLANK_TINTS: Array[String] = ["95846f", "7b6c5a", "8a7a64"]
 static func build_wharf_floor(view: RoomObjectView, size: float) -> void:
 	var shades: Array[Material] = []
 	for tint: String in PLANK_TINTS:
-		shades.append(HouseScans.material_for("plank", tint, Palette.HOUSE_WALL))
+		shades.append(HouseScans.shared_for("plank", tint, Palette.HOUSE_WALL))
 	var thickness: float = 0.08
 	var count: int = int(size / 0.5)
 	for i: int in range(count):

@@ -40,38 +40,46 @@ static func albedo_atlas() -> TextureLayered:
 	return MaterialLibrary.texture_layers(ALBEDO_PATH)
 
 
-static func material_for(kind: String, painted: String = "", shader: Shader = RELIEF_SHADER) -> Material:
+static func scan_values(kind: String, painted: String = "") -> Dictionary:
 	var spec: Dictionary = spec_doc()
-	var table_v: Variant = spec.get("materials")
-	var entry: Dictionary = {}
-	if table_v is Dictionary:
-		var table: Dictionary = table_v
-		var ev: Variant = table.get(kind)
-		if ev is Dictionary:
-			entry = ev
-	var layer_name: String = str(entry.get("layer", ""))
-	var layer_idx: int = _layer_index_of(spec, layer_name)
-	if layer_idx >= 0:
-		var albedo := MaterialLibrary.texture_layers(ALBEDO_PATH)
-		var normals := MaterialLibrary.texture_layers(NORMAL_PATH)
-		if albedo != null and normals != null:
-			var mat: ShaderMaterial = MaterialLibrary.shaded(shader).duplicate() as ShaderMaterial
-			mat.set_shader_parameter("albedo_height", albedo)
-			mat.set_shader_parameter("normal_rough", normals)
-			mat.set_shader_parameter("layer", float(layer_idx))
-			mat.set_shader_parameter("metres", TypedRead.num_of(entry.get("metres", 2.0), 2.0))
-			var base_tint := Color(str(entry.get("tint", "ffffff")))
-			var tint: Color = Color(painted) if not painted.is_empty() else base_tint
-			tint *= TypedRead.num(entry, "gain", 1.0)
-			mat.set_shader_parameter("tint", tint)
-			mat.set_shader_parameter("rough", TypedRead.num_of(entry.get("rough", 0.9), 0.9))
-			mat.set_shader_parameter("bump", TypedRead.num_of(entry.get("bump", 1.0), 1.0))
-			mat.set_shader_parameter("painted_coat", TypedRead.num_of(entry.get("coat")) if not painted.is_empty() else 0.0)
-			return mat
+	var entry: Dictionary = TypedRead.dict(TypedRead.dict(spec, "materials"), kind)
+	var layer_idx: int = _layer_index_of(spec, TypedRead.text(entry, "layer"))
+	if layer_idx < 0:
+		return {}
+	var albedo := MaterialLibrary.texture_layers(ALBEDO_PATH)
+	var normals := MaterialLibrary.texture_layers(NORMAL_PATH)
+	if albedo == null or normals == null:
+		return {}
+	var base_tint := Color(str(entry.get("tint", "ffffff")))
+	var tint: Color = Color(painted) if not painted.is_empty() else base_tint
+	tint *= TypedRead.num(entry, "gain", 1.0)
+	return {"albedo_height": albedo, "normal_rough": normals, "layer": float(layer_idx),
+		"metres": TypedRead.num_of(entry.get("metres", 2.0), 2.0), "tint": tint,
+		"rough": TypedRead.num_of(entry.get("rough", 0.9), 0.9), "bump": TypedRead.num_of(entry.get("bump", 1.0), 1.0),
+		"painted_coat": TypedRead.num_of(entry.get("coat")) if not painted.is_empty() else 0.0}
+
+
+static func plain_for(kind: String, painted: String) -> Material:
+	var entry: Dictionary = TypedRead.dict(TypedRead.dict(spec_doc(), "materials"), kind)
 	if BOARDS.has(kind):
 		return MaterialLibrary.textured(kind, BOARDS[kind])
 	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
 	return MaterialLibrary.standard(Color(col_str), TypedRead.num_of(entry.get("rough", 1.0), 1.0), 0, TypedRead.num_of(entry.get("metal", 0.0)))
+
+
+static func material_for(kind: String, painted: String = "", shader: Shader = RELIEF_SHADER) -> Material:
+	var values := scan_values(kind, painted)
+	if values.is_empty():
+		return plain_for(kind, painted)
+	var mat: ShaderMaterial = MaterialLibrary.shaded(shader).duplicate() as ShaderMaterial
+	for field: String in values:
+		mat.set_shader_parameter(field, values[field])
+	return mat
+
+
+static func shared_for(kind: String, painted: String = "", shader: Shader = RELIEF_SHADER) -> Material:
+	var values := scan_values(kind, painted)
+	return plain_for(kind, painted) if values.is_empty() else MaterialLibrary.shaded_with(shader, values)
 
 
 static func piece_finish(mesh: Mesh) -> Dictionary:

@@ -1,3 +1,7 @@
+---
+status: current
+checked: 2026-12-24
+---
 # Scanned surfaces on the wall kits (FEAT.743)
 
 The wall kits' models have one colour picture for a whole piece. The kits in `data/props/wall_surfaces.json` are drawn with scanned stone and

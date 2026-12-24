@@ -103,7 +103,10 @@ func drawn_in_steps(path: String, plan: Dictionary) -> void:
 	var began := Time.get_ticks_usec()
 	var drawn := HouseKitCrown.draw_plans(roof, path, targets)
 	note_step(began, path + " stood up")
-	check(drawn and not roof.pieces.is_empty(), path + " is drawn")
+	if TypedRead.arr(plan, "placements").is_empty():
+		check(roof.pieces.is_empty(), path + " is a bare plan and draws no piece")
+	else:
+		check(drawn and not roof.pieces.is_empty(), path + " is drawn")
 	check(roof.pieces.all(func(piece: MeshInstance3D) -> bool: return meshes.has(piece.mesh)), path + " stands with the meshes made in steps")
 	root.remove_child(roof)
 	roof.free()
