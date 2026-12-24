@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"scenario": "late side tile equals a tile posed with the models in"}
 topic_plan: "self"
 fast_check: "side_dial_smoke"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/1650-late-side-tiles-1224"
+worktree: "mume3d-bf-1650"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1650", "branch": "fix/1650-late-side-tiles-1224", "started": "2026-12-24T12:21:33Z"}
 ---
 
 # FIX.1650 — A side piece posed before its model came keeps the stand-in's shape and facts, and its tile may be uploaded again and again
