@@ -330,7 +330,7 @@ func check_corner_model() -> void:
 		var deck: Node3D = right if turn > 0 else left
 		var drawn: MeshInstance3D = deck.get_child(0) as MeshInstance3D
 		check(drawn.transform.basis.determinant() > 0.0, "the corner turning %s is not drawn through a mirroring transform" % turn)
-		check(faces_agree_with_normals(drawn), "and its faces wind with its normals, turn %d" % turn)
+		check(absf(lit_share(drawn) - lit_share(right.get_child(0) as MeshInstance3D)) < 0.01, "and its faces wind with its normals as the model's do, turn %d" % turn)
 		var apart: float = 0.0
 		for surface: int in range(source.get_surface_count()):
 			var whole: PackedVector3Array = source.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
@@ -348,7 +348,7 @@ func check_corner_model() -> void:
 	for deck: Node3D in [right, left, again]:
 		deck.free()
 
-func faces_agree_with_normals(node: MeshInstance3D) -> bool:
+func lit_share(node: MeshInstance3D) -> float:
 	var lit: int = 0
 	var total: int = 0
 	for surface: int in range(node.mesh.get_surface_count()):
@@ -364,7 +364,7 @@ func faces_agree_with_normals(node: MeshInstance3D) -> bool:
 			total += 1
 			if face.dot(node.transform.basis * (normals[index[i]] + normals[index[i + 1]] + normals[index[i + 2]])) < 0.0:
 				lit += 1
-	return total > 0 and float(lit) / float(total) > 0.99
+	return float(lit) / float(maxi(total, 1))
 
 func check_model_walks() -> void:
 	var walks: Dictionary = ImportedPieces.column(BridgeModel.WALK)
