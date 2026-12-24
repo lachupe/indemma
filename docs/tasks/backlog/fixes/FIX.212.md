@@ -213,3 +213,7 @@ Not done here, unverified: whether the bank and the fosse (layout_hand.json `ear
 SurroundMesh.earthworks_of() into InstanceSurround's field) show after the bake; the walk's floor stays the CITY room's
 paving (the acceptance asks for the crest and the earth mass, not a grass floor). Next: after the bake, look at 22024,
 22041 and 21954 (crest, earth slab, bank and fosse); if the fosse is still missing, trace earthworks_of() on that frame.
+
+## Decided 25 December: a thin stream runs in the fosse
+
+House kit, from the rooms' own words, as this ticket's open question asks for one answer: 21823 "The bottom of the fosse is soft and moist as a small stream ... runs along it", 21829 "the thin layer of water flowing along the fosse", 21830 "A soft trickle of water runs along the circular base". So a thin stream on a moist bed, not a dry fosse and not a full moat; the "dry" in this record was a stage of the work, not the user's word. The user may overrule.
