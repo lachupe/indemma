@@ -874,3 +874,4 @@ body_fade_steps_smoke fast
 indoor_bridge_ground_smoke fast
 dressing_roofed_keep_out_smoke fast
 quit_pool_smoke fast timeout=120
+way_rules_smoke fast
