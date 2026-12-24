@@ -12,9 +12,10 @@ fast_check: "frame_land_made_up_smoke"
 deep_check: "picture of 1647 looking east after the package bake"
 implementers: ["873b9f1d-310f-45ef-867d-815f00dfdacd"]
 landed: "29638f99f894 2026-12-20"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 from 1647 looking east the far plane is land save the north-east sea band; frame_land_made_up_smoke check_far_runs passes \u00b7 capture --queue"
 requests: ["MAPEDIT.1465"]
+visual_proof: {"landed": "29638f99f894 2026-12-20", "scope": "df75abe5338fbf98093c59f6c907fcfec5d49d59214d68354892dddeb8001eba", "cameras": ["1647|-188.67:85.67:856.47:91.3:14.3"], "pictures": ["<keep>/finds/after-pictures/FIX.1288/f7ce47c130fb63a4c25ee0a37a82404ffbdab9e7ed86523c3e79cd8c28a66a21-2026-12-24-1647-player.png", "<keep>/finds/after-pictures/FIX.1288/aecdf0dad4d707367615d0098ed98016053d6ca95f920753dff8cb2bb5368e80-2026-12-24-1647-side-east.png", "<keep>/finds/after-pictures/FIX.1288/14d55e40b4d92d1c53052cd6ba5f84bb1d12cb4c8e1b60591d9ba575bcc63585-2026-12-24-1647-overview.png"], "condition": "from 1647 looking east the far plane is land save the north-east sea band; frame_land_made_up_smoke check_far_runs passes", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: in 1647-player.png the far plane to the right/east is continuous beige/grey land, with only a narrow sea band receding toward the north-east; 1647-side-east.png shows the street east between buildings with no open sea to the east horizon"}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # FIX.1288 — Instance far plane: a side of a frame's land turns to sea to the horizon when one border point is sea (Grey Havens east, MAPEDIT.1465)
@@ -59,3 +60,10 @@ The code and the smoke are right by reading. Missing: the picture from 1647 with
 ## Request link 2026-12-22
 
 the user's report is the ticket's request (requests MAPEDIT.1465)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1288/f7ce47c130fb63a4c25ee0a37a82404ffbdab9e7ed86523c3e79cd8c28a66a21-2026-12-24-1647-player.png
+- <keep>/finds/after-pictures/FIX.1288/aecdf0dad4d707367615d0098ed98016053d6ca95f920753dff8cb2bb5368e80-2026-12-24-1647-side-east.png
+- <keep>/finds/after-pictures/FIX.1288/14d55e40b4d92d1c53052cd6ba5f84bb1d12cb4c8e1b60591d9ba575bcc63585-2026-12-24-1647-overview.png

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1275"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,6 @@ fast_check: "Focused room/prop/shadow geometry rule test"
 deep_check: "quick_gate.sh + bake + visual check"
 implementers: ["agy-ca702afd"]
 landed: "0995c4b496f7 2026-12-19"
-stage: "shots"
-branch: "fix/1275-barazinbar-ground-mesh-1219@0995c4b496f7806aa7b4c3ad749ad43bb42e4c33"
-stage_note: "Verifier \u00b7 visual \u00b7 Floor of Barazinbar (72) renders cleanly without dark circular layered mesh artifact \u00b7 capture --queue"
 requests: ["5290c84fccdbee1ba825f06c63362e02"]
 ---
 
@@ -74,3 +71,15 @@ the request's words, room and day are this ticket's own; the intake held it for 
 ## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
 
 NOT-FIXED fix: 0995c4b496; check: tests/shell_open_smoke.gd (read only via commit) why: storage/ticket-shots/stabilize-nobake-1219/laptop/fix1275_72_barazinbar.png (taken 12-19 11:15, after the fix; I opened it) still shows a dark see-through ring arcing over the floor and stair of room 72, with torn dark shards left, right and bottom. No later commit names the fault. not checked: a fresh picture of today's main (window_roofs.gd changed on 12-20..12-22, so it could differ).
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the dark circular translucent mesh ring and torn dark shards are still visible over the stone floor of Barazinbar in 72-player.png, the same complaint as before
+
+Look at: room 72, floor and stair in 72-player.png
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b09/FIX.1275/72-player.png
+- <storage>/verify-queue/deepseek-1224/b09/FIX.1275/72-overview.png

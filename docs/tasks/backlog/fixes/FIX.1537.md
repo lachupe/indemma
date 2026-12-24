@@ -85,3 +85,9 @@ Done when: no unexplained white ball stands or floats on the jetty.
 ## Note 2026-12-23
 
 2026-12-23 proof on the real map: at 1732 the icon of space:lighthouse (tower, Elven_Lighthouse.glb) holds a LampGlow 2.8 above the floor, 7.65 south of the room's centre, radius 0.11; with the fix it is hidden while the tower is faded. portal_icons_smoke fails for house, hut, tower and the Prancing Pony model without the fix, passes with it (78 checks). 189 building icons meet the rule for a porch glow. Not checked by picture.
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the place in the light that makes the ball: the ball was the lighthouse porch lantern's glow (night_only in PropLights.attach_porch), and both pictures are in daylight, where that glow is never drawn, faded or not; the request was at night
+Missing view: room 1732 at night, the request camera 229bb890 (looking north along the jetty, the lighthouse behind the camera and faded)
+Capture plan: 1d9ab7dd889201439a85c08b78c819da885fff7596525e621ecaeaf4033f90e6

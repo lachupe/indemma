@@ -12,10 +12,10 @@ fast_check: "Focused terrain/down-exit continuity rule test"
 deep_check: "quick_gate.sh + bake + visual check"
 implementers: ["agy-ca702afd"]
 landed: "8aef7e3ef02f 2026-12-19"
-stage: "shots"
-branch: "fix/1276-down-exit-terrain-tear-1219@8aef7e3ef02f8b717aa24f6956398f55326f0535"
-stage_note: "Verifier \u00b7 visual \u00b7 Down exit at On the Shore of a Lake (606) does not tear surrounding terrain \u00b7 capture --queue"
 requests: ["7dd80c4008089f029b1670287a8704ee"]
+visual_proof: {"landed": "8aef7e3ef02f 2026-12-19", "scope": "d2cdea780bfdb6f0a63e5b100dc54f36b61466626d28fb7ade16e47d32edc374", "cameras": ["606|153.3:38.01:386.25:30.9:37"], "pictures": ["<keep>/finds/after-pictures/FIX.1276/2bb1cd7a6f6c48e56fcf8853df83a18a690097840f09e1b512e9d3ee7cefa6db-2026-12-24-606-player.png", "<keep>/finds/after-pictures/FIX.1276/9870a5036bcdeaf7ddb8a14a13d1df54c38417525419a134d2d1ff384ad37e06-2026-12-24-606-down.png", "<keep>/finds/after-pictures/FIX.1276/0d28033ac1f3828628742b5015f5816dbe109fbf1274389576198b9f6edb72e7-2026-12-24-606-overview.png"], "condition": "Down exit at On the Shore of a Lake (606) does not tear surrounding terrain", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the down exit in 606-player.png and 606-down.png has a clean rectangular rim and dark hole with the surrounding dirt and grass intact, no torn terrain around it"}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # FIX.1276 — Down exit tears terrain at On the Shore of a Lake (606)
@@ -70,3 +70,10 @@ A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabili
 ## Request link 2026-12-22
 
 the torn-terrain half of the request is this ticket; the instance half was filed as MAPEDIT.1474 (requests 7dd80c4008089f029b1670287a8704ee)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1276/2bb1cd7a6f6c48e56fcf8853df83a18a690097840f09e1b512e9d3ee7cefa6db-2026-12-24-606-player.png
+- <keep>/finds/after-pictures/FIX.1276/9870a5036bcdeaf7ddb8a14a13d1df54c38417525419a134d2d1ff384ad37e06-2026-12-24-606-down.png
+- <keep>/finds/after-pictures/FIX.1276/0d28033ac1f3828628742b5015f5816dbe109fbf1274389576198b9f6edb72e7-2026-12-24-606-overview.png

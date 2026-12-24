@@ -1,7 +1,7 @@
 ---
 id: "FIX.1533"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,9 @@ deep_check: "the same test on the real map (map tier)"
 landed: "1013ba799f56 2026-12-23"
 landed_work: "1013ba799f56"
 review: {"reviewer": "fresh Opus agent ae1f98930e2194058", "model": "opus", "day": "2026-12-23", "sha": "8d4a8fe28cb3", "verdict": "land", "check": ["cave_mouths_smoke"], "source": "storage/topics/stabilize-1223/review-FIX.1533.md", "topic": {}, "recorded_by": "26d77c52-2f2b-4d5e-add6-d10774e65f63", "landed": "1013ba799f56 2026-12-23"}
-stage: "shots"
-stage_note: "landed 2026-12-23; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Under every bridge look the way out in the bridge's end is in sight from the room below; at 11595 the opening stands on the pier's face"
 implementers: ["26d77c52-2f2b-4d5e-add6-d10774e65f63", "FIX.1535, 1533: Tharbad bridge from below, north exit", "fix-1535-1533 Greyflood bridge"]
+visual_proof: {"landed": "1013ba799f56 2026-12-23", "scope": "0298ae13f215abae724b7a39c767dc430e472e1990db1486d1dd75c19b9834c0", "cameras": ["11595|2989:-4.03:2512:358.5:-7.7"], "pictures": ["<keep>/finds/after-pictures/FIX.1533/9b1faff7358d1f70c1dad56c743a1b225ebf2cfc5af72441d10bf67db124b2ae-2026-12-24-11595-player.png", "<keep>/finds/after-pictures/FIX.1533/aeddf3f0228c9670f0cacfe9a556d43ecda04c5803421d9ec26bafe64f471200-2026-12-24-11595-side-north.png", "<keep>/finds/after-pictures/FIX.1533/139186951d20fa2921a4d8987880fc60799f502974082aea8c4d977ef1684932-2026-12-24-11595-overview.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the black arched north exit is visible in the stone bridge abutment at the waterline in 11595-side-north.png, no longer covered by the bridge"}
+closed: "2026-12-24"
 ---
 
 # FIX.1533 — The bridge covers the north exit at Under the Bridge (11595)
@@ -85,3 +85,10 @@ Rooms (Godot census, 57 rooms straight under a bridge): the fix changes 11595 no
 - check: cave_mouths_smoke
 - source: storage/topics/stabilize-1223/review-FIX.1533.md
 - recorded_by: 26d77c52-2f2b-4d5e-add6-d10774e65f63
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1533/9b1faff7358d1f70c1dad56c743a1b225ebf2cfc5af72441d10bf67db124b2ae-2026-12-24-11595-player.png
+- <keep>/finds/after-pictures/FIX.1533/aeddf3f0228c9670f0cacfe9a556d43ecda04c5803421d9ec26bafe64f471200-2026-12-24-11595-side-north.png
+- <keep>/finds/after-pictures/FIX.1533/139186951d20fa2921a4d8987880fc60799f502974082aea8c4d977ef1684932-2026-12-24-11595-overview.png

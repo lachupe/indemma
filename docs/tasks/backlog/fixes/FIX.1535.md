@@ -100,3 +100,9 @@ Proof: bank_storey_smoke (view_modes_under_the_deck) passes at 94f266ac16 with u
 - check: bank_storey_smoke
 - source: storage/topics/stabilize-1223/review-FIX.1535.md
 - recorded_by: 26d77c52-2f2b-4d5e-add6-d10774e65f63
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture is in first person: 11593-player is a third-person view from below with the figure in frame, where the deck overhead is see-through by design; the ask is only about first person ("From below, in FPS, the ceiling disappears")
+Missing view: room 11593, first-person view at eye height looking up at the deck overhead (the request camera a8818208)
+Capture plan: cb94a0f3c0327000a0169c011937b247ee993a676b15944b703a5b863f7a7fb2

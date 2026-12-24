@@ -91,3 +91,9 @@ Reading only, cause NOT proven (side session, stood down): left-button state is 
 - check: drag_release_smoke
 - source: <storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): stills cannot show this: releasing the left mouse button ending a drag is an input and timing behaviour; the stills show only the map view, not mouse-button state or panning
+Missing view: runtime play in high view: mouse-button hold/release and mouse movement, not a still picture
+Capture plan: bedacad464a8ef60f155e33edc42405f57821fb366a1883b2803dd3583b1686f

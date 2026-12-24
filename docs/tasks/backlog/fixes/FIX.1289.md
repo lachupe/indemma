@@ -1,7 +1,7 @@
 ---
 id: "FIX.1289"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -16,8 +16,8 @@ landed_work: "1565c3f21482"
 requests: ["MAPEDIT.1390", "MAPEDIT.1471"]
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 review: {"reviewer": "Stabilize evidence review, Sonnet worker list 01", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "53801977dd", "verdict": "land", "check": ["held_floor_land_smoke"], "source": "storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23", "landed": "43dd80cfeb61 2026-12-22", "topic": {}, "recorded_by": "unregistered"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
+visual_proof: {"landed": "43dd80cfeb61 2026-12-22", "scope": "233e27f2e84e46cbf22dc0486dd8f6030df77020e71c9ced75a333e77fea4582", "cameras": ["13230|5003.22:79.6:2493.93:1.6:44", "13228|5012.28:9.36:2366.86:192.4:14.3"], "pictures": ["<keep>/finds/after-pictures/FIX.1289/f0d1714637a3aa4f8f37e717a91373c37be55f28f26c145f65a158d1505de4b6-2026-12-24-13230-player.png", "<keep>/finds/after-pictures/FIX.1289/bbb9e678031e042f0cb370d052a3111f1f1ef676438ac259b9512ced45eef0a3-2026-12-24-13228-player.png", "<keep>/finds/after-pictures/FIX.1289/e2544215506c50cb1d532fdcacc4dd315d28526bb962b8c3738d393faf07d1d5-2026-12-24-13228-overview.png", "<keep>/finds/after-pictures/FIX.1289/b54fb68e4e09e1d11eb872f9cea68b895c96b96a55fb60abfbda795a95822f10-2026-12-24-13230-overview.png", "<keep>/finds/after-pictures/FIX.1289/5f53b8aa8b467bd9c3abb4595a67865145c298ffeacc9133fb99b3ed22efd4c6-2026-12-24-17233-play-north.png", "<keep>/finds/after-pictures/FIX.1289/2509d00730827ea247f0d3e2c9ec555eb1b2cb9448b0719394d3a554a56ffb28-2026-12-24-17233-play-south.png", "<keep>/finds/after-pictures/FIX.1289/31e7925128f356b52e067e06ca2b508030c56bdb5a5df2013ddbf3bca9529d4f-2026-12-24-17233-overview.png", "<keep>/finds/after-pictures/FIX.1289/46d2e5046bb5d2b942228080a866b5065de1f1bc105b61010f3d290132c9dfdf-2026-12-24-17233-close.png", "<keep>/finds/after-pictures/FIX.1289/e60d6bddf02f395421569fa38aa74522a0d9fee81cb1362152efd90a44c9b46e-2026-12-24-13964-play-north.png", "<keep>/finds/after-pictures/FIX.1289/ad0e779d417716138de05690e74c9f2b0660e47c84abb331a86242664e73bc9a-2026-12-24-13964-play-south.png", "<keep>/finds/after-pictures/FIX.1289/0154211e66ad1ec259f2349f322a9cf56499ebd1dcd8f1bec7e1f7950bdf1c9d-2026-12-24-13964-overview.png", "<keep>/finds/after-pictures/FIX.1289/ae6b17ae5230d375a551964bcbebb02566c8c9b4910c656881fd5440abe0e272-2026-12-24-13964-close.png"], "condition": "No dark square ground round the huts from 13228 and 13230, east side included", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the round huts in 13230-player.png, 13228-player.png, their overviews, 13964 and 17233 sit on the village's own dirt, grass or paved ground with no dark square cell ground around the round models"}
+closed: "2026-12-24"
 ---
 
 # FIX.1289 — Instance huts: the hut rooms' square cells show as dark slate ground round the round house models (Dunlending village, MAPEDIT.1390, MAPEDIT.1471)
@@ -88,3 +88,19 @@ both of the user's reports are the ticket's request (requests MAPEDIT.1390, MAPE
 - check: held_floor_land_smoke
 - source: storage/topics/stabilize-1223/verdicts-01.md; the named tests ran green on 53801977dd on 2026-12-23
 - recorded_by: unregistered
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1289/f0d1714637a3aa4f8f37e717a91373c37be55f28f26c145f65a158d1505de4b6-2026-12-24-13230-player.png
+- <keep>/finds/after-pictures/FIX.1289/bbb9e678031e042f0cb370d052a3111f1f1ef676438ac259b9512ced45eef0a3-2026-12-24-13228-player.png
+- <keep>/finds/after-pictures/FIX.1289/e2544215506c50cb1d532fdcacc4dd315d28526bb962b8c3738d393faf07d1d5-2026-12-24-13228-overview.png
+- <keep>/finds/after-pictures/FIX.1289/b54fb68e4e09e1d11eb872f9cea68b895c96b96a55fb60abfbda795a95822f10-2026-12-24-13230-overview.png
+- <keep>/finds/after-pictures/FIX.1289/5f53b8aa8b467bd9c3abb4595a67865145c298ffeacc9133fb99b3ed22efd4c6-2026-12-24-17233-play-north.png
+- <keep>/finds/after-pictures/FIX.1289/2509d00730827ea247f0d3e2c9ec555eb1b2cb9448b0719394d3a554a56ffb28-2026-12-24-17233-play-south.png
+- <keep>/finds/after-pictures/FIX.1289/31e7925128f356b52e067e06ca2b508030c56bdb5a5df2013ddbf3bca9529d4f-2026-12-24-17233-overview.png
+- <keep>/finds/after-pictures/FIX.1289/46d2e5046bb5d2b942228080a866b5065de1f1bc105b61010f3d290132c9dfdf-2026-12-24-17233-close.png
+- <keep>/finds/after-pictures/FIX.1289/e60d6bddf02f395421569fa38aa74522a0d9fee81cb1362152efd90a44c9b46e-2026-12-24-13964-play-north.png
+- <keep>/finds/after-pictures/FIX.1289/ad0e779d417716138de05690e74c9f2b0660e47c84abb331a86242664e73bc9a-2026-12-24-13964-play-south.png
+- <keep>/finds/after-pictures/FIX.1289/0154211e66ad1ec259f2349f322a9cf56499ebd1dcd8f1bec7e1f7950bdf1c9d-2026-12-24-13964-overview.png
+- <keep>/finds/after-pictures/FIX.1289/ae6b17ae5230d375a551964bcbebb02566c8c9b4910c656881fd5440abe0e272-2026-12-24-13964-close.png
