@@ -24,50 +24,64 @@ static func chosen(occ: RoomOccupants) -> Dictionary[int, bool]:
 		for id: int in everyone:
 			found[id] = true
 		return found
-	var partners: Dictionary[int, int] = partners_of(occ)
-	var own: int = occ.chars.own_mount()
-	var first: Array[int] = everyone.filter(func(id: int) -> bool: return id == own)
-	first.append_array(everyone.filter(func(id: int) -> bool: return id != own and RoomChars.fights_you(occ.chars.occupants[id])))
-	var drawn: Array[int] = everyone.filter(func(id: int) -> bool: return occ.views.has(id))
-	for group: Array[int] in [first, drawn] as Array[Array]:
-		take(found, group, occ.drawn_most)
-		var beside: Array[int] = []
-		for id: int in group:
-			if found.has(id) and partners.has(id):
-				beside.append(partners[id])
-		take(found, beside, occ.drawn_most)
+	var present: Dictionary[int, bool] = {}
 	for id: int in everyone:
-		if not found.has(id):
-			var pair: Array[int] = [id]
-			if partners.has(id):
-				pair.append(partners[id])
-			take(found, pair, occ.drawn_most)
+		present[id] = true
+	var partners: Dictionary[int, int] = partners_of(occ, present)
+	for id: int in by_claim(occ, everyone):
+		if present.has(id) and not found.has(id):
+			take(found, id, partners.get(id, -1), occ.drawn_most)
 	return found
 
-static func take(found: Dictionary[int, bool], ids: Array[int], most: int) -> void:
-	for id: int in ids:
-		if found.size() >= most:
-			return
-		found[id] = true
+static func by_claim(occ: RoomOccupants, everyone: Array[int]) -> Array[int]:
+	var fighting: Array[int] = everyone.filter(func(id: int) -> bool: return RoomChars.fights_you(occ.chars.occupants[id]))
+	var drawn: Array[int] = everyone.filter(func(id: int) -> bool: return occ.views.has(id))
+	var claims: Array[int] = [occ.chars.own_mount()]
+	if occ.targets != null:
+		claims.append_array([occ.targets.target_id(), occ.targets.opponent_id()] as Array[int])
+	claims.append_array(fighting.filter(func(id: int) -> bool: return occ.views.has(id)))
+	claims.append_array(fighting)
+	claims.append_array(RoomOccupantsParty.own_people(occ))
+	claims.append_array(drawn.filter(func(id: int) -> bool: return occ.fought.has(id)))
+	claims.append_array(drawn)
+	claims.append_array(everyone)
+	return claims
 
-static func partners_of(occ: RoomOccupants) -> Dictionary[int, int]:
+static func take(found: Dictionary[int, bool], id: int, partner: int, most: int) -> void:
+	if found.size() + (2 if partner >= 0 else 1) > most:
+		return
+	found[id] = true
+	if partner >= 0:
+		found[partner] = true
+
+static func partners_of(occ: RoomOccupants, present: Dictionary[int, bool]) -> Dictionary[int, int]:
 	var partners: Dictionary[int, int] = {}
 	var pairs: Dictionary[int, int] = occ.chars.mount_pairs()
 	for rider: int in pairs:
 		var mount: int = pairs[rider]
-		if occ.chars.occupants.has(rider) and occ.chars.occupants.has(mount):
+		if present.has(rider) and present.has(mount):
 			partners[rider] = mount
 			partners[mount] = rider
 	return partners
 
+static func remember_fighters(occ: RoomOccupants) -> void:
+	var fighting: bool = occ.targets != null and occ.targets.vitals != null and occ.targets.vitals.engaged()
+	for id: int in listed(occ):
+		if RoomChars.fights_you(occ.chars.occupants[id]):
+			occ.fought[id] = true
+			fighting = true
+	if not fighting:
+		occ.fought.clear()
+
 static func settle(occ: RoomOccupants, newcomer: int = -1) -> void:
+	remember_fighters(occ)
 	if undrawn(occ) == 0:
 		return
 	var wanted: Dictionary[int, bool] = chosen(occ)
 	var making_room: bool = false
 	for id: int in occ.views.keys():
-		if occ.chars.occupants.has(id) and not wanted.has(id):
-			take_off(occ, id)
+		if occ.views.has(id) and occ.chars.occupants.has(id) and not wanted.has(id):
+			take_off(occ, id, wanted)
 			making_room = true
 	var late: Array[int] = []
 	for id: int in occ.chars.order:
@@ -95,18 +109,24 @@ static func draw_late(occ: RoomOccupants, ids: Array[int]) -> void:
 		view.fader.fade_to(0.0, RoomOccupants.UNSEEN_FADE_SECONDS)
 		occ.figure_drawn.emit(id)
 
-static func take_off(occ: RoomOccupants, id: int) -> void:
+static func take_off(occ: RoomOccupants, id: int, wanted: Dictionary[int, bool]) -> void:
 	RoomOccupantsDeparture.leave_alone(occ, id)
-	var view: EntityView = occ.views[id]
+	var partner: int = occ.partner_of(id)
+	var view: EntityView = occ.drop_figure(id)
+	if partner >= 0 and occ.chars.occupants.has(partner) and not wanted.has(partner):
+		var other: EntityView = occ.drop_figure(partner)
+		var mounted: bool = view.saddle.mount == other
+		RoomOccupantsDeparture.fade_away(other if mounted else view, RoomOccupants.UNSEEN_FADE_SECONDS, view if mounted else other)
+		return
 	if view.saddle.mount != null:
 		view.saddle.set_mounted(null)
-	var rider: int = occ.partner_of(id)
-	if rider >= 0:
-		occ.views[rider].saddle.set_mounted(null)
-	occ.drop_figure(id)
+	elif partner >= 0:
+		occ.views[partner].saddle.set_mounted(null)
 	RoomOccupantsDeparture.fade_away(view, RoomOccupants.UNSEEN_FADE_SECONDS)
 
-static func restated(occ: RoomOccupants) -> void:
+static func restated(occ: RoomOccupants, looked: bool) -> void:
+	if looked:
+		occ.fade_fallen()
 	for id: int in occ.views.keys():
 		if not occ.chars.occupants.has(id):
 			continue

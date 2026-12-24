@@ -42,6 +42,10 @@ func run() -> void:
 	await small_floor()
 	await everyone_drawn()
 	await who_goes_first()
+	await own_side_first()
+	await pairs_together()
+	await turns_taken()
+	await fallen_after_a_look()
 	await mounted_battle()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
@@ -195,6 +199,117 @@ func who_goes_first() -> void:
 	chars.apply_update({"id": rider, "riding": mount, "position": "riding", "fighting": "you"})
 	check(occupants.views.has(rider) and occupants.views.has(mount) and occupants.partner_of(rider) == mount,
 		"a rider who fights the player is drawn on its mount")
+	await close(occupants)
+
+func full_hall(names: Array[String]) -> RoomOccupants:
+	return await stand(Floor.new("a hall", 48.0, 48.0), Vector2(0.0, 1.0), false, names)
+
+func directed(occupants: RoomOccupants) -> CombatDirector:
+	var director := CombatDirector.new()
+	director.vitals = CharVitals.new()
+	director.chars = occupants.chars
+	director.occupants = occupants
+	director.add_child(director.vitals)
+	director.watch_pick()
+	return director
+
+func own_side_first() -> void:
+	var names: Array[String] = crowd_of(RoomOccupants.DRAWN_MOST + OVER)
+	names[-1] = "a cave troll"
+	var occupants: RoomOccupants = await full_hall(names)
+	var chars: RoomChars = occupants.chars
+	var director: CombatDirector = directed(occupants)
+	var opponent: int = chars.order[-1]
+	var picked: int = chars.order[-2]
+	var member: int = chars.order[-3]
+	var follower: int = chars.order[-4]
+	for id: int in [opponent, picked, member, follower]:
+		check(not occupants.views.has(id), "%d, listed late, has no figure at first" % id)
+	director.vitals.receive("Char.Vitals", {"opponent": "a cave troll"})
+	check(director.targets.opponent_id() == opponent and occupants.views.has(opponent), "the opponent has a figure though it does not fight back")
+	director.targets.select(picked)
+	check(occupants.views.has(picked) and occupants.views.has(opponent), "the figure picked is drawn, and the opponent stays")
+	occupants.party = func() -> Dictionary: return {"players": [member], "followers": [follower], "picked": -1}
+	RoomOccupantsParty.party_changed(occupants)
+	check(occupants.views.has(member) and occupants.views.has(follower), "the group and the followers have figures")
+	for id: int in chars.order.slice(0, RoomOccupants.DRAWN_MOST - 4):
+		chars.apply_update({"id": id, "fighting": "you"})
+	for id: int in [opponent, picked, member, follower]:
+		check(occupants.views.has(id), "%d keeps its figure while the rest of the room attacks" % id)
+	for id: int in chars.order.slice(RoomOccupants.DRAWN_MOST - 4, RoomOccupants.DRAWN_MOST):
+		chars.apply_update({"id": id, "fighting": "you"})
+	check(occupants.views.has(opponent) and occupants.views.has(picked), "with more attackers than places the target and the opponent stay")
+	check(not occupants.views.has(member) and not occupants.views.has(follower), "and the attackers go before the group")
+	check(occupants.views.size() == RoomOccupants.DRAWN_MOST, "never more than the limit: %d" % occupants.views.size())
+	director.free()
+	await close(occupants)
+
+func split_pairs(occupants: RoomOccupants) -> Array[int]:
+	var pairs: Dictionary[int, int] = occupants.chars.mount_pairs()
+	return pairs.keys().filter(func(rider: int) -> bool:
+		return occupants.views.has(rider) != occupants.views.has(pairs[rider]) or (occupants.views.has(rider) and occupants.partner_of(rider) != pairs[rider]))
+
+func pairs_together() -> void:
+	var occupants: RoomOccupants = await full_hall([])
+	var chars: RoomChars = occupants.chars
+	var people: Array[Dictionary] = [{"id": 1, "name": "a soldier", "type": "npc", "position": "standing"}]
+	for index: int in range(1, RoomOccupants.DRAWN_MOST / 2 + OVER):
+		people.append({"id": index * 2, "name": "*an Orc*", "type": "enemy", "position": "riding", "desc": "*an Orc* is here, riding a hungry warg."})
+		people.append({"id": index * 2 + 1, "name": "a hungry warg", "type": "npc", "position": "standing",
+			"desc": "A hungry warg is standing here, ridden by *an Orc*."})
+	chars.apply_set(people)
+	check(split_pairs(occupants).is_empty(), "a room of riders over the limit: no rider without its mount: %s" % [split_pairs(occupants)])
+	var last: int = people[-2]["id"]
+	check(not occupants.views.has(last), "the last rider has no figure")
+	chars.apply_update({"id": last, "fighting": "you"})
+	check(occupants.views.has(last) and split_pairs(occupants).is_empty(), "it attacks: drawn with its mount, and a whole pair makes room: %s" % [split_pairs(occupants)])
+	chars.apply_update({"id": int(people[-4]["id"]) + 1, "fighting": "you"})
+	check(split_pairs(occupants).is_empty(), "a mount that attacks brings its rider: %s" % [split_pairs(occupants)])
+	chars.apply_remove(1)
+	chars.apply_add({"id": 900, "name": "a dwarf", "type": "npc", "position": "standing", "fighting": "you"})
+	check(occupants.views.has(900) and split_pairs(occupants).is_empty(), "one on foot comes in and attacks: still no pair is split: %s" % [split_pairs(occupants)])
+	check(occupants.views.size() <= RoomOccupants.DRAWN_MOST, "never more than the limit: %d" % occupants.views.size())
+	await close(occupants)
+
+func turns_taken() -> void:
+	var names: Array[String] = crowd_of(RoomOccupants.DRAWN_MOST + OVER)
+	names[0] = "a cave troll"
+	var occupants: RoomOccupants = await full_hall(names)
+	var chars: RoomChars = occupants.chars
+	var director: CombatDirector = directed(occupants)
+	director.vitals.receive("Char.Vitals", {"opponent": "a cave troll"})
+	var one: int = chars.order[-1]
+	var other: int = chars.order[-2]
+	chars.apply_update({"id": one, "fighting": "you"})
+	chars.apply_update({"id": one, "fighting": null})
+	chars.apply_update({"id": other, "fighting": "you"})
+	check(occupants.views.has(one) and occupants.views.has(other), "two listed late attack in turn: both have a figure")
+	var figures: Array[EntityView] = [occupants.views[one], occupants.views[other]]
+	for turn: int in range(4):
+		var attacker: int = one if turn % 2 == 0 else other
+		chars.apply_update({"id": other if attacker == one else one, "fighting": null})
+		chars.apply_update({"id": attacker, "fighting": "you"})
+		check(occupants.view_of(one) == figures[0] and occupants.view_of(other) == figures[1], "turn %d: neither takes the other's figure" % turn)
+	director.free()
+	await close(occupants)
+
+func fallen_after_a_look() -> void:
+	var occupants: RoomOccupants = await full_hall(["an orc", "a warg"])
+	var chars: RoomChars = occupants.chars
+	var info: Dictionary = {"id": 705, "name": "Market Square"}
+	chars.receive("Room.Info", info)
+	chars.receive("Room.Chars.Set", [{"id": 20, "name": "an orc"}, {"id": 21, "name": "a warg"}, {"id": 22, "name": "a troll"}])
+	occupants.mark_dead(20)
+	chars.receive("Room.Chars.Remove", 20)
+	check(occupants.corpse_points().size() == 1, "the dead lies where it fell")
+	occupants.mark_dead(21)
+	chars.receive("Room.Chars.Set", [{"id": 22, "name": "a troll"}])
+	check(occupants.corpse_points().size() == 2, "a list of the people alone leaves the dead lying")
+	var troll: EntityView = occupants.view_of(22)
+	chars.receive("Room.Info", info)
+	chars.receive("Room.Chars.Set", [{"id": 22, "name": "a troll"}])
+	check(occupants.corpse_points().is_empty(), "a look has the room's own corpses drawn, and the fallen figures go")
+	check(occupants.view_of(22) == troll, "and nobody else is drawn anew")
 	await close(occupants)
 
 func mounted_battle() -> void:

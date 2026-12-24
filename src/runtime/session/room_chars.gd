@@ -24,7 +24,8 @@ signal occupant_updated(id: int, mob: Dictionary, changed: PackedStringArray)
 signal occupant_removed(id: int, mob: Dictionary)
 ## The room's population was replaced wholesale, which is what happens on every move.
 signal occupants_reset()
-signal occupants_restated()
+signal occupants_restated(looked: bool)
+signal people_changed()
 
 ## The fields MUME defines. "riding" and "driving" are two names for the same mount slot.
 ## Anything outside this set is ignored rather than stored, so a protocol addition surfaces
@@ -239,16 +240,18 @@ func receive(package: String, payload: Variant) -> void:
 	match package:
 		Protocol.ROOM_INFO:
 			var id: String = Protocol.room_id_of(payload if payload is Dictionary else {})
-			_room_shown = _room_shown or id.is_empty() or id != _room_id
+			_room_shown = _room_shown or id in NO_ROOM or id != _room_id
 			_room_id = id
+			_looked = true
 		Protocol.ROOM_CHARS_SET:
 			var list: Array = payload if payload is Array else []
 			if _set_seen and not _room_shown:
-				apply_restated(list)
+				apply_restated(list, _looked)
 			else:
 				apply_set(list)
 			_set_seen = true
 			_room_shown = false
+			_looked = false
 		Protocol.ROOM_CHARS_ADD:
 			apply_add(payload if payload is Dictionary else {})
 		Protocol.ROOM_CHARS_UPDATE:
@@ -274,13 +277,21 @@ func apply_set(list: Array) -> void:
 				occupants[id] = mob
 				if not id in order:
 					order.append(id)
+	_pairs_known = false
 	occupants_reset.emit()
+	people_changed.emit()
 
+const NO_ROOM: PackedStringArray = ["", "0"]
+
+var _pairs: Dictionary[int, int] = {}
+var _pairs_own: String = ""
+var _pairs_known: bool = false
 var _set_seen: bool = false
+var _looked: bool = false
 var _room_id: String = ""
 var _room_shown: bool = false
 
-func apply_restated(list: Array) -> void:
+func apply_restated(list: Array, looked: bool = false) -> void:
 	check_order(list)
 	var listed: Dictionary[int, Dictionary] = {}
 	var stated: Array[int] = []
@@ -298,6 +309,7 @@ func apply_restated(list: Array) -> void:
 	for id: int in gone:
 		occupants.erase(id)
 	order.assign(stated.filter(func(id: int) -> bool: return occupants.has(id)))
+	_pairs_known = false
 	for id: int in gone:
 		stir(gone[id])
 		occupant_removed.emit(id, gone[id])
@@ -307,6 +319,7 @@ func apply_restated(list: Array) -> void:
 		if not occupants.has(id):
 			occupants[id] = mob
 			order.insert(index, id)
+			_pairs_known = false
 			stir(mob)
 			occupant_added.emit(id, mob)
 			continue
@@ -317,9 +330,15 @@ func apply_restated(list: Array) -> void:
 				changed.append(field)
 		occupants[id] = mob
 		if not changed.is_empty():
+			forget_pairs(changed)
 			occupant_updated.emit(id, mob, changed)
 	_added_since_set = false
-	occupants_restated.emit()
+	occupants_restated.emit(looked)
+	people_changed.emit()
+
+func forget_pairs(changed: PackedStringArray) -> void:
+	if mount_changed(changed) or changed.has("name"):
+		_pairs_known = false
 
 ## A Set after Adds: whether it lists those the client still has in the order the client put them in.
 func check_order(list: Array) -> void:
@@ -354,15 +373,19 @@ func apply_add(payload: Dictionary) -> void:
 	var id: int = int(mob.get("id", 0))
 	if id <= 0:
 		return
-	# An Add for someone already here is MUME restating them, not a second body.
 	if occupants.has(id):
 		apply_update(payload)
 		return
+	admit(id, mob)
+
+func admit(id: int, mob: Dictionary) -> void:
 	occupants[id] = mob
 	place_in_order(id)
+	_pairs_known = false
 	_added_since_set = true
 	stir(mob)
 	occupant_added.emit(id, mob)
+	people_changed.emit()
 
 func apply_update(payload: Dictionary) -> void:
 	var incoming: Dictionary = normalise(payload)
@@ -370,17 +393,10 @@ func apply_update(payload: Dictionary) -> void:
 	if id <= 0:
 		return
 	if not occupants.has(id):
-		# MUME can describe someone this client never saw arrive, after a dropped frame or
-		# a subscription that started mid-room. Treat it as an arrival rather than lose them.
-		occupants[id] = incoming
-		place_in_order(id)
-		_added_since_set = true
-		stir(incoming)
-		occupant_added.emit(id, incoming)
+		admit(id, incoming)
 		return
 	var mob: Dictionary = occupants[id]
 	var changed := PackedStringArray()
-	# Another name answers to other words: both counts are unsure for a moment.
 	if incoming.has("name") and differs(mob.get("name"), incoming["name"]):
 		stir(mob)
 		stir(incoming)
@@ -391,7 +407,9 @@ func apply_update(payload: Dictionary) -> void:
 	if changed.is_empty():
 		return
 	occupants[id] = mob
+	forget_pairs(changed)
 	occupant_updated.emit(id, mob, changed)
+	people_changed.emit()
 
 ## Whether a field's value changed. MUME sends `fighting`, `riding` and `driving` as an id, a name or null, `weapon`
 ## as a name or false and `labels` as a word or a list, and GDScript's `!=` between two kinds (a number and a
@@ -409,8 +427,10 @@ func apply_remove(id: int) -> void:
 	var mob: Dictionary = occupants[id]
 	occupants.erase(id)
 	order.erase(id)
+	_pairs_known = false
 	stir(mob)
 	occupant_removed.emit(id, mob)
+	people_changed.emit()
 
 ## Keeps the documented fields and nothing else, and flattens the string arrays MUME uses
 ## for flags and labels so that consumers do not each have to handle both shapes.
@@ -552,66 +572,69 @@ static func line_subject(mob: Dictionary) -> String:
 			end = at
 	return plain_name(line.substr(0, end)) if end < line.length() else ""
 
-## Who a mount link may mean, in MUME's order: occupants' ids, [PLAYER], or [] when it is nobody in the room.
-func linked_all(link: Variant) -> Array[int]:
-	var found: Array[int] = []
-	if link is int or link is float:
-		if occupants.has(int(link)):
-			found.append(int(link))
-		return found
-	if not link is String:
-		return found
-	var wanted: String = plain_name(link)
-	if wanted.is_empty():
-		return found
-	if wanted == "you" or (not own_name.is_empty() and wanted == own_name.to_lower()):
-		found.append(PLAYER)
-		return found
-	for id: int in order:
-		if occupants.has(id) and (plain_name(str(occupants[id].get("name", ""))) == wanted
-				or line_subject(occupants[id]) == wanted):
-			found.append(id)
-	return found
-
-## Who a mount link means: an occupant's id, PLAYER, or -1 when it is nobody in the room.
-func linked(link: Variant) -> int:
-	var found: Array[int] = linked_all(link)
-	return found[0] if not found.is_empty() else -1
-
-## Every rider in the room with the mount it sits on, rider id to mount id, and the player's own
-## mount under PLAYER. Worked out afresh each time: a room holds a handful, and either half of a
-## pair can come, go or change on its own. Both halves usually say it (the rider's line and the
-## mount's); where words fit several ("*an Orc*" on two wargs) the first not yet paired is taken.
 func mount_pairs() -> Dictionary[int, int]:
-	var pairs: Dictionary[int, int] = {}
-	var ridden: Dictionary[int, bool] = {}
+	var own: String = own_name.to_lower()
+	if not _pairs_known or own != _pairs_own:
+		_pairs = read_pairs(own)
+		_pairs.make_read_only()
+		_pairs_own = own
+		_pairs_known = true
+	return _pairs
+
+func ids_called() -> Dictionary[String, Array]:
+	var found: Dictionary[String, Array] = {}
 	for id: int in order:
 		if not occupants.has(id):
 			continue
-		var word: Dictionary = mount_word(occupants[id])
-		if word.is_empty():
-			continue
-		var others: Array[int] = linked_all(word["link"])
-		if others.has(PLAYER):
+		var names: Dictionary[String, bool] = {}
+		names[plain_name(str(occupants[id].get("name", "")))] = true
+		names[line_subject(occupants[id])] = true
+		for called: String in names:
+			if not found.has(called):
+				found[called] = [] as Array[int]
+			found[called].append(id)
+	return found
+
+func read_pairs(own: String) -> Dictionary[int, int]:
+	var pairs: Dictionary[int, int] = {}
+	var ridden: Dictionary[int, bool] = {}
+	var words: Dictionary[int, Dictionary] = {}
+	for id: int in order:
+		if occupants.has(id):
+			var said: Dictionary = mount_word(occupants[id])
+			if not said.is_empty():
+				words[id] = said
+	if words.is_empty():
+		return pairs
+	var called: Dictionary[String, Array] = ids_called()
+	var passed: Dictionary[String, int] = {}
+	for id: int in words:
+		var link: Variant = words[id]["link"]
+		var wanted: String = plain_name(link) if link is String else ""
+		if wanted == "you" or (not own.is_empty() and wanted == own):
 			if not pairs.has(PLAYER) and not ridden.has(id):
 				pairs[PLAYER] = id
 				ridden[id] = true
 			continue
-		others.erase(id)
-		if others.is_empty():
+		if pairs.has(id) or ridden.has(id):
 			continue
-		var other: int = others[0]
-		for candidate: int in others:
-			if not pairs.has(candidate) and not ridden.has(candidate):
-				other = candidate
-				break
-		var rides: bool = bool(word["rides"])
-		if bool(word["field"]):
+		var other: int = int(link) if link is int else -1
+		if not wanted.is_empty():
+			var ids: Array[int] = called.get(wanted, [] as Array[int])
+			var at: int = passed.get(wanted, 0)
+			while at < ids.size() and (pairs.has(ids[at]) or ridden.has(ids[at])):
+				at += 1
+			passed[wanted] = at
+			while at < ids.size() and (ids[at] == id or pairs.has(ids[at]) or ridden.has(ids[at])):
+				at += 1
+			other = ids[at] if at < ids.size() else -1
+		if other == id or not occupants.has(other) or pairs.has(other) or ridden.has(other):
+			continue
+		var rides: bool = bool(words[id]["rides"])
+		if bool(words[id]["field"]):
 			rides = not rides_other_way(occupants[id], occupants[other])
 		var rider: int = id if rides else other
 		var mount: int = other if rides else id
-		if pairs.has(rider) or ridden.has(mount) or ridden.has(rider) or pairs.has(mount):
-			continue
 		pairs[rider] = mount
 		ridden[mount] = true
 	return pairs

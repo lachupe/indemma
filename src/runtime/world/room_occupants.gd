@@ -27,6 +27,8 @@ const RING_RADIUS: Array[float] = [2.4, 4.2, 6.0, 7.0]
 const SLOT_COUNT: int = 52
 const DRAWN_MOST: int = 52
 var drawn_most: int = DRAWN_MOST
+var fought: Dictionary[int, bool] = {}
+var targets: TargetState
 ## The rows ahead of the player that were the whole crowd's until 2026-09-30, and are now only where
 ## those go that the room's floor has no place left for (a crowd in a small room): rows at these
 ## distances in front of the player, nearest first, each holding this many, spread this far to
@@ -411,9 +413,9 @@ func bind(source: RoomChars) -> void:
 		RoomOccupantsDeparture.remove_occupant(self, id, mob)
 		RoomOccupantsDrawn.settle(self)
 		FrameBudget.end(&"crowd"))
-	chars.occupants_restated.connect(func() -> void:
+	chars.occupants_restated.connect(func(looked: bool) -> void:
 		FrameBudget.begin(&"crowd")
-		RoomOccupantsDrawn.restated(self)
+		RoomOccupantsDrawn.restated(self, looked)
 		FrameBudget.end(&"crowd"))
 	chars.occupants_reset.connect(func() -> void:
 		FrameBudget.begin(&"crowd")
@@ -1238,11 +1240,7 @@ func partner_of(id: int) -> int:
 			return other
 	return -1
 
-## The character a line of MUME's text means by `name`. Names are compared without their article,
-## player asterisks or group label (match_name()), since MUME writes "A burly orc" where Room.Chars
-## has "a burly orc". Where several share the name, `prefer` decides: the one fighting the player,
-## the player's opponent, or failing either the first in MUME's order.
-func id_named(name: String, prefer: Callable = Callable()) -> int:
+func id_named(name: String, prefer: Callable = Callable(), with_undrawn: bool = false) -> int:
 	if chars == null:
 		return -1
 	var wanted: String = match_name(name)
@@ -1250,7 +1248,7 @@ func id_named(name: String, prefer: Callable = Callable()) -> int:
 		return -1
 	var matches: Array[int] = []
 	for id: int in chars.order:
-		if views.has(id) and who(mob_of(id)) == wanted:
+		if (with_undrawn or views.has(id)) and who(mob_of(id)) == wanted:
 			matches.append(id)
 	if matches.is_empty():
 		return -1
@@ -1350,11 +1348,10 @@ func rebuild() -> void:
 	_hint_foe.clear()
 	_kept.clear()
 	_dead.clear()
-	for fallen: EntityView in _fallen:
-		if is_instance_valid(fallen) and not fallen.is_queued_for_deletion():
-			RoomOccupantsDeparture.fade_away(fallen, UNSEEN_FADE_SECONDS)
-	_fallen.clear()
+	fade_fallen()
 	_kind_order.clear()
+	fought.clear()
+	RoomOccupantsDrawn.remember_fighters(self)
 	var wanted: Dictionary[int, bool] = RoomOccupantsDrawn.chosen(self)
 	for id: int in chars.order:
 		if wanted.has(id) and not views.has(id):
@@ -1363,6 +1360,12 @@ func rebuild() -> void:
 	relayout(false)
 	for id: int in views:
 		place(id)
+
+func fade_fallen() -> void:
+	for fallen: EntityView in _fallen:
+		if is_instance_valid(fallen) and not fallen.is_queued_for_deletion():
+			RoomOccupantsDeparture.fade_away(fallen, UNSEEN_FADE_SECONDS)
+	_fallen.clear()
 
 func make_figure(id: int, mob: Dictionary) -> EntityView:
 	RoomOccupantsDeparture.cancel_departing(self, id, mob)

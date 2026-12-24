@@ -210,8 +210,10 @@ overflow takes rows ahead of the player (`ROW_DISTANCE`, `ROW_SLOTS`).
 
 At most `RoomOccupants.DRAWN_MOST` figures are drawn, whatever the rings hold (`SLOT_COUNT`). `RoomOccupantsDrawn` alone decides who (fact `figure.drawn`): `settle()` runs after every
 arrival, change, departure and restated Set, and gives whoever is listed and has no figure one as soon as there is room.
-When not all fit, `chosen()` takes the player's own mount and whoever fights the player, then their riders or
-mounts, then those already drawn, then MUME's order, a rider with its mount. A newcomer walks in; one drawn late
+When not all fit, `chosen()` takes in this order (`by_claim()`): the player's own mount, target and opponent (`TargetState`) and
+whoever fights the player; the player's group and followers (`GroupFrames.party_figures()`); those already drawn who fought the
+player in this fight (`fought`, forgotten when nobody fights the player); the others already drawn; then MUME's order. A rider
+and its mount are taken together or not at all. It is asked again when the target, the opponent or the group changes. A newcomer walks in; one drawn late
 fades in at its place (`figure_drawn`), and one that makes room fades out. `undrawn()` counts those listed
 without a figure, and the room card says it under the people ("+8 more", `InfoBar.show_undrawn()`) until all are drawn.
 
