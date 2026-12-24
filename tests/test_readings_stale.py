@@ -26,6 +26,24 @@ class Shipped(unittest.TestCase):
         self.assertEqual(lines, [], '\n%d rooms to read again (or doubles to drop):\n%s' % (len(lines), '\n'.join(lines)))
 
 
+class Sides(unittest.TestCase):
+    """The sides readings (sd-2) carry a hash of their own: a row made for another text of its room is named."""
+    def test_a_sides_row_that_no_longer_fits_is_named(self):
+        saved = rr.text_hash
+        rr.text_hash = lambda mm, i: 'new'
+        try:
+            d = tempfile.mkdtemp()
+            os.makedirs(os.path.join(d, 'sides'))
+            with gzip.open(os.path.join(d, 'sides', 'a.jsonl.gz'), 'wt', encoding='utf-8') as handle:
+                handle.write(json.dumps({'key': 'k:1', 'text_hash': 'old', 'reader': {'date': '2026-10-20'}}) + '\n')
+                handle.write(json.dumps({'key': 'k:2', 'text_hash': 'new', 'reader': {'date': '2026-10-20'}}) + '\n')
+            mm, index = {1: {'name': 'Glade'}, 2: {'name': 'Ford'}}, {'k:1': 1, 'k:2': 2}
+            self.assertEqual(rr.stale_sides(mm, index, [d]), [('k:1', 'Glade')])
+            self.assertEqual(len(rr.stale_lines(mm, index, [d])), 1)
+        finally:
+            rr.text_hash = saved
+
+
 class Doubles(unittest.TestCase):
     """A room that changed area leaves its old reading in the old area's file: the newest copy counts, and the old
     one is named when it no longer fits (a copy that still fits is harmless)."""

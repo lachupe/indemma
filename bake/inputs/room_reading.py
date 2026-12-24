@@ -1781,6 +1781,15 @@ def stale_rooms(mm, index, paths):
                    if key in index and r.get('text_hash') != text_hash(mm, index[key])]
 
 
+def stale_sides(mm, index, paths):
+    """[(key, name)] of the newest sides lines (prompt sd-2, the `sides` folder of each readings folder) whose text_hash is not the
+    room's. The bake does not look at this hash (bake/surface/land_world.py takes the last line of a key as it is)."""
+    folders = [os.path.join(p, SIDES_DIR) for p in paths if os.path.isdir(os.path.join(p, SIDES_DIR))]
+    if not folders:
+        return []
+    return stale_rooms(mm, index, folders)[0]
+
+
 def stale_lines(mm, index, paths):
     """What a person needs after a map edit, one line a room: the key, the name and the next step; then the totals.
     ([], 0) when every newest reading fits its room and no key is stored twice."""
@@ -1789,6 +1798,8 @@ def stale_lines(mm, index, paths):
              for key, name in stale]
     lines += ['double %s %s: an older copy lies in %s; `room_reading.py stale --drop-doubles` drops it' % (key, name, f)
               for key, name, f in doubles]
+    lines += ['stale-sides %s %s: read its sides again (prepare --sides --keys-file=FILE, read, check, store)' % (key, name)
+              for key, name in stale_sides(mm, index, paths)]
     return lines
 
 
@@ -1819,9 +1830,12 @@ def cmd_stale(a):
         doubles = stale_rooms(mm, index, a.paths)[1]
     for key, name in stale:
         print('stale %s %s' % (key, name))
+    sides = stale_sides(mm, index, a.paths)
+    for key, name in sides:
+        print('stale-sides %s %s' % (key, name))
     for key, name, f in doubles:
         print('double %s %s: older copy in %s, drop it' % (key, name, f))
-    print('%d stale' % len(stale) + (', %d doubles' % len(doubles) if doubles else ''))
+    print('%d stale' % len(stale) + (', %d sides stale' % len(sides) if sides else '') + (', %d doubles' % len(doubles) if doubles else ''))
     return 1 if doubles else 0
 
 

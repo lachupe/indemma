@@ -249,7 +249,10 @@ fitted thresholds. A changed value changes `digest()`, which re-runs the space r
 Inputs: the map (`python3 tools/store_paths.py map`), the Pandora map (`store_paths.py pandora`) and Arda come from the
 store (`tools/store.sh pull`). Every step is a command:
 
-1. **Stale rooms.** `python3 tools/room_reading.py stale --map=MAP data/world/readings/`.
+1. **Stale rooms.** `python3 tools/room_reading.py stale --map=MAP data/world/readings/`. It names one line a room (`stale` for a room reading,
+   `stale-sides` for a sides reading, `double` for a key stored twice) and exits 1 on doubles. `--drop-doubles` removes
+   the older copy of a key that lies in another area's file and no longer fits its room (only in `.jsonl.gz`; a copy
+   that still fits stays); it never restamps a hash. `tests/test_readings_stale.py` runs the same check in the quick gate.
 2. **Room reading.** One room or a list: `room_reading.py prepare --map=MAP --keys=mume:ID,... --out=b.json`. An area:
    `prepare --map=MAP --area=AREA --all --out-dir=DIR --skip-done=data/world/readings`, then
    `room_reading.py runner-args DIR` and the Workflow runner `tools/room_reading_workflow.js` with those args.
