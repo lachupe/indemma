@@ -174,6 +174,7 @@ func set_on(wanted: bool) -> void:
 		weather.set_preview("", "none", "none")
 		plan_change()
 	else:
+		changing = changing or is_paused()
 		clock.stop_preview()
 		weather.stop_preview()
 		ground.stop_preview()

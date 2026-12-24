@@ -142,10 +142,8 @@ func run() -> void:
 	world.pause()
 	world.set_on(false)
 	world.set_on(true)
-	check(not clock.held and clock.lapse > 0.0 and not world.is_paused() and world.pause_button.tooltip_text == offers_pause,
-		"leaving and entering again, the clock runs and the button offers the pause")
-	world.set_changing(true)
-	world.set_day(OfflineWorld.DEFAULT_DAY)
+	check(not clock.held and clock.lapse > 0.0 and world.changing and not world.is_paused() and world.pause_button.tooltip_text == offers_pause,
+		"leaving and entering again, the day and the weather run and the button offers the pause")
 
 	for part: Array in [[world.time_button, "Time of day"], [world.sky_button, "Weather"], [world.ground_button, "Ground"]]:
 		var button: Button = part[0]
