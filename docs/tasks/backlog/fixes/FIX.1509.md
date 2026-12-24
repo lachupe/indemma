@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The 16 workshop rooms below Ost-in-Edhil show finished stone and no other room changes"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Census of moved rooms"
+deep_check: "Look at the 16 rooms after the bake"
 ---
 
 # FIX.1509 — 16 rooms of finished stonework below Ost-in-Edhil stand in bare rock, because a kit is voted per space
