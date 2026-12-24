@@ -13,11 +13,12 @@ verification: {"visual": "Offline, the Noon / Clear / Dry row and the place pict
 topic_plan: "self"
 fast_check: "offline_world_smoke"
 deep_check: "quick_gate --landing"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
 stage: "in-progress"
 branch: "fix/me-1525-button-row"
 worktree: "mume3d-me1525"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1525", "branch": "fix/me-1525-button-row", "started": "2026-12-24T00:56:09Z"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "lead session"]
+review: {"reviewer": "wave 3 reviewer (fresh read-only agent)", "model": "Sonnet 5.6", "day": "2026-12-24", "sha": "b869df02b1c5", "verdict": "land", "check": ["offline_world_smoke"], "remaining": "The user's look in the game. With no place picture the row can overlap what stands below the minimap, as before this change.", "source": "<storage>/mapedit-batch/1223/reports/review-wave3.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 ---
 
 # MAPEDIT.1525 — align the buttons
@@ -145,3 +146,15 @@ Interface, not the map: the picture shows the Noon / Clear / Dry buttons and the
 ## Answer 2026-12-24
 
 The user, 2026-12-24, asked which buttons should line up: "Noon/Clear/Dry row".
+
+## Independent review 2026-12-24 · b869df02b1c5 · wave 3 reviewer (fresh read-only agent)
+
+- reviewer: wave 3 reviewer (fresh read-only agent)
+- model: Sonnet 5.6
+- day: 2026-12-24
+- sha: b869df02b1c5
+- verdict: land
+- check: offline_world_smoke
+- remaining: The user's look in the game. With no place picture the row can overlap what stands below the minimap, as before this change.
+- source: <storage>/mapedit-batch/1223/reports/review-wave3.md
+- recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
