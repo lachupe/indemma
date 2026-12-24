@@ -11,9 +11,9 @@ sys.path.insert(0, ROOT)
 
 from bake.layout_py import overlay_check as oc
 from bake.layout_py import overlay_load
-from bake.shared import overlay_defaults  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.room_rules.room_facts import world
+from bake.shared import overlay_defaults  # noqa: E402
 from bake.side_pieces import side_kits  # noqa: E402
 
 PROP = next(iter(world.prop_rules()["kinds"]))

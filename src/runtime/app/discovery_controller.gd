@@ -14,9 +14,7 @@ var ports: Contexts
 ## The peers it calls, set once by ExplorerRoot.wire_controllers().
 var walker: Walker
 var zones: ZoneController
-var editor: OverlayEditor
 var navigator: Navigator
-var document: OverlayDocument
 var mob_panel: MobPanel
 var main_menu: MainMenu
 var camera_controller: CameraController
@@ -28,9 +26,7 @@ func _init(explorer_ports: Contexts) -> void:
 func release() -> void:
 	walker = null
 	zones = null
-	editor = null
 	navigator = null
-	document = null
 	mob_panel = null
 	main_menu = null
 	camera_controller = null
@@ -64,7 +60,7 @@ var _room_info_arrival: bool = false
 ## on its own is what _map goto and MMapper's offline moves produce as well, and counts for
 ## nothing. The explorer's own step by a known way into the next room, with no session confirming
 ## the body, is "offline". Nothing else is kept: not a relocation -- search, Go to this room, the
-## Exits menu's choice of room, the editor's jump -- nor the map opening in its first room.
+## Exits menu's choice of room -- nor the map opening in its first room.
 ## docs/current/hud-and-input.md, "Discovery mode" is where these rules come from.
 func note_visit(id: String, from: String, walk: bool = false) -> void:
 	if ports.session.knowledge() == null or ports.session.profile().is_empty() or ports.map.catalogue() == null:
@@ -251,12 +247,8 @@ func toggle_discovery() -> void:
 		return
 	ports.session.profiles().set_field_now(ports.session.profile(), "mode", "cartographer" if discovery_enabled() else "explorer")
 	if discovery_enabled():
-		# The editor shows the whole map, and a ghost may stand where the character has not been.
-		if editor.enabled:
-			editor.set_enabled(false)
 		navigator.end_peek()
 	refresh_discovery(true)
-	ports.ui.tell("Discovery mode on." if discovery_enabled() else "Discovery mode off. Discoveries are still recorded.")
 
 func discovery_door_open(id: String, direction: String) -> bool:
 	var doors: Object = ports.session.readers.doors

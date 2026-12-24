@@ -24693,6 +24693,23 @@
 			]
 		},
 		{
+			"id": "indemma-figure-skins",
+			"name": "Figure skins",
+			"author": "Indemma, painted by tools/images/unseen_skin.py",
+			"license": "as the bodies they are painted from: Inky_Shade from tripo-studio-people-1-2026-10-28, Huge_Wolfkin from tripo-studio-beasts-1-2026-10-27",
+			"attribution_required": false,
+			"imported": "assets/figures",
+			"imported_formats": [
+				"png"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"inky_shade_unseen.png: a grey skin for Inky_Shade_Tripo.glb, from how open each part lies to the air",
+				"and the light and dark of the body's own picture.",
+				"huge_wolfkin_unseen.png: the same for Huge_Wolfkin_Tripo.glb, the grey beast."
+			]
+		},
+		{
 			"id": "tripo-studio-people-1-2026-10-28",
 			"name": "Tripo Studio: people-1, twenty shared bodies for brigands, townsfolk, guards, spirits, elves and giants",
 			"author": "made by the user in Tripo Studio (tripo3d.ai) from ChatGPT pictures (tools/images/model_frames.py, batch people-1); humanoid rig v3 (61 bones) by Tripo; sorted by tools/images/tripo_sort.py, installed by tools/images/tripo_install.py (meshy_finish.py --smooth, character_tiers.py class big)",
@@ -31309,7 +31326,7 @@
 				"ogg"
 			],
 			"notes": [
-				"FEAT.550 and FEAT.584, 2026-12-24: fight/arrow_land_2..4.ogg and the last 20 s of places/stable.ogg; every other file in assets/sounds is CC0 (assets/sounds/LICENSE.md).",
+				"FEAT.550 and FEAT.584, 2026-12-24: fight/arrow_land_2..4.ogg, fight/kick_1..2.ogg, mob/special_tail_1.ogg, mob/special_web_2.ogg and the last 20 s of places/stable.ogg; every other file in assets/sounds is CC0 (assets/sounds/LICENSE.md).",
 				"The outputs are the maker's own; commercial use needs a registration with Stability AI first."
 			]
 		},
@@ -31885,13 +31902,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Beorning_Warrior_Male_Tripo.glb",
-					"bytes": 1905060,
-					"sha256": "8461fb62def3eea8a43c695d8fc78f20318ab766e8c4e18b888a3a2346c31124"
+					"bytes": 1913008,
+					"sha256": "82bc5a801853fb90fe90ce571ef756852af09a8d76804e3c840bd60b1d1502cd"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Beorning_Warrior_Male_Tripo_Image_0.jpg",
-					"bytes": 288946,
-					"sha256": "22a38315be156cb249d4ef40ef12cbce0d9d73e28c38b6c92d39e862063aa745"
+					"bytes": 296893,
+					"sha256": "81c327e0ec09b7cd6f07bce9bb4f44dbcefaed7551cea34864ee337af5126410"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Caster_Female_Tripo.glb",
@@ -31925,13 +31942,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo.glb",
-					"bytes": 1920780,
-					"sha256": "428d119ed7e1e31b12631dddc8b6411495b1ce1c15b4ae0cdf736591958484b0"
+					"bytes": 1925220,
+					"sha256": "ec84fb6f67c052397c795d922bee0f9f85f6a648895906d97e6561250243d666"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo_Image_0.jpg",
-					"bytes": 296398,
-					"sha256": "884cc13083aab6956a759f430e3402f8f8bc2a9da18911207bef016ad971a3c0"
+					"bytes": 300840,
+					"sha256": "e42b0c96e650cb7531abf5ca7e6fcd340bdd62557d6cafef4d783cec497f04c9"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo.glb",
@@ -32015,13 +32032,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Warrior_Male_2_Tripo.glb",
-					"bytes": 2264004,
-					"sha256": "7619a1c4cd7471fd948f6db2fed0c7e0008079b092d3e61c9a6128a3591eda3c"
+					"bytes": 2272084,
+					"sha256": "d33047ad67768eeb5b2a011c01ac626eaa5f167e58203775f98c5a9d3f5bc0ab"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 365820,
-					"sha256": "2226582b73f1d5e573282d693dcbff892e9900f1329f2eb1a44af706981153af"
+					"bytes": 373897,
+					"sha256": "e08befc39ee0a9284c1adddac37f3f313b60a0d90307cba9f56b79b0e089353a"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Dwarf_Warrior_Male_Tripo.glb",
@@ -32045,23 +32062,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Cleric_Male_Tripo.glb",
-					"bytes": 1825780,
-					"sha256": "faf4e7f5ae0a00c391f0985b9c0984215f7d7b32b842a92c504c5e77911965d2"
+					"bytes": 1830660,
+					"sha256": "2612f7d2ab09d87b8bfe134b6d3ce1f0412e9bb1ce56c4a985a6edb1f4a85b2f"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Cleric_Male_Tripo_Image_0.jpg",
-					"bytes": 342937,
-					"sha256": "4d4b069c504c396740228b38c66893759c482fbeb48347e0e518c1bbb035db8b"
+					"bytes": 347818,
+					"sha256": "1687f1082c0166675bae33a26d2a8affc9c0335677c263217f05e952b0f02924"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Scout_Male_2_Tripo.glb",
-					"bytes": 1914336,
-					"sha256": "4c2986ffdb70e3159db9f9b2810f356e1063332c49da237e5d85fc76cb825b45"
+					"bytes": 1917728,
+					"sha256": "22d98c3db1a7e62364439f59119863fb2eee943a283242520e1b5391ded71f05"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Scout_Male_2_Tripo_Image_0.jpg",
-					"bytes": 314193,
-					"sha256": "360e054f4922770da077f691b5b12bc454942a0962d5e35857f1ceb2b3fbf665"
+					"bytes": 317586,
+					"sha256": "270e31e1ab157aa4fcced270c816cb0f2017eaeba73e7ef18341dc24a2a2e41b"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb",
@@ -32105,13 +32122,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb",
-					"bytes": 1966364,
-					"sha256": "7b5e9d3adb08271381e642230a095a22da97235a135ad618f9a0b70f5c38baba"
+					"bytes": 1970836,
+					"sha256": "c24b12b0b9ca511ee097b931726568718f74d93f9f8d4ae19b3927d3fa1df073"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 322596,
-					"sha256": "1c79e383fbda26d4dffd3290f66ed29035798ecdb4df0c8b334460d2da08283d"
+					"bytes": 327065,
+					"sha256": "c2c855331eb8eeaf0492c7105b9b5b43f68178f29bc9a09b97656466d7ea95c1"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb",
@@ -32155,13 +32172,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Half_Elf_Thief_Female_Tripo.glb",
-					"bytes": 1969308,
-					"sha256": "bdfda4ea1e26ecbec7b5b23e8d94eb6a426aba0a03f4ddecf6ea232063121dcd"
+					"bytes": 1975632,
+					"sha256": "26e50769bbbc27e6adb09dd7faaeeb7a442279324d24e591a3ad252f66867ea3"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Half_Elf_Thief_Female_Tripo_Image_0.jpg",
-					"bytes": 241690,
-					"sha256": "d4b323d8f1a57305a8005526094661b05d0d7ac9fcc4914a35c083c5e8f93749"
+					"bytes": 248013,
+					"sha256": "66e4d367874a96286a69b9e2d46418d2bc561f9588ec6e2ce415c77fc25f402f"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Hobbit_Scout_Female_Tripo.glb",
@@ -32185,13 +32202,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo.glb",
-					"bytes": 1959456,
-					"sha256": "39addb11583c7c9ccdd5f82f7e680166b6176425e10e1c17607ab8dfbe2da5bc"
+					"bytes": 1815924,
+					"sha256": "3c9ae376b7942257193ffecbbf2a11d232d727e56459179c41aeeae3d228f143"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo_Image_0.jpg",
-					"bytes": 309915,
-					"sha256": "7d496875fccb1cc5e4712b36081df6c06566934e3220e0a6c85d491362bd103e"
+					"bytes": 211246,
+					"sha256": "ce25ffd1f9095a82452fd03d1cd1ff1a03c1c54b3c3c175ce426d860c2367296"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb",
@@ -32235,23 +32252,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Mage_Female_Tripo.glb",
-					"bytes": 2126928,
-					"sha256": "a6abad6a3a69f46fc5f1bc5a7409e590e4c6593e22736567de8bec9dca5012c2"
+					"bytes": 1928552,
+					"sha256": "67e5c4fbccc14122e4981daf5ee06215f81ac39ae95f8a93efd759fab24c02ec"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Mage_Female_Tripo_Image_0.jpg",
-					"bytes": 333281,
-					"sha256": "bba8af405f275892cd79e3c807f05d8d50b558d1f8b797792c5d4c9c84152e80"
+					"bytes": 297996,
+					"sha256": "8d6d31ee1122809a041fa621cf76ea60e6c009c0cd319ed03ce037b259b460a0"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Rohir_Warrior_Male_Tripo.glb",
-					"bytes": 1784256,
-					"sha256": "7ba859a3413d99ddb2e3826a02f40af39f98c39af955f51a10840a5f666a7121"
+					"bytes": 1789896,
+					"sha256": "f6b7a58cc52e210444512d8a66ba77fe282fa109846e5a80bfa7cff2dc68b108"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Rohir_Warrior_Male_Tripo_Image_0.jpg",
-					"bytes": 245844,
-					"sha256": "f7768d3f73258c9dc5a0a22da90a592d5b94e99c0b4d98706b1c157831248e0f"
+					"bytes": 251481,
+					"sha256": "6e0d3eaa5a215c39c6655eb92490fd8daa056b65bc7aa3a89f8a4dde5a3fd1fb"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb",
@@ -32345,13 +32362,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
-					"bytes": 2500668,
-					"sha256": "8653c71bb86ca785fd3ab620062ad00f6de3e6382c6ad39b74739ad6988504fd"
+					"bytes": 2501496,
+					"sha256": "e004e6ccb807eecc699c83aafaa1ea0b0aad85a1b0435f6ade31e9e6bf5e2bac"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Shaman_Female_Tripo_Image_0.jpg",
-					"bytes": 346451,
-					"sha256": "f2dc4f78e338d8840e7e08f0c81e5e5c78a0b9386369bdf2be3edb01875163b3"
+					"bytes": 347278,
+					"sha256": "81bb2af341729919627e260ba696e8f4666762a9e86eeeabb566c385eafda1bc"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Orc_Thief_Male_Tripo.glb",
@@ -32445,13 +32462,13 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb",
-					"bytes": 2411220,
-					"sha256": "ea0a7994d7389858e1a348f61d6d7751624384fcc8818f8543f5fd9c630c8766"
+					"bytes": 2415172,
+					"sha256": "2ec1b769734c9d7a504e31e47e378ce808b8b50fc3e85db411a2255c40a87649"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Female_2_Tripo_Image_0.jpg",
-					"bytes": 363059,
-					"sha256": "5e93aa8293119bb0c01dc6ffeccd7b2f84d20910343be3acab04a4cdefab5370"
+					"bytes": 367011,
+					"sha256": "684862fa386f76b99eda64a38b9115ce732fbfce020438f2ab8a78dc4f9f45d7"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb",
@@ -32505,23 +32522,23 @@
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Shaman_Female_Tripo.glb",
-					"bytes": 2404476,
-					"sha256": "3bb82db3999c9182a1804ec226efafb4550abd56c7b874e81276a8186e51845b"
+					"bytes": 2403188,
+					"sha256": "47edc306bdc0f702c22d9e68d288195385f4073edd55cfa4b49857653416f69b"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Shaman_Female_Tripo_Image_0.jpg",
-					"bytes": 310044,
-					"sha256": "12da46000b2ad7ddd00f45ae26dfaa63649fb235fb49aedfc31e35e1594f82e3"
+					"bytes": 308756,
+					"sha256": "98f0a5a1ab278ecfac15d924bfbc63b53e8f76fb777a38852e665dff9a012ee3"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Shaman_Male_Tripo.glb",
-					"bytes": 2560636,
-					"sha256": "8c58e14b908507c3cfcf3ee9270faf5821dd17fcb417df1d8c9fbef6cb52ed9f"
+					"bytes": 2562552,
+					"sha256": "eaf4bbd817494a8da93a5c4c42ceb7f68690e8eb3f26f7efd9b3a330f5f6d5f1"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Shaman_Male_Tripo_Image_0.jpg",
-					"bytes": 331723,
-					"sha256": "b55123b3d2f0f85d2b976f69c4925522e421c9b5609460058333d2b18ccd5b69"
+					"bytes": 333640,
+					"sha256": "333b740d8d265cdf91cd54c362fd52d8997b724582c69b15cc2fdb605a4a341d"
 				},
 				{
 					"path": "assets/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb",
@@ -32798,34 +32815,34 @@
 			"notes": [
 				"Tevy models.json entry 'heather-clump' version 1 (2026-10-26), CC0-1.0: /models/heather-clump/v1/lod0.glb, lod1.glb and lod2.glb with embedded PNG textures.",
 				"Installed with tools/plant_levels.py (FIX.1395): the levels share the full model's sheets and material names; the originals are in keep/tevy/shrubs-2026-12-21.",
-				"The last level (LOD2) is made for Indemma (FIX.1413): single leaf cards with pictures drawn from this model's own full level. Tevy's own last level is not used."
+				"The levels LOD1 (560 triangles) and LOD2 (296) are made for Indemma (FEAT.113): flat cards with pictures drawn from this model's own full level, with the recipe in keep/tevy/small-plants-2026-12-24/far-cards. Tevy's own lower levels are not used."
 			],
 			"imported": "assets/props/tevy-shrubs",
 			"files": [
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump.glb",
-					"bytes": 1760860,
-					"sha256": "38123c0ab9980c048e94f5a091b6b1138fd8ec64392e276662e4c320f5921d14"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet.glb",
+					"bytes": 2356320,
+					"sha256": "978a4672c7c05432cc37735629d6f56a9b3ded4bf3dd617a3d9478202fb3fdbf"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD1.glb",
-					"bytes": 227552,
-					"sha256": "043186f3b71aa5fc1bcce08e46d2309ba2397dd948a812594d4e9b83714e472d"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_LOD1.glb",
+					"bytes": 54120,
+					"sha256": "7aa674b48b644acf07c59aed20fe9339629292f151e4b3bb5b250fa714756727"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD2.glb",
-					"bytes": 18384,
-					"sha256": "531f5d2bc234ac3d57b2ace0fa6bf5bad80744552b39213be1ef402f30f47bf3"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_LOD2.glb",
+					"bytes": 29292,
+					"sha256": "8580b12d5b36b52c9cb79829d18cc2bdb9f973dcc82afc5c128467922bf6cb78"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_color.png",
-					"bytes": 484110,
-					"sha256": "25f54d70a9defbeeb2182942756f317b805449b7445dcf4589913e055ae9f5c2"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_heather_levels_color.png",
+					"bytes": 1004226,
+					"sha256": "2d1f7996da770f976a0aaf69d4527a880459a8d8bc0f33cc8b2116318b062e08"
 				},
 				{
-					"path": "assets/props/tevy-shrubs/Tevy_Heather_Clump_heather_levels_normal.png",
-					"bytes": 417703,
-					"sha256": "9e35b9de70cad38cf1a6d89b9d48926776cdd9d3ea8144b54b2834d5337a8e9b"
+					"path": "assets/props/tevy-shrubs/Tevy_Heather_Carpet_heather_levels_normal.png",
+					"bytes": 493046,
+					"sha256": "d2a5cf7a0015543d997454cae40ba3c4ac355708d5a054b8a740393111390a60"
 				}
 			]
 		},
@@ -32871,6 +32888,232 @@
 					"path": "assets/props/tevy-plants/Tevy_Water_Lily_Pads_lily_levels_normal.png",
 					"bytes": 955553,
 					"sha256": "b9a6629605b6f53402426448914439dee9e4226c05dd9ae476899dfd140aa4b5"
+				}
+			]
+		},
+		{
+			"id": "tevy-nettle-clump",
+			"name": "Tevy: Nettle Clump",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'nettle-clump' version 1, CC0-1.0, fetched 2026-12-22: /models/nettle-clump/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump.glb",
+					"bytes": 1407632,
+					"sha256": "bc6f878821f4eb21db3679a7300e66f873c0914a3274b046c27b77c27745d745"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_LOD1.glb",
+					"bytes": 206460,
+					"sha256": "85f16035f1c0f58635baa6167ebfc8c27f1d9f6848723eea1ce82ca5581b9bd7"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_LOD2.glb",
+					"bytes": 29288,
+					"sha256": "482fd69609b8f0e06ac783ea2f75b63e48294f01e3a38725dbb40e0eebf1a020"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_nettle_levels_color.png",
+					"bytes": 559506,
+					"sha256": "c2b0be3adb414447df64d21ab65ec1d241a0a64f3487d42025e2e2a5e402129d"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Nettle_Clump_nettle_levels_normal.png",
+					"bytes": 286478,
+					"sha256": "9cdde33a91bb4061070e44a4d6baee3b824b2308425af18d7307dc16db990083"
+				}
+			]
+		},
+		{
+			"id": "tevy-wildflower-patch",
+			"name": "Tevy: Wildflower Patch",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'wildflower-patch' version 1, CC0-1.0, fetched 2026-12-22: /models/wildflower-patch/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch.glb",
+					"bytes": 1341608,
+					"sha256": "708e4044b865f60a9944751e3e0a37bb2f16916d93d02f538c2d9db03df1a81b"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD1.glb",
+					"bytes": 141452,
+					"sha256": "955d3c8ecf8bfe989a184871d8e4d22bf04c7c2c734dee83d6395dcc243e08e9"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD2.glb",
+					"bytes": 29296,
+					"sha256": "cffa80db0f2e61aef0935344122ace7c5db5705df6bc1187c624f1cb8348eb7f"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_wildflower_levels_color.png",
+					"bytes": 622304,
+					"sha256": "e6b8bf8af273d58c8afe004cf8ccfacdf24b03ec1f74851b493404c7debce35f"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Wildflower_Patch_wildflower_levels_normal.png",
+					"bytes": 301786,
+					"sha256": "bbe01fc3392a90907117b849235d61499e5bd69ec24d7f8bb32a9138f638a11d"
+				}
+			]
+		},
+		{
+			"id": "tevy-clover-patch",
+			"name": "Tevy: Clover Patch",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'clover-patch' version 1, CC0-1.0, fetched 2026-12-22: /models/clover-patch/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py. The near and far levels are not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch.glb",
+					"bytes": 2328664,
+					"sha256": "8b02acaa06e87e8bd470e6ce3e4a4e9db2472735297abbe6941d725ad383bab7"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_LOD1.glb",
+					"bytes": 80436,
+					"sha256": "3c87b0484de14ce5e2e8a5bacf1ed83f33f0e05662b51f3ae6f5f8e1fee2d474"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_LOD2.glb",
+					"bytes": 27788,
+					"sha256": "5ae0336d47db7d81c5378b200e03e54b99787d1e8f8ca411b39ba640628263ce"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_levels_color.png",
+					"bytes": 1458265,
+					"sha256": "3251e951f6dc5a5ffc836fc94ff2e87a1dc9d37f36340428723a0165fde4073f"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Clover_Patch_clover_levels_normal.png",
+					"bytes": 400155,
+					"sha256": "e4be095c9334d3d0ee00e29149bc38156b61c62fe0d5d88325afe16e18e95781"
+				}
+			]
+		},
+		{
+			"id": "tevy-cattail-clump-sparse",
+			"name": "Tevy: Sparse Cattail Clump",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'cattail-clump-sparse' version 1, CC0-1.0, fetched 2026-12-22: /models/cattail-clump-sparse/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24.",
+				"The 16 pale down-fluff triangles round each head are dropped from the full model and LOD1 for Indemma (FEAT.113), so the far cards are drawn without them; recipe cattail.py beside the cards."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse.glb",
+					"bytes": 799708,
+					"sha256": "acbf348a28bdc8d5047bcfe1803278a6c45371602c4c6ad946d75fbb9875b6d1"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD1.glb",
+					"bytes": 83296,
+					"sha256": "749f3d7581d9e101798df876cc3ef32611b8558397d90726d8ff1a07bd71d999"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD2.glb",
+					"bytes": 29304,
+					"sha256": "253569ef234fb04604ff5361d861d28809db968d97e6028464278898995e3130"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_levels_color.png",
+					"bytes": 384627,
+					"sha256": "84dc4d645e64c12ba9c07d8b3188ccda95bf59790c9a2830da2686a725b8abd0"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_cattail_sparse_clump_levels_normal.png",
+					"bytes": 163436,
+					"sha256": "c3b0b1fd719801be99ddad1d0eabc95345109bf17f0feec69ed8e718c83f8b60"
+				}
+			]
+		},
+		{
+			"id": "tevy-sedge-tuft",
+			"name": "Tevy: Sedge Tuft",
+			"author": "Tevy (tevy.dev)",
+			"url": "https://tevy.dev",
+			"license": "CC0-1.0",
+			"license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Tevy library entry 'sedge-tuft' version 1, CC0-1.0, fetched 2026-12-22: /models/sedge-tuft/v1/lod0.glb, lod1.glb and lod2.glb, meshopt and KTX2 decoded to plain geometry and PNG textures.",
+				"Installed with tools/plant_levels.py. The far level is not Tevy's: single-sheet cards drawn from the full model, since Tevy's lose too much of the outline or pass 300 triangles; the originals and the card recipe are in keep/tevy/small-plants-2026-12-24."
+			],
+			"imported": "assets/props/tevy-plants",
+			"files": [
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft.glb",
+					"bytes": 651728,
+					"sha256": "2f5bcf8e659431d53656dd33c8c1956945d4d78147bb55b00988e776610a3a56"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD1.glb",
+					"bytes": 100904,
+					"sha256": "26e4810da171e08c329b5b546dc3d188ffe4856546ae413c868895b2ef5f6d1a"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD2.glb",
+					"bytes": 29292,
+					"sha256": "6f6a353bf6b0e1fb9f3a0efa2d321abbeea5ad8f4c2ea4f513f47fa5c96d105c"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_swamp_sedge_levels_color.png",
+					"bytes": 183359,
+					"sha256": "579d1964c1369bcb72a24f8dfbe0e704f0b44ffa4eb56baca60ff41ba6f4cdd6"
+				},
+				{
+					"path": "assets/props/tevy-plants/Tevy_Sedge_Tuft_swamp_sedge_levels_normal.png",
+					"bytes": 285623,
+					"sha256": "84315d87787863a03a7b207361eb465408528ad38c190a070bc64111b6cdbb05"
 				}
 			]
 		},

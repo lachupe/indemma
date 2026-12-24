@@ -16,7 +16,6 @@ SRC = ROOT / "src"
 SAFE = {
     "src/runtime/app/explorer_root.gd": 5,
     "src/runtime/core/later.gd": 1,
-    "src/runtime/editor/props/editor_panel.gd": 1,
     "src/runtime/hud/collector_pill.gd": 1,
     "src/runtime/hud/dialog_stack.gd": 1,
     "src/runtime/hud/hud_style.gd": 3,

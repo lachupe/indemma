@@ -24,14 +24,14 @@ var app: Node3D
 func _initialize() -> void: call_deferred("run")
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary = {}, flags: Dictionary = {},
-		name: String = "", loadflag: Array = []) -> void:
+		name: String = "", loadflag: Array = [], terrain: String = "FIELD") -> void:
 	var built: Dictionary = {}
 	for direction: String in exits:
 		var way_flags: Array = ["EXIT"]
 		way_flags.append_array(flags.get(direction, []))
 		built[direction] = {"flags": way_flags, "outgoing": [str(exits[direction])], "door_name": "", "door_flags": [], "fields": {}}
 	map.index_room({"room_id": id, "server_id": "", "name": name if not name.is_empty() else "Room " + id, "attributes": {},
-		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": ["FIELD"], "loadflag": loadflag}, "exits": built})
+		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain], "loadflag": loadflag}, "exits": built})
 
 func made_up_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
@@ -65,6 +65,10 @@ func made_up_map() -> MapCatalogue:
 	add_room(map, "32", Vector3i(-7, 8, 0), {"north": "34", "east": "33"})
 	add_room(map, "33", Vector3i(-6, 8, 0), {"north": "34", "west": "32"})
 	add_room(map, "34", Vector3i(-4, 8, 0), {}, {}, "Canyon", ["DEATHTRAP"])
+	add_room(map, "40", Vector3i(0, -2, 0), {"east": "42"})
+	add_room(map, "41", Vector3i(1, -2, 0), {}, {}, "", [], "INDOORS")
+	add_room(map, "42", Vector3i(3, -2, 0), {"west": "40"}, {}, "", [], "INDOORS")
+	add_room(map, "43", Vector3i(2, -2, 0))
 	BakedFixture.rooms(map, MapOverlay.new())
 	return map
 
@@ -160,6 +164,27 @@ func synthetic() -> void:
 			same = same and points[index].is_equal_approx(run[index])
 		check(same, "It runs from the middle of one room's east side, out a stub, to the other's west side: %s" % [points])
 		check(bool(line["two_way"]) and bool(line["joined"]) and not bool(line["arrow"]), "with no arrowhead: %s" % [line])
+	check(window.desired.has("41") and BakedRooms.indoor(map, "41"), "The room between two others is an indoor room of the window")
+	var past: Array[Dictionary] = lines_between(lines, "40", "42")
+	check(past.size() == 1, "A way past an indoor room is a line: %d" % past.size())
+	if past.size() == 1:
+		var points: PackedVector3Array = past[0]["points"]
+		var alphas: PackedFloat32Array = past[0]["alphas"]
+		var into: Transform3D = window.placement("41").affine_inverse()
+		var seen: float = 0.0
+		var inside: float = 0.0
+		for index: int in range(1, points.size()):
+			if alphas[index - 1] <= 0.0 and alphas[index] <= 0.0:
+				continue
+			var span: float = points[index].distance_to(points[index - 1])
+			seen += span
+			for step: int in range(int(span / 0.25)):
+				var at: Vector3 = into * points[index - 1].lerp(points[index], (float(step) + 0.5) * 0.25 / span)
+				if absf(at.x) < half and absf(at.z) < half:
+					inside += 0.25
+		check(inside < 0.01, "Nothing of it is drawn inside that room: %.2f m" % inside)
+		check(seen > Grid.SIZE * 0.9, "The stretch beyond it, over a room under the sky, is drawn: %.2f m" % seen)
+		check(BakedRooms.indoor(map, "42") and alphas[0] > 0.0 and alphas[alphas.size() - 1] > 0.0, "It reaches the room it leads to, indoors or not: %s" % [alphas])
 	var one_way: Array[Dictionary] = lines_of(lines, "12")
 	check(one_way.size() == 1, "A way with none back is a line")
 	if one_way.size() == 1:
@@ -214,14 +239,16 @@ func synthetic() -> void:
 		var view: MapRoomView = window.view_of(id)
 		var post: Node = view.get_node_or_null("ExitWarning_north/" + RoomExits.POST_NAME) if view != null else null
 		check(post != null, "Room %s's way north has its death post" % id)
-	check(lines.lines.size() == 7, "Seven lines in all: %d, %s" % [lines.lines.size(), lines.stats()])
+	check(lines.lines.size() == 8, "Eight lines in all: %d, %s" % [lines.lines.size(), lines.stats()])
 	print("The made-up map: %s" % [lines.stats()])
 	var corners: int = 0
 	for line: Dictionary in lines.lines:
 		var points: PackedVector3Array = line["points"]
+		var alphas: PackedFloat32Array = line["alphas"]
 		for index: int in range(1, points.size()):
-			corners += 6 if points[index].distance_to(points[index - 1]) >= 0.001 else 0
-		corners += 6 if bool(line["arrow"]) else 0
+			var drawn: bool = points[index].distance_to(points[index - 1]) >= 0.001 and (alphas[index - 1] > 0.0 or alphas[index] > 0.0)
+			corners += 6 if drawn else 0
+		corners += 6 if bool(line["arrow"]) and alphas[alphas.size() - 1] > 0.0 else 0
 	check(int(lines.stats()["corners"]) == corners, "Every line is in the one mesh: %d corners of %d" % [lines.stats()["corners"], corners])
 	check(lines.mesh_instance.mesh.get_surface_count() == 1 and lines.mesh_instance.visible, "and it is shown")
 	var body: Vector3 = window.center(window.current)
@@ -241,7 +268,7 @@ func synthetic() -> void:
 	check(lines.build_count == built + 1, "A step builds them once: %d then %d" % [built, lines.build_count])
 	await frames(20)
 	check(lines.build_count == built + 1, "and then no more")
-	check(lines.lines.size() == 7, "The same lines round the next room: %d" % lines.lines.size())
+	check(lines.lines.size() == 8, "The same lines round the next room: %d" % lines.lines.size())
 
 	lines.set_shown(false)
 	await frames(2)
@@ -273,10 +300,10 @@ func synthetic() -> void:
 	window.reload_visuals()
 	for _i: int in 60:
 		await frames(1)
-		if lines_of(lines, "16").is_empty() and lines.lines.size() <= 6:
+		if lines_of(lines, "16").is_empty() and lines.lines.size() <= 7:
 			break
 	check(lines_of(lines, "16").is_empty(), "and draws no line: %s" % [lines_of(lines, "16")])
-	check(lines.lines.size() == 6, "The other lines stay: %d %s" % [lines.lines.size(), lines.lines.map(func(l: Dictionary) -> String: return "%s|%s|%s" % [l.get("from"), l.get("dir", ""), l.get("to")])])
+	check(lines.lines.size() == 7, "The other lines stay: %d %s" % [lines.lines.size(), lines.lines.map(func(l: Dictionary) -> String: return "%s|%s|%s" % [l.get("from"), l.get("dir", ""), l.get("to")])])
 	window.queue_free()
 	await process_frame
 

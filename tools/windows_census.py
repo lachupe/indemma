@@ -16,7 +16,7 @@ import numpy as np
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from bake.inputs import open_air, ring_course, town_ring
+from bake.inputs import open_air, ring_course
 from bake.room_rules import wall_kits
 from bake.shared import mapxml, paths, side_key
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
@@ -110,7 +110,7 @@ class World:
         roles, meshes, keys, names = self.head["roles"], self.head["meshes"], self.head["edges"], self.head["frames"]
         for i, row in enumerate(self.rows):
             mesh = meshes[row["mesh"]]
-            if mesh in SOFT or not row["role"] & 0x80 and roles[row["role"] & 0x7f] not in ("kit_wall", "kit_door", "kit_mouth", "enclosure"):
+            if mesh in SOFT or (not row["role"] & 0x80 and roles[row["role"] & 0x7f] not in ("kit_wall", "kit_door", "kit_mouth", "enclosure")):
                 continue
             key = keys[row["edge"]]
             frame, low = names[self.at["frame"][i]], self.floor_under(i)

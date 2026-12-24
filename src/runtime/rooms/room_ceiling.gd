@@ -968,7 +968,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	planks.mesh = ceiling.mesh
 	planks.material_override = MaterialLibrary.shaded(PLANK_SHADER)
 	var drawn: Array[Dictionary] = [{"piece": ceiling}, {"piece": planks}]
-	for lost: StandardMaterial3D in [CaveLight.lost_toned(), CaveLight.lost_veil()]:
+	for lost: Material in [CaveLight.lost_ceiling(), CaveLight.lost_toned(), CaveLight.lost_veil()]:
 		var lost_piece := MeshInstance3D.new()
 		lost_piece.mesh = ceiling.mesh
 		lost_piece.material_override = lost

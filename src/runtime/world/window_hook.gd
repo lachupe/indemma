@@ -11,3 +11,6 @@ func attach(to: MapWindow) -> void:
 
 func building() -> bool:
 	return false
+
+func forget_meshes() -> void:
+	pass

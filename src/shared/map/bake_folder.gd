@@ -26,6 +26,7 @@ const NAMED: Array[String] = [WORLD, HEIGHTS, MASSIFS, SEA_MASK]
 
 const CAVE_SHELL: String = "cave_shell.bin"
 const ROOM_TILES: String = "room_tiles.bin"
+const FLOOR_PICTURES: String = "floor_pictures.bin"
 const WAYS: String = "ways.json.gz"
 const FRONT_STAIRS: String = "front_stairs.json"
 const MOUTH_SEATS: String = "mouth_seats.json"
