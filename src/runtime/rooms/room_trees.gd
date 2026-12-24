@@ -200,7 +200,8 @@ static func build_tree_model(view: MapRoomView, catalogue: MapCatalogue, piece: 
 	model.mesh = mesh
 	model.transform = model_placed(mesh, model_ground(view, catalogue), DECK_TOP, platform, rng.randf_range(0.0, TAU))
 	for surface: int in range(mesh.get_surface_count()):
-		model.set_surface_override_material(surface, Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, view.kit_tint, view.kit_saturation))
+		var source := mesh.surface_get_material(surface) as StandardMaterial3D
+		model.set_surface_override_material(surface, Palette.shade(source, PlantColours.lean(source, view.kit_tint, RegionTint.of(view.region)), view.kit_saturation))
 	model.set_meta("decorative", true)
 	view.add_child(model)
 	show_up(view, false)
