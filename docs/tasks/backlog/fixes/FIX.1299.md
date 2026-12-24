@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+Branch fix/1299-land-receipts-1224 @ 04de24600e (stacked on unlanded fix/1296-look-receipts-1224). Cause: no reader of the 16 land, water and plant fields noted their hand rows. Change: release step 8w answers them from the room facts (bake/ways/land_receipts.py); water_pace, scale and relief_scale limits moved to bake/shared/hand_values.py, asked by water_flow, rect_index, relief_scale and the receipt (same behaviour intended; changes those layout steps' code keys, so they rerun); open_fields_max 53 to 37 (siblings lower it too: expect a conflict). Unrun: every test including the new tests/test_land_receipts.py, tests/hand_edits_hold_smoke.gd, gate, bake (NEEDS BAKE: 8w; layout steps rerun by code key). Seen while reading, not run: base FIX.1296's way_export imports bake.edges.look_receipts but bake/folders.json steps.ways.imports does not declare it, so tests/test_bake_folders.py should fail on the base.
