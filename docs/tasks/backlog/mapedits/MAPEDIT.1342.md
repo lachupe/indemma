@@ -147,3 +147,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b11/MAPEDIT.1342/111518-up.png
 - <storage>/verify-queue/deepseek-1224/b11/MAPEDIT.1342/111518-overview.png
 - <storage>/verify-queue/deepseek-1224/b11/MAPEDIT.1342/111518-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Still wrong: nothing reads as a slab jutting north over a charred valley; north of 111518 a level sandy path runs on between mounds into trees (111518-side-north). The user also asked whether the slab is above them: answer that with the fix.
