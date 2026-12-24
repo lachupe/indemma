@@ -31309,7 +31309,7 @@
 				"ogg"
 			],
 			"notes": [
-				"FEAT.550 and FEAT.584, 2026-12-24: fight/arrow_land_2..4.ogg, fight/kick_1..2.ogg, mob/special_tail_1.ogg, mob/special_web_2.ogg, the spell landings spell/land_*.ogg (tools/sound_spells.py, from Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959) and the last 20 s of places/stable.ogg; every other file in assets/sounds is CC0 (assets/sounds/LICENSE.md).",
+				"FEAT.550 and FEAT.584, 2026-12-24: fight/arrow_land_2..4.ogg, fight/kick_1..2.ogg, mob/special_tail_1.ogg, mob/special_web_2.ogg and the last 20 s of places/stable.ogg; every other file in assets/sounds is CC0 (assets/sounds/LICENSE.md).",
 				"The outputs are the maker's own; commercial use needs a registration with Stability AI first."
 			]
 		},
