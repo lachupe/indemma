@@ -29,12 +29,12 @@ demo_studio_smoke fast
 doors_smoke fast
 doorway_openings_smoke fast
 hidden_house_side_smoke fast
+fornost_crowns_smoke fast
 unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
 painted_arch_smoke fast
 joined_walls_smoke fast
-untold_sides_smoke fast
 known_house_smoke fast
 outdoor_doors_smoke fast
 exit_marks_smoke fast
@@ -106,6 +106,7 @@ space_rules_cache_smoke fast
 space_model_smoke fast
 forest_portal_smoke fast
 legend_home_smoke fast
+legend_garden_parity_smoke fast
 space_shape_smoke fast
 entrance_models_smoke map
 shop_window_smoke fast
@@ -380,6 +381,7 @@ water_sheet_smoke fast
 sea_beyond_smoke fast
 place_floor_smoke fast
 way_style_smoke fast
+dry_ground_smoke fast
 arrangement_size_smoke fast
 big_places_smoke map
 building_fronts_smoke map
@@ -611,6 +613,7 @@ way_records_smoke fast
 way_openings_smoke fast
 hand_parity_smoke fast
 way_object_smoke fast
+havens_gates_smoke fast
 sky_parity_smoke fast
 map_seed_smoke fast
 folk_sizes_smoke fast
@@ -828,6 +831,8 @@ house_parts_smoke fast own
 small_town_smoke map
 overlay_disk_guard_smoke fast
 client_scripts_smoke fast
+room_table_parts_smoke fast
+room_table_smoke map
 crowd_wells_smoke fast
 fight_wells_smoke fast
 plot_house_smoke fast
@@ -851,8 +856,13 @@ land_idle_smoke fast
 thing_sounds_smoke fast
 room_around_smoke fast
 rules_roundtrip_smoke fast
+water_front_cover_smoke fast
+compressed_file_smoke fast
+map_info_glyphs_smoke fast
+fill_facts_wait_smoke fast
+built_floor_smoke fast
+dry_bridge_floor_smoke fast
 figure_states_smoke fast
 drag_release_smoke fast
 capture_setup_smoke fast
-fill_facts_wait_smoke fast
 body_fade_steps_smoke fast

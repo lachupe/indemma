@@ -646,18 +646,17 @@ def verify_way_records(w, expect):
     def land_at(points):
         return land_samples.sample_drawn_many(w.fine(), cuts, box, points[:, 0] / CELL_UNITS, -points[:, 2] / CELL_UNITS)
 
-    faults, others = way_rules.kind_faults(w.edges()["edges"], ends)
-    expect(not faults, told("a way's kind is its edge's", faults), "way_kinds", len(faults))
-    expect.note("way_kinds", told("a way back of another kind than its edge", others))
-    faults = way_rules.record_faults(ends, exits)
-    expect(not faults, told("every exit up or down has its way record", faults), "way_records", len(faults))
-    expect.note("way_records", told("records of what the map holds as no exit", way_rules.no_exit(ends, exits)))
-    faults = way_rules.ground_faults(ends, rects, land_at)
+    faults = way_rules.kind_faults(w.edges()["edges"], ends)
+    expect(not faults, told("a way's kind is its edge's, at both its ends", faults), "way_kinds", len(faults))
+    faults = way_rules.record_faults(ends, exits) + way_rules.no_exit(ends, exits)
+    expect(not faults, told("every exit up or down has its way record, and no record stands where the map holds no exit (NO_EXIT)", faults), "way_records", len(faults))
+    surfaces = {room: (reach, float(floors[room]["floor"])) for room, reach in w.water().get("rooms", {}).items() if room in floors}
+    faults = way_rules.ground_faults(ends, rects, land_at, surfaces)
     expect(not faults, told("a way over the ground runs between its two rooms on the land", faults), "ways_on_ground", len(faults))
     faults = way_rules.stand_faults(ends)
     expect(not faults, told("a way in its room stands on its floor, a storey long", faults), "ways_stand", len(faults))
     carried = {room: float(row["floor"]) for room, row in floors.items() if "core" in row}
-    expect.note("ways_stand", told("a way down's lid lies at the land", way_rules.lid_faults(ends, carried, rects, land_at)))
+    expect.note("ways_stand", told("a way down's lid lies at the land", way_rules.lid_faults(ends, carried, rects, land_at, surfaced_rooms(w.folder))))
     faults = way_rules.arrive_faults(ends)
     expect(not faults, told("a traveller arrives beside his way, off every way", faults), "ways_arrive", len(faults))
     faults = way_rules.column_faults(ends, rects)
@@ -818,7 +817,7 @@ def verify_water_spikes(w, expect):
 
 EDGE_FILE, WAY_FILE = "edges.json.gz", way_records.NAME
 SHIPPED = (
-    ("way_records", (WAY_FILE, EDGE_FILE, "heights.json"), verify_way_records), ("way_sides", (WAY_FILE, EDGE_FILE, "cave_shell.bin"), verify_way_sides),
+    ("way_records", (WAY_FILE, EDGE_FILE, "heights.json", "water.json"), verify_way_records), ("way_sides", (WAY_FILE, EDGE_FILE, "cave_shell.bin"), verify_way_sides),
     ("edge_table", (EDGE_FILE,), verify_edge_table), ("side_letters", ("heights.json",), verify_side_letters),
     ("footprint_levels", ("heights.json", "planes_faces.json"), verify_footprint_levels), ("frame_water", ("frame_land.bin", EDGE_FILE), verify_frame_water),
     ("hand_receipts", (hand_receipts.FILE,), verify_hand_receipts), ("secret_faces", ("side_pieces.bin", EDGE_FILE), verify_secret_faces),
@@ -1077,7 +1076,7 @@ def statement_faults(folder, tolerance=STATEMENT_SHORT):
 
 
 def deck_end_faults(heights, step=STEP_MAX, tolerance=STATEMENT_SHORT):
-    """bridge.deck_end's read-back (FIX.798 step 5): every (deck, bank) pair settle.deck_ends() held (heights.json `deck_ends.pairs`) read
+    """bridge.deck_end's read-back (FIX.798 step 5): every (deck, bank) pair settle.bank_steps() held (heights.json `deck_ends.pairs`) read
     against the floors the bake wrote last (`fixed` for the deck, `rooms` for the bank), so a later pass that moves a bank or a deck past a
     walkable step of the other is a line here. A pair the rule listed (`deck_ends.unmet`: a built bank, a deathtrap, two decks too far apart)
     is not counted; a pair whose floors the bake no longer writes is unread. Returns (faults [(deck, bank, gap)], held, unread)."""
@@ -1099,6 +1098,30 @@ def deck_end_faults(heights, step=STEP_MAX, tolerance=STATEMENT_SHORT):
         else:
             held += 1
     return faults, held, unread
+
+
+def deck_side_faults(heights, step=STEP_MAX, tolerance=STATEMENT_SHORT):
+    """The sides a moved bank left level (heights.json `deck_ends.sides`, settle.moved_bank_sides()) read against the floors the bake wrote
+    last: a side more than a walkable step apart now is a cliff the move or a later pass made, unless a hand statement of a kind that asks
+    for a height (not `level`, not `share`) names both rooms. A side whose floors the bake no longer writes is unread.
+    Returns (faults [(bank, other, gap)], held, unread, excepted)."""
+    floors = {k: float(v["floor"]) for k, v in (heights.get("rooms") or {}).items() if "floor" in v}
+    floors.update({k: float(v["floor"]) for k, v in (heights.get("fixed") or {}).items() if "floor" in v})
+    asked = [set(map(str, row.get("rooms") or ())) for row in heights.get("statements") or () if row.get("kind") not in ("level", "share")]
+    faults, held, unread, excepted = [], 0, 0, 0
+    for bank, other in (heights.get("deck_ends") or {}).get("sides") or ():
+        bank, other = str(bank), str(other)
+        if bank not in floors or other not in floors:
+            unread += 1
+            continue
+        gap = floors[other] - floors[bank]
+        if abs(gap) <= step + tolerance:
+            held += 1
+        elif any(bank in rooms and other in rooms for rooms in asked):
+            excepted += 1
+        else:
+            faults.append((bank, other, round(gap, 2)))
+    return faults, held, unread, excepted
 
 
 def deck_passage_faults(heights, water, slack=1e-3):
@@ -1135,11 +1158,18 @@ def verify_deck_passage(heights, water, expect):
 def verify_deck_ends(heights, expect):
     """deck_end_faults() as a count (data/count_bands.json `deck_ends`): a pair off the step and a pair whose floors the bake no longer
     writes both count; a heights.json without the record fails (`deck_ends_record`)."""
-    expect("deck_ends" in heights, "heights.json records the deck ends settle.deck_ends() held", "deck_ends_record")
+    expect("deck_ends" in heights, "heights.json records the deck ends settle.bank_steps() held", "deck_ends_record")
     faults, held, unread = deck_end_faults(heights)
     faults.sort(key=lambda row: -abs(row[2]))
     expect.count("deck_ends", len(faults) + unread, "deck ends: every bridge's end within %.1f of its bank's floor: %d held, %d off %s, %d unread" % (
         STEP_MAX, held, len(faults), faults[:6], unread))
+    if "sides" not in (heights.get("deck_ends") or {}):
+        expect.note("deck_end_sides", "deck ends: not checked, a heights.json without the banks' sides", held=0, cliffs=0, checked=False)
+        return
+    sides, kept, unread_sides, excepted = deck_side_faults(heights)
+    sides.sort(key=lambda row: -abs(row[2]))
+    expect.note("deck_end_sides", "deck ends: a moved bank's level sides stay within %.1f: %d held, %d cliffs %s, %d unread, %d excepted by a statement" % (
+        STEP_MAX, kept, len(sides), sides, unread_sides, excepted), held=kept, cliffs=len(sides), unread=unread_sides, excepted=excepted, checked=True)
 
 
 def guarantee_faults(folder, tolerance=STATEMENT_SHORT):
@@ -1342,6 +1372,18 @@ def verify_held(folder, fine, expect, sheets=None):
         hod.PLATE_FAIL, len(a), hod.PLATE_DROP, [(r["room"], r["deepest"]) for r in bad_a[:6]]), "held_plates")
     expect(not bad_b, "rooms of water: none drawn %.0f or more under its level by another water body's sheet (%d over %.0f listed): %s" % (
         hod.SHEET_FAIL, len(b), hod.SHEET_UNDER, [(r["room"], r["under"]) for r in bad_b[:6]]), "held_sheets")
+
+
+def surfaced_rooms(folder):
+    from bake.layout.land_layout import surfaced_record
+    from bake.layout_py.world_surface import WorldRows
+    from bake.shared import game_file
+    path = os.path.join(folder, "layout.var")
+    if not os.path.exists(path):
+        return set()
+    doc = game_file.read_file(path)
+    rows = WorldRows.from_doc(doc, path, ("grounds",))
+    return {room for room in doc["tables"]["grounds"]["index"] if surfaced_record(rows.row("grounds", room))}
 
 
 def path_climbs(folder):

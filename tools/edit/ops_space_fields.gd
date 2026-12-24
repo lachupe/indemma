@@ -31,7 +31,7 @@ static func space_text(ops: GeometryOps, id: StringName) -> String:
 		(record["members"] as Array).size(), " · %d spaces inside" % inside if inside > 1 else " · 1 space inside" if inside == 1 else ""])
 	var front: Dictionary = ops.layout.front_way(id)
 	var door: String = str(front.get("room", ""))
-	var from: Vector3i = ops.authored_now(door) if ops.catalogue.rooms.has(door) else Vector3i.ZERO
+	var from: Vector3i = ops.authored_now(door) if ops.catalogue.room_table.has(door) else Vector3i.ZERO
 	lines.append("%d × %d rooms%s · footprint %.2f × %.2f cells, its middle at %.2f, %.2f, facing %d (%s)" % [span.x, span.y,
 		", %d storeys" % span.z if span.z > 1 else "", size.x / Grid.SIZE, size.y / Grid.SIZE,
 		from.x + at.x / Grid.SIZE, from.y + at.y / Grid.SIZE, roundi(float(footprint["facing"])), str(record.get("footprint_by", ""))])
@@ -41,7 +41,7 @@ static func space_text(ops: GeometryOps, id: StringName) -> String:
 		var way: String = str(front.get("dir", ""))
 		var by: String = "by its way %s" % way if way in MapLayout.VERTICAL else "on its %s side" % way
 		var ways: int = ops.layout.portals_of(id).size()
-		lines.append("Entered from %s %s, into %s%s" % [ops.label_of([door]), by, ops.label_of([str(front.get("to", ""))]) if ops.catalogue.rooms.has(str(front.get("to", ""))) else "?",
+		lines.append("Entered from %s %s, into %s%s" % [ops.label_of([door]), by, ops.label_of([str(front.get("to", ""))]) if ops.catalogue.room_table.has(str(front.get("to", ""))) else "?",
 			" (%d ways in)" % ways if ways > 1 else ""])
 	var aliases: Array = record.get("entry", {}).get("aliases", []) if record.get("entry") is Dictionary else []
 	if not aliases.is_empty():

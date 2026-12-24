@@ -8,7 +8,8 @@ over the cliff (the tunnel under Trail End, 8657 N and 123123 N). The bake gives
   "cells" with a hand's ground room (a Portal other than the front with `stands` "room", the room whose ground the place shares, as the
   east priest's temple shares the hill of Among the Ruins 5705 above its front room's slope): that room's floor;
   "cells", read where rooms meet its footprint, never a mean of the land across a face, the first of:
-    1. the front room meets it openly (a room of storey 0 in a cell beside it whose side letter toward it is neither C nor L): its floor;
+    1. the front room stands on it (a room of storey 0 on one of its cells: there is no side between them), or meets it openly (a room of
+       storey 0 in a cell beside it whose side letter toward it is neither C nor L): its floor;
     2. the rooms that meet it openly agree within LAND_STEP: the median of their floors;
     3. they do not: the floor of the open room nearest the front room's floor; with no front floor, of the open room nearest the
        front Portal's spot;
@@ -92,6 +93,8 @@ def level_of(space, rooms, blocks, at, face_end, land_at):
         return round(float(ground_floor), 4), "ground room by hand"
     if space.get("by") != "cells" or not space.get("footprint"):
         return None, "no footprint"
+    if front_floor is not None and any(front in at.get(tuple(cell), ()) for cell in space["footprint"]):
+        return round(float(front_floor), 4), "front on it"
     open_, shut = beside(space["footprint"], rooms, at)
     if front in open_:
         return round(open_[front], 4), "front open"
@@ -142,21 +145,30 @@ def levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at):
     return out, by, unlevelled
 
 
-def left_off(spec, rooms, blocks, box, storeys, out, by):
-    """{space id: {room: (floor - level, its side letter toward the footprint)}} of the footprints levelled by rule 3 (the open rooms
-    disagree), each open room more than LAND_STEP off the level: whether the land's sides then close them is the report's to say."""
+def left_off(spec, rooms, blocks, box, storeys, out, by, lifts=None):
+    """{space id: {room: (floor - level, its open side letters toward the footprint)}} of every footprint of `out` but a miniature's, by any
+    rule: each room that would meet it (meets()) but stands more than LAND_STEP off its level. Only a cell no room of storey 0 stands on is
+    the footprint's own ground: across any other the room beside meets the room there, floor to floor, and is not listed."""
+    lifts = lifts or {}
     at = cells_of(blocks, box, storeys)
     found = {}
     for sid, how in sorted(by.items()):
-        if not how.startswith("open nearest"):
+        footprint = set(map(tuple, (spec.get(sid) or {}).get("footprint") or ()))
+        if how == "miniature":
             continue
-        open_, _shut = beside(spec[sid]["footprint"], rooms, at)
-        level = out[sid]["level"]
-        for rid, floor in sorted(open_.items()):
-            if abs(floor - level) > LAND_STEP:
-                letters = {rooms[rid]["sides"][sr.SIDE_ORDER.index(sr.OPPOSITE[side])] for x, y in spec[sid]["footprint"]
-                           for side, (dx, dy) in TOWARD.items() if rid in at.get((x + dx, y + dy), ())}
-                found.setdefault(sid, {})[rid] = (round(floor - level, 2), "".join(sorted(letters)))
+        for x, y in sorted(footprint - set(at)):
+            for side, (dx, dy) in TOWARD.items():
+                if (x + dx, y + dy) in footprint:
+                    continue
+                for rid in at.get((x + dx, y + dy), ()):
+                    row = rooms[rid]
+                    letter = row["sides"][sr.SIDE_ORDER.index(sr.OPPOSITE[side])]
+                    if row.get("floor") is None or "level" in row or letter in SHUT or not miniature_levels.on_ground(lifts.get(rid)):
+                        continue
+                    off = float(row["floor"]) - out[sid]["level"]
+                    if abs(off) > LAND_STEP:
+                        letters = found.setdefault(sid, {}).get(rid, (0.0, ""))[1]
+                        found[sid][rid] = (round(off, 2), "".join(sorted(set(letters) | {letter})))
     return found
 
 
@@ -186,7 +198,7 @@ def final(rooms, spec, miniatures, lifts, blocks, box, storeys, face_end, land_a
     out, by, unlevelled = levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at)
     for sid, ids in meets(spec, rooms, blocks, box, storeys, out, by, lifts).items():
         out[sid]["meets"] = ids
-    return out, settled, {"by": by, "unlevelled": unlevelled, "left_off": left_off(spec, rooms, blocks, box, storeys, out, by)}
+    return out, settled, {"by": by, "unlevelled": unlevelled, "left_off": left_off(spec, rooms, blocks, box, storeys, out, by, lifts)}
 
 
 def stage(rooms, answer, miniatures, world, map_path, settle_sides):

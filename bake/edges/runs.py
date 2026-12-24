@@ -62,7 +62,7 @@ def among_ruins(w, rid):
 
 
 def place_of(w, rid):
-    terrain = str(w.catalogue.field(rid, "terrain", ""))
+    terrain = w.floors.water_terrain(rid)
     if terrain == "CITY" and p.natural_city(w, rid):
         return "mountains"
     place = accents.border_place_of(terrain)

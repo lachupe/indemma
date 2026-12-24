@@ -19,6 +19,7 @@ PATH = "res://data/world/rule_settings.json"
 SCHEMA = 1
 SOURCE_DEFAULT = "built-in defaults"
 ROOM_WORDS = "data/vocab/room_words.json"
+HOUSE_TYPES = "data/house_kit/house_types.json"
 RULES_HASH_GD = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools", "found_gd", "layout", "rules_hash.gd")
 
 
@@ -227,11 +228,16 @@ def room_words(project):
         return json.load(handle)
 
 
+def open_keys(project):
+    with open(os.path.join(project, HOUSE_TYPES), encoding="utf-8") as handle:
+        return ",".join(sorted(json.load(handle)["open"]))
+
+
 def rules_constants(settings, project):
     patterns = room_words(project)
     water = "[%s]" % ", ".join(json.dumps(name) for name in vocab.terrain("water"))
     return "|".join([digest(settings), str(POCKET_ROOMS), str(WATER_ROOMS), GRID_OFFSETS, SERVER_PREFIX,
-                     "|".join(patterns[key] for key in RULE_WORDS), water, LEGEND_DOOR])
+                     "|".join(patterns[key] for key in RULE_WORDS), water, LEGEND_DOOR, open_keys(project)])
 
 
 def stamp(settings, project):

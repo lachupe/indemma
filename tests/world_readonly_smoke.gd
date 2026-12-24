@@ -17,6 +17,7 @@ func expect_script_error(mutation: Callable, what: String) -> void:
 func run() -> void:
 	check(world_readonly and ReadonlyWorld.shared(), "the header `# world: readonly` turns the held world on")
 	ReadonlyWorld.release()
+	await check_failed_bake()
 	var made: Dictionary = await SmallWorld.made()
 	check(not made.has("error"), "the small world is made: %s" % made.get("error", ""))
 	if made.has("error"):
@@ -26,6 +27,14 @@ func run() -> void:
 	layers = [ProjectSettings.globalize_path(made["hand"])]
 	await BakedFixture.within(made["bake"], shares_and_guards)
 	end_test(0)
+
+func check_failed_bake() -> void:
+	var before: PackedStringArray = DirAccess.get_directories_at(SmallWorld.HOME)
+	var failed_bake: Dictionary = await SmallWorld.made("room x\nid 1\nnot a line of a room\n")
+	check(failed_bake.has("error"), "a made-up world of a broken map does not bake: %s" % failed_bake)
+	var left: Array = Array(DirAccess.get_directories_at(SmallWorld.HOME)).filter(
+		func(folder: String) -> bool: return folder.ends_with("-%d" % OS.get_process_id()) and folder not in before)
+	check(left.is_empty(), "and leaves no folder of its own behind: %s" % [left])
 
 func shares_and_guards() -> void:
 	var first: BakedMapLoad.Loaded = ReadonlyWorld.laid(map_path, layers)
@@ -45,12 +54,14 @@ func shares_and_guards() -> void:
 	check(other.error.is_empty() and not is_same(other, first), "another layer stack lays a world of its own out")
 	DirAccess.remove_absolute(copy)
 	first = ReadonlyWorld.laid(map_path, layers)
-	var room: String = str(first.catalogue.rooms.keys()[0])
+	var room: String = str(first.catalogue.room_table.ids()[0])
 	var entry: Dictionary = first.overlay.room_entry(room)
 	expect_script_error(func() -> void: first.overlay.set_room_entry(room, {"note": "moved"}), "an edit of the held world's overlay")
 	check(first.overlay.room_entry(room) == entry, "and the entry stays as it was")
 	expect_script_error(func() -> void: first.catalogue.open_skies["0"] = true, "a write to the held catalogue's facts")
-	expect_script_error(func() -> void: first.catalogue.rooms[room]["name"] = "renamed", "a write to a room of the held catalogue")
+	var name_before: String = first.catalogue.room_table.name_of(room)
+	first.catalogue.room_table.set_name_of(room, "renamed")
+	check(first.catalogue.room_table.is_sealed() and first.catalogue.room_table.name_of(room) == name_before, "a write to a room of the held catalogue is refused")
 	check(ReadonlyWorld.held_change().is_empty() and is_same(ReadonlyWorld.held(), first),
 		"a world nobody changed stays held after a test")
 	var space: StringName = SpaceRead.space_ids(first.layout)[0]

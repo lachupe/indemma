@@ -17,9 +17,8 @@ var failed: bool = false
 func _initialize() -> void:
 	call_deferred("run")
 
-## The first room of the map that is, or is not, indoors.
 func first_room(indoors: bool) -> String:
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if MapPresentation.is_indoor(app.catalogue, app.overlay, id) == indoors:
 			return id
 	return ""

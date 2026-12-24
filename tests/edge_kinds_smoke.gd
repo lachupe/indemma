@@ -173,7 +173,7 @@ func outdoors_faces() -> void:
 	check_eq(BakedFixture.ways(map, overlay), "", "B4: the made map's edges are baked")
 	var baked: BakedEdges = BakedEdges.of(map)
 	var records: Dictionary = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		for side: int in range(4):
 			var held: EdgeWay = baked.record_at(id, side)
 			if held != null:
@@ -188,7 +188,7 @@ func outdoors_faces() -> void:
 				wrong.append("%s %s" % [record["key"], face])
 			marked += 1 if record.has("outdoors_" + face) else 0
 		var ids: Array = [str(record.get("a", "")), str(record.get("b", ""))]
-		var eased: bool = map.rooms.has(ids[0]) and map.rooms.has(ids[1]) and ElevationRead.eased_between(map.layout, ids[0], ids[1])
+		var eased: bool = map.room_table.has(ids[0]) and map.room_table.has(ids[1]) and ElevationRead.eased_between(map.layout, ids[0], ids[1])
 		var closed: bool = str(record.get("kind", "")) in [EdgeWay.CLOSED, EdgeWay.VOID]
 		if record.has("eased") != (eased and walled and not closed):
 			wrong.append("%s eased" % record["key"])
@@ -364,7 +364,7 @@ func run_closures() -> void:
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
 	check_eq(BakedFixture.ways(map, overlay), "", "closures: the made map's edges are baked by the edge step")
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		for side: int in range(4):
 			for run: Dictionary in RoomFacts.side_runs_of(map.layout, id, side, map.layout.beside(id, side)):
 				for own_way: bool in [true, false]:
@@ -374,7 +374,7 @@ func run_closures() -> void:
 	var found: Dictionary = KnownExits.run_closure_on(map, "200", 2, ["201"], true)
 	check(bool(found.get("door", false)), "closures: a secret door with Discovery off is a door: %s" % found)
 	DiscoveryPolicy.of(map).enabled = true
-	for room: String in map.rooms:
+	for room: String in map.room_table.ids():
 		DiscoveryPolicy.of(map).visited[room] = true
 	var unfound: Dictionary = KnownExits.run_closure_on(map, "200", 2, ["201"], true)
 	check(not bool(unfound.get("door", false)) and not bool(unfound.get("opening", false)),
