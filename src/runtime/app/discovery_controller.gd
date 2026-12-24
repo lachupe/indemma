@@ -249,7 +249,6 @@ func toggle_discovery() -> void:
 	if discovery_enabled():
 		navigator.end_peek()
 	refresh_discovery(true)
-	ports.ui.tell("Discovery mode on." if discovery_enabled() else "Discovery mode off. Discoveries are still recorded.")
 
 func discovery_door_open(id: String, direction: String) -> bool:
 	var doors: Object = ports.session.readers.doors

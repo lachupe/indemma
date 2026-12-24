@@ -66,7 +66,6 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	ports.map.set_loading(true)
 	begin_warmup()
 	_load_decided = true
-	ports.ui.tell("Loading map and overlay…")
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
@@ -283,11 +282,10 @@ func finish_load(result: Dictionary) -> void:
 		ports.ui.show_away()
 	print("Loaded %d map rooms from %s in %d ms; neighborhood radius %d" % [ports.map.catalogue().room_table.size(),
 		ports.map.catalogue().loaded_from, ports.map.catalogue().load_ms, ports.map.window().radius])
-	ports.ui.tell("Loaded %s in %d ms. Offline exploration." % [ports.map.map_path().get_file(), ports.map.catalogue().load_ms])
 	if not ports.start.initial_reference().is_empty() and navigator.resolve_reference(ports.start.initial_reference()).is_empty():
-		ports.ui.tell(ports.ui.notice() + (" Requested room was not found."))
+		ports.ui.tell("Requested room was not found.")
 	ports.start.set_initial_reference("")
-	if not ports.map.overlay().warnings.is_empty(): ports.ui.tell(ports.ui.notice() + (" %d unresolved overlay references." % ports.map.overlay().warnings.size()))
+	if not ports.map.overlay().warnings.is_empty(): ports.ui.tell("%d unresolved overlay references." % ports.map.overlay().warnings.size())
 	var start_mode: StringName = ports.start.start_view_mode()
 	if not start_mode.is_empty():
 		ports.start.set_start_view_mode(&"")
