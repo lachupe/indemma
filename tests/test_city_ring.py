@@ -141,18 +141,35 @@ class Gates(unittest.TestCase):
 
 
 class GateGap(unittest.TestCase):
-    def test_a_gap_in_modules_that_do_not_overlap_adds_nothing_to_the_way(self):
-        for file in ring.IN_TURN:
-            self.assertEqual(ring.module_overlap(file), 1.0)
-        self.assertEqual(ring.module_overlap("props/meshy-p1/Wall_Ashlar_Straight"), ring.MODULE_OVERLAP)
-        self.assertEqual(ring.module_overlap("props/meshy-p1/Wall_Ashlar_Straight", ring.LOW_WALL), 1.0)
+    WAY = 3.2
 
-    def test_the_stone_modules_are_laid_without_overlap_exactly_where_the_gap_says_so(self):
-        source = ring.MODULE[ring.STONE][0]
-        self.assertIn(source, ring.IN_TURN)
-        way = 3.2
-        wide = way + 2.0 * (ring.SLOT * (ring.module_overlap(source) - 1.0) / 2.0 + ring.GATE_EDGE)
-        self.assertAlmostEqual(wide, way + 2.0 * ring.GATE_EDGE)
+    def gap(self, kind):
+        import numpy as np
+
+        from bake.side_pieces import side_pieces as sp
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        line = sp.Geo("a:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course("a:north|", 1, 3.2))
+        row = {"kind": kind, "out": 1, "gate": True, "ruined": False, "side": "north"}
+        edge = {"key": "a:north|", "a": "a", "dir_a": "north"}
+        way = {"key": "a:north|", "u": 8.0, "w": self.WAY, "cx": 8.0, "cy": 0.0, "ax": 1.0, "ay": 0.0, "hl": 1.6, "hw": self.WAY / 2.0, "h": 2.5}
+        pieces = ring.lay_side(sp, {"rooms": {}}, edge, row, line, (0.0, 0.0), ground, [way])
+        self.assertTrue(pieces)
+        spans = sorted((p.x - p.wr, p.x + p.wr) for p in pieces)
+        open_between = max(b[0] - a[1] for a, b in pairwise(spans))
+        return row["cut"]["width"], open_between
+
+    def test_a_stone_gate_is_cut_as_wide_as_its_way_and_the_edges_only(self):
+        cut, between = self.gap(ring.STONE)
+        self.assertAlmostEqual(cut, self.WAY + 2.0 * ring.GATE_EDGE, places=2)
+        self.assertAlmostEqual(between, cut, delta=0.05)
+
+    def test_a_low_wall_gate_is_cut_as_wide_as_its_way_and_the_edges_only(self):
+        cut, between = self.gap(ring.LOW_WALL)
+        self.assertAlmostEqual(cut, self.WAY + 2.0 * ring.GATE_EDGE, places=2)
+        self.assertAlmostEqual(between, cut, delta=0.05)
+
+    def test_a_module_laid_overlapped_still_widens_its_gap(self):
+        self.assertEqual(ring.module_overlap("props/meshy-p1/Wall_Ashlar_Straight"), ring.MODULE_OVERLAP)
 
 
 class Exceptions(unittest.TestCase):

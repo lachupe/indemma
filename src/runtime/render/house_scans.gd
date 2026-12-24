@@ -9,16 +9,6 @@ const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.web
 const PIECE_SLOTS: Array[String] = ["base", "outer", "frame"]
 
 
-static func _as_float(v: Variant, fallback: float = 0.0) -> float:
-	if v is float:
-		var fv: float = v
-		return fv
-	if v is int:
-		var iv: int = v
-		return float(iv)
-	return fallback
-
-
 static func spec_doc() -> Dictionary:
 	var raw: Variant = JsonFile.fixed(MATERIALS_PATH)
 	if raw is Dictionary:
@@ -69,19 +59,19 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 			mat.set_shader_parameter("albedo_height", albedo)
 			mat.set_shader_parameter("normal_rough", normals)
 			mat.set_shader_parameter("layer", float(layer_idx))
-			mat.set_shader_parameter("metres", _as_float(entry.get("metres", 2.0), 2.0))
+			mat.set_shader_parameter("metres", TypedRead.num_of(entry.get("metres", 2.0), 2.0))
 			var base_tint := Color(str(entry.get("tint", "ffffff")))
 			var tint: Color = Color(painted) if not painted.is_empty() else base_tint
 			tint *= TypedRead.num(entry, "gain", 1.0)
 			mat.set_shader_parameter("tint", tint)
-			mat.set_shader_parameter("rough", _as_float(entry.get("rough", 0.9), 0.9))
-			mat.set_shader_parameter("bump", _as_float(entry.get("bump", 1.0), 1.0))
-			mat.set_shader_parameter("painted_coat", _as_float(entry.get("coat")) if not painted.is_empty() else 0.0)
+			mat.set_shader_parameter("rough", TypedRead.num_of(entry.get("rough", 0.9), 0.9))
+			mat.set_shader_parameter("bump", TypedRead.num_of(entry.get("bump", 1.0), 1.0))
+			mat.set_shader_parameter("painted_coat", TypedRead.num_of(entry.get("coat")) if not painted.is_empty() else 0.0)
 			return mat
 	if BOARDS.has(kind):
 		return MaterialLibrary.textured(kind, BOARDS[kind])
 	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
-	return MaterialLibrary.standard(Color(col_str), _as_float(entry.get("rough", 1.0), 1.0), 0, _as_float(entry.get("metal", 0.0)))
+	return MaterialLibrary.standard(Color(col_str), TypedRead.num_of(entry.get("rough", 1.0), 1.0), 0, TypedRead.num_of(entry.get("metal", 0.0)))
 
 
 static func piece_finish(mesh: Mesh) -> Dictionary:

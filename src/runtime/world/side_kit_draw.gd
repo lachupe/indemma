@@ -1004,9 +1004,8 @@ func stand_face(holder: Node3D, foot: AABB, normal: Vector3, floor_y: float) -> 
 		holder.add_child(layer)
 
 
-func wall_run_bounds(groups: Dictionary, pieces: SidePieces, paired: bool) -> AABB:
-	var run := AABB()
-	var found := false
+func wall_runs(groups: Dictionary, pieces: SidePieces, paired: bool, merged: bool) -> Array[AABB]:
+	var runs: Array[AABB] = []
 	for group: String in groups:
 		var row: Array = groups[group]
 		if row.size() <= 7 or not bool(row[7]):
@@ -1018,11 +1017,14 @@ func wall_run_bounds(groups: Dictionary, pieces: SidePieces, paired: bool) -> AA
 		var rows: PackedFloat32Array = row[4]
 		if shape == null or rows.is_empty():
 			continue
-		for at: int in range(0, rows.size(), 12):
-			var box := BatchPoses.from_rows(rows, at) * shape.get_aabb()
-			run = box if not found else run.merge(box)
-			found = true
-	return run
+		var run := BatchPoses.from_rows(rows, 0) * shape.get_aabb()
+		for at: int in range(12, rows.size(), 12):
+			run = run.merge(BatchPoses.from_rows(rows, at) * shape.get_aabb())
+		if merged and not runs.is_empty():
+			runs[0] = runs[0].merge(run)
+		else:
+			runs.append(run)
+	return runs
 
 
 func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, run: AABB,
@@ -1277,10 +1279,11 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		if joins:
 			groups = JoinedWalls.of_side(pieces, catalogue, edge, tile).over(groups)
 		if spans.is_empty() and not holder.has_meta(InsideOnly.META):
-			var apron := pave_wall(catalogue, edge, tile, wall_run_bounds(groups, pieces, paired), holder,
-					TypedRead.text(pieces.ring_houses, edge), TypedRead.arr(pieces.ring_faces, edge), pieces)
-			if apron.has_volume():
-				bases.append(apron)
+			var ring := TypedRead.arr(pieces.ring_faces, edge)
+			for run: AABB in wall_runs(groups, pieces, paired, not ring.is_empty()):
+				var apron := pave_wall(catalogue, edge, tile, run, holder, TypedRead.text(pieces.ring_houses, edge), ring, pieces)
+				if apron.has_volume():
+					bases.append(apron)
 		for group: String in groups:
 			var row: Array = groups[group]
 			var facts: Dictionary = row[8] if row.size() > 8 else pieces.kit_meshes.get(str(row[0]), {})

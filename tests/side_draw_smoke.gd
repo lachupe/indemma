@@ -348,12 +348,14 @@ func check_one_inner_face_per_ring_side() -> void:
 			run = run.merge(BatchPoses.from_rows(rows, at) * shape.get_aabb())
 		runs.append(run)
 	var pieces := SidePieces.new()
-	var bounds := kits.wall_run_bounds(groups, pieces, false)
+	var merged := kits.wall_runs(groups, pieces, false, true)
 	var union := runs[0].merge(runs[1])
-	check(bounds.is_equal_approx(union), "the wall runs a side holds, city-wall-a and city-wall-b, are paved as one run (%s, want %s)" % [bounds, union])
-	check(bounds.size.x > runs[0].size.x + 3.0 and bounds.size.x > runs[1].size.x + 3.0, "that run is longer than either wall alone")
+	check(merged.size() == 1 and merged[0].is_equal_approx(union), "the wall runs of a ring side, city-wall-a and city-wall-b, are one run (%s, want %s)" % [merged, union])
+	check(merged[0].size.x > runs[0].size.x + 3.0 and merged[0].size.x > runs[1].size.x + 3.0, "that run is longer than either wall alone")
+	var apart := kits.wall_runs(groups, pieces, false, false)
+	check(apart.size() == 2 and apart[0].is_equal_approx(runs[0]) and apart[1].is_equal_approx(runs[1]), "off a ring each wall keeps its own run")
 	groups[names[1]][7] = false
-	check(kits.wall_run_bounds(groups, pieces, false).is_equal_approx(runs[0]), "a group that is not a wall run is left out of the run")
+	check(kits.wall_runs(groups, pieces, false, true).size() == 1 and kits.wall_runs(groups, pieces, false, true)[0].is_equal_approx(runs[0]), "a group that is not a wall run is left out of the run")
 
 func check_kits() -> void:
 	var kits := {"meshes": {

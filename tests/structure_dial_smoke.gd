@@ -101,6 +101,7 @@ func run() -> void:
 	wall_tile_rule()
 	foundation_rule()
 	ground_frame_rule()
+	ring_side_one_inner_face()
 	house_row_rule()
 	lent_corner_rule()
 	known_corner_rule()
@@ -438,6 +439,59 @@ func ground_frame_rule() -> void:
 	if not framed.is_empty():
 		var frame := framed[0].get_node("GroundFrame") as MeshInstance3D
 		check(absf(frame.get_aabb().get_center().x - 1.5 * Grid.SIZE) < 0.01, "The ground frame stands on the middle of the house, not of the part that holds it")
+	tile.free()
+
+class RingSide extends SidePieces:
+	const EDGE: String = "lane:north|"
+
+	func _init() -> void:
+		loaded = true
+		edges = [EDGE]
+		edge_index = {EDGE: 0}
+		closed = PackedByteArray([1])
+		_walls = PackedInt32Array([-1])
+
+func wall_rows(poses: Array[Transform3D]) -> PackedFloat32Array:
+	var rows := PackedFloat32Array()
+	for pose: Transform3D in poses:
+		rows.append_array(PackedFloat32Array([pose.basis.x.x, pose.basis.y.x, pose.basis.z.x, pose.origin.x,
+			pose.basis.x.y, pose.basis.y.y, pose.basis.z.y, pose.origin.y, pose.basis.x.z, pose.basis.y.z, pose.basis.z.z, pose.origin.z]))
+	return rows
+
+func ring_side_one_inner_face() -> void:
+	var town := hillside_town()
+	town.set_meta(BakedEdges.HELD, BakedEdges.new())
+	town.set_meta(&"way_records", WayRecords.new())
+	town.derived_set(BuildingIndex.PLANS, &"current", {"owners": {}, "sockets": {}, "finishes": {}, "courses": {}})
+	var pieces := RingSide.new()
+	var frame := town.layout.frame_of("lane")
+	pieces.ring_faces = {RingSide.EDGE: [RingSide.EDGE, false, str(frame)]}
+	var normal := RectIndex.side_normal(1)
+	var along := Vector3.UP.cross(normal)
+	var centre := RectIndex.room_transform(town.layout, "lane", frame).origin
+	var seat := centre + normal * (Grid.SIZE * 0.5 + 1.0) - Vector3.UP * 1.0
+	var kit := SideKitDraw.new()
+	var groups: Dictionary = {}
+	for which: int in 2:
+		var file := "house_parts/tharbad/city-wall-%s" % ["a", "b"][which]
+		var facts := {"path": "res://assets/%s.glb" % file, "own": [1.0, 1.0, 1.0]}
+		var poses: Array[Transform3D] = []
+		for module: int in range(which, 4, 2):
+			poses.append(Transform3D(Basis.IDENTITY, seat + along * (-6.0 + 4.0 * module)))
+		var rows := wall_rows(poses)
+		groups["kit:" + file] = ["kit:" + file, [], 0, poses.size(), rows, 0.0, Rect2(), true, facts]
+	var tile := Node3D.new()
+	SideKitDraw.new().build(pieces, tile, {"groups": {RingSide.EDGE: groups}, "lines": {}, "locals": {}, "tile": Vector4i(1, 0, 0, 0)}, town)
+	var faces: Array[MultiMeshInstance3D] = []
+	for holder: Node in tile.get_children():
+		for layer: Node in holder.get_children():
+			if str(layer.name).begins_with("InnerFace") and layer is MultiMeshInstance3D:
+				faces.append(layer as MultiMeshInstance3D)
+	var laid: int = 0
+	for layer: MultiMeshInstance3D in faces:
+		laid += layer.multimesh.instance_count
+	check_eq(faces.size(), 2, "A ring side of city-wall-a and city-wall-b has its inner face in one set of two layers, not one set for each wall")
+	check_eq(laid, roundi(Grid.SIZE / SideKitDraw.FACE_LONG), "Its inner face is laid once along the room, %d stones" % roundi(Grid.SIZE / SideKitDraw.FACE_LONG))
 	tile.free()
 
 func board_rule() -> void:
