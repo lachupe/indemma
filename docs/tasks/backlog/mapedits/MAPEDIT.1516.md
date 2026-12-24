@@ -147,3 +147,7 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Outcome pending visual review, 2026-12-21
 
 User still sees distance to the wall in Tharbad. Local 9ea4415e26 fits oversize rooms including Old Tower Street 11545. Local 1386ab7a9a brings the inner masonry to the edge up to the rampart walk, retaining the outer silhouette and clear gate. 606 checks passed in kit-stone-1221. Inspect the northwest corner and Main Street before closing.
+
+## The user's look, 2026-12-24
+
+On pictures of 11546, 11544 and 11502 (rented run feat-tharbad-finish-1224-1224-093800-3246102): "The rest on the pictures was good though - the wall is attached to the city, there is pedestrian zone and dirt on the road". So the distance between wall and street is accepted. What the user still faults on the same wall is its look (zigzag shadow on top, unreal blocks, smeared gate tower), in work on feat/tharbad-finish-1224.
