@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "2a756297ce05", "verdict": "land", "check": ["indoor_bridge_ground_smoke"], "source": "storage/topics/bugfixing-1223/review-1631.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1631 — Indoor bridge rooms lay paving below the bridge where the words name none (5110 Bridge across the Fissure)
@@ -53,3 +54,13 @@ The user, 2026-12-24, on compare/r5110-se.png (FIX.1325), verbatim: "Also there 
 ## Note 2026-12-24
 
 Built 2026-12-24: fix/1631-no-ground-below-indoor-bridges-1224 @ 7f37ea39569f2f7d2e08d1f16c8cd68add32e081. 8 of 8 smokes on the rented machine. 30 indoor rooms lose the floor, 7 keep it by `below` in data/props/bridges.json. Pictures before and after: <storage>/topics/bugfixing-1223/compare/1631/. Needs a bake (room tiles). Review running.
+
+## Independent review 2026-12-24 · 2a756297ce05 · independent reviewer
+
+- reviewer: independent reviewer
+- day: 2026-12-24
+- sha: 2a756297ce05
+- verdict: land
+- check: indoor_bridge_ground_smoke
+- source: storage/topics/bugfixing-1223/review-1631.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
