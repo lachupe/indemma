@@ -54,3 +54,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+Decided by the Bugfixing session, 2026-12-24: the acceptance line that a plain run of each reading layer gives the shipped file is met here for the ground layer only; materials, water, mist, climbs and skies, and data/door_reads.json, are FIX.1664's, because writing them again changes hundreds of rows that each need a look at the words.
