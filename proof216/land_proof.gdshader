@@ -35,6 +35,7 @@ uniform sampler2DArray place_accents : filter_linear, repeat_disable;
 uniform float ways_shown = 1.0;
 const float SEEP = 1.5;
 uniform float ground_seep = 1.5;
+uniform float ground_ragged = 0.0;
 const vec2 ROCK_LOW = vec2(0.7, 1.1);
 const vec2 ROCK_HIGH = vec2(0.30, 0.52);
 const vec3 WOOD_FLOOR = vec3(1.11, 1.08, 1.01);
@@ -60,7 +61,10 @@ vec3 face(vec2 at, vec2 dx, vec2 dy, vec2 squeeze) {
 	return mix(one.colour, two.colour, t);
 }
 
-void lay(inout Ground under, Ground over, float share) {
+void lay(inout Ground under, Ground over, float share, float chance) {
+	float open = clamp(1.0 - share, 0.02, 0.98);
+	float cut = 0.5 + COVER_NOISE_SD * log(open / (1.0 - open)) / 1.702;
+	share = mix(share, smoothstep(cut - COVER_MASK_EDGE, cut + COVER_MASK_EDGE, chance), ground_ragged * smoothstep(0.02, 0.1, share));
 	float t = clamp(share + share * (1.0 - share) * ground_seep * 2.0 * (over.height - under.height), 0.0, 1.0);
 	under.colour = mix(under.colour, over.colour, t);
 	under.height = mix(under.height, over.height, t);
@@ -70,7 +74,11 @@ vec3 in_light(vec4 base, float ref, float low, float high) {
 	return base.rgb * (clamp(base.a, low * ref, high * ref) / max(base.a, 1e-4));
 }
 
-vec3 accents_laid(vec3 c, vec2 absolute, vec2 at, float pixel) {
+vec4 grain_at(vec2 uv, vec2 dx, vec2 dy) {
+	return textureGrad(noise_map, uv, dx, dy);
+}
+
+vec3 accents_laid(vec3 c, vec2 absolute, vec2 at, float pixel, vec2 dx, vec2 dy) {
 	vec4 one = textureLod(place_accents, vec3(at, 0.0), 0.0);
 	vec4 two = textureLod(place_accents, vec3(at, 1.0), 0.0);
 	vec4 three = textureLod(place_accents, vec3(at, 2.0), 0.0);
@@ -85,7 +93,7 @@ vec3 accents_laid(vec3 c, vec2 absolute, vec2 at, float pixel) {
 		int row = kind * COVER_ACCENT_WIDTH;
 		float scale = cover_table(COVER_ACCENT_ROW, row + 5);
 		vec2 seed = vec2(float(kind) * 0.137, float(kind) * 0.291);
-		float n = texture(noise_map, absolute / (scale * 2.2) + seed).r * 0.62 + texture(noise_map, absolute / (scale * 0.8) + seed.yx).r * 0.38;
+		float n = grain_at(absolute / (scale * 2.2) + seed, dx / (scale * 2.2), dy / (scale * 2.2)).r * 0.62 + grain_at(absolute / (scale * 0.8) + seed.yx, dx / (scale * 0.8), dy / (scale * 0.8)).r * 0.38;
 		float open = clamp(1.0 - share, 0.02, 0.98);
 		float cut = 0.5 + COVER_NOISE_SD * log(open / (1.0 - open)) / 1.702;
 		float mask = smoothstep(cut - COVER_MASK_EDGE, cut + COVER_MASK_EDGE, n);
@@ -93,9 +101,9 @@ vec3 accents_laid(vec3 c, vec2 absolute, vec2 at, float pixel) {
 			continue;
 		}
 		float strength = min(cover_table(COVER_ACCENT_ROW, row + 4) * COVER_ACCENT_GAIN, COVER_ACCENT_MOST) * one.w;
-		float grain = 1.0 + (texture(noise_map, absolute / 3.7 + seed.yx).r - 0.5) * 2.0 * COVER_ACCENT_GRAIN;
+		float grain = 1.0 + (grain_at(absolute / 3.7 + seed.yx, dx / 3.7, dy / 3.7).r - 0.5) * 2.0 * COVER_ACCENT_GRAIN;
 		vec3 target = c * vec3(cover_table(COVER_ACCENT_ROW, row + 1), cover_table(COVER_ACCENT_ROW, row + 2), cover_table(COVER_ACCENT_ROW, row + 3)) * grain;
-		vec4 inner = texture(noise_map, absolute / (kind == 1 || kind == 3 ? 0.7 : 1.6) + seed);
+		vec4 inner = grain_at(absolute / (kind == 1 || kind == 3 ? 0.7 : 1.6) + seed, dx / (kind == 1 || kind == 3 ? 0.7 : 1.6), dy / (kind == 1 || kind == 3 ? 0.7 : 1.6));
 		if (kind == 1 || kind == 3) {
 			strength *= mix(COVER_BLOOM_STRENGTH[0], COVER_BLOOM_STRENGTH[1], two.w);
 			mask *= smoothstep(0.42, 0.62, inner.a);
@@ -175,7 +183,7 @@ vec4 way_look(int s, int c, vec2 xz, vec2 dx, vec2 dy, Bed b, out float stone) {
 	float loose = road_table(s, 6);
 	vec4 nD = vec4(0.5);
 	if (gaps + loose > 0.0) {
-		nD = texture(noise_map, xz / 1.7 + vec2(0.37, 0.61));
+		nD = grain_at(xz / 1.7 + vec2(0.37, 0.61), dx / 1.7, dy / 1.7);
 	}
 	if (gaps > 0.0) {
 		float gap = smoothstep(1.0 - gaps - 0.06, 1.0 - gaps + 0.06, nD.r * 0.65 + b.nC.b * 0.35 - (pic.height - 0.5) * 0.1);
@@ -245,16 +253,16 @@ ivec2 road_cell(ivec2 c) {
 	return cover_road(texelFetch(room_fields, ivec3(clamp(c, ivec2(0), cells - 1), 4), 0));
 }
 
-vec3 water_room(vec3 colour, vec2 xz, float under) {
+vec3 water_room(vec3 colour, vec2 xz, float under, vec2 dx, vec2 dy) {
 	if (under <= 0.002) {
 		return colour;
 	}
-	vec2 bend = (vec2(texture(noise_map, xz / 131.0).r, texture(noise_map, xz / 131.0 + vec2(0.43, 0.29)).r) - 0.5) * 0.7
-		+ (vec2(texture(noise_map, xz / 37.0).r, texture(noise_map, xz / 37.0 + vec2(0.17, 0.71)).r) - 0.5) * 0.3;
+	vec2 bend = (vec2(grain_at(xz / 131.0, dx / 131.0, dy / 131.0).r, grain_at(xz / 131.0 + vec2(0.43, 0.29), dx / 131.0, dy / 131.0).r) - 0.5) * 0.7
+		+ (vec2(grain_at(xz / 37.0, dx / 37.0, dy / 37.0).r, grain_at(xz / 37.0 + vec2(0.17, 0.71), dx / 37.0, dy / 37.0).r) - 0.5) * 0.3;
 	vec2 cell = vec2(xz.x / 16.0 + world_origin.x - world_box.x + 0.5, world_box.y + 0.5 + xz.y / 16.0 - world_origin.y) + vec2(bend.x, -bend.y);
 	vec4 g = texelFetch(room_fields, ivec3(clamp(ivec2(floor(cell)), ivec2(0), textureSize(room_fields, 0).xy - 1), 0), 0);
 	int kind = int(floor(g.a * 255.0 / 28.0 + 0.5)) - 1;
-	float wave = mix(0.93, 1.05, texture(noise_map, xz / 23.0).r);
+	float wave = mix(0.93, 1.05, grain_at(xz / 23.0, dx / 23.0, dy / 23.0).r);
 	return kind == 4 || kind == 6 ? mix(colour, g.rgb * wave, under) : colour;
 }
 
@@ -367,7 +375,7 @@ void fragment() {
 			mean = land_mean[place_kinds[second]].rgb * (crop_tint.a > 0.0 && second == row_slot ? dye : vec3(1.0));
 			two.colour *= mean;
 			done += shares[second];
-			lay(one, two, shares[second] / done);
+			lay(one, two, shares[second] / done, nA.b * 0.3 + nB.r * 0.4 + nC.r * 0.3);
 			sum += mean * shares[second];
 		}
 		if (shares[third] > 0.05) {
@@ -375,7 +383,7 @@ void fragment() {
 			mean = land_mean[place_kinds[third]].rgb * (crop_tint.a > 0.0 && third == row_slot ? dye : vec3(1.0));
 			more.colour *= mean;
 			done += shares[third];
-			lay(one, more, shares[third] / done);
+			lay(one, more, shares[third] / done, nA.r * 0.3 + nB.g * 0.4 + nC.g * 0.3);
 			sum += mean * shares[third];
 		}
 		sum /= max(done, 1e-3);
@@ -393,7 +401,7 @@ void fragment() {
 	float litter = light_facts.b;
 	vec3 color = near.colour;
 	if (accents_live > 0.0) {
-		color *= accents_laid(tone, vec2(xz.x + world_origin.x * 16.0, xz.y - world_origin.y * 16.0), at, pixel);
+		color *= accents_laid(tone, vec2(xz.x + world_origin.x * 16.0, xz.y - world_origin.y * 16.0), at, pixel, dx, dy);
 		color *= 1.0 + textureLod(place_accents, vec3(at, 3.0), 0.0).w * (smoothstep(0.25, 0.7, nA.g) - crowns_mean);
 		if (light_facts.a > 0.01) {
 			float hollow = smoothstep(0.38, 0.78, textureLod(noise_map, xz / 29.0, log2(max(pixel * 256.0 / 29.0, 1.0))).g * 0.65 + textureLod(noise_map, xz / 260.0, 0.0).b * 0.35);
@@ -444,11 +452,11 @@ void fragment() {
 				vec4 laid = way_look(here.x > 0 ? here.x : fallback, here.x > 0 ? here.y : COVER_ROAD_WORN, xz, dx, dy, b, stone_a);
 				if (off_x || off_y) {
 					float s = (take_x ? line.x : line.y) * 16.0 + ((nB.r - 0.5) * 2.2 + (nA.b - 0.5) * 1.4) * float(take_x ? side.x : side.y);
-					if (s < 0.7) {
+					if (s < 2.6) {
 						ivec2 there = take_x ? road_x : road_y;
 						float stone_b;
 						vec4 beside = way_look(there.x, there.y, xz, dx, dy, b, stone_b);
-						float t = 1.0 - smoothstep(-0.35, 0.35, s);
+						float t = 1.0 - smoothstep(-2.6, 2.6, s);
 						t = clamp(t + t * (1.0 - t) * SEEP * 2.0 * (stone_b - stone_a), 0.0, 1.0);
 						laid = mix(laid, beside, t);
 					}
@@ -464,6 +472,6 @@ void fragment() {
 			color *= (1.0 - dark * (1.0 - clamp(core * show * 1.6, 0.0, 1.0))) / (1.0 - dark);
 		}
 	}
-	color = water_room(color, xz, water_facts.r);
+	color = water_room(color, xz, water_facts.r, dx, dy);
 	ALBEDO = to_output(color);
 }

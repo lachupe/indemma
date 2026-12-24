@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)" out="$1" list="$2"
-export PROOF_VARIANTS=spec2,near2,live2,live1,even1,land1
+export PROOF_VARIANTS=spec2,near2,live2,live1,edge1,even1,land1
 export PYTHONPATH="$here/../tools"
 PYTHONUNBUFFERED=1 python3 "$here/make.py" nv "$out" "$list"
 for p in ${list//,/ }; do

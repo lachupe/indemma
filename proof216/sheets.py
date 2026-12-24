@@ -7,7 +7,7 @@ T = 900
 font = lambda n: ImageFont.truetype(next(p for p in ("/usr/share/fonts/TTF/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf") if os.path.exists(p)), n)
 ROWS = [("0.03125", 28.125, "close: 28 units across, as at the feet"), ("0.09375", 84.375, "middle: 84 units across, as in play"), ("0.25", 192.0, "far: 192 units across, as from the orbit")]
 WHAT = {"spec2": "as first drafted (colour every 2 units)", "near2": "colour every 2 units", "near1": "colour every 1 unit",
-        "live2": "colour every 2 units, spots and tree shade drawn live", "live1": "colour every 1 unit, spots and tree shade drawn live", "land1": "the same with package 2's material layers", "land2": "package 2's material layers, colour every 2 units"}
+        "live2": "colour every 2 units, spots and tree shade drawn live", "live1": "colour every 1 unit, spots and tree shade drawn live", "edge1": "as live, patch edges cut ragged by noise", "land1": "the same with package 2's material layers", "land2": "package 2's material layers, colour every 2 units"}
 
 
 def crop(name, scale, kind, units, t=T):
