@@ -10,6 +10,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 from xml.sax.saxutils import escape, quoteattr
 
@@ -276,6 +277,19 @@ class Rules(unittest.TestCase):
         self.assertEqual(look.family_of({"look_sky": "underground"}, "FIELD", False), "worked")
         with self.assertRaises(TypeError):
             look.default_family("CAVERN")
+
+    def test_a_roofed_cave_room_has_a_built_floor_round_its_ways(self):
+        from bake.shared import way_shape
+        from bake.ways import room_finish
+
+        def finish(sky, tree=False):
+            world = SimpleNamespace(resolve=lambda rid: {"look_sky": sky}, floors=SimpleNamespace(terrain_of=lambda rid: "CAVERN"),
+                                    sky=SimpleNamespace(look_sky=lambda rid: sky), up_a_tree=lambda rid: tree,
+                                    layout=SimpleNamespace(space_of=lambda rid: "", family_of=lambda space: ""))
+            return room_finish.finish_of_room(world, 1)
+        self.assertEqual(finish("roofed"), way_shape.FINISHED)
+        self.assertEqual(finish("underground"), way_shape.FINISH_NATURAL)
+        self.assertEqual(finish("roofed", tree=True), way_shape.FINISH_NATURAL)
 
     def test_a_tunnel_up_a_tree_is_hollow_under_any_look(self):
         from bake.room_rules.room_facts import facts, presentation

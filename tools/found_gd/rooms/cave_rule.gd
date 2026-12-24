@@ -57,7 +57,7 @@ static func default_family(terrain: String, sky: String, up_a_tree: bool) -> Str
 
 static func family_of(patch: Dictionary, terrain: String, up_a_tree: bool) -> String:
 	var sky: String = str(patch.get("look_sky", patch.get("sky", "")))
-	return str(patch.get("masonry", default_family(terrain, sky, applies_to(terrain) and up_a_tree)))
+	return str(patch.get("masonry", default_family(terrain, sky, up_a_tree)))
 
 static func masonry_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, patch: Dictionary) -> String:
 	return str(patch.get("masonry", "natural" if hollow_room(catalogue, overlay, id) else "worked"))

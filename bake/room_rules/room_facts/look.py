@@ -112,7 +112,7 @@ def default_family(terrain, sky, up_a_tree):
 
 def family_of(patch, terrain, up_a_tree):
     sky = str(patch.get("look_sky", patch.get("sky", "")))
-    return str(patch.get("masonry", default_family(terrain, sky, cave(terrain) and up_a_tree)))
+    return str(patch.get("masonry", default_family(terrain, sky, up_a_tree)))
 
 
 def kit_base(kit):
