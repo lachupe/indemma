@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "mume-9f"
 verification: {"scenario": "A reading's place that names a wall answers walls"}
 topic_plan: "self"
 fast_check: "a test of place_of()"
 deep_check: "tools/quick_gate.sh --landing"
-stage: "in-progress"
-branch: "fix/1431-1449-client-1223"
-worktree: "mume3d-bf-edit"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1431-1449-client-1223", "started": "2026-12-23T20:02:50Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "9f4715bdd046", "verdict": "land", "check": ["prop_place_walls_smoke"], "source": "storage/topics/bugfixing-1223/review-edit2.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "mume-9f"]
+stage: "handed-over"
+branch: "fix/1449-things-on-walls-b-1224@9f4715bdd046fda18b7578cf6c955312c0422bf2"
+worktree: "mume3d-bf-edit"
+stage_note: "Runtime code only, no bake. The gate on the rented machine is red at warm_kinds_smoke only, and that is red with the same words on the branch's base 4dcbcb31f4 without the fix (probe/base-1449-1224). The user said yes to the look."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1449-things-on-walls-b-1224@9f4715bdd046fda18b7578cf6c955312c0422bf2", "started": "2026-12-24T02:33:11Z"}
 ---
 
 # FIX.1449 — A reading's place that names a wall is not read as along the walls (196 readings, 14 sets lose their piece numbers)
