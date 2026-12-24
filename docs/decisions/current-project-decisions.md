@@ -69,6 +69,7 @@ Check the ticket and later decisions before reopening an old item.
   realism. The layout solver's floor and the drawn, eased surface are different stages. Bake and overlay changes preserve water,
   bridge and miniature-land behaviour (here).
 - Raise or lower an outdoor room by land or hand elevation, not a storey (0018), except truly stacked up/down rooms (0203).
+  Inside a town the ground slopes as the one hillside its space states, and rooms on it meet where their floors meet (0543).
 - Exits alone decide passage (0499). Exits are walkable; closed sides between different land are abrupt (0499).
 - Summits come from room descriptions, stand over their immediate surroundings and keep a described climb between adjacent high
   rooms (0443). Water is carved first, pieces laid last (0050). Lower high water, never raise banks (0033).
