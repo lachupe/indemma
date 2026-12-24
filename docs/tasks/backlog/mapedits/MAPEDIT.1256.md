@@ -1,21 +1,16 @@
 ---
 id: "MAPEDIT.1256"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "2e20bacc45867c6f4b95c07c1ec36b4f"
 requested_at: "2026-11-28T00:20:11Z"
 covered_by: "FIX.793"
 landed: "97fcf0ea9d09 2026-12-18"
 implementers: ["5425ff1c-ac38-4fb9-bb71-3142f3401341", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-1256"]
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-stage_note: "fixed on the map-edit package; waits for its gate, the landing, a bake and a picture"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T20:10:10Z"}
 ---
 
 # MAPEDIT.1256 — this probably is hewn stone, but it needs a better texture then
@@ -162,3 +157,7 @@ The cause is not a placement on the map. FIX.793 covers it; this place is in its
 ## Session 2026-12-23
 
 Cause (read in code): baked side pieces are drawn by SideKitDraw, which never asked for the hewn kits' stone, so S5a did not reach 116335's walls (hewn kit pieces on all four sides in data/world). Fix: SideKitDraw draws them in the installed hewn rock. Not rendered or tested in Godot. Branch claude/mapedit-1256-7a2cd4 @ 269f01f3fe. Views: 116335 eyes 270/90/0, 6859, 111159, 2905.
+
+## Outcome 2026-12-24: met
+
+On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 766c52e428, the baked hewn wall is drawn in the hewn stone. Waits for a picture.
