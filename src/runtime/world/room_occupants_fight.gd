@@ -28,7 +28,6 @@ const STAY_NEAR: float = 0.9
 const STAY_FAR: float = 1.5
 const WRONG_HALF: float = 100.0
 const ROW_APART: float = 0.5
-const YIELD_LEVEL: int = 12
 const DECK_EDGE: float = 0.2
 
 class Field extends RefCounted:
@@ -183,11 +182,8 @@ static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 		var held_dense: bool = occ.field != null and occ.field.dense and not relevelled
 		packings = [held_dense, not held_dense]
 	var tries: int = 1
-	if deck != null and by_player:
-		var yields: bool = spill
-		if occ.line.stands_first(RoomChars.PLAYER):
-			yields = not occ.crowd_strict or occ.crowd_level >= YIELD_LEVEL
-		tries = 2 if yields else 1
+	if deck != null and by_player and spill:
+		tries = 2
 	elif deck == null and by_player:
 		tries = MOST_SHIFTS + 1
 	for turn: int in range(tries):
