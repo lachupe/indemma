@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bug fix tickets"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/859-staircase-hole-1224"
 worktree: "mume3d-bf-859"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-859", "branch": "fix/859-staircase-hole-1224", "started": "2026-12-24T10:21:40Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.859"]
+review: {"reviewer": "fresh reviewer of the staircase hole", "model": "opus", "day": "2026-12-24", "sha": "3412b878cded", "verdict": "land", "check": ["land_holes_smoke"], "source": "<storage>/topics/bugfixing-1223/review-859.md, second look", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.859 — Natural Staircase 105603: the cavern below shows through a wide gap in the floor, its stair to 105602 not drawn from above
@@ -57,3 +58,14 @@ Underground Camp Site. Then: a gap wider than the opening, or no steps drawn at 
 ## Note 2026-12-24
 
 Pictures of main 4dcbcb31f4 looked at 2026-12-24 (storage/rented/results/pictures-bugfixing-c-1224-1224-031912-526599/pics/r105603-way-down.png, r105603-close.png, r105602-way-up.png). STILL THERE: beside the arrow down the floor of 105603 has a round hole wider than a stair, no top step in it, and through it flat green ground shows instead of the cavern. From 105602 the steps climb towards the opening, and black shows beyond it. Where the green comes from is not measured. Next: measure the shell's cut against the floor plate, find which surface is green, and draw the top steps at the upper opening. It touches the bake.
+
+## Independent review 2026-12-24 · 3412b878cded · fresh reviewer of the staircase hole
+
+- reviewer: fresh reviewer of the staircase hole
+- model: opus
+- day: 2026-12-24
+- sha: 3412b878cded
+- verdict: land
+- check: land_holes_smoke
+- source: <storage>/topics/bugfixing-1223/review-859.md, second look
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
