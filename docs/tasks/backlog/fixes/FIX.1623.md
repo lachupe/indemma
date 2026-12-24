@@ -5,13 +5,19 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 worker_size: "small"
 requests: ["MAPEDIT.1444"]
 verification: {"visual": "In vineyard 101335 seen from 34 m the gable windows keep their pointed arch"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "tests/test_house_parts.py; tests/house_parts_smoke.gd"
 deep_check: "Pictures of 101335 from 16 m and 34 m"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "main"
+worktree: "mume3d-homes-1444"
+stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:56:36Z"}
 ---
 
 # FIX.1623 — Elven gable windows turn into plain grey boards from a short distance
