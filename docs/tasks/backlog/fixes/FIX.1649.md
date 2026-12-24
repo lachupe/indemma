@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit track"
+verification: {"visual": "From Tharbad's outside views no old zigzag wall stands where the cut-stone ring stands, and the three gems show the new stone"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Python test names not decided; HouseScans.piece_material in GemStand and placed props"
+deep_check: "Bake and before/after pictures of the three gems and of the western entrance 11598, 11599, 11262, 11591"
 ---
 
 # FIX.1649 — Tharbad's old zigzag wall in 28 hand-placed pieces and three gems still wear the old module and its smeared stone
