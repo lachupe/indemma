@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-24 (FIX.1456)
+
+98679: "The way further south is blocked by a grey wall of fine set stones and to the east and west long rows of dense planted hazel bushes form impassable hedges." bake/coarse_plan/plan_world.py side_sentences() splits only at ; and at comma + and/but/while, and at while, so the whole sentence becomes the south's words and the east's and west's; bake/side_pieces/side_compose.py words_of() then gives the south hedge words next to the wall words. Proposed: also split at "and" before a direction ("and to the east"). First count how many rooms' sides change over the whole map, with their words; a list of two directions ("to the east and west") must not be split. Evidence: storage/topics/bugfixing-1223/b6-1456-findings.md.
