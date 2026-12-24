@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request and plan, 25 December 2026
+
+The user, shown 34459 south (a narrow upright boulder in a carved frame, the hidden way to Durin's Way 34444): "May be this rock has to cover the whole archway". Wanted: seen but shut, a wide rock (or two or three overlapping, none stretched) covers opening and carved frame edge to edge; opened, the archway shows; unseen, a plain whole wall (FIX.1676 does that). Finding: the rock is sized to the opening (1.5 x 3.05 for wallkits/dwarven/gate) and the frame, about 2.8 wide, stands in no row. Plan: tools/doorway_openings.py also measures the frame into data/doorway_openings.json, bake/edges/kit_face.py hands it on with the opening, way_looks.gd hang_boulder_leaf() uses it. Needs a bake. Reach by light Python: 133 boulder, 51 heap and 3 inlay hidden ways in a kit gate; 27 rock doors that are not hidden stay as they are. Capture rooms: 34459 south, 34457 north.
