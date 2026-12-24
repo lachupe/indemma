@@ -64,3 +64,7 @@ Measured exactly on the baked data 2026-12-24: 74 of 2686 framed ways stand off 
 ## Note 2026-12-24
 
 The decision of earlier today does not hold: the review (storage/topics/bugfixing-1223/review-1417.md) found that only the window field moves while the drawn arch, the kit gap and the place front stay in the middle. fix/1417-framed-ways-on-path-b-1224 is dropped. Now tried: the walk does not wander where the way is a portal or joins two frames.
+
+## Note 2026-12-24
+
+Stopped 2026-12-24, nothing landed. What a player can see is ten ways, where a road or trail passes beside its gate or arch: Moria kit gates 37236/37237 (1.77 m), 37273/37274 (1.75), 37314/37315 (1.71), 37272/37273 (1.26), 37938/104257 (0.66), 37227/37228 (0.43); 115477/115478 (1.31); arches 11329/11330 (1.34), 115170/115176 (0.54), 3425/4590 (0.53). The other 64 of the 74 carry no road, so no path is painted and the figure walks straight. Tried and dropped: moving the window alone (the drawn arch stays), no wander at portals (none of them has a road; patch storage/topics/bugfixing-1223/1417-c.patch). What a cure needs: the walk held in the middle for a framed way with a road, from one fact both crossing_shift copies read at walk time (a per-side layout field written from way_reading and the kit gate's rule). Findings: b6-1417-findings.md, review-1417.md in the same folder.
