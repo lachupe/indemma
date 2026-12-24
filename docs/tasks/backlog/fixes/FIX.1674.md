@@ -10,12 +10,13 @@ verification: {"measurement": "holes whose opening lies outside their plate, bef
 topic_plan: "self"
 fast_check: "test_way_stretched_rooms"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1674-plate-in-the-rooms-frame-1224"
-worktree: "mume3d-bf-1674"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1674", "branch": "fix/1674-plate-in-the-rooms-frame-1224", "started": "2026-12-24T19:56:21Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.906"]
 review: {"reviewer": "fresh reviewer 906/1674", "day": "2026-12-24", "sha": "19f70baf8051", "verdict": "land", "check": ["test_way_stretched_rooms.py"], "source": "storage/topics/bugfixing-1223/review-1674.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.906"]
+stage: "handed-over"
+branch: "fix/1674-plate-in-the-rooms-frame-1224@19f70baf805199729f80b504673e95fb754758fa"
+worktree: "mume3d-bf-1674"
+stage_note: "On top of FIX.906, same bake (the one after tonight's). Written records cured: 3191 and 93651; 105508 113746 5926 stay outside through front_stairs.json (own ticket). Gate red only for test_door_fit (120214) and test_gate_lists (26 of 25), as at its base. Main is 143 commits ahead: merge main and gate again after tonight's bake, before landing."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1674", "branch": "fix/1674-plate-in-the-rooms-frame-1224@19f70baf805199729f80b504673e95fb754758fa", "started": "2026-12-24T20:15:46Z"}
 ---
 
 # FIX.1674 — A hole's plate is searched as if every room were one cell: in a 1x2 room the opening lies 3 m outside its plate (3191 Old Forest)
