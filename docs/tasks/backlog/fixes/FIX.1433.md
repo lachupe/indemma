@@ -62,3 +62,7 @@ Blockers / unverified: whether the prop editor's edits should go through the bro
 ## Note 2026-12-24
 
 Paused 2026-12-24 at fix/1433-prop-editor-save-1224 @ 1409e76342 until the user decides whether the prop editor stays. Unproven: that tip's six smokes (results fix-1433-prop-editor-save-1224-1224-174645-1262593), no review of it, no gate. Two reds not of this branch as far as known: overlay_keys_smoke, play_updates_smoke (MobDatabase).
+
+## Note 2026-12-24
+
+The user, 2026-12-24, on retiring the prop editor: "Retire, remove all of its testa". Closed without landing; FEAT.765 removes the editor.
