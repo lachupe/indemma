@@ -647,6 +647,15 @@ func house_walk_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	check(MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, door)
 		and not MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, closed),
 		"house: one roofed room has a door to the open and the other has none")
+	for room: String in [door, closed]:
+		lighting.enter(catalogue, overlay, room, true)
+		lighting.in_instance = false
+		lighting.snap(lighting.sky)
+		var open_sky: Dictionary = lighting.outdoor()
+		var shows_sky: bool = true
+		for key: String in ["background", "zenith", "horizon"]:
+			shows_sky = shows_sky and (lighting.current[key] as Color).is_equal_approx(open_sky[key])
+		check(shows_sky == (room == door), "house: standing in the world, room %s shows the open sky only if a door leads out to it" % room)
 	var direct: Dictionary = {door: house_look(lighting, catalogue, overlay, door), closed: house_look(lighting, catalogue, overlay, closed)}
 	check(differs_in_look(direct[door], direct[closed]), "house: the two rooms are lit differently when entered directly")
 	for way: Array in [[door, closed], [closed, door]]:
