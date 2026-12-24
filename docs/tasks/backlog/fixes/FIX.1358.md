@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "13133 shows rubble and broken wood of a ruined house, its ways clear"}
+topic_plan: "self"
+fast_check: "ruined-house rule tests"
+deep_check: "bake verification of the landing package"
 ---
 
 # FIX.1358 — A ruined house has whole furniture and no ruin props
@@ -63,3 +66,5 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+Capture rooms: 13133, 13163, 9210, 119168
