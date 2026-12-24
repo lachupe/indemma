@@ -607,26 +607,6 @@ def tower_cab(name):
     return made
 
 
-def trunk(name):
-    made = Part(name)
-    made.dirt = foot_dirt(0.6, 0.3)
-    rng = made.rng
-    bark = (0.2, 0.17, 0.15)
-    flare = 1.0 + rng.uniform(0.0, 0.2)
-    wave = [1.0 + rng.uniform(-0.12, 0.12) for _ in range(8)]
-    radius = rng.uniform(0.38, 0.5)
-    spine = [(0.0, -0.2, radius * flare * 1.3), (0.0, 0.8, radius * flare), (0.1, 4.0, radius * 0.85), (0.0, 8.0, radius * 0.7), (-0.1, 11.0, radius * 0.5)]
-    rings = [((x, y, 0.0), r, wave) for x, y, r in spine]
-    made.round(rings, bark, BASE, rng.uniform(0, 8), 8, 0.0, [mix(bark, SOOT, 0.2 * rng.random()) for _ in rings], capped=True)
-    green = (0.07, 0.1, 0.06)
-    for y, r, h in ((8.2, 3.2, 3.2), (10.5, 2.6, 3.0)):
-        bumps = [1.0 + rng.uniform(-0.3, 0.3) for _ in range(7)]
-        at = np.array((rng.uniform(-0.5, 0.5), y, rng.uniform(-0.5, 0.5)))
-        tops = [(at, 0.4 * r, bumps), (at + (0, h * 0.35, 0), r, bumps), (at + (0, h * 0.7, 0), r * 0.8, bumps), (at + (0, h, 0), 0.0, bumps)]
-        made.round(tops, green, BASE, rng.uniform(0, 8), 7, rng.uniform(0, 6.28), [mix(green, (0.03, 0.04, 0.03), 0.4 * rng.random()) for _ in tops])
-    return made
-
-
 def stump(name):
     made = Part(name)
     made.dirt = foot_dirt(0.4, 0.4)
@@ -655,8 +635,6 @@ PARTS = {
     "palisade-run-a-far": run_far,
     "tower-legs": tower_legs,
     "tower-cab": tower_cab,
-    "scene-trunk-a": trunk,
-    "scene-trunk-b": trunk,
     "scene-stump-a": stump,
     "scene-stump-b": stump,
 }

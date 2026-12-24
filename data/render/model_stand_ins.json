@@ -129,8 +129,6 @@
     "res://assets/house_parts/orc_camp/palisade-walk-b.glb": ["fence",[-4.001,-0.1713,-3.1],[8.002,6.5875,5.6526],"f60413c1c5115e3c"],
     "res://assets/house_parts/orc_camp/scene-stump-a.glb": ["block",[-0.6586,-0.1,-0.5903],[1.37,0.7968,1.2474],"a2239e030eaa7152"],
     "res://assets/house_parts/orc_camp/scene-stump-b.glb": ["block",[-0.5512,-0.1,-0.6702],[1.2677,0.6502,1.4361],"4d3d673c98700242"],
-    "res://assets/house_parts/orc_camp/scene-trunk-a.glb": ["block",[-3.5523,-0.2,-3.2131],[6.3424,13.7,5.6972],"1112d3c8b9c45dac"],
-    "res://assets/house_parts/orc_camp/scene-trunk-b.glb": ["block",[-3.7247,-0.2,-2.8842],[6.5814,13.7,6.0488],"d94a463be9bacfd7"],
     "res://assets/house_parts/orc_camp/skull-pole.glb": ["post",[-1.2222,-0.3009,-0.2],[2.4404,5.701,0.5804],"302092b9926035ea"],
     "res://assets/house_parts/orc_camp/tower-cab.glb": ["tower",[-4.7831,4.4,-4.256],[9.5663,4.4149,8.512],"1ae864194094df87"],
     "res://assets/house_parts/orc_camp/tower-legs.glb": ["tower",[-3.4419,-0.3004,-4.2117],[6.8627,5.2046,7.0798],"fb0be823a8d2a9d0"],

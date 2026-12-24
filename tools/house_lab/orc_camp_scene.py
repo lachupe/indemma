@@ -43,32 +43,66 @@ def near_sight(x, z):
     return False
 
 
+KIT = "nature/naturekit/"
+TREES = (("tree_pineTallB", 1.93), ("tree_pineTallC", 1.67), ("tree_simple_dark", 1.52), ("tree_thin_dark", 1.49), ("tree_default_dark", 1.71), ("tree_oak_dark", 1.23))
+UNDERGROWTH = (("grass_large", 0.25, 2.5, 4.0), ("grass_leafsLarge", 0.14, 3.0, 5.0), ("plant_flatTall", 0.28, 2.5, 4.5), ("rock_smallA", 0.19, 3.0, 6.0), ("log", 0.17, 3.0, 5.0), ("mushroom_tanGroup", 0.25, 1.5, 2.5))
+CLEARED = 12.0
+
+
+def wild(name, x, z, rng, height):
+    row = piece(name, x, z, turn=rng.uniform(0, 6.28))
+    row["file"] = KIT + name
+    row["scale"] = [height, height, height]
+    return row
+
+
+def in_camp(x, z):
+    return -64.0 < x < 42.0 and -64.0 < z < CLEARED
+
+
 def forest():
     rng = random.Random(753)
     rows = []
     x = WEST + 2.0
     while x < EAST_END:
-        z = 7.0
+        z = CLEARED + 2.0
         while z < SOUTH:
             at_x, at_z = x + rng.uniform(-2.5, 2.5), z + rng.uniform(-2.5, 2.5)
-            if abs(at_x) > 5.5 and not near_sight(at_x, at_z):
-                rows.append(piece("scene-trunk-" + "ab"[rng.randrange(2)], at_x, at_z, turn=rng.uniform(0, 6.28), scale=rng.uniform(0.85, 1.3)))
-            z += rng.uniform(6.0, 9.0)
-        x += rng.uniform(5.0, 8.0)
+            if abs(at_x) > 6.5 and not near_sight(at_x, at_z):
+                name, tall = TREES[rng.randrange(len(TREES))]
+                rows.append(wild(name, at_x, at_z, rng, rng.uniform(9.5, 14.0) / tall))
+            z += rng.uniform(5.5, 8.5)
+        x += rng.uniform(4.5, 7.5)
     x = WEST + 2.0
     while x < EAST_END:
         z = NORTH
-        while z < -50.0:
-            rows.append(piece("scene-trunk-" + "ab"[rng.randrange(2)], x + rng.uniform(-2.5, 2.5), z + rng.uniform(-2, 2), turn=rng.uniform(0, 6.28), scale=rng.uniform(0.85, 1.3)))
-            z += rng.uniform(7.0, 10.0)
-        x += rng.uniform(6.0, 9.0)
-    for _ in range(14):
-        rows.append(piece("scene-trunk-" + "ab"[rng.randrange(2)], rng.uniform(45.0, 98.0), rng.uniform(-48.0, -6.0), turn=rng.uniform(0, 6.28), scale=rng.uniform(0.85, 1.3)))
-    for _ in range(34):
-        at_x, at_z = rng.uniform(-62.0, 42.0), rng.uniform(-46.0, -6.0)
+        while z < -52.0:
+            name, tall = TREES[rng.randrange(len(TREES))]
+            rows.append(wild(name, x + rng.uniform(-2.5, 2.5), z + rng.uniform(-2, 2), rng, rng.uniform(9.5, 14.0) / tall))
+            z += rng.uniform(6.0, 9.0)
+        x += rng.uniform(5.0, 8.0)
+    for _ in range(16):
+        name, tall = TREES[rng.randrange(len(TREES))]
+        rows.append(wild(name, rng.uniform(46.0, 98.0), rng.uniform(-50.0, 4.0), rng, rng.uniform(9.5, 14.0) / tall))
+    for _ in range(260):
+        at_x, at_z = rng.uniform(WEST, EAST_END), rng.uniform(CLEARED - 4.0, SOUTH)
+        if abs(at_x) < 5.0 or near_sight(at_x, at_z) and at_z > 30.0:
+            continue
+        name, size, least, most = UNDERGROWTH[rng.randrange(len(UNDERGROWTH))]
+        rows.append(wild(name, at_x, at_z, rng, rng.uniform(least, most)))
+    for _ in range(45):
+        at_x, at_z = rng.uniform(-70.0, 46.0), rng.uniform(-48.0, 10.0)
+        if abs(at_x + 47.45) < 7.0 and abs(at_z + 2.0) < 8.0 or -3.5 < at_z < 3.0 or abs(at_x) < 5.0:
+            continue
+        if rng.random() < 0.5:
+            rows.append(piece("scene-stump-" + "ab"[rng.randrange(2)], at_x, at_z, turn=rng.uniform(0, 6.28), scale=rng.uniform(0.9, 1.6)))
+        else:
+            rows.append(wild("stump_old", at_x, at_z, rng, rng.uniform(2.5, 4.5)))
+    for _ in range(10):
+        at_x, at_z = rng.uniform(-60.0, 40.0), rng.uniform(-44.0, -8.0)
         if abs(at_x + 47.45) < 7.0 and abs(at_z + 2.0) < 8.0:
             continue
-        rows.append(piece("scene-stump-" + "ab"[rng.randrange(2)], at_x, at_z, turn=rng.uniform(0, 6.28), scale=rng.uniform(0.8, 1.5)))
+        rows.append(wild("log_large", at_x, at_z, rng, rng.uniform(3.0, 4.5)))
     return rows
 
 
@@ -96,7 +130,7 @@ def land():
             trail = abs(x) < 3.6 and z > -34
             inside = z < -0.5 and z > -60
             mired = -14 < z < 1.5 and abs(x) < 58
-            soil.append(9 if trail or mired else 8 if inside else 7)
+            soil.append(9 if trail or mired or -2.0 < z < CLEARED else 8 if inside else 7)
     return {"x": [WEST, STEP, wide], "z": [NORTH, STEP, long], "height": height, "soil": soil}
 
 
