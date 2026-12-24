@@ -43,14 +43,12 @@ Mark proposals and name who decided each change.>
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-24
+Commit: 563523a3af on feat/fornost-cliff-1224
+Implemented: the sewer in the cliff, the stream's hole in the rock's face, the climb 2.4 m beside it.
+Validation: waterfalls_smoke passed on the rented machine at 563523a3af; the Python tests above pass; no gate run.
+Next action: second look of the reviewer, then the bake and the pictures of the capture rooms.
+Blockers / unverified: the hole in the cliff's own face and the climb beside it have not been seen in a picture.
 
 ## Cause
 
