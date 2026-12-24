@@ -36,3 +36,7 @@ A smoke of the reported case, then the stand-in play test.
 ## Decisions and evidence
 
 Pictures and notes: storage/play-testing-1224/findings.md.
+
+## Note 2026-12-24
+
+Branch fix/1643-refix-1224 (pushed, not handed over). The #createticket half was already on main (b248b932bd). Changed: ui.tell() words now go to the Log (ConsolePanel.write_status, wired to StatusNotice.told in map_explorer.gd), a repeat of the last words left out, also when other Log lines came between. Unrun: everything (no Godot, tests, imports, gate, screenshots), including the new check in tests/menu_smoke.gd; smokes that count Log lines (input_layer, quiet_looks, capture_console, log_settings) may need a look. No independent review. To look at: how noisy the Log is while walking (Offline step, Live position), and on leaving the game.
