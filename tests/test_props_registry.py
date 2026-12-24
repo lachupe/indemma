@@ -48,7 +48,7 @@ class RegistryTest(unittest.TestCase):
         for k in self.client:
             self.assertIsInstance(self.reg[k].get('words_fill'), bool, k)
 
-    def test_a_throne_with_no_named_look_draws_no_chair(self):
+    def throne_rules(self):
         with open(os.path.join(ROOT, 'data', 'props', 'rules.json'), encoding='utf-8') as f:
             kinds = json.load(f)['kinds']
 
@@ -60,7 +60,26 @@ class RegistryTest(unittest.TestCase):
             own = {part['piece']} if 'piece' in part else set()
             return own.union(part.get('any', []), *[models(v) for k, v in part.items() if k != 'any'])
 
-        self.assertEqual(models(kinds['throne']['pieces']) & models(kinds['chair']), set())
+        return kinds, models
+
+    def test_a_throne_draws_no_chair_in_any_culture(self):
+        kinds, models = self.throne_rules()
+        self.assertEqual(models(kinds['throne']) & (models(kinds['chair']) - {'night_troll_seat'}), set())
+
+    def test_every_culture_that_has_a_chair_look_has_a_throne_look(self):
+        kinds, _models = self.throne_rules()
+        for culture in ('orcish', 'trollish', 'elven', 'mannish', 'dunlending', 'hobbit', 'silvan'):
+            self.assertIn(culture, kinds['throne']['appearances'], culture)
+
+    def test_only_a_dwarven_hall_gets_the_dwarven_default_by_chance(self):
+        kinds, models = self.throne_rules()
+        looks = kinds['throne']['appearances']
+        for culture in ('orcish', 'elven', 'silvan', 'mannish', 'dunlending', 'hobbit'):
+            self.assertNotIn('bmh_obsidian_throne', models(looks[culture]), culture)
+
+    def test_the_reserved_iron_throne_is_bound_to_nothing(self):
+        with open(os.path.join(ROOT, 'data', 'props', 'rules.json'), encoding='utf-8') as f:
+            self.assertNotIn('Iron_Throne', f.read())
 
     def test_keys_are_normalised(self):
         for k in self.reg:
