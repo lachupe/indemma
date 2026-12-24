@@ -151,7 +151,7 @@ func print_house(view: String, anchor: String, crown: Dictionary, rows: Array[Di
 				tally += Vector3i(1, int(before[i]), int(data[i].r > 0.0))
 		if tally.x > 0:
 			parts.append("%s %d>%d of %d @%.2f" % [WindowLight.Floor.find_key(storey), tally.y, tally.z, tally.x, WindowLight.step_of(use_in(crown), storey).y])
-	print("window_light|%s|%s|%s|%s|%s" % [view, anchor, RoomWords.name_of(map, anchor) if map.rooms.has(anchor) else "", WindowLight.Use.find_key(use_in(crown)), "; ".join(parts)])
+	print("window_light|%s|%s|%s|%s|%s" % [view, anchor, RoomWords.name_of(map, anchor) if map.room_table.has(anchor) else "", WindowLight.Use.find_key(use_in(crown)), "; ".join(parts)])
 
 func far_town(crowns: Dictionary) -> void:
 	var draws := old_draws("space:bree")

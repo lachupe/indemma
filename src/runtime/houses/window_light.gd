@@ -46,7 +46,7 @@ static func use_of(catalogue: MapCatalogue, rooms: Array) -> Use:
 	var names := PackedStringArray()
 	if catalogue != null:
 		for room: String in rooms:
-			if catalogue.rooms.has(room):
+			if catalogue.room_table.has(room):
 				services.append_array(BakedRooms.ids(catalogue, room, "services"))
 				names.append(RoomWords.name_of(catalogue, room))
 	return use_told(services, " ".join(names))
