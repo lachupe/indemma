@@ -667,6 +667,7 @@ func control_checks(registry: MenuRegistry) -> void:
 	app.commands.prompt.cancel()
 	app.commands.run_typed("#createticket the door is missing")
 	check("\n".join(app.console.lines_of("log")).contains("#createticket: "), "the answer to #createticket is in the Log")
+	texts_name_entries_that_exist(registry, "res://src")
 	var page_entry: MenuRegistry.Entry = registry.find(&"help.map_requests")
 	check(page_entry != null and page_entry.path == SettingsWindow.PATH + "/" + SettingsWindow.DATA and page_entry.label == MapRequestsPage.MENU_WORDS,
 		"How map requests work… is in Settings › Profiles & Data")
@@ -732,6 +733,24 @@ func control_checks(registry: MenuRegistry) -> void:
 	check(DialogStack.top(app.get_tree()) == prompt, "and it is the newest dialog: Close dialog closes it first")
 	prompt.cancel()
 	app.main_menu.settings.close()
+
+func texts_name_entries_that_exist(registry: MenuRegistry, folder: String) -> void:
+	for inner: String in DirAccess.get_directories_at(folder):
+		texts_name_entries_that_exist(registry, folder.path_join(inner))
+	var quoted := RegEx.create_from_string("\"[^\"]*Game [›>] [^\"]*\"")
+	var named := RegEx.create_from_string("Game [›>] ")
+	for file: String in DirAccess.get_files_at(folder):
+		if file.get_extension() != "gd":
+			continue
+		for line: String in FileAccess.get_file_as_string(folder.path_join(file)).split("\n"):
+			if line.strip_edges().begins_with("#"):
+				continue
+			for found: RegExMatch in quoted.search_all(line):
+				for part: RegExMatch in named.search_all(found.get_string()):
+					var rest: String = found.get_string().substr(part.get_end())
+					check(registry.entries("Game").any(func(entry: MenuRegistry.Entry) -> bool:
+						return not entry.label.is_empty() and rest.begins_with(entry.label.trim_suffix("…"))),
+						"%s names a Game menu entry that exists: %s" % [file, found.get_string()])
 
 func runs(registry: MenuRegistry, id: StringName, trigger: Callable) -> bool:
 	var entry: MenuRegistry.Entry = registry.find(id)
