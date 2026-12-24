@@ -14,9 +14,13 @@ ACROSS = {"x": ("north", "south"), "z": ("east", "west")}
 CORNER_YAW = {("east", "south"): 0.0, ("east", "north"): 90.0, ("north", "west"): 180.0, ("south", "west"): 270.0}
 STEPS = (0.0, 0.18, 0.36, 0.53, 0.68, 0.8, 0.9, 1.0)
 RUN = 2.0
-ROUND = 4
+ROUND, SURE = 4, 9
 VALLEY = 2.0
 NEAR = 0.01
+
+
+def neat(value: float) -> float:
+    return round(round(value, SURE), ROUND)
 
 
 def finish_of_part(look: dict, part: str) -> dict:
@@ -269,10 +273,10 @@ class Rows:
                     self.rows[-1]["fall"] = self.fall_of(fall, valley, self.rows[-1]["origin"], self.runs[i])
 
     def fall_of(self, fall: str, valley: str, origin: list[float], run: float) -> dict:
-        said = {"eave": round(self.height(self.far(fall)) - origin[1], ROUND), "ridge": round(self.height(0.0) - origin[1], ROUND), "run": round(run, ROUND)}
+        said = {"eave": neat(self.height(self.far(fall)) - origin[1]), "ridge": neat(self.height(0.0) - origin[1]), "run": neat(run)}
         if valley:
             x, z = ((a - b) / math.sqrt(2.0) for a, b in zip(SIDES[fall], SIDES[valley], strict=True))
-            said["valley"] = [round(v, ROUND) for v in (VALLEY + x * origin[0] + z * origin[2], x, z)]
+            said["valley"] = [neat(v) for v in (VALLEY + x * origin[0] + z * origin[2], x, z)]
         return said
 
     def plane(self, fall: str, t0: float, h0: float, t1: float, h1: float) -> tuple[float, float, float]:
@@ -292,10 +296,10 @@ class Rows:
     def hull(self, key: str, part: str, made: tuple, finish: dict) -> None:
         points, faces = made
         lo, hi = H.bounds(points)
-        middle = [round((a + b) / 2, ROUND) for a, b in zip(lo, hi, strict=True)]
+        middle = [neat((a + b) / 2) for a, b in zip(lo, hi, strict=True)]
         self.rows.append({**self.base(key, part, "hull", finish), "origin": middle,
-                          "size": [round(b - a, ROUND) for a, b in zip(lo, hi, strict=True)], "yaw": 0.0, "pitch": 0.0,
-                          "points": [[round(p[i] - middle[i], ROUND) for i in range(3)] for p in points], "faces": faces})
+                          "size": [neat(b - a) for a, b in zip(lo, hi, strict=True)], "yaw": 0.0, "pitch": 0.0,
+                          "points": [[neat(p[i] - middle[i]) for i in range(3)] for p in points], "faces": faces})
 
     def base(self, key: str, part: str, shape: str, finish: dict) -> dict:
         row = {"key": key, "part": part, "shape": shape, "role": "cutaway", "layer": "roof", "material": finish["material"]}
@@ -304,10 +308,10 @@ class Rows:
         return row
 
     def piece(self, key: str, part: str, origin: tuple, size: tuple, yaw: float, roll: float = 0.0, shape: str = "box") -> None:
-        row = {**self.base(key, part, shape, finish_of_part(self.look, part)), "origin": [round(v, ROUND) for v in origin],
-               "size": [round(v, ROUND) for v in (size if shape != "anchor" else (0.0, 0.0, 0.0))], "yaw": round(yaw % 360.0, ROUND), "pitch": 0.0}
+        row = {**self.base(key, part, shape, finish_of_part(self.look, part)), "origin": [neat(v) for v in origin],
+               "size": [neat(v) for v in (size if shape != "anchor" else (0.0, 0.0, 0.0))], "yaw": neat(yaw % 360.0), "pitch": 0.0}
         if roll:
-            row["roll"] = round(roll, ROUND)
+            row["roll"] = neat(roll)
         self.rows.append(row)
 
     def chord(self, key: str, part: str, a: tuple, b: tuple, up: float, high: float, deep: float, out: tuple | None = None, extra: float = 0.0) -> None:
@@ -355,7 +359,7 @@ class Rows:
         out = [t for t in (*self.breaks, self.half + p.eave) if t >= self.half - 1e-6]
         top = min([size[1], *(self.height(t) - p.wall_top - p.thick for t in out)])
         section = [(0.0, 0.0), (0.36, 0.0), (1.0, 0.6), (1.0, 1.0), (0.0, 1.0)]
-        ends = [[[x, round(y * top - size[1] / 2, ROUND), round((z - 0.5) * size[2], ROUND)] for z, y in section] for x in (-round(long / 2, ROUND), round(long / 2, ROUND))]
+        ends = [[[x, neat(y * top - size[1] / 2), neat((z - 0.5) * size[2])] for z, y in section] for x in (-neat(long / 2), neat(long / 2))]
         n = len(section)
         return {"points": ends[0] + ends[1], "faces": [list(range(n)), list(range(n, 2 * n))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]}
 
