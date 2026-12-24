@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "13233 and 13234 each stand as a round hut facing west, with no door model for the way between them; 13235 stays an open yard"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_edges_houses"
+deep_check: "screenshot of rooms 13233 to 13235 after a bake"
 ---
 
 # FIX.1324 — Dunlending village 13233 and 13234 lost their house models and 13235 has no building: round huts in the player's picture, square rooms today
