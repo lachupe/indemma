@@ -2548,6 +2548,22 @@
 							"height": 1.8
 						}
 					]
+				},
+				"marble": {
+					"pieces": [
+						{
+							"piece": "bmh_marble_throne",
+							"height": 2.2
+						}
+					]
+				},
+				"iron": {
+					"pieces": [
+						{
+							"piece": "way_iron_throne",
+							"height": 3.0
+						}
+					]
 				}
 			}
 		},

@@ -158,6 +158,7 @@
   "props/meshy-bm-halls/Dwarven_Iron_Stacks": {"doorways": [], "faces": {}, "size": [0.96, 0.57, 0.66]},
   "props/meshy-bm-halls/Dwarven_Mahal_Stalagmite": {"doorways": [], "faces": {}, "size": [0.29, 0.95, 0.32]},
   "props/meshy-bm-halls/Dwarven_Marble_Counter": {"doorways": [], "faces": {}, "size": [0.96, 0.36, 0.25]},
+  "props/meshy-bm-halls/Dwarven_Marble_Throne": {"doorways": [], "faces": {}, "size": [0.8, 0.95, 0.81]},
   "props/meshy-bm-halls/Dwarven_Mountain_Banner": {"doorways": [], "faces": {}, "size": [0.74, 0.95, 0.1]},
   "props/meshy-bm-halls/Dwarven_Mushroom_Table": {"doorways": [], "faces": {}, "size": [0.96, 0.51, 0.69]},
   "props/meshy-bm-halls/Dwarven_Obsidian_Pillar": {"doorways": [], "faces": {}, "size": [0.3, 0.95, 0.3]},

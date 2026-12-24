@@ -88,9 +88,43 @@ class RegistryTest(unittest.TestCase):
             self.assertEqual(piece['piece'], 'm3_elven_chair')
             self.assertGreater(piece['height'], chair)
 
-    def test_the_reserved_iron_throne_is_bound_to_nothing(self):
-        with open(os.path.join(ROOT, 'data', 'props', 'rules.json'), encoding='utf-8') as f:
-            self.assertNotIn('Iron_Throne', f.read())
+    def hand_rows_of(self, piece):
+        with open(os.path.join(ROOT, 'data', 'overlays', 'readings.json'), encoding='utf-8') as f:
+            rooms = json.load(f)['rooms']
+        return {room: [h for h in row.get('hand', []) if piece in h.get('pieces', [])] for room, row in rooms.items()
+                if any(piece in h.get('pieces', []) for h in row.get('hand', []))}
+
+    def test_the_iron_throne_is_drawn_only_by_hand_rows_never_by_a_default(self):
+        kinds, models = self.throne_rules()
+        by_default = set(models(kinds['throne']['pieces'])).union(
+            *[models(v) for k, v in kinds['throne']['appearances'].items() if k != 'iron'])
+        self.assertNotIn('way_iron_throne', by_default)
+        for kind, row in kinds.items():
+            if kind != 'throne':
+                self.assertNotIn('way_iron_throne', json.dumps(row), kind)
+        self.assertEqual(set(self.hand_rows_of('way_iron_throne')), {'mume:507391', 'mume:13203107', 'mume:9940890'})
+
+    def test_the_pale_marble_throne_is_drawn_only_by_hand_rows_never_by_a_default(self):
+        kinds, models = self.throne_rules()
+        by_default = set(models(kinds['throne']['pieces'])).union(
+            *[models(v) for k, v in kinds['throne']['appearances'].items() if k != 'marble'])
+        self.assertNotIn('bmh_marble_throne', by_default)
+        self.assertEqual(set(self.hand_rows_of('bmh_marble_throne')), {'mm:119367', 'mume:13169807'})
+
+    def test_a_hand_throne_names_an_appearance_that_holds_its_piece(self):
+        kinds, models = self.throne_rules()
+        looks = kinds['throne']['appearances']
+        for piece in ('way_iron_throne', 'bmh_marble_throne'):
+            for room, hands in self.hand_rows_of(piece).items():
+                for h in hands:
+                    self.assertEqual(h['prop'].split(':')[0], 'throne', room)
+                    self.assertIn(piece, models(looks[h['prop'].split(':')[1]]), room)
+
+    def test_the_two_new_thrones_are_registered_pieces_of_their_files(self):
+        with open(os.path.join(ROOT, 'data', 'props', 'imported_pieces.json'), encoding='utf-8') as f:
+            pieces = json.load(f)['pieces']
+        self.assertTrue(pieces['way_iron_throne']['path'].endswith('Way_Iron_Throne_Raised_Dais.glb'))
+        self.assertTrue(pieces['bmh_marble_throne']['path'].endswith('Dwarven_Marble_Throne.glb'))
 
     def test_keys_are_normalised(self):
         for k in self.reg:

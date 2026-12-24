@@ -5364,6 +5364,16 @@
 			"item": 24,
 			"what": "tangle of green leaves with orange-red blooms and a yellow flower on top (wild, ragged)"
 		},
+		"way_iron_throne": {
+			"path": "res://assets/props/meshy-ways/Way_Iron_Throne_Raised_Dais.glb",
+			"width": 1.8,
+			"depth": 1.6,
+			"height": 3.0,
+			"centre": true,
+			"kit": "ways",
+			"item": 9,
+			"what": "an immense throne of black rusted iron plates and riveted bars on its own dais, flat back to the wall, seat facing +Z; its seat mended (FIX.1369: Meshy left out the second seat triangle); only for the halls whose words name an iron throne (7928, 102838, 9321)"
+		},
 		"way_rock_cut_steps": {
 			"path": "res://assets/props/meshy-ways/Way_Rock_Cut_Steps.glb",
 			"width": 1.8,
@@ -11927,6 +11937,16 @@
 			"kit": "bm-halls",
 			"item": 35,
 			"what": "a long bar counter of veined stone with tankards and a jug (Khazad Kheled-Baruk: \"a counter of pure marble marks the bar\")"
+		},
+		"bmh_marble_throne": {
+			"path": "res://assets/props/meshy-bm-halls/Dwarven_Marble_Throne.glb",
+			"width": 0.8057,
+			"depth": 0.8032,
+			"height": 0.9512,
+			"centre": true,
+			"kit": "bm-halls",
+			"item": 19,
+			"what": "a throne of pale marble with grey veins, gold knotwork and three steps, the obsidian throne's mesh with its picture inverted (Telolet's War Room: \"a grand marble throne sits, engraved with the past deeds of its owner\"; Collapsed Chamber: \"a dusty marble throne\")"
 		},
 		"bmh_stone_mushroom_table": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Mushroom_Table.glb",
