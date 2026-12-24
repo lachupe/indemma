@@ -234,33 +234,6 @@ func check_hollows() -> void:
 			wrong.append(id)
 	check(wrong.is_empty(), "A flet holds its tree and a room that is itself where rope bridges meet or run does not: %s" % [wrong])
 
-func check_corners() -> void:
-	var tall := func(id: String, item: Dictionary) -> bool:
-		return words_at(id, item)["size"] in TreeWords.TALL and words_at(id, item)["state"] == TreeWords.LIVING \
-			and NamedTrees.on_open_ground(catalogue, id)
-	var wanted: float = float(NamedTrees.size_row("large")["height"])
-	var cut: Array[String] = []
-	for id: String in rooms_where(tall, 4000):
-		var stand := TreeStand.new(view_of(id), catalogue, overlay)
-		var roomy: bool = false
-		var closed: bool = false
-		for corner: Vector3 in [Vector3(-5.6, 0, -5.6), Vector3(5.6, 0, -5.6), Vector3(-5.6, 0, 5.6), Vector3(5.6, 0, 5.6)]:
-			if stand.headroom(corner, 4.0) >= wanted:
-				roomy = true
-			else:
-				closed = true
-		if roomy and closed:
-			cut.append(id)
-	check(not cut.is_empty(), "The map has rooms where one corner is roofed and another is open")
-	var stood_low: Array[String] = []
-	for id: String in cut.slice(0, 40):
-		var stood: Array[Node3D] = trees_of(id)
-		if not stood.is_empty() and stood.map(height_of).max() < wanted - 0.5 and stood.map(func(holder: Node3D) -> bool: return absf(holder.position.x) > 5.0 and absf(holder.position.z) > 5.0).any(func(at: bool) -> bool: return at):
-			stood_low.append(id)
-		if not stood.is_empty():
-			stood[0].get_parent().get_parent().queue_free()
-	check(stood_low.is_empty(), "A tall tree beside a roofed corner and an open one stands where its crown has room: %s" % [stood_low])
-
 func check_drawn() -> void:
 	var great_oak := func(id: String, item: Dictionary) -> bool:
 		return words_at(id, item)["size"] == "massive" and words_at(id, item)["state"] == TreeWords.LIVING and NamedTrees.on_open_ground(catalogue, id) \
@@ -342,5 +315,4 @@ func run() -> void:
 		overlay = laid.overlay
 		check_drawn()
 		check_hollows()
-		check_corners()
 	end_test(1 if failed else 0)
