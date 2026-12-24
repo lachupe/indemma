@@ -1,0 +1,75 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const LANE: String = "3918"
+const NORTH_WAY: String = "3918:north|square:south"
+const SOUTH_WAY: String = "3918:south|court:north"
+
+class LaneRoom extends MapRoomView:
+	func _init(map: MapCatalogue) -> void:
+		id = LANE
+		_catalogue = map
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	var profile := HouseKitCrown.street_widths(LANE)
+	for offset: float in [0.0, 0.25, 0.5]:
+		var map := town(offset)
+		var said := "%.2f of a side" % offset
+		var bend := offset * 0.5 * Grid.SIZE
+		var view := LaneRoom.new(map)
+		meets(map, view, 1, bend, profile.x, "north, " + said)
+		meets(map, view, 3, -bend, profile.z, "south, " + said)
+		var middle := free(view, 0.0)
+		check(is_zero_approx((middle.x + middle.y) * 0.5) and is_equal_approx(middle.y - middle.x, profile.y), "%s: the lane's middle stays: %s" % [said, middle])
+		view.free()
+	end_test()
+
+func meets(map: MapCatalogue, view: MapRoomView, side: int, at: float, width: float, said: String) -> void:
+	var gap := free(view, Grid.SIZE * (-0.5 if side == 1 else 0.5))
+	check(is_equal_approx((gap.x + gap.y) * 0.5, at), "%s: the kerbs stand on both sides of the opening at %.2f: %s" % [said, at, gap])
+	check(is_equal_approx(gap.y - gap.x, width), "%s: the lane keeps its width at its end: %s" % [said, gap])
+	var opening := RoomAttach.way_opening(map, LANE, side, HouseKitCrown.street_widths(LANE))
+	check(opening.y > 0.0 and is_equal_approx(opening.x, at), "%s: the lane is open where its way is: %s" % [said, opening])
+
+func free(view: MapRoomView, along: float) -> Vector2:
+	var west := StreetDressing.section(view, Vector3(-Grid.SIZE * 0.5, 0.0, along), Vector3.RIGHT, true)
+	var east := StreetDressing.section(view, Vector3(Grid.SIZE * 0.5, 0.0, along), Vector3.LEFT, true)
+	return Vector2(west[5].x, east[5].x)
+
+func face(room: String, far: String, dir: String, at: Array) -> Dictionary:
+	return {"room": room, "far": far, "frame": "", "dir": dir, "exit": true, "secret": false, "covered": false,
+		"window": {"at": at, "width": 2.6, "height": 3.0, "depth": 0.0}}
+
+func way(key: String, a: Dictionary, b: Dictionary) -> Dictionary:
+	return {"key": key, "kind": "open", "states": ["open"], "drawer": WayObject.DRAWER, "frame": {"kind": "none", "file": "", "piece": ""},
+		"leaf": {"kind": "none"}, "opening": {}, "faces": {"a": a, "b": b}}
+
+func town(offset: float) -> MapCatalogue:
+	var map := MapCatalogue.new()
+	var exits: Dictionary = {LANE: {"north": "square", "south": "court"}, "square": {"south": LANE}, "court": {"north": LANE}}
+	var north := {"square": 1, LANE: 0, "court": -1}
+	var skies: Dictionary = {}
+	var grounds: Dictionary = {}
+	for id: String in exits:
+		var ways: Dictionary = {}
+		for dir: String in exits[id]:
+			ways[dir] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [exits[id][dir]]}
+		map.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [1, north[id], 0],
+			"fields": {"terrain": ["CITY"]}, "exits": ways})
+		skies[id] = {"sky": BakedRooms.OPEN}
+		grounds[id] = {"f": 0.0}
+	BakedFixture.room_rows(map, skies)
+	map.layout.take_grounds(grounds)
+	map.layout.rects.centres["square"] = Vector2(1.0 + offset, 1.0)
+	map.layout.rects.centres["court"] = Vector2(1.0 - offset, -1.0)
+	var at := offset * 0.5 * Grid.SIZE
+	var file := WayRecords.new()
+	file.found = true
+	file.side_rows = {
+		NORTH_WAY: way(NORTH_WAY, face(LANE, "square", "north", [at, 8.0]), face("square", LANE, "south", [-at, -8.0])),
+		SOUTH_WAY: way(SOUTH_WAY, face(LANE, "court", "south", [-at, -8.0]), face("court", LANE, "north", [at, 8.0]))}
+	map.set_meta(&"way_records", file)
+	return map

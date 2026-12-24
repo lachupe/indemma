@@ -68,6 +68,7 @@ uniform vec4 wall_feet = vec4(0.0);
 uniform vec4 entry_centres = vec4(0.0);
 uniform vec4 entry_half_widths = vec4(0.0);
 uniform vec4 street_widths = vec4(0.0);
+uniform vec2 street_bend = vec2(0.0);
 uniform vec4 wall_grime_sides = vec4(0.0);
 const int CULTURE_FLOOR_PICTURE = 1;
 const int CULTURE_FLOOR_DWARVEN = 2;   // the common floor: straight courses of mixed rectangles (dwarven_tiles())
@@ -1664,6 +1665,14 @@ void floor_picture(vec2 at, vec2 dx, vec2 dy, vec4 picture, float tile, float am
 #endif
 
 #ifdef LAND_FLOOR
+vec2 street_line(float along, float extent) {
+	float offset = along < 0.0 ? street_bend.x : street_bend.y;
+	float end = along < 0.0 ? street_widths.x : street_widths.z;
+	float reach = max(extent - end * 0.5, extent * 0.5);
+	float t = clamp(abs(along) / reach, 0.0, 1.0);
+	float slope = offset * 6.0 * t * (1.0 - t) / reach;
+	return vec2(road_line_bend(offset, extent, end, abs(along)), sqrt(1.0 + slope * slope));
+}
 float kerb_foot(int side, float along, vec2 extent) {
 	float foot = body_pick4(wall_feet, side);
 	if (foot <= 0.0 || street_widths.y <= 0.0 || side % 2 != int(street_widths.w)) return foot;
@@ -1671,7 +1680,8 @@ float kerb_foot(int side, float along, vec2 extent) {
 	float end = along < 0.0 ? street_widths.x : street_widths.z;
 	float open_end = max(street_widths.y * 0.5, (side % 2 == 0 ? extent.x : extent.y) - 1.79);
 	float edge = end > 0.0 ? mix(street_widths.y, end, t) * 0.5 : mix(street_widths.y * 0.5, open_end, smoothstep(0.0, 1.0, t));
-	return foot - (edge - street_widths.y * 0.5);
+	vec2 line = street_line(along, side % 2 == 0 ? extent.y : extent.x);
+	return foot - (edge * line.y - street_widths.y * 0.5) - (side < 2 ? -line.x : line.x);
 }
 vec3 trodden(vec2 point, vec4 broad, vec4 tufts) {
 	vec2 extent = 8.0 * room_scale;
@@ -2274,17 +2284,19 @@ void fragment() {
 	if (OWN_STONE && street_widths.y > 0.0) {
 		bool east_west = street_widths.w > 0.5;
 		float along_street = (east_west ? local_point.x : local_point.y) / 8.0;
-		float across_street = abs(east_west ? real.y : real.x);
+		vec2 line = street_line(east_west ? real.x : real.y, 8.0 * (east_west ? room_scale.x : room_scale.y));
+		float from_street = (east_west ? real.y : real.x) - line.x;
+		float across_street = abs(from_street);
 		float end_width = along_street < 0.0 ? street_widths.x : street_widths.z;
 		float opening = end_width > 0.0 ? 0.0 : smoothstep(0.0, 1.0, abs(along_street));
 		float width = mix(street_widths.y, end_width > 0.0 ? end_width : street_widths.y, abs(along_street));
-		float verge = across_street - 0.5 * width - opening * 3.0 + edge_wobble;
+		float verge = across_street - 0.5 * width * line.y - opening * 3.0 + edge_wobble;
 		float spine = 1.0 - smoothstep(-0.15, 0.23 + pixel, verge);
-		int edge = east_west ? (real.y < 0.0 ? 1 : 3) : (real.x < 0.0 ? 0 : 2);
+		int edge = east_west ? (from_street < 0.0 ? 1 : 3) : (from_street < 0.0 ? 0 : 2);
 		float gap = max(abs(entry_half_widths[edge]), 0.85 * (1.0 - wall_grime_sides[edge]));
 		float distance_along = abs((east_west ? real.x : real.y) - entry_centres[edge]);
 		float access = gap > 0.0 ? smoothstep(gap, gap + 0.85, distance_along) : 1.0;
-		float fade = smoothstep(0.0, 0.8, (east_west ? room_scale.y : room_scale.x) * 8.0 - across_street);
+		float fade = smoothstep(0.0, 0.8, (east_west ? room_scale.y : room_scale.x) * 8.0 - abs(from_street + line.x));
 		float margin = (1.0 - spine) * (1.0 - road) * (1.0 - opening) * access * fade;
 		float growth = smoothstep(0.55, 2.8, verge) * smoothstep(0.27, 0.8, noise(p * 0.39) + shoulder);
 		vec3 soil = mix(vec3(0.68, 0.56, 0.42), vec3(0.48, 0.58, 0.34), growth);

@@ -144,7 +144,9 @@ static func way_opening(catalogue: MapCatalogue, id: String, side: int, lane: Ve
 	var scale := MapLayout.room_scale(catalogue.layout, id)
 	var opening := face_opening(face, side, catalogue.layout.rect_of(id).size, scale)
 	if lane.y > 0.0 and side % 2 != int(lane.w) and opening.y > 0.0:
-		return clipped_opening(opening, StreetDressing.open_edge(lane, side, StreetDressing.breadth(catalogue, id)[1 - side % 2]) * scale)
+		var middle := Vector2(StreetDressing.lane_bend(catalogue, id)[side / 2] * scale, 0.0)
+		var clipped := clipped_opening(opening - middle, StreetDressing.open_edge(lane, side, StreetDressing.breadth(catalogue, id)[1 - side % 2]) * scale)
+		return clipped + middle if clipped.y > 0.0 else clipped
 	return opening
 
 static func unframed(catalogue: MapCatalogue, id: String, side: int) -> bool:
@@ -262,6 +264,7 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 	var params := {"wall_runs": RoadLines.span_vectors(spans), "wall_feet": feet, "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}
 	if street.y > 0.0:
 		params["street_widths"] = street
+		params["street_bend"] = StreetDressing.lane_bend(search.catalogue, view.id)
 	return params
 
 static func floor_shader(terrain_type: int) -> Shader:

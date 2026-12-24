@@ -6,8 +6,6 @@ const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 const KERB_SLACK: float = 0.01
 const FRAMED_MOST: int = 3
-## The passages whose two openings do not meet, each named from its lower room (the user, 2026-12-24): any other is a fault.
-const KNOWN_MISSES: Array[String] = ["3894-3918", "3918-3919", "117664-117665"]
 
 var failed: bool = false
 
@@ -417,8 +415,7 @@ func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
 	print("wear: %s of %d far-side secret rooms" % [seen, far.size()])
 	for why: String in passed:
 		print("passages passed over, %s: %d %s" % [why, (passed[why] as Array).size(), ", ".join(PackedStringArray(passed[why]))])
-	var unknown: Array = (passed["openings miss"] as Array).filter(func(way: String) -> bool: return not way in KNOWN_MISSES)
-	check(unknown.is_empty(), "No passage's openings miss each other but the known three: %s" % [unknown])
+	check((passed["openings miss"] as Array).is_empty(), "No passage's openings miss each other: %s" % [passed["openings miss"]])
 	check((passed["framed ways"] as Array).size() <= FRAMED_MOST, "Passages passed over, framed ways: no more than %d" % FRAMED_MOST)
 	for what: String in seen:
 		check(seen[what] > 0, "The released map exercises wear: %s" % what)
@@ -473,7 +470,7 @@ func check_openings(view: MapRoomView, map: MapCatalogue, search: RoomAttach.Wal
 			continue
 		if lane.y > 0.0 and side % 2 != int(lane.w):
 			var reach := StreetDressing.open_edge(lane, side, search.units[1 - side % 2]) * search.scale
-			var centre: float = (site["entry_centres"] as Vector4)[side]
+			var centre: float = (site["entry_centres"] as Vector4)[side] - StreetDressing.lane_bend(map, view.id)[side / 2] * search.scale
 			check(half <= reach + KERB_SLACK, "Room %s side %d opens no wider than the lane drawn at its end: %.3f, %.3f" % [view.id, side, half, reach])
 			check(absf(centre) + half <= reach + KERB_SLACK, "Room %s side %d opens only within the lane drawn at its end: %.3f, %.3f, %.3f" % [view.id, side, centre, half, reach])
 			seen["lane ends"] += 1
@@ -544,6 +541,7 @@ func check_kerbs(view: MapRoomView, map: MapCatalogue, search: RoomAttach.WallSe
 		return
 	var points: PackedVector3Array = curbs.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var lane := HouseKitCrown.street_widths(view.id)
+	var bend := StreetDressing.lane_bend(map, view.id)
 	var paths := StreetDressing.pavement_runs(view.id, map)
 	for side: int in range(4):
 		var foot: float = (site["wall_feet"] as Vector4)[side]
@@ -559,7 +557,7 @@ func check_kerbs(view: MapRoomView, map: MapCatalogue, search: RoomAttach.WallSe
 				var along := point.dot(tangent)
 				if absf(along - middle) > (run.y - run.x) * 0.25:
 					continue
-				var edge := StreetDressing.lane_edge(lane, along, search.units[side % 2]) - lane.y * 0.5 if flank else 0.0
+				var edge := StreetDressing.flank_edge(lane, bend, side, along, search.units) - lane.y * 0.5 if flank else 0.0
 				var depth := (StreetDressing.HALF - point.dot(normal)) * search.rect.size[side % 2]
 				laid = laid or absf(depth - foot + edge * search.scale) < KERB_SLACK
 			check(laid, "Room %s side %d begins its dirt at the foot of the kerb drawn there: %.3f" % [view.id, side, foot])

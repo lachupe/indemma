@@ -29,6 +29,7 @@ demo_studio_smoke fast
 doors_smoke fast
 doorway_openings_smoke fast
 hidden_house_side_smoke fast
+lane_bend_smoke fast
 fornost_crowns_smoke fast
 unknown_house_smoke fast
 house_ways_smoke fast
