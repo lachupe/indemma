@@ -16,7 +16,7 @@ worktree: "mume3d-thrones"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-thrones", "branch": "fix/thrones-1369-1224", "started": "2026-12-24T20:57:32Z"}
 track: "House kit track"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House kit", "fixer-1369"]
-review: {"reviewer": "claude-reviewer-1221", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "3be0276a39d0", "verdict": "hold", "check": ["test_props_registry.py"], "remaining": "elven/silvan throne is the chair kind's own m3_elven_chair and the test exempts it (SHARED_SEATS); after-bake pictures missing", "source": "<storage>/topics/feat-633/review-43/claude-1221/review-1369-1224.md", "holders": ["claude-reviewer-1221"], "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+review: {"reviewer": "claude-reviewer-1221", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "819894434b2f", "verdict": "land", "check": ["test_props_registry.py"], "remaining": "elven throne model for the five elven halls (stand-in m3_elven_chair); after-bake pictures", "source": "<storage>/topics/feat-633/review-43/claude-1221/review-1369-1224.md", "held_by": ["claude-reviewer-1221"], "answers": "HOLD met: the elven stand-in (m3_elven_chair) is decided by House kit lead and pinned as an exact named set in the test; iron throne texts corrected", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1369 — An iron throne lies unused, and every throne with no named look is a chair
@@ -113,3 +113,17 @@ fix/thrones-1369-1224 @ 606ffecc2a. The store's props pack holds pieces of fix/t
 ## Acceptance and open remainder (House kit lead, 2026-12-24)
 
 Acceptance: a throne fitting its people; elves: the high elven seat (m3_elven_chair at 1.4 m) stands in as the throne for elven and silvan halls (120181, 13355, 13403, 17894, 22021); the orcish and trollish seat night_troll_seat is shared with the chair kind on purpose. OPEN REMAINDER: a real elven throne model is still to be made (docs/model-requests.md). The test names both shared seats with their rooms and fails if a third model or another kind shares one. The iron throne has no dais of its own; the halls' words name one.
+
+## Independent review 2026-12-24 · 819894434b2f · claude-reviewer-1221
+
+- reviewer: claude-reviewer-1221
+- model: claude-sonnet-5-5
+- day: 2026-12-24
+- sha: 819894434b2f
+- verdict: land
+- check: test_props_registry.py
+- remaining: elven throne model for the five elven halls (stand-in m3_elven_chair); after-bake pictures
+- source: <storage>/topics/feat-633/review-43/claude-1221/review-1369-1224.md
+- held_by: claude-reviewer-1221
+- answers: HOLD met: the elven stand-in (m3_elven_chair) is decided by House kit lead and pinned as an exact named set in the test; iron throne texts corrected
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
