@@ -5,14 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["House kit worker"]
-review: {"reviewer": "fresh reviewer, 24 Dec", "day": "2026-12-24", "sha": "63065fc2d7d2", "verdict": "land", "check": ["test_town_roads.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-house-tickets-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+owner: "House kit"
 track: "House kit track"
 verification: {"visual": "From 11603 looking north the road runs into Tharbad"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "tests/test_town_roads.py"
 deep_check: "Look from 11603 after the bake"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker"]
+stage: "in-progress"
+branch: "feat/tharbad-rest-1224"
+worktree: "mume3d-tharbad-rest"
+stage_note: "Assigned to House kit on the user's word (2026-12-24); in work"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-tharbad-rest", "branch": "feat/tharbad-rest-1224", "started": "2026-12-24T21:54:36Z"}
 ---
 
 # FIX.1592 — Tharbad: the road north of 11603 stops short of the town, because the map does not flag that way as a road
