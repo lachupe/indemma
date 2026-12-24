@@ -1,19 +1,15 @@
 ---
 id: "MAPEDIT.9"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.9"
-owner: "Mapedits"
+owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "452-482"
 implementers: ["1336db07-7756-4416-bf6a-30b07d0239d6", "Mapedits"]
-stage: "in-progress"
-branch: "claude/me-1394-boulders-227f2d"
-worktree: "me-1394-boulders-227f2d"
-assignment: {"session": "1336db07-7756-4416-bf6a-30b07d0239d6", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1394-boulders-227f2d", "branch": "claude/me-1394-boulders-227f2d", "started": "2026-12-23T22:42:47Z"}
 ---
 
 # MAPEDIT.9 The Redhorn Pass drawn as a round rock dome, not a pass
@@ -99,3 +95,7 @@ A cause outside the map data is filed as FIX.1394 (Boulders named on a slope sto
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.1394 (boulders on a slope). side 15161:south has 5 rock + 2 tuft pieces; boulders on the slope beyond the cell are not data
+
+## Outcome 2026-12-24: met
+
+Its cause was FIX.1394, whose fix is on main (package nb1233 or before, checked 2026-12-24). Waits for a picture of this place.
