@@ -107,23 +107,26 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 			var passing: bool = not planned.is_empty() and side_passage(catalogue, layout, planned)
 			var one_storey: bool = layout.storey_of(id) == layout.storey_of(far)
 			var landing: float = NAN
-			if passing:
+			var handed_plain: bool = str(way.get("origin", "")) == "hand" and not str(way["kind"]) in CLIMBS
+			var behind_door: bool = not planned.is_empty() and not passing and not handed_plain and closed_step(catalogue, layout, planned)
+			if passing or behind_door:
 				var pair_kind: String = kind if id == str(planned["lo"]) \
 					else str(aloft_climb(catalogue, overlay, layout, far, MapPresentation.opposite(direction), id,
 						RoomWays.way_of(catalogue, overlay, far, MapPresentation.opposite(direction)))["kind"])
-				var through: Dictionary = GroundWays.passage(layout, planned, pair_kind, pair_text(catalogue, id, far))
-				landing = passage_landing(layout, through)
-				passing = not is_nan(landing)
-				if passing:
-					planned = through
-				elif not one_storey:
-					var climbing: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, way, doorways)
-					if not climbing.is_empty():
-						result[direction] = climbing
-						depths_of[direction] = depths
-						continue
-			var handed_plain: bool = str(way.get("origin", "")) == "hand" and not str(way["kind"]) in CLIMBS
-			if not planned.is_empty() and not handed_plain and closed_step(catalogue, layout, planned):
+				if passing or (pair_kind == "slope" and SideWays.mapped_door(layout, id, far)):
+					var through: Dictionary = GroundWays.passage(layout, planned, pair_kind, pair_text(catalogue, id, far))
+					landing = passage_landing(layout, through)
+					var clear: bool = not is_nan(landing)
+					if clear:
+						planned = through
+					elif passing and not one_storey:
+						var climbing: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, way, doorways)
+						if not climbing.is_empty():
+							result[direction] = climbing
+							depths_of[direction] = depths
+							continue
+					passing = clear
+			if not planned.is_empty() and not passing and not handed_plain and closed_step(catalogue, layout, planned):
 				var side_climb: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, way, doorways)
 				if not side_climb.is_empty():
 					result[direction] = side_climb
@@ -319,7 +322,7 @@ static func closed_step(catalogue: MapCatalogue, layout: MapLayout, planned: Dic
 		return false
 	if layout.storey_of(id) != layout.storey_of(far) or planned.has("beside"):
 		return false
-	if absf(layout.ground.stand_height(far) - layout.ground.stand_height(id)) <= GroundWays.FLAT or SideWays.mapped_door(layout, id, far):
+	if absf(layout.ground.stand_height(far) - layout.ground.stand_height(id)) <= GroundWays.FLAT:
 		return false
 	return not SideWays.floor_step(layout, planned)
 

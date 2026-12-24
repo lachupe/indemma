@@ -90,7 +90,7 @@ def closed_step(ctx, planned):
     laid, rid, far = ctx.laid, str(planned["lo"]), str(planned["hi"])
     if not _shell_pair(ctx, planned) or laid.storey_of(rid) != laid.storey_of(far) or "beside" in planned:
         return False
-    if abs(laid.stand_height(far) - laid.stand_height(rid)) <= ground_plan.FLAT or ground_plan.mapped_door(ctx.w, rid, far):
+    if abs(laid.stand_height(far) - laid.stand_height(rid)) <= ground_plan.FLAT:
         return False
     return not ground_plan.floor_step(ctx.w, laid, planned)
 

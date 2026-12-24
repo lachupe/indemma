@@ -688,10 +688,9 @@ class FloorStep(unittest.TestCase):
             self.assertNotIn("passage", end, scene)
         return ends
 
-    def test_no_passage_without_a_step_over_a_door_or_between_a_cave_room_and_another_kind(self):
+    def test_no_passage_without_a_step_or_between_a_cave_room_and_another_kind(self):
         self.closed(step=0.0)
         self.closed(step=0.3)
-        self.closed(flags=["DOOR"])
         self.closed(shell=("1",))
 
     def test_a_closed_pair_on_one_storey_climbs_at_its_side_never_steps_into_the_rock(self):
@@ -718,6 +717,16 @@ class FloorStep(unittest.TestCase):
         for kind in ("stairs", "hole"):
             self.closed(flags=["CLIMB"], hand=kind)
         self.climbing(flags=["CLIMB"], hand="ladder")
+
+    def test_a_closed_pair_behind_a_door_climbs_at_its_side(self):
+        self.climbing(flags=["DOOR"])
+
+    def test_a_pair_behind_a_door_whose_words_name_a_slope_takes_a_side_passage(self):
+        upper, lower = self.ends(flags=["DOOR"], said="A slope leads down.")
+        self.assertEqual((upper["branch"], lower["branch"]), ("side passage", "side passage"))
+        self.assertEqual((lower["ground_way"]["piece"], len(lower["passage"])), ("path", 6))
+        with mock.patch.object(ground_passage, "passage_open", return_value=0.5):
+            self.climbing(flags=["DOOR"], said="A slope leads down.")
 
     def test_a_step_whose_line_is_not_clear_keeps_its_plain_ground_way_never_a_climb_at_the_side(self):
         with mock.patch.object(ground_passage, "passage_open", return_value=0.5):
