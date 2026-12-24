@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.111"
 kind: "mapedit"
-status: "blocked"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.111"
@@ -139,3 +139,7 @@ The user, 2026-12-23: "about 4, room 7013 - yes, if needed. And remove the stupi
 ## Outcome 2026-12-23: waits
 
 FIX.1610 takes the gateway away; then a picture of 7013 decides whether 7014's natural bridge needs a model
+
+## Outcome 2026-12-24: met
+
+The gateway was FIX.1610; the picture also decides whether 7014's natural bridge needs a model. On main since b0bf5cc589 or later (checked 2026-12-24). Waits for a picture of this place.
