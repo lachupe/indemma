@@ -12,17 +12,20 @@ verification: {}
 # FIX.1650 — A side piece posed before its model came keeps the stand-in's shape and facts, and its tile may be uploaded again and again
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: none from the user; found by the review of FIX.1606 (storage/topics/bugfixing-1223/review-1606.md, finding 3). By reading, not seen in a run.
+
+What happens: SideDraw._renew_tile (src/runtime/world/side_draw.gd:331-336) only releases a tile when a late model arrives; upload_steps (:692, :729) takes the stored pose again, which SideFill made (src/runtime/world/side_fill.gd:222) with the facts of the stand-in. So the tile keeps the stand-in's rows, mesh and material. The mesh it holds is still the stand-in, whose model is in memory by now, so the wait answers at once and the tile may be released and uploaded again repeatedly.
+Outcome: a tile whose model came late is posed again from the real model, once.
+Depends on: FIX.1606 (drops the stand-in's fact)
+Constraints: no wait and no long work on the main thread.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A side tile first posed with stand-ins equals, once the models are in, a tile posed with the models in: rows, mesh, material and dial levels.
+- After the last model has come, no tile is uploaded again (counted by `side_mesh_waits` and the uploads).
+- A model that fails to load causes no endless renewal.
 
 ## Validation
 
