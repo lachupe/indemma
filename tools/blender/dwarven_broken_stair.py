@@ -632,7 +632,7 @@ def dressed(folder):
     return material
 
 
-def view(name, out, eye, aim, lens=28.0, size=(1100, 720), lamps=()):
+def view(name, out, eye, aim, lens=28.0, size=(1100, 720)):
     scene = bpy.context.scene
     camera = bpy.data.cameras.new(name)
     camera.lens = lens
