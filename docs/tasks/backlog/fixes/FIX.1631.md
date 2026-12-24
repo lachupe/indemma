@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "2a756297ce05", "verdict": "land", "check": ["indoor_bridge_ground_smoke"], "source": "storage/topics/bugfixing-1223/review-1631.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+verification: {"test": "indoor_bridge_ground_smoke: an indoor bridge room lays no ground below its deck unless stated"}
+topic_plan: "self"
+fast_check: "indoor_bridge_ground_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1631 — Indoor bridge rooms lay paving below the bridge where the words name none (5110 Bridge across the Fissure)
@@ -22,10 +25,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In an indoor instance no ground is drawn below a bridge room's deck (5110), unless words or a hand line state one there.
 
 ## Validation
+
+- `indoor_bridge_ground_smoke`: an indoor bridge room lays no ground below its deck, one with `below` in data/props/bridges.json keeps it.
 
 <Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
 Name the actual checks for this ticket and any required visual or live follow-up.
