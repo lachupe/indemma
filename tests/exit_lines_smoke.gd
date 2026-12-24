@@ -242,9 +242,11 @@ func synthetic() -> void:
 	var corners: int = 0
 	for line: Dictionary in lines.lines:
 		var points: PackedVector3Array = line["points"]
+		var alphas: PackedFloat32Array = line["alphas"]
 		for index: int in range(1, points.size()):
-			corners += 6 if points[index].distance_to(points[index - 1]) >= 0.001 else 0
-		corners += 6 if bool(line["arrow"]) else 0
+			var drawn: bool = points[index].distance_to(points[index - 1]) >= 0.001 and (alphas[index - 1] > 0.0 or alphas[index] > 0.0)
+			corners += 6 if drawn else 0
+		corners += 6 if bool(line["arrow"]) and alphas[alphas.size() - 1] > 0.0 else 0
 	check(int(lines.stats()["corners"]) == corners, "Every line is in the one mesh: %d corners of %d" % [lines.stats()["corners"], corners])
 	check(lines.mesh_instance.mesh.get_surface_count() == 1 and lines.mesh_instance.visible, "and it is shown")
 	var body: Vector3 = window.center(window.current)
@@ -296,10 +298,10 @@ func synthetic() -> void:
 	window.reload_visuals()
 	for _i: int in 60:
 		await frames(1)
-		if lines_of(lines, "16").is_empty() and lines.lines.size() <= 6:
+		if lines_of(lines, "16").is_empty() and lines.lines.size() <= 7:
 			break
 	check(lines_of(lines, "16").is_empty(), "and draws no line: %s" % [lines_of(lines, "16")])
-	check(lines.lines.size() == 6, "The other lines stay: %d %s" % [lines.lines.size(), lines.lines.map(func(l: Dictionary) -> String: return "%s|%s|%s" % [l.get("from"), l.get("dir", ""), l.get("to")])])
+	check(lines.lines.size() == 7, "The other lines stay: %d %s" % [lines.lines.size(), lines.lines.map(func(l: Dictionary) -> String: return "%s|%s|%s" % [l.get("from"), l.get("dir", ""), l.get("to")])])
 	window.queue_free()
 	await process_frame
 

@@ -456,7 +456,7 @@ func draw() -> void:
 				continue
 			last = run.normalized()
 			quad(points[index - 1], points[index], last, alphas[index - 1], alphas[index])
-		if bool(line.get("arrow", false)) and last != Vector3.ZERO:
+		if bool(line.get("arrow", false)) and last != Vector3.ZERO and alphas[alphas.size() - 1] > 0.0:
 			arrowhead(points[points.size() - 1], last, alphas[alphas.size() - 1])
 	_mesh.surface_end()
 
