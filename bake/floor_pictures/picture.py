@@ -11,7 +11,6 @@ from bake.floor_pictures import kinds
 LEVEL = 3
 HEAD = struct.Struct("<I")
 WHERE, SHADE, GROUNDS, LAND_A, LAND_B = 1, 2, 4, 8, 16
-VOLATILE = ("mesa", "stamp")
 SLOT_COUNT = 4
 NO_KIND = -1
 
@@ -107,20 +106,3 @@ def planes(meta, frame):
                 out[name].append(np.frombuffer(raw, np.uint8, size, at).reshape(height, width, 4))
                 at += size
     return out
-
-
-def same_within_a_step(old, new):
-    a, b = unpack(old), unpack(new)
-    ma, mb = a[0], b[0]
-    if {k: v for k, v in ma.items() if k not in VOLATILE} != {k: v for k, v in mb.items() if k not in VOLATILE}:
-        return False
-    pa, pb = planes(ma, a[1]), planes(mb, b[1])
-    return all(int(np.abs(x.astype(int) - y.astype(int)).max()) <= 1 for name in pa for x, y in zip(pa[name], pb[name]))
-
-
-def with_stamp(piece, mesa, stamp):
-    meta, frame = unpack(piece)
-    meta["mesa"] = mesa
-    meta["stamp"] = stamp
-    text = json.dumps(meta, sort_keys=True, separators=(",", ":")).encode()
-    return HEAD.pack(len(text)) + text + frame

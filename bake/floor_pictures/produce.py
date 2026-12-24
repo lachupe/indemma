@@ -63,6 +63,8 @@ def parameters(entry):
 def needs_a_picture(p, q):
     if p["terrain_type"] >= 4 or any(w > 0 for w in p.get("road_widths", [])):
         return True
+    if any(x != 0 for x in p.get("land_sides", [])):
+        return True
     return q["deviation"] > LEAST_STEPS
 
 
@@ -130,16 +132,12 @@ def run(store, workers=1, say=print, limit=None):
     if limit is not None:
         todo = todo[:limit]
     say("floor pictures: %d digests wanted, %d to draw, %d sea bottoms need none" % (len(stamps), len(todo), skipped))
-    kept, saved = 0, 0
+    saved = 0
+
     def take(task, result):
-        nonlocal kept, saved
+        nonlocal saved
         digest, piece = result
         with store.tx() as tx:
-            old = tx.get_bytes(kinds.PICTURE, digest)
-            if old is not None and picture.same_within_a_step(old, piece):
-                meta = picture.unpack(piece)[0]
-                piece = picture.with_stamp(old, meta["mesa"], meta["stamp"])
-                kept += 1
             tx.put_bytes(kinds.PICTURE, digest, piece, STEP)
         saved += 1
 
@@ -150,8 +148,8 @@ def run(store, workers=1, say=print, limit=None):
         for digest in gone:
             tx.remove(kinds.PICTURE, digest, STEP)
         tx.set_step(STEP, code)
-    say("floor pictures: %d drawn (%d kept their old bytes), %d rows gone, in %.0f s with %d workers, Mesa %s" % (
-        saved, kept, len(gone), time.time() - began, workers, mesa))
+    say("floor pictures: %d drawn, %d rows gone, in %.0f s with %d workers, Mesa %s" % (
+        saved, len(gone), time.time() - began, workers, mesa))
     return saved
 
 

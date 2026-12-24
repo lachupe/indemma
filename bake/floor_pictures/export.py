@@ -35,14 +35,15 @@ def run(store, world, say=print):
     out = os.path.join(world, kinds.OUT)
     with store.tx() as tx:
         held = tx.get(kinds.EXPORT, kinds.OUT)
-        if not kinds.forced() and held and "seen" in held and not tx.changed(INPUTS, held["seen"]) and os.path.isfile(out) and file_sha(out) == held["file"]:
+        code = kinds.code_key(kinds.export_stamp())
+        if not kinds.forced() and held and held.get("code") == code and "seen" in held and not tx.changed(INPUTS, held["seen"]) and os.path.isfile(out) and file_sha(out) == held["file"]:
             say("floor pictures: %s is the rows' file already" % out)
             return False
         rows, blobs = contents(tx)
         data = file.pack_file(rows, blobs)
         with open(out, "wb") as handle:
             handle.write(data)
-        tx.put(kinds.EXPORT, kinds.OUT, {"file": file_sha(out), "seen": tx.seq_now()}, STEP)
+        tx.put(kinds.EXPORT, kinds.OUT, {"file": file_sha(out), "code": code, "seen": tx.seq_now()}, STEP)
     say("floor pictures: %d rows, %d with a picture, %.2f MB -> %s" % (len(rows), sum(1 for row in rows if row[3]), len(data) / 1e6, out))
     return True
 

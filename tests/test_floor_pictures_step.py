@@ -125,18 +125,15 @@ class Drawing(Step):
         self.assertEqual(len(self.rows()), 1)
         self.assertEqual(self.run_step()[0], 2)
 
-    def test_a_picture_within_one_step_of_the_kept_one_keeps_its_old_bytes(self):
-        rooms = {"1": road()}
-        self.put(rooms)
+    def test_a_redraw_writes_what_it_drew(self):
+        self.put({"1": road()})
         self.run_step()
         (digest, piece), = self.rows().items()
-        meta, frame = picture.unpack(piece)
-        with self.store.tx() as tx:
-            tx.put_bytes(kinds.PICTURE, digest, picture.with_stamp(piece, "0.0.0", "old"), produce.STEP)
-        self.run_step()
+        with mock.patch.object(produce, "stamp_of", return_value="other"):
+            self.run_step()
         again = self.rows()[digest]
-        self.assertEqual(picture.unpack(again)[1], frame)
-        self.assertEqual(picture.unpack(again)[0]["stamp"], meta["stamp"])
+        self.assertEqual(picture.unpack(again)[1], picture.unpack(piece)[1])
+        self.assertEqual(picture.unpack(again)[0]["stamp"], "other")
 
     def test_a_kind_the_table_lacks_stops_the_step_with_a_sentence(self):
         self.put({"1": room(terrain_type=1, cell_blend=True, cell_grounds=CELL_GRASS[:3] + [40.0] + CELL_FOREST * 8)})

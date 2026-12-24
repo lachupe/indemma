@@ -616,7 +616,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **8u** (`bake/floor_pictures/produce.py`): reads only the store kind `room_tiles.floor_numbers`, its own GLSL (`land.*`, `water.*`), the
   material table `data/render/floor_tiles.json` (`kinds`, `road_styles`, `beds`, `worn`, `mean`) and `data/floor_pictures_layout.json`. One row per digest of
   the numbers in the store kind `floor_picture` (a picture or "needs none"; a sea bottom, terrain 7, has no row). A row's stamp holds the
-  GLSL, the drawing code, the table rows its grounds and road styles use and the Mesa version; a digest whose stamp is the kept one is not
+  GLSL, the drawing code (with `produce.py`, which decides what needs a picture, and the layout file), the Python and numpy versions, the table rows its grounds and road styles use and the Mesa version; a digest whose stamp is the kept one is not
   drawn, a row no room uses any more goes. The drawing is Mesa's software renderer through EGL (no graphics chip, no Godot); a missing
   renderer, a ground kind or a road style the table lacks stops the step with a sentence. The pieces go to workers forked by
   `bake/shared/piece_runner.py` (`as_done`; rule 3.5): the parent never holds a GL context (the Mesa version is learnt in a worker) and each
@@ -626,11 +626,10 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   worn rows of the table (`worn`) for its flat colours and breaks its joins between grounds (`crisp`, `ragged` into the shares of `where`,
   `grit` into the factor of `shade`, reach 1.8, from the noise picture `noise_picture.py`), a paved road on a floor that is no laid stone
   is drawn as road in the colour of `setts_road` or `field`, and a water room's bed is the table's `beds` row for its floor kind.
-  `culture_floor` holds the look of `CultureFloors` (1, 2, 3), whatever the player's switch for culture floors says. A picture that
-  differs by at most one step from the kept one keeps its old bytes.
+  `culture_floor` holds the look of `CultureFloors` (1, 2, 3), whatever the player's switch for culture floors says. A redraw writes what it drew. A land room or footprint cell with any `land_sides` always gets a picture (its cut, flag 8 or 16).
 - **8ue** (`bake/floor_pictures/export.py`): `floor_pictures.bin` (`FLP1`, rows sorted by digest, one zstd frame per picture: all mips of
   `where`, then of `shade`; the layout is `data/floor_pictures_layout.json`, written by `bake/floor_pictures/file.py` alone), only when
-  the rows changed.
+  the rows, the layout, the writing code or the Python and numpy versions changed.
 - **Traps**: the noise picture is a stand-in for the engine's `LandBind.noise_image()` (FastNoiseLite, which needs Godot): the broken joins
   are the old ones in kind, not in every flake. A water room of terrain 4 to 6 has bed as slot 0 and bank as slot 1, `where.a` the shore margin; the 4 water rooms that cut land
   keep the land share in `where.b` (flag 16).
