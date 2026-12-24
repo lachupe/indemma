@@ -42,6 +42,8 @@ func made_up() -> Array:
 	add_room(map, "10", Vector3i(1, 6, 0), "WATER", {"west": "9"})
 	add_room(map, "11", Vector3i(3, 4, 0), "WATER", {"down": "12"})
 	add_room(map, "12", Vector3i(3, 4, -1), "WATER", {"up": "11"})
+	add_room(map, "14", Vector3i(3, 6, 0), "FIELD", {"east": "15"})
+	add_room(map, "15", Vector3i(4, 6, 0), "FIELD", {"west": "14"})
 	var overlay := MapOverlay.new()
 	var upper: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 4), Vector2i(3, 0), Vector2i(1, 6)]
 	BakedFixture.land(map.layout, func(x: int, y: int) -> float: return 3.0 + (2.0 * DROP if Vector2i(x, y) in upper else 0.0))
@@ -52,6 +54,8 @@ func made_up() -> Array:
 	overlay.set_room_entry("7", fall_entry("west", "across", "foot"))
 	overlay.set_room_entry("9", fall_entry("east", "across", "top"))
 	overlay.set_room_entry("11", fall_entry("south", "down", "top"))
+	overlay.set_room_entry("14", fall_entry("west", "wall"))
+	overlay.set_room_entry("15", fall_entry("west", "wall"))
 	bake_made_up(map, overlay)
 	return [map, overlay]
 
@@ -76,7 +80,7 @@ func synthetic() -> void:
 	var made: Array = made_up()
 	var map: MapCatalogue = made[0]
 	var overlay: MapOverlay = made[1]
-	check(Waterfalls.entries_of(map, overlay).size() == 7, "Seven rooms have an entry: %d" % Waterfalls.entries_of(map, overlay).size())
+	check(Waterfalls.entries_of(map, overlay).size() == 9, "Nine rooms have an entry: %d" % Waterfalls.entries_of(map, overlay).size())
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "1")
@@ -86,8 +90,13 @@ func synthetic() -> void:
 	print("Desired: %s; falls %d; skipped %s" % [str(window.desired), falls.falls.size(), str(falls.skipped)])
 	for fall: Dictionary in falls.falls:
 		print("  fall %s -> %s side %d drop %.2f width %.2f rooms %s" % [fall["top"], fall["foot"], fall["side"], fall["drop"], fall["width"], str(fall["rooms"])])
-	check(window.desired.size() == 12, "The window holds the twelve rooms of the storey: %d" % window.desired.size())
-	check(falls.falls.size() == 3, "Three falls: 1 over 2, 8 over 7 once, 11 into the storey under it: %d" % falls.falls.size())
+	check(window.desired.size() == 14, "The window holds the fourteen rooms of the storey: %d" % window.desired.size())
+	check(falls.falls.size() == 4, "Four falls: 1 over 2, 8 over 7 once, 11 into the storey under it, 14 down its wall: %d" % falls.falls.size())
+	var walled: Array[Dictionary] = falls.falls_of("14")
+	check(walled.size() == 1 and walled[0]["foot"] == "14" and (walled[0]["out"] as Vector3).dot(Vector3.RIGHT) > 0.99
+		and (walled[0]["node"] as Node3D).has_node("Pool") and (walled[0]["node"] as Node3D).has_node("Face"),
+		"Room 14 has a fall down its closed west wall, with rock behind and a pool at its foot")
+	check(falls.falls_of("15").is_empty(), "no sheet on a side with a way: %s" % str(falls.skipped.get("15", "")))
 	var first: Array[Dictionary] = falls.falls_of("1")
 	check(first.size() == 1, "Room 1 has its fall")
 	if first.size() == 1:
@@ -187,7 +196,7 @@ func synthetic() -> void:
 	check(falls.falls_of("1").is_empty() and falls.falls.size() == 2, "No fall into a room not entered: %d" % falls.falls.size())
 	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	await frames(3)
-	check(falls.falls.size() == 3, "The mode off draws it again")
+	check(falls.falls.size() == 4, "The mode off draws them again")
 	window.details_shown = false
 	await frames(2)
 	check(not falls.visible, "Hidden in the whole-map view")
@@ -223,7 +232,7 @@ func real_map(map_path: String, census: bool) -> void:
 	if not census:
 		visit = []
 		for id: String in ids:
-			var name: String = str(catalogue.rooms[id].get("name", ""))
+			var name: String = catalogue.room_table.name_of(id)
 			if name.contains("Falls") or name.contains("Waterfall"):
 				visit.append(id)
 			if visit.size() >= 4:
@@ -262,10 +271,10 @@ func real_map(map_path: String, census: bool) -> void:
 			for k: int in range(1, profile.size()):
 				var run: float = Vector2(profile[k].x - profile[k - 1].x, profile[k].z - profile[k - 1].z).length()
 				steepest = maxf(steepest, (profile[k - 1].y - profile[k].y) / maxf(run, 0.001))
-			print("  fall %s (%s) -> %s: drop %.2f, steepest %.2f, width %.2f%s" % [fall["top"], catalogue.rooms[str(fall["top"])].get("name", ""),
+			print("  fall %s (%s) -> %s: drop %.2f, steepest %.2f, width %.2f%s" % [fall["top"], catalogue.room_table.name_of(str(fall["top"])),
 				fall["foot"], fall["drop"], steepest, fall["width"], " hanging" if bool(fall.get("hanging", false)) else ""])
 		var here: Array = falls.falls_of(id)
-		print("At %s (%s): %d falls in the window%s" % [id, catalogue.rooms[id].get("name", ""), falls.falls.size(),
+		print("At %s (%s): %d falls in the window%s" % [id, catalogue.room_table.name_of(id), falls.falls.size(),
 			"" if not here.is_empty() else ", none of its own: " + str(falls.skipped.get(id, "not in the window"))])
 	print("Rooms with a fall drawn: %d of %d visited (%d falls); not drawn: %s" % [drawn.size(), seen.size(), pairs.size(), str(reasons)])
 	drops.sort()

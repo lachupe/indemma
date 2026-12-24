@@ -325,7 +325,7 @@ def kit_table_of(before, tokens, whole):
     return kept
 
 
-def sums(step, held, pieces, kit_table):
+def sums(step, held, pieces, kit_table, lacking=None):
     c = step.catalogue
     rooms = {rid: pieces[(ROOM, key)] for rid, key in c.keys.items()}
     parts = {rid: found["house"] for rid, found in rooms.items() if found["house"]}
@@ -336,7 +336,8 @@ def sums(step, held, pieces, kit_table):
            (edge_pieces.TABLE, "unplaced"): exits.unplaced_joined({rid: found["unplaced"] for rid, found in rooms.items()}),
            (edge_pieces.TABLE, "houses"): stood,
            (edge_pieces.TABLE, "plots"): plots.built(plots.table(houses.plots(parts), {key: value for (kind, key), value in pieces.items() if kind == FRAME},
-                                                                 [value for (kind, _key), value in sorted(pieces.items(), key=lambda at: at[0]) if kind == "side_row"])),
+                                                                 [value for (kind, _key), value in sorted(pieces.items(), key=lambda at: at[0]) if kind == "side_row"]),
+                                      lacking=lacking),
            (edge_pieces.TABLE, "models_inside"): houses.models_inside(parts, standing),
            (edge_pieces.TABLE, "shells"): houses.shells({rid: found["shell"] for rid, found in rooms.items()}),
            (edge_pieces.TABLE, "meta"): {"schema": edge_pieces.SCHEMA, "rooms": len(c.rooms), "sides_schema": way_sides.SCHEMA}}
@@ -402,7 +403,7 @@ def report(step, pieces):
     return checks.report([dict(records.new_edge(), **pieces[("edge", key)]) for key in order], pieces[(edge_pieces.TABLE, "unplaced")])
 
 
-def run(step, before=None, changed=ALL):
+def run(step, before=None, changed=ALL, lacking=None):
     c = step.catalogue
     if hasattr(before, "local"):
         if before.local:
@@ -437,7 +438,7 @@ def run(step, before=None, changed=ALL):
     for rid, fact in facts.items():
         pieces[(KEPT, c.keys[rid])] = fact
     pieces.update(facts_of(step, kept, again, pieces))
-    pieces.update(sums(step, held, pieces, kit_table_of(before, tokens, whole)))
+    pieces.update(sums(step, held, pieces, kit_table_of(before, tokens, whole), lacking))
     result = Run(pieces, rooms, frames_woken, set(made_again), tokens, len(step.facts.held), emitted)
     if not whole:
         result.updates = {piece: value for piece, value in pieces.items() if value is not before.get(piece)

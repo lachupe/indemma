@@ -4,6 +4,7 @@ EASE_RANKS = 3
 
 LAYERS = (
     ("land", None),
+    ("model_floor", -4),
     ("surround_ground", -3),
     ("foundation", -2),
     ("frame_land", -1),

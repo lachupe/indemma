@@ -34,11 +34,10 @@ const GLOW_HEIGHT: float = 1.6
 ## How many points across a room's sheet.
 const GRID: int = 8
 
-## Whether a room is lava by its name (NAMES).
 static func named(catalogue: MapCatalogue, id: String) -> bool:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return false
-	return _pattern().search(str(catalogue.rooms[id].get("name", "")).to_lower()) != null
+	return _pattern().search(catalogue.room_table.name_of(id).to_lower()) != null
 
 static func _pattern() -> RegEx:
 	# Made as it is asked for: a pattern kept in a static would be one more static var (tests/architecture_smoke.gd).
@@ -65,13 +64,12 @@ static func warm_drawn() -> Array[Dictionary]:
 	return [{"piece": sheet_of(surface)}]
 
 static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
-	if catalogue == null or view.miniature or not catalogue.rooms.has(view.id) or RoomGroundFrame.ground_node(view).has_node(SHEET):
+	if catalogue == null or view.miniature or not catalogue.room_table.has(view.id) or RoomGroundFrame.ground_node(view).has_node(SHEET):
 		return false
 	var pool: bool = named(catalogue, view.id)
 	var spanned: bool = not pool and view.bridge and BakedRooms.flag(catalogue, view.id, "over_lava")
 	if not pool and not spanned:
 		return false
-	# Molten up to a side another room of lava lies across; crust at the others (the rim), and all of it under a bridge.
 	var open: Array[bool] = [spanned, spanned, spanned, spanned]
 	if pool:
 		for side: int in range(4):
@@ -80,19 +78,15 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var half: float = Grid.SIZE * 0.5
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# The sheet's points stand as close as the floor it lies on is known (FIX.746): a cave field's own step (CaveRoomField.STEP), so
-	# that no step of the shell's floor between two points leaves the lava floating over it or sunk under it; else GRID.
-	var cells: int = int(roundf(Grid.SIZE / CaveRoomField.STEP)) if not spanned and CaveRoomField.of(view) != null else GRID
+	var cells: int = GRID if spanned else ReliefHeight.LATTICE
 	var heats := PackedFloat32Array()
 	for j: int in range(cells + 1):
 		for i: int in range(cells + 1):
-			# How far in from the nearest rim, as a share of two points' width.
 			var inward: float = INF
 			if not open[0]: inward = minf(inward, float(i))
 			if not open[2]: inward = minf(inward, float(cells - i))
 			if not open[1]: inward = minf(inward, float(j))
 			if not open[3]: inward = minf(inward, float(cells - j))
-			# Rising over the outer quarter of the room: the shader stops the lava along a wandering line inside it.
 			heats.append(1.0 if inward == INF else clampf(inward * GRID / cells / 2.0, 0.0, 1.0))
 	var level: float = UNDER_DECK if spanned else OVER_FLOOR
 	for j: int in range(cells):
@@ -102,7 +96,6 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				at.y = level + (0.0 if spanned else DrawnGround.in_room(view, at))
 				molten(surface, at, heats[corner.y * (cells + 1) + corner.x])
 	var sheet: MeshInstance3D = sheet_of(surface)
-	# Its layer before it is in the tree (RenderLayers.UNDRAWN_LAYER says why).
 	if view.sky == BakedRooms.UNDERGROUND:
 		sheet.layers = RenderLayers.ROCK_LAYER
 	RoomGroundFrame.ground_node(view).add_child(sheet)
@@ -115,7 +108,6 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		light.omni_attenuation = 1.1
 		light.light_specular = 0.0
 		light.shadow_enabled = false
-		# Out until MapLighting gives it its share, as a lamp is (MapRoomView.build_lamp()).
 		light.light_energy = 0.0
 		light.visible = false
 		light.set_meta("energy", GLOW_ENERGY)

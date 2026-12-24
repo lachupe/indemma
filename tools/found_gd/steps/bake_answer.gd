@@ -101,7 +101,7 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 			spaces[id]["room_cells"] = taken
 			spaces[id]["own_ground"] = not GroundEdges.stands_on_land(layout, StringName(str(id)))
 	var held: int = 0
-	for room: String in map.rooms:
+	for room: String in map.room_table.ids():
 		var frame: StringName = layout.space_of(room)
 		if frame == MapLayout.WORLD or not top_of.has(frame):
 			continue
@@ -109,7 +109,7 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 		held += 1
 	var positions: Dictionary = {}
 	var rects: Dictionary = {}
-	for room: String in map.rooms:
+	for room: String in map.room_table.ids():
 		if layout.space_of(room) != MapLayout.WORLD:
 			continue
 		var cell: Vector3i = layout.cell_of(room)
@@ -121,7 +121,7 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 	var realised: Dictionary = {}
 	var land_rooms: Dictionary = {}
 	var levels: Dictionary = {}
-	for room: String in map.rooms:
+	for room: String in map.room_table.ids():
 		if layout.space_of(room) == MapLayout.WORLD or layout.frame_of(room) != MapLayout.WORLD:
 			continue
 		var drawn: Rect2 = layout.rect_of(room)
@@ -133,18 +133,18 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 			land_rooms[room] = {"space": str(layout.space_of(room)), "lift": snappedf(layout.ground.band_lift(room), 0.001)}
 	var streets: Dictionary = {}
 	var patches: Dictionary = laid.overlay.data if laid.overlay != null else {}
-	for room: String in map.rooms:
+	for room: String in map.room_table.ids():
 		var terrain: String = PlaceFloor.terrain_of(map, room)
 		if terrain != "CITY":
 			continue
 		streets[room] = MaterialRule.street_floor(terrain, TypedRead.dict(patches, "areas").get(map.field(room, "area", "")),
 			TypedRead.dict(patches, "rooms").get(room), PlacePeople.read_culture(map, room))
 	var aloft: Array[String] = []
-	for room: String in map.rooms:
+	for room: String in map.room_table.ids():
 		if RoomFacts.canopy_of(map, laid.overlay, room, layout) == RoomFacts.CANOPY_BAKE:
 			aloft.append(room)
 	aloft.sort()
-	return {"schema": 1, "map": map_path.get_file(), "rooms": map.rooms.size(), "held": held,
+	return {"schema": 1, "map": map_path.get_file(), "rooms": map.room_table.size(), "held": held,
 		"spaces": spaces, "positions": positions, "rects": rects, "realised": realised, "land_rooms": land_rooms,
 		"levels": levels, "paths": paths_of(layout), "aloft": aloft, "streets": streets}
 

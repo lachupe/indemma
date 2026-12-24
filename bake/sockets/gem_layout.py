@@ -61,6 +61,11 @@ KITS = {
         {"piece": "next_post_rail_fence_run", "count": 4}]},
 }
 
+def enclosure_of(row):
+    own = row.get("enclosure")
+    return own if isinstance(own, dict) else dict((KITS.get(row.get("kit")) or {}).get("enclosure") or {})
+
+
 def pieces(path=PIECES):
     """{piece: its imported_pieces.json record} as a keyed table (bake/shared/keyed_table.py), {} where the file is missing."""
     try:

@@ -44,7 +44,7 @@ func run() -> void:
 	var impure: Array[String] = []
 	var unread: Array[String] = []
 	var reasons: Dictionary[String, int] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
 			continue
 		for side: int in range(4):
@@ -54,7 +54,6 @@ func run() -> void:
 			var other: String = str(across[0])
 			var back: int = (side + 2) % 4
 			var their_across: Array = layout.beside(other, back)
-			# Each edge once: of a mutual pair from the lesser id, of a room whose side holds several from the smaller room.
 			if their_across.size() == 1 and id > other:
 				continue
 			if not their_across.has(id):
