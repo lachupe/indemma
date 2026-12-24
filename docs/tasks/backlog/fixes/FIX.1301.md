@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_hand_receipts_baked.py passes on the new bake: every climb line and every space room's elevation line has one final receipt"}
+topic_plan: "self"
+fast_check: "tests/test_hand_receipts.py"
+deep_check: "tests/test_hand_receipts_baked.py after a bake"
 ---
 
 # FIX.1301 — The Godot layout answers the elevation lines of rooms in spaces: found.gd's hand section merged into the receipt book (FIX.832 child 8)
