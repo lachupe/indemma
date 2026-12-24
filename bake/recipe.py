@@ -35,6 +35,7 @@ from bake.land import heights_pieces, landform_field, side_ground
 from bake.layout import baked_layout
 from bake.layout_rooms import transform_layout_rooms
 from bake.edge_land import answered_sides, transform_edge_land, side_way_pieces
+from bake.paint import secret_walks
 from bake.people import transform_people
 from bake.props import prop_queue, transform_props
 from bake.props import kinds as props_kinds
@@ -140,7 +141,7 @@ SIDE_KINDS = ("side_batches.code", "side_batches:out", "side_batches_view.code",
               "side_view:global", "side_view:key", "side_view:land", "side_view:world", "side_tile.code", tile_pieces.KIND)
 FIELD_PARTS = ("code", "ctx", "room", "tile", "tile_in")
 CONSTRAINT_KINDS = (constraint_pieces.PLATE, constraint_pieces.CUTS, constraint_pieces.CORRIDOR, constraint_pieces.LIP, constraint_pieces.FILL, code_ran.kind_of(constraint_pieces.OWNER))
-PAINT_KINDS = tuple("paint.world." + part for part in FIELD_PARTS) + (paint_files.ENTRY % "world",)
+PAINT_KINDS = tuple("paint.world." + part for part in FIELD_PARTS) + (paint_files.ENTRY % "world", secret_walks.KIND)
 COVER_KINDS = tuple("cover_field.world." + part for part in FIELD_PARTS)
 SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water_sheet.bin", "heights.json", "sides.json",
               "mouth_seats.json", "planes_faces.json", "side_land.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
@@ -243,7 +244,8 @@ RELEASE_STEPS = {
               writes=TAIL_FILES["7"] + (WORLD_EDGES,) + tuple(("store", kind) for kind in answered_sides.RETIRED)),
     "7p": Code(sources=MAP, rows=("paint",), entry="bake.paint.paint_stage",
                reads=world_files(("surface_mask.bin", "heights.json", "height_fine.bin")) + (WORLD_META, WORLD_SURFACE)
-               + tuple(("store", kind) for kind in (constraint_pieces.inputs_kind("world"),) + CONSTRAINT_KINDS + PAINT_KINDS),
+               + tuple(("store", kind) for kind in (constraint_pieces.inputs_kind("world"), secret_walks.FACE_KIND, secret_walks.DOOR_KIND) + CONSTRAINT_KINDS + PAINT_KINDS)
+               + ROOM_IDS,
                writes=TAIL_FILES["7p"] + tuple(("store", kind) for kind in PAINT_KINDS)),
     "7v": Code(rows=("way_gates",), entry="bake.ways.gate_pieces",
                reads=(WORLD_SURFACE, ("store", side_way_pieces.KIND)),
