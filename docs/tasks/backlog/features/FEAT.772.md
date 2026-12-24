@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Both Rivendell ledge stairs 104122 to 104152 and 104156 to 111185 have solid stone sides"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Godot smoke on the two ways (name not decided)"
+deep_check: "Bake step and look at the four rooms"
 ---
 
 # FEAT.772 — Rivendell: the two ledge stairs with solid stone sides
