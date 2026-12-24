@@ -1688,8 +1688,7 @@ def cmd_store(a):
 
 def write_index(out_dir, map_path, prompt):
     """index.json of a readings directory: per area file its rooms, readers and prompt versions."""
-    summary = {'schema': SCHEMA, 'prompt': prompt, 'map': {'file': os.path.basename(map_path),
-               'sha1': room_keys.file_hash(map_path, 'sha1')}, 'areas': {}}
+    summary = {'schema': SCHEMA, 'prompt': prompt, 'map': {'file': os.path.basename(map_path)}, 'areas': {}}
     for path in sorted(glob.glob(os.path.join(out_dir, '*.jsonl.gz'))):
         readers, prompts, count = collections.Counter(), collections.Counter(), 0
         for _, _, line in read_lines([path]):
