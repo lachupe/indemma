@@ -434,11 +434,7 @@ func in_steps() -> void:
 	check(differing.is_empty() and compared >= 100, "a room built in steps is the room built at once, whole: %d rooms compared, %d differ %s" % [
 		compared, differing.size(), differing.slice(0, 6)])
 
-func long_walk() -> void:
-	print("The walk longer than the reach")
-	go(ROAD, true)
-	if not await settle_reach("the window and its reach settling before the long walk"):
-		return
+func long_path() -> Array[String]:
 	var path: Array[String] = []
 	var at: String = ROAD
 	for leg: Array in [["east", 20], ["south", 1], ["east", 20], ["south", 1], ["east", 20]]:
@@ -446,6 +442,14 @@ func long_walk() -> void:
 		path.append_array(rooms)
 		if not rooms.is_empty():
 			at = rooms[-1]
+	return path
+
+func long_walk() -> void:
+	print("The walk longer than the reach")
+	go(ROAD, true)
+	if not await settle_reach("the window and its reach settling before the long walk"):
+		return
+	var path: Array[String] = long_path()
 	var plans: RoomPlans = window.plans
 	var at_once: int = plans.finished_at_once
 	var in_step_frames: int = 0
@@ -496,8 +500,9 @@ func long_walk() -> void:
 func relaid() -> void:
 	print("The layout laid out again under the plans")
 	var plans: RoomPlans = window.plans
-	go(ROAD, true)
-	if not await settle_reach("the window and its reach settling on the East Road"):
+	var far: Array[String] = long_path()
+	go(far[-1] if not far.is_empty() else ROAD, true)
+	if not await settle_reach("the window and its reach settling at the far end of the long walk"):
 		return
 	empty_reach()
 	plans.hold(true)
