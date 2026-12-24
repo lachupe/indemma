@@ -10,12 +10,13 @@ verification: {"test": "44 in the room, 12 leave: all 32 left have a figure; a l
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke"
 deep_check: "fight_wells, room_chars, creature_entrances, riding, group_figures, occupant_spots smokes"
-implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Combat", "Playing area"]
 stage: "handed-over"
 branch: "fix/1640-everyone-drawn@af0f2ee6039dc250be9cd61c7619f228c9e12d4d"
 worktree: "mume3d-combat"
 stage_note: "ready for coordinator, no bake"
 assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Playing area", "machine": "archalpha", "worktree": "mume3d-combat", "branch": "fix/1640-everyone-drawn@af0f2ee6039dc250be9cd61c7619f228c9e12d4d", "started": "2026-12-24T18:33:04Z"}
+implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Combat", "Playing area", "indemma-fixer (worker agent)"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-24", "sha": "af0f2ee6039d", "verdict": "land", "check": ["crowd_smoke", "room_chars_smoke", "fight_wells_smoke", "room_card_smoke", "free_travel_smoke", "hud_on_change_smoke"], "source": "storage/topics/crowd-review-1224/review-1640.md (independent, fresh context; LAND on the second look)", "topic": {}, "recorded_by": "2ece7520-b2f5-598d-a6fa-ca017a4c0762"}
 ---
 
 # FIX.1640 — Figures past the 36th stay invisible after others leave; a look makes the crowd forget its places
@@ -65,3 +66,14 @@ Blockers / unverified: the open points above
 ## Low findings left open by the FIX.1640 review, 2026-12-24
 
 N1 room_occupants_drawn.gd: with more than 52 listed, picking late-listed opponents in turn can fade each out and in. N2 combat_director.gd on_picked(), pick_opponent(): '+N more' can be one off until the next room, group or panel event. N3 inventory.gd: the people list keeps its old row order after an order-only look; the command sent is right. N4 room_chars.gd _looked stays set after a Room.Info with no Set: a fresh corpse may fade in 0.6 s, not 1.8 s. None blocks FIX.1640; to be settled with FEAT.756, which changes the same files.
+
+## Independent review 2026-12-24 · af0f2ee6039d · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- model: opus
+- day: 2026-12-24
+- sha: af0f2ee6039d
+- verdict: land
+- check: crowd_smoke, room_chars_smoke, fight_wells_smoke, room_card_smoke, free_travel_smoke, hud_on_change_smoke
+- source: storage/topics/crowd-review-1224/review-1640.md (independent, fresh context; LAND on the second look)
+- recorded_by: 2ece7520-b2f5-598d-a6fa-ca017a4c0762
