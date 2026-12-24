@@ -286,3 +286,7 @@ Fourth: 'place.stable: keep' / 'pt.wolves: keep, 2' (read as: only take 2 stays;
 - check: fight_sounds_smoke
 - source: storage/sounds-1222/special/review-final.md (independent, fresh context; LAND on the second look)
 - recorded_by: fdac586b-80ce-54e8-b504-721b8751231e
+
+## Handed over 2026-12-24
+
+Mount, dismount, climb, splash. The user on the mount: "I dont like any, really. 2 fits the most": a better recording is still wanted. Known: the player's own figure splashes at a login or relocation into deep water (step_sounds.gd), though the commit message says never.
