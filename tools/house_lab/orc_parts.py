@@ -27,7 +27,7 @@ OUT = (0.0, 0.0, 1.0)
 
 
 def timber(rng, dark=0.0):
-    red, green, blue = muted(rng, 0.7 - dark, 0.12, 0.03)
+    red, green, blue = muted(rng, 0.86 - dark, 0.2, 0.05)
     return (red * 0.92, green * 0.84, blue * 0.78)
 
 
@@ -92,14 +92,14 @@ def run_logs(made, near, notches=()):
     half = RUN_LONG / 2
     for i in range(LOGS):
         x = -half + LOG_PITCH * (i + 0.5)
-        radius = LOG_PITCH * 0.5 * rng.uniform(1.02, 1.12)
+        radius = LOG_PITCH * 0.5 * rng.uniform(0.8, 1.3)
         z = rng.uniform(-0.05, 0.05)
-        lean = (rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03))
-        top = HIGH + rng.uniform(-0.5, 0.22)
+        lean = (rng.uniform(-0.05, 0.05), rng.uniform(-0.04, 0.04))
+        top = HIGH + rng.uniform(-0.9, 0.3)
         if i in notches:
             top = DECK + 0.62
-        elif rng.random() < 0.08:
-            top = HIGH - 1.5
+        elif rng.random() < 0.14:
+            top = HIGH - rng.uniform(1.2, 2.2)
         log(made, (x, -0.15, z), (x + lean[0] * top, top, z + lean[1] * top), radius, timber(rng), 0.95 if top > HIGH - 1.0 else 0.5, sides)
 
 
