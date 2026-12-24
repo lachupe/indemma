@@ -423,12 +423,6 @@ static func stored(item: Dictionary, implied_origin: String = "") -> Variant:
 		entry.erase("scale")
 	return str(entry["prop"]) if entry.size() == 1 else entry
 
-static func names_in(values: Array) -> Array[String]:
-	var result: Array[String] = []
-	for value: Variant in values:
-		result.append(str(entry_of(value)["prop"]))
-	return result
-
 const IN_PLACE: String = "in_place"
 
 func house_models(catalogue: MapCatalogue) -> Dictionary:
