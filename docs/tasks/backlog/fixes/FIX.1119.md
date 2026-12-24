@@ -7,10 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "4249cb7e7845 2026-12-19"
-stage: "shots"
-branch: "claude/fix-1119-1120-growth-df1d6c@4249cb7e784540160c8a2603bf3c46199d1f5a34"
-stage_note: "landed 2026-12-19; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 requests: ["fe1fb12acd407c53afd20a5e0947c15b"]
+visual_proof: {"landed": "4249cb7e7845 2026-12-19", "scope": "4ae0b6e3ec6ee576a82a888c2b2eae91db66420cb42514157b0ffa6b79c4358e", "cameras": ["2043|1410.15:35.67:900.28:329.8:31.4"], "pictures": ["<keep>/finds/after-pictures/FIX.1119/2026-12-24-2043-player.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: 2043-player, from the same camera as the request picture at Far Downs (2043), shows the open field covered evenly in fine low grass with no square blocks of tall grass and no grid; the request picture's blocks are gone across the whole field round the player."}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # FIX.1119 — Grass cover drawn in square blocks over the fields at Far Downs (2043), new
@@ -86,3 +86,8 @@ Reviewer: an independent reviewer (not named), 2026-12-12. Judged SHA: 0164239f6
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests fe1fb12acd407c53afd20a5e0947c15b)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1119/2026-12-24-2043-player.png

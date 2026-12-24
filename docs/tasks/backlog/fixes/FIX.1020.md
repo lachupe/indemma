@@ -7,9 +7,11 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "d2d40f61e2 2026-12-17"
-stage: "shots"
 requests: []
 dropped_requests: ["FIX.922", "FIX.934"]
+visual_proof: {"landed": "d2d40f61e2 2026-12-17", "scope": "404f8fe13cc7fb1772ec063aafb8de45951ba1c5934450769e87ceda658b1c46", "cameras": [], "pictures": ["<keep>/finds/after-pictures/FIX.1020/2026-12-24-18534-play-south.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18534-side-south.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18534-overview.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18534-close.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-play-south.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-side-south.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-overview.png", "<keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: room 18534's south way has its door leaf sitting below the ceiling/lid with stone wall visible above the arch, not poking through the roof (18534-side-south; also 18534-overview, 18534-close, 18534-play-south show no leaf above the wall/lid)"}
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1020 — Door 18534 south: its leaf reaches 4.05 into the lid of its building
@@ -130,3 +132,15 @@ found by buildings_smoke after a bake; FIX.922 is named as related only (request
 ## Request link 2026-12-22
 
 FIX.934 is named as related only; found by buildings_smoke (requests none. dropped FIX.934, which held camera unclear: the text of FIX.934 names FIX.922; say whose request it is with task_index.py set FIX.934 --request=ID, or --drop-request=ID --note=WHY where it is only quoted)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1020/2026-12-24-18534-play-south.png
+- <keep>/finds/after-pictures/FIX.1020/2026-12-24-18534-side-south.png
+- <keep>/finds/after-pictures/FIX.1020/2026-12-24-18534-overview.png
+- <keep>/finds/after-pictures/FIX.1020/2026-12-24-18534-close.png
+- <keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-play-south.png
+- <keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-side-south.png
+- <keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-overview.png
+- <keep>/finds/after-pictures/FIX.1020/2026-12-24-18525-close.png
