@@ -225,15 +225,39 @@ class OpenSide(unittest.TestCase):
     def test_none_where_the_room_across_is_not_an_eye_height_lower(self):
         self.assertFalse(self.north(self.side(low=FLOOR - SHORT), dipped(1.0)))
 
-    def test_a_stretch_already_closed_at_the_rim_gets_no_second_course(self):
-        g = side_geo(8.0)
-        rock = [sp.make(g, random.Random(1), "boulder_field", "core", u, 3.0, 0.0) for u in np.arange(1.0, 8.0, 1.5)]
-        for p in rock:
-            p.z, p.h = FLOOR - 4.0, 6.0
-        self.assertTrue(rim.shut_already(sp, g, FLOOR, rock))
-        for p in rock:
-            p.h = 2.0
-        self.assertFalse(rim.shut_already(sp, g, FLOOR, rock))
+    def laid_beside(self, spans, top=FLOOR + 2.0, v=2.0):
+        side = self.side()
+        (e, rec), = self.north(side)
+        side.edges.append(e)
+        side.doc["sides"][e["key"]] = rec
+        c = sp.prepare(side.world, side.edges, side.doc, land(drop))
+        c.over_ways, c.small_gaps = {"over": {}, "twin": {}}, {}
+        g = c.geos[e["key"]]
+        stones = []
+        for lo, hi in spans:
+            p = sp.make(side_geo(8.0), random.Random(1), "boulder_field", "core", 4.0, 2.0, 0.0)
+            (p.x, p.y), p.wr, p.z, p.h = (float(t) for t in g.xy((lo + hi) / 2.0, v)), (hi - lo) / 2.0, top - 3.0, 3.0
+            stones.append(p)
+        c.pieces["standing"] = stones
+        rim.lay_open(sp, c, e["key"], sp.candidates(c, e["key"]), rim.Standing(sp, c.pieces), ())
+        return c, e["key"], g
+
+    def test_it_is_laid_only_where_no_other_course_stands_already(self):
+        c, key, g = self.laid_beside([(0.0, 4.0)])
+        us = [float(g.uv(p.x, p.y)[0]) for p in c.pieces[key] if p.role != "small"]
+        self.assertTrue(us)
+        self.assertGreaterEqual(min(us), 4.0)
+        self.assertNotIn(key, c.held)
+
+    def test_a_stretch_another_course_closes_whole_gets_none(self):
+        c, key, _ = self.laid_beside([(0.0, 4.0), (3.5, 8.0)])
+        self.assertFalse(c.pieces[key])
+        self.assertEqual(c.held[key], "wall")
+
+    def test_a_course_below_the_rim_or_far_from_the_line_is_not_one_that_stands_there(self):
+        for top, v in ((FLOOR - 1.0, 2.0), (FLOOR + 2.0, rim.DEEPEST + 1.0)):
+            c, key, g = self.laid_beside([(0.0, 8.0)], top, v)
+            self.assertLess(min(float(g.uv(p.x, p.y)[0]) for p in c.pieces[key]), 4.0)
 
     def test_an_edge_of_two_lower_rooms_on_the_same_line_does_not_close_the_upper_one(self):
         side = self.side()
