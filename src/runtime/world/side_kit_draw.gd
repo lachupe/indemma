@@ -196,14 +196,15 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 		made = Palette.with_relief(Palette.shade(source, tint * step * tone, saturation))
 	return made
 
-static func cave_look(look: Array, rock: String) -> Array:
-	if rock.is_empty() or not str(look[0] if look.size() > 0 else "").is_empty():
+static func cave_look(look: Array, rock: String, facts: Dictionary) -> Array:
+	if rock.is_empty() or WallKits.stone_of_file(TypedRead.text(facts, "path")).is_empty():
 		return look
 	var worn: Array = look.duplicate()
-	if worn.is_empty():
-		worn.append(rock)
-	else:
-		worn[0] = rock
+	worn.resize(4)
+	worn[0] = rock
+	worn[1] = look[1] if look.size() > 1 else -1.0
+	worn[2] = look[2] if look.size() > 2 else ""
+	worn[3] = [1.0, 1.0, 1.0]
 	return worn
 
 static func lining_of(finish: Dictionary, side: String) -> Dictionary:
@@ -1191,7 +1192,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			DrawReach.far(layer, float(row[5]), row[6])
 			var material := piece_finish(finish, str(row[0]))
 			if material == null:
-				material = material_of(shape, str(row[0]), cave_look(row[1], cave_rock), int(row[2]), facts)
+				material = material_of(shape, str(row[0]), cave_look(row[1], cave_rock, facts), int(row[2]), facts)
 			layer.material_override = material
 			layer.set_meta("opaque_material", material)
 			DrawReach.cast(layer)

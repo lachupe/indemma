@@ -68,10 +68,14 @@ func open_sky_way() -> void:
 	check(not HouseDoor.rock_wall_on(map, "home", Grid.SIDES.find("north")), "a way into a room under the open sky stays the shell's mouth")
 
 func rock_worn() -> void:
-	var own: Array = ["afab98", 0.2, "", [1.0, 1.0, 1.0]]
-	check_eq(SideKitDraw.cave_look(["", -1.0, "", [1.0, 1.0, 1.0]], CAVE_ROCK)[0], CAVE_ROCK, "a face that names no palette wears the cave's rock")
-	check_eq(SideKitDraw.cave_look(own, CAVE_ROCK), own, "a face with its own palette keeps it")
-	check_eq(SideKitDraw.cave_look(own, ""), own, "a wall of no cave keeps its look")
+	var own: Array = ["afab98", 0.2, "", [1.06, 1.06, 1.04]]
+	var cut: Dictionary = {"path": WallKits.path_of("cut_rock", "wall")}
+	check(not TypedRead.text(cut, "path").is_empty(), "the cut rock kit has a wall")
+	var worn: Array = SideKitDraw.cave_look(own, CAVE_ROCK, cut)
+	check_eq(worn[0], CAVE_ROCK, "a wall of a stone kit beside a cave wears the cave's rock")
+	check_eq(worn[3], [1.0, 1.0, 1.0], "and keeps no tone of its own")
+	check_eq(SideKitDraw.cave_look(own, CAVE_ROCK, {"path": WallKits.path_of("dwarven", "wall")}), own, "a kit of worked stone keeps its look")
+	check_eq(SideKitDraw.cave_look(own, "", cut), own, "a wall of no cave keeps its look")
 	var map := cave_town("covered", "")
 	var pieces := BakedEdges.of(map).bake_pieces as SidePieces
 	check_eq(pieces.cave_rock(TileStore.of(map), 0, map), CAVE_ROCK, "the rock is the cave room's own")
