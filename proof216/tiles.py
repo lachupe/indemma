@@ -42,11 +42,11 @@ class Tiles:
         look, slope, self.names, self.rows, self.mean = [], [], [], [], []
         self.level = []
 
-        def add(name, ratio, lean, height, period, stone_unit=0.3):
+        def add(name, ratio, lean, height, period, lift=2.0):
             self.names.append(name)
             look.append(np.dstack([np.clip(ratio * 127.5, 0, 255), np.clip(height * 255, 0, 255)]).round().astype(np.uint8))
             slope.append(np.dstack([np.clip(lean / 6.4 * 255 + 127.5, 0, 255), ratio[..., 0] * 0]).round().astype(np.uint8)[..., [0, 1, 2, 2]])
-            self.rows.append((len(look) - 1, 1 / period, stone_unit, float(height.mean())))
+            self.rows.append((len(look) - 1, 1 / period, lift, float(height.mean())))
             self.level.append(float(np.std(ratio @ LUMA)))
 
         def drawn(layer, scale, road, square, pixel, period, fine, broad):
@@ -106,4 +106,45 @@ class Tiles:
         add("rock face", c / c.mean((0, 1)), np.zeros(c.shape[:2] + (2,)), rock[..., 3], 13.0)
         self.look, self.slope = np.stack(look), np.stack(slope)
         self.tex = g.tex(self.look, aniso=4)
+        self.face_up = 1.0
         print(len(look), "material layers, contrast", {n: round(c, 3) for n, c in zip(self.names, self.level)})
+
+
+class Kept:
+    def __init__(self, g):
+        import floor_tiles_p2 as made
+        made.ROOT = data.DATA
+        table = json.load(open(os.path.join(data.IN, "floor_tiles_p2.json")))
+        sheet = np.asarray(Image.open(os.path.join(data.DATA, "assets/floors/floor_albedo_height.webp")).convert("RGBA"))
+        bare = np.asarray(Image.open(os.path.join(data.DATA, "assets/floors/floor_normals.webp")).convert("RGBA"))
+        cut = lambda a, k: a[(k // 2) * 1024:(k // 2 + 1) * 1024, (k % 2) * 1024:(k % 2 + 1) * 1024]
+        photos = {20 + k: made.photo_layer(name)[0] for k, name in enumerate(made.PHOTOS)}
+        look, self.names, self.rows, self.level = [], [], [], []
+
+        def add(name, row, period):
+            k = int(row["layer"])
+            a = np.asarray(photos[k] if k in photos else cut(sheet, k))
+            mean, base, tint = [np.array(row[key]) for key in ("mean", "base", "tint")]
+            if base.any():
+                c = (base * (1 - cut(bare, k)[..., 2:3] / 255.0) + tint * a[..., :3] / 127.5) / mean
+                a, lift = np.dstack([np.clip(c * 127.5, 0, 255), a[..., 3]]).round().astype(np.uint8), 2.0
+            else:
+                whole = 2 * tint / mean
+                lift = float(whole.mean())
+                a = np.dstack([np.clip(a[..., :3] * whole / lift, 0, 255), a[..., 3]]).round().astype(np.uint8)
+            self.names.append(name)
+            look.append(a)
+            self.rows.append((len(look) - 1, 1 / period, lift, float(a[..., 3].mean() / 255)))
+            self.level.append(float(np.std(a[..., :3] / 255.0 * lift @ LUMA)))
+        land = table["land"]
+        for k in range(28):
+            add(cc.LAYERS[k], land["grounds"][str(k)], land["grounds"][str(k)]["period"])
+        for k in range(15):
+            add("way:" + cc.ROAD_SURFACES[k], land["roads"][str(k)], land["roads"][str(k)]["period"])
+        along, up = land["faces"]["0"]["period"]
+        add("rock face", land["faces"]["0"], along)
+        self.way = {k: 28 + k for k in range(15)}
+        self.face_up = along / up
+        self.look = np.stack(look)
+        self.tex = g.tex(self.look, aniso=4)
+        print(len(look), "kept layers, contrast", {n: round(c, 3) for n, c in zip(self.names, self.level)})

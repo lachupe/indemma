@@ -24,6 +24,8 @@ uniform vec4 mud_base;
 uniform vec4 sand_base;
 uniform vec4 crop_row[5];
 uniform int face_tile;
+uniform float face_up = 1.0;
+uniform vec4 crop_dye[10];
 uniform float crowns_mean = 0.5;
 uniform float hollow_mean = 0.5;
 uniform float accents_live = 0.0;
@@ -47,7 +49,15 @@ struct Ground {
 Ground material(int kind, vec2 xz, vec2 dx, vec2 dy) {
 	vec4 tile = land_tile[kind];
 	vec4 look = textureGrad(floor_look, vec3(xz * tile.y, tile.x), dx * tile.y, dy * tile.y);
-	return Ground(look.rgb * 2.0, look.a - tile.w + 0.5);
+	return Ground(look.rgb * tile.z, look.a - tile.w + 0.5);
+}
+
+vec3 face(vec2 at, vec2 dx, vec2 dy, vec2 squeeze) {
+	const mat2 TURN = mat2(vec2(0.62, 0.48), vec2(-0.48, 0.62));
+	Ground one = material(face_tile, at * squeeze, dx * squeeze, dy * squeeze);
+	Ground two = material(face_tile, TURN * at * squeeze + vec2(3.1, 7.7), TURN * dx * squeeze, TURN * dy * squeeze);
+	float t = smoothstep(-0.15, 0.15, two.height - one.height + (textureLod(noise_map, at / 41.0, 0.0).g - 0.5) * 1.2);
+	return mix(one.colour, two.colour, t);
 }
 
 void lay(inout Ground under, Ground over, float share) {
@@ -255,8 +265,10 @@ vec3 rock_ratio(vec3 normal, vec3 dx, vec3 dy) {
 	float side = east ? a.x : a.z;
 	float w = a.y / max(a.y + side, 1e-5);
 	vec2 up = vec2(1.0, -1.0);
-	vec3 top = w > 0.02 ? material(face_tile, world_at.xz, dx.xz, dy.xz).colour : vec3(1.0);
-	vec3 wall = w < 0.98 ? material(face_tile, (east ? world_at.zy : world_at.xy) * up, (east ? dx.zy : dx.xy) * up, (east ? dy.zy : dy.xy) * up).colour : vec3(1.0);
+	vec3 top = w > 0.02 ? face(world_at.xz, dx.xz, dy.xz, vec2(1.0)) : vec3(1.0);
+	vec3 wall = w < 0.98 ? face((east ? world_at.zy : world_at.xy) * up, (east ? dx.zy : dx.xy) * up, (east ? dy.zy : dy.xy) * up, vec2(1.0, face_up)) : vec3(1.0);
+	vec2 stretch = vec2(length(east ? dx.zy : dx.xy), length(east ? dy.zy : dy.xy));
+	wall = mix(wall, vec3(1.0), smoothstep(0.25, 0.7, max(stretch.x, stretch.y)));
 	return mix(wall, top, w);
 }
 
@@ -297,12 +309,20 @@ void fragment() {
 	vec4 crop_tint = vec4(-1.0);
 	int bed_slot = -1;
 	int row_slot = -1;
+	int cut_slot = -1;
+	vec3 dye = vec3(1.0);
 	float stony = 0.0;
 	if (crop >= 0 && crop <= 4) {
 		vec4 row = crop_row[crop];
 		for (int k = 0; k < 12; k++) {
 			bed_slot = place_kinds[k] == COVER_LAYER_TILLED_SOIL ? k : bed_slot;
 			row_slot = place_kinds[k] == int(row.z) ? k : row_slot;
+			cut_slot = place_kinds[k] == int(crop_dye[crop + 5].a) ? k : cut_slot;
+		}
+		dye = crop_dye[crop].rgb;
+		if (cut_slot >= 0 && (row_slot < 0 || shares[cut_slot] > shares[row_slot])) {
+			row_slot = cut_slot;
+			dye = crop_dye[crop + 5].rgb;
 		}
 		if (row.y > 0.0 && bed_slot >= 0 && row_slot >= 0) {
 			vec2 dir = cover_row_dir(own_base);
@@ -313,7 +333,7 @@ void fragment() {
 			float b = across - 0.5 * w;
 			float ridge = clamp((floor(a) * row.y + min(fract(a), row.y) - floor(b) * row.y - min(fract(b), row.y)) / w, 0.0, 1.0);
 			float both = shares[bed_slot] + shares[row_slot];
-			vec3 mean = (land_mean[place_kinds[bed_slot]].rgb * shares[bed_slot] + land_mean[place_kinds[row_slot]].rgb * shares[row_slot]) / max(both, 1e-3);
+			vec3 mean = (land_mean[place_kinds[bed_slot]].rgb * shares[bed_slot] + land_mean[place_kinds[row_slot]].rgb * dye * shares[row_slot]) / max(both, 1e-3);
 			shares[bed_slot] = both * (1.0 - ridge);
 			shares[row_slot] = both * ridge;
 			crop_tint = vec4(mean, both);
@@ -338,13 +358,13 @@ void fragment() {
 	Ground near = Ground(tone, 0.5);
 	if (shown > 0.0) {
 		Ground one = material(place_kinds[first], xz, dx, dy);
-		vec3 mean = land_mean[place_kinds[first]].rgb;
+		vec3 mean = land_mean[place_kinds[first]].rgb * (crop_tint.a > 0.0 && first == row_slot ? dye : vec3(1.0));
 		one.colour *= mean;
 		vec3 sum = mean * shares[first];
 		float done = shares[first];
 		if (shares[second] > 0.02) {
 			Ground two = material(place_kinds[second], xz, dx, dy);
-			mean = land_mean[place_kinds[second]].rgb;
+			mean = land_mean[place_kinds[second]].rgb * (crop_tint.a > 0.0 && second == row_slot ? dye : vec3(1.0));
 			two.colour *= mean;
 			done += shares[second];
 			lay(one, two, shares[second] / done);
@@ -352,7 +372,7 @@ void fragment() {
 		}
 		if (shares[third] > 0.05) {
 			Ground more = material(place_kinds[third], xz, dx, dy);
-			mean = land_mean[place_kinds[third]].rgb;
+			mean = land_mean[place_kinds[third]].rgb * (crop_tint.a > 0.0 && third == row_slot ? dye : vec3(1.0));
 			more.colour *= mean;
 			done += shares[third];
 			lay(one, more, shares[third] / done);
@@ -364,7 +384,7 @@ void fragment() {
 		float slope = length(normal.xz) / max(normal.y, 0.001);
 		vec2 band = mix(ROCK_LOW, ROCK_HIGH, land_facts.g);
 		float rock = smoothstep(band.x, band.y, slope + (wide.g - 0.5) * 0.3);
-		rock = max(rock, land_facts.r);
+		rock = max(rock, land_facts.r) * (1.0 - light_facts.g);
 		if (rock > 0.0) {
 			ratio = mix(ratio, rock_ratio(drawn, world_dx, world_dy), rock);
 		}
