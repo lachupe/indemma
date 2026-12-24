@@ -13,8 +13,9 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Measure wall bottoms, thresholds and eaves relative to the final floor for single and multi-room plans. Include a sloping street."
 deep_check: "Compare 117094 with 117690 and 117691, then enter, leave and revisit. Check upper floors and the separate outer icon transform."
 landed: "cc159cf77cc9 2026-12-22"
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_bree_crowns.py"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1478 --session=ID"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1478 --session=NAME); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1478 — The buildings, i guess are sinking in the terrain. I see roofs here
@@ -149,3 +150,14 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the West Gate houses' walls meeting the ground: 117094-player is taken from above with a thatched roof filling the right half and its eave reaching the grass at the bottom left, so whether that house's walls stand above the ground or sink cannot be read; 117094-overview is top-down and shows only roofs. The cream pyramid roof from the request no longer stands there.
 Missing view: room 117094, street eye height, facing the thatched house south-east of the player and the dark house north, showing walls, doors and eaves down to the ground
 Capture plan: e26b2d43870b363ac60ca260d1689718c7d32c0c93b548a3388fe1108192315b
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: test_bree_crowns.py
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
