@@ -15947,8 +15947,9 @@
 			"rooms": ["mm:1483"]
 		},
 		"space:house-15120": {
+			"by": "FIX.1364",
 			"display": "instance",
-			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 15120 The Huge Wooden Building is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
+			"evidence": "FIX.1364: 15120 The Huge Wooden Building takes the Dunland longhouse, 2 x 1 cells over 15120 and 15121, outside on a level pad at its main way's floor, its inside an instance (MAPEDIT.1272, the user: \"We need a new long 2x room model\")",
 			"front": "mume:12999277 south",
 			"house_model": true,
 			"icon": "house",
