@@ -57,3 +57,7 @@ Cause found by reading, 2026-12-24: storage/topics/sheet-speckle-1467/cause.md. 
 ## Note 2026-12-24
 
 Review HOLD (storage/topics/sheet-speckle-1467/review.md): a faded miniature hill turns white; being fixed. White line still open, needs a picture from 1880 looking north.
+
+## Note 2026-12-24
+
+Pictures 2026-12-24 (storage/topics/sheet-speckle-1467/pairs): the flat sheet at 2226 no longer stands, House kit's newer cottage models replaced it; the rule fix covers the hills that still take the old path. The white line is a bright bar inside 17700, along its north wall, wider than the house model; cause being traced. fix/flat-surfaces-1467-1224 @ c86f1fdd09 needs merge/next-bake-1224-housekit on main first (Smial.turf_material), so gate and hand-over follow that landing.
