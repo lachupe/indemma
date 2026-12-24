@@ -973,13 +973,13 @@ func run_collect(args: String) -> void:
 func create_ticket(description: String) -> void:
 	var ed: Contexts.EditorContext = ports.editor
 	if ed.catalogue() == null or ed.loading():
-		console.write_notice("#createticket: no map is loaded yet.", "#c4a000")
+		console.write_reply("#createticket: no map is loaded yet.", "#c4a000")
 		return
 	var chosen := EditSelection.new()
 	chosen.looked_at = ed.current()
 	chosen.body = ed.body_room()
 	var answer: Dictionary = mapedit_requests.submit(description.strip_edges(), ed.catalogue(), chosen, str(ed.overlay_path()))
-	console.write_notice("#createticket: " + str(answer["message"]), "" if TypedRead.flag_of(answer["ok"]) else "#c4a000")
+	console.write_reply("#createticket: " + str(answer["message"]), "" if TypedRead.flag_of(answer["ok"]) else "#c4a000")
 
 func takes_offline_step(text: String) -> bool:
 	return STEP_WORDS.has(text.strip_edges().to_lower()) and navigator.free_travel() \

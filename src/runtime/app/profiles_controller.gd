@@ -148,7 +148,7 @@ var _pending_play: Dictionary = {}
 const SEXES: PackedStringArray = ["male", "female"]
 const NEW_SEX: String = "male"
 const OUT_OF_GAME: PackedStringArray = ["menu", "rented", "quit"]
-const MADE_LINE: String = "Made the profile %s from what MUME says of the character. Game › Profile… changes its looks and chooses its keys and aliases."
+const MADE_LINE: String = "Made the profile %s from what MUME says of the character. The Profile button at the bottom right changes its looks and chooses its keys and aliases."
 
 func mume_facts(race_word: String, subrace_word: String, class_id: String, kept_race: String = "", sex_word: String = "") -> Dictionary:
 	var table: ProfileRacesScript = ports.session.race_table()
