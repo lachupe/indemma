@@ -53,3 +53,7 @@ Request: none from the user; found by reading for PERF.216. Not yet seen in the 
 ## Wider count 2026-12-24
 
 PERF.216's contract counts 306 painted pairs with a secret exit (the first count left out pairs with an indoor or cave end); 88 of them also have a plain exit one way. Rule chosen: the bake leaves the pair's own line out; the game lays it when Discovery is off, when a secret exit of the pair is found, or when the room with the plain exit is mapped. Heights keep using walked_pairs() unchanged. <storage>/topics/shaders-1221/land-painter/contract.md, section 5.
+
+## Count corrected 2026-12-24
+
+368 painted pairs have a secret exit (64 pairs whose room has no plate are painted too). Dots and path stubs that exist only because of the secret way are hidden with it.
