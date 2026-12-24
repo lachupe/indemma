@@ -77,7 +77,7 @@ def reach_of(rows: dict[str, list], cells: list[B.Cell], profile: B.Profile, nar
         if other in own or not row or row[8] != "roofed" or abs(plots_beside.floor_of(row) - plots_beside.floor_of(rows[cell.key])) > profile.wall_top:
             continue
         gaps = [abs(row[i] + row[2 + i] / 2 - (cell.x, cell.y)[i]) - (row[2 + i] + (cell.wide, cell.deep)[i]) / 2 for i in (0, 1)]
-        if min(gaps) < -NEAR and NEAR < max(gaps) and max(gaps) * CELL_UNITS < 2 * profile.eave + WALKED:
+        if min(gaps) < -NEAR and max(gaps) > NEAR and max(gaps) * CELL_UNITS < 2 * profile.eave + WALKED:
             return dataclasses.replace(profile, eave=narrow["eave"], verge=narrow["verge"])
     return profile
 
