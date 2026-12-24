@@ -1485,6 +1485,15 @@
      "rig": "65 bones",
      "triangles": 28857,
      "turn": -90.0
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb20/pb20-hobbit-warrior-male-03-mcp-1224-8k-hair-eyes-unrolled.zip",
+     "at": "2026-12-24 10:55",
+     "size": 5176246,
+     "installed": "res://assets/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 28857,
+     "turn": -90.0
     }
    ]
   },
