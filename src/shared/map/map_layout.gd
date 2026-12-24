@@ -31,7 +31,6 @@ var rules_dropped: Array[Dictionary] = []
 var rules_source: String = ""
 var found_moves: Dictionary = {}
 var story: HeightStory = null
-var found_placed: Dictionary = {}
 var fit_answers: Dictionary[StringName, Dictionary] = {}
 var superseded: Dictionary[StringName, StringName] = {}
 var rejected: Array[StringName] = []

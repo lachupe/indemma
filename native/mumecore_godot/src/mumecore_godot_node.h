@@ -13,6 +13,7 @@
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/array.hpp>
+#include <godot_cpp/variant/dictionary.hpp>
 #include <godot_cpp/variant/packed_byte_array.hpp>
 #include <godot_cpp/variant/string.hpp>
 
@@ -54,13 +55,17 @@ public:
 	void connection_failed(const String &reason);
 	void feed_from_mud(const PackedByteArray &bytes);
 	PackedByteArray take_to_mud();
+	void keep_from_mud(bool keep);
+	PackedByteArray take_from_mud();
+	int64_t from_mud_at();
 	bool take_close_request();
 
 	// The caller as the driving frontend.
 	void send_from_frontend(const String &name, const String &json);
 	void type_line(const String &line);
 	// Each package [name, json]: the WebSocket frame `name + " " + json`, its JSON text not parsed (the caller parses it
-	// the way MumeLink.receive() does, so numbers and errors are the wire's).
+	// the way MumeLink.receive() does, so numbers and errors are the wire's). While MUME's bytes are kept a third element
+	// says what made it: {cause, from, to, since}, places in those bytes (indemma-libs global/MudOrigin.h).
 	Array take_packages();
 	// The core's own log lines (what mmapper-core prints to stderr).
 	PackedStringArray take_log();

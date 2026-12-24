@@ -5,10 +5,11 @@ const SETTLE_LEAST_MS: int = 100
 const SETTLE_MOST_MS: int = 5000
 
 var timed_out := false
-var cap_ms: int = 120000
 var marker_ms: int = -1
 var quiet_ms: int = -1
 var rounds_done: int = 0
+var stall: CompileStall = CompileStall.new()
+var asked: Callable = CompileWait.pipelines_asked
 
 var _clock: WorkerClock = WorkerClock.new()
 var _marker: int = -1
@@ -79,21 +80,17 @@ func _reset() -> void:
 	quiet_ms = -1
 	_marker = Workers.start(CompileWait._noop, null, true, "CompileWait marker")
 	timed_out = false
+	stall.restart()
 	_begun = true
 
 
-func through(now: int = Time.get_ticks_msec()) -> bool:
+func through(now: int = Time.get_ticks_msec(), drawing: bool = true) -> bool:
 	Workers.collect_let_go()
 	if not _begun:
 		return true
 	if _marker >= 0:
 		if not (WorkerThreadPool.is_task_completed(_marker) and (_marker_low < 0 or WorkerThreadPool.is_task_completed(_marker_low))):
-			if _rounds == 0 or now - _waited_since_ms <= cap_ms:
-				return false
-			_let_go_markers()
-			timed_out = true
-			_begun = false
-			return true
+			return _gave_up(now, drawing)
 		_let_go_markers()
 		_marker_done_ms = now
 		marker_ms = now - _waited_since_ms
@@ -105,24 +102,32 @@ func through(now: int = Time.get_ticks_msec()) -> bool:
 	if now < _settle_until_ms:
 		return false
 	if not _compiled():
-		if now - _waited_since_ms <= cap_ms:
-			return false
-		timed_out = true
+		return _gave_up(now, drawing)
 	quiet_ms = now - _marker_done_ms
 	rounds_done += 1
-	if rounds_done < _rounds and not timed_out:
+	if rounds_done < _rounds:
 		_marker = Workers.start(CompileWait._noop, null, true, "CompileWait marker")
 		return false
 	_begun = false
 	return true
 
 
+func _gave_up(now: int, drawing: bool) -> bool:
+	var pipelines: int = asked.call()
+	if not stall.hung(now, Vector2i(pipelines, rounds_done * 2 + int(_marker < 0)), _clock, drawing):
+		return false
+	_let_go_markers()
+	timed_out = true
+	_begun = false
+	return true
+
+
 func settle_ms(now: int) -> int:
 	var took: int = now - _since_ms
-	var asked: int = pipelines_asked() - _asked_since
-	if asked <= 0:
+	var more: int = pipelines_asked() - _asked_since
+	if more <= 0:
 		return mini(took, SETTLE_MOST_MS) if _settle_unasked else 0
-	var each: float = float(took) * minf(OS.get_processor_count(), asked) / asked
+	var each: float = float(took) * minf(OS.get_processor_count(), more) / more
 	return clampi(int(each * 3.0), SETTLE_LEAST_MS, SETTLE_MOST_MS)
 
 

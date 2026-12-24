@@ -62,8 +62,9 @@ const ANSWER_WAIT_S: float = 8.0
 const UNSEEN_THING: String = "something"
 const GAINS: PackedStringArray = ["get", "remove", "receive"]
 const LOSSES: PackedStringArray = ["wear", "wield", "hold", "put", "drop", "give"]
-const USES_UP: PackedStringArray = ["eat", "drink", "recite"]
+const USES_UP: PackedStringArray = ["eat", "drink", "quaff", "recite"]
 const BRINGS_UNNAMED: PackedStringArray = ["butcher", "scalp", "cook", "empty"]
+const MAY_BRING: PackedStringArray = ["draw"]
 enum Moves {NONE, LEAVING, COMING}
 const EQUAL_KINDS: PackedStringArray = ["food", "herb"]
 const EQUAL_NOUNS: PackedStringArray = ["potion", "scroll"]
@@ -274,7 +275,7 @@ func follow_command(event: Dictionary) -> void:
 		_late[action] = _late.get(action, 0) + 1
 		_late_left = ANSWER_WAIT_S
 		doubt_carried()
-	elif action in USES_UP or (unseen and action in LOSSES):
+	elif action in USES_UP or (unseen and action in LOSSES + MAY_BRING):
 		doubt_carried()
 
 func carried_gained(item: String) -> void:
@@ -353,7 +354,7 @@ func equal_kind(named: String) -> bool:
 	return str(sorted["category"]) in EQUAL_KINDS or classifier.singular(str(sorted["noun"])) in EQUAL_NOUNS
 
 func moves_under_way() -> Moves:
-	if not _late.is_empty() or under_way(GAINS + BRINGS_UNNAMED):
+	if not _late.is_empty() or under_way(GAINS + BRINGS_UNNAMED + MAY_BRING):
 		return Moves.COMING
 	return Moves.LEAVING if under_way(LOSSES + USES_UP) else Moves.NONE
 
