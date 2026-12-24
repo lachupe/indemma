@@ -923,6 +923,7 @@
     "bake.planes.mouth_setin",
     "bake.planes.mouth_sunk",
     "bake.planes.named",
+    "bake.planes.patch_cap",
     "bake.planes.planes_context",
     "bake.planes.planes_faces",
     "bake.planes.planes_guard",

@@ -738,6 +738,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     from bake.planes import floor_cuts
     from bake.shared.world_io import as_folder
     report["floor_cuts"] = floor_cuts.apply(as_folder(folder), say, skip=set(fall_cliff.falls_of(inputs or {})))
+    # no mound beside a patch miniature (MAPEDIT.1152, bake/planes/patch_cap.py): the roomless land of its cell eased to its level
+    from bake.planes import patch_cap
+    report["patch_cap"] = patch_cap.apply(as_folder(folder), say)
     levelled = folder.load("heights.json")
     room_planes.write_levels(levelled["rooms"], solved["levels"])
     folder.dump("heights.json", levelled)
