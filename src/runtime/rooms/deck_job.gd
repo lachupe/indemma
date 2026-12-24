@@ -119,7 +119,7 @@ func compute(frozen: bool) -> void:
 	for arm: Rect2 in halves:
 		found.append(BridgeHalf.shape(surfaces, BridgeHalf.placed(arm, placed), arm, profile))
 	made = found
-	carved = Vector2i(int(OS.get_thread_caller_id() == OS.get_main_thread_id()), Time.get_ticks_usec() - started)
+	carved = Vector2i(int(Threads.main()), Time.get_ticks_usec() - started)
 
 func note_carve() -> void:
 	var carves: Array = mesh.get_meta(CARVES, [])

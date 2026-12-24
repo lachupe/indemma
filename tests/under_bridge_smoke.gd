@@ -357,7 +357,7 @@ func rebuilt_deck(id: String, deck: float) -> void:
 	check(view != null and window.ladder.rung_of(id) == RoomRung.SHELL and plans.waits_for_deck(view), "rebuilt: the room stays at its shell while the deck job is out")
 	check(view != null and view.find_child(BridgeModel.NODE, true, false) == null, "rebuilt: and has no bridge model yet")
 	for step: int in range(6):
-		window.ladder._props_piece(false)
+		window.ladder.step(Time.get_ticks_usec() + 20000)
 	check(view != null and window.ladder.rung_of(id) == RoomRung.SHELL and view.find_child(BridgeModel.NODE, true, false) == null and not source.has_meta(DeckJob.KEPT),
 		"rebuilt: the ladder's steps leave the props alone while the deck job is out")
 	check(carves(source, true).x == 0, "rebuilt: and carve nothing on the main thread")
