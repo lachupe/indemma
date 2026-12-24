@@ -5,12 +5,8 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
-stage: "in-progress"
-branch: "pictures/bugfixing-1224"
-worktree: "mume3d"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d", "branch": "pictures/bugfixing-1224", "started": "2026-12-24T00:12:29Z"}
 ---
 
 # FIX.859 — Natural Staircase 105603: the cavern below shows through a wide gap in the floor, its stair to 105602 not drawn from above
