@@ -21,38 +21,43 @@ assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphic
 ## Goal and scope
 
 Request: found in FEAT.626 (see Found below); taken up for the next bake, the two parts as separate commits.
-Outcome: secondary map roads are whole lines on every far level; marsh water reads as marsh while rivers, lakes and sea
-stay blue, from a baked open-water share instead of a guess from colour. The atlas colours and strength do not change.
+Outcome: secondary map roads are whole lines on every far level; most marsh water reads as marsh while rivers, lakes and sea
+stay blue (rivers win where the two share a texel), from a baked open-water share instead of a guess from colour. The atlas colours and strength do not change.
 Constraints: ADR 0312 and 0350, `docs/contracts/bake-rules.md`; the layout of the far levels and their VERSION stay.
 
 Fact and owner: `land.far_texels` (bake/far/far_levels.py:build)
 
 ## Acceptance
 
-- On levels of 2, 8 and 32 units a texel, at most 2 % of the road ridge pixels of `classes.bin` lie in a gap (`tests/test_far_roads.py`).
+- On levels of 2, 8 and 32 units a texel, at most 2 % of the road ridge pixels of `classes.bin` lie in a gap: no road share of 0.19 or more within a texel, 0.19 being where the atlas reader draws a road at half strength (`tests/test_far_roads.py`).
 - Ground beyond a road stays bare.
 - Pass 2 of the far levels carries an open-water share in its alpha, and the atlas shader reads it instead of colour.
-- Midgewater rooms read as marsh on every level; Celebrant, Brandywine, Bruinen, the lakes and the sea stay blue.
+- Most Midgewater rooms read as marsh on every level (47, 45 and 34 of 48 at 2, 8 and 32 units a texel). At 32 units about 70 % of all marsh rooms (237 of 339) stay blue on purpose, because rivers win.
+- Celebrant, Brandywine, Bruinen, the lakes and the sea stay blue on every level.
+- It lands with its bake, never with `--defer-bake`.
 
 ## Validation
 
-`tests/test_far_roads.py`, `tests/test_atlas_wood_cue.py`; Godot: `shader_compile_smoke`, `terrain_smoke`, `far_levels_smoke`.
+`tests/test_far_roads.py`, `tests/test_atlas_wood_cue.py`; Godot: `shader_compile_smoke`, `terrain_smoke`, `far_levels_smoke`,
+`far_open_water_smoke@forward_plus` (draws pass 2 of a made-up marsh and river and reads the open-water share back).
 A bake (8f, then 9 to 12) and a look at the pictures.
 
 ## Decisions and evidence
 
 - Roads: the near levels keep their limits (0.3 to 0.6). Where a texel is over 1 unit the shader compares a point's road share with the highest one round it. `arda.py` stays, as an edit there wakes step 5 and most of the bake.
 - Open water: a shallow's marshiness goes over its kind in the 8g grounds raster; the cover pass's alpha is the open-water share. A river's room counts double, three times at 32 units a texel: rivers win over marsh, so 102 of 339 marsh rooms read as marsh there (75 before).
+- Smaller mips: the road share goes halfway between the average and the strongest of the four texels, so a road stays whole; the rest is averaged (`bake/far/far_packed.py`). At 32 units BC3 still leaves gaps of 6 % (mip 1) and 9 % (mip 2).
+- Not changed, to be judged in pictures: BC3 turns some road edges beside water marsh green, a few more with the wider mips.
 - Numbers: storage/topics/bree-finish/1223/bake-186.md.
 
 ## Handoff / resume
 
 Updated: 2026-12-24 CET
-Commits: 81df7a977b and be9451f2df (two tests) on `bake/atlas-water-roads-186-1223`, both parts
-Implemented: whole narrow far roads; the baked open-water share
+Commits: `bake/atlas-water-roads-186-1223` @ 411fc4c6ff (81df7a977b both parts, be9451f2df tests, 9f10239d98 mips and the review's checks, 411fc4c6ff test style)
+Implemented: whole narrow far roads, on the smaller mips too; the baked open-water share
 Validation: Python tests, red without the change; Godot tests on the rented machine: see the numbers file
 Next action: land it together with the next bake (8g, 8f, 9 to 12), then look at the pictures
-Blockers / unverified: must not land without the bake (far marshes would read as open water); the look of roads and marshes
+Blockers / unverified: must land with its bake, never with `--defer-bake` (far marshes would read as open water); the look of roads and marshes
 
 ## Found, 2026-12-23
 
