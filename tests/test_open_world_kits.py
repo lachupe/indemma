@@ -15,6 +15,7 @@ import unittest
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
+from bake.edges import door_look, kit_face
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
@@ -134,6 +135,40 @@ def kit_sides(folder):
         if key not in inside:
             out[key] = out.get(key, 0) + 1
     return out
+
+
+class CityArches(unittest.TestCase):
+    """The words pick the small or the carved arch of a city's wall kit, and the kit falls back to the plain open gate."""
+
+    def facts(self, text, kit):
+        return {"kit": kit, "family": "worked", "city": True, "rooms": [{"wet": False, "text": text, "side": "a"}]}
+
+    def test_the_words_give_the_form(self):
+        self.assertEqual(door_look.arch_form(self.facts("A small arch leads on.", "havens_wall"), "havens_wall"), "small")
+        self.assertEqual(door_look.arch_form(self.facts("A low archway leads on.", "havens_wall"), "havens_wall"), "small")
+        self.assertEqual(door_look.arch_form(self.facts("An archway with leaf carvings.", "rivendell_wall"), "rivendell_wall"), "carved")
+        self.assertEqual(door_look.arch_form(self.facts("A plain archway.", "rivendell_wall"), "rivendell_wall"), "")
+
+    def test_a_kit_without_the_part_has_no_form(self):
+        self.assertEqual(door_look.arch_form(self.facts("A small arch.", "havens_wall"), "elven"), "")
+        self.assertEqual(door_look.arch_form(self.facts("An archway with carvings.", "havens_wall"), "havens_wall"), "")
+
+    def test_the_form_picks_the_piece_and_falls_back(self):
+        self.assertEqual(kit_face.wanted_pieces({"arch": {"form": "small"}}, "gate_open"), ("gate_small", "gate_open"))
+        self.assertEqual(kit_face.wanted_pieces({"arch": {}}, "gate_open"), ("gate_open",))
+        self.assertEqual(kit_face.wanted_pieces({"arch": {"form": "small"}}, "gate"), ("gate",))
+        self.assertEqual(kit_face.wanted_pieces({}, "gate_rock"), ("gate_rock", "gate"))
+
+
+class CityKitRows(unittest.TestCase):
+    def test_the_two_cities_map_the_open_elven_kit_to_their_wall_kit(self):
+        with open(os.path.join(ROOT, "data", "props", "wall_kits.json"), encoding="utf-8") as handle:
+            data = json.load(handle)
+        self.assertEqual(data["places"]["space:rivendell-2"]["elven"], "rivendell_wall")
+        self.assertEqual(data["places"]["space:the-grey-havens"]["elven"], "havens_wall")
+        for place, row in data["places"].items():
+            if place not in ("space:rivendell-2", "space:the-grey-havens"):
+                self.assertNotIn("elven", row, place)
 
 
 class Baked(unittest.TestCase):
