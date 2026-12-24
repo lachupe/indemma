@@ -12,11 +12,11 @@ verification: {"visual": "Verify requested layout/visual fix in reported room af
 topic_plan: "self"
 fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
-implementers: ["agy-ca702afd"]
 landed: "94919b793685 2026-12-20"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "remaining": "whether it reads as a fortress is the user's call", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "94919b793685 2026-12-20", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-branch: "mapedit/dec17-batch-b-1219"
-stage_note: "Verifier \u00b7 visual \u00b7 Verify requested layout/visual fix in reported room after bake \u00b7 capture --queue"
+stage_note: "Missing to close: the rest of the work: whether it reads as a fortress is the user's call; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1467 — East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How 
@@ -142,3 +142,14 @@ The user: "east is a FORTRESS, not a village" and "noep, still not a fortress, c
 ## Map-edit package 2026-12-21
 
 A cause outside the map data is filed as FIX.1364 (A model a hand gives a whole cell or more is drawn small, and no building can span two rooms).
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- remaining: whether it reads as a fortress is the user's call
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
