@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "A rubble item whose words name only refuse bakes no stone heap, one naming stone still does", "live": "After a props bake, 103155 The Guardroom shows no stone rubble heaps for its garbage, bones and rags"}
 topic_plan: "self"
 fast_check: "tests/test_props_bake.py"
 deep_check: "the coordinator's props bake"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1472-rubble-not-garbage-1224"
+worktree: "mume3d-refix-f"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "fix/1472-rubble-not-garbage-1224", "started": "2026-12-24T18:15:10Z"}
 ---
 
 # FIX.1472 — 103155: about twenty stone rubble heaps where the words say garbage, bones and rags
