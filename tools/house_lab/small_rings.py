@@ -18,12 +18,12 @@ CELL = 16.0
 SIDES = ("north", "south", "east", "west")
 WALKED = ("drawn", "open", "opening")
 KINDS = {
-    "stone": {"height": 9.0, "thick": 1.6, "paint": ["stone", ""], "cap": ["stone", "b8b4aa"]},
-    "palisade": {"height": 4.8, "thick": 0.6, "paint": ["plank", ""], "cap": ["plank", ""]},
+    "stone": {"height": 5.0, "merlon": 1.0, "thick": 1.6, "paint": ["stone", ""], "cap": ["stone", "b8b4aa"]},
+    "palisade": {"height": 3.4, "thick": 0.6, "paint": ["plank", ""], "cap": ["plank", ""]},
 }
-TOWER = {"width": 9.0, "height": 13.5, "paint": ["stone", ""], "cap": ["stone", "b8b4aa"]}
+TOWER = {"width": 7.0, "height": 8.5, "paint": ["stone", ""], "cap": ["stone", "b8b4aa"]}
 CAP_OVER = 0.35
-GATE = {"height": 5.6, "paint": ["oak", "3b2a1e"], "frame": ["timber", ""]}
+GATE = {"height": 2.8, "paint": ["oak", "3b2a1e"], "frame": ["timber", ""]}
 
 
 def normal_of(a: list[float], b: list[float]) -> tuple[float, float]:

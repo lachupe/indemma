@@ -19,8 +19,9 @@ const SUNK: float = -0.03
 const LIP: float = 3.6
 const CREST: float = 1.6
 const VERGE: float = 8.0
-const STREET: float = 7.0
-const HIGH_STREET: float = 10.0
+const STREET: float = 2.8
+const HIGH_STREET: float = 4.0
+const WORN: float = 1.4
 const GATE_SHARE: float = 0.5
 const FACE: float = 6.0
 const TURF := Color("61703f")
@@ -377,7 +378,15 @@ func lay_road(from: Vector2, to: Vector2, width: float, paved: bool) -> void:
 	roads.append(road)
 
 
+func joined_root(links: Dictionary[String, String], id: String) -> String:
+	var root := id
+	while links.has(root):
+		root = links[root]
+	return root
+
+
 func lay_roads(row: Dictionary) -> void:
+	var links: Dictionary[String, String] = {}
 	for plot: Plot in plots:
 		if plot.kind != OPEN:
 			continue
@@ -386,6 +395,11 @@ func lay_roads(row: Dictionary) -> void:
 				if not held.has(far) or held[far].kind != OPEN or int(far) <= int(plot.id):
 					continue
 				var other := held[far]
+				var low := joined_root(links, plot.id)
+				var high := joined_root(links, far)
+				if low == high:
+					continue
+				links[low] = high
 				var corner := Vector2(other.rect.get_center().x, plot.rect.get_center().y)
 				var width := minf(STREET, minf(minf(plot.rect.size.x, plot.rect.size.y), minf(other.rect.size.x, other.rect.size.y)))
 				var paved := BakedRooms.word(catalogue, plot.id, "floor_terrain") in PAVED and BakedRooms.word(catalogue, far, "floor_terrain") in PAVED
@@ -394,8 +408,12 @@ func lay_roads(row: Dictionary) -> void:
 	var enclosure := TypedRead.dict(row, "enclosure")
 	for gate: Dictionary in gates_of(enclosure):
 		var side := Grid.SIDES.find(TypedRead.text(gate, "side"))
+		if side < 0:
+			continue
 		var entry := entry_of(TypedRead.text(gate, "room"))
-		if side < 0 or entry == null:
+		if entry == null and gate.has("point"):
+			entry = nearest_open(gate["point"])
+		if entry == null:
 			continue
 		var out := Vector2(Grid.OFFSETS[side].x, -Grid.OFFSETS[side].y)
 		var across_gate := Vector2(absf(out.y), absf(out.x))
@@ -455,6 +473,14 @@ func lay_mouth(side: int, across_at: float, far: float, near: float, half_far: f
 	mouths.append(mouth)
 
 
+func nearest_open(spot: Vector2) -> Plot:
+	var best: Plot = null
+	for plot: Plot in plots:
+		if plot.kind == OPEN and (best == null or plot.rect.get_center().distance_to(spot) < best.rect.get_center().distance_to(spot)):
+			best = plot
+	return best
+
+
 func entry_of(outside: String) -> Plot:
 	for plot: Plot in plots:
 		for direction: String in Grid.SIDES:
@@ -473,7 +499,7 @@ func lines(axis: int) -> PackedFloat32Array:
 		elif plot.kind == HOME:
 			marks.append_array([low - EDGE, low + EDGE, lerpf(low, high, 0.25), lerpf(low, high, 0.5), lerpf(low, high, 0.75), high - EDGE, high + EDGE])
 	for road: Road in roads:
-		marks.append_array([road.rect.position[axis], road.rect.end[axis]])
+		marks.append_array([road.rect.position[axis], road.rect.end[axis], road.rect.position[axis] - WORN, road.rect.end[axis] + WORN])
 	for verge: Rect2 in verges:
 		marks.append_array([verge.position[axis], verge.end[axis]])
 	marks.sort()
@@ -536,8 +562,9 @@ func heights(xs: PackedFloat32Array, zs: PackedFloat32Array) -> PackedFloat32Arr
 		elif totals[node] > 0.0:
 			found[node] = sums[node] / totals[node]
 	for road: Road in roads:
-		var cols := span(xs, road.rect.position.x, road.rect.end.x)
-		var rows := span(zs, road.rect.position.y, road.rect.end.y)
+		var worn := road.rect.grow(WORN)
+		var cols := span(xs, worn.position.x, worn.end.x)
+		var rows := span(zs, worn.position.y, worn.end.y)
 		for j: int in range(rows.x, rows.y + 1):
 			for i: int in range(cols.x, cols.y + 1):
 				found[j * wide + i] = maxf(found[j * wide + i], LIFT)
@@ -580,6 +607,14 @@ func add_ground(made: Form) -> void:
 			for i: int in range(cols.x, cols.y):
 				if road.rect.has_point(Vector2(xs[i] + xs[i + 1], zs[j] + zs[j + 1]) * 0.5):
 					ground[j * wide + i] = maxi(ground[j * wide + i], 2 if road.paved else 1)
+	for road: Road in roads:
+		var worn := road.rect.grow(WORN)
+		var cols := span(xs, worn.position.x, worn.end.x)
+		var rows := span(zs, worn.position.y, worn.end.y)
+		for j: int in range(rows.x, rows.y):
+			for i: int in range(cols.x, cols.y):
+				if ground[j * wide + i] == 0 and worn.has_point(Vector2(xs[i] + xs[i + 1], zs[j] + zs[j + 1]) * 0.5):
+					ground[j * wide + i] = 3
 	var built := standing()
 	for plot: Plot in plots:
 		if not built.has(plot.id):
@@ -599,7 +634,7 @@ func add_ground(made: Form) -> void:
 			var south := mini(j + 1, zs.size() - 1)
 			normals[j * wide + i] = Vector3((tall[j * wide + west] - tall[j * wide + east]) / ((xs[east] - xs[west]) * scale), 1.0,
 				(tall[north * wide + i] - tall[south * wide + i]) / ((zs[south] - zs[north]) * scale)).normalized()
-	var paints: Array[Color] = [Color.WHITE, HouseKitCrown.mean_tone("earth"), HouseKitCrown.mean_tone(PAVING[0], PAVING[1])]
+	var paints: Array[Color] = [Color.WHITE, HouseKitCrown.mean_tone("earth"), HouseKitCrown.mean_tone(PAVING[0], PAVING[1]), HouseKitCrown.mean_tone("earth").lerp(TURF, 0.5)]
 	for j: int in zs.size() - 1:
 		for i: int in wide - 1:
 			var kind := ground[j * wide + i]

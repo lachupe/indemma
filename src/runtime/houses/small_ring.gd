@@ -8,6 +8,8 @@ const CAP_HEIGHT: float = 0.9
 const CAP_OVER: float = 0.35
 const POST: float = 1.6
 const LINTEL: float = 1.2
+const MERLON_PITCH: float = 3.0
+const MERLON_SHARE: float = 0.5
 const MEETS: float = 0.5
 
 var town: SmallTown
@@ -123,6 +125,18 @@ func slab(row: Dictionary, from: Vector2, to: Vector2) -> void:
 		var cap_b := top_b - tall(CAP_HEIGHT)
 		prism(a, b, side, half, low_a, low_b, cap_a, cap_b, body)
 		prism(a, b, side, half + CAP_OVER, cap_a, cap_b, top_a, top_b, cap)
+		if TypedRead.num(row, "merlon") > 0.0:
+			crenel(a, b, side, half, top_a, top_b, tall(TypedRead.num(row, "merlon")), cap)
+
+
+func crenel(a: Vector2, b: Vector2, side: Vector2, half: float, top_a: float, top_b: float, rise: float, colour: Color) -> void:
+	var count := maxi(roundi(a.distance_to(b) / MERLON_PITCH), 1)
+	for tooth: int in count:
+		var first := (tooth + 0.5 - MERLON_SHARE * 0.5) / count
+		var last := (tooth + 0.5 + MERLON_SHARE * 0.5) / count
+		var low_a := lerpf(top_a, top_b, first)
+		var low_b := lerpf(top_a, top_b, last)
+		prism(a.lerp(b, first), a.lerp(b, last), side, half, low_a, low_b, low_a + rise, low_b + rise, colour)
 
 
 func prism(a: Vector2, b: Vector2, side: Vector2, half: float, low_a: float, low_b: float, high_a: float, high_b: float, colour: Color) -> void:
