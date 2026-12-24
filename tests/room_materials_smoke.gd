@@ -369,6 +369,7 @@ func check_feet() -> void:
 	check_eq(RoomAttach.wall_foot(1, [], lane), 0.0, "Dirt lies against a wall that has no pavement")
 	check(is_equal_approx(RoomAttach.wall_foot(1, run, lane), StreetDressing.HALF - StreetDressing.lane_edge(lane, 0.0)), "Dirt starts at a narrow lane's kerb")
 	check(is_equal_approx(RoomAttach.wall_foot(0, run, lane), StreetDressing.SIDEWALK_WIDTH + StreetDressing.CURB_WIDTH * 0.5), "Dirt starts at an ordinary kerb")
+	check(is_equal_approx(RoomAttach.wall_foot(1, run, lane, 1.0, true), StreetDressing.SIDEWALK_WIDTH + StreetDressing.CURB_WIDTH * 0.5), "Dirt starts at the ordinary kerb of a walled flank")
 	check(is_equal_approx(StreetDressing.lane_edge(Vector4(0, 7.5, 0, 1), StreetDressing.HALF), 6.21), "The land shader's kerb at an open lane end is the drawn one")
 
 func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:

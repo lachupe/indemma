@@ -15,5 +15,5 @@
   "11509": {"axis":"ew","west":3.5,"centre":5.5,"walled":["north","south"],"source":"Tharbad road narrows to the west, estimated"},
   "11499": {"axis":"ns","north":2.8,"centre":2.2,"south":2.8,"fronts":{"west":"alley_house","east":"quay_house"},"source":"Small Dark Path between two old houses, estimated"},
   "11524": {"axis":"ew","west":3.4,"centre":2.6,"east":3.0,"fronts":{"north":"alley_house"},"source":"Black Moon Street, dark and narrow, leave southern ruins clear, estimated"},
-  "11552": {"axis":"ns","centre":2.9,"source":"Small alley by the city wall, estimated"}
+  "11552": {"axis":"ns","centre":2.9,"walled":["west","east"],"source":"Small alley by the city wall, estimated"}
 }

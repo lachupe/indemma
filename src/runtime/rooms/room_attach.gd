@@ -216,10 +216,10 @@ static func ended_run(run: Vector2, half: float, low_carries: bool, high_carries
 	var high := half + WALL_CARRY if high_carries and run.y >= half - WALL_JOIN else minf(run.y, half - WALL_TAPER)
 	return Vector2(low, high)
 
-static func wall_foot(side: int, runs: Array, lane: Vector4, across: float = 1.0) -> float:
+static func wall_foot(side: int, runs: Array, lane: Vector4, across: float = 1.0, walled: bool = false) -> float:
 	if runs.is_empty():
 		return 0.0
-	if lane.y > 0.0 and side % 2 == int(lane.w):
+	if lane.y > 0.0 and side % 2 == int(lane.w) and not walled:
 		return StreetDressing.HALF * across - StreetDressing.lane_edge(lane, 0.0, across)
 	return StreetDressing.SIDEWALK_WIDTH + StreetDressing.CURB_WIDTH * 0.5
 
@@ -256,7 +256,9 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 				runs.append(ended)
 		spans[side] = runs
 		found = found or not runs.is_empty() or access.y > 0.0
-		feet[side] = wall_foot(side, paths[side], street, search.units[side % 2]) * search.scale
+		var flank: int = 2 if street.w > 0.5 else 0
+		var walled := StreetDressing.keeps_width(HouseKitCrown.street_profile(view.id), flank, signf(RectIndex.side_normal(side)[flank]))
+		feet[side] = wall_foot(side, paths[side], street, search.units[side % 2], walled) * search.scale
 	if not found and street.y == 0.0:
 		return {}
 	var params := {"wall_runs": RoadLines.span_vectors(spans), "wall_feet": feet, "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}
