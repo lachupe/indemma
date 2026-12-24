@@ -65,3 +65,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## The ledge's place
+
+The user, 2026-12-24: "What I dont quite understand is this area, the ledge below the house. I cannot figure out where it is on the game layout and why it belongs to the west of the bridge". The room texts (104152, 104154, 104156, 111186, 111189) put the ledge walk south of and below the house, ending west of the pier. The drawing west of the bridge is withdrawn; a new drawing goes to the user before anything is built.
