@@ -15,9 +15,9 @@ deep_check: "Revisit 11602 at the reported camera and from adjacent rooms after 
 landed: "89cca6448a11 2026-12-22"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "98eadd96-ad25-5797-8023-ee0843e66119", "House Kit", "House kit", "Tickets Verification", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 stage: "in-progress"
-branch: "mapedit/refix-c-1224"
-worktree: "mume3d-refix-c"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "mapedit/refix-c-1224", "started": "2026-12-24T16:11:21Z"}
+branch: "mapedit/1507-road-1224"
+worktree: "mume3d-refix-i"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-i", "branch": "mapedit/1507-road-1224", "started": "2026-12-24T18:22:51Z"}
 ---
 
 # MAPEDIT.1507 — The worst city gate ever, i guess
