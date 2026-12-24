@@ -31,9 +31,9 @@ Other trees the rooms name: 117631 Mason Road and 117728 Western Square (a state
 | 3 | Street study | Ground, verges, trees and hedges of the example places listed: what draws each, what is wrong, the smallest cure | FEAT.624 | done 2026-12-22, `<storage>/topics/bree-finish/STREET-STUDY.md` |
 | 4 | Walls | Uneven plaster, stains, grain on beams, a stone foot, a frame that joins | House Kit, FEAT.633 | in House Kit's hands |
 | 5 | Roofs | Old and new patches, softer rows, ridges and eaves that read | House Kit, FEAT.633 | in House Kit's hands |
-| 6 | Ground | Dirt along walls, worn paths, wheel marks, no straight edge between rooms. Shader only, no bake | FEAT.716 | written, reviewed, reworked, no pictures yet. Lands after PERF.179 and PERF.191. Before landing: cheaper wall search per room |
+| 6 | Ground | Dirt along walls, worn paths, wheel marks, no straight edge between rooms. Shader only, no bake | FEAT.716 | **landed** 2026-12-24 on the user's "sure, land" |
 | 7 | Trees of Bree | The oak crossing, the named trees, foliage without big flat plates. Runtime, no bake to see it | FEAT.717 | **handed over**, `feat/named-trees-717-bake2v` @ 9c174d8e91, in package `bake2`, not landed on 2026-12-23 09:05. No picture taken. Bushes and their greens: Vegetation session, FEAT.113 |
-| 8 | Evening | Warm windows and lamps with shadows, cool street | after 4 to 6 | |
+| 8 | Evening | Warm windows and lamps, cool street | FEAT.749 | windows by floor, use and hour: user "I do not see any difference, really. Land it" (2026-12-24), handed over @ bf5722229a. Door light and the lamp shadow trial not started: wait for the user, and must be visible at a glance |
 | 9 | The whole town | The street's standard on every Bree street, checked by a walk | after the user approves the street | |
 
 The user looks three times: at the light (step 1), at the finished street (after step 6) and at the town (step 9).
@@ -52,6 +52,17 @@ The user looks three times: at the light (step 1), at the finished street (after
 - Hedges as tall, thick and green as the words. Rows of bushes along a street (117729, 117710).
 - One brightness and colour range for every material outside Bree.
 - Baked sky light, water and river edges.
+
+## State, 2026-12-24 09:40
+
+This replaces the ticket states of the handover below where they differ. Session "Graphics" on the test machine leads.
+
+- Landed: FEAT.716 ground, FEAT.626 calmer atlas grass.
+- Handed over, no bake: FIX.1554 plant colours @ b7b687a136 (gate passed on arch), FEAT.749 evening windows @ bf5722229a.
+- In the coming bake (`merge/next-bake-1224-housekit`): FIX.1591 road into Bree, FIX.1567 land over floors, FIX.1602 regions of 78 rooms.
+- For the bake after it: FIX.1546 named trees @ 520f12416b, BAKE.186 atlas roads and marsh @ e85c5c84b8.
+- The user, 2026-12-24: spend less, finish what is in hand, start no new tickets.
+- Next, proposed: once House Kit's houses and the coming bake are on main, one set of day pictures of the finished street with a character in it, for the look the user is owed after step 6. The largest visible gap there decides the next step.
 
 ## Handover, 2026-12-23 09:05
 
