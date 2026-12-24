@@ -1,0 +1,43 @@
+{
+ "name": "mapedit-20261223-1243",
+ "who": "the user, 2026-11-26",
+ "rooms": [
+  {
+   "room": "map:17755",
+   "frame": "",
+   "fields": {
+    "hand": [
+     {
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones scattered on the ground. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. MAPEDIT.1243 (the user, 2026-11-26: \"the skulls and bones here do not seem to react on zooming in and out. Shouldn't they?\"): many, not a count. Undo: drop this line",
+      "origin": "hand",
+      "prop": "bones",
+      "amount": "many"
+     },
+     {
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones scattered on the ground. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. MAPEDIT.1243 (the user, 2026-11-26: \"the skulls and bones here do not seem to react on zooming in and out. Shouldn't they?\"): many, not a count. Undo: drop this line",
+      "origin": "hand",
+      "prop": "bones",
+      "amount": "many"
+     },
+     {
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "origin": "hand",
+      "prop": "bones:heap"
+     },
+     {
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): charred bones. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "n": 2,
+      "origin": "hand",
+      "prop": "corpse:skeleton"
+     },
+     {
+      "evidence": "MAPEDIT.657/658 (the user, 2026-11-13, at A Lost Trail 17752: \"mark this whole plae as landmark - this is a battlefield with LOTS OF BONES\"; the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"): armour scattered on the ground. Decided by Fable, 2026-11-14: many bones and heaps, lying skeletons, a heap of orkish armour (the orc junk heap: mail shirt, cracked helm, split shield, bones), a shield on a spear where the words lay spears. Undo: drop this prop",
+      "origin": "hand",
+      "prop": "chest:orcish"
+     }
+    ]
+   },
+   "evidence": "MAPEDIT.1243 (the user, 2026-11-26, at A Scorched Trail 17755: \"the skulls and bones here do not seem to react on zooming in and out. Shouldn't they?\"): the words scatter them (\"charred bones and armour scattered on the ground\"), so the two scattered bones lines say many instead of a count, and thin out when zooming out. Undo: give each of the two lines `n` 12 again and drop its `amount`"
+  }
+ ]
+}

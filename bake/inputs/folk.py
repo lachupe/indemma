@@ -17,7 +17,7 @@ import os
 from bake.inputs.instance_types import TYPES
 from bake.inputs.reading_rows import reading_refused
 from bake.inputs.space_records import load_spaces
-from bake.shared import hand_layer_files
+from bake.shared import hand_layer_files, overlay_defaults, room_materials
 from bake.shared.common import PROJECT
 from bake.shared import code_ran
 
@@ -73,7 +73,7 @@ def cave_of(folk, doc=None):
 # PlacePeople (the game), never a culture table of its own (tests/test_fact_owners.py forbids them).
 #
 # The chain, first word wins (the Coordinator's call, 2026-12-03; the room's own words before its place's): the hand's `culture` for the
-# room (layout_hand.json, a room's or its materials') > the room's own reading (readings_materials.json, readings.json) > its place's
+# room (layout_hand.json, a room's or its materials') > the room's own reading (readings.json, then readings_materials.json) > its place's
 # site as the hand set it (instances_hand.json, over its space's rooms as found.json and layout_hand.json list them, stage 2) > as the site reading set it
 # (readings_instances.json: a row taken as bake/planes/sites.py takes it, its culture over the rooms of its BUILT sites; the smallest place first
 # where places nest) > place_culture's spread (place_culture.json) > the room's area's people, else its region's (regions.json) > "".
@@ -95,8 +95,11 @@ def _rel(path):
     return os.path.relpath(path, PROJECT).replace(os.sep, "/")
 
 
+ROOM_READINGS = tuple(rel for rel in reversed(room_materials.LAYERS) if rel != overlay_defaults.HAND)
+
+
 def _inputs():
-    return (_rel(hand_layer_files.path_of("layout")), "data/overlays/readings_materials.json", _rel(hand_layer_files.path_of("readings")),
+    return (_rel(hand_layer_files.path_of("layout")), room_materials.READINGS, _rel(hand_layer_files.path_of("readings")),
             _rel(hand_layer_files.path_of("instances")), "data/overlays/readings_instances.json", "data/overlays/place_culture.json",
             "data/overlays/regions.json", "data/folk_sizes.json")
 
@@ -280,8 +283,7 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
         area = str(room.get("area") or "")
         region = area_region.get(area, "")
         said = [("hand", _culture(hand_rooms.get(key))),
-                ("room reading", _culture(rooms_of("data/overlays/readings_materials.json").get(key))
-                 or _culture(rooms_of(INPUTS[2]).get(key))),
+                ("room reading", next(filter(None, (_culture(rooms_of(rel).get(key)) for rel in ROOM_READINGS)), "")),
                 ("site hand", site_hand.get(key, "")),
                 ("site", site_read.get(key, "")),
                 ("spread", _culture(rooms_of("data/overlays/place_culture.json").get(key))),

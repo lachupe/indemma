@@ -16,7 +16,7 @@ and condition (ROAD_CONDITIONS), by the first rule that says one:
      `flagstones`, cobbles `setts`, broken paving `broken`), so the land's way and the room's floor are one stone (roads-3, the user
      2026-11-18: "two types of paved road, one layered above the other").
   3. "street": a city street of earth, sand or gravel (its recorded street) as that.
-  3b. "floor": a country way whose own materials reading STATES a stone floor (readings_materials.json `floor` with `how.floor`
+  3b. "floor": a country way whose own materials reading STATES a stone floor (its materials' `floor` with `how.floor`
      "stated": "The ground in front of the entrance is covered with huge tiles", 11446 the Outer Castlegate) is that stone (FLOOR_STONE),
      its builders' look over it, a ruined or worn state its condition; before rule 4, so a room the words pave never borrows a
      neighbour's earth (it did once taken out of its instance, whose floor had drawn the tiles).
@@ -36,11 +36,11 @@ import os
 import re
 
 from bake.shared import cover_codecs as cc
-from bake.shared import found_layer, keyed_table
+from bake.shared import found_layer, room_materials
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WORDS = os.path.join(PROJECT, "data", "vocab", "road_words.json")
-MATERIALS = os.path.join(PROJECT, "data", "overlays", "readings_materials.json")
+FIELDS = (("state",), ("culture",), ("floor",), ("how", "floor"))
 STORED = os.path.join(PROJECT, "data", "world", "readings")
 FOUND = found_layer.PATH
 
@@ -156,13 +156,13 @@ def recorded_streets(path=FOUND):
 
 def street_surface(said, materials):
     """A CITY room's street look: `said`, its recorded street (recorded_streets()), its people's own stone where the town is paved
-    (STREET_PEOPLE: the Elves' paving, the dwarves' tiles; `materials` its readings' materials)."""
+    (STREET_PEOPLE: the Elves' paving, the dwarves' tiles; `materials` the room's materials)."""
     return materials["culture"] if said == "flags" and materials.get("culture") in STREET_PEOPLE else said
 
 
 def own_road(terrain, reading, stored, street, words, census=None, builders=None, materials=None):
     """Rules 0-3b for one room: (surface or None, condition or None, basis or None). `reading` its lc-3 entry, `stored` its stored reading,
-    `street` a CITY room's street_surface() (else None), `materials` its readings_materials entry (rule 3b). `census` counts the ways whose
+    `street` a CITY room's street_surface() (else None), `materials` the room's materials (rule 3b). `census` counts the ways whose
     words name no surface (`unmapped`, a Counter of texts)."""
     s, c, quote = lc3_road(reading)
     texts = path_texts(stored) + ([quote] if quote else [])
@@ -194,7 +194,7 @@ def own_road(terrain, reading, stored, street, words, census=None, builders=None
 
 
 def stated_floor(materials):
-    """Rule 3b: the road surface of a stone floor the room's own words state (readings_materials `floor`, `how.floor` "stated"), else None."""
+    """Rule 3b: the road surface of a stone floor the room's own words state (materials `floor`, `how.floor` "stated"), else None."""
     materials = materials or {}
     if (materials.get("how") or {}).get("floor") != "stated":
         return None
@@ -311,15 +311,8 @@ def cells(placed, roads, shape, spread=SPREAD):
     return out
 
 
-def load_materials(path=MATERIALS):
-    """{reading key: its materials' state, culture, floor and how.floor} of the readings' materials layer. A missing layer is refused, never read as no materials: the desolation record
-    and the roads keep what they make by their inputs, and a record made without the layer is not the record."""
-    try:
-        rooms = keyed_table.load(path)["rooms"]
-    except FileNotFoundError as error:
-        raise FileNotFoundError("the readings' materials layer is missing: %s" % path) from error
-    taken = keyed_table.columns(rooms, ("materials", "state"), ("materials", "culture"), ("materials", "floor"), ("materials", "how", "floor"))
-    return {key: row["materials"] for key, row in taken.items()}
+def load_materials(folder=room_materials.OVERLAYS):
+    return room_materials.said(FIELDS, folder)
 
 
 def load_stored(path=STORED):
@@ -328,13 +321,13 @@ def load_stored(path=STORED):
     return rr.stored_readings([path]) if os.path.isdir(path) else {}
 
 
-def run(mm, keys, heights, readings, area_of, say=None, words_path=WORDS, materials_path=MATERIALS, stored_path=STORED, found_path=None, desolation=None):
+def run(mm, keys, heights, readings, area_of, say=None, words_path=WORDS, stored_path=STORED, found_path=None, desolation=None):
     """Every road room's (surface, condition, basis) of the map `mm` (room_reading.load()), `keys` {id: reading key}, `heights` heights.json's
     rooms, `readings` the lc-3 entries, `area_of(id)` its area. Returns ({id: (surface, condition, basis)}, census)."""
     from bake.inputs import room_reading as rr
     words = load_words(words_path)
     builders = load_builders(words_path)
-    materials = load_materials(materials_path)
+    materials = load_materials()
     streets = recorded_streets(found_path or FOUND)
     stored = load_stored(stored_path)
     census = {}

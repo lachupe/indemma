@@ -16,6 +16,7 @@ from bake.layout_py.overlay_schema import GROUPS, SCHEMA, SCHEMA_V3, empty, is_f
 from bake.layout_py.space_ids import bound_key, bound_space_id, stored_key, way_key, way_of
 from bake.room_rules.room_facts import overlay as room_overlay
 from bake.shared import found_layer
+from bake.shared.overlay_defaults import HAND_LAYERS
 
 RES = "res://"
 READINGS_SIDES_LAYER = "res://data/overlays/readings_sides.json"
@@ -179,8 +180,8 @@ def note_unplaced(unplaced, path, candidate):
         unplaced[os.path.basename(path)] = counts
 
 
-def layer(target, addition):
-    room_overlay.layer(target, addition, GROUPS)
+def layer(target, addition, hand=False):
+    room_overlay.layer(target, addition, GROUPS, hand)
 
 
 def note_layer(index_of, paths, path, index, candidate):
@@ -257,7 +258,7 @@ def load_files(catalogue, project, props=None, props_path="", layers=None):
         bind_spaces(candidate, catalogue, own=own)
         note_unplaced(unplaced, path, candidate)
         note_layer(index_of, paths, path, index, candidate)
-        layer(merged, candidate)
+        layer(merged, candidate, hand=own or path.removeprefix(RES) in HAND_LAYERS)
         loaded.append(path)
     revalidate(merged, catalogue, warnings)
     return make_overlay(merged, base=copy.deepcopy(merged), warnings=warnings, unplaced=unplaced, sources=loaded,

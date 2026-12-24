@@ -192,6 +192,10 @@ static func difference(entry: Dictionary, under: Dictionary) -> Dictionary:
 					keys[key] = (entry[field][key] as Variant)
 			if not keys.is_empty():
 				changed[field] = keys.duplicate(true)
+		elif field == "materials" and entry[field] is Dictionary and under.get(field) is Dictionary:
+			var parts: Dictionary = MapOverlay.materials_over(entry[field], under[field])
+			if not parts.is_empty():
+				changed[field] = parts
 		elif not under.has(field) or not same(entry[field], under[field]):
 			var value: Variant = entry[field]
 			changed[field] = value.duplicate(true) if (value is Array or value is Dictionary) else value

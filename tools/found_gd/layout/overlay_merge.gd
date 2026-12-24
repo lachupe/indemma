@@ -75,7 +75,7 @@ static func merge_layer(overlay: MapOverlay, state: MergeState, path: String, in
 	if timed:
 		at = _lap(clock, "bind", at)
 	if into_under:
-		MapOverlay.layer(state.under, candidate)
+		MapOverlay.layer(state.under, candidate, MapOverlay.hand_layer(path))
 		if timed:
 			at = _lap(clock, "merge_under", at)
 	elif edited:
@@ -85,7 +85,7 @@ static func merge_layer(overlay: MapOverlay, state: MergeState, path: String, in
 	overlay.note_layer(path, index, candidate)
 	if timed:
 		at = _lap(clock, "note", at)
-	MapOverlay.layer(state.merged, candidate)
+	MapOverlay.layer(state.merged, candidate, MapOverlay.hand_layer(path))
 	if timed:
 		_lap(clock, "merge", at)
 	state.loaded.append(path)

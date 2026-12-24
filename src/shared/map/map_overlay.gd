@@ -67,15 +67,45 @@ var snapshot_of: int = -1
 func spaces() -> Dictionary:
 	return data.get("spaces", {})
 
-static func layer(target: Dictionary, addition: Dictionary) -> void:
+static func hand_layer(path: String) -> bool:
+	return path == READINGS or path == SPACES or not path in DEFAULTS
+
+static func layer(target: Dictionary, addition: Dictionary, hand: bool = false) -> void:
 	for group: String in OverlaySchema.GROUPS:
 		for key: String in addition.get(group, {}):
 			var existing: Dictionary = target[group].get(key, {}).duplicate(true)
 			var patch: Dictionary = SpaceSchema.lay_room_over(existing, addition[group][key]) if group == "rooms" else addition[group][key]
-			merge_patch(existing, patch)
+			merge_patch(existing, patch, hand)
 			target[group][key] = existing
 
-static func merge_patch(target: Dictionary, patch: Dictionary) -> void:
+static func lay_materials(under: Dictionary, over: Dictionary) -> Dictionary:
+	var laid: Dictionary = under.duplicate(true)
+	var how: Dictionary = (laid.get("how", {}) as Dictionary).duplicate()
+	for part: String in over:
+		how.erase(part)
+	how.merge((over.get("how", {}) as Dictionary).duplicate(), true)
+	laid.merge(over.duplicate(true), true)
+	laid.erase("how")
+	if not how.is_empty():
+		laid["how"] = how
+	return laid
+
+static func materials_over(entry: Dictionary, under: Dictionary) -> Dictionary:
+	var how: Dictionary = entry.get("how", {})
+	var how_below: Dictionary = under.get("how", {})
+	var parts: Dictionary = {}
+	for part: String in entry:
+		if part != "how" and (not under.has(part) or not OverlayIO.same(under[part], entry[part]) or (how_below.has(part) and not how.has(part))):
+			parts[part] = (entry[part] as Variant)
+	var grounds: Dictionary = {}
+	for part: String in how:
+		if parts.has(part) or str(how_below.get(part, "")) != str(how[part]):
+			grounds[part] = how[part]
+	if not grounds.is_empty():
+		parts["how"] = grounds
+	return parts.duplicate(true)
+
+static func merge_patch(target: Dictionary, patch: Dictionary, hand: bool = false) -> void:
 	var keyed: Dictionary = {}
 	for field: String in OverlaySchema.KEYED_FIELDS:
 		var merged: Dictionary = (target.get(field, {}) as Dictionary).duplicate(true)
@@ -90,7 +120,11 @@ static func merge_patch(target: Dictionary, patch: Dictionary) -> void:
 			continue
 		merged.merge((patch.get(field, {}) as Dictionary).duplicate(true), true)
 		keyed[field] = merged
+	var parted: bool = hand and patch.get("materials") is Dictionary and target.get("materials") is Dictionary
+	var materials: Dictionary = lay_materials(target["materials"], patch["materials"]) if parted else {}
 	target.merge(patch.duplicate(true), true)
+	if parted:
+		target["materials"] = materials
 	for field: String in OverlaySchema.KEYED_FIELDS:
 		if not (keyed[field] as Dictionary).is_empty():
 			target[field] = keyed[field]

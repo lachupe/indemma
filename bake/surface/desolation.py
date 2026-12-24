@@ -6,7 +6,7 @@ words already say (no paid reading) and drawn by the systems that exist (the cov
   basis  materials | land | words | neighbour | none    the source of the state; marks carry their own (`mark_basis`)
 
 Merge order, the first sure source wins per field:
-  1. materials.state of the room's readings (data/overlays/readings_materials.json) through desolation_words.json `materials`.
+  1. materials.state of the room (bake/shared/room_materials.py: the readings' and the hand's) through desolation_words.json `materials`.
   2. lc-3 cover.state: burnt -> mark burned, withered -> mark blighted (`lc3`). Fallow and harvested are farming, no desolation.
   3. the room's name and description through data/vocab/desolation_words.json (ignore cut first; a `kept` word makes a weak (overgrown) word nothing; in a FOREST a words-only overgrown is the forest's own undergrowth unless a built thing stands beside the word).
   4. a room with no state whose words name a farm part and whose side neighbour (n, e, s, w; one ring) has a ruined or razed state of its OWN

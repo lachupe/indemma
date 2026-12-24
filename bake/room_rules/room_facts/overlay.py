@@ -9,7 +9,7 @@ import os
 from bake.shared import keys
 from bake.shared import found_layer, paths
 from bake.shared.common import PROJECT
-from bake.shared.overlay_defaults import DEFAULTS, FOUND, GROUPS, HAND, PROPS_AFTER
+from bake.shared.overlay_defaults import DEFAULTS, FOUND, GROUPS, HAND, PROPS_AFTER, hand_layer, lay_materials
 from bake.inputs.spaces import found_read
 
 HOUSE_MODEL_BY_HAND = "house_model_by_hand"
@@ -161,8 +161,10 @@ def lay_room_over(under, patch):
     return patch
 
 
-def merge_patch(target, patch):
+def merge_patch(target, patch, hand=False):
     over = copy.deepcopy(patch)
+    if hand and isinstance(over.get("materials"), dict) and isinstance(target.get("materials"), dict):
+        over["materials"] = lay_materials(target["materials"], over["materials"])
     for field in KEYED_FIELDS:
         if field not in over or not target.get(field):
             continue
@@ -176,7 +178,7 @@ def merge_patch(target, patch):
     target.update(over)
 
 
-def layer(target, addition, groups=GROUPS):
+def layer(target, addition, groups=GROUPS, hand=False):
     for group in groups:
         section = target[group]
         for key, value in (addition.get(group) or {}).items():
@@ -185,7 +187,7 @@ def layer(target, addition, groups=GROUPS):
                 continue
             existing = section[key]
             patch = lay_room_over(existing, value) if group == "rooms" else value
-            merge_patch(existing, patch)
+            merge_patch(existing, patch, hand)
 
 
 def region_in(data, rid, area):
@@ -253,7 +255,7 @@ class Overlay:
                 found = candidate["found"]
                 continue
             bind_rooms(candidate, catalogue)
-            layer(data, candidate)
+            layer(data, candidate, hand=hand_layer(rel))
             for rid, line in candidate["rooms"].items():
                 if isinstance(line, dict) and "house_model" in line:
                     data["rooms"][rid][HOUSE_MODEL_BY_HAND] = rel == HAND

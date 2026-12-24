@@ -16,7 +16,19 @@ const MapSource = preload("res://tests/map_source.gd")
 
 var failed: bool = false
 
+func check_hand_materials() -> void:
+	var under: Dictionary = {"materials": {"floor": "cobbles", "state": "ruined", "how": {"floor": "stated"}}}
+	var merged: Dictionary = under.duplicate(true)
+	MapOverlay.merge_patch(merged, {"materials": {"floor": "planks"}}, true)
+	check(OverlayIO.same(merged["materials"], {"floor": "planks", "state": "ruined"}), "a hand's materials change only the parts it names: %s" % merged)
+	var written: Dictionary = OverlayIO.difference(merged, under)
+	check(OverlayIO.same(written, {"materials": {"floor": "planks"}}), "a save writes only the parts the hand changed: %s" % written)
+	var replaced: Dictionary = under.duplicate(true)
+	MapOverlay.merge_patch(replaced, {"materials": {"floor": "planks"}})
+	check(OverlayIO.same(replaced["materials"], {"floor": "planks"}), "a reading's materials replace those below: %s" % replaced)
+
 func run() -> void:
+	check_hand_materials()
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
@@ -56,7 +68,7 @@ func run() -> void:
 		var merged: Dictionary = {}
 		var whole: Array[Dictionary] = OverlayProvenance._patches(overlay, "rooms", id, files, false)
 		for found: Dictionary in whole:
-			MapOverlay.merge_patch(merged, found["patch"])
+			MapOverlay.merge_patch(merged, found["patch"], OverlayProvenance.hand_source(overlay, found))
 		compared += 1
 		if not OverlayIO.same(merged, overlay.data["rooms"][id]):
 			mismatched.append(id)
