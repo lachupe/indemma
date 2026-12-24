@@ -12,9 +12,9 @@ fast_check: "tests/test_town_hedge.py, test_gate_assembly.py, test_gate_tower.py
 deep_check: "offline lay of every frame before and after: only space:bree differs; ring_view pictures on the rented machine"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 stage: "in-progress"
-branch: "feat/bree-outer-line-1223"
-worktree: "mume3d-bree-line-1223"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-bree-line-1223", "branch": "feat/bree-outer-line-1223", "started": "2026-12-23T21:19:19Z"}
+branch: "fix/bree-iron-gate-739-1224"
+worktree: "mume3d-bree-gate-739"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-bree-gate-739", "branch": "fix/bree-iron-gate-739-1224", "started": "2026-12-24T18:19:25Z"}
 ---
 
 # FEAT.739 — Bree's outer line: the living hedge about 5 m high, a stone wall at the east gate, a timber wall at the west gate
