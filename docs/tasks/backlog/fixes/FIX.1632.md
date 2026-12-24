@@ -64,3 +64,7 @@ The user, 2026-12-24, on a Tharbad picture: "On you last screenshot - I thought 
 ## The user's direction, 2026-12-24
 
 "Not sure, i always thought we wanted to replace it with better (even existing) models". So: a better model, an installed one is fine. No earlier decision to replace this wall was found in the tickets searched (find and list by words, not every record).
+
+## The user's decision 2026-12-24, Tharbad
+
+On 'the model is a rough field wall. That suits farmland, but Tharbad is a city of cut stone ... A cut-stone version for towns would need a new model' the user, 2026-12-24: 'Let House kit session choose what to draw there then'. So House kit names the wall for Tharbad; Graphics lays the field wall elsewhere and gives the bake one place where a town's wall model is named.
