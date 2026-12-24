@@ -257,7 +257,7 @@ func ground_made(window: Node) -> void:
 	perf("batch_take_ms", int((horizon as Node).get("last_take_us")) / 1000.0)
 	var terrain: Variant = app.get("world_terrain")
 	var stats: Dictionary = (terrain as Node).get("stats") if terrain is Node else {}
-	for key: String in ["mask_builds", "base_jobs", "base_takeups", "base_jobs_stale", "base_waits"]:
+	for key: String in ["mask_builds", "base_jobs", "base_takeups", "base_jobs_stale"]:
 		perf(key, int(stats.get(key, 0)))
 	for key: String in ["base_worker_ms", "base_takeup_ms", "base_input_ms"]:
 		perf(key, float(stats.get(key, 0.0)))
@@ -424,7 +424,7 @@ func ground_counters(window: Node) -> Dictionary:
 	for key: String in ["mask_builds", "paint_offsets_calls", "offsets_worked_out", "mask_updates", "base_us", "mask_us"]:
 		result[key] = int(stats.get(key, 0)) if counting else null
 	var worked: bool = counting and (terrain as Node).has_method("request_base")
-	for key: String in ["base_jobs", "base_takeups", "base_deferred", "base_waits"]:
+	for key: String in ["base_jobs", "base_takeups", "base_deferred"]:
 		result[key] = int(stats.get(key, 0)) if worked else null
 	var sight: bool = counting and (terrain as Node).has_method("update_sight")
 	for key: String in ["sight_updates", "sight_us"]:
@@ -457,7 +457,6 @@ func discovery_legs(reveals: PackedStringArray, window: Node, catalogue: MapCata
 	perf("discovery_configure_ms", ms_since(reading))
 	await leg("toggle_on_", "", window, catalogue, func() -> bool:
 		(app.get("profile") as Dictionary)["mode"] = "explorer"
-		defer_base()
 		app.discovery.refresh_discovery(true)
 		return true)
 	var look: String = HeadlessWorld.argument("look", "").trim_prefix("local:")
@@ -473,14 +472,8 @@ func discovery_legs(reveals: PackedStringArray, window: Node, catalogue: MapCata
 			return true)
 	await leg("toggle_off_", "", window, catalogue, func() -> bool:
 		(app.get("profile") as Dictionary)["mode"] = "cartographer"
-		defer_base()
 		app.discovery.refresh_discovery(true)
 		return true)
-
-func defer_base() -> void:
-	var terrain: Variant = app.get("world_terrain")
-	if terrain is Node and (terrain as Node).has_method("defer_base"):
-		(terrain as Node).call("defer_base")
 
 func look_legs(look: String, window: Node, catalogue: MapCatalogue) -> void:
 	if not catalogue.rooms.has(look) or app.camera_controller == null:

@@ -544,7 +544,7 @@ func run() -> void:
 	var named: Array = hud.base.get_children().map(func(child: Node) -> String: return str(child.name))
 	check(hud.get("corner") == null and not "AffectsRow" in named and not "EffectBubbles" in named,
 		"the band has no right corner of its own (StatusCorner holds the lower right); no affects row, no bubbles")
-	var group_at := func() -> Vector2: return Vector2(maxf(hud.frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, hud.top_status.get_rect().end.y + Hud.EDGE_PAD)
+	var group_at := func() -> Vector2: return Vector2(maxf(hud.frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, hud.below_line(hud.top_status.get_rect().end.y + Hud.EDGE_PAD))
 	check(hud.group.position == group_at.call(),
 		"the group right of the player's frame, under the top status row, with an effect on the character: %s beside %s" % [hud.group.position, hud.frame.get_rect()])
 

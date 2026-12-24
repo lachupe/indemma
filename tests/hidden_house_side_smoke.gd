@@ -172,6 +172,7 @@ func run() -> void:
 	found_while_there()
 	other_frame()
 	not_known_yet()
+	open_way_entry()
 	no_wall_laid()
 	built_again()
 	print("hidden_house_side_smoke: %s" % ("FAILED" if failed else "ok"))
@@ -214,9 +215,20 @@ func entry_width(map: MapCatalogue) -> float:
 	var view := MapRoomView.new()
 	view.id = "lane"
 	view.terrain = "CITY"
-	var widths: Vector4 = RoomAttach.frontage(view, map).get("entry_half_widths", Vector4.ZERO)
+	view.shell_facts = RoomWalls.new()
+	for side: int in Grid.SIDES.size():
+		view.shell_facts.sides.append({ShellFacts.SEGMENTED: false, ShellFacts.KIND: "none", ShellFacts.DOOR: false, ShellFacts.OPENING: false})
+	var site := RoomAttach.frontage(view, RoomAttach.WallSearch.new(map, "lane"))
 	view.free()
+	var widths: Vector4 = site.get("entry_half_widths", Vector4.ZERO)
 	return widths[3]
+
+func open_way_entry() -> void:
+	var map := town(way_row("", ""))
+	var policy := DiscoveryPolicy.of(map)
+	for on: bool in [false, true]:
+		policy.configure(map, {}, on)
+		check(entry_width(map) > 0.0, "a way that is secret on neither face gets its trodden entry, Discovery %s" % ("on" if on else "off"))
 
 func not_known_yet() -> void:
 	for street: String in ["covered", ""]:
@@ -231,7 +243,7 @@ func not_known_yet() -> void:
 			check_eq(index.fits("home", ["home"], [[0.0, 0.0]], Vector2.ONE), true, said + ": its plan may stand")
 			check(not map.layout.ground.building_sockets.has("home"), said + ": it stands without a plan here")
 			check_eq(pavement(map).size(), 1 if on else 2, said + ": the pavement before it")
-			check_eq(entry_width(map) > 0.0, not on and street.is_empty(), said + ": the trodden entry")
+			check_eq(entry_width(map), 0.0, said + ": a secret way leaves no trodden entry")
 			var way := hung(map, "b")
 			check(way.shown != WayObject.WALLED, said + ": a wall without a plan keeps what fills its hole")
 			way.get_parent().free()

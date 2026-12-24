@@ -5,12 +5,17 @@
 //   200 the whole object; 206 with Content-Range for a single byte range (bytes=a-b, bytes=a-, bytes=-n); 416 for a
 //   range past the end; 304 for a matching If-None-Match; 404 when absent (the launcher's "no delta"), also for any
 //   path outside delta/; 405 for other methods.
-// Cache: the manifest and its signature for 60 s (they switch on a publish), chunk files a year, immutable (their
-// names carry the whole file's sha256).
+// Cache: the manifests (manifest.json, read by launchers from before ADR 0537, and manifest-<platform>.json) and their
+// signatures for 60 s (they switch on a publish), chunk files a year, immutable (their names carry the whole file's
+// sha256).
 
 const PREFIX = "/delta/";
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-const SHORT_LIVED = new Set(["manifest.json", "manifest.json.sig"]);
+const MANIFEST = /^manifest(-[A-Za-z0-9._]+)?\.json(\.sig)?$/;
+
+export function shortLived(name) {
+  return MANIFEST.test(name);
+}
 
 function plain(status, text, extra = {}) {
   return new Response(text, { status, headers: { "content-type": "text/plain; charset=utf-8", ...extra } });
@@ -39,7 +44,7 @@ function headersOf(object, name) {
   }
   headers.set("etag", object.httpEtag);
   headers.set("accept-ranges", "bytes");
-  headers.set("cache-control", SHORT_LIVED.has(name) ? "public, max-age=60" : "public, max-age=31536000, immutable");
+  headers.set("cache-control", shortLived(name) ? "public, max-age=60" : "public, max-age=31536000, immutable");
   return headers;
 }
 
