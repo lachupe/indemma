@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The village is seen two cells west of 5409, under the ledge; 5409's exits and sides are unchanged and no way or arrow leads to it"}
+topic_plan: "self"
+fast_check: "rule test: a gem only seen lays no way and no arrow"
+deep_check: "bake, then pictures of mapedit739:5409:side:west"
 ---
 
 # FIX.1392 — A place that is only seen: a model in view of a room with no way to it
