@@ -305,6 +305,20 @@
      "rig": "65 bones",
      "triangles": 25461,
      "turn": -90.0
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb04/pb04-man-mage-female-02-mcp-1224-8k-eyes.zip",
+     "at": "2026-12-24 10:11",
+     "size": 6125644,
+     "installed": "res://assets/creatures/tripo/players/Man_Mage_Female_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 24561,
+     "turn": -90.0
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb04/pb04-man-mage-female-02-mcp-1224-8k.zip",
+     "at": "2026-12-24 10:11",
+     "size": 10815398
     }
    ]
   },
@@ -1448,6 +1462,20 @@
      "rig": "65 bones",
      "triangles": 24483,
      "turn": -90.0
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb20/pb20-hobbit-warrior-male-03-mcp-1224-8k-hair-eyes.zip",
+     "at": "2026-12-24 10:11",
+     "size": 6626369,
+     "installed": "res://assets/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 28857,
+     "turn": -90.0
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb20/pb20-hobbit-warrior-male-03-mcp-1224-8k.zip",
+     "at": "2026-12-24 10:11",
+     "size": 10711963
     }
    ]
   },
