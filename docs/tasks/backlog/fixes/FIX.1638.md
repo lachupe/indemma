@@ -6,9 +6,12 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 implementers: ["aabaf842bb54b2f79"]
 review: {"reviewer": "adcee3989243a1acb", "day": "2026-12-24", "sha": "33e6b4b623", "verdict": "land", "check": ["test_open_air.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-windows-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+verification: {"visual": "No window faces a roofed neighbour, a building or rock"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "tests/test_open_air.py"
+deep_check: "Look at the inn 3926 in Fornost after the bake"
 ---
 
 # FIX.1638 — Windows only where there is open air before them: none into a neighbour's wall, another building, or an instance's rock
