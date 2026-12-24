@@ -1,0 +1,74 @@
+{
+	"_comment": "The hand rows of Michel Delving's three hobbit houses, prepared and not applied. They go into data/overlays/layout_hand.json once the game draws data/house_kit/hobbit plans; tests/test_hobbit_plans.py measures them against the rooms.",
+	"houses": {
+		"mayors-office": {
+			"plan": "great-house",
+			"rooms": [
+				"2217",
+				"110143",
+				"2219"
+			],
+			"door": {
+				"room": "2217",
+				"side": "north",
+				"to": "1880"
+			},
+			"evidence": "2217: \"Two large windows are set in the western wall\"; the Mayor's Office with Deeds, Writs and Records and the Cupboard under one thatched roof"
+		},
+		"mathom-house": {
+			"plan": "stone-hall",
+			"rooms": [
+				"17700"
+			],
+			"door": {
+				"room": "17700",
+				"side": "south",
+				"to": "1880"
+			},
+			"evidence": "17700: a large stone house whose floor lies below its door: \"a few steps lead up to a door\""
+		},
+		"pawn-shop": {
+			"plan": "stone-cottage",
+			"rooms": [
+				"110144"
+			],
+			"door": {
+				"room": "110144",
+				"side": "north",
+				"to": "1881"
+			},
+			"space": "space:house-110144",
+			"evidence": "110144 Pawn Shop, a small shop of its own at the street"
+		}
+	},
+	"rows": {
+		"rooms": {
+			"mume:8490842": {
+				"house_model": "res://data/house_kit/hobbit/great-house.json"
+			},
+			"mume:8956755": {
+				"house_model": "res://data/house_kit/hobbit/great-house.json"
+			},
+			"mume:16533339": {
+				"house_model": "res://data/house_kit/hobbit/great-house.json"
+			},
+			"mume:10599586": {
+				"house_model": "res://data/house_kit/hobbit/stone-hall.json"
+			}
+		},
+		"spaces": {
+			"space:house-110144": {
+				"model": "res://data/house_kit/hobbit/stone-cottage.json",
+				"portals": {
+					"mume:7180177 south": {
+						"claim": true,
+						"size": [
+							0.75,
+							0.5625
+						]
+					}
+				}
+			}
+		}
+	}
+}

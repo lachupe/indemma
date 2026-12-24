@@ -1,0 +1,72 @@
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+
+from tools.house_lab import hobbit_parts, part_mesh
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "data" / "house_kit" / "hobbit"
+PART = "hobbit/"
+SPANS = {"great-house": (16.0, 32.0), "stone-hall": (16.0, 8.0), "stone-cottage": (12.0, 9.0)}
+PANE_BACK = 0.21
+SURFACES = (("body", "wall"), ("trim", "frame"), ("accent", "timber")), (("body", "roof"), ("trim", "comb"), ("accent", ""))
+
+
+def rounded(values):
+    return [round(float(value), 3) + 0.0 for value in values]
+
+
+def mesh_box(names):
+    low, high = zip(*(part_mesh.bounds(part_mesh.read(hobbit_parts.FOLDER / f"{name}.glb")) for name in names), strict=True)
+    return np.min(low, axis=0), np.max(high, axis=0)
+
+
+def anchor(house, kind, level, look, words):
+    file = f"{house}-{kind}-{level}"
+    low, high = mesh_box([file])
+    colours = {surface: dict(zip(("material", "colour"), look[word], strict=True)) if word else {"material": "tile", "colour": ""} for surface, word in words}
+    return {"key": f"{kind}/{level}", "part": PART + file, "shape": "anchor", "role": "exterior", "layer": "roof" if kind == "roof" else "walls", "only": level,
+            "origin": [0.0, 0.0, 0.0], "size": rounded(high - low), "yaw": 0.0, "pitch": 0.0, "material": colours["body"]["material"], "surfaces": colours}
+
+
+def plan(table, house):
+    """A house as the plan a room's `house_model` names: its parts at each level, a pane for each window, the one door in its front."""
+    spec, openings = table["houses"][house], table["openings"]
+    wide, deep = SPANS[house]
+    look, rows, faces = table["looks"][spec["look"]], [], {}
+    for level in hobbit_parts.LEVELS:
+        rows += [anchor(house, kind, level, look, words) for kind, words in zip(("walls", "roof"), SURFACES, strict=True)]
+    for number, (name, (x, y, z), turn) in enumerate(hobbit_parts.openings_of(spec)):
+        shape = openings[name]
+        size = [2 * shape["half"], shape["high"]]
+        if name.startswith("door"):
+            faces["front"] = {"leaves": ["leaf/front/00"], "opening": {"width": rounded(size)[0], "height": size[1], "depth": 0.1, "sill": y, "shape": "arch"}}
+            rows.append({"key": "leaf/front/00", "part": "door_leaf", "shape": "anchor", "role": "leaf", "layer": "walls", "file": f"{PART}{house}-leaf", "origin": rounded((x, y + size[1] / 2, z)),
+                         "size": rounded((*size, 0.1)), "yaw": 0.0, "pitch": 0.0, "material": "hobbit_door", "face": "front", "pivot": rounded((x + size[0] / 2, y, z)), "axis": 1})
+        else:
+            dx, dz = hobbit_parts.turned(0.0, -PANE_BACK, turn)
+            rows.append({"key": f"pane/{number:02d}", "part": "window_pane", "shape": "circle" if shape["kind"] == "circle" else "arch", "role": "glass", "layer": "walls", "origin": rounded((x + dx, y + size[1] / 2, z + dz)),
+                         "size": rounded((size[0] - 0.1, size[1] - 0.1, 0.02)), "yaw": round(math.degrees(turn), 1), "pitch": 0.0, "material": "glass"})
+    tall = float(mesh_box([f"{house}-{kind}-near" for kind in ("walls", "roof")])[1][1])
+    return {"schema": "plain-house-1", "key": house, "family": "hobbit", "old": False, "leaf_kind": "round", "low": [-wide / 2, 0.0, -deep / 2], "size": [wide, round(tall, 3), deep],
+            "doorways": ["front"], "faces": faces, "placements": rows}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Writes the plans of the hobbit houses that rooms can name, from data/house_kit/hobbit_houses.json and the parts")
+    parser.add_argument("--out", type=Path, default=OUT)
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    table = json.loads(hobbit_parts.TABLE.read_text(encoding="utf-8"))
+    for house in SPANS:
+        (args.out / f"{house}.json").write_text(json.dumps(plan(table, house), separators=(",", ":")) + "\n", encoding="utf-8")
+        print(house)
+
+
+if __name__ == "__main__":
+    main()

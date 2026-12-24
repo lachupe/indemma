@@ -1,0 +1,84 @@
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from bake.planes import building_size
+from bake.shared import grid, keyed_table
+from tools.house_lab import hobbit_parts, hobbit_plans, part_mesh
+
+ROOT = Path(__file__).resolve().parents[1]
+ROWS = json.loads((ROOT / "tools" / "house_lab" / "hobbit_rows.json").read_text(encoding="utf-8"))
+TABLE = json.loads(hobbit_parts.TABLE.read_text(encoding="utf-8"))
+CLEAR = 1.2
+
+
+def plan_of(house):
+    return json.loads((hobbit_plans.OUT / f"{house}.json").read_text(encoding="utf-8"))
+
+
+def points_of(house):
+    return np.concatenate([each["vertices"] for kind in ("walls", "roof") for each in part_mesh.read(hobbit_parts.FOLDER / f"{house}-{kind}-near.glb")])
+
+
+class HobbitPlans(unittest.TestCase):
+    def test_the_plans_are_what_the_tool_writes(self):
+        for house in hobbit_plans.SPANS:
+            self.assertEqual(hobbit_plans.plan(TABLE, house), plan_of(house), house)
+
+    def test_a_plan_names_each_part_at_each_level_and_one_door(self):
+        for house in hobbit_plans.SPANS:
+            rows = plan_of(house)["placements"]
+            self.assertEqual({row["only"] for row in rows if "only" in row}, set(hobbit_parts.LEVELS))
+            for row in rows:
+                part = row.get("file") or (row["part"] if "only" in row else "")
+                self.assertTrue(not part or (ROOT / "assets" / "house_parts" / f"{part}.glb").is_file(), part)
+            leaves = [row for row in rows if row["part"] == "door_leaf"]
+            self.assertEqual([row["key"] for row in leaves], plan_of(house)["faces"]["front"]["leaves"], house)
+            panes = sum(1 for name, _, _ in hobbit_parts.openings_of(TABLE["houses"][house]) if name.startswith("window"))
+            self.assertEqual(sum(row["part"] == "window_pane" for row in rows), panes, house)
+
+    def test_a_house_stands_within_its_rooms_at_its_own_size(self):
+        for house in hobbit_plans.SPANS:
+            low, size, points = np.array(plan_of(house)["low"]), np.array(plan_of(house)["size"]), points_of(house)
+            for axis in (0, 2):
+                self.assertGreaterEqual(points[:, axis].min(), low[axis], house)
+                self.assertLessEqual(points[:, axis].max(), low[axis] + size[axis], house)
+            self.assertAlmostEqual(building_size.named_fit(size[0], size[2], size), 1.0, places=6, msg=house)
+
+    def test_the_way_from_the_door_to_the_edge_is_free(self):
+        for house in hobbit_plans.SPANS:
+            plan, points = plan_of(house), points_of(house)
+            leaf = next(row for row in plan["placements"] if row["part"] == "door_leaf")
+            x, _, z = leaf["origin"]
+            sill = plan["faces"]["front"]["opening"]["sill"]
+            before = points[(np.abs(points[:, 0] - x) < CLEAR) & (points[:, 2] > z + 0.35) & (points[:, 1] < 2.0)]
+            self.assertLessEqual(before[:, 1].max(initial=0.0), sill + 0.05, house)
+
+    def test_the_rooms_hold_the_house_and_the_door_meets_its_way(self):
+        hand = keyed_table.load(str(ROOT / "data" / "overlays" / "layout_hand.json"))["rooms"]
+        rects = {}
+        for key in ROWS["rows"]["rooms"]:
+            line = hand[key]
+            at, size = line["position"]["at"], line.get("size", {}).get("cells", [1.0, 1.0])
+            rects[key] = np.array((at[0] - size[0] / 2, at[1] - size[1] / 2, at[0] + size[0] / 2, at[1] + size[1] / 2)) * grid.CELL_UNITS
+        for house, model in (("great-house", 1.0), ("stone-hall", -1.0)):
+            held = {key: rect for key, rect in rects.items() if ROWS["rows"]["rooms"][key]["house_model"].endswith(f"/{house}.json")}
+            whole = np.array([*np.min([r[:2] for r in held.values()], axis=0), *np.max([r[2:] for r in held.values()], axis=0)])
+            plan = plan_of(house)
+            self.assertEqual([float(v) for v in whole[2:] - whole[:2]], [plan["size"][0], plan["size"][2]], house)
+            leaf = next(row for row in plan["placements"] if row["part"] == "door_leaf")
+            door = (whole[0] + whole[2]) / 2 - model * leaf["origin"][0]
+            room = rects["mume:8490842" if house == "great-house" else "mume:10599586"]
+            self.assertAlmostEqual(door, (room[0] + room[2]) / 2, places=6, msg=house)
+
+    def test_the_two_great_windows_look_west(self):
+        rows = [row for row in plan_of("great-house")["placements"] if row["part"] == "window_pane" and row["size"][0] > 1.3]
+        self.assertEqual([row["yaw"] for row in rows], [90.0, 90.0])
+
+
+if __name__ == "__main__":
+    unittest.main()

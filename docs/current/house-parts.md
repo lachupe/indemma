@@ -386,7 +386,9 @@ The gardens' hedge is not of this family's stone and straw: `bree_line/low-hedge
 
 The covering's coordinates run down the slope and along the eave, so its material carries `own_grain`.
 
-It is a sample of the lab: no plan and no room uses it yet. See it with `tools/house_lab/ring_view.gd` and
+`python3 -m tools.house_lab.hobbit_plans` writes `data/house_kit/hobbit/`: three houses as plans, each part once a level (`only`), a pane for each window, one door in the front. `tools/house_lab/hobbit_rows.json` holds the hand rows that would stand them in Michel Delving; `tests/test_hobbit_plans.py` measures them against the rooms and keeps the way from door to lane free.
+
+It is a sample of the lab: no room uses it yet, and the game does not read these plans. See it with `tools/house_lab/ring_view.gd` and
 `--scene=res://tools/house_lab/hobbit_ring_view.json`, a scene `python3 -m tools.house_lab.hobbit_view` writes together with its views; `NAME@2` and
 `NAME@3` in a view ask for a level. `tests/test_hobbit_parts.py` holds the meshes closed, their size at each level, their height under a room's
 8.35 m, and every doorway filled.
