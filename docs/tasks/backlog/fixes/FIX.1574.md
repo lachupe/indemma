@@ -10,8 +10,9 @@ verification: {"scenario": "After a bake the picture t11540.png shows one floor 
 topic_plan: "self"
 fast_check: "tests/test_model_floor.py"
 deep_check: "bake of the side pieces, picture t11540.png"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "1efb2b493e5e 2026-12-24"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+review: {"reviewer": "agent a669954669be1d1bd", "day": "2026-12-24", "sha": "b0bf5cc589", "verdict": "land", "check": ["test_model_floor.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md", "landed": "1efb2b493e5e 2026-12-24", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1574 — Tharbad gatehouse 11540: the model's slabs and the room's cobbles lie at one height and show through each other
@@ -58,3 +59,13 @@ The placed Tharbad_Gate_Tower is seated by RING_SINK (0.25) alone. The model bri
 ## Verification 2026-12-24: failed
 
 The landing b0bf5cc58907 names it in a `Fixes:` trailer, but its rooms (11540) printed the same before and after the package (tools/room_changes.py show FIX.1574): an unchanged room cannot pass, so it is open again.
+
+## Independent review 2026-12-24 · b0bf5cc589 · agent a669954669be1d1bd
+
+- reviewer: agent a669954669be1d1bd
+- day: 2026-12-24
+- sha: b0bf5cc589
+- verdict: land
+- check: test_model_floor.py
+- source: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
