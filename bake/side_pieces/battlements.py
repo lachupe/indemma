@@ -19,7 +19,8 @@ with the Last Bridge fort 5633/5634 as the trial?").
 
 with_facts() is the one entry: side_kits.decide() and record() read the edge through it, so a battlement face carries `low` (its height, the
 FIX.441 low-side path: no field wall, no post, a way may run beside it) and `battlement` (RUN or KERB), and a battlement face the edge bake gave
-no kit facts (116945 Crumbling Battlement: its sides were open over the drop) gets plain worked-stone facts. tests/test_battlements.py holds it.
+no kit facts (116945 Crumbling Battlement: its sides were open over the drop) gets plain worked-stone facts, in the kit
+of its place where one stands under the open sky (placed_kits()). tests/test_battlements.py holds it.
 """
 from __future__ import annotations
 
@@ -27,6 +28,7 @@ import re
 
 from bake.room_rules import wall_kits
 from bake.shared import grid, vocab
+from bake.side_pieces.ruined_kits import RUINED_KITS
 
 RUN, KERB = "run", "kerb"
 NAME = re.compile(r"\bbattlements?\b|\bramparts?\b|\bparapets?\b|\bcrenel+ations?\b|\bwall[- ]walks?\b", re.I)
@@ -42,6 +44,9 @@ OPPOSITE = vocab.opposite(4)
 PROPS = "../props/"
 
 PIECES = {
+    "old_stone": ("../house_parts/old_stone/battlement", 1.38, 1.0),
+    "old_stone_blind": ("../house_parts/old_stone/battlement", 1.38, 1.0),
+    "old_stone_ruined": ("../house_parts/old_stone/battlement-ruined", 1.38, 1.0),
     "mannish_ruined": (PROPS + "meshy-models-1123/Battlement_Mannish_Ruined", 1.38, 0.6),
     "numenorean_ruined": (PROPS + "meshy-mapedit-models/Numenorean_Battlement_Ruined", 1.3, 1.0),
     "elven": ("low_walls/parapet-elven", 1.7, 1.0),
@@ -91,6 +96,11 @@ def faces_in(world, rid, side):
     return False
 
 
+def placed_kits(frames):
+    """{room: {people's kit: place's kit}} of the rooms of `frames` whose place's kits stand under the open sky too (wall_kits.placed_open())."""
+    return {rid: wall_kits.placed_kits([fid]) for fid, frame in frames.items() if wall_kits.placed_open([fid]) for rid in frame["rooms"]}
+
+
 def side_of(world, e, k):
     """RUN or KERB for face `k` ("a" or "b") of closed edge `e` where its room is a battlement room, else None."""
     if e.get("kind") not in CLOSED_KINDS or not e.get(k):
@@ -104,7 +114,10 @@ def side_of(world, e, k):
 
 def piece_of(kit, ruined):
     """(file, height, depth share) of the run on a face of wall kit `kit` (the face's, its ruined variant chosen: side_kits.ruined_of())."""
-    kit = wall_kits.people_kit(str(kit or ""))
+    kit = str(kit or "")
+    if kit in PIECES:
+        return PIECES.get(RUINED_KITS.get(kit) if ruined else kit, PIECES[kit])
+    kit = wall_kits.people_kit(kit)
     if kit in PIECES:
         return PIECES[kit]
     if ruined or kit.endswith("_ruined"):
@@ -115,7 +128,7 @@ def piece_of(kit, ruined):
 def with_facts(world, e):
     """Edge `e` as side_kits reads it: each battlement face's kit facts carry `battlement` (RUN or KERB) and `low` (the piece's height over the
     floor), a battlement face with none gets PLAIN_FACTS. `e` itself where no face is a battlement room's."""
-    out = None
+    out, placed = None, world.get("placed") or {}
     for k in ("a", "b"):
         how = side_of(world, e, k)
         if how is None:
@@ -123,6 +136,8 @@ def with_facts(world, e):
         facts = dict(e.get("kit_" + k) or PLAIN_FACTS)
         if not e.get("kit_" + k) and RUINED_NAME.search(((world.get("rooms") or {}).get(e[k]) or {}).get("name") or ""):
             facts["kit"] = facts["face_kit"] = PLAIN_FACTS["kit"] + "_ruined"
+        if not e.get("kit_" + k):
+            facts["kit"] = facts["face_kit"] = placed.get(e[k], {}).get(facts["kit"], facts["kit"])
         facts["battlement"] = how
         facts["low"] = KERB_LOW if how == KERB else piece_of(facts.get("face_kit") or facts.get("kit"), False)[1]
         out = dict(out or e)

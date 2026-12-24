@@ -55,7 +55,7 @@ from bake.side_pieces import hold_proofs
 from bake.side_pieces import side_bodies as sb
 
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
-from bake.side_pieces import closer_band, side_rim
+from bake.side_pieces import battlements, closer_band, side_rim
 from bake.side_pieces import support as on_land
 SIDES = ("west", "north", "east", "south")
 COURSE = "-"
@@ -304,6 +304,7 @@ def storey_world(base, frame_rooms, rids, models=()):
     world["city_rooms"] = base["city_rooms"]
     world["hand_sides"] = base.get("hand_sides") or {}
     world["sea_cliffs"] = base.get("sea_cliffs") or set()
+    world["placed"] = base.get("placed") or {}
     world["frame_rows"], world["frame_facts"] = frame_rooms, base["rooms"]
     return world
 
@@ -678,6 +679,7 @@ def lay_frames(base, table, city=frozenset(), edges=None, lands=None, memo=None)
     frames = table.get("frames") or {}
     ids = {rid for f in frames.values() for rid in f["rooms"]}
     base["ring"] = city_ring.towns(table, base["rooms"], base.get("town_edge"))
+    base["placed"] = battlements.placed_kits(frames)
     edges_of = defaultdict(list)
     for e in table["edges"] if edges is None else edges:
         for face in (e.get("a"), e.get("b")):

@@ -250,6 +250,35 @@ class APlaceWearsItsOwnKit(unittest.TestCase):
         self.assertEqual(self.kits({"1": {"wall_kit": "elven", "hewn": True}})["1"][0], "elven_house")
 
 
+class AStandInSetServesManyPlaces(unittest.TestCase):
+    def kits(self, patches, opened, **more):
+        table = dict(PLACES, places={"space:fort": "stones"}, stand_ins={"stones": {"open": opened, "kits": {"elven": "white", "elven_house": "white"}}},
+                     kits=dict(PLACES["kits"], white={"base": "worked", "rough": True}))
+        w = World(patches, spaces={"space:fort": tuple(patches)}, **more)
+        w.people = People("elven")
+        with mock.patch.object(wall_kits, "table", return_value=table):
+            return {rid: got[:2] for rid, got in worn(w).items()}
+
+    def test_a_named_set_stands_in_as_a_row_of_its_own_does(self):
+        self.assertEqual(self.kits({"1": {"wall_kit": "elven"}}, False)["1"], ("white", ""))
+
+    def test_only_an_open_set_stands_under_the_open_sky(self):
+        under = {"skies": {"1": "open"}, "terrains": {"1": "CITY"}}
+        self.assertEqual(self.kits({"1": {"wall_kit": "elven"}}, True, **under)["1"][0], "white")
+        self.assertEqual(self.kits({"1": {"wall_kit": "elven"}}, False, **under)["1"][0], "elven")
+
+    def test_a_rough_kit_takes_a_room_of_rough_stone_but_no_other_material(self):
+        self.assertEqual(self.kits({"1": says("rough_stone")}, True)["1"][0], "white")
+        self.assertNotEqual(self.kits({"1": says("brick")}, True)["1"][0], "white")
+
+    def test_every_named_set_is_written_and_every_kit_of_it_is_one(self):
+        held = wall_kits.table()
+        named = {row for row in held["places"].values() if isinstance(row, str)}
+        self.assertEqual(named, set(held["stand_ins"]))
+        for row in held["stand_ins"].values():
+            self.assertLessEqual(set(row["kits"].values()), set(held["kits"]))
+
+
 class EachRoomKeepsItsRoof(unittest.TestCase):
     def test_the_chosen_kit_stands_under_each_rooms_own_roof(self):
         w = World({"1": {"wall_kit": "elven"}, "2": {"wall_kit": "elven"}, "3": {}}, houses=[("1", "2", "3")],
