@@ -5861,14 +5861,16 @@
 		},
 		{
 			"id": "ruined-house",
-			"_comment": "A room whose words say it is itself a ruined house (not one seen from beside or beyond it) lies with broken furniture and rubble. `fill`: placed in a read room although the reading names no such thing, beside all it does name. The user, 2026-12-11: \"Ruined houses get a ruin prop list (broken furniture, rubble, debris)\".",
+			"_comment": "A room whose words say it is itself a ruined house (not one seen from beside or beyond it) lies with broken furniture and rubble. `fill`: placed in a read room although the reading names no such thing, beside all it does name. The user, 2026-12-11: \"Ruined houses get a ruin prop list (broken furniture, rubble, debris)\". `damaged`: a text that says the walls are down, read only where the name is a house (`named`).",
 			"props": [
 				"rubble",
 				"lumber:broken"
 			],
 			"fill": true,
-			"name": "^(?:(?:in|inside|at) )?(?:(?:the|a|an) )?(?:(?:ruins|remains) of (?:(?:an?|the) )?(?:(?:old|small) )?(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn)\\b|(?:ruined|burnt[- ]down|burned[- ]out|razed|destroyed|crumbling|derelict|collapsed|blackened),? (?:(?:old|overgrown) )*(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn)\\b)",
-			"description": "\\byou (?:enter|are (?:standing )?(?:in|inside|amidst|among)|stand (?:in|inside|among|amidst)) (?:what (?:is left|remains) of|the (?:remains|ruins|shell) of) (?:(?:an?|the|this) )?(?:\\w+ ){0,2}(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn)\\b|\\bthis (?:ruined|burnt[- ]out|derelict|destroyed|gutted) (?:\\w+ ){0,2}(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn)\\b"
+			"name": "^(?:(?:in|inside|at) )?(?:(?:the|a|an) )?(?:(?:small|old) )?(?:(?:ruins|remains) of (?:(?:an?|the) )?(?:(?:old|small) )?(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn|home|lodge|estate)\\b|(?:ruined|burn(?:ed|t)(?:[- ](?:down|out))?|demolished|obliterated|fallen|razed|destroyed|crumbling|derelict|collapsed|blackened),? (?:(?:old|overgrown|small) )*(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn|home|lodge|estate)\\b)",
+			"description": "\\byou (?:enter|are (?:standing )?(?:in|inside|amidst|among)|stand (?:in|inside|among|amidst)) (?:what (?:is left|remains) of|the (?:remains|ruins|shell) of) (?:(?:an?|the|this) )?(?:\\w+ ){0,2}(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn)\\b|\\bthis (?:ruined|burnt[- ]out|derelict|destroyed|gutted) (?:\\w+ ){0,2}(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn)\\b",
+			"named": "^(?:(?:in|inside|at) )?(?:(?!(?:of|by|to|behind|before|near|outside|beside|front)\\b)[\\w\\'-]+,? ){0,3}(?:(?:farm )?house|farmhouse|cottage|homestead|farmstead|hut|cabin|shack|hovel|dwelling|manor|inn|home|lodge|estate)\\b",
+			"damaged": "\\b(?:completely|less) burn(?:ed|t) down\\b|\\bwalls (?:have|had) (?:all )?(?:been )?(?:razed|decayed away|collapsed|fallen)\\b|\\bwall is gone\\b|\\bwalls? (?:looks? close to collapse|(?:has|have) started to crumble)\\b|\\bonly the (?:\\w+ )?walls\\b[^.]{0,30}\\bremains?\\b|\\ball that remains? (?:are|is) the (?:\\w+ )?walls\\b|\\bfloor has been destroyed\\b|\\bstanding on the ruins of\\b"
 		},
 		{
 			"id": "well-name",

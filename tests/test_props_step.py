@@ -261,6 +261,30 @@ class WordRules(unittest.TestCase):
                 self.assertEqual([(r["kind"], r["appearance"], r.get("fill")) for r in made if r["rule"] == "ruined-house"],
                                  [("rubble", "", True), ("lumber", "broken", True)])
 
+    def test_a_house_whose_walls_or_name_say_it_is_wrecked_is_a_ruin(self):
+        for name, description in (("A Ruined Home", "This hut is more or less completely burned down to the ground."),
+                                  ("Burned Hut", "The remains of a small hut are still visible."),
+                                  ("A Dilapidated Hut", "Most of the walls have been razed."),
+                                  ("Abandoned Inn", "The walls have all decayed away."),
+                                  ("Dilapidated Cottage", "The walls look close to collapse."),
+                                  ("Inside a Deserted Hut", "One of the stone walls has started to crumble."),
+                                  ("At an Abandoned Farmhouse", "Only the rock walls and a rotten door remains."),
+                                  ("A Demolished Hut", "A small table lies in pieces."),
+                                  ("A Solemn Hut", "The southern wall is gone, collapsed by the heat.")):
+            with self.subTest(name=name):
+                made = word_rules.derive(self.catalogue(name, description), "1")
+                self.assertEqual([r["kind"] for r in made if r["rule"] == "ruined-house"], ["rubble", "lumber"])
+
+    def test_a_house_that_is_only_old_or_abandoned_is_no_ruin(self):
+        for name, description in (("Abandoned Farmhouse", "This crickety barn does not look like it will last much longer. The paint has peeled off."),
+                                  ("Inside an Abandoned House", "The walls show much wear but remain very sturdy."),
+                                  ("Inside a Small Cabin", "The interior is dilapidated, but this place sees frequent use."),
+                                  ("Dilapidated Hut", "Sturdy log columns keep the roof standing."),
+                                  ("The Fishnet Inn", "It is a wonder this place has not burned down."),
+                                  ("A Path to the Inn", "The walls have all decayed away.")):
+            with self.subTest(name=name):
+                self.assertNotIn("ruined-house", [r["rule"] for r in word_rules.derive(self.catalogue(name, description), "1")])
+
     def test_a_whole_house_and_a_ruin_seen_from_beside_it_take_no_ruin_props(self):
         for name, description in (("A Farmhouse", "A sturdy house."), ("Outside a Ruined Cottage", "The door hangs open."),
                                   ("A Musty Cellar", "This must be the cellar of the ruined farmhouse."),
