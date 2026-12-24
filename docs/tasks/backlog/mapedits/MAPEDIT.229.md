@@ -148,3 +148,7 @@ The user to the verification session, when asked where the house should stand: "
 ## Note 2026-12-24
 
 House kit (board 2b5255a39673) reads the place as the north-west corner of 113719: the request was made viewing 113720, but its display position 83,-66 is 113719's cell. This corrects the verification session's 'not beside 113719' above; House kit decides.
+
+## House kit, 2026-12-24: built, not shown yet, parked
+
+feat/way-station-229-1224 @ d595fa46b3. The L-shaped house is built as parts and looks right in Blender; in the one picture run the game refused the plan (it took the drystone wall's height for the stable door's) and the old house still stood. The cure is written but has not run. First job when the outdoor places' turn comes (the user's order of places): building_fronts_smoke, new pictures, gate frame, boulders, walking through both doors 113720 and 113722; then review and a bake.
