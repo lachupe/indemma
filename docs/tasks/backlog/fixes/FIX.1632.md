@@ -88,3 +88,7 @@ Board ea85004c9047. (1) No low wall on 19 sides whose block a street house close
 ## Note 2026-12-24
 
 Correction to the lead's check of 2026-12-24: 1,271 (not 1,406) of 3,136 runs are under 3.15 m, 41 percent.
+
+## Note 2026-12-24
+
+The user, 2026-12-24, on cutting a short piece from the wall model against the rule 'never cut': 'Trz to, blender or whatever is ok'. Exception for this wall only.
