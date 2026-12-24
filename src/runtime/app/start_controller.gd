@@ -97,6 +97,7 @@ func setup() -> void:
 	probe.enabled = ports.persist()
 	ports.ui.add_node(probe)
 	probe.probed.connect(on_probed)
+	session_controller.held_connect_cancelled.connect(cancel)
 	ports.session.lifecycle.on_link_state(SessionLifecycle.Stage.WATCHERS, on_link_state)
 	ports.session.lifecycle.on_session_state(SessionLifecycle.Stage.WATCHERS, on_session_state)
 	log_off = LogOffController.new(ports)
@@ -146,6 +147,9 @@ func blocking() -> bool:
 	return (screen != null and screen.visible) or (offline_screen != null and offline_screen.visible) \
 		or (guide != null and guide.walking())
 
+func link_wanted() -> bool:
+	return ports.session.link.state != "disconnected" or session_controller.connect_held()
+
 func open_start(why: String = "") -> void:
 	setup()
 	follow_loading()
@@ -156,7 +160,7 @@ func open_start(why: String = "") -> void:
 		editor.set_enabled(false)
 	ports.ui.end_peek()
 	ports.ui.viewport().gui_release_focus()
-	if ports.session.link.state != "disconnected":
+	if link_wanted():
 		phase = "connecting"
 		sync_map()
 		screen.visible = true
@@ -232,7 +236,7 @@ func on_probed(ready: bool) -> void:
 func log_in() -> void:
 	if phase != "choose" or not blocking():
 		return
-	if ports.session.link.state != "disconnected":
+	if link_wanted():
 		phase = "connecting"
 		sync_map()
 		screen.show_connecting(connecting_words())
@@ -249,6 +253,8 @@ func connect_now() -> void:
 	_mume_seen = false
 	screen.show_connecting(connecting_words())
 	session_controller.open_link()
+	if session_controller.connect_held():
+		screen.show_connecting(connecting_words())
 
 ## Cancel while connecting: the link is closed (MMapper drops MUME with it) and the choices come back.
 func cancel() -> void:
@@ -257,6 +263,7 @@ func cancel() -> void:
 	phase = "choose"
 	sync_map()
 	_connect_after_probe = false
+	session_controller.drop_held_connect()
 	ports.session.link.close()
 	screen.open()
 	look_for_mmapper()
@@ -267,6 +274,7 @@ func play_offline() -> void:
 		return
 	phase = "offline_list"
 	_connect_after_probe = false
+	session_controller.drop_held_connect()
 	probe.stop()
 	screen.close()
 	offline_screen.bind(ports.session.profiles(), ports.session.race_table() as ProfileRaces)
@@ -356,6 +364,8 @@ func sync_map() -> void:
 
 ## The connecting phase's words for the link as it stands.
 func connecting_words() -> String:
+	if session_controller.connect_held():
+		return SessionController.LINK_WAIT
 	# The embedded core is in the game: the wait is MUME's (CoreTransport).
 	var peer: String = ports.session.link.current_transport().peer_name()
 	match ports.session.link.state:
@@ -400,6 +410,7 @@ func back_to_start(why: String) -> void:
 	phase = "closing"
 	_mume_seen = false
 	_last_game = ""
+	session_controller.drop_held_connect()
 	if ports.session.link.state != "disconnected":
 		ports.session.link.close()
 	open_start(("%s %s" % [why, WAY_BACK]) if not why.is_empty() else WAY_BACK)
