@@ -5,16 +5,12 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"measurement": "sides composed as hill land in rooms that are no hill, before and after"}
 topic_plan: "self"
 fast_check: "test_side_compose"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
-stage: "in-progress"
-branch: "fix/1576-side-hill-one-owner-1224"
-worktree: "mume3d-bf-1576"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1576", "branch": "fix/1576-side-hill-one-owner-1224", "started": "2026-12-24T16:36:09Z"}
 ---
 
 # FIX.1576 — Side pieces still take a room named beside a hill as hill land
