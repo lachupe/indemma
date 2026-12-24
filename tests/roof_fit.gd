@@ -175,9 +175,9 @@ static func _authored(catalogue: MapCatalogue, roof: MapRoof) -> Dictionary:
 					used[member] = true
 				var delta: Vector3i = roof.cells[i] - anchor_cell
 				var shift := Vector3(float(delta.x) * Grid.SIZE, 0.0, -float(delta.y) * Grid.SIZE)
-				targets.append(HouseKitCrown.storey_target(catalogue, crown, rid, shift))
+				targets.append(HouseKitCrown.storey_target(catalogue, crown, shift))
 		elif outside.has(roof.anchor_id):
-			targets.append(HouseKitCrown.storey_target(catalogue, TypedRead.dict(outside, roof.anchor_id), roof.anchor_id, Vector3.ZERO))
+			targets.append(HouseKitCrown.storey_target(catalogue, TypedRead.dict(outside, roof.anchor_id), Vector3.ZERO))
 	var placements: Array = []
 	var panes: Array = []
 	var grounded: bool = false
