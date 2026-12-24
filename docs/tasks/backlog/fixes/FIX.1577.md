@@ -64,3 +64,7 @@ Updated: 2026-12-23
 Implemented: nothing yet
 Next action: find for each side which way the deck runs, and drop the false alarms
 Blockers / unverified: whether any of these sides is really blocked
+
+## State 2026-12-24
+
+96425: false alarm (its ways run across the deck). 98125: false alarm (a ferry; BridgeFace measured a bridge that is not drawn). 12833: a floor fault, FIX.1663. Open: 12826 west and 38154 south; the census saw no drawn deck, only pictures can tell. The worker's picture run was refused by the permission system on 2026-12-24; asked of the user. Views wanted: eyes 270 and orbit at 12826, eyes 180 and orbit at 38154, doors open, hour 13.
