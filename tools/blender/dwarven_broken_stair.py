@@ -19,7 +19,7 @@ STOREY, STEPS, TREAD = 4.6, 20, 0.35
 RISE = STOREY / STEPS
 FLIGHT = STEPS * TREAD
 LANDING = 3.2
-LOWER = 15
+LOWER = 17
 FOOT = -16.0
 THICK, SLAB, JUT, NOSE = 0.93, 0.15, 0.13, 0.045
 COURSES = 2.0
@@ -321,7 +321,7 @@ class Piece:
             at = face.calc_center_median() + Vector((0, 0, 0.03))
             if any(other.ray_cast(at, Vector((0, 0, -1)), distance=0.09)[0] for other in others):
                 carried += face.calc_area()
-        return area > 0 and carried > 0.4 * area
+        return area > 0 and carried > 0.6 * area
 
     @staticmethod
     def islands(part, kept):
@@ -374,7 +374,7 @@ class Piece:
         slack = high / FINE - reach[1] * scale
         rise = 0.0 if kind == KNOT else slack * shift[1]
         across = 0.0 if kind == KNOT else shift[0]
-        base = low[0] if kind != KNOT else 0.0
+        base = low[0] if kind == TORN else 0.0
         return [((p[0] - base) * scale / 4.0 + across, 1.0 - (top + high - (rise + (p[1] - low[1]) * scale) * FINE) / SIDE) for p in flat]
 
     def joined(self, material):
