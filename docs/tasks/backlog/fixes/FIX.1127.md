@@ -5,13 +5,14 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
-stage: "in-progress"
-branch: "fix/1127-title-numbers-1224"
-worktree: "mume3d-bf-1127"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1127", "branch": "fix/1127-title-numbers-1224", "started": "2026-12-24T09:57:53Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "worker FIX.1127"]
+owner: "Bug fix tickets"
 review: {"reviewer": "fresh reviewer b6-small", "day": "2026-12-24", "sha": "fdd12a663a62", "verdict": "land", "check": ["test_verify_tickets.py"], "source": "storage/topics/bugfixing-1223/review-b6-small.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1127"]
+stage: "handed-over"
+branch: "fix/bugfixing-batch6-b-1224@9c6abc1de00a4f1160aa4babaf4b34dd613cb743"
+worktree: "mume3d-bf-1127"
+stage_note: "In the joint branch of five (1597 1616 1612 1127 1611), landing gate green 2026-12-24 on the rented machine, no bake needed."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1127", "branch": "fix/bugfixing-batch6-b-1224@9c6abc1de00a4f1160aa4babaf4b34dd613cb743", "started": "2026-12-24T10:34:41Z"}
 ---
 
 # FIX.1127 — verify_tickets.rooms_of reads any bare number in a title as a room (PERF.53 'RTX 5060' -> #goto 5060)
