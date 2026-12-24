@@ -1,4 +1,6 @@
 {
 	"schema": 1,
-	"rooms": {}
+	"rooms": {
+		"mume:5503141": {"trees": "impenetrable", "under": "whole", "reason": "MAPEDIT.1159 (the user: \"room name say this is a peak, forested. I see none of this\"): towering trees over the whole floor and the small shrubs of its words. Undo: delete this row.", "request": "MAPEDIT.1159"}
+	}
 }

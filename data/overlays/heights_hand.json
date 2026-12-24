@@ -3186,9 +3186,9 @@
 			"rooms": [
 				"112047"
 			],
-			"by_at_least": 1.5,
+			"by_at_least": 4.5,
 			"request": "MAPEDIT.1159",
-			"reason": "MAPEDIT.1159 (the user, 2026-11-23: \"room name say this is a peak, forested. I see none of this\"): Forested Mountain Peak, the local top over 112044, 112089 and 112090. Was 22.4. Undo: delete this entry. FIX.798 step 5 (2026-12-03): an `at` number met this only on the day it was written; the ask is the local top, now kind `top` by_at_least 1.5 (28.8 over 112089 at 27.24; 112090 had since passed it at 29.22).",
+			"reason": "MAPEDIT.1159 (the user, 2026-11-23: \"room name say this is a peak, forested. I see none of this\"): Forested Mountain Peak, the local top over 112044, 112089 and 112090. Was 22.4. Undo: delete this entry. FIX.798 step 5 (2026-12-03): an `at` number met this only on the day it was written; the ask is the local top, now kind `top` by_at_least 1.5 (28.8 over 112089 at 27.24; 112090 had since passed it at 29.22). Rework 2026-12-24 (1.5 gave 31.19, under the rock ridge east of it at cell heights 31-34 with no room, which `top` does not count): by_at_least 4.5, about 34.2; the number is the map-edit worker's choice.",
 			"author": "Claude (Emyn session)",
 			"made": "2026-11-23"
 		},
@@ -6278,6 +6278,18 @@
 			"author": "map-edit wave 1221, Mirkwood batch",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1342"
+		},
+		{
+			"id": "HS.1108",
+			"kind": "at",
+			"rooms": [
+				"112044"
+			],
+			"height": 27.4,
+			"request": "MAPEDIT.1159",
+			"reason": "MAPEDIT.1159 rework 2026-12-24: the one walk into the peak 112047 is from 112044 (25.72). With HS.756 raising the peak to about 34.2, the approach comes up with it so that the step stays within a climb (6.9). The user gave no number: the height is the map-edit worker's choice. Undo: delete this entry and set HS.756 back to by_at_least 1.5.",
+			"author": "map-edit worker, refix 1224",
+			"made": "2026-12-24"
 		}
 	]
 }
