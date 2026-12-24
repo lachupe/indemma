@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "8343 has rock on three sides and a fence with a gate on the north, without its hand line"}
+topic_plan: "self"
+fast_check: "Python rule test of the side pieces"
+deep_check: "whole-map count before and after; pictures after the bake"
 ---
 
 # FIX.1372 — What a reading says about a side does not reach the side's pieces
