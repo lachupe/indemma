@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-24
+
+Seen after the bake nb1233, w107107-play.png and w108048-play.png in storage/topics/feat-633/review-43/claude-1221/after-bake-1224/. Cause unknown. Triage: storage/topics/feat-633/review-43/claude-1221/after-bake-triage-1224.md
