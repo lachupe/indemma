@@ -805,10 +805,8 @@ func in_the_game() -> void:
 
 func undrawn_checks(info: InfoBar) -> void:
 	var people: Array[Dictionary] = []
-	for id: int in range(101, 113):
+	for id: int in range(101, 101 + RoomOccupants.DRAWN_MOST + 8):
 		people.append({"id": id, "name": "an orc", "type": "npc", "position": "standing"})
-	var most: int = app.occupants.drawn_most
-	app.occupants.drawn_most = people.size() - 8
 	link.feed([[Protocol.ROOM_CHARS_SET, people]])
 	await settle(3)
 	check(info.undrawn_label.is_visible_in_tree() and info.undrawn_label.text == "+8 more" and RoomOccupantsDrawn.undrawn(app.occupants) == 8,
@@ -820,7 +818,6 @@ func undrawn_checks(info: InfoBar) -> void:
 	for id: int in range(102, 109):
 		link.feed([[Protocol.ROOM_CHARS_REMOVE, id]])
 	check(not info.undrawn_label.visible and RoomOccupantsDrawn.undrawn(app.occupants) == 0, "all drawn, nothing said")
-	app.occupants.drawn_most = most
 
 ## The id's copy icon, with the developer options on (FEAT.27): right after the number on the name's line and short of
 ## the Description button; a click on it copies the map's number as plain digits and the notice under the exits says

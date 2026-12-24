@@ -40,12 +40,9 @@ func run() -> void:
 	await line_floor()
 	await beside_the_view()
 	await small_floor()
-	most = MOST
 	await everyone_drawn()
 	await who_goes_first()
-	most = A_SIDE * 4
 	await mounted_battle()
-	most = RoomOccupants.DRAWN_MOST
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -128,7 +125,6 @@ func stand(ground: Floor, side: Vector2, from_eyes: bool, names: Array = NAMES) 
 	var occupants := RoomOccupants.new()
 	root.add_child(occupants)
 	occupants.bind(chars)
-	occupants.drawn_most = most
 	occupants.set_room_scale(ground.scale)
 	var facing: Vector3 = ground.facing(side)
 	occupants.set_viewer(ground.viewer(side), facing, true, ground.rect(), [], facing, from_eyes, ground.turn)
@@ -142,11 +138,8 @@ func close(occupants: RoomOccupants) -> void:
 	await process_frame
 	chars.free()
 
-const MOST: int = 24
 const OVER: int = 8
 const A_SIDE: int = 13
-
-var most: int = RoomOccupants.DRAWN_MOST
 const LEAVING: int = 12
 const LEAVE_BY: Array[String] = ["remove", "death", "set"]
 
@@ -162,7 +155,7 @@ func undrawn_ids(occupants: RoomOccupants) -> Array[int]:
 func everyone_drawn() -> void:
 	var ground := Floor.new("a hall", 48.0, 48.0)
 	for way: String in LEAVE_BY:
-		var occupants: RoomOccupants = await stand(ground, Vector2(0.0, 1.0), false, crowd_of(MOST + OVER))
+		var occupants: RoomOccupants = await stand(ground, Vector2(0.0, 1.0), false, crowd_of(RoomOccupants.DRAWN_MOST + OVER))
 		var chars: RoomChars = occupants.chars
 		check(undrawn_ids(occupants).size() == OVER and RoomOccupantsDrawn.undrawn(occupants) == OVER, "%s: a room over the limit has %d without a figure" % [way, undrawn_ids(occupants).size()])
 		var leaving: Array[int] = chars.order.slice(0, LEAVING)
@@ -184,7 +177,7 @@ func everyone_drawn() -> void:
 		await close(occupants)
 
 func who_goes_first() -> void:
-	var occupants: RoomOccupants = await stand(Floor.new("a hall", 48.0, 48.0), Vector2(0.0, 1.0), false, crowd_of(MOST + OVER))
+	var occupants: RoomOccupants = await stand(Floor.new("a hall", 48.0, 48.0), Vector2(0.0, 1.0), false, crowd_of(RoomOccupants.DRAWN_MOST + OVER))
 	var chars: RoomChars = occupants.chars
 	var before: Array[int] = occupants.views.keys()
 	var last: int = chars.order[-1]

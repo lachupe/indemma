@@ -25,7 +25,7 @@ extends Node3D
 const RING_SLOTS: Array[int] = [6, 12, 18, 16]
 const RING_RADIUS: Array[float] = [2.4, 4.2, 6.0, 7.0]
 const SLOT_COUNT: int = 52
-const DRAWN_MOST: int = 36
+const DRAWN_MOST: int = 52
 var drawn_most: int = DRAWN_MOST
 ## The rows ahead of the player that were the whole crowd's until 2026-09-30, and are now only where
 ## those go that the room's floor has no place left for (a crowd in a small room): rows at these

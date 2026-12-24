@@ -6463,6 +6463,27 @@
    "state": "settled"
   },
   {
+   "id": "figure.drawn",
+   "sees": "who of the people MUME lists in the room has a figure, and how many have none (\"+8 more\" on the room card): at most RoomOccupants.DRAWN_MOST; the player's own mount and whoever fights the player first, then their riders or mounts, those already drawn, MUME's order; asked again after every arrival, change, departure and restated Set",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants_drawn.gd:chosen",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/hud/info_bar.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/crowd_smoke.gd",
+    "tests/room_card_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd (more listed than fit, some leave, die or are restated away: everyone left has a figure; 13 against 13 all mounted: every rider drawn on its mount; who fights the player and the player's own mount are drawn first)",
+   "ticket": "FIX.1640",
+   "state": "settled"
+  },
+  {
    "id": "building.in_place_model",
    "sees": "the model a building drawn where it stands is asked to take (its rooms under one model): the census's or a hand's line, else the one chooser's by words; whether it stands is the house record's (fact house.front: door_models.standing(), a doorway on every exit side)",
    "stage": "3 bake Python",
