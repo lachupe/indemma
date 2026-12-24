@@ -589,11 +589,11 @@ func map_checks(map_path: String) -> void:
 	var in_trees: Array[Array] = []
 	var total: int = 0
 	var disagree: int = 0
-	var ids: Array = world.rooms.keys()
+	var ids: Array = world.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		for direction: String in ["up", "down"]:
-			if not MapPresentation.visible_exit(world.rooms[id]["exits"].get(direction, {})):
+			if not MapPresentation.visible_exit(world.room_table.exit_of(id, direction)):
 				continue
 			total += 1
 			var way: Dictionary = RoomWays.way_of(world, visuals, id, direction)
@@ -610,8 +610,8 @@ func map_checks(map_path: String) -> void:
 					samples[key].append(id)
 			var other: String = RoomWays.far_end(world, id, direction)
 			var back: String = MapPresentation.opposite(direction)
-			if not other.is_empty() and MapPresentation.visible_exit(world.rooms[other]["exits"].get(back, {})) \
-					and id in world.rooms[other]["exits"][back]["outgoing"]:
+			if not other.is_empty() and MapPresentation.visible_exit(world.room_table.exit_of(other, back)) \
+					and id in world.room_table.outgoing(other, back):
 				if RoomWays.way_of(world, visuals, other, back)["kind"] != kind:
 					disagree += 1
 	check(not in_trees.is_empty(), "Some rope or rope ladder on the map goes up in a room that names a tree")
@@ -638,15 +638,15 @@ func map_checks(map_path: String) -> void:
 			window.configure(world, visuals, id)
 			window.build_all_pending()
 			window.update_boundaries()
-			if world.rooms[id]["exits"].has("up") or world.rooms[id]["exits"].has("down"):
+			if world.room_table.exits(id).has("up") or world.room_table.exits(id).has("down"):
 				window.roofing.set_ceilings(true)
 			var view: MapRoomView = window.views[id]
 			sampled += 1
-			check(view.anchors.has("exit:" + direction), "Room %s (%s) %s has its way's anchor" % [id, world.rooms[id]["name"], key])
+			check(view.anchors.has("exit:" + direction), "Room %s (%s) %s has its way's anchor" % [id, world.room_table.name_of(id), key])
 			if view.anchors.has("exit:" + direction):
 				var found: Dictionary = measure_way(view, direction)
 				measured += 1
-				check(bool(found["fits"]), "Room %s (%s) %s %s: %s" % [id, world.rooms[id]["name"], key, view.terrain, found["summary"]])
+				check(bool(found["fits"]), "Room %s (%s) %s %s: %s" % [id, world.room_table.name_of(id), key, view.terrain, found["summary"]])
 				for gap: String in ["wall_gap", "prop_gap", "spot_gap"]:
 					if float(found[gap]) >= 0.0:
 						worst[gap] = minf(float(worst[gap]), float(found[gap]))
@@ -659,7 +659,7 @@ func map_checks(map_path: String) -> void:
 	var flights: int = 0
 	var facing: int = 0
 	for id: String in ids:
-		var exits: Dictionary = world.rooms[id]["exits"]
+		var exits: Dictionary = world.room_table.exits(id)
 		if not (MapPresentation.visible_exit(exits.get("up", {})) and MapPresentation.visible_exit(exits.get("down", {}))):
 			continue
 		var two: Dictionary = RoomLayout.resolve(world, visuals, id, ["up", "down"])
@@ -676,7 +676,7 @@ func map_checks(map_path: String) -> void:
 	check(flights > 0 and (not shared.is_empty() or facing > 0), "Some real room's two flights share one well or face their partners (%d rooms, %d facing)" % [
 		flights, facing])
 	for id: String in ["37199", shared]:
-		if id.is_empty() or not world.rooms.has(id):
+		if id.is_empty() or not world.room_table.has(id):
 			continue
 		var window := MapWindow.new()
 		window.radius = 1
@@ -691,7 +691,7 @@ func map_checks(map_path: String) -> void:
 			var anchor: Dictionary = view.anchors["exit:" + direction]
 			print("Room %s %s: %s %s at %s%s: %s" % [id, direction, anchor["way"], anchor["placed_by"], anchor["at"],
 				" (%s)" % anchor["joined"] if anchor.has("joined") else "", found["summary"]])
-			check(bool(found["fits"]), "Room %s (%s), both ways, %s: %s" % [id, world.rooms[id]["name"], direction, found["summary"]])
+			check(bool(found["fits"]), "Room %s (%s), both ways, %s: %s" % [id, world.room_table.name_of(id), direction, found["summary"]])
 		window.queue_free()
 		await process_frame
 
@@ -707,10 +707,10 @@ func figure_checks(map_path: String) -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	var wanted: Dictionary = {"ladder": "", "stairs": ""}
-	var ids: Array = app.catalogue.rooms.keys()
+	var ids: Array = app.catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
-		var entry: Dictionary = app.catalogue.rooms[id]["exits"].get("up", {})
+		var entry: Dictionary = app.catalogue.room_table.exit_of(id, "up")
 		if not MapPresentation.visible_exit(entry):
 			continue
 		var above: String = RoomWays.far_end(app.catalogue, id, "up")

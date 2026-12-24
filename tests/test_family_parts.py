@@ -338,6 +338,31 @@ def way(room: str, side: str, to: str, back: str, hidden: bool = True) -> dict:
     return {"faces": {f: {"room": one, "dir": facing, "exit": True, "secret": hidden, "covered": hidden} for f, one, facing in (("a", room, side), ("b", to, back))}}
 
 
+class SecretHouses(unittest.TestCase):
+    def test_the_houses_that_are_secret_are_those_of_the_game(self):
+        sky = {"hall": "roofed", "cache": "roofed", "street": "open"}
+        for case in json.loads((ROOT / "tests" / "secret_house_cases.json").read_text(encoding="utf-8")):
+            ways = [{"faces": {"a": {"room": one, "far": other, "dir": side, "exit": True, "secret": bool(hidden), "covered": hidden == "covered"},
+                               "b": {"room": other, "far": one, "dir": back, "exit": True, "secret": bool(behind), "covered": behind == "covered"}}}
+                    for one, side, hidden, other, back, behind in case["ways"]]
+            found = elven_roofs.secret_houses([["cache"]], ways, sky, lambda _room, case=case: [case["stair"]] if "stair" in case else [])
+            self.assertEqual(found, [["cache"]] if case["secret"] else [], case["said"])
+
+    def test_the_neighbours_of_a_secret_house_have_the_roofs_of_a_map_without_it(self):
+        rows = {"1": stood(0, 0, 0), "2": stood(1, 0, 0), "3": stood(5, 0, 0)}
+        for shape in SHAPES:
+            def plan(left: dict[str, list], shape: str = shape) -> dict[str, dict]:
+                return elven_roofs.roofs_in(Mapped(left, ()), "space:made-up", left, LOOKS, shape)
+
+            roofs, bare = plan(rows), plan({room: row for room, row in rows.items() if room != "2"})
+            made = elven_roofs.alone_in(rows, roofs, [["2"]], plan)
+            self.assertEqual(set(made), {"1"}, shape)
+            self.assertEqual(made["1"]["without"], ["2"], shape)
+            merged = {**roofs["1"], **{field: value for field, value in made["1"].items() if field != "without"}}
+            self.assertEqual(merged, bare["1"], shape)
+            self.assertEqual(elven_roofs.alone_in(rows, roofs, [], plan), {}, shape)
+
+
 class PaintedDoors(unittest.TestCase):
     around: ClassVar[dict[str, list]] = {"1": ground(0, 0), "12": ground(0, 1, "open"), "13": ground(1, 0, "open"), "14": ground(0, -1, "open"), "15": ground(-1, 0, "open")}
     hidden: ClassVar[dict[str, dict]] = {side: way("1", side, to, back) for side, to, back in (("north", "12", "south"), ("east", "13", "west"), ("south", "14", "north"), ("west", "15", "east"))}
@@ -512,86 +537,6 @@ class JoinedHouses(unittest.TestCase):
         for edges, wanted in (([], both), ([own], both), ([{**yard, "kit_a": {}}], both), ([{**yard, "dir_a": "south"}], both), ([{**yard, "a": "8"}], both), ([yard], both[1:])):
             with self.subTest(edges=edges):
                 self.assertEqual(sorted(elven_roofs.runs_on(rows, edges, ["1", "2"])), wanted)
-
-
-class UntoldSides(unittest.TestCase):
-    towns: ClassVar[dict[str, dict[str, tuple]]] = {
-        "a half behind a cell": {"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, -0.5, 1.0, 0.5)}, "a row": {"1": (0.0, 0.0, 1.0, 1.0), "2": (1.0, 0.0, 1.0, 1.0), "3": (2.0, 0.0, 1.0, 1.0)},
-        "two rows": {"1": (0.0, 0.0, 1.0, 1.0), "2": (1.0, 0.0, 1.0, 1.0), "3": (0.0, 1.0, 1.0, 1.0), "4": (1.0, 1.0, 1.0, 1.0)},
-        "a cell to the north": {"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, 1.0, 1.0, 1.0)}, "a cell to the south": {"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, -1.0, 1.0, 1.0)},
-        "a column": {"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, 1.0, 1.0, 1.0), "3": (0.0, -1.0, 1.0, 1.0)}, "a lone cell": {"1": (0.0, 0.0, 1.0, 1.0)},
-        "two halves on one side": {"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, -1.0, 0.5, 1.0), "3": (0.5, -1.0, 0.5, 1.0)},
-    }
-
-    def rows(self, town: dict[str, tuple]) -> dict[str, list]:
-        return {room: [*rect, 0, 0.0, 1.0, "kkkk", "roofed", "CITY", "", ""] for room, rect in town.items()}
-
-    def plan(self, rows: dict[str, list], shape: str, shown: set[tuple[str, str]] = frozenset()) -> dict[str, dict]:
-        return elven_roofs.roofs_in(Mapped(rows, ()), "space:made-up", rows, LOOKS, shape, shown)
-
-    def drawn(self, roof: dict, untold: dict) -> dict[str, dict]:
-        return {row["key"]: row for row in [row for row in roof["placements"] if row["key"] not in untold["gone"]] + untold["placements"]}
-
-    def test_a_side_beside_unknown_rooms_alone_is_that_of_a_house_with_nothing_there(self):
-        for shape, name in itertools.product(SHAPES, sorted({*self.towns} - {"two rows"})):
-            rows = self.rows(self.towns[name])
-            roof = self.plan(rows, shape)["1"]
-            plans = roof.get("untold", [])
-            self.assertEqual(len(plans), 2 ** len(roof.get("tells", {})) - 1, (shape, name))
-            self.assertEqual(bool(plans), len(rows) > 1, (shape, name))
-            for untold in plans:
-                gone = {room for side in untold["sides"] for room in roof["tells"][side]}
-                alone = self.plan({room: row for room, row in rows.items() if room not in gone}, shape)["1"]
-                self.assertEqual(self.drawn(roof, untold), {row["key"]: row for row in alone["placements"]}, (shape, name, untold["sides"]))
-                self.assertEqual(untold["beside"], alone["beside"], (shape, name, untold["sides"]))
-
-    def test_a_ridge_and_a_gutter_towards_unknown_rooms_end_in_a_gable_and_an_eave(self):
-        for shape in SHAPES:
-            roof = self.plan(self.rows(self.towns["two rows"]), shape)["1"]
-            self.assertEqual([untold["sides"] for untold in roof["untold"]], [["north"], ["east"], ["north", "east"]], shape)
-            for untold in roof["untold"]:
-                kinds = {tuple(key.split("-")[0].split("/")) for key in self.drawn(roof, untold)}
-                for side, open_edge in (("north", "eave"), ("east", "verge")):
-                    freed = side in untold["sides"]
-                    self.assertEqual((open_edge, side) in kinds, freed, (shape, untold["sides"], side))
-                    self.assertEqual(side in untold["beside"], not freed, (shape, untold["sides"], side))
-                self.assertFalse({("head", side) for side in untold["sides"]} & kinds, (shape, untold["sides"]))
-
-    def test_every_room_of_a_side_is_named(self):
-        named = {name: self.plan(self.rows(town), "gentle")["1"].get("tells", {}) for name, town in self.towns.items()}
-        self.assertEqual(named, {"a half behind a cell": {"south": ["2"]}, "a row": {"east": ["2"]}, "two rows": {"north": ["3"], "east": ["2"]}, "a cell to the north": {"north": ["2"]},
-                                 "a cell to the south": {"south": ["2"]}, "a column": {"north": ["2"], "south": ["3"]}, "a lone cell": {}, "two halves on one side": {"south": ["2", "3"]}})
-
-    def test_the_wall_of_a_ground_room_tells_too(self):
-        rows = {"1": stood(0, 0, 0), "2": stood(0, 1, 0), "3": stood(1, 0, 0), "9": stood(0, 0, 1)}
-        world = Mapped(rows, ("1",))
-        self.assertEqual(elven_roofs.walls_under(world, rows, ["1"], set()), {"1": {"north": ["2"], "east": ["3"]}})
-        self.assertEqual(elven_roofs.walls_under(world, rows, ["1"], {("1", "east")}), {"1": {"north": ["2"]}})
-        self.assertEqual(elven_roofs.walls_under(world, {"1": rows["1"]}, ["1"], set()), {})
-
-    def test_a_higher_room_beside_it_tells_too(self):
-        for shape in SHAPES:
-            rows = {"1": stood(0, 0, 0), "9": stood(-1, 0, 1, "open")}
-            roof, alone = self.plan(rows, shape)["1"], self.plan({"1": rows["1"]}, shape)["1"]
-            self.assertEqual(roof["tells"], {"west": ["9"]}, shape)
-            self.assertEqual(self.drawn(roof, roof["untold"][0]), {row["key"]: row for row in alone["placements"]}, shape)
-            self.assertNotIn("tells", alone, shape)
-
-    def test_a_way_in_view_needs_no_such_plan_and_a_hidden_one_does(self):
-        rows = self.rows(self.towns["a row"])
-        for hidden in (True, False):
-            shown = elven_roofs.ways_shown([way("1", "east", "2", "west", hidden)])
-            self.assertEqual(shown, set() if hidden else {("1", "east"), ("2", "west")})
-            self.assertEqual("tells" in self.plan(rows, "gentle", shown)["1"], hidden)
-
-    def test_a_known_house_of_joined_rooms_tells_of_its_neighbours_and_not_of_its_own_rooms(self):
-        rows = self.rows({"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, 1.0, 1.0, 0.5), "9": (0.0, 1.5, 1.0, 1.0)})
-        for shape in SHAPES:
-            world = Mapped(rows, ())
-            roofs = elven_roofs.roofs_in(world, "space:made-up", rows, LOOKS, shape)
-            share = elven_roofs.shares_in(world, rows, LOOKS, roofs, [["1", "2"]], shape)
-            self.assertEqual((roofs["1"]["tells"], share["1"]["tells"], share["1"]["untold"]), ({"north": ["2"]}, {}, []), shape)
-            self.assertEqual((roofs["2"]["tells"], share["2"]["tells"]), ({"north": ["9"], "south": ["1"]}, {"north": ["9"]}), shape)
 
 
 class DwarvenStairs(unittest.TestCase):

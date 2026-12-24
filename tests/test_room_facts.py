@@ -209,6 +209,53 @@ class Rules(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_an_underground_room_below_a_house_is_its_cellar_and_a_cave_stays_a_cave(self):
+        from bake.room_rules.room_facts import facts, presentation
+        rooms = {
+            61: ["161", "Ruined Farmhouse", "Bree", "FIELD", (0, 0, 0), {"down": [62]}, {}, "Only a few walls remain."],
+            62: ["162", "A Musty Room", "Bree", "TUNNEL", (0, 0, -1), {"up": [61]}, {}, "Broken barrels lie here."],
+            63: ["163", "A Green Hill", "Bree", "HILLS", (5, 0, 0), {"down": [64]}, {}, "Grass."],
+            64: ["164", "A Musty Room", "Bree", "TUNNEL", (5, 0, -1), {"up": [63]}, {}, "Broken barrels lie here."],
+            65: ["165", "A Hut", "Bree", "INDOORS", (10, 0, 0), {"down": [66]}, {}, "A small hut."],
+            66: ["166", "Sleeping Room", "Bree", "TUNNEL", (10, 0, -1), {"up": [65]}, {}, "Under the floor a natural cave has been widened."],
+            67: ["167", "A Cottage", "Bree", "INDOORS", (15, 0, 0), {"down": [68]}, {}, "A small cottage."],
+            68: ["168", "Black Hole", "Bree", "CAVERN", (15, 0, -1), {"up": [67]}, {}, "It is dark."],
+            69: ["169", "A Tower", "Bree", "INDOORS", (20, 0, 0), {"down": [70]}, {}, "A tall tower."],
+            70: ["170", "Dank Room", "Bree", "CAVERN", (20, 0, -1), {"up": [69]}, {}, "It was hacked and hewed until the old walls barely show."],
+            71: ["171", "A Barn", "Bree", "INDOORS", (25, 0, 0), {"down": [72]}, {}, "A dusty barn."],
+            72: ["172", "Under the Barn", "Bree", "TUNNEL", (25, 0, -1), {"up": [71]}, {}, "Soil keeps falling from the ceiling."],
+            73: ["173", "A Watch Post", "Bree", "INDOORS", (30, 0, 0), {"down": [74]}, {}, "Carved from the living rock of the peak."],
+            74: ["174", "Stair Head", "Bree", "TUNNEL", (30, 0, -1), {"up": [73]}, {}, "The stair ends here."],
+            75: ["175", "An Old House", "Bree", "INDOORS", (35, 0, 0), {"down": [76]}, {}, "A small house."],
+            76: ["176", "Crude Cellar", "Bree", "TUNNEL", (35, 0, -1), {"up": [75]}, {}, "Level, as opposed to the roughly-carved walls."],
+            77: ["177", "A Ruined Building", "Bree", "INDOORS", (40, 0, 0), {"down": [78]}, {}, "A room full of bricks."],
+            78: ["178", "Under the Altar", "Bree", "CAVERN", (40, 0, -1), {"up": [77]}, {}, "Someone has dug out a rather large room."],
+        }
+        tmp = tempfile.mkdtemp(prefix="room_facts_cellar_")
+        try:
+            write_map(os.path.join(tmp, "map"), rooms)
+            write_project(os.path.join(tmp, "project"))
+            catalogue = Catalogue.read(os.path.join(tmp, "map"))
+            views = layout_views(catalogue)
+            views.pop("meta")
+            overlay = Overlay.load(catalogue, os.path.join(tmp, "project"))
+            people = People({"61": ["mannish", "room"]})
+            w = World(catalogue, overlay, people, Layout({catalogue.ids[k]: v for k, v in views.items()}))
+            w.prepare()
+            cellar = facts.room_of(w, "62")
+            self.assertFalse(cellar["cave"])
+            self.assertEqual((cellar["masonry"], cellar["closed"]), ("worked", "stone"))
+            self.assertTrue(cellar["kit"])
+            self.assertEqual(cellar["culture"], w.people.kit_culture("61"))
+            self.assertFalse(presentation.in_rock(w, "62"))
+            for rid in ("64", "66", "68", "70", "72", "74", "76", "78"):
+                row = facts.room_of(w, rid)
+                self.assertTrue(row["cave"], rid)
+                self.assertEqual((row["masonry"], row["kit"]), ("natural", ""), rid)
+                self.assertTrue(presentation.in_rock(w, rid), rid)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_hollow_or_built_as_the_found_tool_answers_it(self):
         from bake.room_rules.room_facts import look
         with open(os.path.join(ROOT, "tests", "fixtures", "parity", "room_hollow.json"), encoding="utf-8") as handle:

@@ -634,12 +634,12 @@ vec3 worn_ground(vec3 ground, int kind, vec4 broad, vec4 tufts, float wear) {
 		ground = mix(ground, vec3(0.41, 0.365, 0.285) * crumb, scuffed * 0.3);
 		return mix(fresh, ground * (0.935 + fine * 0.13), wear);
 	}
-	float dryness = broad.r * 0.62 + tufts.r * 0.38 + (fine - 0.5) * 0.10;
+	float parch = broad.r * 0.62 + tufts.r * 0.38 + (fine - 0.5) * 0.10;
 	float tread = tufts.r * 0.45 + (1.0 - broad.r) * 0.25 + broad.a * 0.12 + fine * 0.18;
-	float dry = smoothstep(0.46, 0.72, dryness);
-	float damp = 1.0 - smoothstep(0.28, 0.52, dryness);
+	float parched = smoothstep(0.46, 0.72, parch);
+	float damp = 1.0 - smoothstep(0.28, 0.52, parch);
 	float worn = smoothstep(0.55, 0.70, tread);
-	ground *= mix(vec3(1.0), vec3(1.10, 1.09, 1.06), dry) * mix(vec3(1.0), vec3(0.80, 0.785, 0.76), damp);
+	ground *= mix(vec3(1.0), vec3(1.10, 1.09, 1.06), parched) * mix(vec3(1.0), vec3(0.80, 0.785, 0.76), damp);
 	ground = mix(ground, vec3(0.385, 0.385, 0.29) * crumb, worn * 0.5);
 	return mix(fresh, ground * (0.935 + fine * 0.13), wear);
 }

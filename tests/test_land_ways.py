@@ -14,14 +14,17 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.edge_land import side_way_pieces  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.ways import land_ways, way_pieces, way_records  # noqa: E402
 
 
 class Catalogue:
+    """The map catalogue's exits as it holds them: {direction: {"flags": finished flags, "outgoing": [room]}} of {direction: room}."""
     def __init__(self, exits):
         self.rooms = {rid: {} for rid in exits}
-        self._exits = exits
+        self._exits = {rid: {direction: {"flags": exit_rule.finish_flags([]), "outgoing": [far]} for direction, far in own.items()}
+                       for rid, own in exits.items()}
 
     def exits_of(self, rid):
         return self._exits[rid]

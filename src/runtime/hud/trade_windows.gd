@@ -304,15 +304,14 @@ func on_someone_left(_id: int, mob: Dictionary) -> void:
 		if window.visible and not keeper.is_empty() and (keeper.contains(gone) or gone.contains(keeper)):
 			close(window)
 
-## The MMapper room flags of the body's room, or none.
 func room_flags() -> Array:
 	if ctx == null:
 		return []
 	var catalogue: MapCatalogue = ctx.map.catalogue()
 	var room: String = ctx.body.room()
-	if catalogue == null or room.is_empty() or not catalogue.rooms.has(room):
+	if catalogue == null or room.is_empty() or not catalogue.room_table.has(room):
 		return []
-	return catalogue.rooms[room]["fields"].get("mobflag", [])
+	return catalogue.room_table.values(room, "mobflag")
 
 static func trade_of(flags: Array) -> String:
 	for pair: Array in [["WEAPON_SHOP", "weapon"], ["ARMOUR_SHOP", "armour"], ["FOOD_SHOP", "food"], ["PET_SHOP", "pet"]]:

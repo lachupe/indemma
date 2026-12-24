@@ -182,8 +182,8 @@ step() {
   local wall=$(( $(date +%s) - start ))
   times+=("[$tag] $title: $wall s")
   if (( code != 0 )); then
-    echo "    FAILED (exit $code after $wall s); the end of its log $work/$tag/step.log:" >&2
-    tail -n 25 "$work/$tag/step.log" 2>/dev/null | sed 's/^/      /' >&2
+    echo "    FAILED (exit $code after $wall s)" >&2
+    python3 -m bake.step_folders failure "$work/$tag/step.log" | sed 's/^/      /' >&2
     local refused; refused="$(tools/godot_slot.sh "--refusal=$start" 2>/dev/null)"
     [[ -z "$refused" ]] || { echo "release.sh: NO SLOT for step $tag: ${refused#*$'\t'}" >&2; exit 75; }
     exit 1
@@ -255,6 +255,7 @@ step 8tp "the room tiles packed where a room changed" python3 -m bake.room_tiles
 step 8te "room_tiles.bin from the store" python3 -m bake.room_tiles.export "$(out_of 8te)"
 step 8c "the side tiles' model-free rows where a side tile piece moved" python3 -m bake.side_chunks.produce
 step 8ce "side_chunks.bin from the store" python3 -m bake.side_chunks.export "$(out_of 8ce)"
+step 8m "map.var, the map seed as the game's packed room table" python3 -m bake.rooms.map_table "--map=$map" "--out=$(out_of 8m)"
 step 9 "the release's manifest and the game's files of its JSON files" python3 -m bake.bake_inputs release "$(in_of 9)" "--out=$(out_of 9)"
 if (( verify )); then
   step 10 "verify of the far levels and the manifest, every earlier verdict read back, and its stamp" python3 -m bake.tools.verify "$(in_of 10)" --stage=release --layout-exported "--out=$(out_of 10)"

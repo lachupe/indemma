@@ -3,7 +3,7 @@
 # one package, run and land it"; "all landings should happen over scripts"). The coordinator's tool; arch runs it.
 #
 #   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--sides-probe=warn:REASON] [--rehearsal=warn:REASON] BRANCH [BRANCH ...]
-#   tools/land_package.sh --resume NAME [--dry-run] [--drop=BRANCH ...] [--bake-from=TAG [--bake-manual]] [--sides-probe=warn:REASON] [--rehearsal=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
+#   tools/land_package.sh --resume NAME [--all-tests | --postpone=TEST:TICKET,...] [--tests=a,b] [--dry-run] [--drop=BRANCH ...] [--bake-from=TAG [--bake-manual]] [--sides-probe=warn:REASON] [--rehearsal=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
 #                         its bake stay; --drop=BRANCH (FIX.1213) puts a merged branch back to its session: the rest merge again in a
 #                         worktree of their own (<storage>/packages/NAME/drop-aside), from the main land/NAME holds and at the commits they were merged at (merged-tips);
 #                         a refusal, a conflict (exit 1, the files named) or a kill there leaves the package as it was. Only the whole result is switched to
@@ -13,7 +13,9 @@
 #                         is refused when main brings commits; the run starts at the
 #                         first phase not done (FIX.1074: <storage>/packages/NAME/phases); when the merge brought new commits, the
 #                         phases after the merge run again. land.sh merges main if it moved, bake/needs.py decides whether that needs
-#                         a bake (none for a test or docs fix), the gate runs again, then it lands. A bake that failed is kept
+#                         a bake (none for a test or docs fix). Without a bake only the tests that failed in the last whole gate of this world run again
+#                         (land.sh --retest, plus --tests=a,b; --all-tests runs every one; --postpone=TEST:TICKET lands with that test
+#                         red, by the user's word); after a bake all tests run once. Then it lands. A bake that failed is kept
 #                         (<storage>/packages/NAME/bake-kept names it) and the resume's bake continues it from its failed step
 #                         (bake/release.sh --resume; --bake-from=TAG an earlier step); a plain start never resumes one. No land/NAME:
 #                         exit 5. --dry-run prints the steps and changes nothing.
@@ -67,7 +69,7 @@ case "${1:-}" in
 esac
 [[ $# -ge $(( resume || continuing ? 1 : 2 )) ]] || { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
 name="$1"; shift
-changelogs=() orders=() drop_branches=() alone=0 allow_stale=0 sides_warn="" rehearsal_warn="" bake_from="" bake_manual=""
+changelogs=() orders=() drop_branches=() alone=0 allow_stale=0 sides_warn="" rehearsal_warn="" bake_from="" bake_manual="" tests="" postpone="" all_tests=""
 branches=()
 for argument in "$@"; do
   case "$argument" in
@@ -79,6 +81,9 @@ for argument in "$@"; do
     --allow-stale-tools) allow_stale=1 ;;
     --bake-from=*) bake_from="${argument#--bake-from=}" ;;
     --bake-manual) bake_manual="--bake-manual" ;;
+    --tests=?*) tests="${argument#--tests=}" ;;
+    --postpone=?*) postpone="${argument#--postpone=}" ;;
+    --all-tests) all_tests="--all-tests" ;;
     --sides-probe=warn:?*) sides_warn="${argument#--sides-probe=warn:}" ;;
     --sides-probe=*) echo "land_package.sh: --sides-probe=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
     --rehearsal=warn:?*) rehearsal_warn="${argument#--rehearsal=warn:}" ;;
@@ -97,6 +102,8 @@ done
 (( ! dry || resume )) || { echo "land_package.sh: --dry-run goes with --resume" >&2; exit 5; }
 [[ -z "$bake_manual" || -n "$bake_from" ]] || { echo "land_package.sh: --bake-manual goes with --bake-from=TAG" >&2; exit 5; }
 [[ -z "$bake_from" ]] || (( resume || continuing )) || { echo "land_package.sh: --bake-from=TAG goes with --resume (a plain start bakes fresh)" >&2; exit 5; }
+[[ -z "$tests$postpone$all_tests" ]] || (( resume || continuing )) || { echo "land_package.sh: --tests=, --postpone= and --all-tests go with --resume" >&2; exit 5; }
+[[ -z "$postpone" || -z "$all_tests" ]] || { echo "land_package.sh: --postpone=TEST:TICKET does not go with --all-tests" >&2; exit 5; }
 (( ! resume && ! continuing )) || alone=1
 wt="${LAND_WORKTREE:-$(python3 "$here/tools/store_paths.py" sibling indemma-landing)}"
 if (( resume || continuing )); then
@@ -109,6 +116,11 @@ storage="$(cd "$here" && python3 tools/store_paths.py storage)"
 log_dir="$storage/packages/$name"
 phases_file="$log_dir/phases" attempt_file="$log_dir/attempt"
 phase_done() { grep -qx "$1" "$phases_file" 2>/dev/null; }
+landed_already() {
+  local sha
+  sha="$(awk -v name="$1" '$1 == name { found = $2 } END { print found }' "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)/landed-branches.log" 2>/dev/null)"
+  [[ -n "$sha" ]] && git -C "$here" merge-base --is-ancestor "$sha" origin/main 2>/dev/null
+}
 if (( dry )); then
   git -C "$here" fetch -q origin || { echo "land_package.sh: fetch failed" >&2; exit 1; }
   tip="$(git -C "$here" rev-parse --short "land/$name")"
@@ -117,7 +129,7 @@ if (( dry )); then
   [[ ! -d "$log_dir/drop-switch" ]] || echo "  0. finish the switch of an earlier --drop that was stopped (drop-switch/)"
   echo "  1. keep land/$name; abort a half merge; commit tracked leftovers as WIP; remove untracked leftovers except data/world/"
   for b in "${branches[@]}"; do
-    git -C "$here" rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null || { echo "  2. origin/$b: NOT FOUND (a real run refuses)"; continue; }
+    git -C "$here" rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null || { if landed_already "$b"; then echo "  2. origin/$b: landed already, nothing to merge"; else echo "  2. origin/$b: NOT FOUND (a real run refuses)"; fi; continue; }
     echo "  2. merge origin/$b: $(git -C "$here" rev-list --count "land/$name..origin/$b") new commit(s), touching $(git -C "$here" diff --name-only "land/$name...origin/$b" | wc -l) file(s)"
   done
   (( ${#branches[@]} )) || echo "  2. no branch listed: only what main brought"
@@ -239,6 +251,9 @@ carried_options() {
   [[ -z "$rehearsal_warn" ]] || carry+=("--rehearsal=warn:$rehearsal_warn")
   [[ -z "$bake_from" ]] || carry+=("--bake-from=$bake_from")
   [[ -z "$bake_manual" ]] || carry+=("$bake_manual")
+  [[ -z "$tests" ]] || carry+=("--tests=$tests")
+  [[ -z "$postpone" ]] || carry+=("--postpone=$postpone")
+  [[ -z "$all_tests" ]] || carry+=("$all_tests")
 }
 no_slot() {
   local refused key=""; refused="$(tools/godot_slot.sh "--refusal=$slots_since" 2>/dev/null)"
@@ -263,7 +278,7 @@ fail_or_no_slot() {
 }
 aside_gone() {
   [[ -e "$log_dir/drop-aside" ]] || return 0
-  git -C "$here" worktree remove -f -f "$log_dir/drop-aside" 2>/dev/null
+  python3 -B "$here/tools/worktree_remove.py" --force --force --missing-ok "$log_dir/drop-aside" 2>/dev/null
   rm -rf "$log_dir/drop-aside"
 }
 drop_clear() {
@@ -528,6 +543,13 @@ if (( ! continuing )); then
     rm -rf "$log_dir/drop-switch"
   fi
   cd "$here" && git fetch -q origin || "$stop" "fetch"
+  waiting=()
+  for b in "${branches[@]+"${branches[@]}"}"; do
+    if ! git rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null && landed_already "$b"; then
+      step "origin/$b landed already and was removed from origin; nothing to merge"
+    else waiting+=("$b"); fi
+  done
+  branches=("${waiting[@]+"${waiting[@]}"}")
   if [[ ! -d "$wt" ]]; then
     source "$here/tools/lib/disk_floor.sh"
     disk_floor_ok "$here" "package $name (its landing worktree)" || fail "disk floor: under DISK_FLOOR_GB free"
@@ -664,7 +686,7 @@ phase_specs() {
   local specs=()
   python3 tools/place_by_hand.py changed "$specs_base" HEAD > "$log_dir/specs-changed.txt" 2>> "$log_dir/apply.log" \
     || fail "which specs changed (place_by_hand.py changed, apply.log)"
-  local really order kept apply_from refused
+  local really order kept apply_from refused code=0
   mapfile -t really < "$log_dir/specs-changed.txt"
   step "specs changed in content: ${#really[@]}"
   for order in "${orders[@]+"${orders[@]}"}"; do while read -r s; do
@@ -676,9 +698,10 @@ phase_specs() {
   (( ${#specs[@]} )) || return 0
   step "apply ${#specs[@]} specs --force"
   apply_from=$(( $(wc -l < "$log_dir/apply.log" 2>/dev/null || echo 0) + 1 ))
-  if ! python3 tools/place_by_hand.py apply --force "${specs[@]}" >> "$log_dir/apply.log" 2>&1; then
+  python3 tools/place_by_hand.py apply --force "${specs[@]}" >> "$log_dir/apply.log" 2>&1 || code=$?
+  if (( code )); then
     refused="$(tail -n "+$apply_from" "$log_dir/apply.log" | sed -n 's/^\([^ ]*\): FAILED: .*/\1/p' | paste -sd' ')"
-    fail "apply ${refused:-stopped before it named a spec} (apply.log)"
+    fail_or_no_slot "$code" "apply ${refused:-stopped before it named a spec} (apply.log)"
   fi
   step "specs held already: $(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c ': held already$' || true), applied: $(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c ': applied$' || true) (apply.log)"
   kept="$(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c '(newer: ' || true)"
@@ -732,7 +755,7 @@ phase_preflight() {
   if grep -qE '^preflight: (WARN: )?REHEARSAL ' "$log_dir/preflight.log"; then
     say "coordinator: package $name: $(grep -m 1 -E '^preflight: (WARN: )?REHEARSAL ' "$log_dir/preflight.log" | sed 's/^preflight: //')"
   fi
-  (( code == 0 )) || fail "preflight (preflight.log)"
+  (( code == 0 )) || fail_or_no_slot "$code" "preflight (preflight.log)"
 }
 phase_bands() {
   (( ! resume )) && [[ -f bake/tools/band_dry_run.py ]] && ! git diff --quiet "$base" HEAD -- data/count_bands.json || return 0
@@ -824,7 +847,10 @@ phase_land() {
     fail "--bake-from=$bake_from: no kept bake named in $log_dir/bake-kept"
   fi
   keep_log "$log_dir/land.log"
-  tools/land.sh --session="Coordinator" --gate "${bake[@]}" ${changelog:+"--changelog-file=$changelog"} > "$log_dir/land.log" 2>&1
+  local -a again=()
+  if (( resume )) && [[ -z "$all_tests" ]]; then again=(--retest ${postpone:+"--postpone=$postpone"}); fi
+  [[ -z "$tests" ]] || again+=("--tests=$tests")
+  tools/land.sh --session="Coordinator" --gate "${again[@]}" "${bake[@]}" ${changelog:+"--changelog-file=$changelog"} > "$log_dir/land.log" 2>&1
   code=$?
   tail -n 5 "$log_dir/land.log" >> "$log_dir/steps.log"
   [[ "$code $drops" == "1 yes" ]] && drop_red_branches
@@ -832,8 +858,18 @@ phase_land() {
     while IFS= read -r line; do step "$line"; say "coordinator: package $name: $line"; done < <(grep -F 'land.sh: RED: ' "$log_dir/land.log")
     code=0
   fi
-  (( code == 0 || code == 75 )) || name_wake_culprits
-  (( code == 0 )) || fail_or_no_slot "$code" "land.sh exit $code (land.log)"
+  (( code == 0 )) && return 0
+  (( code == 75 )) || name_wake_culprits
+  local left=""
+  if (( code == 1 )) && grep -qE '(tests|quick gate|baked world) failed' <(grep -v 'before the bake' "$log_dir/land.log"); then
+    left="$(python3 tools/gate_retest.py 2>/dev/null)"
+  fi
+  if [[ -n "$left" ]]; then
+    step "$left"
+    say "coordinator: package $name: $left. Nothing restarts by itself: fix or postpone each (--postpone=TEST:TICKET, the user's word), then --resume $name reruns only these."
+  fi
+  local checks; checks="$(sed -n 's/^ *\([0-9][0-9]*\) checks\{0,1\} failed, every FAIL line.*/\1/p' "$log_dir/land.log" | tail -n 1)"
+  fail_or_no_slot "$code" "land.sh exit $code (land.log)${checks:+; $checks failed checks, every FAIL line is in land.log}"
 }
 
 phase=facts; phase_facts

@@ -227,9 +227,9 @@ static func mesh_of(arrays: Array) -> ArrayMesh:
 	return mesh
 
 func follow(catalogue: MapCatalogue, window: MapWindow, id: String) -> void:
-	if catalogue == null or window == null or not catalogue.rooms.has(id):
+	if catalogue == null or window == null or not catalogue.room_table.has(id):
 		return
-	var cell: Vector3i = catalogue.coordinate(id)
+	var cell: Vector3i = catalogue.room_table.coordinate(id)
 	_followed_window = window
 	_followed_cell = cell
 	_followed_open = BakedRooms.look_sky(catalogue, id) == BakedRooms.OPEN

@@ -143,7 +143,7 @@ func run() -> void:
 		var hi: String = ends[1]
 		var direction: String = ""
 		for d: String in ["up", "down"]:
-			if hi in ExitRule.of_room(catalogue.rooms, lo, d):
+			if hi in catalogue.room_table.leads(lo, d):
 				direction = d
 		if direction.is_empty():
 			continue

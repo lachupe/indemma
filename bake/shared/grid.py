@@ -44,8 +44,14 @@ CELL_UNITS = 16.0                      # world units across a cell (Grid.CELL_SI
 LEVEL_HEIGHT = 4.6                     # a storey's height (Grid.LEVEL_HEIGHT): the bake's one home of it (FIX.800 step 4)
 ROOF_EAVE = 1.3                        # units a roof's eaves reach over a side (MapRoof.EAVE; FIX.800 step 7a)
 RING_OUT = 2.2
+CITY_WALL_HEIGHT = 9.0
 RING_SINK = 0.25                       # units a ring's piece stands sunk into the sloping ground (PalisadeRing.SINK; FIX.800 step 7a)
 LIFT_OFF_LAND = 0.25                   # units a miniature's room may stand off its ground and still be on it (GroundHeight.LIFT_OFF_LAND; FIX.366)
+
+
+def city_wall_scale(walk):
+    """World units per model unit of a city wall whose walk stands CITY_WALL_HEIGHT above the town floor, its foot RING_SINK below it."""
+    return (CITY_WALL_HEIGHT + RING_SINK) / float(walk)
 RECIPE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "world", "bake.json")
 BAND_OF_KIND = (0, 2, 1, 1)            # flat, slope, steep, cliff: points of band
 SIDE_LETTERS = "FSTC"

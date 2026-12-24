@@ -8,6 +8,7 @@ const RIVER: String = "5375"
 const BRIDGE: String = "5012"
 const WEST: String = "4995"
 const EAST: String = "5024"
+const FISSURE: String = "5110"
 
 var failed: bool = false
 var app: Node3D
@@ -120,21 +121,21 @@ func ways_checks() -> void:
 		check(head != null and box.end.z <= size.y / 2.0 + 0.05 and box.position.z < -size.y / 2.0 + 1.0
 			and absf(box.position.x) <= size.x / 2.0 + 0.05,
 			"Its head's posts and rails stay inside the flight's width and run down it, not out past its back: %s" % box)
-	if catalogue.rooms.has("116166") and catalogue.rooms.has("12034"):
+	if catalogue.room_table.has("116166") and catalogue.room_table.has("12034"):
 		var drop: Dictionary = RoomLayout.placed_ways(catalogue, app.overlay, "116166", []).get("down", {})
 		check(not drop.is_empty() and bool(drop.get("beside_deck", false)) and not bool(drop.get("beneath", true))
 			and str((drop.get("support", {}) as Dictionary).get("kind", "")) == "deck",
 			"A way down from a bridge whose words name no hatch is a ladder beside the deck: %s" % [drop])
-	if catalogue.rooms.has("5549") and LandRead.under_bridge(layout, "5774") == "5549":
+	if catalogue.room_table.has("5549") and LandRead.under_bridge(layout, "5774") == "5549":
 		check(LayoutLand.bank_side(layout, "5774") == 0, "Scenery words name no bank: The Last Bridge's way stands on side %d" % LayoutLand.bank_side(layout, "5774"))
 
 func covered_checks() -> void:
 	var covered: String = "117014"
-	if not app.catalogue.rooms.has(covered):
+	if not app.catalogue.room_table.has(covered):
 		print("under_bridge: no Covered Bridge over a Confluence on this map; its roof not checked")
 		return
 	var off: String = ""
-	for other: String in ExitRule.of_room(app.catalogue.rooms, covered, "north") + ExitRule.of_room(app.catalogue.rooms, covered, "south"):
+	for other: String in app.catalogue.room_table.leads(covered, "north") + app.catalogue.room_table.leads(covered, "south"):
 		off = other
 	app.navigator.confirm_room(covered, true)
 	await settle_scene()
@@ -230,6 +231,45 @@ func made_up_under() -> void:
 	check(grounds.size() == 9 and int(grounds[4].a + 0.5) - 1 in GroundKinds.WATER_TYPES, "On, its own ground is the river's: %s" % [grounds])
 	print("under_bridge: made-up A-bridge-B: off sheet %.2f, on sheet %.2f course %s" % [float(off[0]), float(on[0]), on[1]])
 
+func put_meta(source: Mesh, name: StringName, value: Variant) -> void:
+	if value != null:
+		source.set_meta(name, value)
+	elif source.has_meta(name):
+		source.remove_meta(name)
+
+func planned_deck(id: String) -> void:
+	var plans: RoomPlans = app.window.plans
+	var source: Mesh = NatureMeshes.mesh(PropLooks.bridge_model(OverlayKeys.stable_key(app.catalogue, id)))
+	check(source != null, "%s: its bridge has a model" % id)
+	if source == null:
+		return
+	plans.finish_all()
+	var decks: Variant = source.get_meta(DeckJob.KEPT, null)
+	var arrays: Variant = source.get_meta(GpuReadback.KEPT, null)
+	put_meta(source, DeckJob.KEPT, null)
+	var at_once: int = plans.finished_at_once
+	var view: MapRoomView = app.window.ladder.build_planned(id, app.layout.frame_of(id))
+	check(plans.waits(view) and not source.has_meta(DeckJob.KEPT), "%s: the room's shell leaves its deck to the plans' worker" % id)
+	plans.finish_all()
+	var made: Dictionary = source.get_meta(DeckJob.KEPT, {})
+	var carved: int = made.size()
+	check(carved == 1, "%s: the worker carved its deck before the props: %d decks kept" % [id, carved])
+	check(plans.finished_at_once == at_once, "%s: and no room was finished at once on the main thread" % id)
+	put_meta(source, GpuReadback.KEPT, null)
+	app.window.props_piece(view, &"room.props")
+	var read: Array = source.get_meta(GpuReadback.KEPT, [])
+	var reads: int = read.filter(func(surface: Variant) -> bool: return surface is Array).size()
+	check(reads == 0, "%s: the props stage does not read the model to carve it: %d surfaces read" % [id, reads])
+	made = source.get_meta(DeckJob.KEPT, {})
+	check(made.size() == carved, "%s: nor carves a deck of its own: %d kept, %d before" % [id, made.size(), carved])
+	var span := view.find_child("BridgeModel", true, false) as MeshInstance3D
+	check(span != null and made.values().any(func(shapes: Array[Mesh]) -> bool: return span.mesh == shapes[0] and span.mesh != source),
+		"%s: the deck put up is the kept one" % id)
+	print("under_bridge: %s built through the plans: %d deck carved by the worker, %d surfaces read by the props" % [id, carved, reads])
+	put_meta(source, GpuReadback.KEPT, arrays)
+	put_meta(source, DeckJob.KEPT, decks)
+	app.window.retire(view)
+
 func run() -> void:
 	made_up_under()
 	app = load("res://scenes/world.tscn").instantiate()
@@ -249,7 +289,7 @@ func run() -> void:
 		return
 	var layout: MapLayout = app.layout
 	for id: String in [RIVER, BRIDGE, WEST, EAST]:
-		if not app.catalogue.rooms.has(id):
+		if not app.catalogue.room_table.has(id):
 			print("under_bridge: the Nen-i-Sul bridge is not on this map; not checked")
 			end_test(0)
 			return
@@ -411,5 +451,7 @@ func run() -> void:
 	print("under_bridge: down again the actor is '%s'" % app.actor.water)
 	check(view != null and is_instance_valid(view) and bool(view.get_meta("deck_faded", false)), "and the deck is seen through again")
 	await covered_checks()
+	for id: String in [FISSURE, BRIDGE]:
+		planned_deck(id)
 	print("PASS: under the Nen-i-Sul bridge: the deck seen through without shadows, the swimmer floating, the way up onto the deck and the road across it" if not failed else "FAIL: under the bridge")
 	end_test(1 if failed else 0)

@@ -11,10 +11,15 @@ from PIL import Image
 
 from bake.inputs.rect_points import rect_of
 from bake.land.sea import sea_mask
+from bake.shared import land_codecs
 from bake.shared.common import WATERY
 from bake.shared.grid import cell_texels, east_cells, north_cells, rect_texels
+from bake.side_plan.open_sides import side_offsets
 
 STAND_BACK = {"radius": 0.45, "wander": 0.25, "soft": 0.3}
+OPEN_FRINGE = (255 - land_codecs.WATER_SEA_READ) / 255.0
+OPEN_FADE = 1.0
+OPEN_WANDER_SPACING = 0.7
 
 
 def blend(prior, rooms_height, width, height, rings, keep=0.7, near=0, near_keep=1.0):
@@ -194,14 +199,31 @@ def keeps_water(room_id, room, floors):
     return room["terrain"] in WATERY or bool(room.get("deck_front")) or room_id in floors
 
 
-def stand_back(rooms, left_out, floors, box, texels, masks, surface, laid, options=None):
+def open_cap(x, y, open_rects, texels, reach):
+    """(share, across) the most the stand-back takes of the sea's texel at (x, y), in cells, for the open sea sides `open_rects`
+    ([(rect, side)]): across a side only a wandering trace in the first texel, which stays the sea's (`across`), fading back to the whole
+    share OPEN_FADE cells past the side's ends."""
+    share, across = 1.0, False
+    for rect, side in open_rects:
+        out, beyond = side_offsets(x, y, rect, side)
+        if not (0.0 < out <= reach and beyond < OPEN_FADE):
+            continue
+        trace = OPEN_FRINGE * (wander(x, y, OPEN_WANDER_SPACING) + 1.0) / 2.0 if out <= 1.0 / texels else 0.0
+        t = beyond / OPEN_FADE
+        share = min(share, trace + (1.0 - trace) * t * t * (3.0 - 2.0 * t))
+        across = across or beyond == 0.0
+    return share, across
+
+
+def stand_back(rooms, left_out, floors, box, texels, masks, surface, laid, open_sea=(), options=None):
     """The coast stands back from every dry room of the world (FIX.673, ADR 0414): no texel of the sea is left inside the rectangle of a
     room on storey 0 that keeps no water (keeps_water()), and round a room the sea stood in the land reaches out into the sea by `radius`
     cells, its outline wandering by `wander` cells (wander()) and soft over `soft`, so that a strip of rooms Arda's sea covered becomes a
     shore, never a row of squares; a room whose rectangle the sea left alone keeps its shore as it is. The sea is the classes' water joined to the box's edge (bake/land/sea.py sea_mask()); a lake or a river is not touched. The
     rectangles of the rooms that keep their water are never filled, a place's own (`left_out`) too: the water stays under a deck, a bridge
     and a room of water, and a shore meets them on their sides (a cave mouth set into a place's room of water keeps the water before
-    its side: bake1217z, 104383:south|104402:north). A room left out never stands the coast back itself. The land not laid by a room rises toward the room's own level by the same weight. Returns
+    its side: bake1217z, 104383:south|104402:north). Across a side of `open_sea` ([(room, side)], the hand's open sea) the land never reaches
+    out: the sea meets that side (110563 Sandy Beach west, open_cap()). A room left out never stands the coast back itself. The land not laid by a room rises toward the room's own level by the same weight. Returns
     {"rooms", "texels", "raised"}: the rooms the sea stood in, the texels of the sea taken back and the texels raised."""
     options = dict(STAND_BACK, **(options or {}))
     radius, wobble, soft = options["radius"], options["wander"], options["soft"]
@@ -217,7 +239,8 @@ def stand_back(rooms, left_out, floors, box, texels, masks, surface, laid, optio
         elif room_id not in left_out:
             dry.append(room)
     reach = radius + wobble + soft
-    weight, level = {}, {}
+    open_rects = [(rect_of(rooms[room_id])[:4], side) for room_id, side in open_sea]
+    weight, level, kept_sea = {}, {}, set()
     touched = 0
     for room in dry:
         west, south, w, h = rect_of(room)[:4]
@@ -239,6 +262,10 @@ def stand_back(rooms, left_out, floors, box, texels, masks, surface, laid, optio
                 dx = max(west - mx, 0.0, mx - (west + w))
                 dy = max(south - my, 0.0, my - (south + h))
                 share = max(0.0, min(1.0, (radius + wobble * wander(mx, my) - math.hypot(dx, dy)) / soft + 0.5))
+                most, across = open_cap(mx, my, open_rects, texels, reach)
+                share = min(share, most)
+                if across:
+                    kept_sea.add((i, j))
             if share > weight.get((i, j), 0.0):
                 weight[(i, j)], level[(i, j)] = share, floor
     cleared = raised = 0
@@ -247,9 +274,12 @@ def stand_back(rooms, left_out, floors, box, texels, masks, surface, laid, optio
             continue
         old = water[i, j]
         water[i, j] = int(round(old * (1.0 - share)))
+        kept = (i, j) in kept_sea and share < 1.0
+        if kept:
+            water[i, j] = max(water[i, j], min(old, land_codecs.WATER_SEA_READ))
         cleared += 1 if water[i, j] != old else 0
         index = j * width + i
-        if index not in laid and surface[index] < level[(i, j)]:
+        if not kept and index not in laid and surface[index] < level[(i, j)]:
             surface[index] = surface[index] + (level[(i, j)] - surface[index]) * share
             raised += 1
     return {"rooms": touched, "texels": cleared, "raised": raised}

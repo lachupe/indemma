@@ -9,15 +9,11 @@ func _initialize() -> void:
 
 var failed: bool = false
 
-## A failed check is reported and the test runs on to its end, which gives the verdict (as creatures_smoke): ending
-## it here left awaited checks running on in the shared runner after the verdict, on nodes the runner had freed.
 func catalogue_fixture() -> MapCatalogue:
 	var catalogue := MapCatalogue.new()
-	# Local ids are MMapper's persistent map-file ids; remote ids are MUME's. They are
-	# unrelated number spaces, and deliberately overlap here so a mix-up would show.
-	catalogue.rooms["113039"] = {"room_id": "113039", "server_id": "14199635", "name": "Black Hill Market Square", "exits": {}}
-	catalogue.rooms["4711"] = {"room_id": "4711", "server_id": "", "name": "A forest path", "exits": {}}
-	catalogue.server_ids["14199635"] = "113039"
+	catalogue.room_table.add(room_record("113039", {"room_id": "113039", "server_id": "14199635", "name": "Black Hill Market Square", "exits": {}}))
+	catalogue.room_table.add(room_record("4711", {"room_id": "4711", "server_id": "", "name": "A forest path", "exits": {}}))
+	catalogue.room_table.set_server("113039", "14199635")
 	return catalogue
 
 func run() -> void:

@@ -319,8 +319,8 @@ static func unbound_entries(overlay: MapOverlay, stored: SpaceRules, catalogue: 
 		for key: Variant in listed:
 			var room: String = SpaceIds.bound_key(str(key), catalogue)
 			if room.begins_with(OverlayKeys.SERVER_PREFIX):
-				room = str(catalogue.server_ids.get(room.trim_prefix(OverlayKeys.SERVER_PREFIX), ""))
-			if catalogue.rooms.has(room):
+				room = catalogue.room_table.by_server(room.trim_prefix(OverlayKeys.SERVER_PREFIX))
+			if catalogue.room_table.has(room):
 				bound += 1
 		if bound == 0:
 			result.append("%s: none of its %d rooms is in this map" % [id, listed.size()])
@@ -356,13 +356,12 @@ static func stated_rooms(catalogue: MapCatalogue, before: Dictionary, after: Dic
 			if not region.is_empty():
 				found.append(region)
 		return found
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if changed.has("rooms|" + id):
 			seeds[id] = true
 			continue
-		var fields: Dictionary = catalogue.rooms[id]["fields"]
-		var area: String = str(fields["area"][0]).strip_edges() if fields.has("area") else ""
-		if changed.has("areas|" + area) or changed.has("terrain|" + str(fields.get("terrain", [""])[0])):
+		var area: String = catalogue.room_table.field(id, "area").strip_edges()
+		if changed.has("areas|" + area) or changed.has("terrain|" + catalogue.room_table.field(id, "terrain")):
 			seeds[id] = true
 			continue
 		for region: String in regions_of.call(id, area):
