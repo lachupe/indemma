@@ -1037,6 +1037,7 @@
     "bake.layout.baked_layout": "the layout step's interface: the land stage's layout, put as its pieces by the step that lays it out",
     "bake.layout.land_layout": "the land stage's layout the ways are placed on: frames, rects, the ground records, the plates (LandLayout)",
     "bake.edges.land_ask": "the edge step's land answers (land_answer pieces) the rooms' boundary reads when the ways are placed",
+    "bake.edges.look_receipts": "carry: the way export answers the door and wall look lines in the same hand receipt book it writes for the way lines at release step 8w",
     "bake.edge_land.side_way_pieces": "the piece kind of the ways through a side, which the way records are read from, and its writer, whose run the layout waits for",
     "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
