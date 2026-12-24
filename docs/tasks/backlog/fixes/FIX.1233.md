@@ -102,3 +102,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b06/FIX.1233/118101-player.png
 - <storage>/verify-queue/deepseek-1224/b06/FIX.1233/118101-down.png
 - <storage>/verify-queue/deepseek-1224/b06/FIX.1233/118101-overview.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: 118101 has its opening in the platform; 60219 has its stone-ringed opening. Still wrong, one room: 104838 Deep inside the Ground, the user's own request picture: a down arrow over solid rock, no opening, as before (104838-player).
