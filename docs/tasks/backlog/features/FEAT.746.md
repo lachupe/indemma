@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_made_things.py"
 deep_check: "tools/assets.py made and used on the test machine: no model without a record or words"
 implementers: ["48cde4bb-6fba-4600-ae52-31e5d94541ca", "TripoAI creature bodies batch"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/full-detail-animals@f5bc8895cc"
 worktree: "mume3d-batch-g"
-stage_note: "lands inside the combined branch; gate queued"
+stage_note: "package nb1232"
 assignment: {"session": "48cde4bb-6fba-4600-ae52-31e5d94541ca", "name": "TripoAI creature bodies batch", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-batch-g", "branch": "feat/full-detail-animals@f5bc8895cc", "started": "2026-12-24T01:13:43Z"}
 ---
 
