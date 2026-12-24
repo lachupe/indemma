@@ -182,7 +182,7 @@ static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 		var held_dense: bool = occ.field != null and occ.field.dense and not relevelled
 		packings = [held_dense, not held_dense]
 	var tries: int = 1
-	if deck != null and by_player and spill:
+	if deck != null and by_player and spill and not (occ.crowd_strict and occ.line.stands_first(RoomChars.PLAYER)):
 		tries = 2
 	elif deck == null and by_player:
 		tries = MOST_SHIFTS + 1
@@ -289,7 +289,7 @@ static func field_by_player(occ: RoomOccupants, muster: Muster, deck: Deck, way:
 		field.gap = player_reach(occ, -1) * s
 	else:
 		var ranks: int = ceili(float(muster.members(Camp.OURS, true).size()) / (2.0 * FRONT_HALF / FILE_PITCH + 1.0))
-		field.front = LINE_GAP * s + float(maxi(0, ranks - 1)) * RANK_PITCH * occ.spacing()
+		field.front = LINE_GAP * occ.spacing() + float(maxi(0, ranks - 1)) * RANK_PITCH * occ.spacing()
 	if deck == null:
 		field.front += float(turn) * FILE_PITCH * occ.spacing()
 		return field

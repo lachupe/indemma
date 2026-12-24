@@ -246,7 +246,11 @@ func survey_fight(id: String, stage: String) -> void:
 		var row := Vector2i(occupants.line.camp_of(who), int(occupants.line.stands_first(who)))
 		var span: Vector2 = rows.get(row, Vector2(INF, -INF))
 		rows[row] = Vector2(minf(span.x, ahead), maxf(span.y, ahead))
-	print("bridge deck crowd smoke: %s: size %.2f, spacing %.2f, rows %s" % [where, occupants.crowd_scale, occupants.crowd_pitch, rows])
+	var free := Vector2(INF, -INF)
+	for place: Vector3 in occupants.legal_places():
+		var along: float = (place - occupants.viewer).dot(occupants.field.axis)
+		free = Vector2(minf(free.x, along), maxf(free.y, along))
+	print("bridge deck crowd smoke: %s: size %.2f, spacing %.2f, free floor %s, rows %s" % [where, occupants.crowd_scale, occupants.crowd_pitch, free, rows])
 	var our_back: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.OURS, 0)]
 	var our_front: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.OURS, 1)]
 	var their_front: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.THEIRS, 1)]
@@ -338,7 +342,7 @@ func measure(id: String, mode: String) -> int:
 			check(false, "%s %s (%s): %s is drawn" % [id, name, mode, entry[0]])
 			continue
 		var local: Vector3 = to_deck * figure.global_position - Vector3(middle.x, 0.0, middle.y)
-		var over: float = maxf(absf(local.x) - half.x, absf(local.z) - (half.y - BODY))
+		var over: float = maxf(absf(local.x) - half.x, absf(local.z) - (half.y - BODY * app.occupants.crowd_scale))
 		worst = maxf(worst, over)
 		check(over <= 0.001, "%s %s (%s): %s stands on the deck (%.2f along, %.2f across of %.2f)" % [
 			id, name, mode, entry[0], local.x, local.z, half.y])
