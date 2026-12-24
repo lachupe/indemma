@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "Bugfixing"
 verification: {"scenario": "no double-sided model is drawn with a negative scale"}
 topic_plan: "self"
 fast_check: "stairs_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1677-mirrored-models-lit-1224"
-worktree: "mume3d-bf-1677"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1677", "branch": "fix/1677-mirrored-models-lit-1224", "started": "2026-12-24T20:41:05Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 review: {"reviewer": "Bugfixing", "day": "2026-12-25", "sha": "fbb5442bd16e", "verdict": "land", "check": ["stairs_smoke", "model_levels_smoke"], "source": "storage/topics/bugfixing-1223/b6-1677-findings.md; whole diff read by Bugfixing 2026-12-24, gate storage/topics/bugfixing-1224b/gate-1677.log", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/1677-mirrored-models-lit-1224@fbb5442bd16e06cfade14abfca034455419be75d"
+worktree: "mume3d"
+stage_note: "reviewed and gated; no bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1677-mirrored-models-lit-1224@fbb5442bd16e06cfade14abfca034455419be75d", "started": "2026-12-24T23:01:14Z"}
 ---
 
 # FIX.1677 — Stairs and slopes going down, and the left-turning causeway corner, are lit from the wrong side: a mirrored double-sided model has its normals turned inward
