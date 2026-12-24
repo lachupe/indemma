@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request (the user, 24 Dec 2026)
+
+The user, with a picture of the inn 3926 in Fornost: "SOmething I noticed / The window are quite nice, nut often face in the direction of a wall, other building or in the instance into the rock (haven't seen this one myself lately)". Measured by House kit on the baked world: 1011 sides carry a windowed wall-kit piece; 205 lie between two rooms with the other room roofed, 30 more stand against a roofed room with no way; windows of the planned houses (tools/house_lab, kit_crown, plot houses) are not in that count. Wanted: one rule, a window stands only where there is open air before it; otherwise a plain wall of the same kit.
