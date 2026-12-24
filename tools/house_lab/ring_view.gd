@@ -48,6 +48,8 @@ func run() -> void:
 	stand_props(TypedRead.arr(doc, "props"))
 	for said: Variant in TypedRead.arr(doc, "lamps"):
 		PropLights.attach_porch(stage, vector_of(said))
+	for said: Variant in TypedRead.arr(doc, "glows"):
+		PropLights.add_glow_orb(stage, vector_of(said), 0.1, Color(1.0, 0.72, 0.38), true, 1.0)
 	for said: Variant in TypedRead.arr(doc, "lights"):
 		PropLights.add_prop_lamp(stage, vector_of(said), Color(1.0, 0.72, 0.38), 2.2, 9.0, 1.6, true)
 	print("CHECK ring_view triangles %d" % triangles)

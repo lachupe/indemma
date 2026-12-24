@@ -33371,7 +33371,7 @@
 		},
 		{
 			"id": "house-parts-rivendell-organic",
-			"name": "The organic parts of Rivendell's colour sample: slender columns with leaf capitals, a slim arch, a curved strut, a crest with buds, a finial, an open gable with tracery",
+			"name": "The organic parts of Rivendell's colour sample: leaf-capital columns, pointed arches with bead, curved struts, a bud crest, finials, an open gable front with a set-back wall and frames, tie-beam tracery, slim posts, a branch rail, a lamp post",
 			"author": "modelled and drawn by the project with tools/blender/rivendell_organic.py (Blender)",
 			"url": "",
 			"license": "Indemma: the user's own work",

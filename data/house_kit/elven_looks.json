@@ -53,7 +53,7 @@
     "weathered_shingle": {
       "covering": {"material": "weathered_shingle", "colour": "b0d8b4", "spread": 0.03},
       "trim": {"material": "carved_wood", "colour": "b8b09a"},
-      "board": {"material": "carved_wood", "colour": "a79d86"},
+      "board": {"material": "carved_wood", "colour": "3e4a3b"},
       "gable": {"material": "even_plaster", "colour": "efdfbf"},
       "crest": {"material": "patina_wood", "colour": "3c4a39"},
       "wall": {"tone": [1.0, 0.96, 0.8]},
