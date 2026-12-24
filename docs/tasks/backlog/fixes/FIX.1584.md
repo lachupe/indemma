@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Suggested by the review of FIX.1385, not the user's words: in the solved floors 101725 and 101726 stand within a walked step of each other.
+- 101728 and 101729 stand within a walked step of each other, and 101729 stands clearly over 101736.
+- 21636 is not below 21637 by more than a walked step.
+- 120609 does not stand over 120608, and 120824 keeps no lift.
 
 ## Validation
 
