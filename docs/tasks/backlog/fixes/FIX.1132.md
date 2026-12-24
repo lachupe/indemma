@@ -6,7 +6,6 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "Bug fix tickets"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1132-list-unknown-rooms-1224"
 worktree: "mume3d-bf-1132"
@@ -15,6 +14,8 @@ verification: {"scenario": "a room the client cannot find in the map is listed o
 topic_plan: "self"
 fast_check: "position_sync_smoke"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1132"]
+review: {"reviewer": "fresh reviewer 1132", "day": "2026-12-24", "sha": "9f574f199cde", "verdict": "land", "check": ["position_sync_smoke"], "remaining": "the map source for the missing rooms (the user's decision)", "source": "storage/topics/bugfixing-1223/review-1132.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1132 — Halls of Mandos (and other rooms added since the community maps) are not in our map; the client falls back to room 1187
@@ -42,3 +43,14 @@ Named checks: position_sync_smoke (a room the client cannot find in the map is l
 ## Capture
 
 Room: unknown, ask the ticket's owner (the Halls of Mandos is not in the map yet).
+
+## Independent review 2026-12-24 · 9f574f199cde · fresh reviewer 1132
+
+- reviewer: fresh reviewer 1132
+- day: 2026-12-24
+- sha: 9f574f199cde
+- verdict: land
+- check: position_sync_smoke
+- remaining: the map source for the missing rooms (the user's decision)
+- source: storage/topics/bugfixing-1223/review-1132.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
