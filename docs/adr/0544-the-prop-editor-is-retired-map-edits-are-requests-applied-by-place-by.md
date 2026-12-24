@@ -18,6 +18,7 @@ The game has no editor of the map's overlay: no class, menu line, key, binding, 
 row for it. A change to what stands in a room or where a room is drawn is sent as a request (`#createticket`, the map-edit
 requests) and applied by `tools/place_by_hand.py` into the hand layer. The baked world, the shipped and hand layers, the props
 and places already set by hand and the bake stay as they are. No player's saved overlay file is deleted from disk; nothing reads it.
+Demo studio read the same kind of file (`user://demo-studio/overlay.json`): props placed there no longer load, and the file stays on disk.
 
 ## Why
 Not recorded beyond the user's word.
@@ -25,7 +26,8 @@ Not recorded beyond the user's word.
 ## Consequences
 Takes back the decision to keep the prop editor (FEAT.371, 2026-11-29). `docs/current/editor-and-map-edits.md` names the tools that stay:
 `tools/geo.gd` scripts, `place_by_hand.py`, `#createticket`. Left in the shared map code for a later bake: the parts of
-`MapOverlay` and `OverlayIO` that only the editor called (`bake_rooms`, `bake_entry`, the `_removed` mode of `portable()`).
+`MapOverlay` and `OverlayIO` that only the editor called (`bake_rooms`, `bake_entry`, the `_removed` mode of `portable()`). `tests/test_prop_editor_split.py` also
+kept the names of FEAT.364's geometry editor out of the code; that guard is gone with it (the user: remove all of its tests).
 
 ## Sources
 FEAT.765, FEAT.371, FEAT.364; docs/current/editor-and-map-edits.md.
