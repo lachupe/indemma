@@ -152,7 +152,7 @@ func check_registry() -> void:
 		check(DirAccess.dir_exists_absolute("res://assets/wallkits/" + str(entry.get("dir", ""))), "%s has its folder" % kit)
 		check(str(entry.get("leaf", "")) in ["base", "stone", "none"], "%s says what leaf hangs in its doorway" % kit)
 		# A set always has a way to show a door open: a leaf that swings, or the doorway standing open beside the shut one.
-		check(kit in GemSchema.CURTAIN_KITS or WallKits.hangs_leaf(kit) or WallKits.has_piece(kit, "gate_open"), "%s shows an open door: a leaf, or its doorway standing open" % kit)
+		check(WallKits.hangs_leaf(kit) or WallKits.has_piece(kit, "gate_open"), "%s shows an open door: a leaf, or its doorway standing open" % kit)
 		var own: int = 0
 		for piece: String in entry["files"]:
 			check(CaveKit.PIECES.has(piece), "%s names a piece the room code asks for: %s" % [kit, piece])
