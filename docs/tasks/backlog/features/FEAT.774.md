@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "5ecc9e93-87be-5f95-9c96-cd78e101d8e7"
 verification: {"test": "With MMapper chosen the start window shows the saved address and port, a change is kept in the settings and looked for at once, and a failed look names the address; hidden with the built-in core"}
 worker_size: "small"
 topic_plan: "self"
@@ -15,7 +15,7 @@ implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
 stage: "in-progress"
 branch: "feat/774-mmapper-address-1225"
 worktree: "mume3d-mmapper-address"
-assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-mmapper-address", "branch": "feat/774-mmapper-address-1225", "started": "2026-12-24T23:27:59Z"}
+assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "machine": "archalpha", "worktree": "mume3d-mmapper-address", "branch": "feat/774-mmapper-address-1225", "started": "2026-12-24T23:27:59Z"}
 ---
 
 # FEAT.774 — The start window shows and sets the separate MMapper's address and port
