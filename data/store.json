@@ -152,7 +152,7 @@
 		"mountain": {"folder": "assets/mountain", "store": "packs/mountain", "sha256": "2dab5e160e10de57295e74e9ecaf8762e8af879b65303166eb3dec373825f4c0", "files": 20, "bytes": 88090560},
 		"murals": {"folder": "assets/murals", "store": "packs/murals", "sha256": "008dcf20a16e566eec98fcb4e62cfba8e3155370a42ae7c458bf804a64821719", "files": 1129, "bytes": 385103548},
 		"nature": {"folder": "assets/nature", "store": "packs/nature", "sha256": "9350b729089694ed4db4a9429d6940cd44f4e3fdc6a658ec0c59573adeea770c", "files": 376, "bytes": 6972980},
-		"props": {"folder": "assets/props", "store": "packs/props", "sha256": "1447443066634870a07fd3323d3bde4d40f8cf00992065bd87dbd12e5c2f88f1", "files": 5238, "bytes": 1032823348},
+		"props": {"folder": "assets/props", "store": "packs/props", "sha256": "7ac2742761e8deadfb53e85858fe95fe7696270d6d4aab2e0084ba06f63e0269", "files": 5298, "bytes": 1048727755},
 		"sounds": {"folder": "assets/sounds", "store": "packs/sounds", "sha256": "4aca254301199fdc57d067c9b34acb384be745f2b438286b680accc946fe30a8", "files": 803, "bytes": 21770692},
 		"texture_variants": {"folder": "assets/texture_variants", "store": "packs/texture_variants", "sha256": "c2f8e0d756e6dc285c3205e027db09a38ecc940ce65b4d22aacb44581e0ad00f", "files": 5408, "bytes": 1881045359},
 		"town": {"folder": "assets/town", "store": "packs/town", "sha256": "e337b5920fca923d03519ef9a711c80817a8b46710b0296e8209c3fd06e1019e", "files": 142, "bytes": 60387934},

@@ -162,6 +162,9 @@ static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverla
 			taken.append_array(footprints(spec, slot))
 	return result
 
+static func is_ground_cover(kind: String) -> bool:
+	return kind in GROUND_COVER_KINDS or kind in NatureKit.ORDINARY_REEDS
+
 static func scatter_kind(batch: Node) -> String:
 	return String(batch.name).trim_prefix("Terrain_").trim_prefix(FeatureDressing.BATCH_PREFIX)
 
@@ -174,7 +177,7 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 		if bool(batch.get_meta("overhead", false)):
 			continue
 		var kind: String = scatter_kind(batch)
-		if kind in GROUND_COVER_KINDS:
+		if is_ground_cover(kind):
 			continue
 		var reach: float = 1.0
 		if NatureKit.has(kind):

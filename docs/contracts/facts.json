@@ -5163,7 +5163,7 @@
   },
   {
    "id": "room.dressing_rows",
-   "sees": "where each tree, rock, shrub and grass piece of a room stands, its size, turn, colour, distance-dial class, rank and start: placed once for the richest preset (the room's own pieces, then the extra ranks), each on the ground under it; a preset shows the own rows and a prefix of the extras",
+   "sees": "where each tree, rock, shrub and grass piece of a room stands, its size, turn, colour, distance-dial class, rank and start: placed once for the richest preset (the room's own pieces, then the extra ranks), each on the ground under it; a preset shows the own rows and a prefix of the extras; an ordinary reed among them (beds, shallows, under water, edge band) is the sedge when short and the cattail when tall (NatureKit.ordinary_reed())",
    "stage": "bake (room tiles step) and the game",
    "owner": "src/shared/rooms/dressing_site.gd:place",
    "record": "",
@@ -5372,6 +5372,61 @@
    ],
    "drawn_check": "tests/test_plant_levels.py (each level's UVs, read from the full model's sheet, give the picture the level was made with; no installed level holds a picture or a name of its own, and each covers the full model's outline) and tests/far_levels_smoke.gd (each piece with authored levels as the game builds it: its authored levels and no other)",
    "ticket": "FIX.1395",
+   "state": "settled"
+  },
+  {
+   "id": "plant.drawn_height",
+   "sees": "how high a small plant stands wherever a room's prop or the ground cover draws it: the `drawn` height in metres of its own row, over the rule's height and widest; in the cover it varies round that height as the cover row's range does",
+   "stage": "bake (room tiles step) and the game",
+   "owner": "src/shared/rooms/nature_kit.gd:drawn_height",
+   "record": "data/props/imported_pieces.json pieces.*.drawn",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/world/cover_settle.gd",
+    "src/shared/rooms/nature_kit.gd:ordinary_reed",
+    "src/shared/rooms/terrain_placing.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/meshy_looks_smoke.gd",
+    "tests/test_meshy_install.py"
+   ],
+   "drawn_check": "tests/meshy_looks_smoke.gd check_drawn_plants",
+   "ticket": "FEAT.113",
+   "state": "settled"
+  },
+  {
+   "id": "cover.bunch",
+   "sees": "how many plants of the ground cover stand where the plan places one: a cover row's `bunch` (least, most, apart, shape: a ring round the first, or a disc filled out from it for a drift), for a model much narrower than a patch; the accents and the ground's tufts read it",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/cover_plan.gd:bunched",
+   "record": "data/render/piece_kinds.json cover.kinds.*.bunch",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cover_plan_smoke.gd",
+    "tests/meshy_looks_smoke.gd"
+   ],
+   "drawn_check": "tests/cover_plan_smoke.gd",
+   "ticket": "FEAT.113",
+   "state": "settled"
+  },
+  {
+   "id": "cover.kind_budget",
+   "sees": "how many of one cover kind's models stand in view: the tier's model_kind times the kind row's kind_budgets, whatever models the row lists, a bunch counting once; a row with `reduced` draws its models from their first lighter level",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/cover_clutter.gd:kind_budgets",
+   "record": "data/render/piece_kinds.json cover.kinds.*.kind_budgets",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/cover_clutter_totals_smoke.gd"
+   ],
+   "drawn_check": "tests/cover_clutter_totals_smoke.gd check_kind_keeps_its_count",
+   "ticket": "FEAT.113",
    "state": "settled"
   },
   {
