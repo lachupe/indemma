@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Evidence 2026-12-21
 
 Found by the stabilization batch of 2026-12-21; evidence and the adviser's reading in <storage>/topics/stabilize-1221/plans/FIX.1297.md. Its receipt will read waiting: no side of the room is a road. Decide whether the hand line meant a street or should go.
+
+## Who, why and the decision 2026-12-24
+
+The two road_style lines came with MAPEDIT.16 (spec tools/place_by_hand/lastbridge_fort.json, commits aed458f614 and da78cf46be). No user word found asks for paving; it was a session's reading. 5635's words name boards as the floor, 5637's name none. Both rooms' ways lead only to indoor rooms without a road, so the style is never read; removed from spec, layer and applied list on fix/1326-hand-road-style-1224 @ fe89a73e2b. Decided by the Bugfixing session. Review: LAND by reading. NOT RUN yet: the rented machine lacks the packs of land/nb1233. To run: test_hand_receipts, test_hand_receipts_baked (after the bake), test_specs_apply, test_place_by_hand, hand_lines_fresh_smoke.
