@@ -539,7 +539,7 @@ class MapContext extends RefCounted:
 		return host_loading.is_valid() and bool(host_loading.call())
 
 	func room_key(id: String) -> String:
-		return RoomKey.memory(str(catalogue().rooms[id]["server_id"]), id)
+		return RoomKey.memory(catalogue().room_table.server_of(id), id)
 
 class EditorContext extends RefCounted:
 	var host_catalogue: Callable

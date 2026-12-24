@@ -166,10 +166,9 @@ func run() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
 	var havens: StringName = layout.frame_of(STREET)
-	check(catalogue.rooms.has(WALL) and layout.frame_of(WALL) == havens and havens != MapLayout.WORLD
-		and layout.storey_of(WALL) == layout.storey_of(STREET) + 1 and WALL in ExitRule.of_room(catalogue.rooms, STREET, "up"),
+	check(catalogue.room_table.has(WALL) and layout.frame_of(WALL) == havens and havens != MapLayout.WORLD
+		and layout.storey_of(WALL) == layout.storey_of(STREET) + 1 and WALL in catalogue.room_table.leads(STREET, "up"),
 		"Atop the City Wall (%s) is up from Rampart Road (%s), a storey over it in one instance (%s)" % [WALL, STREET, havens])
-	# The rule.
 	var street_storey: int = layout.storey_of(STREET)
 	var wall_storey: int = layout.storey_of(WALL)
 	check(Storeys.over_town(catalogue, app.overlay, layout, havens, wall_storey) and STREET in Storeys.town_under(catalogue, app.overlay, layout, WALL),
@@ -177,15 +176,11 @@ func run() -> void:
 	check(not Storeys.over_town(catalogue, app.overlay, layout, havens, street_storey), "The town's own storey stands over nothing")
 	check(window.key_storey(WALL) == street_storey and window.floor_storey(WALL) == street_storey and window.key_storey(STREET) == street_storey,
 		"The wall walk is kept under the town's storey (%d) and drawn down to it (%d)" % [window.key_storey(WALL), window.floor_storey(WALL)])
-	# A ruined town's upper storey: its streets are FIELD with ROAD-flagged exits (Storeys.street()).
 	var ruin: StringName = layout.frame_of(BELFRY)
 	var belfry_storey: int = layout.storey_of(BELFRY)
 	check(ruin != MapLayout.WORLD and layout.frame_of(BELL_FOUNDATION) == ruin and layout.storey_of(BELL_FOUNDATION) == belfry_storey - 1
 		and BELL_FOUNDATION in RectIndex.below(layout, BELFRY),
 		"The Vaulted Belfry (%s) stands over the Foundation of the Bell Tower (%s) in one instance (%s)" % [BELFRY, BELL_FOUNDATION, ruin])
-	# Exact rule: drawn down to the lowest storey of the town under it, i.e. down through every storey that stands over a
-	# street (Storeys.over_town()), to the first that stands over none. Ost-in-Edhil's layers below the Bell Tower's
-	# also have ROAD exits, so the answer is lower than the Foundation's storey (MAPEDIT.540/541); never higher, never lower.
 	var town_floor: int = belfry_storey
 	while Storeys.over_town(catalogue, app.overlay, layout, ruin, town_floor) and town_floor > belfry_storey - 16:
 		town_floor -= 1
@@ -195,19 +190,17 @@ func run() -> void:
 		"and its storey stands over its town, drawn down to the lowest storey of that town, %d (key %d, floor %d)" % [town_floor, window.key_storey(BELFRY), window.floor_storey(BELFRY)])
 	var tunnel_frame: StringName = layout.frame_of(TUNNEL)
 	var tunnel_storey: int = layout.storey_of(TUNNEL)
-	check(catalogue.rooms.has(TUNNEL) and tunnel_frame != MapLayout.WORLD and SkyRule.on(catalogue, app.overlay).sky(TUNNEL) == SkyRule.UNDERGROUND
+	check(catalogue.room_table.has(TUNNEL) and tunnel_frame != MapLayout.WORLD and SkyRule.on(catalogue, app.overlay).sky(TUNNEL) == SkyRule.UNDERGROUND
 		and not layout.index_of(tunnel_frame).keys().filter(func(cell: Vector3i) -> bool: return cell.z == tunnel_storey - 1).is_empty(),
 		"A tunnel of a cave (%s, %s) stands on a storey of tunnels over another" % [TUNNEL, tunnel_frame])
 	check(not Storeys.over_town(catalogue, app.overlay, layout, tunnel_frame, tunnel_storey) and window.key_storey(TUNNEL) == tunnel_storey
 		and window.floor_storey(TUNNEL) == tunnel_storey, "and a cave's level stands over no town: it is drawn alone, as before")
 
-	# On the street, then up on the wall.
 	print("The street and the wall")
 	go(STREET, true)
 	await settle_scene()
 	check(window.active_frame == havens and window.drawn_storey == street_storey and drawn_storeys().keys() == [street_storey],
 		"On the street the window draws the town's storey alone: %s" % [drawn_storeys()])
-	# A switch of frame or storey asks the cache for what it kept (switch_frame(): a hit or a miss).
 	var asked: int = window.cache.hits + window.cache.misses
 	var built: int = window.created_count + window.reach_preload.ahead_count
 	var street_views: Dictionary = {}
@@ -228,7 +221,6 @@ func run() -> void:
 	check(window.surround.level == street_storey and window.surround.frame == havens,
 		"The surround is the town's ground, not bare land at the wall's height (storey %d)" % window.surround.level)
 	same_as_fresh("on the wall")
-	# Back down: nothing of the wall's storey stays drawn.
 	go(STREET)
 	await settle_scene()
 	var shown_up: int = 0
@@ -254,10 +246,6 @@ func run() -> void:
 	await wall_top_checks()
 	await earth_wall_checks()
 
-	# Under rock, on a storey that stands over its town: its own storey alone. The Dungeons (4008) of the Old Castle
-	# (MAPEDIT.34, the user 2026-10-15: "some terrain covered the rooms completely"), a storey over the castle's gate,
-	# under rock by its look only (`look_sky`): the window took the gate's storey, and that storey's rock and land stood
-	# over the dungeon's rooms (MapWindow.floor_storey() asks the look's sky since).
 	print("Under rock")
 	var cell_room: String = DUNGEONS
 	check(layout.frame_of(cell_room) == space_holding(layout, OLD_CASTLE_ROOM) and window.key_storey(cell_room) < layout.storey_of(cell_room)
@@ -282,15 +270,13 @@ func run() -> void:
 		fresh.queue_free()
 	end_test(0)
 
-## FIX.71: the wall tops (WALL_TOPS) drawn as the top of the city wall, not walled boxes: their closed sides a parapet,
-## their floors on the wall's masonry.
 func wall_top_checks() -> void:
 	print("The wall tops")
 	var catalogue: MapCatalogue = app.catalogue
 	var overlay: MapOverlay = app.overlay
 	var layout: MapLayout = catalogue.layout
 	var tops: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.drawn(id) and MapPresentation.wall_top(catalogue, overlay, id):
 			tops.append(id)
 	tops.sort()
@@ -330,16 +316,13 @@ func low_sides_check(rooms: Array[String], limit: float, what: String) -> void:
 				tall.append("%s %s %.2f" % [id, Grid.SIDES[side], top])
 	check(tall.is_empty(), "No closed side of a %s top stands %.1f or more over its floor (%d of %d rooms do): %s" % [what, limit, tall.size(), rooms.size(), tall])
 
-## The top of Caras Galadhon's green earth wall (the user 2026-10-15): the rooms MapPresentation.earth_wall_top() finds
-## are exactly EARTH_WALLS (their sides are the bake's, FEAT.67); those with nothing under them stand on a
-## slab of green earth a storey tall; the gate stays on the ground with its ways open.
 func earth_wall_checks() -> void:
 	print("The green earth wall")
 	var catalogue: MapCatalogue = app.catalogue
 	var overlay: MapOverlay = app.overlay
 	var layout: MapLayout = catalogue.layout
 	var tops: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.drawn(id) and MapPresentation.earth_wall_top(catalogue, overlay, id):
 			tops.append(id)
 	tops.sort()
@@ -353,8 +336,6 @@ func earth_wall_checks() -> void:
 			check(absf(gap - Grid.LEVEL_HEIGHT) < 0.05 and under == [id], "%s stands on a storey of green earth: %.2f %s" % [id, gap, under])
 		else:
 			check(gap == 0.0, "%s buries no room under it in a slab: %.2f" % [id, gap])
-	# On the ring (FIX.212): each named wall room in its own cell of the ring a storey up, its way down meeting the city
-	# room under its side, and that room where it was; no slab of earth stands in a room drawn under it.
 	for id: String in EARTH_RING:
 		check(layout.frame_of(id) == space_holding(layout, LORIEN_ROOM) and layout.storey_of(id) == 1 and layout.cell_of(id) == Vector3i(EARTH_RING[id].x, EARTH_RING[id].y, 1),
 			"%s stands on its cell of the city's ring, %s on storey 1: %s %s" % [id, EARTH_RING[id], layout.frame_of(id), layout.cell_of(id)])
@@ -379,7 +360,6 @@ func earth_wall_checks() -> void:
 		for frame: StringName in [layout.space_of(id), layout.frame_of(id)]:
 			var storey: int = layout.cell_of(id).z if frame == layout.space_of(id) else layout.storey_of(id)
 			for other: String in layout.taken_by(slab if frame == layout.space_of(id) else layout.rect_of(id), frame, storey - (1 if frame == layout.space_of(id) else 0), [id]):
-				# In the frame drawn, the rooms of its own miniature are its storeys over and under it, as its frame has them.
 				if frame != layout.space_of(id) and layout.space_of(other) == layout.space_of(id):
 					continue
 				if catalogue.drawn(other) and not RoomPlinths.reaches_over(layout, id, other, frame) and not buried.has(other):

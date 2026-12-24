@@ -85,7 +85,7 @@ static func adopt_leaves(catalogue: MapCatalogue, icon: Node3D, room: String, di
 		return 0
 	var back: String = BakedRooms.SIDES[(side + 2) % 4]
 	var way: Dictionary = WayRecords.side_row(catalogue, room, direction)
-	var inside_rooms: Array[String] = ExitRule.of_room(catalogue.rooms, room, direction)
+	var inside_rooms: Array[String] = catalogue.room_table.leads(room, direction)
 	var adopted: Array[MeshInstance3D] = []
 	for child: MeshInstance3D in leaves:
 		if not way.is_empty() and not WayRecords.shuts(way):

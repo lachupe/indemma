@@ -104,6 +104,34 @@ class StandBack(unittest.TestCase):
         self.assertEqual(surface, self.surface)
 
 
+class OpenSeaSide(unittest.TestCase):
+    def setUp(self):
+        self.rooms, self.masks, self.surface, self.laid = made_up()
+        for y in range(8, 16):
+            del self.rooms["w%d" % y]
+        land_blend.stand_back(self.rooms, set(), {"bridge"}, BOX, TEXELS, self.masks, self.surface, self.laid, [("s10", "west")])
+        self.after, self.sea = np.array(self.masks[2]), sea_of(self.masks)
+        own = texels_of(self.rooms["s10"])
+        self.own, self.west = own, min(i for i, _ in own)
+        self.rows = sorted({j for _, j in own})
+
+    def test_the_sea_meets_an_open_sea_side_and_the_room_stays_land(self):
+        self.assertFalse(any(self.sea[j, i] for i, j in self.own))
+        for j in self.rows:
+            for i in range(self.west - TEXELS // 2, self.west):
+                self.assertTrue(self.sea[j, i])
+                self.assertEqual(self.surface[j * SIZE[0] + i], -2.0)
+
+    def test_the_cut_wanders_and_fades_past_the_sides_ends(self):
+        first = self.west - 1
+        self.assertGreater(len({int(self.after[j, first]) for j in self.rows}), 1)
+        for start, step in ((self.rows[0] - 1, -1), (self.rows[-1] + 1, 1)):
+            fade = [int(self.after[start + step * k, first]) for k in range(TEXELS)]
+            self.assertEqual(fade, sorted(fade, reverse=True))
+            self.assertGreater(fade[0], 0)
+            self.assertGreater(fade[0], fade[-1])
+
+
 class CaveMouthOnTheCoast(unittest.TestCase):
     def test_a_places_room_of_water_before_a_mouth_keeps_its_water(self):
         """A cave mouth on a room of water's side, the room before it a place's (left out of the land) room of water, a dry room of the

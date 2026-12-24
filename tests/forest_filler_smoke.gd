@@ -331,7 +331,7 @@ func real_map(map_path: String) -> void:
 				int(all.get(name, 0))])
 	rule_checks(band)
 	var edge: String = "106088"
-	if catalogue.rooms.has(edge):
+	if catalogue.room_table.has(edge):
 		var at: Vector3i = catalogue.layout.cell_of(edge)
 		var beside: int = 0
 		var pieces: int = 0
@@ -455,7 +455,7 @@ func look_at(catalogue: MapCatalogue, band: ForestBand) -> void:
 		if hilly and banded >= 3 and not found.has("hills"):
 			found["hills"] = id
 	if not found.has("old_forest"):
-		var ids: Array = catalogue.rooms.keys()
+		var ids: Array = catalogue.room_table.ids()
 		ids.sort()
 		for id: Variant in ids:
 			if catalogue.layout.frame_of(str(id)) != MapLayout.WORLD:
@@ -471,4 +471,4 @@ func look_at(catalogue: MapCatalogue, band: ForestBand) -> void:
 				found["old_forest"] = str(id)
 				break
 	for what: String in found:
-		print("Look at %s: %s %s" % [what, found[what], str(catalogue.rooms[found[what]].get("name", ""))])
+		print("Look at %s: %s %s" % [what, found[what], catalogue.room_table.name_of(found[what])])

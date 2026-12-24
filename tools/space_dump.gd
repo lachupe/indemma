@@ -99,9 +99,9 @@ func _initialize() -> void:
 		var exits: Dictionary = {}
 		for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
 			var targets: Array = []
-			var flags: Array = catalogue.rooms[id]["exits"].get(direction, {}).get("flags", [])
+			var flags: Array = catalogue.room_table.exit_of(id, direction).get("flags", [])
 			var plain: bool = "EXIT" in flags and not "RANDOM" in flags and not "SPECIAL" in flags
-			for target: String in ExitRule.of_room(layout.rooms, id, direction):
+			for target: String in layout.room_table.leads(id, direction):
 				if target == id or layout.space_of(target) != space:
 					continue
 				var jump: bool = plain and ExitLines.jump(layout, id, direction, target)
@@ -115,8 +115,8 @@ func _initialize() -> void:
 			if not targets.is_empty():
 				exits[direction] = targets
 		rooms[SpaceRead.key_of(layout, id)] = {
-			"id": id, "name": str(catalogue.rooms[id].get("name", "")), "terrain": catalogue.field(id, "terrain", ""),
-			"mm": catalogue.rooms[id]["map_position_enu"], "at": [centre.x, centre.y], "storey": layout.storey_of(id),
+			"id": id, "name": catalogue.room_table.name_of(id), "terrain": catalogue.field(id, "terrain", ""),
+			"mm": catalogue.room_table.position(id), "at": [centre.x, centre.y], "storey": layout.storey_of(id),
 			"size": [dims.x, dims.y], "elevation": layout.ground.raise_of(id),
 			"height": RectIndex.room_transform(layout, id, space).origin.y, "exits": exits,
 		}
@@ -136,15 +136,12 @@ func _initialize() -> void:
 	print("space_dump: %s, %d rooms, %d stale, %d warnings -> %s" % [space, rooms.size(), stale.size(), warnings.size(), out])
 	quit(0)
 
-## The layout fingerprint of every space and room (--all) into `out`; with `against`, the differences from that file
-## printed, and 1 where there are any.
 func dump_all(catalogue: MapCatalogue, out: String, against: String) -> int:
 	var layout: MapLayout = catalogue.layout
 	var spaces: Dictionary = {}
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		var said: Dictionary = {}
-		# The main way (`front`, FEAT.83 step 5): the room outside, its side or its stair, the room inside.
 		var front: Dictionary = {"front_room": SpaceSchema.front_room(record), "front_side": SpaceSchema.front_side(record),
 			"front_stair": SpaceSchema.front_stair(record), "front_into": SpaceSchema.front_into(record)}
 		for field: String in ["parent", "display", "display_by", "icon", "icon_by", "kind", "front_room", "front_side", "front_stair",
@@ -156,10 +153,9 @@ func dump_all(catalogue: MapCatalogue, out: String, against: String) -> int:
 		said["members"] = (record.get("members", []) as Array).size()
 		spaces[str(id)] = said
 	var rooms: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		rooms[id] = told([str(layout.frame_of(id)), str(layout.space_of(id)), layout.centre_of(id), layout.storey_of(id),
 			layout.dims_of(id), layout.realised(id)])
-	# Each space's Portals (MapLayout.portals_of()), the front first: key, look, at, size, facing and storey.
 	var portals: Dictionary = {}
 	for id: StringName in SpaceRead.space_ids(layout):
 		portals[str(id)] = told(layout.portals_of(id).map(func(portal: Dictionary) -> Array:
@@ -298,12 +294,10 @@ static func drawn_in(layout: MapLayout, id: StringName) -> StringName:
 		frame = StringName(str(layout.space(frame).get("parent", MapLayout.WORLD)))
 	return frame
 
-## The discovery fixture's walk with Discovery mode on: from every WALK_EVERY-th room (by id), WALK_STEPS seeded steps, a
-## secret door found where one is walked through. How many steps were taken.
 func fixture_walk(catalogue: MapCatalogue) -> int:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	policy.configure(catalogue, {}, true)
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	var random := RandomNumberGenerator.new()
 	random.seed = WALK_SEED
@@ -313,11 +307,11 @@ func fixture_walk(catalogue: MapCatalogue) -> int:
 		policy.visit(at)
 		for step: int in range(WALK_STEPS):
 			var ways: Array[Array] = []
-			var directions: Array = (catalogue.rooms[at]["exits"] as Dictionary).keys()
+			var directions: Array = catalogue.room_table.exits(at).keys()
 			directions.sort()
 			for direction: String in directions:
-				for target: String in ExitRule.of_room(catalogue.rooms, at, direction):
-					if catalogue.rooms.has(target):
+				for target: String in catalogue.room_table.leads(at, direction):
+					if catalogue.room_table.has(target):
 						ways.append([direction, target])
 			if ways.is_empty():
 				break
@@ -329,7 +323,6 @@ func fixture_walk(catalogue: MapCatalogue) -> int:
 			walked += 1
 	return walked
 
-## The walker crossing fixture (DESIGN 3.1): every crossing of every space, in and out. See the header.
 func walker_fixture(catalogue: MapCatalogue) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var crossings: Dictionary = {}
@@ -341,7 +334,7 @@ func walker_fixture(catalogue: MapCatalogue) -> Dictionary:
 					continue
 				var side: int = -1
 				for direction: String in MapLayout.HORIZONTAL:
-					if str(step[1]) in ExitRule.of_room(layout.rooms, str(step[0]), direction):
+					if str(step[1]) in layout.room_table.leads(str(step[0]), direction):
 						side = MapLayout.HORIZONTAL.find(direction)
 						break
 				crossings[key] = {"crossing": told(RectIndex.crossing(layout, str(step[0]), str(step[1]))),

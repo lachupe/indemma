@@ -51,11 +51,11 @@ func run() -> void:
 static func dump(catalogue: MapCatalogue, overlay: MapOverlay, only: Array[String]) -> Dictionary:
 	var cache: Dictionary = {}
 	var result: Dictionary = {}
-	var ids: Array = catalogue.rooms.keys() if only.is_empty() else only
+	var ids: Array = catalogue.room_table.ids() if only.is_empty() else only
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
 	for key: Variant in ids:
 		var id: String = str(key)
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			continue
 		var exits: Dictionary = catalogue.exits_of(id)
 		var vertical: Array[String] = []

@@ -74,8 +74,9 @@ INPUTS = {
     keyed_table.WALL_ART: "planes",
     "data/world/features.json.gz": "planes",               # land_features.py
     "data/floor_kinds.json": "planes",                     # bake/rooms/room_floors.py: the table of the floors the game has a texture for
-    "data/overlays/readings_water.json": "planes",
+    "data/overlays/readings_water.json": "solve",
     "data/overlays/rock_hand.json": "planes",
+    "data/overlays/frame_sides_hand.json": "planes",
     "data/vocab/cover_areas.json": "planes",
     "data/vocab/desolation_words.json": "fine_field",
     "data/props/hobbit_holes.json": "planes",
@@ -136,7 +137,7 @@ def _found_sum(path):
 @code_ran.for_caller
 def _water_readings_sum(path):
     """readings_water.json by what its readers read: the planes stage's falls (bake/water/mouth_water.py waterfalls()) and the rooms step's
-    layer (bake/room_rules/room_facts/overlay.py layer_read())."""
+    layer (bake/room_rules/room_facts/overlay.py layer_read()), which holds the dry lines the story answers (hand_receipts.dry_lines())."""
     from bake.water.mouth_water import waterfalls
     from bake.room_rules.room_facts.overlay import layer_read
     try:

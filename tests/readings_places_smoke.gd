@@ -36,10 +36,10 @@ func run() -> void:
 	for key: String in rooms:
 		var entry: Dictionary = rooms[key]
 		var id: String = MapLayout.resolve_key(map.layout, SpaceIds.bound_key(key, map))
-		if id.is_empty() or not map.rooms.has(id):
+		if id.is_empty() or not map.room_table.has(id):
 			lost.append(key)
 			continue
-		var name: String = "%s %s (%s)" % [key, map.rooms[id].get("name", ""), id]
+		var name: String = "%s %s (%s)" % [key, map.room_table.name_of(id), id]
 		var sky: String = SkyRule.on(map, overlay).sky(id)
 		if entry.has("sky"):
 			count["sky"] += 1
@@ -66,13 +66,13 @@ func run() -> void:
 					for other: String in map.layout.beside(id, side):
 						var theirs: String = MapPresentation.cave_masonry(map, overlay, other, (side + 2) % 4, [id])
 						if theirs != "natural" and not MapPresentation.in_rock(map, overlay, other):
-							faces.append("%s side %d from %s (%s): '%s'" % [name, side, other, map.rooms[other].get("name", ""), theirs])
+							faces.append("%s side %d from %s (%s): '%s'" % [name, side, other, map.room_table.name_of(other), theirs])
 	check(lost.is_empty(), "Every room of the layer is a room of the map (%d are not: %s)" % [lost.size(), ", ".join(lost.slice(0, 8))])
 	check(skies.is_empty(), "Every room the layer gives a sky stands under it (%d do not: %s)" % [skies.size(), "; ".join(skies.slice(0, 8))])
 	check(stones.is_empty(), "Every room the layer gives a masonry is drawn in it (%d are not: %s)" % [stones.size(), "; ".join(stones.slice(0, 8))])
 	check(above.is_empty(), "Every room the layer gives a masonry stands under the ground (%d do not: %s)" % [above.size(), "; ".join(above.slice(0, 30))])
 	check(faces.is_empty(), "A side of a room said to be natural rock is rock from both rooms (%d are not: %s)" % [faces.size(), "; ".join(faces.slice(0, 8))])
-	if map.rooms.has("110395") and map.rooms.has("111249"):
+	if map.room_table.has("110395") and map.room_table.has("111249"):
 		check(MapPresentation.cave_masonry(map, overlay, "110395", 2, ["111249"]) == "natural" and MapPresentation.in_rock(map, overlay, "111249")
 			and not MapPresentation.in_rock(map, overlay, "110395"), "Black Lake's north wall is rock from the valley's side too")
 	check_over(map, layer as Dictionary)
@@ -105,7 +105,7 @@ func check_over(_light: MapCatalogue, layer: Dictionary) -> void:
 		var storeys: Dictionary = {}
 		for id: String in record["members"]:
 			if not map.layout.centre_of(id).is_equal_approx(map.layout.centre_of(foot)) or storeys.has(map.layout.storey_in_space(id)):
-				wrong.append("%s: %s stands at %s on storey %d, its foot at %s" % [key, map.rooms[id].get("name", ""), map.layout.centre_of(id),
+				wrong.append("%s: %s stands at %s on storey %d, its foot at %s" % [key, map.room_table.name_of(id), map.layout.centre_of(id),
 					map.layout.storey_in_space(id), map.layout.centre_of(foot)])
 			storeys[map.layout.storey_in_space(id)] = true
 			if id != foot and RoomFacts.up_a_tree(map, result.overlay, id):

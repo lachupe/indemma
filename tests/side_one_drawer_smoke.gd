@@ -132,7 +132,7 @@ func secret_walls(map: MapCatalogue, pieces: SidePieces, ways: BakedEdges) -> Ar
 	var found: Array[String] = []
 	var faces: int = 0
 	var per_face: bool = false
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		var exits: Dictionary = map.exits_of(id)
 		for side: int in range(Grid.SIDES.size()):
 			var direction: String = Grid.SIDES[side]
@@ -175,14 +175,14 @@ func run() -> void:
 	var ways: BakedEdges = BakedEdges.of(map)
 	var edge_path: String = WorldPack.twin_of(MapBake.in_map(map, BakedEdges.NAME))
 	var edges_ready: bool = ways != null and ways.loaded() and ways.catalogue_of() == window.catalogue \
-		and ways.rows.path == edge_path and TypedRead.int_val(ways.rows.head("rooms")) == map.rooms.size()
+		and ways.rows.path == edge_path and TypedRead.int_val(ways.rows.head("rooms")) == map.room_table.size()
 	check(edges_ready, "(l) the committed window uses the edge table from its bake folder with a matching room count (%s)" % edge_path)
 	if not edges_ready:
 		end_test(1)
 		return
 	DiscoveryPolicy.of(map).configure(map, {}, false)
 	for id: String in PLACES:
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			skip("the map has no room %s" % id)
 			return
 	var all_pieces: SidePieces = SidePieces.of(ways)
@@ -248,14 +248,14 @@ func run() -> void:
 						if not exits.has(Grid.SIDES[side]) and on_cell_edge(map, id, side) and not own.is_empty():
 							stands.append("%d nodes" % own.size())
 						if not stands.is_empty():
-							old_decides.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.rooms[id].get("name", ""), ", ".join(stands)])
+							old_decides.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.room_table.name_of(id), ", ".join(stands)])
 				if exits.has(Grid.SIDES[side]) and SidePieces.drawer_of(map, id, side) == "shell" \
 						and not ways_seen.has(id + ":" + str(side)):
 					ways_seen[id + ":" + str(side)] = true
 					shell_count += 1
 					var on_shell: PackedStringArray = drawers_of(window, view, id, side, really)
 					if not on_shell.is_empty() or not wall_nodes(view, side).is_empty():
-						shell_shown.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.rooms[id].get("name", ""), "+".join(on_shell)])
+						shell_shown.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.room_table.name_of(id), "+".join(on_shell)])
 				if exits.has(Grid.SIDES[side]) and not ways_seen.has(id + ":" + str(side)) \
 						and SidePieces.drawer_of(map, id, side) == "bake":
 					ways_seen[id + ":" + str(side)] = true
@@ -264,12 +264,12 @@ func run() -> void:
 					if not all_pieces.drawn_side(ways, id, side):
 						old.append("not drawn by SideDraw")
 					if not old.is_empty():
-						ways_old.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.rooms[id].get("name", ""), ", ".join(old)])
+						ways_old.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.room_table.name_of(id), ", ".join(old)])
 					var way: String = all_pieces.kit_way(ways, id, side)
 					kit_doors += 1 if view.doors.has(Grid.SIDES[side]) and not way in ["", "-"] else 0
 					var why: String = leaf_off_arch(view, side, way)
 					if not why.is_empty():
-						off_arch.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.rooms[id].get("name", ""), why])
+						off_arch.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.room_table.name_of(id), why])
 				if exits.has(Grid.SIDES[side]) or counted.has(id + ":" + str(side)):
 					continue
 				counted[id + ":" + str(side)] = true
@@ -278,7 +278,7 @@ func run() -> void:
 				by_category[category] = by_category.get(category, 0) + 1
 				var word: String = "+".join(shown) if not shown.is_empty() else "none"
 				by_shown[category + " > " + word] = by_shown.get(category + " > " + word, 0) + 1
-				var label: String = "%s:%s (%s, %s) %s shown by %s" % [id, Grid.SIDES[side], map.rooms[id].get("name", ""),
+				var label: String = "%s:%s (%s, %s) %s shown by %s" % [id, Grid.SIDES[side], map.room_table.name_of(id),
 					SidePieces.place_of(map, id), category, word]
 				if shown.size() > 1:
 					twice.append(label)
@@ -329,7 +329,7 @@ func run() -> void:
 	print("Local rooms: %d `bake` sides, %d shown by SideDraw alone" % [local_bake, local_drawn])
 	var drawn_sides: int = 0
 	var drawn_wrong: Array[String] = []
-	for room: String in map.rooms:
+	for room: String in map.room_table.ids():
 		for side: int in range(Grid.SIDES.size()):
 			var drawn_record: EdgeWay = ways.record_at(room, side)
 			if drawn_record == null or drawn_record.kind != EdgeWay.DRAWN:

@@ -83,17 +83,18 @@ def read_land_extras(path=None):
     rooms, D1) and `not_canyon` ({id, room, reason, ...}: a room that is never a canyon member whatever its words, MAPEDIT.1146; read by
     bake/surface/land_compile.py into land_trench.trenches(); out: the room ids), `not_crest` ({id, room, reason, ...}: a room that is never a
     crest room whatever its words, so its ridge lays no knife faces, MAPEDIT.1307; read by bake/surface/land_compile.py into land_crest.crests();
-    out: the room ids) and `walks` ({id, rooms [a, b], grade, reason, ...}: the walked way
+    out: the room ids), `not_hill` ({id, room, reason, ...}: a room that is never a hill member whatever its words, FIX.1385; read by
+    bake/surface/land_compile.py into land_hills.hills(); out: the room ids) and `walks` ({id, rooms [a, b], grade, reason, ...}: the walked way
     between two rooms at most `grade` steep, walk_grades()). Entries without reason, author and date are refused as the summits are."""
     data = hand_layers.read(path or "land")
-    out = {"lakes": [], "open_water_sides": {}, "ridges": [], "not_canyon": [], "not_crest": [], "walks": []}
+    out = {"lakes": [], "open_water_sides": {}, "ridges": [], "not_canyon": [], "not_crest": [], "not_hill": [], "walks": []}
     for raw in data.get("walks") or []:
         ok = isinstance(raw, dict) and len(raw.get("rooms") or []) == 2 and isinstance(raw.get("grade"), (int, float)) and 0.0 < float(raw["grade"]) <= 1.0
         if ok and hand_layers.provenance_ok(raw):
             out["walks"].append(dict(raw, rooms=[str(r) for r in raw["rooms"]], grade=float(raw["grade"])))
         else:
             log("  hand walk refused: two rooms, a grade over 0 and at most 1, reason, author and date: %s" % (raw.get("id") if isinstance(raw, dict) else raw))
-    for key in ("not_canyon", "not_crest"):
+    for key in ("not_canyon", "not_crest", "not_hill"):
         for raw in data.get(key) or []:
             if hand_layers.provenance_ok(raw) and raw.get("room") is not None:
                 out[key].append(str(raw["room"]))

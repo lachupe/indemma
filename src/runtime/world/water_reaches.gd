@@ -208,7 +208,7 @@ func gravel_at(x: int, y: int) -> bool:
 		var layout: MapLayout = catalogue.layout
 		_gravel[key] = false
 		for id: String in layout.rooms_at(MapLayout.WORLD, Vector3i(x, y, 0)):
-			if layout.storey_of(id) == 0 and layout.terrain_of(id) in REACH_TERRAINS and RoomFloors.of(catalogue, id) == "gravel":
+			if layout.storey_of(id) == 0 and BakedRooms.water_terrain(catalogue, id) in REACH_TERRAINS and RoomFloors.of(catalogue, id) == "gravel":
 				_gravel[key] = true
 				break
 	return _gravel[key]
@@ -220,7 +220,7 @@ func cell_drawn(x: int, y: int) -> bool:
 	var drawn: bool = true
 	var layout: MapLayout = catalogue.layout
 	for id: String in layout.rooms_at(MapLayout.WORLD, Vector3i(x, y, 0)):
-		if layout.storey_of(id) == 0 and layout.terrain_of(id) in REACH_TERRAINS and not layout.ground.land_holds(id):
+		if layout.storey_of(id) == 0 and BakedRooms.water_terrain(catalogue, id) in REACH_TERRAINS and not layout.ground.land_holds(id):
 			drawn = false
 			break
 	_cell_drawn[key] = drawn

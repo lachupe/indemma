@@ -107,8 +107,6 @@ func check_shell_surrounds(catalogue: MapCatalogue, overlay: MapOverlay, layout:
 	check(frames.size() > 0 and storeys_made > 0, "The shell census made some shell frame's surround: %d frames, %d storeys" % [frames.size(), storeys_made])
 	check(on_shell.is_empty(), "No surround vertex stands on the cave shell's rock (FIX.652): %s" % [on_shell.slice(0, 20)])
 
-## Review 23 (the user, 2026-10-17, of the Tower Hills chimney, MAPEDIT.65; an instance since MAPEDIT.226): a natural place drawn as a miniature is rock from outside, never a
-## house under a roof (NaturalSpace): no lid, no vacated house, the rock cap over it. The dwellings and the Steep Slope stay as they were.
 func check_natural_miniatures(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> void:
 	var window: MapWindow = app.window
 	var holder := Node3D.new()
@@ -129,16 +127,13 @@ func check_natural_miniatures(catalogue: MapCatalogue, overlay: MapOverlay, layo
 		for room: String in made.wanted:
 			made.add_lid_for(room)
 		var anchor: String = SpaceSchema.front_room(record)
-		var settled: bool = catalogue.rooms.has(anchor) and Settlement.settled(layout, layout.cell_of(anchor), layout.frame_of(anchor))
+		var settled: bool = catalogue.room_table.has(anchor) and Settlement.settled(layout, layout.cell_of(anchor), layout.frame_of(anchor))
 		if made.natural:
 			natural += 1
 			if made.cap == null or not made.roofs.is_empty() or not made.masses.is_empty():
 				roofed_natural.append(str(id))
 		elif made.shell == null and made.cap == null and (not made.roofs.is_empty() or not made.masses.is_empty()) and not settled:
 			roofed += 1
-		# The Steep Slope (a hand's miniature, FEAT.119 keeps it) and every house the rules still draw as a miniature: the farmhouse
-		# this checked (mume:2961778, A Small Farmhouse) is a hand's instance since FEAT.119 (the user's look), and a rules'
-		# house on its own cells is rooms of the world.
 		if str(id) == str(space_holding(layout, "mume:2425971")):
 			slope = true
 			check(not made.natural, "%s is not a natural place" % id)
@@ -147,7 +142,6 @@ func check_natural_miniatures(catalogue: MapCatalogue, overlay: MapOverlay, layo
 			if made.natural:
 				natural_houses.append(str(id))
 	print("rules_build: %d natural miniatures (rock, no roof), %d miniatures outside settlements keep a roof look" % [natural, roofed])
-	# The Natural Chimney the rule came from is an instance since MAPEDIT.226 (the user, 2026-10-31); the rule holds for every natural miniature.
 	check(natural > 0, "Some natural miniature was looked at: %d" % natural)
 	check(roofed_natural.is_empty(), "No natural miniature has a roof or a house look: %s" % [roofed_natural])
 	check(slope and houses > 0, "The Steep Slope and the rules' house miniatures were looked at: %s, %d houses" % [slope, houses])
@@ -224,6 +218,7 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 					and maxf(box.size.x, box.size.z) <= ModelFooting.OFF_WATER_LARGEST and ModelFooting.wet_points(layout, box, placed, Vector3i.ZERO) > 0 and not icon.has_meta("off_water") \
 					and not icon.has_meta(BuildingFront.ON_WATER) \
 					and not CaveMouth.at_water(icon) \
+					and not under_the_surface(layout, root_node, icon, placed * box) \
 					and not (icon.has_meta("inset") and CaveMouth.mouth_of(catalogue, root_node.record, root_node.entry) in CaveMouth.SEATED):
 				wet.append(name)
 			var wild: bool = icon.kind in ["house", "hut"] and icon.wild(root_node.record) and not icon.has_meta("smial_home") \
@@ -282,33 +277,29 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 		print("WARNING: rules_build: no path:* space drawn as a portal model: the trail marker rule was not exercised")
 	check(buried.size() <= 3, "No portal model is wholly inside the land: %s" % [buried])
 
-## 15: no rural place of the country wears a carved kit.
 func check_rural(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var rural: int = 0
 	var carved: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var terrain: String = catalogue.field(id, "terrain", "")
-		if not WallKitRule.rural(str(catalogue.rooms[id].get("name", "")), terrain):
+		if not WallKitRule.rural(catalogue.room_table.name_of(id), terrain):
 			continue
 		rural += 1
 		if str(overlay.resolve(catalogue, id).get("wall_kit", "")) in WallKitRule.TOWN_CARVED_KITS:
-			carved.append("%s %s" % [id, catalogue.rooms[id].get("name", "")])
+			carved.append("%s %s" % [id, catalogue.room_table.name_of(id)])
 	print("rules_build: %d rural rooms, %d in a carved wall kit (the Orchard 110445 was one)" % [rural, carved.size()])
 	check(rural > 5 and carved.is_empty(), "No rural room wears the elves' or the dwarves' carved walls: %s" % [carved.slice(0, 10)])
 	check(str(overlay.resolve(catalogue, "110445").get("wall_kit", "")) == "mannish", "The Orchard's walls are the stone walls of Men")
 
-## 9, 19, D2.
 func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> void:
 	check(PropLooks.natural_bridge(catalogue, "8088"), "8088 is a natural span of rock by the words round it")
 	check(LayoutLand.deck_over(layout, "8207") == "8088", "The deck over the ledge 8207 is 8088's: '%s'" % LayoutLand.deck_over(layout, "8207"))
-	# 8107's north door was a boulder in rock (door_looks); since MAPEDIT.61 it is the way in of the Inner Caves' portal, whose cave-door
-	# model stands in the room against a side of rock (check_back_door()).
 	var north: Dictionary = MapPresentation.local_boundary(catalogue, overlay, "8107", MapLayout.HORIZONTAL.find("north"), false, layout)
 	check(str(north.get("kind", "")) == "rock" and not bool(north.get("door", true)), "8107's north side is the cliff, the portal's own door in front of it: %s" % [north])
 	check_back_door(catalogue, overlay, layout)
 	var natural: int = 0
-	for id: String in catalogue.rooms:
-		if catalogue.rooms[id].get("name", "").to_lower().contains("bridge") and PropLooks.natural_bridge(catalogue, id):
+	for id: String in catalogue.room_table.ids():
+		if catalogue.room_table.name_of(id).to_lower().contains("bridge") and PropLooks.natural_bridge(catalogue, id):
 			natural += 1
 	print("rules_build: %d bridges drawn as a natural span of rock" % natural)
 	check(natural >= 2, "More than one bridge is a natural span: %d" % natural)
@@ -326,12 +317,11 @@ func check_back_door(catalogue: MapCatalogue, _overlay: MapOverlay, layout: MapL
 	check(layout.frame_of("8130") != space_holding(layout, "mume:2425971") and layout.space(space_holding(layout, "mume:2425971")).get("display", "") == "miniature",
 		"The Steep Slope stays a miniature of its own rooms")
 
-## 6 and 8: the ways between rooms on neighbouring cells stand once, towards each other.
 func check_ways(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> void:
 	var pairs: int = 0
 	var astray: Array[String] = []
 	var cache: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD:
 			continue
 		var exits: Dictionary = catalogue.exits_of(id)
@@ -339,8 +329,8 @@ func check_ways(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout)
 			var entry: Dictionary = exits.get(direction, {})
 			if not MapPresentation.visible_exit(entry):
 				continue
-			for to: String in entry.get("outgoing", []):
-				if not catalogue.rooms.has(to) or layout.frame_of(to) != MapLayout.WORLD:
+			for to: String in catalogue.known_outgoing(id, direction):
+				if not catalogue.room_table.has(to) or layout.frame_of(to) != MapLayout.WORLD:
 					continue
 				var a: Vector3i = layout.cell_of(id)
 				var b: Vector3i = layout.cell_of(to)
@@ -350,10 +340,6 @@ func check_ways(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout)
 				var way: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, [direction], cache, layout).get(direction, {})
 				var at: Array = way.get("at", [0.0, 0.0])
 				var vector := Vector2(float(at[0]), float(at[1]))
-				# A way over the ground (GroundWays) ends where the ground meets the room's floor, inside the room, else in its middle
-				# (GroundWays.end_of()/meet_floor(), a96b9a171 and 6566cfe5e, review 2026-10-18 points 21 and 24): its end need not
-				# stand on the side towards the other room, so what is asked is that it runs towards it -- its facing, the bearing
-				# from this end to the other.
 				if str(way.get("placed_by", "")) == "ground" and way.has("facing"):
 					var bearing: float = deg_to_rad(float(way["facing"]))
 					vector = Vector2(sin(bearing), cos(bearing))
@@ -362,5 +348,11 @@ func check_ways(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout)
 					astray.append("%s %s -> %s (%s)" % [id, direction, to, way.get("placed_by", "")])
 	print("rules_build: %d up/down pairs between neighbouring cells, %d not towards the other room: %s" % [pairs, astray.size(), astray])
 	check(pairs > 500, "The ways between neighbouring cells are found: %d" % pairs)
-	# A way the room's own words put on a side ("described") may stand elsewhere: three of them.
 	check(astray.size() <= 5, "A way between neighbouring rooms stands towards the other room: %s" % [astray])
+
+func under_the_surface(layout: MapLayout, stood: LocalSpaceRoot, icon: PortalIcon, box: AABB) -> bool:
+	if layout.terrain_of(stood.outside_room()) != "UNDERWATER":
+		return false
+	var water: float = ModelFooting.door_floor(stood, Vector3i.ZERO)
+	var sill: float = (stood.transform * icon.transform).origin.y
+	return box.end.y <= (water if water - sill >= ModelFooting.SUBMERGED_DEPTH_LEAST else water + MapTerrain.WATER_OVER)

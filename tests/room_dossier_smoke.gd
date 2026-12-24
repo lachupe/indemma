@@ -110,9 +110,9 @@ func check_real_map(path: String) -> void:
 	check_real_props(sources)
 
 func check_real_height(sources: RoomDossier.Sources, layout: MapLayout) -> void:
-	for id: String in sources.catalogue.rooms:
+	for id: String in sources.catalogue.room_table.ids():
 		var elevation: Dictionary = layout.elevation_record(id)
-		if elevation.is_empty() or str(sources.catalogue.rooms[id].get("server_id", "")).is_empty():
+		if elevation.is_empty() or sources.catalogue.room_table.server_of(id).is_empty():
 			continue
 		var started: int = Time.get_ticks_usec()
 		var dossier: Dictionary = RoomDossier.build(sources, id)
@@ -124,7 +124,7 @@ func check_real_height(sources: RoomDossier.Sources, layout: MapLayout) -> void:
 	check(false, "the baked map has a room with a stable key and an elevation record")
 
 func check_real_props(sources: RoomDossier.Sources) -> void:
-	for id: String in sources.catalogue.rooms:
+	for id: String in sources.catalogue.room_table.ids():
 		var items: Array[Dictionary] = sources.overlay.room_items(sources.catalogue, id)
 		if items.is_empty():
 			continue
