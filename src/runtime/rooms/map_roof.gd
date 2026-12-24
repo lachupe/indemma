@@ -93,6 +93,7 @@ var base: float = BASE
 var bearings: Dictionary[String, PackedFloat32Array] = {}
 var bearing: MeshInstance3D
 var wall_head: Dictionary = {}
+var own_measure: Vector3 = Vector3.ONE
 var fits_wall_top: bool = false
 var framed: bool = false
 var map_catalogue: MapCatalogue
@@ -679,6 +680,8 @@ func fit_bearings() -> void:
 				bearing.material_override = Chamber.translucent_copy(finish)
 	else:
 		bearing.mesh = mesh
+	if bearing != null:
+		bearing.scale = own_measure
 
 func wall_top(view: MapRoomView, side: int) -> float:
 	var top: float = RoomSides.side_top(view, side, true)
