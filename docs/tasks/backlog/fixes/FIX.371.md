@@ -130,3 +130,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Nothing of the request is built: 8551 to 8563 is still a tall dark cliff of angular fins with a narrow stair up its face, not a ramp or switchback (8563-play-south, 8551-play-south).
+
+## Note 2026-12-24
+
+2026-12-24 refix, WIP on fix/371-refix-1224 @ 72d16959be, NOT landed, nothing run (no tests, gate, bake or pictures). Cause of the spiky face: the FEAT.74 step (bake/planes/massifs.py lay_step) lays the whole rise (~27 units) as one cut face on the face line that wanders up to 3.5 units. Change: a step taller than way_shape.ladder_most() uses face_line.SHARES[-1] (0.35); ladder_most() moved to bake/shared/way_shape.py, and the facts guard's allowed reader moved with it. New test in tests/test_updown_steps.py. Still not built (the request of 2026-11-04): land eased, ramp or switchback over 3 cells, face height capped; 8551 stays one tall ladder (room 0.73 under LEDGE_ROOM 0.75). That needs the floors of long climbs spread in the height solve: a larger job than this ticket's size. Wakes step 5 (planes) and what follows. Other makers that draw the same side at full wander may leave a mismatch at the face's ends and corners: check in a picture.
