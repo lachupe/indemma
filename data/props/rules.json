@@ -2149,9 +2149,10 @@
 			]
 		},
 		"wall_blade_rock": {
-			"_comment": "A long rock that juts from a wall: 118675 \"a great white rock, pale and almost luminous, juts out from the wall like a sword\" (MAPEDIT.1236).",
+			"_comment": "A long rock that juts from a wall: 118675 \"a great white rock, pale and almost luminous, juts out from the wall like a sword\" (MAPEDIT.1236). `seated`: its root goes into the wall and under the floor's level, so it counts as hung on the wall over a bridge's air.",
 			"place": "wall",
 			"footprint": 0.9,
+			"seated": true,
 			"max": 1,
 			"pieces": [
 				{

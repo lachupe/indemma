@@ -16,18 +16,17 @@ const BLACK_FROM: float = 10.0
 const SILL_PAST: float = 1.2
 const SILL_TOP: float = 0.0
 
-static var _noise: FastNoiseLite
-
 static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if view.miniature or not view.bridge or not BridgeCatalogue.over_chasm(catalogue, view.id):
 		return
+	var noise: FastNoiseLite = relief_noise()
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for side: int in range(4):
 		var walled: bool = RoomSides.walled(view, side, view.open_sides[side], view.doors.has(Grid.SIDES[side]))
 		if joins_chasm(catalogue, view.id, side) and not walled:
 			continue
-		line_side(tool, view, side, walled)
+		line_side(tool, view, side, walled, noise)
 		if view.open_sides[side]:
 			sill(tool, view.normals[side])
 	var rock := MeshInstance3D.new()
@@ -48,13 +47,13 @@ static func cave_rock(view: MapRoomView, catalogue: MapCatalogue) -> Material:
 static func joins_chasm(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	return catalogue.layout.beside(id, side).any(func(other: Variant) -> bool: return BridgeCatalogue.over_chasm(catalogue, str(other)))
 
-static func line_side(tool: SurfaceTool, view: MapRoomView, side: int, walled: bool) -> void:
+static func line_side(tool: SurfaceTool, view: MapRoomView, side: int, walled: bool, noise: FastNoiseLite) -> void:
 	var normal: Vector3 = view.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var steps: int = int(Grid.SIZE / ALONG)
 	var columns: Array[PackedVector3Array] = []
 	for step: int in range(steps + 1):
-		columns.append(column(view, side, tangent * (step * ALONG - Grid.SIZE / 2.0), walled))
+		columns.append(column(view, side, tangent * (step * ALONG - Grid.SIZE / 2.0), walled, noise))
 	var bends: Array[PackedVector3Array] = []
 	for step: int in range(steps + 1):
 		bends.append(bend(columns[maxi(step - 1, 0)], columns[step], columns[mini(step + 1, steps)], normal))
@@ -67,7 +66,7 @@ static func line_side(tool: SurfaceTool, view: MapRoomView, side: int, walled: b
 		facing.fill(outward)
 		strip(tool, at_line(columns[end], normal), columns[end], facing, facing)
 
-static func column(view: MapRoomView, side: int, along: Vector3, walled: bool) -> PackedVector3Array:
+static func column(view: MapRoomView, side: int, along: Vector3, walled: bool, noise: FastNoiseLite) -> PackedVector3Array:
 	var normal: Vector3 = view.normals[side]
 	var foot: Vector3 = normal * Grid.SIZE / 2.0 + along
 	var cell: Vector3i = view.cell()
@@ -76,25 +75,23 @@ static func column(view: MapRoomView, side: int, along: Vector3, walled: bool) -
 	if walled:
 		points.append(foot + Vector3.UP * LEVELS[0])
 	for level: float in LEVELS:
-		var into: float = reach_in(on_map + Vector3.UP * level, walled)
+		var into: float = reach_in(on_map + Vector3.UP * level, walled, noise)
 		points.append(foot - normal * into + Vector3.UP * level)
 	return points
 
-static func reach_in(at: Vector3, walled: bool) -> float:
-	var rough: float = RELIEF * noise().get_noise_3dv(at)
-	var bed: float = BED * (fposmod(at.y / BED_HEIGHT + 0.6 * noise().get_noise_2d(at.x * 0.4, at.z * 0.4), 1.0) - 0.5)
+static func reach_in(at: Vector3, walled: bool, noise: FastNoiseLite) -> float:
+	var rough: float = RELIEF * noise.get_noise_3dv(at)
+	var bed: float = BED * (fposmod(at.y / BED_HEIGHT + 0.6 * noise.get_noise_2d(at.x * 0.4, at.z * 0.4), 1.0) - 0.5)
 	if walled:
 		return clampf(LEDGE + rough + bed, LEDGE_LEAST, INTO_MOST)
 	return clampf(OPEN_INTO + rough + bed, 0.05, INTO_MOST) * smoothstep(0.0, OPEN_FALL, LEVELS[0] - at.y)
 
-static func noise() -> FastNoiseLite:
-	if _noise == null:
-		var made := FastNoiseLite.new()
-		made.seed = 1236
-		made.frequency = 0.16
-		made.fractal_octaves = 3
-		_noise = made
-	return _noise
+static func relief_noise() -> FastNoiseLite:
+	var made := FastNoiseLite.new()
+	made.seed = 1236
+	made.frequency = 0.16
+	made.fractal_octaves = 3
+	return made
 
 static func at_line(points: PackedVector3Array, normal: Vector3) -> PackedVector3Array:
 	var flat := PackedVector3Array()
