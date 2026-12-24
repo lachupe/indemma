@@ -111,6 +111,8 @@ A row with `level` is drawn near only (`near`) or near and in the middle distanc
 `tools/house_lab/old_stone_parts.py --out assets/house_parts/old_stone` models the stone of the rooms: `wall` 298 triangles, `wall-half` 130, `wall-slit` 568, `wall-broken` 784, `gate` 1,076, `corner` 294, `battlement` 488, `battlement-ruined` 620.
 The kits `old_stone` (windows only where a side looks at the open), `old_stone_blind` and `old_stone_ruined` in `data/props/wall_kits.json` name them, and `stand_ins` says which old kits they replace in a place ([bake rule 5.14](../contracts/bake-rules.md)).
 
+The bake levels the land under the plan's own size: `building_fronts.plan_boxes()` reads it from the built file, for every plan with a `door_foot`. A plan's new size therefore needs a bake before its foot meets the ground all round.
+
 ## The houses of Rivendell and the Grey Havens
 
 `tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth white stone outside, pale oak inside. With `--finish havens` it makes the bays and the balustrade of the two Grey Havens into `assets/house_parts/grey_havens/`: cooler, more worn stone, silver-grey window wood, waves for leaves.

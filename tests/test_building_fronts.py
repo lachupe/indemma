@@ -658,6 +658,14 @@ class ModelFit(unittest.TestCase):
         for kept in out[1:]:
             self.assertEqual(bf.size_of(kept), (10.0, 8.0), kept["key"])
 
+    def test_a_place_built_as_a_plan_is_levelled_under_that_plans_own_box(self):
+        fronts = [{"key": "a", "room": "1", "piece": "house", "space": "space:plan", "hand": {"width": 10.0, "depth": 4.0, "along": 1.0}},
+                  {"key": "b", "room": "2", "piece": "tower", "space": "space:other", "hand": {"width": 10.0, "depth": 8.0}}]
+        out = bf.fit_models(fronts, caps={}, smials=(), plans={"space:plan": (7.0, 7.5)})
+        self.assertEqual([bf.size_of(front) for front in out], [(7.0, 7.5), (10.0, 8.0)])
+        self.assertEqual(out[0]["hand"]["along"], 1.0)
+        self.assertTrue(all(min(box) > 0.0 for box in bf.plan_boxes().values()))
+
     def test_the_hand_models_file_reaches_the_front(self):
         e = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
              "portal": {"face": "a", "look": "model", "piece": "house", "by": "front", "model": "res://m.glb", "space": "space:s",

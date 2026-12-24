@@ -64,6 +64,7 @@ from __future__ import annotations
 import functools
 import json
 import math
+import os
 import re
 
 import numpy as np
@@ -93,6 +94,7 @@ POINT = 2.0
 AIR_KEEP = 0.5
 CLASS_WET_LARGEST = 12.0
 CLASS_WATER = 127
+OUTER_PLANS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "house_kit", "outer", "forts.json")
 WATER_UNDER = "water under the model"
 NO_SPOT = "no spot outside its doorway along the side"
 AT_ITS_SIDE = "stood at its side in its room's own frame, no land laid"
@@ -296,21 +298,32 @@ def smial_paths(path=None):
     return frozenset(str(m.get("path", "")) for m in models.values() if m.get("path") and "pool_only" not in m)
 
 
-def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, culture_of=None):
+def plan_boxes(path=OUTER_PLANS):
+    with open(path, encoding="utf-8") as handle:
+        spaces = json.load(handle)["spaces"]
+    return {space: (row["size"][0], row["size"][2]) for space, row in spaces.items() if row.get("door_foot")}
+
+
+def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, culture_of=None, plans=None):
     """`fronts` (fronts_of()) with the box of each front a hand's model stands at (`model_file`) cut to that model's own fit (model_fit()) inside
     the box it stood in (size_of()): the one place the drawn box of a front's model is decided. The land is levelled under it (seat()), the side
     pass's spans are its (side_takers.boxes_of(): the row), and the game's fit of the model into the row draws it at the row
     (PortalIcon.place_model(), BuildingFront.placed_of()). 30 of 141 rows stood wider or deeper than their model by over half a unit
     (the watermill at 9686 E by six), the side pass counting open land beside it closed (FEAT.271 plot). Written to the hand's width and depth,
     as entrance_fronts.fit_fronts() writes a piece's fit. A course gate's hut (no model), a hand that grows its model, a hobbit's house
-    (smial_paths(): stood at its own size), a house kit plan (model_doors.SHELLS: the same) and a model with no geometry keep their box. Pure but
-    for reading the files (`measure`: building_size.model_size)."""
+    (smial_paths(): stood at its own size), a house kit plan (model_doors.SHELLS: the same) and a model with no geometry keep their box. A place built
+    outside as a house kit plan (`plans`, plan_boxes()) takes that plan's own box. Pure but for reading the files (`measure`: building_size.model_size)."""
     from bake.planes import entrance_fronts
     caps = hand_caps() if caps is None else caps
     measure = building_size.model_size if measure is None else measure
     smials = smial_paths() if smials is None else smials
+    plans = plan_boxes() if plans is None else plans
     out = []
     for f in fronts:
+        if f.get("space") in plans:
+            w, d = plans[f["space"]]
+            out.append(dict(f, hand=dict(f.get("hand") or {}, width=w, depth=d)))
+            continue
         path, space = f.get("model_file"), f.get("space") or ""
         fitted = path and path not in smials and not path.startswith(model_doors.SHELLS) and not f.get("course") and caps.get(space, math.inf) is not None
         size = measure(path) if fitted else None
