@@ -54,6 +54,17 @@ class LogHouses(unittest.TestCase):
             near, middle, far = len(marks), int((marks > 0.5).sum()), int((marks > 0.9).sum())
             self.assertTrue(near > 2 * middle > 2 * far > 0, (name, near, middle, far))
 
+    def test_the_coarse_sheets_of_a_thatch_lie_within_its_straw(self):
+        for name, roof in log_parts.roofs().items():
+            thatch = log_parts.Thatch(f"thatch-{name}", roof)
+            thatch.build()
+            spots = [(u, v) for u in np.linspace(roof.long[0] + 0.3, roof.long[1] - 0.3, 25) for v in np.linspace(roof.cross[0] + 0.3, roof.cross[1] - 0.3, 25)]
+            for level in thatch.sheets:
+                for u, v in spots:
+                    at = thatch.world(u, v)
+                    self.assertGreater(thatch.on_sheet(level, u, v), roof.under(*at), (name, level, u, v))
+                    self.assertLess(thatch.on_sheet(level, u, v), roof.at(*at), (name, level, u, v))
+
     def test_the_kit_has_a_piece_for_every_part_the_houses_name(self):
         kit = json.loads((log_houses.ROOT / "data" / "house_kit" / "parts.json").read_text(encoding="utf-8"))["pieces"]
         for name, row in log_parts.rows().items():

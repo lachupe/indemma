@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import bisect
 import json
 import math
 import random
@@ -119,7 +120,7 @@ class Thatch:
         self.made, self.roof = Shape(name), roof
         self.slope = math.hypot(1.0, roof.rise)
         self.step = COURSE / self.slope
-        self.sunk: dict[float, float] = {}
+        self.sheets: dict[float, tuple] = {}
 
     def flow(self, x: float, z: float) -> int:
         ways = self.roof.ways(*self.roof.along(x, z))
@@ -185,9 +186,9 @@ class Thatch:
             x, z = self.world(u2, v2)
             lift = 0.0 if low else (STRAW_LIFT if lines == 1.0 else self.proud(up))
             lay = int(up / self.step + 0.01 - (0.5 if low else 0.0))
-            tint = tints.setdefault((plane, lay, i // 2 if plane < 2 else j // 2), [c * rng.uniform(0.86 - 0.1 * roof.wear, 1.0) for c in (MOSS if rng.random() < 0.05 * roof.wear else rng.choice(STRAW))])
+            tint = tints.setdefault((plane, lay, i // 2 if plane < 2 else j // 2), list(np.array(MOSS if rng.random() < 0.05 * roof.wear else rng.choice(STRAW)) * rng.uniform(0.9 - 0.08 * roof.wear, 1.0)))
             shade = 0.56 if low else 1.0 if lines == 1.0 else 0.93
-            at = np.array((x, roof.at(x, z) + lift + 0.02 * drift[i, j], z))
+            at = np.array((x, roof.at(x, z) + lift + 0.02 * drift[i, j] * (not rim), z))
             across = u if plane < 2 else v
             held[i, j, plane] = made.vertex(at, self.normal(x, z), [c * shade for c in tint], FINE, (up * self.slope + 0.7 * lay + plane, across))
             return held[i, j, plane]
@@ -203,18 +204,36 @@ class Thatch:
         us = self.few(roof.long, (roof.lead(0), roof.lead(1)), count)
         vs = self.few(roof.cross, (0.0, 0.0), count)
         vs = sorted({*vs, *(edge + way * roof.lead(end) for edge, way in zip(roof.cross, (1.0, -1.0), strict=True) for end in (0, 1) if 0.0 < roof.lead(end) < math.inf)})
-        sunk += self.stands_proud(us, vs)
-        self.sunk[level] = sunk
-        for drop, up in ((sunk, 1.0), *(((THICK, -1.0),) if under else ())):
-            for a, b in pairwise(us):
-                for c, d in pairwise(vs):
-                    spots = [self.world(u, v) for u, v in ((a, c), (b, c), (b, d), (a, d))]
-                    plane = self.flow(sum(x for x, _ in spots) / 4, sum(z for _, z in spots) / 4)
+        high = self.sheet(us, vs, sunk)
+        self.sheets[level] = (us, vs, high)
+        for up in (1.0, -1.0) if under else (1.0,):
+            for i, (a, b) in enumerate(pairwise(us)):
+                for j, (c, d) in enumerate(pairwise(vs)):
+                    spots = [(*self.world(u, v), high[k]) for u, v, k in ((a, c, (i, j)), (b, c, (i + 1, j)), (b, d, (i + 1, j + 1)), (a, d, (i, j + 1)))]
+                    plane = self.flow(sum(s[0] for s in spots) / 4, sum(s[1] for s in spots) / 4)
                     tone = np.array(STRAW[1]) * (0.92 if up > 0 else 0.5)
-                    ids = [made.vertex((x, roof.at(x, z) - drop, z), self.normal(x, z) * up, tone, level,
-                                       (roof.ways(*roof.along(x, z))[plane] * self.slope, roof.along(x, z)[0 if plane < 2 else 1])) for x, z in spots]
+                    ids = [made.vertex((x, y if up > 0 else roof.at(x, z) - THICK, z), self.normal(x, z) * up, tone, level,
+                                       (roof.ways(*roof.along(x, z))[plane] * self.slope, roof.along(x, z)[0 if plane < 2 else 1])) for x, z, y in spots]
                     made.face(ids, (0.0, up, 0.0))
         self.rim(us, vs, level, -sunk, False, 0.07)
+
+    def sheet(self, us: list[float], vs: list[float], sunk: float) -> dict[tuple[int, int], float]:
+        """The heights of a coarse sheet over the lines `us` and `vs`: `sunk` under the thatch, and lower only where it would stand out of it."""
+        high = {(i, j): self.roof.at(*self.world(u, v)) - sunk for i, u in enumerate(us) for j, v in enumerate(vs)}
+        low = dict.fromkeys(high, 0.0)
+        for i, ends in enumerate(pairwise(us)):
+            for j, sides in enumerate(pairwise(vs)):
+                proud = self.stands_proud(list(ends), list(sides))
+                for spot in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
+                    low[spot] = max(low[spot], proud)
+        return {spot: y - low[spot] for spot, y in high.items()}
+
+    def on_sheet(self, level: float, u: float, v: float) -> float:
+        us, vs, high = self.sheets[level]
+        i, j = (min(len(line) - 2, max(0, bisect.bisect_right(line, at) - 1)) for line, at in ((us, u), (vs, v)))
+        s, t = (min(1.0, max(0.0, (at - line[k]) / (line[k + 1] - line[k]))) for line, at, k in ((us, u, i), (vs, v, j)))
+        p, q, r, w = high[i, j], high[i + 1, j], high[i + 1, j + 1], high[i, j + 1]
+        return max(p + (q - p) * s + (r - q) * t if s > t else p + (w - p) * t + (r - w) * s, p + (q - p) * s + (w - p) * t if s + t < 1 else r + (w - r) * (1 - s) + (q - r) * (1 - t))
 
     def stands_proud(self, us: list[float], vs: list[float]) -> float:
         """How far a sheet laid over the lines `us` and `vs` stands over the thatch between them at most."""
@@ -266,7 +285,7 @@ class Thatch:
         roof, made, rng = self.roof, self.made, self.made.rng
         middle = sum(roof.cross) / 2
         low, high = (edge + way * max(0.0, (roof.half - roof.lead(end)) if roof.lead(end) < math.inf else 0.0) for end, (edge, way) in enumerate(zip(roof.long, (1.0, -1.0), strict=True)))
-        low, high = low - 0.14, high + 0.14
+        low, high = low + (0.14 if roof.lead(0) < math.inf else -0.14), high - (0.14 if roof.lead(1) < math.inf else -0.14)
         if high - low < LEAST:
             return
         cuts, at = [low], low
@@ -290,10 +309,13 @@ class Thatch:
                 self.rod([spot(u, way * off, 0.215) for u in np.linspace(low, high, max(3, round((high - low) / 1.6)))])
             for a, b in pairwise(cuts):
                 self.rod([spot(a + 0.08, way * 0.34, 0.22), spot(b - 0.08, way * 0.66, 0.22)])
-        for level, wide, rise in ((MIDDLE, 0.9, 0.1 - self.sunk[MIDDLE]), (CORE, 0.8, 0.04 - self.sunk[CORE])):
+        for level, wide in ((MIDDLE, 0.9), (CORE, 0.8)):
+            lines = [low, *(u for u in self.sheets[level][0] if low + 0.05 < u < high - 0.05), high]
+            over = lambda u, off, rise, level=level: np.insert(np.array(self.world(u, middle + off)), 1, self.on_sheet(level, u, middle + off) + rise)
             for way in (-1.0, 1.0):
-                ring = [(low, 0.0, rise + 0.08), (high, 0.0, rise + 0.08), (high, way * wide, rise), (low, way * wide, rise)]
-                made.flat([spot(*p) for p in ring], np.insert(np.array(self.world(0.0, way * roof.rise)), 1, 1.0), np.array(STRAW[2]) * 0.85, level, [(abs(p[1]), p[0]) for p in ring])
+                for a, b in pairwise(lines):
+                    ring = [(a, 0.0, 0.12), (b, 0.0, 0.12), (b, way * wide, 0.05), (a, way * wide, 0.05)]
+                    made.flat([over(*p) for p in ring], np.insert(np.array(self.world(0.0, way * roof.rise)), 1, 1.0), np.array(STRAW[2]) * 0.85, level, [(abs(p[1]), p[0]) for p in ring])
 
     def rod(self, path: list, reach: float = 0.028) -> None:
         for a, b in pairwise(path):
@@ -304,8 +326,8 @@ class Thatch:
 
     def build(self) -> Shape:
         self.coat()
-        self.plain(4, MIDDLE, 0.1, True)
-        self.plain(2, CORE, 0.13, False)
+        self.plain(5, MIDDLE, 0.1, True)
+        self.plain(4, CORE, 0.13, False)
         self.crest()
         return self.made
 
