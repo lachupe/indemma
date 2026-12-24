@@ -21,7 +21,6 @@ const CREST: float = 1.6
 const STREET: float = 7.0
 const HIGH_STREET: float = 10.0
 const GATE_SHARE: float = 0.5
-const ROAD_OUTSIDE: float = 3.0
 const FACE: float = 6.0
 const TURF := Color("61703f")
 const FLECK := Color("7b8449")
@@ -71,7 +70,6 @@ class Mouth:
 	var half_near: float
 	var far: float
 	var near: float
-	var bare: bool
 
 
 class Plan:
@@ -405,18 +403,10 @@ func lay_roads(row: Dictionary) -> void:
 		lay_road(turn, goal, HIGH_STREET, true)
 		var line := TypedRead.num(TypedRead.dict(enclosure, "lines"), Grid.SIDES[side])
 		var half_gate := TypedRead.num(enclosure, "gate_width") * GATE_SHARE * 0.5
-		lay_mouth(side, along, line, absf((door - heart).dot(out)) * scale, half_gate, HIGH_STREET * scale * 0.5, false)
-		if not ditched(row, Grid.SIDES[side], offset):
-			lay_mouth(side, along, TypedRead.num_of(TypedRead.arr(row, "half")[0 if out.x != 0.0 else 1]), line, ROAD_OUTSIDE * 0.5, half_gate, true)
+		lay_mouth(side, along, line, absf((door - heart).dot(out)) * scale, half_gate, HIGH_STREET * scale * 0.5)
 
 
-static func ditched(row: Dictionary, side: String, offset: float) -> bool:
-	var ditch := TypedRead.dict(row, "ditch")
-	return TypedRead.arr(ditch, "side").has(side) and not TypedRead.arr(ditch, "gaps").any(
-		func(gap: Array) -> bool: return TypedRead.text_of(gap[0]) == side and offset >= TypedRead.num_of(gap[1]) and offset <= TypedRead.num_of(gap[2]))
-
-
-func lay_mouth(side: int, across_at: float, far: float, near: float, half_far: float, half_near: float, bare: bool) -> void:
+func lay_mouth(side: int, across_at: float, far: float, near: float, half_far: float, half_near: float) -> void:
 	var mouth := Mouth.new()
 	mouth.side = side
 	mouth.across = across_at
@@ -424,7 +414,6 @@ func lay_mouth(side: int, across_at: float, far: float, near: float, half_far: f
 	mouth.near = near
 	mouth.half_far = half_far
 	mouth.half_near = half_near
-	mouth.bare = bare
 	mouths.append(mouth)
 
 
@@ -574,17 +563,17 @@ func add_ground(made: Form) -> void:
 				var z := zs[floori(float(corner) / wide)]
 				made.point(at(x, tall[corner], z), normals[corner], paints[kind] if kind > 0 else turf(x, z))
 	for mouth: Mouth in mouths:
-		add_mouth(made, mouth, paints[1] if mouth.bare else paints[2], paints[2])
+		add_mouth(made, mouth, paints[2])
 
 
-static func add_mouth(made: Form, mouth: Mouth, far_paint: Color, near_paint: Color) -> void:
+static func add_mouth(made: Form, mouth: Mouth, paint: Color) -> void:
 	var out := Vector3(Grid.OFFSETS[mouth.side].x, 0.0, -Grid.OFFSETS[mouth.side].y)
 	var right := Vector3(-out.z, 0.0, out.x)
 	var spine := out.abs().cross(Vector3.UP).abs() * mouth.across + Vector3.UP * LIFT
 	var corners: Array[Vector3] = [spine + out * mouth.far - right * mouth.half_far, spine + out * mouth.far + right * mouth.half_far,
 		spine + out * mouth.near + right * mouth.half_near, spine + out * mouth.near - right * mouth.half_near]
 	for i: int in [0, 1, 2, 0, 2, 3]:
-		made.point(corners[i], Vector3.UP, far_paint if i < 2 else near_paint)
+		made.point(corners[i], Vector3.UP, paint)
 
 
 func stands(crown: Dictionary) -> bool:

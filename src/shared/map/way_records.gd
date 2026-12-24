@@ -207,7 +207,26 @@ static func decode(record: Dictionary, direction: String) -> Dictionary:
 		if off is Array and (off as Array).size() == 2 and place.has("way"):
 			var local: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(direction, place)).inverse() * Vector3(float(off[0]), 0.0, -float(off[1]))
 			place[pair[1]] = [local.x, local.z]
+	if not place.has(WayShape.MOUTH_AT) and place.has("ground_route"):
+		off_the_route(place, direction)
 	return place
+
+static func off_the_route(place: Dictionary, direction: String) -> void:
+	var route: PackedVector3Array = place["ground_route"]
+	if route.size() < 2:
+		return
+	var here: Vector3 = WayShape.point(place)
+	var spot := Vector2(here.x, here.z)
+	var from_last: bool = spot.distance_to(Vector2(route[-1].x, route[-1].z)) < spot.distance_to(Vector2(route[0].x, route[0].z))
+	var end: Vector3 = route[-1 if from_last else 0]
+	for i: int in range(1, route.size()):
+		var next: Vector3 = route[-1 - i if from_last else i]
+		var away := Vector3(end.x - next.x, 0.0, end.z - next.z)
+		if away.length() > 0.01:
+			var mouth: Vector3 = away.normalized() * WayShape.mouth(place).length()
+			var local: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(direction, place)).inverse() * mouth
+			place[WayShape.MOUTH_AT] = [local.x, local.z]
+			return
 
 const ARRIVE_OFF: String = "arrive_off"
 const ARRIVE_STEP: float = 3.5

@@ -27,8 +27,7 @@ extends RefCounted
 #                of MUME's that matches runs the commands, $0 the line and $1..$9 what the pattern took. `#gag PATTERN` is
 #                an action that keeps the line out of the Log (fate_of_entry()); the Transcript keeps every line. An action
 #                may send to MUME (ADR 0156: the player's own; keeping within MUME's rules is the player's call). It never
-#                hears the player's own commands echoed, nor a line heard while a command runs (what that command
-#                produced); one that fires more than FIRE_LIMIT times in FIRE_WINDOW_S is switched off for the session.
+#                hears a line heard while a command runs (what that command produced); one that fires more than FIRE_LIMIT times in FIRE_WINDOW_S is switched off for the session.
 #
 # Values are substituted as data, after the line is split: a variable holding `;` adds no Command. Expansion is
 # bounded by MAX_DEPTH, MAX_COMMANDS and MAX_TEXT per invocation. Rules typed with #alias/#bind/#var go to the Core
@@ -38,6 +37,8 @@ extends RefCounted
 signal said(text: String, bad: bool)
 signal changed(kind: String, layer: InputProfile)
 signal line_heard(line: String)
+signal action_matched(rule: String, line: String, captures: Dictionary)
+signal rule_ran(source: String, commands: String)
 
 var mmapper := MmapperCommands.new(valid_name)
 
@@ -48,8 +49,6 @@ const MAX_TEXT: int = 65536
 ## its command's reply matching it again).
 const FIRE_LIMIT: int = 10
 const FIRE_WINDOW_S: float = 2.0
-## The player's commands kept to tell their echo from MUME's lines.
-const ECHO_KEPT: int = 8
 const READ_ONLY_ROOTS: PackedStringArray = ["gmcp", "map", EventNames.ROOT]
 const TELLER: String = "tell"
 const TELLERS: String = "tellers"
@@ -159,8 +158,6 @@ var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var _fired: Dictionary[String, PackedFloat64Array] = {}
 ## The keys of actions switched off by the fire bound this session.
 var _tripped: Dictionary[String, bool] = {}
-## The player's last commands sent (ECHO_KEPT): a heard line that is one of them is its echo.
-var _sent_recent: PackedStringArray = []
 ## A line of MUME's in progress (hear_output(): text after its last newline).
 var _partial: String = ""
 var fates := LineFates.new()
@@ -769,9 +766,6 @@ func _send(text: String) -> void:
 	if _text > MAX_TEXT:
 		_fail("More than %d characters from one line: stopped." % MAX_TEXT)
 		return
-	_sent_recent.append(CommandSink.one_line(text).strip_edges())
-	if _sent_recent.size() > ECHO_KEPT:
-		_sent_recent.remove_at(0)
 	if send.is_valid():
 		send.call(text)
 
@@ -1705,6 +1699,9 @@ func _listing(rule: String) -> String:
 		return "No %ss yet. %s" % [RULE_NAMES[rule], RULE_HINTS[rule]] + after
 	return "%ss:\n" % RULE_NAMES[rule] + "\n".join(lines) + after
 
+func forget_partial() -> void:
+	_partial = ""
+
 ## Terminal output of MUME's as it arrives (a chunk; `go_ahead` where it ends at a prompt): each whole line heard
 ## (hear()). What follows the last newline waits for the next chunk; at a go-ahead it is the prompt, which no action
 ## hears (powwow's #prompt is not here).
@@ -1719,15 +1716,11 @@ func hear_output(text: String, go_ahead: bool = false) -> void:
 		hear(plain)
 
 ## One line of MUME's: every action that is on and matches runs its commands, each run bounded as a typed line is.
-## Not while a command runs (the line is what it produced), not the player's own command echoed, and not a Gag
+## Not while a command runs (the line is what it produced), and not a Gag
 ## (those act on the Log: fate_of_entry()). Returns how many actions fired.
 func hear(raw: String) -> int:
 	var line: String = fates.clean(raw)
 	if line.is_empty() or _running > 0 or not listening.call():
-		return 0
-	var echoed: int = _sent_recent.find(line)
-	if echoed >= 0:
-		_sent_recent.remove_at(echoed)
 		return 0
 	_actions_built()
 	var fate: Dictionary = fates.evaluate_line(raw, "", false, {}, PackedStringArray(), false, true)
@@ -1739,7 +1732,9 @@ func hear(raw: String) -> int:
 			continue
 		fired += 1
 		var label: String = str(action["label"])
-		run_rule("action %s" % (label if not label.is_empty() else str(action["pattern"])), str(action["commands"]), heard["captures"])
+		var source: String = "action %s" % (label if not label.is_empty() else str(action["pattern"]))
+		action_matched.emit(source, line, heard["captures"])
+		run_rule(source, str(action["commands"]), heard["captures"])
 	return fired
 
 func _still_on(action: Dictionary) -> bool:
@@ -1749,6 +1744,7 @@ func _still_on(action: Dictionary) -> bool:
 	return not now.is_empty() and bool(now["on"]) and now["pattern"] == action["pattern"] and not _tripped.has(key)
 
 func run_rule(source: String, commands: String, context: Dictionary) -> void:
+	rule_ran.emit(source, commands)
 	_run_as(source, _run_line.bind(commands, context, 0, true))
 
 func run_timer(source: String, command: String, values: Dictionary) -> void:
@@ -1854,7 +1850,7 @@ func fate_of_entry(entry: Dictionary) -> Dictionary:
 	_actions_built()
 	var own: bool = bool(entry.get("local", false)) or "echo" in entry.get("tags", [])
 	var plain: String = str(entry.get("plain", AnsiText.strip(str(entry.get("text", "")))))
-	var given: Dictionary = {"level": int(entry.get("priority", 2)), "route": str(entry.get("route", "log")), "rule": str(entry.get("rule", ""))}
+	var given: Dictionary = {"level": int(entry.get("priority", 2)), "route": str(entry.get("route", "log")), "rule": TypedRead.text(entry, "rule")}
 	var fate: Dictionary = fates.evaluate_line(plain, str(entry.get("text", "")), own, given, PackedStringArray(), true, false)
 	if not fate.is_empty():
 		fate["style"] = fates.style_of(fate, str(entry.get("text", "")), plain)

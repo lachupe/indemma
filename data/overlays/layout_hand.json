@@ -574,7 +574,9 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mm:3777": {
-			"boundaries": {"north": "stone"}
+			"boundaries": {"north": "stone"},
+			"doorway_kits": {"north": "numenorean"},
+			"note": "doorway_kits: MAPEDIT.712 (the user, 2026-11-14: \"exit to the north is just plain, non numenorean archway, without wall.\"; 2026-12-23, asked whether this one way gets the hall's doorway: \"make it numenorean archway\"). The cave across owns the wall, so its rock arch stood here. Undo: drop the line"
 		},
 		"mm:38006": {
 			"position": {"at": [378.0, -158.0, 0.0], "evidence": "the user, 2026-10-09: \"We need some background rendering, when on top of the tower. Mountain peaks. May be that room should be simply rendered outside?\": Above the Clouds (38006), the fall east of the peak (a deathtrap, not drawn) (docs/durins-chimney-and-tower.md; released from Moria's space by data/world/pandora_areas.json, place.release)", "origin": "hand"}
@@ -1350,7 +1352,8 @@
 		"mume:10726201": {
 			"elevation": 4.501,
 			"local": {"at": [94.0, -205.0, -3.0], "evidence": "from ways reading S16 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S16 (flat today): \"and slopes down to the south,\" (stated: down gentle, mume:13125421 south mume:11523958) | the run scaled to 90% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (94, -205) at -13.8 to (94, -205) at -9.3, units over the main floor; Pandora's line: pandora:mume2015:16232]", "origin": "reading", "space": "space:moria", "was": [94.0, -205.0, -3.0]},
-			"note": "from ways reading S16 (readings_ways.json, retired 2026-10-24): elevation"
+			"note": "from ways reading S16 (readings_ways.json, retired 2026-10-24): elevation",
+			"road_style": "dirt"
 		},
 		"mume:10726293": {
 			"position": {"at": [243.0, -82.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4604 one north (243,-83) to (243,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [243.0, -83.0, 0.0]}
@@ -1826,6 +1829,7 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.527 (the user, 2026-11-15, acceptance; the size its position's evidence gives (tools/place_by_hand.py, hand-20261109-tharbad-eregion)", "origin": "hand"}
 		},
 		"mume:1141816": {
+			"hand": [{"anchor": "floor", "at": [0.0, 4.2], "evidence": "MAPEDIT.1173 (the user, 2026-11-25, at Tower Stairwell 5587: \"exit north may be a normal stair going north up here\"): a narrow stone flight against the north side, one storey high, rising north to The Tower's Second Floor (5630). The room: \"These stairs lead up towards the second level of the tower. They were built very narrow\". Undo: drop this line", "facing": 180.0, "height": 4.6, "pieces": ["way_rock_cut_steps"], "prop": "slab_stair", "tint": "none"}],
 			"local": {"at": [321.0, -70.0, 0.0], "evidence": "MAPEDIT.16: the Tower Stairwell (5587) one cell south, east of the Ruined Tower's southern half, so that its stair north goes north and up into The Tower's Second Floor (5630), whose south side stands over its north side one storey up (the user: \"5587 should have an actual exit north leading north and up to the room 5630, which should be located accordingly\") (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -69.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
 		},
@@ -1889,7 +1893,8 @@
 		"mume:11485800": {
 			"elevation": 2.7,
 			"local": {"at": [95.0, -206.0, -3.0], "evidence": "from ways reading S16 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S16 (flat today): \"and slopes down to the south,\" (stated: down gentle, mume:13125421 south mume:11523958) | the run scaled to 90% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (95, -206) at -13.8 to (95, -206) at -11.1, units over the main floor; Pandora's line: pandora:mume2015:16234]", "origin": "reading", "space": "space:moria", "was": [95.0, -206.0, -3.0]},
-			"note": "from ways reading S16 (readings_ways.json, retired 2026-10-24): elevation"
+			"note": "from ways reading S16 (readings_ways.json, retired 2026-10-24): elevation",
+			"road_style": "dirt"
 		},
 		"mume:11489126": {
 			"elevation": -1.0
@@ -1914,6 +1919,9 @@
 			"masonry": "natural",
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.555 (the user, 2026-11-09, at Gully 14934; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-dunland)", "in": "local", "origin": "hand"},
 			"sky": "underground"
+		},
+		"mume:11523958": {
+			"road_style": "dirt"
 		},
 		"mume:11525485": {
 			"local": {"at": [351.0, -34.0, -1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [358.0, -23.0, -1.0]}
@@ -3216,7 +3224,8 @@
 		"mume:13125421": {
 			"elevation": 0.899,
 			"local": {"at": [97.0, -205.75, -3.0], "evidence": "from ways reading S16 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S16 (flat today): \"and slopes down to the south,\" (stated: down gentle, mume:13125421 south mume:11523958) | the run scaled to 90% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (97, -205.75) at -13.8 to (97, -205.75) at -12.9, units over the main floor; Pandora's line: pandora:mume2015:16236]", "origin": "reading", "space": "space:moria", "was": [97.0, -205.75, -3.0]},
-			"note": "from ways reading S16 (readings_ways.json, retired 2026-10-24): elevation"
+			"note": "from ways reading S16 (readings_ways.json, retired 2026-10-24): elevation",
+			"road_style": "dirt"
 		},
 		"mume:13129219": {
 			"position": {"at": [198.0, -76.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [175.0, -103.0, 0.0]},
@@ -3720,7 +3729,7 @@
 			"local": {"at": [355.0, -34.0, -5.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [362.0, -23.0, -5.0]}
 		},
 		"mume:13922832": {
-			"boundaries": {"east": "none", "south": "none", "west": "none"},
+			"boundaries": {"north": "stone", "east": "none", "south": "none", "west": "none"},
 			"hand": [
 				{"anchor": "floor", "at": [-6.0, -7.61], "evidence": "MAPEDIT.616 (the user, 2026-11-13, at On the Balcony 4026: \"this room should be styled as a balcony\"): the stone parapet of the balcony on its open edges east, south and west, south edge, piece 1 of 4 from the west; the way north into the tower stays free. The room: \"The balcony you are standing on is large and robust. It is fifty feet wide and reaches some ten feet from the tower wall behind you.\" 0.9 m high, so that the view south over the forest stays. Undo: drop this line", "facing": 180.0, "height": 0.933, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
 				{"anchor": "floor", "at": [-2.0, -7.61], "evidence": "MAPEDIT.616 (the user, 2026-11-13, at On the Balcony 4026: \"this room should be styled as a balcony\"): the stone parapet of the balcony on its open edges east, south and west, south edge, piece 2 of 4 from the west; the way north into the tower stays free. The room: \"The balcony you are standing on is large and robust. It is fifty feet wide and reaches some ten feet from the tower wall behind you.\" 0.9 m high, so that the view south over the forest stays. Undo: drop this line", "facing": 180.0, "height": 0.933, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
@@ -6478,6 +6487,9 @@
 		"mume:272145": {
 			"position": {"at": [393.0, -59.0, 0.0], "evidence": "Junction in the Trail (7537) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [394.0, -59.0, 0.0]}
 		},
+		"mume:2723279": {
+			"road_style": "dirt"
+		},
 		"mume:272826": {
 			"boundaries": {"west": "hedge"}
 		},
@@ -6623,6 +6635,28 @@
 			"elevation": null,
 			"local": {"at": [97.0, -203.0, 2.0], "evidence": "from ways reading U004 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U004 (mume:3011816 up mume:2993687): The text is plain: the narrow road slithers up the face northward and eastward, and the upper room's single pathway spans the levels with many switch-backs, yet Pandora and the game stack the upper Mines of Khulakal in the same cell one storey up. Fix: Move The Mines of Khulakal (2993687) from Pandora (299,-76,-96) to about (300,-75,-94), a cell north-east of the working face and two storeys up; its south and west ways (to Mines rooms 7403562 and 5938334) come along or stretch. [from (96, -204) at +4.6 to (97, -203) at +9.2, units over the main floor; Pandora's line: pandora:mume2015:4143]", "origin": "reading", "space": "space:moria", "was": [96.0, -204.0, 1.0]},
 			"note": "from ways reading U004 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:2997092": {
+			"boundaries": {"east": "none", "north": "none", "south": "none", "west": "none"},
+			"hand": [
+				{"anchor": "floor", "at": [-6.0, 7.61], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, north side, piece 1 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 0.0, "height": 0.933, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [-2.0, 7.61], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, north side, piece 2 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 0.0, "height": 0.933, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [2.0, 7.61], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, north side, piece 3 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 0.0, "height": 0.933, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [6.0, 7.61], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, north side, piece 4 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 0.0, "height": 0.933, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [-6.0, -7.61], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, south side, piece 1 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 180.0, "height": 0.933, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [-2.0, -7.61], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, south side, piece 2 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 180.0, "height": 0.933, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [2.0, -7.61], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, south side, piece 3 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 180.0, "height": 0.933, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [6.0, -7.61], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, south side, piece 4 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 180.0, "height": 0.933, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [7.629, 5.7], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, east side, piece 1 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 90.0, "height": 0.886, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [7.629, 1.9], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, east side, piece 2 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 90.0, "height": 0.886, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [7.629, -1.9], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, east side, piece 3 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 90.0, "height": 0.886, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [7.629, -5.7], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, east side, piece 4 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 90.0, "height": 0.886, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [-7.629, 5.7], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, west side, piece 1 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 270.0, "height": 0.886, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [-7.629, 1.9], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, west side, piece 2 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 270.0, "height": 0.886, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [-7.629, -1.9], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, west side, piece 3 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 270.0, "height": 0.886, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [-7.629, -5.7], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, west side, piece 4 of 4. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 270.0, "height": 0.886, "pieces": ["mapedit_models_numenorean_battlement_ruined"], "prop": "urgent_town_wall_stone_module", "tint": "none"},
+				{"anchor": "floor", "at": [5.4, -5.2], "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): a heap of fallen stone in the south-east corner of the wall top, clear of both stairs. Undo: drop this line (the user, 2026-11-13) (tools/place_by_hand.py, mapedit-683-castle-walls)", "facing": 200.0, "height": 0.7, "pieces": ["ruins1219_rubble_heap", "rustic_stones_heap_dark", "single_boulder_granite_cracked"], "prop": "rubble", "tint": "none"}
+			]
 		},
 		"mume:3008063": {
 			"local": {"at": [390.0, -29.0, -2.0], "evidence": "8040 Ranger's Quarters 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -29.0, -2.0]}
@@ -7022,6 +7056,9 @@
 		"mume:3511474": {
 			"local": {"at": [165.5, -64, 0.0], "space": "space:the-green-dragon", "was": [164.0, -64.0, 0.0]},
 			"size": {"cells": [2.0, 1.0], "in": "local"}
+		},
+		"mume:3511824": {
+			"road_style": "dirt"
 		},
 		"mume:3515415": {
 			"dressed": true,
@@ -14174,12 +14211,13 @@
 		},
 		"space:emyn-foul-swamp": {
 			"display": "instance",
-			"evidence": "MAPEDIT.1164: the swamp block of the MMapper map as one instance, with the cavern behind its door. Its only way in is 112095 down, and it leaves one-way west into 112138. Open air, so its way in is a path. Undo: drop this line (the user, 2026-11-23 (MAPEDIT.1163, MAPEDIT.1164)) (tools/place_by_hand.py, hand-20261123-emyn-swamp)",
+			"evidence": "MAPEDIT.1164: the swamp block of the MMapper map as one instance, with the cavern behind its door. Its only way in is 112095 down, and it leaves one-way west into 112138. Open air, so its way in is a path. Undo: drop this line (the user, 2026-11-23 (MAPEDIT.1163, MAPEDIT.1164)) (tools/place_by_hand.py, hand-20261123-emyn-swamp); MAPEDIT.1343 (the user, 2026-12-01: \"East is actually more or less mapped. It should be at least an instance entrance\"): the Foul Swamp takes a second way in on 112138 east. Undo: drop this line (the user, 2026-12-01 (MAPEDIT.1343)) (tools/place_by_hand.py, mapedit-20261223-emyn-swamp-east)",
 			"front": "mume:13299267 down",
 			"icon": "path",
 			"name": "Foul Swamp",
 			"number": 1612,
 			"origin": "hand",
+			"portals": {"mume:3617950 east": {"evidence": "MAPEDIT.1343 (the user, 2026-12-01: \"East is actually more or less mapped. It should be at least an instance entrance\"): the east exit of 112138 has no target in the map, and the Foul Swamp's rooms lead west into 112138, so the swamp's entrance stands on that side. No target is invented. Undo: drop this line", "look": "model"}},
 			"rooms": ["mume:15034167", "mume:11041448", "mume:851643", "mume:8093725", "mm:112393", "mume:15291189", "mume:15419996", "mume:13356743", "mume:4083034", "mm:112398", "mm:112399"]
 		},
 		"space:emyn-gully": {
@@ -15065,9 +15103,10 @@
 		},
 		"space:hidden-path-2": {
 			"display": "instance",
-			"evidence": "MAPEDIT.1045 (the user, 2026-11-18, at Inside the Vegetation 108738: \"instance, this and southern rooms, place between rooms\") and MAPEDIT.1046 (the user, 2026-11-18, at Hidden Path 104784: \"only the icon is not clear, may be this tunnel like cave? with two entrances? A tunnel?\"): the hidden path through the bushes (Inside the Vegetation 108738 and Hidden Path 104784) an instance between its two hidden doors, north from Copse of Dried Bushes 104781 and south from Tangled Bushes 104782, which are neighbours: one cave-mouth icon on the side between them (511,-79.5), the way from 104782 drawn by the same icon (a tunnel with two mouths needs a model, see the ticket). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)",
+			"evidence": "MAPEDIT.1045 (the user, 2026-11-18, at Inside the Vegetation 108738: \"instance, this and southern rooms, place between rooms\") and MAPEDIT.1046 (the user, 2026-11-18, at Hidden Path 104784: \"only the icon is not clear, may be this tunnel like cave? with two entrances? A tunnel?\"): the hidden path through the bushes (Inside the Vegetation 108738 and Hidden Path 104784) an instance between its two hidden doors, north from Copse of Dried Bushes 104781 and south from Tangled Bushes 104782, which are neighbours: one cave-mouth icon on the side between them (511,-79.5), the way from 104782 drawn by the same icon (a tunnel with two mouths needs a model, see the ticket). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west); MAPEDIT.1246 (the user, 2026-11-26, at Tangled Bushes 104782: \"wrong cave used for the entrance - it should be that one cave with two openings\"): the hidden path between 104781 and 104782 is entered by the rock shoulder that is open at both ends (Cave_Mouth_Rock_Shoulder), not the closed rock with one opening. Undo: drop this line (the user, 2026-12-23 (one map edit, one session)) (tools/place_by_hand.py, mapedit-20261223-1246)",
 			"front": "mume:11578300 north",
 			"icon": "cave",
+			"model": "res://assets/props/meshy-next/Cave_Mouth_Rock_Shoulder.glb",
 			"origin": "hand",
 			"portals": {"mume:11578300 north": {"at": [511.0, -79.5], "size": [0.4375, 0.4375]}, "mume:4284898 south": {"look": "none"}}
 		},

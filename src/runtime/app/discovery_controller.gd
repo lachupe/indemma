@@ -77,7 +77,7 @@ func note_visit(id: String, from: String, walk: bool = false) -> void:
 ## A room MMapper has the body in: a live visit when the Room.Info before it named that room, which
 ## is used up either way, since a Room.Info tells of the one arrival it came with. A room the map
 ## knows no MUME id for is taken on the step into it by a way the map knows, and keeps the id.
-func note_live_visit(id: String, from: String) -> void:
+func note_live_visit(id: String, from: String, walked: String = "") -> void:
 	var said: String = _room_info_pending
 	_room_info_pending = ""
 	if said.is_empty() or not ports.session.link.is_open() or ports.session.mume_upstream() != "connected":
@@ -87,7 +87,7 @@ func note_live_visit(id: String, from: String) -> void:
 	if not discovery_character_matches():
 		return
 	var server: String = str(ports.map.catalogue().rooms[id].get("server_id", ""))
-	var stepped: bool = server.is_empty() and not from.is_empty() and from != id and not walker.step_way(from, id).is_empty()
+	var stepped: bool = server.is_empty() and not from.is_empty() and from != id and not walker.step_way(from, id, walked).is_empty()
 	if server != said and not stepped:
 		return
 	ports.session.knowledge().record_visit(ports.map.catalogue(), id, "live", -1, _room_info_arrival, said if stepped else "")
@@ -273,8 +273,6 @@ func toggle_discovery() -> void:
 		if editor.enabled:
 			editor.set_enabled(false)
 		navigator.end_peek()
-	# The land's base for the other mode is worked out on a worker, the one kept drawn until it comes.
-	ports.map.terrain.defer_base()
 	refresh_discovery(true)
 	ports.ui.tell("Discovery mode on." if discovery_enabled() else "Discovery mode off. Discoveries are still recorded.")
 
@@ -381,6 +379,8 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 		if not rebuild.is_empty():
 			ports.map.window().rebuild_rooms(rebuild)
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
+	if full:
+		ports.map.terrain.prepare_base(ports.map.catalogue(), ports.map.window())
 	ports.ui.update_room_details()
 
 ## The rooms built beside the rooms `visited`, or leading into them, that speak of them now they are

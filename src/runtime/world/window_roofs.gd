@@ -413,18 +413,26 @@ func sync_roofs_near(keys: Dictionary[String, bool], made: HouseDraft = null) ->
 		else:
 			lidless.erase(key)
 
-## Fits the lids of the miniatures (LocalSpaceRoot.roofs, add_lid_for()) over any of the rooms `ids` as they are built: a
-## miniature's lid was measured only when the body's storey changed (LocalSpaceRoot.follow()), before its rooms were built,
-## and Gware's Retreat (17531) stood 0.23 into its walls. MapRoof.fit() measures each own room once, when it has its walls.
-func fit_space_lids(ids: Array[String]) -> void:
-	if ids.is_empty():
-		return
+func space_lids() -> Array[MapRoof]:
+	var lids: Array[MapRoof] = []
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
 		if not is_instance_valid(root):
 			continue
 		for lid: MapRoof in root.roofs.values():
-			if is_instance_valid(lid) and ids.any(func(id: String) -> bool: return id in lid.rooms):
-				lid.fit(window.views, window.catalogue)
+			if is_instance_valid(lid):
+				lids.append(lid)
+	return lids
+
+func fit_space_lids(ids: Array[String]) -> void:
+	if ids.is_empty():
+		return
+	for lid: MapRoof in space_lids():
+		if ids.any(func(id: String) -> bool: return id in lid.rooms):
+			lid.fit(window.views, window.catalogue)
+
+func fit_arrived_lids() -> void:
+	for lid: MapRoof in space_lids():
+		lid.fit(window.views, window.catalogue)
 
 ## What colour a building's lid comes out, in its region's own palette.
 ##

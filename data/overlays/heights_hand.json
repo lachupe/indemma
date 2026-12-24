@@ -1971,18 +1971,6 @@
 			"made": "2026-11-07"
 		},
 		{
-			"id": "HS.640",
-			"kind": "at",
-			"rooms": [
-				"114593"
-			],
-			"height": 1.5234,
-			"request": "MAPEDIT.328",
-			"reason": "Docks on the Bank of the Water 114593 (MAPEDIT.328, the user, 2026-11-04: \"Pier is dry\"): 'The Water flows calmly to the north here making a soft sound when it caresses the wood of the docks ... The river can be entered here, but you need a boat to do it'; The Water 2465 (north, 'To the south is a small wooden dock where you can leave the water') and Road to the Hill 2433 (east, 'a small dock used to launch boats'). The pier is a room of the hand space Road to the Hill (a realised room), so the bake's dock rule (water_bake: a dock's deck stands DOCK_OVER 0.3 over the water beside it) skips it (r.realised); its floor is the road's, 1.76, 0.54 over the water of 2465 (level 1.2227 in the bake of 2026-11-07, reach 129; the 0.14 of the ticket was an older reach id). Set to 1.5234, what the dock rule would give (1.2227 + 0.3, float16 up): the planks stand 0.3 over the water, 0.24 under the road east (a short gangway, not a step), never under the water. Check at the next bake: heights.json hand_floors for 114593 (now/held; 'not on storey 0' means a realised room ignores it: then only the FIX for docks in a hand space helps). Undo: drop this statement and bake again.",
-			"author": "ThinkPad session (MAPEDIT batch e3-shire)",
-			"made": "2026-11-07"
-		},
-		{
 			"id": "HS.642",
 			"kind": "above",
 			"rooms": [

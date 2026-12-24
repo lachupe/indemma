@@ -57,7 +57,9 @@ KIT_PATTERNS = ("wallkits/*/gate*.glb", "house_parts/*/gate*.glb", "props/meshy-
 
 
 def patterns():
-    return tuple("%s/%s.glb" % (pack, file) for pack in wall_kits.packs().values() for file in wall_kits.way_files().values()) + KIT_PATTERNS
+    kits = {wall_kits.path_of(kit, piece)[len("res://assets/"):] for kit in wall_kits.kits() for piece in wall_kits.way_files() if wall_kits.has_piece(kit, piece)}
+    packs = tuple("%s/%s.glb" % (pack, file) for pack in wall_kits.packs().values() for file in wall_kits.way_files().values())
+    return packs + KIT_PATTERNS + tuple(sorted(kits))
 
 
 def reader(path):

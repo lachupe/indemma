@@ -35,8 +35,23 @@ def pattern(mapping):
     return re.compile(r"(?<![\w.-])(?<![\w-]/)(" + "|".join(re.escape(o) for o in olds) + r")(?![\w-])") if olds else None
 
 
+def flatten(mapping):
+    """Every old path mapped to the final path it moved to."""
+    flat = {}
+    for old in mapping:
+        path, seen = mapping[old], {old}
+        while path in mapping:
+            if path in seen:
+                raise ValueError("move path cycle at %s" % old)
+            seen.add(path)
+            path = mapping[path]
+        flat[old] = path
+    return flat
+
+
 def rewrite_text(text, mapping, rx=None):
     """(new text, mentions replaced)."""
+    mapping = flatten(mapping)
     rx = rx or pattern(mapping)
     if rx is None:
         return text, 0
@@ -57,6 +72,7 @@ def branch_files(root, base="origin/main"):
 
 def plan(root, mapping, only=None):
     """({tracked text file: mentions}, [(old, new)] to git mv with the .uid beside each); `only` limits the rewrites."""
+    mapping = flatten(mapping)
     rx = pattern(mapping)
     counts = {}
     for rel in tracked(root):
@@ -78,7 +94,7 @@ def plan(root, mapping, only=None):
     moves = []
     for old, new in sorted(mapping.items()):
         if not os.path.exists(os.path.join(root, old)):
-            continue                       # moved already (a late branch): only its mentions are rewritten
+            continue
         moves.append((old, new))
         if os.path.exists(os.path.join(root, old + ".uid")):
             moves.append((old + ".uid", new + ".uid"))
@@ -86,6 +102,7 @@ def plan(root, mapping, only=None):
 
 
 def apply(root, mapping, only=None):
+    mapping = flatten(mapping)
     counts, moves = plan(root, mapping, only)
     rx = pattern(mapping)
     for rel in counts:
@@ -110,12 +127,21 @@ def main(argv):
     only = None if args.all else branch_files(args.root)
     if only is None and not args.all:
         sys.exit("no origin/main to measure the branch against: fetch it, or pass --all to rewrite the whole tree")
-    with open(args.map or os.path.join(args.root, "tools", "moved_paths.json"), encoding="utf-8") as handle:
+    map_path = args.map or os.path.join(args.root, "tools", "moved_paths.json")
+    with open(map_path, encoding="utf-8") as handle:
         mapping = json.load(handle)
-    for old, new in mapping.items():
-        if not os.path.exists(os.path.join(args.root, old)) and not os.path.exists(os.path.join(args.root, new)):
-            sys.exit(f"{old}: neither it nor {new} exists")
-    counts, moves = (plan if args.dry_run else apply)(args.root, mapping, only)
+    flat = flatten(mapping)
+    gone = [(old, new) for old, new in mapping.items()
+            if not os.path.exists(os.path.join(args.root, old)) and not os.path.exists(os.path.join(args.root, new))]
+    if gone and not args.dry_run:
+        old, new = gone[0]
+        sys.exit(f"{old}: neither it nor {new} exists")
+    for old, new in gone:
+        print(f"skip {old}: neither it nor {new} exists")
+    counts, moves = (plan if args.dry_run else apply)(args.root, flat, only)
+    if not args.dry_run and flat != mapping:
+        with open(map_path, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(flat, indent=1) + "\n")
     for rel, n in sorted(counts.items()):
         print(f"{n:5d}  {rel}")
     print(f"{'would move' if args.dry_run else 'moved'} {len(moves)} files; {sum(counts.values())} mentions in {len(counts)} files")

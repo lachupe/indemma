@@ -15,6 +15,10 @@ extends SceneTree
 # written to the player's settings, the user's overlay unless --overlay or --shipped.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const REFUSED_SETUP_EXIT_CODE: int = 6
+const REPLAYED_SETUP_MARKER: String = "## replayed set-up lines"
+const SETUP_VERBS: Array[String] = ["cam", "hour", "season", "weather", "graphics", "size", "hud", "mode", "open", "close",
+	"mobs", "ground", "profile", "feed", "discovery", "doors", "hide", "dial", "fine", "water", "grid", "accent"]
 
 var app: MapExplorer
 var console: CaptureConsole
@@ -102,16 +106,31 @@ func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, booted:
 	app.render_scale.set_dynamic(RenderScale.dynamic_from(OS.get_cmdline_user_args()) == "on")
 	print("Capture console: ready in %d ms" % (Time.get_ticks_msec() - booted))
 	for line: String in ["#hud hide", "#hour 12.5", "#weather clear"]:
-		await console.run(line)
+		var reply: Dictionary = await console.run(line)
+		if setup_stops_run(line, reply, false, false):
+			_stop_refused_setup(line, reply)
+			return
 	if not script_path.is_empty():
 		var file := FileAccess.open(script_path, FileAccess.READ)
 		if file == null:
 			push_error("Capture console: no script %s" % script_path)
 			quit(1)
 			return
+		var first_view_seen: bool = false
+		var replayed_setup: bool = false
 		for line: String in file.get_as_text().split("\n"):
-			if CaptureConsole.is_command(line):
-				await console.run(line)
+			var text: String = line.strip_edges()
+			if text == REPLAYED_SETUP_MARKER:
+				replayed_setup = true
+				continue
+			if CaptureConsole.is_command(text):
+				if text.get_slice(" ", 0) == "#view":
+					first_view_seen = true
+					replayed_setup = false
+				var reply: Dictionary = await console.run(text)
+				if setup_stops_run(text, reply, first_view_seen, replayed_setup):
+					_stop_refused_setup(text, reply)
+					return
 			if console.quit_asked:
 				break
 	if not inbox.is_empty() and not console.quit_asked:
@@ -119,3 +138,13 @@ func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, booted:
 		await CaptureInbox.new(console, inbox).serve(self)
 	print("Capture console: done, pictures in %s" % ProjectSettings.globalize_path(out))
 	quit(0)
+
+static func setup_stops_run(line: String, reply: Dictionary, first_view_seen: bool, replayed: bool) -> bool:
+	if first_view_seen or replayed or bool(reply.get("ok", true)):
+		return false
+	var verb: String = line.strip_edges().get_slice(" ", 0).trim_prefix("#")
+	return verb in SETUP_VERBS
+
+func _stop_refused_setup(line: String, reply: Dictionary) -> void:
+	push_error("Capture console: refused set-up line %s: %s" % [line, str(reply.get("error", ""))])
+	quit(REFUSED_SETUP_EXIT_CODE)

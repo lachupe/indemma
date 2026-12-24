@@ -18,6 +18,7 @@ var auto_wait: Callable
 var player_sent: Callable
 var rule_source: Callable
 var world_wait: Callable
+var link_wait: Callable
 var withheld: Callable
 var _sending_auto: bool = false
 
@@ -43,10 +44,13 @@ func link() -> MumeLink:
 
 func refusal() -> String:
 	var current: MumeLink = link()
+	var wait: String = str(link_wait.call()) if link_wait.is_valid() else ""
 	if current == null or not current.is_open():
-		return NOT_CONNECTED
+		return NOT_CONNECTED if wait.is_empty() else wait
 	if not current.is_driving():
 		return OBSERVING
+	if not wait.is_empty():
+		return wait
 	return str(withheld.call()) if withheld.is_valid() else ""
 
 func driving() -> bool:

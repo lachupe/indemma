@@ -709,26 +709,43 @@ def _ran_sum(done):
     return hashlib.sha256(json.dumps(ran_of(done), sort_keys=True).encode()).hexdigest() if done else None
 
 
-def ran_moved(tag, held, machine=True):
-    """"" when every part of `held` (a step's ran_of()) holds now, else why not: the files of the code it ran whose sum moved (bake/shared/code_ran.py
-    changed_files(); its interpreter unit only with `machine`), the files no run records (static_sums()), a data/ or assets/ file it read.
-    The one check of a step's code and reads, for its done.json (why_not()) and for the release's manifest (bake/needs.py)."""
+def moved_parts(tag, held, machine=True):
+    """[(what moved, the names)] of every part of `held` (a step's ran_of()) that does not hold now, in the order code, data, reads: the files of the code it ran whose sum
+    moved (bake/shared/code_ran.py changed_files(); its interpreter unit only with `machine`) and the files no run records (static_sums()), the data tables,
+    or the data/ or assets/ files it read. [] when every part holds."""
     from bake.shared import code_ran
+    parts = []
     files = code_ran.changed_files(held.get("code") or {}, machine=machine)
     static, kept = static_sums(tag), held.get("static") or {}
     files += sorted(name for name in set(static) | set(kept) if static.get(name) != kept.get(name))
     if files:
-        return "its code changed: %s" % (", ".join(files[:4]) + (" and %d more" % (len(files) - 4) if len(files) > 4 else ""))
+        parts.append(("its code changed", files))
     tables, declared = held.get("data") or {}, static_data(tag)
     now = dict(code_ran.tables_now({name: sha for name, sha in tables.items() if name not in declared}), **declared)
     moved = sorted(name for name in set(tables) | set(now) if tables.get(name) != now.get(name))
     if moved:
-        return "its data changed: %s" % ", ".join(moved[:4])
+        parts.append(("its data changed", moved))
     paths = read_paths()
-    for row in held.get("reads") or ():
-        if not reads.unchanged([row], paths):
-            return "a file it read changed: %s" % row[1]
-    return ""
+    read = [row[1] for row in held.get("reads") or () if not reads.unchanged([row], paths)]
+    if read:
+        parts.append(("a file it read changed", read))
+    return parts
+
+
+def ran_moved_names(tag, held, machine=True):
+    """(what moved, the names) of the first part moved_parts() gives; ("", []) when every part holds."""
+    return (moved_parts(tag, held, machine) or [("", [])])[0]
+
+
+def ran_moved(tag, held, machine=True):
+    """"" when every part of `held` holds now, else why not (ran_moved_names()). The one check of a step's code and reads, for its done.json
+    (why_not()) and for the release's manifest (bake/needs.py)."""
+    what, names = ran_moved_names(tag, held, machine)
+    if what == "its code changed":
+        return "%s: %s" % (what, ", ".join(names[:4]) + (" and %d more" % (len(names) - 4) if len(names) > 4 else ""))
+    if what == "its data changed":
+        return "%s: %s" % (what, ", ".join(names[:4]))
+    return "%s: %s" % (what, names[0]) if names else ""
 
 
 def _inputs(work, tag):
@@ -1089,6 +1106,27 @@ def isolated(tag, work, command, code=None, env=None):
 
 def say(text):
     print(text, flush=True)
+
+
+FAIL_PREFIX = "FAIL: "
+CRASH_MARK = "Traceback (most recent call last):"
+LOG_TAIL = 25
+
+
+def failure_report(log_path, tail=LOG_TAIL):
+    """The lines that say why a failed step failed: every FAIL line of its log with their number, else the end of the log; the end too when the log holds a traceback."""
+    try:
+        with open(log_path, encoding="utf-8", errors="replace") as handle:
+            lines = handle.read().splitlines()
+    except OSError:
+        return ["no log at %s" % log_path]
+    failed = [line for line in lines if line.startswith(FAIL_PREFIX)]
+    if failed:
+        shown = ["%d %s failed, every FAIL line of %s:" % (len(failed), "check" if len(failed) == 1 else "checks", log_path), *failed]
+        if any(line.startswith(CRASH_MARK) for line in lines):
+            shown += ["the step also crashed (a traceback is in its log); the end of its log:", *lines[-tail:]]
+        return shown
+    return ["the end of its log %s:" % log_path, *lines[-tail:]]
 
 
 def lock_path():
@@ -1567,6 +1605,7 @@ def main(argv=None):
     five = sub.add_parser("keep-good")
     five.add_argument("--work", required=True)
     five.add_argument("--label", required=True)
+    sub.add_parser("failure").add_argument("log")
     four = sub.add_parser("sweep")
     four.add_argument("--except", dest="spared", default="")
     a = parser.parse_args(argv)
@@ -1575,6 +1614,9 @@ def main(argv=None):
     if a.what in ("run", "try", "try-all", "recalculate") and os.environ.get(fault.ENV):
         print("step_folders: refused with %s set: only a look-ahead passes a fault, and it starts its steps itself" % fault.ENV, file=sys.stderr)
         return 5
+    if a.what == "failure":
+        print("\n".join(failure_report(a.log)))
+        return 0
     if a.what == "recalculate":
         return try_all(a.work, start=a.step or a.start, stop=a.step, map_path=a.map, cold=True, recalculate=True)
     if a.what == "run":

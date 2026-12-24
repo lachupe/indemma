@@ -153,8 +153,12 @@ tint, exposure, zenith, horizon (`SKIES`).
   `Event.Moon` says rise or set.
 - **Between messages** the clock runs on by itself. The moon's zenith drifts `MOON_DRIFT` a minute (a synodic month
   of 42,524 minutes), and the moon is up 6 hours either side of its zenith.
-- **Outputs**: `phase()`, `daylight()` (an hour-long change at each end), `warmth()`, `sun_arc()`, `moon_arc()`,
-  `moon_fullness()`, `ticks_to_night()`.
+- **Outputs**: `phase()`, `daylight()` (an hour-long change at each end), `twilight()`, `warmth()`, `sun_arc()`,
+  `moon_arc()`, `moon_fullness()`, `ticks_to_night()`.
+- **The blue hour** (ADR 0538). `twilight()` lightens the sky, the ambient light and the distant map for `TWILIGHT_HOURS` = 1.5
+  before the dawn hour and after the dusk hour, by at most `TWILIGHT_SHARE` = 0.25 of the way from night to day, and runs
+  into the dawn and dusk hours without a dip. It adds light only. The sun, the moon, the carried light and the glow of
+  windows and lamps (`night_glow()`) do not follow it, and neither do `phase()` and `ticks_to_night()`: MUME still calls these hours night.
 - **The sky.** `SkyModel` places the sun east to south to west, higher in summer, and turns the same light into a
   blue moon at night. Night stays readable: `AMBIENT_FLOOR` = 0.34.
 

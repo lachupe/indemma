@@ -3,6 +3,7 @@ render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled;
 #include "res://src/shared/world/shaders/world_surface.gdshaderinc"
 #include "res://src/shared/world/shaders/water.gdshaderinc"
 #include "res://src/runtime/world/shaders/loose_stones.gdshaderinc"
+#include "res://src/runtime/world/shaders/atlas_tones.gdshaderinc"
 #ifdef WATER_SSR
 #include "res://src/runtime/world/shaders/water_ssr.gdshaderinc"
 #endif
@@ -185,6 +186,7 @@ void fragment() {
 	if (band != 0.0) {
 		color = mix(color, shallow_here * 0.7, band * 0.5 * (0.75 + 0.25 * noise_d(p * 0.3).x));
 	}
+	color = mix(color, atlas_sheet(color, marsh), atlas_amount);
 	alpha = max(alpha, band * 0.35);
 	alpha = max(alpha, max(foam_here, shore_foam) * 0.85 * smoothstep(0.0, 0.05, through));
 	alpha *= smoothstep(0.0, 0.05, through);
