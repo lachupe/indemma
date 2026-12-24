@@ -33,7 +33,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 - A made-up way over the ground with a door and a rock face at its head has its leaf upright at the head, in the face; its open state clears the way.
 - A way over the ground with no face at its head keeps its hatch as it is.
-- Every room on the map whose door moves is counted and named (3852 is one).
+- Every room on the map whose door moves is counted and named. (3852, where this was found, does not move by this rule: it is underground, its far room is indoor and its way is no way over the ground. It needs its own answer.)
 
 ## Validation
 
@@ -60,3 +60,13 @@ Blockers / unverified: <explicit, or none>
 ## Cause and wish
 
 Found in the second look at FIX.1614 (read in code, not yet pictured). src/runtime/rooms/room_exits.gd build_vertical_door(): with an anchor ground_way the hatch takes WayShape.point(anchor), the foot of the climb, and lies flat there; at 3852 that is about 3 m out from the cliff. Wish: where the climb ends at a rock face the door stands upright in that face at the climb's head, beside the fall's hole. Check after the bake of FIX.1614 first; other ways over the ground with a door keep their look unless pictures say otherwise. Nothing may show before the door is found.
+
+## Parked 2026-12-24 (decided by the Bugfixing session)
+
+First version: `fix/1662-door-at-the-climbs-head-1224` @ e84b9948ff65cb5a251ca7c56d989bbcb0ee48d3 (pushed, not to land). Review HOLD: storage/topics/bugfixing-1223/review-1662.md.
+It moves the up door of five rooms (108250 2005 8505 6464 118657), none of them 3852. Why it does not go on:
+- 6464's words put the block of branches before the climb, not on top. At 2005 the sill is about 0.37 m in the ground.
+- The upper rooms already draw their own flat door for the same way, 8 to 14 m along: two doors for one way. One leaf per way must be decided first.
+- The label hangs out over the drop; the leaf opens over the drop; facts row way.lid would become false.
+- Three pictures (storage/rented/results/fix-1662-door-at-the-climbs-head-1224-1224-202102-2929636/pics, views foot:108250, head:108251, vale:118658): the label shows at the head at 108250, no clear leaf; no door is seen in the other two. They were taken from too far away to judge the leaf.
+To take up again: settle one leaf per way, then 3852 itself, then views close to the climb's head.
