@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "After the bake 120219 shows the new round tower and low guardhouse, not the old model"}
+topic_plan: "self"
+fast_check: "tests/test_gate_tower.py"
+deep_check: "tests/space_shell_smoke.gd"
 ---
 
 # MAPEDIT.1523 — Bree's east gate: the old tower model goes, a tower that fits the kit stands there
@@ -23,12 +26,11 @@ These three lines are sufficient to file a request. Fill the remaining fields wh
 processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
-
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- 120219 shows a round stone tower with an open railed top and one low guardhouse; the old model Bree_East_Gate_Tower.glb is drawn nowhere
+- The seven rooms inside (117641 to 117647) and their ways stay as they were, and the tower leaves the gate room free below the eaves
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
 Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
 
 ## Edit and acceptance
@@ -66,3 +68,5 @@ The user, 2026-12-23, on the rendered picture bree-east-tower.png: "1 looks good
 ## Request and acceptance
 
 Request (the user, 2026-12-23): "this tower at the east gate, it has to go. I mean the old model we are using does not fit the city anymore. Can you check and replace it?" Rooms 117641 to 117647 (space:guard-tower), seen from the East Gate 120219. Acceptance: the old model Bree_East_Gate_Tower.glb is drawn nowhere; a round stone tower with an open railed top stands over 117644 to 117647 and one low kit guardhouse over 117641 to 117643, its door at 120219 north; the inside of the seven rooms and their ways are unchanged; the tower leaves the gate room free below the eaves. Named check: tests/space_shell_smoke.gd tower_checks() after the bake, with tests/test_gate_tower.py. Review 2026-12-23: land with fixes, all cured on the branch.
+
+Capture rooms: 120219
