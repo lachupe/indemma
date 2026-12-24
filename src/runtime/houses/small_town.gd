@@ -437,21 +437,23 @@ func lay_roads(row: Dictionary) -> void:
 		lay_road(turn, goal, HIGH_STREET, true)
 		var line := TypedRead.num(TypedRead.dict(enclosure, "lines"), Grid.SIDES[side])
 		var half_gate := TypedRead.num(enclosure, "gate_width") * GATE_SHARE * 0.5
+		if TypedRead.flag(gate, "inside"):
+			continue
 		lay_mouth(side, along, line, absf((door - heart).dot(out)) * scale, half_gate, HIGH_STREET * scale * 0.5)
 
 
 func gates_of(enclosure: Dictionary) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	if ring.is_empty():
-		for gate: Variant in TypedRead.arr(enclosure, "gates"):
-			found.append(TypedRead.dict_of(gate))
-		return found
+	var enclosing := false
 	for gate: Variant in TypedRead.arr(ring, "gates"):
 		var made := TypedRead.dict_of(gate).duplicate()
-		var spot := SmallRing.point_of(made["at"])
-		made["point"] = spot
+		made["point"] = SmallRing.point_of(made["at"])
 		made["room"] = TypedRead.text(made, "to")
+		enclosing = enclosing or not TypedRead.flag(made, "inside")
 		found.append(made)
+	if not enclosing:
+		for gate: Variant in TypedRead.arr(enclosure, "gates"):
+			found.append(TypedRead.dict_of(gate))
 	return found
 
 

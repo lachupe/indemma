@@ -94,7 +94,7 @@ class SmallTownDataTest(unittest.TestCase):
             frame = self.table["frames"][space]["rooms"]
             for gate in ring["gates"]:
                 self.assertIn(gate["room"], frame, space)
-                self.assertNotIn(gate["to"], frame, space)
+                self.assertEqual(gate["to"] in frame, gate["inside"], space)
                 on = any(self.on_segment(gate["at"], a, b) for run in ring["runs"] for a, b in zip(run["points"], run["points"][1:], strict=False))
                 self.assertTrue(on, f"{space} {gate['room']}")
 
@@ -109,6 +109,12 @@ class SmallTownDataTest(unittest.TestCase):
         self.assertTrue(any(gate["to"] == "3373" for gate in ring["gates"]))
         self.assertGreaterEqual(len(ring["towers"]), 2)
         self.assertTrue(all(run["points"] for run in ring["runs"]))
+
+    def test_bree_stands_its_east_stone_and_west_timber_by_the_same_rule(self):
+        ring = read("small_rings.json")["rings"]["space:bree"]
+        self.assertEqual(sorted(run["kind"] for run in ring["runs"]), ["palisade", "stone"])
+        self.assertEqual(sorted(gate["room"] for gate in ring["gates"]), ["117094", "120219"])
+        self.assertTrue(all(gate["inside"] for gate in ring["gates"]))
 
 
 if __name__ == "__main__":

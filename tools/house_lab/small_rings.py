@@ -76,8 +76,8 @@ def edges_by_room(edges: list[dict]) -> dict[tuple[str, str], list[dict]]:
     return held
 
 
-def settlements() -> list[str]:
-    return sorted({str(row["space"]) for row in hand_layers.gems() if row.get("settlement") and (row.get("enclosure") or {}).get("kind") == "wall"})
+def settlements(courses: dict) -> list[str]:
+    return sorted({str(row["space"]) for row in hand_layers.gems() if row.get("settlement") and str(row["space"]) in courses})
 
 
 def gates_of(course: dict, frame_rows: dict[str, list], held: dict[tuple[str, str], list[dict]]) -> list[dict]:
@@ -90,10 +90,10 @@ def gates_of(course: dict, frame_rows: dict[str, list], held: dict[tuple[str, st
                     continue
                 for edge in held.get((room, side), ()):
                     others = [end.partition(":")[0] for end in edge["key"].split("|")]
-                    outside = [other for other in others if other != room and other not in frame_rows]
+                    outside = [other for other in others if other != room]
                     if edge.get("kind") in WALKED and outside:
                         gates.append({"at": pushed_out(segment, on_line(segment, side, (row[0] + row[2] / 2, row[1] + row[3] / 2))), "side": side, "kind": segment["kind"], "room": room,
-                                      "to": outside[0]})
+                                      "to": outside[0], "inside": outside[0] in frame_rows})
     return gates
 
 
@@ -124,7 +124,7 @@ def build() -> dict:
     held = edges_by_room(table["edges"])
     courses = ring_course.read(OVERLAYS)
     rings = {}
-    for space in settlements():
+    for space in settlements(courses):
         if space in courses:
             rings[space] = ring_of(courses[space], table["frames"][space]["rooms"], held)
     return {"schema": "small-rings-1", "rings": rings}
