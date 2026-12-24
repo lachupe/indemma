@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.31"
 kind: "mapedit"
-status: "blocked"
+status: "needs-verification"
 priority: "P3"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.31"
@@ -77,3 +77,7 @@ Waits on model: prop:statue-prominent-remaining
 ## Status 2026-12-23
 
 Looked into today; it waits on a model: a prominent statue. hand: 16 obsidian pillars, fountain at [3.7,3.7] 2.6 m, dwarf statue apart at [-3.7,3.7] 4.8 m; words: "a tall statue in the middle of the pool"; guard none
+
+## Outcome 2026-12-24: met
+
+The obsidian pillars and the statue fountain are on main (readings.json 37246-37253). Needs a picture of the hall.
