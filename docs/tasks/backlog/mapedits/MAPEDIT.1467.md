@@ -153,3 +153,7 @@ A cause outside the map data is filed as FIX.1364 (A model a hand gives a whole 
 - remaining: whether it reads as a fortress is the user's call
 - source: <storage>/verify-queue/review-accept-1224.md
 - recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
+
+## Note 2026-12-24
+
+The user, 2026-12-24: all Moria tickets belong to the House kit session.
