@@ -156,6 +156,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                                 (solved or {}).get("land_extras") or {"lakes": []}, (solved or {}).get("falls") or [], sea=sea, held=stated,
                                 offsets=((solved or {}).get("levels") or {}).get("rooms") or {}, reach_levels=reach_levels)
         settled["water_floors_lowered"] = levelled
+        extra["reach_levels"] = reach_levels
         clock.lap("water_floors")
         if sea is not None:
             made["sea_water"] = sorted(sea["water"], key=int)
