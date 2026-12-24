@@ -289,7 +289,7 @@ func updates_on_a_click(install: String, base: String, releases: String) -> void
 	check_eq(FileAccess.get_file_as_string(install.path_join("packs/props.pck")), "props three", "its pack in place")
 	var unsigned: String = releases.path_join("d4")
 	write_release(unsigned, "r4", "r1", {"props": "props four"})
-	DirAccess.remove_absolute(unsigned.path_join(LauncherPlan.MANIFEST + LauncherSignature.SUFFIX))
+	DirAccess.remove_absolute(unsigned.path_join(LauncherPlan.delta_manifest(PLATFORM) + LauncherSignature.SUFFIX))
 	write_config(install, base, unsigned)
 	await off.run.check()
 	check(off.run.step == LauncherRun.Step.FAILED and "not signed" in off.run.problem,
@@ -355,11 +355,11 @@ func write_release(folder: String, release: String, base: String, files: Diction
 	if not release_notes.is_empty():
 		data["notes"] = release_notes
 	var body: String = JSON.stringify(data)
-	var text: FileAccess = FileAccess.open(folder.path_join(LauncherPlan.MANIFEST), FileAccess.WRITE)
+	var name: String = LauncherPlan.MANIFEST if base.is_empty() else LauncherPlan.delta_manifest(PLATFORM)
+	var text: FileAccess = FileAccess.open(folder.path_join(name), FileAccess.WRITE)
 	text.store_string(body)
 	text.close()
-	var signature: FileAccess = FileAccess.open(folder.path_join(LauncherPlan.MANIFEST + LauncherSignature.SUFFIX),
-		FileAccess.WRITE)
+	var signature: FileAccess = FileAccess.open(folder.path_join(name + LauncherSignature.SUFFIX), FileAccess.WRITE)
 	signature.store_buffer(LauncherSignature.sign(body.to_utf8_buffer(), key))
 	signature.close()
 

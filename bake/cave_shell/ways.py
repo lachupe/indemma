@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.shared.cave_way_size import ARROW_HALF
+
 
 def piece_box(direction, anchor, room):
     """The plan rectangle (x0, y0, x1, y1) of a way's footprint in `room` (its record's `footprint_off` at its spot, the game's geometry),
@@ -64,7 +66,6 @@ def up_boxes(place, storey):
 
 
 SEAT_CLEAR, SEAT_MOST, SEAT_STEP, SEAT_RAYS = 1.4, 4.0, 0.5, 16
-ARROW_HALF = 0.35
 
 def nearest_clear(spot, clearance, inside):
     """`spot` where `clearance` holds there, else the nearest point inside the room (`inside`) where it does, on rings SEAT_STEP apart out to

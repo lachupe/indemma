@@ -271,7 +271,7 @@ func refusal(key: String, command: String) -> String:
 		return ""
 	if spec.mouse and context != PLAY:
 		return "Mouse bindings use the Play context"
-	if command in ["#camera primary", "#camera orbit", "#camera pan"] and (not spec.mouse or is_wheel(spec.button) or not spec.on.is_empty()):
+	if command in ["#camera primary", "#camera orbit", "#camera pan"] and (not spec.mouse or CameraPointer.is_wheel(spec.button) or not spec.on.is_empty()):
 		return "Bind a drag to a mouse button without a target"
 	if spec.mouse or is_combo(spec):
 		return ""
@@ -403,46 +403,6 @@ func camera_button(button: InputEventMouseButton) -> MouseButton:
 		plain.button_index = button.button_index
 		bound = mouse_binding(of_mouse(plain))
 	return CAMERA_BUTTONS.get(bound[1], MOUSE_BUTTON_NONE)
-
-static func is_wheel(button: MouseButton) -> bool:
-	return button in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]
-
-class Pointer extends RefCounted:
-	var bindings: InputBindings
-	var held: Dictionary[MouseButton, MouseButton] = {}
-
-	func mapped(event: InputEvent, preview: bool = false) -> InputEvent:
-		if bindings == null:
-			return event
-		if event is InputEventMouseButton:
-			var button := event as InputEventMouseButton
-			var physical: MouseButton = button.button_index
-			var role: MouseButton
-			if not button.pressed and held.has(physical):
-				role = held[physical]
-				if not preview:
-					held.erase(physical)
-			else:
-				role = bindings.camera_button(button)
-				if not preview and button.pressed and not InputBindings.is_wheel(physical):
-					held[physical] = role
-			if role == physical:
-				return button
-			var mapped_button := button.duplicate() as InputEventMouseButton
-			mapped_button.button_index = role
-			return mapped_button
-		if event is InputEventMouseMotion:
-			var motion := event as InputEventMouseMotion
-			var mask: int = 0
-			for physical: MouseButton in held:
-				var role: MouseButton = held[physical]
-				if role != MOUSE_BUTTON_NONE and motion.button_mask & (1 << (physical - 1)):
-					mask |= 1 << (role - 1)
-			if mask != motion.button_mask:
-				var mapped_motion := motion.duplicate() as InputEventMouseMotion
-				mapped_motion.button_mask = mask as MouseButtonMask
-				return mapped_motion
-		return event
 
 ## Who laid a key's binding: "system", "include:NAME", "core", "character:NAME"; "" for none.
 func source_of(key: String) -> String:

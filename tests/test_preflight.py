@@ -86,16 +86,18 @@ class BakeLineage(unittest.TestCase):
         self.assertIn("refused before step 1: a map-bound file is not made from this map", done.stderr)
         self.assertNotIn("stub package prevents bake", done.stderr)
 
-    def test_world_bake_refuses_before_compiling_land_or_writing_the_manifest(self):
+    def test_the_lands_two_programs_refuse_before_compiling_land_or_writing_the_manifest(self):
         from bake import world_bake
+        from bake.land import heights_step
 
         with mock.patch.object(keys, "LINEAGE_FILE", self.root / keys.LINEAGE_PATH), \
-                mock.patch.object(world_bake.land_compile, "compile_into", side_effect=AssertionError("started the bake")), \
+                mock.patch.object(heights_step.land_compile, "compile_into", side_effect=AssertionError("started the bake")), \
                 mock.patch.object(world_bake, "write_twins", side_effect=AssertionError("wrote bake outputs")):
             for mode in ([], ["--from-stage=planes"]):
                 with self.subTest(mode=mode), self.assertRaisesRegex(SystemExit, "the map is of another lineage"):
-                    given = [f"--facts-hand={self.root / 'none'}"]
-                    world_bake.main([f"--map={self.map}", f"--out={self.root / 'out'}", *given, *mode])
+                    world_bake.main([f"--map={self.map}", f"--out={self.root / 'out'}", *mode])
+            with self.assertRaisesRegex(SystemExit, "the map is of another lineage"):
+                heights_step.main([f"--map={self.map}", f"--out={self.root / 'out'}"])
 
 
 class Tier(unittest.TestCase):

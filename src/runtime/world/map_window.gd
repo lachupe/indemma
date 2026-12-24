@@ -216,6 +216,7 @@ func _notification(what: int) -> void:
 			sub.unlink()
 
 func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -> void:
+	RoomFill.end_on(catalogue)
 	catalogue = map_data
 	overlay = visual_data
 	house_fronts.clear()
@@ -748,6 +749,7 @@ func _exit_tree() -> void:
 	KitLoad.history().save()
 	KitLoad.settle(false)
 	if not QuitExit.planned():
+		RoomFill.end_on(catalogue)
 		plans.queue.drain(false)
 		QuitClock.mark("the window's plans drained")
 	budget.unshare()
@@ -868,6 +870,14 @@ func erase_view(id: String) -> void:
 	_stale.erase(id)
 	_side_stale.erase(id)
 
+func replace_view(id: String) -> void:
+	if _side_stale.has(id):
+		rebuilt_for_sides += 1
+		rebuilt_for_sides_rooms[id] = rebuilt_for_sides_rooms.get(id, 0) + 1
+		_owners_dirty[id] = true
+	retire(views[id])
+	erase_view(id)
+
 func stale_without_view() -> Array[String]:
 	var orphans: Array[String] = []
 	for id: String in _stale:
@@ -952,10 +962,15 @@ func settled() -> bool:
 		and retiring.is_empty() and not roofing.lids_waiting() and _owners_dirty.is_empty() and not horizon.making_any() and not _far_stale
 
 func hooks_building() -> bool:
-	for hook: Node in get_children():
-		if hook is WindowHook and (hook as WindowHook).building():
-			return true
-	return false
+	return not busy_hooks().is_empty()
+
+func busy_hooks() -> PackedStringArray:
+	var busy: PackedStringArray = []
+	for child: Node in get_children():
+		var hook := child as WindowHook
+		if hook != null and hook.building():
+			busy.append(hook.name)
+	return busy
 
 func building() -> bool:
 	return not settled() or surround.building or horizon.building or hooks_building()
@@ -1583,14 +1598,10 @@ func wants_build(id: String) -> bool:
 		return false
 	if resting_pool.resting.has(id):
 		return false
-	if _side_stale.has(id):
+	if _side_stale.has(id) and not still_wants_side(id):
 		_side_stale.erase(id)
-		if not still_wants_side(id):
-			_stale.erase(id)
-			return false
-		rebuilt_for_sides += 1
-		rebuilt_for_sides_rooms[id] = int(rebuilt_for_sides_rooms.get(id, 0)) + 1
-		_owners_dirty[id] = true
+		_stale.erase(id)
+		return false
 	return true
 
 func rest_made(view: MapRoomView) -> void:
@@ -1700,6 +1711,7 @@ func rebuild_rooms(ids: Array[String]) -> void:
 		update_boundaries_near(ids)
 
 func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_frames: Array[StringName] = ALL_FRAMES) -> void:
+	RoomFill.halt_on(catalogue)
 	revision += 1
 	house_fronts.clear()
 	_side_stale.clear()
@@ -1751,6 +1763,7 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		remove_child(mass)
 		mass.queue_free()
 	masses.clear()
+	RoomFill.halt_on(catalogue)
 	buildings.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts)
 	surround.key = ""
 	aim_far()
