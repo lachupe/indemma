@@ -5,14 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"visual": "Cave junction shell at 60833 renders in one consistent rock material instead of five patched materials"}
 topic_plan: "self"
 fast_check: "Focused cave shell material consistency rule test"
 deep_check: "quick_gate --landing + visual check"
-implementers: ["agy-ca702afd"]
 landed: "30d5847bcc40 2026-12-19"
 requests: ["4598f21b3d050e13d40302ef7f9716a5"]
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "agy-ca702afd"]
+stage: "in-progress"
+branch: "fix/1251-refix-1224"
+worktree: "mume3d-refix-d"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "fix/1251-refix-1224", "started": "2026-12-24T17:57:01Z"}
 ---
 
 # FIX.1251 — A cave junction's shell is drawn in five different materials (60833 Junction in the Chasm Trail)
