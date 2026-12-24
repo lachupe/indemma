@@ -12,8 +12,8 @@ verification: {}
 # FIX.1675 — Front stairs: 299 of 373 ways down with a plate have their opening outside it, because the layout step writes them without fitting a plate
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: found by the review of FIX.1674, 2026-12-24 (storage/topics/bugfixing-1223/review-1674.md); not asked for by the user.
+Outcome: a front stairs way down stands with its opening inside its plate, fitted by the same rule as every other way.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The 299 of 373 front-stairs "down" rows whose opening lies outside their plate are counted again after the bake that carries FIX.906 and FIX.1674, then come to 0 or each remaining one is named with its reason.
+- 105508, 113746 and 5926 (5.52, 4.97 and 9.26 m outside) are inside; what each moved stair does to its other end is checked.
+
+What is known: bake/layout_rooms/front_stairs.py (step 3l) writes front_stairs.json; no row carries plate_fit, and placed_ways.records() takes the row verbatim. Mostly one-cell rooms. Not yet known: whether the opening shows wrong in the game or only the record does; look at that first.
 
 ## Validation
 
