@@ -103,9 +103,23 @@ func check_city() -> void:
 	city.take(parts)
 	var wanted := parts.size()
 	city.stand_some(-1)
-	check(city.get_child_count() == wanted, "every part is drawn: %d of %d" % [city.get_child_count(), wanted])
-	for node: Node in city.get_children():
+	var held := city.parts()
+	var held_id := held.get_instance_id()
+	check(city.get_child_count() == 1 and held.get_child_count() == wanted, "every part is drawn under the one node of the city: %d of %d" % [held.get_child_count(), wanted])
+	for node: Node in held.get_children():
 		check((node as GeometryInstance3D).material_override != null, "%s wears its material" % node.name)
+	var late: CityBatches.Batch
+	for part: RefCounted in parts:
+		if part is CityBatches.Batch and (part as CityBatches.Batch).wear != "picture":
+			late = part as CityBatches.Batch
+			break
+	check(late != null, "the city has a model to wait for")
 	city.drop()
-	check(not city.waiting() and city.city.is_empty(), "left behind, the city holds nothing")
+	check(not city.waiting() and city.city.is_empty() and city.get_child_count() == 0, "left behind, the city holds nothing")
+	city.stand_late(late, held_id)
+	check(city.get_child_count() == 0 and not city.waiting(), "a model that arrives after the player left is hung nowhere")
+	city.take(CityBatches.make(TypedRead.text(MallornFrames.row_of(&"space:lorien"), MallornFrames.CITY)))
+	city.stand_some(-1)
+	city.stand_late(late, held_id)
+	check(city.get_child_count() == 1 and city.parts().get_child_count() == wanted, "back again, every part stands once: %d of %d" % [city.parts().get_child_count(), wanted])
 	city.free()

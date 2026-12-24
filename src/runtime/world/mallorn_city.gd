@@ -23,6 +23,8 @@ var _left: Array[RefCounted] = []
 var _hazed: Array[ShaderMaterial] = []
 var _haze := Color.TRANSPARENT
 var _decks: Node3D
+var _parts: Node3D
+var _awaiting: int = 0
 var _inner: Array[Node3D] = []
 var _looks_down: bool = false
 
@@ -59,6 +61,8 @@ func drop() -> void:
 	_hazed.clear()
 	_haze = Color.TRANSPARENT
 	_decks = null
+	_parts = null
+	_awaiting = 0
 	_inner.clear()
 	for child: Node in get_children():
 		remove_child(child)
@@ -82,7 +86,15 @@ func _process(_delta: float) -> void:
 
 
 func waiting() -> bool:
-	return _jobs.busy(OWNER) or not _left.is_empty()
+	return _jobs.busy(OWNER) or not _left.is_empty() or _awaiting > 0
+
+
+func parts() -> Node3D:
+	if _parts == null:
+		_parts = Node3D.new()
+		_parts.name = "Parts"
+		add_child(_parts, true)
+	return _parts
 
 
 func take(made: Variant) -> void:
@@ -94,7 +106,7 @@ func stand_some(until: int) -> void:
 	while not _left.is_empty():
 		var next: RefCounted = _left.pop_back()
 		if next is CityBatches.Batch:
-			stand(next as CityBatches.Batch, self)
+			stand(next as CityBatches.Batch, parts())
 		elif next is CityBatches.Sheet:
 			lay(next as CityBatches.Sheet)
 		if until >= 0 and Time.get_ticks_usec() >= until:
@@ -132,7 +144,9 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 			push_warning("MallornCity: no model %s" % batch.file)
 			return
 		if ModelMeshes.is_stand_in(mesh):
-			KitLoad.when_in(KitLoad.paths_of(mesh), _stand_late.bind(batch, under.get_instance_id()))
+			if under == _parts:
+				_awaiting += 1
+			KitLoad.when_in(KitLoad.paths_of(mesh), stand_late.bind(batch, under.get_instance_id()))
 			return
 		material = worn(mesh, batch.wear, batch.curve)
 	var many := MultiMesh.new()
@@ -155,10 +169,13 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 	under.add_child(node, true)
 
 
-func _stand_late(batch: CityBatches.Batch, id: int) -> void:
+func stand_late(batch: CityBatches.Batch, id: int) -> void:
 	var under := instance_from_id(id) as Node3D
-	if under != null and not under.is_queued_for_deletion():
-		stand(batch, under)
+	if under == null or under.is_queued_for_deletion():
+		return
+	if under == _parts:
+		_awaiting -= 1
+	stand(batch, under)
 
 
 func lay(sheet: CityBatches.Sheet) -> void:
@@ -170,7 +187,7 @@ func lay(sheet: CityBatches.Sheet) -> void:
 	node.layers = RenderLayers.OUTSIDE_LAYER
 	node.set_meta(&"decorative", true)
 	DrawReach.none(node)
-	add_child(node, true)
+	parts().add_child(node, true)
 	if sheet.inner:
 		node.visible = _looks_down
 		_inner.append(node)

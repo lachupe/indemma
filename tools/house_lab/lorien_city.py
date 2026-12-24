@@ -85,6 +85,24 @@ def outline(row):
     return points
 
 
+def pieces():
+    """The wall's pieces in order, each with its run and the toe its ground is cut to: the first, the last and the second half of the last bend are short."""
+    whole = [(row, run, i) for row in LINE for i, run in enumerate(runs(row))]
+    return [(row, run, TOE if at == 0 or at == len(whole) - 1 or (row is LINE[-2] and i == 1) else WHOLE) for at, (row, run, i) in enumerate(whole)]
+
+
+def run_outline(run):
+    middle, turn, radius, long = run
+    points = []
+    for x in np.linspace(-long / 2, long / 2, 9):
+        if radius:
+            at = turn + x / radius
+            points.append((middle[0] + radius * math.sin(at), middle[1] + radius * math.cos(at)))
+        else:
+            points.append((middle[0] + x * math.cos(turn), middle[1] - x * math.sin(turn)))
+    return np.array(points)
+
+
 def joined():
     out = []
     for row in LINE:
@@ -133,7 +151,7 @@ class Ground:
         self.spur = np.array(outline(SPUR))
         self.trench = np.array([spot(p) for p in TRENCH])
         self.causeway = [(*spot(p[:2]), p[2]) for p in CAUSEWAY]
-        self.toe_from = spot((420.5 - 1.5 * math.sin(math.pi / 4), 0))[0]
+        self.pieces = [(run_outline(run), toe) for _, run, toe in pieces()]
         self.wet = [spot(cell) for cell, row in rooms.items() if row["terrain"] in WET]
 
     def raised(self, x, z):
@@ -177,10 +195,10 @@ class Ground:
         return level
 
     def short(self, x, z):
-        """Where the wall ends at its toe because the lane to the gate or the bridge's own fosse passes."""
-        west = (z > spot((0, -146.0))[1] - 6.0) & (x < spot((421.6, 0))[0]) & (x > self.toe_from)
-        first = (x < spot((423.5, 0))[0]) & (x > spot((422.4, 0))[0]) & (z > spot((0, -147.0))[1])
-        return west | first
+        """Where the wall ends at its toe because the lane to the gate or the bridge's own fosse passes: under the pieces that wall() makes short."""
+        x, z = np.asarray(x, float), np.asarray(z, float)
+        near = np.stack([near_line(x, z, outline) for outline, _ in self.pieces])
+        return np.array([toe for _, toe in self.pieces])[near.argmin(axis=0)] == TOE
 
     def hidden(self, x, z):
         """Deep under the wall, where no ground is needed."""
@@ -253,11 +271,9 @@ def land(ground, kept):
 
 def wall(rng):
     out, last = [], ""
-    whole = [(row, run, i) for row in LINE for i, run in enumerate(runs(row))]
-    for at, (row, (middle, turn, radius, long), i) in enumerate(whole):
+    for _, (middle, turn, radius, long), toe in pieces():
         last = rng.choice([k for k in "abcd" if k != last])
-        short = at == 0 or at == len(whole) - 1 or (row is LINE[-2] and i == 1)
-        out.append(wall_piece(last, middle, turn, radius, long, TOE if short else WHOLE))
+        out.append(wall_piece(last, middle, turn, radius, long, toe))
     middle, turn, radius, long = runs(SPUR)[0]
     out.append(wall_piece("b", middle, turn, radius, long, TOE))
     return out

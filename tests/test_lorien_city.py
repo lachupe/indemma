@@ -1,6 +1,7 @@
 # tier: fast
 """The rules of the dressing of Caras Galadhon (tools/house_lab/lorien_city.py): the wall closes, the ground stays under it."""
 # guards: tools/house_lab/lorien_city.py tools/house_lab/lorien_parts.py data/house_kit/lorien_city.json data/house_kit/mallorn_frames.json
+import base64
 import json
 import math
 import os
@@ -39,6 +40,21 @@ class TheWall(unittest.TestCase):
         under = foot & (here > parts.EDGE_IN + 1) & (here < city.TOE - 1)
         wall = np.interp(here, [p[0] for p in parts.PROFILE], [p[1] for p in parts.PROFILE])
         self.assertTrue(np.all(self.ground.level(x, z)[under] < wall[under]))
+
+    def test_no_ground_is_taken_away_where_no_wall_piece_stands(self):
+        said = json.load(open(os.path.join(ROOT, "data/house_kit/lorien_city.json"), encoding="utf-8"))["land"]
+        wide = round(2 * said["reach"] / said["spacing"])
+        laid = np.frombuffer(base64.b64decode(said["laid"]), "<i2").reshape(wide, wide)
+        axis = np.linspace(-said["reach"], said["reach"], wide + 1)
+        x, z = np.meshgrid(axis, axis)
+        here, foot = city.off_line(x, z, self.ground.line)
+        toe = np.array([t for _, t in self.ground.pieces])[np.stack([city.near_line(x, z, outline) for outline, _ in self.ground.pieces]).argmin(axis=0)]
+        under = foot & (here > parts.EDGE_IN) & (here < np.where(toe == city.TOE, city.TOE, parts.EDGE_OUT))
+        bare = under[:-1, :-1] & under[1:, :-1] & under[:-1, 1:] & under[1:, 1:]
+        far = np.hypot(x, z) > said["reach"] + 1.0
+        gone = far[:-1, :-1] & far[1:, :-1] & far[:-1, 1:] & far[1:, 1:]
+        holes = np.argwhere((laid == 0) & ~bare & ~gone)
+        self.assertEqual(len(holes), 0, [(float(axis[i]), float(axis[j])) for j, i in holes[:12]])
 
     def test_no_floor_of_a_room_is_buried(self):
         rooms = {(422.0, -143.0): {"id": "a", "terrain": "FOREST"}}

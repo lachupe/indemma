@@ -18429,7 +18429,7 @@
   },
   {
    "id": "ground.wood_city",
-   "sees": "whether a CITY room is a street or lawn: in a space with three or more CITY rooms and more FOREST than CITY rooms a CITY room is laid as FIELD, without cobbles, town sides or a town's ring, unless its name says gate, bridge, tower, platform, pavilion, hall, talan or flet; a wall's top is lawn",
+   "sees": "whether a CITY room is a street or lawn: in a space with three or more CITY rooms and more FOREST than CITY rooms a CITY room is laid as FIELD, without cobbles, town sides or a town's ring, unless its name says gate, bridge, tower, platform, hall, talan or flet; a wall's top is lawn",
    "stage": "room facts",
    "owner": "bake/shared/wood_city.py:is_lawn",
    "record": "the room facts' `floor_terrain` and `natural_terrain` (rooms.json.gz)",
