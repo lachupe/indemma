@@ -251,10 +251,8 @@ func check_side_lean() -> void:
 
 func check_leans_by_region() -> void:
 	var map := MapCatalogue.new()
-	var rooms: Dictionary[String, Dictionary] = {}
 	for id: String in ["101993", "102010", "5", "9", "11"]:
-		rooms[id] = {"fields": {}}
-	map.rooms = rooms
+		map.room_table.add({"room_id": id, "map_position_enu": [int(id), 0, 0]})
 	var overlay := MapOverlay.new()
 	overlay.data["rooms"]["101993"] = {"region": "mirkwood"}
 	overlay.data["rooms"]["9"] = {"region": "lorien"}
@@ -284,7 +282,7 @@ func check_leans_by_region() -> void:
 	check(regions[4] == "lorien", "an edge in Lorien, which has a palette and no tint, leans: %s" % [regions])
 	check(regions[5] == "mirkwood", "two regions of one look share one layer name: %s" % [regions])
 	check((leans["tints"] as Dictionary).has("mirkwood") and draw.region_patches.has("lorien") and not draw.region_patches.has("dol_guldur"), "the look of a region goes with its edges")
-	check(SideDraw.room_of_edge(map.rooms, keys[0], made.room_a[0], made.room_b[0]) == "101993", "a dressing row belongs to the room it dresses")
+	check(SideDraw.room_of_edge(map.room_table, keys[0], made.room_a[0], made.room_b[0]) == "101993", "a dressing row belongs to the room it dresses")
 	draw.free()
 	window.free()
 
