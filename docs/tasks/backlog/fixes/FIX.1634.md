@@ -10,11 +10,12 @@ verification: {"scenario": "no reading is out of date and a map edit that makes 
 topic_plan: "self"
 fast_check: "a test for stale readings"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/1634-readings-out-of-date-1224"
 worktree: "mume3d-bf-1634"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1634", "branch": "fix/1634-readings-out-of-date-1224", "started": "2026-12-24T14:53:31Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1634"]
+review: {"reviewer": "fresh reviewer FIX.1634", "day": "2026-12-24", "sha": "38e602c44a88", "verdict": "land", "check": ["test_readings_stale.py", "test_gate_lists.py"], "source": "storage/topics/bugfixing-1223/review-1634.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.1634 — A map edit leaves readings out of date and nobody is told: 33 rooms to read again, and the shipped layers differ from a plain run of their tools
@@ -58,3 +59,13 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-24
 
 Decided by the Bugfixing session, 2026-12-24: the acceptance line that a plain run of each reading layer gives the shipped file is met here for the ground layer only; materials, water, mist, climbs and skies, and data/door_reads.json, are FIX.1664's, because writing them again changes hundreds of rows that each need a look at the words.
+
+## Independent review 2026-12-24 · 38e602c44a88 · fresh reviewer FIX.1634
+
+- reviewer: fresh reviewer FIX.1634
+- day: 2026-12-24
+- sha: 38e602c44a88
+- verdict: land
+- check: test_readings_stale.py, test_gate_lists.py
+- source: storage/topics/bugfixing-1223/review-1634.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
