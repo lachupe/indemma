@@ -70,3 +70,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Note 2026-12-24
+
+Built on fix/1392-seen-only-place-1224 @ 0580f148a6, pushed, not handed over (no PLEASE LAND, no gate). Cause: every AWAY room of a gem got a way to the bed, and level and main room were read from those ways. Change: gem row flag seen_only (bake + GemSchema), gem.stoor-village at (293,-82) level -5.0 seen from 5409, gem block on the village piece (hand-written from its installed record, not measured from the model). UNRUN: all tests (incl. new SeenOnly in tests/test_socket_bed.py and rows in tests/fixtures/gems_rows.json), GDScript parse, gate, bake, pictures of mapedit739:5409:side:west. Steps (bake-rules part 8; bake.needs not run, cost unmeasured): step 5 wakes (gems_hand.json, bake/sockets) and what reads its output; bake/inputs/hand_layers.py changed, so steps whose code record holds it wake too. Expected equal: surface.json socket rows of all other gems, 5409's exits and sides. Expected to change: a new socket row and bed gem.stoor-village, land round (293,-82) and what is drawn from it. Once: nothing.
