@@ -24,10 +24,10 @@ func run() -> void:
 	users_case()
 	one_way()
 	row_of_three()
-	framed_road()
 	lines()
 	shifts()
 	await walks_the_crossing()
+	await draws_the_framed_road()
 	await arrives_on_the_road()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
@@ -142,40 +142,6 @@ func one_way() -> void:
 		check(absf(-marker.position.z / Grid.SIZE - (crossing.y - layout.rect_of("10").get_center().y)) <= MEET,
 			"The one-way exit's marker stands in line with the crossing: %s, %s" % [marker.position, crossing])
 	print("Roads smoke: the one-way exit's marker %s" % ("checked" if marker != null else "not built"))
-	free_all(views)
-
-func road_of_eight(arched: String) -> MapCatalogue:
-	var map := MapCatalogue.new()
-	for x: int in range(8):
-		var exits: Dictionary = {}
-		if x > 0: exits["west"] = str(30 + x - 1)
-		if x < 7: exits["east"] = str(30 + x + 1)
-		var said: Dictionary = {"description": "An archway leads east."} if str(30 + x) == arched else {}
-		LayoutOrder.add_room(map, str(30 + x), Vector3i(x, 0, 0), "ROAD", exits, said)
-	check_eq(BakedFixture.layout(map, LayoutOrder.empty_overlay()), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, LayoutOrder.empty_overlay()), "", "the made-up map's edges are baked")
-	return map
-
-func framed_road() -> void:
-	var plain: MapLayout = road_of_eight("").layout
-	var a: String = ""
-	for x: int in range(7):
-		var at: Vector2 = RectIndex.way_crossing(plain, str(30 + x), str(31 + x))
-		if absf(at.y - plain.rect_of(str(30 + x)).get_center().y) * Grid.SIZE > SHIFT_TOLERANCE:
-			a = str(30 + x)
-			break
-	check(not a.is_empty(), "A road of eight rooms has a crossing off its side's middle")
-	if a.is_empty():
-		return
-	var b: String = str(int(a) + 1)
-	var map: MapCatalogue = road_of_eight(a)
-	var layout: MapLayout = map.layout
-	check(int(layout.framed_sides.get(a, 0)) & (1 << EAST) != 0, "The bake frames the side the archway stands on: %s" % [layout.framed_sides])
-	var views: Dictionary = build(map, LayoutOrder.empty_overlay(), [a, b])
-	meets(layout, views, a, EAST, b, "A road through a framed side")
-	var end: Dictionary = drawn_end(layout, views[a], EAST)
-	check(not end.is_empty() and absf((end["point"] as Vector2).y - layout.rect_of(a).get_center().y) <= MEET,
-		"A framed side's road is drawn through the middle of the side: %s" % [end])
 	free_all(views)
 
 func row_of_three() -> void:
@@ -341,6 +307,57 @@ func walks_the_crossing() -> void:
 	var baked_folder: String = BakedFixture.folder_for("roads-crossing")
 	check_eq(BakedFixture.bake(xml_path, "", baked_folder), "", "the road of eight rooms is baked for the game to load")
 	await BakedFixture.within(baked_folder, walk_crossing.bind(xml_path))
+
+static func road_of_eight(arched: int) -> String:
+	var rooms: PackedStringArray = []
+	for x: int in range(8):
+		var exits: Dictionary = {}
+		if x > 0: exits["west"] = str(x)
+		if x < 7: exits["east"] = str(x + 2)
+		var said: Array = [["description", "An archway leads east."]] if x + 1 == arched else []
+		rooms.append(SeedMaps.room(str(x + 1), "", "Old Road", Vector3i(x, 0, 0), "ROAD", exits, said))
+	var xml_path: String = "user://roads-framed-%d-%d.xml" % [arched, OS.get_process_id()]
+	SeedMaps.write(xml_path, SeedMaps.join(rooms))
+	return xml_path
+
+func draws_the_framed_road() -> void:
+	var plain := MapCatalogue.new()
+	for x: int in range(8):
+		var exits: Dictionary = {}
+		if x > 0: exits["west"] = str(x)
+		if x < 7: exits["east"] = str(x + 2)
+		LayoutOrder.add_room(plain, str(x + 1), Vector3i(x, 0, 0), "ROAD", exits)
+	var from: int = 0
+	for x: int in range(2, 7):
+		var at: Vector2 = RectIndex.way_crossing(plain.layout, str(x), str(x + 1))
+		if absf(at.y - plain.layout.rect_of(str(x)).get_center().y) * Grid.SIZE > SHIFT_TOLERANCE:
+			from = x
+			break
+	check(from > 0, "A road of eight rooms has a crossing off its side's middle")
+	if from == 0:
+		return
+	var xml_path: String = road_of_eight(from)
+	var baked_folder: String = BakedFixture.folder_for("roads-framed")
+	check_eq(BakedFixture.bake(xml_path, "", baked_folder), "", "the road with an archway is baked for the game to load")
+	await BakedFixture.within(baked_folder, see_the_framed_road.bind(xml_path, str(from), str(from + 1)))
+
+func see_the_framed_road(xml_path: String, a: String, b: String) -> void:
+	var app: Node = await explorer(xml_path, "")
+	check(app != null, "The explorer loads the road with an archway")
+	if app == null:
+		SeedMaps.remove(xml_path)
+		return
+	var layout: MapLayout = app.catalogue.layout
+	check(int(layout.framed_sides.get(a, 0)) & (1 << EAST) != 0, "The bake frames the side the archway stands on: %s" % [layout.framed_sides])
+	app.navigator.request_room(a, true)
+	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	meets(layout, app.window.views, a, EAST, b, "A road through a framed side")
+	var end: Dictionary = drawn_end(layout, app.window.views[a], EAST)
+	check(not end.is_empty() and absf((end["point"] as Vector2).y - layout.rect_of(a).get_center().y) <= MEET,
+		"A framed side's road is drawn through the middle of the side: %s" % [end])
+	app.queue_free()
+	await process_frame
+	SeedMaps.remove(xml_path)
 
 func walk_crossing(xml_path: String) -> void:
 	var app: Node = load("res://scenes/world.tscn").instantiate()

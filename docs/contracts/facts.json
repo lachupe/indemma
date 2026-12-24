@@ -10602,7 +10602,7 @@
    "guards": [
     "tests/test_crossing_framed.py"
    ],
-   "drawn_check": "tests/roads_smoke.gd framed_road() (a framed side's drawn road ends at its middle from either room, on a pair that shifts without the frame)",
+   "drawn_check": "tests/roads_smoke.gd draws_the_framed_road() (a framed side's drawn road ends at its middle from either room, on a pair that shifts without the frame)",
    "ticket": "FIX.1417",
    "state": "open"
   },
