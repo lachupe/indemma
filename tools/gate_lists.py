@@ -13,7 +13,7 @@ LAND_LIST = "tests/land_tests.txt"
 VALID_SCOPES = frozenset({
     "any", "gd", "data", "overlay", "props", "assets",
     "py", "bake", "workflows", "rules", "overlay_merge",
-    "slot", "landing", "gates", "hand", "readings",
+    "slot", "landing", "gates", "hand", "readings", "made",
 })
 # What the text hash is made of (room_reading.text_hash): the readings test wakes when one of them changes.
 READINGS_CODE = ("bake/inputs/room_reading.py", "bake/shared/exit_rule.py", "bake/shared/mapxml.py")
@@ -22,6 +22,7 @@ SCOPE_FILES = {
     "landing": ("tools/land.sh", "tools/sync_checkout.sh", "tools/changelog_*.py"),
     "gates": ("tools/quick_gate.sh", "tools/verifier.sh", "tools/test_cache.py", "tools/lib/gate_tokens.sh", "tests/run_all.sh"),
     "hand": ("tools/place_by_hand.py",),
+    "made": ("data/things/*", "data/mobs/*", "data/release/*", "data/props/meshy_kits/*", "data/asset-provenance.json"),
 }
 TEXT_RE = re.compile(
     r"(^docs/|\.md$|^\.claude/|^\.gitignore$|\.png$|\.jpg$|\.svg$|\.import$|\.uid$|^CHANGELOG|^TODO)"
