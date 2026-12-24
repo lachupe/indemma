@@ -42,6 +42,7 @@ func run() -> void:
 	check_outer_faces()
 	check_pillar_parts()
 	check_cut_rock()
+	check_even_fronts()
 	check_courses()
 	if not WallKits.available("worked") or not WallKits.available("natural"):
 		print("Wall kits smoke: the cave or dungeon kit is not installed; the pieces and rooms were not checked")
@@ -406,6 +407,16 @@ func check_shaft_joins() -> void:
 		check(ends > 0.1 and absf(foot - top) <= 0.06 * ends and widest <= 1.04 * ends,
 			"%s's shaft meets itself: %.3f from its axis at its foot, %.3f at its top, %.3f at its widest" % [name, foot, top, widest])
 	check(measured >= 6, "Every pillar in parts has its shaft's joins measured: %d" % measured)
+
+func check_even_fronts() -> void:
+	var drawer := SideKitDraw.new()
+	for kit: String in ["rivendell_house", "rivendell_panel", "havens_house"]:
+		for piece: String in ["wall", "wall_half", "wall_detail", "gate", "corner"]:
+			var facts: Dictionary = {"path": WallKits.path_of(kit, piece), "own": [1.0, 1.0, 1.0]}
+			var tints: Array = range(Palette.WALL_SHADES.size()).map(func(shade: int) -> Variant:
+				return drawer.material_of(CaveKit.mesh(piece, "worked", kit), kit + piece, [], shade, facts).get_shader_parameter("tint"))
+			check(tints[0] != null and tints.all(func(tint: Variant) -> bool: return tint == tints[0]), "%s's %s has one tone in every shade: %s" % [kit, piece, tints])
+	check(not WallKits.even_file(WallKits.path_of("elven", "wall")), "A kit of rough stone keeps its shades")
 
 ## Rock cut by hand (`masonry: hewn`, 2026-10-09): a hewn room no culture's kit dresses wears the flat tool-marked
 ## wall on natural masonry, in the place's rock colour (not its own); dwarves' cut rock the same with a chiselled band

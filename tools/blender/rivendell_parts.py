@@ -50,6 +50,7 @@ LEAF = ((0.0, 0.0), (0.05, 0.085), (0.098, 0.13), (0.127, 0.225), (0.06, 0.183),
 LIGHT, CARVED = 0.765, 0.62
 FRIEZE = (-1.222, 0.224, 0.44, 1.176)
 TILE = 1.0
+TUCK = (0.06, 0.04)
 CUT, ROUGH, GRAIN = 4.0, 6.0, 8.0
 Finish = namedtuple("Finish", "white mottle grain frame waves")
 FINISHES = {
@@ -210,15 +211,21 @@ def strips(solid, profile, known=(), tones=None, kind="", half=HALF):
 
 
 def ends(solid, profile, depth, half=HALF):
-    ring = [*((z, y) for y, z in profile), (-depth, TOP), (-depth, 0.0)]
-    for x in (-half, half):
-        solid.fill(ring, lambda z, y, x=x: (x, y, z))
+    across, behind = TUCK
+    inner = half - across
+    ring = [*((z - behind, y) for y, z in profile), (-depth, TOP), (-depth, 0.0)]
+    for side in (-1, 1):
+        solid.band([(y, (side * half, y, z)) for y, z in profile], [(y, (side * inner, y, z - behind)) for y, z in profile])
+        solid.fill(ring, lambda z, y, x=side * inner: (x, y, z))
     for y, z in (profile[0], profile[-1]):
-        solid.band([(0, (-half, y, z)), (1, (half, y, z))], [(0, (-half, y, -depth)), (1, (half, y, -depth))])
+        rows = [[(0, (-reach, y, at)), (1, (reach, y, at))] for reach, at in ((half, z), (inner, z - behind), (inner, -depth))]
+        for a, b in pairwise(rows):
+            solid.band(a, b)
 
 
 def back(solid, depth, hole=None, half=HALF):
-    solid.fill([(-half, 0.0), (half, 0.0), (half, TOP), (-half, TOP)], lambda x, y: (x, y, -depth), [hole] if hole else [])
+    inner = half - TUCK[0]
+    solid.fill([(-inner, 0.0), (inner, 0.0), (inner, TOP), (-inner, TOP)], lambda x, y: (x, y, -depth), [hole] if hole else [])
 
 
 def tiles(half):
@@ -255,8 +262,8 @@ def bay_window(part):
     turns = bends(ROUND)
     ring = lambda half, foot, z: [(x, y, z) for x, y in arched(half, foot, turns)]
     wall = masonry(arched(CLEAR + RIM, SILL - RIM, turns), arched(CLEAR, SILL, turns))
-    wall.loops([ring(CLEAR + RIM, SILL - RIM, FACE), ring(CLEAR + RIM - 0.008, SILL - RIM + 0.008, -0.022), ring(CLEAR + 0.035, SILL - 0.035, -0.022), ring(CLEAR, SILL, -0.055),
-                ring(CLEAR, SILL, -DEEP)], (0.84, 1.0, 1.0, 0.93, 0.8))
+    wall.loops([ring(CLEAR + RIM, SILL - RIM, FACE), ring(CLEAR + RIM - 0.03, SILL - RIM + 0.03, -0.036), ring(CLEAR + 0.035, SILL - 0.035, -0.036), ring(CLEAR, SILL, -0.055),
+                ring(CLEAR, SILL, -DEEP)], (0.95, 1.0, 1.0, 0.93, 0.8))
     slope = lambda p: (p[0], p[1] - 0.02 * (p[2] > -0.01), p[2])
     sill = C.box((-1.08, SILL - 0.09, -0.04), (1.08, SILL + 0.012, 0.0), taper=slope)
     oak = C.Solid("oak")

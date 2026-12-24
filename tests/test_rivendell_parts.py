@@ -33,7 +33,7 @@ GREEN_BOXES = {
     "green-bed": ((-0.6, 0.0, -1.12), (0.6, 0.484, -0.27)),
     "green-box": ((-0.686, 0.0, -0.507), (0.69, 0.548, 0.0)),
 }
-CAPS = {"bay-plain": 400, "bay-window": 900, "pier": 600, "arch": 1400, "balustrade-run": 600, "balustrade-post": 600, "panel": 400, "panel-window": 400,
+CAPS = {"bay-plain": 400, "bay-window": 900, "pier": 600, "arch": 1400, "balustrade-run": 600, "balustrade-post": 600, "panel": 440, "panel-window": 440,
         "bay-half": 400, "panel-half": 400, "band": 600, "band-corner": 200, "eave-strut": 300,
         "corner": 700, "gate": 1604, "door-leaf": 400, "pillar-foot": 600, "pillar-shaft": 112, "pillar-head": 600}
 BOXES = {
@@ -132,6 +132,16 @@ class RivendellParts(unittest.TestCase):
         for family in FAMILIES:
             ends = [profile(self.meshes[name], side * BOXES[name][1][0]) for name in family for side in (-1, 1)]
             self.assertTrue(all(end == ends[0] for end in ends), family)
+
+    def test_no_end_of_a_bay_lies_in_the_next_bays_face(self):
+        for path in (folder / f"{name}.glb" for folder in (FOLDER, HAVENS) for family in FAMILIES[:2] for name in family):
+            if path.exists():
+                half = BOXES[path.stem][1][0]
+                points = np.concatenate([each["vertices"] for each in part_mesh.read(path)])
+                front = {round(float(y), 3): float(z) for x, y, z in points if abs(x - half) < 1e-4}
+                tucked = points[np.abs(points[:, 0] - half + 0.06) < 0.001]
+                self.assertGreater(len(tucked), 0, path.name)
+                self.assertTrue(all(float(z) > front[round(float(y), 3)] + 0.039 for _, y, z in tucked), path.name)
 
     def test_a_window_is_open_through_wall_and_lining(self):
         for name, sash in OPENINGS.items():

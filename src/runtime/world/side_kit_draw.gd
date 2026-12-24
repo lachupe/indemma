@@ -213,7 +213,8 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 	if look.size() > 1 and float(look[1]) >= 0.0:
 		patch["saturation"] = float(look[1])
 	var colours: Array = Palette.for_room(patch)
-	var step: Color = Palette.WALL_SHADES[clampi(shade, 0, Palette.WALL_SHADES.size() - 1)]
+	var even: bool = WallKits.even_file(TypedRead.text(facts, "path"))
+	var step: Color = Color.WHITE if even else Palette.WALL_SHADES[clampi(shade, 0, Palette.WALL_SHADES.size() - 1)]
 	var tone: Color = Color.WHITE
 	if look.size() > 3 and look[3] is Array and (look[3] as Array).size() >= 3:
 		var rgb: Array = look[3]

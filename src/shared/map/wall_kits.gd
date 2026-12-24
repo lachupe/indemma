@@ -90,6 +90,13 @@ static func stone_of_file(path: String) -> String:
 			return stone
 	return ""
 
+static func even(kit: String) -> bool:
+	return bool(row(kit).get("even", false))
+
+static func even_file(path: String) -> bool:
+	return kits().keys().any(func(kit: String) -> bool:
+		return even(kit) and TypedRead.dict(row(kit), "files").values().any(func(file: Variant) -> bool: return kit_path(str(file)) == path))
+
 static func bare_outside(kit: String) -> bool:
 	return bool(row(kit).get("bare_outside", false))
 
