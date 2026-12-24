@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "110627 south shows grass, fence, trees and cliffs"}
 topic_plan: "self"
 fast_check: "a smoke of the rule found"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1621-pasture-from-house-1224"
+worktree: "mume3d-bf-1621"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1621", "branch": "fix/1621-pasture-from-house-1224", "started": "2026-12-24T09:59:58Z"}
 ---
 
 # FIX.1621 — Seen from a house the pasture outside is an empty plain: no grass, fence, trees or cliffs (110627 south to 110430)
