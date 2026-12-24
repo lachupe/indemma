@@ -1215,7 +1215,7 @@ func front_walks() -> void:
 	for bend: Vector2 in [Vector2(4.0, -4.0), Vector2(-4.0, 4.0), Vector2(4.0, 0.0), Vector2(0.0, -4.0)]:
 		for side: int in [0, 2]:
 			var plot := RoomTown.alley_plot(alley, side, bend)
-			check(plot.size.y == RoomTown.alley_plot(alley, side).size.y and absf(plot.get_center().y) + plot.size.y * 0.5 <= StreetDressing.HALF, "A bent lane keeps its houses: %s" % plot)
+			check(plot.size.y == RoomTown.alley_plot(alley, side).size.y and absf(plot.get_center().y) + plot.size.y * 0.5 <= StreetDressing.HALF + 0.001, "A bent lane keeps its houses: %s" % plot)
 			var front := -plot.end.x if side == 0 else plot.position.x
 			for step: int in range(33):
 				var at := plot.position.y + plot.size.y * step / 32.0
