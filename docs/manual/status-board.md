@@ -149,8 +149,7 @@ the merge commits, and the start of an outermost gate, test, picture, bake, land
 beat turns into one `run` event (`status_run_records`, asked and started times; the end is not recorded, so Look ends at the
 last run's start). Every write goes through `status_store.emit`, which never raises.
 A branch with no ticket in any event is matched by its name, then by the ticket ids in the commit messages of the SHAs
-its gate events name. A topic also holds the open tickets that no goals row lists when they are assigned to its track or
-were created in the last 3 days by the one session that carries the topic's name; only the topic page and `timeline`
+its gate events name. A topic also holds the open tickets that no goals row lists when they are assigned to its track; only the topic page and `timeline`
 use this, other counts keep the goals row alone. The page and the text end with how many gated branches no ticket claims.
 A dependency links to its row if the ticket is in this topic. Outside dependencies show the recorded status when
 known. A mention alone is not a dependency.

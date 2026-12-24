@@ -613,48 +613,29 @@ def board_sessions(events: list[dict], records: list[dict], machines: list[dict]
     return found
 
 
-NEW_TICKET_DAYS = 3
-
-
-def creators_of(events: list[dict], now: datetime.datetime) -> dict[str, str]:
-    found: dict[str, str] = {}
-    for event in events:
-        if event.get("kind") == "ticket" and event.get("ticket") and event.get("name") and (at := status_store.moment(event.get("at", ""))):
-            if (now - at).days < NEW_TICKET_DAYS:
-                found.setdefault(event["ticket"], plain(event["name"]))
-    return found
-
-
-def with_assigned(listed: list[dict], board: dict, now: datetime.datetime) -> list[dict]:
+def with_assigned(listed: list[dict], board: dict) -> list[dict]:
     """A topic also holds the open tickets that no goals row lists when they are assigned to its track (record track,
-    pick-up, owner) or were created in the last NEW_TICKET_DAYS days by the session that carries the topic's name and carry no track."""
+    pick-up, owner)."""
     named = {ticket["id"] for row in listed for ticket in row["tickets"]}
     state = task_index.by_id(board["records"])
-    creators = creators_of(board.get("events", []), now)
-    claims: dict[str, int] = {}
     for row in listed:
-        for name in {plain(row["name"]), *names_in(row["who"])}:
-            claims[name] = claims.get(name, 0) + 1
-    for row in listed:
-        key, who = plain(row["name"]), names_in(row["who"])
+        key = plain(row["name"])
         for record in board["records"]:
             ident = record["id"]
             if ident in named or record["status"] in task_index.FINAL:
                 continue
-            owner = plain(record.get("assigned_track") or board.get("track_map", {}).get(ident, ""))
-            made = creators.get(ident, "")
-            if owner == key or (not owner and made and (made == key or made in who) and claims.get(made) == 1):
+            if plain(record.get("assigned_track") or board.get("track_map", {}).get(ident, "")) == key:
                 named.add(ident)
                 held = state.get(ident, record)
                 row["tickets"].append({**held, "id": ident, "column": column(held, {ident: row["name"]}), "title": held["title"],
-                                       "track": row["name"], "added": "assigned" if owner == key else "created by the topic's session"})
+                                       "track": row["name"], "added": "assigned"})
     return listed
 
 
 def topic_reports(board: dict, now: datetime.datetime, assigned: bool = False) -> list[dict]:
     listed = tracks(board.get("goals", ""), board["records"])
     if assigned:
-        listed = with_assigned(listed, board, now)
+        listed = with_assigned(listed, board)
     found = {row["name"].casefold(): dict(row) for row in listed}
     sessions = current_sessions(sessions_of(board, now))
     aliases = topic_aliases(listed)

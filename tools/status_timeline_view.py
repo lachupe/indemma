@@ -37,6 +37,9 @@ def piece(seg: dict, first, last, quiet, start, end, now) -> str:
         return ""
     left = max(0.0, percent(first, start, end))
     right = min(100.0, percent(last, start, end))
+    if first <= now:
+        right = min(right, percent(now, start, end))
+        left = max(0.0, min(left, right - MIN_WIDTH))
     width = max(MIN_WIDTH, right - left)
     classes = (f'tl-seg tl-{KEYS[seg["step"]]}' + (" tl-day" if seg["precision"] == "day" else "") + (" tl-stub" if stub else "")
                + (" tl-live" if seg["open"] else "") + (" tl-quiet" if quiet else ""))

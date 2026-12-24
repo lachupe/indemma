@@ -1,5 +1,6 @@
 """The timeline of a ticket (tools/status_timeline.py, FEAT.771): each step from made-up events, rounds, waiting and gaps."""
 import datetime
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -221,6 +222,20 @@ class Movement(unittest.TestCase):
         self.assertEqual(([r["id"] for r in moving], [r["id"] for r in still]), (["FIX.3", "FIX.1"], ["FIX.2"]))
         self.assertIn("No movement in this window", status_timeline_view.section("topic", found, NOW))
         self.assertIn("without movement", T.text(found, NOW, 3))
+
+
+class NowLine(unittest.TestCase):
+    def test_no_past_bar_crosses_the_now_line(self):
+        for events in ([stage(NOW.strftime("%Y-%m-%dT%H:%M:%SZ"))], [stage(at(11, minute=59)), gate(at(12))], [stage(at(9)), gate(at(10))]):
+            html = status_timeline_view.section("topic", [made(events)], NOW)
+            tracks = html.split('class="tl-track"')[1:]
+            self.assertTrue(tracks)
+            for track in tracks:
+                now_pct = float(re.search(r"--now:([\d.]+)%", track).group(1))
+                bars = re.findall(r'class="tl-seg[^"]*"[^>]*style="left:([\d.]+)%;width:([\d.]+)%', track)
+                self.assertTrue(bars)
+                for left, width in bars:
+                    self.assertLessEqual(float(left) + float(width), now_pct + 0.001)
 
 
 class Gaps(unittest.TestCase):
