@@ -126,8 +126,14 @@ func warning_outranks(id: String, direction: String) -> void:
 	named.steady()
 	LabelKinds.words_changed()
 	LabelKinds.declutter(app.get_viewport().get_camera_3d(), 1.0)
-	check(LabelKinds.room(warning) == 1.0 and LabelKinds.room(named) == 0.0,
-		"where they crowd the warning stays and the name gives way (%.2f, %.2f)" % [LabelKinds.room(warning), LabelKinds.room(named)])
+	check(LabelKinds.room(warning) == 1.0 and LabelKinds.lift(warning) == 0.0 and LabelKinds.room(named) == 1.0 and LabelKinds.lift(named) > 0.0,
+		"where they crowd the warning stays put and the name stacks above it (%.2f, %.2f, lift %.1f)" % [LabelKinds.room(warning),
+		LabelKinds.room(named), LabelKinds.lift(named)])
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	var own: Rect2 = named.word_box(camera)
+	named.steady()
+	check(named.offset.y > 0.0 and named.word_box(camera).position.is_equal_approx(own.position),
+		"it is drawn higher, and the crowding still measures it at its own place (offset %.1f)" % named.offset.y)
 
 func run() -> void:
 	map = MapCatalogue.new()
