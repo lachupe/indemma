@@ -5,15 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "Mapedit workers session"
 request_id: "fc62b0b90fd0661dd20896a57ca833ab"
 requested_at: "2026-12-12T10:36:37Z"
-stage: "in-progress"
-branch: "mapedit/me1449-camp"
-worktree: "me-1449-camp-5ed4a1"
-assignment: {"session": "fbe85791-e9c8-4068-b274-8c96a6170361", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1449-camp-5ed4a1", "branch": "mapedit/me1449-camp", "started": "2026-12-24T00:56:39Z"}
-implementers: ["Mapedits", "fbe85791-e9c8-4068-b274-8c96a6170361", "me-1449-camp"]
 review: {"reviewer": "wave 3 reviewer (fresh read-only agent)", "model": "Sonnet 5.6", "day": "2026-12-24", "sha": "65474de0b2ad", "verdict": "land", "check": ["test_camp_way.py"], "remaining": "Picture of 1581 north after the bake; the user's word on a men's camp model at an elven camp.", "source": "<storage>/mapedit-batch/1223/reports/review-wave3.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits", "fbe85791-e9c8-4068-b274-8c96a6170361", "me-1449-camp"]
+stage: "handed-over"
+branch: "mapedit/me1449-camp@65474de0b2"
+worktree: "mume3d-take-ticket"
+stage_note: "in tonight's bake (Bake 18ecd23432fe)"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "mapedit/me1449-camp@65474de0b2", "started": "2026-12-24T01:51:17Z"}
 ---
 
 # MAPEDIT.1449 — Not sure if duplicate - the village to the north is missing, no icon, no entrance
