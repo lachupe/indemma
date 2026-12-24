@@ -74,3 +74,7 @@ From FEAT.626, for a later bake. (1) Secondary map roads are drawn 1 pixel wide 
 - remaining: Lands with its bake (8g, 8f, 9 to 12), never with --defer-bake; pictures of Bree and the towns far out
 - source: storage/topics/bree-finish/1223/bake-186-review.md
 - recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
+
+## Note 2026-12-24
+
+Sent to the Bake session at e85c5c84b8 for the bake after the coming one. Gate reds: warm_kinds_smoke (main's stale list) and test_bake_manifest CodeKey (FIX.1612, clock).
