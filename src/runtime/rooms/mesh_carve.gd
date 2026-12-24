@@ -1,7 +1,10 @@
 class_name MeshCarve
 extends RefCounted
 
-static func carve(mesh: Mesh, xform: Transform3D, volumes: Array[Array], splits: Array[Plane] = []) -> Mesh:
+const EDGE: float = 1e-4
+const LIP_SLANT: float = 0.2
+
+static func carve(mesh: Mesh, xform: Transform3D, volumes: Array[Array], splits: Array[Plane] = [], lip: float = 0.0) -> Mesh:
 	var result := ArrayMesh.new()
 	for surface: int in range(mesh.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(mesh, surface)
@@ -12,7 +15,7 @@ static func carve(mesh: Mesh, xform: Transform3D, volumes: Array[Array], splits:
 			primitive = (mesh as ArrayMesh).surface_get_primitive_type(surface)
 		var out: Array = arrays
 		if primitive == Mesh.PRIMITIVE_TRIANGLES:
-			out = _carved(arrays, xform, volumes, splits)
+			out = _carved(arrays, xform, volumes, splits, lip)
 			if (out[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
 				continue
 		GpuReadback.add_held(result, primitive, out)
@@ -25,7 +28,7 @@ static func carve(mesh: Mesh, xform: Transform3D, volumes: Array[Array], splits:
 				result.surface_set_name(result.get_surface_count() - 1, surface_name)
 	return result if result.get_surface_count() > 0 else mesh
 
-static func _carved(arrays: Array, xform: Transform3D, volumes: Array[Array], splits: Array[Plane]) -> Array:
+static func _carved(arrays: Array, xform: Transform3D, volumes: Array[Array], splits: Array[Plane], lip: float) -> Array:
 	var out: Array = arrays.duplicate(true)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
@@ -61,8 +64,45 @@ static func _carved(arrays: Array, xform: Transform3D, volumes: Array[Array], sp
 				kept.append(chain[0])
 				kept.append(chain[k])
 				kept.append(chain[k + 1])
+			if lip > 0.0:
+				_turn_in(out, channels, kept, chain, xform, volumes, (dc - da).cross(db - da).normalized() * lip)
 	out[Mesh.ARRAY_INDEX] = kept
 	return out
+
+static func _turn_in(out: Array, channels: Array[int], kept: PackedInt32Array, chain: Array[int], xform: Transform3D, volumes: Array[Array], depth: Vector3) -> void:
+	var vertices: PackedVector3Array = out[Mesh.ARRAY_VERTEX]
+	var points: Array[Vector3] = []
+	var middle := Vector3.ZERO
+	for index: int in chain:
+		points.append(xform * vertices[index])
+		middle += points[-1] / chain.size()
+	for volume: Array in volumes:
+		for plane: Plane in volume:
+			var inward: Vector3 = -depth.slide(plane.normal)
+			if plane.distance_to(middle) >= -EDGE or inward.length() < depth.length() * LIP_SLANT:
+				continue
+			inward = inward.normalized() * depth.length()
+			for i: int in range(chain.size()):
+				var j: int = (i + 1) % chain.size()
+				if _on_edge(points[i], points[j], plane, volume):
+					var strip: Array[int] = [chain[i], chain[j], _moved(out, channels, chain[j], xform, inward), _moved(out, channels, chain[i], xform, inward)]
+					if inward.cross(points[j] - points[i]).dot(plane.normal) < 0.0:
+						strip.reverse()
+					kept.append_array([strip[0], strip[1], strip[2], strip[0], strip[2], strip[3]])
+
+static func _on_edge(a: Vector3, b: Vector3, plane: Plane, volume: Array) -> bool:
+	if absf(plane.distance_to(a)) > EDGE or absf(plane.distance_to(b)) > EDGE:
+		return false
+	return volume.all(func(other: Plane) -> bool: return other == plane or maxf(other.distance_to(a), other.distance_to(b)) > EDGE)
+
+static func _moved(out: Array, channels: Array[int], index: int, xform: Transform3D, by: Vector3) -> int:
+	for channel: int in channels:
+		if channel != Mesh.ARRAY_VERTEX:
+			_append_channel(out, out, channel, index, index, index, Vector3.RIGHT)
+	var vertices: PackedVector3Array = out[Mesh.ARRAY_VERTEX]
+	vertices.append(vertices[index] + xform.basis.inverse() * by)
+	out[Mesh.ARRAY_VERTEX] = vertices
+	return vertices.size() - 1
 
 static func _pieces(volumes: Array[Array], splits: Array[Plane], da: Vector3, db: Vector3, dc: Vector3) -> Array:
 	var pieces: Array = [[Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)]]

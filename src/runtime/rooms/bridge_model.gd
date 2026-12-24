@@ -102,7 +102,7 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := fa
 	for arm: Rect2 in halves:
 		mouths.append(BridgeHalf.mouth(arm, profile))
 	if not mouths.is_empty():
-		drawn.mesh = MeshCarve.carve(mesh, drawn.transform, mouths)
+		drawn.mesh = MeshCarve.carve(mesh, drawn.transform, mouths, [], 0.0 if halves.is_empty() else BridgeHalf.LIP)
 	deck.name = NODE
 	deck.add_child(drawn)
 	for arm: Rect2 in halves:

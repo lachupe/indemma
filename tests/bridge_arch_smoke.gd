@@ -354,9 +354,11 @@ func side_ways() -> void:
 					step = maxf(step, absf(walked - previous))
 					previous = walked
 				check(absf(previous) < (0.03 if at_crown else 0.01), "%s: the arm ends at the room's own level: %.3f" % [name, previous])
-				if at_crown:
+				if at_crown and absf(across) < 1.0:
 					seam_is_level(pieces, Vector3(x, 0.0, half * middle.y), name)
 			if at_crown:
+				for corner: float in [-half, half] as Array[float]:
+					corner_is_closed(pieces, Vector3(middle.x + corner, profile[16] - BridgeModel.SINK, half * middle.y), Vector3(signf(corner), 0.0, middle.y), name)
 				var halfway := Vector3(middle.x, 0.0, (half + edge) * 0.5 * middle.y)
 				check(absf(DrawnGround.deck_lift(room, deck.global_transform * halfway) - DrawnGround.road_lift(profile, 0.75)) < 0.001, "%s: the arm is walked on the model's own road" % name)
 			check(worst <= 0.0, "%s: a figure stands on the road and the arm drawn, no parapet in the mouth: %.3f over the allowance" % [name, worst])
@@ -391,6 +393,38 @@ func seam_is_level(pieces: Array[Array], seam: Vector3, name: String) -> void:
 		jump = jump if is_nan(before) else maxf(jump, absf(top - before))
 		before = top
 	check(jump < 0.04, "%s: at %.2f the arm's road goes on from the deck's: %.3f in two centimetres" % [name, seam.x, jump])
+
+func corner_is_closed(pieces: Array[Array], foot: Vector3, outward: Vector3, name: String) -> void:
+	var open: int = 0
+	var met: int = 0
+	for level: int in range(1, 17):
+		for beside: int in range(20):
+			var point: Vector3 = foot + Vector3.UP * (level * 0.02) + outward * (0.01 + beside * 0.03)
+			for turn: int in range(8):
+				for up: float in [0.25, 1.0] as Array[float]:
+					var look: Vector3 = Vector3(cos(turn * PI / 4.0 + 0.2), up, sin(turn * PI / 4.0 + 0.2)).normalized() * 3.0
+					var facing: float = first_facing(pieces, point + look, point - look)
+					met += 1 if facing != 0.0 else 0
+					open += 1 if facing < 0.0 else 0
+	check(met > 4000 and open <= 10, "%s: the walls of arm and deck close their corner at %.2f: %d of %d looks go in between them" % [name, foot.x, open, met])
+
+func first_facing(pieces: Array[Array], from: Vector3, to: Vector3) -> float:
+	var nearest: float = INF
+	var facing: float = 0.0
+	for piece: Array in pieces:
+		var surface: TriangleMesh = piece[0]
+		var frame: Transform3D = piece[1]
+		var back: Transform3D = frame.affine_inverse()
+		var hit: Dictionary = surface.intersect_segment(back * from, back * to)
+		if hit.is_empty():
+			continue
+		var point: Vector3 = hit["position"]
+		var normal: Vector3 = hit["normal"]
+		var away: float = from.distance_to(frame * point)
+		if away < nearest:
+			nearest = away
+			facing = signf(normal.dot(back.basis * (from - to)))
+	return facing
 
 func drawn_pieces(deck: Node3D) -> Array[Array]:
 	var pieces: Array[Array] = []
