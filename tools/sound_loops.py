@@ -476,6 +476,7 @@ RECIPES.update(cuts('fight', 'arrow_fly', [MEDIEVAL % 'Crossbow Bolt Passby'], m
 RECIPES.update(cuts('weather', 'thunder', [(THUNDER, 25.2, 31.0)], most=CLAP_MOST))
 
 FS = 'freesound/%s/hq.mp3'
+MODEL = 'made/stable-audio-open/%s.wav'
 TROLL_OGA = OGA + 'big-scary-troll-sounds/'
 GATE_CLOSE = [(FS % '740351-VaruVara', 0.9, 3.7), (FS % '263532-viaaico2013', 5.2, 8.0)]
 PORTCULLIS = [(FS % '529393-bouncyballblue', 4.5, 7.5)]
@@ -491,9 +492,9 @@ def part(name, at, gain, start, end, shape):
     return name, at, gain, 'atrim=%s:%s,asetpts=PTS-STARTPTS,afade=t=in:d=0.2,areverse,afade=t=in:d=0.4,areverse,%s' % (start, end, shape)
 
 
-RECIPES['places/stable.ogg'] = layered(48.0, [
+RECIPES['places/stable.ogg'] = layered(68.0, [
     (HORSE, None, 0.0, NO_BIRDS), part(SNORT, 11.0, -9.0, 5.6, 7.6, 'lowpass=f=2500'), part(SNORT, 33.0, -7.0, 16.6, 19.2, 'lowpass=f=2500'),
-    part(HAY, 20.0, -4.0, 56.0, 68.0, 'highpass=f=150,lowpass=f=3500')])
+    part(HAY, 20.0, -4.0, 56.0, 68.0, 'highpass=f=150,lowpass=f=3500'), part(MODEL % 'stable_1', 47.0, -9.0, 0.0, 20.0, 'anull')])
 NEW_MOBS = {
     'troll_notice': ([(TROLL_OGA + 'troll-roars.ogg', 0.0, 1.2), (TROLL_OGA + 'troll-roars.ogg', 5.25, 6.45)], MOB_MOST, 0.15, 0.9),
     'troll_idle': ([(TROLL_OGA + 'troll-idle-noises.ogg', 1.0, 2.2)], MOB_MOST, 0.2, 0.9),
@@ -504,6 +505,10 @@ NEW_MOBS = {
 for _stem, (_takes, _most, _fade, _pitch) in NEW_MOBS.items():
     RECIPES.update(cuts('mob', _stem, _takes, _pitch, _most, _fade))
 RECIPES.update(cuts('fight', 'arrow_land', [(FS % '675822-craigsmith', 0.3, 1.0)], most=0.7, fade=0.15))
+ARROW_THUDS = [('arrow_flight_body_1', 0.125, 0.8, 'volume=9dB,alimiter=limit=0.7:level=0,'), ('arrow_flight_body_2', 0.12, 0.8, ''),
+               ('arrow_flight_body_3', 0.245, 1.0, '')]
+RECIPES.update({'fight/arrow_land_%d.ogg' % (i + 2): point(beats=[[MODEL % name, at]], length=most, filter=shape + TAIL % 0.2)
+                for i, (name, at, most, shape) in enumerate(ARROW_THUDS)})
 RECIPES.update(cuts('points', 'scratching', [(FS % '655451-Rinus_Marais', 3.0, 4.5), (FS % '786010-Zein1', 4.2, 5.7)],
                     most=1.5, fade=0.2))
 RECIPES.update(cuts('points', 'frogs', [(FS % '710246-Sahand.Zangeneh', 8.0, 11.0)], most=3.0, fade=0.5))

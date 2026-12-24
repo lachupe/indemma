@@ -31295,6 +31295,25 @@
 			]
 		},
 		{
+			"id": "stable-audio-made-sounds",
+			"name": "Sounds made for Indemma with Stable Audio Open 1.0",
+			"version": "2026-12-24",
+			"author": "Indemma, made with Stable Audio Open 1.0",
+			"url": "https://huggingface.co/stabilityai/stable-audio-open-1.0",
+			"license": "Stability AI Community License",
+			"license_url": "https://stability.ai/community-license-agreement",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/sounds/fight",
+			"imported_formats": [
+				"ogg"
+			],
+			"notes": [
+				"FEAT.550 and FEAT.584, 2026-12-24: fight/arrow_land_2..4.ogg and the last 20 s of places/stable.ogg; every other file in assets/sounds is CC0 (assets/sounds/LICENSE.md).",
+				"The outputs are the maker's own; commercial use needs a registration with Stability AI first."
+			]
+		},
+		{
 			"id": "meshy-east-temple-2026-12-10",
 			"name": "Meshy AI: the east priest's temple kit (2026-12-10)",
 			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology) from pictures rendered with the local Codex CLI app from Indemma's prompts",

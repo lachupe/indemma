@@ -41,6 +41,7 @@ fi
 began=$(date +%s)
 out="${GATE_OUT_DIR:-$TMPDIR/indemma-gate-$$}"
 mkdir -p "$out"
+(( dry )) || run_record started --kind=gate
 (( dry )) || ready_or_stop "$out/ready.txt"
 if [[ -z "$base" ]]; then
   if (( fetch )) && ! timeout 60 git fetch -q origin main 2> "$out/fetch.err"; then

@@ -20,6 +20,7 @@ import status_landings
 import status_messages  # noqa: E402
 import status_store  # noqa: E402
 import status_reconcile
+import status_run_records
 import status_runtime
 import task_index  # noqa: E402
 import ticket_ids  # noqa: E402
@@ -41,10 +42,6 @@ LANDED_SHOWN = 5
 TAKEN = ("planned", "handed over", "in a package")
 BACKLOG_SHOWN = 3
 TICKETS_SHOWN = 6
-JOB_KINDS = (("landing", ("land_package", "land.sh")),
-             ("bake", ("release.sh", "release_bake", "preview_bake", "props_bake", "bake.sh")),
-             ("screenshots", ("capture", "verify_tickets", "shot")),
-             ("tests", ("quick_gate", "run_all", "unittest", "pytest", "test")))
 LANDING_DAYS = 14
 LANDING_TOGETHER = 5400
 LANDING_CLOSE = 900
@@ -642,7 +639,7 @@ def attention(board: dict, now: datetime.datetime) -> list[dict]:
     for machine in board["machines"]:
         if live_machine(machine, now):
             continue
-        work = any(machine.get(key) for key in ("jobs", "package", "queue", "godots"))
+        work = any(machine.get(key) for key in ("jobs", "package", "queue", "runs"))
         if work or machine.get("service") or machine.get("place") == "the test machine":
             found.append({"source": machine["machine"] + machine["at"], "title": f"{machine.get('place') or machine['machine']} is not reporting",
                           "text": "Check the last recorded workload." if work else "Check the board service."})
@@ -655,7 +652,7 @@ def attention(board: dict, now: datetime.datetime) -> list[dict]:
         if latest.get("kind") == "topic" and (reason := blocker(latest)):
             found.append({"source": "topic:" + report["name"] + latest["at"], "title": report["name"], "text": reason})
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
-    messages = status_messages.Messages(board["events"])
+    messages = status_messages.threads_of(board["events"])
     for entry in messages.pending_requests():
         if entry.get("resolution", {}).get("state") == "blocked" and not entry.get("reconciliation"):
             issue = request_summary(entry)
@@ -738,16 +735,10 @@ def session_name(one: dict) -> str:
     return brief((topics[0] if topics else one.get("role") or "Session") + " · " + one.get("id", "")[:8], 80)
 
 
-def session_agent(one: dict) -> str:
-    harness = one.get("harness", "")
-    agent = {"codex": "Codex", "claude": "Claude", "generic": ""}.get(harness, harness)
-    return " · ".join(part for part in (agent, one.get("model")) if part)
-
-
 def session_lines(one: dict, shown: int = BACKLOG_SHOWN) -> list[str]:
     items = [f"{t['id']} {t.get('priority', '?')} {stage_label(t['column'])}: {ticket_title(t)}" for t in one["backlog"]]
     rest = len(items) - shown
-    label = " · ".join(filter(None, (session_name(one), session_agent(one))))
+    label = session_name(one)
     return ([f"{label} ({one.get('status', '?')}), on {one['place']} ({one['machine']})",
              f"  topic: {one['topic']}", f"  now: {one['current']}",
              f"  backlog: {len(items)} (linked by {one['link']})" if one["link"] != "unknown" else "  backlog: unknown"]
@@ -759,7 +750,7 @@ def stage_label(stage: str) -> str:
 
 
 def kind_of(command: str) -> str:
-    return next((kind for kind, words in JOB_KINDS if any(word in command for word in words)), "other")
+    return status_run_records.command_kind(command)
 
 
 def track_of(board: dict) -> dict[str, str]:
@@ -802,7 +793,7 @@ def job_groups(jobs):
             job = {**job, "what": launcher["what"], "session": job.get("session") or launcher.get("session", "")}
         if job.get("phase"):
             job = {**job, "what": job["phase"] + " · " + job["what"]}
-        service = {"gate-queue": "Test gate queue watcher", "codex-queue": "Codex job queue watcher"}.get(name)
+        service = {"gate-queue": "Test gate queue watcher", "codex-queue": "Job queue watcher"}.get(name)
         if re.search(r"(?:^|/)status[.]py (?:serve|wait|beat|watch)(?: |$)", what):
             service = "Status board service or listener"
         if service:
@@ -1105,7 +1096,7 @@ def topics_of(events: list[dict]) -> dict[str, dict]:
 
 def notes_of(events: list[dict]) -> dict[str, list[dict]]:
     found: dict[str, list[dict]] = {}
-    for event in reversed(status_messages.Messages(events).reports()):
+    for event in reversed(status_messages.threads_of(events).reports()):
         if event["kind"] == "note" and event.get("topic") and event.get("actor") != "tool":
             found.setdefault(event["topic"], []).append(event)
     return found
@@ -1163,11 +1154,12 @@ def brief(text: str, limit: int = 78) -> str:
 
 
 def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
+    import status_machine
     out = [f"Indemma status, {now.astimezone().strftime('%Y-%m-%d %H:%M')}; main {board['main']}"]
     out += [f"  NOTE: {note}" for note in board["notes"]]
     waits = waits_on_user(board["records"])
     out.append("\n== waits on you")
-    questions = [e for e in status_messages.Messages(board["events"]).open_questions()
+    questions = [e for e in status_messages.threads_of(board["events"]).open_questions()
                  if status_messages.waits_on_user(e)]
     out.append(f"  communication questions: {len(questions)}")
     for question in questions[:rows]:
@@ -1209,12 +1201,8 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
         age = f"seen {seen}"
         out.append(f"  {snapshot['machine']} ({snapshot.get('place') or 'unknown'}): {age}; {snapshot.get('memory_free_gb', '?')} GB memory and "
                    f"{snapshot.get('disk_free_gb', '?')} GB disk free; up since {clock(snapshot['boot']) if snapshot.get('boot') else '?'}")
-        if snapshot.get("package"):
-            out.append(f"    package: {brief(snapshot['package'], 100)}")
-        out += [f"    queue: {brief(line, 100)}" for line in snapshot.get("queue", [])]
-        for job in job_groups(snapshot.get("jobs", []))[0][:rows]:
-            state = "waiting" if job.get("waiting") else "job"
-            out.append(f"    {state} {job['name']} ({job['minutes']} min): {job.get('what', '')}")
+        out += status_machine.lines(board, snapshot)
+        out += [f"    landing queue: {brief(line, 100)}" for line in snapshot.get("queue", [])]
     if not board["machines"]:
         out.append("  no machine has written a snapshot yet (tools/status.py beat)")
     out.append("\n== landings and queue")
