@@ -5,11 +5,14 @@ status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "7d808e49e7fcda95792f3c40863ba773"
 requested_at: "2026-12-12T02:15:35Z"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "f1df2407-6f61-43c6-8722-69d60e8f1e71", "mapedit-1444"]
-review: {"reviewer": "Independent reviewer a35795ca", "day": "2026-12-24", "sha": "f23a55cb7b", "verdict": "land", "check": ["test_family_parts.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-homes-1444.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+stage: "in-progress"
+branch: "feat/rivendell-homes-1444-1223"
+worktree: "mume3d-homes-1444"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "feat/rivendell-homes-1444-1223", "started": "2026-12-24T04:43:44Z"}
 ---
 
 # MAPEDIT.1444 — We need much, much better elven roofs
