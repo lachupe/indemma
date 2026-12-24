@@ -32,6 +32,9 @@ def secret_answers(faces, doors):
 
 
 def answers_of(reader):
+    missing = [kind for kind in (FACE_KIND, DOOR_KIND) if not reader.keys(kind)]
+    if missing:
+        raise RuntimeError("secret walks: no %s piece in the store, so nothing says which ways are secret: step 3 runs before the paint" % " and no ".join(missing))
     ids = room_ids.ids_of(reader)
     faces = {(str(face.get("room", "")), str(face.get("dir", ""))): face.get("secret")
              for row in reader.all(FACE_KIND).values() for face in row["faces"].values()}
@@ -158,4 +161,7 @@ def put(store, pieces, by):
 
 
 def read(reader):
-    return {tuple(name.split("/")): unpack(name, data) for name, data in sorted(reader.all_bytes(KIND).items())}
+    held = reader.all_bytes(KIND)
+    if not held:
+        raise RuntimeError("secret walks: no %s piece in the store, so nothing says that the paint hides the secret ways: step 7p runs first" % KIND)
+    return {tuple(name.split("/")): unpack(name, data) for name, data in sorted(held.items())}
