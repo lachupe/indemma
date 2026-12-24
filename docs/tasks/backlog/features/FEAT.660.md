@@ -56,3 +56,7 @@ The user, 2026-12-24: 'When replacing such models, keep performance in mind. We 
 ## Count of 2026-12-24
 
 Side pieces still drawn from code shapes: reed 16,307 (flat colour; textured lcplants_reed_clump_c is installed, 2,131 triangles, needs a light level), limb 538, post 329 (Bree 103), lintel 16; the stone wall 'block' 102,218 is FIX.1632. Code-built meshes under src/runtime not surveyed. storage/topics/untextured-models-1224/census.md.
+
+## Note 2026-12-24
+
+Reeds: the user, 2026-12-24: 'Align with vegetation session'. Proposed to Vegetation (FEAT.113) that it draws the border reeds with its own cattail model and distance levels; answer pending.
