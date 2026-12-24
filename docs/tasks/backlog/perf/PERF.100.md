@@ -91,3 +91,7 @@ many frames it stopped early with nothing ready (rooms waiting for their backgro
 ## Refresh 2026-12-22
 
 The numbers are from release 0.2.0 and before FEAT.664 (the world prepared at start, on main since 2026-12-18), which moved much of the fill into Loading. Do not work from them. Next: read the "Built" line of a current run first.
+
+## Entering Bree, the user, 25 December 2026
+
+The user, playing on the laptop after the night's bake: "Mmmm, entering Bree is very slow. Loading PPI takes like 10-20 seconds." (PPI: the Prancing Pony Inn.) The logs are on the laptop; the performance study is the user's to start and will come back to House kit. For the study: Bree and the inn are drawn from the house kit (FEAT.633), and the night's package of 25 December added to it, so House kit's crowns, plot houses and far levels are suspects to measure, not proven.
