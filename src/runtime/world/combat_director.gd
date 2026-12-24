@@ -39,6 +39,7 @@ signal quake(strength: float)
 signal jolt(strength: float)
 signal slain(event: Dictionary, fallen: EntityView)
 signal blow_swung(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float, catching_up: bool)
+signal blow_timed(event: Dictionary, attacker: EntityView, defender: EntityView, wait: float, catching_up: bool)
 signal blow_contact(event: Dictionary, attacker: EntityView, defender: EntityView, catching_up: bool)
 
 const INCOMING := Color(0.97, 0.47, 0.41)
@@ -452,6 +453,9 @@ func engage_hint(attacker: EntityView, defender: EntityView, attacker_id: int) -
 ## Returns whether anything plays (EntityView.act()).
 func swung(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float) -> void:
 	blow_swung.emit(event, attacker, defender, lands, catching_up)
+
+func timed(event: Dictionary, attacker: EntityView, defender: EntityView, wait: float) -> void:
+	blow_timed.emit(event, attacker, defender, wait, catching_up)
 
 func contacted(event: Dictionary, attacker: EntityView, defender: EntityView) -> void:
 	blow_contact.emit(event, attacker, defender, catching_up)
