@@ -6,29 +6,31 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "In 13353 north and south and 114535 north no black slit shows between the wall top and the ceiling"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "ceilings_smoke: a wall's own top, not its end posts, sets where the skirt starts"
+deep_check: "Pictures of 13353 north and south and 114535 north show no black slit between wall top and ceiling"
 ---
 
 # FIX.1586 — A black slit between the top of an elven kit wall and the ceiling, seen from the middle of the room (13353 north and south, 114535)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Black slit between the top of an elven wall and the ceiling in 13353 (north, south) and 114535, seen from the middle of the room (user, review of 2026-12-23).
+Outcome: The ceiling skirt starts from the wall's own top, not from the bake's top that counts the end posts. No new bake field is read at the old rows.
+Depends on: none
+Constraints: no archway; hidden ways stay hidden.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: wall top (tools/facts.py who room_sides.gd)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In 13353 north and south and 114535 north no black slit shows between wall top and ceiling, seen from the middle of the room.
+- Roof rooms keep their roof top; rooms without an own top fall back to the baked top.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/ceilings_smoke.gd; pictures of the three views on the rented machine.
 
 ## Decisions and evidence
 
