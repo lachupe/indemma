@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A rubble item whose words name only refuse bakes no stone heap, one naming stone still does", "live": "After a props bake, 103155 The Guardroom shows no stone rubble heaps for its garbage, bones and rags"}
+topic_plan: "self"
+fast_check: "tests/test_props_bake.py"
+deep_check: "the coordinator's props bake"
 ---
 
 # FIX.1472 — 103155: about twenty stone rubble heaps where the words say garbage, bones and rags
