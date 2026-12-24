@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
+import importlib
 import importlib.metadata
 import json
 import os
@@ -56,6 +57,7 @@ STEP_LIMIT = 900
 HUNG = 124
 PASSED, FAILED, NOT_RUN, DIFFERS = 0, 1, 3, 4
 PASSES_KEPT = 40
+ENDED_AFTER = 2 * 24 * 3600
 SHUT = ("bwrap", "--die-with-parent", "--unshare-pid", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc")
 
 
@@ -80,8 +82,6 @@ class Known(NamedTuple):
 POSITION = "the piece holds positions in the store's journal, which another run on the store moves"
 KNOWN = (
     Known(("edited",), "5", ("mountain_block",), "FEAT.586", "the piece holds two clock readings (clearance_seconds, unpit_seconds)"),
-    Known(("edited",), "5", tuple("solve_regions.land.%s.window" % name for name in ("real", "trial-a", "trial-b")), "FEAT.586",
-          "the piece lists the files its solve read, which are more in the worker that compiles the native code: another number of workers, another list"),
     Known(("edited",), "6e", ("edge_land.inputs",), "FEAT.586", POSITION),
     Known(("edited",), "8x", ("baked_export",), "FEAT.586", POSITION),
     Known(("edited",), "8y", ("verify_pieces_verdict layout_pieces",), "FEAT.586", "the verdict holds the sum of step 8x's baked_export, which holds positions"),
@@ -118,13 +118,33 @@ def environment(folder, workers):
 
 
 def owner(folder):
-    """What the rehearsal that made `folder` wrote of itself: {pid, start}, {kept} once it is kept; {} for a folder no rehearsal made."""
+    """What the rehearsal that made `folder` wrote of itself: {pid, start, maker}, {kept} once it is kept; {} for a folder no rehearsal made."""
     from bake.shared import paths
     try:
         with open(os.path.join(folder, paths.OWNER_FILE), encoding="utf-8") as handle:
             return json.load(handle)
     except (OSError, ValueError):
         return {}
+
+
+def status_tool(name):
+    if os.path.join(PROJECT, "tools") not in sys.path:
+        sys.path.append(os.path.join(PROJECT, "tools"))
+    return importlib.import_module(name)
+
+
+def maker():
+    return status_tool("status_store").session().get("session", "")
+
+
+def board():
+    """What the board says of the sessions of this machine (tools/status.py sessions_here()): the ids it calls closed and the ids that have a live
+    process; None when it cannot be read."""
+    try:
+        rows = status_tool("status").sessions_here()
+    except Exception:
+        return None
+    return {"closed": {row["id"] for row in rows if row["status"] == "closed"}, "process": {row["id"] for row in rows if row.get("folder")}}
 
 
 def own(folder, **said):
@@ -148,18 +168,72 @@ def new_folder(root):
         if not said.get("kept") and paths._start_time(said["pid"]) != said["start"]:
             world.remove(folder)
     folder = tempfile.mkdtemp(prefix=PREFIX, dir=root)
-    own(folder, pid=os.getpid(), start=paths._start_time(os.getpid()))
+    own(folder, pid=os.getpid(), start=paths._start_time(os.getpid()), maker=maker(), machine=status_tool("status_store").machine())
     return folder
 
 
+def kept_limit():
+    from bake.shared import paths
+    return int(paths.machine("REHEARSAL_KEEPS"))
+
+
+def kept_folders(root, besides=None):
+    return [(older, said) for older, said in rehearsals(root) if said.get("kept") and older != besides]
+
+
+def ended(folder, said, seen):
+    """Whether the session that made `folder` is over: the board says closed, or it has no live process and the folder is older than ENDED_AFTER.
+    What is unclear, and a folder of another machine, counts as living."""
+    if said.get("machine", status_tool("status_store").machine()) != status_tool("status_store").machine():
+        return False
+    if seen is not None and said["maker"] in seen["closed"]:
+        return True
+    if seen is not None and said["maker"] in seen["process"]:
+        return False
+    try:
+        return time.time() - os.path.getmtime(folder) > ENDED_AFTER
+    except OSError:
+        return False
+
+
+def room_for_one_more(root, mine, besides=None):
+    """What gives way for one more kept folder in `root`: (the maker's own older green folders, the folders without a maker or of ended sessions to clear,
+    the folders that stay and block when those do not make room)."""
+    others = kept_folders(root, besides)
+    own_green = [older for older, said in others if mine and said.get("maker") == mine and said.get("green")]
+    staying = [(older, said) for older, said in others if older not in own_green]
+    over = len(staying) + 1 - kept_limit()
+    if over <= 0:
+        return own_green, [], []
+    clearing = [older for older, said in staying if not said.get("maker")]
+    if len(clearing) < over:
+        seen = board()
+        clearing += [older for older, said in staying if said.get("maker") and said["maker"] != mine and ended(older, said, seen)]
+    clearing = clearing[:over]
+    blocked = [(older, said) for older, said in staying if older not in clearing]
+    return own_green, clearing, blocked if len(clearing) < over else []
+
+
+def clearing_words(blocked):
+    lines = ["rehearsal:   %s (maker %s)" % (older, said.get("maker") or "none") for older, said in blocked]
+    return lines + ["rehearsal: clear a folder you have looked at with `chmod -R u+w FOLDER && rm -r FOLDER`, or raise REHEARSAL_KEEPS in machine.conf"]
+
+
 def keep(folder):
-    """`folder` kept for a look, the one kept before it removed."""
+    """`folder` kept for a look: the maker's older green kept folders and, over the limit, what has no maker or an ended session removed; the folder just
+    made stays whatever happens."""
     from tools import rehearsal_world as world
-    for older, said in rehearsals(os.path.dirname(folder)):
-        if said.get("kept") and older != folder:
-            world.remove(older)
-    own(folder, kept=True)
+    mine = owner(folder).get("maker") or maker()
+    own_green, clearing, blocked = room_for_one_more(os.path.dirname(folder), mine, folder)
+    gone = own_green + clearing
+    for older in gone:
+        world.remove(older)
+    own(folder, **{**owner(folder), "kept": True, "maker": mine})
     print("rehearsal: kept: %s (python3 tools/rehearsal.py verdict KEPT says what differs)" % folder)
+    print("rehearsal: removed: %s" % (", ".join(gone) if gone else "no folder"))
+    if blocked:
+        print("rehearsal: %d kept folders pass REHEARSAL_KEEPS=%d and none of them may give way:" % (len(blocked) + 1, kept_limit()))
+        print("\n".join(clearing_words(blocked)))
 
 
 def lay(folder):
@@ -182,12 +256,53 @@ def make(folder, name):
         world.lay_map(os.path.join(side, "checkout"), world.World().edited(), world.clean())
 
 
-def refused():
+def bwrap_reason():
     """Why bwrap cannot hold the steps here, "" when it can."""
     if not shutil.which("bwrap"):
         return "bwrap is not on PATH, so nothing would hold the steps to the scratch folder"
     tried = subprocess.run([*SHUT, "--", "true"], capture_output=True, text=True)
     return "the system refuses bwrap (exit %d): %s" % (tried.returncode, " ".join(tried.stderr.split())) if tried.returncode else ""
+
+
+def recorded_models(root=None):
+    root = root or PROJECT
+    path = os.path.join(root, "data", "world", "manifest.json")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            record = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    code = record.get("code")
+    if not isinstance(code, dict):
+        return None
+    found = set()
+    for step in code.values():
+        for row in (step or {}).get("reads", ()):
+            if len(row) >= 2 and isinstance(row[1], str) and row[1].startswith("assets/") and row[1].endswith((".glb", ".gltf")) and row[2:3] != ["none"]:
+                found.add(row[1])
+    return sorted(found) if found else None
+
+
+def missing_models(root=None):
+    models = recorded_models(root)
+    if models is None:
+        return None
+    root = root or PROJECT
+    return [name for name in models if not os.path.isfile(os.path.join(root, name))]
+
+
+def refused():
+    """Why the rehearsal cannot run here, "" when it can."""
+    why = bwrap_reason()
+    if why:
+        return why
+    missing = missing_models()
+    if missing is None:
+        print("rehearsal: note: no record of the steps' reads at data/world/manifest.json, so the models a step opens are not checked", file=sys.stderr)
+        return ""
+    if missing:
+        return "%d models a step opens are missing from this checkout: %s" % (len(missing), ", ".join(missing))
+    return ""
 
 
 def driver(folder, name, first, last, **popen):
@@ -500,14 +615,23 @@ def remember(summed, said):
         os.remove(older)
 
 
-def outcome_of(folder, beside, fresh):
-    """The rehearsal in the new folder `folder`, its last line said; PASSED, FAILED or DIFFERS."""
+def refusal(blocked):
+    print("rehearsal: NOT RUN: %d kept folders would pass REHEARSAL_KEEPS=%d and none of them may give way:" % (len(blocked) + 1, kept_limit()))
+    print("\n".join(clearing_words(blocked)))
+    return NOT_RUN
+
+
+def outcome_of(folder, beside, fresh, blocked=(), keeping=False):
+    """The rehearsal in the new folder `folder`, its last line said; PASSED, FAILED, DIFFERS or, when a folder to keep has no room, NOT_RUN."""
     began = time.time()
     lay(folder)
     summed = sums(folder)
     before = "" if fresh else passed_before(summed)
+    if blocked and (keeping or not before):
+        return refusal(blocked)
     if before:
-        print("rehearsal: passed before, nothing it copies or runs has changed since: %s" % before)
+        since = time.strftime("%H:%M", time.localtime(os.path.getmtime(os.path.join(passes(), summed))))
+        print("rehearsal: passed before, held from %s, nothing it copies or runs has changed since: %s" % (since, before))
         return PASSED
     rehearse(folder, beside)
     outcome = verdict(folder)
@@ -523,16 +647,19 @@ def outcome_of(folder, beside, fresh):
 def whole(a):
     from bake.shared import paths
     from tools import rehearsal_world as world
-    folder, outcome = new_folder(os.path.abspath(a.out or os.path.join(paths.storage(), "rehearsal"))), None
+    root = os.path.abspath(a.out or os.path.join(paths.storage(), "rehearsal"))
+    blocked = room_for_one_more(root, maker())[2] if os.path.isdir(root) else []
+    folder, outcome = new_folder(root), None
     try:
-        outcome = outcome_of(folder, a.beside, a.fresh)
+        outcome = outcome_of(folder, a.beside, a.fresh, blocked, a.keep)
     except Exception as error:
         outcome = FAILED
         if not isinstance(error, Failed):
             traceback.print_exc(file=sys.stdout)
         print("rehearsal: FAILED: %s" % (error or type(error).__name__))
     finally:
-        if outcome in (FAILED, DIFFERS) or (a.keep and outcome is not None):
+        if outcome in (FAILED, DIFFERS) or (a.keep and outcome not in (None, NOT_RUN)):
+            own(folder, **{**owner(folder), "green": outcome == PASSED})
             keep(folder)
         else:
             world.remove(folder)

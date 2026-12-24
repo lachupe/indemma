@@ -20,6 +20,7 @@ var settings: SettingsWindow = null
 var graphics: GraphicsDialog = null
 var input_page: InputSettingsPage = null
 var connection_page: ConnectionPage = null
+var client_port: ClientPort = null
 var map_requests: MapRequestsPage = null
 var keymap: KeymapOverlay = null
 
@@ -36,6 +37,7 @@ func release() -> void:
 	graphics = null
 	input_page = null
 	connection_page = null
+	client_port = null
 	if commands != null:
 		commands.open_keys = Callable()
 	commands = null
@@ -113,7 +115,7 @@ func build_menu() -> void:
 	entries.add_separator("Game", 80)
 	entries.add(&"game.quit", "Game", "Exit Indemma", func() -> void: ports.ui.viewport().get_tree().root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST), 90)
 	build_collector_entries(entries)
-	entries.add_check(&"game.link", "HUD", "Play online", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected", 10)
+	entries.add_check(&"game.link", "HUD", "Play online", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected" or session_controller.connect_held(), 10)
 	entries.add(&"game.characters", "HUD", "Characters…", windows.open.bind("characters"), 20)
 	entries.add(&"game.profile", "HUD", "Profile…", windows.open.bind("profile"), 21)
 	entries.add(&"project.report", "HUD", "Report a map problem…", commands.ask_ticket, 30)
@@ -553,6 +555,7 @@ func ensure_settings() -> SettingsWindow:
 	settings.add_page(SettingsWindow.CLIENT, keys)
 	connection_page = ConnectionPage.new()
 	connection_page.bind(ports.session)
+	connection_page.bind_clients(client_port, commands.engine.mmapper, ports.ui.remember_settings)
 	settings.add_page(SettingsWindow.CONNECTION, connection_page)
 	settings.copy_reset_asked.connect(menu.windows.open.bind("copyreset"))
 	settings.tab_shown.connect(func(tab: String) -> void:

@@ -750,6 +750,15 @@ def restore_backup():
     return True
 
 
+def trial_path():
+    return LAYER + ".trial-backup"
+
+
+def end_trial():
+    if os.path.exists(trial_path()):
+        os.replace(trial_path(), LAYER)
+
+
 def apply(spec, overlay, dry_run, force=False, drift=False, answer=None):
     """Writes the spec into the layer. The probes read the layer on disk, so it is written part-way (the spec's own lines
     taken out, then the spaces) before they run; a failure, an interrupt or a kill in between must never leave that state
@@ -1251,17 +1260,53 @@ def why_not_held(spec, overlay, layout):
 
 def apply_files(paths, overlay="", dry_run=False, force=False):
     """Applies the specs in their order. Each is judged in its turn, on the layer the ones before it left: one the layer holds already is not written.
-    The layout is asked once for all specs still to come, and again only after a spec was applied."""
-    if not dry_run:
-        restore_backup()
+    The layout is asked once for all specs still to come, and again only after a spec was applied.
+    A spec that cannot be applied stops nothing: those after it are tried too, so that every fault is named at once, and then the layer and the
+    lists of what was written are put back as they were before the first that failed."""
+    global APPLIED
+    if dry_run:
+        for path in paths:
+            with open(path) as handle:
+                apply(json.load(handle), overlay, True, force)
+        return
+    restore_backup()
+    end_trial()
+    listed, faults = APPLIED, []
+
+    def failed(path, stop):
+        global APPLIED
+        if isinstance(stop, SystemExit) and isinstance(stop.code, int) and stop.code >= 128:
+            raise stop
+        if not faults:
+            shutil.copyfile(LAYER, trial_path())
+            APPLIED = tempfile.mkdtemp(prefix="place_by_hand_")
+            if os.path.isdir(listed):
+                shutil.copytree(listed, APPLIED, dirs_exist_ok=True)
+        faults.append((path, stop))
+        print("%s: FAILED: %s" % (path, " ".join(str(stop).split())[:300] or type(stop).__name__), flush=True)
+
+    try:
+        apply_each(paths, overlay, force, faults, failed)
+    finally:
+        if faults:
+            shutil.rmtree(APPLIED, ignore_errors=True)
+            APPLIED = listed
+            end_trial()
+    if len(faults) == 1:
+        raise faults[0][1]
+    if faults:
+        sys.exit("%d of %d specs cannot be applied; the layer is as it was before the first of them, and those after it were tried without it:\n%s"
+                 % (len(faults), len(paths), "\n".join("%s: %s" % (path, stop) for path, stop in faults)))
+
+
+def apply_each(paths, overlay, force, faults, failed):
     loaded = []
     for path in paths:
-        with open(path) as handle:
-            loaded.append((path, json.load(handle)))
-    if dry_run:
-        for _path, spec in loaded:
-            apply(spec, overlay, True, force)
-        return
+        try:
+            with open(path) as handle:
+                loaded.append((path, json.load(handle)))
+        except (OSError, ValueError) as stop:
+            failed(path, stop)
     said = {}
     for index, (path, spec) in enumerate(loaded):
         def layout(rest=loaded[index:]):
@@ -1273,9 +1318,13 @@ def apply_files(paths, overlay="", dry_run=False, force=False):
             print("%s: held already" % path, flush=True)
             continue
         print("%s: applying (%s)" % (path, why), flush=True)
-        apply(spec, overlay, False, force)
+        try:
+            apply(spec, overlay, False, force)
+        except (SystemExit, Exception) as stop:
+            failed(path, stop)
+            continue
         said.clear()
-        print("%s: applied" % path, flush=True)
+        print("%s: %s" % (path, "tried only, an earlier spec failed" if faults else "applied"), flush=True)
 
 
 def main(arguments):

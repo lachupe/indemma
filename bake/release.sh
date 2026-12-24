@@ -212,6 +212,8 @@ done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
 if (( verify )); then
   step 3y "verify of the doors: whom each hides from, before the land" python3 -m bake.tools.verify "$(in_of 3y)" --stage=rooms
 else skip 3y "verify of the doors" "--no-verify"; fi
+mapfile -t command < <(python3 -m bake.recipe heights "--map=$map" "--arda=$arda" "--out=$(out_of 5h)")
+step 5h "the heights of the rooms and the coarse land" "${command[@]}"
 bake_command 5 release-land "--out=$(out_of 5)"
 step 5 "the land, laid once, and the pieces later steps read of it" "${command[@]}"
 step 6e "edges on the land (the edge table's land-dependent sides answered)" python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land --ingested

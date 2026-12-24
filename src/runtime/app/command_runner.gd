@@ -31,7 +31,7 @@ var start_controller: StartController
 var thing_card: ThingCard
 var ground_loot: GroundLoot
 var examine_popup: ExaminePopup
-var camera_pointer := InputBindings.Pointer.new()
+var camera_pointer := CameraPointer.new()
 var engine := CommandEngine.new()
 var prompt := PromptField.new()
 var tellers: PackedStringArray = []
@@ -233,6 +233,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("script", ClientScripts.ABOUT, func(args: String, _c: Dictionary) -> void: scripts.run_command(args), "Scripts", "Script")
 	add("gd", ClientScripts.ABOUT_EXPRESSION, func(args: String, _c: Dictionary) -> void: scripts.run_expression(args), "Scripts", "Run GDScript")
 	add("inspect", InspectCommand.ABOUT, func(args: String, _c: Dictionary) -> void: inspect(args), "Developer", "Inspect")
+	add("drive", GameHands.ABOUT, func(args: String, _c: Dictionary) -> void: hands.run_command(args), "Developer", "Drive")
 
 const EDITS: PackedStringArray = ["earlier", "later", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down"]
 var audio: AudioCommand
@@ -241,6 +242,7 @@ var places := QuickPlaces.new()
 var timers := RuleTimers.new()
 var land_zones: ZoneController
 var inspector: Inspector = null
+var hands: GameHands = null
 
 func use_inspector(reader: Inspector) -> void:
 	inspector = reader
@@ -299,9 +301,9 @@ func room_names(word: String) -> PackedStringArray:
 	if map == null or ports.map.loading() or session_controller == null:
 		return PackedStringArray()
 	if word != QuickLine.HERE:
-		return QuickPlaces.room_names(map, session_controller.navigator.room_of_reference(word))
+		return RoomKey.every_key(map, session_controller.navigator.room_of_reference(word))
 	var known: bool = ports.body_view.body_placed() or not ports.session.gate.playing()
-	return QuickPlaces.room_names(map, ports.body_view.body_room if known else "")
+	return RoomKey.every_key(map, ports.body_view.body_room if known else "")
 
 func quick_reply(reply: QuickButtons.Reply) -> void:
 	if not reply.text.is_empty():
@@ -469,9 +471,9 @@ func setup() -> void:
 	ports.ui.hud.menu.windows.changed.connect(refresh_window_help)
 	refresh_window_help()
 	ports.ui.hud.bindings.group_of = engine.group_of
-	camera_pointer.bindings = bindings()
-	ports.body.rig.map_pointer = camera_pointer.mapped
-	ports.ui.hud.minimap.pointer.bindings = bindings()
+	camera_pointer.camera_button = bindings().camera_button
+	ports.body.rig.pointer = camera_pointer
+	ports.ui.hud.minimap.pointer.camera_button = bindings().camera_button
 	join_known()
 	for cells: ActionButtons in cell_rows():
 		cells.run = func(command: String) -> void: run(command)

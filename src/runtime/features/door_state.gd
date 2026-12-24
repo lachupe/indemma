@@ -35,6 +35,8 @@ extends Node
 
 ## A door's state or a door's name changed: whoever shows the doors asks again.
 signal changed
+signal swung(direction: String, opened: bool)
+signal lock_turned(direction: String)
 ## A door of the body's room was opened, closed or locked from the other side (MMapper.Room.Door's `by`, TODO G.3):
 ## the map's word for its side, its name ("" where none is known) and its new state.
 signal far_side(direction: String, name: String, state: String)
@@ -184,6 +186,8 @@ func read_doors(payload: Variant) -> void:
 		return
 	for direction: String in doors:
 		var entry: Dictionary = doors[direction]
+		if turned_lock(TypedRead.text(TypedRead.dict(before, direction), "state"), TypedRead.text(entry, "state"), TypedRead.text(entry, "by")):
+			lock_turned.emit(direction)
 		if str(entry["by"]) != FAR_SIDE:
 			continue
 		var was: Dictionary = before.get(direction, {})
@@ -220,6 +224,9 @@ func sideless_state(door: String, only: bool) -> String:
 ## not seen open. "unknown" where MUME has said nothing of that way.
 static func printed_open(state: String) -> Variant:
 	return true if state in PRINTED_OPEN else false if state in PRINTED_SHUT else null
+
+static func turned_lock(was: String, now: String, by: String) -> bool:
+	return (was in ["open", "closed"] and now == "locked" and not by.is_empty()) or (was == "locked" and now == "closed")
 
 func state_of(direction: String) -> String:
 	var printed: String = str(((said.get(room, {}) as Dictionary).get(direction, {}) as Dictionary).get("state", ""))
@@ -478,6 +485,7 @@ func swing(direction: String) -> void:
 	swung_at[direction] = now_ms()
 	swings += 1
 	draw(direction, value, true)
+	swung.emit(direction, value)
 
 ## Draws the door this way out of the body's room open or shut: the room's own leaf, and the
 ## leaf of the same door as the room beyond it built it -- the neighbour on that side, which
@@ -605,6 +613,7 @@ func update_openings() -> void:
 		var owner: String = key.get_slice(":", 0)
 		if not owner in rooms:
 			rooms.append(owner)
+	RoomFill.halt_on(catalogue)
 	for key: String in openings:
 		MapRoomView.listed_openings.erase(key)
 	for key: String in wanted:

@@ -18,7 +18,6 @@ const NOTE_DYNAMIC_SCALE: String = "Lowers the render scale when the graphics ca
 const NOTE_ANTI_ALIASING: String = "Smooths jagged edges. SMAA is sharper, FXAA is faster and softer"
 const NOTE_ANTI_ALIASING_COMPATIBILITY: String = "Compatibility draws edges without smoothing"
 const NOTE_FULL_TEXTURES: String = "Sharper textures everywhere, four times the memory; applies on restart"
-const NOTE_WARM: String = "Fewer stutters the first time a place is seen; applies at the next start"
 const NOTE_FOR_THIS_RUN: String = "Set for this run"
 const CHANGED: String = "Changed: "
 const NOTE_PROPS: String = "How far off small things are drawn; rooms drawn from now on"
@@ -71,7 +70,7 @@ var notes: Dictionary[String, Label] = {}
 var feature_notes: Callable
 var _feature_timer := Timer.new()
 var setting_rows: Dictionary[String, SettingsWindow.Row] = {}
-const RESTART_ROWS: PackedStringArray = ["renderer", "textures", "characters", "full_textures", "warm"]
+const RESTART_ROWS: PackedStringArray = ["renderer", "textures", "characters", "full_textures"]
 var running: Dictionary[String, Variant] = {}
 var restart_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"partial")
 var row_labels: Dictionary[String, Label] = {}
@@ -116,7 +115,6 @@ func _init() -> void:
 	add_row("textures", "Model textures")
 	add_row("characters", "Character textures")
 	add_row("full_textures", "Full-quality textures")
-	add_row("warm", "Shader warm-up")
 	add_heading("Lighting & shadows")
 	add_row("atmosphere", "Atmosphere")
 	add_row("land_light", "Terrain lighting")
@@ -245,8 +243,6 @@ func refresh() -> void:
 	notes["dynamic_scale"].text = NOTE_DYNAMIC_SCALE if dynamic_flag.is_empty() \
 		else noted(NOTE_FOR_THIS_RUN, "%s on the command line" % dynamic_flag)
 	fill_anti_aliasing()
-	var default_on: bool = ShaderWarmup.default_on(RenderPath.method(), RenderingServer.get_video_adapter_vendor(),
-		RenderingServer.get_video_adapter_name())
 	fill("textures", GraphicsSettings.TEXTURE_CHOICES, ["High (up to 1024 px)", "Low (up to 256 px)"],
 		GraphicsSettings.model_textures_in(path))
 	notes["textures"].text = noted(NOTE_TEXTURES, DEV_TEXTURES)
@@ -255,10 +251,6 @@ func refresh() -> void:
 	notes["characters"].text = NOTE_CHARACTERS_WEB if RenderPath.method() == "gl_compatibility" else NOTE_CHARACTERS
 	fill("full_textures", [false, true], ["Off (compressed)", "On (uncompressed, 4x memory)"], GraphicsSettings.full_textures_in(path))
 	notes["full_textures"].text = NOTE_FULL_TEXTURES
-	fill("warm", GraphicsSettings.WARM_CHOICES, ["Auto (%s)" % ("on" if default_on else "off"), "On", "Off"],
-		GraphicsSettings.warm_up_in(path))
-	var forced: String = ShaderWarmup.forced_by(OS.get_cmdline_user_args())
-	notes["warm"].text = NOTE_WARM if forced.is_empty() else noted(NOTE_FOR_THIS_RUN, "--warm-up=%s on the command line wins" % forced)
 	fill("shadows", [true, false], ["On", "Off"], GraphicsSettings.shadows_in(path))
 	notes["shadows"].text = "Casts shadows from buildings, trees and figures. High GPU cost"
 	var shadows: bool = rows["shadows"]
@@ -296,7 +288,7 @@ func refresh() -> void:
 		GraphicsSettings.land_mesh_in(path))
 	notes["land_mesh"].text = NOTE_LAND_MESH
 	fill("atlas", [false, true], ["Off", "Auto"], GraphicsSettings.atlas_in(path))
-	notes["atlas"].text = "Auto adds terrain shading at distant world zooms. No extra render pass."
+	notes["atlas"].text = "Auto strengthens hills, woods, water and roads as you zoom out over the world. No extra render pass."
 	fill("fine", [true, false], ["On", "Off"], GraphicsSettings.ground_fine_in(path))
 	notes["fine"].text = NOTE_FINE if LandBakeScript.available() else NOTE_FINE_COMPATIBILITY
 	notes["land"].text = NOTE_LAND if LandBakeScript.available() else NOTE_LAND_COMPATIBILITY
@@ -441,9 +433,6 @@ func picked(key: String, index: int) -> void:
 			if AntiAliasing.flagged(OS.get_cmdline_user_args()).is_empty():
 				AntiAliasing.lay(get_viewport(), str(value))
 			said.emit("Anti-aliasing: %s" % pickers[key].get_item_text(index))
-		"warm":
-			GraphicsSettings.write_warm_up(str(value), path)
-			said.emit("Shader warm-up: %s. %s" % [pickers[key].get_item_text(index), NOTE_WARM])
 		"textures":
 			GraphicsSettings.write_model_textures(str(value), path)
 			said.emit("Model textures: %s. %s" % [pickers[key].get_item_text(index), NOTE_RENDERER])

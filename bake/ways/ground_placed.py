@@ -81,7 +81,7 @@ def climb_at_side(ways, rid, direction, far, way, doorways):
 
 
 class Ground:
-    def placed(self, ways, rid, direction, far, way, laid_model, deck, point, doorways):
+    def planned(self, ways, rid, direction, far, way, laid_model, deck, point):
         w, laid = ways.w, ways.laid
         kind = str(way["kind"])
         bank, how, aside = -1, "", 0.0
@@ -98,21 +98,26 @@ class Ground:
         text = pair_text(w, rid, far)
         planned = ground_plan.plan(ways, rid, far, kinds.hand_kind(w, rid, direction), laid_model, bank,
                                    pair_words(w, rid, direction, far), text, fall_aside(w, laid, rid, far), how, aside, deck)
-        passing = bool(planned) and shell_ways.side_passage(ways, planned)
-        one_storey = laid.storey_of(rid) == laid.storey_of(far)
-        landing = math.nan
-        if passing:
+        wanted = bool(planned) and shell_ways.side_passage(ways, planned)
+        if wanted:
             back = opposite(direction)
             pair_kind = kind if rid == str(planned["lo"]) else str(ways.aloft_climb(far, back, rid, ways.way_of(far, back))["kind"])
             through = ground_passage.passage(ways, planned, pair_kind, text)
             landing = ground_passage.passage_landing(laid, through)
-            passing = not math.isnan(landing)
-            if passing:
-                planned = through
-            elif not one_storey:
-                climbing = climb_at_side(ways, rid, direction, far, way, doorways)
-                if climbing:
-                    return climbing
+            if not math.isnan(landing):
+                return through, bank, wanted, landing
+        return planned, bank, wanted, math.nan
+
+    def placed(self, ways, rid, direction, far, way, deck, plan, doorways):
+        laid = ways.laid
+        kind = str(way["kind"])
+        planned, bank, wanted, landing = plan
+        passing = not math.isnan(landing)
+        one_storey = laid.storey_of(rid) == laid.storey_of(far)
+        if wanted and not passing and not one_storey:
+            climbing = climb_at_side(ways, rid, direction, far, way, doorways)
+            if climbing:
+                return climbing
         if not planned:
             return {}
         anchor = ground_anchor.anchor_for(laid, rid, planned)

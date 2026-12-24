@@ -2,6 +2,7 @@ class_name FightSounds
 extends Node
 
 const SWING: String = "blow.swing"
+const FLY: String = "blow.fly"
 const HIT: String = "blow.hit"
 const HARD: String = "blow.hard"
 const PARRY: String = "blow.parry"
@@ -9,8 +10,9 @@ const DODGE: String = "blow.dodge"
 const HURT: String = "you.hurt"
 const CRY: String = "you.cry"
 const SCREAM: String = "you.scream"
-const EVENTS: Array[String] = [SWING, HIT, HARD, PARRY, DODGE, HURT, CRY, SCREAM, MobVoices.ATTACK, MobVoices.HURT,
-	MobVoices.DEATH]
+const FALL: String = "body.fall"
+const EVENTS: Array[String] = [SWING, FLY, HIT, HARD, PARRY, DODGE, HURT, CRY, SCREAM, FALL, MobVoices.ATTACK,
+	MobVoices.HURT, MobVoices.DEATH, MobVoices.NOTICE, MobVoices.IDLE]
 const WOMAN: String = "woman"
 const MAN: String = "man"
 const CRY_REST: float = 2.5
@@ -30,6 +32,10 @@ const HURT_WAIT: float = 0.15
 const BLOW_HUSH: float = 1.0
 const HEAVY_FALL: float = 0.15
 const FIRST_BAD_STEP: int = 2
+const NOTICE_AGAIN: float = 60.0
+const IDLE_FIRST := Vector2(10.0, 40.0)
+const IDLE_WAIT := Vector2(30.0, 90.0)
+const SILENT_STATES: Array[String] = [AvatarState.SLEEPING, AvatarState.INCAP, AvatarState.DEAD]
 
 enum Hurt { NONE, PLAIN, HEAVY }
 
@@ -47,6 +53,9 @@ var hurt_kind: Hurt = Hurt.NONE
 var profile: Callable = func() -> Dictionary: return {}
 var cried: float = -INF
 var mobs: MobVoices = null
+var turned: Dictionary[int, float] = {}
+var idle_due: float = INF
+var rng := RandomNumberGenerator.new()
 
 func now() -> float:
 	return TypedRead.num_of(clock.call())
@@ -62,6 +71,12 @@ func bind(combat: CombatDirector, char_vitals: CharVitals) -> void:
 		director.blow_swung.connect(on_swung)
 		director.blow_contact.connect(on_contact)
 		director.slain.connect(on_slain)
+		if director.chars != null:
+			director.chars.occupant_added.connect(on_arrived)
+			director.chars.occupant_updated.connect(on_occupant)
+			director.chars.occupant_removed.connect(on_left)
+			director.chars.occupants_reset.connect(on_room)
+			on_room()
 	if char_vitals != null and char_vitals != vitals:
 		vitals = char_vitals
 		vitals.vitals_changed.connect(on_vitals)
@@ -90,6 +105,9 @@ func on_swung(event: Dictionary, attacker: EntityView, defender: EntityView, lan
 	var shot: ShotVoices.Shot = swing_shot(event, attacker, defender, lands, catching_up, shots.sounding())
 	if shot != null:
 		shots.play(shot)
+	var arrow: ShotVoices.Shot = fly_shot(event, attacker, defender, lands, catching_up, shots.sounding())
+	if arrow != null:
+		shots.play(arrow)
 	if not catching_up:
 		speak(MobVoices.ATTACK, TypedRead.text(event, "actor"), attacker, involvement(event, attacker, defender))
 
@@ -106,6 +124,22 @@ func swing_shot(event: Dictionary, attacker: EntityView, defender: EntityView, l
 	shot.span = maxf(0.0, lands - SWING_EARLY)
 	if not by_you(event, attacker):
 		shot.place = SoundPlace.point(attacker.hand_point(EntityView.RIGHT))
+	return shot
+
+func fly_shot(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float, catching_up: bool,
+		sounding: int) -> ShotVoices.Shot:
+	if catching_up or attacker == defender:
+		return null
+	var from: SoundPlace.Place = SoundPlace.figure(attacker)
+	var to: SoundPlace.Place = SoundPlace.figure(defender)
+	var involved: int = involvement(event, attacker, defender)
+	if not from.placed or not to.placed or (involved == OTHERS and sounding > BUSY):
+		return null
+	var shot: ShotVoices.Shot = shot_on(blow_event(FLY, TypedRead.text(event, "verb")), involved)
+	if shot == null:
+		return null
+	shot.span = maxf(0.0, lands - SWING_EARLY)
+	shot.place = SoundPlace.point(from.at.lerp(to.at, 0.5))
 	return shot
 
 static func blow_event(root: String, verb: String) -> String:
@@ -144,6 +178,17 @@ func on_contact(event: Dictionary, attacker: EntityView, defender: EntityView, c
 
 func on_slain(event: Dictionary, fallen: EntityView) -> void:
 	speak(MobVoices.DEATH, TypedRead.text(event, "actor"), fallen, GROUPS)
+	var fall: ShotVoices.Shot = fall_shot(fallen)
+	if fall != null:
+		shots.play(fall)
+
+func fall_shot(fallen: EntityView) -> ShotVoices.Shot:
+	if fallen == null or (director != null and fallen == director.actor):
+		return null
+	var shot: ShotVoices.Shot = shot_on(FALL, OTHERS)
+	if shot != null:
+		shot.place = SoundPlace.figure(fallen)
+	return shot
 
 func voice_shot(moment: String, mob: String, figure: EntityView, involved: int, sounding: int, heavy: bool = false) -> ShotVoices.Shot:
 	if mobs == null or (involved == OTHERS and sounding > BUSY):
@@ -163,6 +208,69 @@ func speak(moment: String, mob: String, figure: EntityView, involved: int, heavy
 	var shot: ShotVoices.Shot = voice_shot(moment, mob, figure, involved, shots.sounding(), heavy)
 	if shot != null and shots.play(shot):
 		mobs.spoken(mob, now())
+
+func on_room() -> void:
+	idle_due = INF
+	for id: int in turned.keys():
+		if not director.chars.occupants.has(id):
+			turned.erase(id)
+	for id: int in director.chars.occupants:
+		on_arrived(id, director.chars.occupants[id])
+
+func on_arrived(id: int, mob: Dictionary) -> void:
+	if RoomChars.fights_you(mob):
+		turned[id] = INF
+	elif turned.get(id, -INF) == INF:
+		turned[id] = now()
+	if idle_due == INF:
+		idle_due = now() + rng.randf_range(IDLE_FIRST.x, IDLE_FIRST.y)
+
+func on_left(id: int, _mob: Dictionary) -> void:
+	turned.erase(id)
+	if director.chars.occupants.is_empty():
+		idle_due = INF
+
+func on_occupant(id: int, mob: Dictionary, _changed: PackedStringArray) -> void:
+	var before: float = turned.get(id, -INF)
+	if not RoomChars.fights_you(mob):
+		if before == INF:
+			turned[id] = now()
+		return
+	turned[id] = INF
+	if now() - before < NOTICE_AGAIN or RoomChars.is_player(mob):
+		return
+	var figure: EntityView = director.occupants.view_of(id) if director.occupants != null else null
+	if SoundPlace.figure(figure).placed:
+		speak(MobVoices.NOTICE, TypedRead.text(mob, "name"), figure, YOURS)
+
+func fighting() -> bool:
+	return (vitals != null and vitals.engaged()) or director.chars.occupants.values().any(RoomChars.fights_you)
+
+func idle_shot(id: int, sounding: int) -> ShotVoices.Shot:
+	var mob: Dictionary = director.chars.occupants[id]
+	if RoomChars.is_player(mob) or RoomChars.in_combat(mob) or director.chars.is_own_mount(id) or director.occupants == null \
+			or AvatarState.of_word(TypedRead.text(mob, "position"), false) in SILENT_STATES:
+		return null
+	var shot: ShotVoices.Shot = voice_shot(MobVoices.IDLE, TypedRead.text(mob, "name"), director.occupants.view_of(id), OTHERS, sounding)
+	if shot == null or not shot.place.placed:
+		return null
+	shot.gain_db = 0.0
+	return shot
+
+func idle() -> void:
+	idle_due = now() + rng.randf_range(IDLE_WAIT.x, IDLE_WAIT.y)
+	if fighting():
+		return
+	var able: Dictionary[int, ShotVoices.Shot] = {}
+	for id: int in director.chars.occupants:
+		var shot: ShotVoices.Shot = idle_shot(id, shots.sounding())
+		if shot != null:
+			able[id] = shot
+	if able.is_empty():
+		return
+	var chosen: int = able.keys()[rng.randi_range(0, able.size() - 1)]
+	if shots.play(able[chosen]):
+		mobs.spoken(TypedRead.text(director.chars.occupants[chosen], "name"), now())
 
 static func own_voice(played: Dictionary) -> String:
 	var sex: String = WOMAN if TypedRead.text(played, "sex") == "female" else MAN
@@ -238,6 +346,8 @@ func tick() -> void:
 		for shot: ShotVoices.Shot in loudest(burst):
 			shots.play(shot)
 		burst.clear()
+	if now() >= idle_due:
+		idle()
 	if now() >= hurt_due:
 		hurt_due = INF
 		play_hurt(hurt_of(hurt_kind, now() - blow_on_you))
@@ -287,5 +397,7 @@ func forget() -> void:
 	hurt_due = INF
 	blow_on_you = -INF
 	cried = -INF
+	turned.clear()
+	idle_due = INF
 	if mobs != null:
 		mobs.forget()

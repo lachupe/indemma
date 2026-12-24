@@ -116,7 +116,7 @@ class Intake(unittest.TestCase):
                 json.dump({"heights": {"layer": {"applied": ["noc", "tiny", "redhorn"]}}}, handle)
             refusal = rr.world_refusal(folder, ["tiny", "beside"])
             self.assertIn("baked WITH tiny", refusal)
-            self.assertIn("--areas=noc,redhorn", refusal)
+            self.assertIn("with tiny marked `draft`", refusal)
             self.assertEqual(rr.world_refusal(folder, ["beside"]), "")
         self.assertEqual(rr.world_refusal("/nonexistent", ["tiny"]), "")
 

@@ -65,7 +65,7 @@ func modes() -> void:
 	var warmup := ShaderWarmup.new()
 	check(warmup.modes_default() and warmup.hold == ShaderWarmup.Hold.BLIND and warmup.pass_mode == ShaderWarmup.Pass.BACKGROUND
 		and warmup.graphics_extra().is_empty(), "a warm-up made with no flag has the defaults and adds nothing to the log's line")
-	check(warmup.flags() == "warm-up=default hold=blind pass=background", "its modes in words: %s" % warmup.flags())
+	check(warmup.flags() == "warm-up=on hold=blind pass=background", "its modes in words: %s" % warmup.flags())
 	GraphicsSettings.hold(GraphicsSettings.WARM_KEY, "off")
 	check(warmup.flags() == "warm-up=off hold=blind pass=background", "flags reflects live warm_up=off: %s" % warmup.flags())
 	check(ShaderWarmup.skip_line("") == "Shader warm-up: skipped (warm-up=off).", "skip line names warm-up=off: %s" % ShaderWarmup.skip_line(""))
@@ -75,7 +75,7 @@ func modes() -> void:
 	GraphicsSettings.hold(GraphicsSettings.WARM_KEY, "on")
 	check(warmup.flags() == "warm-up=on hold=blind pass=background", "flags reflects live warm_up=on: %s" % warmup.flags())
 	GraphicsSettings.release_hold(GraphicsSettings.WARM_KEY)
-	check(ShaderWarmup.skip_line("off", "auto") == "Shader warm-up: skipped (warm-up=off).", "skip line names forced off")
+	check(ShaderWarmup.skip_line("off", "on") == "Shader warm-up: skipped (warm-up=off).", "skip line names forced off")
 	var all: Dictionary = ShaderWarmup.modes_by(PackedStringArray(["--warm-hold=hidden", "--warm-free-view=early",
 		"--pipeline-cache-chunk=64", "--warm-pass=background"]))
 	check(all["hold"] == ShaderWarmup.Hold.HIDDEN and all["pass"] == ShaderWarmup.Pass.BACKGROUND
@@ -105,7 +105,7 @@ func modes() -> void:
 	intel.adopt("mobile", "Intel", "Intel(R) Graphics (ARL)", PackedStringArray(["--map=x"]))
 	check(intel.hold == ShaderWarmup.Hold.HIDDEN and is_equal_approx(intel.chunk_mb, 64.0) and intel.modes_default()
 		and intel.graphics_extra().is_empty(), "on Intel with no flag: the hidden hold, the chunk 64 MB, and that is the default")
-	check(intel.flags() == "warm-up=default hold=hidden pass=background chunk=64", "its modes in words: %s" % intel.flags())
+	check(intel.flags() == "warm-up=on hold=hidden pass=background chunk=64", "its modes in words: %s" % intel.flags())
 	intel.adopt("mobile", "Intel", "Intel(R) Graphics (ARL)", PackedStringArray(["--warm-hold=blind", "--pipeline-cache-chunk=0.25"]))
 	check(intel.hold == ShaderWarmup.Hold.BLIND and is_equal_approx(intel.chunk_mb, 0.25) and not intel.modes_default()
 		and str(intel.graphics_extra().get("warm_flags", "")).contains("hold=blind"), "the flags override the adapter's defaults, and the log's line says so")
