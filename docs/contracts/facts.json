@@ -9537,17 +9537,21 @@
   },
   {
    "id": "town.hillside",
-   "sees": "where the ground inside a town slopes and how high it lies at every point: the one hillside its space states, on which the rooms it names stand with sloping floors, their homes' doors and walls at the slope's height, the town's open land the slope itself with grass on it and no step beside a lane, and the storeys drawn round whoever stands on it by the height of the room",
+   "sees": "where the ground inside a town slopes and how high it lies at every point: the one hillside its space states, on which the rooms it names stand with sloping floors, their homes' doors and walls at the slope's height, the town's open land the slope itself with grass on it and no step beside a lane, the storeys drawn round whoever stands on it by the height of the room, and which rooms meet there: those whose floors meet over a side, whatever their storeys and the word of their exit",
    "stage": "1 the hand",
    "owner": "bake/inputs/hillside_spec.py",
    "record": "data/overlays/layout_hand.json#spaces.hillside",
    "readers": [
+    "bake/layout/land_layout.py:side_on_slope",
+    "bake/layout_py/ground_records.py:beside_on_hill",
     "bake/layout_py/layout_placement.py:stand",
     "bake/layout_py/map_elevation.py:across",
+    "bake/layout_py/map_layout.py:beside",
     "bake/layout_py/overlay_check.py:valid_hillside",
     "bake/layout_py/space_elevation.py:apply_hillsides",
     "bake/layout_py/terrain_facts.py:land_edge",
     "bake/layout_py/town_hill.py",
+    "bake/layout_rooms/layout_emit.py:steps_of",
     "bake/side_pieces/frame_hill.py:lay",
     "bake/side_pieces/frame_land.py:make",
     "bake/side_pieces/side_frames.py:on_slope",
@@ -9555,7 +9559,9 @@
     "src/runtime/rooms/shaped_rooms.gd:beside_floor",
     "src/runtime/world/frame_land.gd:join_slope",
     "src/runtime/world/map_window.gd:shown_storey",
-    "src/shared/map/height/ground_height.gd:on_slope"
+    "src/shared/map/height/ground_height.gd:on_slope",
+    "src/shared/map/map_layout.gd:beside",
+    "tools/hand_exits_meet.py:drawn_meet"
    ],
    "mirrors": [],
    "forbid": [],

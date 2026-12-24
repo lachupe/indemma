@@ -1,7 +1,8 @@
 """Rules of the Rivendell town (MAPEDIT.1527, 2026-12-24), read from the shipped hand layer data/overlays/layout_hand.json:
 
   a bridge deck is not much longer than the water under it;
-  an ordinary way between two rooms of one town frame meets in place and in height (side by side on one storey),
+  an ordinary way between two rooms of one town frame meets in place and in height (side by side on one storey,
+  or where their floors meet on the hillside the town states),
   held to the ceiling of tests/rivendell_ways_ratchet.json, which only falls.
 
     python3 -m unittest tests.test_rivendell_town_rules
@@ -34,6 +35,7 @@ def town_spots(rooms, layer, members):
 
 def ordinary_gaps(rooms, layer, members):
     spots = town_spots(rooms, layer, members)
+    hills = meet.hills_of(layer, rooms)
     found = set()
     for room in rooms.values():
         if room.id not in spots:
@@ -44,7 +46,7 @@ def ordinary_gaps(rooms, layer, members):
             for target in targets:
                 if target not in spots or spots[target][0] != spots[room.id][0]:
                     continue
-                if not meet.meets(spots[room.id][1], spots[target][1], direction):
+                if not meet.drawn_meet(room.id, target, frozenset({spots[room.id][0]}), spots[room.id][1], spots[target][1], direction, hills):
                     found.add(meet.pair(room, rooms[target], direction))
     return sorted(found, key=lambda item: (int(item[0]), int(item[1]), item[2]))
 

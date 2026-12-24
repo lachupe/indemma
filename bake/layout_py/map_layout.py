@@ -8,6 +8,7 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py import ground_choice as choice
 from bake.layout_py import rect_index
 from bake.layout_py import rect_index as rx
+from bake.layout_py import town_hill
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Vector2, Vector3i, native
 from bake.room_rules.room_facts import death_kind
 from bake.shared import exit_rule, keys, vocab
@@ -515,7 +516,7 @@ def beside(layout, id, side):
             if room != id and room not in found and rect_index.stands_across(rect, other, side) \
                     and (not banded or choice.same_band(layout, id, room)) and (not banded or not rect_index.rects_overlap(rect, other)):
                 found.append(room)
-    return found
+    return town_hill.beside(layout, id, side, found)
 
 def _object(cls, *pairs):
     return GodotObject(cls, dict(pairs))

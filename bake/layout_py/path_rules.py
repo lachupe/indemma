@@ -353,6 +353,9 @@ class Reach:
     def is_fixed(self, rid):
         return False
 
+    def side_on_slope(self, rid, far):
+        return -1
+
 
 def land_height(ctx, cell):
     return ground_choice.cell_middle(ctx.layout, cell, ctx.surface)

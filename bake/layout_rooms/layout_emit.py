@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from bake.layout_py import (elevation_read, ground_choice, land_read, layout_land, map_layout as ml, rect_index as rx, space_doors,
                             space_schema, water_flow)
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground_edges, map_buildings, map_presentation, rule_views
+from bake.layout_py import ground_edges, map_buildings, map_presentation, rule_views, town_hill
 from bake.layout_py.godot_values import GodotObject, Vector3i
 from bake.room_rules.room_facts import layout as room_layout
 from bake.shared import exit_rule, plate_rim
@@ -229,6 +229,9 @@ def steps_of(catalogue, layout, rid):
                 adjacent = ml.frame_of(layout, rid) == ml.frame_of(layout, target) \
                     and gm.sub3i(ml.cell_of(layout, target), cell) == Vector3i(0, 0, 1 if direction == "up" else -1)
             rise = rx.room_transform(layout, target, frame, cell)[10] - rx.room_transform(layout, rid, frame, cell)[10]
+            if side >= 0 and target in ml.beside(layout, rid, side):
+                gap = town_hill.side_gap(layout, rid, target, side)
+                rise = rise if gap is None else gap
             each[target] = {"adjacent": adjacent, "rise": rise}
         if each:
             steps[direction] = each

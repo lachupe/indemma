@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.inputs import hillside_spec  # noqa: E402
-from bake.layout_py import map_layout, space_elevation, town_hill  # noqa: E402
+from bake.layout_py import map_layout, rect_index, space_elevation, town_hill  # noqa: E402
 from bake.shared import paths  # noqa: E402
 from bake.shared import relief_height as rm  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
@@ -113,6 +113,36 @@ class Floors(unittest.TestCase):
         self.assertAlmostEqual(rm.grid_height(edge, (0.0, -8.0)), 5.0, places=4)
         self.assertAlmostEqual(rm.grid_height(edge, (0.0, 8.0)), -5.0, places=4)
 
+    def met(self, rid, side):
+        index = {}
+        for other, room in self.rows.items():
+            for cell in rect_index.rect_cells(tuple(room[:4]), room[4]):
+                index.setdefault(tuple(cell), []).append(other)
+        level = [other for other in self.rows if other != rid and self.rows[other][4] == self.rows[rid][4]
+                 and rect_index.stands_across(tuple(self.rows[rid][:4]), tuple(self.rows[other][:4]), side)]
+        with mock.patch.object(map_layout, "index_of", lambda _layout, _frame: index), \
+                mock.patch.object(town_hill.ground_choice, "room_floor", lambda _layout, other: self.rows[other][5]):
+            return level, town_hill.beside(self.layout, rid, side, level)
+
+    def test_rooms_meet_on_the_slope_where_their_floors_do(self):
+        self.assertEqual(self.met("lane", 3), (["square"], ["square"]))
+        self.assertEqual(self.met("lane", 1), (["top"], ["top"]))
+        self.rows["low"] = row(-1.5, 3.5, deep=2.0)
+        self.rows["high"] = row(-1.5, 3.5, deep=2.0, storey=1, floor=3.4)
+        for rid in ("low", "high"):
+            self.layout.rooms[rid] = {}
+            self.layout.frames.frame_of[rid] = TOWN
+        self.assertEqual(self.met("lane", 0), (["low"], ["high"]))
+        self.assertEqual(self.met("high", 2), ([], ["lane"]))
+        self.assertEqual(self.met("low", 2), (["lane"], []))
+
+    def test_a_town_without_a_hillside_keeps_the_rooms_of_its_storey(self):
+        for rid in self.rows:
+            self.layout.frames.frame_of[rid] = "space:flat"
+        for side in range(4):
+            level, met = self.met("lane", side)
+            self.assertIs(met, level)
+
     def test_a_room_that_states_a_height_of_its_own_too_is_refused(self):
         catalogue = SimpleNamespace(rooms=dict.fromkeys(self.rows))
         said = SimpleNamespace(overlay=SimpleNamespace(data={"rooms": {"lane": {"elevation": 1.0}}}), catalogue=catalogue, layout=self.layout, counts={})
@@ -202,7 +232,9 @@ class Shipped(unittest.TestCase):
         for key in hill.rooms | set(hill.ramps):
             line = self.layer["rooms"].get(key, {})
             at, size = line.get("local", {}), line.get("size", {}).get("cells", [1.0, 1.0])
-            self.assertEqual(at.get("space"), frame, "%s stands on the hillside of %s but not in that town" % (key, frame))
+            if at.get("space") != frame:
+                self.assertIn(key, hill.ramps, "%s stands on the hillside of %s but not in that town" % (key, frame))
+                continue
             found[key] = (at["at"][0] - size[0] / 2.0, at["at"][1] - size[1] / 2.0, at["at"][0] + size[0] / 2.0, at["at"][1] + size[1] / 2.0)
         return found
 
@@ -220,6 +252,13 @@ class Shipped(unittest.TestCase):
                 for name, heights, length in (("north", hill.floor(key, middle[0], along_y), y1 - y0), ("east", hill.floor(key, along_x, middle[1]), x1 - x0)):
                     grade = float(np.abs(np.diff(np.broadcast_to(heights, 200))).max()) / (length * CELL / 199.0)
                     self.assertLessEqual(grade, GRADE_MOST, "%s %s rises %.3f to the %s" % (space, key, grade, name))
+
+    def test_no_floor_of_its_own_is_steeper_than_a_walk(self):
+        for space, stated in self.hills.items():
+            for key, points in stated.get("ramps", {}).items():
+                for low, high in zip(points, points[1:], strict=False):
+                    grade = abs(high[1] - low[1]) / ((high[0] - low[0]) * CELL)
+                    self.assertLessEqual(grade, GRADE_MOST, "%s %s rises %.3f" % (space, key, grade))
 
     def test_rooms_of_the_slope_that_touch_meet_in_height(self):
         for space, stated in self.hills.items():

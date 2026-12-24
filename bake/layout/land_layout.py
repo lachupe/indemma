@@ -458,6 +458,22 @@ class LandLayout:
     def stand_height(self, rid):
         return self.room_floor(rid) + self.storey_of(rid) * grid.LEVEL_HEIGHT
 
+    def on_slope(self, rid):
+        return self.frame_of(rid) != WORLD and len(self.record(rid).get("ed") or ()) == relief_height.GRID_SIZE
+
+    def side_on_slope(self, rid, far):
+        """The side of the room over which it meets `far` on their town's hillside (town_hill.besides(), the ground record's `hb`), else -1."""
+        side = next((side for side, there in enumerate(self.record(rid).get("hb") or ()) if far in there), -1)
+        return side if side >= 0 and (self.on_slope(rid) or self.on_slope(far)) else -1
+
+    def floor_at(self, rid, x, y):
+        """The height of a town room's floor at a point of its frame (cells), sloping where it stands on a hillside."""
+        if not self.on_slope(rid):
+            return self.stand_height(rid)
+        west, south, wide, deep = self.rect_of(rid)
+        local = ((x - west) / wide - 0.5) * CELL, (0.5 - (y - south) / deep) * CELL
+        return self.stand_height(rid) + relief_height.grid_height(self.edge(rid), local)
+
     def floor_gap(self, a, b):
         return self.room_floor(a) - self.room_floor(b)
 

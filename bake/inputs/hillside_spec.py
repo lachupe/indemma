@@ -16,6 +16,7 @@ from bake.shared import grid, hand_layer_files, keys, mapxml
 FIELDS = ("storey", "area", "lines", "rooms", "ramps", "over", "evidence")
 FALL = grid.LEVEL_HEIGHT / 0.5
 HIGHEST = 10.0 * grid.LEVEL_HEIGHT
+FLOORS_MEET = 0.6
 
 
 def number(value):

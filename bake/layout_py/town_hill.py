@@ -1,5 +1,5 @@
-"""Which rooms of a town stand on the hillside its space states (bake/inputs/hillside_spec.py), and how high their floors lie there, read
-over the layout state."""
+"""Which rooms of a town stand on the hillside its space states (bake/inputs/hillside_spec.py), how high their floors lie there, and which
+rooms they meet, read over the layout state."""
 from __future__ import annotations
 
 from bake.inputs import hillside_spec
@@ -9,6 +9,7 @@ from bake.shared import relief_height as rm
 from bake.shared import vec32 as v32
 
 SIZE = rm.SIZE
+SIDES = range(4)
 
 
 def stated_in(layout, frame):
@@ -80,3 +81,39 @@ def side_gap(layout, rid, other, side):
         floor = ground_choice.room_floor(layout, room) if heights is None else heights[0]
         level.append(floor + map_layout.storey_of(layout, room) * grid.LEVEL_HEIGHT)
     return level[1] - level[0]
+
+
+def across_storeys(layout, rid, side):
+    """The rooms of any storey of the room's frame whose rectangles lie along its side."""
+    frame, rect = map_layout.frame_of(layout, rid), map_layout.rect_of(layout, rid)
+    index = map_layout.index_of(layout, frame)
+    strip = rect_index.rect_cells(rect_index.side_strip(rect, side), 0)
+    found = []
+    for storey in sorted({cell[2] for cell in index}):
+        for cell in strip:
+            for other in index.get((cell[0], cell[1], storey), ()):
+                if other != rid and other not in found and rect_index.stands_across(rect, map_layout.rect_of(layout, other), side):
+                    found.append(other)
+    return found
+
+
+def beside(layout, rid, side, level):
+    """The rooms beside the room across `side`, given those of its storey (`level`): where one of two rooms stands on the hillside they meet
+    where their floors meet in the middle of the line they share, whatever their storeys; two rooms off it as on any storey."""
+    if not stated_in(layout, map_layout.frame_of(layout, rid)):
+        return level
+    kept = []
+    for other in [*level, *(other for other in across_storeys(layout, rid, side) if other not in level)]:
+        gap = side_gap(layout, rid, other, side)
+        if other in level if gap is None else abs(gap) <= hillside_spec.FLOORS_MEET:
+            kept.append(other)
+    return kept
+
+
+def besides(layout, rid):
+    """beside() of the four sides where the hillside has a say in them (the room stands on it or beside a room that does), else None."""
+    if not stated_in(layout, map_layout.frame_of(layout, rid)):
+        return None
+    if not stands(layout, rid) and not any(stands(layout, other) for side in SIDES for other in across_storeys(layout, rid, side)):
+        return None
+    return [[str(other) for other in map_layout.beside(layout, rid, side)] for side in SIDES]

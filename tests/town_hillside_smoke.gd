@@ -24,6 +24,7 @@ func run() -> void:
 	var map := made_up_map()
 	check_shown_storey(map)
 	check_walked_floor(map)
+	check_rooms_beside(map)
 	print("town hillside smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -131,3 +132,13 @@ func check_walked_floor(map: MapCatalogue) -> void:
 	room.id = LOW
 	check(ShapedRooms.beside_floor(room, Vector3(0.0, 5.25, -7.0)) > Grid.LEVEL_HEIGHT, "a room of no slope is measured from its own level")
 	room.free()
+
+func check_rooms_beside(map: MapCatalogue) -> void:
+	map.layout.grounds.erase(LOW)
+	check_eq(map.layout.beside(LOW, 1), [HIGH], "off a hillside the rooms of one storey stand beside each other")
+	check_eq(map.layout.beside(LOW, 0), [], "and none where there is none")
+	map.layout.grounds[LOW] = {"f": 0.0, "hb": [[], ["t-loft"], [], []]}
+	check_eq(map.layout.beside(LOW, 1), ["t-loft"], "on it the rooms whose floors meet, whatever their storeys")
+	check_eq(RectIndex.side_toward(map.layout, LOW, "t-loft"), 1, "and the way between them crosses that side")
+	check(not is_nan(RectIndex.way_crossing(map.layout, LOW, "t-loft").x), "at a point of the line they share")
+	map.layout.grounds.erase(LOW)

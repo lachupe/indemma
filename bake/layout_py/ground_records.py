@@ -1,5 +1,5 @@
 """The ground records of GroundChoice (tools/found_gd/ground/ground_choice.gd records): what LayoutFacts.fill stores as layout.grounds, one record a
-room in GDScript's key order (f, g, e, rl, hr, ed, rf, ls, s, h, x, w, q, H, O, S, st, rg, ac, ct, ab, gw, pc, dk, bf, fd, then
+room in GDScript's key order (f, g, e, rl, hr, ed, rf, ls, s, h, x, w, q, H, O, S, st, rg, ac, ct, ab, gw, pc, dk, bf, fd, hb, then
 ground_facts: gc, gt, mh, lo, wg, cg, sp, gr, bg, cr), each key one function of the live state. `Records` answers the same keys live to
 the way rules' LandLayout (the front stairs, 3l); `records` writes them all (the land steps' 9f), `way_records` the keys the ways steps read
 (6w, 8s), the land heights round a room (`ed`) only where its drawn floor asks for them. The room rules' World `w` (sky, sides,
@@ -10,15 +10,15 @@ import math
 from collections.abc import Mapping
 
 from bake.layout_py import elevation_read, face_depth, ground_choice, ground_edges, layout_land, map_elevation, map_layout, rect_index
-from bake.layout_py import terrain_facts
+from bake.layout_py import terrain_facts, town_hill
 from bake.layout_py.godot_values import PackedFloat32Array, PackedStringArray
 from bake.room_rules.room_facts import water
 from bake.room_rules.side_records import boundary
 from bake.shared import relief_height as rm
 
 ORDER = ("f", "g", "e", "rl", "hr", "ed", "rf", "ls", "s", "h", "x", "w", "q", "H", "O", "S", "st", "rg", "ac", "ct", "ab", "gw", "pc", "dk",
-         "bf", "fd", "gc", "gt", "mh", "lo", "wg", "cg", "sp", "gr", "bg", "cr")
-WAY_KEYS = ("f", "g", "e", "rl", "ed", "s", "h", "x", "w", "q", "S", "bf", "fd")
+         "bf", "fd", "hb", "gc", "gt", "mh", "lo", "wg", "cg", "sp", "gr", "bg", "cr")
+WAY_KEYS = ("f", "g", "e", "rl", "ed", "s", "h", "x", "w", "q", "S", "bf", "fd", "hb")
 SURFACED_WAY_KEYS = tuple(key for key in WAY_KEYS if key != "ed")
 
 
@@ -57,7 +57,7 @@ class Grounds:
                      "ls": self.land_sides, "s": self.scale, "h": self.holds, "x": self.off_land, "w": self.built, "q": self.on_grid,
                      "H": self.house, "O": self.own_ground, "S": self.surfaced, "st": self.settled, "rg": self.rings, "ac": self.across,
                      "ct": self.controls, "ab": self.banks, "gw": self.way_sides, "pc": self.climbs, "dk": self.deck, "bf": self.baked,
-                     "fd": self.faces, "gc": self.colour, "gt": self.kind, "mh": self.marsh, "lo": self.open, "wg": self.world_grid,
+                     "fd": self.faces, "hb": self.beside_on_hill, "gc": self.colour, "gt": self.kind, "mh": self.marsh, "lo": self.open, "wg": self.world_grid,
                      "cg": self.cell_grounds, "sp": self.spans, "gr": self.rects, "bg": self.blend, "cr": self.around}
         self.surfaced_asks = dict(self.asks, rl=self.relief_alone)
 
@@ -202,6 +202,9 @@ class Grounds:
     def faces(self, rid):
         faces = [face_depth.face_depth(self.view, self.layout, rid, side) for side in range(4)]
         return faces if any(depth != 0.0 for depth in faces) else None
+
+    def beside_on_hill(self, rid):
+        return town_hill.besides(self.layout, rid)
 
     def ground(self, rid):
         if rid not in self.facts:
