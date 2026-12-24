@@ -1628,7 +1628,6 @@ def lay_course(P, e, g, kind, out, off, ground, line=None, mounds=True, height=N
     rng = random.Random(zlib.crc32((g.key + "|ring" + tag).encode()))
     ps = P.sb.lay_hedge(P, line, rng, e, mounds, height or P.sb.HEDGE_H) if kind in ("hedge", "hedgerow") else P.lay_course(line, rng, COURSE.get(kind, kind), 0.0, line.L)
     ps, _ = P.stand(ground, ps)
-    ps = P.stack_walls(line, ps)
     ps, _ = P.sw.out_of_water(ps, ground)
     return ps
 
@@ -1915,8 +1914,6 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
     for key, (ps, g) in list(R["stones"].items()):
         keep = [p for p in ps if p.role != "kit_post" or not any(gate_tower.inside(t, p.x, p.y) for t, _ in R["towers"])]
         counts["ring_tower_cleared"] += len(ps) - len(keep)
-        keep, fell = P.ss.unrested(keep)
-        counts["stones_unrested"] += fell
         R["stones"][key] = (ps, keep, g)
     if course:
         rows.update(course["plan"])

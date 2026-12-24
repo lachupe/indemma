@@ -87,7 +87,7 @@ def walled_both_sides(ps, uc):
     return any(u < uc for u in course) and any(u > uc for u in course)
 
 
-BUILT_MESHES = ("wall", "block", "wall_broken", "ruin_run", "ruin_breach", "ruin_run_numenorean")
+BUILT_MESHES = ("wall", "field_wall", "wall_broken", "ruin_run", "ruin_breach", "ruin_run_numenorean")
 
 
 def built(piece):
@@ -289,9 +289,8 @@ def frame_pieces(sp, g, rng, rec, fam_kind):
             for s in (-1, 1):
                 add("post", "frame", uc + s * (w / 2 + 0.3), v0, 0.28, PALISADE_POST_H)
         elif family in STONE_GATE:
-            stone = sp.SPEC.get(fam_kind, sp.SPEC["drystone_wall"])[6]
             for s in (-1, 1):
-                out.append(sp.Piece(g, "block", "frame", uc + s * (w / 2 + 0.3), v0, 0.3, 0.3, FIELD_GATE_H, g.dir, wall_tint(stone, rng), 0.1, 0.3, fam_kind))
+                add("rock", "frame", uc + s * (w / 2 + 0.5), v0, 0.5, FIELD_GATE_H, 0.1, 0.3, yaw=rng.uniform(0, 6.28))
         else:
             posts(FIELD_GATE_H)
         tags.append("field_gate")

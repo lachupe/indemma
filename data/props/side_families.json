@@ -146,10 +146,12 @@
    "linear": true,
    "rule": "place"
   },
-  "block": {
-   "models": [],
-   "linear": false,
-   "rule": "place"
+  "field_wall": {
+   "models": [
+    "urgent_dry_stone_field_wall_run"
+   ],
+   "linear": true,
+   "rule": "field_wall"
   },
   "wall_broken": {
    "models": [
@@ -232,6 +234,15 @@
     "m1121_fence_split_rail",
     "next_post_rail_fence_run",
     "rustic_fence_rail_three_post"
+   ]
+  },
+  "field_wall": {
+   "about": "a dry-stone wall course draws one model along its edge, chosen as a fence course is (hand line, desolation, people, course kind, else plain; side_variants.fence_set); the model's own width and height set the length and height of its modules (side_variants.extent), so a place names another wall model by a row here and the model in `models`, as data only",
+   "desolation": {},
+   "people": {},
+   "kind": {},
+   "plain": [
+    "urgent_dry_stone_field_wall_run"
    ]
   }
  }

@@ -64,9 +64,9 @@ def hand_model(key, models, places):
     return None
 
 
-def fence_set(kind, key, places):
-    """(the models the fence rule leaves for a course of `kind` on edge `key` no hand line names, the reason)."""
-    rule = table()["rules"]["fence"]
+def fence_set(kind, key, places, rule_name="fence"):
+    """(the models the rule `rule_name` leaves for a course of `kind` on edge `key` no hand line names, the reason)."""
+    rule = table()["rules"][rule_name]
     state = side_fallen.desolation_of(places["desolation"], key)
     if state in rule["desolation"]:
         return rule["desolation"][state], "desolation " + state
@@ -82,19 +82,33 @@ def fence_set(kind, key, places):
 def choose(mesh, kind, key, x, y, closes, places=None):
     """(variant, reason): the index in `mesh`'s family of the model the piece draws."""
     row = families().get(mesh)
-    if row is None or len(row["models"]) < 2:
+    if row is None or (len(row["models"]) < 2 and row["rule"] == "place"):
         return 0, "one model"
     models = row["models"]
     places = places or NOWHERE
     hand = hand_model(key, models, places)
     if hand is not None:
         return models.index(hand), "hand"
-    if row["rule"] == "fence":
-        chosen, why = fence_set(kind, key, places)
+    if row["rule"] != "place":
+        chosen, why = fence_set(kind, key, places, row["rule"])
         return models.index(_pick(chosen, str(key))), why
     if closes and "closed" in row:
         return int(row["closed"]), "closes"
     return models.index(_pick(models, "%s|%d|%d" % (key, math.floor(x * 4.0), math.floor(y * 4.0)))), "place"
+
+
+@code_ran.memo()
+def pieces(path=os.path.join(os.path.dirname(PATH), "imported_pieces.json")):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def extent(mesh, kind, key, places=None):
+    """(model, width, depth, height) of the model a course of `kind` on edge `key` draws in family `mesh`: choose()'s variant and the model's own
+    facts (data/props/imported_pieces.json), the one place a layout reads a model's size."""
+    model = families()[mesh]["models"][choose(mesh, kind, key, 0.0, 0.0, False, places)[0]]
+    row = pieces()["pieces"][model]
+    return model, float(row["width"]), float(row["depth"]), float(row["height"])
 
 
 def column(ps, keys, closes, places=None):

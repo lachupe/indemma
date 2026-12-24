@@ -79,7 +79,7 @@ ENCLOSURE_BAND = 3.2
 FILL_H = gap_rule.CLOSE_H + 0.15
 WAY_HALF_LEN, FILL_ROUNDS = 4.0, 5
 MESHES = ["rock", "stone", "log", "wall", "fence", "post", "mound", "reed", "snow", "ice", "tree", "tuft", "lintel", "mouth", "step", "cobble",
-          "rubble", "scree", "thicket", "lip_crag", "crown", "limb", "block",
+          "rubble", "scree", "thicket", "lip_crag", "crown", "limb", "field_wall",
           "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"]
 ROUND_MESHES = ("rock", "mound", "scree", "thicket", "lip_crag")
 ROLES = ["core", "hero", "cover", "small", "enclosure", "join", "filler", "frame", "lintel", "ford", "mouth", "kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth",
@@ -115,9 +115,9 @@ SPEC = {
     "tussock": ("tuft", 1.1, 0.4, 0.1, 0.5, False, SEDGE, "tuft", 0.5, 0.25, 0.3),
     "shore": ("stone", 1.0, 0.7, 0.1, 0.5, False, 0x8c8679, "reed", 0.6, 0.4, 0.6),
     "hedgerow": ("thicket", 1.8, 1.5, 0.1, 0.5, False, 0x3f6232, "tuft", 0.6, 0.3, 0.5),
-    "drystone_wall": ("block", 0.6, 1.2, 0.1, 0.6, True, 0x9a9486, "stone", 0.4, 0.25, 0.0),
+    "drystone_wall": ("field_wall", 0.6, 1.2, 0.1, 0.6, True, 0x9a9486, "stone", 0.4, 0.25, 0.0),
     "broken_wall": ("wall_broken", 3.6, 1.3, 0.1, 0.3, True, 0x9a9486, "stone", 0.4, 0.25, 0.6),
-    "ruined_wall": ("block", 0.6, 0.9, 0.1, 0.3, True, 0x8c8679, "rubble", 0.9, 0.5, 0.0),
+    "ruined_wall": ("field_wall", 0.6, 0.9, 0.1, 0.3, True, 0x8c8679, "rubble", 0.9, 0.5, 0.0),
     "town_wall": ("wall", 2.0, 3.2, 0.1, 0.3, True, 0xa8a294, "stone", 0.5, 0.3, 0.1),
     "palisade": ("post", 0.8, course_heights.height_of("palisade"), 0.1, 0.3, True, 0x7a6244, "tuft", 0.5, 0.3, 0.0),
     "fence": ("fence", 2.0, course_heights.height_of("fence"), 0.2, 0.4, True, 0x8b6b45, "tuft", 0.6, 0.3, 0.4),
@@ -128,7 +128,7 @@ SPEC = {
 }
 DEFAULT_KIND = "bramble"
 FOOT_ROUND = 0.5
-GROW = {"wall": 1.4, "fence": 1.4, "log": 1.5, "tree": 1.0, "post": 1.4, "block": 1.4, "lintel": 1.0, "step": 1.0, "cobble": 1.0,
+GROW = {"wall": 1.4, "fence": 1.4, "log": 1.5, "tree": 1.0, "post": 1.4, "field_wall": 1.4, "lintel": 1.0, "step": 1.0, "cobble": 1.0,
         "wall_broken": 1.4, "fence_fallen": 1.0, "ruin_run": 1.4, "ruin_breach": 1.4, "ruin_run_numenorean": 1.4}
 MIN_H = 0.6
 STRAIGHT_KINDS = ("fence", "field_fence", "drystone_wall", "broken_wall", "ruined_wall", "building_back", "town_wall", "palisade", "rapids")
@@ -136,9 +136,10 @@ WALL_BESIDE = 2.0
 WALL_RUBBLE = (1.5, 1.9)
 NAMED_RUBBLE = (gap_rule.CLOSE_H + 0.05, gap_rule.CLOSE_H + 0.4)
 WALL_BOX_KINDS = ("drystone_wall", "ruined_wall")
-LONG_MESHES = ("wall", "fence", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
+LONG_MESHES = ("wall", "field_wall", "fence", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
 DESOLATION: dict = {}
 RUIN_MAKE: dict = {}
+PLACES: dict = {}
 WALL_BOX = 0.6
 WALL_TALL = (1.5, 1.8)
 NAMED_TALL = (gap_rule.CLOSE_H + 0.05, gap_rule.CLOSE_H + 0.3)
@@ -332,7 +333,6 @@ class Piece:
         self.blo, self.bhi, self.lift, self.kind = blo, bhi, lift, kind
         self.x, self.y = g.xy(u, v)
         self.z = 0.0
-        self.cap = 0.0
         self.k, self.shut = 1.0, False
         self.most = rise.most_of(g, kind, mesh, role)
         self.deep = 1.0
@@ -390,11 +390,6 @@ def dress(g, rng, kind, core, role="small"):
 def lay_stone_wall(g, rng, kind, u0, u1, role="core", tall=None):
     """A dry-stone or ruin wall's base course over [u0, u1] (FIX.396: bake/side_pieces/side_stones.py); `tall` its top where it must meet one."""
     return ss.lay_stone_wall(sys.modules[__name__], g, rng, kind, u0, u1, role, tall)
-
-
-def stack_walls(g, ps):
-    """The courses over a side's standing wall stones (FIX.396: bake/side_pieces/side_stones.py)."""
-    return ss.stack_walls(sys.modules[__name__], g, ps)
 
 
 def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
@@ -614,8 +609,6 @@ def stand(ground, ps, on_cut=False, fell=None, steep=False):
                 p.ar *= k
                 p.wr *= k
             p.z, p.r, p.h = float(z[i]), float(r[i]), float(h[i])
-            if p.cap > 0.0 and p.most < math.inf:
-                p.cap = max(0.0, min(p.cap, p.most - p.h))
             top = rise.fence_top(ground, p)
             p.h = p.h if top is None else top - p.z
             keep.append(p)
@@ -779,7 +772,7 @@ def wall_spans(g, segs):
 
 def closes(p, k=None, floor=None):
     k = p.k if k is None else k
-    over = p.h + p.cap if floor is None else p.z + p.h + p.cap - floor
+    over = p.h if floor is None else p.z + p.h - floor
     return over >= gap_rule.CLOSE_H * k and (p.lift <= 0 or p.role == "kit_wall") and p.role not in NONBLOCK_ROLES \
         and p.mesh not in sparse.MESHES
 
@@ -842,7 +835,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
         for piece in add:
             piece.h = max(piece.h, FILL_H)
         for a, b in wide:
-            if fk in WALL_BOX_KINDS and attempt == 0:
+            if fk in WALL_BOX_KINDS and (attempt == 0 or fk == "drystone_wall"):
                 add.extend(rubble_of(g, rng, p) if fk == "ruined_wall" else p for p in lay_stone_wall(g, rng, fk, a, b, "filler"))
                 continue
             n = max(1, int(math.ceil((b - a) / (1.6 * small))))
@@ -855,7 +848,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False, su
         add, _ = clear_ways(rim.grown(sys.modules[__name__], g, add, ground if support is None else support), ways, ground)
         add, _ = stand_across(g, ground if support is None else support, sw.over_water(add, ground), steep=attempt >= FILL_ROUNDS - 3)
         for p in add:
-            p.h = max(p.h, FILL_H) if p.mesh != "block" else p.h
+            p.h = max(p.h, FILL_H)
         add = rise.raised(sys.modules[__name__], g, add, ground if support is None else support, over)
         add, _ = clear_ways(add, ways, ground)
         add, _ = sw.out_of_water(add, ground)
@@ -1221,7 +1214,6 @@ def candidates(c, key, given=()):
             if (rec.get("by") or (rec.get("enclosure") or {}).get("by")) in ("words", "closure"):
                 counts["bridge_readings_ignored"] += 1
         ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, rec.get("by") == "hand" or bool(fine_land and fine and fine == rec.get("fine_open")), c.support, over) if (not land_closed or land_part) and not fr.free_arch(rec) else (ps, 0.0)
-        ps = stack_walls(g, ps)
         ps, wet = sw.out_of_water(ps, ground)
         counts["dropped_in_water"] += wet
         if left >= gap_rule.GAP_MOST and fine_land:
@@ -1269,8 +1261,6 @@ def candidates(c, key, given=()):
             why.update({} if sb.face_shown(g, ground) or beside else {key: "foot_unlaid"})
         out["stones"] = ps
         break
-    out["stones"], fell = ss.unrested(out["stones"])
-    counts["stones_unrested"] += fell
     out["ways_on"] = exempt_spans(out["g"], [w for w in corridors_near(index, *box_of(out["g"])) if w.get("key") != key])
     return out
 
@@ -1880,7 +1870,7 @@ def flanks_of(keys, owners, recs, home):
             if p.role in CLOSING_OFF:
                 own_frame = own_frame or lo - reach <= u <= hi + reach
                 continue
-            top = p.h + p.cap + p.lift
+            top = p.h + p.lift
             for i, beside in enumerate((u <= lo and u + p.ar >= lo - reach, u >= hi and u - p.ar <= hi + reach)):
                 if not beside:
                     continue
@@ -2017,7 +2007,7 @@ def course_stones(kind, width, top, key, f, beside=None, span=None):
     rng = random.Random(seed_of(g.key))
     tall = top if top and top > 0.0 else None
     if kind in WALL_BOX_KINDS:
-        ps = stack_walls(g, lay_stone_wall(g, rng, kind, 0.0, width, tall=tall))
+        ps = lay_stone_wall(g, rng, kind, 0.0, width, tall=tall)
     else:
         ps = lay_course(g, rng, kind, 0.0, width)
     ps = [p for p in ps if p.role in COVER_ROLES and p.h > 0.0]
@@ -2034,14 +2024,14 @@ def course_stones(kind, width, top, key, f, beside=None, span=None):
                 q = make(g, rng, kind, "cover", uc, step + 0.06, line(g, kind, uc))
                 if ps:
                     q.h = min(q.h, max(p.h for p in ps))
-                ps.append(rubble_of(g, rng, q) if kind == "ruined_wall" else q)
+                ps.append(rubble_of(g, rng, q) if kind in WALL_BOX_KINDS else q)
     if beside and natural(kind):
         tall = tall_piece(g, width, beside, -left)
         for p in ps:
             p.h = min(p.h, tall.z + tall.h - p.z)
         if tall.z + tall.h > max((p.z + p.h for p in ps), default=0.0):
             ps.append(tall)
-    return [[p.mesh, int(side_variants.choose(p.mesh, p.kind, key, p.x, p.y, False)[0]), round(p.x, 3), round(p.z, 3),
+    return [[p.mesh, int(side_variants.choose(p.mesh, p.kind, key, p.x, p.y, False, PLACES)[0]), round(p.x, 3), round(p.z, 3),
              round(p.y, 3), round(2.0 * p.wr, 3), round(p.h, 3), round(p.yaw - g.dir, 4), "%06x" % int(p.tint)] for p in ps]
 
 
@@ -2327,6 +2317,8 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     from bake.side_pieces import side_frames as sf
     sf.table_rooms(world, table, map_path, overlays_dir)
     world["open_world"] = True
+    from bake.side_pieces import side_variants
+    world["places"] = side_variants.places_of(world.get("desolation"), people, overlays_dir)
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(folder), sb.steps_of(out_dir), memo), world, edges, doc, ground)
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), ground, memo, shell)
     result["way_through"] = through
@@ -2339,8 +2331,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))
     result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))
     result["receipts"] = hand_lines(result, framed, overlays_dir, hand_receipts.new_book() if book is None else book)
-    from bake.side_pieces import side_variants
-    result["places"] = side_variants.places_of(world.get("desolation"), people, overlays_dir)
+    result["places"] = world["places"]
     if memo is not None:
         memo.finish()
     return result, framed, whole_report(result, framed, table)

@@ -17,7 +17,7 @@ def frame(key="1:north|"):
 
 def run(kind, u0, u1, seed):
     g = frame("k%d" % seed)
-    ps = ss.stack_walls(sp, g, sp.lay_stone_wall(g, random.Random(seed), kind, u0, u1))
+    ps = sp.lay_stone_wall(g, random.Random(seed), kind, u0, u1)
     return [p for p in ps if p.role == "core"]
 
 
@@ -26,8 +26,8 @@ def top(p):
 
 
 def standing_span(ps, min_top):
-    """The longest stretch of the line (u) covered by block stones or ruin models (FEAT.318) whose top is at least min_top."""
-    spans = sorted((p.u - p.ar, p.u + p.ar) for p in ps if p.mesh in ("block", "ruin_run", "ruin_breach") and top(p) >= min_top)
+    """The longest stretch of the line (u) covered by model modules (FEAT.318) whose top is at least min_top."""
+    spans = sorted((p.u - p.ar, p.u + p.ar) for p in ps if p.mesh in ("field_wall", "wall_broken", "ruin_run", "ruin_breach") and top(p) >= min_top)
     best, cur = 0.0, None
     for a, b in spans:
         cur = [a, b] if cur is None or a > cur[1] + 0.3 else [cur[0], max(cur[1], b)]
@@ -60,14 +60,11 @@ class Ruins(unittest.TestCase):
 class Drystone(unittest.TestCase):
     def test_a_drystone_wall_tops_inside_wall_tall(self):
         for seed in range(40):
-            ps = [p for p in run("drystone_wall", -5.0, 5.0, seed) if p.mesh == "block"]
+            ps = [p for p in run("drystone_wall", -5.0, 5.0, seed) if p.mesh == "field_wall"]
             self.assertTrue(ps)
             self.assertLessEqual(max(top(p) for p in ps), sp.WALL_TALL[1] + 0.02, seed)
             self.assertGreaterEqual(max(top(p) for p in ps), sp.WALL_TALL[0] - 0.02, seed)
 
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class RuinBreach(unittest.TestCase):
@@ -88,3 +85,74 @@ class RuinBreach(unittest.TestCase):
         self.assertEqual(ps[0].mesh, "ruin_breach")
         ps = self.stretch(False, True)
         self.assertEqual(ps[-1].mesh, "ruin_breach")
+
+
+def covered(ps, u0, u1):
+    """The gaps in [u0, u1] left by the pieces that shut the line (the stretches no piece as tall as the lowest wall covers; raised() lifts it to the closing height)."""
+    spans = sorted((p.u - p.ar, p.u + p.ar) for p in ps if p.mesh != "stone" and p.h >= sp.WALL_TALL[0])
+    gaps, at = [], u0
+    for a, b in spans:
+        if a > at + 1e-6:
+            gaps.append((at, a))
+        at = max(at, b)
+    return gaps + ([(at, u1)] if at < u1 - 1e-6 else [])
+
+
+class NoCodeStones(unittest.TestCase):
+    """FIX.1632: a dry-stone or ruined wall is laid as models, never as the code-made `block` stones, and what it lays shuts the same line."""
+
+    def test_no_block_stone_is_laid(self):
+        self.assertNotIn("block", sp.MESHES)
+        for kind in ("drystone_wall", "ruined_wall"):
+            for seed in range(40):
+                length = random.Random(seed).uniform(0.5, 18.0)
+                ps = run(kind, -length / 2, length / 2, seed)
+                self.assertNotIn("block", {p.mesh for p in ps}, (kind, seed))
+                self.assertTrue(all(p.mesh in ("field_wall", "wall_broken", "ruin_run", "ruin_breach", "ruin_run_numenorean", "rubble", "stone")
+                                    for p in ps), (kind, seed))
+
+    def test_a_drystone_wall_shuts_its_whole_line(self):
+        for seed in range(60):
+            length = random.Random(seed).uniform(0.5, 18.0)
+            ps = run("drystone_wall", -length / 2, length / 2, seed)
+            self.assertEqual(covered(ps, -length / 2, length / 2), [], (seed, length))
+
+    def test_a_module_is_stretched_alike_in_length_and_height(self):
+        extent = ss.side_variants.extent
+        for seed in range(60):
+            ps = [p for p in run("drystone_wall", -9.0, 9.0, seed) if p.mesh == "field_wall"]
+            _, width, _, height = extent("field_wall", "drystone_wall", "k%d" % seed, sp.PLACES)
+            for p in ps:
+                self.assertGreaterEqual((2.0 * p.wr / width) / (p.h / height), ss.SQUASH, seed)
+                self.assertLessEqual((2.0 * p.wr / width) / (p.h / height), 1.0 / ss.SQUASH, seed)
+
+
+class PlaceNamesModel(unittest.TestCase):
+    """A place's named model is what gets laid, at that model's own length and height (the model a hand line names, side_variants.choose())."""
+
+    def test_the_model_a_place_names_sets_the_module(self):
+        from unittest import mock
+        from bake.side_pieces import side_variants as sv
+        other = "urgent_town_wall_stone_module"
+        table = sv.table()
+        doctored = {"families": dict(table["families"], field_wall=dict(table["families"]["field_wall"], models=["urgent_dry_stone_field_wall_run", other])),
+                    "rules": table["rules"]}
+        key = "1:north|"
+        places = {"desolation": {}, "people": {}, "hand": {("1", "north"): other}}
+        with mock.patch.object(sv, "table", lambda *a: doctored):
+            self.assertEqual(sv.extent("field_wall", "drystone_wall", key, places)[0], other)
+            self.assertNotEqual(sv.extent("field_wall", "drystone_wall", key, None)[0], other)
+            sp.PLACES.update(places)
+            try:
+                g = frame(key)
+                ps = [p for p in sp.lay_stone_wall(g, random.Random(3), "drystone_wall", -9.0, 9.0) if p.mesh == "field_wall"]
+            finally:
+                sp.PLACES.clear()
+            _, width, _, height = sv.extent("field_wall", "drystone_wall", key, places)
+            self.assertTrue(ps)
+            for p in ps:
+                self.assertAlmostEqual(2.0 * p.wr / width, p.h / height, delta=0.5 * p.h / height)
+
+
+if __name__ == "__main__":
+    unittest.main()

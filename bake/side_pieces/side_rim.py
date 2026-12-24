@@ -243,13 +243,9 @@ def grown(P, g, ps, ground):
         if spec is None or p.role in ("small", "join") or p.mesh in P.sparse.MESHES:
             continue
         tall = tallest(P, p.kind)
-        if p.mesh == "block" and p.cap > 0.0:
-            here, low = under(ground, p)
-            top = min(max(g.floor, here) + P.FILL_H, here + tall)
-            p.cap = max(p.cap, top - p.h - min(here - p.blo * p.h, low + SINK))
         round_ = p.mesh in P.ROUND_MESHES
         need = 0.0
-        for _ in range(2 if p.mesh != "block" else 0):
+        for _ in range(2):
             here, low = under(ground, p)
             top = min(max(g.floor, here) + P.FILL_H, max(here + tall, here + (1.0 - p.blo) * p.h), here + p.most)
             need = max((top - here) / (1.0 - p.blo), top - low - SINK)
