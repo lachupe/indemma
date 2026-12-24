@@ -287,6 +287,13 @@ class Shipped(unittest.TestCase):
                     at = (shared[0] + shared[2]) / 2.0, (shared[1] + shared[3]) / 2.0
                     self.assertLessEqual(abs(float(hill.floor(a, *at)) - float(hill.floor(b, *at))), MEETS, "%s %s %s" % (space, a, b))
 
+    def test_a_home_off_a_ledge_under_the_town_is_a_door_and_no_house(self):
+        for key, space in self.layer["spaces"].items():
+            for way, said in (space.get("portals") or {}).items():
+                front = self.layer["rooms"].get(way.rsplit(" ", 1)[0], {}).get("local", {})
+                if said.get("look") == "door" and front.get("space") == "space:rivendell-2" and front["at"][2] <= -3.0 and way.rsplit(" ", 1)[1] not in ("up", "down"):
+                    self.assertIn("facing", said, "%s is entered from a room below the town's ground and states no door-only spot" % key)
+
 
 if __name__ == "__main__":
     unittest.main()

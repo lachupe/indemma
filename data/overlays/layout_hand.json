@@ -14047,13 +14047,13 @@
 		},
 		"space:djoko-s-chamber": {
 			"display": "instance",
-			"evidence": "Djoko's Chamber (113476) a legend home: one room, entered from A Narrow Ledge over the Bruinen (111188) by its east way, drawn only as a door there; the user, 2026-10-18: \"111186 all rooms to the east legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "Djoko's Chamber (113476) a legend home: one room, entered from A Narrow Ledge over the Bruinen (111188) by its east way, drawn only as a door there; the user, 2026-10-18: \"111186 all rooms to the east legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); 113476 Djoko's Chamber, entered from the narrow ledge 111188 by its east way: the cell east of it is the pier's, so no house stands there; the home is a door in the east edge of the narrow ledge. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing` (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)",
 			"family": "legend",
 			"front": "mume:6656530 east",
 			"name": "Djoko's Chamber",
 			"number": 1015,
 			"origin": "hand",
-			"portals": {"mume:6656530 east": {"look": "door"}},
+			"portals": {"mume:6656530 east": {"facing": 270.0, "look": "door"}},
 			"rooms": ["mume:4785538"]
 		},
 		"space:dobac-chieftains-hut": {
@@ -17375,13 +17375,13 @@
 		},
 		"space:mangkubumi-s-garden": {
 			"display": "instance",
-			"evidence": "Mangkubumi's Garden (114374) a legend home: 114375 Thiwzan's Study Room, entered from A Natural Garden (111189) by its west way, drawn only as a door there; the user, 2026-10-18: \"111186 all rooms to the east legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "Mangkubumi's Garden (114374) a legend home: 114375 Thiwzan's Study Room, entered from A Natural Garden (111189) by its west way, drawn only as a door there; the user, 2026-10-18: \"111186 all rooms to the east legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); 114374 Mangkubumi's Garden, entered from the garden 111189 by its west way: the cell west of it is the lower ledge's own, so no house stands there; the home is a door in the west edge of the garden. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing` (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)",
 			"family": "legend",
 			"front": "mume:7821372 west",
 			"name": "Mangkubumi's Garden",
 			"number": 1018,
 			"origin": "hand",
-			"portals": {"mume:7821372 west": {"look": "door"}},
+			"portals": {"mume:7821372 west": {"facing": 90.0, "look": "door"}},
 			"rooms": ["mm:114374", "mm:114375"]
 		},
 		"space:maverick-s-sanctuary": {
@@ -18655,13 +18655,13 @@
 		},
 		"space:muezza-s-sanctuary": {
 			"display": "instance",
-			"evidence": "Muezza's Sanctuary (113475) a legend home: one room, entered from A Ledge above the Bruinen (111187) by its north way, drawn only as a door there; the user, 2026-10-18: \"111186 all rooms to the east legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "Muezza's Sanctuary (113475) a legend home: one room, entered from A Ledge above the Bruinen (111187) by its north way, drawn only as a door there; the user, 2026-10-18: \"111186 all rooms to the east legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); 113475 Muezza's Sanctuary, entered from the ledge 111187 by its north way: the cell north of it is the Bakery's, so no house stands there (it took the cell Taramikir's Condo gave up); the home is a door in the rock north of the ledge. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing` (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)",
 			"family": "legend",
 			"front": "mume:11934536 north",
 			"name": "Muezza's Sanctuary",
 			"number": 1014,
 			"origin": "hand",
-			"portals": {"mume:11934536 north": {"look": "door"}},
+			"portals": {"mume:11934536 north": {"facing": 180.0, "look": "door"}},
 			"rooms": ["mume:7743079"]
 		},
 		"space:mume:2256101": {
@@ -19990,13 +19990,13 @@
 		},
 		"space:taramikir-s-condo": {
 			"display": "instance",
-			"evidence": "Taramikir's Condo (113477) a legend home: 119853 Khamr's Praying Room, entered from A Narrow Ledge over the Bruinen (111188) by its north way, drawn only as a door there; the user, 2026-10-18: \"111186 all rooms to the east legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "Taramikir's Condo (113477) a legend home: 119853 Khamr's Praying Room, entered from A Narrow Ledge over the Bruinen (111188) by its north way, drawn only as a door there; the user, 2026-10-18: \"111186 all rooms to the east legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); 113477 Taramikir's Condo, entered from the narrow ledge 111188 by its north way: the cell north of it is the Bakery's, so no house stands there; the home is a door in the rock north of the narrow ledge. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing` (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)",
 			"family": "legend",
 			"front": "mume:6656530 north",
 			"name": "Taramikir's Condo",
 			"number": 1016,
 			"origin": "hand",
-			"portals": {"mume:6656530 north": {"look": "door"}},
+			"portals": {"mume:6656530 north": {"facing": 180.0, "look": "door"}},
 			"rooms": ["mume:12843699", "mm:119853"]
 		},
 		"space:tatanka-s-chamber": {
@@ -20782,9 +20782,10 @@
 			"state": "rejected"
 		},
 		"space:the-path-over-the-bruinen": {
-			"evidence": "the legend homes off the ledge east of 111186 (Mangkubumi's Garden 114374 with Thiwzan's Study 114375, Budach's Treehouse 113411) out of this place, homes of their own (the user, 2026-10-18: \"111186 all rooms to the east legendhomes\") (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); The ledge rooms and the Hall of Mirrors leave this place for the town; what stays is the oak, the beech, the tributary and the plateau, entered from The High Path 104155 by its way south (the user, 2026-12-24, of the ledge below the house: \"What I dont quite understand is this area, the ledge below the house. I cannot figure out where it is on the game layout and why it belongs to the west of the bridge\" and, asked whether to build the plan: \"Well, build it, I do not remember it, i haven't seen it and cannot find on the map. But it is likely an extension for the legendhomes.\" (set 9, the ledge)) (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 2, Observatory)) (tools/place_by_hand.py, rivendell-plan-2-observatory)",
+			"evidence": "the legend homes off the ledge east of 111186 (Mangkubumi's Garden 114374 with Thiwzan's Study 114375, Budach's Treehouse 113411) out of this place, homes of their own (the user, 2026-10-18: \"111186 all rooms to the east legendhomes\") (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); The ledge rooms and the Hall of Mirrors leave this place for the town; what stays is the oak, the beech, the tributary and the plateau, entered from The High Path 104155 by its way south (the user, 2026-12-24, of the ledge below the house: \"What I dont quite understand is this area, the ledge below the house. I cannot figure out where it is on the game layout and why it belongs to the west of the bridge\" and, asked whether to build the plan: \"Well, build it, I do not remember it, i haven't seen it and cannot find on the map. But it is likely an extension for the legendhomes.\" (set 9, the ledge)) (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 2, Observatory)) (tools/place_by_hand.py, rivendell-plan-2-observatory); The place keeps its oak, beech, tributary and plateau but no miniature: the one cell beside its front room 104155 lies over the lower ledge, 2.7 m over its rooms. 104155 says \"A makeshift path twists to the south, leading to the bank of a small offshoot of the Bruinen\": a way and no view, so it is a door in the south edge of the high path like the homes of the ledge, with no house. Undo: drop `look` and `facing` (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)",
 			"front": "mume:9024135 south",
 			"origin": "hand",
+			"portals": {"mume:9024135 south": {"facing": 0.0, "look": "door"}},
 			"remove": ["mume:3747059", "mume:9757994", "mume:2431258", "mume:9024135", "mume:2953510", "mume:15234188", "mume:15871453", "mume:11934536", "mume:6656530", "mume:7821372", "mume:16182123", "mume:8691093", "mume:4170222"]
 		},
 		"space:the-pine-grove": {
@@ -21211,13 +21212,13 @@
 		},
 		"space:thelomando-s-study": {
 			"display": "instance",
-			"evidence": "Thelomando's Study (113474) a legend home: one room, entered from At the Bottom of a Steep Staircase (111185) by its north way, drawn only as a door there; the user, 2026-10-18: \"110125, 110126 legendhome / 105083 legendhome / 105142, 105143, 119838 119839 legendhome\"; \"110124 104157 legendhoimes\"; \"116487 legendhome\"; \"113474, legendhoime\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "Thelomando's Study (113474) a legend home: one room, entered from At the Bottom of a Steep Staircase (111185) by its north way, drawn only as a door there; the user, 2026-10-18: \"110125, 110126 legendhome / 105083 legendhome / 105142, 105143, 119838 119839 legendhome\"; \"110124 104157 legendhoimes\"; \"116487 legendhome\"; \"113474, legendhoime\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); 113474 Thelomando's Study, entered from the foot of the steep staircase 111185 by its north way: the cell north of it is the courtyard's ground one storey up, so no house stands there; the home is a door in the rock at the foot of the stair (\"a door under the house at the foot of the stair\"). The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing` (the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\") (tools/place_by_hand.py, rivendell-hillside)",
 			"family": "legend",
 			"front": "mume:15234188 north",
 			"name": "Thelomando's Study",
 			"number": 1013,
 			"origin": "hand",
-			"portals": {"mume:15234188 north": {"look": "door"}},
+			"portals": {"mume:15234188 north": {"facing": 180.0, "look": "door"}},
 			"rooms": ["mm:113474"]
 		},
 		"space:thorny-cavern": {

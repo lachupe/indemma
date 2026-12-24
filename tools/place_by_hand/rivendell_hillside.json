@@ -1069,6 +1069,60 @@
 				}
 			},
 			"evidence": "The house keeps its place beside the foot of the vineyards, which grew north. Undo: drop this line"
+		},
+		"space:thelomando-s-study": {
+			"portals": {
+				"map:111185 north": {
+					"look": "door",
+					"facing": 180.0
+				}
+			},
+			"evidence": "113474 Thelomando's Study, entered from the foot of the steep staircase 111185 by its north way: the cell north of it is the courtyard's ground one storey up, so no house stands there; the home is a door in the rock at the foot of the stair (\"a door under the house at the foot of the stair\"). The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing`"
+		},
+		"space:taramikir-s-condo": {
+			"portals": {
+				"map:111188 north": {
+					"look": "door",
+					"facing": 180.0
+				}
+			},
+			"evidence": "113477 Taramikir's Condo, entered from the narrow ledge 111188 by its north way: the cell north of it is the Bakery's, so no house stands there; the home is a door in the rock north of the narrow ledge. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing`"
+		},
+		"space:djoko-s-chamber": {
+			"portals": {
+				"map:111188 east": {
+					"look": "door",
+					"facing": 270.0
+				}
+			},
+			"evidence": "113476 Djoko's Chamber, entered from the narrow ledge 111188 by its east way: the cell east of it is the pier's, so no house stands there; the home is a door in the east edge of the narrow ledge. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing`"
+		},
+		"space:the-path-over-the-bruinen": {
+			"portals": {
+				"map:104155 south": {
+					"look": "door",
+					"facing": 0.0
+				}
+			},
+			"evidence": "The place keeps its oak, beech, tributary and plateau but no miniature: the one cell beside its front room 104155 lies over the lower ledge, 2.7 m over its rooms. 104155 says \"A makeshift path twists to the south, leading to the bank of a small offshoot of the Bruinen\": a way and no view, so it is a door in the south edge of the high path like the homes of the ledge, with no house. Undo: drop `look` and `facing`"
+		},
+		"space:muezza-s-sanctuary": {
+			"portals": {
+				"map:111187 north": {
+					"look": "door",
+					"facing": 180.0
+				}
+			},
+			"evidence": "113475 Muezza's Sanctuary, entered from the ledge 111187 by its north way: the cell north of it is the Bakery's, so no house stands there (it took the cell Taramikir's Condo gave up); the home is a door in the rock north of the ledge. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing`"
+		},
+		"space:mangkubumi-s-garden": {
+			"portals": {
+				"map:111189 west": {
+					"look": "door",
+					"facing": 90.0
+				}
+			},
+			"evidence": "114374 Mangkubumi's Garden, entered from the garden 111189 by its west way: the cell west of it is the lower ledge's own, so no house stands there; the home is a door in the west edge of the garden. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing`"
 		}
 	},
 	"watch": [

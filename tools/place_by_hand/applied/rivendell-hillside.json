@@ -5,9 +5,15 @@
 "rooms map:7989 size",
 "rooms map:8062 local",
 "rooms map:8062 size",
+"spaces space:djoko-s-chamber",
 "spaces space:eur-s-chamber",
 "spaces space:living-room-4",
+"spaces space:mangkubumi-s-garden",
+"spaces space:muezza-s-sanctuary",
 "spaces space:northern-entrance-of-the-last-homely-home",
 "spaces space:rivendell-2",
-"spaces space:the-entrance-hall"
+"spaces space:taramikir-s-condo",
+"spaces space:the-entrance-hall",
+"spaces space:the-path-over-the-bruinen",
+"spaces space:thelomando-s-study"
 ]
