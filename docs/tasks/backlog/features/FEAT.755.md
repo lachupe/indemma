@@ -69,3 +69,7 @@ Precarious Stair 37489: sample model on feat/moria-broken-stair-1224 @ 1b7f9a319
 ## The user's answer, 24 December: build the broken stair
 
 Asked whether to build the broken stair 37489 into the game: > yes, thought very curious, how it will work in the game with fights and patrols of mobs :)
+
+## Note 2026-12-24
+
+The user, 2026-12-24: all Moria tickets belong to the House kit session.
