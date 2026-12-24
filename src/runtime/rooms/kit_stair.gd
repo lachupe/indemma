@@ -78,13 +78,16 @@ static func solid_under(m: RoomWaysBuilder.Mesher, up: bool, size: Vector2) -> v
 	var count := steps(m.height, run)
 	var tread := run / count
 	var rise := m.height / count
-	var wide := size.x - 0.2 - 0.06
+	var wide := size.x - 0.02 if closed_sides(size, up) else size.x - 0.2 - 0.06
 	for i: int in count:
 		var top := (i + 1) * rise if up else -(i + 1) * rise
 		var high := (top if up else top + m.height) - rise * 0.9
 		if high > 0.0:
 			m.box(Vector3(0.0, top - rise * 0.9 - high / 2.0, start_of(size, up) + (i + 0.5) * tread), Vector3(wide, high, tread + 0.01), "stone")
 	m.steps += count
+
+static func closed_sides(size: Vector2, up: bool) -> bool:
+	return up and size.x - 2.0 * number("cheek", "wide") >= number("in_rooms", "least_clear")
 
 static func laid(kit: String, up: bool, reach: float, size: Vector2) -> ArrayMesh:
 	var parts := parts_of(kit)
@@ -93,8 +96,9 @@ static func laid(kit: String, up: bool, reach: float, size: Vector2) -> ArrayMes
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	lay_steps(tool, parts[0], up, reach, size)
-	if up and size.x - 2.0 * number("cheek", "wide") >= number("in_rooms", "least_clear"):
+	if closed_sides(size, up):
 		lay_cheeks(tool, parts[1], reach, size)
+		lay_piers(tool, parts[0], parts[1], reach, size)
 		lay_newels(tool, parts[2], size)
 	return GpuReadback.made(tool)
 
@@ -131,6 +135,18 @@ static func lay_cheeks(tool: SurfaceTool, part: Mesh, reach: float, size: Vector
 		for i: int in count:
 			var z := first + (last - first) * (i + 0.5) / count
 			GpuReadback.append(tool, part, 0, Transform3D(turned, Vector3(side * (size.x - number("cheek", "wide")) / 2.0, z * reach / run + over, start_of(size, true) + z)))
+
+static func lay_piers(tool: SurfaceTool, part: Mesh, cheek: Mesh, reach: float, size: Vector2) -> void:
+	var run := run_of(size, true)
+	var slope := Vector2(run, reach).normalized()
+	var first := number("newel", "scale") * 0.2
+	var box := cheek.get_aabb()
+	var length := first - box.position.y * slope.y + 0.05
+	var top := first * reach / run + number("cheek", "over") + box.end.y * slope.x + 0.02
+	for side: float in [-1.0, 1.0]:
+		var low := minf(side * size.x * 0.5, side * (size.x * 0.5 - number("cheek", "wide")))
+		var space := AABB(Vector3(low, 0.0, start_of(size, true)), Vector3(number("cheek", "wide"), top, length))
+		lay_block(tool, part, space)
 
 static func lay_newels(tool: SurfaceTool, part: Mesh, size: Vector2) -> void:
 	var scale := number("newel", "scale")

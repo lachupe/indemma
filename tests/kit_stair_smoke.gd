@@ -73,3 +73,16 @@ func laid_checks(kit: String, size: Vector2, reach: float, up: bool) -> void:
 	var anchor := {"way": "stairs", "size": [size.x, size.y], WayShape.REACH: reach, KitStair.KIT: kit}
 	RoomWaysBuilder.shape(m, "stairs", "up" if up else "down", size, "stone", "stone", false, anchor)
 	check(m.steps == count and m.model.is_empty(), "%s: the core has the steps of the parts, and no model stands beside them: %d" % [what, m.steps])
+	closed_checks(what, mesh, m, size, up)
+
+func closed_checks(what: String, mesh: ArrayMesh, m: RoomWaysBuilder.Mesher, size: Vector2, up: bool) -> void:
+	if not KitStair.closed_sides(size, up):
+		return
+	var core: ArrayMesh = m.solid_mesh() if m.solid_mesh() != null else m.plain_mesh()
+	check(core != null and core.get_aabb().size.x >= size.x - 0.05, "%s: the stone core fills the way from cheek to cheek" % what)
+	var floor_y := INF
+	var points: PackedVector3Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX]
+	for point: Vector3 in points:
+		if absf(point.x) > size.x * 0.5 - KitStair.number("cheek", "wide") and point.z < -size.y * 0.5 + 0.3:
+			floor_y = minf(floor_y, point.y)
+	check(floor_y <= 0.01, "%s: a cheek ends in a pier that stands on the floor: lowest %.2f" % [what, floor_y])

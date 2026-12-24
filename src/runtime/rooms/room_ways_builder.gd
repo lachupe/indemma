@@ -81,7 +81,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		+ "|%s|%d|%s|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
 			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)] + "|%s" % [anchor.get(KitStair.KIT, "")]
 	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
-		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
+		var mesher := Mesher.new(kit, RoomCeiling.swatch(family, view.wall_kit if of_kit else "") if kit else Vector2.ZERO)
 		mesher.own_normals = walled
 		shape(mesher, kind, direction, size, material, lining, door, anchor)
 		return [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
@@ -102,7 +102,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		var stone: Color = view.wall_rock(walls)
 		solid.material_override = WayMaterial.over(Palette.shade(null, Color(minf(stone.r * STONE_LIFT, 1.0), minf(stone.g * STONE_LIFT, 1.0),
 			minf(stone.b * STONE_LIFT, 1.0), stone.a), 0.0, 0.0, Palette.DETAIL_ROCK), WayMaterial.STONE) if walled \
-			else view.kit_material(CaveKit.mesh("wall", family))
+			else view.kit_material(CaveKit.mesh("wall", family, view.wall_kit if of_kit else ""))
 		parent.add_child(solid)
 	for part: Array in [[meshes[1], "Plain", WayMaterial.STONE], [meshes[4], "Timber", WayMaterial.TIMBER]]:
 		if part[0] == null:

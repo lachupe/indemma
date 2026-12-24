@@ -13,19 +13,25 @@ import dwarven_gates as G  # noqa: E402
 KIT = os.path.join(G.ROOT, "assets", "wallkits", "elven")
 RISE, TREAD, UNDER, NOSE = 0.2, 0.3, 0.08, 0.02
 LEFT, FOOT = 0.3, 0.3
+JOINT = 0.05
 LIGHT = ((1.05, 1.39, 0.65, 0.34), (2.5, 1.39, 0.8, 0.34), (1.33, 1.77, 0.65, 0.34))
 DARK = (1.75, 1.39, 0.65, 0.34)
 STONE = (0.9, 2.3, 1.6, 0.6)
+
+
+def inside(place):
+    x, y, wide, high = place
+    return (x + JOINT, y + JOINT, wide - 2 * JOINT, high - 2 * JOINT)
 
 
 def sheet_of():
     wall = G.picture("wall", tempfile.gettempdir(), kit=KIT)
     sheet = G.Sheet()
     for place in LIGHT:
-        sheet.put("light", G.cut(wall, *place))
-    sheet.put("dark", G.cut(wall, *DARK))
-    sheet.put("dark", G.cut(wall, *DARK)[::-1, ::-1])
-    sheet.put("stone", G.cut(wall, *STONE))
+        sheet.put("light", G.cut(wall, *inside(place)))
+    sheet.put("dark", G.cut(wall, *inside(DARK)))
+    sheet.put("dark", G.cut(wall, *inside(DARK))[::-1, ::-1])
+    sheet.put("stone", G.cut(wall, *inside(STONE)))
     return sheet
 
 
