@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Relief panels west of 33 and north of 5616 show no speckle"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "texture_imports.py check that murals have mipmaps"
+deep_check: "Pictures of 33 and 5616 after the pack lands"
 ---
 
 # FIX.1470 — Relief wall panels show black-and-white speckle: the hall wall west of 33 and the north wall of 5616
