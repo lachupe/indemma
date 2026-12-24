@@ -1,22 +1,20 @@
 ---
 id: "FIX.1650"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "late side tile equals a tile posed with the models in"}
 topic_plan: "self"
 fast_check: "side_dial_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "fresh reviewer FIX.1650", "day": "2026-12-24", "sha": "ecc0f2fc8bba", "verdict": "land", "check": ["side_dial_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1650.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1650"]
-stage: "baking"
-branch: "fix/1650-late-side-tiles-1224@ecc0f2fc8bba0fd69bc9dadefb0bedb4ab138c72"
-worktree: "mume3d-bf-1650"
-stage_note: "package wide1224"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1650", "branch": "fix/1650-late-side-tiles-1224@ecc0f2fc8bba0fd69bc9dadefb0bedb4ab138c72", "started": "2026-12-24T15:59:55Z"}
+landed: "ecc0f2fc8bba 2026-12-24"
+landed_work: "ecc0f2fc8bba"
+review: {"reviewer": "fresh reviewer FIX.1650", "day": "2026-12-24", "sha": "ecc0f2fc8bba", "verdict": "land", "check": ["side_dial_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1650.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "ecc0f2fc8bba 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1650 — A side piece posed before its model came keeps the stand-in's shape and facts, and its tile may be uploaded again and again

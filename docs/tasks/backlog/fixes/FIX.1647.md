@@ -1,23 +1,21 @@
 ---
 id: "FIX.1647"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Online testing"
+owner: "unassigned"
 verification: {"scenario": "The same header as before the drop."}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
-review: {"reviewer": "Opus reviewer subagent", "day": "2026-12-24", "sha": "df46e1acc9", "verdict": "land", "check": ["reconnect_header_smoke"], "source": "subagent a879cc9f0f021d2ae", "topic": {}, "recorded_by": "04e012fb-be8c-5c49-bc41-615bb09e7e19"}
 implementers: ["04e012fb-be8c-5c49-bc41-615bb09e7e19", "Online testing", "play testing"]
-stage: "baking"
-branch: "fix/1647-reconnect-header-1224@df46e1acc9"
-worktree: "mume3d-f1647"
-stage_note: "package wide1224b"
-assignment: {"session": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "name": "Online testing", "machine": "archalpha", "worktree": "mume3d-f1647", "branch": "fix/1647-reconnect-header-1224@df46e1acc9", "started": "2026-12-24T12:55:41Z"}
+landed: "df46e1acc91e 2026-12-24"
+landed_work: "df46e1acc91e"
+review: {"reviewer": "Opus reviewer subagent", "day": "2026-12-24", "sha": "df46e1acc9", "verdict": "land", "check": ["reconnect_header_smoke"], "source": "subagent a879cc9f0f021d2ae", "topic": {}, "recorded_by": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "landed": "df46e1acc91e 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1647 — After a reconnect the room header loses the room number and copy button until a move

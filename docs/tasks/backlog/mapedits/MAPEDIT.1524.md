@@ -1,24 +1,22 @@
 ---
 id: "MAPEDIT.1524"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "unassigned"
 request_id: "69cd50f9fd64fc34c3e7588dc6707c53"
 requested_at: "2026-12-23T20:44:50Z"
 verification: {"visual": "119318 reads as a glacier's mouth, with ice on the floor"}
 topic_plan: "self"
 fast_check: "place_cover_smoke"
 deep_check: "quick_gate --landing"
-review: {"reviewer": "fresh review agent", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "397b94796dca", "verdict": "land", "check": ["place_cover_smoke"], "remaining": "Patches can reach up to about 3 units past their room, hang over drops, and be drawn for rooms hidden under a miniature's shell; the glacier look of 119318 is not done", "source": "storage/mapedit-batch/1223/reports/review-1524.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "MAPEDIT.1524 session", "Mapedit workers session", "Mapedits", "ef7026b0-e5cf-4325-81eb-8e74d7d84378"]
-stage: "baking"
-branch: "fix/me-1524-ground-patches@8fb5433e509be43455c9f3374baa5214e159e025"
-worktree: "mume3d-me1524"
-stage_note: "package wide1224b"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1524", "branch": "fix/me-1524-ground-patches@8fb5433e509be43455c9f3374baa5214e159e025", "started": "2026-12-24T16:42:11Z"}
+landed: "81c8f7b3f120 2026-12-24"
+review: {"reviewer": "fresh review agent", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "397b94796dca", "verdict": "land", "check": ["place_cover_smoke"], "remaining": "Patches can reach up to about 3 units past their room, hang over drops, and be drawn for rooms hidden under a miniature's shell; the glacier look of 119318 is not done", "source": "storage/mapedit-batch/1223/reports/review-1524.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "81c8f7b3f120 2026-12-24"}
+stage: "shots"
+stage_note: "landed 2026-12-24; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Patches can reach up to about 3 units past their room, hang over drops, and be drawn for rooms hidden under a miniature's shell; the glacier look of 119318 is not done; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1524 — Mmmm, why is terrain like this in the mountains? What is it?

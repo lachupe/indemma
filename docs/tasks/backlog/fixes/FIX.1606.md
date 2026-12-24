@@ -1,22 +1,20 @@
 ---
 id: "FIX.1606"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "A chunk renewed after a late model equals one built with the model in"}
 topic_plan: "self"
 fast_check: "forest_filler_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "fresh reviewer late trees", "day": "2026-12-24", "sha": "7648dba082d7", "verdict": "land", "check": ["filler_dial_smoke", "side_dial_smoke", "kit_load_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1606.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1606"]
-stage: "baking"
-branch: "fix/1606-late-tree-facts-b-1224@7648dba082d7dd86df3eaa85d8149f37663ae7be"
-worktree: "mume3d-bf-1606"
-stage_note: "package wide1224"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1606", "branch": "fix/1606-late-tree-facts-b-1224@7648dba082d7dd86df3eaa85d8149f37663ae7be", "started": "2026-12-24T12:24:25Z"}
+landed: "7648dba082d7 2026-12-24"
+landed_work: "7648dba082d7"
+review: {"reviewer": "fresh reviewer late trees", "day": "2026-12-24", "sha": "7648dba082d7", "verdict": "land", "check": ["filler_dial_smoke", "side_dial_smoke", "kit_load_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1606.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7648dba082d7 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1606 — Forest trees asked for before their model has loaded may keep missing extra trees and dial levels

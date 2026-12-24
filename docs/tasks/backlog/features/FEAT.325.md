@@ -1,18 +1,16 @@
 ---
 id: "FEAT.325"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Mapedit workers session"
-review: {"reviewer": "independent reviewer", "model": "Opus 5.6", "day": "2026-12-24", "sha": "a27e38081f", "verdict": "land", "check": ["way_out_labels_smoke", "way_object_smoke"], "remaining": "none", "source": "<storage>/mapedit-batch/1223/reports/review-325-final.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
+owner: "unassigned"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "FEAT.325 session", "Mapedit workers session", "ac7b675e-7371-4a46-bb32-2f5e4b57dea3", "feat325-way-labels"]
-stage: "baking"
-branch: "claude/feat-325-fact-owner@1649c1b55d274c7d757a03f70734bf32cd92c2cc"
-worktree: "mume3d-take-ticket"
-stage_note: "package wide1224b"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "claude/feat-325-fact-owner@1649c1b55d274c7d757a03f70734bf32cd92c2cc", "started": "2026-12-24T17:52:43Z"}
+landed: "a27e38081f77 2026-12-24"
+review: {"reviewer": "independent reviewer", "model": "Opus 5.6", "day": "2026-12-24", "sha": "a27e38081f", "verdict": "land", "check": ["way_out_labels_smoke", "way_object_smoke"], "remaining": "none", "source": "<storage>/mapedit-batch/1223/reports/review-325-final.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "a27e38081f77 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: none"
 ---
 
 # FEAT.325 — Ways out of a place marked inside: an archway in the wall and a small label naming where it leads (MAPEDIT.487, 491, 908)

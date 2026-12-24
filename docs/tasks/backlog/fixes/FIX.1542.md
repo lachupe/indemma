@@ -1,22 +1,21 @@
 ---
 id: "FIX.1542"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "quit with pool work left ends the process every time"}
 topic_plan: "self"
 fast_check: "smokes compile_wait and small_town quit cases"
 deep_check: "landing gate"
-review: {"reviewer": "fresh reviewer of batch 6", "model": "opus", "day": "2026-12-24", "sha": "3809ca8b4d00", "verdict": "land", "check": ["quit_pool_smoke"], "source": "<storage>/topics/bugfixing-1223/review-b6-small.md, second round", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1542"]
-stage: "baking"
-branch: "fix/1542-quit-hang-1224@a50a95ef5a8897d687bb53445cb95070daedf233"
-worktree: "mume3d-bf-1542"
-stage_note: "package wide1224"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1542", "branch": "fix/1542-quit-hang-1224@a50a95ef5a8897d687bb53445cb95070daedf233", "started": "2026-12-24T10:38:56Z"}
+landed: "adf8ef3f922f 2026-12-24"
+landed_work: "a50a95ef5a88"
+review: {"reviewer": "fresh reviewer of batch 6", "model": "opus", "day": "2026-12-24", "sha": "3809ca8b4d00", "verdict": "land", "check": ["quit_pool_smoke"], "source": "<storage>/topics/bugfixing-1223/review-b6-small.md, second round", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "adf8ef3f922f 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 3809ca8b4d00) \u00b7 planned: scenario \u00b7 quit with pool work left ends the process every time"
 ---
 
 # FIX.1542 — The game can hang at quit on work left in the pool: CompileWait markers and an unfinished small town plan

@@ -1,23 +1,21 @@
 ---
 id: "FIX.1644"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Online testing"
+owner: "unassigned"
 verification: {"scenario": "Each automatic command gets its own reply."}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
-review: {"reviewer": "Opus reviewer subagent", "day": "2026-12-24", "sha": "d4af6d20cb", "verdict": "land", "check": ["quiet_looks_smoke"], "source": "subagent afc53b4a392a7841e, second report", "topic": {}, "recorded_by": "04e012fb-be8c-5c49-bc41-615bb09e7e19"}
 implementers: ["04e012fb-be8c-5c49-bc41-615bb09e7e19", "Online testing", "play testing"]
-stage: "baking"
-branch: "fix/1644-auto-reply-1224@d4af6d20cb"
-worktree: "mume3d-f1644"
-stage_note: "package wide1224"
-assignment: {"session": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "name": "Online testing", "machine": "archalpha", "worktree": "mume3d-f1644", "branch": "fix/1644-auto-reply-1224@d4af6d20cb", "started": "2026-12-24T12:37:05Z"}
+landed: "d4af6d20cb06 2026-12-24"
+landed_work: "d4af6d20cb06"
+review: {"reviewer": "Opus reviewer subagent", "day": "2026-12-24", "sha": "d4af6d20cb", "verdict": "land", "check": ["quiet_looks_smoke"], "source": "subagent afc53b4a392a7841e, second report", "topic": {}, "recorded_by": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "landed": "d4af6d20cb06 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1644 — An automatic equipment request right after prac takes the practice table as its reply

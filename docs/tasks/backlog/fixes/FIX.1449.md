@@ -1,22 +1,20 @@
 ---
 id: "FIX.1449"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-9f"
+owner: "unassigned"
 verification: {"scenario": "A reading's place that names a wall answers walls"}
 topic_plan: "self"
 fast_check: "a test of place_of()"
 deep_check: "tools/quick_gate.sh --landing"
-review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "9f4715bdd046", "verdict": "land", "check": ["prop_place_walls_smoke"], "source": "storage/topics/bugfixing-1223/review-edit2.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "mume-9f"]
-stage: "baking"
-branch: "fix/1449-things-on-walls-b-1224@9f4715bdd046fda18b7578cf6c955312c0422bf2"
-worktree: "mume3d-bf-edit"
-stage_note: "package wide1224"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "mume-9f", "machine": "archalpha", "worktree": "mume3d-bf-edit", "branch": "fix/1449-things-on-walls-b-1224@9f4715bdd046fda18b7578cf6c955312c0422bf2", "started": "2026-12-24T02:33:11Z"}
+landed: "9f4715bdd046 2026-12-24"
+landed_work: "9f4715bdd046"
+review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "9f4715bdd046", "verdict": "land", "check": ["prop_place_walls_smoke"], "source": "storage/topics/bugfixing-1223/review-edit2.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "9f4715bdd046 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1449 — A reading's place that names a wall is not read as along the walls (196 readings, 14 sets lose their piece numbers)

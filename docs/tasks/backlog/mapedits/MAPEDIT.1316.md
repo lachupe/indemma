@@ -1,20 +1,18 @@
 ---
 id: "MAPEDIT.1316"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "unassigned"
 request_id: "0f2b0c9024f1bdb4de68794ec61c77bd"
 requested_at: "2026-11-29T11:40:02Z"
-review: {"reviewer": "fresh review agent, second look", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "116d304ab003", "verdict": "land", "check": ["occupant_bodies_smoke", "creatures_smoke", "room_mobs_smoke"], "remaining": "A dead beast sinks into the floor; a body hand-picked for a revealed Something applies to every Something", "source": "storage/mapedit-batch/1223/reports/review-1316.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "MAPEDIT.1316 session", "Mapedit workers session", "Mapedits", "dca08138-426f-4641-b46f-a10c7f579837"]
-stage: "baking"
-branch: "fix/me-1316-unseen-bodies@d513b67a4e2e9f4d49e8ae81a6d1d5dc47d01781"
-worktree: "mume3d-take-ticket"
-stage_note: "package wide1224b"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "fix/me-1316-unseen-bodies@d513b67a4e2e9f4d49e8ae81a6d1d5dc47d01781", "started": "2026-12-24T16:42:17Z"}
+landed: "144a2904af32 2026-12-24"
+review: {"reviewer": "fresh review agent, second look", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "116d304ab003", "verdict": "land", "check": ["occupant_bodies_smoke", "creatures_smoke", "room_mobs_smoke"], "remaining": "A dead beast sinks into the floor; a body hand-picked for a revealed Something applies to every Something", "source": "storage/mapedit-batch/1223/reports/review-1316.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "144a2904af32 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: A dead beast sinks into the floor; a body hand-picked for a revealed Something applies to every Something; a review of what landed (1 commit(s) with changes after the judged 116d304ab003)"
 ---
 
 # MAPEDIT.1316 — something, unseen mobs, need an extra model
