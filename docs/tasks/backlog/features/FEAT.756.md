@@ -67,3 +67,7 @@ Blockers / unverified: the open points above
 ## Low findings left open by the FIX.1640 review, 2026-12-24
 
 N1 room_occupants_drawn.gd: with more than 52 listed, picking late-listed opponents in turn can fade each out and in. N2 combat_director.gd on_picked(), pick_opponent(): '+N more' can be one off until the next room, group or panel event. N3 inventory.gd: the people list keeps its old row order after an order-only look; the command sent is right. N4 room_chars.gd _looked stays set after a Room.Info with no Set: a fresh corpse may fade in 0.6 s, not 1.8 s. None blocks FIX.1640; to be settled with FEAT.756, which changes the same files.
+
+## Findings of the FEAT.757 review to settle here
+
+Findings of the FEAT.757 review, 2026-12-24, none blocking. (1) An outdoor ramp or ledge without a measured zone can still have people off it: ticket . (2) room_occupants_crowd.gd:23-28: after a fight the size stays down while nobody leaves (deck 1.4, 26 people: 0.95 though 1.00 fits). (3) few_as_ever in crowd_smoke compares the new layout with itself; real bridges are tested with 14 standing, not 26. (4) 52 in pairs on a 2.0 deck: about 0.1 s once on entry or view change. (5) A floor with no legal place repeats the full search at each relayout. (6) RoomOccupants.spot_count() is dead code; mount bodies are not checked against other bodies; first person mid-fight saves the fight's zoom as the player's (camera_controller.gd:784, older than this ticket).
