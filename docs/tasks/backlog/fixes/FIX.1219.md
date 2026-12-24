@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "R10 apart and narrow counts of water_verdict census go down after the next bake", "visual": "River Lhun 104398-104399 meet with no neck under 3 points in a picture"}
+topic_plan: "self"
+fast_check: "tests/test_water_verdict.py and tests/test_shores.py"
+deep_check: "bake, water_verdict census and pictures of the capture rooms"
 ---
 
 # FIX.1219 — R10 residue: water rooms of one river joined through a neck under 3 points, and shallow riverbank rooms whose water stands apart from the river beside them
