@@ -137,6 +137,7 @@
 #reaction blow.hit.slash sound=fight.hit.slash
 #reaction blow.hit.stab sound=fight.hit.pierce
 #reaction blow.hit.whip sound=fight.hit.crush
+#reaction blow.land.missile sound=fight.arrow.land
 #reaction blow.parry sound=fight.parry
 #reaction blow.parry.block sound=fight.block
 #reaction blow.swing sound=fight.swing
@@ -146,6 +147,7 @@
 #reaction you.cry sound=voice.man.cry
 #reaction you.cry.woman sound=voice.woman.cry
 #reaction you.cry.woman.shadow sound=voice.woman_dark.cry
+#reaction you.deathtrap sound=fight.death_you
 #reaction you.hurt sound=fight.hurt
 #reaction you.scream sound=voice.man.scream
 #reaction you.scream.woman sound=voice.woman.scream
@@ -180,12 +182,17 @@
 #reaction mob.hurt.person sound=mob.person.hurt
 #reaction mob.hurt.troll sound=mob.troll.hurt
 #reaction mob.hurt.undead sound=mob.undead.hurt
+#reaction mob.idle.beast.bear sound=mob.beast.idle
 #reaction mob.idle.beast.wolf sound=mob.wolf.idle
 #reaction mob.idle.insect sound=mob.insect.idle
 #reaction mob.idle.orc sound=mob.orc.idle
+#reaction mob.idle.troll sound=mob.troll.idle
+#reaction mob.idle.undead sound=mob.undead.idle
 #reaction mob.notice.beast sound=mob.beast.notice
+#reaction mob.notice.beast.wolf sound=mob.wolf.notice
 #reaction mob.notice.insect sound=mob.insect.notice
 #reaction mob.notice.orc sound=mob.orc.notice
+#reaction mob.notice.troll sound=mob.troll.notice
 #reaction mob.notice.undead sound=mob.undead.notice
 
 # Skills (sound only).
@@ -279,6 +286,8 @@
 #reaction door.wood.open sound=door.wood.open
 #reaction door.wood.close sound=door.wood.close
 #reaction door.gate.open sound=door.gate.open
+#reaction door.gate.close sound=door.gate.close
+#reaction door.portcullis sound=door.portcullis
 #reaction door.stone sound=door.stone
 #reaction door.growth sound=door.growth
 #reaction door.cloth sound=door.cloth

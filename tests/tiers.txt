@@ -399,6 +399,7 @@ forest_filler_smoke map
 geo_tool_smoke fast
 goto_smoke fast
 ground_build_smoke map
+ground_base_wait_smoke map
 ground_edges_smoke map
 ground_field_smoke map
 ground_height_smoke map
@@ -855,3 +856,4 @@ figure_states_smoke fast
 drag_release_smoke fast
 capture_setup_smoke fast
 fill_facts_wait_smoke fast
+body_fade_steps_smoke fast

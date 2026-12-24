@@ -651,11 +651,11 @@ class GodotSlot(unittest.TestCase):
         return starts[-1] < first_end
 
     def queue_behind_a_holder(self, **env):
-        """While the user plays a 10 GB holder runs; a 12 GB command and then a 1 GB one queue behind it, with room for the small one only."""
+        """While the user plays a 10 GB holder runs; a 13 GB command and then a 1 GB one queue behind it, with room for the small one only."""
         meminfo = self.root / "meminfo"
         meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   31457280 kB\n")
         self.limit(6)
-        self.peaks(holder=9000, big=11000, small=800)
+        self.peaks(holder=9000, big=12600, small=800)
         env = {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "10", "GODOT_SLOT_PLAYER": "1", **env}
 
         def run(name, seconds):
@@ -786,14 +786,14 @@ class GodotSlot(unittest.TestCase):
     def test_a_command_too_big_for_the_machine_stops_at_once_and_names_the_peak(self):
         self.limit(1)
         self.peaks(big=8000)
-        (self.slots / "peaks-failed.json").write_text(json.dumps({"tests/big.gd": [27000, 2]}))
+        (self.slots / "peaks-failed.json").write_text(json.dumps({"tests/big.gd": [29500, 2]}))
         env = self.memory(30)
         for left in (1, 0):
             run = self.keyed("big", **env)
             _, said = run.communicate(timeout=10)
             self.assertEqual(run.returncode, 75, said)
-            self.assertIn("can never offer 30.4 GB", said)
-            self.assertIn("27000 MB in a failed run", said)
+            self.assertIn("can never offer 30.3 GB", said)
+            self.assertIn("29500 MB in a failed run", said)
             self.assertIn(f"{left} more tries", said)
         self.assertFalse(self.log.exists())
         self.assertRegex((self.slots / "runs.log").read_text().splitlines()[-1], r"ran=- code=75 .* cmd=tests/big.gd$")
@@ -817,10 +817,10 @@ class GodotSlot(unittest.TestCase):
         key, _, reason = said.strip().partition("\t")
         self.assertEqual(key, "tests/big.gd")
         self.assertIn("5.0 GB available", reason)
-        self.assertIn("under this 10.2 GB", reason)
+        self.assertIn("under this 9.3 GB", reason)
         self.assertEqual(self.refusal(int(time.time()) + 60), (1, ""))
         log = self.slots / "refused.log"
-        log.write_text(log.read_text().replace("\t10.2\t", "\t1.0\t"))
+        log.write_text(log.read_text().replace("\t9.3\t", "\t1.0\t"))
         self.assertTrue(self.refusal()[1].startswith("tests/small.gd\t"))
         other = subprocess.run([HELPER, "--refusal=0"], env=self.env, cwd="/", capture_output=True, text=True)
         self.assertEqual((other.returncode, other.stdout), (1, ""), "another folder's refusals are not this one's")
@@ -977,7 +977,7 @@ class GodotSlot(unittest.TestCase):
 
     def test_small_commands_that_keep_the_slots_busy_do_not_pass_for_ever(self):
         self.limit(2)
-        self.peaks(big=11000, small=8000)
+        self.peaks(big=11800, small=8000)
         env = self.memory(30, GODOT_SLOT_GB="10", GODOT_SLOT_PASS_S="3")
         smalls = [self.keyed("small0", 0.8, **env)]
         self.until_logged("small0", "start")

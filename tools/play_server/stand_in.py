@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import os
+import zlib
 
 from bake.shared import map_seed
 from tools.play_server import wire
+from tools.play_server.exact import FROM_MUME, TO_MUME
 
 GREETING = (
     b"\xff\xfd\x1f\xff\xfd\x18\xff\xfd*\xff\xfbV\xff\xfbF\xff\xfd'\xff\xfb\xc9\r\n"
@@ -36,6 +39,7 @@ PRACTICE = "\r\n".join(("You have <status>-1</status> practice sessions left.",
                         "Parry             Fair       Normal      Warrior"))
 VOID = "You have been idle, and are pulled into a void."
 SELF = 1
+SPLIT_S = 0.05
 
 
 def escape(words):
@@ -89,6 +93,10 @@ class Session:
         if self.gmcp_on:
             self.write(wire.gmcp(name, payload))
 
+    def end_split(self, rest):
+        self.write(rest)
+        self.prompt()
+
     def end_prompt(self, words):
         if self.xml_on and self.state != "playing":
             words = "<prompt>%s</prompt>" % escape(words)
@@ -114,6 +122,9 @@ class Session:
     def take(self, kind, value):
         if kind == "option" and value == (wire.DO, wire.GMCP):
             self.gmcp_on = True
+        elif kind == "option" and value == (wire.DO, wire.MCCP2):
+            self.write(wire.block(wire.MCCP2, b""))
+            self.writer.compress()
         elif kind == "option" and value[0] == wire.DO and value[1] not in (wire.GMCP, wire.ECHO, wire.MSSP):
             self.write(wire.option(wire.WONT, value[1]))
         elif kind == "block" and value[0] == wire.GMCP:
@@ -389,20 +400,26 @@ class StandIn:
         session = Session(self, _Recorded(writer, record))
         self.session = session
         inbound = wire.Splitter()
+        record.connected()
         session.greet()
         try:
             while session.state != "gone":
                 data = await reader.read(65536)
                 if not data:
                     break
+                shown, masked = b"", False
                 for kind, value in inbound.feed(data):
-                    fields = wire.describe(kind, value)
+                    fields, seen = wire.describe(kind, value), wire.encode(kind, value)
                     if kind == "text" and session.state == "password":
                         fields = {"text": "<pass phrase>\r\n"}
+                        seen, masked = fields["text"].encode("utf-8"), True
                     if fields.get("gmcp") == "Char.Login":
                         fields["payload"] = "<pass phrase>"
+                        seen, masked = wire.block(wire.GMCP, b"Char.Login <pass phrase>"), True
+                    shown += seen
                     record.add("client", fields)
                     session.take(kind, value)
+                record.passed(TO_MUME, data, shown if masked else None)
                 await writer.drain()
         finally:
             if self.session is session:
@@ -444,6 +461,13 @@ class StandIn:
         elif action == "void":
             session.say(VOID + "\r\n")
             session.prompt()
+        elif action == "split":
+            joint, _, words = value.partition(" ")
+            data = wire.text(words + "\r\n")
+            if not joint.isdigit() or not 0 < int(joint) < len(data):
+                return "world split N WORDS: the first read ends after N bytes"
+            session.write(data[:int(joint)])
+            asyncio.get_running_loop().call_later(SPLIT_S, session.end_split, data[int(joint):])
         elif action == "raw":
             session.write(bytes.fromhex(value))
         elif action == "drop-link":
@@ -451,7 +475,7 @@ class StandIn:
         elif action == "replay":
             return self.replay(value)
         else:
-            return "unknown stand-in action %s (text, gmcp, person, room, void, raw, drop-link, replay)" % action
+            return "unknown stand-in action %s (text, split, gmcp, person, room, void, raw, drop-link, replay)" % action
         return ""
 
     def replay(self, path):
@@ -481,12 +505,16 @@ class StandIn:
 
 class _Recorded:
     def __init__(self, writer, record):
-        self.writer, self.record, self.seen = writer, record, wire.Splitter()
+        self.writer, self.record, self.seen, self.packing = writer, record, wire.Splitter(), None
+
+    def compress(self):
+        self.packing = self.packing or zlib.compressobj()
 
     def write(self, data):
+        self.record.passed(FROM_MUME, data)
         for kind, value in self.seen.feed(data):
             self.record.add("mume", wire.describe(kind, value))
-        self.writer.write(data)
+        self.writer.write(data if self.packing is None else self.packing.compress(data) + self.packing.flush(zlib.Z_SYNC_FLUSH))
 
     def is_closing(self):
         return self.writer.is_closing()
