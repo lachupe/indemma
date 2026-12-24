@@ -90,8 +90,7 @@ func _init() -> void:
 		piece.visible = false
 		add_child(piece)
 	_particles(sparks, FireView.spark_material())
-	var dust := FireView.smoke_material().duplicate() as StandardMaterial3D
-	dust.billboard_keep_scale = true
+	var dust: StandardMaterial3D = MaterialLibrary.scale_kept(FireView.smoke_material())
 	_particles(puffs, dust)
 	_particles(grit, dust)
 	visible = false
