@@ -12,36 +12,38 @@ verification: {}
 # FEAT.759 — Look in a fight: a look button, and who fights whom read from its lines
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request (the user, 2026-12-24, in the crowd review):
+> Look always shows who is fighting whom, this is why I personally often spammed it in the fights.
+> It is however dangerous to allow you to spam something in fights.
+> So, probably, we just need the same look button and react to look results.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: a look button at hand in a fight, one `look` a press, never sent by the client itself. What the look says of who fights whom updates the battle line at once.
+Depends on: FIX.1640 (a look must not reshuffle the crowd).
+Constraints: no automatic look. FEAT.490 (PK switch) and MUME's rules on client-computed actions. MUME text is parsed in the shared C++ libraries only.
+
+Plan: [combat track](../../../plan/combat-track.md)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- One press sends one `look`; nothing sends it by itself.
+- After a look everyone engaged stands by the one he fights.
+- A look that changes nothing moves nobody.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Not chosen yet: a fast headless smoke on made-up floors per acceptance line, set with tools/task_index.py route at pickup.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Room.Chars already carries `fighting` for everyone and is what the client uses. The lines "X is here, fighting Y." are not parsed (protocol spec).
+- First step: compare the two over a recorded fight. Build the reading of the lines only if Room.Chars proves late or incomplete.
+- Keypad 9 sends `look` today.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-24, Europe/Berlin
+Commit: none
+Implemented: none
+Validation: none
+Next action: pick up in the order of the plan
+Blockers / unverified: the open points above

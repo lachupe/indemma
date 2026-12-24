@@ -12,36 +12,40 @@ verification: {}
 # FEAT.757 — One floor for fighters: nobody off the playable area; crowd size and camera zoom fit everyone
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request (the user, 2026-12-24, in the crowd review):
+> I guess the 75% limit makes no sense,when we have to fit everyone on a bridge.
+On "One floor rule": "Yes, also outside of the bridge is not playable, obviously". On "the camera comes closer as people shrink": "sure".
+Earlier, 2026-12-19: FEAT.673 (crowds on a small area) and FEAT.672 (narrow bridge decks).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: fighters keep to the same floor as bystanders. Everyone fits on it: closer first, then in files, then smaller with no fixed 75 percent floor (this replaces SMALLEST 0.75 of FEAT.673). The camera comes closer by as much as the figures shrink.
+Depends on: none.
+Constraints: whether a spot may be stood on is FigureFloor.allows() alone (figure.spot, FIX.806). The player shrinks with the rest. The player's own hand on the zoom wins, as today (CombatCamera).
+
+Plan: [combat track](../../../plan/combat-track.md)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 26 on a deck 2.0 wide, standing and fighting, on the map and from the eyes: nobody off the deck, nobody inside another.
+- 26 on a ramp 3 wide: nobody off it.
+- No fighter stands in a prop or a doorway.
+- Size and zoom change gradually and return when the crowd leaves.
+- A room with few people looks as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Not chosen yet: a fast headless smoke on made-up floors per acceptance line, set with tools/task_index.py route at pickup.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Measured 2026-12-24: deck 2.0 wide, 16 to 18 of 25 touch or share a spot at 0.75; ramp 3 wide, 13 of 25 fighters off it, 4 wide 9; four things on the floor, a fighter in each of four spots.
+- Cause, read in code: RoomOccupantsFight.clear() asks only other fighters and stairwells. WALL_MARGIN 1.0 a side leaves a 2.0 deck a single line. fit_pitch() counts floor spots and not what fighters, the group and its shadow take. Walker.fit_to_room() takes the crowd's size out of the camera's.
+- Outdoor rooms without a zone use a circle of 4.0 and a strip to each exit, not measured from the drawn ground. Whether ramps and ledges need a measured zone is open.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-24, Europe/Berlin
+Commit: none
+Implemented: none
+Validation: none
+Next action: pick up in the order of the plan
+Blockers / unverified: the open points above

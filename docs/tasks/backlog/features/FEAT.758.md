@@ -12,36 +12,39 @@ verification: {}
 # FEAT.758 — Areas by kind in a room: dwarves return to the dwarves' area, order inside it stays MUME's
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request (the user, 2026-12-24, in the crowd review), on remembering places:
+> This actually may be useful. Though breaks some game concepts of "who is first in the room"
+> hit 1.elf hits the first elf. If we remember where Borin, Torin, Shmorin used to stand, we will not realize whom we will hit with 1.dwarf
+> Got to think about it. May be we need to remember the area, where dwarves stand, area where orcs stand etc.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome (proposed, waits for the user): a room remembers the area of each kind, never a person's spot. Inside the area they stand left to right in MUME's order, so the leftmost dwarf is always 1.dwarf.
+Depends on: FEAT.756 (sides decide the halves the areas lie in).
+Constraints: MUME's order (RoomChars.order) decides the place inside an area. No personal spot is ever remembered.
+
+Plan: [combat track](../../../plan/combat-track.md)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The dwarves leave and come back: they stand in the same area.
+- Torin leaves and comes back: he stands where MUME now counts him.
+- The leftmost of a kind is the one `hit 1.kind` hits.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Not chosen yet: a fast headless smoke on made-up floors per acceptance line, set with tools/task_index.py route at pickup.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Measured 2026-12-24: four leave and return in another order: three of them 4.5 to 8.2 from their old places.
+- Players are grouped by their own name today, so players have no race area; whether MUME's text gives an enemy player's race is to be checked.
+- Unverified live: that a newcomer is counted last (RoomChars.ARRIVALS_FIRST).
+- Open with FEAT.756: a kind split between front and back rows breaks one left-to-right line.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-24, Europe/Berlin
+Commit: none
+Implemented: none
+Validation: none
+Next action: pick up in the order of the plan
+Blockers / unverified: the open points above

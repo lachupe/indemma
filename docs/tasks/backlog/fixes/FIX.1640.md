@@ -12,36 +12,35 @@ verification: {}
 # FIX.1640 — Figures past the 36th stay invisible after others leave; a look makes the crowd forget its places
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found in the crowd review the user asked for on 2026-12-24; confirmed as part of the combat track the same day ("Add new track for all of this - combat").
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: everyone MUME lists gets a figure as soon as there is room for one, and a look at the same room moves nobody who has not changed.
+Depends on: none.
+Constraints: decide with a measurement whether the limit of 36 stays; 13 against 13 all mounted is 50 figures besides the player and his mount.
+
+Plan: [combat track](../../../plan/combat-track.md)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 44 in the room, 12 leave: all 32 left have a figure.
+- 13 against 13, all mounted: everyone is drawn.
+- A look in a fight with nothing changed moves nobody.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Not chosen yet: a fast headless smoke on made-up floors per acceptance line, set with tools/task_index.py route at pickup.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Measured 2026-12-24: 44 in the room, 36 drawn; 12 leave, 32 in the room, 24 drawn. All mounted: 50 in the room, 36 drawn.
+- Cause, read in code: add_occupant() returns at SLOT_COUNT and nothing asks again when one leaves.
+- Read in code, not measured: a look brings Room.Info and a Set, which rebuild() answers with forget_places().
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-24, Europe/Berlin
+Commit: none
+Implemented: none
+Validation: none
+Next action: pick up in the order of the plan
+Blockers / unverified: the open points above
