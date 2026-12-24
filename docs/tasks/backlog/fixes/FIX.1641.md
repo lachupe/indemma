@@ -10,38 +10,25 @@ verification: {}
 ---
 
 # FIX.1641 — Dark slits in the rock at the rim of a cave shell's way down (105603)
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+At eye height in 105603 a few small black slits show at the rim of the opening of the way down, between the shell's floor and the
+lining. They are gaps in the baked shell (`bake/cave_shell/ways.py`), partly seen before FIX.859; that fix cuts the land that covered
+the rest. Up to 24 shell rooms with such an opening may have them.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No black slit at the rim of the opening of 105603's way down, at eye height and from above.
+- The rim is closed by the rule of the shell, for every room with such an opening.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 105603, 38167, 5614
+
+Focused check: a test of the shell mesh: no open edge between floor and lining at an opening. Needs a bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Pictures: `storage/rented/results/fix-859-staircase-hole-b-1224-1224-120007-921484/pics/` (r105603-waydown, r105603-eyes). Review:
+`storage/topics/bugfixing-1223/review-859.md`. The room list: `b6-859-findings.md` in the same folder.
