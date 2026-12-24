@@ -27,7 +27,7 @@ Expected result: the agreed plan, built as place_by_hand specs, one per set, bra
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
+Capture rooms: 8035, 8036, 101332, 105212, 8047
 Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
 
 ## Edit and acceptance
