@@ -30,18 +30,6 @@ def small_kind(finish, door=False):
     return {"way": SMALL_KIND, "size": ws.size(SMALL_KIND)}
 
 
-def small_plate_reach():
-    most = 0.0
-    for small in (small_kind(ws.FINISH_NATURAL), small_kind(ws.FINISHED)):
-        size = small["size"]
-        outline = opening_outline({"way": small["way"], "size": [float(size[0]), float(size[1])], "at": [0.0, 0.0]}, (0.0, 0.0))
-        x, y = F(outline[0]), F(outline[1])
-        ex, ey = F(x + F(outline[2])), F(y + F(outline[3]))
-        for cx, cy in ((x, y), (ex, ey), (x, ey), (ex, y)):
-            most = max(most, float(F(np.sqrt(F(F(cx * cx) + F(cy * cy))))))
-    return most + plate_rim.HOLE_MARGIN
-
-
 def max_radius(plate):
     return max([0.0] + list(plate["r"]))
 

@@ -222,7 +222,6 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
         missing = [path for path, size in extras["house_sizes"].items() if size is None]
         if missing:
             raise ValueError("Cannot measure house models for the kept surface. Check the worktree assets before step 5: %s" % ", ".join(missing))
-    extras["way_down_reach"] = float(solved.get("way_down_reach") or 0.0)
     extras["way_hole_margin"] = float(solved.get("way_hole_margin") or 0.0)
     from bake.inputs import hand_layers
     id_of = keys.room_index(rooms)

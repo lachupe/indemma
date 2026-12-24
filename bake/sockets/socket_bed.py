@@ -930,7 +930,7 @@ def bed_plate(b, socket, half, turn, at=None):
     least = float(min(half))
     p = {"order": 0, "id": b["id"], "name": b["name"], "cls": b["cls"], "f": b["f"], "ci": ci, "cj": cj, "cx": b["cx"], "cy": b["cy"], "w": b["w"],
          "h": b["h"], "cap": float(math.hypot(*half)), "radii0": [least] * 8, "radii": [least] * 8, "tilt": (0.0, 0.0), "phase": (0.0, 0.0),
-         "rects": [], "clip": (99.0,) * 4, "least": least, "stair": [], "edge": [], "fits": [], "nb": [], "kind": "socket", "half": tuple(half),
+         "square": (99.0,) * 4, "least": least, "stair": [], "edge": [], "fits": [], "nb": [], "kind": "socket", "half": tuple(half),
          "turn": float(turn), "off": (0.0, 0.0), "socket": socket}
     p["reach"] = socket_reach(p)
     return p

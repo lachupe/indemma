@@ -37,7 +37,7 @@ def strip(west, south, w_cells, h_cells):
     cap = 0.45 * min(w, h)
     lim = (w / 2.0 - 0.9, w / 2.0 - 0.9, h / 2.0 - 0.9, h / 2.0 - 0.9)
     plate = {"id": "1", "kind": "rock", "cls": "mountains", "ci": ci, "cj": cj, "w": w, "h": h, "cap": cap, "radii": [cap] * 8,
-             "phase": (0.0, 0.0), "least": cap, "rects": [], "clip": lim}
+             "phase": (0.0, 0.0), "least": cap, "square": lim}
     room = {"id": "1", "rect": (west, south, w_cells, h_cells), "cx": cx, "cy": cy, "terrain": "MOUNTAINS", "cls": "mountains"}
     return plate, room
 

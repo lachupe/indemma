@@ -21,7 +21,7 @@ RUN_FAIL = 8             # fine points: a cell's whole side on its line fails (b
 def plate(ci, cj, half):
     """A stand area `half` units round the room's middle each way, a square: no clear gap to its neighbour where half is 8."""
     return {"kind": "floor", "ci": ci, "cj": cj, "w": half * 2.0, "h": half * 2.0, "radii": [half * math.sqrt(2.0)] * 8,
-            "phase": (0.0, 0.0), "least": half, "cap": half * math.sqrt(2.0), "rects": [], "clip": (99.0, 99.0, 99.0, 99.0)}
+            "phase": (0.0, 0.0), "least": half, "cap": half * math.sqrt(2.0), "square": (99.0, 99.0, 99.0, 99.0)}
 
 
 class CutOffTheLine(unittest.TestCase):

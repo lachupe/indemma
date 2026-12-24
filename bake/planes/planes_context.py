@@ -27,5 +27,4 @@ class PlanesContext:
     saddles: list = field(default_factory=list)
     global_planes: dict = field(default_factory=dict)
     front_stairs: dict = field(default_factory=dict)
-    front_stairs_at_face: dict = field(default_factory=dict)
     waterways: list = field(default_factory=list)

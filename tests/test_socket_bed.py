@@ -89,7 +89,7 @@ class Size(unittest.TestCase):
 
     def test_too_big_is_not_laid(self):
         rooms = {"1": {"f": 20.0, "cx": 5.0, "cy": 5.0, "rect": (4.5, 4.5, 1.0, 1.0), "cls": "mountains", "exits": []}}
-        plates = {"1": {"kind": "blob", "f": 20.0, "tilt": (0.1, 0.0), "rects": [], "clip": (7.1,) * 4, "reach": 17.0}}
+        plates = {"1": {"kind": "blob", "f": 20.0, "tilt": (0.1, 0.0), "square": (7.1,) * 4, "reach": 17.0}}
         row = sbed.lay(rooms, plates, [socket({"1": "on"})])[0]
         self.assertFalse(row["laid"])
         self.assertIn("allow", row["reason"])
@@ -314,7 +314,7 @@ class OwnPlate(unittest.TestCase):
             self.assertNotEqual(self.C["plates"][i].get("kind"), "socket")
             self.assertIsNone(self.C["plates"][i].get("socket"))
             self.assertEqual(self.C["plates"][i]["f"], alone["plates"][i]["f"], "an entering room's plate is as without the gem")
-            self.assertEqual(self.C["plates"][i]["clip"], alone["plates"][i]["clip"])
+            self.assertEqual(self.C["plates"][i]["square"], alone["plates"][i]["square"])
         self.assertEqual(self.row["carrier"], "62", "the main exit's room draws the gem")
 
     def test_level_is_the_lowest_walked_way_in(self):
@@ -387,7 +387,7 @@ class Unlay(unittest.TestCase):
                        "exits": exits(("north", "2"))},
                  "2": {"f": 8.0, "cx": 0.0, "cy": 1.0, "rect": (-0.5, 0.5, 1.0, 1.0), "cls": "hills", "realised": False, "terrain": "HILLS",
                        "exits": exits(("south", "1"))}}
-        plates = {i: {"kind": "blob", "f": r["f"], "tilt": (0.1, 0.0), "rects": [], "clip": (7.0,) * 4, "reach": 9.0} for i, r in rooms.items()}
+        plates = {i: {"kind": "blob", "f": r["f"], "tilt": (0.1, 0.0), "square": (7.0,) * 4, "reach": 9.0} for i, r in rooms.items()}
         before = {i: dict(p) for i, p in plates.items()}
         undo = {}
         row = sbed.lay(rooms, plates, [socket({"1": "atop"}, size=(12.0, 12.0))], (), undo)[0]
@@ -414,7 +414,7 @@ class Unlay(unittest.TestCase):
                        "exits": exits(("east", "999"))},
                  "6": {"f": 9.0, "cx": 6.0, "cy": 2.0, "rect": (5.5, 1.5, 1.0, 1.0), "cls": "field", "realised": False, "terrain": "FIELD",
                        "exits": exits(("west", "999"))}}
-        plates = {i: {"kind": "blob", "f": r["f"], "tilt": (0.1, 0.0), "rects": [], "clip": (7.0,) * 4, "reach": 9.0} for i, r in rooms.items()}
+        plates = {i: {"kind": "blob", "f": r["f"], "tilt": (0.1, 0.0), "square": (7.0,) * 4, "reach": 9.0} for i, r in rooms.items()}
         before = {i: dict(p) for i, p in plates.items()}
         undo, beds = {}, {}
         s = dict(socket({"4": "away", "6": "away"}, size=(10.0, 10.0), floor=0.0, sink=0.0, cells=[(5, 2)]), id="gem.camp")

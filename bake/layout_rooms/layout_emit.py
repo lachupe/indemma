@@ -14,7 +14,7 @@ from bake.layout_py import ground_edges, map_buildings, map_presentation, rule_v
 from bake.layout_py.godot_values import GodotObject, Vector3i
 from bake.room_rules.room_facts import layout as room_layout
 from bake.shared import exit_rule, plate_rim
-from bake.ways import kinds, plate_fit
+from bake.ways import kinds
 from bake.shared import vec32 as v32
 from bake.shared import grid
 
@@ -432,7 +432,7 @@ def settle_of(catalogue, layout):
     built_floors = [rid for rid in catalogue.rooms if ml.hand_built_floor(layout, rid)]
     return {"storeys": layout.storey_rule,
             "land": {"bridges": bridges, "decks": decks, "under": under, "afloat": afloat, "over_by_hand": over, "frames": frames, "spaces": spaces,
-                     "house_floors": house_floors, "built_floors": built_floors, "land": land, "way_down_reach": plate_fit.small_plate_reach(), "way_hole_margin": plate_rim.HOLE_MARGIN}}
+                     "house_floors": house_floors, "built_floors": built_floors, "land": land, "way_hole_margin": plate_rim.HOLE_MARGIN}}
 
 
 class Readers:

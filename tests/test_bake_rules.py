@@ -499,7 +499,6 @@ def check_surface(expect):
     for mode in ("quick", "release"):
         off = [k for k, p in doc["plates"].items() if abs(at(results[mode], p["c"][0], p["c"][1]) - p["f"]) > 0.05]
         expect(not off, "surface %s: every plate floor reads exactly at its centre (off: %s)" % (mode, off))
-    expect(max(doc["plates"]["1"]["rim"]) <= 4.0 * 1.12 + 1e-2 and min(doc["plates"]["1"]["rim"]) >= 2.5 * 0.88 - 1e-2, "the plate of a mountain room under a 15 drop is a small blob (its rim: the radii within the outline's wobble): rim %s" % doc["plates"]["1"]["rim"])
     expect(doc["cuts"].get("side", 0) >= 1 and int((results["release"]["cuts"] > 0).sum()) > 0, "a cliff side makes a cut, and cuts.bin has its edges: %s" % doc["cuts"])
     steep = {(r["a"], r["b"]) for r in doc["steep_walks"]}
     expect(("1", "2") in steep or doc["corridors"]["bent"] >= 1, "a 15 step on a walked exit is an S-bend or a listed steep walk: bent %d steep %s" % (doc["corridors"]["bent"], sorted(steep)))

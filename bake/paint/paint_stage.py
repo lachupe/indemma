@@ -9,7 +9,7 @@ middles and stands to its cores and lets the land follow. The paint used to be m
 contract(), which put a plate back to the bake's middle where the paint was not made for its new one. Now the surface writes paint_classes.bin
 alone (the planes stage reads and changes it), and this runs after the planes stage: the surface's constraints are made again from the same inputs
 (surface_bake.build_constraints(): plates, walks, rooms), each plate the planes stage moved is set to its place in WORLD's surface.json (its
-middle `c`, its eight radii `r`), the paint is made on them, and the floors the walks end at and the z of their lines are read from the final
+middle `c`), the paint is made on them, and the floors the walks end at and the z of their lines are read from the final
 land (corridors.bin, which the planes stage reads as the surface made it, is written again here, the one place that sets its heights).
 
 It reads and writes through one held WorldFolder and flushes once: paint.bin, paint_ways.bin, corridors.bin, and world.json in place."""
@@ -40,9 +40,6 @@ from bake.shared.world_io import WorldFolder, read_mask  # noqa: E402
 
 
 def final_plates(C, plates):
-    """Each plate of the context set to where WORLD's surface.json has it (`plates`: its document's): a plate whose middle the planes stage moved
-    takes the new middle (cx, cy, ci, cj) and, a natural plate, the stand's eight radii (the knots of its published rim) (the planes stage's box of the core, never under the plate's
-    own `least`: no entrance rects, no clip, the cap at least the radii). A bridge, a plate that stayed, and a built plate's shape stay. Returns the ids of the plates moved."""
     moved = []
     for p in C.plates:
         fp = plates.get(p["id"])
@@ -52,10 +49,6 @@ def final_plates(C, plates):
             continue
         p["cx"], p["cy"] = float(fp["c"][0]), float(fp["c"][1])
         p["ci"], p["cj"] = ctx.pt_of(p["cx"], p["cy"])
-        if p["kind"] not in ("built", "floor") and fp.get("rim"):
-            p["radii"] = [float(v) for v in fp["rim"][::len(fp["rim"]) // 8]]
-            p["cap"], p["clip"], p["rects"] = max(p["cap"], max(p["radii"])), (99.0, 99.0, 99.0, 99.0), []
-            p["reach"] = p["cap"] + 10.0
         moved.append(p["id"])
     return moved
 

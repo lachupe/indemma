@@ -467,8 +467,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     from bake.layout_rooms import stair_pieces
     stored = stair_pieces.stored_ids(store_paths.bake_store())
     pc.front_stairs = way_records.front_stair_boxes(world, stored)
-    pc.front_stairs_at_face = way_records.front_stair_boxes(world, stored, at_face=True)
-    say("planes and faces: the front stairs of %d rooms, the layout step's pieces: their plates are made where they stand" % len(pc.front_stairs))
+    say("planes and faces: the front stairs of %d rooms, the layout step's pieces: their plates are checked to hold them" % len(pc.front_stairs))
     for row in hand_layers.statements(statements):
         pc.hold.update(str(r) for r in row.get("rooms", []))
     # ... and every room the bake's statement rows name (heights.json: a lake's rooms, its neighbours and its shore, which its level is

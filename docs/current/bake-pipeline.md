@@ -648,7 +648,7 @@ Two runs of each tier gave identical bytes (fast: 18 files, full: 25).
 
 B7 (`docs/tasks/optimize/B7.md`) made the same bytes faster: the Arda cache (about 8 s a story pass), an exact numpy
 `window_extreme`, and in the planes stage the tiles' world files kept in memory and written once, each tile's constraints built once,
-`box_radii` kept per size and the large JSON written with `json.dumps` (the stage about 410 s to 280 s on the frozen inputs).
+the large JSON written with `json.dumps` (the stage about 410 s to 280 s on the frozen inputs).
 
 ### Stage snapshots: proof and timings (FEAT.94, 2026-10-23)
 

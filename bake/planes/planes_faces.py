@@ -38,7 +38,6 @@ import numpy as np
 from bake.planes import abrupt_face, canyon_planes
 from bake.sockets import waterway
 from bake.surface import surface_window
-from bake.surface import surface_plates
 from bake.surface import surface_cuts
 from bake.shared.surface_recipe import UNIT  # noqa: E402
 from bake.shared.ctx import pt_of  # noqa: E402
@@ -511,7 +510,6 @@ def read_words(rid, name, desc, nb_names=None):
 
 
 from bake.shared.steps import step_of  # noqa: E402,F401
-from bake.shared import code_ran
 
 
 def shared_side(ra, rb):
@@ -1185,67 +1183,6 @@ def room_cell_mask(C, cellx, celly, inputs):
                 if 0 <= y < grid.shape[0] and 0 <= x < grid.shape[1]:
                     grid[y, x] = True
     return grid[celly - cy0, cellx - cx0]
-
-
-def core_rim(c0, c1, c2, c3):
-    """The rim (surface.json `rim`, surface_plates.RIM_BEARINGS radii in units) of the plate made on the core box (c0, c1, c2, c3) (points on
-    the whole grid, end exclusive): its eased box radii round the box's middle. The one rule: the laying's plate move (tile_documents.moved_plate()) and the planes stage's
-    growth toward a way down's opening (planes_region.core_holding_opening(), FIX.731) both ask it."""
-    hx, hy = (c1 - 1 - c0) / 2.0 * UNIT, (c3 - 1 - c2) / 2.0 * UNIT
-    return surface_plates.eased_rim(box_radii(hx, hy))
-
-
-def box_radii(hx, hy, inset=0.02):
-    """box_radii_made(), kept per (hx, hy, inset): a pure function of them, asked again for every plate of the same core size (B7: about
-    a sixth of the laying before)."""
-    return list(_box_radii_kept(hx, hy, inset))
-
-
-@code_ran.memo()
-def _box_radii_kept(hx, hy, inset):
-    return tuple(box_radii_made(hx, hy, inset))
-
-
-def box_radii_made(hx, hy, inset=0.02):
-    """Eight radii (east, then counter clockwise by 45 degrees) whose linear easing between bearings (RoomGround.radius_toward()) stays
-    inside a box of half extents hx, hy (units) round the centre: the axis radii are the half extents, the diagonal ones the largest that
-    keep the eased curve inside the box over each 45-degree sector."""
-    hx, hy = max(hx - inset, 0.0), max(hy - inset, 0.0)
-    th = np.linspace(0.0, math.pi / 4.0, 91)
-
-    def edge(t):
-        c, s_ = np.abs(np.cos(t)), np.abs(np.sin(t))
-        return np.minimum(np.where(c > 1e-9, hx / np.maximum(c, 1e-9), np.inf), np.where(s_ > 1e-9, hy / np.maximum(s_, 1e-9), np.inf))
-    radii = []
-    for k in range(8):
-        if k % 2 == 0:
-            radii.append(hx if k in (0, 4) else hy)
-            continue
-        a0, a1 = (k - 1) * math.pi / 4.0, (k + 1) * math.pi / 4.0
-        r_before = hx if k - 1 in (0, 4) else hy
-        r_after = hy if k + 1 in (2, 6) else hx
-        lo, hi = 0.0, math.hypot(hx, hy)
-        for _ in range(40):
-            mid = (lo + hi) / 2.0
-            t1 = a0 + th
-            t2 = a0 + math.pi / 4.0 + th
-            ok = (r_before + (mid - r_before) * th / (math.pi / 4.0) <= edge(t1) + 1e-9).all() and \
-                 (mid + (r_after - mid) * th / (math.pi / 4.0) <= edge(t2) + 1e-9).all()
-            lo, hi = (mid, hi) if ok else (lo, mid)
-        radii.append(lo)
-    full = np.linspace(0.0, 2.0 * math.pi, 721)[:-1]
-    for _ in range(60):
-        turns = full / (math.pi / 4.0)
-        k = np.floor(turns).astype(int) % 8
-        t = turns - np.floor(turns)
-        r = np.array(radii)
-        cur = r[k] * (1 - t) + r[(k + 1) % 8] * t
-        bad = cur > edge(full) + 1e-9
-        if not bad.any():
-            break
-        for kk in set(k[bad].tolist()) | set(((k[bad] + 1) % 8).tolist()):
-            radii[kk] *= 0.95
-    return radii
 
 
 def load_sea(folder):

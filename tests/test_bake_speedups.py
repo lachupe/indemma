@@ -1,4 +1,4 @@
-"""The bake's B7 speedups give the same bytes as the code they replaced (docs/tasks/optimize/B7.md): box_radii kept per size, and the Arda cache's key and
+"""The bake's B7 speedups give the same bytes as the code they replaced (docs/tasks/optimize/B7.md): the Arda cache's key and
 copies (bake/land/arda_cache.py); the planes tiles side by side (FEAT.107, planes_faces_stage.tiles_side_by_side). The whole bake's proof is bake/baseline.sh check fast|full; these are the small cases."""
 # reads: world
 import inspect
@@ -19,7 +19,6 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
-from bake.planes import planes_faces as pf  # noqa: E402
 from bake.land import warp
 from bake.land import arda_cache
 from bake.land import arda
@@ -51,13 +50,6 @@ class SheetBedsInParts(unittest.TestCase):
         self.assertGreater(n_whole, 0)
         self.assertEqual(n_part, n_whole)
         self.assertEqual(part.tobytes(), whole.tobytes())
-
-
-class BoxRadii(unittest.TestCase):
-    def test_kept_radii_are_the_made_ones(self):
-        for hx, hy in ((3.0, 3.0), (7.5, 2.25), (0.5, 9.0), (2.0, 2.0)):
-            self.assertEqual(pf.box_radii(hx, hy), pf.box_radii_made(hx, hy))
-            self.assertEqual(pf.box_radii(hx, hy), pf.box_radii_made(hx, hy))     # the second from the memo
 
 
 def a_shapefile(folder, name, shapes):

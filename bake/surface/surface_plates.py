@@ -133,13 +133,11 @@ def plate_rule(C, r, index):
     radii0 = [float(np.clip(HALF * scale - (d / G[cls]) / 2.0, R_MIN, r0)) for d in drops]
     ups = sorted({d for d, _, _ in r["exits"] if d in ("up", "down")})
     fits = []
-    rects = []
-    hw_part, hh_part = r["w"] / 2.0 - 0.9, r["h"] / 2.0 - 0.9
+    hw_part, hh_part = r["w"] / 2.0, r["h"] / 2.0
     lim = [hw_part, hw_part, hh_part, hh_part]
     for k_side, letter in ((0, "w"), (1, "e"), (2, "s"), (3, "n")):
         if (r["id"], letter) in getattr(C, "portal_sides", {}):
             lim[k_side] = min(lim[k_side], (r["w"] if letter in "we" else r["h"]) / 2.0 - PORTAL_ROOM)
-    lim = tuple(lim)
     if MOB_RING > cap + 1e-6:
         fits.append("mobs ring 1 needs %.1f, the part allows %.1f" % (MOB_RING, cap))
     edge = list(ups) + sorted({d for d, _, fl in r["exits"] if d in ("north", "south", "east", "west") and any("DOOR" in str(x) for x in fl)})
@@ -159,9 +157,9 @@ def plate_rule(C, r, index):
         gx, gy = gx / mag * TILT_MAX, gy / mag * TILT_MAX
     iid = int(r["id"])
     return {"order": r.get("order", 0), "id": r["id"], "name": r["name"], "cls": cls, "f": f, "ci": ci, "cj": cj, "cx": cx, "cy": cy, "w": r["w"], "h": r["h"], "cap": cap,
-            "radii0": radii0, "radii": radii, "tilt": (gx, gy), "phase": (iid * 0.7137 % 6.283, iid * 1.913 % 6.283), "rects": rects,
-            "clip": (lim[0], lim[1], lim[2], lim[3]), "least": least, "stair": ups, "edge": edge, "fits": fits, "nb": nb, "kind": kind,
-            "reach": cap + 10.0 + (8.0 if rects else 0.0)}
+            "radii0": radii0, "radii": radii, "tilt": (gx, gy), "phase": (iid * 0.7137 % 6.283, iid * 1.913 % 6.283),
+            "square": tuple(lim), "least": least, "stair": ups, "edge": edge, "fits": fits, "nb": nb, "kind": kind,
+            "reach": max(cap, math.hypot(r["w"], r["h"]) / 2.0) + 10.0}
 
 
 def plate_kind(r):
@@ -189,7 +187,7 @@ def bridge_plate(C, b):
         if r is not None and r["f"] < b["f"] - BRIDGE_UNDER and rects_overlap(r["rect"], b["rect"]):
             under.append(tuple(r["rect"]))
     return {"id": b["id"], "name": b["name"], "cls": "city", "f": b["f"], "ci": ci, "cj": cj, "cx": b["cx"], "cy": b["cy"], "w": b["w"], "h": b["h"],
-            "cap": BRIDGE_REACH, "radii0": [3.2] * 8, "radii": [3.2] * 8, "tilt": (0.0, 0.0), "phase": (0.0, 0.0), "rects": [], "clip": (8.0,) * 4,
+            "cap": BRIDGE_REACH, "radii0": [3.2] * 8, "radii": [3.2] * 8, "tilt": (0.0, 0.0), "phase": (0.0, 0.0), "square": (8.0,) * 4,
             "stair": [], "fits": [], "nb": [], "kind": "bridge", "along": b["along"], "reach": 12.0, "gorge": (getattr(C, "gorges", None) or {}).get(str(b["id"])),
             "under": under}
 
@@ -236,14 +234,11 @@ def plate_sd(p, dx, dy):
         wander = TERRACE_WANDER * (0.65 * value_noise(ex / 5.3 + 13.1, ny / 5.3 + 7.7) + 0.35 * value_noise(ex / 2.2 + 3.9, ny / 2.2 + 41.3)) - 0.5
         sd = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - 1.5 + wander
         return sd if p["cls"] == "water" else np.minimum(sd, np.hypot(dx, dy) - MOB_RING)
-    d = np.hypot(dx, dy)
-    sd = d - radius_at(p, np.arctan2(dy, dx))
     if p.get("cls") == "water":
-        return sd
-    for (e0, n0, e1, n1) in p["rects"]:
-        sd = np.minimum(sd, np.maximum(np.maximum(e0 - dx, dx - e1), np.maximum(n0 - dy, dy - n1)))
-    cw, ce, cs, cn = p["clip"]
-    return np.maximum(sd, np.maximum(np.maximum(-dx - cw, dx - ce), np.maximum(-dy - cs, dy - cn)))
+        return np.hypot(dx, dy) - radius_at(p, np.arctan2(dy, dx))
+    cw, ce, cs, cn = p["square"]
+    qx, qy = np.maximum(-dx - cw, dx - ce), np.maximum(-dy - cs, dy - cn)
+    return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0)
 
 
 RIM_BEARINGS = 32
@@ -253,10 +248,8 @@ RIM_BISECT = 14
 
 
 def rim_of(p):
-    """The plate's edge, RIM_BEARINGS radii (units) from its centre toward bearings k * 360 / RIM_BEARINGS degrees from east, counter clockwise:
-    where plate_sd() last crosses 0 along a ray (a plate's centre is taken to be inside it), the least over the RIM_WINDOW rays within half a
-    step of the bearing, so a spike narrower than a step (an entrance rect) does not lend its length to the eased curve beside it. The one
-    rim the client reads (RoomGround.holds(), GroundHeight.edge_point()) and eases linearly bearing to bearing (PlateRim.radius_toward(); BAKE.5 P3)."""
+    if p["kind"] == "blob" and p["cls"] != "water":
+        return square_rim(*p["square"])
     step = 2.0 * math.pi / RIM_BEARINGS
     angles = ((np.arange(RIM_BEARINGS)[:, None] + RIM_WINDOW[None, :]) * step).ravel()
     if p["kind"] == "socket":
@@ -264,7 +257,7 @@ def rim_of(p):
     elif p["kind"] in ("built", "floor"):
         reach = max(p["w"], p["h"]) + 2.0 * (TERRACE_WANDER + FLOOR_OVER) + 4.0 + max([abs(v) for v in p.get("grow", ())] + [0.0]) * (1.0 + TERRACE_WANDER / 2.0)
     else:
-        reach = max([float(p["cap"])] + [abs(v) for r in p["rects"] for v in r]) + 2.0
+        reach = float(p["cap"]) + 2.0
     steps = np.arange(0.0, reach + RIM_SCAN, RIM_SCAN)
     c, s_ = np.cos(angles)[:, None], np.sin(angles)[:, None]
     inside = plate_sd(p, c * steps[None, :], s_ * steps[None, :]) <= 0.0
@@ -280,20 +273,18 @@ def rim_of(p):
 
 
 def box_on_plate(rim, centre, box, margin):
-    """Whether the plan box (x0, y0, x1, y1) lies on the plate of `rim` round `centre` (east, north, the box's units) `margin` inside its rim:
-    its corners and the middles of its sides (RoomGround.opening_on(), the game's footing check of a way's opening)."""
     x0, y0, x1, y1 = box
     xs = np.array([x0, x1, x1, x0, (x0 + x1) / 2.0, x1, (x0 + x1) / 2.0, x0]) - centre[0]
     ys = np.array([y0, y0, y1, y1, y0, (y0 + y1) / 2.0, y1, (y0 + y1) / 2.0]) - centre[1]
     return bool(np.all(np.hypot(xs, ys) + margin <= rim_radius(rim, np.arctan2(ys, xs))))
 
 
-def eased_rim(r8):
-    """The rim of a plate moved onto a core box (planes_faces.box_radii(): eight radii whose linear easing stays inside the box): those eight
-    eased linearly to RIM_BEARINGS, as the client eases a rim, so its curve stays inside the box. Knots at every fourth bearing are the eight."""
-    turns = np.arange(RIM_BEARINGS) * (8.0 / RIM_BEARINGS)
-    k, t = np.floor(turns).astype(int) % 8, turns - np.floor(turns)
-    return [round(float(r8[a] + (r8[(a + 1) % 8] - r8[a]) * u), 3) for a, u in zip(k, t)]
+def square_rim(west, east, south, north):
+    bearings = np.arange(RIM_BEARINGS) * (2.0 * math.pi / RIM_BEARINGS)
+    c, s_ = np.cos(bearings), np.sin(bearings)
+    across = np.where(c >= 0.0, east, west) / np.maximum(np.abs(c), 1e-9)
+    along = np.where(s_ >= 0.0, north, south) / np.maximum(np.abs(s_), 1e-9)
+    return [round(float(v), 3) for v in np.minimum(across, along)]
 
 
 def miniature_terraces(rooms, plate_by_id, held=(), lifted=()):

@@ -3601,7 +3601,7 @@
   },
   {
    "id": "room.stand_points",
-   "sees": "which room holds a point of the land two rooms' stands cover, and so how much flat floor (its plate) each keeps: a room drawn inside another's rectangle (a house, an instance's or miniature's room in its front room's cell) holds every point of its stand; rooms on one rectangle (a building's storeys) stand on one land and never peel each other's plate; a room under two fine points a side is widened to two round its centre (stand_block()), and neighbours whose widened cores share points both stand on them, neither's plate peeled by them (widened_mates(), FIX.890); other overlaps keep the raster's partition",
+   "sees": "which room holds a point of the land two rooms' stands cover: a room drawn inside another's rectangle (a house, an instance's or miniature's room in its front room's cell) holds every point of its stand; a room under two fine points a side is widened to two round its centre (stand_block()); other overlaps keep the raster's partition",
    "stage": "3 bake Python",
    "owner": "bake/inputs/core_claims.py",
    "record": "surface.json plates (rim, c), the planes stage's owner grid",
@@ -3620,55 +3620,42 @@
    "state": "settled"
   },
   {
-   "id": "plate.way_down_room",
-   "sees": "a way down in a natural or cultivated room of the land has room for at least the small kind's opening (a trapdoor or a small hole) on its flat stand, where the land beside it already lies at the floor; the land is never cut or filled more than a step for it",
+   "id": "plate.shape",
+   "sees": "a room's floor plate is a square reaching the whole room square, one rule for every room of dry land, no special case for stairs or ways; water keeps its round plate",
    "stage": "3 bake Python",
-   "owner": "bake/planes/planes_region.py:core_holding_opening",
-   "record": "data/world/surface.json (plates' rim, planes_faces.core_rim() of the grown core) and heights.json (the room's core)",
+   "owner": "bake/surface/surface_plates.py:square_rim",
+   "record": "data/world/surface.json (plates' rim), planes_faces.json front_stairs_unheld",
    "readers": [
-    "bake/planes/planes_faces.py:core_rim",
+    "bake/planes/tile_documents.py:room_plate",
     "tools/found_gd/ways/way_rules.gd:fit_on_plate"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "opening_spots|OPENING_GROW_MAX\\s*=",
+     "pattern": "box_radii|eased_rim|core_rim|core_holding_(stairs|opening)",
      "paths": [
       "bake/**/*.py",
       "tools/*.py"
      ],
-     "allow": [
-      "bake/planes/planes_region.py"
-     ],
+     "allow": [],
      "known": [],
-     "removed_by": "B10a 3782d9d56 (the old growth from the edge table's spots, which cut the land); FIX.731 (one growth, over level land only)"
+     "removed_by": "FIX.1232 (the round plate and the core growth)",
+     "sample": [
+      "def box_radii(hx, hy):",
+      "return eased_rim(radii)",
+      "rim = core_rim(box)",
+      "core_holding_stairs(rid)",
+      "core_holding_opening(rid)"
+     ]
     }
    ],
    "guards": [
-    "tests/test_plate_holds_opening.py",
+    "tests/test_front_stair_plates.py",
+    "tests/test_plate_rim_contract.py",
     "tests/way_openings_smoke.gd"
    ],
-   "drawn_check": "bake/tools/vertical_ways_census.py (holds_nowhere: the plated ways whose plate holds no opening, read from the records)",
-   "ticket": "FIX.731: the small kind's reach is WayRules.small_plate_reach() (the one owner of way sizes), emitted by step 3l (layout_land) and handed to the planes stage in settle_input way_down_reach (bake/room_rules/settle_input.py)",
-   "state": "settled"
-  },
-  {
-   "id": "plate.front_stair",
-   "sees": "a front stair's plate holds it: the flat stand of a room whose front stair (the layout step's FrontStairs) never moves is made where the stair stands, its opening or footprint the footing margin inside the rim; a stair at a face (its support has a point of its own) keeps its spot, so the room's flat ground runs out to its foot on that side, past the face and land bounds counted from the trimmed core, never onto another room's core",
-   "stage": "3 bake Python",
-   "owner": "bake/planes/planes_region.py:core_holding_stairs",
-   "record": "data/world/heights.json (the room's core), surface.json (plates' rim), planes_faces.json front_stairs_unheld",
-   "readers": [
-    "bake/ways/way_records.py:front_stair_boxes",
-    "tools/found_gd/ways/way_rules.gd:fit_on_plate"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/test_front_stair_plates.py"
-   ],
-   "drawn_check": "bake/tools/stair_bounds_census.py (on a baked world: every room whose front stairs its plate does not hold, planes_faces.json front_stairs_unheld, named with the bound that refused it)",
-   "ticket": "FIX.969 (the plate made where a front stair stands); FIX.977 (a stair at a face: the room's flat ground reaches it, the user's answer 2026-12-17)",
+   "drawn_check": "bake/ways/way_records.py (after bake_ways: a way down whose plate holds no opening is named and counted against tests/way_plate_ratchet.json)",
+   "ticket": "FIX.1232 (the user, 2026-12-24)",
    "state": "settled"
   },
   {

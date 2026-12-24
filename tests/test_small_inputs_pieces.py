@@ -85,7 +85,7 @@ class SmallInputsPieces(unittest.TestCase):
                 tx.put("layout_storey", k, {} if k in ("storeys", "dropped") else [], "layout_rooms")
             for k, v in (("bridges", []), ("decks", {}), ("under", []), ("afloat", []), ("over_by_hand", []),
                          ("frames", {}), ("spaces", {}), ("house_floors", []), ("built_floors", []), ("land", {}),
-                         ("way_down_reach", 1.7), ("way_hole_margin", 0.5)):
+                         ("way_hole_margin", 0.5)):
                 tx.put("layout_land", k, v, "layout_rooms")
             tx.put("room_fact", "mume:1", {"deathtrap": False, "waded": False, "natural_terrain": natural}, "rooms")
 
@@ -105,7 +105,6 @@ class SmallInputsPieces(unittest.TestCase):
         self.assertEqual(doc["natural"], {"1": "HILLS"})
         self.assertEqual(doc["surface_ids"], ["1"])
         self.assertEqual(doc["cells"], {"1": [0, 0, 0]})
-        self.assertEqual(doc["way_down_reach"], 1.7)
 
     def test_only_a_surface_cell_move_changes_the_land_input_but_all_moves_reach_layout(self):
         from unittest import mock

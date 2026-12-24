@@ -58,7 +58,7 @@ def earlier():
         rows.append(("room_fact", made_up.key(room), {"deathtrap": False, "waded": False, "natural_terrain": terrain}, "rooms"))
     rows.append(("layout_room", "meta", {"paths_drawn": True, "has_elevation": False}, "layout_rooms"))
     rows += [("layout_storey", name, {} if name in ("storeys", "dropped") else [], "layout_rooms") for name in settle_input.STOREY_SECTIONS]
-    land = {"way_down_reach": 1.7, "way_hole_margin": 0.5, "decks": {}, "frames": {}, "spaces": {}, "land": {}}
+    land = {"way_hole_margin": 0.5, "decks": {}, "frames": {}, "spaces": {}, "land": {}}
     rows += [("layout_land", name, land.get(name, []), "layout_rooms") for name in settle_input.LAND_SECTIONS]
     rows.append((step_pieces.RELIEF, made_up.HEIGHTS, made_up.relief(world), "relief"))
     rows.append((step_pieces.TERRAIN_FACT_AREA, made_up.HEIGHTS, {"draft": False, "rooms": 2, "step": 2.3, "facts": 0}, "terrain_facts"))

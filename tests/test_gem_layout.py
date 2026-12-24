@@ -70,8 +70,7 @@ class Scale(unittest.TestCase):
     def test_under_the_band_is_r10(self):
         s = piece_socket({"1": "on"}, (24.0, 24.0))
         self.assertEqual([f["rule"] for f in sbed.solve(s, self.rooms, 1.0)], ["R10"])
-        row = sbed.lay({i: dict(r) for i, r in self.rooms.items()}, {i: {"kind": "blob", "f": 10.0, "tilt": (0, 0), "rects": [],
-                                                                       "clip": (7.0,) * 4, "reach": 9.0} for i in self.rooms}, [s])[0]
+        row = sbed.lay({i: dict(r) for i, r in self.rooms.items()}, {i: {"kind": "blob", "f": 10.0, "tilt": (0, 0), "square": (7.0,) * 4, "reach": 9.0} for i in self.rooms}, [s])[0]
         self.assertFalse(row["laid"])
         self.assertIn("R10", [f["rule"] for f in row["fails"]])
 
@@ -224,7 +223,7 @@ class Level(unittest.TestCase):
     def test_hilltop_on_gem_keeps_its_solved_floor(self):
         rooms = {"1": room(0, 0, 20.0, (("east", "4"), ("west", "3"))), "4": room(1, 0, 21.0, (("east", "2"), ("west", "1"))),
                  "2": room(2, 0, 12.0, (("west", "4"),)), "3": room(-1, 0, 15.0, (("east", "1"),))}
-        plates = {i: {"kind": "blob", "f": r["f"], "tilt": (0, 0), "rects": [], "clip": (7.0,) * 4, "reach": 9.0} for i, r in rooms.items()}
+        plates = {i: {"kind": "blob", "f": r["f"], "tilt": (0, 0), "square": (7.0,) * 4, "reach": 9.0} for i, r in rooms.items()}
         s = dict(piece_socket({"1": "on", "4": "on"}, (6.0, 6.0), scale_auto=False), span=(2, 1))
         row = sbed.lay(rooms, plates, [s])[0]
         self.assertTrue(row["laid"], row["reason"])
@@ -241,7 +240,7 @@ class Level(unittest.TestCase):
         rooms = {"1": room(4, 0, 10.0, (("east", "9"),)), "2": room(6, 0, 13.0, (("west", "9"),))}
         sockets, refused = sbed.resolve(rows, {"mume:1": "1", "mume:2": "2"}, {})
         self.assertEqual(refused, [])
-        plates = {i: {"kind": "blob", "f": r["f"], "tilt": (0, 0), "rects": [], "clip": (7.0,) * 4, "reach": 9.0} for i, r in rooms.items()}
+        plates = {i: {"kind": "blob", "f": r["f"], "tilt": (0, 0), "square": (7.0,) * 4, "reach": 9.0} for i, r in rooms.items()}
         row = sbed.lay(rooms, plates, sockets)[0]
         self.assertTrue(row["laid"], row["reason"])
         return row
@@ -296,7 +295,7 @@ class Draft(unittest.TestCase):
         rooms = {"1": room(4, 0, 10.0, (("east", "9"),), cls="mountains"), "2": room(6, 0, 11.0, (("west", "9"),), cls="mountains")}
         sockets, refused = sbed.resolve([row], keys.room_index({"1": {}, "2": {}}, own=True), {})
         self.assertEqual(refused, [])
-        plates = {i: {"kind": "blob", "f": r["f"], "tilt": (0, 0), "rects": [], "clip": (7.0,) * 4, "reach": 9.0} for i, r in rooms.items()}
+        plates = {i: {"kind": "blob", "f": r["f"], "tilt": (0, 0), "square": (7.0,) * 4, "reach": 9.0} for i, r in rooms.items()}
         out = sbed.lay(rooms, plates, sockets)[0]
         self.assertTrue(out["laid"], out["reason"])
         self.assertEqual(out["dropped"], [])

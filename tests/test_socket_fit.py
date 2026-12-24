@@ -47,7 +47,7 @@ def hill():
 
 
 def plates(rooms):
-    return {i: {"kind": "blob", "f": r["f"], "tilt": (0.0, 0.0), "rects": [], "clip": (7.0,) * 4, "reach": 9.0} for i, r in rooms.items()}
+    return {i: {"kind": "blob", "f": r["f"], "tilt": (0.0, 0.0), "square": (7.0,) * 4, "reach": 9.0} for i, r in rooms.items()}
 
 
 def lay(rooms, s, rivers=()):

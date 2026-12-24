@@ -34,10 +34,10 @@ def holds(radii, east, north, radius=PROP_RADIUS):
     return math.hypot(east, north) + radius <= radius_toward(radii, math.atan2(north, east)) - RIM_MARGIN + 0.0001
 
 
-def blob(radii, w=16.0, h=16.0, rects=(), clip=None, cap=7.0, least=3.0, phase=(1.3, 2.9), kind="blob", cls="field"):
-    half_w, half_h = w / 2.0 - 0.9, h / 2.0 - 0.9
+def blob(radii, w=16.0, h=16.0, square=None, cap=7.0, least=3.0, phase=(1.3, 2.9), kind="blob", cls="field"):
+    half_w, half_h = w / 2.0, h / 2.0
     return {"kind": kind, "cls": cls, "radii": [float(min(max(v, least), cap)) for v in radii], "phase": phase, "least": least, "cap": cap,
-            "rects": list(rects), "clip": clip or (half_w, half_w, half_h, half_h), "w": w, "h": h, "ci": 3, "cj": 4}
+            "square": square or (half_w, half_w, half_h, half_h), "w": w, "h": h, "ci": 3, "cj": 4}
 
 
 def samples():
@@ -74,12 +74,8 @@ class PlateRimContract(unittest.TestCase):
         # the margins (prop radius and rim margin, 1.3 units) cover the wobble (12 percent) and the cosine against the line
         self.check(blob([5.0, 3.5, 6.5, 4.0, 5.5, 3.2, 6.0, 4.5]))
 
-    def test_a_blob_with_rects(self):
-        self.check(blob([5.0, 3.5, 6.5, 4.0, 5.5, 3.2, 6.0, 4.5], rects=[(-1.0, 0.0, 9.0, 1.0), (-1.0, -9.0, 1.0, 0.0)]))
-
-    def test_a_blob_with_clip(self):
-        # a squeezed room: cap SQUEEZE_SHARE * short side, the clip at 0.9 inside its half
-        self.check(blob([3.6] * 8, w=8.0, h=8.0, cap=3.6, clip=(3.1, 3.1, 3.1, 3.1)))
+    def test_a_blob_with_a_narrowed_square(self):
+        self.check(blob([3.6] * 8, w=8.0, h=8.0, cap=3.6, square=(3.1, 4.0, 4.0, 4.0)))
 
     def test_a_built_plate(self):
         self.check(blob([5.4] * 8, w=12.0, h=12.0, kind="built", cap=5.4))

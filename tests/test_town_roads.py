@@ -72,7 +72,7 @@ def laid(rooms, rows, id_of):
     """(sockets, laid rows) of gems_hand.json `rows` on `rooms`, as the surface step lays them."""
     sockets, _refused = sbed.resolve(rows, id_of, sbed.gem_pieces())
     rooms = copy.deepcopy(rooms)
-    return sockets, sbed.lay(rooms, {i: {"reach": 0.0, "kind": "blob", "f": r["f"], "tilt": (0, 0), "rects": [], "clip": (7.0,) * 4} for i, r in rooms.items()}, sockets)
+    return sockets, sbed.lay(rooms, {i: {"reach": 0.0, "kind": "blob", "f": r["f"], "tilt": (0, 0), "square": (7.0,) * 4} for i, r in rooms.items()}, sockets)
 
 
 def context(rooms, sockets, rows):

@@ -12,9 +12,8 @@ import json
 
 import numpy as np
 
-from bake.inputs import core_claims
-from bake.planes.planes_faces import core_rim
 from bake.shared import exit_rule, land_samples, sea_cells
+from bake.surface.surface_plates import square_rim
 from bake.shared.grid import FINE, UNIT
 from bake.side_plan import side_record
 from bake.water import water_model
@@ -138,36 +137,15 @@ def _letters(game):
     return {rid: {at: [letter, walks(rid, at)] for at, letter in by.items()} for rid, by in letters.items()}
 
 
-def moved_plate(rid, core, game, win, mates, index_of, box):
-    """The plate of a room moved onto its core box: its middle, its rim (core_rim()), the room's middle and the floor there."""
-    (j0, _j1, i0, _i1), owner = win, game["owner"]
-    c0, c1, c2, c3 = core
-    index = index_of.get(rid)
-    if index is not None:
-        if not mates.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid).any():
-            rows, columns = np.nonzero(owner == index)
-            if len(rows):
-                c0, c1, c2, c3 = int(columns.min() + i0), int(columns.max() + i0) + 1, int(rows.min() + j0), int(rows.max() + j0) + 1
-        own = mates.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid)
-        if own.any() and not own.all():
-            a0, a1, b0, b1 = core_claims.kept_box(own)
-            if a1 > a0 and b1 > b0:
-                c0, c1, c2, c3 = c0 + b0, c0 + b1, c2 + a0, c2 + a1
-    column, row = (c0 + c1 - 1) / 2.0, (c2 + c3 - 1) / 2.0
-    middle = [round(float(box["west"] - 0.5 + (column + 0.5) / FINE), 5), round(float(box["north"] + 0.5 - (row + 0.5) / FINE), 5)]
+def room_plate(rid, game):
     (floor, east, north), room = game["planes"][rid], game["rooms"][rid]
-    away = (middle[0] - room["cx"]) * 16.0, (middle[1] - room["cy"]) * 16.0
-    return {"c": middle, "rim": core_rim(c0, c1, c2, c3), "middle": [round(float(room["cx"]), 5), round(float(room["cy"]), 5)],
-            "f": round(float(floor + east * away[0] + north * away[1]), 4), "tilt": [round(float(east), 4), round(float(north), 4)]}
+    return {"c": [round(float(room["cx"]), 5), round(float(room["cy"]), 5)], "rim": square_rim(*game["squares"][rid]),
+            "middle": [round(float(room["cx"]), 5), round(float(room["cy"]), 5)], "f": round(float(floor), 4), "tilt": [round(float(east), 4), round(float(north), 4)]}
 
 
-def _rooms(res, box):
-    """[[room, what the tile says of it]] in the order of the window's rooms: a bridge's `deck`; else `floor` and `tilt` (not of a room it held),
-    `letters` (_letters()), `core` and, but for a room of water, the `plate` on it (moved_plate())."""
+def _rooms(res):
     game = res["game"]
     letters, reg, held = _letters(game), set(game["reg_ids"]), set(game["held"])
-    index_of = {rid: index for index, rid in game["oid"].items()}
-    mates = core_claims.Mates(index_of, {o: game["rooms"][o].get("rect") for o in game["win_ids"] if o in game["rooms"]}, game["core_box"])
     out = []
     for rid in game["win_ids"]:
         floor, east, north = game["planes"][rid]
@@ -183,7 +161,7 @@ def _rooms(res, box):
         if rid in reg and rid in game["core_box"]:
             said["core"] = [int(c) for c in game["core_box"][rid]]
             if game["klass"][rid] != "water":
-                said["plate"] = moved_plate(rid, said["core"], game, res["win"], mates, index_of, box)
+                said["plate"] = room_plate(rid, game)
         out.append([rid, said])
     return out
 
@@ -191,7 +169,7 @@ def _rooms(res, box):
 def record_of(res, label, box, sea, sea_per):
     """All a result says to the documents. `label` its water as laid (its own cells, off the sea); `sea` the sea's mask, `sea_per` its texels a cell."""
     water = res["game"]["water"]
-    return plain({"reaches": _reaches(res, label, box, sea, sea_per), "steps": laid_steps(res), "rooms": _rooms(res, box), "rocks": list(res["game"]["rock_foot"]),
+    return plain({"reaches": _reaches(res, label, box, sea, sea_per), "steps": laid_steps(res), "rooms": _rooms(res), "rocks": list(res["game"]["rock_foot"]),
                   "banks": bank_records(res["game"], water["_cut_banks"], water["_bars"], (res["win"][0], res["win"][2]), box)})
 
 
