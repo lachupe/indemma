@@ -31,7 +31,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 ## Validation
 
 - A rule test at the builder, red without the fix.
-- Capture rooms: 113543, west side at eye height.
+
+Capture rooms: 113543
 
 ## Decisions and evidence
 

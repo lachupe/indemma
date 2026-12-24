@@ -28,7 +28,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 ## Validation
 
 - A made-up ridge over two rooms of unlike crest, red without the fix; the whole-map count.
-- Capture rooms: 5370, looking north. Needs a bake.
+
+Capture rooms: 5370
 
 ## Decisions and evidence
 
