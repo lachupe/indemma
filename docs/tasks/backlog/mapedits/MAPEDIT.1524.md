@@ -12,11 +12,12 @@ verification: {"visual": "119318 reads as a glacier's mouth, with ice on the flo
 topic_plan: "self"
 fast_check: "place_cover_smoke"
 deep_check: "quick_gate --landing"
-implementers: ["Mapedits", "ef7026b0-e5cf-4325-81eb-8e74d7d84378"]
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "ef7026b0-e5cf-4325-81eb-8e74d7d84378"]
 stage: "in-progress"
-branch: "claude/me-1524-glacier-265a41"
-worktree: "me-1524-glacier-265a41"
-assignment: {"session": "ef7026b0-e5cf-4325-81eb-8e74d7d84378", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "me-1524-glacier-265a41", "branch": "claude/me-1524-glacier-265a41", "started": "2026-12-24T01:01:22Z"}
+branch: "fix/me-1524-ground-patches"
+worktree: "mume3d-me1524"
+stage_note: "The user, 12-24, after the round 2 pictures: \"Looks good to me, land snow as it is now\". Commits put on main as fix/me-1524-ground-patches @ 397b94796d; review LAND (storage/mapedit-batch/1223/reports/review-1524.md). Stays open after landing: ice floor and mapedit_ice_mound at 119318"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1524", "branch": "fix/me-1524-ground-patches", "started": "2026-12-24T11:01:24Z"}
 ---
 
 # MAPEDIT.1524 — Mmmm, why is terrain like this in the mountains? What is it?
