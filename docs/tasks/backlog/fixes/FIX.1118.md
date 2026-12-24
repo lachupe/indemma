@@ -5,9 +5,15 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 landed: "57d8f55b0ab0 2026-12-16"
 requests: ["f2dded3b89f871b9ab10bfd2308448f4"]
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1118-rocky-hills-blocks-1224"
+worktree: "mume3d-bf-1118"
+stage_note: "Sonnet worker solves; the Bugfixing session reviews"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1118", "branch": "fix/1118-rocky-hills-blocks-1224", "started": "2026-12-24T22:47:50Z"}
 ---
 
 # FIX.1118 — A cave crystal formation stands on open ground at Rocky Hills (113543); flat untextured stone blocks to its west
