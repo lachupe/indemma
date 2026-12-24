@@ -64,15 +64,60 @@ This replaces the ticket states of the handover below where they differ. Session
 - The user, 2026-12-24: spend less, finish what is in hand, start no new tickets.
 - Next, proposed: once House Kit's houses and the coming bake are on main, one set of day pictures of the finished street with a character in it, for the look the user is owed after step 6. The largest visible gap there decides the next step.
 
-## State, 2026-12-24 evening
+## Handover, 2026-12-24, late evening
 
-This replaces the state of 09:40 where they differ. nb1233 is on main with House Kit's new Bree houses.
+This replaces the state of the evening and the handover of 2026-12-23 (both in this file's history on `ledger`). Everything is committed
+and pushed, no worker runs. The user asked whether this session can move to another agent. Read `AGENTS.md` first.
 
-- Step 9 is postponed (the user, see the table). The plan ends for now with the user's look at the street, the square and the oak crossing, and the cure of the largest faults seen there.
-- Bree's gate posts and beams (FEAT.660) stay, as a ticket of their own, not as part of step 9.
-- Waiting to land, no bake: FIX.1467 and FIX.1607 (`fix/flat-surfaces-1467-1224`), FIX.1554 (`fix/plant-colours-1554-1223`), FEAT.749 (`feat/evening-windows-749-1224`).
-- For a coming bake: FIX.1546, BAKE.186, FIX.1632 (the modelled field wall).
-- Pictures for the user's look: branch `shots/bree-day-1224`, ordered on the rented machine.
+### The order of work
+
+Bree ends for now with the user's look at the street, the square and the oak crossing, and the cure of the largest fault seen there: the
+thatch roofs (the user, 2026-12-24: "Yes, align with house kit session"; of the flat preview: "Looks good"). Step 9 is postponed; not again
+without the user's word. After Bree: gate posts and beams and the limbs (FEAT.660), then the next place after House kit's order.
+
+### Where each ticket stands
+
+| Ticket | Branch @ SHA, worktree | State | Next |
+|---|---|---|---|
+| FIX.1467, FIX.1607 turf roofs, exit lines | landed | done | - |
+| FIX.1554 plant colours | landed 2026-12-24 | done | remove worktree `mume3d-plants1554` |
+| FEAT.749 evening windows | landed 2026-12-24 | open | door light and the lamp-shadow trial wait for the user's word; remove worktree `mume3d-land1567` |
+| FEAT.767 thatch roofs | `feat/thatch-roofs-767-1224` @ 8af4df4f59, `mume3d-thatch767` | base is `land/housekit-1224` (tonight's bake). First version cost about 1 ms of GPU time a frame (1.15 to 2.14 ms), so a cheaper one was written; its measurement is queued | see "The roofs" |
+| FEAT.761 floor of the webbed tunnels | `feat/webbed-floor-761-1224` @ a52a8f2134, `mume3d-floor761` | built, mountain pack in the store, not reviewed, not seen in the game | packs on the rented machine, pictures of 106309, 106311, 106510 and 106596; **the user sees 106309 before and after before it lands**; review; gate |
+| FIX.1470 speckled wall pictures | `fix/mural-mipmaps-1470-1224` @ ea09d152e9, `mume3d-murals1470` | reviewed: land with the pack. Bake pushed another murals pack for tonight | after tonight's landing: merge main, `tools/store.sh pull`, `tools/texture_imports.py fix`, push the pack again, landing gate |
+| FIX.1632 modelled field wall | `fix/tharbad-walls-1632-1224` @ 46719ffb14, `mume3d-roadbree` | House kit's Tharbad walls merged; no passing Python run, no gate, no picture; fixes after the third review not judged again. For the bake after tonight's | packs on the rented machine; Python tests; gate; pictures; House kit's yard wall of block E; take over the props pack with House kit's two thrones (FIX.1369); final SHA to Bake |
+| FIX.1546, BAKE.186 | 520f12416b, e85c5c84b8 | for a coming bake | Bake holds them |
+| FEAT.660 limbs, gate posts and beams | none | limb models in `<storage>/topics/untextured-models-1224/limb/` | after the wall |
+| FIX.1538 Harry's Manor | in v0.3.1 | done | the user's look |
+
+### The roofs
+
+- Measurement: the newest folder `<storage>/rented/results/shots-thatch-cost-767-1224-*`, files `cost-laptop.log` and `cost-full.log`. The one
+  of 21:38 is the first version. If the connection dropped: `rented.sh fetch RUN`. In the log `alt_shader` is the OLD look and `saved_gpu` is
+  what the new one costs; use only pairs with a steady `base_gpu`. The same run writes pictures (`shots-laptop`, `shots-full`).
+- If it still costs clearly more: cut the noise calls further, before anything else.
+- Then: main after tonight's bake merged in; pictures of 11009 before and after (House kit: the farms' roofs must not change, the user called
+  them "amazing"); smoke `house_roof_detail_smoke`; a review of the new SHA (the first review judged b2fc10b06d, `<storage>/topics/thatch-767/review.md`);
+  landing gate; PLEASE LAND.
+- `shots/thatch-cost-767-1224` is a throwaway branch: delete it afterwards.
+- Offered to the user, not answered: visible rows on the brown shingle roofs too.
+
+### Waiting for others
+
+- Bake was asked to load the packs of 46719ffb14, a52a8f2134 and ea09d152e9 on the rented machine after tonight's bake (`packs.sh`; the
+  coordinator approved Bake for it). FIX.1470 gets a new pack anyway.
+- House kit was told how to put its thrones on top of the props pack 9b82740c551c and to send its new sha.
+
+### Seen in Bree by day, not yet worked on
+
+Pictures: `<storage>/rented/results/shots-bree-day-1224-1224-184006-1541829/`. Flat leaves of the trees (Vegetation, FEAT.321); cobbles that end in a
+blur and yards almost without grass; ground-floor windows without bars at dusk; a dark blue strip under a stable roof at 117089; flat brown
+boards beside the doors at the oak crossing; empty streets.
+
+### Rules in force tonight
+
+- Tokens are low (the user): workers on Sonnet or Haiku, supervise yourself, no Opus or Fable workers.
+- Arch: no Godot, test, capture or import until tonight's bake has landed; everything goes to the rented machine. Only pictures the work needs.
 
 ## Handover, 2026-12-23 09:05
 
