@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-24
 
 The user on Dol Guldur's orc camp: 'Surrounding terrain must be forest etc'. The camp is an instance and the game's forest filler draws only in the outer world, so once its rooms are cleared forest remains only south of the gate. Needed before the camp of FEAT.753 is baked into the world. Notes: storage/topics/feat-633/review-43/claude-1221/dol-guldur-1224.md section 17.
+
+## House kit, 2026-12-24: parked
+
+Written in commit 99eed10e80 on feat/dol-guldur-camp-1224, never run, cost not measured. Revert that commit if it does not work quickly.
