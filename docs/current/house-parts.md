@@ -105,13 +105,14 @@ Until it is found, the covered side shows the wall. Where the leaf itself is the
 ## Forts and towers of the open land
 
 `data/house_kit/forts.json` holds one entry per place: the room words it is built from (`from`) and its `shapes`, in metres. `"$BLENDER" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort` (`--only FILE` for one) models each shape stone by stone into one GLB,
-`python3 -m tools.house_lab.forts` then places them with their foundation, panes and door in `data/house_kit/outer/forts.json`; `--check` compares. After a new GLB run both, and `made` of its row in `parts.json` is its size.
+and a planked door in two hands. `python3 -m tools.house_lab.forts` then places them with their foundation, panes and door in `data/house_kit/outer/forts.json`; `--check` compares. After a new GLB run both, and `made` of its row in `parts.json` is its size.
 A key is a space, or a space and one way (`space:the-last-bridge-fortress|5567:east`) where a place has more than one outside. A place with `gem` stands on a gem's bed (`GemStand`), and that gem says `plan` in `data/overlays/gems_hand.json` and has no model or curtain wall of its own.
 The stones carry their wear, moss and rust as vertex tones over the scans that `parts.json` names (`fort_*`), and their distance in the tone's alpha: up to 0.5 near only, up to 0.9 also in the middle distance, above that at every distance. The walls behind the facing stones are of the last kind, so a fort keeps its shape and colour far off.
 A gate is always an opening in a block or a wall, and a hidden way is never drawn or written there.
 
 | Shape | Triangles near, middle, far |
 |---|---|
+| `old-watchtower` | 4,188, 2,592, 880 |
 | `ranger-house` | 10,336, 6,616, 568 |
 | `lone-lands-walls`, `-keep`, `-yard` | 55,882, 28,964, 9,080 together |
 | `river-fort` | 18,036, 9,728, 3,140 |
