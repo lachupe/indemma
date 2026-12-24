@@ -6,7 +6,7 @@ import os
 import sys
 import time
 
-from bake.floor_pictures import floor_numbers, kinds, materials, picture
+from bake.floor_pictures import floor_numbers, kinds, materials, picture, room
 from bake.shared import paths, piece_runner
 from bake.shared.store import Store, canon, store_path
 
@@ -42,13 +42,13 @@ def road_styles(p):
 
 
 def stamp_of(p, table, code, mesa):
-    return hashlib.sha256(canon([code, mesa, table.key(ground_kinds(p), road_styles(p))])).hexdigest()
+    return hashlib.sha256(canon([code, mesa, table.key(ground_kinds(p), road_styles(p), materials.Look(p))])).hexdigest()
 
 
 def wanted(tx):
     out = {}
-    for room in tx.keys(kinds.NUMBERS):
-        row = tx.get(kinds.NUMBERS, room)
+    for name in tx.keys(kinds.NUMBERS):
+        row = tx.get(kinds.NUMBERS, name)
         if row is None:
             continue
         for entry in (row, *row.get("others", ())):
@@ -78,8 +78,7 @@ def pictures():
     global _PICTURES
     if _PICTURES is None:
         limit_threads()
-        from bake.floor_pictures.room import Pictures
-        _PICTURES = Pictures()
+        _PICTURES = room.Pictures()
     return _PICTURES
 
 

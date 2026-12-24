@@ -74,7 +74,7 @@ func run() -> void:
 		check(surface != null and surface.mesh != null and material != null and int(view.floor_inputs.get("terrain_type", -1)) == int(spec[1]),
 			"the instance room %s builds its %s floor mesh" % [room_id, PlaceFloor.terrain_of(framed, room_id)])
 		view.free()
-	for name: String in CultureFloors.NAMED:
+	for name: String in FloorLook.named_floors():
 		for culture: String in ["", "mannish", "numenorean", "dwarven", "elven"]:
 			check(CultureFloors.look_of(culture, name) != 0 and CultureFloors.look_of(culture, name) == CultureFloors.look_of("", name),
 				"the named floor look %s draws for a room of any people (%s)" % [name, culture])

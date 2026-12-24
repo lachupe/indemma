@@ -1775,6 +1775,7 @@
     "bake.floor_pictures.floor_numbers",
     "bake.floor_pictures.kinds",
     "bake.floor_pictures.materials",
+    "bake.floor_pictures.noise_picture",
     "bake.floor_pictures.picture",
     "bake.floor_pictures.produce",
     "bake.floor_pictures.renderer",
