@@ -82,7 +82,7 @@ vec3 accents_laid(vec3 c, vec2 absolute, vec2 at, float pixel, vec2 dx, vec2 dy)
 	vec4 one = textureLod(place_accents, vec3(at, 0.0), 0.0);
 	vec4 two = textureLod(place_accents, vec3(at, 1.0), 0.0);
 	vec4 three = textureLod(place_accents, vec3(at, 2.0), 0.0);
-	one.w = mix(one.w, three.w, smoothstep(0.1, 0.35, pixel));
+	one.w = mix(one.w, three.w, smoothstep(0.1, 0.25, pixel));
 	vec3 was = c;
 	for (int k = 0; k < 24 + int(min(crowns_mean, 0.0)); k++) {
 		int kind = accent_kinds[k];
@@ -296,7 +296,7 @@ void fragment() {
 	float away = length(CAMERA_POSITION_WORLD - world_at);
 	float shown = max(1.0 - smoothstep(60.0, 85.0, away), 1.0 - smoothstep(0.35, 0.7, shorter));
 	vec2 at = (xz - place_window.xy) / place_window.z;
-	vec3 tone = mix(textureLod(place_tone, vec3(at, 0.0), 0.0).rgb, textureLod(place_tone, vec3(at, 1.0), 0.0).rgb, smoothstep(0.1, 0.35, pixel));
+	vec3 tone = mix(textureLod(place_tone, vec3(at, 0.0), 0.0).rgb, textureLod(place_tone, vec3(at, 1.0), 0.0).rgb, smoothstep(0.1, 0.25, pixel));
 	vec4 light_facts = textureLod(place_facts, vec3(at, 0.0), 0.0);
 	vec4 land_facts = textureLod(place_facts, vec3(at, 1.0), 0.0);
 	vec4 water_facts = textureLod(place_facts, vec3(at, 2.0), 0.0);
