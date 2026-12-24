@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-24
+
+Told by Graphics (FEAT.749 study). 117660's words: "curtains on four wide windows". Its crown in data/house_kit/bree_crowns.json holds two gable windows. Not checked yet: whether the ground-floor wall bays (side_kit_draw.gd glazed_field()) draw windows there; look after the bake. House kit's.
