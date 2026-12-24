@@ -557,7 +557,12 @@ func check_kerbs(view: MapRoomView, map: MapCatalogue, search: RoomAttach.WallSe
 				var along := point.dot(tangent)
 				if absf(along - middle) > (run.y - run.x) * 0.25:
 					continue
-				var edge := StreetDressing.flank_edge(HouseKitCrown.street_profile(view.id), lane, across, signf(normal[across]), along, search.units[side % 2]) - lane.y * 0.5 if flank else 0.0
+				var edge := 0.0
+				if flank:
+					var profile := HouseKitCrown.street_profile(view.id)
+					var units: float = search.units[side % 2]
+					var kept := StreetDressing.keeps_width(profile, lane, across, signf(normal[across]), units)
+					edge = StreetDressing.flank_edge(profile, lane, across, signf(normal[across]), along, units) - (maxf(lane.y * 0.5, StreetDressing.ordinary_edge(units)) if kept else lane.y * 0.5)
 				var depth := (StreetDressing.HALF - point.dot(normal)) * search.rect.size[side % 2]
 				laid = laid or absf(depth - foot + edge * search.scale) < KERB_SLACK
 			check(laid, "Room %s side %d begins its dirt at the foot of the kerb drawn there: %.3f" % [view.id, side, foot])
