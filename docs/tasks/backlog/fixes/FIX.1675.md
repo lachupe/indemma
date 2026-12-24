@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "a way down's opening lies inside its plate"}
+topic_plan: "self"
+fast_check: "a rule test of the front stairs' plate"
+deep_check: "bake"
 ---
 
 # FIX.1675 — Front stairs: 299 of 373 ways down with a plate have their opening outside it, because the layout step writes them without fitting a plate
