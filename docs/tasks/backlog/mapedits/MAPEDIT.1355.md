@@ -9,6 +9,10 @@ owner: "unassigned"
 request_id: "f67c86a71c3e566e0767804b574b5132"
 requested_at: "2026-12-02T22:11:53Z"
 implementers: ["6bd2ed2f-cb51-4eaf-9630-40f07216241b", "mapedit-1352"]
+verification: {"visual": "116749 east shows one cave opening, its door inside the rock arch, no floating rocks"}
+topic_plan: "self"
+fast_check: "tests of its branch"
+deep_check: "bake verification of the landing package"
 ---
 
 # MAPEDIT.1355 — things are still floating. this rocks left and right of the entrance. THe entrance also has a huge s
@@ -146,3 +150,8 @@ Double frame gone in baked data (no side piece on 116749 E). Leaf swings by code
 ## Session 2026-12-23, after review
 
 Branch claude/mapedit-1352-266b59 is now @ 167fec6c30 (replaces 8453a60587). It changes where a cave-mouth leaf stands (22 doors), not whether it swings, and does not close this ticket: the movement complaint was not reproduced and floating rocks were not seen. New test not run.
+
+## Acceptance
+- 116749 east shows one cave opening, its door inside the rock arch, no floating rocks
+
+Capture rooms: 116749
