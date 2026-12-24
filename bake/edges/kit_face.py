@@ -598,8 +598,14 @@ def walled_door(door):
         or p.seamless_door({"door_flags": door.get("flags", [])})
 
 
+def walked(record):
+    portal = record.get("portal") or {}
+    door = record.get("door") or {}
+    return portal.get("piece") == "path" and portal.get("by") == "hand" and not any(door.get(key) for key in ("named", "hidden", "secret"))
+
+
 def piece_in(record, family, door, mouth, arch, open_arch):
-    if not door and client_arch(record):
+    if walked(record) or not door and client_arch(record):
         return ""
     if mouth:
         return mouth_piece(family)

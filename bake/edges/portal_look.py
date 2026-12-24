@@ -132,8 +132,8 @@ def piece_of(facts):
         return PIECE_CUT
     if underground:
         return PIECE_INSET
-    if way_icon == "waymark":
-        return "waymark"
+    if way_icon in ("waymark", "path"):
+        return way_icon
     if str(facts.get("entrance_model", "")) == FORT_GATE:
         return "gate"
     return "hut"
