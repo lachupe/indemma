@@ -106,6 +106,7 @@ CATALOGUE = {
 LAND_FAMILIES, SLOPE = ("rock", "bank", "water"), "steep_hillside"
 BUILT = ("hedgerow", "drystone_wall", "ruined_wall", "fence")
 COURSES = BUILT + ("field_fence", "broken_wall")
+JOIN_COURSES = COURSES + ("building_back",)
 FIELD_WALL = "drystone_wall"
 FIELD_BUILT = ("drystone_wall", "ruined_wall")
 FOREST_CONTACT = {"forest_edge": 6.0, "deadfall": 1.0}
@@ -1210,7 +1211,10 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                 if n["family"] != family:
                     joined = {"edge": k, "end": name, "kind": sm.kind(world, faces_of(world, e), family, FAMILY_KIND), "units": JOIN_UNITS}
                     joins.append(joined)
-                    n.setdefault("joins", []).append({"opening": e["key"], "corner": list(c), "kind": small.join_kind(n["blocker"], sm.kind(world, faces_of(world, e), family, FAMILY_KIND), BUILT + ("field_fence", "broken_wall", "building_back")), "units": JOIN_UNITS})
+                    taken = small.join_kind(n["blocker"], sm.kind(world, faces_of(world, e), family, FAMILY_KIND), JOIN_COURSES)
+                    if taken in JOIN_COURSES and n["blocker"] not in JOIN_COURSES:
+                        continue
+                    n.setdefault("joins", []).append({"opening": e["key"], "corner": list(c), "kind": taken, "units": JOIN_UNITS})
                 else:
                     joins.append({"edge": k, "end": name, "kind": n["blocker"], "units": 0.0})
         rec = {"kind": e["kind"], "enclosure": {"family": family, "kind": kind, "by": by, "gaps": 1,

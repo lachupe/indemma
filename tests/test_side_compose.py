@@ -607,6 +607,22 @@ class Entrances(unittest.TestCase):
             self.assertTrue(joined)
             self.assertGreater(joined[0]["units"], 0.0)
 
+    def test_a_natural_side_takes_no_built_join_from_a_neighbours_opening(self):
+        """FIX.1371: a wall hung on a rock side at an opening's corner stands in the air; a side that is itself built keeps its corner."""
+        def joins_on(text):
+            rooms = {"a": room(0, 0, "HILLS"), "b": room(1, 0, "HILLS", text=text), "c": room(0, 1, "HILLS")}
+            edges = [dict(opening("a", "east", "b", "west", way="gate"), closure_a={"kind": "fence", "named": True}),
+                     closed("a", "north", "c", "south"), closed("b", "north")]
+            world, result = run(rooms, edges)
+            neighbour = result["sides"]["b:north|"]
+            return neighbour["blocker"], [j for j in neighbour.get("joins", []) if j["opening"] == "a:east|b:west"]
+        natural, joined = joins_on("")
+        self.assertNotIn(natural, sc.JOIN_COURSES)
+        self.assertEqual([j for j in joined if j["kind"] in sc.JOIN_COURSES], [])
+        built, joined = joins_on("A stone wall runs along the north side.")
+        if built in sc.JOIN_COURSES:
+            self.assertTrue(joined)
+
     def test_a_secret_is_drawn_as_its_enclosure_with_a_leaf_secret(self):
         world, result = self.setup(way="door", discovery={"secret": True, "hidden": True})
         rec = result["sides"]["a:east|b:west"]
