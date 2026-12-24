@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
-review: {"reviewer": "claude-1221", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "a163bd1d965d", "verdict": "land", "check": ["house_floor_map_smoke", "test_way_kinds.py", "test_way_shapes.py", "test_edges_door_look.py", "way_openings_smoke"], "remaining": "slab lid changes at next bake, verify then; wall board in 760 bank open; frame cost unmeasured", "source": "<storage>/topics/feat-633/review-43/claude-1221/review-1655-1224-b.md", "held_by": ["claude-1221"], "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+review: {"reviewer": "reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "a76d708ed67c", "verdict": "land", "check": ["way_openings_smoke", "architecture_smoke"], "source": "review of git diff a163bd1d96 HEAD", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1655 — Michel Delving: the hidden way down lies as a big flat door before the Mathom-house
@@ -88,3 +88,14 @@ Goal: Michel Delving's Mathom-house 17700 and the hobbit houses on a slope: the 
 ## Capture rooms (House kit, 2026-12-24)
 
 Capture rooms: 17700, 1880, 760, 707
+
+## Independent review 2026-12-24 · a76d708ed67c · reviewer
+
+- reviewer: reviewer
+- model: claude-sonnet-5-5
+- day: 2026-12-24
+- sha: a76d708ed67c
+- verdict: land
+- check: way_openings_smoke, architecture_smoke
+- source: review of git diff a163bd1d96 HEAD
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
