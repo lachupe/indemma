@@ -42,6 +42,17 @@ func run() -> void:
 	check_eq(RoomSides.side_top(posted, 0, false), 4.15, "A skirt under a ceiling starts at the wall's own top")
 	check_eq(RoomSides.side_top(posted, 0, true), 4.4, "A roof is seated on the tallest of the wall and its posts")
 	posted.free()
+	var rim := Rect2(-2.0, -2.0, 4.0, 4.0)
+	var feet: Array[Array] = []
+	for side: int in 4:
+		var fixed: float = [rim.position.x, rim.position.y, rim.end.x, rim.end.y][side]
+		feet.append([Vector3(fixed, 4.0, rim.position.y), Vector3(fixed, 4.0, rim.end.y)] if side % 2 == 0 else [Vector3(rim.position.x, 4.0, fixed), Vector3(rim.end.x, 4.0, fixed)])
+	var trimmed := SurfaceTool.new()
+	trimmed.begin(Mesh.PRIMITIVE_TRIANGLES)
+	RoomCeiling.add_hole_trim(trimmed, rim, feet, Color.WHITE)
+	var trim_box: AABB = trimmed.commit().get_aabb()
+	check(is_equal_approx(trim_box.position.y, 4.0 - 0.06 - RoomCeiling.TRIM_DROP) and trim_box.size.x > 4.0 + RoomCeiling.TRIM_OUT * 2.0,
+		"An opening in a ceiling has a finished edge hanging round it, where no wall is: %s" % trim_box)
 	var kit_view := MapRoomView.new()
 	kit_view.wall_kit = "dwarven"
 	var hewn_plan: Dictionary = {"kind": RoomCeiling.HEWN, "family": "worked"}
