@@ -91,3 +91,7 @@ Stays open. The rule (fa7a163f69) is on main and bake1300 baked it, but room 109
 ## Note 2026-12-24
 
 Second look 2026-12-24 (reading and the rule functions on the baked edges, no bake): 109292 printed the same after 89cca6448a11 because the hand line of MAPEDIT.1048 held it a storey under 109291, so the pair was never the one-storey case this rule covers. The line of MAPEDIT.1335 (515,-71, storey -1, elevation -2.0) is applied in the package nb1233 (bea8a0673a). With it floor_step and side_passage answer True for 109291 to 109292: the cave opens there. 109290 to 109292 is one-way and keeps its rock; FIX.1453's branch gives it a climb at the side. No code change needed. Of the 15 pairs 7 stand open; the 8 others are one-way, climbs, ladders or doors, as the acceptance says. Next: after nb1233 has landed, read the pair in the baked data and take the picture submerged-cavern:109292:orbit:0:0.6:30, then close. Findings: storage/topics/bugfixing-1223/b6-1355-findings.md.
+
+## Note 2026-12-24
+
+2026-12-24: way_placement_smoke is red on main (839bdf4484) at this ticket's own made-up pair, floor step 200 / 201: the 2.0 step given by a room entry's elevation ends as 0.00 between the floors, so no side passage is planned. The pairs beside it (DOOR, CLIMB, one-way, 4.6 step) keep their step, so only a two-way unflagged cave pair is levelled. Not found yet: which step levels it, and whether real pairs lose their passage the same way. The smoke is map tier and in no gate. Seen by FIX.1208's run; not caused by that branch.
