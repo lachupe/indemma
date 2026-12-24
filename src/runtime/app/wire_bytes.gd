@@ -98,7 +98,29 @@ static func begun(bytes: PackedByteArray, secrets: Array[PackedStringArray]) -> 
 			if at >= 0 and at < from:
 				from = at
 				moved = true
-	return bytes.size() - from
+	return bytes.size() - escape_start(bytes, from)
+
+static func escape_start(bytes: PackedByteArray, from: int) -> int:
+	if from <= 0 or from >= bytes.size():
+		return from
+	if bytes[from - 1] == 92 and bytes[from] in [98, 102, 110, 114, 116, 118]:
+		return from - 1
+	if bytes[from] != 0x6D and not in_code(bytes[from]):
+		return from
+	var at: int = from
+	while at > 0 and from - at < BEFORE_MOST and in_code(bytes[at - 1]):
+		at -= 1
+	if at == 0 or bytes[at - 1] != 0x5B:
+		return from
+	if at >= 2 and bytes[at - 2] == 27:
+		return at - 2
+	var opening: PackedByteArray = ("\\" + ESCAPED).to_utf8_buffer()
+	if at > opening.size() and same(bytes, at - 1 - opening.size(), opening, 0, opening.size()):
+		return at - 1 - opening.size()
+	return from
+
+static func in_code(letter: int) -> bool:
+	return letter == 0x3B or (letter >= 48 and letter <= 57)
 
 static func open_colour(bytes: PackedByteArray) -> int:
 	return mini(open_code(bytes, bytes.rfind(27), 1), open_code(bytes, bytes.rfind(92), 1 + ESCAPED.length()))
