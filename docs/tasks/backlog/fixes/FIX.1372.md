@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "8343 has rock on three sides and a fence with a gate on the north, without its hand line"}
 topic_plan: "self"
 fast_check: "Python rule test of the side pieces"
 deep_check: "whole-map count before and after; pictures after the bake"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/1371-1372-side-readings-1224"
+worktree: "mume3d-bf-1371"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1371", "branch": "fix/1371-1372-side-readings-1224", "started": "2026-12-24T00:23:12Z"}
 ---
 
 # FIX.1372 — What a reading says about a side does not reach the side's pieces
