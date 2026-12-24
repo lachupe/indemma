@@ -1,0 +1,45 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:forest-lord",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Forest_Lord_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "forest lord",
+    "forest spirit",
+    "leshy",
+    "ent"
+   ],
+   "picture": "meshy/creature-forest-lord/remesh_b0.png",
+   "shows": "leaf-covered forest spirit with branching mossy antlers, long skirt of leaves, clawed hands",
+   "source": "meshy/creature-forest-lord",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "forest lord",
+    "dryad",
+    "tree spirit",
+    "ent"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-forest-lord",
+   "shows": "slender leafy tree spirit with a skirt of roots",
+   "source": "meshy/shortlist-2026-10-07/forest-lord",
+   "take_of": "meshy/creature-forest-lord",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

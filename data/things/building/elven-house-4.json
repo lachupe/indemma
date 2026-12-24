@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:elven-house-4",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "elven house",
+    "house"
+   ],
+   "picture": "inventory-1223/elven-house",
+   "shows": "elven house with slate roof and ivy, back smeared",
+   "source": "meshy/elven-house",
+   "verdict": "candidate",
+   "why": "not taken for the elven cottage: smeared back (data/things/building/elven-cottage.json)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

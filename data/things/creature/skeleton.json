@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:skeleton",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Skeleton_Warrior_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "skeleton",
+    "skeleton warrior",
+    "undead",
+    "bones"
+   ],
+   "picture": "inventory-1223/skeleton-warrior-meshy",
+   "shows": "skeleton in iron helm, shoulder armour and tattered dark blue cloak",
+   "source": "meshy/angmar-figures-skeleton-warrior",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

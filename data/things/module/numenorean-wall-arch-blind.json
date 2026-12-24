@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-006-numenorean-wall-arch-blind",
+   "judged_by": "render",
    "md5": "bd6d144d0441ce97ba2ffc1b3b6ee719",
+   "names": [
+    "stone wall",
+    "blind arch",
+    "wall"
+   ],
+   "shows": "pale grey Numenorean block wall with a walled-up round arch, moss in the joints",
+   "source": "meshy/ks2-006-numenorean-wall-arch-blind",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

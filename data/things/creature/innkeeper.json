@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:innkeeper",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Townsfolk_Innkeeper_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "innkeeper",
+    "barliman",
+    "publican",
+    "man"
+   ],
+   "picture": "inventory-1223/townsfolk-innkeeper-male-meshy",
+   "shows": "stout bald man with side whiskers, waistcoat, apron, towel on shoulder",
+   "source": "meshy/bree-figures-townsfolk-innkeeper-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

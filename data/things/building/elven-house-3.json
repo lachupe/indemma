@@ -1,0 +1,44 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:elven-house-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "elven house",
+    "elven dwelling",
+    "house"
+   ],
+   "picture": "inventory-1223/elven-dwelling-latest",
+   "shows": "elven house, two storeys, blue slate gables, white tracery windows, ivy",
+   "source": "meshy/elven-dwelling-latest",
+   "verdict": "candidate",
+   "why": "not taken for the elven cottage: a 0.5 m door at house size (data/things/building/elven-cottage.json)"
+  },
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Yes, all broken. Drop and delete all of them fully.\")",
+   "judged_by": "render",
+   "names": [
+    "elven house",
+    "dwelling",
+    "house",
+    "building"
+   ],
+   "picture": "inventory-1223/elven-dwelling-lite",
+   "shows": "elven two-storey house with grey slate gables, balcony and ivy, mesh badly crumpled",
+   "take_of": "meshy/elven-dwelling-latest",
+   "verdict": "deleted",
+   "was": "meshy/elven-dwelling-lite",
+   "why": "duplicate of meshy/elven-dwelling-latest (same picture, lite take); walls and balcony melted and crumpled"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

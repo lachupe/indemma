@@ -80,10 +80,44 @@
  "family": "mob",
  "id": "mob:line-a-grey-bird-with-a-bright-orange-red-belly-sits-here-singing-a-melodic-tune",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Songbird_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "thrush",
+    "song thrush",
+    "songbird",
+    "bird",
+    "sparrow"
+   ],
+   "picture": "tripo/songbird-p2/model-rendered.webp",
+   "shows": "speckled thrush with wings spread: brown back, pale spotted breast",
+   "source": "tripo/songbird-p2",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "thrush",
+    "song thrush",
+    "songbird",
+    "bird",
+    "sparrow"
+   ],
+   "picture": "tripo/songbird-p1b/model-rendered.webp",
+   "shows": "speckled thrush (song thrush): brown back, pale spotted breast, pale eyebrow stripe",
+   "source": "tripo/songbird-p1b",
+   "take_of": "tripo/songbird-p2",
+   "verdict": "candidate",
+   "why": "earlier take of tripo/songbird-p2; replaced in Songbird_Tripo.glb. The catalogue draws sparrows with this body; it is a thrush, not a sparrow"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "line:a grey bird with a bright orange-red belly sits here, singing a melodic tune"

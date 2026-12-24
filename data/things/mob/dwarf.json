@@ -107,7 +107,22 @@
  "family": "mob",
  "id": "mob:dwarf",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Hooded_Delver_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "dwarf",
+    "dwarven traveller"
+   ],
+   "picture": "things/mob/dwarf-model",
+   "shows": "dwarf in dark hood, blue tunic, brown beard",
+   "source": "tripo-studio/people-2/dwarf",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-2",
@@ -125,7 +140,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dwarf"

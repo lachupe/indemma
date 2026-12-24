@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:hobbit-12",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "warrior",
+    "halfling"
+   ],
+   "picture": "inventory-1223/hobbit-warrior-male-2-tripo",
+   "shows": "hobbit man warrior, red curls, brown waistcoat, green cloak",
+   "source": "tripo-studio/player-bodies/pb20",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

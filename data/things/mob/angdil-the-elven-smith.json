@@ -91,10 +91,27 @@
  "family": "mob",
  "id": "mob:angdil-the-elven-smith",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Eldar_Smith_Blue_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "smith",
+    "elven smith",
+    "craftsman"
+   ],
+   "picture": "inventory-1223/eldar-smith-blue-tripo",
+   "shows": "elf smith with brown hair, green waistcoat, tan leather apron, recoloured (blue)",
+   "source": "tripo-studio/tc1222f/finished/F02-elven-smith.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "angdil the elven smith"

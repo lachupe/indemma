@@ -5,11 +5,11 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	await side_by_side(floor_works([FARMER, WOMAN]) + ([bash_checks, dodge_checks, gait_checks] as Array[Callable]))
+	await side_by_side(floor_works([TRAVELLER, WOMAN]) + ([bash_checks, dodge_checks, gait_checks] as Array[Callable]))
 	finish("animation floor smoke", "the library's people rest on the floor and get up standing; a bash never jumps into a chair; a dodge ducks and stands where it stood; gaits follow ground speed and set_hurry")
 
 func bash_checks() -> void:
-	var view: EntityView = build({"model": FARMER})
+	var view: EntityView = build({"model": TRAVELLER})
 	var body: Dictionary = watch(view)
 	await create_timer(0.3).timeout
 	var played: Dictionary = {}
@@ -68,7 +68,7 @@ func bash_checks() -> void:
 	await process_frame
 
 func dodge_checks() -> void:
-	var view: EntityView = build({"model": FARMER})
+	var view: EntityView = build({"model": TRAVELLER})
 	var body: Dictionary = watch(view)
 	await create_timer(0.3).timeout
 	var standing: float = float(body.get("hips", 0.0))
@@ -127,7 +127,7 @@ func dodge_checks() -> void:
 	view.queue_free()
 
 func gait_checks() -> void:
-	var view: EntityView = build({"model": FARMER})
+	var view: EntityView = build({"model": TRAVELLER})
 	await create_timer(0.3).timeout
 	view.move_to(view.position + Vector3(16.0, 0.0, 0.0), MovementTiming.STEP_SECONDS)
 	await process_frame

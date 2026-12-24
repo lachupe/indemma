@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:blackthorn-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "blackthorn",
+    "thorn bush",
+    "scrub",
+    "bush",
+    "sloe"
+   ],
+   "picture": "inventory-1223/models1121-011-blackthorn-thorn-scrub",
+   "shows": "dark blackthorn bush with spiky twigs and blue sloes",
+   "source": "meshy/models1121-011-blackthorn-thorn-scrub",
+   "take_of": "meshy/models1121-011-blackthorn-thorn-scrub-r2",
+   "verdict": "candidate",
+   "why": "earlier take of meshy/models1121-011-blackthorn-thorn-scrub-r2 (installed, then retired by the user 2026-12-23, FIX.1544)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}
