@@ -13,6 +13,9 @@ Two layered pictures, one layer a material (TILES), written as assets/floors/flo
     python3 tools/floor_tiles.py                 write the pictures and data/render/floor_tiles.json
     python3 tools/floor_tiles.py --check         compare, write nothing; exit 1 when something differs
     python3 tools/floor_tiles.py --sheets DIR    write the comparison sheets to DIR
+
+The land's materials (PERF.216, package 2): ten more layers cut from the ground pack's pictures (PHOTOS), and the key `land` of the table, 49 rows
+(the ground ids, the road surfaces, the face families) that name a layer and the colours the land's painter drew it with.
 """
 from __future__ import annotations
 
@@ -29,6 +32,7 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 from bake.shared import noise as lattice  # noqa: E402
+from bake.shared import cover_codecs as cover  # noqa: E402
 import fbm_tile  # noqa: E402
 
 LOOK_RANGE = 2.0
@@ -1346,8 +1350,96 @@ def unpack(sheet, index, texels):
     return sheet[r * texels:(r + 1) * texels, c * texels:(c + 1) * texels]
 
 
-def build(texels=TEXELS):
-    return pack([encode(tile_channels(name, texels), texels) for name in MATERIALS], texels)
+GROUND_LOOK = "assets/ground/ground_albedo_height.webp"
+GROUND_SLOPE = "assets/ground/ground_normals.webp"
+GROUND_COLUMNS = 2
+PHOTOS = {"ground_forest_floor": 4, "ground_leaf_drift": 5, "ground_gravel": 7, "ground_heath_moss": 10, "ground_cracked_earth": 15,
+          "ground_granite": 16, "ground_layered_rock": 17, "ground_dark_rock": 18, "ground_cave_rock": 25, "ground_snow": 27}
+PHOTO_PERIOD = 3.2
+PHOTO_SLOPE_GAIN = 3.0
+PHOTO_HEIGHT_MEAN = 0.6
+PHOTO_HEADROOM = (1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0)
+PHOTO_CLIPPED = 0.0003
+SEAM_BLEND = 1.3
+SEAM_LIMIT = 1.4
+SEAM_FLOOR = 1.0
+GS_CHROMA = (0.2, 0.3, 0.3, 0.3, 0.35, 0.2, 0.35, 0.3, 0.3, 0.4, 0.3, 0.3,
+             0.55, 0.55, 0.65, 0.65, 0.55, 0.6, 0.55, 0.6, 0.6, 0.65, 0.55, 0.7, 0.65, 0.55, 0.7, 0.0)
+GS_BUMP = (0.55, 0.55, 0.55, 0.6, 0.8, 0.8, 0.7, 0.8, 0.6, 0.5, 0.6, 0.85,
+           1.0, 1.0, 0.85, 0.95, 0.95, 0.95, 0.95, 0.85, 0.95, 0.75, 0.65, 0.85, 0.75, 0.95, 0.85, 0.0)
+
+
+def all_layer_names():
+    return list(MATERIALS) + list(PHOTOS)
+
+
+def ground_layer(sheet, ground):
+    r, c = divmod(ground, GROUND_COLUMNS)
+    return sheet[r * TEXELS:(r + 1) * TEXELS, c * TEXELS:(c + 1) * TEXELS]
+
+
+_GROUND_SHEETS = []
+
+
+def ground_sheets():
+    if not _GROUND_SHEETS:
+        for rel in (GROUND_LOOK, GROUND_SLOPE):
+            path = os.path.join(ROOT, rel)
+            if not os.path.isfile(path):
+                raise SystemExit("the ground pack is not installed (missing %s): pull it with tools/store.sh" % rel)
+            _GROUND_SHEETS.append(np.asarray(Image.open(path).convert("RGBA")))
+    return _GROUND_SHEETS
+
+
+def seam_ratio(layer):
+    worst = 0.0
+    for axis in (0, 1):
+        across = np.abs(np.take(layer, 0, axis) - np.take(layer, -1, axis)).mean()
+        within = np.abs(np.diff(layer, axis=axis)).mean()
+        worst = max(worst, across / max(within, SEAM_FLOOR))
+    return worst
+
+
+def seamless(layer):
+    n = layer.shape[0]
+    w = np.sin(np.pi * (np.arange(n) + 0.5) / n) ** 2
+    w = (w[:, None] * w[None, :])[..., None]
+    return layer * w + np.roll(layer, (n // 2, n // 2), (0, 1)) * (1.0 - w)
+
+
+def photo_channels(ground):
+    look_sheet, slope_sheet = ground_sheets()
+    colour = ground_layer(look_sheet, ground).astype(np.float64)
+    lean = ground_layer(slope_sheet, ground).astype(np.float64)
+    if seam_ratio(colour[..., :3]) > SEAM_BLEND:
+        colour = seamless(colour)
+    lean = lean[..., :2]
+    if seam_ratio(lean) > SEAM_BLEND:
+        lean = seamless(lean)
+    rgb = colour[..., :3]
+    ratio = rgb / np.maximum(rgb.mean((0, 1)), 1e-6)
+    grey = (ratio * np.array([0.299, 0.587, 0.114])).sum(-1, keepdims=True)
+    factor = grey + (ratio - grey) * GS_CHROMA[ground]
+    head = next((k for k in PHOTO_HEADROOM if (factor / k > LOOK_RANGE).mean() <= PHOTO_CLIPPED), PHOTO_HEADROOM[-1])
+    height = np.clip(colour[..., 3] / 255.0 - (colour[..., 3] / 255.0).mean() + PHOTO_HEIGHT_MEAN, 0.0, 1.0)
+    slope = np.stack([lean[..., 0] / 255.0 * 2.0 - 1.0, -(lean[..., 1] / 255.0 * 2.0 - 1.0)], -1) * PHOTO_SLOPE_GAIN
+    return np.concatenate([factor / head, height[..., None], slope, np.zeros(height.shape + (1,))], -1)
+
+
+def photo_layer(name):
+    return encode(photo_channels(PHOTOS[name]), TEXELS)
+
+
+def build(texels=TEXELS, kept=None):
+    held = kept[0].shape[0] // texels * COLUMNS if kept is not None else 0
+    layers = []
+    for index, name in enumerate(MATERIALS):
+        if index < held:
+            layers.append((unpack(kept[0], index, texels), unpack(kept[1], index, texels)))
+        else:
+            layers.append(encode(tile_channels(name, texels), texels))
+    layers += [photo_layer(name) for name in PHOTOS]
+    return pack(layers, texels)
 
 
 def level_of(height):
@@ -1404,7 +1496,114 @@ def table(albedo, normals):
         "kinds": {str(k): v for k, v in KINDS.items()},
         "beds": {name: {str(k): v for k, v in rows_of.items()} for name, rows_of in BEDS.items()},
         "road_styles": {str(k): v for k, v in ROAD_STYLES.items()},
-        "stain": {"texels": STAIN_TEXELS, "period": STAIN_PERIOD, "layers": {name: i for i, name in enumerate(STAINS)}}}
+        "stain": {"texels": STAIN_TEXELS, "period": STAIN_PERIOD, "layers": {name: i for i, name in enumerate(STAINS)}},
+        "land": land_table(albedo, normals)}
+
+
+LAND_GROUND_LAYERS = (
+    "grass", "grass", "grass", "earth", "ground_forest_floor", "ground_leaf_drift", "dirt", "ground_gravel", "dirt", "sand",
+    "ground_heath_moss", "stony", "rock", "ground_gravel", "earth", "ground_cracked_earth", "ground_granite", "ground_layered_rock",
+    "ground_dark_rock", "flags", "setts", "flags", "flags", "planks", "street_flags", "ground_cave_rock", "rushes", "ground_snow")
+LAND_LITTER = (4, 5)
+LAND_CROP_GROUND = 14
+LAND_ROADS = {
+    "unknown": ("dirt", None), "dirt": ("dirt", None), "grassy": ("dirt", None), "paved": ("field", "field"), "cobbles": ("field", "field"),
+    "broken": ("broken_flags", "broken_flags"), "white_stone": ("street_flags", "street_flags"), "stony": ("stony", "stony"),
+    "gravel": ("gravel", "gravel"), "rutted": ("dirt", None), "sand": ("sand", None), "mud": ("dirt", None),
+    "flagstones": ("street_flags", "street_flags"), "setts": ("setts", "setts"), "dwarven_tiles": ("flags", "flags")}
+LAND_WHITE_STONE = 1.45
+LAND_FACES = {
+    "rock": ("rock", (0.42, 0.40, 0.38)), "clay": ("earth", (0.47, 0.38, 0.28)),
+    "sandstone": ("ground_layered_rock", ((0.72 + 0.80 + 0.55 + 0.62) / 4.0, (0.41 + 0.58 + 0.29 + 0.28) / 4.0, (0.20 + 0.36 + 0.15 + 0.15) / 4.0)),
+    "ice": ("ground_snow", (0.74, 0.82, 0.87)), "bank": ("earth", (0.31, 0.23, 0.16)),
+    "chalk": ("ground_granite", ((0.86 + 0.67) / 2.0, (0.85 + 0.67) / 2.0, (0.80 + 0.63) / 2.0))}
+LAND_FACE_UP = 6.4
+LAND_FACE_ALONG = 12.8
+LAND_CROP_TINT = (1.10, 1.04, 0.84)
+LAND_CROP_SPACING = 1.6
+LAND_TURN = 0
+FACE_FAMILIES = ("rock", "clay", "sandstone", "ice", "bank", "chalk")
+
+
+def srgb_linear(c):
+    return cover.srgb_to_linear(np.asarray(c, np.float64))
+
+
+def layer_pictures(albedo, normals, index):
+    look = unpack(albedo, index, TEXELS)[..., :3].astype(np.float64) / 255.0 * LOOK_RANGE
+    bare = 1.0 - unpack(normals, index, TEXELS)[..., 2].astype(np.float64) / 255.0
+    return look.mean((0, 1)), float(bare.mean())
+
+
+def absolute_part(part):
+    ground = np.array(part["ground"]) if isinstance(part["ground"], list) else np.full(3, part["ground"])
+    return ground * np.array(DEFAULT_GROUND) + np.array(part["colour"])
+
+
+DEFAULT_GROUND = (0.32, 0.40, 0.23)
+
+
+def rounded(v):
+    return [float(round(float(x), 5)) for x in v]
+
+
+def land_row(albedo, normals, layer_name, base, tint, slope_scale, period, **extra):
+    index = all_layer_names().index(layer_name)
+    look, bare = layer_pictures(albedo, normals, index)
+    mean = np.asarray(base) * bare + np.asarray(tint) * look
+    return {"layer": index, "period": period, "slope_scale": float(round(slope_scale, 5)), "base": rounded(base), "tint": rounded(tint), "mean": rounded(mean),
+            "turn": LAND_TURN, "litter": 0, "crop": 0, **extra}
+
+
+def photo_slope_scale(layer_name, ground=None):
+    return GS_BUMP[PHOTOS[layer_name] if ground is None else ground] / PHOTO_SLOPE_GAIN if layer_name in PHOTOS else 1.0
+
+
+def layer_period(layer_name):
+    return PHOTO_PERIOD if layer_name in PHOTOS else MATERIALS[layer_name]["period"]
+
+
+def grain_row(albedo, normals, layer_name, target, slope_scale, period, **extra):
+    look, _ = layer_pictures(albedo, normals, all_layer_names().index(layer_name))
+    return land_row(albedo, normals, layer_name, np.zeros(3), np.asarray(target) / np.maximum(look, 1e-6), slope_scale, period, **extra)
+
+
+def muted_mean(layer):
+    m = cover.srgb_to_linear(cover.LAYER_MEAN[layer])
+    grey = float(m @ cover.LUMA)
+    return grey + (m - grey) * cover.layer_chroma(layer)
+
+
+def land_table(albedo, normals):
+    rows = lines(albedo, normals)
+    grounds = {}
+    for ground, name in enumerate(LAND_GROUND_LAYERS):
+        target = srgb_linear(cover.LAYER_MEAN[ground]) if ground == cover.L["snow"] else cover.layer_colour(ground)
+        grounds[str(ground)] = grain_row(albedo, normals, name, target, photo_slope_scale(name, ground), layer_period(name),
+                                         litter=1 if ground in LAND_LITTER else 0, crop=1 if ground == LAND_CROP_GROUND else 0)
+    roads = {}
+    for number, surface in enumerate(cover.ROAD_SURFACES):
+        spec = cover.ROAD_ROWS[surface]
+        name, stone = LAND_ROADS[surface]
+        shade = np.asarray(spec[1])
+        if stone is None:
+            layer = cover.L[spec[0]]
+            row = grain_row(albedo, normals, name, muted_mean(layer) * shade, spec[6], layer_period(name))
+        else:
+            entry = rows[stone]
+            tint = absolute_part(entry["tint"]) * (LAND_WHITE_STONE if surface == "white_stone" else 1.0) * shade
+            row = land_row(albedo, normals, name, absolute_part(entry["base"]), tint, spec[6], layer_period(name))
+        paved_or_stone = surface in cover.ROAD_PAVED or surface in ("gravel", "stony")
+        light = cover.ROAD_STONE_LIGHT if paved_or_stone else cover.ROAD_LIGHT
+        roads[str(number)] = {**row, "soft": spec[2], "wander": spec[3], "rut": spec[7], "crown": spec[8], "light": [light[0], light[1]]}
+    faces = {}
+    for number, family in enumerate(FACE_FAMILIES):
+        name, colour = LAND_FACES[family]
+        faces[str(number)] = grain_row(albedo, normals, name, srgb_linear(colour), photo_slope_scale(name), layer_period(name))
+        faces[str(number)]["period"] = [LAND_FACE_ALONG, LAND_FACE_UP]
+    wear = [[verge, wander, crown, 0.0] for verge, wander, crown, _ in cover.ROAD_CONDITION_ROWS]
+    crop = rounded(cover.layer_colour(cover.L["grass_wild"]) * np.array(LAND_CROP_TINT))
+    return {"grounds": grounds, "roads": roads, "faces": faces, "wear": wear, "crop": {"colour": crop, "spacing": LAND_CROP_SPACING}}
 
 
 def webp_bytes(pixels):
@@ -1445,21 +1644,18 @@ def committed(rel):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--check", action="store_true", help="compare, write nothing")
-    parser.add_argument("--reuse", action="store_true", help="take the material pictures from the pack already in assets/floors instead of drawing them again")
+    parser.add_argument("--reuse", action="store_true", help="take the floors' own layers from the pack already in assets/floors instead of drawing them again")
     parser.add_argument("--calibrate", action="store_true", help="print the gains that match each tile's mean to today's")
     args = parser.parse_args()
     if args.calibrate:
         print(json.dumps(calibrate(), indent=1))
         return 0
-    albedo, normals = (np.asarray(committed(ALBEDO)), np.asarray(committed(NORMALS))) if args.reuse else build()
+    albedo, normals = build(kept=(np.asarray(committed(ALBEDO)), np.asarray(committed(NORMALS)))) if args.reuse else build()
     stain = build_stain()
     rows = albedo.shape[0] // TEXELS
     files = {ALBEDO: webp_bytes(albedo), NORMALS: webp_bytes(normals), ALBEDO + ".import": import_text(ALBEDO, rows).encode(),
              NORMALS + ".import": import_text(NORMALS, rows).encode(), STAIN: webp_bytes(stain),
              STAIN + ".import": import_text(STAIN, stain.shape[0] // STAIN_TEXELS).encode(), TABLE: (json.dumps(table(albedo, normals), indent=1) + "\n").encode()}
-    if args.reuse:
-        for rel in (ALBEDO, NORMALS, ALBEDO + ".import", NORMALS + ".import"):
-            del files[rel]
     stale = []
     for rel, data in files.items():
         path = os.path.join(ROOT, rel)
