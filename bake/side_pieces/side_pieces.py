@@ -2132,8 +2132,9 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         face = (row.get("faces") or {}).get(f) or {}
         fk = "%s:%s|" % (face.get("room", ""), face.get("dir", ""))
         keys = [row["key"], fk] if not row["key"].endswith("|") else [row["key"]]
-        if fk in course_face:
-            return ring_answer(course_face[fk])
+        stood_ring = course_face.get(fk) or (course_face.get(row["key"]) if not face.get("leafless") else None)
+        if stood_ring:
+            return ring_answer(stood_ring)
         if fk in through:
             far = ((row.get("faces") or {}).get(other) or {}).get("frame") or face.get("frame") or "world"
             return "model:" + str(far), "worked", None

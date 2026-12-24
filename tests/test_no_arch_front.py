@@ -94,10 +94,10 @@ class NoArchFront(unittest.TestCase):
 
 
 class SideDrawnWay(unittest.TestCase):
-    def side(self, told="", text=""):
+    def side(self, told="", text="", **more):
         rooms = {"a": room(0, 0, "FIELD", text=text)}
         edge = opening("a", "south", "", "", way="portal", kind="drawn", through=True,
-                       portal={"space": "space:s", "look": "model", "piece": "side", "told": told})
+                       portal={"space": "space:s", "look": "model", "piece": "side", "told": told}, **more)
         _, result = run(rooms, [edge])
         return result["sides"][edge["key"]]
 
@@ -121,6 +121,11 @@ class SideDrawnWay(unittest.TestCase):
     def test_a_way_no_words_wall_is_left_open(self):
         rec = self.side(text="A path leads to the south.")
         self.assertEqual(rec, {"reason": "open_way"})
+
+    def test_a_way_with_a_door_is_never_left_open(self):
+        rec = self.side(text="A path leads to the south.", door={"leaf": "pair", "flags": ["HIDDEN"], "secret": True})
+        self.assertNotIn("reason", rec)
+        self.assertEqual(rec["enclosure"]["gaps"], 1)
 
 
 class MadeWorld(unittest.TestCase):
