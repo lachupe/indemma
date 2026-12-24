@@ -64,6 +64,7 @@ const ENHANCED_GLOW_STRENGTH: float = 0.85
 const ENHANCED_GLOW_BLOOM: float = 0.05
 const ENHANCED_GLOW_THRESHOLD: float = 1.15
 const ENHANCED_GLOW_SCALE: float = 2.0
+const ENHANCED_GLOW_LEVELS: Dictionary[int, float] = {1: 0.2, 2: 0.65, 3: 0.55, 4: 0.25, 5: 0.08}
 const GLOW_LEVELS: int = 7
 const GLOW_LEVEL_SEEN: float = 0.01
 const GLOW_MIPS_PAST_LEVEL: int = 3
@@ -505,14 +506,20 @@ static func apply_atmosphere(environment: Environment, enhanced: bool) -> void:
 	environment.glow_hdr_threshold = ENHANCED_GLOW_THRESHOLD
 	environment.glow_hdr_scale = ENHANCED_GLOW_SCALE
 	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
-	environment.set_glow_level(1, 0.2)
-	environment.set_glow_level(2, 0.65)
-	environment.set_glow_level(3, 0.55)
-	environment.set_glow_level(4, 0.25)
-	environment.set_glow_level(5, 0.08)
+	for level: int in ENHANCED_GLOW_LEVELS:
+		environment.set_glow_level(level, ENHANCED_GLOW_LEVELS[level])
 	environment.adjustment_brightness = 1.0
 	environment.adjustment_contrast = ENHANCED_CONTRAST
 	environment.adjustment_saturation = ENHANCED_SATURATION
+
+static func fit_glow(environment: Environment, drawn: Vector2i) -> void:
+	if not environment.glow_enabled:
+		return
+	var side: int = maxi(drawn.x, drawn.y)
+	for level: int in ENHANCED_GLOW_LEVELS:
+		var held: float = ENHANCED_GLOW_LEVELS[level] if side >= 1 << (level + GLOW_MIPS_PAST_LEVEL) else 0.0
+		if not is_equal_approx(environment.get_glow_level(level), held):
+			environment.set_glow_level(level, held)
 
 static func glow_least_side(environment: Environment) -> int:
 	if environment == null or not environment.glow_enabled:
