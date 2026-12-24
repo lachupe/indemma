@@ -6,29 +6,32 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "In the elven hall 1496 the way up is an elven kit stair in plaster, closed left and right, with no tooth or hole seen from the side, below or above"}
+worker_size: "medium"
+topic_plan: "self"
+fast_check: "kit_stair_smoke: the core is one straight slope with no gap to the steps or the cheek, for both kits"
+deep_check: "Pictures of 1496 from north, south and the foot and one dwarven stair, from the side, below and above, show a closed core with no step, tooth or hole"
 ---
 
 # FIX.1587 — The way up in an elven hall is a mossy boulder stair that covers a window (1496 north, Rivendell-style kit room)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The way up in an elven hall is a mossy boulder stair covering a window (1496 north); the user: such stairs should take the space at least, there should be no openings left and right.
+Outcome: A way up in an elven kit room is a stair of the elven kit in the wall's own stone, closed left and right, its core one straight slope with no tooth or hole. The bake rule that places a hall's way against a window-free wall stretch and states its width stays open.
+Depends on: none
+Constraints: no archway; hidden ways stay hidden.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: way.kit_stair (tools/facts.py who kit_stair.gd)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In 1496 the way up is the elven kit stair in plaster, closed at both sides, with no step, tooth or hole to see from the side, below or above.
+- The dwarven stair has the same closed core in its hall's wall stone.
+- Open: the bake places a hall's way against a window-free stretch with no gap behind and states its width.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/kit_stair_smoke.gd, tests/test_family_parts.py, tests/ceilings_smoke.gd; pictures of 1496 and one dwarven stair on the rented machine.
 
 ## Decisions and evidence
 
