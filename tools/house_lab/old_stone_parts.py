@@ -17,7 +17,7 @@ CORE = DEEP - PROUD
 COURSES = (0.78, 0.62, 0.7, 0.55, 0.6, 0.5, 0.4)
 WIDE = 1.35
 SLIT_HALF, SLIT_LOW, SLIT_HIGH, SPLAY = 0.14, 1.15, 2.85, 0.5
-GATE_HALF_LONG, GATE_DEEP, CLEAR_HALF, CLEAR_TOP, SPRING = 2.2, 0.7, 1.4, 3.41, 2.3
+GATE_HALF_LONG, GATE_HIGH, GATE_DEEP, CLEAR_HALF, CLEAR_TOP, SPRING = 2.2, 4.4, 0.7, 1.4, 3.41, 2.3
 VOUSSOIRS, VOUSSOIR = 11, 0.5
 BREAST, MERLON_TOP, RUN_DEEP = 0.78, 1.38, 0.3
 MERLONS = ((-1.58, -0.42), (0.42, 1.58))
@@ -131,6 +131,8 @@ def broken(name, points):
         size = made.rng.uniform(0.16, 0.36)
         z = made.rng.uniform(-CORE + 0.24, -0.25)
         base = max([0.0, *[high for (_, high), runs in zip(rows, spans, strict=True) if any(a <= x - size and x + size <= b for a, b in runs)]])
+        if base + size * 0.75 > HIGH:
+            continue
         made.box((x - size, base - 0.05, z - size * 0.6), (x + size, base + size * 0.75, z + size * 0.6), tone_of(made.rng), R.BASE, made.rng.uniform(0, 8), 0.05, 0.3)
     return made
 
@@ -163,7 +165,7 @@ def outer_bow(k):
 
 def gate(name):
     made, deep, body = R.Part(name), GATE_DEEP - PROUD, GATE_HALF_LONG
-    made.dirt = R.masonry_dirt(HIGH)
+    made.dirt = R.masonry_dirt(GATE_HIGH)
     rng = made.rng
     xs = [CLEAR_HALF * math.cos(math.pi * (1 - k / 14)) for k in range(15)]
     crown = [outer_bow(k)[1] for k in range(VOUSSOIRS + 1)]
@@ -172,16 +174,16 @@ def gate(name):
     for way in (1, -1):
         put = R.front(deep, way)
         for low, high in ((-body, -CLEAR_HALF), (CLEAR_HALF, body)):
-            made.quad([put(low, 0.0, 0.0), put(high, 0.0, 0.0), put(high, HIGH, 0.0), put(low, HIGH, 0.0)], R.MORTAR, R.BASE, 0.0)
+            made.quad([put(low, 0.0, 0.0), put(high, 0.0, 0.0), put(high, GATE_HIGH, 0.0), put(low, GATE_HIGH, 0.0)], R.MORTAR, R.BASE, 0.0)
             masonry(made, low, high, put, tail=False, rows=rows)
         for a, b in pairwise(xs):
-            made.quad([put(a, bow(a), 0.0), put(b, bow(b), 0.0), put(b, HIGH, 0.0), put(a, HIGH, 0.0)], R.MORTAR, R.BASE, 0.0)
+            made.quad([put(a, bow(a), 0.0), put(b, bow(b), 0.0), put(b, GATE_HIGH, 0.0), put(a, GATE_HIGH, 0.0)], R.MORTAR, R.BASE, 0.0)
         for k in range(VOUSSOIRS):
             (a, b), (d, c) = outer_bow(k), outer_bow(k + 1)
             ring = np.array((a, d, c, b))
             ring = ring.mean(0) + (ring - ring.mean(0)) * 0.965
             made.stone([tuple(p) for p in ring], put, tone_of(rng), rng.uniform(0, 8), bevel=0.03, proud=PROUD)
-        for i, (low, high) in enumerate(((SPRING, 3.05), (3.05, 3.65), (3.65, HIGH))):
+        for i, (low, high) in enumerate(((SPRING, 3.05), (3.05, 3.65), (3.65, GATE_HIGH))):
             for a, b in pairwise(R.seams(rng, -body, body, i, WIDE, 0.1)):
                 line = [(x, max(low + R.JOINT, over(x) + R.JOINT)) for x in np.linspace(a + R.JOINT, b - R.JOINT, 7)]
                 keep = [p for p in line if p[1] < high - 0.09]
@@ -194,7 +196,7 @@ def gate(name):
         x = CLEAR_HALF * way
         ring = [(x, 0.0, -deep), (x, 0.0, deep), (x, SPRING, deep), (x, SPRING, -deep)]
         made.quad(ring[::-1] if way > 0 else ring, tone_of(rng), R.BASE, 2.1, soil=0.2)
-        end = [(body * way, 0.0, deep), (body * way, 0.0, -deep), (body * way, HIGH, -deep), (body * way, HIGH, deep)]
+        end = [(body * way, 0.0, deep), (body * way, 0.0, -deep), (body * way, GATE_HIGH, -deep), (body * way, GATE_HIGH, deep)]
         made.quad(end if way > 0 else end[::-1], R.MORTAR, R.BASE, 0.0)
         for z in (1, -1):
             a, b = sorted((x, x + 0.34 * way))
@@ -203,7 +205,7 @@ def gate(name):
     for a, b in pairwise(xs):
         pull = R.unit(np.array((-(bow(b) - bow(a)), b - a, 0.0)))
         made.quad([(a, bow(a), deep), (a, bow(a), -deep), (b, bow(b), -deep), (b, bow(b), deep)], tone_of(rng), R.BASE, rng.uniform(0, 8), [-pull] * 4, 0.1)
-    made.quad([(-body, HIGH, deep), (body, HIGH, deep), (body, HIGH, -deep), (-body, HIGH, -deep)], R.MORTAR, R.BASE, 0.0)
+    made.quad([(-body, GATE_HIGH, deep), (body, GATE_HIGH, deep), (body, GATE_HIGH, -deep), (-body, GATE_HIGH, -deep)], R.MORTAR, R.BASE, 0.0)
     return made
 
 

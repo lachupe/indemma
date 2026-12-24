@@ -6,7 +6,7 @@ const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
-const OUTER_FOLDER: String = "res://data/house_kit/outer/"
+const OUTER_FILES: Array[String] = [OUTER_PATH, "res://data/house_kit/outer/forts.json"]
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
@@ -28,8 +28,6 @@ const WALL_BODY_PARTS: Array[String] = [
 	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
 	"pier_corner", "pier_wall", "pier_inner",
 ]
-
-static var _outer: Dictionary = read_outer()
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -142,36 +140,26 @@ static func ironwork(size: Vector3, bars: int) -> ArrayMesh:
 	return mesh
 
 
-static func _outer_spaces() -> Dictionary:
-	return _outer
-
-
-static func read_outer() -> Dictionary:
-	var held := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(OUTER_PATH)), "spaces").duplicate()
-	for file: String in DirAccess.get_files_at(OUTER_FOLDER):
-		if file.get_extension() != "json":
-			continue
-		var rows := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(OUTER_FOLDER + file)), "spaces")
-		for space: String in rows:
-			if held.has(space):
-				push_error("two outer files draw %s, the second is %s" % [space, file])
-				continue
-			held[space] = rows[space]
-	return held
+static func outer_row(key: String) -> Dictionary:
+	for path: String in OUTER_FILES:
+		var spaces := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces")
+		if spaces.has(key):
+			return TypedRead.dict(spaces, key)
+	return {}
 
 
 static func portal_plan(space_id: String, way: String = "") -> Dictionary:
-	var of_way := TypedRead.dict(_outer_spaces(), space_id + "|" + way)
-	return of_way if not of_way.is_empty() else TypedRead.dict(_outer_spaces(), space_id)
+	var of_way := outer_row(space_id + "|" + way)
+	return of_way if not of_way.is_empty() else outer_row(space_id)
 
 
 static func gem_plan(space_id: String) -> Dictionary:
-	var src := TypedRead.dict(_outer_spaces(), space_id)
+	var src := outer_row(space_id)
 	return src if TypedRead.flag(src, "gem") else {}
 
 
 static func has_space(space_id: String) -> bool:
-	return _outer_spaces().has(space_id)
+	return not outer_row(space_id).is_empty()
 
 
 static func _spec_doc() -> Dictionary:
@@ -1241,8 +1229,9 @@ static func warm_drawn() -> Array[Dictionary]:
 	add_course(plain, "Plain", boxes, MaterialLibrary.standard(Color("211e1a"), 0.9))
 	drawn.append({"piece": plain})
 	var portal := PortalIcon.new()
-	for space_id: String in _outer_spaces():
-		build_portal(portal, space_id)
+	for path: String in OUTER_FILES:
+		for space_id: String in TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces"):
+			build_portal(portal, space_id)
 	for file: String in DirAccess.get_files_at(SHELL_FOLDER):
 		if file.get_extension() == "json":
 			portal.place_shell(SHELL_FOLDER + file, null, "Shell")
