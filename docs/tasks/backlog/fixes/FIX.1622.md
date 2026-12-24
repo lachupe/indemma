@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "104736 east at noon shows no black sky"}
+topic_plan: "self"
+fast_check: "a smoke of the rule found"
+deep_check: "landing gate"
 ---
 
 # FIX.1622 — Black sky at noon through the open door of the Lumberjack's Hut (104736 east), the wood outside is dark
