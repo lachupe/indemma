@@ -115,3 +115,7 @@ Branch feat/walkway-causeway-1236-1224 @ 7a2711742f; sheet storage/topics/feat-6
 ## The user's answer, 24 December: land
 
 Asked about dwarven stone for the causeway in 118667, 118668 and 118675: > land The faults seen on the same sheet are FIX.1676.
+
+## Run 4 of the trial, ready for review and bake (16de3ced15)
+
+Tip feat/walkway-causeway-1236-1224 @ 16de3ced15 (trial tmp/causeway-1236-shots-1224 @ 298b4365a5 never lands). Rented run: compile, bridge_placeholders, dry_bridge_floor, stand_ins, cave_mouths, chasm, lighting, prop_floor_clear, meshy_looks pass; architecture failed once (room_meta count of map_props.gd 10 vs 9 from get_meta seated); repaired by a presence marker (has_meta), rerun of architecture, bridge_placeholders, prop_floor_clear: 3 of 3 pass. Pictures (play-118675, rock-tip, rock-side, bend): the white rock stands out of the east wall of 118675, broken off, lit by the room, cream to blue-grey, no boulder, dark chasm bed, no tear or gap, torches on the walls. The wall's dark seams show in today's views too (wall relief). Sheet: storage/topics/feat-633/review-43/claude-1221/causeway-1236/sheet.png. Bake must show, without the trial: bridge flag true on 118667, 118668, 118675; the tee twice and the bend; the white rock on 118675's east wall, no boulder; no rubble heaps in 118668; torches on the walls; the black chasm bed. Squarish cave joins stay with FIX.1676.
