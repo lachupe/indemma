@@ -65,3 +65,7 @@ Blockers / unverified: <explicit, or none>
 - check: fill_facts_wait_smoke
 - source: storage/topics/bugfixing-1223/review-b6-small.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+The review saw 3bd9b8903b. After it only 9afc29ca0a: four private fields renamed to public names (architecture_smoke forbids a test's reach into private ones), no other change; fill_facts_wait_smoke and architecture_smoke green in the joint gate.
