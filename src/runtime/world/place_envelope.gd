@@ -71,6 +71,7 @@ const GLOW_HEIGHT: float = 2.5
 const GLOW_PAST: float = 8.0
 const GLOW_NAME: String = "EnvelopeGlow"
 const JOB_OWNER: StringName = &"place_envelope"
+const BATCHES: Array[String] = ["rock", "rubble", "pillar", "grown"]
 ## How far short of a room not of the place the apron stops (InstanceSurround.BLEND, where its rock rises round that room).
 const BLEND: float = InstanceSurround.BLEND
 ## The window's sides (Grid.SIDES: west, north, east, south) outward in the window's x and z (z south).
@@ -965,8 +966,7 @@ func take(result_made: Variant, place: String, plan: Dictionary) -> void:
 	var under: bool = bool(plan["under"])
 	var points: PackedVector3Array = result["points"]
 	if not points.is_empty():
-		var apron: MeshInstance3D = mesh_node("Apron", points, result["normals"], result["colours"],
-			MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS), under)
+		var apron: MeshInstance3D = mesh_node("Apron", points, result["normals"], result["colours"], apron_material(), under)
 		holder.add_child(apron)
 		aprons[place] = apron
 	var track: Dictionary = result.get("track", {})
@@ -974,24 +974,15 @@ func take(result_made: Variant, place: String, plan: Dictionary) -> void:
 		var ups := PackedVector3Array()
 		ups.resize((track["points"] as PackedVector3Array).size())
 		ups.fill(Vector3.UP)
-		var trodden: MeshInstance3D = mesh_node("Track", track["points"], ups, track["colours"],
-			MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.ALPHA), under)
+		var trodden: MeshInstance3D = mesh_node("Track", track["points"], ups, track["colours"], track_material(), under)
 		holder.add_child(trodden)
 		tracks[place] = trodden
 	var backs: PackedVector3Array = result.get("backs", PackedVector3Array())
 	if not backs.is_empty():
-		# The rim of each fan (back_of(): its foot, then two points of its outline): 0 at the foot, 1 on the outline (OpeningDark.fan()).
-		var dark := PackedColorArray()
-		for i: int in range(backs.size()):
-			dark.append(Color.BLACK if i % 3 == 0 else Color.WHITE)
-		var ups := PackedVector3Array()
-		ups.resize(backs.size())
-		ups.fill(Vector3.UP)
-		holder.add_child(mesh_node("RecessBacks", backs, ups, dark,
-			OpeningDark.fan(), under))
+		holder.add_child(back_node(backs, under))
 	var batches: Array = []
 	var pieces: Dictionary = result["pieces"]
-	for batch: String in ["rock", "rubble", "pillar", "grown"]:
+	for batch: String in BATCHES:
 		var placed: Array = pieces.get(batch, [])
 		if placed.is_empty():
 			continue
@@ -1001,28 +992,14 @@ func take(result_made: Variant, place: String, plan: Dictionary) -> void:
 	dressings[place] = batches
 	var mist: Dictionary = result.get("mist", {})
 	if not (mist.get("points", PackedVector3Array()) as PackedVector3Array).is_empty():
-		var mesh := ArrayMesh.new()
-		MazeMistScript.sheets(mesh, mist["points"], mist["uvs"], mist["colours"], mist["indices"])
-		var veils := MeshInstance3D.new()
-		veils.name = "Mist"
-		veils.mesh = mesh
-		veils.material_override = PlaceEnvelopeShell.hot_material() if PlaceEnvelopeShell.hot(plan) else mist_material()
-		DrawReach.none(veils)
+		var veils: MeshInstance3D = mist_node(mist["points"], mist["uvs"], mist["colours"], mist["indices"],
+			PlaceEnvelopeShell.hot_material() if PlaceEnvelopeShell.hot(plan) else mist_material())
 		veils.set_meta("sides", mist["sides"])
 		holder.add_child(veils)
 		mists[place] = veils
 	var canopy: Dictionary = result.get("canopy", {})
 	if not (canopy.get("points", PackedVector3Array()) as PackedVector3Array).is_empty():
-		var arrays: Array = []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = canopy["points"]
-		var mesh := ArrayMesh.new()
-		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
-		var dark := MeshInstance3D.new()
-		dark.name = "Canopy"
-		dark.mesh = mesh
-		dark.material_override = canopy_material()
-		DrawReach.none(dark)
+		var dark: MeshInstance3D = canopy_node(canopy["points"])
 		var window: MapWindow = attached
 		dark.visible = window != null and window.ceilings_shown()
 		holder.add_child(dark)
@@ -1030,7 +1007,7 @@ func take(result_made: Variant, place: String, plan: Dictionary) -> void:
 	var brow: Dictionary = result.get("brows", {})
 	if not (brow.get("points", PackedVector3Array()) as PackedVector3Array).is_empty():
 		var rock: MeshInstance3D = mesh_node("Brows", brow["points"], brow["normals"], brow["colours"],
-			MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF), under)
+			brow_material(), under)
 		rock.set_meta("sides", brow["sides"])
 		var shown_by: MapWindow = attached
 		rock.visible = shown_by != null and shown_by.ceilings_shown()
@@ -1062,7 +1039,52 @@ static func mesh_node(label: String, points: PackedVector3Array, normals: Packed
 		node.layers = RenderLayers.ROCK_LAYER
 	return node
 
-func mist_material() -> Material:
+static func apron_material() -> Material:
+	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS)
+
+static func track_material() -> Material:
+	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.ALPHA)
+
+static func brow_material() -> Material:
+	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF)
+
+static func dressing_material() -> Material:
+	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS)
+
+static func back_node(backs: PackedVector3Array, under: bool) -> MeshInstance3D:
+	var dark := PackedColorArray()
+	for i: int in range(backs.size()):
+		dark.append(Color.BLACK if i % 3 == 0 else Color.WHITE)
+	var ups := PackedVector3Array()
+	ups.resize(backs.size())
+	ups.fill(Vector3.UP)
+	return mesh_node("RecessBacks", backs, ups, dark, OpeningDark.fan(), under)
+
+static func mist_node(points: PackedVector3Array, uvs: PackedVector2Array, colours: PackedColorArray, indices: PackedInt32Array,
+		material: Material) -> MeshInstance3D:
+	var mesh := ArrayMesh.new()
+	MazeMistScript.sheets(mesh, points, uvs, colours, indices)
+	var veils := MeshInstance3D.new()
+	veils.name = "Mist"
+	veils.mesh = mesh
+	veils.material_override = material
+	DrawReach.none(veils)
+	return veils
+
+static func canopy_node(points: PackedVector3Array) -> MeshInstance3D:
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var dark := MeshInstance3D.new()
+	dark.name = "Canopy"
+	dark.mesh = mesh
+	dark.material_override = canopy_material()
+	DrawReach.none(dark)
+	return dark
+
+static func mist_material() -> Material:
 	return MaterialLibrary.shaded_with(MazeMistScript.SHADER, {"colour": Color(MIST_COLOUR.r, MIST_COLOUR.g, MIST_COLOUR.b, 1.0),
 		"opacity": MIST_OPACITY, "overlap": MazeMistScript.OVERLAP / Grid.SIZE, "near_from": MazeMistScript.NEAR_FROM,
 		"near_to": MazeMistScript.NEAR_TO, "near_least": MazeMistScript.NEAR_LEAST})
@@ -1081,7 +1103,6 @@ static func batch_of(batch: String, placed: Array, under: bool) -> MultiMeshInst
 		_:
 			mesh = CaveFormations.or_stand_in(batch)
 	if mesh == null:
-		# Without the packs (a bare checkout): a plain stand-in of the same rough size.
 		if batch in ["pillar", "grown"]:
 			var spike := ShapeLibrary.make_prism(Vector3(1.4, 3.0, 1.4))
 			mesh = spike
@@ -1098,12 +1119,28 @@ static func batch_of(batch: String, placed: Array, under: bool) -> MultiMeshInst
 		multimesh.set_instance_color(index, placed[index][1])
 	var node: MultiMeshInstance3D = DrawReach.batch(multimesh, FarLevels.bias_of(placed.map(func(one: Array) -> Transform3D: return one[0])))
 	node.name = "Dressing_" + batch
-	node.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS)
+	node.material_override = dressing_material()
 	DrawReach.none(node)
 	DrawReach.camera_end(node, DRESSING_EYE_FAR, 16.0)
 	if under:
 		node.layers = RenderLayers.ROCK_LAYER
 	return node
+
+static func warm_drawn() -> Array[Dictionary]:
+	var points := PackedVector3Array([Vector3.ZERO, Vector3.UP, Vector3.RIGHT])
+	var ups := PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP])
+	var colours := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE])
+	var drawn: Array[Dictionary] = []
+	for batch: String in BATCHES:
+		drawn.append({"piece": batch_of(batch, [[Transform3D.IDENTITY, Color.WHITE]], false)})
+	drawn.append({"piece": mesh_node("Apron", points, ups, colours, apron_material(), false)})
+	drawn.append({"piece": mesh_node("Track", points, ups, colours, track_material(), false)})
+	drawn.append({"piece": mesh_node("Brows", points, ups, colours, brow_material(), false)})
+	drawn.append({"piece": back_node(points, false)})
+	drawn.append({"piece": mist_node(points, PackedVector2Array([Vector2.ZERO, Vector2.UP, Vector2.RIGHT]), colours,
+		PackedInt32Array([0, 1, 2]), mist_material())})
+	drawn.append({"piece": canopy_node(points)})
+	return drawn
 
 ## The place's one light: its glow, over its room's floor where the entry puts it, out until MapLighting gives it its
 ## share (a room lamp's way, LavaPool's glow).
