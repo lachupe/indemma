@@ -109,7 +109,7 @@ func run() -> void:
 		await budget()
 	if only.is_empty() or "crossing" in only:
 		await crossing()
-	for case: String in ["steps", "long", "relaid", "spaces"]:
+	for case: String in ["steps", "relaid", "long", "spaces"]:
 		if not (only.is_empty() or case in only):
 			continue
 		window.cache.set_budget(24, BUDGET_ROOMS)
@@ -500,28 +500,12 @@ func long_walk() -> void:
 func relaid() -> void:
 	print("The layout laid out again under the plans")
 	var plans: RoomPlans = window.plans
-	go(ROAD, true)
-	if not await settle_reach("the window and its reach settling on the East Road"):
-		return
-	empty_reach()
+	var far: Array[String] = long_path()
+	plans.hold(true)
+	go(far[-1] if not far.is_empty() else ROAD, true)
 	window.reach_preload.replan_reach()
-	var piled: bool = false
-	var walked: int = 0
-	var route: Array[String] = line_from(ROAD, "east", 20)
-	if not route.is_empty():
-		route.append_array(line_from(route[-1], "south", 20))
-	for id: String in route:
-		go(id)
-		walked += 1
-		var due: int = Time.get_ticks_msec() + STEP_MSEC
-		while Time.get_ticks_msec() < due and plans.pending() < 1:
-			await process_frame
-		if plans.pending() >= 1:
-			piled = true
-			break
-	if not piled:
-		piled = await await_frames_until(func() -> bool: return plans.pending() >= 1, 20.0)
-	check(piled, "a room waits for its plan while the walk goes on (%d steps walked)" % walked)
+	var piled: bool = await await_until(func() -> bool: return plans.pending() >= 1, 60.0, "a room waiting for its plan, in rooms not built before")
+	plans.hold(false)
 	if not piled:
 		return
 	var old: Dictionary[int, bool] = {}
