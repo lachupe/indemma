@@ -154,3 +154,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1291/13189-down.png
 - <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1291/13189-overview.png
 - <storage>/verify-queue/deepseek-1224/b31/MAPEDIT.1291/13189-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked by the verification session on main 8cbc59f499. Right now: the ruin is over the exit down, the foliage door is there and the hole is dark. Still wrong: no down arrow points towards the opening.
