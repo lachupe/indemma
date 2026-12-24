@@ -39,7 +39,7 @@ def bare_relief(reads, layout, rid):
     """ground_shape()'s relief alone: a grid floor always has an edge, so its land heights need not be read to know it."""
     indoor = reads.sky.indoor(rid)
     relief = terrain_facts.relief_of(reads.catalogue, layout, rid, not indoor)
-    if indoor or len(relief) or not (terrain_facts.grid_floor(layout, rid) or len(terrain_facts.eased_edge(reads.catalogue, layout, rid))):
+    if indoor or len(relief) or not (terrain_facts.gridded(layout, rid) or len(terrain_facts.eased_edge(reads.catalogue, layout, rid))):
         return relief
     return terrain_facts.flat_relief(reads.catalogue, layout, rid)
 

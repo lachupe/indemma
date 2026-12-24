@@ -8,7 +8,7 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py import ground_choice
 from bake.layout_py import map_layout as ml
 from bake.layout_py import rect_index, room_positions, rule_settings, space_ids, space_kind, space_nesting, space_schema, storeys
-from bake.layout_py import tree_trunk
+from bake.layout_py import town_hill, tree_trunk
 from bake.layout_py.godot_values import Vector2, Vector2i, Vector3, Vector3i
 from bake.layout_py.map_layout import HORIZONTAL, OFFSETS, WORLD, mmapper_cell, of_room
 from bake.layout_py.overlay_schema import LAYOUT_NAMED, LAYOUT_OVER
@@ -335,7 +335,10 @@ def stand(layout, record, ground=None):
     elif not ml.miniature_space(layout, record["parent"]):
         land = ground_choice.room_floor(layout, front_room)
     relief = 0.0
-    if bool(level["on_ground"]) and ground is not None and not ml.miniature_space(layout, record["parent"]):
+    slope = town_hill.heights_at(layout, front_room, [record["front_fit"]["at"]]) if ground is not None else None
+    if slope is not None:
+        relief = slope[0] - land
+    elif bool(level["on_ground"]) and ground is not None and not ml.miniature_space(layout, record["parent"]):
         relief = float(ground(front_room, gm.neg2(record["front_fit"]["toward"])))
     record["land"] = land
     record["meets"] = meets
