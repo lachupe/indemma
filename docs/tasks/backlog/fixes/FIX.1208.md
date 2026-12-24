@@ -29,7 +29,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- The found tool's deck_pair() and lean() give the bake's answer for every bridge and stair on the shipped map (deck_ends.deck_of, way_lean), counted.
+- The found tool's deck_of() and lean() give the bake's rule answer (way, branch, support, and spot before the cave shell's seat()) for every deck ladder, free climb and supported way on the shipped map, counted, within 0.01. Left out and listed: open deathtrap ends (FIX.1249) and what later bake steps change (the shell's seat() and floor_rises(); FIX.1630).
 - One owner remains, or a parity fixture is red when either side changes alone.
 
 ## Validation
