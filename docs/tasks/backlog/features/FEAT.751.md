@@ -53,3 +53,7 @@ The user, 2026-12-24, to House kit: "Start 2 parallel sessions on lorien city an
 ## The user on the platforms, 24 December 2026
 
 On the pictures of the tree platforms: "This lorien platforn does not provide any view into the valleys." Platforms, wall walks and towers look out: no leaf ring at eye level, the golden forest to the horizon, the wall and fosse below, the Celebrant in the south (22529, 22026, 22041).
+
+## The look and the city's place outside, 24 December 2026
+
+The user on the sample pictures: "I think it fits well. We have an issue with lorien that there is like no place for the city cell and miniature." The look is approved. House kit's proposal, not yet decided: the city stands in the middle of the two by two block of the four rooms A Deep Fosse (21829, 21830, 21823, 21824), which become narrow strips round it.
