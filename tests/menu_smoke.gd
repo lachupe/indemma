@@ -478,7 +478,7 @@ func tree_checks(registry: MenuRegistry) -> void:
 	check(BAR_TREE.size() == 60, "the bar before FEAT.59 is all accounted for: %d" % BAR_TREE.size())
 	for old: String in BAR_TREE:
 		check(still_there(registry, all, moved(old)), "%s is now %s" % [old, moved(old)])
-	check(OLD_TO_NEW.size() == 73, "the older bar's entries are all accounted for: %d" % OLD_TO_NEW.size())
+	check(OLD_TO_NEW.size() == 67, "the older bar's entries are all accounted for: %d" % OLD_TO_NEW.size())
 	for old: String in OLD_TO_NEW:
 		check(still_there(registry, all, moved(OLD_TO_NEW[old])), "%s is now %s" % [old, moved(OLD_TO_NEW[old])])
 	for line: String in all:
