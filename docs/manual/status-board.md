@@ -145,11 +145,13 @@ times and the event it comes from. Tickets landed inside the window fold into on
 The events come from the tools that do the thing, never from a command to remember: `task_index.set_status` writes `status`
 (done, superseded, parked, ...), `block` and `unblock` write `hold`, `ticket_review.record` writes the `review` verdict and
 `status_providers start ... reviewer` the request, `status.py event landed` adds the landing's `branches` and `tickets` from
-the merge commits, and the end of an outermost gate, test, picture, bake, landing or import run writes one `run` event
-(`status_run_records`) with asked and started times. Every write goes through `status_store.emit`, which never raises.
+the merge commits, and the start of an outermost gate, test, picture, bake, landing or import run leaves a small file that the board's
+beat turns into one `run` event (`status_run_records`, asked and started times; the end is not recorded, so Look ends at the
+last run's start). Every write goes through `status_store.emit`, which never raises.
 A branch with no ticket in any event is matched by its name, then by the ticket ids in the commit messages of the SHAs
 its gate events name. A topic also holds the open tickets that no goals row lists when they are assigned to its track or
-were created in the last 3 days by the session carrying the topic's name.
+were created in the last 3 days by the one session that carries the topic's name; only the topic page and `timeline`
+use this, other counts keep the goals row alone. The page and the text end with how many gated branches no ticket claims.
 A dependency links to its row if the ticket is in this topic. Outside dependencies show the recorded status when
 known. A mention alone is not a dependency.
 

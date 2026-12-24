@@ -631,6 +631,10 @@ def with_assigned(listed: list[dict], board: dict, now: datetime.datetime) -> li
     named = {ticket["id"] for row in listed for ticket in row["tickets"]}
     state = task_index.by_id(board["records"])
     creators = creators_of(board.get("events", []), now)
+    claims: dict[str, int] = {}
+    for row in listed:
+        for name in {plain(row["name"]), *names_in(row["who"])}:
+            claims[name] = claims.get(name, 0) + 1
     for row in listed:
         key, who = plain(row["name"]), names_in(row["who"])
         for record in board["records"]:
@@ -639,7 +643,7 @@ def with_assigned(listed: list[dict], board: dict, now: datetime.datetime) -> li
                 continue
             owner = plain(record.get("assigned_track") or board.get("track_map", {}).get(ident, ""))
             made = creators.get(ident, "")
-            if owner == key or (not owner and made and (made == key or made in who)):
+            if owner == key or (not owner and made and (made == key or made in who) and claims.get(made) == 1):
                 named.add(ident)
                 held = state.get(ident, record)
                 row["tickets"].append({**held, "id": ident, "column": column(held, {ident: row["name"]}), "title": held["title"],
@@ -647,8 +651,10 @@ def with_assigned(listed: list[dict], board: dict, now: datetime.datetime) -> li
     return listed
 
 
-def topic_reports(board: dict, now: datetime.datetime) -> list[dict]:
-    listed = with_assigned(tracks(board.get("goals", ""), board["records"]), board, now)
+def topic_reports(board: dict, now: datetime.datetime, assigned: bool = False) -> list[dict]:
+    listed = tracks(board.get("goals", ""), board["records"])
+    if assigned:
+        listed = with_assigned(listed, board, now)
     found = {row["name"].casefold(): dict(row) for row in listed}
     sessions = current_sessions(sessions_of(board, now))
     aliases = topic_aliases(listed)

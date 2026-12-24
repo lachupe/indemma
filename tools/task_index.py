@@ -682,7 +682,7 @@ def set_status(root: Path, row: dict, status: str, word: dict | None = None) -> 
         if status in DONE_LIKE and line.startswith("owner:"):
             lines[i] = 'owner: "unassigned"'
     path.write_text(head + "---" + "\n".join(lines) + "---" + rest)
-    status_store.emit("status", {**status_store.place(root), "ticket": row["id"], "status": status}, root=root)
+    status_store.emit("status", {**status_store.here(root), "ticket": row["id"], "status": status}, root=root)
     if settles:
         settle(root, row)
 
@@ -948,7 +948,7 @@ def block(root: Path, row: dict, question: str) -> None:
     else:
         text = text.rstrip("\n") + f"\n\n{QUESTION_HEADING}\n\n" + bullet
     path.write_text(text)
-    status_store.emit("hold", {**status_store.place(root), "ticket": row["id"], "state": "asked", "on": "user"}, root=root)
+    status_store.emit("hold", {**status_store.here(root), "ticket": row["id"], "state": "asked", "on": "user"}, root=root)
 
 
 def unblock(root: Path, row: dict) -> None:
@@ -957,7 +957,7 @@ def unblock(root: Path, row: dict) -> None:
     head, front, rest = path.read_text().split("---", 2)
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] != BLOCKED_FIELD]
     path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
-    status_store.emit("hold", {**status_store.place(root), "ticket": row["id"], "state": "cleared", "on": "user"}, root=root)
+    status_store.emit("hold", {**status_store.here(root), "ticket": row["id"], "state": "cleared", "on": "user"}, root=root)
 
 
 def supersede(root: Path, row: dict, by: str, why: str, day: str) -> None:

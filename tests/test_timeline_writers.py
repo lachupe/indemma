@@ -107,46 +107,47 @@ class Writers(unittest.TestCase):
             self.assertEqual(status_providers.start("claude", "reviewer", "FIX.1"), 0)
         self.assertEqual([(e["ticket"], e["phase"]) for e in self.events("review")], [("FIX.1", "asked")])
 
-    def test_the_end_of_an_outermost_test_run_writes_one_run_event_with_its_queue_time(self):
+    def start_run(self, folder, *args, pid=None):
+        done = subprocess.run([sys.executable, "-I", "-S", str(Path(status_run_records.__file__)), "started", f"--pid={pid or os.getpid()}", *args],
+                              env={**os.environ, "MUME_RUN_RECORDS_DIR": str(folder)}, capture_output=True, text=True, cwd=Path(status_run_records.__file__).parent)
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_the_start_of_an_outermost_run_is_spooled_and_drained_into_a_run_event_with_its_queue_time(self):
         folder = self.tmp / "run-records"
         folder.mkdir()
-        pid = str(os.getpid())
-        started = datetime.datetime(2026, 12, 24, 10, 0, tzinfo=datetime.timezone.utc).timestamp()
-        file = folder / f"{pid}-1.json"
-        file.write_text(json.dumps({"kind": "tests", "what": "run_all.sh", "branches": ["fix/1-x"], "asked": started - 300,
-                                    "started": started, "session": "s1"}))
-        status_run_records.note_run(pid, file, folder)
+        self.start_run(folder, "--kind=tests", "--branch=fix/1-x")
+        (spooled,) = status_run_records.pending_dir(folder).glob("*.json")
+        fields = json.loads(spooled.read_text())
+        fields["asked"] = fields["started"] - 300
+        spooled.write_text(json.dumps(fields))
+        self.assertEqual(self.events("run"), [])
+        self.assertEqual(status_run_records.drain(Path(status_run_records.__file__).resolve().parent.parent, folder), 1)
         (found,) = self.events("run")
-        self.assertEqual((found["run"], found["branches"], found["asked"], found["started"]),
-                         ("tests", ["fix/1-x"], "2026-12-24T09:55:00Z", "2026-12-24T10:00:00Z"))
+        self.assertEqual((found["run"], found["branches"]), ("tests", ["fix/1-x"]))
+        self.assertEqual(list(status_run_records.pending_dir(folder).glob("*.json")), [])
         marks, waits = status_timeline.marks_of({"id": "FIX.1", "branch": "fix/1-x"}, status_timeline.build_index(self.events()),
                                                 ["fix/1-x"], {})
         self.assertEqual([m[1] for m in marks], ["run"])
         self.assertEqual(waits[0]["until"] - waits[0]["since"], datetime.timedelta(minutes=5))
 
-    def test_jobs_and_nested_runs_write_no_run_event(self):
+    def test_a_second_start_of_the_same_run_spools_once_and_a_failed_drain_keeps_the_file(self):
         folder = self.tmp / "run-records"
         folder.mkdir()
-        pid = str(os.getpid())
-        file = folder / f"{pid}-1.json"
-        file.write_text(json.dumps({"kind": "job", "asked": 1, "started": 2}))
-        status_run_records.note_run(pid, file, folder)
-        file.write_text(json.dumps({"kind": "tests", "asked": 1, "started": 2}))
-        with mock.patch.object(status_run_records, "has_outer_record", return_value=True):
-            status_run_records.note_run(pid, file, folder)
-        self.assertEqual(self.events("run"), [])
+        self.start_run(folder, "--kind=gate")
+        self.start_run(folder, "--kind=gate")
+        self.assertEqual(len(list(status_run_records.pending_dir(folder).glob("*.json"))), 1)
+        with mock.patch.object(status_store, "append", side_effect=OSError("disk full")):
+            self.assertEqual(status_run_records.drain(Path(status_run_records.__file__).resolve().parent.parent, folder), 0)
+        self.assertEqual(len(list(status_run_records.pending_dir(folder).glob("*.json"))), 1)
 
-    def test_a_failing_run_event_never_fails_the_run_record(self):
+    def test_jobs_and_nested_runs_spool_nothing(self):
         folder = self.tmp / "run-records"
         folder.mkdir()
-        pid = str(os.getpid())
-        file = folder / f"{pid}-1.json"
-        file.write_text(json.dumps({"kind": "tests", "asked": 1, "started": 2}))
-        with mock.patch.object(status_store, "append", side_effect=OSError("disk full")), \
-                mock.patch.object(status_run_records, "records_dir", return_value=folder), \
-                mock.patch.object(status_run_records, "stat", return_value=("1", "1", 0)):
-            status_run_records.write("ended", pid, {})
-        self.assertFalse(file.exists())
+        self.start_run(folder, "--name=just a job")
+        record = {"kind": "tests", "asked": 1, "started": 2, "start": "9"}
+        with mock.patch.object(status_run_records, "has_outer_record", return_value=True):
+            status_run_records.spool_run(str(os.getpid()), record, folder)
+        self.assertFalse(status_run_records.pending_dir(folder).exists() and list(status_run_records.pending_dir(folder).glob("*.json")))
 
     def test_a_landing_names_its_branches_and_tickets_from_the_merge_commits(self):
         repo = self.tmp / "repo"
@@ -175,6 +176,16 @@ class Writers(unittest.TestCase):
             status.event(["landed", "branch=land/p9", "landed=abc"])
         (found,) = self.events("landed")
         self.assertEqual((found["branches"], found["tickets"], found["branch"]), (["fix/1-a"], ["FIX.1"], "land/p9"))
+
+    def test_events_about_a_ticket_carry_no_branch_of_the_session_that_wrote_them(self):
+        root = self.checkout()
+        task_index.set_status(root, self.row(root), "parked")
+        (found,) = self.events("status")
+        self.assertNotIn("branch", found)
+        self.assertNotIn("sha", found)
+        other = dict(found, branch="feat/mine", ticket="FIX.1")
+        index = status_timeline.build_index([other, dict(kind="gate", at="2026-12-24T10:00:00Z", branch="feat/mine", result="passed")])
+        self.assertEqual(index["ticket_branches"], {})
 
     def test_an_old_event_without_the_new_fields_still_reads(self):
         old = [dict(kind="landed", at="2026-12-09T20:20:02Z", branch="land1/status583"),

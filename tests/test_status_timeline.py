@@ -156,6 +156,18 @@ class Looking(unittest.TestCase):
         events = [stage(at(9)), dict(gate(at(10)), needs_bake="yes"), handover(at(10, minute=5))]
         self.assertEqual(made(events)["waiting"]["reason"], "the next bake")
 
+    def test_a_hold_verdict_without_a_review_request_closes_the_open_step(self):
+        events = [stage(at(9)), gate(at(10)), review(at(11), "verdict", "hold")]
+        row = made(events)
+        self.assertEqual([seg["step"] for seg in row["segments"]], ["Plan", "Build", "Gate", "Build"])
+        self.assertEqual(row["segments"][2]["end"].hour, 10)
+
+    def test_the_unclaimed_branches_are_said_in_text_and_page(self):
+        extra = {"gated_branches": 974, "unclaimed_branches": 168}
+        row = made([stage(at(9))])
+        self.assertIn("no ticket claims: 168 of 974", T.text([row], NOW, 3, extra=extra))
+        self.assertIn("no ticket claims: 168 of 974", status_timeline_view.section("topic", [row], NOW, extra))
+
     def test_review_events_after_the_record_day_replace_the_day_bar(self):
         events = [stage(at(9)), review(at(10), "asked"), review(at(10, minute=30), "verdict", "land")]
         row = made(events, {"review": {"day": "2026-12-24", "verdict": "land"}})

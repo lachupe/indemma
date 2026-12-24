@@ -26,6 +26,7 @@ LETTERS = {PLAN: "p", BUILD: "B", LOOK: "L", REVIEW: "R", GATE: "G", BAKE: "K", 
 NEARNESS = {BAKE: 0, GATE: 1, REVIEW: 2, LOOK: 3, BUILD: 4, CHECK: 5, PLAN: 6}
 KINDS = ("stage", "gate", "handover", "package", "plan", "queue", "landed", "status", "ticket", "review", "message", "run", "hold")
 LOOK_RUNS = ("tests", "screenshots")
+LINKING = ("stage", "gate", "handover")
 QUEUE_SECONDS = 120
 ORDER = {"created": 0, "pickup": 1, "run": 2, "gate": 2, "review_ask": 3, "verdict": 4, "handover": 5, "landed": 6, "done": 7}
 FOREIGN = ("", "HEAD", "main", "master")
@@ -76,7 +77,7 @@ def build_index(events: list[dict], extra: dict | None = None) -> dict:
         ticket = event.get("ticket") or (event.get("about") if kind == "message" else "")
         names = branches_of(event) if kind != "package" else []
         for name in names:
-            if ticket:
+            if ticket and kind in LINKING:
                 found["ticket_branches"].setdefault(ticket, {})[name] = None
             found["by_branch"].setdefault(name, []).append((at, event))
         if ticket and kind != "message":
@@ -171,8 +172,9 @@ def marks_of(record: dict, index: dict, branches: list[str], created: dict) -> t
             marks.append((at, "handover", {"result": "ok" if event.get("result") == "ok" else "refused", "evidence": f"hand-over {event.get('result')}"}))
         elif kind == "run":
             started = moment(event.get("started")) or at
+            seconds = int(event["seconds"]) if re.fullmatch(r"\d{1,6}", str(event.get("seconds", ""))) else 0
             if event.get("run") in LOOK_RUNS:
-                marks.append((started, "run", {"end": at, "evidence": f"{event.get('run')} run"}))
+                marks.append((started, "run", {"end": started + datetime.timedelta(seconds=seconds), "evidence": f"{event.get('run')} run"}))
             asked = moment(event.get("asked"))
             if asked and (started - asked).total_seconds() > QUEUE_SECONDS:
                 queued.append({"kind": "machine", "since": asked, "until": started, "reason": f"a slot for a {event.get('run')} run",
@@ -271,6 +273,8 @@ def walk(marks: list[tuple], now: datetime.datetime) -> Walk:
                 w.cur["evidence"].append(data["evidence"])
                 w.close(at)
             if str(data.get("verdict", "")).casefold() == "hold":
+                if w.step():
+                    w.close(end_of(w, at))
                 w.rounds += 1
                 w.open(BUILD, at, "HOLD: back to Build")
         elif kind == "handover":
@@ -476,7 +480,14 @@ def short(text: str, size: int) -> str:
     return text if len(text) <= size else text[:size - 1].rstrip() + "…"
 
 
-def text(rows_: list[dict], now: datetime.datetime, days: int = 3, name: str = "", columns: int = 100, shown_rows: int = 25) -> str:
+def unclaimed(extra: dict | None) -> str:
+    if not extra or not extra.get("gated_branches"):
+        return ""
+    return f"Gated branches that no ticket claims: {extra['unclaimed_branches']} of {extra['gated_branches']} (whole store)"
+
+
+def text(rows_: list[dict], now: datetime.datetime, days: int = 3, name: str = "", columns: int = 100, shown_rows: int = 25,
+         extra: dict | None = None) -> str:
     start, end = window(now, days)
     moving, still, landed = shown(rows_, now, days)
     width = 28
@@ -502,6 +513,8 @@ def text(rows_: list[dict], now: datetime.datetime, days: int = 3, name: str = "
     gaps_ = sum(bool(row["unknown"]) for row in moving)
     if gaps_:
         out.append(f"? marks {gaps_} ticket{'s' if gaps_ > 1 else ''} with a time that no record gives; the bar stays empty there")
+    if unclaimed(extra):
+        out.append(unclaimed(extra))
     return "\n".join(out)
 
 

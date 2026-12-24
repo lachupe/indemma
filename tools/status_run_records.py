@@ -8,8 +8,9 @@ One JSON file per process in `run-records` beside machine.conf, named by its pid
 whose process is gone (SIGKILL too) is no run, and the next reader removes its file. Runs nest by process parentage: a gate,
 the run_all.sh it starts and that one's Godots are one run with its slots. The shell scripts write through run_record
 (tools/lib/machine.sh). Writing never fails a run: every error is swallowed and the exit code is 0. It loads the standard
-library only, so that a write costs milliseconds; the end of an outermost gate, test, picture, bake, landing or import run
-writes one `run` event to the board store through status_store.emit, which never raises.
+library only, so that a write costs milliseconds; the start of an outermost gate, test, picture, bake, landing or import run
+leaves one small file in `run-events` beside `run-records`, and `drain` (the board's beat) turns each into a `run` event through status_store.emit, which
+never raises: the shell's two seconds never cover a git commit.
 """
 import contextlib
 import datetime
@@ -155,23 +156,48 @@ def has_outer_record(pid: str, folder: Path) -> bool:
     return False
 
 
-def note_run(pid: str, file: Path, folder: Path) -> None:
-    try:
-        record = json.loads(file.read_text())
-    except (OSError, ValueError):
-        return
+def pending_dir(folder: Path) -> Path:
+    return folder.with_name("run-events")
+
+
+def spool_run(pid: str, record: dict, folder: Path) -> None:
     kind = record.get("kind", "job")
     if kind not in RUN_EVENT_KINDS or "started" not in record or has_outer_record(pid, folder):
         return
-    import status_store
-    ended = time.time()
+    target = pending_dir(folder) / f"{pid}-{record.get('start', '0')}.json"
+    if target.exists():
+        return
     fields = {"run": kind, "what": record.get("what") or record.get("name"), "branches": record.get("branches"),
-              "worktree": record.get("tree"), "asked": status_store.stamp(datetime.datetime.fromtimestamp(record.get("asked", record["started"]), datetime.timezone.utc)),
-              "started": status_store.stamp(datetime.datetime.fromtimestamp(record["started"], datetime.timezone.utc)),
-              "seconds": int(ended - record["started"])}
-    if record.get("session"):
-        fields["run_session"] = record["session"]
-    status_store.emit("run", fields, root=Path(__file__).resolve().parent.parent)
+              "worktree": record.get("tree"), "asked": record.get("asked", record["started"]), "started": record["started"],
+              "run_session": record.get("session")}
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_name(f".{target.name}.{os.getpid()}")
+    temporary.write_text(json.dumps({key: value for key, value in fields.items() if value}))
+    temporary.replace(target)
+
+
+def drain(root: Path, folder: Path | None = None) -> int:
+    import status_store
+    waiting = pending_dir(folder or records_dir())
+    written = 0
+    try:
+        files = sorted(waiting.glob("*.json"))
+    except OSError:
+        return 0
+    for file in files:
+        try:
+            fields = json.loads(file.read_text())
+            for key in ("asked", "started"):
+                fields[key] = status_store.stamp(datetime.datetime.fromtimestamp(fields[key], datetime.timezone.utc))
+        except (OSError, ValueError, KeyError, TypeError):
+            file.unlink(missing_ok=True)
+            continue
+        if status_store.emit("run", fields, root=root):
+            file.unlink(missing_ok=True)
+            written += 1
+        elif time.time() - file.stat().st_mtime > DAY_SECONDS:
+            file.unlink(missing_ok=True)
+    return written
 
 
 def write(state: str, pid: str, fields: dict) -> None:
@@ -181,8 +207,6 @@ def write(state: str, pid: str, fields: dict) -> None:
     folder = records_dir()
     file = folder / f"{pid}-{known[1]}.json"
     if state == "ended":
-        with contextlib.suppress(Exception):
-            note_run(pid, file, folder)
         file.unlink(missing_ok=True)
         return
     now = time.time()
@@ -222,6 +246,9 @@ def write(state: str, pid: str, fields: dict) -> None:
     temporary = folder / f".{file.name}.{os.getpid()}"
     temporary.write_text(json.dumps(record))
     temporary.replace(file)
+    if state == "started":
+        with contextlib.suppress(Exception):
+            spool_run(pid, record, folder)
 
 
 def read(table: dict) -> dict[str, dict]:

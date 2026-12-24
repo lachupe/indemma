@@ -3,12 +3,15 @@ landings read from the merge commits. Each reader returns plain data and never r
 import datetime
 import re
 import subprocess
+import time
 
 import ticket_ids
 
 TRAILER = re.compile(r"(?im)^(?:fixes|refs|ticket|tickets|closes)\s*:\s*(.+)$")
+LEADING = re.compile(rf"^\W*({ticket_ids.ID})\b")
 UTC = datetime.timezone.utc
-COMMIT_DAYS_LIMIT = 400
+LANDING_DAYS = 400
+EXTRA_SECONDS = 300
 
 
 def run(root, *args: str, data: str | None = None) -> bytes:
@@ -23,7 +26,8 @@ def run(root, *args: str, data: str | None = None) -> bytes:
 def ids_in(message: str) -> list[str]:
     subject = message.splitlines()[0] if message else ""
     named = [ident for line in TRAILER.findall(message) for ident in ticket_ids.TICKET.findall(line)]
-    return list(dict.fromkeys([*ticket_ids.TICKET.findall(subject), *named]))
+    first = LEADING.match(subject)
+    return list(dict.fromkeys([*([first[1]] if first else []), *named]))
 
 
 def messages(root, shas: list[str]) -> dict[str, str]:
@@ -68,7 +72,7 @@ def commit_days(root, branches: list[str], main: str = "origin/main") -> dict[st
     return found
 
 
-def landings(root, main: str = "origin/main", days: int = COMMIT_DAYS_LIMIT) -> list[dict]:
+def landings(root, main: str = "origin/main", days: int = LANDING_DAYS) -> list[dict]:
     import status_board
     try:
         return status_board.landings_at(root, main, days)
@@ -92,7 +96,7 @@ CACHE: dict = {}
 def extra(root, board: dict) -> dict:
     import status_timeline
     import task_index
-    key = (board.get("main"), len(board.get("events", ())), len(board.get("records", ())))
+    key = (board.get("main"), len(board.get("records", ())), int(time.time() // EXTRA_SECONDS))
     if CACHE.get("key") == key:
         return CACHE["value"]
     events = board.get("events", [])
@@ -107,6 +111,8 @@ def extra(root, board: dict) -> dict:
     index = status_timeline.build_index(events, {"loose": loose})
     wanted = sorted({name for record in board.get("records", []) if record.get("status") not in task_index.FINAL
                      for name in status_timeline.ticket_branches(record, index)})
-    value = {"landings": landings(root), "loose": loose, "commits": commit_days(root, wanted), "unresolved": len(shas) - len(loose)}
+    gated = [name for name, items in index["by_branch"].items() if any(e.get("kind") in ("gate", "handover") for _, e in items)]
+    value = {"landings": landings(root), "loose": loose, "commits": commit_days(root, wanted),
+             "gated_branches": len(gated), "unclaimed_branches": sum(name not in index["branch_tickets"] for name in gated)}
     CACHE.update(key=key, value=value)
     return value

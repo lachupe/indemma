@@ -105,7 +105,7 @@ def view(rows: list[dict], now: datetime.datetime, days: int, prefix: str = "tim
     return "".join(out)
 
 
-def section(prefix: str, rows: list[dict], now: datetime.datetime) -> str:
+def section(prefix: str, rows: list[dict], now: datetime.datetime, extra: dict | None = None) -> str:
     legend = "".join(f'<span class="tl-key"><i class="tl-seg tl-{KEYS[step]}"></i>{e(step)}</span>' for step in STEPS if step != status_timeline.LOOK)
     legend += '<span class="tl-key"><i class="tl-seg tl-build tl-quiet"></i>Build, no commit that day</span><span class="tl-key"><i class="tl-wait"></i>Waiting</span><span class="tl-key"><b class="tl-gap">?</b>A time no record gives</span>'
     switches = "".join(f'<input type="radio" class="tl-radio tl-pick-{days}" name="{prefix}-window" id="{prefix}-window-{days}"{" checked" if n == 0 else ""}>'
@@ -115,4 +115,5 @@ def section(prefix: str, rows: list[dict], now: datetime.datetime) -> str:
             '<p class="dim">One row per open ticket that moved in the window, closest to landing first, the most recent first within a step. A coloured bar is a step the ticket went through; '
             'a striped bar is time spent waiting. Where a time is not recorded the row stays empty and carries a ?. '
             'Hover a bar for its times and what they come from. The red line is now (UTC).</p>'
-            f'<div class="tl-legend">{legend}</div><div class="tl-switch">{switches}</div>{views}</div>')
+            f'<div class="tl-legend">{legend}</div><div class="tl-switch">{switches}</div>{views}'
+            + (f'<p class="dim">{e(status_timeline.unclaimed(extra))}</p>' if status_timeline.unclaimed(extra) else "") + '</div>')

@@ -74,6 +74,7 @@
 The state store is the checkout of indemma-status beside this one (INDEMMA_STATUS_REPO names another). A tool that
 runs in a repository whose origin is not the project's writes nothing.
 """
+import contextlib
 import datetime
 import json
 import os
@@ -822,6 +823,8 @@ def beat(named: dict) -> int:
     target = store.store_root()
     if not store.live(ROOT) or not store.ready(target):
         return 0
+    with contextlib.suppress(Exception):
+        status_run_records.drain(ROOT)
     session = store.session()["session"]
     if session:
         status_runtime.report({key: value for key, value in named.items() if key in status_runtime.FIELDS}, root=ROOT, write=store.append)
@@ -899,14 +902,14 @@ def timeline(named: dict) -> int:
         return 2
     board = status_board.collect(fetch=not named.get("no-fetch"))
     now = store.now()
-    found = [row for row in status_board.topic_reports(board, now) if status_board.plain(row["name"]) == status_board.plain(topic)]
-    found = found or [row for row in status_board.topic_reports(board, now) if status_board.plain(topic) in status_board.plain(row["name"])]
+    found = [row for row in status_board.topic_reports(board, now, assigned=True) if status_board.plain(row["name"]) == status_board.plain(topic)]
+    found = found or [row for row in status_board.topic_reports(board, now, assigned=True) if status_board.plain(topic) in status_board.plain(row["name"])]
     if not found:
         print(f"status: no topic named {topic}", file=sys.stderr)
         return 1
     lookup = {record["id"]: record for record in board["records"]}
     rows = status_timeline.rows(found[0]["tickets"], board["events"], board.get("created", {}), now, lookup, extra=board.get("timeline_extra"))
-    print(status_timeline.text(rows, now, days, found[0]["name"]))
+    print(status_timeline.text(rows, now, days, found[0]["name"], extra=board.get("timeline_extra")))
     return 0
 
 

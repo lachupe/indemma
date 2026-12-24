@@ -56,7 +56,7 @@ def details(board, now, live):
         if event["kind"] == "gate" and re.fullmatch(r"[0-9]{1,9}", str(event.get("seconds"))):
             runtimes[event.get("branch")] += int(event["seconds"])
     out = []
-    for row in status_board.topic_reports(board, now):
+    for row in status_board.topic_reports(board, now, assigned=True):
         prefix = status_overview.key("focus", row["name"])
         items = row["tickets"]
         for item in items:
@@ -100,7 +100,7 @@ def details(board, now, live):
         out.append(f'<div class="effort"><b>Planned</b> {effort(items, "planned")} · <b>Spent</b> {effort(items, "spent")}')
         if seconds:
             out.append(f' · Gate runtime on linked branches {int(seconds // 60)}m {int(seconds % 60)}s')
-        out.append('</div>' + status_timeline_view.section(prefix, timeline, now))
+        out.append('</div>' + status_timeline_view.section(prefix, timeline, now, board.get("timeline_extra")))
         out.append('<p class="dim">Hours use explicit records or managed worker estimates and elapsed run time.</p>')
         for label in ("In progress", "To verify", "On hold", "Backlog", "Done / Archive"):
             rows = groups[label]
