@@ -46,6 +46,7 @@ BOXES = {
     "corner": ((-1.15, 0.0, -1.15), (0.15, 4.15, 0.15)), "gate": ((-2.2, 0.0, -0.7), (2.2, 4.15, 0.7)), "door-leaf": ((-0.41, 0.0, -0.06), (0.41, 3.6, 0.06)),
     "pillar-foot": ((-0.882, 0.0, -0.861), (0.882, 0.75, 0.861)), "pillar-shaft": ((-0.362, 0.0, -0.362), (0.362, 2.0, 0.362)), "pillar-head": ((-0.655, 0.0, -0.655), (0.655, 0.9, 0.655)),
 }
+RAISED_BY_THE_USER = {"panel": 420, "panel-window": 430}
 FAMILIES = (("bay-plain", "bay-window", "bay-half"), ("panel", "panel-window", "panel-half"), ("band",))
 OLD_KIT = "wallkits/elven/"
 KITS = {"rivendell_house": "rivendell", "rivendell_panel": "rivendell", "havens_house": "grey_havens"}
@@ -132,6 +133,10 @@ class RivendellParts(unittest.TestCase):
         for family in FAMILIES:
             ends = [profile(self.meshes[name], side * BOXES[name][1][0]) for name in family for side in (-1, 1)]
             self.assertTrue(all(end == ends[0] for end in ends), family)
+
+    def test_only_the_two_panels_the_user_allowed_stand_above_400(self):
+        for name in ("bay-plain", "bay-half", "panel", "panel-window", "panel-half"):
+            self.assertEqual(CAPS[name], RAISED_BY_THE_USER.get(name, 400), name)
 
     def test_no_end_of_a_bay_lies_in_the_next_bays_face(self):
         for path in (folder / f"{name}.glb" for folder in (FOLDER, HAVENS) for family in FAMILIES[:2] for name in family):
