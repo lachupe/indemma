@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
+const WayFixture = preload("res://tests/way_fixture.gd")
 
 const HOLDER: String = "ExitWayOut_"
 const ARROWS: String = "↑↗→↘↓↙←↖"
@@ -90,6 +91,44 @@ func drawn_arrow(view: MapRoomView, direction: String) -> SteadyLabel:
 	var found: Array[Node] = view.find_children(RoomExits.WAY_ARROW + direction, "", true, false)
 	return found[0] as SteadyLabel if found.size() == 1 and (found[0] as SteadyLabel).is_visible_in_tree() else null
 
+func hang_over_wall(view: MapRoomView, direction: String, far: String) -> void:
+	var row: Dictionary = WayFixture.row_between(view.id, Grid.SIDES.find(direction), far, {"kind": "none"})
+	(row["faces"]["a"] as Dictionary)["far"] = far
+	var way: WayObject = WayObject.make(row, "a")
+	var holder := Node3D.new()
+	view.add_child(holder)
+	holder.add_child(way)
+	way.over_wall = "made up"
+	way.follow(map, null, DiscoveryPolicy.of(map))
+	check_eq(way.shown, WayObject.MARKER, "%s %s: the way is drawn over a wall" % [view.id, direction])
+
+func told(view: MapRoomView, name: String) -> Array[String]:
+	var out: Array[String] = []
+	for node: Node in view.find_children("*", "Label3D", true, false):
+		var label := node as Label3D
+		if label.text.ends_with(name) and label.is_visible_in_tree():
+			out.append(label.text)
+	return out
+
+func named_once_over_wall(id: String, direction: String, far: String, wanted: Array[String]) -> void:
+	var view: MapRoomView = await go(id)
+	hang_over_wall(view, direction, far)
+	for frame: int in range(3):
+		await process_frame
+	check_eq(told(view, str((map.rooms[far] as Dictionary)["name"])), wanted, "%s %s, over a wall too: one name, one arrow at most" % [id, direction])
+
+func keeps_its_box_shrunk(named: SteadyLabel, said_at: String) -> void:
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	var full: Rect2 = named.word_box(camera)
+	LabelKinds.live.crowding = true
+	LabelKinds.live.room_left[named.get_instance_id()] = 0.25
+	named.steady()
+	var shrunk: Rect2 = named.word_box(camera)
+	check(shrunk.position.distance_to(full.position) < 0.5 and shrunk.size.distance_to(full.size) < 0.5,
+		"%s: a name giving way is still measured where it stands whole (%s, shrunk %s)" % [said_at, full, shrunk])
+	LabelKinds.live.room_left.erase(named.get_instance_id())
+	named.steady()
+
 func named_at_arrow(id: String, direction: String, name: String) -> void:
 	var view: MapRoomView = await go(id)
 	var said_at: String = "%s %s" % [id, direction]
@@ -109,6 +148,7 @@ func named_at_arrow(id: String, direction: String, name: String) -> void:
 	check(word.position.x > mark.end.x + 2.0 and word.position.x < mark.end.x + 12.0 and absf(word.get_center().y - mark.get_center().y) < 3.0,
 		"%s: the name stands right beside the arrow (%s, %s)" % [said_at, mark, word])
 	check(LabelKinds.room(named) == 1.0 and LabelKinds.lift(named) == 0.0, said_at + ": and does not give way to its own arrow")
+	keeps_its_box_shrunk(named, said_at)
 
 func go(id: String) -> MapRoomView:
 	app.navigator.confirm_room(id, true)
@@ -196,6 +236,8 @@ func run() -> void:
 	if sink == null:
 		sink = den.find_child(OneWayMark.NAME, true, false)
 	check(sink != null and (sink as Node3D).is_visible_in_tree(), "the one-way north has its drawn arrow, so its name brings none")
+	await named_once_over_wall("60", "west", "1", ["← A Hidden Trail"] as Array[String])
+	await named_once_over_wall("80", "north", "9", ["The Sink"] as Array[String])
 	await named_at_arrow("60", "up", "An Open Hill")
 	await named_at_arrow("80", "down", "Far Hall")
 	await check_arrows()
@@ -211,6 +253,7 @@ func run() -> void:
 	await standing("60", ["60 west ← A Hidden Trail"] as Array[String], "Discovery on: an unvisited place outside is not named")
 	await standing("61", nothing, "nor is any of the far room's")
 	check(drawn_arrow(await go("61"), "up") != null, "the drawn arrow stays where the name is not yet given")
+	await named_once_over_wall("61", "east", "3", [] as Array[String])
 	policy.visit("3")
 	policy.visit("4")
 	policy.visit("80")
