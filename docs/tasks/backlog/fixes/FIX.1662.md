@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 worker_size: "small"
 requests: ["FIX.1614"]
+verification: {"scenario": "the door of a climb at a rock face stands upright at its head"}
+topic_plan: "self"
+fast_check: "vertical_entrance_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1662 — A door in a way over the ground lies on the floor away from its rock face
