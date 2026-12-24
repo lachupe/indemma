@@ -3887,6 +3887,7 @@
    "owner": "tools/floor_tiles.py",
    "record": "data/render/floor_tiles.json",
    "readers": [
+    "bake/floor_pictures/materials.py",
     "src/runtime/rooms/floor_slots.gd",
     "src/runtime/rooms/room_attach.gd"
    ],
@@ -17375,6 +17376,25 @@
    "state": "settled"
   },
   {
+   "id": "floor.picture_drawn",
+   "sees": "where the grounds, roads, shore and ruts of a room floor lie, drawn once offline by step 8u with Mesa's software renderer from the floor numbers (grounds, road styles, widths, offsets, shore), one row per digest in the store kind floor_picture; `where` and `shade` are what the ground shader reads instead of calculating them per pixel; a ground kind or road style the material table lacks stops the step",
+   "stage": "3 bake Python",
+   "owner": "bake/floor_pictures/produce.py",
+   "record": "store kind floor_picture (bake/floor_pictures/produce.py), written to data/world/floor_pictures.bin by bake/floor_pictures/export.py",
+   "readers": [
+    "bake/floor_pictures/export.py",
+    "bake/floor_pictures/file.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_floor_pictures_step.py"
+   ],
+   "drawn_check": "tests/test_floor_pictures_step.py (a road, a border, a shore, a plain room and a sea bottom: rows and flags; nothing changed draws none, one changed room draws one, 1 and 8 workers the same bytes, the file reads back through the layout, neighbours agree within one step)",
+   "ticket": "PERF.214",
+   "state": "open"
+  },
+  {
    "id": "floor.picture_file",
    "sees": "the prepared pictures of a room floor (where road, border and shore lie) and which one a room takes: the file floor_pictures.bin is a table of rows by digest of the room's floor numbers, each row with its picture; no row means the floor is drawn plain, a row with flags 0 means it needs none",
    "stage": "6 game",
@@ -17389,7 +17409,8 @@
    "forbid": [],
    "guards": [
     "tests/test_floor_picture_layout.py",
-    "tests/floor_pictures_smoke.gd"
+    "tests/floor_pictures_smoke.gd",
+    "tests/test_floor_pictures_step.py"
    ],
    "drawn_check": "",
    "ticket": "PERF.214",
