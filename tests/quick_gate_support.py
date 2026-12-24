@@ -80,6 +80,7 @@ class Scratch(unittest.TestCase):
                      "test_support"):
             (self.repo / "tests" / f"{name}.gd").write_text(f"# {name}\n")
         (self.repo / "tests/tiers.txt").write_text(TIERS)
+        (self.repo / "bake/recipe.py").write_text("RELEASE_STEPS = {}\n")
         (self.repo / "tests/leaks.txt").write_text("")
         (self.repo / "src/thing.gd").write_text("# a script\n")
         (self.repo / "data/thing.json").write_text('{"a": 1}\n')
