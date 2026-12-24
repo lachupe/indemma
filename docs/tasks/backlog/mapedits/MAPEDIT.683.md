@@ -1,19 +1,14 @@
 ---
 id: "MAPEDIT.683"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "0801de21c085f149303ef11ed5addf6f"
 requested_at: "2026-11-13T21:23:56Z"
 implementers: ["76f6b76b-fe9c-4e47-9024-81dfa08b8711", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-683"]
-stage: "in-progress"
-branch: "mapedit/me1223-c-sessions"
-worktree: "mume3d-me1223-c"
-stage_note: "fixed for the next map-edit package; in review"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-c", "branch": "mapedit/me1223-c-sessions", "started": "2026-12-23T20:10:41Z"}
 ---
 
 # MAPEDIT.683 — This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origi
@@ -149,3 +144,7 @@ One part belongs to FIX.793; see its note of 2026-12-21.
 ## Session 2026-12-23
 
 Yard 5047: ruin walls (hand line mapedit728-old-castle-ruin-walls), two rubble heaps (batch castle-temple) and the cracked stair up (MAPEDIT.729, stair_flight_weathered) are already in the baked data; the gate side 5047 north stays bare until 9a78ed4b4c (FIX.1548, on test/next-bake-1223) lands. Room above, On the Castle Walls 5046: all four closed sides drew hedge bushes (proven in side_pieces.bin). Now: ruined Numenorean battlement on the four edges, one rubble heap, closers off (spec mapedit-683-castle-walls). Branch claude/mapedit-683-b62a05 @ 641f8e43f1, not baked, no picture. Views: walls:5046:orbit:0:0.6:20, walls-north:5046:eyes:0, yard:5047:orbit:0:0.6:20.
+
+## Outcome 2026-12-24: met
+
+On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 054a0d5961, ruined parapet and rubble on the castle walls. Waits for a picture.
