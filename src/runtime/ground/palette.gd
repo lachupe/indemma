@@ -21,6 +21,7 @@ const HOUSE_WALL: Shader = preload("res://src/runtime/houses/shaders/house_wall.
 const HOUSE_WALL_FADE: Shader = preload("res://src/runtime/houses/shaders/house_wall_fade.gdshader")
 const CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_cut.gdshader")
 const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
+const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_shell.gdshader")
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
 const CANOPY_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_canopy.gdshader")
 const BOTH_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_both.gdshader")
@@ -113,6 +114,7 @@ const SHARED_PARAMETERS: Array[String] = ["use_texture", "source_texture", "tint
 static var _faded: Dictionary[String, ShaderMaterial] = {}
 ## How much of a faded wall shows: palette_fade.gdshader's own default.
 const FADE_OPACITY: float = 0.24
+static var _shelled: Dictionary[String, ShaderMaterial] = {}
 static var _canopies: Dictionary[String, ShaderMaterial] = {}
 static var _both: Dictionary[int, ShaderMaterial] = {}
 const OPENED: StringName = &"opened_twin"
@@ -314,6 +316,17 @@ static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> Sh
 	_faded[key] = copy
 	return copy
 
+static func shelled(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
+	if material.shader == HOUSE_WALL:
+		return faded(material, opacity)
+	var key: String = "%d|%.3f" % [material.get_instance_id(), opacity]
+	if _shelled.has(key):
+		return _shelled[key]
+	var copy: ShaderMaterial = twin(material, SHELL_SHADER)
+	copy.set_shader_parameter("opacity", opacity)
+	_shelled[key] = copy
+	return copy
+
 static func cuts(material: ShaderMaterial) -> bool:
 	return material != null and material.shader != null and (
 		is_palette(material.shader) or material.shader in [ROCK_SHADER, HOUSE_WALL]
@@ -411,7 +424,7 @@ static func opened(material: ShaderMaterial) -> ShaderMaterial:
 	return copy
 
 static func is_palette(shader: Shader) -> bool:
-	return shader in [SHADER, CUT_SHADER, FADE_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]
+	return shader in [SHADER, CUT_SHADER, FADE_SHADER, SHELL_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]
 
 static func warm_drawn() -> Array[Dictionary]:
 	var cut_mat := StandardMaterial3D.new()
@@ -420,4 +433,5 @@ static func warm_drawn() -> Array[Dictionary]:
 	var plain: ShaderMaterial = shade(null, Color.WHITE, 1.0)
 	var on: Array[String] = [SHADER.resource_path]
 	return [{"material": shade(cut_mat, Color.WHITE), "on": on}, {"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
-		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": [SHADER.resource_path, ROCK_SHADER.resource_path]}]
+		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": [SHADER.resource_path, ROCK_SHADER.resource_path]},
+		{"material": shelled(plain), "on": on}]

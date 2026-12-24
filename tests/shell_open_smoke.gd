@@ -16,10 +16,12 @@ func run() -> void:
 			mesh.mesh.surface_set_material(0, plain)
 		shell.add_child(mesh)
 		meshes.append(mesh)
+	shell.set_meta("shell_box", AABB(Vector3(2.0, 0.0, 5.0), Vector3(4.0, 8.0, 6.0)))
 	WindowRoofs.open_shell(shell, true, 4.1)
 	check(shell.visible, "an opened shell stays drawn")
 	var faded := meshes[0].material_override as ShaderMaterial
-	check(faded != null and faded.shader == Palette.FADE_SHADER, "a palette mesh of an opened shell wears its faded twin, its own stone colours")
+	check(faded != null and faded.shader == Palette.SHELL_SHADER, "a palette mesh of an opened shell wears its shell twin, its own stone colours, without the lining")
+	check(meshes[0].get_instance_shader_parameter("shell_middle") == Vector2(4.0, 8.0), "the lining is told by the middle of the shell's box")
 	check(faded != null and float(faded.get_shader_parameter("opacity")) < 1.0, "an opened shell's walls are see-through")
 	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_y")), 4.1 + WindowRoofs.LID_OVER), "an opened shell is cut above the floor's lid height")
 	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_below")), 4.1 + WindowRoofs.BASE_UNDER), "an opened shell's base over the floor is cut away")
