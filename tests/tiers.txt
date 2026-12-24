@@ -853,3 +853,4 @@ figure_states_smoke fast
 drag_release_smoke fast
 capture_setup_smoke fast
 fill_facts_wait_smoke fast
+window_light_smoke map

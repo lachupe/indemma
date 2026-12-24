@@ -723,15 +723,17 @@ class Panes:
 	var data: Array[Color] = []
 	var rng := RandomNumberGenerator.new()
 	var all_lit: bool = false
+	var house: String
+	var use := WindowLight.Use.HOME
 
 	func _init(name: String, lit: bool) -> void:
 		rng.seed = (name + "|kitwin").hash()
 		all_lit = lit
+		house = name
 
-	func add(pose: Transform3D) -> void:
+	func add(pose: Transform3D, row: Dictionary) -> void:
 		poses.append(pose)
-		var lit := 1.0 if all_lit or rng.randf() <= 0.85 else 0.0
-		data.append(Color(lit, rng.randf(), 0.0, 0.0))
+		data.append(Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row))
 
 	func node() -> MultiMeshInstance3D:
 		var batch := MultiMesh.new()
@@ -788,10 +790,10 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 		var mat_name: String = str(p.get("material", "plaster"))
 		if HouseKitParts.is_pane(p):
 			if filled.panes.has(at):
-				panes.add(Transform3D(Basis.IDENTITY, shift) * filled.panes[at])
+				panes.add(Transform3D(Basis.IDENTITY, shift) * filled.panes[at], p)
 				continue
 			var scale_v := Vector3(maxf(sz.x, 0.08), maxf(sz.y, 0.08), maxf(sz.z, 0.08))
-			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos))
+			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos), p)
 			continue
 		var pour := foot if part == "plinth" else body
 		var held := pour.tools
@@ -1153,7 +1155,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
-	var draft := HouseDraft.ready_for(roof.draft, anchor_id, targets, true)
+	var draft := HouseDraft.ready_for(roof.draft, anchor_id, targets, true, HouseDraft.uses_of(roof, targets))
 	var pour := draft.pour
 	var panes := draft.panes
 	var is_old: bool = false

@@ -5,6 +5,7 @@ var anchor: String
 var targets: Array[Dictionary] = []
 var fitted: String = ""
 var only_shown: bool
+var uses: Array[WindowLight.Use] = []
 var stock: HouseKitParts.Stock
 var pour: HouseKitCrown.Pour
 var panes: HouseKitCrown.Panes
@@ -17,6 +18,7 @@ func _init(name: String, plans: Array[Dictionary], shown: bool, at_hand: bool = 
 	targets = plans
 	only_shown = shown
 	stock = HouseKitParts.Stock.new(at_hand)
+	uses.resize(plans.size())
 
 
 static func wanted(roof: MapRoof) -> HouseDraft:
@@ -28,16 +30,34 @@ static func wanted(roof: MapRoof) -> HouseDraft:
 			return null
 		var house := HouseDraft.new(roof.anchor_id, none, false)
 		house.fitted = roof.named_model
+		house.uses = [WindowLight.use_of(roof.map_catalogue, HouseKitCrown.house_under(roof, roof.anchor_id))]
 		return house
 	var over := HouseKitCrown.roofs_over(roof, roof.anchor_id)
 	var plans := over if not over.is_empty() else HouseKitCrown.crowns_on(roof, roof.anchor_id)
-	return HouseDraft.new(HouseKitRoofs.block_of(over, roof.anchor_id), plans, true) if not plans.is_empty() else null
+	if plans.is_empty():
+		return null
+	var planned := HouseDraft.new(HouseKitRoofs.block_of(over, roof.anchor_id), plans, true)
+	planned.uses = uses_of(roof, plans)
+	return planned
 
 
-static func ready_for(held: HouseDraft, name: String, plans: Array[Dictionary], shown: bool) -> HouseDraft:
-	if held != null and held.ready() and held.anchor == name and held.only_shown == shown and held.targets == plans:
+static func uses_of(roof: MapRoof, plans: Array[Dictionary]) -> Array[WindowLight.Use]:
+	var found: Array[WindowLight.Use] = []
+	var under := HouseKitCrown.house_under(roof, roof.anchor_id)
+	for entry: Dictionary in plans:
+		var own := TypedRead.arr(TypedRead.dict(entry, "crown"), "rooms")
+		found.append(WindowLight.use_of(roof.map_catalogue, under if own.is_empty() else own))
+	return found
+
+
+static func ready_for(held: HouseDraft, name: String, plans: Array[Dictionary], shown: bool,
+		used_as: Array[WindowLight.Use] = []) -> HouseDraft:
+	var wanted_uses := used_as.duplicate()
+	wanted_uses.resize(plans.size())
+	if held != null and held.ready() and held.anchor == name and held.only_shown == shown and held.uses == wanted_uses and held.targets == plans:
 		return held
 	var made := HouseDraft.new(name, plans, shown, true)
+	made.uses = wanted_uses
 	made.lay()
 	made.laid = true
 	return made
@@ -48,8 +68,11 @@ func lay() -> void:
 		targets = HouseKitCrown.plan_walls(TypedRead.dict_of(JsonFile.fixed(fitted)))
 	pour = HouseKitCrown.Pour.new(only_shown)
 	panes = HouseKitCrown.Panes.new(anchor, false)
-	for entry: Dictionary in targets:
+	for at: int in targets.size():
+		var entry := targets[at]
 		var shift: Vector3 = entry["shift"]
+		panes.house = WindowLight.house_name(TypedRead.dict(entry, "crown"), "%s|%d|%d" % [anchor, roundi(shift.x), roundi(shift.z)])
+		panes.use = uses[at] if at < uses.size() else WindowLight.Use.HOME
 		HouseKitCrown._append_plan(TypedRead.dict(entry, "crown"), shift, pour, pour, panes, null, stock)
 	if stock.complete():
 		pour.press()

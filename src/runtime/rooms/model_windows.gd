@@ -87,13 +87,7 @@ static func attach(icon: Node3D, path: String, seat: Transform3D, record: Dictio
 	if icon == null or path.is_empty():
 		return null
 	return dress(icon, path, seat * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO), str(record.get("id", path.get_file())),
-		str(record.get("name", "")))
-
-static func lively(title: String, path: String) -> bool:
-	for word: String in RoomWindows.LIVELY_WORDS:
-		if title.contains(word) or path.to_lower().contains(word):
-			return true
-	return false
+		WindowLight.use_told(PackedStringArray(), "%s %s" % [record.get("name", ""), path.get_file()]))
 
 static func placements(path: String, to_local: Transform3D) -> Array[Transform3D]:
 	var found: Array[Transform3D] = []
@@ -104,12 +98,25 @@ static func placements(path: String, to_local: Transform3D) -> Array[Transform3D
 		found.append(to_local * Transform3D(Basis(Vector3.UP, TypedRead.num_of(entry[5])) * Basis.from_scale(scale), raw_pos))
 	return found
 
-static func dress(holder: Node3D, path: String, to_local: Transform3D, seed_key: String, title: String) -> MultiMeshInstance3D:
+static func lights_of(file: String, house: String, use: WindowLight.Use) -> Array[Color]:
+	var rows: Array = SPECS.get(file, [])
+	var lowest: float = INF
+	for row: Array in rows:
+		lowest = minf(lowest, TypedRead.num_of(row[1]))
+	var lights: Array[Color] = []
+	for i: int in range(rows.size()):
+		var row: Array = rows[i]
+		var storey: WindowLight.Floor = WindowLight.model_floor(TypedRead.num_of(row[1]) - lowest)
+		var room: String = "%d|%d" % [storey, roundi(TypedRead.num_of(row[0]) / Grid.SIZE)]
+		lights.append(WindowLight.pane(house, use, storey, room, str(i)))
+	return lights
+
+static func dress(holder: Node3D, path: String, to_local: Transform3D, house: String, use: WindowLight.Use) -> MultiMeshInstance3D:
 	var file: String = path.get_file().to_lower()
 	var panes: Array[Transform3D] = placements(path, to_local)
 	if holder == null or panes.is_empty():
 		return null
-	var chance: float = 0.86 if lively(title.to_lower(), path) else 0.72
+	var lights: Array[Color] = lights_of(file, house, use)
 	var round_flag: float = 1.0 if file in ROUND_MODELS else 0.0
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
@@ -118,11 +125,7 @@ static func dress(holder: Node3D, path: String, to_local: Transform3D, seed_key:
 	batch.instance_count = panes.size()
 	for i: int in range(panes.size()):
 		batch.set_instance_transform(i, panes[i])
-		var rng := RandomNumberGenerator.new()
-		rng.seed = ("%s|mwin|%d" % [seed_key, i]).hash()
-		var lit: float = 1.0 if rng.randf() <= chance else 0.0
-		var warm: float = rng.randf()
-		batch.set_instance_custom_data(i, Color(lit, warm, round_flag, 0.0))
+		batch.set_instance_custom_data(i, Color(lights[i].r, lights[i].g, round_flag, 0.0))
 	var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(panes))
 	view.name = "ModelWindowPanes"
 	view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
