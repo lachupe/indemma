@@ -55,7 +55,7 @@ A bake (8f, then 9 to 12) and a look at the pictures.
 Updated: 2026-12-24 CET
 Commits: `bake/atlas-water-roads-186-1223` @ 411fc4c6ff (81df7a977b both parts, be9451f2df tests, 9f10239d98 mips and the review's checks, 411fc4c6ff test style)
 Implemented: whole narrow far roads, on the smaller mips too; the baked open-water share
-Validation: Python tests, red without the change; Godot tests on the rented machine: see the numbers file
+Validation: Python tests and `far_open_water_smoke@forward_plus` (rented, exit 0), red without the change; other Godot tests: see the numbers file. Merging main: `tests/test_atlas_wood_cue.py` conflicts, take the branch's side
 Next action: land it together with the next bake (8g, 8f, 9 to 12), then look at the pictures
 Blockers / unverified: must land with its bake, never with `--defer-bake` (far marshes would read as open water); the look of roads and marshes
 
