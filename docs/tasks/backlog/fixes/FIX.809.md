@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+review: {"reviewer": "Bugfixing sweep 2026-12-24", "day": "2026-12-24", "sha": "589c48a028ba", "verdict": "land", "check": ["room_chars_smoke"], "source": "storage/topics/bugfixing-1223/sweep-oldest-50.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.809 — Word and marker size on screen: one pixels-per-unit formula, not seven
@@ -71,3 +72,13 @@ Blockers / unverified: the counts and line numbers are from the read-only sweep 
 ## Refresh 2026-12-22
 
 Landed 2026-12-17: 589c48a028. In docs/contracts/facts.json `label.screen_size` is settled and lists no copy any more. The handoff above ("nothing yet") is older than the landing. Reviewed before landing (the record did not say so): LAND (<storage>/ticket-analysis-1216/oldbugs-15-review.md). Open: the named check (tests/readable_size_smoke.gd).
+
+## Independent review 2026-12-24 · 589c48a028ba · Bugfixing sweep 2026-12-24
+
+- reviewer: Bugfixing sweep 2026-12-24
+- day: 2026-12-24
+- sha: 589c48a028ba
+- verdict: land
+- check: room_chars_smoke
+- source: storage/topics/bugfixing-1223/sweep-oldest-50.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
