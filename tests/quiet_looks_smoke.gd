@@ -272,6 +272,7 @@ func other_senders() -> void:
 	check(log_since(from) == PackedStringArray(["· inventory (auto: inventory window)"]), "and says so, labelled: %s" % [log_since(from)])
 	var entry: Dictionary = console.log_entries[-1]
 	check("auto:inventory-window" in entry.get("tags", []), "tagged with its source: %s" % [entry.get("tags")])
+	await answer_out()
 	from = console.lines_of("log").size()
 	for i: int in range(5):
 		at += 10000
