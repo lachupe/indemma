@@ -12,17 +12,17 @@ verification: {}
 # FIX.1659 — Fornost alley (rooms 3894/3918): the doorway opening misses the path, which runs beside it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
+Request: the user, 2026-12-24: 'Create a ticket, assign to house kit session. Continue to landing.' Found by package nb1233's after-bake tests.
+Outcome: in Fornost's narrow alley the doorway opening between 3894 and 3918 stands where the path runs. Other openings stay.
+Depends on: package nb1233 landing
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In 3894 and 3918 the path runs through the middle of the doorway opening, seen from both sides.
+- room_materials_smoke passes with the passage's name taken out of its known list, its limit unchanged.
 
 ## Validation
 
