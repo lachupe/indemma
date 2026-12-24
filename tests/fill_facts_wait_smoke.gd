@@ -243,7 +243,7 @@ func signature_of(made: Dictionary) -> String:
 
 func faces_now(map: MapCatalogue) -> Dictionary:
 	var now: Dictionary = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		now[id] = RoomFill.faces_of(map, overlay, id, null)
 	return now
 
