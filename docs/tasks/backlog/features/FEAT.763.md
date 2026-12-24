@@ -71,3 +71,7 @@ Steps 1 to 4 are on feat/town-hillside-1224; ADR 0543, bake rule 5.15. ROOM_SIZE
 ## The town two cells narrower 2026-12-24
 
 The plan branch's applied layer (8bd3c230b4) is merged and the hillside's points moved with it. Climbs: west 13.75 percent, east 14.9 percent. The lines of 8020 and 8064 sit in the plan's own specs. Ground stated below its storey's floor now lies at its stated height, so that the same statement can carry a ledge under the town. Rented tests at d6dffe17a3: 16 of 17 passed; the red one, two cases of test_land_ways, is red on the base too and fixed on main.
+
+## The three open ways 2026-12-24
+
+Read from the light layout at ab828686b3, heights over the courtyard at the middle of the shared line: 8020-101335 2.5 and 2.5; 105212-105219 9.2 and 9.2, storeys -1 and 0 (the archway climbs from 4.6 to 9.2 and is level beside the platform); 115621-105227 0.0 and 0.0, storeys -2 and 0. Each of the three is the ground itself, with no stair.
