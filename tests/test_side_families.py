@@ -39,6 +39,14 @@ class OneTable(unittest.TestCase):
         models = {m for row in side_variants.families().values() for m in row["models"]}
         self.assertEqual(sorted(m for m in models if m not in pieces), [])
 
+    def test_a_plant_in_a_family_has_levels_and_reeds_are_plants(self):
+        pieces = load("data/props/imported_pieces.json")["pieces"]
+        families = side_variants.families()
+        reeds = families["reed"]["models"]
+        self.assertTrue(reeds and all(pieces[m].get("plant") for m in reeds), reeds)
+        plants = {m for row in families.values() for m in row["models"] if pieces[m].get("plant")}
+        self.assertEqual(sorted(m for m in plants if len(pieces[m].get("lod", [])) < 2), [])
+
     def test_a_variant_fits_its_byte(self):
         self.assertIn("variant", side_pieces_file.RECORD.names)
         self.assertTrue(all(len(row["models"]) <= 256 for row in side_variants.families().values()))

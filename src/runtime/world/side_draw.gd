@@ -3,7 +3,7 @@ extends WindowHook
 
 const KIND_OF: Dictionary[String, String] = {
 	"rock": "rock", "stone": "rock", "rubble": "rock", "log": "log", "wall": "wall", "fence": "fence_post_rail", "mound": "mound",
-	"tuft": "mound", "reed": "reed", "snow": "snow", "ice": "ice", "tree": "", "post": "", "lintel": "", "step": "", "cobble": "",
+	"tuft": "mound", "reed": "", "snow": "snow", "ice": "ice", "tree": "", "post": "", "lintel": "", "step": "", "cobble": "",
 	"mouth": "", "scree": "rock", "thicket": "mound", "lip_crag": "rock", "crown": "", "limb": "", "block": "",
 	"wall_broken": "wall", "fence_fallen": "fence_post_rail", "ruin_run": "wall", "ruin_breach": "wall", "ruin_run_numenorean": "wall",
 }
@@ -849,9 +849,14 @@ func learn(names: PackedStringArray) -> void:
 			if NatureKit.is_tree(base):
 				raw = TerrainDressing.mesh_for(base)
 			elif modelled(fact):
-				raw = NatureMeshes.mesh(model_of(fact))
-			_facts[fact] = {"shape": shape != null, "foot": shape.get_aabb().position.y if shape != null else 0.0,
-				"fit": fit_of(base, shape) if shape != null else Vector2.ONE, "own": own,
+				raw = model_mesh(fact)
+			var buried: float = NatureKit.base_of(model_of(fact)) if modelled(fact) else 0.0
+			var foot: float = shape.get_aabb().position.y if shape != null else 0.0
+			var fit: Vector2 = fit_of(base, shape) if shape != null else Vector2.ONE
+			if buried > 0.0:
+				foot = buried
+				fit.y = 1.0 / NatureKit.height_of(model_of(fact))
+			_facts[fact] = {"shape": shape != null, "foot": foot, "fit": fit, "own": own,
 				"palette": shape != null and DialRanks.palette_drawn(shape, null), "plant": (not own and base in LEAF_PLANTS) or PlantColours.natural_mesh(raw)}
 
 static func region_in(regions: PackedStringArray, edge: int) -> String:
@@ -1182,7 +1187,7 @@ static func piece_mesh(key: String, patches: Dictionary = {}) -> Mesh:
 	elif NatureKit.is_tree(mesh_name):
 		made = tree_mesh(mesh_name, region, patch)
 	elif modelled(mesh_name):
-		made = NatureMeshes.mesh(model_of(mesh_name))
+		made = model_mesh(mesh_name)
 		if made != null and base_of(mesh_name) in LEAFY:
 			made = leaves(made, key.ends_with(CLOSING), region, patch)
 		elif made != null and (SideDial.lines(base_of(mesh_name), "core") or not low_tone(mesh_name).is_empty() \
@@ -1215,6 +1220,9 @@ static func model_of(key: String) -> String:
 	var models: Array = models_of(base_of(key))
 	var at: int = variant_in(key)
 	return str(models[at]) if at < models.size() else ""
+
+static func model_mesh(key: String) -> Mesh:
+	return NatureMeshes.mesh(model_of(key), bool(family(base_of(key)).get("reduced", false)))
 
 static func variant_in(key: String) -> int:
 	var drawn: String = key.trim_suffix(CLOSING).get_slice(REGION, 0)
