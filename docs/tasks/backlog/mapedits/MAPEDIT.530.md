@@ -5,7 +5,13 @@ status: "open"
 priority: "P2"
 area: "eregion"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit"]
+stage: "in-progress"
+branch: "feat/house-kit-all-1223"
+worktree: "mume3d-take-ticket"
+stage_note: "House kit builds the temple front from its elven kit parts (its answer 2026-12-24); the user 2026-12-24: \"Pick up the last 3 mapedits?\""
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "House kit", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "feat/house-kit-all-1223", "started": "2026-12-24T08:25:13Z"}
 ---
 
 # MAPEDIT.530 — Eregion: Alkarambar 12344 and Sanctuary of the High Daedeltir 12345 become an instance behind a fine elven temple model, entered from 12343 south
