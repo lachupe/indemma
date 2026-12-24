@@ -2,6 +2,7 @@ class_name CaptureLooks
 extends RefCounted
 
 const SideNodes = preload("res://tools/lib/side_nodes.gd")
+const CeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
 const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
 const CoverClutter = preload("res://src/runtime/world/cover_clutter.gd")
 const LAYERS: Array[String] = ["land", "distant", "horizon", "spaces", "rooms", "bake", "edges", "surround", "water", "figure", "particles", "boats", "cover"]
@@ -289,7 +290,7 @@ func dump_sides(ids: PackedStringArray) -> PackedStringArray:
 				app.window.catalogue.layout.beside(id, side), view.edge_key(side), copy, edge])
 	return lines
 
-## The ceiling's plan of each drawn room and, per side, the wall top the ceiling meets (RoomCeiling.plan_for, RoomSides.side_top).
+## The ceiling's plan of each drawn room and, per side, the wall top the ceiling meets (CeilingScript.plan_for, RoomSides.side_top).
 func dump_ceiling(ids: PackedStringArray) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	for id: String in ids:
@@ -297,7 +298,7 @@ func dump_ceiling(ids: PackedStringArray) -> PackedStringArray:
 		if view == null:
 			lines.append("ceiling %s: not drawn" % id)
 			continue
-		var plan: Dictionary = RoomCeiling.plan_for(view, app.window.catalogue, app.window.overlay)
+		var plan: Dictionary = CeilingScript.plan_for(view, app.window.catalogue, app.window.overlay)
 		lines.append("ceiling %s: kind %s kit %s scale %.3f edge %.2f cap %s rise %.2f lift %.2f tops %s skirts %s" % [id, plan["kind"], view.wall_kit,
 			float(plan["scale"]), float(plan["edge"]), plan["cap"], float(plan["rise"]), float(plan["lift"]), plan["tops"], plan["skirts"]])
 		for side: int in range(4):
