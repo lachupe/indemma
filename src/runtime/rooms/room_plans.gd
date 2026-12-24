@@ -75,7 +75,7 @@ static func plan(view: MapRoomView, job: PlanJob) -> bool:
 		plans.collect(job)
 		return true
 	if plans != null and job.apart():
-		plans.leave(view, job)
+		plans.send_apart(view, job)
 		return true
 	if plans != null:
 		plans.now(job)
@@ -83,7 +83,7 @@ static func plan(view: MapRoomView, job: PlanJob) -> bool:
 		job.compute(false)
 	return false
 
-func leave(view: MapRoomView, job: PlanJob) -> void:
+func send_apart(view: MapRoomView, job: PlanJob) -> void:
 	job.prepare(kit)
 	var id: int = view.get_instance_id()
 	_apart[id] = int(_apart.get(id, 0)) + 1
@@ -274,7 +274,7 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 			if job is BorderSite and not is_instance_valid(job.holder):
 				continue
 			if job.apart() and (sent.has(job) or not job.usable()):
-				leave(view, job.reset(kit))
+				send_apart(view, job.reset(kit))
 				continue
 			var owner: StringName = job.budget()
 			if not owner.is_empty():
