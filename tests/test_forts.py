@@ -33,6 +33,14 @@ class Forts(unittest.TestCase):
             self.assertTrue(near >= middle >= far > 0, (space, near, middle, far))
             self.assertLess(far, near * 0.6, space)
 
+    def test_only_the_plinth_reaches_under_the_doorstep(self):
+        for space, row in self.made["spaces"].items():
+            if row.get("gem"):
+                continue
+            standing = [piece for piece in row["placements"] if piece["part"] != "plinth"]
+            self.assertGreaterEqual(forts.box_of(standing)[0][1], -0.1, space)
+            self.assertLess(row["low"][1], 0.0, space)
+
     def test_every_gate_stands_in_a_wall(self):
         for space, spec in self.spec.items():
             for piece in spec["blocks"]:

@@ -25,7 +25,8 @@ NEAR, MIDDLE = "near", "middle"
 
 
 class Works:
-    def __init__(self, key: str, front: str) -> None:
+    def __init__(self, key: str, front: str, bedded: bool = False) -> None:
+        self.bedded = bedded
         self.site, self.turn = Site(key, []), TURNS[front]
         self.rng = self.site.rng
 
@@ -35,6 +36,10 @@ class Works:
                 row["level"] = level
 
     def solid(self, part: str, ring: list[tuple[float, float]], low: float, high: float, colour: str = STONE, material: str = "stone", level: str = "", lean: float = 1.0) -> None:
+        if low < 0.0 and not self.bedded:
+            if not level:
+                self.site.prism("plinth", "plinth", *([(x, y, z) for x, z in (self.turn(*p) for p in ring)] for y in (low, 0.0)), material, colour)
+            low = 0.0
         at = len(self.site.rows)
         middle = [sum(p[k] for p in ring) / len(ring) for k in (0, 1)]
         head = [(middle[0] + (x - middle[0]) * lean, middle[1] + (z - middle[1]) * lean) for x, z in ring]
@@ -43,6 +48,10 @@ class Works:
         self.level(at, level)
 
     def box(self, part: str, x: tuple[float, float], y: tuple[float, float], z: tuple[float, float], colour: str = STONE, material: str = "stone", level: str = "") -> None:
+        if y[0] < 0.0 < y[1] and not self.bedded:
+            if not level:
+                self.box("plinth", x, (y[0], 0.0), z, colour, material)
+            y = (0.0, y[1])
         (a, b), (c, d) = (self.turn(u, v) for u, v in ((x[0], z[0]), (x[1], z[1])))
         name = part
         self.site.count[name] = self.site.count.get(name, -1) + 1
@@ -421,7 +430,7 @@ def leaf(door: dict, front: float, pose: tuple[float, float]) -> dict:
 
 
 def build(space: str, spec: dict) -> dict:
-    works = Works(space, spec.get("front", "north"))
+    works = Works(space, spec.get("front", "north"), spec.get("gem", False))
     for piece in spec["blocks"]:
         KINDS[piece["kind"]](works, piece)
     rows = works.site.rows

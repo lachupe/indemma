@@ -112,6 +112,7 @@ A row with `level` is drawn near only (`near`) or near and in the middle distanc
 The kits `old_stone` (windows only where a side looks at the open), `old_stone_blind` and `old_stone_ruined` in `data/props/wall_kits.json` name them, and `stand_ins` says which old kits they replace in a place ([bake rule 5.14](../contracts/bake-rules.md)).
 
 The bake levels the land under the plan's own size: `building_fronts.plan_boxes()` reads it from the built file, for every plan with a `door_foot`. A plan's new size therefore needs a bake before its foot meets the ground all round.
+What a plan holds under its doorstep is its `plinth`, which the footing leaves out: the doorstep stands on the ground and the plinth goes down into the slope. A plan on a gem's bed is sunk by the bed itself and has none.
 
 ## The houses of Rivendell and the Grey Havens
 
