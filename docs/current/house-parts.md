@@ -241,6 +241,11 @@ lengths, whose leaves reach over each joint; `blender -b -P tools/blender/bree_l
 courses and tones of `gate_tower.py`. All but the hedge carry no picture: they wear the scans of the houses (Materials, below).
 `tools/house_lab/ring_view.gd` stands the parts beside Bree's houses in the game's light and ground and takes pictures; `bree_ring_view.json` holds the places.
 
+The orc family (FEAT.753, the camp before Dol Guldur) is `assets/house_parts/orc_camp/`, made by `python3 -m tools.house_lab.orc_parts --out assets/house_parts/orc_camp` on the same
+part class as Bree's line: palisade runs of 8 m (plain, with the wall walk, and a middle level of each), the timber gate (frame with its gate tunnel and the platform over it, and one leaf that is mirrored for the other),
+and the guard tower in two parts, legs with hide curtains and log stair, and the cab with its leather roof. They wear the finish `orc_timber` (`pieces` in `materials.json`): dark rough timber, rust, crude stone at the foot.
+`python3 tools/house_lab/orc_camp_scene.py` writes `orc_camp_view.json`, the sample line for `ring_view.gd --scene=`. Nothing places them in the baked map yet.
+
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
 tower cell 3863 included and no gap beside gate passage 3855, with a wall walk to its outer edges and its pale stone; the tower

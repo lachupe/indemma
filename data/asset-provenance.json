@@ -33373,6 +33373,21 @@
 			]
 		},
 		{
+			"id": "house-parts-orc-camp",
+			"name": "The orc family's palisade, wall walk, timber gate and guard tower (the camp before Dol Guldur)",
+			"author": "modelled by the project with tools/house_lab/orc_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/orc_camp",
+			"imported_formats": ["glb"],
+			"added": "2026-12-24",
+			"notes": [
+				"Geometry, coordinates and vertex shade only, no picture; the parts wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces, orc_timber). Remake: python3 -m tools.house_lab.orc_parts --out assets/house_parts/orc_camp"
+			]
+		},
+		{
 			"id": "house-parts-bree-line",
 			"name": "Bree's outer line: the great hedge, the stone wall with its arch, pier and iron leaf, the palisade with its timber gate and post",
 			"author": "modelled by the project with tools/house_lab/ring_parts.py and hedge_parts.py; the leaf pictures drawn with tools/blender/bree_line.py (Blender 5.2.2)",
