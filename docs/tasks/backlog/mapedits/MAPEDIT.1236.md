@@ -100,3 +100,7 @@ Cause (proven from data): 118667 states 'A stone causeway perfectly level and sm
 ## The user's decision 2026-12-24
 
 The user, asked whether laid floors are enough or the walkway is raised: "The room must have, i guess, dwarven causeway (not sure about dwarven) with darkness chasm around it." So 118667 is a raised causeway over a dark chasm; the laid flagstones alone (on main since b0bf5cc589) do not answer it. Decided by the lead, not by the user: dwarven masonry (deep under the Misty Mountains; "laid here", "perfectly level and smooth"; the elf statue at 118665 is the only other culture in the words); the same for the two stone walkway rooms joined to it, 118668 and 118675, since a chasm round one of three joined rooms would stop at the cell line; the walls with torches the words name stay, beyond the chasm.
+
+## Passed to House kit 2026-12-24
+
+The user: "Better pass this ticket to house kit session. It will likely do similar things in moria". Nothing of the raised causeway is built. To look at first: ks2_dwarven_causeway_span and ks2_dwarven_causeway_corner (data/props/bridges.json, used on the Great Causeway 12132, 12139, 12133; about 16 m long, 8 m wide; no piece for a three-way junction, which 118667 is: N 118675, S 118668, E 118664); the dry bridge 118677 beside it for its chasm; tests/chasm_smoke.gd. Every exit stays reached at floor height; the walls with torches stand beyond the chasm. The user wants to see the look before it lands.
