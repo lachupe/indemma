@@ -11,6 +11,7 @@ const TILE: float = 64.0
 const LENT: String = "stretch"
 const POST: String = "kit_post"
 const COURSE_MESHES: PackedStringArray = ["thicket", "rock", "fence", "block", "stone", "tuft", "reed", "scree"]
+const FENCE_MESHES: PackedStringArray = ["fence"]
 
 var loaded: bool = false
 var meshes: PackedStringArray = []
@@ -810,7 +811,7 @@ func wall_parts(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> A
 
 const PIER_REACH: float = 0.1
 
-func course_circles(ways: BakedEdges, layout: MapLayout, id: String) -> Array[Vector3]:
+func course_circles(ways: BakedEdges, layout: MapLayout, id: String, kinds: PackedStringArray) -> Array[Vector3]:
 	var circles: Array[Vector3] = []
 	var rect: Rect2 = layout.rect_of(id)
 	var centre := Vector3(rect.get_center().x, 0.0, -rect.get_center().y) * Grid.SIZE
@@ -821,7 +822,7 @@ func course_circles(ways: BakedEdges, layout: MapLayout, id: String) -> Array[Ve
 				continue
 			for row: int in side_rows(id, edge_index[key]):
 				var offset: int = row * RECORD
-				if data[offset + 1] & CLOSES_BIT == 0 or not meshes[data.decode_u16(offset + MESH_AT)] in COURSE_MESHES:
+				if data[offset + 1] & CLOSES_BIT == 0 or not meshes[data.decode_u16(offset + MESH_AT)] in kinds:
 					continue
 				var at: Vector3 = place_of_row(id, row) - centre
 				circles.append(Vector3(at.x / scale, at.z / scale, data.decode_u16(offset + 10) / 200.0 / scale))

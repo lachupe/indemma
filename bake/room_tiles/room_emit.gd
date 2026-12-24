@@ -79,8 +79,11 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	if ground.bridge:
 		return plan
 	var area: ActiveArea = null
-	var course: Array[Vector3] = []
-	var course_read: bool = false
+	var pieces: SidePieces = null
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	if ways != null and ways.loaded():
+		pieces = SidePieces.of(ways)
+	var courses: Dictionary = {}
 	var sides: Array[Dictionary] = []
 	var key: String = OverlayKeys.stable_key(catalogue, id)
 	var read: Callable = TreeWords.reader(catalogue, id)
@@ -108,12 +111,12 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 			var anchors: Dictionary = RoomAnchors.resolve(catalogue, overlay, id, vertical)
 			area = ActiveArea.of_room(PlayZone.of(catalogue, id), anchors, ground.facts.road_lines, BakedRooms.all_side_facts(catalogue, id),
 				ground.indoor and ground.terrain == "INDOORS", catalogue, id).laid()
-		if not course_read:
-			course_read = true
-			var ways: BakedEdges = BakedEdges.of(catalogue)
-			var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
-			if pieces != null:
-				course = pieces.course_circles(ways, catalogue.layout, id)
+		var course: Array[Vector3] = []
+		if pieces != null and place not in NamedTrees.PLACES and PropNames.kind_of(name) != "tree":
+			var made: bool = PropPlan.made(item)
+			if not courses.has(made):
+				courses[made] = pieces.course_circles(ways, catalogue.layout, id, SidePieces.COURSE_MESHES if made else SidePieces.FENCE_MESHES)
+			course = courses[made]
 		var rng := RandomNumberGenerator.new()
 		rng.seed = PropPlan.slot_seed(key, item)
 		var start: int = rng.state

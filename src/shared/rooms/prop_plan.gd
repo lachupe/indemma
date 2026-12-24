@@ -19,6 +19,7 @@ const OPENING_HALF: float = 2.2
 const WALL_SLOTS: Array[float] = [-5.6, -3.6, 3.6, 5.6]
 const MARGIN: float = 0.15
 const COURSE_TOUCH: float = 0.3
+const MADE: Array[String] = ["built", "carved"]
 const WALL_DEPTH: float = 0.6
 const EDGE_TRIES: int = 24
 
@@ -302,11 +303,17 @@ static func floor_order(place: String, spec: Dictionary, radius: float, sides: A
 static func area_key(area: ActiveArea) -> Array:
 	return [area.indoor, area.stand, area.reach, area.play_scale, area.ways, area.zone, area.swings]
 
-static func in_course(point: Vector3, course: Array[Vector3]) -> bool:
+static func made(item: Dictionary) -> bool:
+	return str(item.get("make", "")) in MADE
+
+static func course_depth(point: Vector3, course: Array[Vector3]) -> float:
+	var deepest: float = 0.0
 	for piece: Vector3 in course:
-		if Vector2(point.x, point.z).distance_to(Vector2(piece.x, piece.y)) < piece.z - COURSE_TOUCH:
-			return true
-	return false
+		deepest = maxf(deepest, piece.z - COURSE_TOUCH - Vector2(point.x, point.z).distance_to(Vector2(piece.x, piece.y)))
+	return deepest
+
+static func in_course(point: Vector3, course: Array[Vector3]) -> bool:
+	return course_depth(point, course) > 0.0
 
 static func placement(spec: Dictionary, sides: Array[Dictionary], area: ActiveArea, taken: Array[Vector3],
 		rng: RandomNumberGenerator, faces: Array[float] = UNIT_FACES, course: Array[Vector3] = []) -> Dictionary:
@@ -323,20 +330,22 @@ static func placement(spec: Dictionary, sides: Array[Dictionary], area: ActiveAr
 	var blocked: Array[Vector3] = []
 	var lane: bool = place in NamedTrees.PLACES
 	var standing: bool = not course.is_empty() and not hangs(spec)
+	var least: Dictionary = {}
+	var least_depth: float = INF
 	for slot: Dictionary in choices:
 		if unchecked and not NamedTrees.stands_clear(area, sides, slot["position"], radius):
 			continue
 		if place == "wall" and not beside_opening(sides, slot, ActiveArea.SIDE_NORMALS[int(slot["side"])], radius):
 			continue
 		var allowed: bool = true
+		var inside: float = 0.0
 		for circle: Vector3 in footprints(spec, slot):
 			var point := Vector3(circle.x, 0.0, circle.y)
 			if not fits_floor(point, circle.z):
 				allowed = false
 				break
-			if standing and in_course(point, course):
-				allowed = false
-				break
+			if standing:
+				inside = maxf(inside, course_depth(point, course))
 			if not clear_lane(area, point, circle.z, bool(slot.get("lane_ok", false))):
 				lane = true
 				allowed = false
@@ -354,8 +363,13 @@ static func placement(spec: Dictionary, sides: Array[Dictionary], area: ActiveAr
 				record["area"] = area_key(area)
 			if not blocked.is_empty():
 				record["blocked"] = blocked
+			if inside > 0.0:
+				if inside < least_depth:
+					least = record
+					least_depth = inside
+				continue
 			return record
-	return {}
+	return least
 
 static func fits_floor(point: Vector3, radius: float) -> bool:
 	var half: float = Grid.SIZE / 2

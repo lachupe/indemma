@@ -501,7 +501,16 @@ func check_course_rule() -> void:
 	var course: Array[Vector3] = [Vector3(at.x, at.z, 2.0)]
 	rng.seed = 91
 	var moved: Dictionary = PropPlan.placement(spec, sides, area, [] as Array[Vector3], rng, PropPlan.UNIT_FACES, course)
-	check(moved.is_empty() or not PropPlan.in_course(moved["slot"]["position"], course), "course: a standing prop is not set in a side course")
+	var clear: bool = not moved.is_empty() and not PropPlan.in_course(moved["slot"]["position"], course)
+	check(clear, "course: a standing prop is not set in a side course")
+	var whole: Array[Vector3] = [Vector3(0.0, 0.0, 40.0)]
+	rng.seed = 91
+	var kept: Dictionary = PropPlan.placement(spec, sides, area, [] as Array[Vector3], rng, PropPlan.UNIT_FACES, whole)
+	check(not kept.is_empty(), "course: a prop with no free place keeps the place of least depth")
+	var made_by: Array[bool] = []
+	for make: String in ["built", "carved", "grown", ""]:
+		made_by.append(PropPlan.made({"make": make}))
+	check_eq(made_by, [true, true, false, false] as Array[bool], "course: only what is built or carved is made")
 	check(PropPlan.in_course(at, course), "course: the first place is inside the course")
 	check(not PropPlan.in_course(Vector3(at.x + 1.8, 0.0, at.z), course), "course: a touch at the course's rim is allowed")
 	view.free()
