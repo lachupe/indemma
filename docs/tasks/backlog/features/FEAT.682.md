@@ -1,7 +1,7 @@
 ---
 id: "FEAT.682"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -12,8 +12,6 @@ fast_check: "props_smoke"
 deep_check: "spider_comfort_smoke"
 implementers: ["159b905a-063f-431f-a5ec-0fb8f01f11b7", "Models generator procedural model replacement"]
 landed: "69b45213aa14 2026-12-20"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 the capture rooms show the models, no boxes, cones or capsules \u00b7 capture --queue"
 ---
 
 # FEAT.682 — Procedural pieces replaced by models: stone blocks, crystals, beehives, nests, cocoons, rubble, corpses, ruined walls, burned farmhouse ruin
@@ -62,3 +60,63 @@ Blockers / unverified: none
 ## Verification hand-off 2026-12-21
 
 Verification captures run as one detached job on the laptop (tools/job.sh verify-682-laptop3: verify_tickets.py capture --local, 61 views, one Godot run). The pictures land in the laptop's storage/ticket-shots/2026-12-21-*/. Next: verify_tickets.py judge on that folder, then apply. The model-generator session is archived; any verifier takes it.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: two of the ten looks are still as the user described them. 9 Crumbling ruins: 18763-close (and 18763-play-north/-south) still show a small broken timber hut on a bare flat green square with low edge stones, the 'broken hut on a bare square' of the request; the burned farmhouse ruin is installed but not drawn (its house type is FEAT.683, still open). 8 Old farm wall: 16989-play-north shows, at the tree line left of centre, a low wall of pale stacked rounded stones like sandbags. The other looks are models: crystals (120144-close), skeps (118395-close), twig nests (110034-close), hanging cocoons (17880-close), rubble heaps (119422-close, 10345-close, 8156-close), body models (145-close, 5984-play-north), the stone block pile (9016-close).
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/16989-play-north.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/16989-play-south.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/16989-overview.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/16989-close.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/96004-play-north.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/96004-play-south.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/96004-overview.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/96004-close.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/10345-play-north.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/10345-play-south.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/10345-overview.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/10345-close.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/119422-play-north.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/119422-play-south.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/119422-overview.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/119422-close.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/8156-play-north.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/8156-play-south.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/8156-overview.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/8156-close.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/120144-play-north.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/120144-play-south.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/120144-overview.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/120144-close.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/145-play-north.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/145-play-south.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/145-overview.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/145-close.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/5984-play-north.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/5984-play-south.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/5984-overview.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/5984-close.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/110034-play-north.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/110034-play-south.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/110034-overview.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/110034-close.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/17880-play-north.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/17880-play-south.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/17880-overview.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/17880-close.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/118395-play-north.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/118395-play-south.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/118395-overview.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/118395-close.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/9016-play-north.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/9016-play-south.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/9016-overview.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/9016-close.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/18763-play-north.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/18763-play-south.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/18763-overview.png
+- <storage>/verify-queue/deepseek-1224/b22/FEAT.682/18763-close.png
