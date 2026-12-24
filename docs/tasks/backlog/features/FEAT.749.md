@@ -87,3 +87,7 @@ The user, 2026-12-24 about 09:30, on 'may the evening windows land as shown' (pi
 - remaining: Fix later: the smoke misses the one-second timer, the line that adds Night, and SmallTown.panes(); pane_row scans every placement per small pane (on a worker). Ground-floor bays stay lit late until feat/house-kit-all-1223 is on main. Door light and lamp shadows not built: ticket stays open.
 - source: storage/topics/bree-finish/1223/evening-windows-review.md
 - recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
+
+## Note 2026-12-24
+
+Landing gate on arch PASSED at bf5722229a; PLEASE LAND sent.
