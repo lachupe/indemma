@@ -1,20 +1,18 @@
 ---
 id: "FIX.1433"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "a prop moved and saved becomes a spec the hand tool writes into the hand layer"}
 topic_plan: "self"
 fast_check: "a test of the prop editor's save"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
-stage: "in-progress"
-branch: "fix/1433-prop-editor-save-1224"
-worktree: "mume3d-bf-1433"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1433", "branch": "fix/1433-prop-editor-save-1224", "started": "2026-12-24T12:13:11Z"}
+closed: "2026-12-24"
+superseded_by: "FEAT.765"
 ---
 
 # FIX.1433 — What the game's prop editor saves reaches no bake, although it says so
@@ -66,3 +64,7 @@ Paused 2026-12-24 at fix/1433-prop-editor-save-1224 @ 1409e76342 until the user 
 ## Note 2026-12-24
 
 The user, 2026-12-24, on retiring the prop editor: "Retire, remove all of its testa". Closed without landing; FEAT.765 removes the editor.
+
+## Superseded 2026-12-24 by FEAT.765
+
+The prop editor is retired on the user's word, 2026-12-24
