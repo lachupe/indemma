@@ -1,0 +1,26 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:soldier-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "soldier",
+    "man at arms"
+   ],
+   "shows": "soldier in a steel cap, dark leather and blue cloak, cut off at the arms and legs",
+   "source": "meshy/soldier.glb",
+   "verdict": "rejected",
+   "why": "arms and legs cut off; the next try, soldier2, became Dunadan_Meshy.glb"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

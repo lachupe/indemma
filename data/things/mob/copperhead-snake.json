@@ -93,10 +93,29 @@
  "family": "mob",
  "id": "mob:copperhead-snake",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Coiled_Fang_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "snake",
+    "viper",
+    "rattlesnake",
+    "adder",
+    "copperhead",
+    "serpent"
+   ],
+   "picture": "inventory-1223/coiled-fang-tripo",
+   "shows": "coiled viper with raised head, tan with brown diamond pattern",
+   "source": "tripo-studio/tc1222t/finished/G14-viper.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "copperhead snake"

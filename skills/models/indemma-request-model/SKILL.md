@@ -15,8 +15,10 @@ Runs: this session (the session's model) ([agent workflow, "Fresh agents and mod
 The list: docs/model-requests.md, one row per wanted thing, the only wish list (no second list in a ticket, a handover or a
 chat: a wish there links to its row). Steps and statuses: docs/current/model-process.md, "The steps and statuses".
 
-1. **Reuse first** (the user's rule): `tools/assets.py find WORDS` searches the request list, `data/things/*`,
-   `data/props/imported_pieces.json`, the library's files (released or not) and the raw jobs in `keep/meshy` for the thing (ADR 0197). Already built: no row; use place-assets. Already wanted: link
+1. **Reuse first** (the user's rule): run `tools/assets.py find WORDS --sheet=OUT.jpg` on the test machine (`keep/` is there) and look at
+   the sheet before proposing any new model. It searches everything ever generated (Meshy, Tripo, Hi3D, pictures never made into a model) by what
+   each one shows, with its state and what uses it, then the installed pieces, the library's files and the request list (ADR 0197, ADR 0540). Try the
+   ordinary words and the wider one (trout, then fish): file names do not say what a body is. Already built: no row; use place-assets. Already wanted: link
    the existing row in your ticket and add your rooms to its "For" cell. A new row: `tools/assets.py request THING --for=PLACE --ticket=TICKET [--importance=P1] [--class=module]`
    (it finds first and refuses a second row for a thing). To keep an installed model released for a use not yet drawn:
    `tools/assets.py reserve PATH|FOLDER --for=PURPOSE` (ADR 0197).

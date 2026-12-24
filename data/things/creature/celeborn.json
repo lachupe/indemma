@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:celeborn",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Celeborn_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "celeborn",
+    "elf",
+    "elf lord",
+    "silver hair"
+   ],
+   "picture": "inventory-1223/celeborn-tripo",
+   "shows": "tall elf lord with long silver hair, grey coat over white robe",
+   "source": "tripo-studio/tc1222d/finished/celeborn.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

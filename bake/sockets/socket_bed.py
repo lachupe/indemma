@@ -380,8 +380,7 @@ def resolve(rows, id_of, pieces, works=None):
             span = (int(cells[0]), int(cells[1]))
         # the row's own enclosure, else its kit's (gem_layout.KITS: a row that names a kit and no enclosure is still ringed: the encampment
         # of 947 stood with no palisade and a fence across its west lane, landing s1122i)
-        enclosure = row.get("enclosure") if isinstance(row.get("enclosure"), dict) else \
-            dict((gem_layout.KITS.get(row.get("kit")) or {}).get("enclosure") or {})
+        enclosure = gem_layout.enclosure_of(row)
         table, missing = [], None
         known = set(id_of.values())
         for entry in row.get("exits") or ():
@@ -411,6 +410,8 @@ def resolve(rows, id_of, pieces, works=None):
                     "base": row.get("base", "pad"), "share": row.get("share", "auto"), "size": (float(size[0]), float(size[1])),
                     "floor": float((gem or {}).get("floor", 0.0)), "sink": float((gem or {}).get("sink", 0.0)) if row.get("base") == "sunk" else 0.0,
                     "model_height": float((gem or {}).get("model_height", 0.0))})
+        if isinstance(row.get("curtain"), dict):
+            out[-1]["curtain"] = dict(row["curtain"])
         if row.get("settlement"):
             out[-1]["settlement"] = True
         if turn_auto:
@@ -696,6 +697,8 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             row["ditch"] = dict(s["ditch"])         # (socket_fit.hold_beds() digs it, held_box() leaves it out of post()'s reading)
         if s.get("also"):
             row["also"] = list(s["also"])           # the other spaces whose outside this gem is (one model over two places: Fornost)
+        if isinstance(s.get("curtain"), dict):
+            row["curtain"] = dict(s["curtain"])
         if s.get("settlement"):
             row["settlement"] = True
         if s.get("leaves"):

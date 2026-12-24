@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:low-wall",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/low_walls/low-wall-elven.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "low wall",
+    "garden wall",
+    "elven wall"
+   ],
+   "shows": "low pale elven garden wall of long flat blocks",
+   "source": "meshy/wall-elven-low",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

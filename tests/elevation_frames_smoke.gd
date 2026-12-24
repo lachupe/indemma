@@ -105,7 +105,7 @@ func check_map(map_path: String) -> void:
 	var sampled: int = 0
 	var worst: float = 0.0
 	var faced: int = 0
-	var names: Array = catalogue.rooms.keys()
+	var names: Array = catalogue.room_table.ids()
 	for k: int in range(0, names.size(), 37):
 		var id: String = str(names[k])
 		if layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or layout.storey_of(id) != 0:

@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:cabinet",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "cabinet",
+    "sideboard",
+    "furniture"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-unnamed-084923",
+   "shows": "red-orange sideboard-like block with iron bands and arched panels",
+   "source": "meshy/shortlist-2026-10-07/unnamed-084923",
+   "verdict": "candidate",
+   "why": "skipped in SHORTLIST.md"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

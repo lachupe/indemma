@@ -649,25 +649,21 @@ func sky_dome() -> void:
 func uniform_names(material: ShaderMaterial) -> Array:
 	return material.shader.get_shader_uniform_list().map(func(each: Dictionary) -> String: return str(each["name"]))
 
-## A strip of open rooms, x 0 to 5, with floors that take `cover`, and one under a roof.
 func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "The Shire", roof_at: Array = [1, 1, 0]) -> Array:
 	var catalogue := MapCatalogue.new()
 	var window := MapWindow.new()
 	window.catalogue = catalogue
 	window.origin = Vector3i(2, 0, 0)
-	var shader: Shader = load("res://src/runtime/world/shaders/terrain.gdshader")
 	for x: int in range(6):
 		var id: String = str(100 + x)
 		catalogue.index_room({"room_id": id, "server_id": str(9000 + x), "map_position_enu": [x, 0, 0], "fields": {"area": ["The Shire" if x < 5 else "Bree"], "terrain": ["FIELD"]}, "exits": {}})
-		catalogue.server_ids[str(9000 + x)] = id
+		catalogue.room_table.set_server(id, str(9000 + x))
 		var view := MapRoomView.new()
 		view.id = id
 		view.sky = SkyRule.OPEN
 		var surface := MeshInstance3D.new()
 		surface.name = "TerrainSurface"
-		var material := ShaderMaterial.new()
-		material.shader = shader
-		surface.material_override = material
+		surface.material_override = RoomAttach.ground_material(null, {})
 		RoomGroundFrame.ground_node(view).add_child(surface)
 		window.views[id] = view
 	catalogue.index_room({"room_id": "200", "server_id": "9200", "map_position_enu": roof_at, "fields": {"area": [roof_area], "terrain": ["INDOORS"]}, "exits": {}})

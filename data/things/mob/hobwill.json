@@ -103,10 +103,28 @@
  "family": "mob",
  "id": "mob:hobwill",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Hobwill_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobwill",
+    "hobbit",
+    "beggar",
+    "wretch",
+    "halfling"
+   ],
+   "picture": "inventory-1223/hobwill-tripo",
+   "shows": "ragged hunched hobbit-like wretch, lank dark hair, patched jacket, barefoot",
+   "source": "tripo-studio/tc1221/finished/033-hobwill.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "hobwill"

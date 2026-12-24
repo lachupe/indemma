@@ -42,7 +42,7 @@ func run() -> void:
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the forest fixture has edges and ways")
 	var views: Dictionary[String, MapRoomView] = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		views[id] = build(map, overlay, id)
 	check_shape(views)
 	check_road(views)
@@ -57,9 +57,9 @@ func run() -> void:
 	print("Active area smoke: %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
-func swung(leaf: Dictionary, states: Array = ["open", "closed"]) -> ActiveArea:
+func swung(leaf: Dictionary, states: Array = ["open", "closed"], leafless: bool = false) -> ActiveArea:
 	var area := ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side())
-	area.reserve_swing({"states": states, "leaf": leaf, "faces": {"a": {"room": "1", "dir": "north", "window": {"at": [0.0, 8.0]}}}},
+	area.reserve_swing({"states": states, "leaf": leaf, "faces": {"a": {"room": "1", "dir": "north", "leafless": leafless, "window": {"at": [0.0, 8.0]}}}},
 		"1", Grid.SIDES.find("north"))
 	return area
 
@@ -77,6 +77,8 @@ func check_swings() -> void:
 			"nothing stands in the swing of a %s, and what stands past it stays" % kind)
 		check(swung(leaf, ["open"]).swings.is_empty(), "a %s that never shuts keeps nothing free" % kind)
 	var pair := swung({"kind": "kit", "size": [2.4, 3.0], "opening": cut, "per_face": {"a": {"model": tall.merged({"pair": true})}}})
+	check(swung({"kind": "timber_gate", "size": [2.4, 3.0], "opening": cut}, ["open", "closed"], true).swings.is_empty(),
+			"a face without a leaf of its own keeps nothing free, though the way's other face hangs one")
 	check(is_equal_approx(pair.swings[0].size.y, 1.2 + 0.6), "a pair of the wall's own leaves sweeps half the width (%s)" % [pair.swings])
 	var narrow := swung({"kind": "kit", "size": [3.6, 3.0], "opening": cut, "model": tall})
 	check(is_equal_approx(narrow.swings[0].size.y, 1.8 + 0.6), "a leaf hung twice for its shape sweeps half the width (%s)" % [narrow.swings])

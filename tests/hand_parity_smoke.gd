@@ -46,6 +46,8 @@ func _ok(name: String, value: Variant) -> bool:
 			return GemSchema.hedge_open_ok(value)
 		"part_ok":
 			return GemSchema._gem_part_ok(value)
+		"water_dry":
+			return OverlaySchema.valid_value("water_dry", value)
 		"envelope":
 			return OverlaySchema.valid_value("envelope", value)
 		"envelope_side":

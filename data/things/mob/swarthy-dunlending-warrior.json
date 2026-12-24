@@ -95,7 +95,24 @@
  "family": "mob",
  "id": "mob:swarthy-dunlending-warrior",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Hillfolk_Raider_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "dunlending",
+    "warrior",
+    "raider",
+    "wild man"
+   ],
+   "picture": "things/mob/swarthy-dunlending-warrior-model",
+   "shows": "dark Dunlending warrior, black hair, fur cloak, leather",
+   "source": "tripo-studio/people-2/swarthy-dunlending-warrior",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-2",
@@ -106,7 +123,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "swarthy dunlending warrior"

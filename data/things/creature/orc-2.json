@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:orc-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Orc_Pale_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "pale orc",
+    "orc warrior"
+   ],
+   "picture": "inventory-1223/orc-pale-meshy",
+   "shows": "pale bald orc with black beard, one fur shoulder, bare chest, ragged kilt",
+   "source": "meshy/creature-realistic-b",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

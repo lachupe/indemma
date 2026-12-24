@@ -108,7 +108,13 @@ def decided(keys):
     return next((Said(table()["decided"][key]["type"], "decided", key) for key in keys if key in table()["decided"]), None)
 
 
+def open_by_hand(keys):
+    return next((Said(OPEN, "decided", key) for key in keys if key in (table().get("open") or {})), None)
+
+
 def type_of(rooms, ruined=False, keys=()):
+    if said := open_by_hand(keys):
+        return said
     if said := decided(keys):
         return said
     if tent := in_a_tent(rooms):

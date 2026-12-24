@@ -45,8 +45,8 @@ func run() -> void:
 	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
-	check(app.catalogue != null and app.catalogue.rooms.has(GROVE), "The explorer loaded the map, with Dense Grove of Trees")
-	if app.catalogue == null or not app.catalogue.rooms.has(GROVE):
+	check(app.catalogue != null and app.catalogue.room_table.has(GROVE), "The explorer loaded the map, with Dense Grove of Trees")
+	if app.catalogue == null or not app.catalogue.room_table.has(GROVE):
 		end_test(1)
 		return
 	window = app.window

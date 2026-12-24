@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:nobleman",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Man_Noble_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "nobleman",
+    "lord",
+    "dunadan",
+    "man"
+   ],
+   "picture": "inventory-1223/man-noble-male-meshy",
+   "shows": "bearded man in dark blue tunic and grey cloak",
+   "source": "meshy/dunedain-figures-man-noble-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

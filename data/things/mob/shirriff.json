@@ -131,7 +131,23 @@
  "family": "mob",
  "id": "mob:shirriff",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Shire_Watchman_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "hobbit",
+    "shirriff",
+    "watchman"
+   ],
+   "picture": "things/mob/shirriff-model",
+   "shows": "hobbit shirriff, hat with feather, brown jacket, lantern",
+   "source": "tripo-studio/people-2/shirriff",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-2",
@@ -142,7 +158,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "shirriff"

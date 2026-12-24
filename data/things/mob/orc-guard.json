@@ -83,7 +83,23 @@
  "family": "mob",
  "id": "mob:orc-guard",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Ork_Cave_Guard_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "orc",
+    "orc guard",
+    "guard"
+   ],
+   "picture": "things/mob/orc-guard-model",
+   "shows": "orc cave guard, iron helmet, dark armour",
+   "source": "tripo-studio/orcs-trolls-1/orc-guard",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "orcs-trolls-1",
@@ -94,7 +110,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "orc-guard"

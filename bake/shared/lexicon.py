@@ -6,6 +6,7 @@ landform words; tests/test_one_land_owner.py forbids new ones.
     pattern("hill", "ridge")   # one compiled whole-word, case-blind regex of those forms' words (no form: every form)
     lexicon.hill_name()                # the regex of the hill forms (HILL_FORMS): "is this room named for a hill?"
     lexicon.name_facts("Top of a Hill")    # {"forms": ["hill"], "words": {"hill": "hill"}} or None (land_compile's name_facts)
+    lexicon.beside_hill("Foot of the Hills")   # True: the room is by the hill, its name names no hill form
     lexicon.family("hilltop")          # "high" / "low" / "cut" / "under" / "built" / None: one land or different land
     lexicon.separator()                # the natural separators' regex (side_compose, bake/tools/separator_audit.py)
     lexicon.CANYON_FORMS               # the forms that make a room a canyon member (FEAT.227)
@@ -106,14 +107,35 @@ def _form_patterns():
     return tuple((form, _compile(ws)) for form, ws in sorted(table()["forms"].items()))
 
 
-def name_facts(name):
+@code_ran.memo()
+def _beside_patterns():
+    return _compile(table()["hill_beside"]["words"]), _compile(["along"]), pattern(*table()["hill_beside"]["along"]), \
+        _compile(table()["hill_beside"]["under"]), _compile(table()["hill_beside"]["top"])
+
+
+def beside_hill(name):
+    """Whether the name puts the room by a hill, not on it ("Foot of the Hills", "Path along Some Hills"; "Along the Ridge" and "Below the
+    Crest" are on it)."""
+    first = hill_name().search(name or "")
+    if not first:
+        return False
+    beside, along, passed, under, top = _beside_patterns()
+    before = name[:first.start()]
+    if under.search(before) and top.fullmatch(first.group(1)):
+        return False
+    return bool(beside.search(before) or (along.search(before) and passed.fullmatch(first.group(1))))
+
+
+def name_facts(name, high=False):
     """{"forms": sorted forms named, "words": {form: the word found}} for a room name, or None when it names none. A hyphen splits
-    words ("Hill-top" is hill and top)."""
+    words ("Hill-top" is hill and top). A name that puts the room beside a hill names no hill form,
+    unless the room itself is `high` ground."""
     found = {}
     low = (name or "").lower()
+    left_out = HILL_FORMS if beside_hill(low) and not high else ()
     for form, regex in _form_patterns():
         match = regex.search(low)
-        if match:
+        if match and form not in left_out:
             found[form] = match.group(1)
     return {"forms": sorted(found), "words": found} if found else None
 

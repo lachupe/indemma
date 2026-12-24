@@ -1,0 +1,42 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:shelter",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-mapedit-models/Shelter_Leaning_Logs_Woodsman.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "shelter",
+    "log hut",
+    "lean-to"
+   ],
+   "picture": "inventory-1223/mapedit-models-1115-007-shelter-leaning-logs-woodsman",
+   "shows": "log shelter leaning on a great tree with a small fence",
+   "source": "meshy/mapedit-models-1115/007-shelter-leaning-logs-woodsman.glb",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "log shelter",
+    "lean-to",
+    "shelter"
+   ],
+   "shows": "shelter of logs leaning round the trunk of a big tree, mossy; a finished copy of the installed one",
+   "source": "meshy/mapedit-models-1115-shelter-leaning-logs-woodsman",
+   "take_of": "meshy/mapedit-models-1115/007-shelter-leaning-logs-woodsman.glb",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

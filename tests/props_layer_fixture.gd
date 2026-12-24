@@ -11,14 +11,13 @@ extends RefCounted
 ## Call it after the room entries a test sets (set_room_entry() replaces a room's whole entry, baked props included).
 
 static func lay(overlay: MapOverlay, catalogue: MapCatalogue, ids: Array = []) -> void:
-	var which: Array = ids if not ids.is_empty() else catalogue.rooms.keys()
+	var which: Array = ids if not ids.is_empty() else catalogue.room_table.ids()
 	for id: String in which:
 		var baked: Array = []
 		for record: Dictionary in RoomProps.derive(catalogue, id):
 			baked.append({"prop": PropNames.name_of(record), "origin": "words", "builder": "props",
 				"evidence": "%s: %s" % [record["source"], record["evidence"]]})
 		var variant: int = RoomProps.derive_variant(catalogue, id) if catalogue.field(id, "terrain", "") == "FOREST" else -1
-		# A layer under the edited file (`base`) as well as the merged `data`: Reset room goes back to what the layers say.
 		for held: Dictionary in [overlay.data, overlay.base]:
 			var rooms: Dictionary = held["rooms"]
 			var entry: Dictionary = (rooms.get(id, {}) as Dictionary).duplicate(true)

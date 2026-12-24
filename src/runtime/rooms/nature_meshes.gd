@@ -116,8 +116,8 @@ static func _with_own_levels(full: Mesh, levels: Array[Mesh], entry: Dictionary,
 	for index: int in range(drawn.size()):
 		drawn[index] = KitDarken.of(drawn[index], entry)
 	var near: Mesh = drawn.pop_front()
-	var height: float = full.get_aabb().size.y * float(entry.get(GROWN, 1.0))
-	return with_lod_surfaces(near, drawn, lod_keys(height, drawn.size(), PIXELS_FROM_MIDDLE if skipped > 0 else LEVEL_PIXELS))
+	var measure: float = level_size(full.get_aabb().size) * float(entry.get(GROWN, 1.0))
+	return with_lod_surfaces(near, drawn, lod_keys(measure, drawn.size(), PIXELS_FROM_MIDDLE if skipped > 0 else LEVEL_PIXELS))
 
 static func _stood(whole: Mesh, entry: Dictionary, shift: Vector3) -> Mesh:
 	var grown: float = float(entry.get(GROWN, 1.0))
@@ -167,6 +167,7 @@ const FAR: StringName = &"far_copy"
 const GROWN: StringName = &"grown"
 const LEVEL_PIXELS: Array[float] = [200.0, 66.0, 25.0]
 const PIXELS_FROM_MIDDLE: Array[float] = [130.0, 50.0]
+const FLAT_SHARE: float = 0.5
 
 static func _is_field_source(source: String) -> bool:
 	if source == FieldFoliage.TUSSOCK_FILE or source == FieldFoliage.LARGE_TUFT_FILE \
@@ -227,12 +228,16 @@ static func geometry_of(path: String) -> Mesh:
 const LOD_ATTRIBUTES: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2,
 	Mesh.ARRAY_COLOR]
 
-static func lod_keys(height: float, count: int, sizes: Array[float] = LEVEL_PIXELS) -> Array[float]:
+static func level_size(size: Vector3) -> float:
+	var side: float = maxf(size.x, size.z)
+	return side if size.y < side * FLAT_SHARE else size.y
+
+static func lod_keys(measure: float, count: int, sizes: Array[float] = LEVEL_PIXELS) -> Array[float]:
 	var keys: Array[float] = []
 	var pixels: float = sizes[0]
 	for index: int in range(count):
 		pixels = sizes[index] if index < sizes.size() else pixels * 0.5
-		keys.append(height * DrawReach.lod_pixels() / pixels)
+		keys.append(measure * DrawReach.lod_pixels() / pixels)
 	return keys
 
 static func _lod_arrays(source: Array) -> Array:
