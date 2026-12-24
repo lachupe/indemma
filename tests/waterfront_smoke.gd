@@ -268,6 +268,8 @@ func check_wharves(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(floor_node != null and floor_node.get_child_count() >= 30, "Fish Quay (1660) has planks over its floor (%s)" % floor_node)
 	if floor_node != null:
 		check(is_equal_approx(floor_node.rotation.y, 0.0), "Its boards run along its water side, north")
+		var board: MeshInstance3D = floor_node.get_child(0) as MeshInstance3D if floor_node.get_child_count() > 0 else null
+		check(board != null and board.material_override is ShaderMaterial, "Its boards are the weathered plank material, not a flat colour")
 	var edge: Node3D = view.get_node_or_null("WharfEdge_north") as Node3D
 	check(edge != null and edge.find_child("ElvenJetty*", false, false) != null, "Its edge north is the elven jetty (%s)" % edge)
 	check(view.get_node_or_null("QuayEdge_north") == null, "No stone face on a timber wharf")

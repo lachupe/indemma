@@ -820,13 +820,16 @@ static func build_log_deck(view: RoomObjectView, length: float, width: float, ru
 ## room, `size` square, the boards along X (MapRoomView.build_quay_edges() turns it so that they run along the water's
 ## edge), their top a little over the street's floor at y 0, three shades of weathered wood. A built thing: straight.
 const WHARF_TOP: float = 0.05
+const WHARF_PLANK_TINTS: Array[String] = ["95846f", "7b6c5a", "8a7a64"]
 static func build_wharf_floor(view: RoomObjectView, size: float) -> void:
-	var shades: Array[StandardMaterial3D] = [view.material(Color(0.40, 0.31, 0.21)), view.material(Color(0.35, 0.27, 0.18)),
-		view.material(Color(0.38, 0.30, 0.21))]
+	var shades: Array[Material] = []
+	for tint: String in WHARF_PLANK_TINTS:
+		shades.append(HouseKitCrown.material_for("plank", tint, Palette.HOUSE_WALL))
 	var thickness: float = 0.08
 	var count: int = int(size / 0.5)
 	for i: int in range(count):
-		view.box(Vector3(0, WHARF_TOP - thickness / 2, -size / 2 + 0.25 + i * 0.5), Vector3(size, thickness, 0.48), shades[(i * 2) % 3])
+		var step: float = 0.012 * float(i % 2)
+		view.box(Vector3(0, WHARF_TOP - thickness / 2 + step / 2, -size / 2 + 0.25 + i * 0.5), Vector3(size, thickness + step, 0.5), shades[(i * 2) % 3])
 
 ## A timber wharf's edge along one of its water sides (FIX.73's second step: "planks to the water's edge on pilings, no
 ## stone face"), in the frame build_quay_edge() has (the side along X, `length` long, the water towards +Z past z 0,
