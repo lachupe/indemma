@@ -89,3 +89,7 @@ Once the shell's rooms and the built rooms of a frame stand side by side, every 
 ## Open finding: rock door over the whole archway
 
 Not done, needs the gate's real aperture. 34444:north|34459:south has leaf boulder sized 1.5 x 3.05 from the baked opening [1.5, 3.05] (side_pieces entrances, ways row leaf.size), while the carved frame of wallkits/dwarven/gate.glb (one mesh, 4.4 x 4.4) has its jambs at about +-1.4 (reveal about 2.8 wide) with a carved head above. hang_boulder_leaf (way_looks.gd) knows only that size; the frame's outer extent is in no row. The bake must write the aperture of each kit gate file so the leaf is sized to it and made of wide rocks. Light Python, hidden ways with a rock leaf in a kit_gate frame: boulder 133, heap 51, inlay 3; hidden rock leaf with no kit gate: boulder 27, portal 9, heap 14, portal heap 2, slab 60. Rock leaf not hidden in a kit_gate frame, left alone: boulder 25 (e.g. 100838:north|116313:south, 101933:east|101934:west, 109672:east|109673:west), heap 1 (95818:west), rockdoor 1 (15279:east|15280:west).
+
+## Moved out
+
+The rock over the whole archway is FIX.1679 (needs a bake).
