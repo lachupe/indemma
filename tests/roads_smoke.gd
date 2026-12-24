@@ -308,15 +308,14 @@ func walks_the_crossing() -> void:
 	check_eq(BakedFixture.bake(xml_path, "", baked_folder), "", "the road of eight rooms is baked for the game to load")
 	await BakedFixture.within(baked_folder, walk_crossing.bind(xml_path))
 
-static func road_of_eight(arched: int) -> String:
+static func road_of_eight() -> String:
 	var rooms: PackedStringArray = []
 	for x: int in range(8):
 		var exits: Dictionary = {}
 		if x > 0: exits["west"] = str(x)
 		if x < 7: exits["east"] = str(x + 2)
-		var said: Array = [["description", "An archway leads east."]] if x + 1 == arched else []
-		rooms.append(SeedMaps.room(str(x + 1), "", "Old Road", Vector3i(x, 0, 0), "ROAD", exits, said))
-	var xml_path: String = "user://roads-framed-%d-%d.xml" % [arched, OS.get_process_id()]
+		rooms.append(SeedMaps.room(str(x + 1), "", "Old Road", Vector3i(x, 0, 0), "ROAD", exits))
+	var xml_path: String = "user://roads-framed-%d.xml" % OS.get_process_id()
 	SeedMaps.write(xml_path, SeedMaps.join(rooms))
 	return xml_path
 
@@ -336,16 +335,21 @@ func draws_the_framed_road() -> void:
 	check(from > 0, "A road of eight rooms has a crossing off its side's middle")
 	if from == 0:
 		return
-	var xml_path: String = road_of_eight(from)
+	var xml_path: String = road_of_eight()
+	var overlay_path: String = "user://roads-framed-%d.json" % OS.get_process_id()
+	var hand: Dictionary = OverlaySchema.empty()
+	hand["rooms"] = {str(from): {"props": [{"prop": "archway@east", "origin": "words", "evidence": "test"}]}}
+	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(hand)) == OK, "The overlay with an archway is written")
 	var baked_folder: String = BakedFixture.folder_for("roads-framed")
-	check_eq(BakedFixture.bake(xml_path, "", baked_folder), "", "the road with an archway is baked for the game to load")
-	await BakedFixture.within(baked_folder, see_the_framed_road.bind(xml_path, str(from), str(from + 1)))
+	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the road with an archway is baked for the game to load")
+	await BakedFixture.within(baked_folder, see_the_framed_road.bind(xml_path, overlay_path, str(from), str(from + 1)))
 
-func see_the_framed_road(xml_path: String, a: String, b: String) -> void:
-	var app: Node = await explorer(xml_path, "")
+func see_the_framed_road(xml_path: String, overlay_path: String, a: String, b: String) -> void:
+	var app: Node = await explorer(xml_path, overlay_path)
 	check(app != null, "The explorer loads the road with an archway")
 	if app == null:
 		SeedMaps.remove(xml_path)
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(overlay_path))
 		return
 	var layout: MapLayout = app.catalogue.layout
 	check(int(layout.framed_sides.get(a, 0)) & (1 << EAST) != 0, "The bake frames the side the archway stands on: %s" % [layout.framed_sides])
@@ -358,6 +362,7 @@ func see_the_framed_road(xml_path: String, a: String, b: String) -> void:
 	app.queue_free()
 	await process_frame
 	SeedMaps.remove(xml_path)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(overlay_path))
 
 func walk_crossing(xml_path: String) -> void:
 	var app: Node = load("res://scenes/world.tscn").instantiate()
