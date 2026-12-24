@@ -152,3 +152,7 @@ Needs House kit; nothing changed, no commit. 9188 draws the Ruined_Stone_Cottage
 ## Status 2026-12-23
 
 Looked into today; it waits on House kit: the roofless ruin house.
+
+## Assigned to House kit 2026-12-24
+
+The user, 2026-12-24: 'Ahhh, ssign this one to the house kit'. Nothing was changed or committed. Read in code at 78072aa581, nothing run: (1) design ruin-stone-old-0.0.front is what 9188 needs and its file is not in data/house_kit/plain/ (tools/house_lab/plain_houses.py, then tools/model_doors.py). (2) A house_model hand line refuses a kit .json in bake/layout_py/overlay_check.valid_house_model and src/shared/map/overlay_schema.gd; the census line in data/overlays/house_census.json (Ruined_Stone_Cottage.glb) is what draws today, and a hand line overrides it. (3) Past the validators, door_models.standing_for takes a hand model as given and map_roof draws plans under PLAIN_FOLDER; not tested. (4) tests/test_layout_pieces.py Freshness asks every house_model a layer names to be in the layout step's data. (5) Not checked: the round table and broken north fireplace (the ruin type has no chimney), the footprint against hill and neighbours, the orcish_hewn side kit. Needs a later bake. View m1466:9188:orbit:180:0.6:30
