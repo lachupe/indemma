@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "In the elven hall 1496 the way up is an elven kit stair in plaster, closed left and right, with no tooth or hole seen from the side, below or above"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "kit_stair_smoke: the core is one straight slope with no gap to the steps or the cheek, for both kits"
 deep_check: "Pictures of 1496 from north, south and the foot and one dwarven stair, from the side, below and above, show a closed core with no step, tooth or hole"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/rivendell-homes-1444-1223"
+worktree: "mume3d-homes-1444"
+stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "feat/rivendell-homes-1444-1223", "started": "2026-12-24T21:47:53Z"}
 ---
 
 # FIX.1587 — The way up in an elven hall is a mossy boulder stair that covers a window (1496 north, Rivendell-style kit room)

@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 landed: "6cc0c8073423 2026-12-17"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Fixer FIX.562"]
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "Fixer FIX.562", "House kit"]
+stage: "in-progress"
+branch: "feat/rivendell-homes-1444-1223"
+worktree: "mume3d-homes-1444"
+stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "feat/rivendell-homes-1444-1223", "started": "2026-12-24T21:47:41Z"}
 ---
 
 # FIX.562 — Three elven tower fronts are unlaid: 1647 north, 1732 south, 1838 east ('the room has no plate on the land'), so the elven tower model never stands there

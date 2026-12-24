@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "In 13353 north and south and 114535 north no black slit shows between the wall top and the ceiling"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "ceilings_smoke: a wall's own top, not its end posts, sets where the skirt starts"
 deep_check: "Pictures of 13353 north and south and 114535 north show no black slit between wall top and ceiling"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/rivendell-homes-1444-1223"
+worktree: "mume3d-homes-1444"
+stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "feat/rivendell-homes-1444-1223", "started": "2026-12-24T21:47:51Z"}
 ---
 
 # FIX.1586 — A black slit between the top of an elven kit wall and the ceiling, seen from the middle of the room (13353 north and south, 114535)

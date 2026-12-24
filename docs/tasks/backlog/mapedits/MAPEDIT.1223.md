@@ -5,10 +5,15 @@ status: "blocked"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "f2e23c31e4e140ddee0127f33685637d"
 requested_at: "2026-11-25T23:44:18Z"
-implementers: ["dc6f0fce-9fce-4758-b8dc-f789a6d93c33", "mapedit-1223"]
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "dc6f0fce-9fce-4758-b8dc-f789a6d93c33", "mapedit-1223"]
+stage: "in-progress"
+branch: "feat/rivendell-homes-1444-1223"
+worktree: "mume3d-homes-1444"
+stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "feat/rivendell-homes-1444-1223", "started": "2026-12-24T21:47:54Z"}
 ---
 
 # MAPEDIT.1223 — this is a barn, not a city. We need better inner kits

@@ -5,10 +5,15 @@ status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "6928fd24ea0324775a3d7314e8264f82"
 requested_at: "2026-12-11T12:22:35Z"
-implementers: ["ae5f7405-44c0-444e-b28c-6fa769a59d32", "mapedit-1443"]
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "ae5f7405-44c0-444e-b28c-6fa769a59d32", "mapedit-1443"]
+stage: "in-progress"
+branch: "feat/rivendell-homes-1444-1223"
+worktree: "mume3d-homes-1444"
+stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "feat/rivendell-homes-1444-1223", "started": "2026-12-24T21:47:57Z"}
 ---
 
 # MAPEDIT.1443 — also, this whole look is wrong. Houses? Roofs? river right to the west?

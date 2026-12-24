@@ -5,17 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "01a290a3-bbc2-75e1-8f13-df40e1108778"
+owner: "House kit"
 verification: {"visual": "Level floors have continuous support to local soil, steps reach real thresholds and both ends of a bridge meet their approaches. Preserve water clearance and elevated spans."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Measure transformed footprint corners, wall runs, doorway and deck ends on flat and sloping fixtures."
 deep_check: "Prove Bree first. After approval check Tharbad mansion, both bridges and south gate including shadows, side exits and arrows."
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit"]
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House Kit", "House kit"]
 stage: "in-progress"
-branch: "feat/kit-fornost-wear-1221"
-worktree: "mume3d-fornost-tharbad"
-stage_note: "Prototype groundwork for ordinary standalone buildings. Use one solved house floor, yard access, fitted model bounds and final land. Preserve special objects and protected neighbouring walks. Hold gates until release clearance."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "feat/kit-fornost-wear-1221", "started": "2026-12-21T03:02:27Z"}
+branch: "feat/rivendell-homes-1444-1223"
+worktree: "mume3d-homes-1444"
+stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "feat/rivendell-homes-1444-1223", "started": "2026-12-24T21:47:49Z"}
 ---
 
 # FIX.1293 — Seat houses and special structures on measured supports and connect ways
