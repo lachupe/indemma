@@ -47,3 +47,7 @@ test_it_records_the_lists_of_what_it_ran) skip because strace is installed on ne
 user: install strace on the test machine (then they run), or retire the fine key (run_all.sh --record-deps, tools/test_cache.py fine
 lists) and delete the cases with it.
 Blockers / unverified: the user's choice above
+
+## Sweep 2026-12-24
+
+The six strace tests run on arch today without a skip (28 and 11 OK); strace on the rented machine is not checked. <storage>/topics/bugfixing-1223/sweep-oldest-50.md
