@@ -53,3 +53,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+Cause: in a frame with a land only the surround's rock mesh is shown; surround faces straddling a land ROCK column (held only by underground rooms) were classed ground by their corners and drawn by neither. Change: SurroundField.over_land_gap(), used by SurroundMesh.make(); two checks in tests/frame_land_made_up_smoke.gd. Branch fix/1471-wall-foot-strips-1224 @ d6c7de5233, pushed, not handed over, no PLEASE LAND. Unrun: no Godot, tests, import, gate or screenshot (test machine closed); cause inferred from code and the baked land kinds, not seen fixed. Look at 103155: wall feet of the north gap and the south-west foot; also that no soil slivers stand over low green land along those columns.
