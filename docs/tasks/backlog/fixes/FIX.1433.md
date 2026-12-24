@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"scenario": "a prop moved and saved becomes a spec the hand tool writes into the hand layer"}
 topic_plan: "self"
 fast_check: "a test of the prop editor's save"
 deep_check: "landing gate"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/1433-prop-editor-save-1224"
+worktree: "mume3d-bf-1433"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1433", "branch": "fix/1433-prop-editor-save-1224", "started": "2026-12-24T12:13:11Z"}
 ---
 
 # FIX.1433 — What the game's prop editor saves reaches no bake, although it says so
