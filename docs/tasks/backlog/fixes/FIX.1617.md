@@ -22,8 +22,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After the world opens, no frame spends more than 50 ms in `land.base` in a play session on the laptop.
+- The loading panel stays, still moving, until the land's base is taken, for at most 90 s.
+- With Discovery switched on at login the base is made again in the background and no undiscovered place shows meanwhile.
 
 ## Validation
 
