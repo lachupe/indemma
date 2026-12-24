@@ -12,36 +12,18 @@ verification: {}
 # FEAT.754 — Cave openings and transitions look natural: no square holes, cave to tunnel and cave to room
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-24, on the off-screen picture 116313-side-west.png (Dreadful Cave, west side): "the opening is square, which is not very natural in the caves / mountains. We could in general improve such openings and transitions from cave to tunnel or from cave to even normal room".
+Outcome: a way out of a cave is not a rectangular hole cut in a flat wall panel. Its edge is rock, and the change from cave to tunnel and from cave to a built room reads as one surface meeting another. The door leaf's fit is FIX.1239 and is not part of this ticket.
+Depends on: FEAT.212 (the cave shell; its mouths become openings in it).
+Constraints: ADR 0212 (one fact, one writer): the opening's outline has one owner.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: to look up (`tools/facts.py who`) at pickup.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
-
-## Validation
-
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 116313 west: no square outline; no flat panel around the opening.
+- Cave to tunnel and cave to normal room openings: an irregular rock edge on the cave side, shown in one picture of each kind.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: refine at pickup (which openings, how many in the map).
