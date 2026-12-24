@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+From the review of feat/tharbad-finish-1224 @ 7424d69905 (FEAT.633). The ring is now cut stone (city-wall-a/b, inner-face-a/b, gate-tower, corner-tower, low walls: assets/house_parts/tharbad, finish city_masonry through HouseScans.piece_material), but the old zigzag wall is still drawn in the old Town_Wall_Stone_Module: 28 hand-placed pieces, 12 on mume:13922832 and 16 on mume:2997092 (data/overlays/layout_hand.json), and three gems through the curtain_spec 'grey-castle' kit (bake/inputs/curtain_spec.py, data/props/wall_kits.json): the-old-castle-of-the-lone-lands, tharbad and minhiriath-castle, Tharbad's own outside view among them. Cure: give the hand pieces and the grey-castle kit the new parts, or take the old wall away where the ring now stands. First GemStand (src/runtime/world/gem_stand.gd) and the placed props must learn HouseScans.piece_material: today they take the model's own picture, so a part with no picture draws plain there. Needs a bake and before/after pictures of the three gems; the western entrance (11598, 11599, 11262, 11591) stays as it is.
