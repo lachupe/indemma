@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "late side tile equals a tile posed with the models in"}
+topic_plan: "self"
+fast_check: "side_dial_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1650 — A side piece posed before its model came keeps the stand-in's shape and facts, and its tile may be uploaded again and again
