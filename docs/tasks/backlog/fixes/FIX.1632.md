@@ -106,3 +106,7 @@ The user, 2026-12-24, on the short pieces' picture (storage/topics/drystone-wall
 ## Note 2026-12-24
 
 Lead's correction 2026-12-24 to the counts at 75d7492374: the '4.0 times the near triangles, 10,235 pieces' came from a replay that skipped the raising step and laid flat walls twice; the real bake lays them once. In the bake's order, over 1,690 replayed sides: 3,088 long, 1,916 short, 27 heaps, about 11.1M triangles with every opening counted as wall; scaled to the true wall length (16.8 of 24.6 km) about 7.5M against 4.9M, 1.5 times, all at the nearest level. Tip cfac4f6fc719eebce3cf27d4fa2d15ac0cef0c08, second look running.
+
+## Note 2026-12-24
+
+House kit delivered (board b7132f79a85e, 2026-12-24 12:20; its reviews still open, for the bake after nb1233): block E's house feat/tharbad-streets-1224 @ 4e4d4eaed7 (row space:the-inner-yard in data/house_kit/outer_crowns.json, no bake); low walls feat/tharbad-finish-1224 @ 4ef802ee98 (low-wall.glb, low-wall-short.glb). To do on a branch on top of the wall: the five block E sides held by the house, the six cut-stone sides by hand line and pair.
