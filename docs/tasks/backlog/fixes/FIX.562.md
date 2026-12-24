@@ -5,13 +5,9 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Fixer FIX.562"
+owner: "unassigned"
 landed: "6cc0c8073423 2026-12-17"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Fixer FIX.562"]
-stage: "in-progress"
-branch: "fix/562-refix-1224"
-worktree: "mume3d-refix-b"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Fixer FIX.562", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "fix/562-refix-1224", "started": "2026-12-24T18:27:21Z"}
 ---
 
 # FIX.562 — Three elven tower fronts are unlaid: 1647 north, 1732 south, 1838 east ('the room has no plate on the land'), so the elven tower model never stands there
