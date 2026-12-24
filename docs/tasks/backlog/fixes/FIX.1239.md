@@ -12,9 +12,6 @@ fast_check: "Focused door-leaf/opening fit smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
 landed: "f85a77eefc86 2026-12-19"
-stage: "shots"
-branch: "fix/1239-door-leaf-fit-opening-1219@2b6254aee6bfe5a7cee55e90f7ae7062a7a241d9"
-stage_note: "Verifier \u00b7 visual \u00b7 Door leaves fit their own openings (sill, width, height) in 8567, 116313, 117114, 11995 \u00b7 capture --queue"
 requests: ["500da91e07b5ff42e699e5d73165e07d", "d5423a592a21c2812b19ed30a8d07b7e", "6402bcaca501594f1a495b2b44a01bf8", "373abcb6758d3a9cb2a4f83206dcaab7"]
 ---
 
