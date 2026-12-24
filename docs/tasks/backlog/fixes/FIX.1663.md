@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "deck-end faults held in count_bands.json, before and after"}
+topic_plan: "self"
+fast_check: "test_ground_ways"
+deep_check: "landing gate"
 ---
 
 # FIX.1663 — A plank bridge moved by hand under another bridge keeps its old floor: 12833 stands 3.3 and 4.3 over its two banks
