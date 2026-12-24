@@ -76,12 +76,11 @@ func warmed() -> void:
 	for entry: Dictionary in BodyFade.warm_drawn():
 		names.append((entry.look as Callable).get_method())
 	check("veiled_look" in names, "the veil's look is compiled before play")
-	check_eq("faded_look" in names, RenderPath.method() != "forward_plus", "the fade's look is compiled before play where materials carry it")
 	var view := figure()
 	view.fader.by_materials = true
 	var plain: Material = mesh_of(view).material_override
 	view.fader.apply(0.5)
-	check(mesh_of(view).material_override == BodyFade.faded_look(plain), "the look compiled for the fade is the one a half faded figure wears")
+	check_eq(ShaderWarmup.id_of(mesh_of(view).material_override), ShaderWarmup.see_through_id(ShaderWarmup.id_of(plain)), "a half faded figure wears the see-through twin that is compiled before play")
 	view.fader.apply(0.0)
 	view.fader.veil(true)
 	check(mesh_of(view).material_override == BodyFade.veiled_look(plain), "the look compiled for the veil is the one a veiled figure wears")

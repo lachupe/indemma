@@ -115,14 +115,8 @@ static func veiled_look(look: Material) -> Material:
 		return look
 	return look_at_opacity(look, 1.0 - VEIL, true)
 
-static func faded_look(look: Material) -> Material:
-	return look_at_opacity(look, 0.5, false)
-
 static func warm_drawn() -> Array[Dictionary]:
-	var looks: Array[Dictionary] = [{"look": veiled_look, "on": [ShaderWarmup.ON_FIGURES]}]
-	if RenderPath.method() != "forward_plus":
-		looks.append({"look": faded_look, "on": [ShaderWarmup.ON_FIGURES]})
-	return looks
+	return [{"look": veiled_look, "on": [ShaderWarmup.ON_FIGURES]}]
 
 ## Whether the body has a clip that shows `pose` lying on the floor: a death clip for "die", any clip at all the
 ## pose resolves to for the others (bind_clips() has followed POSE_FALLBACK already).
