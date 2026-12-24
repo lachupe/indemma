@@ -63,3 +63,7 @@ Implemented: none
 Validation: none
 Next action: pick up in the order of the plan
 Blockers / unverified: the open points above
+
+## Low findings left open by the FIX.1640 review, 2026-12-24
+
+N1 room_occupants_drawn.gd: with more than 52 listed, picking late-listed opponents in turn can fade each out and in. N2 combat_director.gd on_picked(), pick_opponent(): '+N more' can be one off until the next room, group or panel event. N3 inventory.gd: the people list keeps its old row order after an order-only look; the command sent is right. N4 room_chars.gd _looked stays set after a Room.Info with no Set: a fresh corpse may fade in 0.6 s, not 1.8 s. None blocks FIX.1640; to be settled with FEAT.756, which changes the same files.
