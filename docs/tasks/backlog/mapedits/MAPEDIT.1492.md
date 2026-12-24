@@ -16,6 +16,7 @@ landed: "cc159cf77cc9 2026-12-22"
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["structure_dial_smoke"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1492 --session=NAME); the picture check (the request stores a camera)"
+implementers: ["House kit"]
 ---
 
 # MAPEDIT.1492 — Seriously? This is the east gate? The gate itself has so thin bars, that they disappear
