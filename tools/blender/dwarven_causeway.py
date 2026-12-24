@@ -1,4 +1,5 @@
 import argparse
+import itertools
 import json
 import math
 import os
@@ -203,7 +204,7 @@ class Piece:
         outline = shape["outline"]
         foot = -0.86 if self.rules["band"] else -0.3
         rows = self.heights(foot)
-        for low, high in zip(rows, rows[1:], strict=False):
+        for low, high in itertools.pairwise(rows):
             self.strips(outline, 0.24, 0.24, low, high, STONE)
         if self.rules["band"]:
             self.strips(outline, 0.24, 0.08, -0.86, -0.8, SLABS, 0.55)
@@ -226,7 +227,7 @@ class Piece:
         side = (-out[1], out[0])
         spot = lambda s, t, z: (at[0] + side[0] * s + out[0] * t, at[1] + side[1] * s + out[1] * t, z)
         rows = self.heights(foot)
-        for low, high in zip(rows, rows[1:], strict=False):
+        for low, high in itertools.pairwise(rows):
             for a, b in (((-0.55, -0.24), (-0.55, -0.04)), ((-0.55, -0.04), (0.55, -0.04)), ((0.55, -0.04), (0.55, -0.24))):
                 self.put([spot(*a, low), spot(*b, low), spot(*b, high), spot(*a, high)], STONE, (0.17, 0), 1.06)
         self.put([spot(-0.55, -0.04, foot), spot(0.55, -0.04, foot), spot(0.55, -0.24, foot + 0.06), spot(-0.55, -0.24, foot + 0.06)], SLABS, tone=0.8)
@@ -237,7 +238,7 @@ class Piece:
             a, b = ring[i], ring[(i + 1) % len(ring)]
             if is_end(outline[i], outline[(i + 1) % len(ring)]):
                 rows = self.heights(-0.04)
-                for low, high in zip(rows, rows[1:], strict=False):
+                for low, high in itertools.pairwise(rows):
                     self.put([(*a, low), (*b, low), (*b, high), (*a, high)], STONE, tone=0.6)
 
     def deck(self, shape):
@@ -330,7 +331,7 @@ class Piece:
                     lump = 0.5 + 0.5 * noise.noise(Vector((at[0] * 0.55, at[1] * 0.55, 3.1))) + 0.35 * noise.noise(Vector((at[0] * 1.7, at[1] * 1.7, 9.4)))
                     lump = min(1.0, max(0.04, lump))
                     rows.append((spot(s, KERB_IN - 0.02, 0.012 + 0.075 * lump), spot(s, KERB_IN + 0.1 + 0.2 * lump, 0.012 + 0.03 * lump), spot(s, KERB_IN + 0.12 + 0.52 * lump, -0.006)))
-                for left, right in zip(rows, rows[1:], strict=False):
+                for left, right in itertools.pairwise(rows):
                     for k in (0, 1):
                         self.put([left[k], right[k], right[k + 1], left[k + 1]], TORN, (left[0][0] / 4.0 + left[0][1] / 4.0, 0.4 * k), 0.9, True)
             for _ in range(round(self.rules["stones"] * (stop - start) / 34.0)):
