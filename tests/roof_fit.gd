@@ -88,7 +88,10 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 		return {}
 	var drawn: Vector3 = roof.global_transform.basis.get_scale()
 	var scale: float = maxf(drawn.y, 0.001)
-	var planned: bool = roof.map_catalogue != null and not HouseKitCrown.roofs_over(roof, roof.anchor_id).is_empty()
+	var plans: Array[Dictionary] = [] if roof.map_catalogue == null else HouseKitCrown.roofs_over(roof, roof.anchor_id)
+	var planned: bool = not plans.is_empty()
+	if planned and bare(plans):
+		return {}
 	var sides: Array[float] = edge_gaps(lid, floors, true_scale(drawn, roof.pieces[0].scale, planned))
 	var faults: Array[String] = []
 	if crown:
@@ -136,6 +139,9 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 		"rooms": built, "sides": sides, "gap": gap, "faults": faults, "base": roof.base, "covering": roof.covering,
 		"walls": NAN if walls_top == -INF else (walls_top - floors.position.y) / scale,
 		"grounded": grounded, "panes": panes.size(), "planned": planned}
+
+static func bare(plans: Array[Dictionary]) -> bool:
+	return plans.all(func(plan: Dictionary) -> bool: return TypedRead.arr(TypedRead.dict(plan, "crown"), "placements").is_empty())
 
 static func true_scale(root: Vector3, piece: Vector3, planned: bool) -> Vector3:
 	return root * piece if planned else root
@@ -364,6 +370,9 @@ static func _placement_vertices(place: Dictionary) -> Array[Vector3]:
 					out.append(xform * v)
 	return out
 
+static func flags_of(place: Dictionary) -> int:
+	return _flags(place)
+
 static func _flags(place: Dictionary) -> int:
 	var flags: int = 0
 	var part: String = str(place.get("part", ""))
@@ -371,14 +380,14 @@ static func _flags(place: Dictionary) -> int:
 	var ground: bool = bool(place.get("ground", false))
 	if layer == "walls":
 		flags = flags | WALL
-	if ground and part in ["wall", "wall_half", "base_course"]:
+	if ground and part in HouseKitCrown.WALL_BODY_PARTS:
 		flags = flags | GROUND_WALL
 	if ground and part == "plinth":
 		flags = flags | PLINTH
 	if layer == "roof":
 		if part == "gable":
 			flags = flags | ROOF_GABLE
-		elif part == "roof_parapet":
+		elif part == "roof_parapet" or part == "parapet":
 			flags = flags | ROOF_PARAPET
 		elif part == "roof_plane":
 			flags = flags | ROOF_PLANE
