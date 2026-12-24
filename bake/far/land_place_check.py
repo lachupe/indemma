@@ -5,7 +5,8 @@ import os
 
 import numpy as np
 
-from bake.far import land_place, land_place_file as lpf
+from bake.far import land_place
+from bake.far import land_place_file as lpf
 from bake.paint import secret_walks
 from bake.shared import world_io
 

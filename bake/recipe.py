@@ -30,7 +30,7 @@ from typing import NamedTuple
 
 from bake.edges import edge_pieces, transform_edges
 from bake.facts import transform_facts
-from bake.far import land_place_file
+from bake.far import land_drawn, land_place_file
 from bake.inputs import hand_receipts
 from bake.land import heights_pieces, landform_field, side_ground
 from bake.layout import baked_layout
@@ -107,7 +107,7 @@ FAR_READS = world_files((
     "surface_mask.bin", "height_fine.bin", "world.var", "sea_mask.var", "water.var", "water.json", "land_cells.bin", "side_banks.var",
     "side_banks.json", "cuts.bin", "heights.json", "heights.var", "massifs.json", "massifs.var", "surface.json", "surface.var"))
 FAR_RASTER_KINDS = ("far_rasters.layer", "far_rasters.meta")
-LAND_DRAWN_KINDS = ("land_drawn.tile", "land_drawn.mini", "land_drawn.mini_box")
+LAND_DRAWN_KINDS = ("%s.tile" % land_drawn.STEP, land_drawn.MINI, land_drawn.MINI_BOX)
 LAND_PLACE_KINDS = ("land_place.export",) + tuple("land_place." + part for part in TILE_PARTS)
 AREA_READS = (("store", "area_mask"),)
 KNOWLEDGE_READS = AREA_READS + (("store", "terrain_fact"), ("store", "terrain_fact_area"), ("store", "relief"))
@@ -301,9 +301,10 @@ RELEASE_STEPS = {
     "8g": Code(rows=("far_rasters",), files=(GODOT_RUN,), entry="bake.far.far_rasters",
                reads=FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS),
                writes=tuple(("store", kind) for kind in FAR_RASTER_KINDS)),
-    "8f": Code(sources=MAP, rows=("far_levels", "far_packed"), files=(GODOT_RUN,), entry="bake.far.far_levels",
-               reads=GROUND_READS + FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS + ("land_inputs.tile",) + FAR_RASTER_KINDS),
-               writes=tuple("far_levels.%d.bin" % part for part in range(4)) + tuple(("store", prefix + part) for prefix in ("far_levels.", "far_packed.") for part in TILE_PARTS)),
+    "8f": Code(sources=MAP, rows=("far_levels", "far_packed", "land_drawn"), data=("data/overlays/regions.json",), files=(GODOT_RUN,), entry="bake.far.far_levels",
+               reads=GROUND_READS + FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS + ("land_inputs.tile", "paint.world.tile") + FAR_RASTER_KINDS),
+               writes=tuple("far_levels.%d.bin" % part for part in range(4)) + tuple(("store", prefix + part) for prefix in ("far_levels.", "far_packed.") for part in TILE_PARTS)
+               + tuple(("store", kind) for kind in land_drawn.KINDS)),
     "8n": Code(rows=("land_place",), entry="bake.far.land_place",
                reads=tuple(("store", kind) for kind in LAND_DRAWN_KINDS + FAR_RASTER_KINDS + LAYOUT_KINDS + ("land_inputs.tile", "paint.world.tile", secret_walks.KIND)),
                writes=(land_place_file.NAME,) + tuple(("store", kind) for kind in LAND_PLACE_KINDS)),

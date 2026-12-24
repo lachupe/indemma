@@ -254,7 +254,7 @@ class StubRelease(unittest.TestCase):
         files = {name: Path(ROOT, name).read_text() for name in real}
         files.update({"data/vocab/" + name: Path(ROOT, "data/vocab", name).read_text() for name in os.listdir(os.path.join(ROOT, "data/vocab"))})
         from bake.shared import manifest
-        files.update({rel: Path(ROOT, rel).read_text() for rel in manifest.shader_reach(manifest.FAR_PRODUCER)})
+        files.update({rel: Path(ROOT, rel).read_text() for row in manifest.STEP_CODE.values() for rel in row.godot if rel.endswith((".gdshader", ".gdshaderinc"))})
         files.update({
             "map.conf": "MUME_MAP=data/map\n",
             "data/map/map.txt": "",

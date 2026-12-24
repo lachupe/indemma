@@ -26,7 +26,13 @@ def grown(cells, by):
     return total[np.ix_(low, right)] - total[np.ix_(top, right)] - total[np.ix_(low, left)] + total[np.ix_(top, left)] > 0
 
 
-def near_tiles(land, outdoor_cells):
-    rows, columns = np.nonzero(grown(np.asarray(outdoor_cells, bool), NEAR_CELLS) & (land.array > 0))
+def near_tiles(land, cells):
+    high, wide = land.array.shape[:2]
+    said = np.array(cells, np.int64).reshape(-1, 2)
+    columns, rows = said[:, 0] - land.left, -said[:, 1] - land.top
+    inside = (rows >= 0) & (rows < high) & (columns >= 0) & (columns < wide)
+    marked = np.zeros((high, wide), bool)
+    marked[rows[inside], columns[inside]] = True
+    rows, columns = np.nonzero(grown(marked, NEAR_CELLS) & (land.array > 0))
     tiles = np.unique(np.stack([(rows + land.top) // TILE_CELLS, (columns + land.left) // TILE_CELLS], 1), axis=0)
     return [(int(x), int(s)) for s, x in tiles]

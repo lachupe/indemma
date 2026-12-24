@@ -1,21 +1,26 @@
 # tier: fast
+import json
 import os
 import sys
+import tempfile
 import unittest
+import zlib
 from types import SimpleNamespace
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.far import far_geometry, land_place, land_place_check, land_place_file as lpf  # noqa: E402
-from bake.paint import secret_walks, surface_paint  # noqa: E402
+from bake.far import far_geometry, far_rasters, land_drawn, land_place, land_place_check  # noqa: E402
+from bake.far import land_place_file as lpf  # noqa: E402
+from bake.paint import paint_tiles, secret_walks, surface_paint  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 
 UNITS = 256
 SPAN = 3 * lpf.SIDE
 WEST_TILE, EAST_TILE = (0, 0), (1, 0)
 TILES = [(x, s) for s in (0, 1) for x in (0, 1)]
 PAIR = ("9", "10")
-OTHER = ("10", "11")
+BOX = {"west": -4, "north": 4, "east": 35, "south": -35}
 
 
 class Land:
@@ -262,10 +267,90 @@ class Patches(unittest.TestCase):
         self.assertEqual({patch.kind for patch in held.patches}, {lpf.PAIR, lpf.MINIATURE})
 
 
+class Step(unittest.TestCase):
+    MINI = (30, 40, 30, 20)
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.points = painted()[:320, :320].copy()
+        self.points[..., 1] = 255
+        with open(os.path.join(self.tmp.name, "world.json"), "w", encoding="utf-8") as handle:
+            raster = {"width": 320, "height": 320}
+            json.dump({"box": BOX, "surface": {"paint": {"cells": [-4, -35, 35, 4], "points": {"file": "paint.bin", **raster}, "ways": {"file": "paint_ways.bin", **raster}}}}, handle)
+        for name, part in (("paint.bin", self.points[..., :4]), ("paint_ways.bin", self.points[..., 4:])):
+            with open(os.path.join(self.tmp.name, name), "wb") as handle:
+                handle.write(zlib.compress(np.ascontiguousarray(part).tobytes()))
+
+    def store(self, name, mini_tone=9, wide=9, home=0):
+        store = Store(os.path.join(self.tmp.name, name))
+        self.addCleanup(store.close)
+        self.fill(store, mini_tone, wide, home)
+        return store
+
+    def fill(self, store, mini_tone, wide, home):
+        changed = Land(change=other_ground(self.MINI, 14, mini_tone))
+        roads = np.zeros((40, 40, 4), np.uint8)
+        roads[6, 6] = (0, 0, home, 0)
+        zero = np.zeros((40, 40, 4), np.uint8).tobytes()
+        layers = {**dict.fromkeys(far_rasters.LAYERS, zero), "roads": roads.tobytes(), "offsets": bytes([128]) * len(zero)}
+        meta = {"west": -4, "north": 4, "width": 40, "height": 40, "mask_texels": 1}
+        far_rasters.put(store, meta, layers, lambda *_: None)
+        with store.tx() as tx:
+            for key in TILES:
+                tx.put_bytes(land_place.DRAWN, land_place.tile_name(key), land_drawn.pack(land_drawn.LandDrawn(**vars(Land().tile(key)))), "land_drawn")
+            laid = mini("space:a", self.MINI, changed)
+            tx.put_bytes(land_drawn.MINI, "space:a", land_drawn.pack(land_drawn.LandDrawn(**vars(laid.drawn))), "land_drawn.mini")
+            tx.put(land_drawn.MINI_BOX, "space:a", {"corner": list(laid.corner), "size": [30, 20]}, "land_drawn.mini")
+            tx.put_bytes("land_inputs.tile", "0_0", zlib.compress(np.full((40, 40), 7, np.uint8).tobytes() + np.where(roads.any(-1), 0, 255).astype(np.uint8).tobytes()), "land_inputs")
+            tx.put_bytes("paint.world.tile", "0_320_0_320", paint_tiles.tile_bytes(self.points[..., :4], self.points[..., 4:]), "paint.world")
+        rank = np.ones((8, wide), np.uint8)
+        patch = secret_walks.Patch(PAIR, (60, 68, 70, 70 + wide), np.full((8, wide, 8), 33, np.uint8), rank)
+        secret_walks.put(store, {PAIR: secret_walks.pack(patch, [("9", "north", True)])}, "paint.world")
+        self.layout = {"frames": {"spaces": {"space:a": {"front_fit": {"at": [laid.rect[0] + laid.rect[2] / 2, laid.rect[1] + laid.rect[3] / 2], "size": list(laid.rect[2:])}}}},
+                       "space_grounds": {"space:a": {"mg": "FIELD"}}}
+
+    def made(self, store):
+        said = []
+        exits, minis = land_place.step(store, self.layout, said.append)
+        land_place.export(store, self.tmp.name, exits, minis, said.append)
+        with open(os.path.join(self.tmp.name, lpf.NAME), "rb") as handle:
+            return handle.read(), "\n".join(said)
+
+    def test_an_edit_gives_the_file_of_a_cold_run_and_a_second_run_makes_nothing(self):
+        store = self.store("edited.sqlite")
+        first, _said = self.made(store)
+        same, said = self.made(store)
+        self.assertEqual(first, same)
+        self.assertIn("0 of 4 tiles dirty", said)
+        edits = ({"mini_tone": 40}, {"mini_tone": 40, "wide": 12}, {"mini_tone": 40, "wide": 12, "home": 32})
+        for n, edit in enumerate(edits):
+            self.fill(store, **{"mini_tone": 9, "wide": 9, "home": 0, **edit})
+            warm, said = self.made(store)
+            self.assertIn("1 of 4 tiles dirty", said)
+            cold, _said = self.made(self.store("cold%d.sqlite" % n, **edit))
+            self.assertEqual(warm, cold)
+            self.assertNotEqual(warm, first)
+
+    def test_the_verify_holds_the_file_to_the_pieces_and_the_paint(self):
+        store = self.store("one.sqlite", home=32)
+        data, _said = self.made(store)
+        self.assertEqual(land_place_check.faults(self.tmp.name, store.reader())[1], {"store": [], "ways": [], "pairs": [], "lines": []})
+        doc = lpf.read_file(data)
+        tile = doc.tiles[WEST_TILE]
+        layers = lpf.pictures(doc.shape, tile).copy()
+        lpf.quadrants(doc.shape, layers)[2][20, 131] ^= 64
+        spoiled = lpf.tile_of(doc.shape, 0, 0, tile.palette, layers, [patch for patch in tile.patches if patch.kind == lpf.MINIATURE])
+        with open(os.path.join(self.tmp.name, lpf.NAME), "wb") as handle:
+            handle.write(lpf.pack_file(doc.shape, [spoiled, *(held for key, held in doc.tiles.items() if key != WEST_TILE)], doc.words))
+        found = land_place_check.faults(self.tmp.name, store.reader())[1]
+        self.assertEqual({name: len(rows) for name, rows in found.items()}, {"store": 1, "ways": 1, "pairs": 1, "lines": 2})
+
+
 class Near(unittest.TestCase):
     def test_a_tile_is_near_when_land_within_its_reach_of_a_room_has_its_middle_in_it(self):
-        land, rooms = np.ones((60, 60), bool), np.zeros((60, 60), bool)
-        rooms[20, 20] = True
+        land = np.ones((60, 60), bool)
+        rooms = [(0, 0), (900, 900)]
         held = SimpleNamespace(array=land, left=-20, top=-20)
         self.assertEqual(far_geometry.near_tiles(held, rooms), [(x, s) for s in (-1, 0, 1) for x in (-1, 0, 1)])
         land[:, 36:] = False
@@ -278,9 +363,8 @@ class Window(unittest.TestCase):
         area = (16, 16 + 140, 24, 24 + 150)
         paint = np.random.default_rng(2).integers(0, 256, (140, 150, 4), np.uint8)
         points = land_place.Points(box, area, paint, paint[..., ::-1])
-        window = (30, 40, 50, 58)
         held, _ways = points.cut((0, 0))
-        (tile, there) = land_place.meeting((0, 0), points.corner((46, 56, 74, 82)), (8, 10))
+        tile, there = land_place.meeting((0, 0), points.corner((46, 56, 74, 82)), (8, 10))
         self.assertTrue(np.array_equal(held[tile], paint[30:40, 50:58][there]))
         x, south = 16 * box["west"] + 2 * (area[2] + 50) + 1 - 8, -16 * box["north"] + 2 * (area[0] + 30) + 1 - 8
         self.assertEqual((2 * tile[1].start - 3, 2 * tile[0].start - 3), (x, south))

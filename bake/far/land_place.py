@@ -12,20 +12,19 @@ from typing import NamedTuple
 
 import numpy as np
 
+from bake.far import land_drawn, land_shown
 from bake.far import land_place_file as lpf
 from bake.paint import secret_walks
 from bake.shared import piece_runner, pool_size, tile_pieces
+from bake.shared.grid import CELL_UNITS
 from bake.shared.store import Store, store_path
 from bake.shared.tile_pieces import digest_of
 
 STEP = "land_place"
 EXPORT = "land_place.export"
 EXPORTER = "land_place_export"
-DRAWN = "land_drawn.tile"
-MINI = "land_drawn.mini"
-PAINTED = "paint.world.tile"
-MINI_BOX = "land_drawn.mini_box"
-CELL = 16
+DRAWN = "%s.tile" % land_drawn.STEP
+CELL = int(CELL_UNITS)
 TILE_POINTS = lpf.TILE_UNITS // 2
 APRON_POINTS = lpf.APRON // 2
 BAND = 8
@@ -268,7 +267,7 @@ def cropped(rank):
     return slice(int(rows.min()), int(rows.max()) + 1), slice(int(columns.min()), int(columns.max()) + 1)
 
 
-def rect_of(at):
+def span_of_points(at):
     return at[1].start, at[0].start, at[1].stop - at[1].start, at[0].stop - at[0].start
 
 
@@ -287,7 +286,7 @@ def pair_patches(key, pairs, own, taken):
         held = np.zeros((lpf.POINTS, lpf.POINTS, 8), np.uint8)
         held[tile] = points[box]
         way_a = np.concatenate([own[..., None], held[..., 1:4]], -1)
-        out.append(lpf.patch_of(lpf.PAIR, pair, rect_of(at), whole[at], way_a[at], held[..., 4:][at]))
+        out.append(lpf.patch_of(lpf.PAIR, pair, span_of_points(at), whole[at], way_a[at], held[..., 4:][at]))
     return out
 
 
@@ -325,7 +324,7 @@ def mini_patches(key, minis, base, palette, shown, share_at, layers=lpf.SHARE_LA
         if at is None:
             continue
         marks = np.concatenate([picture.marks[..., :3], np.zeros(picture.marks.shape[:2] + (1,), np.uint8)], -1)
-        out.append(lpf.patch_of(lpf.MINIATURE, mini.space, rect_of(at), whole[at], *(picture.shares[k][fine(at)] for k in range(layers)),
+        out.append(lpf.patch_of(lpf.MINIATURE, mini.space, span_of_points(at), whole[at], *(picture.shares[k][fine(at)] for k in range(layers)),
                                 picture.facts[fine(at)], picture.tone[at if picture.tone_texel == 2 else fine(at)], marks[at]))
     return out
 
@@ -404,14 +403,14 @@ class Points:
 
 def points_of(reader, box):
     held = {}
-    for name, data in reader.all_bytes(PAINTED).items():
+    for name, data in reader.all_bytes(land_shown.PAINT_KIND).items():
         window = tuple(int(n) for n in name.split("_"))
         high, wide = window[1] - window[0], window[3] - window[2]
         size = high * wide * 4
         raw = zlib.decompress(data)
         held[window] = [np.frombuffer(raw, np.uint8, size, at).reshape(high, wide, 4) for at in (0, size)]
     if not held:
-        raise RuntimeError("land place: no %s piece in the store: step 7p runs first" % PAINTED)
+        raise RuntimeError("land place: no %s piece in the store: step 7p runs first" % land_shown.PAINT_KIND)
     j0, _, i0, _ = (min(axis) for axis in zip(*held, strict=True))
     _, j1, _, i1 = (max(axis) for axis in zip(*held, strict=True))
     paint, ways = np.zeros((j1 - j0, i1 - i0, 4), np.uint8), np.zeros((j1 - j0, i1 - i0, 4), np.uint8)
@@ -455,9 +454,9 @@ def homes_of(store):
     return Homes(*fields, owned_of(store.reader(), box), int(box["west"]), int(box["north"]))
 
 
-def minis_of(reader, layout, land_drawn, land_shown):
+def minis_of(reader, layout):
     out = []
-    drawn, boxes = reader.all_bytes(MINI), reader.all(MINI_BOX)
+    drawn, boxes = reader.all_bytes(land_drawn.MINI), reader.all(land_drawn.MINI_BOX)
     for held in sorted(land_shown.footprints(layout), key=lambda held: held.space):
         if held.space in drawn:
             out.append(Mini(held.space, tuple(float(v) for v in held.rect), held.terrain, tuple(int(v) for v in boxes[held.space]["corner"]),
@@ -485,7 +484,7 @@ def neighbours(held, key):
     return {at: held[at] for dx, ds in AROUND if (at := (key[0] + dx, key[1] + ds)) in held}
 
 
-def step(store, land_drawn, land_shown, layout, say=print):
+def step(store, layout, say=print):
     started = time.monotonic()
     reader = store.reader()
     pieces = {key_of(name): data for name, data in reader.all_bytes(DRAWN).items()}
@@ -494,13 +493,13 @@ def step(store, land_drawn, land_shown, layout, say=print):
     keys = sorted(pieces, key=lambda key: (key[1], key[0]))
     homes = homes_of(store)
     points = points_of(reader, {"west": homes.west, "north": homes.north})
-    minis = minis_of(reader, layout, land_drawn, land_shown)
+    minis = minis_of(reader, layout)
     walks = secret_walks.read(reader)
     exits = {pair: said for pair, (_patch, said) in walks.items()}
     pairs = [(pair, points.corner(patch.window), patch.points, patch.rank) for pair, (patch, _said) in walks.items()]
     digests = {key: hashlib.sha256(data).hexdigest() for key, data in pieces.items()}
     digests.update({pair: digest_of((patch.points, patch.rank)) for pair, (patch, _said) in walks.items()})
-    digests.update({mini.space: hashlib.sha256(reader.get_bytes(MINI, mini.space)).hexdigest() for mini in minis})
+    digests.update({mini.space: hashlib.sha256(reader.get_bytes(land_drawn.MINI, mini.space)).hexdigest() for mini in minis})
     summaries = piece_runner.compute(STEP, keys, lambda key: summary(key, land_drawn.unpack(pieces[key]), minis))
     held = palettes(summaries)
     say("  land place: %d tiles, %d secret pairs, %d miniatures; the weight left out with 2 share layers %s, with 3 %.3f %%" % (
@@ -565,10 +564,9 @@ def export(store, out_dir, exits, minis, say=print):
 
 
 def run(store, out_dir, say=print):
-    from bake.far import land_drawn, land_shown
     from bake.layout import baked_layout
     layout = baked_layout.plain(baked_layout.read(store.reader(), fields=("frames", "space_grounds"))["layout"])
-    exits, minis = step(store, land_drawn, land_shown, layout, say)
+    exits, minis = step(store, layout, say)
     return export(store, out_dir, exits, minis, say)
 
 
