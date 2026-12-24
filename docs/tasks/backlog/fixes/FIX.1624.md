@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "way_rules_smoke and tests/test_bridge_one_owner.py answer a climb beside a side passage as the bake does, one refused and one kept"}
+topic_plan: "self"
+fast_check: "tests/way_rules_smoke.gd and tests/test_bridge_one_owner.py"
+deep_check: "none: only the --rules path without baked way records changes"
 ---
 
 # FIX.1624 — The found tool's own way rules let a climb lean inside a side passage
