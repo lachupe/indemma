@@ -125,6 +125,13 @@ func check_side_rebuild(window: MapWindow) -> void:
 	window.ladder.settle()
 	check(window.views[id] != old and not window.stale(id), "the room built again takes the old view's place")
 	check_eq(window.rebuilt_for_sides_rooms.get(id, 0), before + 1, "and is counted once, as it takes it")
+	var fresh: MapRoomView = window.views[id]
+	fresh.freed_sides = sides.duplicate()
+	window.update_owners(id)
+	check(window.stale(id) and window.wants_build(id), "a room that shows a side it freed is to be built again, as it was")
+	window.mark_stale(id)
+	fresh.freed_sides.clear()
+	check(window.wants_build(id) and window.stale(id), "a room stale for another reason as well is still built again once the side is not wanted")
 
 func check_replacements(window: MapWindow) -> void:
 	var order: Array[String] = []
