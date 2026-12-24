@@ -22,7 +22,8 @@ Fact and owner: `ticket.rooms`, `tools/verify_tickets.py:rooms_of`.
 
 ## Acceptance
 
-- A title's number counts as a room only where the title names it as one (a room id in parentheses after a place, a `room N` / `mume:N` form, or the captured request's rooms), by one rule in `rooms_of`; model numbers, sizes, counts and times are not rooms.
+- A bare 4-6 digit number in a title is a room when it is a room of the map and the grammar around it makes it no measure (a model name before it, a comparison, a count "N of", a coordinate, a unit after it), by one rule in `rooms_of`. The bare form stays a room because it is this project's usual way to name one (the lead, 2026-12-24, in place of "only where the title names it as one").
+- Over all records no true room is lost against the old rule; every change is listed.
 - The verifier and the status page keep reading rooms through `rooms_of` only.
 
 ## Validation
