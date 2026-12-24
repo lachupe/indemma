@@ -91,3 +91,7 @@ tests.test_vertical_ways_census: arrow_buried 1, room 60838 down. The new side p
 ## Note 2026-12-23
 
 Stays open. The rule (fa7a163f69) is on main and bake1300 baked it, but room 109292 printed unchanged for a real reason: it has not been moved beside its neighbours yet (MAPEDIT.1335 is open), so the second acceptance line is not met. The fault at 60838 below is also unanswered.
+
+## Note 2026-12-24
+
+Second look 2026-12-24 (reading and the rule functions on the baked edges, no bake): 109292 printed the same after 89cca6448a11 because the hand line of MAPEDIT.1048 held it a storey under 109291, so the pair was never the one-storey case this rule covers. The line of MAPEDIT.1335 (515,-71, storey -1, elevation -2.0) is applied in the package nb1233 (bea8a0673a). With it floor_step and side_passage answer True for 109291 to 109292: the cave opens there. 109290 to 109292 is one-way and keeps its rock; FIX.1453's branch gives it a climb at the side. No code change needed. Of the 15 pairs 7 stand open; the 8 others are one-way, climbs, ladders or doors, as the acceptance says. Next: after nb1233 has landed, read the pair in the baked data and take the picture submerged-cavern:109292:orbit:0:0.6:30, then close. Findings: storage/topics/bugfixing-1223/b6-1355-findings.md.
