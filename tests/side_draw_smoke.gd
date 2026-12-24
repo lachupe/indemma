@@ -46,6 +46,9 @@ func run() -> void:
 	check_near_lookup()
 	check_families()
 	check_fence_depth()
+	for wide: float in [0.14, 4.035, 7.9305]:
+		check_kit_mesh("kit:house_parts/bree_line/palisade-b:cut:%.3f:0.000" % wide,
+			{"path": "res://assets/house_parts/bree_line/palisade-b.glb", "width": wide, "height": 5.0, "depth": 1.0, "mirror": false, "cut": 0.0})
 	var pieces := SidePieces.new()
 	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
 	if not FileAccess.file_exists(path):
@@ -94,9 +97,6 @@ func run() -> void:
 		check(sound, "the block's normals are unit")
 	draw.free()
 	check_lips()
-	for wide: float in [0.14, 4.035, 7.9305]:
-		check_kit_mesh("kit:house_parts/bree_line/palisade-b:cut:%.3f:0.000" % wide,
-			{"path": "res://assets/house_parts/bree_line/palisade-b.glb", "width": wide, "height": 5.0, "depth": 1.0, "mirror": false, "cut": 0.0})
 	check_kits()
 	check_kit_looks()
 	check_concealed_frames()
