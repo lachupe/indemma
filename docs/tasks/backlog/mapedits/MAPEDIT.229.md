@@ -138,3 +138,7 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 Refix on mapedit/refix-e-1224 @ c159384002. User: "L shaped house in the norther west corner of the room", "wide one west side and north sides are entrances", "house takes W NW and N sides", "not taking too much of the room". Cause: the L model was never placed (gem fit refuses Way_Station_Gamma); the north way drew one default house and the west way was held at look none. The room with north and west entrances is Wagon Trail 113719, not the stable 113720. Cells: N of 113719 = long farmhouse, held west, door = way to 113722; W = long thatched house, held north, door = way to 113720; NW = the two meet at the corner only (two models, not one L mesh; no notch filled); centre, E, S = nothing. Exits unchanged. Unchecked: Godot, tests, gate, bake, screenshots, the place_by_hand Godot probe; whether the wings are slid or shrunk by the land. Picture: from 113719, a long house along the north and along the west, each with its door to the road.
+
+## Sent to House kit, 2026-12-24
+
+The user to the verification session, when asked where the house should stand: "Send the L shaped house ticket to house kit session!" The ticket stays open and is House kit's. Branch mapedit/refix-e-1224 @ c159384002 built two long houses beside 113719, not in the north-west corner of 113720 as the request says: do not take it for MAPEDIT.229. The same commit holds the MAPEDIT.1273 barn.
