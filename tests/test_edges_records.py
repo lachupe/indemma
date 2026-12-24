@@ -40,10 +40,10 @@ def keys_of(step):
 
 
 class AFlightBesideItsOtherEnd(unittest.TestCase):
-    def made(self, terrain="INDOORS", flags=("EXIT",), kind="stairs", beside=True):
+    def made(self, terrain="INDOORS", flags=("EXIT",), kind="stairs", beside=True, origin="words"):
         step = step_of({"1": {"up": way(["2"], flags)}, "2": {"down": way(["1"], flags)}}, [("1", "east", "2")] if beside else [], terrain)
         for rid, direction in (("1", "up"), ("2", "down")):
-            step.layout.rooms[rid]["ways"][direction]["kind"] = kind
+            step.layout.rooms[rid]["ways"][direction].update(kind=kind, origin=origin)
         held = records.Records(step)
         found = {edge["key"]: edge for edge in held.sides()}
         return step, edges.emitted(held, found["1:east|2:west"]) if beside else found
@@ -56,6 +56,11 @@ class AFlightBesideItsOtherEnd(unittest.TestCase):
                 self.assertTrue(closure["opening"] and not closure["door"], kind)
                 self.assertNotEqual(closure["kind"], "none", "the wall stands around the opening")
             self.assertTrue(made["doorway"], kind)
+
+    def test_a_flight_only_the_terrain_defaults_to_pierces_no_wall(self):
+        _step, made = self.made(origin="terrain")
+        self.assertEqual(made["kind"], kinds.CLOSED)
+        self.assertFalse(made["closure_a"]["opening"])
 
     def test_the_wall_stays_whole_for_a_climbed_way_a_door_and_open_country(self):
         for given in ({"kind": "ladder"}, {"kind": "hole"}, {"flags": ("EXIT", "DOOR")}, {"terrain": "FIELD"}):

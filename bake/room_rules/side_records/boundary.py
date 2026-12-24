@@ -903,7 +903,7 @@ def flight_beside(w, rid, neighbours):
                 if "DOOR" in entry.get("flags", ()):
                     return False
                 said = (w.layout.of(mine).get("ways") or {}).get(direction) or {}
-                found = found or said.get("kind") in FLIGHTS
+                found = found or (said.get("kind") in FLIGHTS and said.get("origin") != "terrain")
     return found
 
 
