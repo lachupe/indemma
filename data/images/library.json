@@ -27413,6 +27413,42 @@
    ]
   },
   {
+   "id": "player-bodies-1224/hobbit-warrior-male-2-tripo",
+   "file": "hobbit-warrior-male-2-tripo.jpg",
+   "sha256": "4d874b66befaa98f3b0cd3a2781616b5ea062541021f222c1e8e50f3414aee49",
+   "made": "2026-12-24",
+   "provider": "indemma",
+   "model": "",
+   "how": "render",
+   "prompt": "",
+   "settings": {
+    "of": "tripo-studio/player-bodies/pb20"
+   },
+   "from": [],
+   "subject": "smiling young hobbit man with short curly auburn hair, blue-grey eyes and rosy cheeks, green cloak, leather shoulder pieces, waistcoat, rolled brown breeches, barefoot",
+   "verdict": "",
+   "notes": [],
+   "used_by": []
+  },
+  {
+   "id": "player-bodies-1224/man-mage-female-tripo",
+   "file": "man-mage-female-tripo.jpg",
+   "sha256": "421af12dfb0132713ebeca0442d58ecedc260331c2bdf3d092253ef456101e13",
+   "made": "2026-12-24",
+   "provider": "indemma",
+   "model": "",
+   "how": "render",
+   "prompt": "",
+   "settings": {
+    "of": "tripo-studio/player-bodies/pb04"
+   },
+   "from": [],
+   "subject": "stern middle-aged woman with dark hair tied up in a bun, grey eyes, grey-blue layered robe with a brooch and shawl, wrapped forearms, boots",
+   "verdict": "",
+   "notes": [],
+   "used_by": []
+  },
+  {
    "id": "players/tpose-history/pb01-man-thief-male-02-v1",
    "file": "pb01-man-thief-male-02-v1.png",
    "sha256": "1f56bb8c0875b423a6a209232aa4cf7afa1b8e54c010b3d1ccfef8a2cd1df4fb",
