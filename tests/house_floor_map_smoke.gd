@@ -1,6 +1,7 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
+const WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
 const MapSource = preload("res://tests/map_source.gd")
 
 var app: MapExplorer

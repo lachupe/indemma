@@ -25,6 +25,7 @@ VIEWS = (
     "cottage-near:11.0,2.4,12.6,1.5,6.0,%d,0" % MORNING,
     "above:-30,26,3,0.5,-3,%d,17" % EVENING,
     "far:-58,4,0,2.5,-6,%d,2" % EVENING,
+    "old-models:-6,34,-6,2.6,50,%d,0.3" % MORNING,
     "levels-middle@2:-4,5.5,-6,3.2,-11,%d,0.5" % EVENING,
     "levels-far@3:-4,5.5,-6,3.2,-11,%d,0.5" % EVENING,
 )
@@ -138,6 +139,8 @@ def garden():
         thing("rustic_fence_low_braced", 5.2 + i * 2.05 + (1.6 if i > 1 else 0.0), -3.6, 0.8, 0.0)
     for x in (-19.0, -16.4, 3.0, 5.6, 19.5):
         thing("next_hedgerow_run_laid", x, 4.2, 1.1, 0.0)
+    for model, x, high in (("Hobbit_Stone_Cottage", -17.0, 7.0), ("Hobbit_Thatched_Cottage", -5.0, 6.0), ("Hobbit_Hole", 6.0, 4.0)):
+        thing("props/meshy-houses/" + model, x, 50.0, high, math.pi)
     return rows
 
 

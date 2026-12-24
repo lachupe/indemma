@@ -222,7 +222,7 @@ func stand_parts(rows: Array) -> void:
 			if parts.is_empty():
 				push_error("ring_view: no part %s" % file)
 				continue
-			var near: ArrayMesh = (parts[0] as MeshInstance3D).mesh
+			var near := (parts[0] as MeshInstance3D).mesh as ArrayMesh
 			known[file] = [near, bolder(near)]
 			held.free()
 			print("CHECK part %s, %d triangles, %d at the middle level" % [file, count_of(near), count_of(known[file][1] as Mesh)])
@@ -315,9 +315,10 @@ func stand_props(rows: Array) -> void:
 	var known := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PIECES)), "pieces")
 	for said: Variant in rows:
 		var row := TypedRead.dict_of(said)
-		var made := load(TypedRead.text(TypedRead.dict(known, TypedRead.text(row, "piece")), "path")) as PackedScene
+		var piece := TypedRead.text(row, "piece")
+		var made := load(TypedRead.text(TypedRead.dict(known, piece), "path", "res://assets/%s.glb" % piece)) as PackedScene
 		if made == null:
-			push_error("ring_view: no prop %s" % TypedRead.text(row, "piece"))
+			push_error("ring_view: no prop %s" % piece)
 			continue
 		var node := made.instantiate() as Node3D
 		var bounds := AABB()
