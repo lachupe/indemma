@@ -290,7 +290,6 @@ func dump_sides(ids: PackedStringArray) -> PackedStringArray:
 				app.window.catalogue.layout.beside(id, side), view.edge_key(side), copy, edge])
 	return lines
 
-## The ceiling's plan of each drawn room and, per side, the wall top the ceiling meets (CeilingScript.plan_for, RoomSides.side_top).
 func dump_ceiling(ids: PackedStringArray) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	for id: String in ids:

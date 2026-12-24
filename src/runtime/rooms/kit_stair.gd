@@ -114,10 +114,14 @@ static func core_patch(kit: String) -> Dictionary:
 	var row := TypedRead.dict(set_of(people_of(kit)), "core")
 	var side := TypedRead.num(row, "side")
 	var metre := TypedRead.num(row, "metre")
-	var patch := TypedRead.arr(row, "patch")
-	var wide := float(patch[2]) / metre
-	var high := float(patch[3]) / metre
-	return {"from": Vector2(float(patch[0]), float(patch[1])) / side, "spread": Vector2(wide, high) * metre / side, "size": Vector2(wide, high)}
+	var patches := TypedRead.arr(row, "patches")
+	var found: Array[Vector2] = []
+	for patch: Variant in patches:
+		found.append(Vector2(float((patch as Array)[0]), float((patch as Array)[1])) / side)
+	var first: Array = patches[0]
+	var wide := float(first[2]) / metre
+	var high := float(first[3]) / metre
+	return {"from": found, "spread": Vector2(wide, high) * metre / side, "size": Vector2(wide, high)}
 
 static func core_cells(kit: String, reach: float, size: Vector2) -> Array[Dictionary]:
 	var patch := core_patch(kit)
@@ -133,7 +137,7 @@ static func core_cells(kit: String, reach: float, size: Vector2) -> Array[Dictio
 			var y0 := course * cell.y
 			var shape := clipped([Vector2(z0, y0), Vector2(z1, y0), Vector2(z1, y0 + cell.y), Vector2(z0, y0 + cell.y)], start, slope)
 			if shape.size() >= 3:
-				found.append({"shape": shape, "z": z0, "y": y0, "flip": (column + course) % 2 == 1})
+				found.append({"shape": shape, "z": z0, "y": y0, "index": column + course * 2})
 	return found
 
 static func clipped(shape: Array[Vector2], start: float, slope: float) -> Array[Vector2]:
@@ -152,47 +156,88 @@ static func clipped(shape: Array[Vector2], start: float, slope: float) -> Array[
 		area += kept[i].x * kept[(i + 1) % kept.size()].y - kept[(i + 1) % kept.size()].x * kept[i].y
 	return kept if absf(area) > 0.0002 else ([] as Array[Vector2])
 
-static func core_mesh(kit: String, reach: float, size: Vector2) -> ArrayMesh:
+static func core_faces(kit: String, reach: float, size: Vector2) -> Dictionary:
 	var patch := core_patch(kit)
 	var cell: Vector2 = patch["size"]
-	var from: Vector2 = patch["from"]
-	var spread: Vector2 = patch["spread"]
-	var points := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var order := PackedInt32Array()
+	var held := {"points": PackedVector3Array(), "normals": PackedVector3Array(), "uvs": PackedVector2Array(), "order": PackedInt32Array()}
 	var half := core_width(size) / 2.0
+	var start := start_of(size, true)
+	var run := run_of(size, true)
 	for side: float in [-1.0, 1.0]:
-		for held: Dictionary in core_cells(kit, reach, size):
-			var shape: Array[Vector2] = held["shape"]
-			var base := points.size()
+		for one: Dictionary in core_cells(kit, reach, size):
+			var shape: Array[Vector2] = one["shape"]
+			var corners: Array[Vector3] = []
+			var coords: Array[Vector2] = []
 			for at: Vector2 in shape:
-				var across: float = (at.x - float(held["z"])) / cell.x
-				var along: float = (at.y - float(held["y"])) / cell.y
-				points.append(Vector3(side * half, at.y, at.x))
-				normals.append(Vector3(side, 0.0, 0.0))
-				uvs.append(Vector2(from.x + (1.0 - across if held["flip"] else across) * spread.x, from.y + spread.y - along * spread.y))
-			for k: int in range(1, shape.size() - 1):
-				var tri := [base, base + k, base + k + 1]
-				var turned := (points[tri[1]] - points[tri[0]]).cross(points[tri[2]] - points[tri[0]]).x * side > 0.0
-				if turned:
-					tri.reverse()
-				order.append_array(PackedInt32Array(tri))
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_INDEX] = order
-	var mesh := ArrayMesh.new()
-	if not points.is_empty():
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+				corners.append(Vector3(side * half, at.y, at.x))
+				coords.append(Vector2((at.x - float(one["z"])) / cell.x, (at.y - float(one["y"])) / cell.y))
+			put_face(held, patch, corners, coords, Vector3(side, 0.0, 0.0), int(one["index"]))
+	var length := Vector2(run, reach).length()
+	var lean := Vector3(0.0, reach, run) / length
+	var lift := Vector3(0.0, run, -reach) / length
+	var across := ceili(half * 2.0 / cell.y - 0.001)
+	var along := ceili(length / cell.x - 0.001)
+	for column: int in along:
+		var u0 := column * cell.x
+		var u1 := minf(u0 + cell.x, length)
+		for strip: int in across:
+			var w0 := -half + strip * cell.y
+			var w1 := minf(w0 + cell.y, half)
+			var corners: Array[Vector3] = []
+			var coords: Array[Vector2] = []
+			for at: Vector2 in [Vector2(u0, w0), Vector2(u1, w0), Vector2(u1, w1), Vector2(u0, w1)]:
+				corners.append(Vector3(at.y, 0.0, start) + lean * at.x)
+				coords.append(Vector2((at.x - u0) / cell.x, (at.y - w0) / cell.y))
+			put_face(held, patch, corners, coords, lift, column + strip * 2)
+	var wide := ceili(half * 2.0 / cell.x - 0.001)
+	var high := ceili(reach / cell.y - 0.001)
+	for column: int in wide:
+		var x0 := -half + column * cell.x
+		var x1 := minf(x0 + cell.x, half)
+		for course: int in high:
+			var y0 := course * cell.y
+			var y1 := minf(y0 + cell.y, reach)
+			var corners: Array[Vector3] = []
+			var coords: Array[Vector2] = []
+			for at: Vector2 in [Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1)]:
+				corners.append(Vector3(at.x, at.y, start + run))
+				coords.append(Vector2((at.x - x0) / cell.x, (at.y - y0) / cell.y))
+			put_face(held, patch, corners, coords, Vector3.BACK, column + course)
+	return held
+
+static func put_face(held: Dictionary, patch: Dictionary, corners: Array[Vector3], coords: Array[Vector2], normal: Vector3, index: int) -> void:
+	var points: PackedVector3Array = held["points"]
+	var normals: PackedVector3Array = held["normals"]
+	var uvs: PackedVector2Array = held["uvs"]
+	var order: PackedInt32Array = held["order"]
+	var rects: Array[Vector2] = patch["from"]
+	var from: Vector2 = rects[index % rects.size()]
+	var spread: Vector2 = patch["spread"]
+	var flip := floori(float(index) / rects.size()) % 2 == 1
+	var base := points.size()
+	for k: int in corners.size():
+		points.append(corners[k])
+		normals.append(normal)
+		uvs.append(Vector2(from.x + (1.0 - coords[k].x if flip else coords[k].x) * spread.x, from.y + spread.y - coords[k].y * spread.y))
+	for k: int in range(1, corners.size() - 1):
+		var tri := [base, base + k, base + k + 1]
+		if (points[tri[1]] - points[tri[0]]).cross(points[tri[2]] - points[tri[0]]).dot(normal) > 0.0:
+			tri.reverse()
+		order.append_array(PackedInt32Array(tri))
+	held["points"] = points
+	held["normals"] = normals
+	held["uvs"] = uvs
+	held["order"] = order
 
 static func lay_core(tool: SurfaceTool, kit: String, reach: float, size: Vector2) -> void:
-	var mesh := core_mesh(kit, reach, size)
-	if mesh.get_surface_count() > 0:
-		GpuReadback.append(tool, mesh, 0, Transform3D.IDENTITY)
+	var held := core_faces(kit, reach, size)
+	var points: PackedVector3Array = held["points"]
+	var normals: PackedVector3Array = held["normals"]
+	var uvs: PackedVector2Array = held["uvs"]
+	for at: int in held["order"]:
+		tool.set_normal(normals[at])
+		tool.set_uv(uvs[at])
+		tool.add_vertex(points[at])
 
 static func lay_steps(tool: SurfaceTool, part: Mesh, up: bool, reach: float, size: Vector2) -> void:
 	var run := run_of(size, up)

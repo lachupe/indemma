@@ -75,35 +75,47 @@ func laid_checks(kit: String, size: Vector2, reach: float, up: bool) -> void:
 	check(m.steps == count and m.model.is_empty(), "%s: the core has the steps of the parts, and no model stands beside them: %d" % [what, m.steps])
 	closed_checks(what, kit, mesh, m, size, up)
 
-func texture_checks(what: String, kit: String, core: ArrayMesh) -> void:
-	var arrays := GpuReadback.arrays(core, 0)
-	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+func texture_checks(what: String, kit: String, held: Dictionary, size: Vector2) -> void:
+	var points: PackedVector3Array = held["points"]
+	var uvs: PackedVector2Array = held["uvs"]
+	var order: PackedInt32Array = held["order"]
 	var patch := KitStair.core_patch(kit)
-	var from: Vector2 = patch["from"]
+	var rects: Array[Vector2] = patch["from"]
 	var spread: Vector2 = patch["spread"]
 	var metres := 0.0
 	var drawn := 0.0
-	var outside := 0
+	var flux := Vector3.ZERO
 	for t: int in range(0, order.size() - 2, 3):
-		metres += (points[order[t + 1]] - points[order[t]]).cross(points[order[t + 2]] - points[order[t]]).length() / 2.0
+		var turn := (points[order[t + 1]] - points[order[t]]).cross(points[order[t + 2]] - points[order[t]])
+		flux += turn / 2.0
+		metres += turn.length() / 2.0
 		drawn += absf((uvs[order[t + 1]] - uvs[order[t]]).cross(uvs[order[t + 2]] - uvs[order[t]])) / 2.0
+	var outside := 0
 	for uv: Vector2 in uvs:
-		if uv.x < from.x - 0.0001 or uv.y < from.y - 0.0001 or uv.x > from.x + spread.x + 0.0001 or uv.y > from.y + spread.y + 0.0001:
+		var held_in := false
+		for from: Vector2 in rects:
+			held_in = held_in or (uv.x >= from.x - 0.0001 and uv.y >= from.y - 0.0001 and uv.x <= from.x + spread.x + 0.0001 and uv.y <= from.y + spread.y + 0.0001)
+		if not held_in:
 			outside += 1
 	var per_metre := drawn / maxf(metres, 0.0001)
 	var wanted: float = (float(TypedRead.num(TypedRead.dict(KitStair.set_of(KitStair.people_of(kit)), "core"), "metre")) / 1024.0) ** 2
-	check(per_metre > 0.01 and absf(per_metre - wanted) < wanted * 0.05, "%s: the core's sides carry the wall's stone at its own scale: %.4f of the picture per square metre, wanted %.4f" % [what, per_metre, wanted])
-	check(outside == 0, "%s: the core's texture stays inside the stone patch: %d points out" % [what, outside])
+	check(per_metre > 0.01 and absf(per_metre - wanted) < wanted * 0.05, "%s: the core's faces carry the wall's stone at its own scale: %.4f of the picture per square metre, wanted %.4f" % [what, per_metre, wanted])
+	check(outside == 0, "%s: the core's texture stays inside the stone patches: %d points out" % [what, outside])
+	var wide := KitStair.core_width(size)
+	var run := KitStair.run_of(size, true)
+	check(absf(flux.x) < 0.01 and absf(flux.z) < 0.01 and absf(flux.y + wide * run) < 0.01, "%s: the core is closed on both sides, the back and the top, open only on the floor: %s" % [what, flux])
 
 func closed_checks(what: String, kit: String, mesh: ArrayMesh, m: RoomWaysBuilder.Mesher, size: Vector2, up: bool) -> void:
 	if not KitStair.closed_sides(size, up):
 		return
-	var core := KitStair.core_mesh(kit, m.height, size)
-	check(m.solid_mesh() == null and core.get_surface_count() > 0, "%s: the core is laid of the kit's own parts, not of a mesher box" % what)
-	check(core.get_aabb().size.x >= size.x - 0.05, "%s: the stone core fills the way from cheek to cheek" % what)
-	texture_checks(what, kit, core)
+	var held := KitStair.core_faces(kit, m.height, size)
+	var core_points: PackedVector3Array = held["points"]
+	check(m.solid_mesh() == null and not core_points.is_empty(), "%s: the core is laid of the kit's own parts, not of a mesher box" % what)
+	texture_checks(what, kit, held, size)
+	var core_x := 0.0
+	for point: Vector3 in core_points:
+		core_x = maxf(core_x, absf(point.x))
+	check(core_x * 2.0 >= size.x - 0.05, "%s: the stone core fills the way from cheek to cheek" % what)
 	var run := KitStair.run_of(size, true)
 	var start := KitStair.start_of(size, true)
 	var count := KitStair.steps(m.height, run)
@@ -111,7 +123,7 @@ func closed_checks(what: String, kit: String, mesh: ArrayMesh, m: RoomWaysBuilde
 	var rise := m.height / count
 	var high := 0.0
 	var topmost := 0.0
-	for point: Vector3 in GpuReadback.arrays(core, 0)[Mesh.ARRAY_VERTEX]:
+	for point: Vector3 in core_points:
 		var line: float = (point.z - start) * m.height / run
 		high = maxf(high, point.y - line)
 		topmost = maxf(topmost, point.y)
