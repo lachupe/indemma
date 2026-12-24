@@ -8,7 +8,9 @@ import subprocess
 import tempfile
 import time
 import zlib
+from collections.abc import Callable
 from contextlib import closing, nullcontext
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -18,6 +20,7 @@ from bake.shared import cover_codecs as cc
 from bake.surface import cover_field
 from bake.far import far_geometry as geo
 from bake.far import far_levels_file as flf
+from bake.far import land_drawn, land_shown
 from bake.far.far_world import FILE_READS, LOADED_UNDRAWN, link_handed
 from bake.surface import land_table
 from bake.shared import keyed_table, piece_runner, pool_size, tile_pieces
@@ -43,6 +46,13 @@ HARNESS_DONE = "^bake step: done, its output and table parts written$"
 HARNESS_BOOT_S = 300
 HARNESS_TILE_S = 10
 MACHINE_KEY = "FAR_TILES"
+AHEAD = 8
+POLL_S = 0.05
+STOP_S = 20.0
+NEAR_LAND = 3
+CLASS_FILTER = 4.0
+PLACE = geo.level(land_drawn.TEXEL, 1024, land_drawn.PASSES, 16)
+SHOWN_FILE = "classes_shown.bin"
 CELL = cover_field.CELL
 
 
@@ -99,13 +109,16 @@ def cover_window(window, rect):
     return window.cut(c0, r0, c1 - c0, r1 - r0)
 
 
+def pictures(points, side):
+    drawn = points.reshape(side, side, cover_field.BYTES)[..., :cover_field.DRAWN_BYTES]
+    return np.ascontiguousarray(drawn.reshape(side, side, cover_field.DRAWN_LAYERS, 4).transpose(2, 0, 1, 3)).tobytes()
+
+
 def cover_pictures(window, key):
     level = LEVELS[key[0]]
     pe, ps = texel_points(level, key[1], key[2])
     cut = cover_window(window, cell_rect(level, key[1], key[2], cover_field.REACH))
-    side = geo.side_of(level)
-    points = cover_field.at_points(cut, pe, ps, land_table.FAR_FADE).reshape(side, side, cover_field.BYTES)[..., :cover_field.DRAWN_BYTES]
-    return np.ascontiguousarray(points.reshape(side, side, cover_field.DRAWN_LAYERS, 4).transpose(2, 0, 1, 3)).tobytes()
+    return pictures(cover_field.at_points(cut, pe, ps, land_table.FAR_FADE), geo.side_of(level))
 
 
 def footprint(level, x, s, units):
@@ -222,6 +235,84 @@ def drawn_bytes(level):
     return geo.side_of(level) * geo.side_of(level) * 4 * level["passes"]
 
 
+@dataclass(frozen=True)
+class Row:
+    key: object
+    name: str
+    spec: dict
+    size: int
+    given: Callable
+    made: Callable
+    keep: Callable
+
+
+def publish(path, data):
+    with open(path + ".part", "wb") as handle:
+        handle.write(data)
+    os.replace(path + ".part", path)
+
+
+def consumed(path):
+    with open(path, "r+b") as handle:
+        data = handle.read()
+        handle.seek(0)
+        handle.truncate()
+    return data
+
+
+class Feed:
+    def __init__(self, folder, rows, driver, files=None):
+        self.folder, self.rows, self.driver, self.files = folder, rows, driver, dict(files or {})
+        self.left = list(rows)
+        self.spent = {"given": 0.0, "made": 0.0}
+        self.spoiled = []
+
+    def cover(self, row):
+        return os.path.join(self.folder, "cover_%s.bin" % row.name)
+
+    def drawn(self, row):
+        return os.path.join(self.folder, "drawn_%s.bin" % row.name)
+
+    def pooled(self, what, call, rows, take):
+        started = time.monotonic()
+        workers = pool_size.workers_for(STEP, len(self.rows))
+        piece_runner.as_done(call, rows, workers, take, step=STEP, isolate=workers > 1)
+        self.spent[what] += time.monotonic() - started
+
+    def give(self):
+        wanting = [row for row in self.left[:AHEAD] if not os.path.exists(self.cover(row))]
+        if wanting:
+            self.pooled("given", lambda row: row.given(), wanting, lambda row, data: publish(self.cover(row), data))
+
+    def reduced(self, row):
+        raw = consumed(self.drawn(row))
+        return row.made(raw) if len(raw) == row.size else None
+
+    def take(self):
+        done = [row for row in self.left if row not in self.spoiled and os.path.exists(self.drawn(row))]
+        if not done:
+            return
+
+        def held(row, data):
+            if data is None:
+                self.spoiled.append(row)
+                return
+            row.keep(data)
+            self.left.remove(row)
+            os.remove(self.drawn(row))
+            os.remove(self.cover(row))
+        self.pooled("made", self.reduced, done, held)
+
+    def turn(self, driver):
+        if driver != self.driver:
+            return False
+        self.take()
+        if self.spoiled:
+            return False
+        self.give()
+        return True
+
+
 def moved_rooms(record):
     held = []
     for room in getattr(record, "moved", {}).get("rooms", ()):
@@ -258,13 +349,9 @@ class TileFiles:
     def cover(self, key):
         return os.path.join(self.folder, "cover_%s.bin" % geo.tile_name(key))
 
-    def drawn(self, key):
-        return os.path.join(self.folder, "drawn_%s.bin" % geo.tile_name(key))
-
     def write_cover(self, key):
         made = cover_pictures(self.reads.cover, key)
-        with open(self.cover(key), "wb") as handle:
-            handle.write(made)
+        publish(self.cover(key), zlib.compress(made, 1))
         return digest_of(made)
 
     def work_out(self, keys):
@@ -275,10 +362,8 @@ class TileFiles:
         piece_runner.as_done(self.write_cover, todo, pool_size.workers_for(STEP, len(todo)), self.digests.__setitem__, step=STEP, min_items=2)
         self.say("  far levels: %d cover fields worked out in %.1f s on %d workers" % (len(todo), time.monotonic() - started, piece_runner.RUNS[-1][2]))
 
-    def compressed(self, key):
-        with open(self.drawn(key), "rb") as handle:
-            raw = handle.read()
-        return zlib.compress(raw, 6) if len(raw) == drawn_bytes(LEVELS[key[0]]) else None
+    def compressed(self, raw):
+        return zlib.compress(raw, 6)
 
 
 def tile_inputs(reads, keys, names, record, files):
@@ -296,53 +381,273 @@ def tile_inputs(reads, keys, names, record, files):
     return out
 
 
-def drawn_tiles(draw, files, todo, driver, say):
-    started = time.monotonic()
-    drew, failure = draw(files, todo)
-    made = [k for k in todo if os.path.exists(files.drawn(k))]
-    say("  far levels: Godot and the card drew %d of %d tiles in %.1f s on %s" % (len(made), len(todo), time.monotonic() - started, drew or "no driver"))
-    if drew != driver:
-        return {}, "it drew on %s, the run was planned on %s, so none of its tiles is kept" % (drew or "no driver", driver)
-    started = time.monotonic()
-    held = piece_runner.compute(STEP, made, files.compressed)
-    say("  far levels: %d drawn tiles compressed in %.1f s on %d workers" % (len(made), time.monotonic() - started, piece_runner.RUNS[-1][2]))
-    return {k: data for k, data in held.items() if data is not None}, failure
+def same_look(old, new):
+    if old is None:
+        return False
+    a, b = np.frombuffer(zlib.decompress(old), np.uint8), np.frombuffer(zlib.decompress(new), np.uint8)
+    return a.size == b.size and not (np.maximum(a, b) - np.minimum(a, b) > 1).any()
 
 
-def draw_step(reads, keys, draw, folder, store=None, say=print, plan_only=False):
-    names = {key: geo.tile_name(key) for key in keys}
+class FarTiles:
+    def __init__(self, reads, keys, folder, driver, store, say):
+        self.reads, self.keys, self.say = reads, keys, say
+        self.names = {key: geo.tile_name(key) for key in keys}
+        self.files = TileFiles(reads, folder, say)
+        self.drawn = {}
+        self.record = tile_pieces.TileRecords(STEP, store=store)
+        self.record.plan([self.names[k] for k in keys], rooms=reads.rows.seen if reads.rows is not None else {},
+                         ctx=dict(reads.ctx(), **{DRIVER: driver}), tile_in=tile_inputs(reads, keys, self.names, self.record, self.files),
+                         rooms_decide=False, notes=NOTES)
+
+    def report(self):
+        return plan_report(self.record, self.keys, self.names, self.say)
+
+    def rows(self):
+        dirty = self.record.dirty
+        kept = self.record.kept_bytes([self.names[k] for k in self.keys if self.names[k] not in dirty])
+        self.todo = [k for k in self.keys if self.names[k] not in kept]
+        self.replayed = {k: kept[self.names[k]] for k in self.keys if k not in set(self.todo)}
+        self.files.work_out(self.todo)
+        return [self.row(k) for k in self.todo]
+
+    def row(self, key):
+        level = LEVELS[key[0]]
+        spec = {"name": self.names[key], "level": key[0], "x": key[1], "s": key[2], **level}
+        return Row(key, self.names[key], spec, drawn_bytes(level), None, self.files.compressed, lambda data: self.keep(key, data))
+
+    def keep(self, key, data):
+        name = self.names[key]
+        self.record.new["tile_in"][name]["field"] = self.files.digests[key]
+        old = self.record.d.get_bytes(self.record.kind("tile"), name)
+        stands = same_look(old, data)
+        self.drawn[key] = old if stands else data
+        self.record.keep(name, None if stands else data)
+
+    def finish(self):
+        self.say("  far levels (pieces, %s): %s" % (STEP, tile_pieces.summary(self.record, {self.names[k] for k in self.todo}, list(self.replayed))))
+        self.record.finish({self.names[k]: None for k in self.replayed})
+        return {**self.drawn, **self.replayed}
+
+
+class MiniRecords(tile_pieces.TileRecords):
+    def kind(self, name):
+        return self.step if name == "tile" else "%s_%s" % (self.step, name)
+
+
+@dataclass(frozen=True)
+class Mini:
+    space: str
+    corner: tuple
+    size: tuple
+    laid: object
+    at: tuple
+
+
+def cells_round(corner, units, pad):
+    c0, r0 = (math.floor((at - pad) / CELL + 0.5) for at in corner)
+    c1, r1 = (math.floor((at + size + pad) / CELL + 0.5) + 1 for at, size in zip(corner, units, strict=True))
+    return c0, c1, r0, r1
+
+
+def near_window(corner, units):
+    c0, c1, r0, r1 = cells_round(corner, units, 0.0)
+    return c0 - NEAR_LAND, r0 - NEAR_LAND, max(c1 - c0, r1 - r0) + 2 * NEAR_LAND
+
+
+def minis_of(shown, footprints, box):
+    per = shown.shape[1] // (box["east"] - box["west"] + 1)
+    unit = CELL / per
+    first = (CELL * box["west"] - CELL / 2, -CELL * box["north"] - CELL / 2)
+    found = []
+    for footprint in footprints:
+        laid = land_shown.with_miniature(shown, footprint, box)
+        at = land_shown.changed(shown, laid)
+        if at is None:
+            continue
+        grow = CLASS_WANDER + CLASS_FILTER
+        low = [math.floor((first[k] + unit * at[k] - grow) / 2.0) for k in (0, 1)]
+        high = [math.ceil((first[k] + unit * at[k + 2] + grow) / 2.0) for k in (0, 1)]
+        found.append(Mini(footprint.space, tuple(low), (high[0] - low[0], high[1] - low[1]), laid[at[1]:at[3], at[0]:at[2]].copy(), at))
+    return found
+
+
+class NearLand:
+    def __init__(self, reads, points, shown, footprints, box, tiles):
+        self.reads, self.points, self.box = reads, points, box
+        self.shown = shown
+        per = shown.shape[1] // (box["east"] - box["west"] + 1)
+        self.classes = Grid(shown, box["west"], -box["north"], per)
+        self.grids = dict({name: grid for name, grid in reads.grids.items() if name != "height"}, classes=self.classes)
+        self.coarse = reads.grids.get("height")
+        self.tiles = list(tiles)
+        self.minis = minis_of(shown, footprints, box)
+
+    def ctx(self):
+        return dict(self.reads.shared, method=land_table.FAR_METHOD, tone=digest_of(land_drawn.TONE_TEXEL),
+                    level=digest_of(sorted(PLACE.items())), place=digest_of((land_table.PLACE_SET, land_table.PLACE_GLOBALS, land_table.FAR_SET)),
+                    field=digest_of((cover_field.VERSION, cover_field.BYTES, cover_field.REACH)),
+                    bound=digest_of(sorted((name, grid.array.dtype.str, grid.array.shape, grid.left, grid.top, grid.per_cell)
+                                           for name, grid in self.grids.items())))
+
+    def cover(self, corner, units):
+        return cover_window(self.reads.cover, cells_round(corner, units, MARGIN_TEXELS * PLACE["texel"] + cover_field.REACH * CELL))
+
+    def inputs(self, corner, units, classes=None):
+        cover = self.cover(corner, units)
+        out = {"cover_src": digest_of((cover.base, cover.accent, cover.region))}
+        reach = dict(reaches(PLACE, self.grids), classes=CLASS_WANDER + CLASS_FILTER)
+        grids = self.grids if classes is None else dict(self.grids, classes=classes)
+        for name, grid in sorted(grids.items()):
+            out[name] = digest_of(grid.cut(cells_round(corner, units, reach[name] + PLACE["texel"])))
+        if self.coarse is not None:
+            out["height"] = digest_of(self.coarse.cut(cells_round(corner, units, HEIGHT_RING)))
+        out.update(zip(("near", "paint", "levels"), (digest_of(part) for part in self.points.window(*near_window(corner, units))), strict=True))
+        return out
+
+    def given(self, corner, units):
+        side = int(max(units) / PLACE["texel"])
+        along = (np.arange(side) + 0.5) * PLACE["texel"]
+        pe, ps = np.meshgrid(corner[0] + along, corner[1] + along)
+        field = pictures(cover_field.at_points(self.cover(corner, (max(units),) * 2), pe, ps, land_table.NEAR_FADE), side)
+        near = b"".join(part.tobytes() for part in self.points.window(*near_window(corner, units)))
+        return zlib.compress(field + near, 1)
+
+    def files(self):
+        return {SHOWN_FILE: zlib.compress(self.shown.tobytes(), 1), **{mini_file(n): mini.laid.tobytes() for n, mini in enumerate(self.minis)}}
+
+
+def mini_file(at):
+    return "mini_%d.bin" % at
+
+
+def place_name(key):
+    return "%d_%d" % key
+
+
+def place_spec(kind, name, corner, units):
+    left, top, cells = near_window(corner, units)
+    return {"kind": kind, "name": name, "window": [left - 0.5, 0.5 - top, cells], **PLACE}
+
+
+def reduced(width):
+    def made(raw):
+        return land_drawn.pack(land_drawn.reduce(raw, width, land_drawn.TONE_TEXEL))
+    return made
+
+
+def drawn_size(units):
+    return int(units[0] / PLACE["texel"]) * int(units[1] / PLACE["texel"]) * 4 * land_drawn.PASSES
+
+
+def tile_place(key):
+    pad = PLACE["apron"] * PLACE["texel"]
+    return tuple(span_of(PLACE) * at - pad for at in key), (geo.side_of(PLACE) * PLACE["texel"],) * 2
+
+
+class PlaceTiles:
+    inner = None
+
+    def __init__(self, near, driver, store, say):
+        self.near, self.say = near, say
+        self.at = {place_name(key): (key,) + tile_place(key) for key in near.tiles}
+        self.record = tile_pieces.TileRecords(land_drawn.STEP, store=store)
+        self.record.plan(list(self.at), ctx=dict(near.ctx(), **{DRIVER: driver}),
+                         tile_in={name: near.inputs(corner, units) for name, (_, corner, units) in self.at.items()})
+
+    def rows(self):
+        return [self.row(name) for name in self.at if name in self.record.dirty]
+
+    def row(self, name):
+        key, corner, units = self.at[name]
+        spec = dict(place_spec("place", "place_" + name, corner, units), x=key[0], s=key[1])
+        return Row(name, spec["name"], spec, drawn_size(units), lambda: self.near.given(corner, units), reduced(geo.side_of(PLACE)),
+                   lambda data: self.keep(name, data))
+
+    def keep(self, name, data):
+        if self.inner is not None:
+            self.record.d.run.take(self.inner.record.d.run.code())
+        self.record.keep(name, data)
+
+    def report(self):
+        self.say("land drawn plan: %d of %d %s to draw" % (len(self.record.dirty), len(self.at), self.record.step))
+        return sorted(self.record.dirty)
+
+    def finish(self):
+        self.record.finish({name: None for name in self.at if name not in self.record.dirty})
+        self.say("  land drawn (pieces, %s): %s" % (self.record.step, tile_pieces.summary(
+            self.record, self.record.dirty, [name for name in self.at if name not in self.record.dirty])))
+
+
+class MiniTiles(PlaceTiles):
+    def __init__(self, near, driver, store, say):
+        self.near, self.say = near, say
+        self.at = {mini.space: (n, tuple(2.0 * v for v in mini.corner), tuple(2.0 * v for v in mini.size)) for n, mini in enumerate(near.minis)}
+        self.record = MiniRecords(land_drawn.MINI, store=store, beside=("box",))
+        self.record.plan(list(self.at), ctx=dict(near.ctx(), **{DRIVER: driver}),
+                         tile_in={space: near.inputs(corner, units, self.classes(near.minis[n])) for space, (n, corner, units) in self.at.items()})
+
+    def classes(self, mini):
+        laid = self.near.shown.copy()
+        laid[mini.at[1]:mini.at[3], mini.at[0]:mini.at[2]] = mini.laid
+        return Grid(laid, self.near.classes.left, self.near.classes.top, self.near.classes.per_cell)
+
+    def row(self, name):
+        n, corner, units = self.at[name]
+        mini = self.near.minis[n]
+        spec = dict(place_spec("mini", "mini_%d" % n, corner, units), corner=list(mini.corner), size=list(mini.size), classes=mini_file(n),
+                    classes_at=list(mini.at[:2]), classes_size=[mini.at[2] - mini.at[0], mini.at[3] - mini.at[1]])
+        box = {"corner": list(mini.corner), "size": list(mini.size)}
+        return Row(name, spec["name"], spec, drawn_size(units), lambda: self.near.given(corner, units), reduced(int(units[0] / PLACE["texel"])),
+                   lambda data: self.record.keep(name, data, beside={"box": box}))
+
+
+def draw_step(reads, keys, draw, folder, store=None, say=print, plan_only=False, near=None):
     started = time.monotonic()
     driver = draw.driver(folder)
     say("  far levels: Godot named the driver in %.1f s: %s" % (time.monotonic() - started, driver))
-    record = tile_pieces.TileRecords(STEP, store=store)
+    tiles = os.path.join(folder, "tiles")
+    sets, rows = [], []
     try:
-        files = TileFiles(reads, os.path.join(folder, "tiles"), say)
-        record.plan([names[k] for k in keys], rooms=reads.rows.seen if reads.rows is not None else {}, ctx=dict(reads.ctx(), **{DRIVER: driver}),
-                    tile_in=tile_inputs(reads, keys, names, record, files), rooms_decide=False, notes=NOTES)
-        dirty = record.dirty
+        sets.append(FarTiles(reads, keys, tiles, driver, store, say))
+        if not plan_only:
+            rows += sets[0].rows()
+        for made in (PlaceTiles, MiniTiles) if near is not None else ():
+            sets.append(made(near, driver, store, say))
+            if not plan_only:
+                rows += sets[-1].rows()
+        if near is not None:
+            sets[1].inner = sets[2]
         if plan_only:
-            return plan_report(record, keys, names, say)
-        kept = record.kept_bytes([names[k] for k in keys if names[k] not in dirty])
-        todo = [k for k in keys if names[k] not in kept]
-        files.work_out(todo)
-        drawn, failure = drawn_tiles(draw, files, todo, driver, say) if todo else ({}, "")
-        missing = [k for k in todo if k not in drawn]
-        replayed = [k for k in keys if k not in todo]
-        say("  far levels (pieces, %s): %s" % (STEP, tile_pieces.summary(record, {names[k] for k in todo}, replayed)))
-        outcomes = {names[k]: data for k, data in drawn.items()}
-        outcomes.update({names[k]: None for k in replayed})
-        for k in drawn:
-            record.new["tile_in"][names[k]]["field"] = files.digests[k]
+            reports = [part.report() for part in sets]
+            return reports[0]
+        if rows:
+            draw_rows(draw, Feed(tiles, rows, driver, near.files() if near is not None else None), say)
         started = time.monotonic()
-        record.finish(outcomes)
-        say("  far levels: %d drawn tiles kept in the store in %.1f s" % (len(drawn), time.monotonic() - started))
-        if failure or missing:
-            raise RuntimeError("far levels: the harness drew %d of %d tiles and failed (%s); the %d drawn on %s are kept, a rerun draws the %d left"
-                               % (len(drawn), len(todo), failure or "no reason given", len(drawn), driver, len(missing)))
-        drawn.update({k: kept[names[k]] for k in replayed})
+        drawn = sets[0].finish()
+        for part in sets[1:]:
+            part.finish()
+        say("  far levels: %d drawn tiles kept in the store in %.1f s" % (len(rows), time.monotonic() - started))
         return drawn
     finally:
-        record.close()
+        for part in reversed(sets):
+            part.record.close()
+
+
+def draw_rows(draw, feed, say):
+    started = time.monotonic()
+    drew, failure = draw(feed)
+    if drew == feed.driver:
+        feed.take()
+    count = len(feed.rows)
+    spent = time.monotonic() - started - sum(feed.spent.values())
+    say("  far levels: Godot and the card drew %d of %d tiles in %.1f s on %s" % (count - len(feed.left), count, spent, drew or "no driver"))
+    say("  far levels: %d near inputs worked out in %.1f s" % (sum(row.given is not None for row in feed.rows), feed.spent["given"]))
+    say("  far levels: %d drawn tiles compressed in %.1f s" % (count - len(feed.left), feed.spent["made"]))
+    if drew != feed.driver:
+        failure = "it drew on %s, the run was planned on %s, so none of its tiles is kept" % (drew or "no driver", feed.driver)
+    if failure or feed.left:
+        raise RuntimeError("far levels: the harness drew %d of %d tiles and failed (%s); the %d drawn on %s are kept, a rerun draws the %d left"
+                           % (count - len(feed.left), count, failure or "no reason given", count - len(feed.left), feed.driver, len(feed.left)))
 
 
 def pack(drawn, store=None, say=print):
@@ -350,10 +655,10 @@ def pack(drawn, store=None, say=print):
     return far_packed.pack_step(LEVELS, drawn, store, say)
 
 
-def build(reads, draw, store=None, say=print, plan_only=False):
+def build(reads, draw, store=None, say=print, plan_only=False, near=None):
     from bake.shared import paths
     with tempfile.TemporaryDirectory(dir=paths.scratch()) as folder:
-        drawn = draw_step(reads, tiles_of(reads.land), draw, folder, store, say, plan_only)
+        drawn = draw_step(reads, tiles_of(reads.land), draw, folder, store, say, plan_only, near)
     if plan_only:
         return drawn
     return pack(drawn, store, say)
@@ -448,42 +753,75 @@ class GodotDraw:
         refusal = machine_refusal()
         if refusal:
             raise SystemExit(refusal)
-        driver, failure = self.run(os.path.join(folder, "driver"), [])
+        driver, failure = self.run(Feed(os.path.join(folder, "driver"), [], None))
         if failure or not driver:
             raise RuntimeError("far levels: the harness named no GPU driver (%s); the tiles are keyed by the driver that draws them"
                                % (failure or "no driver.json"))
         return driver
 
-    def __call__(self, files, todo):
-        refusal = machine_refusal(len(todo))
+    def __call__(self, feed):
+        refusal = machine_refusal(len(feed.rows))
         if refusal:
             raise SystemExit(refusal)
-        return self.run(files.folder, todo)
+        return self.run(feed)
 
-    def run(self, jobs, todo):
-        os.makedirs(jobs, exist_ok=True)
-        if todo:
-            link_handed(self.input_dir, jobs)
-            for name, data in self.inputs.items():
-                with open(os.path.join(jobs, name), "wb") as handle:
+    def lay(self, feed):
+        os.makedirs(feed.folder, exist_ok=True)
+        if feed.rows:
+            link_handed(self.input_dir, feed.folder)
+            for name, data in {**self.inputs, **feed.files}.items():
+                with open(os.path.join(feed.folder, name), "wb") as handle:
                     handle.write(data)
-        rows = [{"name": geo.tile_name(key), "level": key[0], "x": key[1], "s": key[2], **LEVELS[key[0]]} for key in todo]
-        with open(os.path.join(jobs, "jobs.json"), "w") as handle:
-            json.dump({"tiles": rows}, handle)
+        with open(os.path.join(feed.folder, "jobs.json"), "w") as handle:
+            json.dump({"tiles": [row.spec for row in feed.rows]}, handle)
+
+    def named(self, jobs):
+        path = os.path.join(jobs, "driver.json")
+        if not os.path.exists(path):
+            return ""
+        with open(path) as handle:
+            return json.load(handle).get("driver", "")
+
+    def watch(self, process, feed):
+        while process.poll() is None:
+            driver = self.named(feed.folder)
+            if driver and feed.rows and not feed.turn(driver):
+                self.stop(process, feed.folder)
+                break
+            time.sleep(POLL_S)
+        return process.wait()
+
+    def stop(self, process, jobs):
+        with open(os.path.join(jobs, "stop"), "w"):
+            pass
+        try:
+            process.wait(STOP_S)
+        except subprocess.TimeoutExpired:
+            process.terminate()
+            process.wait()
+
+    def run(self, feed):
+        jobs = feed.folder
+        self.lay(feed)
         data = os.path.join(jobs, "data")
         os.makedirs(data)
-        limit = harness_seconds(len(todo))
+        limit = harness_seconds(len(feed.rows))
         run_out = os.path.join(jobs, "run")
         command = ["tools/headless_gpu_run.sh", "--gpu=auto", "--method=" + land_table.FAR_METHOD, "--out=" + run_out, "--data=" + data,
                    "--timeout=%d" % limit, "--done=" + HARNESS_DONE, "--",
                    "--script", "res://" + HARNESS, "--", "--jobs=" + jobs]
         parts = os.path.join(jobs, "parts")
         env = keyed_table.godot_env(parts, dict(os.environ, GODOT_SLOT_TIMEOUT=str(limit), GODOT_SLOT_UNCAPPED="1"))
+        process = subprocess.Popen(["tools/godot_slot.sh"] + command, cwd=PROJECT, env=env)
         try:
-            status = subprocess.call(["tools/godot_slot.sh"] + command, cwd=PROJECT, env=env)
+            status = self.watch(process, feed)
             failure = "" if status == 0 else "the harness exited %d" % status
         except KeyboardInterrupt:
+            self.stop(process, jobs)
             failure = "interrupted"
+        except BaseException:
+            self.stop(process, jobs)
+            raise
         if not failure:
             try:
                 keyed_table.hand(keyed_table.godot_parts(parts, 1))
@@ -491,11 +829,7 @@ class GodotDraw:
                 failure = str(lost)
         if failure:
             self.say(harness_tail(run_out))
-        driver = ""
-        if os.path.exists(os.path.join(jobs, "driver.json")):
-            with open(os.path.join(jobs, "driver.json")) as handle:
-                driver = json.load(handle).get("driver", "")
-        return driver, failure
+        return self.named(jobs), failure
 
 
 class Handed:
@@ -552,6 +886,50 @@ class Handed:
         return {"box": digest_of(sorted(self.box.items())), "detail_baked": bool(self.meta["height"].get("detail_baked", False))}
 
 
+def points_of(handed, store):
+    from bake.shared import land_codecs, world_io
+    surface = handed.meta["surface"]
+    for name in ("height_fine.bin", "water.bin", "water_sheet.bin"):
+        handed.named(name)
+    fine = world_io.read_fine_grid(handed.world, handed.meta)
+    sheet = surface["water_sheet"]
+    raw = zlib.decompress(handed.world.read_bytes(handed.named(sheet["file"])))
+    levels = land_shown.water_levels(world_io.read_runs(handed.world), handed.spec("water.json")["reaches"],
+                                     land_codecs.decode_sheet(raw, int(sheet["runs_count"]), int(sheet["points"])), fine.shape)
+    return land_shown.Points(handed.box, fine, land_shown.painted(store.reader().all_bytes(land_shown.PAINT_KIND), fine.shape), levels)
+
+
+def shown_classes(handed, layout, fine):
+    from bake.edge_land.land_cells import CellFile
+    from bake.inputs import regions
+    from bake.shared import land_samples
+    box = handed.box
+    cells, cuts = CellFile(handed.world), land_samples.load_cuts(handed.world)
+    classes = handed.raster(handed.meta["classes"], 4)
+    filler = keyed_table.column(keyed_table.load(regions.REGIONS)["regions"], "filler")
+    world = land_shown.forest_world(layout["forest"], filler, land_shown.taken_cells(layout),
+                                    lambda x, y: bool(cells.land(np.array([x]), np.array([y]))[0]), classes, box,
+                                    lambda cell: land_samples.sample_drawn(fine, cuts, box, cell[0], cell[1]))
+    return land_shown.forested(classes, land_shown.band(world), filler, box)
+
+
+def outdoor_cells(grid):
+    rows, columns = np.nonzero(grid.array.any(-1))
+    return [(int(c) + grid.left, -(int(r) + grid.top)) for r, c in zip(rows, columns, strict=True)]
+
+
+def near_of(handed, reads, store, say=print):
+    from bake.layout import baked_layout
+    started = time.monotonic()
+    held = baked_layout.read(store.reader(), land_shown.LAYOUT)["layout"]
+    layout = {name: baked_layout.plain(value) for name, value in held.items()}
+    points = points_of(handed, store)
+    tiles = geo.near_tiles(reads.land, outdoor_cells(reads.grids["fields.grounds"]))
+    near = NearLand(reads, points, shown_classes(handed, layout, points.heights), land_shown.footprints(layout), handed.box, tiles)
+    say("  land drawn: %d near tiles and %d miniatures over the shown land, read in %.1f s" % (len(near.tiles), len(near.minis), time.monotonic() - started))
+    return near
+
+
 def reads_of(handed, pieces, pictures):
     return Reads(handed.land(), handed.cover(), dict(handed.grids(), **pieces.grids), Rows(pieces.rows),
                  dict(handed.shared(), **pieces.shared(), **pictures))
@@ -559,12 +937,15 @@ def reads_of(handed, pieces, pictures):
 
 def run(input_dir, out_dir, store=None, map_path=None, say=print, plan_only=False):
     from bake.shared import world_io
+    from bake.shared.store import Store, store_path
     started = time.monotonic()
     handed = Handed(world_io.WorldFolder(input_dir))
     pieces = Pieces(input_dir, store, map_path)
     reads = reads_of(handed, pieces, picture_sums())
     say("  far levels: the land, its rasters and the room rows read in %.1f s" % (time.monotonic() - started))
-    blobs = build(reads, GodotDraw(input_dir, pieces.files, say), store=store, say=say, plan_only=plan_only)
+    with closing(Store(store_path(), create=False)) if store is None else nullcontext(store) as source:
+        near = near_of(handed, reads, source, say)
+    blobs = build(reads, GodotDraw(input_dir, pieces.files, say), store=store, say=say, plan_only=plan_only, near=near)
     if plan_only:
         return blobs
     export(out_dir, blobs, say)

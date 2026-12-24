@@ -3,7 +3,7 @@
 
 #include "res://src/shared/world/shaders/cover_codecs.gdshaderinc"
 #include "res://src/shared/world/shaders/ground_pictures.gdshaderinc"
-#include "res://src/shared/world/shaders/ground_field.gdshaderinc"
+#include "res://bake/land_painter/ground_field.gdshaderinc"
 
 const float COVER_ROAD_BLEND = 0.2;
 

@@ -20,7 +20,7 @@ import shader_inputs as si  # noqa: E402
 import gen_cover_codecs as gen  # noqa: E402
 
 SHADERS = 'src/runtime/world/shaders/'
-SHARED = 'src/shared/world/shaders/'
+PAINTER = 'bake/land_painter/'
 PLACERS = (SHADERS + 'world_terrain_sampled.gdshader', SHADERS + 'world_terrain_sampled_lit.gdshader')
 DECIDERS = ('cover_ground.gdshaderinc', 'road_surface.gdshaderinc', 'road_wear.gdshaderinc', 'land_paint.gdshaderinc')
 
@@ -30,7 +30,7 @@ def reached_deciders(shader, family):
     reach = si.reachable(si.functions_of(code), ('fragment',))
     found = []
     for name in DECIDERS:
-        for function in sorted(reach & si.defined_in(os.path.join(ROOT, SHARED + name))):
+        for function in sorted(reach & si.defined_in(os.path.join(ROOT, PAINTER + name))):
             found.append('%s (%s) reaches %s() of %s' % (shader, family, function, name))
     return found
 
@@ -54,7 +54,7 @@ class ReachIsReadTheEngineWay(unittest.TestCase):
         self.assertEqual(si.reachable(functions, ('fragment',)), {'fragment', 'b', 'a'})
 
     def test_a_file_defines_its_functions_under_every_branch(self):
-        path = os.path.join(ROOT, SHARED + 'land_near_codec.gdshaderinc')
+        path = os.path.join(ROOT, PAINTER + 'land_near_codec.gdshaderinc')
         self.assertIn('land_near_read', si.defined_in(path))
 
 

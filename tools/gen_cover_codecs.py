@@ -273,8 +273,10 @@ def gd_dict(table):
 def table_source():
     return ("class_name LandTable\nextends RefCounted\n\n"
             "const FAR_METHOD: String = \"%s\"\nconst NEAR_FADE: float = %s\nconst FAR_FADE: float = %s\nconst BAKE_SET: Dictionary = {%s}\n"
-            "const FAR_SET: Dictionary = {%s}\nconst FAR_GLOBALS: Dictionary = {%s}\nconst GROUND_MAPS: Dictionary[String, String] = {%s}\n"
+            "const FAR_SET: Dictionary = {%s}\nconst FAR_GLOBALS: Dictionary = {%s}\nconst PLACE_SET: Dictionary = {%s}\n"
+            "const PLACE_GLOBALS: Dictionary = {%s}\nconst GROUND_MAPS: Dictionary[String, String] = {%s}\n"
             % (lt.FAR_METHOD, gd_value(lt.NEAR_FADE), gd_value(lt.FAR_FADE), gd_dict(lt.BAKE_SET), gd_dict(lt.FAR_SET), gd_dict(lt.FAR_GLOBALS),
+               gd_dict(lt.PLACE_SET), gd_dict(lt.PLACE_GLOBALS),
                ", ".join('"%s": "res://%s"' % (name, path) for name, path in lt.GROUND_MAPS.items())))
 
 
