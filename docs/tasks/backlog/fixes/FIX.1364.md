@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"scenario": "A front a hand gives 2.0 x 1.0 cells is drawn at that size over both cells; 15125 sees one building over 15120 and 15121; every front that grows is looked at on pictures after a bake"}
 topic_plan: "self"
 fast_check: "rule tests of hand_front and the front layer on a made-up 2x1 case"
 deep_check: "bake and pictures of the grown fronts"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1364-whole-cell-model-1224"
+worktree: "mume3d-refix-b"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "fix/1364-whole-cell-model-1224", "started": "2026-12-24T18:14:18Z"}
 ---
 
 # FIX.1364 — A model a hand gives a whole cell or more is drawn small, and no building can span two rooms
