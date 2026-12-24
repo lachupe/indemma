@@ -185,6 +185,25 @@
     1
    ]
   },
+  "22020": {
+   "frame": "space:on-a-great-talan",
+   "rail": "screen",
+   "said": "screens and curtains hanging from the lower branches",
+   "trunk": [
+    1,
+    -1
+   ]
+  },
+  "22021": {
+   "frame": "space:on-a-great-talan",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    -1,
+    1
+   ],
+   "stands": "hall-celeborn"
+  },
   "22022": {
    "frame": "space:on-a-great-talan",
    "rail": "low",

@@ -3,6 +3,14 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:1133092": {
+			"environment": "outdoor",
+			"sky": "open",
+			"boundaries": {"north": "none", "east": "none", "south": "none", "west": "none"},
+			"curated": true,
+			"hand": [{"prop": "stall", "pieces": ["lorien_hall_pavilion"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 8.15, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"Built of the finest wood covered with intricate carvings, with windows made of coloured glass\""}],
+			"note": "hand entry, 2026-12-24, FEAT.751: A Wooden Pavilion (119481) is one piece on the lawn, round and open to the south and west where its ways lead, so the bake builds no house there. It was `environment` interior by FIX.50 (2026-10-03, the user: \"most rooms lack roofs\"); the pavilion has its roof. Undo: put `environment` interior back and drop the rest."
+		},
 		"mume:12711706": {
 			"curated": true,
 			"suppress": ["fountain"],
@@ -11,11 +19,16 @@
 			],
 			"note": "hand entry, 2026-12-24: The Shimmering Fountain (22010) has the city's own white fountain. Undo: drop this row."
 		},
+		"mume:1324557": {
+			"curated": true,
+			"hand": [{"prop": "stall", "pieces": ["lorien_hall_forge"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 6.65, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"At its centre stands a small forge with a roof supported by wooden pillars\""}],
+			"note": "hand entry, 2026-12-24, FEAT.751: A Small Forge (21985) has its roof on four posts over the hearth and the anvil. Undo: drop this row."
+		},
 		"mume:13325595": {
 			"curated": true,
 			"suppress": ["fountain"],
 			"hand": [
-				{"prop": "fountain_basin", "pieces": ["lorien_stone_basin"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 1.05, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"In the centre of the low green hollow stands a single white basin\""}
+				{"prop": "fountain", "pieces": ["lorien_stone_basin"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 1.05, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"In the centre of the low green hollow stands a single white basin\""}
 			],
 			"note": "hand entry, 2026-12-24: At the Mirror of Galadriel (21967) has its basin. Undo: drop this row."
 		},
@@ -28,6 +41,13 @@
 				{"prop": "bench", "pieces": ["lorien_stone_bench"], "anchor": "floor", "at": [3.98, -2.3], "facing": 300.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"A small semicircle of marble benches stands at the foot of a large mallorn\""}
 			],
 			"note": "hand entry, 2026-12-24: Peleryn of the Guards (21957): white benches in a half circle. Undo: drop this row."
+		},
+		"mume:388443": {
+			"environment": "outdoor",
+			"sky": "open",
+			"up_a_tree": true,
+			"curated": true,
+			"note": "hand entry, 2026-12-24, FEAT.751: Hall of Celeborn (22021) stands on the great talan as the city's own hall, \"its walls are of green and silver and its roof of gold\" (MallornFlet, data/house_kit/mallorn_frames.json), so the bake builds no house there. It was `environment` interior by FIX.50 (2026-10-03, the user: \"most rooms lack roofs\"); the hall has its roof. Undo: put `environment` interior back and drop `sky` and `up_a_tree`."
 		},
 		"mume:9309017": {
 			"curated": true,
@@ -261,6 +281,13 @@
 		"mume:3634605": {
 			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches in the smooth chamber"}, {"prop": "rug:rich", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a rich rug on the polished marble"}, {"prop": "chair:fur", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a fur armchair"}],
 			"curated": true
+		},
+		"mume:9839529": {
+			"environment": "outdoor",
+			"sky": "open",
+			"up_a_tree": true,
+			"curated": true,
+			"note": "hand entry, 2026-12-24, FEAT.751: The Great Library (22020) lies open under the mallorn: \"Great boughs arch high above, forming a vast dome of whispering green or golden leaves\", with \"screens and curtains hanging from the lower branches\". Its flet and screens are the city's own (MallornFlet), so the bake builds no house there. Undo: drop this row."
 		},
 		"mume:9899629": {
 			"hand": [{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the smithy's straight walls"}, {"prop": "tool_rack:smith", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the smith's tool boards (\"boards for tools\")"}, {"prop": "trough:quench", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a quenching trough"}, {"prop": "coal_bin", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the forge's coal"}, {"prop": "weapon_rack:axes", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: finished axes"}, {"prop": "workbench", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"analyse if what we draw, fits the idea of the place. Smithy likely does not have tiled floor and only just one piece of props in the middle of it\"); the words: \"Arranged along the walls are many tables, cabinets and boards for tools\""}, {"prop": "shelf", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"analyse if what we draw, fits the idea of the place. Smithy likely does not have tiled floor and only just one piece of props in the middle of it\"); the words: \"cabinets ... along the walls\""}, {"prop": "tool_rack:smith", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"analyse if what we draw, fits the idea of the place. Smithy likely does not have tiled floor and only just one piece of props in the middle of it\"); the words: \"boards for tools\" (a second board)"}, {"prop": "hearth", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"analyse if what we draw, fits the idea of the place. Smithy likely does not have tiled floor and only just one piece of props in the middle of it\"); the words: \"ready to be emptied into the hot fire\": the forge's fire against a wall"}],
@@ -2001,11 +2028,6 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Arch under the Mound (1805, valinor), a building: proofreading class A1 (I1), \"Through the corridor whistles the wind\"; roofed and indoors."
 		},
-		"mume:1133092": {
-			"environment": "interior",
-			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Wooden Pavilion (119481, lorien), a building: proofreading class A1 (I1), \"small pavilion on the ground\"; roofed and indoors."
-		},
 		"mume:11387321": {
 			"environment": "interior",
 			"curated": true,
@@ -2806,11 +2828,6 @@
 			"add": ["bridge"],
 			"curated": true,
 			"note": "read from the room's words: a wooden bridge, axis unclear, over water. Solid wooden bridge over a small clear river; exits are north (castle) and west (Fornost walls), so the span direction cannot be fixed to one axis."
-		},
-		"mume:388443": {
-			"environment": "interior",
-			"curated": true,
-			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Hall of Celeborn (22021, lorien), a building: proofreading class A1 (I1), \"This great hall is a chamber\"; roofed and indoors."
 		},
 		"mume:4030094": {
 			"environment": "interior",

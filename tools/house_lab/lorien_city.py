@@ -28,13 +28,16 @@ CAUSEWAY = ((422.6, -147.0, 11.0), (421.9, -147.0, 9.0), (420.2, -147.0, 5.0), (
 GATE = (421.5, -147.0)
 FLETS = {"22015": ("low", "encircled by a low railing"), "22016": ("", "wooden stairs circle the massive trunk"), "22017": ("", "not encircled by any rail"), "22018": ("", ""), "22019": ("", ""),
          "22022": ("low", "low railing"), "22023": ("low", "narrow railing"), "22029": ("low", "low railing"), "22035": ("low", "low wooden railing"), "21983": ("chain", "fine silver chain resting on smooth black iron posts"),
-         "21984": ("", ""), "21993": ("", ""), "22028": ("", ""), "22030": ("", ""), "22031": ("", ""), "22032": ("", ""), "22033": ("", ""), "22034": ("", ""), "22528": ("", ""), "22529": ("", "")}
+         "21984": ("", ""), "21993": ("", ""), "22028": ("", ""), "22030": ("", ""), "22031": ("", ""), "22032": ("", ""), "22033": ("", ""), "22034": ("", ""), "22528": ("", ""), "22529": ("", ""),
+         "22020": ("screen", "screens and curtains hanging from the lower branches"), "22021": ("", "")}
+STANDS = {"22021": "hall-celeborn"}
 TREES = (((422.5, -142.5), 1.0, 200.0, True), ((423.5, -143.5), 1.0, 75.0, False), ((423.5, -139.5), 0.95, 310.0, False),
          ((421.5, -139.5), 0.95, 20.0, False), ((425.5, -139.5), 0.95, 140.0, False), ((426.5, -143.5), 0.95, 260.0, False))
 ROAD = (25.0, 29.0)
 SPACING, REACH = 2.0, 176.0
 TILE = 88.0
 SLOPE_FROM, SLOPE_TO, FOREST_FLOOR = 112.0, 176.0, -30.0
+INSIDE = 2
 NEAR_TO, MID_TO, WALL_NEAR, BLADES_TO, LAWN_TO = 48.0, 250.0, 75.0, 42.0, 46.0
 FOREST_FROM, FOREST_TO, PICTURES_TO, FOREST_GAP, OUTER = 122.0, 190.0, 1080.0, 15.0, 9000.0
 RIVER = ((-3600.0, 760.0), (-2000.0, 900.0), (-1000.0, 590.0), (-430.0, 440.0), (-60.0, 520.0), (300.0, 560.0), (560.0, 780.0), (900.0, 1400.0), (1700.0, 2300.0), (3400.0, 3600.0))
@@ -237,12 +240,12 @@ def land(ground, kept):
     level = ground.level(x, z)
     per = round(CELL / SPACING)
     first = round(REACH / SPACING)
-    laid = np.ones((wide - 1, wide - 1), bool)
+    laid = np.ones((wide - 1, wide - 1), int)
     for i, j in kept:
-        laid[first + j * per:first + (j + 1) * per, first + i * per:first + (i + 1) * per] = False
+        laid[first + j * per:first + (j + 1) * per, first + i * per:first + (i + 1) * per] = INSIDE
     hidden, far = ground.hidden(x, z), np.hypot(x, z) > REACH + 1.0
     for gone in (hidden, far):
-        laid &= ~(gone[:-1, :-1] & gone[1:, :-1] & gone[:-1, 1:] & gone[1:, 1:])
+        laid[gone[:-1, :-1] & gone[1:, :-1] & gone[:-1, 1:] & gone[1:, 1:]] = 0
     steep = np.hypot(*np.gradient(level, SPACING))
     soil = np.clip(0.55 * ease(steep, 0.5, 1.2) + 0.25 * ease(near_line(x, z, ground.trench), 4.0, 1.0), 0, 1)
     return {"spacing": SPACING, "reach": REACH, "tile": TILE, "level": packed(level * 100), "soil": packed(soil * 100), "paved": packed(ground.paved(x, z) * 100), "laid": packed(laid)}
@@ -408,7 +411,7 @@ def frames_table(ground, rooms):
             here = np.array(cell) - np.array(centre)
             corners = [[east, south] for east in (-1, 1) for south in (-1, 1) for tree in TREES if np.allclose(here + (east / 2, -south / 2), np.array(tree[0]) - np.array(CENTRE))]
             rail, said = FLETS[row["id"]]
-            flets[row["id"]] = {"frame": name, "rail": rail, "said": said, "trunk": corners[0] if corners else []}
+            flets[row["id"]] = {"frame": name, "rail": rail, "said": said, "trunk": corners[0] if corners else [], **({"stands": STANDS[row["id"]]} if row["id"] in STANDS else {})}
     return {"_what": "The frames that Caras Galadhon is drawn round and the flets its rooms stand on (FEAT.751), written by tools/house_lab/lorien_city.py. said: the words of the room that give or refuse a rail.",
             "frames": frames, "flets": {key: flets[key] for key in sorted(flets)}}
 
@@ -424,7 +427,7 @@ def scene():
             "gate": [round(float(v), 2) for v in spot(GATE)], "water": {"level": parts.WATER_LEVEL, "half": parts.STREAM_HALF, "lines": stream(ground)},
             "trees": [{"at": [round(float(v), 2) for v in spot(at)], "size": size, "turn": round(math.radians(turn), 4), "stair": stair} for at, size, turn, stair in TREES],
             "stair": {"high": parts.HIGH, "steps": parts.STAIR_STEPS, "rise": parts.STEP_RISE, "turn": round(parts.STEP_TURN, 6)},
-            "near_to": NEAR_TO, "mid_to": MID_TO, "grove": grove(rng, ground, rooms), "lawn": lawn(rng, ground, rooms),
+            "grown": parts.TREE_SCALE, "near_to": NEAR_TO, "mid_to": MID_TO, "grove": grove(rng, ground, rooms), "lawn": lawn(rng, ground, rooms),
             "forest": {**forest(line, ground), "sheet": sheet(line), "river": ribbon(line)}}
 
 

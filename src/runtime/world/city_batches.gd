@@ -6,6 +6,8 @@ const SECTORS: int = 16
 const RING: float = 420.0
 const LAWN_CELL: float = 14.0
 const FAR_TREE: float = 34.0
+const OUTER: int = 1
+const INNER: int = 2
 
 class Batch:
 	extends RefCounted
@@ -39,6 +41,7 @@ class Sheet:
 	var kind: String = ""
 	var arrays: Array = []
 	var level: float = 0.0
+	var inner: bool = false
 
 
 static func make(path: String) -> Array[RefCounted]:
@@ -83,7 +86,7 @@ static func ground(land: Dictionary, out: Array[RefCounted]) -> void:
 			var points := PackedVector3Array()
 			var normals := PackedVector3Array()
 			var tones := PackedColorArray()
-			var order := PackedInt32Array()
+			var orders: Dictionary[int, PackedInt32Array] = {OUTER: PackedInt32Array(), INNER: PackedInt32Array()}
 			var across: int = mini(per, wide - 1 - tile_x * per)
 			var down: int = mini(per, wide - 1 - tile_z * per)
 			for j: int in down + 1:
@@ -98,15 +101,18 @@ static func ground(land: Dictionary, out: Array[RefCounted]) -> void:
 					var south: float = level.decode_s16(2 * (mini(z + 1, wide - 1) * wide + x)) / 100.0
 					normals.append(Vector3(west - east, 2.0 * spacing, north - south).normalized())
 					tones.append(Color(soil.decode_s16(2 * at) / 100.0, 0.0, 0.0, 1.0 - paved.decode_s16(2 * at) / 100.0))
-					if i > 0 and j > 0 and laid.decode_s16(2 * ((z - 1) * (wide - 1) + x - 1)) != 0:
+					var share: int = laid.decode_s16(2 * ((z - 1) * (wide - 1) + x - 1)) if i > 0 and j > 0 else 0
+					if share != 0:
 						var here: int = j * (across + 1) + i
-						order.append_array([here - across - 2, here - across - 1, here, here - across - 2, here, here - 1])
-			if order.is_empty():
-				continue
-			var sheet := Sheet.new()
-			sheet.kind = "turf"
-			sheet.arrays = surface(points, normals, tones, order)
-			out.append(sheet)
+						orders[share].append_array([here - across - 2, here - across - 1, here, here - across - 2, here, here - 1])
+			for share: int in orders:
+				if orders[share].is_empty():
+					continue
+				var sheet := Sheet.new()
+				sheet.kind = "turf"
+				sheet.inner = share == INNER
+				sheet.arrays = surface(points, normals, tones, orders[share])
+				out.append(sheet)
 
 
 static func surface(points: PackedVector3Array, normals: PackedVector3Array, tones: PackedColorArray, order: PackedInt32Array) -> Array:
@@ -194,7 +200,7 @@ static func trees(said: Dictionary, out: Array[RefCounted]) -> void:
 		var spot := MallornFrames.pair(row["at"])
 		var winding := TypedRead.flag(row, "stair")
 		var forms: Array = [["mallorn-bole", "", 0.0, near], ["mallorn-crown", "mass", 0.0, near], ["mallorn-sprays", "sprays", 0.0, near], ["mallorn-crown-mid", "mass", near, far],
-			["mallorn-crown-far", "mass", far, 0.0], ["bole-far-stair" if winding else "bole-far", "", near, 0.0]]
+			["mallorn-crown-far", "mass", far, 0.0], ["bole-far-stair" if winding else "bole-far", "", near, 0.0], ["mallorn-wood-trunk", "", near, far, TypedRead.num(said, "grown")]]
 		for form: Array in forms:
 			var one := Batch.new()
 			one.file = "house_parts/lorien/" + str(form[0])
@@ -202,7 +208,7 @@ static func trees(said: Dictionary, out: Array[RefCounted]) -> void:
 			one.from = form[2]
 			one.until = form[3]
 			one.middle = Vector3(spot.x, -0.1, spot.y)
-			one.add(standing(Vector3.ZERO, 0.0 if str(form[0]).begins_with("bole-far") else TypedRead.num(row, "turn"), TypedRead.num(row, "size")))
+			one.add(standing(Vector3.ZERO, 0.0 if str(form[0]).begins_with("bole-far") else TypedRead.num(row, "turn"), TypedRead.num(row, "size") * (TypedRead.num_of(form[4]) if form.size() > 4 else 1.0)))
 			out.append(one)
 		if winding:
 			var steps := Batch.new()

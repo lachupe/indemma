@@ -7,9 +7,11 @@ const TOP: float = 0.13
 const RAIL_AT: float = 7.73
 const RAIL_TURN: float = 4.97
 const GAP: float = 2.2
-const RAIL_LONG: float = 2.0
 const LOW: String = "low"
 const CHAIN: String = "chain"
+const SCREEN: String = "screen"
+const PIECES: Dictionary[String, String] = {LOW: "flet-rail", CHAIN: "flet-chain", SCREEN: "screen-open"}
+const LONG: Dictionary[String, float] = {LOW: 2.0, CHAIN: 2.0, SCREEN: 5.0}
 const AHEAD: Array[Vector2] = [Vector2(-1.0, 0.0), Vector2(0.0, -1.0), Vector2(1.0, 0.0), Vector2(0.0, 1.0)]
 
 class Cloth:
@@ -52,6 +54,12 @@ static func build(view: MapRoomView, row: Dictionary) -> void:
 			arms.name = "Tree"
 			arms.rotation.y = arms_turn(toward)
 			view.add_child(arms)
+	var standing := TypedRead.text(row, "stands")
+	if not standing.is_empty():
+		var hall := piece(standing, mesh_of(standing), Vector3.UP * TOP)
+		if hall != null:
+			hall.name = "Hall"
+			view.add_child(hall)
 	var rail := TypedRead.text(row, "rail")
 	if not rail.is_empty():
 		var open: Array[bool] = []
@@ -84,7 +92,9 @@ static func runs(open: Array[bool], trunk: Vector2) -> Array[PackedVector2Array]
 	for side: int in 4:
 		var ahead := AHEAD[side]
 		var along := Vector2(-ahead.y, ahead.x)
-		var spans: Array[Vector2] = [Vector2(-RAIL_TURN, -GAP), Vector2(GAP, RAIL_TURN)] if open[side] else [Vector2(-RAIL_TURN, RAIL_TURN)]
+		var spans: Array[Vector2] = [Vector2(-RAIL_TURN, RAIL_TURN)]
+		if open[side]:
+			spans = [Vector2(-RAIL_TURN, -GAP), Vector2(GAP, RAIL_TURN)]
 		for span: Vector2 in spans:
 			out.append(PackedVector2Array([ahead * RAIL_AT + along * span.x, ahead * RAIL_AT + along * span.y]))
 		var corner := (ahead + along).round()
@@ -98,9 +108,9 @@ static func build_rails(view: MapRoomView, kind: String, lines: Array[PackedVect
 	var posts: Array[Transform3D] = []
 	for line: PackedVector2Array in lines:
 		var way := line[1] - line[0]
-		var count: int = maxi(1, roundi(way.length() / RAIL_LONG))
+		var count: int = maxi(1, roundi(way.length() / LONG[kind]))
 		var turned := Basis(Vector3.UP, atan2(-way.y, way.x))
-		var stretched := turned * Basis.from_scale(Vector3(way.length() / count / RAIL_LONG, 1.0, 1.0))
+		var stretched := turned * Basis.from_scale(Vector3(way.length() / count / LONG[kind], 1.0, 1.0))
 		for i: int in count:
 			var at := line[0] + way * (i + 0.5) / count
 			bars.append(Transform3D(stretched, Vector3(at.x, TOP, at.y)))
@@ -110,8 +120,8 @@ static func build_rails(view: MapRoomView, kind: String, lines: Array[PackedVect
 		if kind == CHAIN:
 			var last := line[0] + way * (count - 0.5) / count
 			bars.append(Transform3D(stretched * Basis(Vector3.UP, PI), Vector3(last.x, TOP, last.y)))
-	add_many(view, "flet-chain" if kind == CHAIN else "flet-rail", bars)
-	if kind != CHAIN:
+	add_many(view, PIECES[kind], bars)
+	if kind == LOW:
 		add_many(view, "flet-rail-post", posts)
 
 

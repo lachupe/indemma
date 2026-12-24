@@ -69,9 +69,11 @@ func check_table() -> void:
 	for id: String in flets:
 		var row := TypedRead.dict(flets, id)
 		var rail := TypedRead.text(row, "rail")
-		check(rail in ["", MallornFlet.LOW, MallornFlet.CHAIN], "%s: a rail the kit has" % id)
+		check(rail.is_empty() or MallornFlet.PIECES.has(rail), "%s: a rail the kit has" % id)
 		check(rail.is_empty() or not TypedRead.text(row, "said").is_empty(), "%s: a rail only where the room's words give one" % id)
 		check(TypedRead.arr(row, "trunk").size() == 2, "%s: a bole stands at a corner of the flet" % id)
+		var standing := TypedRead.text(row, "stands")
+		check(standing.is_empty() or MallornFlet.mesh_of(standing) != null, "%s: what stands on the flet is in the kit" % id)
 		check(frames.has(TypedRead.text(row, "frame")), "%s: in a frame the city is drawn round" % id)
 
 
@@ -81,6 +83,7 @@ func check_city() -> void:
 		check(made.size() > 20, "%s: the city has its parts" % space)
 		var ends: Dictionary[float, bool] = {}
 		var begins: Dictionary[float, bool] = {}
+		check(made.any(func(part: RefCounted) -> bool: return part is CityBatches.Sheet and (part as CityBatches.Sheet).inner), "%s: ground under the rooms for one who looks down" % space)
 		for part: RefCounted in made:
 			var batch := part as CityBatches.Batch
 			if batch == null:

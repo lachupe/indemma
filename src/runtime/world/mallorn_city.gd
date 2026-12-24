@@ -10,6 +10,7 @@ const PICTURE_SIZE := Vector2(23.0, 30.6)
 const MASS_TINTS: Dictionary[String, Color] = {"mass": Color(1.07, 1.09, 1.2), "mass_deep": Color(1.1, 1.04, 1.05), "mass_green": Color(0.86, 1.02, 1.03)}
 const LIT: String = "crystal"
 const CRYSTAL := Color(0.86, 0.94, 1.0)
+const LEAF_LIGHT: float = 0.1
 const DECK_NEAR: float = 48.0
 const STAND_USEC: int = 1500
 const RANGE_MARGIN: float = 2.0
@@ -22,6 +23,8 @@ var _left: Array[RefCounted] = []
 var _hazed: Array[ShaderMaterial] = []
 var _haze := Color.TRANSPARENT
 var _decks: Node3D
+var _inner: Array[Node3D] = []
+var _looks_down: bool = false
 
 
 func follow(space: StringName, origin: Vector3i, catalogue: MapCatalogue, threaded: bool) -> void:
@@ -31,6 +34,9 @@ func follow(space: StringName, origin: Vector3i, catalogue: MapCatalogue, thread
 		drop()
 		return
 	position = MallornFrames.middle_of(row, origin)
+	_looks_down = TypedRead.num(row, "down") > 0.0
+	for ground: Node3D in _inner:
+		ground.visible = _looks_down
 	var wanted := TypedRead.text(row, MallornFrames.CITY)
 	if wanted != city:
 		drop()
@@ -53,6 +59,7 @@ func drop() -> void:
 	_hazed.clear()
 	_haze = Color.TRANSPARENT
 	_decks = null
+	_inner.clear()
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -163,6 +170,9 @@ func lay(sheet: CityBatches.Sheet) -> void:
 	node.set_meta(&"decorative", true)
 	DrawReach.none(node)
 	add_child(node, true)
+	if sheet.inner:
+		node.visible = _looks_down
+		_inner.append(node)
 	match sheet.kind:
 		"turf":
 			node.material_override = turf(Vector3(0.0, 1.0, 1000.0))
@@ -193,8 +203,14 @@ static func worn(mesh: Mesh, wear: String, curve: Vector3 = Vector3(0.0, 1.0, 10
 		LIT:
 			return MaterialLibrary.standard(CRYSTAL, 0.1, 0, 0.0, CRYSTAL, 1.6)
 	if MASS_TINTS.has(wear):
-		return Palette.canopy(Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, MASS_TINTS[wear], 1.0))
+		return leaves(mesh, MASS_TINTS[wear])
 	return HouseKitCrown.piece_material(mesh)
+
+
+static func leaves(mesh: Mesh, tint: Color) -> Material:
+	var material := Palette.crowned(Palette.canopy(Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, tint, 1.0)), mesh, 0) as ShaderMaterial
+	material.set_shader_parameter(&"through", LEAF_LIGHT)
+	return material
 
 
 func hang_decks(catalogue: MapCatalogue) -> void:
@@ -231,7 +247,7 @@ func hang_decks(catalogue: MapCatalogue) -> void:
 		if row.has("stands"):
 			var hall := CityBatches.Batch.new()
 			hall.file = "house_parts/lorien/" + TypedRead.text(row, "stands")
-			hall.middle = at
+			hall.middle = near.middle
 			hall.add(Transform3D.IDENTITY)
 			stand(hall, hung)
 

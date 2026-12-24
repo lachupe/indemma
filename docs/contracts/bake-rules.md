@@ -276,7 +276,7 @@ The house of a legend's home seen from the street asks the same rules. No code n
 *From* 0174, FEAT.407.
 
 **5.15 A city in a wood stands on grass.** A space with three or more CITY rooms and more FOREST than CITY rooms is a city in a wood (`bake/shared/wood_city.py`). Its CITY rooms are laid as FIELD: no cobbles, no town sides, no ring.
-A room whose name says gate, bridge, tower, platform, pavilion, hall, talan or flet stays built; the top of a wall is grass. The room rules and the side step both ask this one module, `found` its mirror in `place_floor.gd`. No code names a place.
+A room whose name says gate, bridge, tower, platform, hall, talan or flet stays built; the top of a wall is grass. The room rules and the side step both ask this one module, `found` its mirror in `place_floor.gd`. No code names a place.
 *Held by* `tests/test_laid_floors.py`, `tests/test_city_ring.py`.
 *From* 0505, FEAT.751.
 
