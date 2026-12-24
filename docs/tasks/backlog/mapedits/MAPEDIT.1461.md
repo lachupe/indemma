@@ -12,11 +12,11 @@ verification: {"visual": "All three hobbit house rooms are clean instances"}
 topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
-implementers: ["agy-ca702afd"]
 landed: "4d0c9836cb13 2026-12-20"
+implementers: ["agy-ca702afd"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "remaining": "no test guards these hand rows", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "4d0c9836cb13 2026-12-20", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-branch: "mapedit/1461-1468-pre13h-batch-1219@4d0c9836cb13407e6759ab47e01b1af603ccc2ed"
-stage_note: "Verifier \u00b7 visual \u00b7 All three hobbit house rooms are clean instances \u00b7 capture --queue"
+stage_note: "Missing to close: the rest of the work: no test guards these hand rows; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1461 — When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.
@@ -140,3 +140,14 @@ Outcome / batch / undo / visual acceptance: pending.
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows all three instances: 2430-player.png and 2430-overview.png show only room 2430, whose inside is now a clean room with paneled walls and a brick floor instead of the broken miniature, while rooms 2429 (Tembur's Quality Pet Store) and 2431 (A Comfortable Smial) are in no picture, so the second ask 'Make all three instances inside' is not answered.
 Missing view: rooms 2429 (Tembur's Quality Pet Store) and 2431 (A Comfortable Smial), eye height inside each, and the north side of Small Street (rooms 2426/2427/2428) from street eye height showing all three hobbit-house instances
 Capture plan: 308a250d37a7a7943367eb53205dbf6205861598a284bbf886f4528823a46a06
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- remaining: no test guards these hand rows
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
