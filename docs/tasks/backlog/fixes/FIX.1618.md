@@ -10,6 +10,8 @@ verification: {"test": "A landing removes the landed branches from origin and ke
 topic_plan: "self"
 fast_check: "test_landing.py, test_land_package.py"
 deep_check: "the first real landing lists the branches it removed"
+implementers: ["claude-sonnet-5-6"]
+review: {"reviewer": "Claude-reviewer-FIX.1618", "model": "claude-opus-5-6", "day": "2026-12-24", "sha": "269142a535db", "verdict": "land", "check": ["test_landing.py", "test_land_package.py"], "source": "docs/tasks/backlog/fixes/FIX.1618.md", "topic": {}, "recorded_by": "0cab8a80-39b1-46a4-b475-99c8d1f648cd"}
 ---
 
 # FIX.1618 — Landing deletes the landed branches on GitHub
@@ -44,3 +46,14 @@ Blockers / unverified: no real landing has run it yet.
 `release` could be deleted), 6eb9b6178d (hold: the skip ran after the room checks) and 269142a535, the merge with origin/main:
 land. Checks: test_landing.py, test_land_package.py; both passed in the landing gate (82 and 59 tests). Not covered by a test:
 `--resume --drop` with a listed branch that has landed, checked by reading only.
+
+## Independent review 2026-12-24 · 269142a535db · Claude-reviewer-FIX.1618
+
+- reviewer: Claude-reviewer-FIX.1618
+- model: claude-opus-5-6
+- day: 2026-12-24
+- sha: 269142a535db
+- verdict: land
+- check: test_landing.py, test_land_package.py
+- source: docs/tasks/backlog/fixes/FIX.1618.md
+- recorded_by: 0cab8a80-39b1-46a4-b475-99c8d1f648cd
