@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "110627 south shows grass, fence, trees and cliffs"}
+topic_plan: "self"
+fast_check: "a smoke of the rule found"
+deep_check: "landing gate"
 ---
 
 # FIX.1621 — Seen from a house the pasture outside is an empty plain: no grass, fence, trees or cliffs (110627 south to 110430)
