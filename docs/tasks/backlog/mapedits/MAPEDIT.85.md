@@ -60,3 +60,7 @@ Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.86.
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FEAT.86 covers it; this place is in its note of 2026-12-21.
+
+## The user's look 2026-12-24
+
+The user, on the before/after pictures of 8670, 15161 and 8084 (winter; storage mapedit-batch/1223/pictures/me-85/compare-85.png), asked 'May the snow fix land as shown?': "Yes, land the snow". Left for later: a greyer rounded patch of room snow on the whiter mountain snow on 8670's top, there before too.
