@@ -5,17 +5,18 @@ status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"judgement": "The user says yes to one picture at 101448: floor and walls within about three body lengths read clearly, the backdrop stays darker"}
 topic_plan: "self"
 fast_check: "rule test on the light values"
 deep_check: "one picture for the user"
 requests: ["MAPEDIT.1257"]
 landed: "00fee9da0fae 2026-12-22"
-implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
-review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["lighting_smoke"], "remaining": "The user's yes to a picture at 101448", "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md; restored 2026-12-23, wiped by the void print check (FIX.1571)", "landed": "00fee9da0fae 2026-12-22", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
-stage: "shots"
-stage_note: "Missing to close: the rest of the work: The user's yes to a picture at 101448; the picture check (the request stores a camera)"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Mapedits", "Tickets Verification", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
+stage: "in-progress"
+branch: "fix/1379-lantern-1224"
+worktree: "mume3d-refix-c"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1379-lantern-1224", "started": "2026-12-24T21:31:33Z"}
 ---
 
 # FIX.1379 — The light the player carries is too weak under rock
