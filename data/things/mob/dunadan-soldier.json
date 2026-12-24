@@ -66,7 +66,24 @@
  "family": "mob",
  "id": "mob:dunadan-soldier",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Grey_Ranger_Guard_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "dunadan",
+    "soldier",
+    "ranger",
+    "man"
+   ],
+   "picture": "things/mob/dunadan-soldier-model",
+   "shows": "Dunadan soldier, dark grey tunic and cloak, long dark hair",
+   "source": "tripo-studio/people-2/dunadan-soldier",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-2",
@@ -84,7 +101,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dúnadan soldier"

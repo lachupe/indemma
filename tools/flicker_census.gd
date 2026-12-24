@@ -38,7 +38,7 @@ func run() -> void:
 	app.startup_watch.begin_load(map_path, HeadlessWorld.OVERLAY)
 	await await_until(func() -> bool: return not app.loading, 240.0)
 	for room: String in rooms:
-		if not app.catalogue.rooms.has(room):
+		if not app.catalogue.room_table.has(room):
 			continue
 		app.navigator.request_room(room, true)
 		await await_frames_until(func() -> bool: return app.window.drawn_whole())

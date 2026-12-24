@@ -221,7 +221,7 @@ func room_files(id: String) -> PackedStringArray:
 	scanned += 1
 	var started: int = Time.get_ticks_usec()
 	var paths := PackedStringArray()
-	if not _catalogue.rooms.has(id):
+	if not _catalogue.room_table.has(id):
 		return paths
 	var pieces: Dictionary[String, bool] = {}
 	var patch: Dictionary = _overlay.resolve(_catalogue, id)

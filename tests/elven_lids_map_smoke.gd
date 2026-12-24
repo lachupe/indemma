@@ -41,7 +41,7 @@ func run() -> void:
 	var drawn: Dictionary[String, bool] = {}
 	var wrong: Array[String] = []
 	var parted: Array[String] = []
-	for id: String in laid.catalogue.rooms:
+	for id: String in laid.catalogue.room_table.ids():
 		var key: String = index.key_of(id)
 		if key.is_empty() or seen.has(key):
 			continue
@@ -63,7 +63,7 @@ func run() -> void:
 		roof.build(building, {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION, "roof": Color.GRAY, "gable": Color.GRAY})
 		if roof.covering != "elven" and roof.covering != "turf":
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
-				laid.catalogue.rooms[str(building["anchor"])].get("name", ""), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])
+				laid.catalogue.room_table.name_of(str(building["anchor"])), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])
 		var over := HouseKitRoofs.over(roof)
 		for at: int in over.size():
 			var room := roof.rooms[roof.cells.find(roof.covered_cells[at])]

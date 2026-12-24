@@ -89,10 +89,39 @@
  "family": "mob",
  "id": "mob:skilled-fletcher",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Man_Warrior_Caster_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "woman",
+    "warrior mage"
+   ],
+   "picture": "inventory-1223/man-warrior-caster-female-tripo",
+   "shows": "fair grey-braided woman in mail and blue tabard",
+   "source": "tripo-studio/player-bodies/pb05",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Man_Warrior_Mage_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "woman",
+    "warrior mage"
+   ],
+   "picture": "inventory-1223/man-warrior-mage-female-tripo",
+   "shows": "fair grey-braided woman in mail and blue tabard",
+   "source": "tripo-studio/player-bodies/pb05",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "skilled fletcher"

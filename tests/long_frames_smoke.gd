@@ -116,7 +116,7 @@ func settle_scene() -> void:
 func way_targets(id: String) -> Array[String]:
 	var result: Array[String] = []
 	for direction: String in DIRECTIONS:
-		result.append_array(ExitRule.of_room(app.catalogue.rooms, id, direction))
+		result.append_array(app.catalogue.room_table.leads(id, direction))
 	return result
 
 func far_room(anchor: String, steps: int, space: StringName) -> String:
@@ -134,7 +134,7 @@ func far_room(anchor: String, steps: int, space: StringName) -> String:
 		if depth[here] >= steps:
 			return here
 		for direction: String in ["north", "east", "south", "west"]:
-			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+			for target: String in catalogue.room_table.leads(here, direction):
 				if depth.has(target) or MapPresentation.is_deathtrap(catalogue, target) or layout.frame_of(target) != MapLayout.WORLD \
 						or layout.space_of(target) == space or not here in way_targets(target):
 					continue

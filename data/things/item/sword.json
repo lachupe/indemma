@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "item",
+ "id": "item:sword",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/weapons/meshy/Backsword.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "sword",
+    "backsword"
+   ],
+   "shows": "plain steel sword with an iron guard and a brown leather grip",
+   "source": "meshy/sword.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

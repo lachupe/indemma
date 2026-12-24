@@ -45,7 +45,7 @@ func legend_homes() -> void:
 		homes += 1
 		var parent := StringName(str(record.get("parent", "")))
 		var anchor: String = SpaceSchema.front_room(record)
-		if not layout.catalogue().rooms.has(anchor) or layout.space_of(anchor) != parent:
+		if not layout.room_table.has(anchor) or layout.space_of(anchor) != parent:
 			wrong.append([id, parent, anchor])
 	check(homes > 0, "the world has legends' homes")
 	check(wrong.is_empty(), "the way into each legend's home starts in a room of the place it lies in: %s" % [wrong.slice(0, 5)])

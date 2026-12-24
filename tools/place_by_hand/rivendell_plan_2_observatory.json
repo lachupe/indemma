@@ -91,9 +91,10 @@
 				"map:110005",
 				"map:119837",
 				"map:119852",
-				"map:8058"
+				"map:8058",
+				"map:8015"
 			],
-			"evidence": "The Observatory (8058) joins Rivendell as a room of the town (the user, 2026-12-24: \"go layer by layer, try to align anchors above each other\"). Undo: drop this line"
+			"evidence": "The Observatory (8058) joins Rivendell as a room of the town (the user, 2026-12-24: \"go layer by layer, try to align anchors above each other\"). The Modest Temple (8015) joins Rivendell as a room of the town (the user, 2026-12-24: \"try to align anchors above each other\"). Undo: drop this line"
 		}
 	},
 	"watch": [

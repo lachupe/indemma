@@ -152,7 +152,7 @@ func ground_table(catalogue: MapCatalogue) -> GroundTable:
 		var slot: int = indices[id]
 		table.secret[slot] = 1
 		table.secret_sides[slot] = catalogue.layout.room_rows.secret_sides(id)
-	table.rank_count = catalogue.rooms.size()
+	table.rank_count = catalogue.room_table.size()
 	table.stats = {"rooms": indices.size(), "of": "record"}
 	record["table"] = table
 	record["table_version"] = record.get("ground_version", 0)
@@ -770,7 +770,7 @@ func rooms_on(catalogue: MapCatalogue, z: int) -> PackedStringArray:
 static func level_rooms_of(catalogue: MapCatalogue) -> Dictionary[int, PackedStringArray]:
 	var layout: MapLayout = catalogue.layout
 	var sorted: Dictionary[int, Array] = {}
-	for candidate: String in catalogue.rooms:
+	for candidate: String in catalogue.room_table.ids():
 		if layout.frame_of(candidate) != MapLayout.WORLD or layout.deathtrap(candidate):
 			continue
 		if layout.storey_in_space(candidate) != 0:
@@ -787,10 +787,10 @@ static func level_rooms_of(catalogue: MapCatalogue) -> Dictionary[int, PackedStr
 var _level_rooms_partial: bool = false
 
 func room_ranks(catalogue: MapCatalogue) -> Dictionary[String, int]:
-	if not is_same(catalogue, _ranks_of) or _ranks.size() != catalogue.rooms.size():
+	if not is_same(catalogue, _ranks_of) or _ranks.size() != catalogue.room_table.size():
 		var ranks: Dictionary[String, int] = {}
 		var rank: int = 0
-		for id: String in catalogue.rooms:
+		for id: String in catalogue.room_table.ids():
 			ranks[id] = rank
 			rank += 1
 		_ranks = ranks

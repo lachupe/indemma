@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Elf_Farmer_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "silvan",
+    "wood elf",
+    "farmer",
+    "man"
+   ],
+   "picture": "inventory-1223/elf-farmer-male-meshy",
+   "shows": "elf man with long brown hair, brown cloak, pale tunic, shoulder bag",
+   "source": "meshy/elven-silvan-figures-elf-farmer-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

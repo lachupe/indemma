@@ -19,8 +19,8 @@ func run() -> void:
 		end_test(1)
 		return
 	var seen: Array = []
-	for id: String in map.rooms:
-		var exits: Dictionary = map.rooms[id]["exits"]
+	for id: String in map.room_table.ids():
+		var exits: Dictionary = map.room_table.exits(id)
 		for direction: String in exits:
 			var key: String = id + ":" + direction
 			seen.append(key)
@@ -44,7 +44,7 @@ func run() -> void:
 			check_eq(MapPresentation.visible_exit(entry), bool(row["exit"]), "Whether %s is an exit" % key)
 			check_eq(ExitRule.unlisted(flags), bool(row["unlisted"]), "Whether MUME's exits line leaves %s out" % key)
 			var targets: Array = []
-			for target: String in ExitRule.of_room(map.rooms, id, direction):
+			for target: String in map.room_table.leads(id, direction):
 				targets.append(target)
 			check_eq(targets, row["targets"] as Array, "The rooms %s leads to" % key)
 			check_eq(RoomWays.far_end(map, id, direction), str(row["far"]), "The one room %s pairs with (FIX.926)" % key)

@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:mushroom-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "mushroom",
+    "porcini",
+    "fungus"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-porcini-mushroom",
+   "shows": "one brown-capped porcini mushroom",
+   "source": "meshy/shortlist-2026-10-07/porcini-mushroom",
+   "take_of": "meshy/single-porcini-mushroom",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -77,7 +77,7 @@ func stair_hole(patch: Dictionary) -> Rect2:
 
 func space_head(direction: String) -> bool:
 	var layout: MapLayout = catalogue.layout
-	for target: Variant in (catalogue.exits_of(id).get(direction, {}) as Dictionary).get("outgoing", []):
+	for target: Variant in catalogue.known_outgoing(id, direction):
 		var space: StringName = layout.space_of(str(target))
 		var front: Dictionary = layout.front_way(space)
 		if not str(layout.space(space).get("stairwell_model", "")).is_empty() and str(front.get("room", "")) == id \
@@ -110,7 +110,7 @@ static func dry_span(map: MapCatalogue, room: String) -> Vector2:
 		var side := Grid.SIDES.find(direction)
 		if side < 0:
 			return Vector2.ZERO
-		var targets := ExitRule.of_room(map.rooms, room, direction)
+		var targets := map.room_table.leads(room, direction)
 		if targets.size() != 1 or not targets[0] in map.layout.beside(room, side):
 			return Vector2.ZERO
 		sides.append(side)
@@ -584,7 +584,7 @@ static func sea_code(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -
 	return 1.0 if sea_look(catalogue, id, overlay) else 0.0
 
 static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, sky: String = "") -> bool:
-	if BakedRooms.water_terrain(catalogue, id) != "WATER" or not catalogue.rooms.has(id):
+	if BakedRooms.water_terrain(catalogue, id) != "WATER" or not catalogue.room_table.has(id):
 		return false
 	var layout: MapLayout = catalogue.layout
 	if layout.frame_of(id) != MapLayout.WORLD:

@@ -5,9 +5,9 @@ extends RefCounted
 const APPLIED_NAMES: Array[String] = ["The Endless Stair"]
 
 static func matches(catalogue: MapCatalogue, id: String) -> bool:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return false
-	var name: String = str(catalogue.rooms[id].get("name", ""))
+	var name: String = catalogue.room_table.name_of(id)
 	if name.to_lower().find("stair") < 0:
 		return false
 	var named := WordLists.rx("spiral_stair.NAME_WORDS")
@@ -25,9 +25,9 @@ static func matches(catalogue: MapCatalogue, id: String) -> bool:
 	return WordLists.rx("spiral_stair.WORDS").search(RoomWords.joined(catalogue, id)) != null
 
 static func applies(catalogue: MapCatalogue, id: String) -> bool:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return false
-	if not APPLIED_NAMES.is_empty() and not str(catalogue.rooms[id].get("name", "")) in APPLIED_NAMES:
+	if not APPLIED_NAMES.is_empty() and not catalogue.room_table.name_of(id) in APPLIED_NAMES:
 		return false
 	return catalogue.layout != null and matches(catalogue, id)
 

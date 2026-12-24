@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:half-elf-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Half_Elf_Caster_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "half-elf",
+    "caster",
+    "man"
+   ],
+   "picture": "inventory-1223/half-elf-caster-male-meshy",
+   "shows": "dark-haired man in grey-blue robe with dark mantle, blue pendant, satchel",
+   "source": "meshy/elven-noldor-figures-half-elf-caster-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

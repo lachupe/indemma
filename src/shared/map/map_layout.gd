@@ -13,10 +13,17 @@ const HORIZONTAL: Array[String] = ["west", "north", "east", "south"]
 const NOBODY: Array = []
 const TOWN_TERRAIN: Array[String] = ["CITY", "INDOORS", "ROAD"]
 
-var rooms: Dictionary[String, Dictionary]
-var cells: Dictionary[Vector3i, Array]
-var server_ids: Dictionary[String, String]
-var _world_cells: Dictionary[Vector3i, Array]
+var room_table: RoomTable
+var _world_cells: Dictionary[Vector3i, Array]:
+	get:
+		return _laid_cells if _cells_laid else _unlaid_cells()
+	set(value):
+		_laid_cells = value
+		_cells_laid = true
+var _laid_cells: Dictionary[Vector3i, Array] = {}
+var _cells_laid: bool = false
+var _table_cells: Dictionary[Vector3i, Array] = {}
+var _table_cells_for: int = -1
 var frames: LayoutFrames = LayoutFrames.new()
 var claimed: SpaceClaims = SpaceClaims.new()
 var places: RoomPlaces = RoomPlaces.new()
@@ -88,10 +95,7 @@ func paths_touching(room: String) -> Array:
 
 func _init(map: MapCatalogue) -> void:
 	_catalogue_ref = weakref(map) if map != null else null
-	rooms = map.rooms
-	cells = map.cells
-	server_ids = map.server_ids
-	_world_cells = cells
+	room_table = map.room_table
 	ground = GroundHeight.new(self)
 
 func read_grounds_from(rows: WorldRows) -> void:
@@ -170,12 +174,13 @@ func cell_of(id: String) -> Vector3i:
 func _cell_of_body(id: String) -> Vector3i:
 	if not places.local.is_empty() and places.local.has(id):
 		return places.local[id]
-	var p: Array = rooms[id]["map_position_enu"]
-	return Vector3i(p[0], p[1], p[2])
+	return room_table.coordinate(id)
 
 func rooms_at(frame: StringName, cell: Vector3i) -> Array:
 	if frame == WORLD:
-		return _world_cells[cell] if _world_cells.has(cell) else NOBODY
+		if not _cells_laid:
+			return room_table.rooms_at(cell)
+		return _laid_cells[cell] if _laid_cells.has(cell) else NOBODY
 	if not frames.cells.has(frame):
 		return NOBODY
 	var here: Dictionary = frames.cells[frame]
@@ -188,6 +193,12 @@ func index_of(frame: StringName) -> Dictionary:
 	if frame == WORLD:
 		return _world_cells
 	return frames.cells.get(frame, {})
+
+func _unlaid_cells() -> Dictionary[Vector3i, Array]:
+	if _table_cells_for != room_table.revision:
+		_table_cells = room_table.cell_index()
+		_table_cells_for = room_table.revision
+	return _table_cells
 
 const RECT_EPSILON: float = 0.001
 
@@ -259,25 +270,26 @@ func is_free(rect: Rect2, frame: StringName, storey: int, except: Array = [], li
 
 func index_world_without(held: Dictionary[String, StringName]) -> void:
 	if held.is_empty():
-		_world_cells = cells
+		_laid_cells = {}
+		_cells_laid = false
 		return
-	_world_cells = cells.duplicate()
+	_world_cells = room_table.cell_index()
 	var emptied: Dictionary[Vector3i, bool] = {}
 	for room: String in held:
 		emptied[mmapper_cell(room)] = true
 	for cell: Vector3i in emptied:
 		var left: Array = []
-		for room: String in cells.get(cell, []):
+		for room: String in room_table.rooms_at(cell):
 			if not held.has(room):
 				left.append(room)
 		if left.is_empty():
-			_world_cells.erase(cell)
+			_laid_cells.erase(cell)
 		else:
-			_world_cells[cell] = left
+			_laid_cells[cell] = left
 
 func own_world_cells() -> Dictionary:
-	if is_same(_world_cells, cells):
-		_world_cells = cells.duplicate()
+	if not _cells_laid:
+		_world_cells = room_table.cell_index()
 	return _world_cells
 
 func frame_transform(frame: StringName) -> Transform3D:
@@ -297,8 +309,7 @@ func beside(id: String, side: int) -> Array:
 
 func _beside_body(id: String, side: int) -> Array:
 	if frames.frame_of.is_empty() and places.local.is_empty() and rects.sizes.is_empty() and rects.centres.is_empty():
-		var p: Array = rooms[id]["map_position_enu"]
-		return cells.get(Vector3i(p[0], p[1], p[2]) + Grid.OFFSETS[side], [])
+		return room_table.rooms_at(room_table.coordinate(id) + Grid.OFFSETS[side])
 	var frame: StringName = frame_of(id)
 	if frame != WORLD:
 		var on_hill: Array = ground_record(id).get("hb", [])
@@ -362,7 +373,7 @@ func hand_position(id: String) -> Dictionary:
 	if not entry is Dictionary:
 		return {}
 	var result: Dictionary = {"at": Vector3i.ZERO, "exact": Vector3.ZERO, "frame": "", "was": null, "keep": bool(entry.get("keep", false))}
-	var base: Vector3i = mmapper_cell(id) if rooms.has(id) else Vector3i.ZERO
+	var base: Vector3i = mmapper_cell(id) if room_table.has(id) else Vector3i.ZERO
 	if entry.get("at") is Array and (entry["at"] as Array).size() >= 2:
 		var at: Array = entry["at"]
 		var exact := Vector3(float(at[0]), float(at[1]), float(at[2]) if at.size() > 2 else float(base.z))
@@ -380,7 +391,7 @@ func hand_local(id: String) -> Dictionary:
 	var local: Variant = (entry as Dictionary).get("local") if entry is Dictionary else null
 	if not local is Dictionary or not (local as Dictionary).get("at") is Array or ((local as Dictionary)["at"] as Array).size() < 2:
 		return {}
-	var base: Vector3i = mmapper_cell(id) if rooms.has(id) else Vector3i.ZERO
+	var base: Vector3i = mmapper_cell(id) if room_table.has(id) else Vector3i.ZERO
 	var at: Array = local["at"]
 	var exact := Vector3(float(at[0]), float(at[1]), float(at[2]) if at.size() > 2 else float(base.z))
 	var result: Dictionary = {"at": RectIndex.centre_cell(Vector2(exact.x, exact.y), roundi(exact.z)), "exact": exact,
@@ -403,10 +414,10 @@ func moved_rooms() -> Dictionary[String, Dictionary]:
 func share_caches(other: MapLayout) -> void:
 	if other == null:
 		return
-	if other.places.misplaced_rooms == rooms.size():
+	if other.places.misplaced_rooms == room_table.size():
 		places.misplaced = other.places.misplaced
 		places.misplaced_rooms = other.places.misplaced_rooms
-	if not other.frames.incoming.is_empty() and other.frames.incoming_rooms == rooms.size():
+	if not other.frames.incoming.is_empty() and other.frames.incoming_rooms == room_table.size():
 		frames.incoming = other.frames.incoming
 		frames.incoming_rooms = other.frames.incoming_rooms
 	version = other.version
@@ -423,14 +434,13 @@ func water(id: String) -> bool:
 	return terrain_of(id) in Vocab.terrain("water")
 
 func deathtrap(id: String) -> bool:
-	return "DEATHTRAP" in ((rooms[id] as Dictionary)["fields"] as Dictionary).get("loadflag", [])
+	return "DEATHTRAP" in room_table.values(id, "loadflag")
 
 func fall_cell(id: String) -> bool:
 	return falls.has(id)
 
 func death_words(id: String) -> String:
-	var said: Array = ((rooms[id] as Dictionary).get("fields", {}) as Dictionary).get("description", [])
-	return RoomWords.normalize(str(rooms[id].get("name", "")) + RoomWords.SEAM + (str(said[0]) if not said.is_empty() else ""))
+	return RoomWords.normalize(room_table.name_of(id) + RoomWords.SEAM + room_table.field(id, "description"))
 
 const WALK_REACH: float = Grid.SIZE
 const WALK_FACING: float = 0.7
@@ -490,13 +500,12 @@ func on_its_ground(id: String) -> bool:
 	return ground.own_ground(id)
 
 func terrain_of(id: String) -> String:
-	var fields: Dictionary = (rooms[id] as Dictionary).get("fields", {})
-	return str(fields["terrain"][0]) if fields.has("terrain") else "FIELD"
+	return room_table.field(id, "terrain", "FIELD")
 
 const WATER_DOWN_GROUNDS: Array[String] = ["WATER", "RAPIDS", "UNDERWATER"]
 
 func water_down(id: String, way: String) -> bool:
-	return way == "down" and rooms.has(id) and terrain_of(id) in WATER_DOWN_GROUNDS
+	return way == "down" and room_table.has(id) and terrain_of(id) in WATER_DOWN_GROUNDS
 
 func has_elevation() -> bool:
 	return not land.elevation.is_empty()
@@ -525,8 +534,7 @@ func covered(frame: StringName, cell: Vector3i) -> bool:
 	return (claimed.cells.get(frame, {}) as Dictionary).has(cell)
 
 func mmapper_cell(id: String) -> Vector3i:
-	var p: Array = rooms[id]["map_position_enu"]
-	return Vector3i(p[0], p[1], p[2])
+	return room_table.coordinate(id)
 
 var doors := SpaceDoors.new()
 
@@ -591,13 +599,15 @@ func sized_portals() -> Array[Dictionary]:
 var repointed_positions: Array[Dictionary] = []
 
 func build_incoming() -> void:
-	if frames.incoming_rooms == rooms.size():
+	if frames.incoming_rooms == room_table.size():
 		return
 	frames.incoming = {}
-	frames.incoming_rooms = rooms.size()
-	for room: String in rooms:
-		for direction: String in rooms[room]["exits"]:
-			for target: String in ExitRule.of_room(rooms, room, direction):
+	frames.incoming_rooms = room_table.size()
+	for number: int in room_table.size():
+		var room: String = room_table.id_at(number)
+		for direction: String in room_table.exits_at(number):
+			for there: int in room_table.leads_at(number, direction):
+				var target: String = room_table.id_at(there)
 				if not frames.incoming.has(target):
 					frames.incoming[target] = []
 				(frames.incoming[target] as Array).append(room)
@@ -631,7 +641,7 @@ func in_open_space(id: String) -> bool:
 	return space != WORLD and frames.spaces.has(space) and bool(frames.spaces[space].get("open", false))
 
 func room_name(id: String) -> String:
-	return "%s (%s)" % [str(rooms[id].get("name", "")), id]
+	return "%s (%s)" % [room_table.name_of(id), id]
 
 func in_miniature(frame: StringName, cell: Vector3i) -> bool:
 	if frame == WORLD or not frames.spaces.has(frame) or frames.spaces[frame].get("display", "") != "miniature":
@@ -656,8 +666,8 @@ static func unit_room(layout: MapLayout, room_id: String) -> bool:
 
 static func resolve_key(layout: MapLayout, key: String) -> String:
 	if key.begins_with(OverlayKeys.SERVER_PREFIX):
-		return str(layout.server_ids.get(key.trim_prefix(OverlayKeys.SERVER_PREFIX), ""))
-	return key if layout.rooms.has(key) else ""
+		return layout.room_table.by_server(key.trim_prefix(OverlayKeys.SERVER_PREFIX))
+	return key if layout.room_table.has(key) else ""
 
 static func spaces_over(layout: MapLayout, frame: StringName, cell: Vector3i) -> Array[StringName]:
 	var found: Array[StringName] = []
@@ -682,7 +692,7 @@ static func register_paths(layout: MapLayout) -> void:
 		if record.kind == PathRecord.UNDER:
 			if not record.pivot.is_empty() and river_under(layout, record.pivot).is_empty():
 				layout.land.under_paths[record.pivot] = [record.from, record.to]
-		elif record.kind == PathRecord.W and layout.rooms.has(record.from):
+		elif record.kind == PathRecord.W and layout.room_table.has(record.from):
 			var storey: int = layout.cell_of(record.from).z
 			for cell: Vector2i in record.cells:
 				layout.land.river_cells[Vector3i(cell.x, cell.y, storey)] = record.from

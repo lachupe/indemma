@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:orc-tunnel-opening",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/orcish/gate.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc tunnel opening",
+    "broken opening",
+    "cave opening"
+   ],
+   "shows": "hole smashed through dark rock, propped with two rough timber posts and a lintel",
+   "source": "meshy/kit-orcish/opening",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

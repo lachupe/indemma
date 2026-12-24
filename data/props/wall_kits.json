@@ -56,14 +56,14 @@
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
-			"leaf": "none",
+			"leaf": "stone",
 			"files": {"wall": "../props/meshy-p1/Wall_Ashlar_Straight", "wall_half": "../props/meshy-p1/Wall_Ashlar_Straight", "wall_detail": "../props/meshy-p1/Wall_Ashlar_Straight", "gate": "../props/meshy-p1/Gate_Arch", "corner": "../props/meshy-p1/Wall_Ashlar_Corner"}
 		},
 		"grey-castle": {
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,
-			"leaf": "none",
+			"leaf": "stone",
 			"files": {"wall": "../props/meshy-urgent/Town_Wall_Stone_Module", "wall_half": "../props/meshy-urgent/Town_Wall_Stone_Module", "wall_detail": "../props/meshy-urgent/Town_Wall_Stone_Module", "corner": "../props/meshy-urgent/Town_Wall_Corner_Tower"}
 		},
 		"dwarven_ruined": {

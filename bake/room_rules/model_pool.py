@@ -46,6 +46,13 @@ def pieces_of(look, recs=None, root=ROOT):
     return [p for p in keyed_table.holding(recs, look, "entrance", "looks") if installed(recs[p], root)]
 
 
+def is_arch(piece, recs=None):
+    """Whether `piece` is an arch and nothing more (its `entrance.arch`): no building, so never a way's model (ADR 0427: an arch stands only in a
+    built wall). Pure but for reading the catalogue."""
+    recs = records() if recs is None else recs
+    return bool(piece) and bool(keyed_table.value(recs, piece, "entrance", "arch", default=False))
+
+
 def pool_pick(pool, key):
     """One of `pool` by the place's `key`, the same every time: sorted pool[String.hash(key) % size], "" for an empty pool. The only hash
     that picks a building's model (the game's in_place_model() and EntranceModels pick alike). Pure."""

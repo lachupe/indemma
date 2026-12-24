@@ -12,8 +12,8 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, ro
 
 func both(map: MapCatalogue, a: String, direction: String, b: String, door: bool) -> void:
 	var flags: Array = ["EXIT", "DOOR"] if door else ["EXIT"]
-	map.rooms[a]["exits"][direction] = {"flags": flags, "door_flags": [], "door_name": "", "outgoing": [b]}
-	map.rooms[b]["exits"][MapPresentation.opposite(direction)] = {"flags": flags, "door_flags": [], "door_name": "", "outgoing": [a]}
+	map.room_table.set_exit(a, direction, {"flags": flags, "door_flags": [], "door_name": "", "outgoing": [b]})
+	map.room_table.set_exit(b, MapPresentation.opposite(direction), {"flags": flags, "door_flags": [], "door_name": "", "outgoing": [a]})
 
 func lids_of(place: Node) -> Array:
 	return place.get_children().filter(func(child: Node) -> bool: return child is MapRoof)
@@ -68,7 +68,7 @@ func run() -> void:
 	add_room(map, "40", Vector3i(10, 0, 0), "INDOORS", "A Cosy Parlour")
 	both(map, "4", "east", "40", true)
 	add_room(map, "6", Vector3i(2, 3, 0), "CITY", "A Far Street")
-	map.rooms["11"]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["6"]}
+	map.room_table.set_exit("11", "east", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["6"]})
 	add_room(map, "5", Vector3i(14, 0, 0), "FIELD", "A Quiet Field")
 	add_room(map, "50", Vector3i(14, 0, -1), "INDOORS", "A Snug Cellar")
 	both(map, "5", "down", "50", false)
@@ -76,15 +76,15 @@ func run() -> void:
 	add_room(map, "8", Vector3i(20, 1, 0), "CITY", "A Crowded Street")
 	both(map, "7", "west", "8", false)
 	add_room(map, "70", Vector3i(20, 5, 0), "INDOORS", "A Tiny Chamber")
-	map.rooms["7"]["exits"]["north"] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "", "outgoing": ["70"]}
-	map.rooms["70"]["exits"]["south"] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "", "outgoing": ["7"]}
+	map.room_table.set_exit("7", "north", {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "", "outgoing": ["70"]})
+	map.room_table.set_exit("70", "south", {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "", "outgoing": ["7"]})
 	for lane: Array in [["9", "90", 26, "A stone archway stands in the west wall."], ["12", "120", 32, "A plain lane."]]:
 		add_room(map, lane[0], Vector3i(int(lane[2]), 0, 0), "CITY", "A Lane")
 		add_room(map, lane[1], Vector3i(int(lane[2]) - 1, 0, 0), "INDOORS", "A Quiet Study")
-		map.rooms[lane[0]]["fields"]["description"] = [lane[3]]
-		map.rooms[lane[0]]["exits"]["west"] = {"flags": ["EXIT"] if lane[0] == "9" else ["EXIT", "DOOR"], "door_flags": [] if lane[0] == "9" else ["HIDDEN"],
-			"door_name": "", "outgoing": [lane[1]]}
-		map.rooms[lane[1]]["exits"]["east"] = {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "", "outgoing": [lane[0]]}
+		map.room_table.set_field(lane[0], "description", [lane[3]])
+		map.room_table.set_exit(lane[0], "west", {"flags": ["EXIT"] if lane[0] == "9" else ["EXIT", "DOOR"], "door_flags": [] if lane[0] == "9" else ["HIDDEN"],
+			"door_name": "", "outgoing": [lane[1]]})
+		map.room_table.set_exit(lane[1], "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "", "outgoing": [lane[0]]})
 	var file: String = "user://legend-home-%d.json" % OS.get_process_id()
 	scratch.append(file)
 	AtomicFile.write_text(file, JSON.stringify(SpaceFixture.file({
@@ -171,9 +171,9 @@ func run() -> void:
 	var seen: Dictionary = MapPresentation.boundary(map, overlay, "9", west)
 	check(str(seen.get("kind", "")) == "stone" and bool(seen.get("opening", false)) and not bool(seen.get("door", true)),
 		"and the shared side keeps that wall with its opening: %s" % [seen])
-	check(not MapPresentation.secret_door(LegendHomeWay.back_door(map, "90", east, map.rooms["90"]["exits"]["east"], layout)),
+	check(not MapPresentation.secret_door(LegendHomeWay.back_door(map, "90", east, map.room_table.exit_of("90", "east"), layout)),
 		"the back door of a home whose way in hides nothing is not drawn as a secret")
-	check(MapPresentation.secret_door(LegendHomeWay.back_door(map, "120", east, map.rooms["120"]["exits"]["east"], layout)),
+	check(MapPresentation.secret_door(LegendHomeWay.back_door(map, "120", east, map.room_table.exit_of("120", "east"), layout)),
 		"the back door of a home whose way in is a secret door stays secret")
 	check(str(layout.space(&"house:test:garden").get("door_look", "")) == "garden" and str(layout.space(&"house:test:parlour").get("door_look", "")) == "house",
 		"the garden's door is a garden's gate, the parlour's a house's door")

@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:balrog",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Durins_Bane_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "balrog",
+    "durin's bane",
+    "demon"
+   ],
+   "picture": "tripo/balrog-p1/model-rendered.webp",
+   "shows": "balrog: tall dark burnt-skinned demon with orange eyes, long pale-grey hair, ragged cloak, clawed feet",
+   "source": "tripo/balrog-p1",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

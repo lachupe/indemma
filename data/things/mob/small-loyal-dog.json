@@ -79,10 +79,28 @@
  "family": "mob",
  "id": "mob:small-loyal-dog",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Croft_Terrier_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dog",
+    "small dog",
+    "terrier",
+    "puppy",
+    "loyal dog"
+   ],
+   "picture": "inventory-1223/croft-terrier-tripo",
+   "shows": "small scruffy tan-and-white terrier-like dog, standing",
+   "source": "tripo-studio/tc1222/finished/C29-small-loyal-dog.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "small loyal dog"

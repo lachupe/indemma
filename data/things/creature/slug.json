@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:slug",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Slug_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "slug"
+   ],
+   "picture": "creatures/night/slug-b",
+   "shows": "brown garden slug",
+   "source": "meshy/creatures-night/slug",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

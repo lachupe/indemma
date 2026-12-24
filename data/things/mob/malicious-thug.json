@@ -81,10 +81,27 @@
  "family": "mob",
  "id": "mob:malicious-thug",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Tavern_Bruiser_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "thug",
+    "bruiser",
+    "man",
+    "brawler"
+   ],
+   "picture": "inventory-1223/tavern-bruiser-tripo",
+   "shows": "huge red-bearded man with patched vest and club",
+   "source": "tripo-studio/tc1222g/finished/G04-tavern-bruiser.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "malicious thug"

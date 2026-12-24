@@ -95,7 +95,7 @@ func run() -> void:
 	var map: MapCatalogue = app.catalogue
 	DiscoveryPolicy.of(map).configure(map, {}, false)
 	for id: String in PLACES:
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			skip("the map has no room %s" % id)
 			return
 	var forward: Dictionary = await sweep(PLACES)

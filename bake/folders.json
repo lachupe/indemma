@@ -160,6 +160,7 @@
     "bake.room_rules.room_facts.overlay",
     "bake.room_rules.room_facts.people",
     "bake.room_rules.room_facts.presentation",
+    "bake.room_rules.room_facts.props_shown",
     "bake.room_rules.room_facts.reads",
     "bake.room_rules.room_facts.secrets_hidden",
     "bake.room_rules.room_facts.sky",
@@ -422,6 +423,7 @@
    "modules": [
     "bake.planes.floor_cuts",
     "bake.rooms.drawn_sides",
+    "bake.rooms.map_table",
     "bake.rooms.room_floors",
     "bake.rooms.room_graph",
     "bake.rooms.trail_rooms",
@@ -437,9 +439,20 @@
       "bake.room_rules.room_facts",
       "bake.room_rules.side_records"
      ]
+    },
+    "map_table": {
+     "python": [
+      "bake.rooms.map_table"
+     ]
     }
    },
    "rows": {
+    "map_table": {
+     "code": "map_table",
+     "data": [
+      "data/props/way_shapes.json"
+     ]
+    },
     "rooms": {
      "code": "rooms",
      "data": [
@@ -1249,6 +1262,7 @@
     "bake.side_pieces.side_rise",
     "bake.side_pieces.side_scree",
     "bake.side_pieces.side_small",
+    "bake.side_pieces.side_strewn",
     "bake.side_pieces.side_sparse",
     "bake.side_pieces.side_stones",
     "bake.side_pieces.side_stretches",
@@ -1302,7 +1316,8 @@
       "data/props/gate_assembly.json",
       "data/props/way_shapes.json",
       "data/doorway_openings.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/props/free_mouths.json"
      ]
     },
     "side_first": {

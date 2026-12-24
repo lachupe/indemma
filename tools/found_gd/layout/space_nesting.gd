@@ -81,7 +81,7 @@ static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
 				flanks += 1
 				continue
 			for room: String in layout.rooms_at(frame, beyond):
-				if str(layout.rooms[room]["fields"].get("terrain", [""])[0]) in MapLayout.TOWN_TERRAIN:
+				if layout.room_table.field(room, "terrain") in MapLayout.TOWN_TERRAIN:
 					flanks += 1
 					break
 		if flanks >= 2 and not under_ground(layout, frame, cell) and Settlement.settled(layout, cell, frame):
@@ -115,7 +115,7 @@ static func shares_by_design(layout: MapLayout, a: String, b: String, a_rect: Re
 		or pier_over(layout, a, b, a_rect, b_rect) or pier_over(layout, b, a, b_rect, a_rect)
 
 static func pier_over(layout: MapLayout, dry: String, water: String, dry_rect: Rect2, water_rect: Rect2) -> bool:
-	return not layout.water(dry) and layout.water(water) and water in ExitRule.of_room(layout.rooms, dry, "down") \
+	return not layout.water(dry) and layout.water(water) and water in layout.room_table.leads(dry, "down") \
 		and smaller_inside(dry_rect, water_rect)
 
 static func smaller_inside(inner: Rect2, outer: Rect2) -> bool:
@@ -177,7 +177,7 @@ static func footprints_overlap(layout: MapLayout, other: StringName, cell: Vecto
 	var square := Rect2(Vector2(cell.x - 0.5, cell.y - 0.5), Vector2.ONE)
 	var theirs: Rect2 = square
 	var record: Dictionary = layout.frames.spaces.get(other, {})
-	if not record.has("cells") and layout.rooms.has(str((record.get("front", {}) as Dictionary).get("room", ""))):
+	if not record.has("cells") and layout.room_table.has(str((record.get("front", {}) as Dictionary).get("room", ""))):
 		var fit: Dictionary = record["front_fit"]
 		var half: Vector2 = (fit["size"] as Vector2) * 0.5
 		theirs = Rect2((fit["at"] as Vector2) - half, half * 2.0)

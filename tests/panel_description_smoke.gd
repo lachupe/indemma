@@ -30,7 +30,7 @@ func run() -> void:
 	await process_frame
 	info.set_description_shown(true)
 	for id: String in ids:
-		info.show_room(str(map.rooms[id]["name"]), map.field(id, "description"), id, "")
+		info.show_room(map.room_table.name_of(id), map.field(id, "description"), id, "")
 		check(info.title.text == "Room " + id, "name of " + id)
 		check(info.description.text.replace("\n", " ").strip_edges() == map.field(id, "description"),
 			"panel description of %s is its own, not the previous room's: '%s'" % [id, info.description.text])

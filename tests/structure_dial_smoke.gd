@@ -689,7 +689,7 @@ func border_corner_rule() -> void:
 		if baked:
 			pieces.stand_post(HouseRow.STREET, Vector2i(1, 0), alley_post, 4.4)
 		var town := house_row_town(pieces)
-		var ids: Array = town.rooms.keys()
+		var ids: Array = town.room_table.ids()
 		for id: String in ids:
 			town.layout.rects.centres[id] = town.layout.centre_of(id) + Vector2(3.5, 3.5)
 			RectIndex.enter(town.layout.index_of(MapLayout.WORLD), id, town.layout.cells_under(id))
@@ -1118,7 +1118,7 @@ func house_brow() -> void:
 	check(rail.position.x > 55.5 and rail.end.x < 56.0, "It keeps to the wall's own depth on that side and leaves the walk clear")
 	holder.free()
 	brow_slope(town, edge, sockets)
-	town.rooms["lane"]["exits"] = {"east": {"flags": ["EXIT"], "outgoing": ["home"], "door_name": "", "door_flags": [], "fields": {}}}
+	town.room_table.set_exit("lane", "east", {"flags": ["EXIT"], "outgoing": ["home"], "door_name": "", "door_flags": [], "fields": {}})
 	check_eq(SideKitDraw.brow_room(town, edge, sockets), "", "A way through stays open")
 
 func brow_slope(town: MapCatalogue, edge: String, sockets: Dictionary) -> void:

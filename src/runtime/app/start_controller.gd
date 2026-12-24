@@ -356,7 +356,7 @@ func set_in_game(on: bool) -> void:
 			session_controller.console.write_notice(ONLINE_LINE)
 
 const REPORT_LINE: String = "To report a bug, click the flag at the top right, say what went wrong and press Enter; it goes to the Indemma project with this room."
-const ONLINE_LINE: String = "You are offline. Game › Play online, or a click on the link mark at the top, connects to MUME through MMapper."
+const ONLINE_LINE: String = "You are offline. A click on the link mark at the top connects to MUME through MMapper."
 
 func sync_map() -> void:
 	if ports != null and ports.ui != null and ports.ui.hud != null:

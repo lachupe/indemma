@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:lighthouse",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/town/meshy-elven/Elven_Lighthouse.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "lighthouse",
+    "elven lighthouse",
+    "tower"
+   ],
+   "shows": "slender white elven lighthouse with a peaked roof and ivy, on a rock",
+   "source": "meshy/lighthouse-t2",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -107,7 +107,15 @@
     "pack": "meshy-mumedb-weapons-2026-10-10"
    },
    "job": "things-weapons-rapier",
+   "judged_by": "render",
    "md5": "a69609a40ccf9bc75ca9455e96e23a6f",
+   "names": [
+    "rapier",
+    "thin sword",
+    "sword"
+   ],
+   "shows": "long thin dark blade with a curled guard and a leather grip",
+   "source": "meshy/things-weapons-rapier",
    "verdict": "accepted",
    "when": "2026-10-10"
   }

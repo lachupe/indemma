@@ -201,6 +201,8 @@ def drawn_meet(low: str, high: str, frames: frozenset, a: Box, b: Box, direction
     hill = hills.get(next(iter(frames))) if len(frames) == 1 else None
     if hill is None or not (hill.holds(low) or hill.holds(high)):
         return meets(a, b, direction)
+    if direction in VERTICAL and meets(a, b, direction):
+        return True
     level = Box(b.x, b.y, b.w, b.h, a.storey)
     for side in [direction] if direction in LEVEL else LEVEL:
         if beside(a, level, side):

@@ -93,8 +93,8 @@ static func garden_home(record: Dictionary) -> bool:
 
 static func wall_kit_facts(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, entrance: String) -> Dictionary:
 	var front: String = SpaceSchema.front_room(record)
-	var street: Dictionary = overlay.resolve(catalogue, front) if catalogue.rooms.has(front) else {}
-	var family: String = BakedRooms.word(catalogue, entrance, "masonry") if catalogue.rooms.has(entrance) else WallKits.DEFAULT_FAMILY
+	var street: Dictionary = overlay.resolve(catalogue, front) if catalogue.room_table.has(front) else {}
+	var family: String = BakedRooms.word(catalogue, entrance, "masonry") if catalogue.room_table.has(entrance) else WallKits.DEFAULT_FAMILY
 	var baked: Dictionary = SettleRead.legend_house(catalogue.layout, StringName(str(record.get("id", ""))))
 	var colours: Array = Palette.for_room(street)
 	return {"front": front, "family": family, "baked": baked, "culture": str(baked.get("culture", "")), "kit": str(baked.get("kit", "")),

@@ -67,7 +67,7 @@ class Settled(unittest.TestCase):
         self.assertNotIn("2", water_levels.water_levels(water, {i: 0.0 for i in water}, {}, set(), []))
         floors = dict(FLOORS)
         self.assertIn(("4", "2"), list(settle.deck_banks(settling(rooms), floors)))
-        moved, unmet = settle.deck_ends(settling(rooms), floors)
+        moved, unmet = settle.bank_steps(settling(rooms), floors)
         self.assertEqual((list(moved), unmet), (["2"], []))
         self.assertLessEqual(abs(floors["4"] - floors["2"]), settle.STEP_MAX + 1e-6)
 

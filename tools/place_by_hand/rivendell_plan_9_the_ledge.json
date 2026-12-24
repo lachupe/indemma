@@ -1,0 +1,479 @@
+{
+	"name": "rivendell-plan-9-the-ledge",
+	"who": "the user, 2026-12-24, asked about the ledge below the house and answered: \"Well, build it, I do not remember it, i haven't seen it and cannot find on the map. But it is likely an extension for the legendhomes.\" (set 9, the ledge)",
+	"note": "Before / after, one line per room (cells x, y south-west corner, width x depth; MAPEDIT.1527): see the evidence of each line and D/rivendell-ledge-1224.md. Heights are not set here: the hillside branch states them.",
+	"rooms": [
+		{
+			"room": "map:104152",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.75,
+				-29.25,
+				-2.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "104152 High above the Bruinen: 383, -6, 1x1 (in the place of the path over the Bruinen) -> 389.5, -29.5, 0.5x0.5, storey -2 (cells x, y south-west corner, width x depth). The first step of the ledge, under the terrace 104122, with the Hall of Mirrors 105082 west of it. \"North and above, the graceful Last Homely Home can be seen\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"fields": {
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side"
+					}
+				}
+			}
+		},
+		{
+			"room": "map:105081",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.25,
+				-29.5,
+				-2.0
+			],
+			"size": [
+				0.5,
+				1
+			],
+			"evidence": "105081 Place surrounded by White Statues: 384, -6, 1x1 (in the place of the path over the Bruinen) -> 390, -30, 0.5x1, storey -2 (cells x, y south-west corner, width x depth). The round place of white statues on the ledge walk. \"ten yards in diameter\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"fields": {
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side"
+					}
+				}
+			}
+		},
+		{
+			"room": "map:104154",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.75,
+				-29.75,
+				-2.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "104154 The Old Gardens: 385, -6, 1x1 (in the place of the path over the Bruinen) -> 390.5, -30, 0.5x0.5, storey -2 (cells x, y south-west corner, width x depth). The old gardens, the house above and north. \"above and north, sections of the Last Homely Home are visible\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line"
+		},
+		{
+			"room": "map:104155",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.75,
+				-30.25,
+				-2.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "104155 The High Path: 385, -7, 1x1 (in the place of the path over the Bruinen) -> 390.5, -30.5, 0.5x0.5, storey -2 (cells x, y south-west corner, width x depth). The high path along the steep ledge; its way south goes on to the oak and the plateau, a place of their own. \"leads along the steep ledge\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"fields": {
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side"
+					}
+				}
+			}
+		},
+		{
+			"room": "map:104156",
+			"frame": "space:rivendell-2",
+			"at": [
+				391.25,
+				-30.25,
+				-2.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "104156 At the Last Pavilion: 386, -7, 1x1 (in the place of the path over the Bruinen) -> 391, -30.5, 0.5x0.5, storey -2 (cells x, y south-west corner, width x depth). The last pavilion; the way down to the stair 111185 is a real stair under it. \"Not that far below lies the river and the Pier of the Bruinen\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"fields": {
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side"
+					}
+				},
+				"ways": {
+					"down": "stairs"
+				}
+			}
+		},
+		{
+			"room": "map:111185",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.75,
+				-30.25,
+				-3.0
+			],
+			"size": [
+				0.5,
+				1.5
+			],
+			"evidence": "111185 At the Bottom of a Steep Staircase: 388, -8, 1x1 (in the place of the path over the Bruinen) -> 390.5, -31, 0.5x1.5, storey -3 (cells x, y south-west corner, width x depth). The foot of the steep stair, one floor under 104155 and 104156. \"A set of stairs leads upward toward the Last Pavilion\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"fields": {
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side"
+					}
+				}
+			}
+		},
+		{
+			"room": "map:111186",
+			"frame": "space:rivendell-2",
+			"at": [
+				391.25,
+				-30.75,
+				-3.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "111186 On a Graceful Bridge: 389, -8, 1x1 (in the place of the path over the Bruinen) -> 391, -31, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The graceful bridge on the ledge, white tile. \"covered by an arched roof of white tile\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"fields": {
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side"
+					}
+				}
+			}
+		},
+		{
+			"room": "map:111187",
+			"frame": "space:rivendell-2",
+			"at": [
+				391.75,
+				-30.75,
+				-3.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "111187 A Ledge above the Bruinen: 390, -8, 1x1 (in the place of the path over the Bruinen) -> 391.5, -31, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The ledge above the Bruinen, open to the river. \"a natural roof\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"fields": {
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side"
+					}
+				}
+			}
+		},
+		{
+			"room": "map:111188",
+			"frame": "space:rivendell-2",
+			"at": [
+				392.25,
+				-30.75,
+				-3.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "111188 A Narrow Ledge over the Bruinen: 391, -8, 1x1 (in the place of the path over the Bruinen) -> 392, -31, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The narrow ledge over the Bruinen, open to the river. \"beneath an overhanging mass of stone\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"fields": {
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side"
+					}
+				}
+			}
+		},
+		{
+			"room": "map:111189",
+			"frame": "space:rivendell-2",
+			"at": [
+				392.25,
+				-31.25,
+				-3.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "111189 A Natural Garden: 391, -9, 1x1 (in the place of the path over the Bruinen) -> 392, -31.5, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The garden at the end of the walk: the map has no way from it to the pier 7989 east of it, so none is drawn. \"a pier on the Bruinen which lies to the east\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"fields": {
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side"
+					},
+					"east": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side"
+					}
+				}
+			}
+		},
+		{
+			"room": "map:111190",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.75,
+				-31.25,
+				-3.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "111190 On a Balcony over the Bruinen: 388, -9, 1x1 (in the place of the path over the Bruinen) -> 390.5, -31.5, 0.5x0.5, storey -3 (cells x, y south-west corner, width x depth). The balcony over the Bruinen, south of the stair foot. \"A wooden roof covers this balcony\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line",
+			"fields": {
+				"side_kinds": {
+					"south": {
+						"kind": "railing",
+						"make": "rivendell_rail",
+						"evidence": "the ledge is open to the river and the drop is railed on that side: Rivendell's balustrade, as 111191 (Decided by a map-edit worker for the FEAT.633 Rivendell review, 2026-12-23; MAPEDIT.1527 set 9). Undo: drop this side"
+					}
+				}
+			}
+		},
+		{
+			"room": "map:113410",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.75,
+				-31.25,
+				-4.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "113410 Diane's Room: 388, -9, 1x1 (in the place of the path over the Bruinen) -> 390.5, -31.5, 0.5x0.5, storey -4 (cells x, y south-west corner, width x depth). Diane's Room, one floor under the balcony 111190. \"\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line"
+		},
+		{
+			"room": "map:8040",
+			"frame": "space:rivendell-2",
+			"at": [
+				390,
+				-28.75,
+				-2.0
+			],
+			"size": [
+				1,
+				0.5
+			],
+			"evidence": "8040 Ranger's Quarters: 389.5, -29.5, 1x1 -> 389.5, -29, 1x0.5, storey -2 (cells x, y south-west corner, width x depth). Gives half its cell to the ledge walk; its one way, north to the entrance 8037, still meets. \"\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line"
+		},
+		{
+			"room": "map:7992",
+			"frame": "space:rivendell-2",
+			"at": [
+				391.25,
+				-29.75,
+				-2.0
+			],
+			"size": [
+				0.5,
+				0.5
+			],
+			"evidence": "7992 The General Store: 390.5, -30.5, 1x1 -> 391, -30, 0.5x0.5, storey -2 (cells x, y south-west corner, width x depth). Gives its cell to the pavilion and the stair; its one way, north to the courtyard 8004, still meets. \"\". Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this line"
+		},
+		{
+			"room": "map:104122",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"ways": {
+					"down": "stairs"
+				}
+			},
+			"evidence": "104122 A Graceful Terrace: the way down to 104152 is a real stair that takes its own space (the ledge below the house; \"a wide ledge above the Bruinen\"). Rivendell plan of 24 Dec 2026, set 9, the ledge. Undo: drop this field"
+		}
+	],
+	"spaces": {
+		"space:rivendell-2": {
+			"add": [
+				"map:8046",
+				"map:8047",
+				"map:8048",
+				"map:8050",
+				"map:8051",
+				"map:8052",
+				"map:8053",
+				"map:8055",
+				"map:8056",
+				"map:8057",
+				"map:8059",
+				"map:8060",
+				"map:8061",
+				"map:8062",
+				"map:8071",
+				"map:8072",
+				"map:8073",
+				"map:18141",
+				"map:18142",
+				"map:18143",
+				"map:18144",
+				"map:18145",
+				"map:18146",
+				"map:18147",
+				"map:103174",
+				"map:103175",
+				"map:103176",
+				"map:104122",
+				"map:104123",
+				"map:104131",
+				"map:105212",
+				"map:111247",
+				"map:8054",
+				"map:8063",
+				"map:8064",
+				"map:8065",
+				"map:8066",
+				"map:8067",
+				"map:8068",
+				"map:8069",
+				"map:8070",
+				"map:8074",
+				"map:17943",
+				"map:17944",
+				"map:17945",
+				"map:18150",
+				"map:18151",
+				"map:95139",
+				"map:95142",
+				"map:97480",
+				"map:97481",
+				"map:97482",
+				"map:97483",
+				"map:97485",
+				"map:97487",
+				"map:97488",
+				"map:97489",
+				"map:98947",
+				"map:98948",
+				"map:98949",
+				"map:103727",
+				"map:105226",
+				"map:110004",
+				"map:110005",
+				"map:119837",
+				"map:119852",
+				"map:8058",
+				"map:8015",
+				"map:104152",
+				"map:105081",
+				"map:104154",
+				"map:104155",
+				"map:104156",
+				"map:111185",
+				"map:111186",
+				"map:111187",
+				"map:111188",
+				"map:111189",
+				"map:111190",
+				"map:113410"
+			],
+			"evidence": "The ledge below the house (104152 to 113410) joins Rivendell as rooms of the town, one lower step after another between the terrace and the river (the user, 2026-12-24, of the ledge below the house: \"What I dont quite understand is this area, the ledge below the house. I cannot figure out where it is on the game layout and why it belongs to the west of the bridge\" and, asked whether to build the plan: \"Well, build it, I do not remember it, i haven't seen it and cannot find on the map. But it is likely an extension for the legendhomes.\" (set 9, the ledge)). Undo: drop this line"
+		},
+		"space:the-path-over-the-bruinen": {
+			"remove": [
+				"map:104152",
+				"map:105081",
+				"map:104154",
+				"map:104155",
+				"map:104156",
+				"map:111185",
+				"map:111186",
+				"map:111187",
+				"map:111188",
+				"map:111189",
+				"map:111190",
+				"map:113410",
+				"map:105082"
+			],
+			"front": "map:104155 south",
+			"evidence": "The ledge rooms and the Hall of Mirrors leave this place for the town; what stays is the oak, the beech, the tributary and the plateau, entered from The High Path 104155 by its way south (the user, 2026-12-24, of the ledge below the house: \"What I dont quite understand is this area, the ledge below the house. I cannot figure out where it is on the game layout and why it belongs to the west of the bridge\" and, asked whether to build the plan: \"Well, build it, I do not remember it, i haven't seen it and cannot find on the map. But it is likely an extension for the legendhomes.\" (set 9, the ledge))"
+		},
+		"space:at-the-last-pavilion": {
+			"state": "rejected",
+			"evidence": "The rules' place of 104156, 104157 and 110124 is turned down: At the Last Pavilion is a room of the ledge in the town, A Blue Room and Shambler's Hideout are legend homes of their own (the user, 2026-12-24, of the ledge below the house: \"What I dont quite understand is this area, the ledge below the house. I cannot figure out where it is on the game layout and why it belongs to the west of the bridge\" and, asked whether to build the plan: \"Well, build it, I do not remember it, i haven't seen it and cannot find on the map. But it is likely an extension for the legendhomes.\" (set 9, the ledge))"
+		},
+		"space:on-a-graceful-bridge": {
+			"state": "rejected",
+			"evidence": "The rules' place of 111186 to 111188 is turned down: the graceful bridge and the ledge rooms are rooms of the town, Muezza's Sanctuary, Taramikir's Condo and Djoko's Chamber are legend homes of their own (the user, 2026-12-24, of the ledge below the house: \"What I dont quite understand is this area, the ledge below the house. I cannot figure out where it is on the game layout and why it belongs to the west of the bridge\" and, asked whether to build the plan: \"Well, build it, I do not remember it, i haven't seen it and cannot find on the map. But it is likely an extension for the legendhomes.\" (set 9, the ledge))"
+		},
+		"space:on-a-balcony-over-the-bruinen": {
+			"state": "rejected",
+			"evidence": "The rules' place of 111190 and 113410 is turned down: the balcony and Diane's Room are rooms of the town (the user, 2026-12-24, of the ledge below the house: \"What I dont quite understand is this area, the ledge below the house. I cannot figure out where it is on the game layout and why it belongs to the west of the bridge\" and, asked whether to build the plan: \"Well, build it, I do not remember it, i haven't seen it and cannot find on the map. But it is likely an extension for the legendhomes.\" (set 9, the ledge))"
+		},
+		"space:hall-of-mirrors": {
+			"rooms": [
+				"map:105082"
+			],
+			"front": "map:104152 west",
+			"display": "instance",
+			"family": "legend",
+			"name": "Hall of Mirrors",
+			"origin": "hand",
+			"portals": {
+				"map:104152 west": {
+					"look": "door"
+				}
+			},
+			"evidence": "The Hall of Mirrors (105082) a legend home: one room, entered from High above the Bruinen (104152) by its west way, drawn only as a door there (the user, 2026-10-18: \"I actually always give the entrance room as legendhome\") (the user, 2026-12-24, of the ledge below the house: \"What I dont quite understand is this area, the ledge below the house. I cannot figure out where it is on the game layout and why it belongs to the west of the bridge\" and, asked whether to build the plan: \"Well, build it, I do not remember it, i haven't seen it and cannot find on the map. But it is likely an extension for the legendhomes.\" (set 9, the ledge))"
+		}
+	},
+	"watch": [
+		104152,
+		104122,
+		104123,
+		104131,
+		18141,
+		8004,
+		8037,
+		7989,
+		7990,
+		7988,
+		8035,
+		8036,
+		105082,
+		105083,
+		110125,
+		105142,
+		105143,
+		119838,
+		110124,
+		104157,
+		113474,
+		113475,
+		113477,
+		113476,
+		114374,
+		113411,
+		113456,
+		113458,
+		111191,
+		114375,
+		8038,
+		7991
+	]
+}

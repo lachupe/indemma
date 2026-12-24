@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:merchant",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Townsfolk_Merchant_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "merchant",
+    "shopkeeper",
+    "woman",
+    "townswoman"
+   ],
+   "picture": "inventory-1223/townsfolk-merchant-female-meshy",
+   "shows": "woman in head cloth, grey shawl and blue dress, belt purse",
+   "source": "meshy/bree-figures-townsfolk-merchant-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

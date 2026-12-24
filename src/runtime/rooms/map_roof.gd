@@ -162,7 +162,7 @@ func read(cluster: Dictionary) -> void:
 				covered.append(cell)
 		if catalogue != null:
 			for room: String in rooms:
-				for over: String in ExitRule.of_room(catalogue.rooms, room, "up") if catalogue.rooms.has(room) else []:
+				for over: String in catalogue.room_table.leads(room, "up") if catalogue.room_table.has(room) else []:
 					if not over in rooms and not over in capped_by:
 						capped_by.append(over)
 		set_meta(CAPPED_BY, capped_by)
@@ -181,7 +181,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 		return
 	if framed and catalogue != null and overlay != null:
 		for i: int in range(mini(cells.size(), rooms.size())):
-			if catalogue.rooms.has(rooms[i]) and catalogue.layout.realised(rooms[i]):
+			if catalogue.room_table.has(rooms[i]) and catalogue.layout.realised(rooms[i]):
 				eaves[cells[i]] = drawn_eaves(catalogue, rooms[i], cells[i], present)
 	if covering == "turf":
 		build_turf(covered, present, eaves, anchor, look, catalogue)
@@ -260,8 +260,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		return
 	if not fronted:
 		var edges := Smial.exterior_edges(specs)
-		add_mesh(Smial.hill_mesh(specs, edges, level),
-			Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
+		add_mesh(Smial.hill_mesh(specs, edges, level), Smial.turf_material(look.get("turf", Smial.TURF)), "Turf")
 		if TypedRead.flag(roof_facts, "wall_entrances"):
 			var stack := Smial.hillside_chimney(specs, edges, anchor_id, level)
 			if stack != null:
@@ -293,7 +292,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		var box := AABB(Vector3(rect.position.x, level, rect.position.y), Vector3(rect.size.x, Smial.TOP_HEIGHT, rect.size.y))
 		turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
 	turf_colour = shown.get("turf", Smial.TURF)
-	if not named_model.is_empty() and not outside.is_empty() and catalogue != null and overlay != null and catalogue.rooms.has(outside):
+	if not named_model.is_empty() and not outside.is_empty() and catalogue != null and overlay != null and catalogue.room_table.has(outside):
 		turf_colour = catalogue.layout.ground.ground_colour(outside)
 	if model_over and (turf_open.is_empty() or not named_model.is_empty()) and build_turf_model(specs, normal, level):
 		adopt_door(catalogue, door_side)
@@ -458,7 +457,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
 		var apron: bool = not keeps_inside and dug_in and not on_land()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),
-			Palette.shade(null, turf, 1.0, 0.0, Palette.DETAIL_NONE), "TurfApron")
+			Smial.turf_material(turf), "TurfApron")
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
 			Palette.DETAIL_NONE), "TurfWorn")
 		set_meta("turf_model", name)
@@ -568,10 +567,10 @@ func entrance(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictio
 		set_meta(FRONT_GUESSED, true)
 	if catalogue != null and not named:
 		for room: String in rooms:
-			if not catalogue.rooms.has(room):
+			if not catalogue.room_table.has(room):
 				continue
 			for way: String in ["up", "down"]:
-				for target: String in ExitRule.of_room(catalogue.rooms, room, way):
+				for target: String in catalogue.room_table.leads(room, way):
 					if not target in rooms:
 						return []
 	for cell: Vector3i in covered:
@@ -884,7 +883,7 @@ static func cluster_is_stone(cluster: Dictionary, catalogue: MapCatalogue, overl
 			check_rooms = [place]
 	for room: Variant in check_rooms:
 		var id: String = str(room)
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			continue
 		var materials: Variant = overlay.resolve(catalogue, id).get("materials")
 		if not materials is Dictionary:
@@ -904,7 +903,7 @@ static func elven_lid_look(cluster: Dictionary, catalogue: MapCatalogue, overlay
 		return ""
 	var pavilion: RegEx = WordLists.rx("map_roof.PAVILION_NAMES")
 	for id: Variant in cluster.get("rooms", []):
-		if catalogue.rooms.has(str(id)) and pavilion.search(str((catalogue.rooms[str(id)] as Dictionary).get("name", ""))) != null:
+		if catalogue.room_table.has(str(id)) and pavilion.search(catalogue.room_table.name_of(str(id))) != null:
 			return PAVILION_LOOK
 	return stated
 
@@ -912,7 +911,7 @@ static func place_of(cluster: Dictionary, catalogue: MapCatalogue) -> String:
 	var place: String = str(cluster.get("place", ""))
 	if place.is_empty():
 		place = str(cluster.get("anchor", ""))
-	return place if catalogue != null and catalogue.rooms.has(place) else ""
+	return place if catalogue != null and catalogue.room_table.has(place) else ""
 
 static func cluster_is_elven(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
 	if str(cluster.get("culture", "")) in ELVEN_CULTURES:
@@ -933,7 +932,7 @@ static func cluster_is_elven(cluster: Dictionary, catalogue: MapCatalogue, overl
 static func flank_place(catalogue: MapCatalogue, overlay: MapOverlay, flank: Array) -> String:
 	var first: String = ""
 	for room: Variant in flank:
-		if catalogue == null or not catalogue.rooms.has(str(room)):
+		if catalogue == null or not catalogue.room_table.has(str(room)):
 			continue
 		if is_elven(catalogue, overlay, str(room)):
 			return str(room)
@@ -942,7 +941,7 @@ static func flank_place(catalogue: MapCatalogue, overlay: MapOverlay, flank: Arr
 	return first
 
 static func is_elven(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	if catalogue == null or overlay == null or not catalogue.rooms.has(id):
+	if catalogue == null or overlay == null or not catalogue.room_table.has(id):
 		return false
 	return BakedRooms.word(catalogue, id, "culture") in ELVEN_CULTURES
 
@@ -1267,7 +1266,7 @@ func add_domes(covered: Array, anchor: Vector3i, look: Dictionary) -> void:
 	add_surface(cap, Palette.both(Palette.shade(null, stone.darkened(0.12), 1.0, 0.0, Palette.DETAIL_NONE)), "Dome")
 
 func room_rect(room: String, cell: Vector3i) -> Rect2:
-	if map_catalogue == null or map_catalogue.layout == null or not map_catalogue.rooms.has(room):
+	if map_catalogue == null or map_catalogue.layout == null or not map_catalogue.room_table.has(room):
 		return RectIndex.cell_rect(cell)
 	var rect: Rect2 = RectIndex.authored_rect(map_catalogue.layout, room) if framed else map_catalogue.layout.rect_of(room)
 	return rect if rect.has_area() else RectIndex.cell_rect(cell)

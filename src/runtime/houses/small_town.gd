@@ -92,6 +92,7 @@ class Plan:
 		task = Workers.start(func() -> void:
 			own.make()
 			(func() -> void: own.finish()).call_deferred(), null, false, "SmallTown plan")
+		Workers.owe(task)
 
 	func finish() -> void:
 		if task >= 0:
@@ -244,7 +245,7 @@ func candidates() -> Array[String]:
 	var found := SpaceRead.members_of(layout, space)
 	for anchor: String in crowns:
 		for room: String in TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms"):
-			if not found.has(room) and layout.rooms.has(room):
+			if not found.has(room) and layout.room_table.has(room):
 				found.append(room)
 	return found
 
@@ -260,7 +261,7 @@ func read_plots() -> void:
 		var frame := layout.frame_of(id)
 		if frame != space and not (owned.has(id) and SpaceRead.within(layout, frame, space)):
 			continue
-		if not catalogue.rooms.has(id) or layout.cell_of(id).z != 0:
+		if not catalogue.room_table.has(id) or layout.cell_of(id).z != 0:
 			continue
 		var sky := BakedRooms.sky(catalogue, id)
 		var ways := BuildingIndex.hillside_ways(catalogue, id)
@@ -373,7 +374,7 @@ func lay_roads(row: Dictionary) -> void:
 		if plot.kind != OPEN:
 			continue
 		for direction: String in Grid.SIDES:
-			for far: String in ExitRule.of_room(catalogue.rooms, plot.id, direction):
+			for far: String in catalogue.room_table.leads(plot.id, direction):
 				if not held.has(far) or held[far].kind != OPEN or int(far) <= int(plot.id):
 					continue
 				var other := held[far]
@@ -420,7 +421,7 @@ func lay_mouth(side: int, across_at: float, far: float, near: float, half_far: f
 func entry_of(outside: String) -> Plot:
 	for plot: Plot in plots:
 		for direction: String in Grid.SIDES:
-			if plot.kind == OPEN and ExitRule.of_room(catalogue.rooms, plot.id, direction).has(outside):
+			if plot.kind == OPEN and catalogue.room_table.leads(plot.id, direction).has(outside):
 				return plot
 	return null
 

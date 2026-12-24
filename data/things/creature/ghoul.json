@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:ghoul",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Ghoul_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ghoul",
+    "undead",
+    "demon",
+    "monster"
+   ],
+   "picture": "inventory-1223/ghoul-meshy",
+   "shows": "lean hooded undead horror with bare ribs, long arms and huge claws",
+   "source": "meshy/creature-clay-figure",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

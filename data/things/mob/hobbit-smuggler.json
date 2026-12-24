@@ -65,10 +65,26 @@
  "family": "mob",
  "id": "mob:hobbit-smuggler",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "warrior",
+    "halfling"
+   ],
+   "picture": "inventory-1223/hobbit-warrior-male-tripo",
+   "shows": "hobbit man warrior, red curls, brown waistcoat, green cloak",
+   "source": "tripo-studio/player-bodies/pb20",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "hobbit smuggler"

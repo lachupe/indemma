@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:boar",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Tusker_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "boar",
+    "wild boar",
+    "wild pig"
+   ],
+   "picture": "creatures/night/boar",
+   "shows": "wild boar with small tusks",
+   "source": "meshy/creatures-night/boar",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}
