@@ -19,8 +19,11 @@ static func take_level(occ: RoomOccupants, level: int) -> void:
 		occ.take_spots()
 
 static func lay_out(occ: RoomOccupants, laid: Array[int]) -> void:
+	if occ.ahead:
+		occ.line.refresh(occ)
 	var before: RoomOccupants.Places = occ.kept_places()
-	var few: bool = laid.size() * 4 <= occ.crowd_most * 3
+	var few: bool = occ.line.ended or laid.size() * 4 <= occ.crowd_most * 3
+	occ.line.ended = false
 	var start: int = 0 if few else occ.crowd_level
 	occ.crowd_strict = true
 	if lay_at(occ, laid, start, before):

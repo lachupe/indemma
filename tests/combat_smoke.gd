@@ -479,16 +479,16 @@ func crowd_checks() -> void:
 	var towards_orc: Vector3 = occupants.views[10].position - soldier_view.position
 	towards_orc.y = 0.0
 	check(facing.dot(towards_orc.normalized()) > 0.9, "the soldier faces the orc it fights: %.2f" % facing.dot(towards_orc.normalized()))
-	# The fight over, each goes back to a place of its own.
 	chars.apply_update({"id": 17, "fighting": null})
 	chars.apply_update({"id": 10, "fighting": null})
 	chars.apply_update({"id": 11, "fighting": null})
+	after_the_hold(occupants)
 	crowd_spread(occupants, "after the fight", 5.0, 5.0)
-	# The text says who fights before Room.Chars does: the striker goes to stand by the one it strikes.
 	RoomOccupantsFight.hint_engaged(occupants, 15, 19)
 	check(occupants.stand_point(15, occupants.mob_of(15)).distance_to(occupants.stand_point(19, occupants.mob_of(19))) <= 1.6,
 		"a warg the text says bites the dwarf goes to it")
 	RoomOccupantsFight.clear_engaged(occupants, 15)
+	after_the_hold(occupants)
 	check(not occupants._fight_at.has(15) and occupants._spot_of.has(15), "and back to a place of its own once it has disengaged")
 	occupants.queue_free()
 	chars.free()
@@ -2053,12 +2053,15 @@ func fix16_step3_checks() -> void:
 	check("Caught" in words_of(director), "a noticed backstab says so")
 	await all_idle(everyone)
 
-	# Rescue: the rescued steps back, "Rescue" over the rescuer.
 	await clear_words(director)
 	feed.receive("MMapper.Combat.Event", {"kind": "rescue", "actor": "a tall man", "target": "you"})
 	check(actor.has_action("dodge"), "the body of `actor` has the clip dodge")
 	check(doing(actor, "dodge"), "the rescued steps back: %s" % actor.actions.acting)
 	check("Rescue" in words_of(director), "and the rescuer is named")
+	check(occupants.line.is_hit(11) and not occupants.line.is_hit(RoomChars.PLAYER), "the rescuer takes the front, the rescued player is behind")
+	var from_orc: Vector3 = occupants.stand_point(10, occupants.mob_of(10))
+	check(occupants.stand_point(11, occupants.mob_of(11)).distance_to(from_orc) < occupants.viewer.distance_to(from_orc),
+		"the rescuer stands between the player and the orc")
 	await all_idle(everyone)
 	await clear_words(director)
 	feed.receive("MMapper.Combat.Event", {"kind": "rescue", "phase": "failed", "actor": "you"})

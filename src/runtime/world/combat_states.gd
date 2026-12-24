@@ -279,9 +279,6 @@ static func on_ranged_ready(dir: CombatDirector, how: String, shooter: String, t
 	else:
 		CombatBlows.say(dir, view, "Nocks", CombatDirector.BYSTANDER)
 
-## A rescue: the rescuer turns on the rescued one's opponent where it can tell who that is, the
-## rescued steps back (a dodge), and "Rescue" floats over the rescuer. The player's failed rescue says
-## so; a refused one shows nothing.
 static func on_rescue(dir: CombatDirector, phase: String, rescuer: String, rescued: String, _event: Dictionary) -> void:
 	match phase:
 		"":
@@ -290,8 +287,13 @@ static func on_rescue(dir: CombatDirector, phase: String, rescuer: String, rescu
 			if saved != null and saved != saver:
 				saved.actions.act("dodge")
 			CombatBlows.say(dir, saver, "Rescue", CombatDirector.DEFENCE)
+			if dir.occupants != null:
+				dir.occupants.line.rescued(dir.occupants, unit_id(dir, rescuer, rescued), unit_id(dir, rescued, rescuer))
 		"failed":
 			CombatBlows.say(dir, dir.actor, "Rescue failed", CombatDirector.BYSTANDER)
+
+static func unit_id(dir: CombatDirector, name: String, other: String) -> int:
+	return RoomChars.PLAYER if CombatFeed.is_you(name) else dir.figure_id_of(name, other)
 
 ## Somebody joined a fight on somebody's side. Room.Chars' tether shows whom they fight; only one who
 ## joins the player's own fight is named, "Assists", since `order 'assist'` makes these frequent. The

@@ -202,6 +202,12 @@ func check(condition: bool, message: String) -> void:
 func check_eq(actual: Variant, expected: Variant, message: String) -> void:
 	check(actual == expected, "%s (got %s, expected %s)" % [message, var_to_str(actual), var_to_str(expected)])
 
+static func after_the_hold(occupants: RoomOccupants, msec: int = RoomOccupantsLine.HOLD_MSEC + 1000) -> void:
+	var was: Callable = occupants.line.clock
+	occupants.line.clock = func() -> int: return int(was.call()) + msec
+	if occupants.line.refresh(occupants):
+		occupants.relayout(true)
+
 func settle(frames: int = 3) -> void:
 	for i: int in range(frames):
 		await process_frame

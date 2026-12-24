@@ -253,11 +253,13 @@ func receive(package: String, payload: Variant) -> void:
 			_room_shown = false
 			_looked = false
 		Protocol.ROOM_CHARS_ADD:
+			_looked = false
 			apply_add(payload if payload is Dictionary else {})
 		Protocol.ROOM_CHARS_UPDATE:
+			_looked = false
 			apply_update(payload if payload is Dictionary else {})
 		Protocol.ROOM_CHARS_REMOVE:
-			# Deliberately not a dictionary: the payload is the bare id.
+			_looked = false
 			if payload is float or payload is int:
 				apply_remove(int(payload))
 

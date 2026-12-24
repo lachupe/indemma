@@ -209,6 +209,32 @@ func verdict_of(chars: RoomChars, group: GroupState, id: int, opponent: int = -2
 		return _verdict("", "", "")
 	return judge(about, rules, side, hand)
 
+enum Whose { NOBODYS, OURS, ENEMYS }
+
+func whose(chars: RoomChars, group: GroupState, id: int) -> Whose:
+	var about: Dictionary = figure(chars, group, id)
+	if about.is_empty():
+		return Whose.NOBODYS
+	about["engaged"] = false
+	if str(judge(about, rules, side, hand)["verdict"]) == FRIEND:
+		return Whose.OURS
+	var type: String = str(about["type"]).to_lower()
+	if mark_of(str(about["name"])) == FOE or type == RoomChars.TYPE_ENEMY:
+		return Whose.ENEMYS
+	if side.is_empty() or (not type.is_empty() and type != RoomChars.TYPE_NPC):
+		return Whose.NOBODYS
+	var said: String = str(about.get("side", ""))
+	if said.is_empty():
+		match sided_of(pieces(str(about["name"])), rules.get("side_words", {}) as Dictionary, side):
+			"own":
+				return Whose.OURS
+			"other":
+				return Whose.ENEMYS
+		return Whose.NOBODYS
+	if said == SIDE_NEUTRAL:
+		return Whose.NOBODYS
+	return Whose.OURS if said == side else Whose.ENEMYS
+
 ## Whether the figure is a friend or one not to be angered: an `N.keyword` one off must not land on it
 ## (TargetState.aim_beside_friend()). Tab no longer steps over it (2026-10-03).
 func spared(chars: RoomChars, group: GroupState, id: int, opponent: int = -2) -> bool:
