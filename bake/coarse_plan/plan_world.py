@@ -252,12 +252,14 @@ def load_world(map_path, floors, overlays_dir, drawn, hill):
     floors = {str(rid): float(f) for rid, f in floors.items()}
     regions = keyed_table.load(os.path.join(overlays_dir, "regions.json"))
     area_region = keyed_table.column(regions["areas"], "region")
+    area_edge = keyed_table.column(regions["areas"], "town_edge")
     filler = {name: held for name, held in keyed_table.column(regions["regions"], "filler").items() if isinstance(held, dict)}
     biomes = keyed_table.column(regions["regions"], "biome")
     rooms = {}
     for m in mapxml.rooms_of(map_path):
         if m.id in floors:
             rooms[m.id] = {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "area": m.area, "region": area_region.get(m.area, ""),
+                           "town_edge": area_edge.get(m.area) or "",
                            "floor": floors[m.id], "text": m.desc, "sky": room_sky.of_room(skies.get(int(m.id), {})),
                            "deathtrap": "DEATHTRAP" in m.loadflags}
     for rid, row in (drawn or {}).items():
