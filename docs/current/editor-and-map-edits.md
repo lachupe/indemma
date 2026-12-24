@@ -155,6 +155,10 @@ The next cover bake (7c) uses the hand value before the reading for each supplie
 - Use `"bare": true` alone with the reason and request to remove automatic trees and undergrowth.
   This preserves the ground covering and separately placed props.
 
+`under: whole` covers the whole floor: shrubs outside the play area and low growth (no taller than the area allows) across
+it. A `thick` closed wood without an `under` value gets a thinner floor of the same low growth. A forest room whose words
+name no ground borrows no bare stone from its neighbours.
+
 ## The commands
 
 The verbs of `GeometryOps` are the language of map-edit scripts, run from the shell by `tools/geo.gd plan|apply`

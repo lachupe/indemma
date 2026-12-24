@@ -21,6 +21,8 @@ const REED_BED_RADIUS: float = 2.6
 const REED_MOST: int = 120
 const REED_BED_TALL: float = 1.6
 const REED_STALK: float = 0.05
+const FLOOR_REACH: float = 7.2
+const FLOOR_LEAST: float = 0.75
 const BRUSH_KINDS: int = 4
 const BRUSH_KEYS: Array = [["thorny", "terrain_placing.BRUSH_THORNY"], ["dry", "terrain_placing.BRUSH_DRY"], ["green", "terrain_placing.BRUSH_GREEN"]]
 const AMOUNT_KEYS: Array = [["dense", "terrain_placing.AMOUNT_DENSE"], ["sparse", "terrain_placing.AMOUNT_SPARSE"]]
@@ -446,6 +448,18 @@ static func reed_beds(groups: Dictionary[String, Array], site: DressingSite, rng
 				rng.randf_range(0, TAU), REED_STALK)
 			if (groups.get("reed", []) as Array).size() > before:
 				laid += 1
+
+static func floor_growth(groups: Dictionary[String, Array], site: DressingSite, rng: RandomNumberGenerator, step: float) -> void:
+	var kinds: Array = NatureKit.UNDERGROWTH["shrubs"]
+	var across: int = int(FLOOR_REACH * 2.0 / step) + 1
+	for x: int in range(across):
+		for z: int in range(across):
+			var point := Vector3(x * step - FLOOR_REACH + rng.randf_range(-0.4, 0.4) * step, 0.0,
+				z * step - FLOOR_REACH + rng.randf_range(-0.4, 0.4) * step)
+			if KeptClear.in_wells(site.wells, point, 0.3):
+				continue
+			plant(groups, site, str(kinds[rng.randi() % kinds.size()]), point, ActiveArea.LOW * rng.randf_range(FLOOR_LEAST, 1.0),
+				rng.randf_range(0.0, TAU))
 
 static func plant(groups: Dictionary[String, Array], site: DressingSite, piece: String, point: Vector3,
 		height: float, yaw: float) -> void:
