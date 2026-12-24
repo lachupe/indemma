@@ -797,3 +797,7 @@ After "Rivendell uses more green in its palette, isnt it?" the user sent two fil
 ## Elven paving on 93 streets (FIX.1569, 24 Dec)
 
 Told Bugfixing yes: 85 elven rooms (59 Grey Havens, 15 Rivendell) take elven paving, 7 in the Blue Mountains dwarven, 1 Valinor; look at a Havens street after the bake that carries FIX.1569.
+
+## Decided: Rivendell in the style of the user's pictures (24 Dec)
+
+The user, 24 Dec, on the two pictures of keep/reference/rivendell-look/: "Go for the style on the pictures, sewrch for some more yourself. Get some lore, tolkien writings etc". It replaces the white tile roofs of ADR 0174 for Rivendell: grey-green weathered shingle, dark green patina on rails, crests and finials. An ADR goes with the branch that switches it on. Lore and pictures: mume3d-knowledge/readings/rivendell-look-2026-12-24/.
