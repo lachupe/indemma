@@ -95,7 +95,7 @@ def share_given(code, name, cover):
             given.append("")
         else:
             given[-1] += letter
-    names = {"baked_cover": types.SimpleNamespace(**dict(zip("rgba", cover))), "max": max, "min": min}
+    names = {"baked_cover": types.SimpleNamespace(**dict(zip("rgba", cover, strict=True))), "max": max, "min": min}
     return float(eval(given[words.index(name)].strip(), {"__builtins__": {}}, names))
 
 

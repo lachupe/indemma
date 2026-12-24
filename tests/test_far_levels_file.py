@@ -54,7 +54,7 @@ class FarLevelsFile(unittest.TestCase):
         drawn = np.random.default_rng(7).integers(0, 256, (side, side, 4), dtype=np.uint8)
         chain = far_packed.mip_chain(shape, drawn)
         self.assertEqual([len(m) for m in chain], flf.mip_sides(shape))
-        for above, below in zip(chain, chain[1:]):
+        for above, below in zip(chain, chain[1:], strict=False):
             sums = above.astype(int).reshape(len(below), 2, len(below), 2, 4).sum((1, 3))
             self.assertTrue((below.astype(int) == (sums + 2) // 4).all())
         y, x = np.mgrid[0:side, 0:side]
@@ -62,7 +62,7 @@ class FarLevelsFile(unittest.TestCase):
         chain = far_packed.mip_chain(shape, drawn)
         data = far_packed.encode_pass(shape, drawn)
         self.assertEqual(len(data), flf.pass_bytes(shape))
-        for made, back in zip(chain, flf.mips_in(shape, data)):
+        for made, back in zip(chain, flf.mips_in(shape, data), strict=True):
             self.assertEqual(back.shape, made.shape)
             self.assertLessEqual(int(np.abs(back.astype(int) - made.astype(int)).max()), 8)
 
@@ -81,7 +81,7 @@ class FarLevelsFile(unittest.TestCase):
         shape = flf.level(8, 64, 3, 4)
         side = flf.side_of(shape)
         drawn = np.random.default_rng(11).integers(0, 256, (3, side, side, 4), dtype=np.uint8)
-        for boxed, mip in zip(far_packed.mip_chain(shape, drawn[2]), far_packed.mip_chain(shape, drawn[2], 1)):
+        for boxed, mip in zip(far_packed.mip_chain(shape, drawn[2]), far_packed.mip_chain(shape, drawn[2], 1), strict=True):
             np.testing.assert_array_equal(mip[..., [0, 2, 3]], boxed[..., [0, 2, 3]])
             self.assertTrue((mip[..., 1] >= boxed[..., 1]).all())
         plain = b"".join(far_packed.encode_pass(shape, drawn[k]) for k in (0, 1))

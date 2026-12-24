@@ -69,7 +69,7 @@ def run(code, name, *given):
         raise AssertionError("the land shader has no %s()" % name)
     names = {word: float(value) for word, value in CONSTANT.findall(code)}
     names.update(smoothstep=smoothstep, min=np.minimum, max=np.maximum)
-    names.update(zip((word.split()[-1] for word in found.group(1).split(",")), given))
+    names.update(zip((word.split()[-1] for word in found.group(1).split(",")), given, strict=True))
     for word, expression in LINE.findall(found.group(2)):
         names[word] = eval(expression, {"__builtins__": {}}, names)
     return eval(RETURN.search(found.group(2)).group(1), {"__builtins__": {}}, names)
