@@ -764,6 +764,8 @@ class Sheet:
 				middle.append(from + at)
 				if laid.alone:
 					far.append(from + at)
+			for at: int in laid.far:
+				far.append(from + at)
 		marks.resize(vertices.size())
 		var simple := boxes(pour.plain, key)
 		middle.append_array(simple)
@@ -872,6 +874,8 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 			if filled.taken[at] == HouseKitParts.Level.RELIEF:
 				_append_relief(pour.tool_of(mat_name, colour, pour.middle), sz, pose, true)
 				_append_relief(pour.tool_of(mat_name, colour, pour.far), sz, pose, false)
+				continue
+			if filled.taken[at] == HouseKitParts.Level.FORM:
 				continue
 			held = pour.far if filled.taken[at] == HouseKitParts.Level.FAR else pour.plain
 		_emit_piece(pour.tool_of(mat_name, colour, held), p, part, kind, sz, pose, stock)

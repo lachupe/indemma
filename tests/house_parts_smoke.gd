@@ -20,6 +20,7 @@ class Held:
 func run() -> void:
 	late_parts()
 	levels()
+	gable_light()
 	floor_line()
 	slices()
 	bays()
@@ -153,6 +154,32 @@ func levels() -> void:
 	check_eq(level_keys(12, true), [], "A level that draws as much as the near crown is left out")
 	check_eq(level_keys(6, false), [6, 3], "A smaller level is made, down to the empty one")
 	check_eq(level_keys(6, true), [6], "A further level no smaller than the one before is left out")
+
+
+func gable_light() -> void:
+	var plan := {"placements": [row("light/south-0", "gable_light", Vector3(0, 6.85, 8.0), Vector3(1.56, 4.2, 0.35),
+		{"role": "cutaway", "layer": "roof", "material": "carved_wood", "colour": "e4dfd2"})]}
+	check_eq(HouseKitParts.fill(plan).taken.get(0), HouseKitParts.Level.FORM, "A gable light is taken by its own far form")
+	var pour := HouseKitCrown.Pour.new()
+	HouseKitCrown._append_plan(plan, Vector3.ZERO, pour, pour, HouseKitCrown.Panes.new("", false))
+	check_eq(pour.parts.size(), 2, "A gable light is a frame of carved wood and a pane of glass")
+	check(pour.tools.is_empty() and pour.far.is_empty() and pour.plain.is_empty(), "No bare box of the plan stands in for the gable light at any level")
+	pour.press()
+	var drawn := 0
+	for key: String in pour.kinds:
+		var held: Array = pour.mesh_of(key).get_meta(GpuReadback.WHOLE, [{}])
+		var own: Dictionary = held[0]
+		var sizes: Array = []
+		var keys := own.keys()
+		keys.sort()
+		for level: float in keys:
+			sizes.append((own[level] as PackedInt32Array).size())
+		if pour.kinds[key][0] == "glass":
+			check(sizes.is_empty() or sizes.back() == (pour.parts[key][0] as HouseKitParts.Laid).index.size(), "The pane of a gable light is whole at the far level: %s" % [sizes])
+			drawn += 1
+		else:
+			check(sizes.size() == 2 and sizes.back() == 3, "The frame of a gable light leaves the far level to its pane: %s" % [sizes])
+	check_eq(drawn, 1, "The gable light's pane is drawn")
 
 
 func level_keys(bold: int, alone: bool) -> Array:
