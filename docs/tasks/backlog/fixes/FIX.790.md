@@ -73,3 +73,7 @@ MMapper's grid (their `3903:west|` and `18841:west|` are stone, one-face too); t
 slice 2 never landed. The beside of a closed pair comes from bake/edges/records.py make_closed() through layout.beside(), the
 same drawn frame only: step (1) goes there. The census of changed sides needs a coordinator-scoped trial of the edge and side
 stages (workers do not bake).
+
+## Note 2026-12-24
+
+2026-12-24 branch fix/790-refix-1224 pushed. Changed: stage 4 edges writes across_map (the map-cell neighbour in another drawn frame) on one-face sides; city_ring.across_stone() gives a fence/palisade side (composed record, closure, ring kind or palisade_gate leaf) facing a STONE/RUINED town of another frame the stone course; a walled gate keeps STONE; plan() takes the composed side records; facts row edge.across_map. UNRUN: tests (test_cross_frame_beside new, test_city_ring, test_edges_records), gate, bake, screenshots, census of changed sides (needs coordinator; required before landing). Bake hand-over: run once: edge step 3 onward, then 7s. Equal: edges records other than across_map; sides with no stone-ring neighbour across a frame. Change: across_map on one-face frame-border sides; ring pieces on fence/palisade sides facing a stone town (expected: Fornost ruins 3933-3935 east), because the ring now reads it. Unchanged and to check: the town face 3902 west still takes the old palisade rule for its palisade_gate; way 3902:west|3933:east is secret, so no timber gate model is chosen for it.
