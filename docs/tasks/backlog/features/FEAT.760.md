@@ -10,38 +10,39 @@ verification: {}
 ---
 
 # FEAT.760 — Bridges with a side way look like 5110's: Moria, and three on the land
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-24, on the pictures of 5110's new side ramp (FIX.1325): "This new ramp is perfect. Land. We need the same in some
+other places, i think. Moria? Is this the moria one? Also, send a picture to house kit session, as example"; and: "If it is easy -
+place the ramp already in the places mentioned. If not, let house kit do it properly later".
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The ramp of FIX.1325 is carved from the arched stone model (br1219_stone_arch). The bridges below use other decks, so it does not
+come to them by itself. For House kit. Seen in pictures at FIX.1325's tip (`/home/aza/mume/storage/rented/results/fix-1325-ramp-of-the-bridge-1224-1224-115827-892938/pics`):
+
+| Room | Now |
+|---|---|
+| 37417 Mines of Khulakal | parapets run across the mouths of the north and south arms |
+| 37565 Mahal's Wells | the causeway is buried in a cave shell; only a corner of the deck shows |
+| 34325 Durin's Way | flat crossing, open on all four sides; plain |
+| 37442 Khoin's Traverse | flat, open to the north door; plain |
+| 37894, 37896 Durin's Chimney | flat, open to the side; plain; no proud stone arches as in the words |
+| 104258, 104262 Roin's Scar | flat platform with an arm; the words tell of a road that turns a corner |
+| 21792 near Lorien | the west arm is a grey slab beside the old stone bridge, not joined to it |
+| 257 before the Grey Havens | raft of round logs, the west arm of logs laid crosswise with a gap |
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 37417 and 37565: the ways of the room are open and the walkway shows.
+- 21792 and 257: the arm belongs to the bridge, in its material, joined without a gap.
+- Moria's stone bridges with side ways have the joined stone look of 5110 where their words tell of bridges.
+- The user sees pictures of each.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 37417, 37565, 34325, 37442, 37894, 37896, 104258, 104262, 21792, 257
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Example pictures: `storage/topics/bugfixing-1223/for-house-kit/`. How it is made: `deck_job.gd`, `mesh_carve.gd`, `bridge_half.gd`.
+All bridges with a dry side way: `python3 storage/topics/bugfixing-1223/bridges.py`.
