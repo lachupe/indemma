@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "The 16 workshop rooms below Ost-in-Edhil show finished stone and no other room changes"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Census of moved rooms"
 deep_check: "Look at the 16 rooms after the bake"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "main"
+worktree: "mume3d-homes-1444"
+stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:38Z"}
 ---
 
 # FIX.1509 — 16 rooms of finished stonework below Ost-in-Edhil stand in bare rock, because a kit is voted per space
