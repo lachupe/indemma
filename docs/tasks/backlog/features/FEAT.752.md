@@ -12,39 +12,28 @@ verification: {}
 # FEAT.752 — The Beorning walled village in the Vale of Anduin on the house kit: green wall, gate, houses
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-24 (below), and the same day for all houses: "If you have everything ready, go on and reshape all houses, forts, villages out there"; "keep performance in mind. We need LODs, we need looks"; "Never put a single archway anywhere. Never"; "The window are quite nice, nut often face in the direction of a wall, other building or in the instance into the rock"; "Draw everything non secret the player can see."
+Outcome: Ingrove (rooms 9548 to 9573, 103304, 113527 and its gate 104493) as one Beorning village: a closed living wall of thorn and vine with a gate that cannot be told from it when shut, log houses with thatch, the watch in the elm, a round-stone street with the bear picture at 9572, the bear fountain, the cage, the training yard, the park and the cave knoll. Bree, Tharbad, Fornost and the elven places stay as they are. The trees' crowns are not part of this ticket.
+Depends on: none
+Constraints: ADR 0504 (hidden ways stay hidden), ADR 0212 (one owner per fact), docs/current/house-parts.md; a door's state is MUME's own, nothing invented for day and night.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no new fact; the ring is `ring_course` (layout), the gate `data/props/gate_assembly.json`, the houses' look `data/house_kit/log_houses.json`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The village is closed all round by the living wall; seen from 104493 with the door shut, the gate cannot be picked out.
+- With the door open in MUME, the two leaves stand open at 9548; with it shut they are shut.
+- Each house of Ingrove is of round logs under thatch, has its door on the side of its exit, and no window looks at the wall or at a house that touches it.
+- 9572 shows a black bear in the stones, looking west with its head raised; 9570 a granite bear in a round basin; 9573 an iron cage at the chieftain's wall.
+- No arch stands anywhere in the village.
+- No hidden way (9548 west, 9553 east, 9554 west, 9573 west) can be seen from outside.
+- The files of Bree, Tharbad, Fornost and the elven places are the same before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Fast: tests/test_vale_parts.py, tests/test_log_houses.py, tests/test_gate_assembly.py, tests/test_plot_houses.py.
+Deep: the package's bake with the ring round `space:homestead-road`, then the pictures of the village in the game.
+Visual: pictures of the lab scene in the topic's folder feat-633/review-43/claude-1221/vale-pics.
 
 ## Request, 2026-12-24
 
