@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-24
+
+Found by FIX.1634, 2026-12-24, on its branch @ 365a05bdcc. The shipped layers were written before the readings they read were stored again, so a plain run of each tool gives other rows: materials 52, water 205, mist 95, climbs 36; skies could not run on the rented machine (keep/readings-runs/proofreading/final/classes.json is missing there). Ten rooms per layer were judged by their words: mostly the plain run is right; open are mume:11589950, mume:10358174, mm:18157, mume:279151, mume:10036760 (shipped right) and mume:10962662 (quote in doubt). Water loses ten waterfall rows that a hand layer holds anyway. Wanted: each layer written again by its own tool after FIX.1634 has landed, every changed row looked at against the words, and one test per layer like FIX.1328's that the shipped file is what the tool gives. Changes what the bake draws, so it needs a bake. Also open: 46 stored door answers on exits the map gives no door flag: decide them, or let the check refuse them. Evidence: <storage>/topics/bugfixing-1223/b6-1634-findings.md, part B.
