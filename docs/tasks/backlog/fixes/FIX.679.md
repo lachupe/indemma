@@ -6,6 +6,10 @@ priority: "P2"
 area: "render/caves"
 renamed_from: []
 owner: "unassigned"
+verification: {"visual": "110036: no outside water in the cave view"}
+topic_plan: "self"
+fast_check: "test_no_outside_water_in_cave.py"
+deep_check: "capture 110036"
 ---
 
 # FIX.679 — Smugglers Burrow 110036: the outside stream (6326) is drawn into the cave view as dark flat wings
