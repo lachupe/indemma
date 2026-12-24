@@ -10,38 +10,27 @@ verification: {}
 ---
 
 # FEAT.750 — A Docker image with all the development software: one setup for arch, a rented machine and bakes
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-24, after the rented-machine trial: "Would it make sense to change the actual approach and for example provide a docker image with all the software we need?" and "But create a ticket to switch to docker container for development."
+Outcome: a Dockerfile in the repository that holds the development software (Godot, Python with its packages, the Qt used to build the native libraries, build tools), used on arch and on any rented machine. Not in the image: game files and packs (large, private), GPU driver (comes from the host), keys and logins.
+Depends on: none. Not started: the user is spending less (2026-12-24); the rented machine runs until 2026-12-31.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A new machine runs tests, gates and screenshots from the image and a copy of the packs, with no hand patching.
+- Arch runs its tests, and bakes if the next point holds, inside the same image.
+- Two bakes of one commit are compared: arch twice, then arch against another machine; differences are listed, not assumed gone.
 
-## Validation
+## What the rented machine needed (2026-12-23/24, scripts in ~/mume/storage/rented/)
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Ubuntu 24.04 ships Python 3.12; the bake calls sys.monitoring functions of 3.14 (a 3.14 venv was installed).
+- Qt 6 built static into /workspace/qt for libmumecore_godot.so (CMAKE_PREFIX_PATH), indemma-libs cloned beside main.
+- GODOT_SILENCE_ROOT_WARNING=1; tests run as root there and some fail for it.
+- No bwrap in an unprivileged container: bake step isolation needs a VM, a privileged container or a changed isolation. Trial bakes used a shim.
+- The worktree check there counts every file of a pack (no store clone), so packs were sent whole.
 
-## Decisions and evidence
+## Findings of the bake comparison
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Rented against arch: 59 of 78 output files byte identical, 19 not (decoded ones: heights off by at most 0.001). Cause not proven (different Python builds and maths libraries); NumPy and libm may also choose code by processor, which an image does not fix. 32 minutes rented against 85 on arch.
