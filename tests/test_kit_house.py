@@ -54,6 +54,34 @@ class Designs(unittest.TestCase):
                 self.assertEqual(model_doors.standing_house(kit_house.FOLDER + name + ".json"), {k: kept[k] for k in ("size", "faces", "doorways")})
                 self.assertEqual(building_size.model_size(kit_house.FOLDER + name + ".json"), tuple(kept["size"]))
 
+    def test_a_ruin_stands_in_stone_with_a_gable_a_hearth_and_timber_and_closes_round_the_person_inside(self):
+        for name in (n for n in STORED if n.startswith("ruin-")):
+            with self.subTest(name=name), open(os.path.join(ROOT, "data", "house_kit", "plain", name + ".json"), encoding="utf-8") as handle:
+                rows = json.load(handle)["placements"]
+                parts = {row["part"] for row in rows}
+                self.assertLessEqual({"wall", "chimney", "log", "rubble", "tuft"}, parts)
+                keys = {row["key"].split("/")[0] for row in rows}
+                self.assertLessEqual({"cap", "stack", "breast", "hearth", "timber", "flag", "heap"}, keys)
+                tops = sorted((max(p[1] + r["origin"][1] for p in r["points"]) for r in rows if r["key"].startswith("wall/")), reverse=True)
+                self.assertGreater(tops[0] - tops[-1], 1.5)
+                self.assertGreater(tops[len(tops) // 2], 0.9)
+                for side in ("south", "north", "east", "west"):
+                    wall = [r for r in rows if r["key"] == "wall/%s/0" % side or r["key"].startswith("wall/%s/" % side)]
+                    self.assertTrue(wall, side)
+
+    def test_a_ruin_draws_no_way_that_is_hidden(self):
+        for name in (n for n in STORED if n.startswith("ruin-")):
+            with self.subTest(name=name), open(os.path.join(ROOT, "data", "house_kit", "plain", name + ".json"), encoding="utf-8") as handle:
+                doc = json.load(handle)
+                faces = {key.split("/")[1] for key in (r["key"] for r in doc["placements"]) if key.startswith("leaf/")}
+                self.assertEqual(faces, {f for f, held in doc["faces"].items() if held["leaves"]})
+                self.assertFalse([r for r in doc["placements"] if r["key"].startswith(("trap", "hatch", "stair"))])
+
+    def test_the_ruin_without_a_gap_in_its_south_wall_has_the_leaf_of_its_door(self):
+        doc = json.load(open(os.path.join(ROOT, "data", "house_kit", "plain", "ruin-stone-old-0.0.front.json"), encoding="utf-8"))
+        self.assertEqual(doc["doorways"], ["front"])
+        self.assertEqual(doc["faces"]["front"]["leaves"], ["leaf/front/00"])
+
     def test_a_house_has_a_leaf_in_its_outer_wall_on_every_way_that_shuts_and_none_elsewhere(self):
         for name in STORED:
             with self.subTest(name=name):
