@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 13233 and 13234 each stand as a round hut facing west, after a bake.
+- No door model stands on the hut for the way between 13233 and 13234.
+- 13235 stays an open yard.
 
 ## Validation
 
