@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["House kit worker"]
+review: {"reviewer": "fresh reviewer, 24 Dec", "day": "2026-12-24", "sha": "63065fc2d7d2", "verdict": "land", "check": ["test_readings_materials.py", "test_kit_house.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-house-tickets-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1464 — The ransacked farmhouse 120682 reads earth walls from the cellar below, and defiled is no worn state
@@ -42,3 +44,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-24 · 63065fc2d7d2 · fresh reviewer, 24 Dec
+
+- reviewer: fresh reviewer, 24 Dec
+- day: 2026-12-24
+- sha: 63065fc2d7d2
+- verdict: land
+- check: test_readings_materials.py, test_kit_house.py
+- source: storage/topics/feat-633/review-43/claude-1221/review-house-tickets-1224.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
