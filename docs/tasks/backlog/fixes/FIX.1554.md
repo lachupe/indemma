@@ -106,3 +106,7 @@ The user, 2026-12-24 about 01:20, after the before and after pictures, on 'May t
 - check: plant_colour_smoke, side_fill_smoke, test_plant_colours.py
 - source: storage/topics/bree-finish/1223/plant-review-3.md
 - recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
+
+## Note 2026-12-24
+
+PLEASE LAND sent for b7b687a136, with or after perf/18-warm-dressing-1224: the only red is warm_kinds_smoke, main's stale list; the trial merge 8cf7fe7980 passes it.
