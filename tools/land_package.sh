@@ -116,6 +116,11 @@ storage="$(cd "$here" && python3 tools/store_paths.py storage)"
 log_dir="$storage/packages/$name"
 phases_file="$log_dir/phases" attempt_file="$log_dir/attempt"
 phase_done() { grep -qx "$1" "$phases_file" 2>/dev/null; }
+landed_already() {
+  local sha
+  sha="$(awk -v name="$1" '$1 == name { found = $2 } END { print found }' "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)/landed-branches.log" 2>/dev/null)"
+  [[ -n "$sha" ]] && git -C "$here" merge-base --is-ancestor "$sha" origin/main 2>/dev/null
+}
 if (( dry )); then
   git -C "$here" fetch -q origin || { echo "land_package.sh: fetch failed" >&2; exit 1; }
   tip="$(git -C "$here" rev-parse --short "land/$name")"
@@ -124,7 +129,7 @@ if (( dry )); then
   [[ ! -d "$log_dir/drop-switch" ]] || echo "  0. finish the switch of an earlier --drop that was stopped (drop-switch/)"
   echo "  1. keep land/$name; abort a half merge; commit tracked leftovers as WIP; remove untracked leftovers except data/world/"
   for b in "${branches[@]}"; do
-    git -C "$here" rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null || { echo "  2. origin/$b: NOT FOUND (a real run refuses)"; continue; }
+    git -C "$here" rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null || { if landed_already "$b"; then echo "  2. origin/$b: landed already, nothing to merge"; else echo "  2. origin/$b: NOT FOUND (a real run refuses)"; fi; continue; }
     echo "  2. merge origin/$b: $(git -C "$here" rev-list --count "land/$name..origin/$b") new commit(s), touching $(git -C "$here" diff --name-only "land/$name...origin/$b" | wc -l) file(s)"
   done
   (( ${#branches[@]} )) || echo "  2. no branch listed: only what main brought"
@@ -538,6 +543,13 @@ if (( ! continuing )); then
     rm -rf "$log_dir/drop-switch"
   fi
   cd "$here" && git fetch -q origin || "$stop" "fetch"
+  waiting=()
+  for b in "${branches[@]+"${branches[@]}"}"; do
+    if ! git rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null && landed_already "$b"; then
+      step "origin/$b landed already and was removed from origin; nothing to merge"
+    else waiting+=("$b"); fi
+  done
+  branches=("${waiting[@]+"${waiting[@]}"}")
   if [[ ! -d "$wt" ]]; then
     source "$here/tools/lib/disk_floor.sh"
     disk_floor_ok "$here" "package $name (its landing worktree)" || fail "disk floor: under DISK_FLOOR_GB free"

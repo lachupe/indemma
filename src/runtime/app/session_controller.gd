@@ -124,6 +124,7 @@ var _minimum_said: bool = false
 var _login_ended: bool = false
 var _connect_held: bool = false
 var _hold_said: bool = false
+var _placed_looked: bool = false
 
 func setup_link() -> void:
 	hud.bind_reactions(commands.engine.reactions if commands != null else hud.reactions, console, readers.comms_feed)
@@ -222,6 +223,7 @@ func setup_link() -> void:
 	auto_gate.listen(ports.session.link_now())
 	sink.auto_wait = auto_gate.auto_wait
 	sink.player_sent = auto_gate.player_sent
+	auto_gate.reading_source = quiet.reading
 	quiet.gate = auto_gate
 	console.set_source(important_log, &"line_added", "log")
 	important_log.availability_changed.connect(console.use_log)
@@ -973,13 +975,13 @@ func run_collect(args: String) -> void:
 func create_ticket(description: String) -> void:
 	var ed: Contexts.EditorContext = ports.editor
 	if ed.catalogue() == null or ed.loading():
-		console.write_notice("#createticket: no map is loaded yet.", "#c4a000")
+		console.write_reply("#createticket: no map is loaded yet.", "#c4a000")
 		return
 	var chosen := EditSelection.new()
 	chosen.looked_at = ed.current()
 	chosen.body = ed.body_room()
 	var answer: Dictionary = mapedit_requests.submit(description.strip_edges(), ed.catalogue(), chosen, str(ed.overlay_path()))
-	console.write_notice("#createticket: " + str(answer["message"]), "" if TypedRead.flag_of(answer["ok"]) else "#c4a000")
+	console.write_reply("#createticket: " + str(answer["message"]), "" if TypedRead.flag_of(answer["ok"]) else "#c4a000")
 
 func takes_offline_step(text: String) -> bool:
 	return STEP_WORDS.has(text.strip_edges().to_lower()) and navigator.free_travel() \
@@ -1255,8 +1257,12 @@ func apply_remote_position() -> bool:
 	return true
 
 func update_body_look() -> void:
-	actor.marks.set_spirit(ports.session.link_now().is_open() and not ports.body_view.body_placed())
+	var placed: bool = ports.body_view.body_placed()
+	actor.marks.set_spirit(ports.session.link_now().is_open() and not placed)
 	navigator.show_observed()
+	if placed != _placed_looked:
+		_placed_looked = placed
+		ports.ui.update_room_details()
 
 func save_mobs() -> void:
 	if mob_db.save_file() == OK:
