@@ -91,3 +91,7 @@ The user, on the before/after pairs 8778 and 6552 sent by the Vegetation session
 ## Second round of pictures, 2026-12-23
 
 Broad oak at light 0.72 fits (shots/plants-pairs/117711-darker-oak.png, 6552-darker-oak.png). New fault, blocks landing: in 116267 (deep Mirkwood) the big side crowns and some undergrowth ignore the region and glow yellow-lime beside the dark green room trees (shots/plants-pairs/116267-mirkwood.png). Being fixed on the same branch, so region lean is no longer left for later. 8778 is the Northern Anduin Vale, not Mirkwood; use 116267.
+
+## The user's decision 2026-12-24
+
+The user, 2026-12-24 about 01:20, after the before and after pictures, on 'May the plant colours land?': 'YES asap'.
