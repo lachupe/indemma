@@ -25,6 +25,9 @@ Check the ticket and later decisions before reopening an old item.
   assert, counts, ratchets: 0518.
 - Refining, verifying, reviewing, closing a ticket: 0521, 0511, 0222, optional outside review 0437 (ask the user first). Records, stages,
   assignments: 0519.
+- An `open` ticket with no stage and a track is counted as `assigned`; the category is derived from the `track` field, a
+  goals or bake-track listing, or the owner/assignment and is never stored as `status`; done, set-aside statuses and stages
+  keep their place (0549).
 - Board messages: 0516. The page: 0509. The coordinator: 0512, 0200. Board workers, off since
   2026-12-16: 0510. Fresh agents, types, skills: 0507, 0206.
 - Main sessions hold the topic, the plan and the checks; work runs in subsessions, which may start quick workers. For now Codex only

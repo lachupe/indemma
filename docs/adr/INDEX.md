@@ -21,6 +21,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Process, tests and landing
 
+- [0549 — Assigned tickets are derived from track ownership](0549-assigned-tickets-are-derived-from-track-ownership.md) · accepted · process, tickets, tooling
 - [0508 — Pass on the user's words, ask in game terms, decide small unseen things yourself](0508-pass-on-the-user-s-words-ask-in-game-terms-decide-small-unseen-things.md) · accepted · process, communication, map-edits, rooms
 - [0019 — Remove a class of bug at its source; never fix one case at a time](0019-remove-bug-class-at-source.md) · accepted · process, architecture, bugs
 - [0022 — No absolute paths in committed files; machine facts live in machine.conf](0022-no-absolute-paths.md) · accepted · tooling, process
@@ -387,7 +388,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **performance**: 0031, 0484
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498, 0542
 - **privacy**: 0250, 0296, 0438
-- **process**: 0019, 0022, 0051, 0139, 0154, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0365, 0367, 0374, 0386, 0437, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524, 0526, 0533, 0546
+- **process**: 0019, 0022, 0051, 0139, 0154, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0365, 0367, 0374, 0386, 0437, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524, 0526, 0533, 0546, 0549
 - **profile**: 0486
 - **project**: 0192
 - **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395, 0544
@@ -431,8 +432,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **testing**: 0534
 - **tests**: 0173, 0212, 0223, 0450, 0471, 0490, 0513, 0518, 0544
 - **theme**: 0489
-- **tickets**: 0222, 0296, 0365, 0448, 0509, 0511, 0519, 0521, 0522
-- **tooling**: 0022, 0173, 0437, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521, 0522, 0537
+- **tickets**: 0222, 0296, 0365, 0448, 0509, 0511, 0519, 0521, 0522, 0549
+- **tooling**: 0022, 0173, 0437, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521, 0522, 0537, 0549
 - **tools**: 0220
 - **transcript**: 0433
 - **trees**: 0432, 0440, 0503
