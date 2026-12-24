@@ -33,7 +33,7 @@ Plan: [combat track](../../../plan/combat-track.md)
 
 ## Validation
 
-Not chosen yet: a fast headless smoke on made-up floors per acceptance line, set with tools/task_index.py route at pickup.
+Test-only checks: crowd_smoke (more than the limit in the room, some leave, everyone left has a figure; the count of the undrawn), room_chars_smoke (a look at the same room is a restatement, another room a reset), fight_wells_smoke (a look in a fight moves nobody). tools/crowd_probe.gd before and after for the cost of the limit.
 
 ## Decisions and evidence
 
