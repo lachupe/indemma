@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-24 — Arrows strike with four different sounds, and the stable has more life in it.
+
 ## 2026-12-24 — Recorded sounds for iron gates, portcullises, stables, frogs, owls, wolves, trolls, bears and the undead, and an arrow you hear fly in and strike.
 
 ## 2026-12-24 — Trolls, wolves and other creatures growl and mutter, arrows are heard striking, owls hoot in woods and hills on dry nights, gates and portcullises have their own sounds, and a death in a deathtrap ends in a falling scream.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-23 — More secret doors that no room text mentions, such as loose stones, mossy bricks and silo walls, are no longer drawn openly before they are found.
 
 ## 2026-12-23 — Three small elven houses in Harlond and Rivendell no longer push their roof into the room beside them.
-
-## 2026-12-23 — Elven roof tiles no longer come up through the floor of the room above beside them.

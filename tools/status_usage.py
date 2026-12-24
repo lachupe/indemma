@@ -8,8 +8,8 @@ from pathlib import Path
 
 import agent_cost
 import agent_efficiency
-import status_store as store
 import status_providers
+import status_store as store
 
 
 def roster(events, day):
@@ -105,7 +105,7 @@ def table(head, rows):
             f'<tbody>{body}</tbody></table></div>')
 
 
-def render(day, rows, estimates, style):
+def render(day, rows, estimates, style, tabs=""):
     groups = collections.defaultdict(list)
     details = []
     tokens = reviews = missing = no_landing = 0
@@ -131,7 +131,7 @@ def render(day, rows, estimates, style):
         details.append((at.astimezone().strftime("%H:%M:%S"), role, provider, run, *figures, result))
     totals = []
     for (role, provider), items in sorted(groups.items()):
-        sums = tuple(map(sum, zip(*items)))
+        sums = tuple(map(sum, zip(*items, strict=True)))
         totals.append((role, provider, len(items), *(sums or ("—",) * 4),
                        round(sums[-1] / len(items)) if items else "—"))
     cards = [(tokens, "Coordinator tokens"), (reviews, "Reviewer tokens"), (len(deliveries), "Landings"),
@@ -146,9 +146,9 @@ def render(day, rows, estimates, style):
 <title>Token usage · Indemma</title><style>{style}
 main section {{ margin:1rem 0 }} td {{ font-variant-numeric:tabular-nums;white-space:nowrap }}
 .tiles {{grid-template-columns:repeat(auto-fit,minmax(10rem,1fr))}} .heading form {{display:flex;gap:.5rem}}
-</style><header><div class="shell heading"><div><a href="/">Indemma status</a><h1>Token usage</h1></div>
+</style><header><div class="shell"><div class="heading"><div><a href="/" data-back>← Back to the board</a><h1>Token usage</h1></div>
 <form><input aria-label="Local day" type="date" name="day" value="{day}" required><button>Show day</button></form>
-</div></header><main class="shell">
+</div>{tabs}</div></header><main class="shell">
 <section><h2>{day:%A, %d %B %Y} · Local sessions</h2>
 <p>Totals include new input, cache writes and output. Cache reads are shown separately. Billing and quota depend on the provider.</p>
 <div class="tiles">{tiles}</div>
@@ -161,14 +161,18 @@ Inline reviews stay with the parent run. Missing counters are excluded from tota
 <p class="dim">Prepared prompts and imported replies at about four characters per token. Excluded from measured totals.</p>
 {table(("Review", "Target", "Prompt ≈", "Reply ≈"), estimates)}</section>
 <section><h2>Individual runs</h2>
-{table(("Start", "Role", "Provider", "Run", *columns, "Landed commits"), details)}</section></main></html>"""
+{table(("Start", "Role", "Provider", "Run", *columns, "Landed commits"), details)}</section></main>
+<script>document.querySelector("[data-back]").addEventListener("click", (ev) => {{
+  let hash = ""; try {{ hash = (JSON.parse(sessionStorage.getItem("indemma-status-view")) || {{}}).hash || ""; }} catch {{}}
+  ev.preventDefault(); location.href = "/" + hash;
+}});</script></html>"""
 
 
-def page(day, style):
-    import status_workers
+def page(day, style, tabs=""):
     import status_dispatch
+    import status_workers
 
     checkout = status_dispatch.read(status_dispatch.folder() / "config.json").get("root") or store.ROOT
     accounts = status_dispatch.read(status_workers.folder() / "state.json")
     rows = collect(day, store.read_events(), Path.home(), checkout, accounts)
-    return render(day, rows, external(day, store.storage() / "reports/ext-review"), style)
+    return render(day, rows, external(day, store.storage() / "reports/ext-review"), style, tabs)
