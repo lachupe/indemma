@@ -15,10 +15,10 @@ fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "4f28f4b5-6acd-4b5f-81db-6cff9796a321", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit", "Mapedits", "aacc0cba-5f5b-458b-88db-99450d2a6606", "agy-ca702afd", "mapedit-1466"]
 stage: "in-progress"
-branch: "feat/house-kit-all-1223"
-worktree: "mume3d-fornost-walls-1223"
-stage_note: "Assigned to House kit by the user, 2026-12-24; not started; branch and worktree are placeholders for House kit to change"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-fornost-walls-1223", "branch": "feat/house-kit-all-1223", "started": "2026-12-24T19:34:14Z"}
+branch: "feat/ruined-cottage-1466-1224"
+worktree: "mume3d-ruined-cottage-1466"
+stage_note: "Worker started 2026-12-24; based on land/housekit-1224"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-ruined-cottage-1466", "branch": "feat/ruined-cottage-1466-1224", "started": "2026-12-24T19:35:28Z"}
 ---
 
 # MAPEDIT.1466 — This doesn't really work. This likely has to be an actual full ruined cottage, built using new kit
