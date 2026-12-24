@@ -973,6 +973,7 @@ static func piece_pose(mesh_name: String, drawn: String, w: float, h: float, yaw
 
 func course_stones(stones: Array) -> Node3D:
 	var poses: Dictionary = {}
+	var owns: Dictionary = {}
 	var colours: Dictionary = {}
 	var box := AABB()
 	var first: bool = true
@@ -997,13 +998,14 @@ func course_stones(stones: Array) -> Node3D:
 		if not poses.has(drawn):
 			poses[drawn] = []
 			colours[drawn] = []
+			owns[drawn] = bool(layer["own"])
 		(poses[drawn] as Array).append(pose)
 		(colours[drawn] as Array).append(Color.html(str(row[8])))
 	if poses.is_empty():
 		return null
 	var node := Node3D.new()
 	for drawn: String in poses:
-		var own: bool = bool((_facts[drawn] as Dictionary)["own"])
+		var own: bool = owns[drawn]
 		var mesh: Mesh = mesh_of(shape_of(drawn))
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D

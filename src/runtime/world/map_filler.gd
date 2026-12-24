@@ -327,6 +327,10 @@ func took(posed: Dictionary, chunk: Vector2i) -> void:
 		if wanted_now(chunk) or _renewing.has(chunk):
 			ask_chunk(chunk, detail_now())
 		return
+	if _posed_from_old_facts(posed):
+		if wanted_now(chunk) or _renewing.has(chunk):
+			ask_chunk(chunk, detail_now())
+		return
 	if _renewing.has(chunk):
 		_renewing.erase(chunk)
 		if not chunks.has(chunk):
@@ -336,6 +340,21 @@ func took(posed: Dictionary, chunk: Vector2i) -> void:
 		return
 	if wanted_now(chunk):
 		take_chunk(chunk, posed, detail_now())
+
+func _posed_from_old_facts(posed: Dictionary) -> bool:
+	var palettes: Dictionary = posed.get("palettes", {})
+	var gone: PackedStringArray = []
+	for key: String in palettes:
+		if not _facts.has(key):
+			gone.append(key)
+	if not gone.is_empty():
+		FrameBudget.begin(&"map_filler.learn")
+		learn(gone)
+		FrameBudget.end(&"map_filler.learn")
+	for key: String in palettes:
+		if bool((_facts[key] as Dictionary)["palette"]) != bool(palettes[key]):
+			return true
+	return false
 
 func take_posed() -> void:
 	var budget: FrameBudget = FrameBudget.shared()
