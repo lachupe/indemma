@@ -5,16 +5,12 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "no prop stands in a side's course on the whole map"}
 topic_plan: "self"
 fast_check: "a rule test of the prop step"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
-stage: "in-progress"
-branch: "fix/1456-props-off-side-courses-1224"
-worktree: "mume3d-bf-1456"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1456", "branch": "fix/1456-props-off-side-courses-1224", "started": "2026-12-24T13:26:50Z"}
 ---
 
 # FIX.1456 — Props are set where a side's hedge, fence or rocks now stand (29 places, deepest 120839 east 1.8)
