@@ -18,7 +18,8 @@
 # --bake makes them and removes the file.
 # THE TESTS THAT FAILED, ALONE (the user, 2026-12-24: "All tests. Then we see which tests failed, we fix them once by one ... Then we
 # rerun SINGLE TESTS and land it"): `--gate --retest`, when no bake is needed and a whole gate of this same world finished in this
-# branch's history, reruns only what failed there and has not passed since (tools/gate_retest.py), plus `--tests=a,b`; then it lands.
+# branch's history, reruns only what failed there and has not passed since (tools/gate_retest.py), the compile test and the lint
+# checks, plus `--tests=a,b`; then it lands.
 # `--postpone=TEST:TICKET,...` lands with that test red, by the user's word. Without such a gate, or after a bake, every test runs.
 # WHILE A PACKAGE IS LIVE ONLY TEXT TAKES THE LANDING QUEUE (R2 of Fable's exits3 review, 2026-12-04; the starvation of 11-15,
 # 11-16, 11-29 and 12-04: a single gated landing held the queue while its tests crawled behind every worktree's gate, and the
@@ -601,12 +602,10 @@ retest_gate() {
     quick_gate "$1"; return
   fi
   (( code == 0 )) || return 5
-  mapfile -t names < <(printf '%s\n' "$said" ${tests//,/ } | awk 'NF && !seen[$0]++')
+  mapfile -t names < <(printf '%s\n' scripts_compile_smoke "$said" ${tests//,/ } | awk 'NF && !seen[$0]++')
   result="${#names[@]} test(s) again, the others passed in the whole gate"
-  if (( ${#names[@]} )); then
-    note "tests only, no bake: ${names[*]}"
-    GATE_MAIN_REF="$1" tools/quick_gate.sh "--base=$1" "${names[@]}" 8>&- 9>&- || return "$?"
-  fi
+  note "tests only, no bake: ${names[*]}"
+  GATE_MAIN_REF="$1" tools/quick_gate.sh "--base=$1" "${names[@]}" 8>&- 9>&- || return "$?"
   said="$(python3 tools/gate_retest.py "--postpone=$postpone")"; code=$?
   while IFS= read -r name; do note "$name"; done <<< "$said"
   return "$code"
@@ -732,7 +731,7 @@ for round in 1 2 3; do
       stop_on "$?" "$result" "tests failed ($result); nothing pushed"
     fi
   elif (( gate )); then
-    if (( retest )); then retest_gate "$base"; else quick_gate "$base"; fi
+    quick_gate "$base"
     stop_on "$?" "the quick gate on the moved main" "the quick gate failed after merging the moved main; nothing pushed"
   elif (( ! notests )); then
     if (( allfast )); then

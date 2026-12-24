@@ -23,9 +23,13 @@ def plain(name: str) -> str:
     return name.removeprefix("tests.").removesuffix(".py")
 
 
-def finished(record: dict) -> bool:
+def counts(record: dict) -> bool:
     whole = record.get("full_gate") is True or record.get("phase") == "after"
-    if not whole or record.get("named") or record.get("dirty") or record.get("kind") == "worker" or record.get("status") not in (0, 1):
+    return bool(whole or record.get("named")) and not record.get("dirty") and record.get("kind") != "worker"
+
+
+def finished(record: dict) -> bool:
+    if record.get("named") or record.get("status") not in (0, 1):
         return False
     checks = {name for name in record.get("bad_checks") or [] if not name.startswith(("json:", "stopped-red:"))} - RERUN_EACH_TIME
     if "python" in checks and record.get("python_reds"):
@@ -34,7 +38,7 @@ def finished(record: dict) -> bool:
 
 
 def history(head: str) -> set[str]:
-    return set(gate_results.git("rev-list", head).split())
+    return set(gate_results.git("rev-list", head, "^origin/main").split())
 
 
 def same_world(sha: str, head: str) -> bool:
@@ -44,7 +48,7 @@ def same_world(sha: str, head: str) -> bool:
 def stored(shas: set[str]) -> list[dict]:
     folder = gate_results.records()
     out: list[tuple[int, int, dict]] = []
-    for path in (path for path in [*folder.glob("*.json"), *folder.glob("whole/*.json")] if path.stem in shas):
+    for path in (path for path in [*folder.glob("*.json"), *folder.glob("kept/*.json")] if path.stem[:40] in shas):
         try:
             record = json.loads(path.read_text())
             out.append((int(record.get("recorded") or 0), path.stat().st_mtime_ns, record))
@@ -59,17 +63,16 @@ def failed(record: dict) -> set[str]:
 
 
 def left(head: str) -> tuple[dict | None, set[str]]:
-    held = stored(history(head))
-    last = next((i for i in range(len(held) - 1, -1, -1)
-                 if finished(held[i]) and same_world(held[i]["head"], head)), None)
+    held = [record for record in stored(history(head)) if counts(record)]
+    held = [record for record in held if same_world(record["head"], head)]
+    last = next((i for i in range(len(held) - 1, -1, -1) if finished(held[i])), None)
     if last is None:
         return None, set()
     whole = held[last]
     reds = failed(whole)
     for record in held[last + 1:]:
-        if record.get("named") and not record.get("dirty"):
-            reds -= {plain(name) for name in record.get("passed") or []}
-            reds |= failed(record)
+        reds -= {plain(name) for name in record.get("passed") or []}
+        reds |= failed(record)
     return whole, reds
 
 

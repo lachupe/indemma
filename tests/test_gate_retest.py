@@ -20,11 +20,13 @@ class LeftToPass(test_gate_results.GateRepository, unittest.TestCase):
         row = {"head": head, "kind": "landing", "status": 1, "dirty": False, "recorded": when, "full_gate": True, "named": [], "phase": "",
                "reds": [], "passed": [], "shared_reds": [], "python_reds": [], "bad_checks": [], "checks_failed": False, **fields}
         path = gate_results.records() / f"{name or head}.json"
-        path.parent.mkdir(exist_ok=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(row))
 
     def setUp(self):
         super().setUp()
+        base = self.commit("src/base.gd", "0")
+        test_gate_results.git(self.repo, "update-ref", "refs/remotes/origin/main", base)
         self.baked = self.commit("data/world/a.json", "1")
         self.record(self.baked, 10, reds=["a_smoke", "b_smoke"], python_reds=["test_c.py"], passed=["d_smoke"],
                     bad_checks=["python"], checks_failed=True)
@@ -43,11 +45,31 @@ class LeftToPass(test_gate_results.GateRepository, unittest.TestCase):
         self.record(head, 20, reds=[], not_run=["f_smoke"])
         self.assertEqual(gate_retest.left(head)[1], {"f_smoke"})
 
+    def test_a_pass_on_another_world_does_not_count(self):
+        git = test_gate_results.git
+        git(self.repo, "checkout", "-q", "-b", "fix", self.baked + "~1")
+        fix = self.commit("src/fix.gd", "2")
+        self.record(fix, 20, full_gate=False, named=["a_smoke"], passed=["a_smoke"])
+        git(self.repo, "checkout", "-q", "main")
+        git(self.repo, "merge", "-q", "-m", "m", "fix")
+        self.assertIn("a_smoke", gate_retest.left(git(self.repo, "rev-parse", "HEAD"))[1])
+
+    def test_a_later_gate_that_did_not_finish_still_names_its_failures(self):
+        head = self.commit("src/a.gd", "2")
+        self.record(head, 20, reds=["x_smoke"], bad_checks=["tests-incomplete"], checks_failed=True)
+        self.assertEqual(gate_retest.left(head)[1], {"a_smoke", "b_smoke", "test_c", "x_smoke"})
+
+    def test_two_named_runs_at_one_commit_both_count(self):
+        head = self.commit("src/a.gd", "2")
+        for when, name in enumerate(("a_smoke", "b_smoke", "test_c")):
+            self.record(head, 20 + when, f"kept/{head}-{when}", full_gate=False, named=[name], passed=[name])
+        self.assertEqual(gate_retest.left(head)[1], set())
+
     def test_another_world_asks_for_every_test(self):
         self.assertEqual(gate_retest.left(self.commit("data/world/a.json", "2")), (None, set()))
 
     def test_a_gate_that_did_not_finish_or_is_not_in_the_history_counts_for_nothing(self):
-        for fields in ({"bad_checks": ["tests-incomplete"]}, {"status": 75}, {"dirty": True}, {"kind": "worker"}, {"python_reds": []},
+        for fields in ({"bad_checks": ["tests-incomplete"]}, {"bad_checks": ["python", "tests-incomplete"]}, {"status": 75}, {"dirty": True}, {"kind": "worker"}, {"python_reds": []},
                        {"bad_checks": []}, {"full_gate": False, "phase": "before"}):
             with self.subTest(fields=fields):
                 self.record(**{"head": self.baked, "when": 10, "name": self.baked, "reds": ["a_smoke"], "bad_checks": ["python"], "python_reds": ["test_c.py"],
@@ -101,7 +123,7 @@ class LandsWithTheSingleTests(test_landing.LandBase):
         self.commit(wt, "the better fix", feature_dot_txt="y")
         done = self.land(wt, "--gate", "--retest", **env)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(calls.read_text(), "names: \nnames: b_smoke\nnames: b_smoke\n")
+        self.assertEqual(calls.read_text(), "names: \nnames: scripts_compile_smoke b_smoke\nnames: scripts_compile_smoke b_smoke\n")
         self.assertNotEqual(test_landing.git(self.scratch.origin, "rev-parse", "main").stdout, before)
 
     def test_a_postponed_red_lands_named_and_without_a_run(self):
@@ -114,6 +136,19 @@ class LandsWithTheSingleTests(test_landing.LandBase):
         done = self.land(wt, "--gate", "--retest", "--postpone=b_smoke:FIX.1", GATE_CALLS=str(calls))
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("POSTPONED: b_smoke is red and lands so, ticket FIX.1", done.stdout + done.stderr)
+        self.assertEqual(calls.read_text(), "names: \nnames: scripts_compile_smoke\n")
+
+    def test_the_gate_of_a_landing_already_on_main_counts_for_nothing(self):
+        first = self.worktree("first")
+        self.commit(first, "gate", tools__quick_gate_dot_sh=GATE)
+        calls = Path(self.tmp.name, "gate-calls")
+        self.assertEqual(self.land(first, "--gate", GATE_CALLS=str(calls)).returncode, 0)
+        test_landing.git(self.main, "fetch", "-q", "origin")
+        wt = self.worktree("second")
+        test_landing.git(wt, "merge", "-q", "origin/main")
+        self.commit(wt, "own", feature_dot_txt="x")
+        calls.unlink()
+        self.assertEqual(self.land(wt, "--gate", "--retest", GATE_CALLS=str(calls)).returncode, 0)
         self.assertEqual(calls.read_text(), "names: \n")
 
 

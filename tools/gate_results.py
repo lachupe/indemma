@@ -314,10 +314,9 @@ def record_gate(args: argparse.Namespace) -> Path:
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as handle:
         handle.write(body)
     Path(handle.name).replace(path)
-    if not named and (record["full_gate"] or args.phase == "after"):
-        whole = path.parent / "whole" / path.name
-        whole.parent.mkdir(exist_ok=True)
-        whole.write_text(body)
+    kept = path.parent / "kept" / f"{head}-{time.time_ns()}.json"
+    kept.parent.mkdir(exist_ok=True)
+    kept.write_text(body)
     if shared:
         main_red_alarm(base, shared, complete=False)
     return path

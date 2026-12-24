@@ -433,6 +433,9 @@ fi
 dirty=(); [[ -z "$(git status --porcelain --untracked-files=no)" ]] || dirty=(--dirty)
 results=()
 if [[ -f "$out/tests/results.txt" ]] && (( ${#tests[@]} )); then results=(--results "$out/tests/results.txt"); fi
+if (( status == 1 && ${#tests[@]} )) && { (( not_ready )) || [[ ! -s "$out/tests/results.txt" ]]; }; then
+  checks_bad=1; bad_checks+=(tests-incomplete)
+fi
 record="$out/record.json"
 if ! python3 tools/gate_results.py record "--kind=$plan_kind" "--main=$main_base" "--named=${named[*]}" "--phase=$phase" \
   "--status=$status" "--wall=$wall" "--line=$tests_line" "${results[@]}" "${dirty[@]}" \
