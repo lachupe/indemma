@@ -79,9 +79,13 @@ static func solid_under(m: RoomWaysBuilder.Mesher, up: bool, size: Vector2) -> v
 	var tread := run / count
 	var rise := m.height / count
 	var wide := size.x - 0.02 if closed_sides(size, up) else size.x - 0.2 - 0.06
+	if up:
+		m.wedge(start_of(size, up), run, m.height, wide, "stone")
+		m.steps += count
+		return
 	for i: int in count:
-		var top := (i + 1) * rise if up else -(i + 1) * rise
-		var high := (top if up else top + m.height) - rise * 0.9
+		var top := -(i + 1) * rise
+		var high := top + m.height - rise * 0.9
 		if high > 0.0:
 			m.box(Vector3(0.0, top - rise * 0.9 - high / 2.0, start_of(size, up) + (i + 0.5) * tread), Vector3(wide, high, tread + 0.01), "stone")
 	m.steps += count
