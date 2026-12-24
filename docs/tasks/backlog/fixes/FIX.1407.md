@@ -51,3 +51,7 @@ Branch fix/1407-refix-1224 @ d7ea75b40f: data/overlays/drafts/moria-masonry/cave
 ## Note 2026-12-24
 
 The user to the verification session, 2026-12-24, on the hall-or-cave question: "This will be heavilly reviewed by again house kit session. Assign it. The question is valid, and i think for moria it is also more valid - i take it as a vast cavern with dwarven buildings." Reading so far: fix/1407-refix-1224 @ d7ea75b40f (326 cavern-terrain rooms; 163 words say hall, 50 cavern, 54 mixed, 59 silent; one unreviewed reading; other 921 rooms unread).
+
+## All 1,247 rooms read, 24 December
+
+mume3d-knowledge readings/moria-hall-or-cavern-2026-12-24/final.jsonl and final.md: two independent readers and a judge. Hall 841, cavern 157, cut rock 129, dwarven works in the open cavern 119, open air 1 (38005). From the room's own words 1,002, from neighbours 143, judged 102; 594 rooms rest on the agreement of A and B alone. Do not build wear from the field state. The draft of 326 rooms on fix/1407-refix-1224 is replaced by this. Nothing draws by it yet; building waits for Moria's turn (the user's order of 24 December). Plan: storage/topics/feat-633/review-43/claude-1221/moria-plan-1224.md.
