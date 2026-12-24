@@ -21,8 +21,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Seen but shut, at 34459 south and 34457 north, rock covers the opening and the carved frame edge to edge, and no rock is stretched out of shape.
+- Opened, the carved archway shows. Unseen, the side is a plain whole wall.
+- Rock doors that are not hidden look as before.
+
+Capture rooms: 34459 south, 34457 north
 
 ## Validation
 
