@@ -10,12 +10,13 @@ verification: {"visual": "104736 east at noon shows no black sky"}
 topic_plan: "self"
 fast_check: "a smoke of the rule found"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1622-hut-black-sky-1224"
-worktree: "mume3d-bf-1622"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1622", "branch": "fix/1622-hut-black-sky-1224", "started": "2026-12-24T10:00:05Z"}
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1622"]
 review: {"reviewer": "fresh reviewer of the hut's sky", "model": "sonnet", "day": "2026-12-24", "sha": "a65fb7feaf61", "verdict": "land", "check": ["lighting_smoke"], "source": "<storage>/topics/bugfixing-1223/review-1622.md; its two changes were to the ticket's text and are made", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1622"]
+stage: "handed-over"
+branch: "fix/1622-hut-black-sky-1224@a65fb7feaf614007879a9abd95a0e201a2e5b464"
+worktree: "mume3d-bf-1622"
+stage_note: "Landing gate green 2026-12-24 on the rented machine, reviewed, pictures right at noon and night, no bake needed."
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1622", "branch": "fix/1622-hut-black-sky-1224@a65fb7feaf614007879a9abd95a0e201a2e5b464", "started": "2026-12-24T11:10:27Z"}
 ---
 
 # FIX.1622 — Black sky at noon through the open door of the Lumberjack's Hut (104736 east), the wood outside is dark
