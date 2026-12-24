@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "no cut of an escaped character shows the account name"}
+topic_plan: "self"
+fast_check: "inspector_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1611 — An escaped character cut right before the account name lets the live flow show the name, and an emptied piece logs an engine error on save
