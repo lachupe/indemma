@@ -23,8 +23,9 @@ const STEP_CODE: Array[String] = ["res://bake"]
 const STEP_SUFFIXES: Array[String] = [".py", ".c", ".cpp", ".json"]
 const ROWS_CODE: Array[String] = ["res://bake/shared/game_rows.py", "res://bake/shared/game_defaults.py", "res://bake/shared/game_file.py", "res://bake/shared/godot_bytes.py", "res://bake/shared/godot_variant.py"]
 const WAYS_CODE: Array[String] = ["res://bake", "res://tools/found_gd", "res://src"]
-const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props", "res://data/world/bake.json", "res://data/world/rule_settings.json"]
+const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props", "res://data/world/bake.json", "res://data/world/rule_settings.json", "res://data/house_kit/plots"]
 const CACHE: String = "baked-fixture-cache"
+const LEFT_OUT: String = "left_out_houses.txt"
 
 
 static func folder_for(name: String) -> String:
@@ -125,6 +126,7 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	if code != 0:
 		var detail: String = "".join(printed).strip_edges()
 		return "fixture bake failed (exit %d)%s" % [code, ": " + detail if not detail.is_empty() else ""]
+	_say_left_out(folder)
 	return ""
 
 
@@ -137,10 +139,12 @@ static func world(map_path: String, layers: Array[String], edited_overlay: Strin
 		hashing.update(("\n%s %s" % [layer, _stamp(layer)]).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("world-" + hashing.finish().hex_encode())
 	if _whole_world(folder):
+		_say_left_out(folder)
 		return {"folder": folder}
 	var stale: String = folder + "-stale-%d" % OS.get_process_id()
 	if DirAccess.rename_absolute(folder, stale) == OK:
 		if _whole_world(stale) and DirAccess.rename_absolute(stale, folder) == OK:
+			_say_left_out(folder)
 			return {"folder": folder}
 		_remove_tree(stale)
 	var making: String = folder + "-%d" % OS.get_process_id()
@@ -152,6 +156,12 @@ static func world(map_path: String, layers: Array[String], edited_overlay: Strin
 	if not _whole_world(folder):
 		return {"error": "the fixture world at %s lacks its layout, overlay, edges or way records after its bake" % folder}
 	return {"folder": folder}
+
+
+static func _say_left_out(folder: String) -> void:
+	var path: String = folder.path_join(LEFT_OUT)
+	if FileAccess.file_exists(path):
+		print(FileAccess.get_file_as_string(path).strip_edges())
 
 
 static func _whole_world(folder: String) -> bool:
@@ -768,6 +778,10 @@ static func _write_edges(given: String, folder: String, land_dir: String = "") -
 
 
 static func code_key() -> String:
+	return _key_of(code_files())
+
+
+static func code_files() -> Array[String]:
 	var files: Array[String] = []
 	for root: String in STEP_CODE:
 		for suffix: String in STEP_SUFFIXES:
@@ -777,7 +791,7 @@ static func code_key() -> String:
 			_gather(path, "", files)
 		else:
 			files.append(path)
-	return _key_of(files)
+	return files
 
 
 static func ways_key() -> String:
