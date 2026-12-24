@@ -72,3 +72,7 @@ Pictures:
 - <storage>/verify-queue/deepseek-1224/b03/FIX.570/15257-side-north.png
 - <storage>/verify-queue/deepseek-1224/b03/FIX.570/15257-overview.png
 - <storage>/verify-queue/deepseek-1224/b03/FIX.570/15257-close.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: the dark flat slabs are gone; the north heap is a real pile of boulders. Still wrong: tall pale pointed boulders stand along the cliff behind and beside the heap (15257-side-north), and there is one fir where the words say haggard firs dot the view (the panel itself says 'Missing: haggard firs').
