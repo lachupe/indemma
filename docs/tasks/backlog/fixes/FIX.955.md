@@ -1,18 +1,16 @@
 ---
 id: "FIX.955"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
-review: {"reviewer": "fresh reviewer FIX.955", "day": "2026-12-24", "sha": "52b034715f87", "verdict": "land", "check": ["fx_player_smoke"], "source": "storage/topics/bugfixing-1223/review-955.md, third look, judged 4f36bd78f4; since then only the merge of main, one conflict (both sides kept), read by the Bugfixing session", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+owner: "unassigned"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet worker of the Bugfixing session", "worker FIX.955"]
-stage: "baking"
-branch: "fix/955-quake-dot-1224@52b034715f87e9e3a57d4f00206cd2400daa6a1a"
-worktree: "mume3d-bf-955"
-stage_note: "package wide1224d"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-955", "branch": "fix/955-quake-dot-1224@52b034715f87e9e3a57d4f00206cd2400daa6a1a", "started": "2026-12-24T18:24:10Z"}
+landed: "77d14b7ab5c3 2026-12-24"
+landed_work: "52b034715f87"
+review: {"reviewer": "fresh reviewer FIX.955", "day": "2026-12-24", "sha": "52b034715f87", "verdict": "land", "check": ["fx_player_smoke"], "source": "storage/topics/bugfixing-1223/review-955.md, third look, judged 4f36bd78f4; since then only the merge of main, one conflict (both sides kept), read by the Bugfixing session", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "77d14b7ab5c3 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.955 — A stray dark dot in the earthquake wave

@@ -1,23 +1,23 @@
 ---
 id: "FIX.1651"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"test": "the smoke passes"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "character_sheet_smoke"
 deep_check: "a picture at 1280x800"
-review: {"reviewer": "fresh reviewer FIX.1651", "day": "2026-12-24", "sha": "6a0df605d72b", "verdict": "land", "check": ["character_sheet_smoke"], "source": "storage/topics/bugfixing-1223/review-1651.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1651"]
-stage: "baking"
-branch: "fix/1651-character-sheet-one-page-1224@7edfd162aa366900170ad15b63928fb3a2713035"
-worktree: "mume3d-bf-1651"
-stage_note: "package wide1224c"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1651", "branch": "fix/1651-character-sheet-one-page-1224@7edfd162aa366900170ad15b63928fb3a2713035", "started": "2026-12-24T17:56:01Z"}
+landed: "6a0df605d72b 2026-12-24"
+landed_work: "7edfd162aa36"
+review: {"reviewer": "fresh reviewer FIX.1651", "day": "2026-12-24", "sha": "6a0df605d72b", "verdict": "land", "check": ["character_sheet_smoke"], "source": "storage/topics/bugfixing-1223/review-1651.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "6a0df605d72b 2026-12-24"}
+proven: "419bb6a01857 2026-12-24 character_sheet_smoke"
+proof_landing: "6a0df605d72b 2026-12-24"
+closed: "2026-12-24"
 ---
 
 # FIX.1651 — character_sheet_smoke fails on main: the full character sheet does not fit one page at 1280x800

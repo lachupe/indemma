@@ -1,22 +1,20 @@
 ---
 id: "FIX.1500"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Vegetation"
+owner: "unassigned"
 verification: {"scenario": "On every Small props setting a drawn bush changes level at its stated height in pixels, and on Balanced and Full where it did before"}
 topic_plan: "self"
 fast_check: "far_levels_smoke"
 deep_check: "cover_plan_smoke"
-review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-24", "sha": "83402dabdf", "verdict": "land", "check": ["far_levels_smoke"], "source": "storage/topics/vegetation-1221/review-merge-trees.md", "topic": {}, "recorded_by": "75206043-e4f5-53a8-be5c-65f53e58dfd9"}
 implementers: ["75206043-e4f5-53a8-be5c-65f53e58dfd9", "Laptop trees", "Vegetation"]
-stage: "baking"
-branch: "fix/1500-bush-switch-1222"
-worktree: "mume3d-laptoptrees"
-stage_note: "package wide1224d"
-assignment: {"session": "75206043-e4f5-53a8-be5c-65f53e58dfd9", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-laptoptrees", "branch": "fix/1500-bush-switch-1222", "started": "2026-12-24T18:11:30Z"}
+landed: "d26f1fbfd318 2026-12-24"
+landed_work: "864144a4b6d4"
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-24", "sha": "83402dabdf", "verdict": "land", "check": ["far_levels_smoke"], "source": "storage/topics/vegetation-1221/review-merge-trees.md", "topic": {}, "recorded_by": "75206043-e4f5-53a8-be5c-65f53e58dfd9", "landed": "d26f1fbfd318 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1500 — Laptop setting: drawn bushes fall to their coarsest shape about 8 m away, with huge flat leaves

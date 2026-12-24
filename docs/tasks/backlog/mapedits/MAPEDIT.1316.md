@@ -9,10 +9,9 @@ owner: "unassigned"
 request_id: "0f2b0c9024f1bdb4de68794ec61c77bd"
 requested_at: "2026-11-29T11:40:02Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "MAPEDIT.1316 session", "Mapedit workers session", "Mapedits", "dca08138-426f-4641-b46f-a10c7f579837"]
-landed: "144a2904af32 2026-12-24"
-review: {"reviewer": "fresh review agent, second look", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "116d304ab003", "verdict": "land", "check": ["occupant_bodies_smoke", "creatures_smoke", "room_mobs_smoke"], "remaining": "A dead beast sinks into the floor; a body hand-picked for a revealed Something applies to every Something", "source": "storage/mapedit-batch/1223/reports/review-1316.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "144a2904af32 2026-12-24"}
+landed: "3bf1707416f3 2026-12-24"
 stage: "live"
-stage_note: "Missing to close: the rest of the work: A dead beast sinks into the floor; a body hand-picked for a revealed Something applies to every Something; a review of what landed (1 commit(s) with changes after the judged 116d304ab003)"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1316 — something, unseen mobs, need an extra model
