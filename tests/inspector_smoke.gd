@@ -324,6 +324,7 @@ func bytes_pass() -> void:
 	check(story.contains("[SB GMCP Char.Login") and not story.contains("never typed") and not story.contains("\"bytes\""), "the story spells the bytes out")
 	check(bool((await ask("flow", "on")).get("ok", false)) and not app.inspector.wired.is_connected(app.game_hands.pass_wire), "the bytes stop when they are not asked for")
 	cuts_hide_nothing()
+	held_text_comes_out()
 	link.tells = true
 	check(JSON.stringify(await ask("wire")).contains("Char.Login <pass phrase>") and bool((await ask("flow", "mume")).get("ok", false)), "asked for, the bytes are spelled out and told")
 	link.tells = false
@@ -417,7 +418,9 @@ func name_cut_over_two_reads() -> void:
 
 func cuts_hide_nothing() -> void:
 	var secrets: Array[PackedStringArray] = [PackedStringArray(["natter-box", Inspector.PASS_PHRASE]), PackedStringArray(["Anna", Inspector.ACCOUNT])]
-	for text: String in ["account Anna", "account \u001b[32mAnna, natter-box", "Annatter-box Anna"]:
+	var texts: PackedStringArray = ["account Anna", "account \u001b[32mAnna, natter-box", "Annatter-box Anna", "say \\nAnna, natter-box", "say \\\\nAnna, natter-box",
+		"say \\u001b[32mAnna, natter-box", "say \\u001B[1;32mAnna, natter-box", "say \\\\u001b[32mAnna, natter-box", "say \\\\ Anna, natter-box \\\\"]
+	for text: String in texts:
 		var bytes: PackedByteArray = text.to_utf8_buffer()
 		for size: int in range(1, bytes.size() + 1):
 			var told: PackedByteArray = []
@@ -428,8 +431,18 @@ func cuts_hide_nothing() -> void:
 				told.append_array(WireBytes.cleaned(rest.slice(0, rest.size() - held), secrets))
 				rest = rest.slice(rest.size() - held)
 			told.append_array(WireBytes.cleaned(rest, secrets))
+			check(not text.ends_with("\\\\") or WireBytes.spelled(told).ends_with("\\\\"), "cut every %d bytes the held end comes out: %s" % [size, WireBytes.spelled(told)])
 			check(not told.get_string_from_utf8().contains("Anna,") and not told.get_string_from_utf8().ends_with("Anna") and not told.get_string_from_utf8().contains("natter-box"),
 				"cut every %d bytes nothing shows: %s" % [size, WireBytes.spelled(told)])
+
+func held_text_comes_out() -> void:
+	var secrets: Array[PackedStringArray] = [PackedStringArray(["Anna", Inspector.ACCOUNT])]
+	check(WireBytes.begun("a\\".to_utf8_buffer(), secrets) == 1 and WireBytes.begun("a\\\\".to_utf8_buffer(), secrets) == 1, "a trailing backslash is held")
+	check(WireBytes.begun("a\\u001B[3".to_utf8_buffer(), secrets) == 8 and WireBytes.begun("a\\u00".to_utf8_buffer(), secrets) == 4, "an open escape is held from its backslash")
+	check(WireBytes.begun("a\\\\x".to_utf8_buffer(), secrets) == 0 and WireBytes.begun("a\\u001b[32mx".to_utf8_buffer(), secrets) == 0 and WireBytes.begun("a\\u00zz".to_utf8_buffer(), secrets) == 0,
+		"an escape that ended or proved to be none holds nothing")
+	var emptied: Dictionary = WireBytes.masked_entry({"bytes": Marshalls.raw_to_base64("Anna".to_utf8_buffer()), "from": MumeLink.FROM_MUME}, PackedByteArray())
+	check(str(emptied["bytes"]).is_empty() and bool(emptied["masked"]) and int(emptied["size"]) == 4, "a piece that masking emptied is written as an empty string")
 
 func places_hold(path: String) -> bool:
 	var end: int = 300

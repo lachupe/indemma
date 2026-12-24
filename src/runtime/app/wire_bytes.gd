@@ -3,6 +3,7 @@ extends RefCounted
 
 const LOGIN: String = Protocol.CHAR_LOGIN + " "
 const BEFORE_MOST: int = 24
+const ESCAPED: String = "u001b"
 const VERBS: Dictionary[int, String] = {TelnetLines.DO: "DO", TelnetLines.DONT: "DONT", TelnetLines.WILL: "WILL", TelnetLines.WONT: "WONT"}
 const OPTIONS: Dictionary[int, String] = {TelnetLines.ECHO: "ECHO", 24: "TTYPE", 31: "NAWS", 39: "NEW-ENVIRON", TelnetLines.CHARSET: "CHARSET",
 	70: "MSSP", 86: "MCCP2", TelnetLines.GMCP: "GMCP"}
@@ -100,11 +101,17 @@ static func begun(bytes: PackedByteArray, secrets: Array[PackedStringArray]) -> 
 	return bytes.size() - from
 
 static func open_colour(bytes: PackedByteArray) -> int:
-	var from: int = bytes.rfind(27)
+	return mini(open_code(bytes, bytes.rfind(27), 1), open_code(bytes, bytes.rfind(92), 1 + ESCAPED.length()))
+
+static func open_code(bytes: PackedByteArray, from: int, opening: int) -> int:
 	if from < 0 or bytes.size() - from > BEFORE_MOST:
 		return bytes.size()
 	for at: int in range(from + 1, bytes.size()):
-		if bytes[at] != 0x3B and bytes[at] != 0x5B and (bytes[at] < 48 or bytes[at] > 57):
+		var letter: int = bytes[at]
+		if at < from + opening:
+			if folded(letter) != ESCAPED.unicode_at(at - from - 1):
+				return bytes.size()
+		elif letter != 0x3B and letter != 0x5B and (letter < 48 or letter > 57):
 			return bytes.size()
 	return from
 
@@ -178,7 +185,7 @@ static func masked_entry(entry: Dictionary, bytes: PackedByteArray) -> Dictionar
 		return entry
 	var told: Dictionary = {"size": was.size()}
 	told.merge(entry, true)
-	told["bytes"] = Marshalls.raw_to_base64(bytes)
+	told["bytes"] = Marshalls.raw_to_base64(bytes) if not bytes.is_empty() else ""
 	told["masked"] = true
 	return told
 
