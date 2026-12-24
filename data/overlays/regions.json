@@ -174,7 +174,7 @@
 		"rivendell": {
 			"biome": "elven_vale",
 			"culture": "elven",
-			"elven_roof": "white_tile",
+			"elven_roof": "weathered_shingle",
 			"vegetation": 1.5,
 			"tree_scale": 1.15,
 			"variant": 1,
@@ -654,7 +654,6 @@
 		},
 		"Rivendell": {
 			"region": "rivendell",
-			"elven_roof": "weathered_shingle",
 			"town_edge": "low_wall"
 		},
 		"Eregion": {
