@@ -1,0 +1,42 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:ruined-wall",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-mapedit-models/Numenorean_Wall_Ruined_Run.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ruined wall",
+    "wall",
+    "ruin"
+   ],
+   "picture": "inventory-1223/mapedit-models-1115-011-numenorean-wall-ruined-run",
+   "shows": "ruined Numenorean block wall, falling away to one side",
+   "source": "meshy/mapedit-models-1115/011-numenorean-wall-ruined-run.glb",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "ruined wall",
+    "stone wall",
+    "ruins"
+   ],
+   "shows": "run of grey Numenorean block wall stepping down where it broke, mossy; a finished copy of the installed one",
+   "source": "meshy/mapedit-models-1115-numenorean-wall-ruined-run",
+   "take_of": "meshy/mapedit-models-1115/011-numenorean-wall-ruined-run.glb",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

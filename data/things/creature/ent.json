@@ -1,0 +1,44 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:ent",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Ent_Bark_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ent",
+    "treant",
+    "tree man",
+    "living tree"
+   ],
+   "picture": "meshy/creature-forest-guardian/remesh_b0.png",
+   "shows": "bark-skinned tree man with leafy branches for a crown",
+   "source": "meshy/creature-forest-guardian",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "ent",
+    "treant",
+    "tree man"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-forest-guardian-085358",
+   "shows": "bark ent with bearded face, leafy crown and root feet",
+   "source": "meshy/shortlist-2026-10-07/forest-guardian-085358",
+   "take_of": "meshy/creature-forest-guardian",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

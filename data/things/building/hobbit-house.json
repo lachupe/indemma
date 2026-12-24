@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:hobbit-house",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Hobbit_Low_Thatch.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit house",
+    "round house",
+    "thatched house"
+   ],
+   "shows": "a small low round hobbit house under a grey thatch, a round door between round windows, a path",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

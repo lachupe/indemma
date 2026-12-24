@@ -6,7 +6,7 @@ const MapSource = preload("res://tests/map_source.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const SAMPLED: int = 3
 const KEPT: Dictionary = {"11145": "up", "106703": "down"}
-const KNIGHT: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"
+const KNIGHT: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb"
 
 var failed: bool = false
 

@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:knight",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Azure_Crest_Knight_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "knight",
+    "armoured knight",
+    "plate armour"
+   ],
+   "picture": "inventory-1223/azure-crest-knight-meshy",
+   "shows": "knight in full bright steel plate, crested helmet with dark plume, long sword at the hip",
+   "source": "meshy/azure-knight",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

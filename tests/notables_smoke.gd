@@ -143,11 +143,8 @@ func table_checks() -> void:
 	var troll: Dictionary = notables.look_of("tom-troll")
 	check(is_equal_approx(float(troll.get("height", 0.0)), 2.8) and troll.get("title") == "Tom", "Tom the troll stands 2.8, titled Tom")
 	var witch: Dictionary = notables.look_of("witch-king")
-	check(str(witch.get("model", "")).ends_with("Ringwraith_Wraith_Male_Meshy.glb"), "the Witch-king is the Ringwraith: " + str(witch.get("model", "")))
-	var crowned: bool = false
-	for piece: Dictionary in witch.get("accessories", []):
-		crowned = crowned or piece.get("kind") == "crown"
-	check(crowned, "and crowned")
+	check(str(witch.get("model", "")).ends_with("Witch_King_Tripo.glb") and not witch.has("accessories"),
+		"the Witch-king is the body made for him, which wears its own crown and cloak: %s" % witch.get("model", ""))
 	var shelob: Dictionary = notables.look_of("shelob")
 	check(str(shelob.get("archetype", "")) == "spider" and str(shelob.get("model", "")).begins_with("res://assets/creatures/tripo/"),
 		"Shelob is a Tripo spider, scaled up: %s" % shelob.get("model", ""))
@@ -424,7 +421,12 @@ func keeper_checks() -> void:
 	check(keeper.position.distance_to(occupants.role_spots["shopkeeper"]) < 0.05, "on the shopkeeper's spot")
 	check(keeper.plate.label.text == "Faldor", "his plate says Faldor: " + keeper.plate.label.text)
 	var look: Dictionary = RoomOccupantsBodies.appearance_for(occupants, occupants.chars.occupants[61])
-	check(look.get("notable") == "faldor" and str(look.get("model", "")).ends_with("Elf_Noble_Male_Meshy.glb"), "he is drawn from the table: " + str(look.get("model", "")))
+	var bound: String = occupants.database.made_for.model_of_mob([MobDatabase.key_of("Faldor the weaponsmith")])
+	check(not bound.is_empty() and str(look.get("model", "")) == bound, "he is drawn with the model made for him, %s: %s" % [bound, look.get("model", "")])
+	var fletcher: Dictionary = RoomOccupantsBodies.appearance_for(occupants, npc("Curundil the master fletcher"))
+	check(occupants.database.assignment(MobDatabase.key_of("Curundil the master fletcher")).is_empty(), "no mob row and no binding names Curundil: only the table does")
+	check(fletcher.get("notable") == "curundil" and str(fletcher.get("model", "")) == MadeFor.load_default().model_of_notable("curundil"),
+		"Curundil is drawn from the table: " + str(fletcher.get("model", "")))
 	var uruk: EntityView = occupants.views.get(60)
 	check(uruk != null and uruk.position.distance_to(keeper.position) > 0.5, "the uruk stands in the rows, not on the keeper's spot")
 	var player: EntityView = occupants.views.get(62)
@@ -464,7 +466,7 @@ func keeper_checks() -> void:
 	check(occupants.role_spots.get("shopkeeper") == hand and keeper.position.distance_to(hand) < 0.05, "a hand's spot for the keeper wins")
 
 	# Ordinary creatures are drawn as they were.
-	for name: String in ["a grouchy uruk", "an elven cook", "a hunting warg", "a Beorning captain"]:
+	for name: String in ["an animated uruk", "an elven cook", "a hunting warg", "a Beorning captain"]:
 		var mob: Dictionary = npc(name)
 		var drawn: Dictionary = RoomOccupantsBodies.appearance_for(occupants, mob)
 		var catalogue: Dictionary = occupants.catalogue.resolve(RoomChars.identity(mob))

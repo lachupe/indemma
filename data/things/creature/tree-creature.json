@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:tree-creature",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "tree creature",
+    "evil tree",
+    "monster"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-fantasy-tree-creature",
+   "shows": "glowing green fantasy tree creature with one eye-like orb",
+   "source": "meshy/shortlist-2026-10-07/fantasy-tree-creature",
+   "verdict": "candidate",
+   "why": "skipped in SHORTLIST.md"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

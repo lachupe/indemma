@@ -30,7 +30,7 @@ const WeaponKinds = preload("res://src/runtime/data/weapon_kinds.gd")
 const WeaponProps = preload("res://src/runtime/bodies/weapon_props.gd")
 const BodyProps = preload("res://src/runtime/bodies/body_props.gd")
 
-const HUNTER: String = "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+const HUNTER: String = "res://assets/creatures/meshy/Man_Ranger_Male_Meshy.glb"
 const WOMAN: String = "res://assets/creatures/quaternius/people/Medieval_Woman.gltf"
 const HUSKY: String = "res://assets/creatures/quaternius/animals/Husky.gltf"
 const HEIGHT: float = 1.7

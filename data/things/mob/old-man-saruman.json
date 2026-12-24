@@ -63,10 +63,27 @@
  "family": "mob",
  "id": "mob:old-man-saruman",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Saruman_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "saruman",
+    "wizard",
+    "white wizard",
+    "old man"
+   ],
+   "picture": "tripo-studio/tc1222d/pictures/saruman-sheet.jpg",
+   "shows": "Saruman: old man, long white beard, white robe and hooded cloak",
+   "source": "tripo-studio/tc1222d/finished/saruman.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "old man (saruman)"

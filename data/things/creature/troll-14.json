@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-14",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Bert_Stoneskin_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "stone troll",
+    "bert"
+   ],
+   "picture": "inventory-1223/bert-stoneskin-tripo",
+   "shows": "fat troll with red-brown tufted hair, sackcloth tunic and rope belt (Bert)",
+   "source": "tripo-studio/mobs-e-1119/001-bert",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -79,10 +79,28 @@
  "family": "mob",
  "id": "mob:line-the-embodied-shape-of-a-linden-tree-stands-shiftlessly-here",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Linden_Spirit_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "linden spirit",
+    "linden",
+    "tree spirit",
+    "ent",
+    "treant"
+   ],
+   "picture": "inventory-1223/linden-spirit-tripo",
+   "shows": "man-shaped linden tree with face, large bright green leaf crown",
+   "source": "tripo-studio/tc1221/finished/043-linden-spirit.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "line:the embodied shape of a linden tree stands shiftlessly here"

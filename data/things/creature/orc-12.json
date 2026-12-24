@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:orc-12",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Orc_Warrior_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "orc warrior"
+   ],
+   "picture": "inventory-1223/orc-warrior-male-tripo",
+   "shows": "orc warrior with mail coif, plate shoulders and long dark cloak",
+   "source": "tripo-studio/orc-warrior-male-03/orc2",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}
