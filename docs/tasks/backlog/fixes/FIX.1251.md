@@ -70,3 +70,7 @@ Look at: room 60833, north side behind the DEATH and DEATH-FALL marks (60833-pla
 Pictures:
 - <storage>/verify-queue/deepseek-1224/b08/FIX.1251/60833-player.png
 - <storage>/verify-queue/deepseek-1224/b08/FIX.1251/60833-overview.png
+
+## Rework 2026-12-24: checked again, send back for re-fixing
+
+Checked again by the verification session on the pictures of main 8cbc59f499 (the user, 2026-12-24: "Double check yourself the failures and send them back with explanation, for re-fixing"). Where this differs from the Verification section above, this holds. Right now: floor and near walls are one grey rock. Still wrong: the north side of 60833 is the same patchwork as in the request picture: a speckled blue-black wall, a flat black sheet hanging over it and a bright white patch top right, hard seams.
