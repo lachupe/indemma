@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request
+
+The user, 2026-12-24: "But also probably we need some sort of system log? May be as an extra view? In communications dialog?" and "Yes" to filing this: a System tab in the Communications window that keeps the client's own messages (the ui.tell words of FIX.1643: failures, results, data collection, position) with their times. The line above the bottom bars is there "just for now": whether it goes once the tab exists is open. Filed only; not to be built until the user says so.
