@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The floors' materials as prepared pictures (PERF.214, W1): one tile per material, drawn by the shader's own formulas
-(terrain_body.gdshaderinc, road_stones.gdshaderinc, loose_stones.gdshaderinc) with every lattice wrapped so that a whole number of cells
+(the formulas of the old calculated floor, road_stones.gdshaderinc, loose_stones.gdshaderinc) with every lattice wrapped so that a whole number of cells
 or courses fills the tile.
 
 Two layered pictures, one layer a material (TILES), written as assets/floors/floor_look.webp and floor_slope.webp:

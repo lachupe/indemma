@@ -64,14 +64,6 @@ func read(digest: String) -> FloorPictureData:
 		return null
 	return _unpack(digest, fields, blob)
 
-func has_rows() -> bool:
-	_lock.lock()
-	if not _loaded:
-		_open()
-	var held: bool = not broken and count > 0
-	_lock.unlock()
-	return held
-
 func _header_end() -> int:
 	return int(_layout["header_size"]) + count * _row_size
 
