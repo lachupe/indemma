@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bug fix tickets"
 verification: {"test": "the smoke passes"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "character_sheet_smoke"
 deep_check: "a picture at 1280x800"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+stage: "in-progress"
+branch: "fix/1651-character-sheet-one-page-1224"
+worktree: "mume3d-bf-1651"
+assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1651", "branch": "fix/1651-character-sheet-one-page-1224", "started": "2026-12-24T14:54:13Z"}
 ---
 
 # FIX.1651 — character_sheet_smoke fails on main: the full character sheet does not fit one page at 1280x800
