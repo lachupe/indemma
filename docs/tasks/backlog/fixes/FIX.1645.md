@@ -31,7 +31,7 @@ Outcome: It asks again when free, or says how to retry.
 
 ## Validation
 
-A smoke of the reported case, then the stand-in play test.
+trade_windows_smoke (opening_waits_for_quiet_read).
 
 ## Decisions and evidence
 
