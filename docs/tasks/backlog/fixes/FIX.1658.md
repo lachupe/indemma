@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-24 (reviews of FIX.1433)
+
+Two older faults of the prop editor, neither made by FIX.1433. (1) After a restart the editor begins a room's hand/remove list anew: the first edit writes a list without the props of earlier sessions. (2) A move taken back with undo after a save stays in overlay.json and in the export, since the file only grows; the hand layer keeps it and nobody is told. Evidence: storage/topics/bugfixing-1223/b6-1433-findings.md and the review of FIX.1433, finding 4. Wanted: what the editor shows after a restart and what it saves are the same; an undone change leaves the export. Waits for FIX.1433 to land. The user ranks editor convenience low; this is lost work, not convenience.
