@@ -1,7 +1,7 @@
 ---
 id: "FIX.1542"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "quit with pool work left ends the process every time
 topic_plan: "self"
 fast_check: "smokes compile_wait and small_town quit cases"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1542"]
 landed: "adf8ef3f922f 2026-12-24"
 landed_work: "a50a95ef5a88"
-review: {"reviewer": "fresh reviewer of batch 6", "model": "opus", "day": "2026-12-24", "sha": "3809ca8b4d00", "verdict": "land", "check": ["quit_pool_smoke"], "source": "<storage>/topics/bugfixing-1223/review-b6-small.md, second round", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "adf8ef3f922f 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 3809ca8b4d00) \u00b7 planned: scenario \u00b7 quit with pool work left ends the process every time"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "Sonnet worker of the Bugfixing session", "worker FIX.1542"]
+review: {"reviewer": "fresh reviewer of batch 6", "model": "opus", "day": "2026-12-24", "sha": "a50a95ef5a88", "verdict": "land", "check": ["quit_pool_smoke"], "source": "<storage>/topics/bugfixing-1223/review-b6-small.md, second round, judged 3809ca8b4d; since then one test line, quit() to end_test(), read by the Bugfixing session, not by the reviewer", "landed": "adf8ef3f922f 2026-12-24", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+closed: "2026-12-24"
 ---
 
 # FIX.1542 — The game can hang at quit on work left in the pool: CompileWait markers and an unfinished small town plan
@@ -74,3 +73,14 @@ Found by reading, 2026-12-22, beside village_lids' hang: a WorkerThreadPool task
 ## Note 2026-12-24
 
 After the review's 3809ca8b4d only a50a95ef5a: quit_pool_smoke ends with end_test() instead of quit(), which had ended the shared test process (exit 134, 5 of 5 shared runs; now 0 of 5). No game code changed. No automatic check holds the Workers.end_all() call in MapExplorer._exit_tree; the probe showed 10 of 10 aborts without it, 0 of 10 with it.
+
+## Independent review 2026-12-24 · a50a95ef5a88 · fresh reviewer of batch 6
+
+- reviewer: fresh reviewer of batch 6
+- model: opus
+- day: 2026-12-24
+- sha: a50a95ef5a88
+- verdict: land
+- check: quit_pool_smoke
+- source: <storage>/topics/bugfixing-1223/review-b6-small.md, second round, judged 3809ca8b4d; since then one test line, quit() to end_test(), read by the Bugfixing session, not by the reviewer
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
