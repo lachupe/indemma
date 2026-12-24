@@ -42,3 +42,7 @@ Implemented: none
 Validation: none
 Next action: one worker after PERF.126 and PERF.176 land.
 Blockers / unverified: none
+
+## The user asked for this 2026-12-24
+
+The user: "Would it be possible to reapply shader warm-up after graphics settings change? When user actively changes them. Warn, run warmup." FeatureWarm does it for water, atmosphere, terrain lighting, ambient occlusion and reflections; this row is one of the two known gaps. Do PERF.200 and PERF.207 together, after PERF.216's land shader.
