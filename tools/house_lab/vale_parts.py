@@ -222,7 +222,7 @@ class Living(Part):
             y = 0.05 + (i + rng.random()) * (tall - 0.15) / count
             far, near = (float(np.interp(y, *side)) for side in faces)
             for k in range(4):
-                share, proud = (k + rng.random()) / 4, rng.random()
+                share, proud = (k + rng.random()) * 0.31 - 0.12, rng.random()
                 z = near + (far - near) * share
                 aim = (way * rng.uniform(0.15, 0.6), rng.uniform(-0.9, 0.8), rng.uniform(-0.5, 0.5) + 1.2 * (share - 0.5))
                 self.card((way * (self.half - INSET + 0.02 + 0.12 * proud), y, z), aim, (way, 0.15, share - 0.5), rng.uniform(0.5, 0.78), rng.choice(("thorn_a", "thorn_b") if share > 0.45 else ("vine_a", "vine_b")), 0.7 + 0.28 * proud)
@@ -480,15 +480,15 @@ def platform(name):
     made = Part(name)
     rng, half, y = made.rng, 1.3, 0.0
     for z in (-0.8, 0.8):
-        log(made, (-half - 0.35, y - 0.24, z), (half + 0.35, y - 0.24, z), 0.13, 6, 0.36)
+        log(made, (-half - 0.35, y - 0.24, z), (half + 0.35, y - 0.24, z), 0.13, 6, 0.2)
     for i in range(10):
         x = -half + (i + 0.5) * 2 * half / 10
-        log(made, (x, y - 0.04, -half + rng.uniform(-0.12, 0.05)), (x, y - 0.04, half + rng.uniform(-0.05, 0.12)), 0.128, 6, 0.38)
+        log(made, (x, y - 0.04, -half + rng.uniform(-0.12, 0.05)), (x, y - 0.04, half + rng.uniform(-0.05, 0.12)), 0.128, 6, 0.22)
     posts = [(sx * (half - 0.05), sz * (half - 0.1)) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     for (x, z), (x2, z2) in zip(posts, posts[1:] + posts[:1], strict=True):
-        log(made, (x, y - 0.3, z), (x + rng.uniform(-0.04, 0.04), y + 1.12, z), 0.07, 5, 0.36)
+        log(made, (x, y - 0.3, z), (x + rng.uniform(-0.04, 0.04), y + 1.12, z), 0.07, 5, 0.18)
         for h in (0.55, 1.0):
-            log(made, (x, y + h, z), (x2, y + h + rng.uniform(-0.05, 0.05), z2), 0.045, 5, 0.36)
+            log(made, (x, y + h, z), (x2, y + h + rng.uniform(-0.05, 0.05), z2), 0.045, 5, 0.18)
     return made
 
 
