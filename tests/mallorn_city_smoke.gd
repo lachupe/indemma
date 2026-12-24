@@ -99,13 +99,13 @@ func check_city() -> void:
 			check(ends.has(from), "%s: a far form begins at %.0f m, where a nearer one ends" % [space, from])
 	var city := MallornCity.new()
 	root.add_child(city)
-	for part: RefCounted in CityBatches.make(TypedRead.text(MallornFrames.row_of(&"space:lorien"), MallornFrames.CITY)):
-		city._left.append(part)
-	var wanted := city._left.size()
+	var parts := CityBatches.make(TypedRead.text(MallornFrames.row_of(&"space:lorien"), MallornFrames.CITY))
+	city.take(parts)
+	var wanted := parts.size()
 	city.stand_some(-1)
 	check(city.get_child_count() == wanted, "every part is drawn: %d of %d" % [city.get_child_count(), wanted])
 	for node: Node in city.get_children():
 		check((node as GeometryInstance3D).material_override != null, "%s wears its material" % node.name)
 	city.drop()
-	check(city._left.is_empty() and city.city.is_empty(), "left behind, the city holds nothing")
+	check(not city.waiting() and city.city.is_empty(), "left behind, the city holds nothing")
 	city.free()

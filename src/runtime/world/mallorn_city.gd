@@ -42,9 +42,9 @@ func follow(space: StringName, origin: Vector3i, catalogue: MapCatalogue, thread
 		drop()
 		city = wanted
 		if threaded:
-			_jobs.run(OWNER, _jobs.stamp(OWNER), CityBatches.make.bind(city), _take)
+			_jobs.run(OWNER, _jobs.stamp(OWNER), CityBatches.make.bind(city), take)
 		else:
-			_take(CityBatches.make(city))
+			take(CityBatches.make(city))
 			stand_some(-1)
 	if frame != space or _decks == null:
 		frame = space
@@ -85,7 +85,7 @@ func waiting() -> bool:
 	return _jobs.busy(OWNER) or not _left.is_empty()
 
 
-func _take(made: Variant) -> void:
+func take(made: Variant) -> void:
 	_left.assign(made as Array)
 	_left.reverse()
 
