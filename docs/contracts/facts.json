@@ -12842,6 +12842,8 @@
    "owner": "src/runtime/profile/discovery_policy.gd:secret_known",
    "record": "data/world/ways.json.gz#sides rows[].faces.a|b.secret (the side row's face, WayRecords.side_row()); for a way up or down data/world/edges.json.gz#exit_doors `secret` (BakedEdges.secret_exit()); KnownWays.secret_of() is the one read of both, secret_either() the same asked of both ends of a side, secret_known() / way_unknown() / row_known() the one answer whether it is known; the finds are the profile's (ProfileKnowledge.record_secret())",
    "readers": [
+    "bake/room_tiles/room_emit.gd",
+    "src/shared/map/known_ways.gd",
     "src/runtime/rooms/way_object.gd",
     "src/runtime/rooms/room_exits.gd",
     "src/runtime/rooms/way_openings.gd",
@@ -12871,7 +12873,7 @@
       "bake/**/*.gd"
      ],
      "allow": [
-      "src/runtime/profile/discovery_policy.gd"
+      "src/shared/map/known_ways.gd"
      ],
      "known": [],
      "removed_by": "hunt/ways 2026-12-09: nine game readers asked the exit_doors table whether a way is secret, beside the side row's face the policy reads (two tables of one fact); every reader asks KnownWays.secret_of()"

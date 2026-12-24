@@ -317,7 +317,7 @@ func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 static func secret_either(map: MapCatalogue, id: String, side: int, beside: Array) -> bool:
 	var direction := Grid.SIDES[side]
 	var row := WayRecords.side_row(map, id, direction)
-	if row.is_empty() and BakedEdges.secret_exit(map, id, direction):
+	if row.is_empty() and KnownWays.secret_of(map, id, direction):
 		return true
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		if TypedRead.flag(face, "secret"):
