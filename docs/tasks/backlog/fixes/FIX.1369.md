@@ -82,3 +82,7 @@ Branch fix/1369-iron-throne-1224 @ 1bda9f5dfa, pushed, not offered for landing (
 ## Note 2026-12-24
 
 The user to the verification session, 2026-12-24, on the obsidian-or-iron throne question: "Assign to house kit as well". House kit decides the default. Work so far: fix/1369-iron-throne-1224 @ 1bda9f5dfa (obsidian default at 2.2, banner pole dropped, unrun); the iron throne stays reserved until decided.
+
+## Note 2026-12-24
+
+thrones per culture on fix/thrones-1369-1224; no gate or bake on this machine; census in review-43/claude-1221/thrones-1369.md
