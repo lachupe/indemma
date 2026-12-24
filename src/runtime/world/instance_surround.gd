@@ -1010,7 +1010,7 @@ static func way_roads(catalogue: MapCatalogue, file: FrameLandFile, space: Strin
 			if not WAY_ROAD_LOOKS.has(style):
 				continue
 			var strip := way_strip(SurroundMesh.window_rect(layout.rect_of(room), origin), side,
-				TypedRead.num_of(road["width"]), first, last)
+				TypedRead.num_of(road["width"]), first, last, TypedRead.num(road, "offset"))
 			if strip.has_area():
 				var look: Vector4 = WAY_ROAD_LOOKS[style]
 				var sample := RoomAttach.floor_sample(int(look.x))
@@ -1019,8 +1019,12 @@ static func way_roads(catalogue: MapCatalogue, file: FrameLandFile, space: Strin
 				break
 	return found
 
-static func way_strip(room: Rect2, side: String, width: float, first: Vector2, last: Vector2) -> Rect2:
+static func way_strip(room: Rect2, side: String, width: float, first: Vector2, last: Vector2, offset: float = 0.0) -> Rect2:
 	var middle := room.get_center()
+	if side == "north" or side == "south":
+		middle.x += offset
+	else:
+		middle.y -= offset
 	var from := Vector2(middle.x - width * 0.5, middle.y - width * 0.5)
 	var to := Vector2(middle.x + width * 0.5, middle.y + width * 0.5)
 	match side:

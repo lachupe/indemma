@@ -49,6 +49,7 @@ func run() -> void:
 	check_nearest_land()
 	check_large()
 	check_schema()
+	check_way_roads()
 	check_ground_between_rooms()
 	InstanceSurround.threaded = true
 	await check_explorer()
@@ -280,6 +281,20 @@ func check_large() -> void:
 		holes.size(), ms, upload, made["vertices"], rock_mesh.get_faces().size() / 3, made["tiles"], made["phases"]])
 	timing_check(ms < 3000.0, "made in reasonable time off the main thread: %.0f ms" % ms)
 	timing_check(upload < 60.0, "and taken up on the main thread quickly: %.1f ms" % upload)
+
+func check_way_roads() -> void:
+	var room := Rect2(Vector2(100.0, 100.0), Vector2(16.0, 16.0))
+	var first := Vector2(60.0, 60.0)
+	var last := Vector2(160.0, 160.0)
+	var south := InstanceSurround.way_strip(room, "south", 3.8, first, last)
+	check(is_equal_approx(south.size.x, 3.8) and is_equal_approx(south.get_center().x, 108.0), "A road out of a south side is as wide as the far road and in the middle of the room")
+	check(is_equal_approx(south.end.y, last.y) and south.position.y < room.end.y, "It runs to the land's edge and starts under the room's side")
+	var shifted := InstanceSurround.way_strip(room, "south", 3.8, first, last, 2.0)
+	check(is_equal_approx(shifted.get_center().x, 110.0), "A far road's sideways offset moves the strip along the side")
+	var west := InstanceSurround.way_strip(room, "west", 1.6, first, last)
+	check(is_equal_approx(west.position.x, first.x) and west.end.x > room.position.x and is_equal_approx(west.size.y, 1.6), "A west road runs to the land's west edge")
+	check(not InstanceSurround.way_strip(room, "up", 3.8, first, last).has_area(), "A way up or down has no road strip")
+	check(InstanceSurround.road_texture([]) == null, "No roads, no texture")
 
 func check_schema() -> void:
 	check(OverlaySchema.valid_value("looks_out", {"side": "east"}), "A room may look out to the east")
