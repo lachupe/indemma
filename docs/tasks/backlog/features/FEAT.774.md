@@ -11,11 +11,12 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "start_screen_smoke"
 deep_check: "menu_smoke"
-implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
 stage: "handed-over"
 branch: "feat/774-mmapper-address-1225"
 worktree: "mume3d-mmapper-address"
 assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "machine": "archalpha", "worktree": "mume3d-mmapper-address", "branch": "feat/774-mmapper-address-1225", "started": "2026-12-24T23:27:59Z"}
+implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
+review: {"reviewer": "indemma-reviewer (fresh read-only agent, Opus)", "day": "2026-12-25", "sha": "1dc03c379203", "verdict": "land", "check": ["start_screen_smoke"], "source": "storage/small-fixes-1225/review.md", "topic": {}, "recorded_by": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7"}
 ---
 
 # FEAT.774 — The start window shows and sets the separate MMapper's address and port
@@ -53,3 +54,13 @@ Next action: the worker builds it, then one independent review.
 ## The user's words 2026-12-25
 
 When you first start the game and select mmapper option - how do you say where the mmapper is and which port it runs on? [Proposed: address and port under the picker, filled from the settings, the failed look names the address, one name everywhere.] And yes, add host and port. Pick the values from the setting, I think we have mmapper setting, right?
+
+## Independent review 2026-12-25 · 1dc03c379203 · indemma-reviewer (fresh read-only agent, Opus)
+
+- reviewer: indemma-reviewer (fresh read-only agent, Opus)
+- day: 2026-12-25
+- sha: 1dc03c379203
+- verdict: land
+- check: start_screen_smoke
+- source: storage/small-fixes-1225/review.md
+- recorded_by: 5ecc9e93-87be-5f95-9c96-cd78e101d8e7
