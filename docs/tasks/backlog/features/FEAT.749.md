@@ -10,13 +10,13 @@ verification: {"scenario": "At dusk ground floors are mostly lit, upper floors f
 topic_plan: "self"
 fast_check: "window light smokes"
 deep_check: "dusk and night pictures of Bree before and after"
-stage: "in-progress"
+review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-24", "sha": "bf5722229ae4", "verdict": "land", "check": ["window_light_smoke"], "remaining": "Fix later: the smoke misses the one-second timer, the line that adds Night, and SmallTown.panes(); pane_row scans every placement per small pane (on a worker). Ground-floor bays stay lit late until feat/house-kit-all-1223 is on main. Door light and lamp shadows not built: ticket stays open.", "source": "storage/topics/bree-finish/1223/evening-windows-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
+implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+stage: "handed-over"
 branch: "feat/evening-windows-749-1224"
 worktree: "mume3d-land1567"
-stage_note: "Steps 1 (floor and use) and 2 (late hour) built at d8d6cf06f8, tests green; pictures ordered. Step 2 needs a per-house value for the kit's ground-floor bays (house_relief.gdshaderinc), after feat/house-kit-all-1223 is on main. Door light and lamp shadows not started."
+stage_note: "Windows by floor, use and hour. Door light and the lamp shadow trial are not in this branch: they wait for the user."
 assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-land1567", "branch": "feat/evening-windows-749-1224", "started": "2026-12-24T01:32:58Z"}
-implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
-review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-24", "sha": "bf5722229ae4", "verdict": "land", "check": ["window_light_smoke"], "remaining": "Fix later: the smoke misses the one-second timer, the line that adds Night, and SmallTown.panes(); pane_row scans every placement per small pane (on a worker). Ground-floor bays stay lit late until feat/house-kit-all-1223 is on main. Door light and lamp shadows not built: ticket stays open.", "source": "storage/topics/bree-finish/1223/evening-windows-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
 ---
 
 # FEAT.749 — Bree's evening: windows lit by floor and use, restrained light at doors, late hours, a trial of lamp shadows
