@@ -53,71 +53,12 @@ vec3 noise_d(vec2 p) {
  float k4 = a - b - d + e;
  return vec3(a + k1 * u.x + k2 * u.y + k4 * u.x * u.y, du.x * (k1 + k4 * u.y), du.y * (k2 + k4 * u.x));
 }
-vec3 ripples(vec2 p) {
- vec3 a = noise_d(p);
- vec3 b = noise_d(p * 2.13 + vec2(7.1, 3.3));
- vec3 c = noise_d(p * 4.37 + vec2(1.7, 9.2));
- return vec3(a.x * 0.55 + b.x * 0.3 + c.x * 0.15, a.yz * 0.55 + b.yz * (0.3 * 2.13) + c.yz * (0.15 * 4.37));
-}
-vec3 flowing(vec2 p, vec2 flow, float scale, float cycle, float time) {
- float t0 = fract(time / cycle);
- float t1 = fract(time / cycle + 0.5);
- vec3 a = ripples((p - flow * t0 * cycle) * scale);
- vec3 b = ripples((p - flow * t1 * cycle) * scale + vec2(19.7, 7.3));
- vec3 r = mix(a, b, abs(0.5 - t0) * 2.0);
- return vec3(r.x, r.yz * scale);
-}
 const vec3 SEA_CAP = vec3(0.56, 0.61, 0.64);
-const float SEA_CALM = 0.0;
-float sea_phase(vec2 xz, float time, vec2 head, float len, float warp, float pace) {
- float k = 6.2831853 / len;
- float speed = sqrt(9.8 * len / 6.2831853) * pace;
- return k * (dot(head, xz) - speed * time) + warp;
-}
-vec2 sea_waves(vec2 xz, float time, float strength) {
- float warp = (noise_d(xz * 0.021 + vec2(time * 0.004, 0.0)).x - 0.5) * 5.0;
- float pace = mix(0.2, 0.38, strength);
- float stretch = mix(1.0, 1.6, strength);
- vec2 head_a = vec2(0.992, 0.124);
- vec2 head_b = vec2(0.928, -0.371);
- vec2 head_c = vec2(0.857, 0.514);
- vec3 len = vec3(11.0, 6.5, 3.9) * stretch;
- vec3 share = vec3(0.55, 0.3, 0.15);
- vec3 warps = vec3(1.0, 1.4, 1.8) * warp;
- float steep = mix(0.5, 0.9, strength);
- float choppy = mix(0.45, 0.8, strength);
- vec3 kA = share * steep;
- vec3 carry = choppy * kA * len / 6.2831853;
- vec2 from = xz;
- from -= head_a * carry.x * cos(sea_phase(xz, time, head_a, len.x, warps.x, pace));
- from -= head_b * carry.y * cos(sea_phase(xz, time, head_b, len.y, warps.y, pace));
- from -= head_c * carry.z * cos(sea_phase(xz, time, head_c, len.z, warps.z, pace));
- vec3 phase = vec3(sea_phase(from, time, head_a, len.x, warps.x, pace), sea_phase(from, time, head_b, len.y, warps.y, pace),
-  sea_phase(from, time, head_c, len.z, warps.z, pace));
- vec3 rise = sin(phase);
- vec3 fall = cos(phase);
- float height = dot(share, rise);
- float crowd = 1.0 - choppy * dot(kA, rise);
- vec3 k = 6.2831853 / len;
- vec2 slope = (head_a * (share.x * k.x * fall.x) + head_b * (share.y * k.y * fall.y) + head_c * (share.z * k.z * fall.z))
-  / max(crowd, 0.3);
- float lit = dot(slope, vec2(0.7071, 0.7071)) * stretch;
- float shade = 1.0 + clamp(lit, -1.0, 1.0) * mix(0.045, 0.12, strength) + height * mix(0.02, 0.05, strength);
- float patches = noise_d(xz * 0.09 + vec2(0.0, time * 0.02)).x;
- float tight = 1.0 - choppy * steep * 0.98;
- float loose = 1.0 - choppy * steep * mix(0.78, 0.55, strength);
- float caps = (1.0 - smoothstep(tight, loose, crowd)) * smoothstep(mix(0.45, 0.25, strength), 0.8, patches);
- return vec2(shade, caps * mix(0.45, 0.7, strength));
-}
 vec2 water_flow_at(vec2 local, vec4 north_corners, vec4 south_corners) {
  vec2 t = clamp((local + 8.0) / 16.0, vec2(0.0), vec2(1.0));
  vec2 north = mix(north_corners.xy, north_corners.zw, t.x);
  vec2 south = mix(south_corners.xy, south_corners.zw, t.x);
  return mix(north, south, t.y);
-}
-uniform sampler2D sea_noise ;
-vec4 sea_noise_at(vec2 uv) {
- return textureGrad(sea_noise, fract(uv), dFdx(uv), dFdy(uv));
 }
 uniform vec4 ground_color = vec4(0.32, 0.40, 0.23, 1.0);
 uniform vec2 map_origin = vec2(0.0);
@@ -134,12 +75,6 @@ uniform vec4 flow_south = vec4(0.0);
 uniform vec4 water_edges = vec4(0.0);
 uniform vec4 edge_kinds = vec4(0.0);
 uniform float marsh = 0.0;
-uniform vec3 water_sky ;
-uniform float water_light ;
-uniform float open_sea = 0.0;
-uniform vec4 sea_ring_a = vec4(-1.0);
-uniform vec4 sea_ring_b = vec4(-1.0);
-uniform vec3 sea_color = vec3(0.239, 0.353, 0.420);
 uniform bool cell_blend = false;
 uniform bool world_grid = false;
 uniform vec2 grid_shift = vec2(0.0);
@@ -279,10 +214,6 @@ vec3 gravel_floor(vec2 p, vec3 ground, float pixel) {
 }
 const vec3 BED_SILT = vec3(0.285, 0.27, 0.21);
 const vec3 BED_WET = vec3(0.78, 0.8, 0.8);
-float bed_tint() {
- return floor_kind == 10 ? 0.18 : 0.35;
-}
-const float BED_CLEAR_REACH = 8.0;
 vec3 floor_ground(vec2 p, vec3 color) {
  return color * (0.82 + noise(p * 0.11) * 0.26 + noise(p * 5.0) * 0.06);
 }
@@ -516,24 +447,6 @@ float pool_margin(vec2 q, vec2 p) {
  float half_width = mix(2.4, 3.1, noise(p * 0.3 + 2.0)) * (1.0 - 0.45 * (on / POOL_RUN) * (on / POOL_RUN));
  return half_width - off;
 }
-float streaks(vec2 p, vec2 flow, vec2 along, float time) {
- float cycle = 2.4;
- float t0 = fract(time / cycle);
- float t1 = fract(time / cycle + 0.5);
- float s0 = 0.0;
- float s1 = 0.0;
- for (int k = -2; k <= 2; k++) {
-  vec2 step_along = along * float(k) * 0.55;
-  s0 += road_noise((p - flow * t0 * cycle + step_along) * 1.9);
-  s1 += road_noise((p - flow * t1 * cycle + step_along) * 1.9 + vec2(31.0, 17.0));
- }
- return mix(s0, s1, abs(0.5 - t0) * 2.0) / 5.0;
-}
-vec3 peat_water(vec2 p, vec3 ripple) {
- vec3 bed = mix(vec3(0.24, 0.23, 0.18), vec3(0.29, 0.27, 0.21), road_noise(p * 1.7));
- vec3 sheet = mix(bed, vec3(0.19, 0.235, 0.225), 0.6) * (0.95 + (ripple.x - 0.5) * 0.12);
- return mix(sheet, water_sky * 0.55, 0.16);
-}
 const float WARP_MOST = 5.81;
 const float BLEND_FAR = 4.75;
 bool cells_reach(vec2 q, float soft) {
@@ -601,7 +514,7 @@ float kqm_=0.;
 float bed_share_=0.;
 vec3 bed_flat_(){ return flat_ground_[25]; }
 vec3 land_blend(vec2 p, vec2 sp, bool blended, vec2 q, bool by_rects, int own_kind, vec3 own_ground, inout vec3 own, inout float own_wet,
-  inout vec3 own_relief, float soak, float channel, vec2 flow, vec2 along, float still, inout vec3 ripple, inout float lines, float pixel,
+  inout vec3 own_relief, float soak, float channel, float pixel,
   out float wet, out float rocky) {
  vec2 corner = (floor((q + 8.0) / 16.0 + 0.5) * 16.0) - 8.0;
  float soft = 0.3 + pixel * 1.5;
@@ -619,22 +532,17 @@ vec3 land_blend(vec2 p, vec2 sp, bool blended, vec2 q, bool by_rects, int own_ki
  float total = 0.0;
  wet = 0.0;
  rocky = 0.0;
- bool moving = false;
  for (int k = own_kind < 0 ? 0 : -1; k < count; k++) {
   bool room = k < 0;
   int kind = own_kind;
-  vec3 ground_rgb = own_ground;
   float share = marsh;
   float w = 1.0;
-  bool same = false;
   if (!room) {
    float reach = blend_reach(k, by_rects, q, corner, ground, self);
    if (reach < 0.0) continue;
    w = 1.0 / (1.0 + pow((reach - nearest) / soft, 4.0));
    if (w < 0.002) continue;
    kind = int(ground.a + 0.5) - 1;
-   same = self || (same_grounds & (1 << (by_rects ? 9 + k : blend_cell(k, corner)))) != 0;
-   ground_rgb = srgb_in(ground.rgb);
    share = marsh_of(ground.a);
   }
   int id_ = room ? 0 : by_rects ? 9 + k : blend_cell(k, corner); int slot_ = room ? 0 : slot_of_[id_]; vec3 colour = room ? flat_[0] : slot_ < 2 ? flat_[slot_] : flat_ground_[id_]; bool own_slot_ = slot_ < 2 || (slot_ == 2 && third_ > 0.5) || (slot_ == 3 && fourth_ > 0.5);
@@ -964,33 +872,6 @@ const float TRACK_FRINGE_SWAY = 0.28;
 const float WOBBLE_SHOULDER = 0.56;
 const float WOBBLE_GRAIN = 0.19;
 const float WOBBLE_REACH = 0.5 * (WOBBLE_SHOULDER + WOBBLE_GRAIN);
-const float SEA_WANDER = 5.0;
-float sea_cell(int dx, int dy) {
- if (dx == 0 && dy == 0) return open_sea;
- int k = (dy + 1) * 3 + (dx + 1);
- return k == 0 ? sea_ring_a.x : k == 1 ? sea_ring_a.y : k == 2 ? sea_ring_a.z : k == 3 ? sea_ring_a.w
-  : k == 5 ? sea_ring_b.x : k == 6 ? sea_ring_b.y : k == 7 ? sea_ring_b.z : sea_ring_b.w;
-}
-float sea_share(vec2 real, vec2 p) {
- if (room_scale != vec2(1.0)) return open_sea;
- vec2 q = real + (vec2(noise(p * 0.09), noise(p * 0.09 + vec2(5.2, 1.3))) - 0.5) * SEA_WANDER;
- ivec2 way = ivec2(q.x >= 0.0 ? 1 : -1, q.y >= 0.0 ? 1 : -1);
- vec2 t = smoothstep(vec2(0.0), vec2(1.0), clamp(abs(q) / 16.0, vec2(0.0), vec2(1.0)));
- float sea = 0.0;
- float known = 0.0;
- float shallow = 0.0;
- for (int k = 0; k < 4; k++) {
-  ivec2 c = ivec2(k % 2 == 1 ? way.x : 0, k >= 2 ? way.y : 0);
-  float w = (k % 2 == 1 ? t.x : 1.0 - t.x) * (k >= 2 ? t.y : 1.0 - t.y);
-  float code = sea_cell(c.x, c.y);
-  if (code < -0.5) continue;
-  known += w;
-  sea += code > 0.5 && code < 1.5 ? w : 0.0;
-  shallow += code > 1.5 ? w : 0.0;
- }
- float share = known > 0.0001 ? sea / known : open_sea;
- return share * clamp(1.0 - 2.0 * shallow, 0.0, 1.0);
-}
 bool floor_is_street() {
  return false;
 }
@@ -1052,13 +933,8 @@ void fragment() {
  vec2 flow = water_flow_at(local_point, flow_north, flow_south);
  float pace = length(flow);
  vec2 along = pace > 0.001 ? flow / pace : vec2(0.0, 1.0);
- float still = 1.0 - smoothstep(0.12, 0.6, pace);
- float calm = 1.0 - smoothstep(0.25, 0.9, pace);
- float swift = smoothstep(1.05, 1.8, pace);
  vec3 own_colour = own_srgb;
  float own_wet = 0.0;
- vec3 ripple = vec3(0.5, 0.0, 0.0);
- float lines = 0.0;
  float channel = 0.0;
  vec4 streams = vec4(0.0);
  float funnel = 100.0;
@@ -1219,7 +1095,7 @@ void fragment() {
   margin = min(margin, water_shore(local_point, vec4(0.0)) - (0.15 + wobble * 1.35));
  }
  ground = land_blend(p, street_at, blend_here && (!river || margin < 0.2 || into_water < 3.4), (rect_count > 0 ? real : grid_point) + warp,
-  rect_count > 0, own_kind, own_colour, own, own_wet, street_relief, soak, channel, flow, along, still, ripple, lines, pixel, pooled, rocky);
+  rect_count > 0, own_kind, own_colour, own, own_wet, street_relief, soak, channel, pixel, pooled, rocky);
  if (!(kq_.x + kq_.y + kq_.z + kq_.w > 0.0) && group_ == 0) kq_.x = own_kind < 0 ? 0.0 : 1.0;
  if (!(two_w_ > 0.0)) { two_ = ground; two_w_ = 1.0; }
  vec3 bare_ground_ = two_ / two_w_; float other_ = kq_.y / max(kq_.x + kq_.y, 0.001);
@@ -1229,10 +1105,6 @@ void fragment() {
   ground = mix(ground, ground * vec3(0.62, 0.58, 0.5), smoothstep(-1.8, -0.2, pond) * 0.55);
   float bed_cover = own_stream && (floor_kind == 8 || floor_kind == 10) && floor_kind == 10 ? smoothstep(0.06, 0.62, channel) : stream_wet;
   if (bed_cover > 0.001) {
-   if (river) {
-    ripple = flowing(p, flow, 1.3, 1.8, TIME);
-    lines = streaks(p, flow, along, TIME) * (1.0 - still);
-   }
    ground = mix(ground, bed_flat_(), bed_cover); bed_share_ = bed_cover;
    pooled = max(pooled, stream_wet);
   }
@@ -1289,54 +1161,12 @@ void fragment() {
   vec3 world_normal = land_normal;
   ground *= slope_light(world_normal);
  }
- float water_cover = 0.0; pooled = 0.0;
- vec2 water_slope = vec2(0.0);
- float foam = 0.0;
- float icing = 0.0;
- float sea = 0.0;
  if (river) {
-  float rapids = terrain_type == 6 ? 1.0 : 0.0;
-  vec3 tint = blending ? water_blend(grid_point + warp, colour_srgb, rapids) : colour_srgb;
-  vec3 swell = flowing(p, flow, 0.55, 2.6, TIME);
-  vec3 chop = flowing(p + vec2(3.1, 8.7), flow * 1.25, 1.7, 1.5, TIME + 0.7);
-  float clear = (floor_kind == 8 || floor_kind == 10) ? 1.0 : 0.0;
-  float depth = smoothstep(0.0, mix(mix(3.4, 5.5, marshy), BED_CLEAR_REACH, clear), margin);
   vec3 bed = mix(vec3(0.25, 0.24, 0.185), vec3(0.32, 0.30, 0.235), noise(p * 0.62));
   if ((floor_kind == 8 || floor_kind == 10)) {
    bed = bed_floor(p, pixel);
   }
-  vec3 deep = tint * vec3(0.50, 0.58, 0.61);
-  vec3 shallow = mix(mix(bed, tint, mix(0.55, bed_tint(), clear)), peat_water(p, swell), marshy);
-  if (open_sea > 0.5 || any(equal(sea_ring_a, vec4(1.0))) || any(equal(sea_ring_b, vec4(1.0)))) {
-   sea = sea_share(real, p);
-  }
-  if (sea > 0.001) {
-   vec3 sea_tone = srgb_in(sea_color) * mix(0.92, 1.06, sea_noise_at(sea_xz / 23.0 + vec2(0.0, TIME * 0.01)).r);
-   sea_tone *= mix(0.94, 1.04, sea_noise_at(sea_xz / 3.1).a);
-   vec2 sea_wave = sea_waves(sea_xz, TIME, SEA_CALM);
-   sea_tone = mix(sea_tone * sea_wave.x, SEA_CAP, sea_wave.y);
-   deep = mix(deep, sea_tone, sea);
-  }
-  vec3 water = mix(shallow, deep, depth);
-  water *= mix(0.94 + (swell.x - 0.5) * 0.14 + (chop.x - 0.5) * 0.05, 1.0, sea);
-  float seam = mix(0.15, 0.0, still) + 0.2 * swift;
-  if (seam > 0.0 || rapids > 0.0) {
-   lines = streaks(p, flow, along, TIME);
-   foam = smoothstep(0.58 - 0.05 * swift, 0.7 - 0.03 * swift, lines) * seam;
-   foam = max(foam, smoothstep(0.6, 0.72, lines + (chop.x - 0.5) * 0.3) * 0.4 * swift * (1.0 - rapids));
-  }
-  foam *= 1.0 - sea;
-  if (rapids > 0.001) {
-   vec3 churn = flowing(p * 0.8 + vec2(11.0, 3.0), flow * 1.1, 0.9, 1.1, TIME);
-   float torn = smoothstep(0.5, 0.62, lines + (churn.x - 0.5) * 0.35);
-   float crest = smoothstep(0.6, 0.95, sin(dot(p, along) * 1.7 + churn.x * 6.0) * 0.5 + 0.5);
-   foam = max(foam, torn * 0.8 * rapids);
-   foam = max(foam, crest * smoothstep(0.4, 0.7, churn.x) * 0.55 * rapids);
-  }
-  float lap = exp(-pow((margin - 0.35) * 3.0, 2.0)) * (0.3 + rapids * 0.4) * (1.0 - marshy);
-  foam = clamp(max(foam, lap), 0.0, 1.0) * (1.0 - icing);
-  water = mix(water, vec3(0.53, 0.57, 0.57) * water_light, foam * 0.85);
-  vec3 mud = ground * vec3(0.58, 0.54, 0.47) ;
+  vec3 mud = ground * vec3(0.58, 0.54, 0.47);
   vec3 bank_color = mix(ground, mud, smoothstep(-1.1, -0.1, margin) * (1.0 - marshy * 0.85) * stream_fade);
   if ((floor_kind == 8 || floor_kind == 10) && floor_kind == 10) {
    float gravel_edge = smoothstep(-0.95, -0.12, margin) * stream_fade * (1.0 - marshy);
@@ -1344,16 +1174,8 @@ void fragment() {
   }
   float open = smoothstep(-0.25, 0.15, margin) * stream_fade;
   ground = mix(bank_color, bed_flat_(), open); bed_share_ = mix(bed_share_, 1.0, open); open_=open; mar_=margin;
-  water_cover = 0.0;
-  float strength = mix(0.07, 0.04, still) * mix(1.0, 0.7, calm) + swift * 0.03 + rapids * 0.12;
-  water_slope = (swell.yz + chop.yz * 0.35) * strength * open * (1.0 - icing) * (1.0 - sea);
-  if (pooled * (1.0 - open) > 0.001) {
-   water_slope += flowing(p, flow, 1.3, 1.8, TIME).yz * 0.05 * (1.0 - open) * pooled * (1.0 - icing);
-  }
  } else if ((terrain_type == 5)) {
   mar_ = (own_wet - 0.5) * 1.667 - 0.05;
-  foam = smoothstep(0.6, 0.7, lines) * (1.0 - marsh) * 0.25 * own_wet;
-  water_slope = ripple.yz * 0.05 * own_wet * (1.0 - icing);
  }
  float nearest = 100.0;
  float style = 0.0;
@@ -1412,9 +1234,6 @@ void fragment() {
  if (to_land < wander && road < 0.5) {
   cut_ = true;
  }
- float road_water = 0.0;
- vec3 surface = vec3(0.0);
- vec3 road_relief = vec3(0.0, 0.0, 0.6);
  if (road > 0.0) {
   int passes = partner_share > 0.0 ? 2 : 1;
   for (int pass = 0; pass < passes; pass++) {

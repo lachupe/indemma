@@ -4,14 +4,6 @@ uniform vec3 flat_ground_[26];
 uniform int slot_of_[26];
 uniform int group_;
 uniform float style_c_, has_d_, third_, fourth_;
-bool OUTPUT_IS_SRGB=false;
-vec3 lit_encoded(vec3 x) {
- x = max(x, vec3(0.0));
- return mix(x * 12.92, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), x));
-}
-vec3 srgb_in(vec3 c) {
- return (!OUTPUT_IS_SRGB) ? lit_encoded(c) : c;
-}
 float cell_hash(ivec2 c) {
  uint h = (uint(c.x) * 1597334677u) ^ (uint(c.y) * 3812015801u);
  h ^= h >> 15u;
@@ -300,22 +292,17 @@ vec3 land_blend(vec2 p, vec2 sp, bool blended, vec2 q, bool by_rects, int own_ki
  float total = 0.0;
  wet = 0.0;
  rocky = 0.0;
- bool moving = false;
  for (int k = own_kind < 0 ? 0 : -1; k < count; k++) {
   bool room = k < 0;
   int kind = own_kind;
-  vec3 ground_rgb = own_ground;
   float share = marsh;
   float w = 1.0;
-  bool same = false;
   if (!room) {
    float reach = blend_reach(k, by_rects, q, corner, ground, self);
    if (reach < 0.0) continue;
    w = 1.0 / (1.0 + pow((reach - nearest) / soft, 4.0));
    if (w < 0.002) continue;
    kind = int(ground.a + 0.5) - 1;
-   same = self || (same_grounds & (1 << (by_rects ? 9 + k : blend_cell(k, corner)))) != 0;
-   ground_rgb = srgb_in(ground.rgb);
    share = marsh_of(ground.a);
   }
   int id_ = room ? 0 : by_rects ? 9 + k : blend_cell(k, corner); int slot_ = room ? 0 : slot_of_[id_]; vec3 colour = room ? flat_[0] : slot_ < 2 ? flat_[slot_] : flat_ground_[id_]; bool own_slot_ = slot_ < 2 || (slot_ == 2 && third_ > 0.5) || (slot_ == 3 && fourth_ > 0.5);
@@ -653,7 +640,6 @@ void fragment() {
  float pace = length(flow);
  vec2 along = pace > 0.001 ? flow / pace : vec2(0.0, 1.0);
  float still = 1.0 - smoothstep(0.12, 0.6, pace);
- float calm = 1.0 - smoothstep(0.25, 0.9, pace);
  vec3 own_colour = own_srgb;
  float own_wet = 0.0;
  vec3 ripple = vec3(0.5, 0.0, 0.0);
@@ -726,9 +712,6 @@ void fragment() {
   ground *= slope_light(world_normal);
  }
  float water_cover = 0.0; pooled = 0.0;
- vec2 water_slope = vec2(0.0);
- float foam = 0.0;
- float sea = 0.0;
  float nearest = 100.0;
  float style = 0.0;
  float across = 0.0;
@@ -786,9 +769,6 @@ void fragment() {
  if (to_land < wander && road < 0.5) {
   cut_ = true;
  }
- float road_water = 0.0;
- vec3 surface = vec3(0.0);
- vec3 road_relief = vec3(0.0, 0.0, 0.6);
  if (road > 0.0) {
   int passes = partner_share > 0.0 ? 2 : 1;
   for (int pass = 0; pass < passes; pass++) {

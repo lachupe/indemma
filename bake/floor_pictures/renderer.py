@@ -14,13 +14,12 @@ VERSION = 0x1F02
 
 CALLS = """CreateShader:I:I ShaderSource::IiPP CompileShader::I GetShaderiv::IIP GetShaderInfoLog::IiPP CreateProgram:I: AttachShader::II
 LinkProgram::I GetProgramiv::IIP GetProgramInfoLog::IiPP UseProgram::I GetActiveUniform::IIiPPPP GetUniformLocation:i:IP DrawArrays::Iii
-Viewport::iiii CreateTextures::IiP TextureStorage2D::IiIii TextureSubImage2D::IiiiiiIIP TextureParameteri::IIi GenerateTextureMipmap::I
-BindTextureUnit::II CreateFramebuffers::iP NamedFramebufferTexture::IIIi NamedFramebufferDrawBuffers::IiP BindFramebuffer::II
+Viewport::iiii CreateTextures::IiP TextureStorage2D::IiIii
+ CreateFramebuffers::iP NamedFramebufferTexture::IIIi NamedFramebufferDrawBuffers::IiP BindFramebuffer::II
 CreateVertexArrays::iP BindVertexArray::I GetTextureImage::IiIIiP DeleteTextures::iP DeleteProgram::I DeleteShader::I Uniform1i::ii Uniform1f::if
 Uniform2fv::iiP Uniform3fv::iiP Uniform4fv::iiP Uniform1fv::iiP Uniform1iv::iiP Uniform2iv::iiP Uniform3iv::iiP Uniform4iv::iiP GetError:I:
 GetString:s:I Clear::I DeleteFramebuffers::iP"""
 TYPES = {"I": C.c_uint, "i": C.c_int, "f": C.c_float, "P": C.c_void_p, "s": C.c_char_p, "": None}
-SAMPLER_2D = 0x8B5E
 FLOAT_TYPES = {0x1406: 1, 0x8B50: 2, 0x8B51: 3, 0x8B52: 4}
 INT_TYPES = {0x1404: 1, 0x8B56: 1, 0x8B53: 2, 0x8B54: 3, 0x8B55: 4}
 
@@ -78,21 +77,6 @@ class Renderer:
         pointer = C.c_void_p.in_dll(self.epoxy, "epoxy_" + name)
         return C.cast(pointer, C.CFUNCTYPE(TYPES[result], *[TYPES[a] for a in args]))
 
-    def texture(self, data):
-        data = np.ascontiguousarray(data)
-        height, width = data.shape[:2]
-        handle = C.c_uint()
-        self.CreateTextures(0x0DE1, 1, C.addressof(handle))
-        levels = int(np.log2(max(width, height))) + 1
-        self.TextureStorage2D(handle.value, levels, 0x8058, width, height)
-        self.TextureSubImage2D(handle.value, 0, 0, 0, width, height, 0x1908, 0x1401, data.ctypes.data)
-        self.GenerateTextureMipmap(handle.value)
-        self.TextureParameteri(handle.value, 0x2801, 0x2703)
-        self.TextureParameteri(handle.value, 0x2800, 0x2601)
-        for wrap in (0x2802, 0x2803):
-            self.TextureParameteri(handle.value, wrap, 0x2901)
-        return handle.value
-
     def shader(self, kind, source, name):
         handle = self.CreateShader(kind)
         text = C.c_char_p(source.encode())
@@ -126,7 +110,7 @@ class Renderer:
             size, kind = C.c_int(), C.c_uint()
             self.GetActiveUniform(handle, index, 200, None, C.addressof(size), C.addressof(kind), C.addressof(text))
             uniforms[re.sub(r"\[0\]$", "", text.value.decode())] = (self.GetUniformLocation(handle, C.addressof(text)), size.value, kind.value)
-        return {"id": handle, "uniforms": uniforms, "units": {}}
+        return {"id": handle, "uniforms": uniforms}
 
     def set(self, program, values):
         self.UseProgram(program["id"])
@@ -134,11 +118,6 @@ class Renderer:
             if name not in program["uniforms"]:
                 continue
             location, size, kind = program["uniforms"][name]
-            if kind == SAMPLER_2D:
-                unit = program["units"].setdefault(name, len(program["units"]))
-                self.BindTextureUnit(unit, value)
-                self.Uniform1i(location, unit)
-                continue
             width = FLOAT_TYPES.get(kind) or INT_TYPES.get(kind)
             flat = np.ascontiguousarray(np.asarray(value, dtype=np.float32 if kind in FLOAT_TYPES else np.int32).ravel())
             count = len(flat) // width

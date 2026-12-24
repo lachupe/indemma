@@ -5,7 +5,7 @@ import re
 
 import numpy as np
 
-from bake.floor_pictures import materials, noise_picture, picture
+from bake.floor_pictures import materials, picture
 from bake.floor_pictures.renderer import Renderer
 from bake.shared import common
 
@@ -73,7 +73,6 @@ class Pictures:
                     sources.append(handle.read())
             self.programs[name] = gl.program(sources[0], sources[1], name)
             self.defaults[name] = {**defaults_of(sources[0]), **defaults_of(sources[1])}
-        self.noise = gl.texture(noise_picture.picture())
         self.gl = gl
         return gl
 
@@ -131,7 +130,7 @@ class Pictures:
         ids, slot, fl = grounds
         values = {**self.defaults[name], **p, "mode_": mode, "cut_mode_": cut_mode, "group_": group, "third_": float(more[0]),
                   "fourth_": float(more[1]), "slot_of_": slot, "flat_ground_": fl, "flat_": flat, "style_c_": styles[0], "has_d_": styles[1],
-                  "span_": [(x1 - x0) / 2, (z1 - z0) / 2], "centre_": [(x0 + x1) / 2, (z0 + z1) / 2], "sea_noise": self.noise}
+                  "span_": [(x1 - x0) / 2, (z1 - z0) / 2], "centre_": [(x0 + x1) / 2, (z0 + z1) / 2]}
         gl.set(program, values)
         return gl.draw(program, width, height)
 
