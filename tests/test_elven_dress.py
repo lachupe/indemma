@@ -5,6 +5,7 @@ import json
 import unittest
 from pathlib import Path
 
+from bake.room_rules import wall_kits
 from tools.house_lab import block_roof as B
 from tools.house_lab import elven_dress as D
 from tools.house_lab import elven_roofs, part_mesh
@@ -20,7 +21,7 @@ PROFILE = B.Profile(**SHAPE["profile"])
 LOOK = elven_roofs.finish_of(LOOKS, SHAPE, "weathered_shingle")
 NEAR_MOST, MIDDLE_MOST, FAR_OVER_ROOF = 20000, 20000 / 3, 1500
 SPEC = {part: spec for spec in PARTS.values() for part in spec.get("takes", [])}
-OWN_WALL = LOOK["dress"]["arcade"]["wall"]
+OWN_WALL, *LATER_WALLS = LOOK["dress"]["arcade"]["walls"]
 OWN_WALLS = frozenset((side, OWN_WALL) for side in B.SIDES)
 MESHES: dict[str, tuple[int, int]] = {}
 
@@ -123,6 +124,12 @@ class ElvenDress(unittest.TestCase):
             rows = dressed(("north", "south"), [D.Front("south", 0.0)], walls=walls)
             self.assertFalse([row for row in rows if row["part"] in ("leaf_column", "front_arch")])
             self.assertEqual(opened(rows), {"south"})
+
+    def test_leaf_columns_stay_when_the_bake_names_the_places_own_wall(self):
+        self.assertIn(wall_kits.placed_kits([RIVENDELL])["elven_house"], LATER_WALLS)
+        for wall in LATER_WALLS:
+            rows = dressed(("north", "south"), [D.Front("south", 0.0)], walls=frozenset({("south", wall)}))
+            self.assertEqual(rows, dressed(("north", "south"), [D.Front("south", 0.0)]))
 
     def test_no_strut_stands_before_the_middle_of_a_wall(self):
         for row in dressed(("east", "west")):

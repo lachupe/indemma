@@ -278,7 +278,7 @@ class Dress:
 
     def arcade(self, side: str, door: float) -> None:
         said, reach = self.said["arcade"], self.cover.cell.reach(side)
-        if abs(door) > CENTRED or (side, said["wall"]) not in self.wearer.walls:
+        if abs(door) > CENTRED or not any((side, wall) in self.wearer.walls for wall in said["walls"]):
             return
         spots, foot, out = said["columns"], said["foot"], reach + said["out"]
         top = self.profile.wall_top
