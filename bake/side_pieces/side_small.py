@@ -17,7 +17,6 @@ import math
 import os
 import random
 from collections import defaultdict
-from functools import cache
 
 import numpy as np
 
@@ -365,7 +364,7 @@ KNOB_DRAWN = ("knob", "free_rock", "water_rock", "abutment_opening")
 KNOB_TABLE = os.path.join(PROJECT, "data", "props", "free_mouths.json")
 
 
-@cache
+@code_ran.memo()
 def knob_width():
     with open(KNOB_TABLE, encoding="utf-8") as handle:
         table = json.load(handle)
