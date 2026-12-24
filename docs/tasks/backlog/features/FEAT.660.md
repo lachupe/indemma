@@ -60,3 +60,7 @@ Side pieces still drawn from code shapes: reed 16,307 (flat colour; textured lcp
 ## Note 2026-12-24
 
 Reeds: the user, 2026-12-24: 'Align with vegetation session'. Proposed to Vegetation (FEAT.113) that it draws the border reeds with its own cattail model and distance levels; answer pending.
+
+## Note 2026-12-24
+
+Reeds: Vegetation takes the border reeds (board c24033ee20b5, 2026-12-24 10:17), own ticket and branch on feat/113-small-plants-b-1224. Graphics leaves reeds alone.
