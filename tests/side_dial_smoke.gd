@@ -8,11 +8,14 @@ class HeldReader:
 	extends KitLoad.Reader
 
 	var done: bool = false
+	var fail: String = ""
 
 	func ask(_resolved: String) -> bool:
 		return true
 
-	func status(_resolved: String) -> ResourceLoader.ThreadLoadStatus:
+	func status(resolved: String) -> ResourceLoader.ThreadLoadStatus:
+		if done and not fail.is_empty() and resolved.get_file().get_basename() == fail:
+			return ResourceLoader.THREAD_LOAD_FAILED
 		return ResourceLoader.THREAD_LOAD_LOADED if done else ResourceLoader.THREAD_LOAD_IN_PROGRESS
 
 	func take(resolved: String) -> Resource:
@@ -31,6 +34,7 @@ func drawn_y(dial: Dictionary, t: float, pose: Transform3D, custom: Color, y: fl
 
 func run() -> void:
 	late_model_facts()
+	await late_tile()
 	var dial: Dictionary = DistanceDial.numbers()
 	var far: float = DistanceDial.size_far(dial, DistanceDial.LINE)
 	check(far > 0.0 and far <= 1.0, "a LINE piece gets lower, never cut and never taller (size_far %.2f)" % far)
@@ -178,3 +182,106 @@ func late_model_facts() -> void:
 	check_eq(late, early, "a piece learnt from a stand-in has the model's facts once the model came (%s)" % kind)
 	draw.free()
 	fresh.free()
+
+func standing_paths(posed: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	for key: String in posed["layers"]:
+		var mesh: Mesh = posed["layers"][key].get("mesh")
+		if ModelMeshes.is_stand_in(mesh):
+			for path: String in KitLoad.paths_of(mesh):
+				if not path in out:
+					out.append(path)
+	return out
+
+func layer_values(layer: Dictionary) -> Dictionary:
+	var mesh: Mesh = layer.get("mesh")
+	var material: Material = layer.get("material")
+	var parts: Dictionary = {}
+	for part: Vector2i in layer["parts"]:
+		var row: Array = layer["parts"][part]
+		parts[part] = [row[0], row[1]]
+	return {
+		"own": layer["own"], "dialled": layer["dialled"], "count": layer["count"], "parts": parts,
+		"stand_in": ModelMeshes.is_stand_in(mesh),
+		"shape": [mesh.get_aabb(), mesh.get_surface_count()] if mesh != null else null,
+		"material": [material.get_class(), material.get("albedo_color"), material.get("shader")] if material != null else null,
+	}
+
+func late_tile() -> void:
+	var pieces := SidePieces.new()
+	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
+	var map: MapCatalogue = SideFillFixture.map_of_folder()
+	if not FileAccess.file_exists(path) or not pieces.read(path) or not SideFillFixture.chunks_here(map):
+		check(false, "a late side tile needs side_pieces.bin and side_chunks.bin")
+		return
+	var held := HeldReader.new()
+	var was: KitLoad.Reader = KitLoad.reader
+	KitLoad.reader = held
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var draw: SideDraw = SideFillFixture.filled(map, pieces)
+	check(draw != null, "a side fill with stand-ins finishes")
+	if draw == null:
+		KitLoad.mode = KitLoad.Mode.OFFLINE
+		KitLoad.reader = was
+		return
+	var tile: Vector4i = SideFillFixture.densest(draw)
+	var standing: PackedStringArray = standing_paths(draw.posed_of(tile))
+	check(not standing.is_empty(), "the densest tile was first posed with a stand-in")
+	if not standing.is_empty() and standing.size() > 1:
+		held.fail = standing[0].get_file().get_basename()
+	var lost: PackedStringArray = PackedStringArray([standing[0]]) if held.fail != "" else PackedStringArray()
+	var centre: Vector2 = SideDraw.centre_of(tile)
+	draw.upload(tile)
+	var uploaded: Dictionary = {}
+	if draw.built.has(tile):
+		uploaded[draw.built[tile].get_instance_id()] = true
+	held.done = true
+	var polls: int = 0
+	var quiet: int = 0
+	var after: int = 0
+	var waits_then: int = 0
+	while polls < POLLS_MOST and quiet < 30:
+		await process_frame
+		KitLoad.poll()
+		draw.follow_fill(centre, tile.x)
+		if not draw.built.has(tile):
+			draw.upload(tile)
+		if draw.built.has(tile):
+			uploaded[draw.built[tile].get_instance_id()] = true
+		var busy: bool = KitLoad.pending() > 0 or KitLoad.in_flight() > 0 or ModelMeshes.waiting() > 0 or draw.fill().filling()
+		if busy:
+			quiet = 0
+			after = uploaded.size()
+			waits_then = int(draw.stream_stats()["side_mesh_waits"])
+		else:
+			quiet += 1
+		polls += 1
+	var waits: int = int(draw.stream_stats()["side_mesh_waits"])
+	print("Side dial: late tile %s uploads %d (%d when the last model came), side_mesh_waits %d (%d), polls %d, failing %s" % [
+		tile, uploaded.size(), after, waits, waits_then, polls, held.fail])
+	check(polls < POLLS_MOST, "the late side tile settles")
+	check(uploaded.size() == after and waits == waits_then, "after the last model no side tile is uploaded again")
+	check(uploaded.size() <= 2, "a late side tile is built twice at most (%d)" % uploaded.size())
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
+	var late: Dictionary = draw.posed_of(tile)
+	var fresh: SideDraw = SideFillFixture.filled(map, pieces)
+	check(fresh != null, "a side fill with the models in finishes")
+	if fresh != null:
+		var early: Dictionary = fresh.posed_of(tile)
+		check_eq((late["layers"] as Dictionary).keys(), (early["layers"] as Dictionary).keys(), "a late tile has the layers of one posed with the models in")
+		var compared: int = 0
+		for key: String in early["layers"]:
+			if not late["layers"].has(key):
+				continue
+			var then: Dictionary = layer_values(late["layers"][key])
+			var now: Dictionary = layer_values(early["layers"][key])
+			if not lost.is_empty() and then["stand_in"]:
+				continue
+			compared += 1
+			check_eq(then, now, "a late tile's layer %s equals one posed with the models in (rows, mesh, material, dial levels)" % key)
+		check(compared > 0, "a late tile has layers to compare")
+		check_eq(late["lines"], early["lines"], "a late tile's lines equal the model-in tile's")
+		check_eq(late["edges"], early["edges"], "a late tile's edges equal the model-in tile's")
+		fresh.free()
+	draw.free()

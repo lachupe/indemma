@@ -22,6 +22,8 @@ var first_wave_ms: int = -1
 var waves: int = 0
 var _keys: Array[Vector4i] = []
 var _games: Array[Vector4i] = []
+var _at: Dictionary[Vector4i, int] = {}
+var _facts_gen: int = 0
 var _left: Array[int] = []
 var _wave: Array[int] = []
 var _wave_size: int = FIRST_WAVE
@@ -75,16 +77,26 @@ func start(file: String, table: SidePieces, near: Vector2, frame: int, dial: Dic
 		if game < 0:
 			continue
 		_left.append(_keys.size())
+		_at[Vector4i(game, key.y, key.z, key.w)] = _keys.size()
 		_keys.append(key)
 		_games.append(Vector4i(game, key.y, key.z, key.w))
 	aim(frame, near)
 	started_ms = Time.get_ticks_msec()
 	begin_wave()
 
+func again(tile: Vector4i) -> void:
+	var at: int = _at.get(tile, -1)
+	if at < 0 or stage == IDLE or stage == MISSING or at in _wave or at in _left:
+		return
+	_left.append(at)
+	if stage == READY:
+		begin_wave()
+
 func begin_wave() -> void:
 	if _left.is_empty():
 		stage = READY
-		took_ms = Time.get_ticks_msec() - started_ms
+		if took_ms < 0:
+			took_ms = Time.get_ticks_msec() - started_ms
 		return
 	var frame: int = _aim_frame
 	var near: Vector2 = _aim_near
@@ -112,7 +124,7 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 	if stage == MAKING:
 		if not make_some(-1 if block else Time.get_ticks_usec() + LEARN_USEC):
 			return false
-		finish_wave()
+		finish_wave(draw)
 		return true
 	if not filling() or not (block or FanOut.finished(_task)):
 		return false
@@ -132,8 +144,11 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 	stage = MAKING
 	return false
 
-func finish_wave() -> void:
+func finish_wave(draw: SideDraw) -> void:
 	for at: int in _wave.size():
+		if draw.facts_stale(_made[at]):
+			_left.append(_wave[at])
+			continue
 		posed[_games[_wave[at]]] = _made[at]
 		_finished.append(_games[_wave[at]])
 	_wave.clear()
@@ -158,6 +173,7 @@ func learn_some(draw: SideDraw, until: int) -> void:
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			return
 	_facts = draw.shared_facts()
+	_facts_gen = draw.facts_gen
 	stage = POSING
 	_task = FanOut.start(_pose_one, _wave.size(), "SideFill.pose")
 
@@ -177,6 +193,7 @@ func reset(keep_posed: bool = false) -> void:
 		_finished.clear()
 	_keys.clear()
 	_games.clear()
+	_at.clear()
 	_left.clear()
 	_wave.clear()
 	_wave_size = FIRST_WAVE
@@ -219,4 +236,9 @@ func _name_one(at: int) -> void:
 
 func _pose_one(at: int) -> void:
 	var decoded: Dictionary = _decoded[at]
-	_made[at] = SideDraw.pose_chunk(decoded, pieces, _facts, _dial) if not decoded.is_empty() else SideDraw.EMPTY_POSED
+	if decoded.is_empty():
+		_made[at] = SideDraw.EMPTY_POSED
+		return
+	var made: Dictionary = SideDraw.pose_chunk(decoded, pieces, _facts, _dial)
+	made["gen"] = _facts_gen
+	_made[at] = made
