@@ -69,6 +69,7 @@ func run() -> void:
 			"steps": await figures_steps()
 			"who": await figures_who()
 			"limits": await limits()
+			"over": await over()
 		quit(0)
 		return
 	if DisplayServer.get_name() == "headless":
@@ -162,6 +163,48 @@ func limits() -> void:
 			await create_timer(RoomOccupants.WALK_MOST + 0.5).timeout
 			say("r%d_n%d_frame_usec" % [turn, most], await frames_median(300))
 			await close(occupants)
+
+const OVER_PAIRS: int = 30
+
+static func mounted(pairs: int) -> Array:
+	var list: Array = []
+	for index: int in range(pairs):
+		list.append({"id": 100 + index, "name": "*an Orc*", "type": "enemy", "position": "riding",
+			"desc": "*an Orc* is here, riding a hungry warg."})
+	for index: int in range(pairs):
+		list.append({"id": 200 + index, "name": "a hungry warg", "type": "npc", "position": "standing",
+			"desc": "A hungry warg is standing here, ridden by *an Orc*."})
+	return list
+
+func over() -> void:
+	var occupants: RoomOccupants = await room(1, 0)
+	var chars: RoomChars = occupants.chars
+	chars.apply_set(mounted(OVER_PAIRS))
+	for frame: int in range(120):
+		await process_frame
+	var tag: String = "over%d_" % (OVER_PAIRS * 2)
+	say(tag + "figures", occupants.views.size())
+	say(tag + "pairs", chars.mount_pairs().size())
+	say(tag + "mount_pairs_usec", timed(60, func() -> void: chars.mount_pairs()))
+	say(tag + "settle_usec", timed(60, func() -> void: RoomOccupantsDrawn.settle(occupants)))
+	var hit: Array[float] = []
+	var add: Array[float] = []
+	var remove: Array[float] = []
+	for index: int in range(40):
+		var at: int = Time.get_ticks_usec()
+		chars.apply_update({"id": 110, "fighting": 111 + index % 2})
+		hit.append(float(Time.get_ticks_usec() - at))
+		at = Time.get_ticks_usec()
+		chars.apply_add({"id": 900 + index, "name": "an orc", "type": "npc", "position": "standing"})
+		add.append(float(Time.get_ticks_usec() - at))
+		at = Time.get_ticks_usec()
+		chars.apply_remove(900 + index)
+		remove.append(float(Time.get_ticks_usec() - at))
+		await process_frame
+	say(tag + "update_usec", both(hit))
+	say(tag + "add_usec", both(add))
+	say(tag + "remove_usec", both(remove))
+	await close(occupants)
 
 func layout_costs(count: int, before: String = "", most: int = RoomOccupants.DRAWN_MOST) -> void:
 	var occupants: RoomOccupants = await room(count, count / 5 / 2 * 2, most)
