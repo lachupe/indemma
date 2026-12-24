@@ -74,3 +74,7 @@ Branch fix/1541-land-under-place-models-1223 @ 896ea9cc3f. On a trial folder (th
 - remaining: drawn_ground_smoke must be green on the world of the next bake; the reviewer did not see its result
 - source: side-session note fix1541-review-1223.md (report of the review agent)
 - recorded_by: 819225f0-1274-4b78-b599-2859edf6bafd
+
+## Handed to the coordinator 2026-12-24
+
+In merge/next-bake-1224 @ cdb2cb0ed243. After the bake drawn_ground_smoke must be green (0 points at 22618). On the user's word the coordinator finds someone if it fails; the Tests role session ends.
