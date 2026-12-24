@@ -52,7 +52,7 @@ def log(made, foot, head, radius, tone, sharp=0.9, sides=8, burnt=1.0, slot=BASE
     rng = made.rng
     cut = max(length - sharp, length * 0.5)
     marks = [(0.0, 1.04), (cut * 0.5, 1.0), (cut, 0.96), (cut + (length - cut) * 0.55, 0.52), (length, 0.0)]
-    wave = bark_wave(rng, sides)
+    wave = bark_wave(rng, 8)[:sides]
     char = charred(rng)
     tones = [tone, tone, mix(tone, char, 0.45 * burnt), mix(tone, char, 0.9 * burnt), char]
     rings = [(foot + way * d, radius * s, wave) for d, s in marks]
@@ -152,6 +152,7 @@ def deck_for(made, near):
 
 def run(name, walk, near=True):
     made = Part(name)
+    made.rng = random.Random(name.removesuffix("-mid"))
     made.hold = (RUN_LONG / 2 + 0.001, 1e6)
     made.dirt = foot_dirt(0.9, 0.14, 0.95)
     run_logs(made, near, notches=(4, 5, 14, 15) if walk else ())
