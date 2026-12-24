@@ -120,3 +120,7 @@ House kit builds the temple front from its elven kit parts (FEAT.748); no model.
 ## Split of the work, 2026-12-24
 
 House kit builds the temple front from its elven kit parts on a new branch after the current bake (nothing built yet; feat/house-kit-all-1223 does not hold it). Mapedits makes 12344 and 12345 one instance and fills the vacated cells, once House kit has given the front's footprint and door place. Both parts land in one bake.
+
+## Split with House kit 2026-12-24
+
+House kit builds the temple front on its own new branch from main after this bake. Mapedits makes 12344 + 12345 one space entered from 12343 and solid ground in the vacated cells (FIX.442), once House kit has sent the front's footprint and door place. Both go into the bake after this one.
