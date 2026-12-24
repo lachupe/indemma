@@ -222,7 +222,7 @@ func check_placer() -> void:
 	check(a.all(func(p: Array) -> bool: return absf(float(p[5]) - float(classes[PiecePlacer.RANK]["size_far"])) < 1e-6),
 		"a rank piece carries its class's size far")
 	var littered: Array = PiecePlacer.place(area, [], row, PiecePlacer.amount(PiecePlacer.LITTERED), 3)
-	var own_littered: int = littered.filter(func(p: Array) -> bool: return float(p[3]) == 0.0).size()
+	var own_littered: int = littered.filter(func(p: Array) -> bool: return float(p[3]) <= 0.0).size()
 	check(own_littered > own.size() * 2.5, "littered stands far more near pieces (%d against %d)" % [own_littered, own.size()])
 	var few: Array = PiecePlacer.place(area, [], row, PiecePlacer.amount(PiecePlacer.FEW), 3)
 	check(not few.is_empty() and few.all(func(p: Array) -> bool: return float(p[3]) == 0.0), "few: a fixed count, no far ranks")

@@ -139,7 +139,12 @@ static func size_at(dial: Dictionary, t: float, custom_data: Color) -> float:
 	var size: float = lerpf(1.0, custom_data.b, t)
 	if custom_data.r > 0.0 and not upright(custom_data):
 		size *= smoothstep(custom_data.r, custom_data.r + grow(dial), t)
+	elif thinned(custom_data):
+		size *= faded_at(dial, t, -custom_data.r)
 	return size
+
+static func thinned(custom_data: Color) -> bool:
+	return custom_data.r < 0.0 and custom_data.a == 0.0 and not upright(custom_data)
 
 static func faded_at(dial: Dictionary, t: float, end: float) -> float:
 	if not on(dial) or is_inf(end):

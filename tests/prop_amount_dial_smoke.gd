@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+# FIX.873: a many or littered cover accent follows the same rule (PiecePlacer.place(), DistanceDial.size_at()).
 # FIX.754: a scattered or littered prop changes with the dial (the user, 2026-11-26, at A Scorched Trail 17755: "the skulls and bones
 # here do not seem to react on zooming in and out. Shouldn't they?"; the amount rule of FEAT.306, 2026-11-17: "when zooming in the
 # amount should go up"). The rules, for every prop kind that scatters (its `scatter_max` over 1), without a map:
@@ -43,6 +44,8 @@ func run() -> void:
 		% [unowned.size(), "\n  ".join(unowned)])
 	check(still.is_empty(), "a counted or few installation never changes with the dial: %d break it: %s" % [still.size(), still])
 
+	check_cover(dial)
+
 	# DialRanks draws a thinning prop: whole near, hidden far, whole again near.
 	var room := Node3D.new()
 	root.add_child(room)
@@ -63,6 +66,31 @@ func run() -> void:
 	room.free()
 	print("prop amount dial smoke: %d kinds scatter %s" % [scattering, "FAILED" if failed else "OK"])
 	end_test(1 if failed else 0)
+
+func check_cover(dial: Dictionary) -> void:
+	var area: PiecePlacer.Area = PiecePlacer.area_of(Rect2(0, 0, 16, 16))
+	var unowned: Array[String] = []
+	var still: Array[String] = []
+	for accent: String in CoverPlan.ACCENT_PIECES:
+		if CoverCodecs.ACCENT_COUNTS.has(accent) or (CoverPlan.ACCENT_PIECES[accent] as Array).is_empty():
+			continue
+		var piece: String = CoverPlan.ACCENT_PIECES[accent][0]
+		var row: Dictionary = CoverPlan.row_of(piece, 2.0, 1.0, dial)
+		for word: String in [PiecePlacer.MANY, PiecePlacer.LITTERED]:
+			var poses: Array = PiecePlacer.place(area, [], row, PiecePlacer.amount(word), 3)
+			var near: int = drawn(dial, poses, 0.0)
+			var far: int = drawn(dial, poses, 1.0)
+			if not (far >= 1 and far < near and near == poses.size()):
+				unowned.append("%s %s: %d pieces, %d near, %d far" % [piece, word, poses.size(), near, far])
+		for word: String in [PiecePlacer.FEW, PiecePlacer.PATCHES, PiecePlacer.WHOLE]:
+			if PiecePlacer.place(area, [], row, PiecePlacer.amount(word), 3).any(func(p: Array) -> bool: return float(p[3]) < 0.0):
+				still.append("%s %s" % [piece, word])
+	check(unowned.is_empty(), "every many or littered cover accent thins out far off: %d break it:\n  %s" % [unowned.size(), "\n  ".join(unowned)])
+	check(still.is_empty(), "no other cover amount thins: %d break it: %s" % [still.size(), still])
+
+## How many cover poses stand at dial value `t`, their custom data as CoverSettle.settle_row() packs it.
+func drawn(dial: Dictionary, poses: Array, t: float) -> int:
+	return poses.filter(func(p: Array) -> bool: return DistanceDial.size_at(dial, t, Color(float(p[3]), float(p[4]), float(p[5]), 0.0)) > 0.001).size()
 
 func item(kind: String, word: String, n: int) -> Dictionary:
 	return {"id": "%s-%s-%d" % [kind, word, n], "prop": kind, "origin": "read", "amount": word, "n": n}
