@@ -6,11 +6,12 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "Bug fix tickets"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 stage: "in-progress"
 branch: "fix/955-quake-dot-1224"
 worktree: "mume3d-bf-955"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-955", "branch": "fix/955-quake-dot-1224", "started": "2026-12-24T11:41:52Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.955"]
+review: {"reviewer": "fresh reviewer FIX.955", "day": "2026-12-24", "sha": "77d14b7ab5c3", "verdict": "land", "check": ["fx_player_smoke"], "source": "storage/topics/bugfixing-1223/review-955.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 ---
 
 # FIX.955 — A stray dark dot in the earthquake wave
@@ -57,3 +58,13 @@ Blockers / unverified: needs pictures; nothing in code proves it either way
 ## Audit 2026-12-20
 
 Returned from `needs-verification` to `open`: nothing implemented yet; earthquake dot needs reproduction in `fx_capture`.
+
+## Independent review 2026-12-24 · 77d14b7ab5c3 · fresh reviewer FIX.955
+
+- reviewer: fresh reviewer FIX.955
+- day: 2026-12-24
+- sha: 77d14b7ab5c3
+- verdict: land
+- check: fx_player_smoke
+- source: storage/topics/bugfixing-1223/review-955.md
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
