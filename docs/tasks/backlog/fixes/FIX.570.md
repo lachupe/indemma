@@ -1,14 +1,12 @@
 ---
 id: "FIX.570"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fe197ebf9b16 2026-12-20"
-stage: "shots"
-stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.570 — Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white boulder ring
@@ -60,3 +58,17 @@ play-north (the looserocks heap), side-east (the cliff face over the trail).
 ## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
 
 NOT-FIXED fix: 16512f7ad8 (rockfall heap only); check: test_edges_door_look, barrier_rocks_smoke (not read in detail) why: of the four reported faults only the looserocks heap has a fix naming this ticket (pale rings are FIX.568, done). No commit addresses "walls on the wand" slabs on the cliff or the missing haggard firs; record 12-17 "Still open; four visual parts". The planned test_cliff_no_wall_pieces.py does not exist in the commits. not checked: current look of 15257.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 15257-side-north and 15257-close show the north heap now as a pile of boulders, but 15257-side-north still has tall pale flat slabs standing on the cliff behind the heap and 15257-overview/play-north still show flat slab-like pieces and pale boulders on the cliff above the trail; the room panel in all four pictures reads 'Missing: haggard firs' (one fir right of the heap in side-north, small conifers in play-north), so the reported cliff slabs and missing haggard firs remain.
+
+Look at: room 15257, cliff face above the trail and the north exit heap, eye height from the trail
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b03/FIX.570/15257-play-north.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.570/15257-side-north.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.570/15257-overview.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.570/15257-close.png

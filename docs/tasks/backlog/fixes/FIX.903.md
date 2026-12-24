@@ -70,3 +70,8 @@ there (no model request needed): instance_bee_hollow_trunk, houses_treehouse, ma
 single_tree_hollow_old. The work is the plan above (DoorLook piece `trunk`, the miniature's root stands the entrance piece round its
 front room with its door at the way and fades as a roof when inside): a feature-size job for one fresh worker, with a bake and a
 look; musical-garden and cobblestone-street may be no trees (check their words first).
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the four 1891 pictures are night shots and nearly black (taken at 22:00). 1891-close and 1891-play-north dimly show a pale dead tree trunk with an opening and a light at its foot north of the path, but whether it is the trunk with its door at the way cannot be judged in this dark.
+Missing view: room 1891, north side, eye height from the path toward the tree trunk and its opening, at noon

@@ -7,8 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "624ae509c11d 2026-12-20"
-stage: "shots"
-stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.371 — Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: needs a believable ramp or switchback
@@ -101,3 +99,25 @@ NOT-FIXED fix: 624ae509c1; check: test_long_climb_ramp (read) why: the named cas
 ## Traced 2026-12-23 (Stabilize): not finished, back to open
 
 8551 down stays a ladder on main and on bake2. ground_ends.wide_enough() refuses the ledge (half width, MAPEDIT.54: 0.73 under 0.75), and without that rule bake2's ledge planner (FIX.1305) still finds no course on this jagged 23-unit face, while main's older planner does; so the 'Next' step written above is not enough. Dropping the width rule for tall faces would give ledge courses to 111687|112026, 8216|8235 and 8538|8540 on bake2, not to 8551. What remains is what the user asked for on 2026-11-04 ('A rule for all long climbs, not this pair'): the land eased under long climbs, no fins on their cells. Large; plan it on the land of bake2 once that has landed. Nothing built.
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 8563-play-south shows the climb between 8563 and 8551 still as a tall dark cliff with a narrow stair up its face, not a ramp or switchback over 3 cells; 8551-play-south shows the same dark cliff; 8551-down, 8563-up and 8563-close still show sharp angular rock fins on the ground round the climb.
+
+Look at: room 8551, up side toward 8563 (the climb face), and room 8563 looking at the climb toward 8551
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b03/FIX.371/8551-play-north.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.371/8551-play-south.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.371/8551-up.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.371/8551-down.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.371/8551-overview.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.371/8551-close.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.371/8563-play-north.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.371/8563-play-south.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.371/8563-up.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.371/8563-down.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.371/8563-overview.png
+- <storage>/verify-queue/deepseek-1224/b03/FIX.371/8563-close.png

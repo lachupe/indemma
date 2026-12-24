@@ -110,3 +110,8 @@ Reviewer: a fresh Claude Opus 5.5 subagent, round 4, 2026-12-16. Judged SHA: f37
 ## Request link 2026-12-22
 
 the user's report this ticket answers (west of 6919 has no door) (requests MAPEDIT.1362)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the check says the rule holds on main and nothing needed to change, and the pictures agree: 116313-side-west shows the secret rock door (labelled '◇ rock') on 116313 west toward 6921, a true two-faced door, not on 6919 west; no picture shows 6919's west opening at eye height or 116313's east side toward 6919, and the room did not change in the landing so a pass is refused.
+Missing view: room 116313, east side at eye height facing 6919 (open, no door), and room 6919's west opening at eye height, in light
