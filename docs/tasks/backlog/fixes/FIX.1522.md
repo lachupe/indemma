@@ -72,3 +72,7 @@ Capture rooms: 4602
 - check: test_leaf_seat.py, test_edges_door_look.py
 - source: storage/topics/bugfixing-1223/review-1522.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Note 2026-12-24
+
+Finished for the next bake: in the joint branch fix/bugfixing-bake-b-1224. After the bake look at 4602 north, and at the three old rock doors 14967, 15279 and 113001, which must look as before.
