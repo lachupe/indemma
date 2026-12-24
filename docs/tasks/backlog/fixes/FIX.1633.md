@@ -59,3 +59,7 @@ Blockers / unverified: data/props/side_families.json is an input of bake step 7s
 - check: test_side_families.py, side_draw_smoke
 - source: storage/topics/vegetation-1221/review-border-reeds.md
 - recorded_by: 75206043-e4f5-53a8-be5c-65f53e58dfd9
+
+## Review follow-up
+
+The 5.5k to 30k (play) and 83k (close) triangle figures are calculated (rows x level triangles), not measured; the frame probe does not show the rise and shows no frame loss. Bake (rules part 8.5): step 7s runs once, side_pieces outputs stay equal, no game data changes. 17ef906278 adds a test-only assert (the reed family starts at a lower level) on top of the reviewed 395398c8d6; not yet run, the landing gate runs it.
