@@ -73,3 +73,7 @@ Point 1's cause is the flet 22031 over 21988: it carries the bridge flag, so Tre
 - remaining: The bake (props, 5, 8t, world); a picture of 21988 after it
 - source: storage/topics/bree-finish/1223/named-trees-1546-review.md
 - recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
+
+## Note 2026-12-24
+
+Sent to the Bake session at 520f12416b for the bake after the coming one; the only red is warm_kinds_smoke, main's stale list.
