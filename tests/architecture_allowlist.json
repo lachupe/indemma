@@ -47,7 +47,7 @@
 			"res://src/runtime/rooms/cave_kit.gd": 1,
 			"res://src/runtime/features/container_view.gd": 0,
 			"res://src/runtime/world/exit_lines.gd": 1,
-			"res://src/runtime/bodies/fire_view.gd": 10,
+			"res://src/runtime/bodies/fire_view.gd": 11,
 			"res://src/runtime/world/instance_surround.gd": 4,
 			"res://src/runtime/render/map_lighting.gd": 2,
 			"res://src/shared/map/map_overlay.gd": 1,

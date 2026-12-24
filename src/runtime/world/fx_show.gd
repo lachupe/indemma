@@ -70,8 +70,6 @@ var _now: float = 0.0
 var _trail_from: Vector3 = Vector3.ZERO
 var _thrown: Dictionary[String, bool] = {}
 
-static var _dust_material: StandardMaterial3D
-
 func _init() -> void:
 	name = "FxShow"
 	for piece: MeshInstance3D in [glow, ring]:
@@ -92,8 +90,8 @@ func _init() -> void:
 		piece.visible = false
 		add_child(piece)
 	_particles(sparks, FireView.spark_material())
-	_particles(puffs, dust_material())
-	_particles(grit, dust_material())
+	_particles(puffs, FireView.dust_material())
+	_particles(grit, FireView.dust_material())
 	visible = false
 
 static func warm_drawn() -> Array[Dictionary]:
@@ -126,12 +124,6 @@ static func _material(shader: Shader) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = shader
 	return material
-
-static func dust_material() -> StandardMaterial3D:
-	if _dust_material == null:
-		_dust_material = FireView.smoke_material().duplicate() as StandardMaterial3D
-		_dust_material.billboard_keep_scale = true
-	return _dust_material
 
 func _particles(dots: CPUParticles3D, material: Material) -> void:
 	dots.one_shot = true
