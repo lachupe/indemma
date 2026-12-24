@@ -186,6 +186,7 @@ func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) 
 		if icon != null and not icon.earthen:
 			var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
 			HouseDoor.adopt(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))), icon.drop_piece)
+	ModelFooting.submerge(self, origin)
 	BuildingFront.mark_structure(self)
 
 func add_icon(shown: Dictionary) -> void:
@@ -1116,6 +1117,7 @@ func build_ground() -> void:
 				continue
 			var piece: MeshInstance3D = ground_piece(cell, tint, GroundKinds.TYPES.get(terrain, 0), widths, styles,
 				Rect2(part.position - Vector2(middle.x, middle.z), part.size) if not holes.is_empty() else Rect2(), sides, rim, grounds)
+			(piece.material_override as ShaderMaterial).set_shader_parameter("weathered", blend)
 			piece.position.y += float(record.get("land", 0.0))
 			(under_shell_ground() if part in fills else ground).add_child(piece)
 	if seated and icon != null and not ModelFooting.applies(self):

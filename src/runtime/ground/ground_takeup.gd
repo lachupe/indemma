@@ -51,9 +51,12 @@ func whole_pending() -> bool:
 	return _whole.has(true)
 
 func reset_mask() -> void:
+	_built = {}
+	forget_mask()
+
+func forget_mask() -> void:
 	_mask_ready = false
 	_mask_base_key = ""
-	_built = {}
 	base.mask = PackedByteArray()
 	base.grounds = PackedByteArray()
 
@@ -110,6 +113,7 @@ var _base_asked: GroundRaster.BaseInput = null
 var _built: Dictionary = {}
 var _base_table: GroundTable = null
 var _base_enabled: bool = false
+var _base_paths: bool = false
 
 func request_base(table: GroundTable) -> bool:
 	if table == null or surface == null or not surface.loaded or table.catalogue == null:
@@ -119,11 +123,16 @@ func request_base(table: GroundTable) -> bool:
 			or not is_same(ways._ground.layout, catalogue.layout) or ways._ground_key != SecretWays.offsets_key_for(catalogue, catalogue.layout):
 		return false
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
-	if is_same(_base_table, table) and _base_enabled == policy.enabled and not _mask_base_key.is_empty():
+	if is_same(_base_table, table) and _base_enabled == policy.enabled and _base_paths == catalogue.layout.paths_drawn \
+			and not _mask_base_key.is_empty():
 		return false
 	if _base_asked != null and is_same(_base_asked.table, table) and _base_asked.configured_at == policy.configured_at \
 			and jobs.busy(GROUND_BASE):
 		return false
+	if not _built.is_empty():
+		var made: GroundRaster.BaseInput = _built["input"]
+		if is_same(made.table, table) and made.configured_at == policy.configured_at and made.paths_on == catalogue.layout.paths_drawn:
+			return false
 	var input: GroundRaster.BaseInput = base_input(catalogue, table)
 	_base_asked = input
 	_built = {}
@@ -165,12 +174,7 @@ func base_pending(table: GroundTable) -> bool:
 	jobs.poll(1)
 	return _base_asked != null and jobs.busy(GROUND_BASE)
 
-func take_built(catalogue: MapCatalogue, record: Dictionary, ranks: Callable, wait: bool = true) -> bool:
-	if wait and _built.is_empty() and _base_asked != null and record.has("table") and is_same(record["table"], _base_asked.table) \
-			and jobs.busy(GROUND_BASE):
-		count("base_waits")
-		jobs.drain()
-		jobs.poll(1 << 30)
+func take_built(catalogue: MapCatalogue, record: Dictionary, ranks: Callable) -> bool:
 	if _built.is_empty():
 		return false
 	var result: Dictionary = _built
@@ -226,6 +230,7 @@ func take_base(result: Dictionary, catalogue: MapCatalogue, record: Dictionary, 
 		count("base_takeups")
 		_base_table = input.table
 		_base_enabled = input.enabled
+		_base_paths = input.paths_on
 		var key: String = SecretWays.offsets_key_for(catalogue, layout)
 		if key != ways._offsets_key:
 			ways._offsets_key = key

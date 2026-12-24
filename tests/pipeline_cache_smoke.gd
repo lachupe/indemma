@@ -21,6 +21,7 @@ extends "res://tests/test_support.gd"
 const ROOM: String = "4951"
 ## The bytes added to the cache's end before the quit.
 const LONG_BYTES: int = 1 << 20
+const TAKEN: String = "Startup PSO cache ("
 
 var failed: bool = false
 ## Software renderers (headless_gpu_run.sh's list): no driver's pipeline cache to check.
@@ -65,8 +66,11 @@ func run() -> void:
 		check_eq(QuitExit.cache_state(path), QuitExit.CacheState.WHOLE, "the pipeline cache is whole after the quit (%s, %d bytes)"
 			% [path.get_file(), _length(path)])
 	# The second start runs until its warm-up has said its line (once the twins are done too).
-	var second: String = child(engine + PackedStringArray(["--script", "res://tools/quit_probe.gd", "--", "--map=" + map_path,
+	var saved_mb: float = _length(files[0]) / 1048576.0 if files.size() == 1 else -1.0
+	var second: String = child(engine + PackedStringArray(["--verbose", "--script", "res://tools/quit_probe.gd", "--", "--map=" + map_path,
 		"--rooms=" + ROOM, "--until-warmed=1", "--fast-exit=1"]))
+	var taken: String = _line(second, TAKEN)
+	check(saved_mb > 1.0 and taken.trim_prefix(TAKEN).to_float() >= saved_mb * 0.95, "the engine took the whole saved file, %.1f MB: %s" % [saved_mb, taken])
 	var line: String = _line(second, "Shader warm-up (")
 	print("pipeline_cache_smoke: the second start: %s" % line)
 	check(line.contains("from the caches"), "the second start's warm-up came from the caches (the engine took the file): %s" % line)
@@ -82,7 +86,7 @@ func child(arguments: PackedStringArray) -> String:
 	print("pipeline_cache_smoke: a child ended with %d after %d s" % [code, (Time.get_ticks_msec() - began) / 1000])
 	for row: String in text.split("\n"):
 		if row.begins_with("QP ") or row.begins_with("Shader warm-up (") or row.begins_with("START ") \
-				or row.contains("pipeline cache") or row.contains("Pipeline cache") or row.begins_with("SCRIPT ERROR"):
+				or row.contains("pipeline cache") or row.contains("Pipeline cache") or row.contains("PSO cache") or row.begins_with("SCRIPT ERROR"):
 			print("  | " + row)
 	return text
 

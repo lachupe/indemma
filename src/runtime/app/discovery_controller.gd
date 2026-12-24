@@ -273,8 +273,6 @@ func toggle_discovery() -> void:
 		if editor.enabled:
 			editor.set_enabled(false)
 		navigator.end_peek()
-	# The land's base for the other mode is worked out on a worker, the one kept drawn until it comes.
-	ports.map.terrain.defer_base()
 	refresh_discovery(true)
 	ports.ui.tell("Discovery mode on." if discovery_enabled() else "Discovery mode off. Discoveries are still recorded.")
 
@@ -381,6 +379,8 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 		if not rebuild.is_empty():
 			ports.map.window().rebuild_rooms(rebuild)
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
+	if full:
+		ports.map.terrain.prepare_base(ports.map.catalogue(), ports.map.window())
 	ports.ui.update_room_details()
 
 ## The rooms built beside the rooms `visited`, or leading into them, that speak of them now they are

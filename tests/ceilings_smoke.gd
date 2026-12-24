@@ -291,6 +291,8 @@ func run() -> void:
 			counts[kind] = int(counts.get(kind, 0)) + 1
 			var patch: Dictionary = visuals.resolve(world, id)
 			var roof: Array = RoomCeiling.roof_of(patch.get("materials"))
+			if not bool(roof[1]) and HouseKitCrown.stone_crown(id):
+				roof[0] = RoomCeiling.VAULT
 			if sky == SkyRule.ROOFED and not bool(roof[1]):
 				silent[kind] = int(silent.get(kind, 0)) + 1
 				if SkyRule.on(world, visuals).look_sky(id) == SkyRule.ROOFED and not StoreyRead.open_above(world.layout, id):

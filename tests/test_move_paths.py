@@ -1,11 +1,15 @@
 """ARCH.22b: tools/move_paths.py on a throwaway git repo (never the real tree)."""
 # reads: world
+import io
+import json
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -79,6 +83,65 @@ class Mover(unittest.TestCase):
         text = f'preload("res://{OLD}")\n'
         Path(self.root, "src/world/new.gd").write_text(text)
         self.assertEqual(move_paths.branch_files(self.root), {"src/world/user.gd", "src/world/new.gd"})
+
+    def test_a_new_move_repoints_older_entries_to_its_final_path(self):
+        mid, final = NEW, "src/runtime/map/thing.gd"
+        self.assertEqual(move_paths.flatten({OLD: mid, mid: final}), {OLD: final, mid: final})
+        self.assertEqual(move_paths.flatten({OLD: mid}), {OLD: mid})
+        move_paths.apply(self.root, {OLD: mid, mid: final})
+        self.assertTrue(Path(self.root, final).is_file())
+        self.assertIn(f'preload("res://{final}")', Path(self.root, "src/world/user.gd").read_text())
+
+    def test_main_writes_the_repointed_map(self):
+        mid, final = NEW, "src/runtime/map/thing.gd"
+        Path(self.root, mid).parent.mkdir(parents=True, exist_ok=True)
+        os.replace(Path(self.root, OLD), Path(self.root, mid))
+        os.replace(Path(self.root, OLD + ".uid"), Path(self.root, mid + ".uid"))
+        git(self.root, "add", "-A")
+        mapping = Path(self.root, "tools/moved_paths.json")
+        mapping.parent.mkdir(parents=True)
+        mapping.write_text(json.dumps({OLD: mid, mid: final}) + "\n")
+        move_paths.main(["--map", str(mapping), "--root", self.root, "--all"])
+        self.assertEqual(json.loads(mapping.read_text()), {OLD: final, mid: final})
+        self.assertTrue(Path(self.root, final).is_file())
+
+    def test_no_value_in_the_real_map_is_also_a_key(self):
+        mapping = json.loads((ROOT / "tools" / "moved_paths.json").read_text())
+        self.assertEqual(sorted(value for value in mapping.values() if value in mapping), [])
+
+    def mapping_with_gone(self):
+        mapping = Path(self.root, "tools/moved_paths.json")
+        mapping.parent.mkdir(parents=True, exist_ok=True)
+        gone = "src/map/gone.gd"
+        mapping.write_text(json.dumps({OLD: NEW, gone: "src/shared/map/gone.gd"}) + "\n")
+        return mapping, gone
+
+    def test_dry_run_reports_entries_whose_files_are_gone_and_goes_on(self):
+        mapping, gone = self.mapping_with_gone()
+        said = io.StringIO()
+        with redirect_stdout(said):
+            move_paths.main(["--map", str(mapping), "--root", self.root, "--dry-run", "--all"])
+        self.assertIn("skip %s: neither it nor src/shared/map/gone.gd exists" % gone, said.getvalue())
+        self.assertIn("would move 2 files", said.getvalue())
+
+    def test_a_real_move_refuses_a_missing_source(self):
+        mapping, gone = self.mapping_with_gone()
+        with self.assertRaises(SystemExit) as refused:
+            move_paths.main(["--map", str(mapping), "--root", self.root, "--all"])
+        self.assertEqual(str(refused.exception), "%s: neither it nor src/shared/map/gone.gd exists" % gone)
+        self.assertTrue(Path(self.root, OLD).is_file())
+        self.assertFalse(Path(self.root, NEW).exists())
+
+    def test_the_dry_run_on_the_committed_map_reports_its_gone_entries(self):
+        mapping = json.loads((ROOT / "tools" / "moved_paths.json").read_text())
+        gone = sorted((old, new) for old, new in mapping.items()
+                      if not (ROOT / old).exists() and not (ROOT / new).exists())
+        said = io.StringIO()
+        with mock.patch.object(move_paths, "branch_files", return_value=set()), \
+                mock.patch.object(move_paths, "tracked", return_value=[]), redirect_stdout(said):
+            move_paths.main(["--dry-run"])
+        for old, new in gone:
+            self.assertIn("skip %s: neither it nor %s exists" % (old, new), said.getvalue())
 
 
 if __name__ == "__main__":

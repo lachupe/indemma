@@ -9,11 +9,13 @@ static func compile_only(piece: GeometryInstance3D, shown: bool = false) -> bool
 		piece.transparency = 0.0 if shown else FADED
 	return faded
 
-static func unfade(pieces: Array[Node3D]) -> void:
+static func unfade(pieces: Array[Node3D]) -> bool:
+	var faded: bool = false
 	for index: int in range(pieces.size()):
 		if is_instance_valid(pieces[index]):
-			compile_only(pieces[index] as GeometryInstance3D, true)
+			faded = compile_only(pieces[index] as GeometryInstance3D, true) or faded
 	pieces.clear()
+	return faded
 
 static func drawn(warm: ShaderWarmup) -> Array[Material]:
 	if warm.known.is_empty():

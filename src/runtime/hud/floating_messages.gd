@@ -1,6 +1,8 @@
 class_name FloatingMessages
 extends VBoxContainer
 
+signal told(words: String, colour: String)
+
 # Important messages, free-floating on the left over the world (TODO 11.7 second pass). The user,
 # 2026-09-30: "Some very important messages may be displayed on the left side, free floating, like
 # important tells."
@@ -53,6 +55,7 @@ func add_marked(markup: String, colour: Color = HudStyle.CLEAR) -> void:
 	line.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	line.text = markup
 	add_child(line)
+	told.emit(line.get_parsed_text(), colour.to_html(false))
 	ages[line] = 0.0
 	while get_child_count() > MAX_LINES:
 		drop(get_child(0) as RichTextLabel)

@@ -185,6 +185,7 @@ func warm_up_pass(scale: float) -> void:
 			short.append_array(warm_view_faults(warm_view, scale))
 	warmup.cold = false
 	warmup.view_opening(root)
+	warmup.view_built(true)
 	while not warmup.done() and frames < 4000:
 		await process_frame
 		frames += 1

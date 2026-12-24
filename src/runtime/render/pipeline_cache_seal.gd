@@ -5,6 +5,8 @@ const IN_FLIGHT_MS: int = 10000
 const QUIET_MS: int = 5000
 const SETTLE_MS: int = 1000
 const CHUNK_MB: float = 0.000001
+const VULKAN_MAGIC: int = 869
+const VULKAN_HEADER_BYTES: int = 48
 
 enum Step { IDLE, WAIT, TRIGGERED, SEALED }
 
@@ -16,11 +18,15 @@ var quiet_ms: int = QUIET_MS
 var settle_ms: int = SETTLE_MS
 var step: Step = Step.IDLE
 var bytes: int = -1
+var proves: bool = false
 var _begun_ms: int = 0
 var _triggered_ms: int = 0
 var _changed_ms: int = 0
 var _seen: Array = []
 var _last: Array = []
+var _alone: bool = false
+var _asks: int = 0
+var _saves: int = 0
 
 static func file_of(folder: String) -> String:
 	var adapter: String = RenderingServer.get_video_adapter_name().validate_filename().replace(" ", "_").to_lower()
@@ -32,6 +38,14 @@ static func state_of(path: String) -> Array:
 	var opened := FileAccess.open(path, FileAccess.READ)
 	var size: int = opened.get_length() if opened != null else -1
 	return [size, FileAccess.get_modified_time(path)]
+
+static func cut_off(path: String) -> bool:
+	var opened := FileAccess.open(path, FileAccess.READ) if FileAccess.file_exists(path) else null
+	if opened == null:
+		return false
+	if opened.get_length() < VULKAN_HEADER_BYTES or opened.get_32() != VULKAN_MAGIC:
+		return opened.get_length() == 0
+	return opened.get_32() + VULKAN_HEADER_BYTES != opened.get_length()
 
 static func make_pipeline() -> void:
 	var device: RenderingDevice = RenderingServer.get_rendering_device()
@@ -54,11 +68,27 @@ static func make_pipeline() -> void:
 func begin(path: String) -> void:
 	file = path
 	bytes = -1
+	_alone = false
+	_asks = 0
+	_saves = 0
 	step = Step.WAIT
 	_begun_ms = int(clock_ms.call())
 
 func running() -> bool:
 	return step == Step.WAIT or step == Step.TRIGGERED
+
+func proven() -> bool:
+	return bytes > 0 and (_alone or _saves >= 2)
+
+func _ask(now: int) -> void:
+	_seen = state_of(file)
+	_last = _seen
+	_changed_ms = now
+	trigger.call()
+	_alone = state_of(file) == _seen and not cut_off(file)
+	_asks += 1
+	_triggered_ms = now
+	step = Step.TRIGGERED
 
 func sealed() -> bool:
 	return step == Step.SEALED
@@ -68,12 +98,7 @@ func tick() -> bool:
 	if step == Step.WAIT:
 		if now - _begun_ms < in_flight_ms:
 			return false
-		_seen = state_of(file)
-		_last = _seen
-		_changed_ms = now
-		trigger.call()
-		_triggered_ms = now
-		step = Step.TRIGGERED
+		_ask(now)
 		return false
 	if step != Step.TRIGGERED:
 		return step == Step.SEALED
@@ -81,10 +106,15 @@ func tick() -> bool:
 	if now_state != _last:
 		_last = now_state
 		_changed_ms = now
+		if int(now_state[0]) > 0 and not cut_off(file):
+			_saves += 1
 		return false
 	var saved: bool = now_state != _seen and now - _changed_ms >= settle_ms
 	var nothing_to_save: bool = now_state == _seen and now - _triggered_ms >= quiet_ms
 	if not saved and not nothing_to_save:
+		return false
+	if proves and not _alone and _saves < 2 and _asks < 2:
+		_ask(now)
 		return false
 	bytes = int(now_state[0])
 	step = Step.SEALED

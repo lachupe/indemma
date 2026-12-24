@@ -110,6 +110,7 @@ func _init() -> void:
 	health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	own_health.name = "OwnHealth"
+	own_health.levels = true
 	own_health.configure_token(&"hp", "")
 	own_health.custom_minimum_size = OWN_HEALTH_SIZE
 	own_health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -472,6 +473,7 @@ func refresh() -> void:
 	var own_figures: String = vitals.figures("hp") if own_shown else ""
 	var own_word: String = vitals.word("hp") if own_shown and own_figures.is_empty() else ""
 	var own_share: float = vitals.fraction("hp") if own_shown else -1.0
+	var own_graded: String = vitals.word("hp") if own_shown else ""
 	if held_self:
 		held_text = "→ you"
 	elif not held.is_empty():
@@ -492,7 +494,7 @@ func refresh() -> void:
 	var save_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about(int(dying.get("occupant", -1))))) if not dying.is_empty() else 1.0
 	var seen: String = "|".join(PackedStringArray([str(playing), name_text, spared, condition, str(engaged), held_text, str(rescuable),
 		str(helping), str(waiting("rescue")), flee_text, save_text, key_of(flee_action()), key_of(&"save"), rescue_key,
-		str(flee_alpha), str(rescue_alpha), str(save_alpha), str(own_shown), own_figures, own_word, str(own_share),
+		str(flee_alpha), str(rescue_alpha), str(save_alpha), str(own_shown), own_figures, own_word, own_graded, str(own_share),
 		str(vitals.estimated("hp") if own_shown else false)]))
 	if timed():
 		inputs.animate(wait_step)
@@ -526,9 +528,9 @@ func refresh() -> void:
 	health.visible = not name_text.is_empty()
 	var share: float = TargetMarker.fill_of(condition, maxf(health.size.x, HEALTH_SIZE.x) - 2.0) if not condition.is_empty() else -1.0
 	health.set_state(share, condition.capitalize(), "", false, "")
-	health.set_danger(false)
 	own_health.visible = own_shown
 	own_health.set_state(own_share, own_word, own_figures, own_shown and vitals.estimated("hp"), "")
+	own_health.grade(own_graded, CharVitals.number(vitals.vitals.get("hp"), 1.0) if own_shown else 1.0)
 	add_theme_stylebox_override("panel", _fight_ground if playing and engaged else _ground)
 	var show: bool = playing and (engaged or helping or not dying.is_empty())
 	if show != visible:

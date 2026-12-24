@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import threading
 import unittest
 import unittest.mock
 import uuid
@@ -1068,6 +1069,89 @@ class ImportData(Fixture):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ToolRace(unittest.TestCase):
+    """A callback deferring a frame on one thread while another thread ends the last record and frees the tool."""
+
+    def setUp(self):
+        self.assertEqual(code_ran._TOOL, [])
+        code_ran._use_tool()
+        self.addCleanup(code_ran._release_tool)
+
+    def race(self, owner, name):
+        inside, released, errors = threading.Event(), threading.Event(), []
+        real = getattr(owner, name)
+
+        def planted(*args):
+            if threading.current_thread().name == "deferrer" and code_ran._PENDING:
+                inside.set()
+                released.wait(0.5)
+            return real(*args)
+
+        def defer():
+            try:
+                code_ran._defer(sys._getframe())
+            except Exception as error:
+                errors.append(error)
+
+        def release():
+            inside.wait(5)
+            code_ran._release_tool()
+            released.set()
+
+        with unittest.mock.patch.object(owner, name, planted):
+            threads = [threading.Thread(target=defer, name="deferrer"), threading.Thread(target=release)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(10)
+        self.assertEqual(errors, [])
+        self.assertEqual(code_ran._TOOL, [])
+        self.assertEqual(code_ran._PENDING, set())
+
+    def test_defer_never_reads_a_released_tool(self):
+        self.race(code_ran, "_code_key")
+
+    def test_defer_after_release_does_nothing(self):
+        code_ran._release_tool()
+        code_ran._defer(sys._getframe())
+        self.assertEqual(code_ran._PENDING, set())
+
+
+class ReleaseRace(Fixture):
+    def test_a_record_begun_during_the_last_exit_keeps_its_tool(self):
+        inside, begun, done, seen = threading.Event(), threading.Event(), threading.Event(), []
+        real = code_ran._release_tool
+
+        def planted():
+            if threading.current_thread().name == "closer":
+                inside.set()
+                begun.wait(0.5)
+            real()
+            done.set()
+
+        def close(first):
+            first.__exit__(None, None, None)
+
+        def begin():
+            inside.wait(5)
+            with self.step() as second:
+                begun.set()
+                done.wait(5)
+                self.story.run(1)
+            seen.extend(self.names(second))
+
+        first = self.step()
+        first.__enter__()
+        with unittest.mock.patch.object(code_ran, "_release_tool", planted):
+            threads = [threading.Thread(target=close, args=(first,), name="closer"), threading.Thread(target=begin)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(10)
+        self.assertIn("story.py", seen)
+        self.assertEqual(code_ran._TOOL, [])
 
 
 class Pools(unittest.TestCase):

@@ -339,6 +339,12 @@ switch, the cap on sends) answers who waits for a value with a fault.
 `Inspector.ask()`: reading words only. A script's `on_flow(handler)` hears `Inspector.flowed`; the record runs while anyone
 wants it (`Inspector.start_recording(wanted, by)`: the developer options, a connected client that hears the flow, the scripts). `Inspector.unheard(act)` keeps what an answer or
 an `on_flow` handler shows out of the record, or the record would tell of itself without end.
+While the record runs it also holds MUME's own bytes, both ways and exact but for what is masked (FEAT.744): the core gives them
+(`MumeLink.wire_passed`, only with the built-in core), `Inspector.pass_wire()` masks them (`WireBytes`) and `#inspect wire [SECONDS]` spells them out.
+Beside them it holds each read of the socket (`MumeLink.wire_read`), for each package what the core made it from (`MumeLink.origin`: the cause and the
+places in MUME's bytes) and what the client did with it (`did`: the Log's verdict, matched actions, notices). `#inspect trace WORDS` (`LineTrace`, FEAT.747)
+puts these together for one line: from the screen back to the reads, and from the bytes to all they caused.
+A script's `on_flow` does not hear them; a connected client asks with `flow mume` or `flow all`.
 `#drive WHAT [ARGS]` (`GameHands`, FEAT.737) works the client as hands do: press, click, key, type, a picture, hold and step the
 link. Its acting words are taken from a line typed by hand, or while Player scripts are on; `set` and `call` always need Player
 scripts. A connected client asks the same words beside its text, as GMCP `Indemma.Do`
@@ -519,6 +525,12 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 1. `StartScreen` offers **Play online** and **Play offline**. The online transport is either the
    integrated core or a separate MMapper. Only the latter needs a local proxy.
    See [playing through a separate MMapper](../../Installing.md#play-through-a-separate-mmapper).
+   While the shaders compile, Play online (and every other way to connect) waits: the window and one line in the text
+   output say "The connection to MUME waits until the shaders are ready. It is made by itself.", and a text client on
+   the client port gets that line once. Cancel, Play online in the menu again, or Play offline gives it up (ADR 0539).
+   Where a map is loaded while already connected, a typed line is refused with the reason until the pass is over.
+   The connection gate never holds offline play. The start window opens both Play buttons, Play offline too, only once loading
+   and compiling are done (FIX.1262), so during a cold start's compile both stay greyed out.
 2. `LoginDialog` appears while `MMapper.Session.State` carries `login`: the name, then the pass phrase masked. Each
    answer is sent only on Continue (the name) or Log in (the pass phrase), or Enter, one field at a time in a
    vertical form (FEAT.436), through `SessionController.send_login()` with `secret`, which bypasses the
