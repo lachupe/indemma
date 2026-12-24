@@ -122,3 +122,7 @@ House kit withdrew block E's house 4e4d4eaed7 (board dbacb9096ed9, 2026-12-24 12
 ## Note 2026-12-24
 
 Bake accepted it for the bake after nb1233 (board be48dc82f8c7, 2026-12-24 12:34), with FIX.1546 and BAKE.186. For the merge, after nb1233 has landed: (1) also base on fix/side-pieces-one-schema-1224 @ 56353d7a74 (no reader of schema 2); (2) with SCHEMA 4 the preflight still tests the old world, so seven Python tests stop with OldSidePieces (way_window_gates 2, lone_arches_baked 2, open_world_kits, leaf_seat, exit_windows): they say 'needs bake' and skip on an older schema and run after the bake; no old reader (rule 5.11). Graphics does both in its branch, then sends the final SHA.
+
+## Note 2026-12-24
+
+Third review's findings fixed at fix/tharbad-walls-1632-1224 @ 32d05bd371 (no second filling of a screened wall; rule 5.15). 8 Python modules pass on the rented machine. Next, after nb1233 lands: merge, gate, recount, pictures, props push, final SHA to Bake.
