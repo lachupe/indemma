@@ -75,7 +75,8 @@ static func plan(view: MapRoomView, job: PlanJob) -> bool:
 		plans.collect(job)
 		return true
 	if plans != null and job.apart():
-		plans.send_apart(view, job)
+		if not job.answered():
+			plans.send_apart(view, job)
 		return true
 	if plans != null:
 		plans.now(job)
@@ -272,6 +273,8 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 	for order: int in range(by_order.size()):
 		for job: PlanJob in by_order[order]:
 			if job is BorderSite and not is_instance_valid(job.holder):
+				continue
+			if job.apart() and job.answered():
 				continue
 			if job.apart() and (sent.has(job) or not job.usable()):
 				send_apart(view, job.reset(kit))

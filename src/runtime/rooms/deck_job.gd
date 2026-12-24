@@ -3,6 +3,9 @@ extends PlanJob
 
 const KEPT: StringName = &"bridge_carved_decks"
 
+static var carves: Dictionary = {}
+static var carves_lock: Mutex = Mutex.new()
+
 var mesh: Mesh = null
 var surfaces: Array[Array] = []
 var placed := Transform3D.IDENTITY
@@ -100,6 +103,9 @@ func laned() -> bool:
 func apart() -> bool:
 	return true
 
+func answered() -> bool:
+	return mouths.is_empty() or not kept().is_empty()
+
 func prepare(_kit: Dictionary) -> void:
 	if surfaces.is_empty():
 		surfaces = MeshCarve.surfaces(mesh)
@@ -107,11 +113,35 @@ func prepare(_kit: Dictionary) -> void:
 func compute(frozen: bool) -> void:
 	if not frozen and surfaces.is_empty():
 		prepare({})
+	var started: int = Time.get_ticks_usec()
 	var cut: ArrayMesh = MeshCarve.carve_surfaces(surfaces, placed, mouths, [], 0.0 if halves.is_empty() else BridgeHalf.LIP)
 	var found: Array[Mesh] = [cut if cut != null else mesh]
 	for arm: Rect2 in halves:
 		found.append(BridgeHalf.shape(surfaces, BridgeHalf.placed(arm, placed), arm, profile))
 	made = found
+	record_carve(Time.get_ticks_usec() - started)
+
+static func record_carve(usec: int) -> void:
+	var thread: int = OS.get_thread_caller_id()
+	carves_lock.lock()
+	var seen: Vector2i = carves.get(thread, Vector2i.ZERO)
+	carves[thread] = Vector2i(seen.x + 1, maxi(seen.y, usec))
+	carves_lock.unlock()
+
+static func carves_on_main() -> Vector2i:
+	carves_lock.lock()
+	var seen: Vector2i = carves.get(OS.get_main_thread_id(), Vector2i.ZERO)
+	carves_lock.unlock()
+	return seen
+
+static func carves_off_main() -> int:
+	var count: int = 0
+	carves_lock.lock()
+	for thread: int in carves:
+		if thread != OS.get_main_thread_id():
+			count += (carves[thread] as Vector2i).x
+	carves_lock.unlock()
+	return count
 
 func usable() -> bool:
 	return not made.is_empty()

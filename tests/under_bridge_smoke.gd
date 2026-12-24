@@ -279,6 +279,98 @@ func planned_deck(id: String) -> void:
 	put_meta(source, DeckJob.KEPT, decks)
 	app.window.retire(view)
 
+func bridge_source(id: String) -> Mesh:
+	return NatureMeshes.mesh(PropLooks.bridge_model(OverlayKeys.stable_key(app.catalogue, id)))
+
+func main_carves(label: String, source: Mesh) -> bool:
+	var main: Vector2i = DeckJob.carves_on_main()
+	print("under_bridge: %s: %d carves on the main thread, longest %d us; %d off it" % [label, main.x, main.y, DeckJob.carves_off_main()])
+	check(main.x == 0 and main.y == 0, "%s: no deck is carved on the main thread: %d, longest %d us" % [label, main.x, main.y])
+	return not source.has_meta(DeckJob.KEPT)
+
+func reached_path(label: String, id: String) -> void:
+	var source: Mesh = bridge_source(id)
+	if source == null:
+		return
+	var decks: Variant = source.get_meta(DeckJob.KEPT, null)
+	app.window.plans.finish_all()
+	put_meta(source, DeckJob.KEPT, null)
+	DeckJob.carves.clear()
+	var view: MapRoomView = app.window.ladder.build_planned(id, app.layout.frame_of(id))
+	check(view.plan_pending, "%s: the room waits for its plan" % label)
+	var pool: RestingPool = app.window.resting_pool
+	match label:
+		"hidden_view":
+			pool.rest(view)
+			check(app.window.hidden_view(id) == view, "hidden_view: the kept room is the one asked for")
+		"stall wake":
+			pool.rest(view)
+			pool.wake(id)
+		_:
+			app.window.plans.finish(view)
+	var left: bool = main_carves(label, source)
+	check(left, "%s: the deck is not kept before its job lands" % label)
+	app.window.plans.finish_all()
+	check(source.get_meta(DeckJob.KEPT, {}).size() == 1 and DeckJob.carves_off_main() >= 1 and DeckJob.carves_on_main().x == 0,
+		"%s: the job carves the deck off the main thread" % label)
+	if label == "cached frame":
+		var carved: int = DeckJob.carves_off_main()
+		var again: MapRoomView = app.window.ladder.build_planned(id, app.layout.frame_of(id))
+		app.window.plans.finish(again)
+		check(not app.window.plans.waits_for_deck(again), "%s: a deck another room kept is not sent again" % label)
+		app.window.plans.finish_all()
+		check(DeckJob.carves_off_main() == carved and DeckJob.carves_on_main().x == 0, "%s: and is not carved again: %d carves, %d before" % [label, DeckJob.carves_off_main(), carved])
+		app.window.retire(again)
+	if pool.resting.get(id) == view:
+		pool.resting.erase(id)
+	if app.window.views.get(id) == view:
+		app.window.erase_view(id)
+	app.window.retire(view)
+	put_meta(source, DeckJob.KEPT, decks)
+
+func rebuilt_deck(id: String, deck: float) -> void:
+	var window: MapWindow = app.window
+	var plans: RoomPlans = window.plans
+	var source: Mesh = bridge_source(id)
+	var old: MapRoomView = window.views.get(id)
+	if source == null or old == null:
+		check(false, "rebuilt: the bridge room is shown")
+		return
+	var middle: Vector3 = window.center(id)
+	var arch: float = DrawnGround.deck_lift(old, middle)
+	var decks: Variant = source.get_meta(DeckJob.KEPT, null)
+	plans.finish_all()
+	put_meta(source, DeckJob.KEPT, null)
+	DeckJob.carves.clear()
+	var ids: Array[String] = [id]
+	window.rebuild_rooms(ids)
+	var view: MapRoomView = window.views.get(id)
+	var left: bool = main_carves("rebuilt room", source)
+	check(view != null and view != old and left, "rebuilt: the room is new and the deck not kept yet")
+	check(view != null and window.ladder.rung_of(id) == RoomRung.SHELL and plans.waits_for_deck(view), "rebuilt: the room stays at its shell while the deck job is out")
+	check(view != null and view.find_child(BridgeModel.NODE, true, false) == null, "rebuilt: and has no bridge model yet")
+	for step: int in range(6):
+		window.ladder._props_piece(false)
+	check(view != null and window.ladder.rung_of(id) == RoomRung.SHELL and view.find_child(BridgeModel.NODE, true, false) == null and not source.has_meta(DeckJob.KEPT),
+		"rebuilt: the ladder's steps leave the props alone while the deck job is out")
+	check(DeckJob.carves_on_main().x == 0, "rebuilt: and carve nothing on the main thread")
+	window.ladder.settle()
+	check(view != null and window.ladder.rung_of(id) == RoomRung.PROPS and view.find_child(BridgeModel.NODE, true, false) != null and plans.pending() == 0,
+		"rebuilt: settled, the room has its props, the deck and no job out")
+	check(DeckJob.carves_on_main().x == 0 and DeckJob.carves_off_main() >= 1, "rebuilt: the deck was carved off the main thread only")
+	var lift: float = DrawnGround.deck_lift(view, middle)
+	check(absf(lift - arch) < 0.01, "rebuilt: the deck's arch is the same after: %.3f against %.3f" % [lift, arch])
+	check(absf(window.shaped.surface_at(middle, deck) - (deck + lift)) < 0.05,
+		"rebuilt: figures standing on the deck's middle are at the arched deck, %.2f: %.2f" % [deck + lift, window.shaped.surface_at(middle, deck)])
+	var foot: Vector3 = app.actor.position
+	await create_timer(0.3).timeout
+	if absf(foot.x - middle.x) < Grid.SIZE * 0.5 and absf(foot.z - middle.z) < Grid.SIZE * 0.5 and foot.y > deck - 0.5:
+		var level: float = deck + DrawnGround.deck_lift(view, app.actor.position)
+		check(absf(app.actor.position.y - level) < 0.1, "rebuilt: the player stands at the arched deck, %.2f against %.2f" % [app.actor.position.y, level])
+	else:
+		print("under_bridge: the player is not on the deck; its height is not checked")
+	put_meta(source, DeckJob.KEPT, decks)
+
 func run() -> void:
 	made_up_under()
 	app = load("res://scenes/world.tscn").instantiate()
@@ -462,5 +554,10 @@ func run() -> void:
 	await covered_checks()
 	for id: String in [FISSURE, BRIDGE]:
 		planned_deck(id)
+	for label: String in ["hidden_view", "cached frame", "stall wake"]:
+		reached_path(label, FISSURE)
+	app.navigator.confirm_room(BRIDGE)
+	await walk_low()
+	await rebuilt_deck(BRIDGE, deck)
 	print("PASS: under the Nen-i-Sul bridge: the deck seen through without shadows, the swimmer floating, the way up onto the deck and the road across it" if not failed else "FAIL: under the bridge")
 	end_test(1 if failed else 0)

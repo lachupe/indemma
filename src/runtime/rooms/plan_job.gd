@@ -21,9 +21,10 @@ var at: int = -1
 func deferrable(_plans: RoomPlans) -> bool:
 	return true
 
-## Whether the main thread never computes it, not even for a room finished at once: RoomPlans sends it to a worker of its own and the
-## room's props wait for it (RoomPlans.waits_for_deck()).
 func apart() -> bool:
+	return false
+
+func answered() -> bool:
 	return false
 
 ## Whether a worker computes it; false: the main thread works it out when the room is laid (a skirt, a slice a frame).
