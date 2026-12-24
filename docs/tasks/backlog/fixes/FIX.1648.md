@@ -1,23 +1,21 @@
 ---
 id: "FIX.1648"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Online testing"
+owner: "unassigned"
 verification: {"scenario": "Full key names are readable."}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
-review: {"reviewer": "Sonnet reviewer subagent", "day": "2026-12-24", "sha": "b5cf393998", "verdict": "land", "check": ["client_columns_smoke"], "source": "subagent ae6fed55e866ef0d4", "topic": {}, "recorded_by": "04e012fb-be8c-5c49-bc41-615bb09e7e19"}
 implementers: ["04e012fb-be8c-5c49-bc41-615bb09e7e19", "Online testing", "play testing"]
-stage: "baking"
-branch: "fix/1648-bindings-keys-1224@b5cf393998"
-worktree: "mume3d-f1648"
-stage_note: "package wide1224e"
-assignment: {"session": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "name": "Online testing", "machine": "archalpha", "worktree": "mume3d-f1648", "branch": "fix/1648-bindings-keys-1224@b5cf393998", "started": "2026-12-24T18:38:26Z"}
+landed: "5c6792635dd9 2026-12-24"
+landed_work: "74a5094e4f5c"
+review: {"reviewer": "Sonnet reviewer subagent", "day": "2026-12-24", "sha": "b5cf393998", "verdict": "land", "check": ["client_columns_smoke"], "source": "subagent ae6fed55e866ef0d4", "topic": {}, "recorded_by": "04e012fb-be8c-5c49-bc41-615bb09e7e19", "landed": "5c6792635dd9 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1648 — At 1280x720 the Bindings table cuts key names to 'Alt+Keypa...'

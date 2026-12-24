@@ -1,22 +1,20 @@
 ---
 id: "FIX.1636"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"measurement": "No carve or model load on the main thread in the named paths"}
 topic_plan: "self"
 fast_check: "bridge_arch_smoke, plan_job_smoke"
 deep_check: "timed jump to 5110 with a cold cache"
-review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "e032e8cb92b3", "verdict": "land", "check": ["architecture_smoke"], "source": "storage/topics/bugfixing-1223/review-1636.md; judged f712432fdc, then two lines: Threads.main() for the thread id, the smoke's public ladder step", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
-stage: "baking"
-branch: "fix/1636-deck-plan-off-main-1224@e032e8cb92b34dac3a83b12dcaf95ad6971be2db"
-worktree: "mume3d-bf-1636"
-stage_note: "package wide1224e"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1636", "branch": "fix/1636-deck-plan-off-main-1224@e032e8cb92b34dac3a83b12dcaf95ad6971be2db", "started": "2026-12-24T19:24:28Z"}
+landed: "2668ed43c312 2026-12-24"
+landed_work: "e032e8cb92b3"
+review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "e032e8cb92b3", "verdict": "land", "check": ["architecture_smoke"], "source": "storage/topics/bugfixing-1223/review-1636.md; judged f712432fdc, then two lines: Threads.main() for the thread id, the smoke's public ladder step", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "2668ed43c312 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1636 — A room finished at once plans its bridge deck on the main thread

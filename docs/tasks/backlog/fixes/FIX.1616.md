@@ -1,22 +1,21 @@
 ---
 id: "FIX.1616"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "A knowledge change or closing the map during the faces task leaves no stale face and no task running on freed data"}
 topic_plan: "self"
 fast_check: "unit test of RoomFill's faces task with a held pool"
 deep_check: "landing gate"
-review: {"reviewer": "fresh reviewer b6-small", "day": "2026-12-24", "sha": "3bd9b8903bdc", "verdict": "land", "check": ["fill_facts_wait_smoke"], "source": "storage/topics/bugfixing-1223/review-b6-small.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1616"]
-stage: "baking"
-branch: "fix/bugfixing-batch6-b-1224@9c6abc1de00a4f1160aa4babaf4b34dd613cb743"
-worktree: "mume3d-bf-1616"
-stage_note: "package wide1224b"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1616", "branch": "fix/bugfixing-batch6-b-1224@9c6abc1de00a4f1160aa4babaf4b34dd613cb743", "started": "2026-12-24T10:34:36Z"}
+landed: "9afc29ca0a59 2026-12-24"
+landed_work: "9c6abc1de00a"
+review: {"reviewer": "fresh reviewer b6-small", "day": "2026-12-24", "sha": "3bd9b8903bdc", "verdict": "land", "check": ["fill_facts_wait_smoke"], "source": "storage/topics/bugfixing-1223/review-b6-small.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "9afc29ca0a59 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 3bd9b8903bdc) \u00b7 planned: scenario \u00b7 A knowledge change or closing the map during the faces task leaves no stale face and no task running on freed data"
 ---
 
 # FIX.1616 — The room fill's faces task reads discovery knowledge while the main loop writes it, and is not waited for at teardown

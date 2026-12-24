@@ -1,22 +1,20 @@
 ---
 id: "FIX.1612"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "CodeKey passes under a simulated 4 ms clock"}
 topic_plan: "self"
 fast_check: "test_bake_manifest"
 deep_check: "landing gate"
-review: {"reviewer": "fresh reviewer b6-small", "day": "2026-12-24", "sha": "b99291f62565", "verdict": "land", "check": ["test_bake_manifest.py"], "source": "storage/topics/bugfixing-1223/review-b6-small.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "worker FIX.1612"]
-stage: "baking"
-branch: "fix/bugfixing-batch6-b-1224@9c6abc1de00a4f1160aa4babaf4b34dd613cb743"
-worktree: "mume3d-bf-1612"
-stage_note: "package wide1224b"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1612", "branch": "fix/bugfixing-batch6-b-1224@9c6abc1de00a4f1160aa4babaf4b34dd613cb743", "started": "2026-12-24T10:34:38Z"}
+landed: "b99291f62565 2026-12-24"
+landed_work: "9c6abc1de00a"
+review: {"reviewer": "fresh reviewer b6-small", "day": "2026-12-24", "sha": "b99291f62565", "verdict": "land", "check": ["test_bake_manifest.py"], "source": "storage/topics/bugfixing-1223/review-b6-small.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "b99291f62565 2026-12-24"}
+closed: "2026-12-24"
 ---
 
 # FIX.1612 — test_bake_manifest CodeKey fails now and then on the rented machine: two same-size writes in one clock tick
