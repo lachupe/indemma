@@ -13,6 +13,7 @@ import dwarven_causeway as C  # noqa: E402
 
 SIDE = 512
 WALL = 1.2
+SNAP = 0.85
 ROOT, TIP = Vector((-0.6, 1.45, 0.65)), Vector((2.35, -3.15, 1.2))
 TALL, THICK = 1.22, 0.62
 LEVELS = {"": (40, 18, 13), "_LOD1": (16, 9, 11), "_LOD2": (5, 5, 0)}
@@ -55,9 +56,12 @@ def blade(level):
     rings, around, _ = LEVELS[level]
     rng, faces, tube = random.Random(118675), [], []
     long = (TIP - ROOT).length
+    along, across, up = frame()
+    snapped = [0.26 * math.sin(2 * math.pi * k / around + 0.5) + rng.uniform(-0.05, 0.05) for k in range(around)]
     for i in range(rings):
-        share = i / (rings - 1)
+        share = SNAP * i / (rings - 1)
         tube.append([point(share, 2 * math.pi * (k + 0.5 * (i % 2)) / around + 0.2) for k in range(around)])
+    tube[-1] = [(at + along * snapped[k], 1.0) for k, (at, _) in enumerate(tube[-1])]
     for i in range(rings - 1):
         for k in range(around):
             j = (k + 1) % around
@@ -67,8 +71,10 @@ def blade(level):
                 tone = rng.uniform(0.9, 1.0) if fresh else 0.93
                 tones = [tuple(v * tone * (1.0 - 0.3 * max(0.0, 0.16 - q[1] / (rings - 1)) / 0.16) for v in ((1.0, 1.0, 0.98) if fresh else (1.0, 0.97, 0.9))) for q in tri]
                 faces.append(([tuple(q[0][0]) for q in tri], [(q[1] / (rings - 1) * long * 0.4, (q[2] + 0.5 * (q[1] % 2)) / around * 1.6) for q in tri], tones, not fresh))
-    tip = [tuple(q[0]) for q in tube[-1]]
-    faces.append((tip, [(p[0], p[2]) for p in tip], [(1.0, 0.97, 0.9)] * around, False))
+    hub = sum((q[0] for q in tube[-1]), Vector()) / around - along * 0.04
+    for k in range(around):
+        tri = [tube[-1][k][0], tube[-1][(k + 1) % around][0], hub]
+        faces.append(([tuple(p) for p in tri], [(p.x * 0.4, p.z * 0.4) for p in tri], [(rng.uniform(0.88, 1.0),) * 3] * 3, None))
     return faces
 
 
@@ -116,7 +122,7 @@ def outward(faces):
     for corners, uv, tones, soft in faces:
         p = [Vector(c) for c in corners]
         middle = sum(p, Vector()) / len(p)
-        away = middle - ROOT - along * (middle - ROOT).dot(along) if len(p) == 3 else along
+        away = middle - ROOT - along * (middle - ROOT).dot(along) if soft is not None else along
         turned.append((corners[::-1], uv[::-1], tones[::-1], soft) if (p[1] - p[0]).cross(p[2] - p[0]).dot(away) < 0 else (corners, uv, tones, soft))
     return turned
 
@@ -167,7 +173,7 @@ def shown(folder):
         thing = bpy.data.objects.new("lamp", lamp)
         thing.location = at
         scene.collection.objects.link(thing)
-    C.view("rock-deck", folder, (4.5, -6.0, 1.75), (0.0, 0.0, 0.8), 26.0)
+    C.view("rock-deck", folder, (5.5, -5.0, 1.75), (1.2, -1.5, 0.9), 32.0)
     C.view("rock-front", folder, (-3.4, -6.4, 1.75), (0.3, 0.0, 0.8), 26.0)
     C.view("rock-play", folder, (13, -9.0, 14), (1.0, -1.0, 0.5), 40.0)
 

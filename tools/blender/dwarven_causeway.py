@@ -402,7 +402,7 @@ def made_object(name, faces, material):
     layer = mesh.uv_layers.new(name="UVMap")
     colour = mesh.color_attributes.new(name="Color", type="FLOAT_COLOR", domain="CORNER")
     for face, (_, uv, tones, soft) in zip(mesh.polygons, faces, strict=True):
-        face.use_smooth = soft
+        face.use_smooth = bool(soft)
         for k, loop in enumerate(face.loop_indices):
             layer.data[loop].uv = (uv[k][0], 1.0 - uv[k][1])
             colour.data[loop].color = (*(tones[k] if isinstance(tones[k], tuple) else (tones[k],) * 3), 1.0)
