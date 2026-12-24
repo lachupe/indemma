@@ -370,6 +370,23 @@ static func local_faces(id: String, way: Dictionary) -> Array:
 		out.append([n - 1 - int(face[1]), n - 1 - int(face[0])])
 	return out
 
+static func head_stand(profile: PackedVector3Array, faces: Array) -> Dictionary:
+	if profile.size() < 2 or faces.is_empty():
+		return {}
+	var top: Vector3 = profile[0]
+	var found: bool = false
+	for face: Array in faces:
+		for index: int in face:
+			if index >= 0 and index < profile.size() and (not found or profile[index].y > top.y):
+				top = profile[index]
+				found = true
+	var foot: Vector3 = profile[0] if profile[0].y <= profile[profile.size() - 1].y else profile[profile.size() - 1]
+	var toward := Vector3(foot.x - top.x, 0.0, foot.z - top.z)
+	if not found or toward.length() < 0.01:
+		return {}
+	toward = toward.normalized()
+	return {"frame": Transform3D(Basis(Vector3.UP, atan2(toward.x, toward.z)) * Basis(Vector3.RIGHT, PI / 2.0), top), "toward": toward}
+
 static func local_profile(layout: MapLayout, id: String, way: Dictionary) -> PackedVector3Array:
 	var out: PackedVector3Array = local_points(layout, id, way["profile"])
 	if str(way["lo"]) != id:

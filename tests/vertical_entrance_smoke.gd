@@ -49,7 +49,31 @@ static func ends(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionar
 static func apart(points: Array[Vector3]) -> float:
 	return Vector2(points[0].x - points[1].x, points[0].z - points[1].z).length()
 
+func climb_head_checks() -> void:
+	var catalogue := MapCatalogue.new()
+	BakedFixture.bake_input(catalogue)
+	var profile := PackedVector3Array()
+	for step: int in range(12):
+		profile.append(Vector3(step * 0.5, 0.0 if step < 4 else (step - 3) * 1.0 if step < 8 else 4.0, 0.0))
+	var anchor: Dictionary = {"at": [0.0, 0.0, 0.0], "way": "ladder",
+		"ground_way": {"profile": profile, "faces": [[4, 8]], "lo": "1", "hi": "2", "piece": "ladder"}}
+	var stand: Dictionary = RoomExits.climb_head(catalogue, "1", anchor, "up")
+	check(not stand.is_empty(), "A way over the ground that climbs a rock face has a stand at its head")
+	if not stand.is_empty():
+		var frame: Transform3D = stand["frame"]
+		check(frame.origin.is_equal_approx(profile[8]), "The door stands at the top of the face: %s" % [frame.origin])
+		check((frame.basis * Vector3.UP).is_equal_approx(stand["toward"]) and (stand["toward"] as Vector3).dot(Vector3.LEFT) > 0.99,
+			"its leaf looks back toward the foot of the climb: %s" % [stand["toward"]])
+		check((frame.basis * Vector3.BACK).is_equal_approx(Vector3.DOWN), "and it stands upright, its depth running down the face")
+		var swung: Vector3 = Basis(frame.basis * Vector3.FORWARD, RoomExits.HATCH_SWING) * (frame.basis * Vector3.LEFT)
+		check(swung.dot(stand["toward"]) > 0.5, "an open leaf swings out of the face toward the climber, clear of the opening: %s" % [swung])
+	var low: Dictionary = anchor.duplicate(true)
+	(low["ground_way"] as Dictionary)["faces"] = []
+	check(RoomExits.climb_head(catalogue, "1", low, "up").is_empty(), "A way over the ground with no face at its head keeps its hatch")
+	check(RoomExits.climb_head(catalogue, "1", anchor, "down").is_empty(), "A way down keeps its hatch")
+
 func synthetic_checks() -> void:
+	climb_head_checks()
 	var catalogue := MapCatalogue.new()
 	BakedFixture.bake_input(catalogue)
 	var overlay := RoomLook.adopt(MapOverlay.new())

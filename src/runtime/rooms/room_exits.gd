@@ -445,7 +445,12 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 				+ Vector3.UP * (maxf(float(anchor.get("rise", 0.0)), 0.0) + 0.9)
 			marker_label(text, top, Color("aad6d5") if DiscoveryPolicy.secret_of(catalogue, view.id, direction) else Color("d0c9ae"), hatch)
 		return
-	if anchor.has("ground_way"):
+	var stand: Dictionary = climb_head(catalogue, view.id, anchor, direction)
+	if not stand.is_empty():
+		hatch.transform = RoomGroundFrame.ground_node(view).transform * (stand["frame"] as Transform3D) \
+			* Transform3D(Basis(), Vector3(0.0, 0.0, (place["size"] as Vector2).y * 0.5))
+		place = {"center": Vector3.ZERO, "size": place["size"]}
+	elif anchor.has("ground_way"):
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * Transform3D(Basis(Vector3.UP, WayShape.exit_turn(direction, anchor)), WayShape.point(anchor))
 	else:
 		var well: Node3D = view.stair_frames[direction].get_parent() as Node3D
@@ -474,13 +479,19 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 		leaf.name = "DoorLeaf"
 		WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
 			Transform3D(Basis(), Vector3(-opening.x / 2.0, 0.05, 0.0)), HATCH_SWING)
-	if on_land and head == null:
+	if on_land and head == null and stand.is_empty():
 		lay_lid(view, hatch)
 	if BakedEdges.delayed(catalogue, view.id, direction):
 		WayLid.slow_leaves([hatch])
 	var text: String = KnownExits.label(catalogue, view.id, direction)
 	if not text.is_empty():
 		marker_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
+
+static func climb_head(catalogue: MapCatalogue, id: String, anchor: Dictionary, direction: String) -> Dictionary:
+	if catalogue == null or catalogue.layout == null or direction != "up" or not anchor.has("ground_way"):
+		return {}
+	var way: Dictionary = anchor["ground_way"]
+	return WayShape.head_stand(WayShape.local_profile(catalogue.layout, id, way), WayShape.local_faces(id, way))
 
 static func lay_lid(view: MapRoomView, hatch: Node3D) -> void:
 	var box := AABB()
