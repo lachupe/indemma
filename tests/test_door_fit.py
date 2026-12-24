@@ -229,6 +229,16 @@ class ModelFaces(unittest.TestCase):
         for name in ("props/meshy-houses/Small_Cabin", "props/meshy-houses/Village_Timber", "props/meshy-ks2/Tower_Small_Mannish"):
             self.assertEqual(model_doors.table().get(name), measure.measure(os.path.join(ROOT, "assets", name + ".glb"), recorded.get(name, ())), name)
 
+    def test_every_model_file_has_a_row_and_every_recorded_way_in_is_a_doorway(self):
+        from tools import model_doors as measure
+        if not os.path.exists(os.path.join(ROOT, "assets", "props", "meshy-houses", "Small_Cabin.glb")):
+            self.skipTest("no assets/")
+        from bake.room_rules import model_doors
+        table = model_doors.table()
+        self.assertEqual([n for n in measure.names() if n not in table], [], "python3 tools/model_doors.py writes a row for every model file")
+        short = {n: sorted(set(faces) - set(table[n]["doorways"])) for n, faces in measure.record_faces().items() if n in table}
+        self.assertEqual({n: f for n, f in short.items() if f}, {}, "a piece row's way in is a doorway of its model")
+
     def test_a_row_a_model_draws_is_reported_model_drawn(self):
         key = "1:west|2:east"
         row = {"key": key, "drawer": "model:space:hut", "kind": "door", "leaf": {"kind": "plank", "hinge": "a"}, "faces": {"a": {}, "b": {}}}

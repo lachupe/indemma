@@ -4,6 +4,7 @@ from bake.land import land_lay, sea_cliffs, solve_prepare, solve_regions
 from bake.land.arda import heights_of
 from bake.land.room_heights import exit_edges, flat_clusters, main_body
 from bake.land.story import STORY_CAP
+from bake.room_rules import aloft_tree
 from bake.shared import snapshots, stage_clocks
 from bake.shared.common import log
 from bake.side_plan import side_hand
@@ -95,7 +96,7 @@ def solve_stage(ctx):
     land_inputs = land_lay.LandInputs(
         rooms=rooms, body=body, left_out=solve_out, spaces=spaces, spaces_source=spaces_source, paths=paths, shaping=shaping, box=box,
         texels=texels, width=width, rows=rows, prior=prior, blend_rooms=heights["blend_rooms"], follow_rooms=heights.get("follow_rooms", 1),
-        follow_share=heights.get("follow_share", 0.97), grid=grid, small=small_pixels, sea=sea, curve=curve)
+        follow_share=heights.get("follow_share", 0.97), grid=grid, small=small_pixels, sea=sea, curve=curve, aloft=aloft_tree.found_aloft())
     mark("solve")
     (ctx.heights, ctx.curve, ctx.prior, ctx.shaping, ctx.body, ctx.left_out, ctx.in_spaces, ctx.layer, ctx.story,
      ctx.height, ctx.neighbours, ctx.height_report, ctx.solve, ctx.texels, ctx.width, ctx.rows, ctx.spaces,

@@ -397,7 +397,6 @@
     "tools/found_gd/rooms/room_props.gd",
     "tools/found_gd/rooms/sky_rule.gd",
     "tools/found_gd/ways/path_rules.gd",
-    "tools/place_culture.py",
     "tools/proofreading_rules_probe.gd",
     "tools/readings_materials.py",
     "tools/relief_read.py",
@@ -2135,7 +2134,7 @@
   },
   {
    "id": "way.vertical",
-   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys, or between two cave rooms on one storey with a step between their floors, where each room's way leads to the other and neither is a door or a climb: its foot and head, which the cave shell opens, laying no rib between the two; on one storey one room draws the piece and gives the passage; a climb at the shared side where no passage is free; no way takes a spot where the ground is lifted onto a side passage, its own room's or, for a way up, that of the room right over it: the corner, the well and the lean all ask Ways.in_passage(), and with no free corner the way's end says `in_passage`, the room whose passage it is, and the bake stops on it, way_refusals.refused()), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or, with none, the climbed kind its words name standing free at its spot, branch \"free\", support \"none\": never stairs, a slope, a hole or a trapdoor for want of a support, ADR 0408), a deck's ladder beside it (a bridge's over its side near the bank, a waterfront deck's such as a pier over the end it runs out to, one deck rule deck_ends.deck_of() for both, FIX.1200; a deck less than 1.0 over its water has one too: the way ends on the surface, the ladder's `base` goes on under it until it is 1.0 long or on the bed, FIX.1426); a way down linked to the way up of the room under it stands at that way's point of the plan, whatever the two rooms' rectangles (WayRules.column_under(); the end names the room in `column`; MAPEDIT.1379's class: 20 pairs of the trial bake had one local spot in two different room frames); an exit leading to a deathtrap from open land (or off its plate) is arrow-only and draws no solid piece or ground way across open land (ADR 0081, FIX.1249)",
+   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys, or between two cave rooms on one storey with a step between their floors, where each room's way leads to the other and neither is a door or a climb: its foot and head, which the cave shell opens, laying no rib between the two; on one storey one room draws the piece and gives the passage; a climb at the shared side where no passage is free, and on one storey where the step between the floors has no passage because the pair is closed (a one-way, a ladder, a climb; a door keeps its ground way): never steps in the rock, shell_ways.closed_step(); no way takes a spot where the ground is lifted onto a side passage, its own room's or, for a way up, that of the room right over it: the corner, the well and the lean all ask Ways.in_passage(), and with no free corner the way's end says `in_passage`, the room whose passage it is, and the bake stops on it, way_refusals.refused()), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or, with none, the climbed kind its words name standing free at its spot, branch \"free\", support \"none\": never stairs, a slope, a hole or a trapdoor for want of a support, ADR 0408), a deck's ladder beside it (a bridge's over its side near the bank, a waterfront deck's such as a pier over the end it runs out to, one deck rule deck_ends.deck_of() for both, FIX.1200; a deck less than 1.0 over its water has one too: the way ends on the surface, the ladder's `base` goes on under it until it is 1.0 long or on the bed, FIX.1426); a way down linked to the way up of the room under it stands at that way's point of the plan, whatever the two rooms' rectangles (WayRules.column_under(); the end names the room in `column`; MAPEDIT.1379's class: 20 pairs of the trial bake had one local spot in two different room frames); an exit leading to a deathtrap from open land (or off its plate) is arrow-only and draws no solid piece or ground way across open land (ADR 0081, FIX.1249)",
    "stage": "4 bake Godot steps",
    "owner": "bake/ways/placed_ways.py:records",
    "record": "data/world/ways.json.gz",
@@ -2780,6 +2779,37 @@
    "drawn_check": "bake/edge_land/transform_edge_land.py pick(): the step stops (UnlistedAnswer) where the land's answers to a record's questions are neither an alternative's nor listed in `base`, and (NoAlternative) where the record they pick has another key",
    "ticket": "the edges port, the land_if slice (land_if and LandAsk in Python: bake/edges/land_if.py, bake/edges/land_ask.py; the Python edge step is the writer)",
    "state": "open"
+  },
+  {
+   "id": "land.under_aloft",
+   "sees": "the ground under a room up a tree: the land round it (the blend of its neighbours' ground, the terrain prior where none is near), never a hill raised to its deck; the deck the figure stands on is a fixed floor (heights.json `fixed`, kind `aloft`) and its ways meet the ground room below and the deck at their two ends, a ladder where nothing by hand says otherwise",
+   "stage": "5 land",
+   "owner": "bake/land/fine_stage.py:fine_stamp",
+   "record": "data/world/heights.json (`fixed`, kind `aloft`; no `rooms` row)",
+   "readers": [
+    "bake/land/land_lay.py",
+    "bake/land/solve_stage.py",
+    "bake/world_bake.py",
+    "bake/land/heights_step.py",
+    "bake/layout/land_layout.py",
+    "bake/ways/ground_plan.py",
+    "bake/ways/deck_ends.py",
+    "bake/planes/footprint_levels.py",
+    "bake/planes/aloft_fronts.py",
+    "src/shared/map/height/ground_height.gd",
+    "tools/found_gd/ground/ground_ways.gd",
+    "tools/found_gd/ways/way_rules.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_aloft_land.py",
+    "tests/test_building_fronts.py",
+    "tests/building_fronts_smoke.gd"
+   ],
+   "drawn_check": "tests/test_aloft_land.py (made-up rooms through fine_stamp and land_lay.laid: the ground under a deck is the neighbours' land, the deck is a fixed floor, the garden below is untouched)",
+   "ticket": "FIX.1367",
+   "state": "settled"
   },
   {
    "id": "land.cell",
@@ -3841,7 +3871,7 @@
   },
   {
    "id": "building.front_row",
-   "sees": "which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), how far its threshold stands over the floor of the room it is entered from (rise), whether it stands over the water, its model and height, a second door's `with`, no ground",
+   "sees": "which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), how far its threshold stands over the floor of the room it is entered from (rise; under 0 for a front off a deck up a tree: the model stands on the land under the deck, its way in at the deck, bake/planes/aloft_fronts.py), whether it stands over the water, its model and height, a second door's `with`, no ground",
    "stage": "3 bake Python",
    "owner": "bake/planes/building_fronts.py:written",
    "record": "data/world/mouth_seats.json#buildings",
@@ -3892,6 +3922,7 @@
    "record": "data/world/mouth_seats.json#buildings",
    "readers": [
     "bake/planes/building_fronts.py:fit_models",
+    "bake/planes/aloft_fronts.py:stand",
     "bake/planes/entrance_fronts.py:fit_fronts",
     "bake/planes/entrance_fronts.py:extra_fronts",
     "src/runtime/world/building_front.gd:shown_of",
@@ -18426,6 +18457,43 @@
    "drawn_check": "tests/test_overlay_inheritance.py (PropsShown: the room rules and the paths decide by the one rule)",
    "ticket": "FIX.1133",
    "state": "settled"
+   },
+   {
+   "id": "room.materials",
+   "sees": "a room's floor, state and culture words as the overlay lays them: the highest layer that gives the room a materials row, whole, whichever bake step asks",
+   "stage": "the steps that read a room's floor or state from the layer files: the desolation record, the roads, the room floors, the materials census, the road looks census, the room record",
+   "owner": "bake/inputs/room_materials.py:resolve",
+   "record": "{overlay key: its materials' state, culture, floor and how.floor} read through bake/shared/keyed_table.py in the order of bake/shared/overlay_defaults.py DEFAULTS, so a step is keyed by those fields of each room of each layer it read and by which rooms a layer gives a materials row at all. The game's own merge is the layer and merge_patch functions of src/shared/map/map_overlay.gd.",
+   "readers": [
+    "bake/rooms/room_floors.py",
+    "bake/surface/desolation.py",
+    "bake/surface/road_surfaces.py",
+    "bake/tools/road_looks_census.py",
+    "tools/room_record.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "os\\.path\\.join\\([^)]*readings_materials\\.json",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1569",
+     "sample": [
+      "MATERIALS = os.path.join(ROOT, \"data\", \"overlays\", \"readings_materials.json\")"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_room_materials.py",
+    "tests/test_keyed_table.py"
+   ],
+   "ticket": "FIX.1569",
+   "state": "open",
+   "drawn_check": "tests/test_room_materials.py (each layer in turn holds the value that must count over every layer below it, and each reader of a floor or a state is asked for it)"
   }
  ],
  "mirror_phrases": {
