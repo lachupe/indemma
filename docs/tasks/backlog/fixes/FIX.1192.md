@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 landed: "9983a0f6f3 2026-12-16"
 requests: ["0a3dde6a9191faf8795b86227f746bd3", "bfdc2930e7edfabb8474c03c6917fbfb", "MAPEDIT.1385", "MAPEDIT.1391", "MAPEDIT.1409", "MAPEDIT.1410", "MAPEDIT.1429", "MAPEDIT.1401", "MAPEDIT.1392", "MAPEDIT.1456"]
 verification: {"visual": "The covered rooms show the way the words name (opening, ladder, stair or hatch) in the floor at the arrow, never a plain slab or an arrow alone"}
 topic_plan: "self"
 fast_check: "tests/test_way_pieces.py"
 deep_check: "quick_gate --landing and pictures of 104838, 6859, 117087"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1192-refix-1224"
+worktree: "mume3d-refix-a"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-a", "branch": "fix/1192-refix-1224", "started": "2026-12-24T17:57:44Z"}
 ---
 
 # FIX.1192 — A way up or down is never a plain slab, block or plank: a hole with its opening, a ladder, a stair or a hatch lying on the room's ground, one arrow per way
