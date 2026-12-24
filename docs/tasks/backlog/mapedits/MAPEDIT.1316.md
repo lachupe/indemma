@@ -8,12 +8,13 @@ renamed_from: []
 owner: "Mapedit workers session"
 request_id: "0f2b0c9024f1bdb4de68794ec61c77bd"
 requested_at: "2026-11-29T11:40:02Z"
-implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits", "dca08138-426f-4641-b46f-a10c7f579837"]
 stage: "handed-over"
 branch: "fix/me-1316-unseen-bodies@116d304ab00380bad930562407ab73c9bc65bd74"
 worktree: "mume3d-take-ticket"
 stage_note: "Gate PASSED 7 of 7 (rented, 12-24); the user: Yes, land both"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "fix/me-1316-unseen-bodies@116d304ab00380bad930562407ab73c9bc65bd74", "started": "2026-12-24T13:42:22Z"}
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "MAPEDIT.1316 session", "Mapedit workers session", "Mapedits", "dca08138-426f-4641-b46f-a10c7f579837"]
+review: {"reviewer": "fresh review agent, second look", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "116d304ab003", "verdict": "land", "check": ["occupant_bodies_smoke", "creatures_smoke", "room_mobs_smoke"], "remaining": "A dead beast sinks into the floor; a body hand-picked for a revealed Something applies to every Something", "source": "storage/mapedit-batch/1223/reports/review-1316.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 ---
 
 # MAPEDIT.1316 — something, unseen mobs, need an extra model
@@ -118,3 +119,15 @@ On the pictures of the solid grey hooded figure (close up, beside a farmer, in a
 ## The user's look at the beast, 2026-12-24
 
 On the pictures of the grey beast (beside a farmer, with a rider, in a dark cave): "Yes, land both".
+
+## Independent review 2026-12-24 · 116d304ab003 · fresh review agent, second look
+
+- reviewer: fresh review agent, second look
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 116d304ab003
+- verdict: land
+- check: occupant_bodies_smoke, creatures_smoke, room_mobs_smoke
+- remaining: A dead beast sinks into the floor; a body hand-picked for a revealed Something applies to every Something
+- source: storage/mapedit-batch/1223/reports/review-1316.md
+- recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
