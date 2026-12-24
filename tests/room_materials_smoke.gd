@@ -703,6 +703,11 @@ func beds_drawn(map: MapCatalogue, overlay: MapOverlay, beds: Dictionary) -> voi
 		var terrain: int = int(view.floor_inputs.get("terrain_type", -1)) if view.floor_laid else -1
 		check(terrain == GroundKinds.TYPES[str(beds[id][0])] and floor_kind(view) == int(beds[id][1]),
 			"The %s room %s keeps its water over a bed drawn as kind %d: terrain %d, kind %d" % [beds[id][0], id, int(beds[id][1]), terrain, floor_kind(view)])
+		var floor := view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
+		var sheet: MeshInstance3D = MapTerrain.sheet_of(view)
+		check(floor != null and sheet != null and sheet.mesh == floor.mesh
+			and sheet.transform.is_equal_approx(floor.transform.translated(Vector3.UP * MapTerrain.SHEET_LIFT)),
+			"The water of room %s lies on its floor's own mesh" % id)
 		view.free()
 
 func rooms_dressed(map: MapCatalogue, overlay: MapOverlay) -> void:

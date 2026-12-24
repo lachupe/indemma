@@ -191,7 +191,7 @@ units), lit as the land is from the north-west (`RELIEF_FROM`, `RELIEF_FILL`, `R
 along the row. `RoomAttach.floor_shader()` picks `terrain_floor.gdshader`, or `terrain_floor_cut.gdshader` where the room cuts land away
 (`land_sides`), for every terrain type: dry ground (0 to 3), the bed and bank of water, shallows and rapids (4 to 6, slot 0 the bed
 by `FloorSlots.bed_material()`, `where.a` the shore margin that masks snow, ice and wet) and the sea bottom (7, `bottom_pebbles`).
-The water itself is a sheet of `water_surface.gdshader` (`MapTerrain.build_water_sheet()`): at the floor plus 0.04 for a room of water,
+The water itself is a sheet of `water_surface.gdshader` (`MapTerrain.build_floor_water()`): the floor's own mesh plus 0.04 for a room of water,
 hidden until the room's `FloorPicture` settles and then reading the same shore texture as the floor (full water to the edge when the
 picture has no row), and a storey up for the sea bottom. `RoomAttach.ground_material()` makes the floor's material. [ground-and-ways.md](ground-and-ways.md) has
 the edges between floors and land. A floor the player never sees (the record's `hidden`, water on painted land, or a room under the

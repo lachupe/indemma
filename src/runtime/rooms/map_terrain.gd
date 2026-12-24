@@ -37,7 +37,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 		RoomAttach.ground(room, sink, plans, picture)
 		FrameBudget.end(&"room.attach")
 		if room.floor_laid and not room.floor_undrawn and int(room.floor_inputs.get("terrain_type", 0)) in FloorSlots.WATER_TYPES:
-			build_water_sheet(room, catalogue, floor_height(room) + SHEET_LIFT, SHEET, picture)
+			build_floor_water(room, catalogue, picture)
 	else:
 		room.prop_plan = RoomTiles.props_of(catalogue, room.id, overlay, knowledge)
 	if not ground.dressed:
@@ -78,13 +78,20 @@ const WATER_OVER: float = Grid.LEVEL_HEIGHT * 0.86
 const SHEET_LIFT: float = 0.04
 const SHEET: String = "WaterSheet"
 
-static func floor_height(room: MapRoomView) -> float:
-	if not room.floor_laid:
-		return 0.0
-	return (RoomGroundFrame.ground_node(room).transform * room.floor_transform).origin.y
-
 static func build_water_over(room: MapRoomView, catalogue: MapCatalogue) -> void:
-	build_water_sheet(room, catalogue, WATER_OVER, "WaterOver")
+	room.add_child(water_sheet(room, catalogue, ShapeLibrary.make_plane(Vector2(Grid.SIZE, Grid.SIZE)), Transform3D(Basis.IDENTITY, Vector3.UP * WATER_OVER), "WaterOver"))
+
+static func build_floor_water(room: MapRoomView, catalogue: MapCatalogue, picture: FloorPicture = null) -> MeshInstance3D:
+	var ground: Node3D = RoomGroundFrame.ground_node(room)
+	var floor := ground.get_node_or_null(RoomAttach.GROUND_NODE) as MeshInstance3D
+	var mesh: Mesh = floor.mesh if floor != null else ShapeLibrary.make_plane(Vector2(Grid.SIZE, Grid.SIZE))
+	var sheet: MeshInstance3D = water_sheet(room, catalogue, mesh, room.floor_transform.translated(Vector3.UP * SHEET_LIFT), SHEET)
+	sheet.set_meta(StandClear.WALKABLE, true)
+	ground.add_child(sheet)
+	if picture != null:
+		sheet.visible = false
+		picture.attach(sheet.material_override as ShaderMaterial, WaterShaders.fit_sheet.bind(sheet))
+	return sheet
 
 static func see_through_floor(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	var floor := RoomGroundFrame.ground_node(room).get_node_or_null(RoomAttach.GROUND_NODE) as Node3D
@@ -94,7 +101,7 @@ static func see_through_floor(room: MapRoomView, catalogue: MapCatalogue) -> voi
 	if catalogue.layout.ground.ground_type(room.id) in GroundKinds.WATER_TYPES:
 		var sheet: MeshInstance3D = sheet_of(room)
 		if sheet == null:
-			sheet = build_water_sheet(room, catalogue, floor_height(room), SHEET)
+			sheet = build_floor_water(room, catalogue)
 		else:
 			sheet.visible = true
 			(sheet.material_override as ShaderMaterial).set_shader_parameter("room_look", false)
@@ -110,7 +117,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	return [{"piece": sheet, "needs": {"feature": FeatureGroups.WATER_PLAIN}}]
 
 static func sheet_of(room: MapRoomView) -> MeshInstance3D:
-	return room.get_node_or_null(SHEET) as MeshInstance3D
+	return RoomGroundFrame.ground_node(room).get_node_or_null(SHEET) as MeshInstance3D
 
 static func refresh_sheet(room: MapRoomView) -> void:
 	var sheet: MeshInstance3D = sheet_of(room)
@@ -120,12 +127,11 @@ static func refresh_sheet(room: MapRoomView) -> void:
 	WaterShaders.apply_inputs(sheet.material_override as ShaderMaterial,
 		WaterShaders.sheet_inputs(held, int(held.get("terrain_type", 0)), int(held.get("floor_kind", 0))))
 
-static func build_water_sheet(room: MapRoomView, catalogue: MapCatalogue, height: float, sheet_name: String, picture: FloorPicture = null) -> MeshInstance3D:
-	var plane := ShapeLibrary.make_plane(Vector2(Grid.SIZE, Grid.SIZE))
+static func water_sheet(room: MapRoomView, catalogue: MapCatalogue, mesh: Mesh, transform: Transform3D, sheet_name: String) -> MeshInstance3D:
 	var view := MeshInstance3D.new()
 	view.name = sheet_name
-	view.mesh = plane
-	view.position = Vector3(0.0, height, 0.0)
+	view.mesh = mesh
+	view.transform = transform
 	var material := ShaderMaterial.new()
 	WaterShaders.bind_surface(view, material)
 	var layout: MapLayout = catalogue.layout
@@ -138,8 +144,4 @@ static func build_water_sheet(room: MapRoomView, catalogue: MapCatalogue, height
 	WaterShaders.apply_inputs(material, WaterShaders.sheet_inputs(held, int(held.get("terrain_type", 0)), int(held.get("floor_kind", 0))))
 	DrawReach.none(view)
 	view.set_meta("decorative", true)
-	room.add_child(view)
-	if picture != null:
-		view.visible = false
-		picture.attach(material, WaterShaders.fit_sheet.bind(view))
 	return view
