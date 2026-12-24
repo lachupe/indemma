@@ -8,8 +8,9 @@ import numpy as np
 from tools.house_lab import city_stone, part_mesh
 
 FOLDER = Path(__file__).resolve().parents[1] / "assets" / "house_parts" / "tharbad"
-SIZES = {"low-wall": (4.0, 1.2, 0.6), "low-wall-short": (1.5, 1.2, 0.6)}
-MOST = {"low-wall": 600, "low-wall-short": 300}
+SIZES = {"city-wall-a": (4.0, 6.0, 1.4), "city-wall-b": (4.0, 6.0, 1.4), "low-wall": (4.0, 1.2, 0.6), "low-wall-short": (1.5, 1.2, 0.6)}
+INNER_FACE = ((-2.0, -0.35, -1.6), (2.0, 4.1, 0.0))
+MOST = {"city-wall-a": 700, "city-wall-b": 700, "inner-face-a": 320, "inner-face-b": 320, "low-wall": 600, "low-wall-short": 300}
 
 
 class CityStone(unittest.TestCase):
@@ -27,6 +28,11 @@ class CityStone(unittest.TestCase):
             self.assertTrue(np.allclose(high - low, size, atol=1e-4), name)
             self.assertTrue(np.allclose((low + high)[[0, 2]], 0.0, atol=1e-4), name)
             self.assertAlmostEqual(float(low[1]), 0.0, places=4, msg=name)
+
+    def test_an_inner_face_stands_behind_its_front(self):
+        for name in ("inner-face-a", "inner-face-b"):
+            bounds = part_mesh.bounds(part_mesh.read(FOLDER / f"{name}.glb"))
+            self.assertTrue(np.allclose(bounds, INNER_FACE, atol=0.02), f"{name}: {bounds}")
 
     def test_faces_look_out_and_wear_the_scans(self):
         for name in city_stone.PARTS:

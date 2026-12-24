@@ -246,6 +246,9 @@ static func piece_material(mesh: Mesh, turns: bool = false) -> ShaderMaterial:
 		for field: String in ["layer", "metres", "bump", "rough", "tint"]:
 			values["%s_%s" % [slot, field]] = scan.get_shader_parameter(field)
 		values[slot + "_paint"] = scan.get_shader_parameter("painted_coat")
+	var blocks := TypedRead.arr(finish, "blocks")
+	if blocks.size() == 2:
+		values["blocks"] = Vector2(TypedRead.num_of(blocks[0]), TypedRead.num_of(blocks[1]))
 	values["piece"] = true
 	values["piece_turns"] = turns
 	return MaterialLibrary.shaded_with(RELIEF_SHADER, values)

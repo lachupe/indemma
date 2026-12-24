@@ -1233,6 +1233,16 @@ func front_walks() -> void:
 		check(foot.has_point(edge + normal * 0.1) and not foot.has_point(edge - normal * 0.1), "Foot stays outside the room")
 		check(foot.has_point(edge + normal * 0.1 + Vector3.UP * 3.9), "The inner wall meets the room at every height below the walk")
 		check(foot.end.y < wall.end.y - 1.0, "The walk leaves the parapet exposed")
+		var poses := SideKitDraw.face_poses(foot, normal, slab.end.y)
+		var body := AABB(Vector3(-SideKitDraw.FACE_LONG * 0.5, 0.0, -1.6), Vector3(SideKitDraw.FACE_LONG, SideKitDraw.FACE_TOP, 1.6))
+		var laid := poses[0] * body
+		for pose: Transform3D in poses:
+			check(pose.basis.determinant() > 0.0, "The inner face is not mirrored")
+			laid = laid.merge(pose * body)
+		var core := SideKitDraw.behind_face(foot, normal)
+		check(is_equal_approx(laid.size.dot(Vector3.UP.cross(normal).abs()), foot.size.dot(Vector3.UP.cross(normal).abs())), "The inner face runs from end to end")
+		check(foot.grow(0.02).encloses(laid) and is_equal_approx(laid.end.y, foot.end.y), "The inner face fills the footing up to the walk")
+		check(laid.grow(0.01).has_point(edge) and foot.grow(0.01).encloses(core) and not core.has_point(edge + normal * 0.05), "The core stays behind the stones")
 		var low := AABB(wall.position, wall.size - Vector3.UP * 3.0)
 		check(SideKitDraw.ring_foot(slab, false, low).end.y < low.end.y, "Low walls keep their own skyline")
 		var threshold := SideKitDraw.ring_foot(slab, true, deep)

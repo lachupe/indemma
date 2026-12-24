@@ -948,7 +948,63 @@ static func ring_foot(apron: AABB, gate: bool, run: AABB) -> AABB:
 		foot.size.y = maxf(foot.size.y, walk - foot.position.y)
 	return foot
 
-static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mesh: Mesh, rows: PackedFloat32Array,
+
+const INNER_FACE: Array[String] = ["house_parts/tharbad/inner-face-a", "house_parts/tharbad/inner-face-b"]
+const FACE_LONG: float = 4.0
+const FACE_TOP: float = 4.1
+const FACE_BEHIND: float = 0.1
+
+
+static func face_poses(foot: AABB, normal: Vector3, floor_y: float) -> Array[Transform3D]:
+	var poses: Array[Transform3D] = []
+	var along := Vector3.UP.cross(-normal)
+	var length := foot.size.dot(along.abs())
+	var tall := (foot.end.y - floor_y) / FACE_TOP
+	if tall <= 0.0:
+		return poses
+	var count := maxi(1, roundi(length / FACE_LONG))
+	var front := foot.get_center() - normal * foot.size.dot(normal.abs()) * 0.5
+	front.y = floor_y
+	var turned := Basis(along, Vector3.UP, -normal) * Basis.from_scale(Vector3(length / (count * FACE_LONG), tall, 1.0))
+	for i: int in count:
+		poses.append(Transform3D(turned, front + along * length * ((i + 0.5) / count - 0.5)))
+	return poses
+
+
+static func behind_face(foot: AABB, normal: Vector3) -> AABB:
+	var core := foot
+	core.size -= normal.abs() * FACE_BEHIND + Vector3.UP * FACE_BEHIND
+	core.position += normal.max(Vector3.ZERO) * FACE_BEHIND
+	return core
+
+
+func stand_face(holder: Node3D, foot: AABB, normal: Vector3, floor_y: float) -> void:
+	var poses := face_poses(foot, normal, floor_y)
+	for kind: int in INNER_FACE.size():
+		var laid: Array[Transform3D] = []
+		for i: int in range(kind, poses.size(), INNER_FACE.size()):
+			laid.append(poses[i])
+		var file := INNER_FACE[kind]
+		var facts := {"path": "res://assets/%s.glb" % file, "own": [1.0, 1.0, 1.0]}
+		var shape := mesh_of("kit:" + file, facts)
+		if laid.is_empty() or shape == null:
+			continue
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.mesh = shape
+		multi.instance_count = laid.size()
+		for i: int in laid.size():
+			multi.set_instance_transform(i, laid[i])
+		var layer := DrawReach.batch(multi, FarLevels.bias_of(laid))
+		layer.name = "InnerFace%d" % kind
+		layer.material_override = material_of(shape, "kit:" + file, [], 0, facts)
+		layer.set_meta("opaque_material", layer.material_override)
+		DrawReach.cast(layer)
+		layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		holder.add_child(layer)
+
+
+func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mesh: Mesh, rows: PackedFloat32Array,
 		holder: Node3D, design: String, ring: Array, pieces: SidePieces) -> AABB:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
 	if tile.x == 0 or layout == null or rows.is_empty() or (ring.is_empty() and SidePieces.is_ring(edge)):
@@ -987,7 +1043,11 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 			if gate:
 				var opening := pieces.entrance_of(BakedEdges.of(catalogue), id, side)
 				apron = gate_threshold(apron, centre, normal, opening)
-			return ring_foot(apron, gate, run)
+			var foot := ring_foot(apron, gate, run)
+			if gate:
+				return foot
+			stand_face(holder, foot, normal, apron.end.y)
+			return behind_face(foot, normal)
 	return AABB()
 
 # Closed outdoor boundaries can have a surveyed fence instead of house

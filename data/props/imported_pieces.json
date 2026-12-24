@@ -14754,6 +14754,46 @@
 			"kit": "tharbad-stone-1224",
 			"item": 1,
 			"what": "4 m of a low wall of cut stone, 1.2 m high, 0.5 m thick, its coping 0.6 m wide; both ends cut flat so lengths meet"
+		},
+		"tharbad_city_wall_a": {
+			"path": "res://assets/house_parts/tharbad/city-wall-a.glb",
+			"width": 4.0,
+			"depth": 1.4,
+			"height": 6.0,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 3,
+			"what": "4 m of a city wall of cut stone, 6 m high, 1.4 m thick, with a walk and merlons; its ends cut flat so lengths meet"
+		},
+		"tharbad_city_wall_b": {
+			"path": "res://assets/house_parts/tharbad/city-wall-b.glb",
+			"width": 4.0,
+			"depth": 1.4,
+			"height": 6.0,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 4,
+			"what": "4 m of a city wall of cut stone, 6 m high, 1.4 m thick, with a walk and merlons; its ends cut flat so lengths meet"
+		},
+		"tharbad_inner_face_a": {
+			"path": "res://assets/house_parts/tharbad/inner-face-a.glb",
+			"width": 4.0,
+			"depth": 1.6,
+			"height": 4.45,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 5,
+			"what": "4 m of the city side of the same wall, 4.1 m high, its front on its origin"
+		},
+		"tharbad_inner_face_b": {
+			"path": "res://assets/house_parts/tharbad/inner-face-b.glb",
+			"width": 4.0,
+			"depth": 1.6,
+			"height": 4.45,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 6,
+			"what": "4 m of the city side of the same wall, 4.1 m high, its front on its origin"
 		}
 	}
 }

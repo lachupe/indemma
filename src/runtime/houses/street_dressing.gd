@@ -187,7 +187,7 @@ static func edge_material(surface: String, curb: bool, shader: Shader = HouseKit
 			return HouseKitCrown.material_for("earth", "b3a17d" if curb else "c7b690", shader)
 		"planks":
 			return HouseKitCrown.material_for("timber", "705339", shader) if curb else HouseKitCrown.material_for("boards", "886a49", shader)
-	return HouseKitCrown.material_for("stone", "747068", shader) if curb else HouseKitCrown.material_for("rubble", "8a857b", shader)
+	return HouseKitCrown.material_for("cut_stone", "625f59" if curb else "6e6b64", shader)
 
 const FENCES := "res://data/house_kit/street_fences.json"
 

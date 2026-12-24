@@ -93,9 +93,10 @@ from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from bake.shared import code_ran, gate_tower, surface_rank
 from bake.shared.grid import city_wall_scale
 GATE = {STONE: 7.0, RUINED: 7.0, PALISADE: 5.9, LOW_WALL: 7.0}
-MODULE = {STONE: ("props/meshy-urgent/Town_Wall_Stone_Module", 4.0, 6.0, 1.4), PALISADE: ("props/meshy-urgent/Palisade_Run_Village", 4.0, 2.4, 0.44),
+MODULE = {STONE: ("house_parts/tharbad/city-wall-a", 4.0, 6.0, 1.4), PALISADE: ("props/meshy-urgent/Palisade_Run_Village", 4.0, 2.4, 0.44),
           "ruin": ("props/meshy-urgent/Ruin_Wall_Run_Mannish", 4.0, 2.03, 0.49), LOW_WALL: (sk.wall_kits.kit_file(sk.CRESTS[sk.ELVEN_LOW][0]), 4.0, 1.0, 0.5)}
-WALL_WALK = {"props/meshy-p1/Wall_Ashlar_Straight": 3.83, "props/meshy-urgent/Town_Wall_Stone_Module": 5.315}
+IN_TURN = {MODULE[STONE][0]: (MODULE[STONE][0], "house_parts/tharbad/city-wall-b")}
+WALL_WALK = {"props/meshy-p1/Wall_Ashlar_Straight": 3.83, "house_parts/tharbad/city-wall-a": 5.315}
 TOWER = ("props/meshy-urgent/Town_Wall_Corner_Tower", 9.0)
 GATEHOUSE = "props/meshy-mapedits-c/Tharbad_Gate_Tower"
 OUTSIDE_MOST = 1.3
@@ -333,7 +334,7 @@ def ringed(world, room):
 
 def is_ring_piece(p):
     """Whether piece `p` is one of the ring's (its modules, towers, gatehouse, a palisade's gate): not the room's own wall."""
-    files = [m[0] for m in MODULE.values()] + [TOWER[0], GATEHOUSE, "Palisade_Gate"] + kit_ring_files() + assembly_files()
+    files = [m[0] for m in MODULE.values()] + [each for turn in IN_TURN.values() for each in turn] + [TOWER[0], GATEHOUSE, "Palisade_Gate"] + kit_ring_files() + assembly_files()
     return any(f in str(p.mesh) for f in files)
 
 
@@ -376,16 +377,18 @@ def assembly_files():
 
 
 def curtain_wall(spec):
-    """(file, length, tall, thick) of the ring wall of gem curtain `spec`, or None when its kit wall is the stone ring's own module."""
+    """(file, length, tall, thick) of the ring wall of gem curtain `spec`, or None when the kit takes the stone ring's own module (`ring`)."""
     if not spec or not spec.get("kit"):
         return None
     kit = WALL_KITS.get(str(spec["kit"]))
+    if (kit or {}).get("ring") == STONE:
+        return None
     records = curtain_records()
     rec = records.get((kit or {}).get("wall") or "")
     if not rec:
         return None
     file = mesh_path(rec)
-    if not file or file == MODULE[STONE][0]:
+    if not file:
         return None
     k, length, thick = curtain_walls.wall_size(spec, records)
     return (file, length, float(rec["height"]) * k, thick)
@@ -1466,7 +1469,8 @@ def register_file(file, thick):
 def register():
     """The ring's models in the kits table (side_kits.PROPS: each at a size of its own)."""
     for file, _, _, thick in MODULE.values():
-        register_file(file, thick)
+        for each in IN_TURN.get(file, (file,)):
+            register_file(each, thick)
     sk.PROPS[GATEHOUSE] = 1.0
     sk.PROPS[TOWER[0]] = 0.0
 
@@ -1595,6 +1599,9 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
             if kind == LOW_WALL:
                 rise = max(0.0, float(np.max(np.asarray(ground.at(xs, ys), float))) - foot)
                 pieces.append(place(P, g, file, "kit_wall", X, Y, facing, (each, tall * k + rise, thick), foot - sk.PARAPET_SINK))
+                continue
+            if file in IN_TURN:
+                pieces.append(place(P, g, IN_TURN[file][i % len(IN_TURN[file])], "kit_wall", X, Y, facing, (each, tall * k, thick), foot - SINK * k))
                 continue
             pieces.append(place(P, g, file, "kit_wall", X, Y, facing, (each * MODULE_OVERLAP, tall * k, thick), foot - SINK * k))
     if row.get("front"):
