@@ -7,11 +7,12 @@ area: "feature"
 renamed_from: []
 owner: "mume-d5"
 landed: "80d5387e1789 2026-12-24"
-implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
 stage: "handed-over"
 branch: "feat/special-attack-sounds-1224"
 worktree: "mume3d-sound"
 assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/special-attack-sounds-1224", "started": "2026-12-24T09:15:24Z"}
+implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
+review: {"reviewer": "claude-reviewer", "day": "2026-12-24", "sha": "5a766bb330", "verdict": "land", "check": ["skill_sounds_smoke"], "source": "storage/sounds-1222/special/review-final.md (independent, fresh context; LAND on the second look)", "topic": {}, "recorded_by": "fdac586b-80ce-54e8-b504-721b8751231e"}
 ---
 
 # FEAT.584 — Skill sounds: bash, kick, backstab, rescue, track and the other skills sound when used, on you and on others
@@ -114,4 +115,14 @@ The triggers of 2a4e1e1af6 are on main. Reopened: the work named under 'Left' ab
 - check: fight_sounds_smoke, skill_sounds_smoke
 - remaining: an arrow on mail, a missed arrow in earth or wood, sneak's start, a kick's own thud
 - source: <storage>/sounds-1222/review-recordings.md, review-model.md
+- recorded_by: fdac586b-80ce-54e8-b504-721b8751231e
+
+## Independent review 2026-12-24 · 5a766bb330 · claude-reviewer
+
+- reviewer: claude-reviewer
+- day: 2026-12-24
+- sha: 5a766bb330
+- verdict: land
+- check: skill_sounds_smoke
+- source: storage/sounds-1222/special/review-final.md (independent, fresh context; LAND on the second look)
 - recorded_by: fdac586b-80ce-54e8-b504-721b8751231e
