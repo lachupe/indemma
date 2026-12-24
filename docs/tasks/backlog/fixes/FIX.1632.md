@@ -126,3 +126,7 @@ Bake accepted it for the bake after nb1233 (board be48dc82f8c7, 2026-12-24 12:34
 ## Note 2026-12-24
 
 Third review's findings fixed at fix/tharbad-walls-1632-1224 @ 32d05bd371 (no second filling of a screened wall; rule 5.15). 8 Python modules pass on the rented machine. Next, after nb1233 lands: merge, gate, recount, pictures, props push, final SHA to Bake.
+
+## Note 2026-12-24
+
+At the final merge take Tharbad's low walls from House kit's reviewed final SHA of feat/tharbad-finish-1224 (7424d69905 on 12-24, 420 and 228 triangles, same sizes), not 4ef802ee98; the same merge brings block E's yard wall once House kit sends it.
