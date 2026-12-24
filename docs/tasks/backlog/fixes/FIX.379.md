@@ -73,3 +73,7 @@ Cause, read: `bake/land/room_reaches.py` joins water rooms within SAME_LEVEL int
 Acceptance: an up or down way between two rooms of water is a fall of one step unless a hand fact gives its drop, and no `unmet` row with the reason `water` is left between two water rooms. 16426-16444 (MAPEDIT.320) has a hand fall in the map-edit package of 2026-12-21; it should hold without it too.
 
 Capture lines: `dam:11251:orbit:270:0.5:50`, `falls-ledge:12353:orbit:180:0.5:40`
+
+## Note 2026-12-24
+
+Review 2026-12-24 at 547ed00c8e: hold. Rework running: 11275 would stand above 11273 downstream; the unmet reading counts the drop less the top's rise; the Naragul pairs (16454-16472, 16473-16474) are streams by their words, no falls; the pool west of the dam (11250) must stand at the dam's height by the user's words. Needs a bake.
