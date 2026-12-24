@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-24
 
 Belongs to Graphics (the user's split of tickets by session, relayed by Bugfixing 2026-12-24, board 1da5c83f9626). Order: after FIX.1538 and FIX.1632.
+
+## Note 2026-12-24
+
+Cause found by reading, 2026-12-24: storage/topics/sheet-speckle-1467/cause.md. FIX.1470: wall pictures imported without mipmaps (286 of 288) though drawn with a mipmap filter; tools/texture_imports.py LOSSY. FIX.1467 sheet: turf hill lids outside build_hillside have a flat colour with no picture; use Smial.turf_material. The white line of FIX.1467 is not settled. No bake for either.
