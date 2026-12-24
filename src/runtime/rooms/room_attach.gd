@@ -272,7 +272,6 @@ static func ground_material(catalogue: MapCatalogue, params: Dictionary, yard: b
 			params = params.merged(maps)
 			if yard and RenderPath.method() != "gl_compatibility":
 				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
-				params["has_frontage"] = true
 	var land := MaterialLibrary.of_shader(shader, FloorSlots.inputs_for(params, picture)) as ShaderMaterial
 	land.set_meta(FloorSlots.FACTS_META, FloorSlots.facts_of(params))
 	if picture != null:
@@ -319,6 +318,8 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans, picture:
 			var search := WallSearch.new(catalogue, view.id)
 			params = params.merged(frontage(view, search))
 			yard = view.terrain == "FIELD" and search.houses.any(func(spans: Array) -> bool: return not spans.is_empty())
+			if yard:
+				params = params.merged({"has_frontage": true})
 	var transform: Transform3D = record.get("transform", Transform3D.IDENTITY)
 	var undrawn: bool = bool(record.get("hidden", false)) or view.has_meta(CaveRoomField.META)
 	view.floor_inputs = params.duplicate()
