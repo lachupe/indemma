@@ -111,3 +111,7 @@ Implemented: Section 1 (Step B2) — replaced 44 runtime ground-dressing models 
 Validation: `quick_gate.sh --landing` PASSED (8/8 Godot smokes + 500/500 Python modules) + `bake1219night-r3` release bake & landing gate PASSED; `asset_census.py check` 20604 files 0 problems; report `060f99b865e6`.
 Next action: Section 2 (Step C new models, coordinated with Model Generator session) and Section 3 (House kit, Goal 9), plus post-bake visual verification of outdoor ground dressing and replaced props/weapons.
 Blockers / unverified: awaits post-bake visual verification and Step C new models.
+
+## Performance and looks, the user 2026-12-24
+
+The user, 2026-12-24: 'When replacing such models, keep performance in mind. We need LODs, we need looks'. Every replacement records triangles near and far, instances and draw calls before and after, and has working distance levels.
