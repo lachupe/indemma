@@ -161,3 +161,7 @@ Pictures:
 ## Rework 2026-12-24: checked again, send back for re-fixing
 
 Checked by the verification session on main 8cbc59f499. Right now: a few more trees and clumps than in the request picture. Still wrong: it does not read as a forest. Single trees stand far apart over bare grey rock and the middle is open (14630-close).
+
+## Note 2026-12-24
+
+mapedit/refix-h-1224: deep wood without under now lays low shrubs across the floor (step 1.1); cover_stage.fill no longer lends bare stone to FOREST rooms (14630 borrowed about half scree; needs a cover bake; regional blending may still show some scree near 14703). Tree count not raised: deep 14-16 is the user's 11-17 figure and trees cannot stand in the play disc; if it still reads sparse, more trees or saplings need the user's word. Unchecked: no tests, gate, bake or pictures run.
