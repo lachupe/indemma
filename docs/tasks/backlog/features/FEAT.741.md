@@ -1,7 +1,7 @@
 ---
 id: "FEAT.741"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -10,7 +10,10 @@ verification: {"test": "Every machine's card lists its slots with what runs in e
 topic_plan: "self"
 fast_check: "tests/test_status_board.py"
 deep_check: "tests/test_status_board.py, test_status_page.py, test_godot_slot.py, test_status_store.py"
-review: {"reviewer": "claude-reviewer-741b", "model": "claude-opus-5-5", "day": "2026-12-23", "sha": "abf6bdeecae9", "verdict": "land", "check": ["test_status_run_records.py", "test_godot_slot.py"], "remaining": "the rented machine's storage/rented/remote.sh writes no run records; the ssh-reported card is not yet shown live", "source": "<storage>/review-741-1223/findings.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+landed: "7d5f770d5944 2026-12-24"
+review: {"reviewer": "claude-reviewer-741b", "model": "claude-opus-5-5", "day": "2026-12-23", "sha": "abf6bdeecae9", "verdict": "land", "check": ["test_status_run_records.py", "test_godot_slot.py"], "remaining": "the rented machine's storage/rented/remote.sh writes no run records; the ssh-reported card is not yet shown live", "source": "<storage>/review-741-1223/findings.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "landed": "7d5f770d5944 2026-12-24"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the rented machine's storage/rented/remote.sh writes no run records; the ssh-reported card is not yet shown live; a review of what landed (7 commit(s) with changes after the judged abf6bdeecae9); the builder's name, to know the review is independent (ticket_review.py attribute FEAT.741 --session=NAME)"
 ---
 
 # FEAT.741 — Status board: each machine's script reports its slots and what runs in them right now

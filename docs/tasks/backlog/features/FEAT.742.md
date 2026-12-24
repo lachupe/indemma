@@ -1,21 +1,20 @@
 ---
 id: "FEAT.742"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "c330392c-783d-5c80-969b-fa34620089c6"
+owner: "unassigned"
 verification: {"test": "The page holds the listed views and no provider, account, limit or token usage reading"}
 topic_plan: "self"
 fast_check: "tests/test_status_page.py"
 deep_check: "tests/test_status_page.py, test_status_board.py, test_status_accept.py, test_status_topic.py"
 implementers: ["c330392c-783d-5c80-969b-fa34620089c6"]
-stage: "handed-over"
-branch: "feat/board-views-742-1223@47319cc899"
-worktree: "mume3d-boardviews"
-stage_note: "contains feat/machine-slots-board-1223 (FEAT.741)"
-assignment: {"session": "c330392c-783d-5c80-969b-fa34620089c6", "name": "c330392c-783d-5c80-969b-fa34620089c6", "machine": "archalpha", "worktree": "mume3d-boardviews", "branch": "feat/board-views-742-1223@47319cc899", "started": "2026-12-24T00:59:47Z"}
+landed: "47319cc89990 2026-12-24"
+landed_work: "47319cc89990"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FEAT.742 — Status board: only machines, queues, landings, tracks, tickets, decisions and sessions; provider and limit info goes
