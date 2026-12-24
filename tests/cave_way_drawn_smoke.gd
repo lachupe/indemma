@@ -75,7 +75,7 @@ func rock_worn() -> void:
 	var map := cave_town("covered", "")
 	var pieces := BakedEdges.of(map).bake_pieces as SidePieces
 	check_eq(pieces.cave_rock(TileStore.of(map), 0, map), CAVE_ROCK, "the rock is the cave room's own")
-	check_eq(pieces.cave_rock(TileStore.of(map), 1, map), CAVE_ROCK, "the side without a way as well")
+	check_eq(pieces.cave_rock(TileStore.of(map), 1, map), "", "a side between two built rooms has no cave rock")
 
 func run() -> void:
 	own_plans()
