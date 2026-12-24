@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Tickets Verification"
 verification: {"test": "way_ends_agree.py names the shell seat and floor rise differences and leaves the rest failing"}
 topic_plan: "self"
 fast_check: "test_way_ends_agree.py"
 deep_check: "way_ends_dump.gd both ways, then way_ends_agree.py"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+stage: "in-progress"
+branch: "fix/1630-way-end-causes-1224"
+worktree: "mume3d-refix-j"
+stage_note: "stacked on fix/1208-deck-pair-lean-1223@43b416a112 (way_ends_agree.py is not on main); no Godot, tests or gate allowed"
+assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-j", "branch": "fix/1630-way-end-causes-1224", "started": "2026-12-24T18:22:13Z"}
 ---
 
 # FIX.1630 — way_ends_agree.py names the bake-only causes (the shell's seat(), floor_rises()) and the 33 ends still unexplained: 29 up ends by reach, 13253/13254/13294 pulled, 93651 plate fit
