@@ -246,10 +246,10 @@ func clock_through() -> void:
 	check(clock.through(), "once the runs end, through() is true (%d frames)" % frames)
 
 func clock_accounts() -> void:
-	const TASKS: String = "user://worker_clock_tasks"
-	const THREAD: String = TASKS + "/7"
-	DirAccess.make_dir_recursive_absolute(THREAD)
-	write_line(THREAD + "/comm", "WorkerThread 0")
+	var tasks: String = test_path("worker_clock_tasks")
+	var thread: String = tasks.path_join("7")
+	DirAccess.make_dir_recursive_absolute(thread)
+	write_line(thread + "/comm", "WorkerThread 0")
 	var steps: Dictionary[String, Array] = {
 		"a worker that waits for a processor, its wait not yet in its account": [["R", 0.0, 0.0], ["R", 0.0, 0.0], ["R", 0.0, 0.0]],
 		"a worker whose wait enters its account once it runs": [["R", 0.0, 0.0], ["R", 0.1, 1.9], ["R", 1.0, 0.0]],
@@ -260,9 +260,9 @@ func clock_accounts() -> void:
 	var breaks: Array[String] = ["a worker that slept and then ran on", "a worker asleep"]
 	for name: String in steps:
 		var account := Vector2.ZERO
-		write_line(THREAD + "/stat", "7 (WorkerThread 0) R 1 1")
-		write_line(THREAD + "/schedstat", "0 0 1")
-		var clock := WorkerClock.new(TASKS)
+		write_line(thread + "/stat", "7 (WorkerThread 0) R 1 1")
+		write_line(thread + "/schedstat", "0 0 1")
+		var clock := WorkerClock.new(tasks)
 		clock.restart()
 		var read: int = Time.get_ticks_usec()
 		var through: bool = false
@@ -271,14 +271,14 @@ func clock_accounts() -> void:
 			var now: int = Time.get_ticks_usec()
 			account += Vector2(float(step[1]), float(step[2])) * float(now - read) * 1000.0
 			read = now
-			write_line(THREAD + "/stat", "7 (WorkerThread 0) %s 1 1" % [step[0]])
-			write_line(THREAD + "/schedstat", "%d %d 1" % [int(account.x), int(account.y)])
+			write_line(thread + "/stat", "7 (WorkerThread 0) %s 1 1" % [step[0]])
+			write_line(thread + "/schedstat", "%d %d 1" % [int(account.x), int(account.y)])
 			through = clock.through()
 		check(through == (name in breaks), "%s: through() is %s" % [name, through])
 	for file: String in ["comm", "stat", "schedstat"]:
-		DirAccess.remove_absolute(THREAD + "/" + file)
-	DirAccess.remove_absolute(THREAD)
-	DirAccess.remove_absolute(TASKS)
+		DirAccess.remove_absolute(thread + "/" + file)
+	DirAccess.remove_absolute(thread)
+	DirAccess.remove_absolute(tasks)
 
 func write_line(path: String, line: String) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)

@@ -650,7 +650,8 @@ def verify_way_records(w, expect):
     expect(not faults, told("a way's kind is its edge's, at both its ends", faults), "way_kinds", len(faults))
     faults = way_rules.record_faults(ends, exits) + way_rules.no_exit(ends, exits)
     expect(not faults, told("every exit up or down has its way record, and no record stands where the map holds no exit (NO_EXIT)", faults), "way_records", len(faults))
-    faults = way_rules.ground_faults(ends, rects, land_at)
+    surfaces = {room: (reach, float(floors[room]["floor"])) for room, reach in w.water().get("rooms", {}).items() if room in floors}
+    faults = way_rules.ground_faults(ends, rects, land_at, surfaces)
     expect(not faults, told("a way over the ground runs between its two rooms on the land", faults), "ways_on_ground", len(faults))
     faults = way_rules.stand_faults(ends)
     expect(not faults, told("a way in its room stands on its floor, a storey long", faults), "ways_stand", len(faults))
@@ -816,7 +817,7 @@ def verify_water_spikes(w, expect):
 
 EDGE_FILE, WAY_FILE = "edges.json.gz", way_records.NAME
 SHIPPED = (
-    ("way_records", (WAY_FILE, EDGE_FILE, "heights.json"), verify_way_records), ("way_sides", (WAY_FILE, EDGE_FILE, "cave_shell.bin"), verify_way_sides),
+    ("way_records", (WAY_FILE, EDGE_FILE, "heights.json", "water.json"), verify_way_records), ("way_sides", (WAY_FILE, EDGE_FILE, "cave_shell.bin"), verify_way_sides),
     ("edge_table", (EDGE_FILE,), verify_edge_table), ("side_letters", ("heights.json",), verify_side_letters),
     ("footprint_levels", ("heights.json", "planes_faces.json"), verify_footprint_levels), ("frame_water", ("frame_land.bin", EDGE_FILE), verify_frame_water),
     ("hand_receipts", (hand_receipts.FILE,), verify_hand_receipts), ("secret_faces", ("side_pieces.bin", EDGE_FILE), verify_secret_faces),

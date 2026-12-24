@@ -1107,7 +1107,7 @@ static func prepare_face(row_in: Dictionary, f: String) -> void:
 	if not ring.is_empty():
 		ring_cut(ring)
 		var bay: Dictionary = TypedRead.dict(ring, "bay")
-		if WallKits.available(TypedRead.text(bay, "family")):
+		if not bay.is_empty() and WallKits.available(TypedRead.text(bay, "family")):
 			cover_cut(row_in, f, bay, bay_size(bay))
 	var leaf: Dictionary = seated_leaf(row_in, f)
 	var kind: String = str(leaf.get("kind", ""))

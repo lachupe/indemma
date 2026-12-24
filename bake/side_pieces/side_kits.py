@@ -1234,6 +1234,6 @@ def table(kit_meshes):
 def mesh_index(ps, fixed):
     """The file's mesh number of each piece: `fixed` (side_pieces.MESHES) first, then the kit meshes (names()), as the header lists them."""
     order = {name: i for i, name in enumerate(list(fixed) + names(ps))}
-    if len(order) > 256:
-        raise SystemExit("side pieces: %d mesh names, the file's mesh is a byte" % len(order))
-    return np.array([order[p.mesh] for p in ps], np.uint8)
+    if len(order) > 65536:
+        raise SystemExit("side pieces: %d mesh names, the file's mesh is two bytes" % len(order))
+    return np.array([order[p.mesh] for p in ps], np.uint16)
