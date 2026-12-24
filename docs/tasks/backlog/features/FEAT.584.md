@@ -5,13 +5,14 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-d5"
 landed: "80d5387e1789 2026-12-24"
-landed_work: "80d5387e1789"
 implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
-review: {"reviewer": "independent Opus and Sonnet reviewers", "day": "2026-12-24", "sha": "80d5387e1789", "verdict": "land", "check": ["fight_sounds_smoke", "skill_sounds_smoke"], "remaining": "an arrow on mail, a missed arrow in earth or wood, sneak's start, a kick's own thud", "source": "<storage>/sounds-1222/review-recordings.md, review-model.md", "landed": "80d5387e1789 2026-12-24", "topic": {}, "recorded_by": "fdac586b-80ce-54e8-b504-721b8751231e"}
-stage: "live"
-stage_note: "Missing to close: finished work (status open); the rest of the work: an arrow on mail, a missed arrow in earth or wood, sneak's start, a kick's own thud"
+stage: "in-progress"
+branch: "feat/special-attack-sounds-1224"
+worktree: "mume3d-sound"
+stage_note: "special attacks first: which typed events exist"
+assignment: {"session": "fdac586b-80ce-54e8-b504-721b8751231e", "name": "mume-d5", "machine": "archalpha", "worktree": "mume3d-sound", "branch": "feat/special-attack-sounds-1224", "started": "2026-12-24T09:15:24Z"}
 ---
 
 # FEAT.584 — Skill sounds: bash, kick, backstab, rescue, track and the other skills sound when used, on you and on others
