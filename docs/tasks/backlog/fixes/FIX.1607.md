@@ -23,8 +23,6 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
 - From a house beside a gloomy wood the land outside is as dark as it is once outside (7360 to 7366).
 - Walking out and back in, the brightness has no step.
 

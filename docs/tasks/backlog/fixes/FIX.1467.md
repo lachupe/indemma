@@ -23,8 +23,6 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
 - No flat untextured green sheet stands at 2226 or on any turf-roofed hill: roofs, hills and aprons wear the grass picture.
 - No bright bar runs through the Mathom-house 17700: a map line is not drawn inside an indoor room it only passes.
 
