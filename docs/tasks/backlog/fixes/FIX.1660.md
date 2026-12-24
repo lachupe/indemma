@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "98679 south reads a stone wall, east and west hedges"}
+topic_plan: "self"
+fast_check: "a rule test of side_sentences"
+deep_check: "landing gate"
 ---
 
 # FIX.1660 — A sentence about two sides without a comma gives each side the other's words: 98679 south gets a hedge where the words say a stone wall
