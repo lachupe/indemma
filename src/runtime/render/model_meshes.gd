@@ -57,8 +57,8 @@ static func keep(cache: Dictionary, key: Variant, make: Callable, replaced: Call
 			if each is Mesh:
 				mark(each, paths)
 	for path: String in paths:
-		KitLoad.late(path, func(_real: Resource) -> void:
-			if cache.has(key) and is_same(cache[key], made):
+		KitLoad.late(path, func(real: Resource) -> void:
+			if real != null and cache.has(key) and is_same(cache[key], made):
 				cache.erase(key)
 				if replaced.is_valid():
 					replaced.call(key))

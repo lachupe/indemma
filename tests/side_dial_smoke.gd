@@ -224,12 +224,28 @@ func late_tile() -> void:
 		KitLoad.mode = KitLoad.Mode.OFFLINE
 		KitLoad.reader = was
 		return
-	var tile: Vector4i = SideFillFixture.densest(draw)
-	var standing: PackedStringArray = standing_paths(draw.posed_of(tile))
-	check(not standing.is_empty(), "the densest tile was first posed with a stand-in")
-	if not standing.is_empty() and standing.size() > 1:
-		held.fail = standing[0].get_file().get_basename()
-	var lost: PackedStringArray = PackedStringArray([standing[0]]) if held.fail != "" else PackedStringArray()
+	var tile: Vector4i = Vector4i(-1, 0, 0, 0)
+	var standing := PackedStringArray()
+	var most: int = -1
+	for here: Vector4i in draw.fill().posed:
+		if here.x != 0 or here.y != 0:
+			continue
+		var paths: PackedStringArray = standing_paths(draw.posed_of(here))
+		var count: int = 0
+		for key: String in draw.posed_of(here)["layers"]:
+			count += int(draw.posed_of(here)["layers"][key]["count"])
+		if paths.size() >= 2 and count > most:
+			most = count
+			tile = here
+			standing = paths
+	check(standing.size() >= 2, "a side tile was first posed with two stand-ins, one of which can fail")
+	if standing.size() < 2:
+		KitLoad.mode = KitLoad.Mode.OFFLINE
+		KitLoad.reader = was
+		draw.free()
+		return
+	held.fail = standing[0].get_file().get_basename()
+	var lost := PackedStringArray([standing[0]])
 	var centre: Vector2 = SideDraw.centre_of(tile)
 	draw.upload(tile)
 	var uploaded: Dictionary = {}
@@ -248,7 +264,7 @@ func late_tile() -> void:
 			draw.upload(tile)
 		if draw.built.has(tile):
 			uploaded[draw.built[tile].get_instance_id()] = true
-		var busy: bool = KitLoad.pending() > 0 or KitLoad.in_flight() > 0 or ModelMeshes.waiting() > 0 or draw.fill().filling()
+		var busy: bool = KitLoad.pending() > 0 or KitLoad.in_flight() > 0 or draw.fill().filling()
 		if busy:
 			quiet = 0
 			after = uploaded.size()
