@@ -19,7 +19,7 @@ from tools.house_lab.ring_parts import BASE, OUTER, TURNED, Part, glb, unit
 FLET, BARK, TURF, BLADES, LEAVES = "lorien_flet", "lorien_mallorn", "lorien_turf", "lorien_blades", "lorien_leaves"
 TREE = Path("assets/props/meshy-trees-1119/Tree_Mallorn.glb")
 PICTURE = TREE.with_name("Tree_Mallorn_Image_0.jpg")
-BARK_PICTURE, MASS_PICTURE, SPRAY_PICTURE = "mallorn-bark.png", "mallorn-mass.png", "mallorn-leaves.png"
+BARK_PICTURE, MASS_PICTURE, SPRAY_PICTURE = "mallorn-bark.png", "mallorn-tree_mass.png", "mallorn-leaves.png"
 MASS_SPAN = 2.4
 TREE_SCALE = 1.6
 TREE_AXIS = (0.6, -0.6)

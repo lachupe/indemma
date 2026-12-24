@@ -16,8 +16,8 @@
    "dyed": true
   },
   "mallorn": {
-   "share": 0.75,
-   "light": 0.66,
+   "share": 1.0,
+   "light": 0.9,
    "dyed": true
   },
   "poplar": {
@@ -97,6 +97,7 @@
   }
  },
  "models": {
+  "lorien/mallorn-tree": "mallorn",
   "meshy-bridges/Fallen_Oak_Trunk_Bridge": "dead_wood",
   "meshy-desolation-models/Tree_Burned_Trunk": "dead_wood",
   "meshy-enchanted-forest/Forest_Bracken_Orange": "yellow_green",
@@ -170,7 +171,6 @@
   "meshy-models-1121-light/Light_Tree_Dead_Spreading": "dead_wood",
   "meshy-models-1121-light/Light_Tree_Dead_Tall": "dead_wood",
   "meshy-models-1121-light/Light_Tree_Fir": "leafy",
-  "meshy-models-1121-light/Light_Tree_Mallorn": "mallorn",
   "meshy-models-1121-light/Light_Tree_Pine": "leafy",
   "meshy-models-1121-light/Light_Tree_Round_Dark": "leafy",
   "meshy-models-1121-light/Light_Tree_Slender": "slender",
@@ -268,7 +268,6 @@
   "meshy-trees-1119/Tree_Elm": "elm",
   "meshy-trees-1119/Tree_Fir": "leafy",
   "meshy-trees-1119/Tree_Holly": "leafy",
-  "meshy-trees-1119/Tree_Mallorn": "mallorn",
   "meshy-trees-1119/Tree_Pine": "leafy",
   "meshy-trees-1119/Tree_Willow": "willow",
   "meshy-trees-test/Tree_Ancient_Forest_Giant": "leafy",

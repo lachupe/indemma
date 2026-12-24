@@ -102,7 +102,7 @@ func check_straw() -> void:
 	check(PlantColours.takes_dye(pictured(PLANT)) and PlantColours.takes_dye(pictured(ROCK)), "other pieces take a kind's dye")
 
 func check_light() -> void:
-	var mallorn: StandardMaterial3D = pictured("res://assets/props/meshy-trees-1119/Tree_Mallorn")
+	var mallorn: StandardMaterial3D = pictured("res://assets/house_parts/lorien/mallorn-tree")
 	var light: float = PlantColours.light_of(mallorn)
 	check(light > 0.0 and light < 1.0, "a mallorn is dimmed by its light: %.2f" % light)
 	var near: ShaderMaterial = Palette.shade(mallorn, Palette.COUNTRY)

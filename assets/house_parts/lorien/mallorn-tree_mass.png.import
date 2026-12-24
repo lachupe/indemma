@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://0s0diehjpqq"
-path.s3tc="res://.godot/imported/mallorn-mass.png-18c21749f9879892c49fc60aba31510b.s3tc.ctex"
+path.s3tc="res://.godot/imported/mallorn-tree_mass.png-652d67a3a7eac5b70aaf7d595ba1556c.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/house_parts/lorien/mallorn-mass.png"
-dest_files=["res://.godot/imported/mallorn-mass.png-18c21749f9879892c49fc60aba31510b.s3tc.ctex"]
+source_file="res://assets/house_parts/lorien/mallorn-tree_mass.png"
+dest_files=["res://.godot/imported/mallorn-tree_mass.png-652d67a3a7eac5b70aaf7d595ba1556c.s3tc.ctex"]
 
 [params]
 

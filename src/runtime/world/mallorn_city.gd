@@ -7,7 +7,7 @@ const CANOPY: Shader = preload("res://src/runtime/world/shaders/far_canopy.gdsha
 const RIVER: Shader = preload("res://src/runtime/world/shaders/far_river.gdshader")
 const PICTURES: Shader = preload("res://src/runtime/world/shaders/far_tree_pictures.gdshader")
 const PICTURE_SIZE := Vector2(23.0, 30.6)
-const MASS_TINTS: Dictionary[String, Color] = {"mass": Color(1.07, 1.09, 1.2), "mass_deep": Color(1.1, 1.04, 1.05), "mass_green": Color(0.86, 1.02, 1.03)}
+const MASS_TINTS: Dictionary[String, Color] = {"mass": Color(1.19, 1.21, 1.33), "mass_deep": Color(1.22, 1.16, 1.17), "mass_green": Color(0.96, 1.13, 1.14)}
 const LIT: String = "crystal"
 const CRYSTAL := Color(0.86, 0.94, 1.0)
 const LEAF_LIGHT: float = 0.1
@@ -208,7 +208,7 @@ static func worn(mesh: Mesh, wear: String, curve: Vector3 = Vector3(0.0, 1.0, 10
 
 
 static func leaves(mesh: Mesh, tint: Color) -> Material:
-	var material := Palette.crowned(Palette.canopy(Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, tint, 1.0)), mesh, 0) as ShaderMaterial
+	var material := Palette.crowned(Palette.canopy(Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Palette.COUNTRY * tint)), mesh, 0) as ShaderMaterial
 	material.set_shader_parameter(&"through", LEAF_LIGHT)
 	return material
 

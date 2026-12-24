@@ -167,7 +167,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     tree = greyed()
     colour, facing = trees(tree)
-    for name, pixels in (("mallorn-leaves", leaves()), ("mallorn-mass", leaf_mass()), ("mallorn-bark", bark()), ("mallorn-far", colour), ("mallorn-far-normal", facing)):
+    for name, pixels in (("mallorn-leaves", leaves()), ("mallorn-tree_mass", leaf_mass()), ("mallorn-bark", bark()), ("mallorn-far", colour), ("mallorn-far-normal", facing)):
         Image.fromarray((np.clip(pixels, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)).save(Path(args.out) / (name + ".png"), optimize=True)
 
 
