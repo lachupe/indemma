@@ -7,7 +7,7 @@ import unittest
 from PIL import Image
 
 from tools.house_lab import small_blocks
-from tools.house_lab.small_form import SHADOW, _normal, small_form
+from tools.house_lab.small_form import SHADOW, _lifted, _normal, small_form
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KIT = os.path.join(ROOT, "data", "house_kit")
