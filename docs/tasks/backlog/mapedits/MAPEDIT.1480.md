@@ -12,11 +12,12 @@ verification: {"visual": "Walk in and out of 117690, orbit, change zoom and retu
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Log wall, terrain and floor transforms through entry and cutaway, checking coincident surfaces and gaps."
 deep_check: "Walk in and out of 117690, orbit, change zoom and return from cache. Compare successive frames."
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "89cca6448a11 2026-12-22"
 landed_work: "e545d9f8942c"
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["structure_dial_smoke"], "remaining": "motion, the user's look", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "89cca6448a11 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-stage_note: "landed 2026-12-22: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+stage_note: "Missing to close: the rest of the work: motion, the user's look; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1480 — Why are the walls jumping together with terrain? I guess we shall replace inner stuff with what nbew
@@ -167,3 +168,15 @@ Cause found 2026-12-22, storage topics/feat-633/review-43/claude-1221/partial-re
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): stills cannot show this: whether the walls jump with the terrain needs motion (walk in and out, orbit, zoom). The second ask is visible: 117690-player shows the inner walls replaced by the house kit's plaster and stone walls, no old plank and camo walls.
 Missing view: room 117690, a recording walking in and out and orbiting the courtyard, then returning, watching the walls against the terrain
 Capture plan: aa496f2ede4c276b133ac6e91b3687486ae901fe309de4ef34ac2873eddee48d
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: structure_dial_smoke
+- remaining: motion, the user's look
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
