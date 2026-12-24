@@ -1,4 +1,4 @@
-# tier: capture
+# tier: capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 extends "res://tests/test_support.gd"
 
 const SIDE: int = 256

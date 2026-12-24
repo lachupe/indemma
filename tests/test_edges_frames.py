@@ -3,9 +3,14 @@ import sys
 import unittest
 from unittest import mock
 
+import numpy as np
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.edges import frames, kit_face  # noqa: E402
+import itertools
+
+from bake.edges import frames  # noqa: E402
+from bake.room_rules import wall_packs  # noqa: E402
 from bake.room_rules.room_facts import presentation, water  # noqa: E402
 from bake.room_rules.side_records import boundary, door_models  # noqa: E402
 from tests.test_edges_doors import piece, way, world  # noqa: E402
@@ -84,7 +89,7 @@ class TheWallOfASide(unittest.TestCase):
                 mock.patch.object(presentation, "cave_masonry", lambda w, rid, side: cave), \
                 mock.patch.object(presentation, "stands_aloft", lambda w, rid: aloft), \
                 mock.patch.object(boundary, "palisade_ring", lambda w, rid, side: ring and side == 1), \
-                mock.patch.object(kit_face, "available", lambda family: family in kits):
+                mock.patch.object(wall_packs, "available", lambda family: family in kits):
             return row(step)[7]
 
     def test_an_open_side_is_the_lands_course(self):
@@ -368,9 +373,20 @@ class TheWorldsRoomsDrawnOffTheirCell(unittest.TestCase):
         self.assertIn("2", frames.world_moved(drawn(apart(), "2", centre=(5.001, 0.0))))
         self.assertIn("2", frames.world_moved(drawn(apart(), "2", size=(1.001, 1.0))))
 
-    def test_a_rows_numbers_are_rounded_to_a_thousandth(self):
+    def test_a_row_keeps_its_scale_whole_and_its_corners_to_a_ten_thousandth(self):
         step = drawn(apart(), "2", centre=(474.5004, -93.0002), size=(0.4384, 0.2188), scale=0.21875)
-        self.assertEqual(frames.world_moved(step)["2"], [474.281, -93.11, 0.438, 0.219, 0, 0.219])
+        self.assertEqual(frames.world_moved(step)["2"], [474.2812, -93.1096, 0.4384, 0.2188, 0, 0.21875])
+
+    def test_rooms_a_third_wide_meet_on_one_line(self):
+        step = drawn(apart(), "2", centre=(5.0, 1.0 / 3.0), size=(2.0 / 3.0, 1.0), scale=1.0 / 3.0)
+        self.assertEqual(frames.world_moved(step)["2"], [4.6667, -0.1667, 0.6666, 1.0, 0, 0.33333334])
+        for start in (-180.5, 239.5, 474.25):
+            rows = [frames.laid_rect(np.float32(start + i / 3.0), np.float32(0.0), np.float32(1.0 / 3.0), np.float32(1.0)) for i in range(3)]
+            for west, east in itertools.pairwise(rows):
+                self.assertLess(abs(west[0] + west[2] - east[0]), 1e-9, start)
+            self.assertAlmostEqual(rows[-1][0] + rows[-1][2], start + 1.0, places=9)
+            for row in rows:
+                self.assertLess(abs(row[2] - 1.0 / 3.0), 1e-4)
 
     def test_a_room_of_a_frame_has_no_row_however_it_is_drawn(self):
         step = drawn(framed({"1": {}, "2": {}}, ["2"]), "2", centre=(9.0, 9.0), storey=2, scale=0.5)

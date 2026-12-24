@@ -3,7 +3,7 @@
 //   node --test test/*.test.js
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { parseRange } from "../src/index.js";
+import worker, { parseRange, shortLived } from "../src/index.js";
 import { RangeR2 } from "./r2_ranges.js";
 
 const BASE = "http://releases.test";
@@ -11,6 +11,7 @@ const BASE = "http://releases.test";
 function env() {
   const bucket = new RangeR2();
   bucket.put("delta/manifest.json", '{"kind":"delta"}');
+  bucket.put("delta/manifest-linux.x86_64.json", '{"kind":"delta"}');
   bucket.put("delta/world.pck.abcdef012345.zst.0", "0123456789");
   bucket.put("other/secret.txt", "no");
   return { BUCKET: bucket };
@@ -37,6 +38,19 @@ test("the manifest is cached a minute only", async () => {
   const got = await call("/delta/manifest.json");
   assert.equal(got.status, 200);
   assert.equal(got.headers.get("cache-control"), "public, max-age=60");
+});
+
+test("each platform's manifest is cached a minute only; chunk names are not manifests", async () => {
+  const got = await call("/delta/manifest-linux.x86_64.json");
+  assert.equal(got.status, 200);
+  assert.equal(got.headers.get("cache-control"), "public, max-age=60");
+  for (const name of ["manifest.json", "manifest.json.sig", "manifest-macos.universal.json",
+    "manifest-windows.x86_64.json.sig"]) {
+    assert.ok(shortLived(name), name);
+  }
+  for (const name of ["world.pck.abcdef012345.zst.0", "manifest.json.zst.0", "manifest-.json", "xmanifest.json"]) {
+    assert.ok(!shortLived(name), name);
+  }
 });
 
 test("a range gives 206 with Content-Range; open-ended and suffix ranges too", async () => {

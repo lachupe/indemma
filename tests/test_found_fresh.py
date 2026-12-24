@@ -7,7 +7,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.layout_py import found_fresh
+from bake.layout_py import found_fresh, layout_found
 
 
 NOW = {"rules": "r1", "rule_inputs": "a", "layout_inputs": "L1"}
@@ -60,6 +60,17 @@ class FoundFreshTests(unittest.TestCase):
         self.write(self.found, doc)
         with self.assertRaises(found_fresh.StaleAuthoring):
             found_fresh.check_found(self.found, NOW)
+
+    def test_found_of_a_newer_format_is_refused(self):
+        doc = valid_found()
+        doc["found"]["format"] = layout_found.FORMAT
+        self.write(self.found, doc)
+        self.assertEqual(found_fresh.check_found(self.found, NOW)["layers"], "L1")
+        for form in (layout_found.FORMAT + 1, "new", None):
+            doc["found"]["format"] = form
+            self.write(self.found, doc)
+            with self.assertRaisesRegex(found_fresh.StaleAuthoring, "format"):
+                found_fresh.check_found(self.found, NOW)
 
     def test_found_made_from_other_inputs_than_now_is_refused(self):
         self.write(self.found, valid_found())

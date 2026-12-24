@@ -179,6 +179,17 @@ static func space_holding(layout: MapLayout, room: String) -> StringName:
 			id = (layout._catalogue_ref.get_ref() as MapCatalogue).room_of_key(room)
 	return layout.space_of(id) if layout.rooms.has(id) else &""
 
+static func floor_mesh_of_view(view: MapRoomView, map: MapCatalogue, overlay: MapOverlay) -> ArrayMesh:
+	var surface := view.get_node_or_null("Ground/TerrainSurface") as MeshInstance3D
+	if surface != null and surface.mesh is ArrayMesh:
+		return surface.mesh as ArrayMesh
+	var held: ArrayMesh = DrawnGround.floor_mesh_of(view)
+	if held != null:
+		return held
+	var sink: RoomSink = RoomFloor.of(map, overlay, view.id, DiscoveryPolicy.of(map)).produce()
+	var batches: Array[Dictionary] = sink.of_part(RoomSink.GROUND)
+	return RoomFill.make_floor(batches[0]) if not batches.is_empty() else null
+
 func check(condition: bool, message: String) -> void:
 	checks_run += 1
 	if not condition:
@@ -194,6 +205,13 @@ func check_eq(actual: Variant, expected: Variant, message: String) -> void:
 func settle(frames: int = 3) -> void:
 	for i: int in range(frames):
 		await process_frame
+
+func settle_reads_at_once(reads: QuietRead) -> void:
+	var at: Array[float] = [0.0]
+	reads.clock = func() -> float:
+		if reads.out.is_empty():
+			at[0] += QuietRead.SETTLE_SECONDS
+		return at[0]
 
 const _MAP_SOURCE = preload("res://tests/map_source.gd")
 

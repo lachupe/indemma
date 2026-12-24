@@ -40,6 +40,7 @@ func run() -> void:
 	walks_expire()
 	walk_alone_named()
 	bare_carries_nothing()
+	looks_and_worn()
 	print("warm_kinds_smoke: ", "FAILED" if failed else "passed")
 	end_test(1 if failed else 0)
 
@@ -110,6 +111,42 @@ func owned_piece(shader: String, format: int) -> MeshInstance3D:
 	piece.mesh = ShaderWarmup.make_mesh(format, Mesh.PRIMITIVE_TRIANGLES)
 	piece.material_override = MaterialLibrary.shaded(load(shader) as Shader)
 	return piece
+
+
+func looks_and_worn() -> void:
+	var files: Array[String] = ShaderCatalogue.spatial()
+	var census := Census.new()
+	census.root = root
+	census.warm = ShaderWarmup.new()
+	var piece := MeshInstance3D.new()
+	piece.mesh = ShapeLibrary.make_box(Vector3.ONE)
+	piece.material_override = StandardMaterial3D.new()
+	var under: Dictionary = census.warm.kinds_of(piece)[0]
+	var wanted: PackedStringArray = []
+	for id: String in [ShaderWarmup.id_of(after_pass()), files[0]]:
+		wanted.append(ShaderWarmup.kind_id({"m": id, "f": under["f"], "p": under["p"], "i": under["i"]}))
+	census.read_entry(get_script(), {"piece": piece, "worn": true})
+	census.read_entry(get_script(), {"piece": owned_piece(files[1], Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT | Mesh.ARRAY_FORMAT_COLOR)})
+	census.read_entry(get_script(), {"look": with_pass, "on": [ShaderWarmup.ON_FIGURES]})
+	census.read_entry(get_script(), {"material": MaterialLibrary.shaded(load(files[0]) as Shader), "on": [ShaderWarmup.ON_FIGURES]})
+	census.put_over()
+	for id: String in wanted:
+		check(census.found.has(id), "a worn piece is drawn in every look and over of the figures: %s" % id)
+	check(census.found.size() == 2 + wanted.size() and census.unread.is_empty(),
+		"a piece nobody wears carries none of them: %s" % ", ".join(PackedStringArray(census.found.keys())))
+	census.warm.free()
+
+
+static func after_pass() -> StandardMaterial3D:
+	var after := StandardMaterial3D.new()
+	after.no_depth_test = true
+	return after
+
+
+static func with_pass(look: Material) -> Material:
+	var made: Material = look.duplicate()
+	made.next_pass = after_pass()
+	return made
 
 
 func gate_on_a_tree() -> void:

@@ -1,7 +1,8 @@
 """The ground records of GroundChoice (tools/found_gd/ground/ground_choice.gd records): what LayoutFacts.fill stores as layout.grounds, one record a
 room in GDScript's key order (f, g, e, rl, ed, rf, ls, s, h, x, w, q, H, O, S, st, rg, ac, ct, ab, gw, pc, dk, bf, fd, then
 ground_facts: gc, gt, mh, lo, wg, cg, sp, gr, bg, cr), each key one function of the live state. `Records` answers the same keys live to
-the way rules' LandLayout (the front stairs, 3l); `records` writes them all (the land steps' 9f). The room rules' World `w` (sky, sides,
+the way rules' LandLayout (the front stairs, 3l); `records` writes them all (the land steps' 9f), `way_records` the keys the ways steps read
+(6w, 8s), the land heights round a room (`ed`) only where its drawn floor asks for them. The room rules' World `w` (sky, sides,
 grounds) and the way rules `laid` (the ways step's GroundAsks: gw, pc) are asked only by the keys that need them."""
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ from bake.shared import relief_height as rm
 ORDER = ("f", "g", "e", "rl", "ed", "rf", "ls", "s", "h", "x", "w", "q", "H", "O", "S", "st", "rg", "ac", "ct", "ab", "gw", "pc", "dk",
          "bf", "fd", "gc", "gt", "mh", "lo", "wg", "cg", "sp", "gr", "bg", "cr")
 WAY_KEYS = ("f", "g", "e", "rl", "ed", "s", "h", "x", "w", "q", "S", "bf", "fd")
+SURFACED_WAY_KEYS = tuple(key for key in WAY_KEYS if key != "ed")
 
 
 class Unasked(NotImplementedError):
@@ -31,6 +33,15 @@ def ground_shape(reads, layout, rid):
     if not len(relief) and len(edge):
         relief = terrain_facts.flat_relief(reads.catalogue, layout, rid)
     return relief, edge
+
+
+def bare_relief(reads, layout, rid):
+    """ground_shape()'s relief alone: a grid floor always has an edge, so its land heights need not be read to know it."""
+    indoor = reads.sky.indoor(rid)
+    relief = terrain_facts.relief_of(reads.catalogue, layout, rid, not indoor)
+    if indoor or len(relief) or not (terrain_facts.grid_floor(layout, rid) or len(terrain_facts.eased_edge(reads.catalogue, layout, rid))):
+        return relief
+    return terrain_facts.flat_relief(reads.catalogue, layout, rid)
 
 
 def filled(values):
@@ -48,6 +59,7 @@ class Grounds:
                      "ct": self.controls, "ab": self.banks, "gw": self.way_sides, "pc": self.climbs, "dk": self.deck, "bf": self.baked,
                      "fd": self.faces, "gc": self.colour, "gt": self.kind, "mh": self.marsh, "lo": self.open, "wg": self.world_grid,
                      "cg": self.cell_grounds, "sp": self.spans, "gr": self.rects, "bg": self.blend, "cr": self.around}
+        self.surfaced_asks = dict(self.asks, rl=self.relief_alone)
 
     def world(self):
         if self.w is None:
@@ -66,13 +78,14 @@ class Grounds:
     def value(self, rid, key):
         return self.asks[key](rid)
 
-    def record(self, rid, keys=ORDER):
-        made = {}
-        for key in keys:
-            found = self.asks[key](rid)
-            if found is not None:
-                made[key] = found
-        return made
+    def record(self, rid):
+        return answers(self.asks, ORDER, rid)
+
+    def way_record(self, rid):
+        """The keys LandLayout reads. A surfaced room's drawn floor is the land itself (LandLayout.drawn_floor()): its record holds no edge."""
+        if self.surfaced(rid):
+            return answers(self.surfaced_asks, SURFACED_WAY_KEYS, rid)
+        return answers(self.asks, WAY_KEYS, rid)
 
     def shape(self, rid):
         if rid not in self.shapes:
@@ -96,6 +109,9 @@ class Grounds:
 
     def relief(self, rid):
         return filled(PackedFloat32Array(self.shape(rid)[0]))
+
+    def relief_alone(self, rid):
+        return filled(PackedFloat32Array(bare_relief(self.reads, self.layout, rid)))
 
     def edge(self, rid):
         return filled(PackedFloat32Array(self.shape(rid)[1]))
@@ -224,14 +240,27 @@ class Grounds:
         return around if any(around) else None
 
 
-def records(reads, layout, w, laid, grounds=None, keys=ORDER):
-    grounds = Grounds(reads, layout, w, laid) if grounds is None else grounds.asking(w, laid)
-    made = {str(rid): grounds.record(str(rid), keys) for rid in layout.rooms}
-    if keys == ORDER:
-        map_layout.holes(layout, map_layout.WORLD)
-        for space in layout.frames.spaces:
-            map_layout.holes(layout, space)
+def answers(asks, keys, rid):
+    made = {}
+    for key in keys:
+        found = asks[key](rid)
+        if found is not None:
+            made[key] = found
     return made
+
+
+def records(reads, layout, w, laid, grounds=None):
+    grounds = Grounds(reads, layout, w, laid) if grounds is None else grounds.asking(w, laid)
+    made = {str(rid): grounds.record(str(rid)) for rid in layout.rooms}
+    map_layout.holes(layout, map_layout.WORLD)
+    for space in layout.frames.spaces:
+        map_layout.holes(layout, space)
+    return made
+
+
+def way_records(layout, w, grounds):
+    grounds = grounds.asking(w, None)
+    return {str(rid): grounds.way_record(str(rid)) for rid in layout.rooms}
 
 
 class Record(Mapping):

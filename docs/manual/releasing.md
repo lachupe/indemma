@@ -25,6 +25,11 @@ flowchart LR
 - **Delta** (a "minor" update or a bug fix): only what changed since the base, on Cloudflare R2, served by the releases
   Worker. Always against the base, never a chain (the user, 2026-11-30: "r2 cloudflare stores only one set of deltas
   vs base image. No chains. Old gone, new uploaded."). Budget 5 GB of the free 10 GB.
+- **Per platform** (ADR 0537, the user, 2026-12-23: "We need to be able to deploy separately"): each platform reads its
+  own delta manifest, `manifest-<platform>.json` (`linux.x86_64`, `windows.x86_64`, `macos.universal`), so a delta can
+  go to some platforms while the others stay on their release and keep working. The base is never split: GitHub's
+  "latest" is one base for every platform. `manifest.json` stays for launchers from before ADR 0537 (see "A release for
+  some platforms").
 - **Versions**: `vMAJOR.MINOR.PATCH`. A new MAJOR is a new base (`v2.0.0`); MINOR is an update, PATCH a bug fix, both
   deltas over the base of their MAJOR (`v1.3.0`, `v1.3.1`).
   Before 1.0 a release that adds a platform is a new base under its own version (ADR 0283: v0.1.0 brought macOS).
@@ -213,10 +218,29 @@ release's), so it is built in, never a separate download.
 4. `publish.py DELTA --apply`: chunks first, signature, manifest last; the old delta's chunks deleted; read back.
 5. Every launcher sees the new delta at its next start and fetches only what it lacks.
 
+### A release for some platforms (ADR 0537)
+When one platform cannot be built (a CI runner missing, a broken engine), the others go out alone:
+`delta.py ... --platforms=linux,windows` (or `update.sh vX.Y.Z --base=.. --platforms=linux,windows`). The delta folder
+then holds `manifest-linux.x86_64.json` and `manifest-windows.x86_64.json` only; `publish.py` leaves every other
+platform's manifest, and the chunks it names, as they are. A full release (every platform, the default) writes every
+platform's manifest and `manifest.json`, the same bytes.
+
+Launchers from before ADR 0537 (installed 0.3.x, and a fresh install started from an older base's launcher download)
+read only `manifest.json`, on every platform, and lay it over the base whatever their platform. So `manifest.json`
+must always be safe on every platform: a full release, or the **launcher refresh**. `publish.py` refuses a partial
+release while the published `manifest.json` is missing or older than ADR 0537 (it has no `platforms`); add
+`--refresh-held=<the published legacy delta manifest, or base when none is published>` (and `--held-chunks=<its build's
+chunks>` when it names chunks). Then `manifest.json` and each held platform's manifest are that content with only the
+new launcher: a held player keeps the release they have (same name, same game), the launcher updates itself once
+(a restart) and from then on reads its own platform's manifest. The first release with ADR 0537 is this transition.
+
+Before the first per-platform publish the releases Worker must be deployed with ADR 0537's cache rule (the per-platform
+manifests cached a minute, like `manifest.json`); `publish.py --url` reads every manifest back through it.
+
 Steps 2-3 in one command, ending in the upload's dry run: `tools/release/update.sh vX.Y.Z --base=vA.B.C
 [--from=<checkout at the tag>] [--platforms=..]`. It builds into `<storage>/releases/vX.Y.Z` against
-`<storage>/releases/vA.B.C` under the release name `X.Y.Z` (a signed build there already is kept), makes the delta and runs
-`publish.py` without `--apply`. The upload stays a separate step after the user's go.
+`<storage>/releases/vA.B.C` under the release name `X.Y.Z` (a signed build there already is kept), makes the delta (for
+`--platforms`, with `--refresh-held` and `--held-chunks` passed on) and runs `publish.py` without `--apply`. The upload stays a separate step after the user's go.
 
 **Quick-fix release** (the user, 2026-12-06: "Build tools for quick fixes release. Do a release without the test."):
 `promote.py SHA vX.Y.Z --untested --apply` promotes a main commit without a map-tier result; every other rule holds,

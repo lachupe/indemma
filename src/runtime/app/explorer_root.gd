@@ -156,7 +156,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.start_controller.editor = explorer.editor
 	explorer.start_controller.loading_panel = explorer.loading_panel
 	explorer.start_controller.guide = explorer.guide
-	explorer.loading_panel.above_of = explorer.hud.fight_row
+	explorer.loading_panel.gate = explorer.hud.gate
 	explorer.loading_panel.let_in_offered = explorer.startup_watch.warmup.offers_let_in
 	explorer.loading_panel.let_in = explorer.startup_watch.warmup.let_in
 	explorer.hud.info.place_art.loader = KitLoad.late
@@ -190,6 +190,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	var session: Contexts.SessionContext = explorer.contexts.session
 	session.host_link = func() -> MumeLink: return explorer.link
 	session.host_auto_connect = func() -> bool: return explorer.auto_connect
+	session.host_link_held = explorer.startup_watch.holds_link
 	session.host_set_game_away = func(why: String) -> void: explorer.game_away = why
 	session.host_set_last_position = func(payload: Dictionary) -> void: explorer.last_remote_position = payload
 	session.host_set_remote_echo = func(on: bool) -> void: explorer.remote_echo = on
@@ -244,6 +245,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.commands.hands = explorer.game_hands
 	explorer.client_port.submit = explorer.session_controller.submit_typed
 	explorer.client_port.echoes = explorer.contexts.session.remote_echo
+	explorer.client_port.waits = explorer.session_controller.connect_wait_words
 	explorer.client_port.said.connect(func(text: String, bad: bool) -> void: explorer.console.write_notice(text, "#ef2929" if bad else ""))
 	explorer.console.shown.connect(explorer.client_port.hear)
 	explorer.console.line_shown.connect(explorer.client_port.hear_own)
