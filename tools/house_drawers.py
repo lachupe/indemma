@@ -221,6 +221,8 @@ def icon_drawer(world, space, record, way, front, facts, people):
             return "icon_model"
         if icon in CONTAINERS:
             return ""
+        if roofed_by_kit(world, record):
+            return "kit_portal"
         return "icon_stays" if stay_reason(world, icon, front, people) else "rooms_small"
     key = "%s:%s" % (way.get("room", ""), way.get("dir", ""))
     model = record.get("model") if record.get("model") != "built" else ""
@@ -231,6 +233,14 @@ def icon_drawer(world, space, record, way, front, facts, people):
     if world.entrances.get(key):
         return "icon_model"
     return "icon_stays" if stay_reason(world, icon, front, people) else "icon_code"
+
+
+def roofed_by_kit(world, record):
+    frame = (record.get("drawn") or {}).get("frame")
+    rooms = {str(room) for room in record.get("claimed") or []}
+    held = [cluster for cluster in world.clusters.values() if drawn(cluster) and rooms & set(cluster["rooms"])]
+    return bool(held) and all(lidded(cluster, world.lids) and rooms.issuperset(cluster["rooms"]) for cluster in held) \
+        and all(world.lids[room]["frame"] == frame for room in rooms & world.lids.keys())
 
 
 def stay_reason(world, icon, rooms, people):

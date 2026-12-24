@@ -158,7 +158,11 @@ func check_filled(pieces: SidePieces) -> void:
 		if NatureKit.is_tree(layer.name.trim_prefix("Side_")):
 			check((layer as MultiMeshInstance3D).visibility_range_end == 0.0 and not multi.use_colors, "%s is a forest model with no visibility range (FIX.552: never cut by the camera's distance), no cone" % layer.name)
 		if layer.name.trim_prefix("Side_") in SideDraw.SMALL:
-			check((layer as MultiMeshInstance3D).visibility_range_end > 0.0, "%s has a visibility range" % layer.name)
+			var row: Array = layer.get_meta(SideDraw.META_ROW)
+			var scale: Vector3 = BatchPoses.from_rows(row[0] as PackedFloat32Array, 0).basis.get_scale()
+			var size: float = multi.mesh.get_aabb().get_longest_axis_size() * maxf(scale.x, maxf(scale.y, scale.z))
+			var ranged: bool = (layer as MultiMeshInstance3D).visibility_range_end > 0.0
+			check(ranged == (DrawReach.reach_of(size) > 0.0), "%s, %.2f long, has a visibility range as its size asks (%s)" % [layer.name, size, ranged])
 		for k: int in range(multi.instance_count):
 			var pose: Transform3D = multi.get_instance_transform(k)
 			inside = inside and pose.origin.is_finite() and pose.origin.x >= -1.0 and pose.origin.x <= SidePieces.TILE + 1.0 \
