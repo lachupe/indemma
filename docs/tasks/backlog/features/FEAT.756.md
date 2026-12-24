@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Playing area"
 verification: {"test": "13 against 13 and three sides on made-up floors: halves, front line only who is hit, a rescue swaps, nobody walks for hitting"}
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke, fight_wells_smoke, combat_smoke"
 deep_check: "bridge_deck_crowd_smoke"
+implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Playing area"]
+stage: "in-progress"
+branch: "feat/756-battle-line"
+worktree: "mume3d-combat3"
+assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Playing area", "machine": "archalpha", "worktree": "mume3d-combat3", "branch": "feat/756-battle-line", "started": "2026-12-24T19:44:14Z"}
 ---
 
 # FEAT.756 — Battle line: sides, tanks in front, casters, shooters and assisters behind, the rescued thrown back
