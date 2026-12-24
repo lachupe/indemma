@@ -76,3 +76,7 @@ Cause: not the bake. The bake's opening and way_crossing both stand at the middl
 - check: lane_bend_smoke, room_materials_smoke
 - source: storage/topics/feat-633/review-43/claude-1221/review-1659-1224.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Handover 2026-12-24
+
+Branch fix/fornost-alley-1659-1224, reviewed at d6ec7546e8 (LAND), main merged at 46856519b0, landing gate runs. No bake. Clashes with feat/tharbad-streets-1224 in flank_edge: whoever lands second joins both by hand. Left for later: eight open-country road ends drawn 2 to 8 m beside their opening (3260 N, 3263 N, 4920 W, 2475 E, 3506 W, 8344 N, 7492 N, 11446 N).
