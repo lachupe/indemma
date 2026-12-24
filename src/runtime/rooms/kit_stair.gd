@@ -108,7 +108,10 @@ static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: 
 	return GpuReadback.made(tool)
 
 static func core_width(size: Vector2) -> float:
-	return size.x - 0.02 if closed_sides(size, true) else size.x - 0.26
+	return size.x - 0.12 if closed_sides(size, true) else size.x - 0.26
+
+static func core_run(size: Vector2) -> float:
+	return run_of(size, true) - 0.02
 
 static func core_patch(kit: String) -> Dictionary:
 	var row := TypedRead.dict(set_of(people_of(kit)), "core")
@@ -121,21 +124,30 @@ static func core_patch(kit: String) -> Dictionary:
 	var first: Array = patches[0]
 	var wide := float(first[2]) / metre
 	var high := float(first[3]) / metre
-	return {"from": found, "spread": Vector2(wide, high) * metre / side, "size": Vector2(wide, high)}
+	var block := Vector2(wide, high)
+	var given := TypedRead.arr(row, "block")
+	if given.size() == 2:
+		block = Vector2(float(given[0]), float(given[1]))
+	var joint := TypedRead.dict(row, "joint")
+	var mortar: Array = TypedRead.arr(joint, "patch")
+	var joints := {}
+	if mortar.size() == 4:
+		var at: Array[Vector2] = [Vector2(float(mortar[0]), float(mortar[1])) / side]
+		joints = {"from": at, "spread": Vector2(float(mortar[2]), float(mortar[3])) / side, "wide": TypedRead.num(joint, "wide")}
+	return {"from": found, "spread": Vector2(wide, high) * metre / side, "size": block, "joint": joints}
 
 static func core_cells(kit: String, reach: float, size: Vector2) -> Array[Dictionary]:
-	var patch := core_patch(kit)
-	var cell: Vector2 = patch["size"]
+	var cell: Vector2 = core_patch(kit)["size"]
 	var start := start_of(size, true)
-	var run := run_of(size, true)
-	var slope := reach / run
+	var end := start + core_run(size)
+	var slope := reach / run_of(size, true)
 	var found: Array[Dictionary] = []
-	for column: int in ceili(run / cell.x - 0.001):
-		var z0 := start + column * cell.x
-		var z1 := minf(z0 + cell.x, start + run)
-		for course: int in ceili(reach / cell.y - 0.001):
-			var y0 := course * cell.y
-			var shape := clipped([Vector2(z0, y0), Vector2(z1, y0), Vector2(z1, y0 + cell.y), Vector2(z0, y0 + cell.y)], start, slope)
+	for course: int in ceili(slope * core_run(size) / cell.y - 0.001):
+		var y0 := course * cell.y
+		var shift := cell.x * 0.5 if course % 2 == 1 else 0.0
+		for column: int in ceili((end - start + shift) / cell.x - 0.001):
+			var z0 := start - shift + column * cell.x
+			var shape := clipped([Vector2(maxf(z0, start), y0), Vector2(minf(z0 + cell.x, end), y0), Vector2(minf(z0 + cell.x, end), y0 + cell.y), Vector2(maxf(z0, start), y0 + cell.y)], start, slope)
 			if shape.size() >= 3:
 				found.append({"shape": shape, "z": z0, "y": y0, "index": column + course * 2})
 	return found
@@ -159,10 +171,12 @@ static func clipped(shape: Array[Vector2], start: float, slope: float) -> Array[
 static func core_faces(kit: String, reach: float, size: Vector2) -> Dictionary:
 	var patch := core_patch(kit)
 	var cell: Vector2 = patch["size"]
-	var held := {"points": PackedVector3Array(), "normals": PackedVector3Array(), "uvs": PackedVector2Array(), "order": PackedInt32Array()}
+	var held := {"points": PackedVector3Array(), "normals": PackedVector3Array(), "uvs": PackedVector2Array(), "order": PackedInt32Array(), "joints_from": 0}
 	var half := core_width(size) / 2.0
 	var start := start_of(size, true)
-	var run := run_of(size, true)
+	var deep := core_run(size)
+	var slope := reach / run_of(size, true)
+	var top := slope * deep
 	for side: float in [-1.0, 1.0]:
 		for one: Dictionary in core_cells(kit, reach, size):
 			var shape: Array[Vector2] = one["shape"]
@@ -172,15 +186,13 @@ static func core_faces(kit: String, reach: float, size: Vector2) -> Dictionary:
 				corners.append(Vector3(side * half, at.y, at.x))
 				coords.append(Vector2((at.x - float(one["z"])) / cell.x, (at.y - float(one["y"])) / cell.y))
 			put_face(held, patch, corners, coords, Vector3(side, 0.0, 0.0), int(one["index"]))
-	var length := Vector2(run, reach).length()
-	var lean := Vector3(0.0, reach, run) / length
-	var lift := Vector3(0.0, run, -reach) / length
-	var across := ceili(half * 2.0 / cell.y - 0.001)
-	var along := ceili(length / cell.x - 0.001)
-	for column: int in along:
+	var length := Vector2(deep, top).length()
+	var lean := Vector3(0.0, top, deep) / length
+	var lift := Vector3(0.0, deep, -top) / length
+	for column: int in ceili(length / cell.x - 0.001):
 		var u0 := column * cell.x
 		var u1 := minf(u0 + cell.x, length)
-		for strip: int in across:
+		for strip: int in ceili(half * 2.0 / cell.y - 0.001):
 			var w0 := -half + strip * cell.y
 			var w1 := minf(w0 + cell.y, half)
 			var corners: Array[Vector3] = []
@@ -189,21 +201,48 @@ static func core_faces(kit: String, reach: float, size: Vector2) -> Dictionary:
 				corners.append(Vector3(at.y, 0.0, start) + lean * at.x)
 				coords.append(Vector2((at.x - u0) / cell.x, (at.y - w0) / cell.y))
 			put_face(held, patch, corners, coords, lift, column + strip * 2)
-	var wide := ceili(half * 2.0 / cell.x - 0.001)
-	var high := ceili(reach / cell.y - 0.001)
-	for column: int in wide:
+	for column: int in ceili(half * 2.0 / cell.x - 0.001):
 		var x0 := -half + column * cell.x
 		var x1 := minf(x0 + cell.x, half)
-		for course: int in high:
+		for course: int in ceili(top / cell.y - 0.001):
 			var y0 := course * cell.y
-			var y1 := minf(y0 + cell.y, reach)
+			var y1 := minf(y0 + cell.y, top)
 			var corners: Array[Vector3] = []
 			var coords: Array[Vector2] = []
 			for at: Vector2 in [Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1)]:
-				corners.append(Vector3(at.x, at.y, start + run))
+				corners.append(Vector3(at.x, at.y, start + deep))
 				coords.append(Vector2((at.x - x0) / cell.x, (at.y - y0) / cell.y))
 			put_face(held, patch, corners, coords, Vector3.BACK, column + course)
+	held["joints_from"] = (held["order"] as PackedInt32Array).size()
+	var joint: Dictionary = patch["joint"]
+	if not joint.is_empty():
+		lay_joints(held, joint, cell, half, start, deep, slope)
 	return held
+
+static func lay_joints(held: Dictionary, joint: Dictionary, cell: Vector2, half: float, start: float, deep: float, slope: float) -> void:
+	var wide: float = joint["wide"]
+	var mortar := {"from": joint["from"], "spread": joint["spread"]}
+	var strips: Array[Rect2] = []
+	for course: int in ceili(slope * deep / cell.y - 0.001):
+		var y0 := course * cell.y
+		if course > 0:
+			strips.append(Rect2(start, y0 - wide / 2.0, deep, wide))
+		var shift := cell.x * 0.5 if course % 2 == 1 else 0.0
+		for column: int in range(1, ceili((deep + shift) / cell.x - 0.001) + 1):
+			var at := column * cell.x - shift
+			if at > wide and at < deep - wide:
+				strips.append(Rect2(start + at - wide / 2.0, y0, wide, cell.y))
+	for side: float in [-1.0, 1.0]:
+		for strip: Rect2 in strips:
+			var shape := clipped([strip.position, Vector2(strip.end.x, strip.position.y), strip.end, Vector2(strip.position.x, strip.end.y)], start, slope)
+			if shape.size() < 3:
+				continue
+			var corners: Array[Vector3] = []
+			var coords: Array[Vector2] = []
+			for at: Vector2 in shape:
+				corners.append(Vector3(side * (half + 0.004), at.y, at.x))
+				coords.append(Vector2(0.5, 0.5))
+			put_face(held, mortar, corners, coords, Vector3(side, 0.0, 0.0), 0)
 
 static func put_face(held: Dictionary, patch: Dictionary, corners: Array[Vector3], coords: Array[Vector2], normal: Vector3, index: int) -> void:
 	var points: PackedVector3Array = held["points"]

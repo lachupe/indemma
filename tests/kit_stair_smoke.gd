@@ -82,28 +82,36 @@ func texture_checks(what: String, kit: String, held: Dictionary, size: Vector2) 
 	var patch := KitStair.core_patch(kit)
 	var rects: Array[Vector2] = patch["from"]
 	var spread: Vector2 = patch["spread"]
+	var block: Vector2 = patch["size"]
 	var metres := 0.0
 	var drawn := 0.0
 	var flux := Vector3.ZERO
+	var joints := false
 	for t: int in range(0, order.size() - 2, 3):
 		var turn := (points[order[t + 1]] - points[order[t]]).cross(points[order[t + 2]] - points[order[t]])
 		flux += turn / 2.0
+		if t >= int(held["joints_from"]):
+			joints = true
+			continue
 		metres += turn.length() / 2.0
 		drawn += absf((uvs[order[t + 1]] - uvs[order[t]]).cross(uvs[order[t + 2]] - uvs[order[t]])) / 2.0
 	var outside := 0
-	for uv: Vector2 in uvs:
+	for at: int in order.slice(0, int(held["joints_from"])):
+		var uv := uvs[at]
 		var held_in := false
 		for from: Vector2 in rects:
 			held_in = held_in or (uv.x >= from.x - 0.0001 and uv.y >= from.y - 0.0001 and uv.x <= from.x + spread.x + 0.0001 and uv.y <= from.y + spread.y + 0.0001)
 		if not held_in:
 			outside += 1
+	check(joints == not (patch["joint"] as Dictionary).is_empty(), "%s: the core has joint strips where its stone has no joints of its own, and only there" % what)
 	var per_metre := drawn / maxf(metres, 0.0001)
-	var wanted: float = (float(TypedRead.num(TypedRead.dict(KitStair.set_of(KitStair.people_of(kit)), "core"), "metre")) / 1024.0) ** 2
-	check(per_metre > 0.01 and absf(per_metre - wanted) < wanted * 0.05, "%s: the core's faces carry the wall's stone at its own scale: %.4f of the picture per square metre, wanted %.4f" % [what, per_metre, wanted])
+	var wanted := spread.x * spread.y / (block.x * block.y)
+	check(per_metre > 0.01 and absf(per_metre - wanted) < wanted * 0.05, "%s: the core's faces carry the stone at the wall's course size: %.4f of the picture per square metre, wanted %.4f" % [what, per_metre, wanted])
 	check(outside == 0, "%s: the core's texture stays inside the stone patches: %d points out" % [what, outside])
+	check(block.y > 0.4 and block.y < 0.7 and block.x > 1.0 and block.x < 1.7, "%s: a course is as high and a block as long as the wall's: %s" % [what, block])
 	var wide := KitStair.core_width(size)
-	var run := KitStair.run_of(size, true)
-	check(absf(flux.x) < 0.01 and absf(flux.z) < 0.01 and absf(flux.y + wide * run) < 0.01, "%s: the core is closed on both sides, the back and the top, open only on the floor: %s" % [what, flux])
+	var deep := KitStair.core_run(size)
+	check(absf(flux.x) < 0.01 and absf(flux.z) < 0.01 and absf(flux.y + wide * deep) < 0.01, "%s: the core is closed on both sides, the back and the top, open only on the floor: %s" % [what, flux])
 
 func closed_checks(what: String, kit: String, mesh: ArrayMesh, m: RoomWaysBuilder.Mesher, size: Vector2, up: bool) -> void:
 	if not KitStair.closed_sides(size, up):
@@ -115,14 +123,15 @@ func closed_checks(what: String, kit: String, mesh: ArrayMesh, m: RoomWaysBuilde
 	var core_x := 0.0
 	for point: Vector3 in core_points:
 		core_x = maxf(core_x, absf(point.x))
-	check(core_x * 2.0 >= size.x - 0.05, "%s: the stone core fills the way from cheek to cheek" % what)
+	check(core_x * 2.0 >= size.x - 0.2, "%s: the stone core fills the way from cheek to cheek" % what)
 	var drawn := GpuReadback.arrays(mesh, 0)
 	var seen: PackedVector3Array = drawn[Mesh.ARRAY_VERTEX]
 	var used: PackedInt32Array = drawn[Mesh.ARRAY_INDEX] if drawn[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
-	var corner := Vector3(core_x, m.height, KitStair.start_of(size, true) + KitStair.run_of(size, true))
+	var corner := Vector3(KitStair.core_width(size) / 2.0, m.height * KitStair.core_run(size) / KitStair.run_of(size, true), KitStair.start_of(size, true) + KitStair.core_run(size))
 	var reached := false
 	for at: int in (used if not used.is_empty() else PackedInt32Array(range(seen.size()))):
 		reached = reached or seen[at].distance_to(corner) < 0.01
+	check(KitStair.core_run(size) < KitStair.run_of(size, true) - 0.005, "%s: the core's back stands in from the last step's rear face" % what)
 	check(reached, "%s: the core's back corner is in the drawn triangles of the laid stair, not left out of its index" % what)
 	var run := KitStair.run_of(size, true)
 	var start := KitStair.start_of(size, true)
@@ -135,7 +144,7 @@ func closed_checks(what: String, kit: String, mesh: ArrayMesh, m: RoomWaysBuilde
 		var line: float = (point.z - start) * m.height / run
 		high = maxf(high, point.y - line)
 		topmost = maxf(topmost, point.y)
-	check(high < 0.011 and absf(topmost - m.height) < 0.011, "%s: the core's upper edge is one straight slope, no tooth over it: %.3f" % [what, high])
+	check(high < 0.011 and absf(topmost - m.height * KitStair.core_run(size) / run) < 0.011, "%s: the core's upper edge is one straight slope, no tooth over it: %.3f" % [what, high])
 	var gap := 0.0
 	var cheek: AABB = KitStair.parts_of(kit)[1].get_aabb()
 	var slope := Vector2(run, m.height).normalized()
