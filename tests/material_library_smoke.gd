@@ -273,6 +273,7 @@ func check_wall_surfaces() -> void:
 	for model: String in models_with_scans():
 		var path: String = WallKits.kit_path(model)
 		if not ResourceLoader.exists(path):
+			print("material_library_smoke: SKIPPED the scan on %s: %s is not in this checkout" % [model, path])
 			continue
 		var mesh: Mesh = CaveKit.loaded("wall_surfaces/" + model, path)
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
@@ -299,6 +300,7 @@ func check_wall_surfaces() -> void:
 func check_fine_ground_off() -> void:
 	var path: String = WallKits.kit_path(models_with_scans()[0])
 	if not ResourceLoader.exists(path):
+		print("material_library_smoke: SKIPPED fine ground off: %s is not in this checkout" % path)
 		return
 	var setting: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.GROUND_FINE_KEY]
 	var was: Variant = ProjectSettings.get_setting(setting) if ProjectSettings.has_setting(setting) else null

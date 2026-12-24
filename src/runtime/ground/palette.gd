@@ -21,6 +21,7 @@ const HOUSE_WALL: Shader = preload("res://src/runtime/houses/shaders/house_wall.
 const HOUSE_WALL_FADE: Shader = preload("res://src/runtime/houses/shaders/house_wall_fade.gdshader")
 const SCAN_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan.gdshader")
 const SCAN_CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_scan_cut.gdshader")
+const CUT: StringName = &"storey_cut"
 const CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_cut.gdshader")
 const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
@@ -366,8 +367,12 @@ static func cut(material: ShaderMaterial, cut_y: float) -> ShaderMaterial:
 	if material.shader == SHADER:
 		copy.set_shader_parameter("relief", material.get_shader_parameter("relief"))
 	copy.set_shader_parameter("cut_y", cut_y)
+	copy.set_meta(CUT, true)
 	_faded[key] = copy
 	return copy
+
+static func is_cut(material: Material) -> bool:
+	return material != null and material.has_meta(CUT)
 
 static func canopy(material: ShaderMaterial, from_above: bool = true) -> ShaderMaterial:
 	return leaf_twin(material, from_above, 0.0)
