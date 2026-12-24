@@ -108,9 +108,6 @@ const PARTY_MAP_FOLLOWERS: Array[Vector2] = [Vector2(1.3, 0.3), Vector2(2.55, 0.
 	Vector2(3.15, 1.5), Vector2(1.4, 3.0)]
 const PARTY_MAP_PLAYERS: Array[Vector2] = [Vector2(2.2, 0.9), Vector2(3.5, 0.9), Vector2(2.2, 2.15), Vector2(3.5, 2.15),
 	Vector2(4.7, 0.9), Vector2(4.7, 2.15), Vector2(2.2, 3.4), Vector2(3.5, 3.4), Vector2(1.4, 3.0)]
-## From the eyes, each place (how far off where the eyes look in radians, how far away), the same on either side:
-## off to the side and ahead, at different bearings, since one figure hides another behind it. Nobody's middle within PARTY_CENTRE_CONE of where the
-## eyes look: the middle of the view is the room's and the fight's.
 const PARTY_EYES_PLACES: Array[Vector2] = [Vector2(0.54, 3.8), Vector2(0.34, 5.3), Vector2(0.46, 6.9)]
 const PARTY_CENTRE_CONE: float = 0.3
 ## From the eyes the room's crowd keeps off the floor right behind each of the party, where it would stand hidden
