@@ -9,10 +9,10 @@ owner: "Mapedit workers session"
 review: {"reviewer": "independent reviewer", "model": "Opus 5.6", "day": "2026-12-24", "sha": "a27e38081f", "verdict": "land", "check": ["way_out_labels_smoke", "way_object_smoke"], "remaining": "none", "source": "<storage>/mapedit-batch/1223/reports/review-325-final.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44"}
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "FEAT.325 session", "Mapedit workers session", "ac7b675e-7371-4a46-bb32-2f5e4b57dea3", "feat325-way-labels"]
 stage: "handed-over"
-branch: "claude/feat-325-fact-owner@474dca3510"
+branch: "claude/feat-325-fact-owner@474dca35107d8870ea06b615b3aca971df8f308f"
 worktree: "mume3d-take-ticket"
-stage_note: "a27e38081f plus main 8cbc59f499, nothing else; labels add nothing to the warm-up list; warm_kinds_smoke red as on main until perf/18-warm-dressing-1224 lands"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "claude/feat-325-fact-owner@474dca3510", "started": "2026-12-24T08:54:42Z"}
+stage_note: "Gate PASSED 5 of 5 on 12-24 without perf/18; does not wait for it"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "claude/feat-325-fact-owner@474dca35107d8870ea06b615b3aca971df8f308f", "started": "2026-12-24T11:09:28Z"}
 ---
 
 # FEAT.325 — Ways out of a place marked inside: an archway in the wall and a small label naming where it leads (MAPEDIT.487, 491, 908)
