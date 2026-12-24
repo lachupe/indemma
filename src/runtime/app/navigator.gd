@@ -332,7 +332,6 @@ func view_room(id: String, relocate: bool) -> void:
 	ports.map.horizon_view.follow(ports.map.catalogue(), ports.map.window(), ground)
 	FrameBudget.end()
 	FrameBudget.begin(&"step.land")
-	ports.map.terrain.defer_base()
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ground)
 	FrameBudget.end()
 	# The whole level's, discovered or not: with Discovery mode on the camera still goes out over the
