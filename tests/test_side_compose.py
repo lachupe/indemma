@@ -269,6 +269,21 @@ class Compose(unittest.TestCase):
         rec = result["sides"]["a:east|b:west"]
         self.assertTrue(sc.fits(rec["blocker"], sc.room_for(world, closed("a", "east", "b", "west")), 0.0, False))
 
+    def test_a_course_one_edge_names_is_not_laid_as_a_stretch_on_the_runs_other_edges(self):
+        """FIX.1371: a built kind only one edge's words name was a stretch of the whole run, so the natural edges beside it laid a wall."""
+        spread = 0
+        for x0 in range(0, 60, 3):
+            rooms = {"g%d" % x: room(x0 + x, 0, "HILLS") for x in range(8)}
+            rooms["g3"]["text"] = "A stone wall runs along the north side."
+            edges = [closed(r, "north") for r in rooms]
+            world, result = run(rooms, edges)
+            spread += sum(1 for r in result["runs"].values() for st in r["stretches"] if st["kind"] in sc.COURSES)
+            for e in edges:
+                weights, _ = sc.candidates(world, e, drop=0.0)
+                laid = {st["kind"] for st in result["sides"][e["key"]]["secondary"]}
+                self.assertEqual({k for k in laid if k in sc.COURSES and k not in weights}, set(), (x0, e["key"]))
+        self.assertGreater(spread, 0)
+
     def test_courses_main_kind_and_secondaries(self):
         rooms, edges = field_with_border(n=30)
         world, result = run(rooms, [e for e in edges if e["dir_a"] == "north"])

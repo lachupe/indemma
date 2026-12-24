@@ -105,6 +105,7 @@ CATALOGUE = {
     "rapids":         ("water", 1.0, True,  "rocks across the river (a hand line's only, side_water.HAND_WET_KINDS)")}
 LAND_FAMILIES, SLOPE = ("rock", "bank", "water"), "steep_hillside"
 BUILT = ("hedgerow", "drystone_wall", "ruined_wall", "fence")
+COURSES = BUILT + ("field_fence", "broken_wall")
 FIELD_WALL = "drystone_wall"
 FIELD_BUILT = ("drystone_wall", "ruined_wall")
 FOREST_CONTACT = {"forest_edge": 6.0, "deadfall": 1.0}
@@ -922,7 +923,7 @@ def compose(world, edges):
             for kind, wt in weights.items():
                 total[kind] += wt / norm
         main = pick({k: v for k, v in total.items() if k not in SECONDARY_ONLY}, rid, "main") or FALLBACKS[0]
-        pool = small.course_pool(main, total, [ctx["cands"][k][1] for k in keys], BUILT + ("field_fence", "broken_wall"))
+        pool = small.course_pool(main, total, [ctx["cands"][k][1] for k in keys], COURSES)
         stretches = stretches_of(rid, length, main, pool)
         depth = DEPTH[0] + unit(rid, "depth") * (DEPTH[1] - DEPTH[0])
         runs[rid] = {"edges": keys, "length": length, "ring": ring, "main": main, "stretches": stretches, "course": run_course(rid, len(order), depth)}
@@ -981,7 +982,7 @@ def compose(world, edges):
             for st in stretches:
                 a0, a1 = max(st["from"], lo), min(st["to"], hi)
                 if a1 - a0 > 1e-6 and st["kind"] != kind and st["kind"] in CATALOGUE and fits(st["kind"], avail, drop, plate) and not plate \
-                        and by != "hand" and not (st["kind"] in MOUND_KINDS and st["kind"] not in weights) and not (by in ("words", "place", "stone_side", "town_edge", "plate_course") and kind in BUILT) and by != "aloft" and not sm.skips(st["kind"], weights, world, faces_of(world, e)):
+                        and by != "hand" and not (st["kind"] in MOUND_KINDS + COURSES and st["kind"] not in weights) and not (by in ("words", "place", "stone_side", "town_edge", "plate_course") and kind in BUILT) and by != "aloft" and not sm.skips(st["kind"], weights, world, faces_of(world, e)):
                     pair = (a0 - lo, a1 - lo) if forward else (hi - a1, hi - a0)
                     sec.append({"kind": st["kind"], "from": round(pair[0], 2), "to": round(pair[1], 2)})
             sec.sort(key=lambda d: d["from"])
