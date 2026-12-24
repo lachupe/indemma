@@ -61,3 +61,7 @@ Cause found by reading and the main checkout's layout.var of 12-24 17:20; nothin
 ## Answer 2026-12-24
 
 The user answered A (relayed by the launching session) to: "Dunlending village, rooms 13233 and 13234: the two rooms have a door between them, and no model we have fits that. A (recommended): two round huts, as pictured, with no door model between them. B: one hut covering both rooms. C: make a new hut model with two doors." 13235 stays an open yard.
+
+## Capture
+
+Capture rooms: 13233, 13234, 13235
