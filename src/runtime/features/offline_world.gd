@@ -148,6 +148,10 @@ func go_on() -> void:
 	set_day(day_seconds)
 	set_changing(true)
 
+func pause_words() -> String:
+	return "Go on: the day and the weather run again" if is_paused() \
+		else "Pause: noon, clear sky, dry ground, and nothing changes"
+
 func draw_pause_mark() -> void:
 	var centre: Vector2 = pause_button.size / 2.0
 	var colour: Color = HudStyle.ink(pause_button, &"text")
@@ -254,6 +258,8 @@ func process_frame_work() -> void:
 	var shown: String = label_of(TIMES, time_word()) + LIST_MARK
 	if time_button.text != shown:
 		time_button.text = shown
+	if pause_button.tooltip_text != pause_words():
+		show_state()
 	if changing and Time.get_ticks_msec() >= next_change_msec:
 		change_weather()
 
@@ -283,8 +289,7 @@ func show_state() -> void:
 	time_button.text = label_of(TIMES, time_word()) + LIST_MARK
 	sky_button.text = label_of(SKIES, sky) + LIST_MARK
 	ground_button.text = ground_name + LIST_MARK
-	pause_button.tooltip_text = "Go on: the day and the weather run again" if is_paused() \
-		else "Pause: noon, clear sky, dry ground, and nothing changes"
+	pause_button.tooltip_text = pause_words()
 	pause_button.queue_redraw()
 
 static func label_of(options: Array, word: String) -> String:

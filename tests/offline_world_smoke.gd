@@ -126,6 +126,10 @@ func run() -> void:
 	check(world.pause_button.tooltip_text == offers_pause, "and the button offers the pause again")
 
 	world.pause()
+	clock.set_time_lapse(120.0)
+	world.process_frame_work()
+	check(world.pause_button.tooltip_text == offers_pause, "a clock set running by the developer page shows on the button")
+	world.pause()
 	world.set_day(600.0)
 	check(not clock.held and clock.lapse > 0.0 and not world.is_paused(), "World > Day length runs the clock again")
 	check(not world.changing, "and leaves the weather as it was")
