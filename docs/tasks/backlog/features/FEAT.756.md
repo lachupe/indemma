@@ -11,7 +11,7 @@ topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke, fight_wells_smoke, combat_smoke"
 deep_check: "bridge_deck_crowd_smoke"
 implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Playing area"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/756-battle-line"
 worktree: "mume3d-combat3"
 assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Playing area", "machine": "archalpha", "worktree": "mume3d-combat3", "branch": "feat/756-battle-line", "started": "2026-12-24T19:44:14Z"}
