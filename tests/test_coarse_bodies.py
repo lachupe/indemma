@@ -358,6 +358,13 @@ class Words(unittest.TestCase):
         for side in ("west", "north"):
             self.assertEqual(pw.side_sentences(text, side), "the path turns to the west and to the north here.")
 
+    def test_a_piece_about_the_same_thing_is_not_split_off(self):
+        text = "Just west of the pillar the hedge runs above the gap and to the east it slopes downward."
+        for side in ("west", "east"):
+            self.assertIn("hedge runs above the gap", pw.side_sentences(text, side))
+        text = "To the north a road passes by and to the south the plains continue."
+        self.assertNotIn("plains", pw.side_sentences(text, "north"))
+
     def test_cliff_words_choose_an_escarpment_over_the_trees(self):
         rooms = row(4, terrain="FOREST", text="Huge cliff walls on either side of you lead up to the mass of trees above.")
         res = run(rooms, closed(rooms, "north"))[1]

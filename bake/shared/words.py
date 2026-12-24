@@ -113,6 +113,13 @@ _SIDE_PHRASE = re.compile(r"^(?:(?:further|far|just|also|both)\s+)*(?:(?:to|in|o
                           r"(?:\s+(?:and|or)\s+(?:the\s+)?%s)*(?:\s+of\s+(?:here|you|the\s+\w+))?\b,?)" % (_SIDE, _SIDE), re.I)
 
 
+_POINTS_BACK = re.compile(r"(?:it|its|they|their|them|these|those|this|which|where|the\s+same)\b", re.I)
+
+
+def _points_back(piece):
+    return bool(_POINTS_BACK.match(_SIDE_PHRASE.sub("", piece, count=1).strip(" ,")))
+
+
 def _own_words(piece):
     return len(re.findall(r"[a-z'-]+", _SIDE_PHRASE.sub("", piece, count=1), re.I))
 
@@ -121,14 +128,15 @@ def clauses_of(sentence):
     """The clauses of one sentence that can speak of different sides: split at ';', ', and', ', but', 'while', and, in a clause that
     begins with its side ("To the south a road passes by and to the west the plains continue"), at an 'and' that brings the next
     side ("... and to the west ..."). Two sides in one phrase ("to the east and west long rows") stay whole, and so does a piece that
-    would be no more than its side phrase ("it continues to the east and to the south here"): it shares the other's words."""
+    would be no more than its side phrase ("it continues to the east and to the south here"): it shares the other's words. A piece whose
+    subject is a pronoun for the piece before it ("the wall runs above the gates and to the east it slopes downward") is not split off."""
     out = []
     for clause in CLAUSE_SPLIT.split(sentence):
         clause = clause.strip()
         parts = _AND_TO_SIDE.split(clause) if _FRONTED.match(clause) else [clause]
         merged = [parts[0]]
         for part in parts[1:]:
-            if _own_words(part) < 2 or _own_words(merged[-1]) < 2:
+            if _own_words(part) < 2 or _own_words(merged[-1]) < 2 or _points_back(part):
                 merged[-1] = "%s and %s" % (merged[-1], part)
             else:
                 merged.append(part)
