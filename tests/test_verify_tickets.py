@@ -168,7 +168,11 @@ class PlanTest(Records):
                              ("N 5110: a step", ["5110"]), ("NE 5110 stands open", ["5110"]), ("SW of 5110", ["5110"]),
                              ("MUME 5110 is drawn", ["5110"]), ("UP 5110 reaches", ["5110"]), ("an RTX 5110 Ti", []),
                              ("within 1200 frames", []), ("about 5110 and over 5109", ["5110", "5109"]),
-                             ("some 5110 rooms", ["5110"]), ("2313 > 5110 items", [])):
+                             ("some 5110 rooms", ["5110"]), ("2313 > 5110 items", []), ("5110 -> 5111", ["5110", "5111"]),
+                             ("5110 => 5111", ["5110", "5111"]), ("5110\u21925111", ["5110", "5111"]), ("a drop > 5111", []),
+                             ("a drop >= 5111", []), ("ROOM 5110 is drawn", ["5110"]), ("after 5110 frames", []),
+                             ("takes 5110 ms", []), ("uses 5110 MB", []), ("at 5110 px", []), ("5110 % of it", []),
+                             ("5110 rooms east", ["5110"]), ("5110 s: a step", [])):
             self.assertEqual(verify_tickets.rooms_of(f"# FIX.9 — {title}\n", names), rooms)
         path = write_record(self.root, "FIX.7", "fix", status="needs-verification", stage="shots",
                             body="## Goal and scope\n\nEvery exit, 649 exits in all.\n\nCapture rooms: 1234 5678\n")

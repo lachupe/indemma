@@ -51,9 +51,9 @@ def landings(rows: list[dict]) -> dict[str, dict]:
     return found
 
 
-MEASURE_BEFORE = re.compile(r"(?:\b(?!(?:MUME|DOWN|NORTH|SOUTH|EAST|WEST|NORTHEAST|NORTHWEST|SOUTHEAST|SOUTHWEST)\s)[A-Z]{3,}\s+|"
-                            r"[><~=]\s*|\d\s+of\s+|\b(?:no|all|within|against|its)\s+)$")
-MEASURE_AFTER = re.compile(r"\s*x\s*\d|\.\d")
+MEASURE_BEFORE = re.compile(r"(?:\b(?!(?:MUME|ROOM|ROOMS|DOWN|NORTH|SOUTH|EAST|WEST|NORTHEAST|NORTHWEST|SOUTHEAST|SOUTHWEST)\s)[A-Z]{3,}\s+|"
+                            r"(?:(?<![-=])[><]=?|[<>]=|~|(?<![<>])=)\s*|\d\s+of\s+|\b(?:no|all|within|against|its)\s+)$")
+MEASURE_AFTER = re.compile(r"\s*x\s*\d|\.\d|\s*(?:ms|s|px|MB|GB|KB|fps|Hz|%|frames|bytes|points|cuts|tests|tickets)(?!\w)")
 NUMBER_RUN = re.compile(accept.NO_ROOM_BEFORE + r"(\d+(?:,\d+)*)(?!\w)")
 
 
