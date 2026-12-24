@@ -41,7 +41,6 @@ rough stone, earth, cloth: WallPieces), in that room's palette and tint; and one
 """
 from __future__ import annotations
 
-import json
 import math
 import os
 import random
@@ -50,6 +49,7 @@ import re
 import numpy as np
 
 from bake.side_pieces import battlements as bl
+from bake.shared import kit_ways
 from bake.coarse_plan import plan_world as pw
 from bake.surface import desolation as dz
 from bake.side_pieces import model_floor
@@ -255,14 +255,10 @@ def decide(world, e):
     return "lay"
 
 
-KIT_WAYS_FILE = os.path.join(HERE, "tools", "place_by_hand", "house_exceptions.json")
-
-
 def named_ways():
-    """The edge keys tools/place_by_hand/house_exceptions.json names under `kit_ways` ({key: {"why", "words"}}): ways of the open land the user asked
+    """The edge keys tools/place_by_hand/house_exceptions.json names under `kit_ways` (bake/shared/kit_ways.py): ways of the open land the user asked
     to have a kit wall and its gate (an exception to the open world's rule, ADR 0135), each with his words as its evidence."""
-    with open(KIT_WAYS_FILE, encoding="utf-8") as handle:
-        return frozenset(json.load(handle).get("kit_ways") or {})
+    return frozenset(kit_ways.kits())
 
 
 def named_way(world, e):

@@ -16,6 +16,7 @@ import numpy as np
 
 from bake.coarse_plan import plan_world as pw
 from bake.edges import door_look, kit_face
+from bake.shared import kit_ways
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
@@ -105,6 +106,11 @@ class NamedWay(unittest.TestCase):
         edge = {k: v for k, v in edges[0].items() if k != "doorway"}
         self.assertNotEqual(sk.decide(world, edge), "lay")
 
+    def test_each_named_way_gives_the_wall_kit_of_its_city(self):
+        self.assertEqual(kit_ways.kits(), {"1685:north|1686:south": "havens_wall", "8050:north|105212:south": "rivendell_wall"})
+        self.assertEqual(kit_ways.kit_of({"a": "105212", "dir_a": "south", "b": "8050", "dir_b": "north"}), "rivendell_wall")
+        self.assertEqual(kit_ways.kit_of({"a": "8045", "dir_a": "west", "b": "8013", "dir_b": "east"}), "")
+
     def test_the_hand_data_names_the_two_elven_archways_with_the_users_words(self):
         with open(os.path.join(ROOT, "tools", "place_by_hand", "house_exceptions.json"), encoding="utf-8") as handle:
             ways = json.load(handle)["kit_ways"]
@@ -186,8 +192,6 @@ class CityArchChain(unittest.TestCase):
     WORDS = real_words("1685", "1686", "8050", "105212", "8045", "8013")
 
     def laid(self, first, second, direction, space, culture="elven"):
-        import types
-        from bake.room_rules.room_facts import wear
         from bake.room_rules.room_facts.people import People
         from tests.test_edges_doors import emitted, piece, way, world
         back = {"north": "south", "south": "north", "east": "west", "west": "east"}[direction]
@@ -198,10 +202,6 @@ class CityArchChain(unittest.TestCase):
         step.people = People({first: [culture, "test"], second: [culture, "test"]})
         made = emitted(step)
         record = made.get("%s:%s|%s:%s" % (first, direction, second, back)) or made["%s:%s|%s:%s" % (second, back, first, direction)]
-        kit = wear.placed(types.SimpleNamespace(overlay=step.overlay, layout=step.layout), first, {}, "worked", "", culture, False)
-        for name in ("kit_a", "kit_b"):
-            record[name].update(kit=kit, face_kit=kit)
-        record["side_kit"] = kit
         return record, kit_face.doorway(record)
 
     def test_crab_lane_to_the_back_yard_lays_the_small_havens_arch(self):
@@ -214,21 +214,21 @@ class CityArchChain(unittest.TestCase):
         self.assertEqual(record["arch"]["form"], "carved")
         self.assertEqual((doorway["kit"], doorway["file"]), ("rivendell_wall", "house_parts/rivendell/gate-carved"))
 
-    def test_a_small_arch_of_rivendell_keeps_the_plain_open_gate(self):
+    def test_a_small_arch_no_one_named_keeps_its_own_wall_and_gate(self):
         record, doorway = self.laid("8045", "8013", "west", "space:rivendell-2")
         self.assertEqual(record["arch"]["form"], "small")
-        self.assertEqual((doorway["kit"], doorway["file"]), ("rivendell_wall", "house_parts/rivendell/gate"))
+        self.assertEqual((doorway["kit"], doorway["file"]), ("elven", "wallkits/elven/gate-open"))
 
 
 class CityKitRows(unittest.TestCase):
-    def test_the_two_cities_map_the_open_elven_kit_to_their_wall_kit(self):
+    def test_no_place_row_gives_a_kit_with_a_small_or_carved_gate(self):
         with open(os.path.join(ROOT, "data", "props", "wall_kits.json"), encoding="utf-8") as handle:
             data = json.load(handle)
-        self.assertEqual(data["places"]["space:rivendell-2"]["elven"], "rivendell_wall")
-        self.assertEqual(data["places"]["space:the-grey-havens"]["elven"], "havens_wall")
-        for place, row in data["places"].items():
-            if place not in ("space:rivendell-2", "space:the-grey-havens"):
-                self.assertNotIn("elven", row, place)
+        formed = {name for name, kit in data["kits"].items() if {"gate_small", "gate_carved"} & set(kit.get("files", {}))}
+        self.assertEqual(formed, {"rivendell_wall", "havens_wall"})
+        given = {kit for row in data["places"].values() for kit in row.values()}
+        self.assertEqual(given & formed, set())
+        self.assertEqual(formed, {kit_ways.kits()[key] for key in kit_ways.kits()})
 
 
 class Baked(unittest.TestCase):

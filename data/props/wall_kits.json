@@ -2,12 +2,12 @@
 	"schema": 1,
 	"roofed": {"elven": "elven_house", "elven_ruined": "elven_house_ruined"},
 	"places": {
-		"space:rivendell-2": {"elven_house": "rivendell_house", "elven": "rivendell_wall"},
+		"space:rivendell-2": {"elven_house": "rivendell_house"},
 		"space:the-path-over-the-bruinen": {},
 		"space:northern-entrance-of-the-last-homely-home": {},
 		"space:the-coastal-path": {},
 		"space:jaak-s-treehouse-among-the-living-vines-2": {},
-		"space:the-grey-havens": {"elven_house": "havens_house", "elven": "havens_wall"},
+		"space:the-grey-havens": {"elven_house": "havens_house"},
 		"space:the-white-ship-2": {}
 	},
 	"varied_share": 0.35,

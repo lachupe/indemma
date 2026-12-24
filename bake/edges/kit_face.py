@@ -5,7 +5,7 @@ import os
 
 import numpy as np
 
-from bake.shared import gate_tower, keyed_table, walk_opening
+from bake.shared import gate_tower, keyed_table, kit_ways, walk_opening
 from bake.room_rules import wall_kits, wall_packs
 from bake.edges import doors, doorway_openings, houses
 from bake.room_rules.room_facts import look, wear as room_wear
@@ -768,11 +768,12 @@ def wear(step, record, narrowing):
     if a_id in c.rooms and b_id in c.rooms and step.layout.eased(a_id, b_id) and record["kind"] in WAY_KINDS:
         record["eased"] = True
     walled_arch = arch_way(record)
+    named = kit_ways.kit_of(record)
     for face in ("a", "b"):
         direction = str(record.get("dir_" + face, ""))
         said = stated(step, str(record.get(face, "")), SIDES.index(direction) if direction in SIDES else -1, narrowing, walled_arch)
         if said:
-            record["kit_" + face] = said
+            record["kit_" + face] = dict(said, kit=named) if named else said
     a, b = record.get("kit_a", {}), record.get("kit_b", {})
     if not a and not b:
         return False
