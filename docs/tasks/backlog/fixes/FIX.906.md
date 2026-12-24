@@ -6,6 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+verification: {"measurement": "ways leaned on a wall of a stretched room and their distance from it, before and after"}
+topic_plan: "self"
+fast_check: "test_way_lean"
+deep_check: "landing gate"
 ---
 
 # FIX.906 — WayRules places a way in a stretched room as if its shape units were room units (side_support, the against-the-wall spots); the sides rows' window at may be the same class
