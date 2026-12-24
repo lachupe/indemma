@@ -2536,8 +2536,8 @@ meshy-ways/Way_Cave_Mouth_Narrow.glb
 meshy-ways/Way_Cave_Mouth_Narrow_Image_0.jpg
 meshy-ways/Way_Cave_Mouth_Wide.glb
 meshy-ways/Way_Cave_Mouth_Wide_Image_0.jpg
-meshy-ways/Way_Iron_Throne_Raised_Dais.glb  # reserved: the iron throne of the halls 7928, 102838 and 9321 only (FIX.1369), by hand rows; bound to no kind
-meshy-ways/Way_Iron_Throne_Raised_Dais_Image_0.jpg  # reserved: the iron throne of the halls 7928, 102838 and 9321 only (FIX.1369), by hand rows; bound to no kind
+meshy-ways/Way_Iron_Throne_Raised_Dais.glb  # reserved: drawn only by the hand rows of 7928, 102838, 9321 (FIX.1369)
+meshy-ways/Way_Iron_Throne_Raised_Dais_Image_0.jpg  # reserved: drawn only by the hand rows of 7928, 102838, 9321 (FIX.1369)
 meshy-ways/Way_Mine_Timber_Opening.glb
 meshy-ways/Way_Mine_Timber_Opening_Image_0.jpg
 meshy-ways/Way_Rock_Cut_Steps.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it

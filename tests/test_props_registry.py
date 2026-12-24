@@ -13,11 +13,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)
 from bake.props import registry as pr  # noqa: E402
-sys.path.insert(0, ROOT)
 from bake.shared import count_bands  # noqa: E402
 
 
-SHARED_SEATS = {'night_troll_seat', 'm3_elven_chair'}
+SHARED_SEATS = {
+    'm3_elven_chair': ('stand-in elven throne until an elven throne model exists (House kit lead, 2026-12-24)',
+                       (120181, 13355, 13403, 17894, 22021)),
+    'night_troll_seat': ('crude orcish and trollish seat, drawn for both kinds',
+                         (14175, 109770, 37617, 101293, 37819, 37989, 8119, 105775, 103778)),
+}
 
 
 class RegistryTest(unittest.TestCase):
@@ -67,7 +71,10 @@ class RegistryTest(unittest.TestCase):
 
     def test_a_throne_draws_no_chair_in_any_culture(self):
         kinds, models = self.throne_rules()
-        self.assertEqual(models(kinds['throne']) & (models(kinds['chair']) - SHARED_SEATS), set())
+        self.assertEqual(models(kinds['throne']) & models(kinds['chair']), set(SHARED_SEATS))
+        for piece in SHARED_SEATS:
+            users = {k for k, row in kinds.items() if piece in json.dumps(row)}
+            self.assertEqual(users, {'throne', 'chair'}, piece)
 
     def test_every_culture_that_has_a_chair_look_has_a_throne_look(self):
         kinds, _models = self.throne_rules()
