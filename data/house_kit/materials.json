@@ -55,9 +55,9 @@
     "lead": {"colour": "707880", "rough": 0.6, "metal": 0.3},
     "paint": {"colour": "c8a040", "rough": 0.7, "metal": 0.0},
     "wrought_iron": {"layer": "worn_mossy_plasterwall", "metres": 0.9, "tint": "4d4843", "rough": 0.62, "bump": 0.7, "coat": 0.0},
-    "orc_wood": {"layer": "rough_wood", "metres": 1.2, "tint": "8c7664", "rough": 0.95, "bump": 1.3, "coat": 0.1},
+    "orc_wood": {"layer": "rough_wood", "metres": 1.2, "tint": "7b7168", "rough": 0.95, "bump": 1.3, "coat": 0.1},
     "rust_iron": {"layer": "worn_mossy_plasterwall", "metres": 0.7, "tint": "6a4430", "rough": 0.8, "bump": 0.9, "coat": 0.0},
-    "orc_stone": {"layer": "Rock022", "metres": 2.4, "tint": "a29c90", "rough": 0.95, "bump": 1.4, "coat": 0.1},
+    "orc_stone": {"layer": "Rock022", "metres": 2.4, "tint": "6e6c70", "rough": 0.95, "bump": 1.4, "coat": 0.1},
     "iron": {"colour": "303030", "rough": 0.7, "metal": 0.3},
     "prancing_pony": {"picture": "res://assets/house_parts/sign-prancing-pony.webp", "colour": "7c8272", "rough": 0.85}
   },

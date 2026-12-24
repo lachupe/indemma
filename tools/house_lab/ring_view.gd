@@ -37,6 +37,10 @@ func run() -> void:
 	root.add_child(stage)
 	var lighting := MapLighting.new()
 	stage.add_child(lighting)
+	var weather := WeatherState.new()
+	weather.known = true
+	weather.light = "sun"
+	lighting.bind(null, weather)
 	land = TypedRead.dict(doc, "land")
 	lay_land()
 	stand_pieces(TypedRead.arr(doc, "pieces"))
@@ -57,6 +61,7 @@ func run() -> void:
 		var said: PackedFloat64Array = view.get_slice(":", 1).split_floats(",")
 		var turned: float = said[5] if said.size() > 5 else 0.0
 		var night: bool = said.size() > 7 and said[7] > 0.5
+		lighting.gloom = said[8] if said.size() > 8 else 0.0
 		lighting.hours = {"daylight": 0.0 if night else 1.0, "twilight": 0.0, "warmth": 0.0, "moon": 0.7 if night else 0.0}
 		lighting.snap(BakedRooms.OPEN)
 		for torch: OmniLight3D in torches:

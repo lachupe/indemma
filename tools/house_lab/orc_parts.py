@@ -27,9 +27,16 @@ UP = (0.0, 1.0, 0.0)
 OUT = (0.0, 0.0, 1.0)
 
 
+MUD = (0.3, 0.22, 0.15)
+SOOT = (0.06, 0.055, 0.05)
+
+
 def timber(rng, dark=0.0):
-    red, green, blue = muted(rng, 0.86 - dark, 0.2, 0.05)
-    return (red * 0.92, green * 0.84, blue * 0.78)
+    red, green, blue = muted(rng, 0.66 - dark, 0.2, 0.03)
+    tone = (red * 0.9, green * 0.86, blue * 0.84)
+    if rng.random() < 0.3:
+        return mix(tone, (0.42, 0.4, 0.38), 0.5)
+    return tone
 
 
 def charred(rng):
@@ -46,18 +53,38 @@ def mix(a, b, share):
     return tuple(x * (1 - share) + y * share for x, y in zip(a, b, strict=True))
 
 
-def log(made, foot, head, radius, tone, sharp=0.9, sides=8, burnt=1.0, slot=BASE):
+def log(made, foot, head, radius, tone, sharp=0.9, sides=8, burnt=1.0, slot=BASE, bark=False, blunt=False, plain=False):
     foot, head = np.asarray(foot, float), np.asarray(head, float)
     length = float(np.linalg.norm(head - foot))
     way = (head - foot) / length
     rng = made.rng
     cut = max(length - sharp, length * 0.5)
-    marks = [(0.0, 1.04), (cut * 0.5, 1.0), (cut, 0.96), (cut + (length - cut) * 0.55, 0.52), (length, 0.0)]
+    tail = 0.2 if blunt else 0.0
+    if plain:
+        marks = [(0.0, 1.0), (cut, 0.96), (length, tail)]
+    else:
+        marks = [(0.0, 1.04)]
+        if foot[1] < 0.6 and cut > 2.0:
+            marks += [(0.5, 1.02), (1.15, 1.0)]
+        for d, s in ((cut * 0.5, 1.0), (cut, 0.96), (cut + (length - cut) * 0.55, 0.52 + tail), (length, tail)):
+            if d > marks[-1][0] + 0.15 or d == length:
+                marks.append((d, s))
     wave = bark_wave(rng, 8)[:sides]
+    if bark:
+        wave = [1.0 + (w - 1.0) * 2.2 for w in wave]
+        tone = mix(tone, (0.3, 0.27, 0.24), 0.5)
     char = charred(rng)
-    tones = [tone, tone, mix(tone, char, 0.45 * burnt), mix(tone, char, 0.9 * burnt), char]
-    rings = [(foot + way * d, radius * s, wave) for d, s in marks]
-    made.round(rings, tone, slot, rng.uniform(0, 8), sides, rng.uniform(0, math.tau), tones)
+    grounded = foot[1] < 0.6
+    rings, tones = [], []
+    for d, s in marks:
+        t = mix(tone, MUD, 0.6 * math.exp(-d / 0.7)) if grounded and not plain else tone
+        if d >= cut:
+            share = burnt * (0.45 + 0.55 * (d - cut) / max(length - cut, 0.01))
+        else:
+            share = max(0.0, burnt - 1.0) * 0.25 * d / cut
+        tones.append(mix(t, char, min(1.0, share)))
+        rings.append((foot + way * d, radius * s, wave))
+    made.round(rings, tone, slot, rng.uniform(0, 8), sides, rng.uniform(0, math.tau), tones, capped=blunt)
 
 
 def spike(made, at, way, length, radius, sides=5):
@@ -80,35 +107,62 @@ def mud(made, half, near):
     x = -half - 0.2
     while x < half + 0.2:
         for way in (1, -1):
-            radius = rng.uniform(0.3, 0.85)
-            height = rng.uniform(0.1, 0.38)
-            z = way * rng.uniform(0.35, 1.05)
-            at = np.array((x + rng.uniform(-0.2, 0.2), -0.1, z))
+            radius = rng.uniform(0.45, 1.3)
+            height = rng.uniform(0.18, 0.5)
+            z = way * rng.uniform(0.35, 1.2)
+            at = np.array((x + rng.uniform(-0.2, 0.2), -0.12, z))
             sides = 7 if near else 5
-            wave = [1.0 + rng.uniform(-0.28, 0.28) for _ in range(sides)]
+            wave = [1.0 + rng.uniform(-0.3, 0.3) for _ in range(sides)]
             tone = mud_tone(rng)
-            rings = [(at, radius, wave), (at + np.array((0.0, height * 0.7, 0.0)), radius * 0.72, wave), (at + np.array((0.0, height * 1.1, 0.0)), 0.0, wave)]
+            rings = [(at, radius, wave), (at + np.array((0.0, height * 0.7, 0.0)), radius * 0.7, wave), (at + np.array((0.0, height * 1.1, 0.0)), 0.0, wave)]
             made.round(rings, tone, FRAME, rng.uniform(0, 8), sides, rng.uniform(0, math.tau), [tone, mix(tone, (0.2, 0.15, 0.1), 0.3), tone])
-        x += rng.uniform(0.35, 0.9) if near else 1.2
+        x += rng.uniform(0.3, 0.8) if near else 1.4
 
 
-def run_logs(made, near, high, notches=(), broken=()):
+NOTCHES = ((-2.5, -1.55), (1.55, 2.5))
+BROKEN = (-0.8, 0.4)
+
+
+def run_logs(made, near, high, notched=False, broken=False):
     rng = made.rng
     sides = 8 if near else 5
     half = RUN_LONG / 2
-    for i in range(LOGS):
-        x = -half + LOG_PITCH * (i + 0.5)
-        radius = LOG_PITCH * 0.5 * rng.uniform(0.8, 1.3)
+    edge = -half - 0.1
+    group, bias = 0, None
+    seams = []
+    while edge < half + 0.1:
+        if group == 0:
+            group = rng.randint(3, 6)
+            bias = (rng.uniform(-0.07, 0.07), rng.uniform(-0.05, 0.05), rng.uniform(-0.7, 0.35), rng.uniform(0.7, 1.3))
+        group -= 1
+        radius = min(0.225, max(0.09, rng.uniform(0.09, 0.225) * (0.55 + 0.45 * bias[3])))
+        x = edge + radius - 0.04
         z = rng.uniform(-0.05, 0.05)
-        lean = (rng.uniform(-0.05, 0.05), rng.uniform(-0.04, 0.04))
-        top = high + rng.uniform(-0.8, 0.3)
-        if i in notches:
-            top = DECK + 0.62
-        elif i in broken:
-            top = rng.uniform(0.6, 2.8)
-        elif rng.random() < 0.14:
-            top = high - rng.uniform(1.2, 2.0)
-        log(made, (x, -0.15, z), (x + lean[0] * top, top, z + lean[1] * top), radius, timber(rng), 0.95 if top > high - 1.0 else 0.15 if i in broken else 0.5, sides)
+        lean = (bias[0] + rng.uniform(-0.03, 0.03), bias[1] + rng.uniform(-0.02, 0.02))
+        top = high + bias[2] + rng.uniform(-0.35, 0.25)
+        sharp = rng.uniform(0.45, 1.25)
+        burnt = 3.0 if rng.random() < 0.12 else 1.0
+        bark = rng.random() < 0.35
+        blunt = rng.random() < 0.12
+        short = rng.random() < 0.12
+        shortfall = rng.uniform(1.2, 2.0)
+        height = rng.uniform(0.6, 2.8)
+        in_notch = notched and any(a <= x <= b for a, b in NOTCHES)
+        in_break = broken and BROKEN[0] <= x <= BROKEN[1]
+        if in_notch:
+            top, sharp = DECK + 0.62, 0.5
+        elif in_break:
+            top, sharp, blunt = height, 0.15, True
+        elif short:
+            top = high - shortfall
+        log(made, (x, -0.15, z), (x + lean[0] * top, top, z + lean[1] * top), radius, timber(rng), sharp, sides, burnt, bark=bark, blunt=blunt)
+        seams.append((x + radius, top, in_break))
+        edge = x + radius
+    for at, top, in_break in seams[:-1]:
+        if in_break:
+            continue
+        back = high - rng.uniform(0.3, 1.0)
+        log(made, (at + rng.uniform(-0.04, 0.04), -0.15, -0.26), (at, back, -0.26), rng.uniform(0.11, 0.2), timber(rng, 0.12), 0.7, 5, plain=True)
 
 
 def run_rails(made, levels, near):
@@ -117,36 +171,61 @@ def run_rails(made, levels, near):
         split = rng.uniform(-1.2, 1.2)
         for a, b in ((-half, split - 0.01), (split + 0.01, half)):
             level = y + rng.uniform(-0.03, 0.03)
-            made.beam((a, level, -0.33), (b, level, -0.33), OUT, UP, 0.1, 0.12, timber(rng, 0.05), TURNED, rng.uniform(0, 8), 4 if near else 1, 0.035, 0.012, 0.1)
+            made.beam((a, level, -0.62), (b, level, -0.62), OUT, UP, 0.1, 0.12, timber(rng, 0.05), TURNED, rng.uniform(0, 8), 4 if near else 1, 0.035, 0.012, 0.1)
         if near:
-            made.box((split - 0.22, y - 0.05, -0.46), (split + 0.22, y + 0.05, -0.43), iron_tone(rng), OUTER, 0.1, 0.006)
+            made.box((split - 0.22, y - 0.05, -0.75), (split + 0.22, y + 0.05, -0.72), iron_tone(rng), OUTER, 0.1, 0.006)
             for k in range(0, LOGS, 3):
                 x = -half + LOG_PITCH * (k + 0.5)
                 tie = hide(rng)
-                made.box((x - 0.07, y - 0.22 - rng.uniform(0, 0.2), -0.44), (x + 0.07, y + 0.1, -0.41), tie, BASE, rng.uniform(0, 8), 0.012)
+                made.box((x - 0.07, y - 0.22 - rng.uniform(0, 0.2), -0.74), (x + 0.07, y + 0.1, -0.71), tie, BASE, rng.uniform(0, 8), 0.012)
 
 
 def outward(made, near):
     rng, half = made.rng, RUN_LONG / 2
-    count = 9 if near else 5
+    count = 11 if near else 6
     pitch = RUN_LONG / count
     for i in range(count):
-        x = -half + pitch * (i + 0.5) + rng.uniform(-0.12, 0.12)
-        aim = rng.uniform(-0.25, 0.25)
-        log(made, (x, 0.35, 0.3), (x + aim, 2.25 + rng.uniform(-0.2, 0.25), 2.0 + rng.uniform(-0.15, 0.2)), 0.085, timber(rng, 0.1), 1.1, 6 if near else 4)
+        x = -half + pitch * (i + 0.5) + rng.uniform(-0.3, 0.3)
+        aim = rng.uniform(-0.35, 0.35)
+        radius = rng.uniform(0.06, 0.13)
+        top = rng.uniform(1.6, 2.7)
+        reach = rng.uniform(1.3, 2.3)
+        sharp = rng.uniform(0.5, 1.2)
+        missing = rng.random() < 0.25
+        snapped = rng.random() < 0.15
+        if missing:
+            continue
+        if snapped:
+            top, reach = rng.uniform(0.7, 1.2), rng.uniform(0.5, 0.9)
+        log(made, (x, 0.3, 0.3), (x + aim, top, 0.3 + reach), radius, timber(rng, 0.1), sharp, 6 if near else 4, 2.0 if snapped else 1.0, blunt=snapped, bark=rng.random() < 0.4)
     if near:
         for i in range(12):
-            x = -half + RUN_LONG * (i + rng.uniform(0.2, 0.8)) / 12
-            y = rng.uniform(3.0, 4.6)
-            spike(made, (x, y, 0.2), (rng.uniform(-0.2, 0.2), 0.25, 1.0), rng.uniform(0.28, 0.45), 0.055)
+            x = -half + RUN_LONG * (i + rng.uniform(0.1, 0.9)) / 12
+            y = rng.uniform(3.0, 4.8)
+            length = rng.uniform(0.2, 0.5)
+            if rng.random() < 0.35:
+                continue
+            spike(made, (x, y, 0.2), (rng.uniform(-0.3, 0.3), rng.uniform(0.0, 0.4), 1.0), length, rng.uniform(0.04, 0.07))
 
 
 def deck_for(made, near):
     rng, half = made.rng, RUN_LONG / 2
-    for k in range(7):
-        z = -2.95 + 0.42 * k
-        a, b = (-half, half) if rng.random() < 0.6 else (-half, half - 0.02)
-        plank_run(made, a, b, DECK - 0.07, z, 0.4, 0.12, lambda: timber(rng, 0.08), 4 if near else 1)
+    z = -3.0
+    while z < -0.1:
+        wide = rng.uniform(0.3, 0.5)
+        level = DECK - 0.07 + rng.uniform(-0.025, 0.03)
+        worn = rng.uniform(0.0, 0.4)
+
+        def tone():
+            return mix(timber(rng, 0.0), mud_tone(rng), worn)
+
+        if rng.random() < 0.5:
+            split = rng.uniform(-2.5, 2.5)
+            plank_run(made, -half, split - rng.uniform(0.01, 0.04), level, z + wide / 2, wide - 0.02, 0.12, tone, 3 if near else 1)
+            plank_run(made, split + rng.uniform(0.01, 0.04), half, level + rng.uniform(-0.03, 0.03), z + wide / 2, wide - 0.02, 0.12, tone, 3 if near else 1)
+        else:
+            plank_run(made, -half, half, level, z + wide / 2, wide - 0.02, 0.12, tone, 4 if near else 1)
+        z += wide + rng.uniform(0.005, 0.03)
     for x in (-3.6, -1.8, 0.0, 1.8, 3.6):
         made.beam((x, DECK - 0.3, -3.1), (x, DECK - 0.3, -0.1), EAST, UP, 0.11, 0.12, timber(rng, 0.1), BASE, rng.uniform(0, 8), 2, 0.03, 0.01, 0.05)
     for x in (-3.7, 0.0, 3.7):
@@ -158,10 +237,9 @@ def deck_for(made, near):
     made.beam((-half, DECK + 0.92, -3.0), (half, DECK + 0.92, -3.0), OUT, UP, 0.07, 0.08, timber(rng, 0.05), TURNED, 1.5, 4, 0.03, 0.01)
 
 
-def patch_boards(made, first, last):
-    rng, half = made.rng, RUN_LONG / 2
-    x0 = -half + LOG_PITCH * first - 0.3
-    x1 = -half + LOG_PITCH * (last + 1) + 0.3
+def patch_boards(made):
+    rng = made.rng
+    x0, x1 = -1.5, 1.1
     y = 0.45
     while y < 4.2:
         wide = rng.uniform(0.2, 0.34)
@@ -177,14 +255,13 @@ def run(name, walk, near=True, patched=False):
     made = Part(name)
     made.rng = random.Random(name.removesuffix("-mid"))
     made.hold = (RUN_LONG / 2 + 0.001, 1e6)
-    made.dirt = foot_dirt(0.9, 0.14, 0.95)
-    broken = (8, 9, 10) if patched else ()
-    run_logs(made, near, HIGH_WALK if walk else HIGH_PLAIN, notches=(4, 5, 14, 15) if walk else (), broken=broken)
+    made.dirt = foot_dirt(1.3, 0.22, 1.0)
+    run_logs(made, near, HIGH_WALK if walk else HIGH_PLAIN, notched=walk, broken=patched)
     run_rails(made, (1.5, 3.4, 5.4) if walk else (1.4, 3.4), near)
     outward(made, near)
     mud(made, RUN_LONG / 2, near)
     if patched:
-        patch_boards(made, 7, 11)
+        patch_boards(made)
     if walk:
         deck_for(made, near)
     return made
@@ -231,13 +308,23 @@ def gate_frame(name):
         way_to = unit(b - a)
         made.beam(a, b, EAST, np.cross(EAST, way_to), 0.12, 0.14, timber(rng, 0.1), BASE, rng.uniform(0, 8), 3, 0.03, 0.01, 0.05)
     half = centre + POST_HALF
-    for i in range(int((half * 2) / LOG_PITCH)):
-        x = -half + LOG_PITCH * (i + 0.5)
-        if abs(x) < 0.0:
-            continue
+    edge = -half - 0.05
+    while edge < half:
+        radius = rng.uniform(0.2, 0.26)
+        x = edge + radius - 0.03
         top = HIGH_WALK + rng.uniform(-0.45, 0.2)
-        notch = i in (3, 4, 14, 15)
-        log(made, (x, DECK - 0.1, 0.0), (x + rng.uniform(-0.02, 0.02), DECK + 0.62 if notch else top, 0.0), LOG_PITCH * 0.55, timber(rng), 0.9, 8)
+        notch = abs(x) > 1.5 and abs(x) < 2.5
+        log(made, (x, DECK - 0.1, 0.0), (x + rng.uniform(-0.02, 0.02), DECK + 0.62 if notch else top, 0.0), radius, timber(rng), 0.9, 8)
+        edge = x + radius
+    for way in (1, -1):
+        edge = half - 0.05
+        while edge < half + 1.1:
+            radius = rng.uniform(0.11, 0.22)
+            x = edge + radius - 0.04
+            top = HIGH_WALK + rng.uniform(-0.6, 0.2)
+            log(made, (x * way, -0.15, rng.uniform(-0.05, 0.05)), (x * way + rng.uniform(-0.05, 0.05), top, 0.0), radius, timber(rng), rng.uniform(0.5, 1.2), 8, 3.0 if rng.random() < 0.1 else 1.0, bark=rng.random() < 0.35)
+            log(made, (x * way - 0.3 * way, -0.15, -0.26), (x * way - 0.3 * way, top - 0.6, -0.26), 0.15, timber(rng, 0.12), 0.7, 5, plain=True)
+            edge = x + radius
     for x in (-3.7, -1.9, 0.0, 1.9, 3.7):
         log(made, (x, DECK, 1.05), (x, DECK + 1.15, 1.05), 0.1, timber(rng, 0.05), 0.5, 6)
     for y in (DECK + 0.55, DECK + 1.0):
@@ -296,15 +383,16 @@ def gate_leaf(name):
     return made
 
 
-def twisted(rng, x, z, height, radius, turns, tone):
+def twisted(rng, x, z, height, radius, turns):
     sides = 12
     rings = []
     for k in range(15):
         y = height * k / 14
-        taper = 1.0 - 0.28 * (y / height) ** 2
+        taper = 1.0 - 0.3 * (y / height) ** 2
         phase = turns * math.tau * y / height
-        wave = [1.0 + 0.2 * math.cos(3 * math.tau * j / sides - phase) + rng.uniform(-0.02, 0.02) for j in range(sides)]
-        rings.append(((x + 0.05 * math.sin(y * 0.9), y, z), radius * taper, wave))
+        broken = 0.3 if k >= 13 else 0.0
+        wave = [1.0 + 0.3 * math.cos(3 * math.tau * j / sides - phase) + rng.uniform(-0.04 - broken, 0.04 + broken) for j in range(sides)]
+        rings.append(((x + 0.05 * math.sin(y * 0.9), y, z), radius * taper * (0.9 if k == 14 else 1.0), wave))
     return rings
 
 
@@ -312,44 +400,66 @@ def gate_pillar(name):
     made = Part(name)
     made.dirt = foot_dirt(1.0, 0.2)
     rng = made.rng
-    tone = (0.5, 0.49, 0.5)
-    rings = twisted(rng, 0.0, 0.0, 7.4, 0.62, 2.5, tone)
-    made.round(rings, tone, FRAME, 3.3, 12, 0.0, [mix(tone, (0.3, 0.3, 0.33), 0.05 * k % 0.3) for k in range(15)], capped=True)
-    made.box((-0.85, -0.1, -0.85), (0.85, 0.45, 0.85), mix(tone, (0.35, 0.33, 0.3), 0.3), FRAME, 4.4, 0.08)
-    spike(made, (0.0, 7.4, 0.0), (0.0, 1.0, 0.0), 1.0, 0.18, 8)
+    tone = (0.25, 0.25, 0.28)
+    rings = twisted(rng, 0.0, 0.0, 7.4, 0.4, 2.5)
+    tones = [mix(tone, (0.1, 0.1, 0.12), 0.5 * (1 - k / 14) + rng.uniform(0.0, 0.2)) for k in range(15)]
+    made.round(rings, tone, FRAME, 3.3, 12, 0.0, tones, capped=True)
+    made.box((-0.62, -0.1, -0.62), (0.62, 0.38, 0.62), (0.2, 0.2, 0.22), FRAME, 4.4, 0.08)
+    made.box((-0.5, 0.38, -0.5), (0.5, 0.6, 0.45), (0.17, 0.17, 0.19), FRAME, 4.9, 0.06)
+    made.round([((0.0, 5.3, 0.0), 0.5, [1.0] * 8), ((0.0, 5.42, 0.0), 0.52, [1.0] * 8), ((0.0, 5.54, 0.0), 0.5, [1.0] * 8)], iron_tone(rng), OUTER, 0.2, 8, capped=True)
+    spike(made, (0.05, 7.1, 0.02), (0.18, 1.0, 0.0), 0.9, 0.1, 6)
     return made
 
 
-def skull(made, at, turn):
+def skull(made, at, turn, r=0.115):
     rng = made.rng
+    k = r / 0.115
     bone = (0.86 + rng.uniform(-0.06, 0.04), 0.8 + rng.uniform(-0.06, 0.04), 0.66 + rng.uniform(-0.05, 0.04))
     c = np.array(at, float)
     wave = [1.0 + rng.uniform(-0.05, 0.05) for _ in range(8)]
-    r = 0.115
-    rings = [(c + (0, -0.1, 0), 0.0, wave), (c + (0, -0.07, 0), r * 0.7, wave), (c, r, wave), (c + (0, 0.07, 0), r * 0.9, wave), (c + (0, 0.115, 0), 0.0, wave)]
+    rings = [(c + (0, -0.1 * k, 0), 0.0, wave), (c + (0, -0.07 * k, 0), r * 0.7, wave), (c, r, wave), (c + (0, 0.07 * k, 0), r * 0.9, wave), (c + (0, 0.115 * k, 0), 0.0, wave)]
     made.round(rings, bone, BASE, rng.uniform(0, 8), 8, turn, [bone] * 5)
     front = np.array((math.sin(turn), 0.0, math.cos(turn)))
     side = np.array((math.cos(turn), 0.0, -math.sin(turn)))
     for sx in (-1, 1):
-        eye = c + front * 0.09 + side * 0.045 * sx + (0, 0.015, 0)
-        made.box(tuple(eye - (0.028, 0.03, 0.028)), tuple(eye + (0.028, 0.03, 0.028)), (0.05, 0.04, 0.04), BASE, 0.5, 0.004)
-    jaw = c + front * 0.05 + (0, -0.105, 0)
-    made.box(tuple(jaw - (0.05, 0.03, 0.05)), tuple(jaw + (0.05, 0.03, 0.05)), mix(bone, (0.3, 0.25, 0.2), 0.2), BASE, 0.7, 0.01)
+        eye = c + front * 0.09 * k + side * 0.045 * k * sx + (0, 0.015 * k, 0)
+        made.box(tuple(eye - np.array((0.028, 0.03, 0.028)) * k), tuple(eye + np.array((0.028, 0.03, 0.028)) * k), (0.05, 0.04, 0.04), BASE, 0.5, 0.004)
+    jaw = c + front * 0.05 * k + (0, -0.105 * k, 0)
+    made.box(tuple(jaw - np.array((0.05, 0.03, 0.05)) * k), tuple(jaw + np.array((0.05, 0.03, 0.05)) * k), mix(bone, (0.3, 0.25, 0.2), 0.2), BASE, 0.7, 0.01)
+
+
+def rag(made, x, y, z, length, wide):
+    rng = made.rng
+    tone = mix(hide(rng), (0.25, 0.1, 0.08), rng.uniform(0.2, 0.6))
+    sway = rng.uniform(-0.12, 0.12)
+    top = [(x - wide / 2, y, z), (x + wide / 2, y, z)]
+    low = [(x + wide / 2 * rng.uniform(0.4, 0.9) + sway, y - length, z + 0.05), (x - wide / 2 * rng.uniform(0.4, 0.9) + sway, y - length * rng.uniform(0.7, 1.0), z + 0.05)]
+    quad = [top[0], top[1], low[0], low[1]]
+    made.quad(quad[::-1], tone, BASE, rng.uniform(0, 8), soil=0.3)
+    made.quad(quad, [c * 0.7 for c in tone], BASE, rng.uniform(0, 8), soil=0.3)
 
 
 def skull_pole(name):
     made = Part(name)
     made.dirt = foot_dirt(0.7, 0.2)
     rng = made.rng
-    log(made, (0.0, -0.3, 0.0), (0.03, 3.6, 0.0), 0.09, timber(rng, 0.05), 0.5, 6, 0.6)
-    made.beam((-0.55, 3.0, 0.0), (0.55, 3.0, 0.0), OUT, UP, 0.03, 0.035, timber(rng, 0.1), TURNED, 1.2, 2, 0.01, 0.006)
-    skull(made, (0.0, 3.72, 0.0), 0.0)
-    skull(made, (-0.45, 3.13, 0.04), 0.4)
-    skull(made, (0.45, 3.13, 0.04), -0.5)
-    for k, y in enumerate((1.4, 2.2)):
-        skull(made, (0.0, y, 0.13), 0.2 * (k - 0.5))
-    for y in (0.9, 2.7):
-        made.box((-0.12, y, -0.12), (0.12, y + 0.07, 0.12), hide(rng), BASE, 0.9, 0.01)
+    log(made, (0.0, -0.3, 0.0), (0.04, 5.0, 0.0), 0.14, timber(rng, 0.05), 0.5, 7, 0.6, bark=True)
+    made.beam((-1.1, 4.2, 0.0), (1.1, 4.2, 0.0), OUT, UP, 0.06, 0.07, timber(rng, 0.1), TURNED, 1.2, 3, 0.015, 0.01)
+    made.beam((-0.7, 2.9, 0.0), (0.75, 3.0, 0.0), OUT, UP, 0.05, 0.06, timber(rng, 0.1), TURNED, 2.2, 3, 0.015, 0.01)
+    skull(made, (0.04, 5.2, 0.0), 0.0, 0.2)
+    skull(made, (-1.05, 4.4, 0.05), 0.4, 0.18)
+    skull(made, (1.05, 4.4, 0.05), -0.5, 0.18)
+    skull(made, (-0.68, 3.15, 0.05), 0.3, 0.15)
+    skull(made, (0.72, 3.15, 0.05), -0.3, 0.15)
+    for k, y in enumerate((1.5, 2.3)):
+        skull(made, (0.03, y, 0.2), 0.2 * (k - 0.5), 0.17)
+    for y in (0.9, 3.7):
+        made.box((-0.2, y, -0.2), (0.2, y + 0.1, 0.2), hide(rng), BASE, 0.9, 0.01)
+    for x in (-0.9, -0.4, 0.3, 0.8):
+        rag(made, x, 4.15, 0.1, rng.uniform(0.5, 1.1), rng.uniform(0.18, 0.3))
+    for x in (-0.5, 0.5):
+        rag(made, x, 2.85, 0.1, rng.uniform(0.4, 0.8), 0.2)
+    rag(made, 0.12, 3.8, 0.22, 0.9, 0.3)
     return made
 
 
@@ -448,8 +558,12 @@ def tower_cab(name):
             x = -over + 2 * over * k / 8
             a, b = np.array((x, eave_y, eave_z * way)), np.array((x, CAB_ROOF, 0.0))
             made.beam(a, b, EAST, unit(np.cross(EAST, unit(b - a))), 0.05, 0.06, timber(rng, 0.08), BASE, rng.uniform(0, 8), 2, 0.015, 0.01)
-    cols, rows = 16, 5
+    cols, rows = 20, 5
+    seams = (5, 10, 15)
     for way in (1, -1):
+        phase = rng.uniform(0, 6.28), rng.uniform(0, 6.28)
+        tears = [(rng.uniform(0.05, 0.9), rng.uniform(0.04, 0.09), rng.uniform(0.3, 0.6)) for _ in range(3)]
+        sheets = [hide(rng) for _ in range(4)]
         grid = []
         for j in range(rows + 1):
             row = []
@@ -457,22 +571,72 @@ def tower_cab(name):
                 u, v = i / cols, j / rows
                 x = -over - 0.1 + (2 * over + 0.2) * u
                 reach = 1.0 - v
-                between = math.sin(math.pi * ((u * 8) % 1.0))
-                droop = 0.0 if j == rows else 0.3 * between * (0.35 + 0.65 * reach) + 0.12 * math.sin(math.pi * u) * math.sin(math.pi * v)
-                step = 0.06 * (j % 2)
-                ragged = rng.uniform(0.0, 0.35) if j == 0 else 0.0
+                between = 0.5 - 0.5 * math.cos(math.tau * u * 8)
+                droop = 0.0 if j == rows else 0.24 * between * (0.35 + 0.65 * reach) + 0.1 * math.sin(math.pi * u) * math.sin(math.pi * v)
+                edge = 0.0
+                if j == 0:
+                    edge = 0.16 + 0.14 * math.sin(5.3 * u + phase[0]) + 0.1 * math.sin(11.7 * u + phase[1]) + rng.uniform(0.0, 0.06)
+                    for centre, wide, depth in tears:
+                        edge += depth * max(0.0, 1.0 - abs(u - centre) / wide)
+                elif j == 1:
+                    edge = rng.uniform(0.0, 0.05)
                 z = eave_z * (reach + (0.0 if j else 0.12)) * way
-                y = CAB_ROOF - (CAB_ROOF - eave_y) * reach - droop + step - ragged * (1 if j == 0 else 0)
+                y = CAB_ROOF - (CAB_ROOF - eave_y) * reach - droop - edge
                 row.append((x, y, z))
             grid.append(row)
         for j in range(rows):
             for i in range(cols):
-                tone = mix(hide(rng), (0.1, 0.09, 0.08), 0.3 * (1 - j / rows))
+                sheet = sheets[min(i // 5, 3)]
+                tone = mix(tuple(c * rng.uniform(0.92, 1.05) for c in sheet), SOOT, 0.3 * (j / rows))
                 quad = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]
                 made.quad(quad if way > 0 else quad[::-1], tone, BASE, rng.uniform(0, 8), soil=0.2)
-                made.quad(quad[::-1] if way > 0 else quad, [c * 0.7 for c in tone], BASE, rng.uniform(0, 8), soil=0.2)
+                made.quad(quad[::-1] if way > 0 else quad, [c * 0.9 for c in tone], BASE, rng.uniform(0, 8), soil=0.2)
+        for seam in seams:
+            for j in range(rows):
+                for t in (0.15, 0.5, 0.85):
+                    a = np.array(grid[j][seam]) * (1 - t) + np.array(grid[j + 1][seam]) * t
+                    along = unit(np.array(grid[j + 1][seam]) - np.array(grid[j][seam]))
+                    across = unit(np.array(grid[j][seam + 1]) - np.array(grid[j][seam - 1]))
+                    face = unit(np.cross(across, along)) * way * 0.012
+                    pts = [a - across * 0.07 - along * 0.012, a + across * 0.07 - along * 0.012, a + across * 0.07 + along * 0.012, a - across * 0.07 + along * 0.012]
+                    pts = [q + face for q in pts]
+                    made.quad(pts, (0.07, 0.06, 0.05), BASE, 0.3, soil=0.0)
+                    made.quad([q - 2 * face for q in pts][::-1], (0.07, 0.06, 0.05), BASE, 0.3, soil=0.0)
     for x in (-CAB_X - 0.9, CAB_X + 0.9):
         spike(made, (x, CAB_ROOF, 0.0), (1.0 if x > 0 else -1.0, 0.3, 0.0), 0.4, 0.07, 6)
+    return made
+
+
+def trunk(name):
+    made = Part(name)
+    made.dirt = foot_dirt(0.6, 0.3)
+    rng = made.rng
+    bark = (0.2, 0.17, 0.15)
+    flare = 1.0 + rng.uniform(0.0, 0.2)
+    wave = [1.0 + rng.uniform(-0.12, 0.12) for _ in range(8)]
+    radius = rng.uniform(0.38, 0.5)
+    spine = [(0.0, -0.2, radius * flare * 1.3), (0.0, 0.8, radius * flare), (0.1, 4.0, radius * 0.85), (0.0, 8.0, radius * 0.7), (-0.1, 11.0, radius * 0.5)]
+    rings = [((x, y, 0.0), r, wave) for x, y, r in spine]
+    made.round(rings, bark, BASE, rng.uniform(0, 8), 8, 0.0, [mix(bark, SOOT, 0.2 * rng.random()) for _ in rings], capped=True)
+    green = (0.07, 0.1, 0.06)
+    for y, r, h in ((8.2, 3.2, 3.2), (10.5, 2.6, 3.0)):
+        bumps = [1.0 + rng.uniform(-0.3, 0.3) for _ in range(7)]
+        at = np.array((rng.uniform(-0.5, 0.5), y, rng.uniform(-0.5, 0.5)))
+        tops = [(at, 0.4 * r, bumps), (at + (0, h * 0.35, 0), r, bumps), (at + (0, h * 0.7, 0), r * 0.8, bumps), (at + (0, h, 0), 0.0, bumps)]
+        made.round(tops, green, BASE, rng.uniform(0, 8), 7, rng.uniform(0, 6.28), [mix(green, (0.03, 0.04, 0.03), 0.4 * rng.random()) for _ in tops])
+    return made
+
+
+def stump(name):
+    made = Part(name)
+    made.dirt = foot_dirt(0.4, 0.4)
+    rng = made.rng
+    radius = rng.uniform(0.35, 0.6)
+    wave = [1.0 + rng.uniform(-0.2, 0.2) for _ in range(8)]
+    height = rng.uniform(0.3, 0.7)
+    tone = timber(rng, 0.1)
+    rings = [((0.0, -0.1, 0.0), radius * 1.35, wave), ((0.0, 0.12, 0.0), radius * 1.05, wave), ((0.0, height * 0.7, 0.0), radius, wave), ((0.0, height, 0.0), radius * 0.9, wave)]
+    made.round(rings, tone, BASE, rng.uniform(0, 8), 8, 0.0, [mix(tone, MUD, 0.6), mix(tone, MUD, 0.3), tone, mix(tone, (0.5, 0.45, 0.38), 0.6)], capped=True)
     return made
 
 
@@ -491,6 +655,10 @@ PARTS = {
     "palisade-run-a-far": run_far,
     "tower-legs": tower_legs,
     "tower-cab": tower_cab,
+    "scene-trunk-a": trunk,
+    "scene-trunk-b": trunk,
+    "scene-stump-a": stump,
+    "scene-stump-b": stump,
 }
 
 
