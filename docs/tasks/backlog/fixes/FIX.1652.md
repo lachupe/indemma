@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 worker_size: "small"
+verification: {"visual": "3852 shows a pond at the cliff's foot with the stream falling into it, and its ways stay dry"}
+topic_plan: "self"
+fast_check: "a unit test of pool_shape() for a town room named a pond"
+deep_check: "pictures of 3852 after the bake"
 ---
 
 # FIX.1652 — 3852 Small Pond under the Cliff (Fornost) draws no pond: its floor is dry paving with a puddle under the stream
