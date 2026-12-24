@@ -18,7 +18,7 @@ sys.path.insert(0, ROOT)
 
 import test_warm_read_back as warm  # noqa: E402
 
-from bake.inputs.way_in import way_in_of  # noqa: E402
+from bake.inputs.way_in import door_pairs, way_in_of  # noqa: E402
 from bake.land import landform_field, solve_prepare, solve_regions, story, window_pieces, window_solve  # noqa: E402
 from bake.land.held import Asked, Growing, Held, NotHeld  # noqa: E402
 from bake.land.knowledge import LAYER_DEFAULTS  # noqa: E402
@@ -62,7 +62,8 @@ def uncut(rooms, begun, heights, prior_of, shifts, face_lines, cliffs):
         rooms=rooms, stood=stood, body=stood.difference(begun.beds), heights=heights, prior=Everywhere(prior_of),
         occupied=occupied_cells(rooms, begun.layer["absent"]), seen=gem_nodes.seen_table(rooms, ids, begun.stand_in), way_in=begun.way_in,
         layer=begun.layer, readings=begun.readings, land=begun.land, faces_across=side_hand.faces_across(face_lines, rooms, set(ids)),
-        story=begun.story, spaces=begun.spaces, shifts=shifts, sea_cliffs=frozenset(cliffs), sea_level=float(heights["height_curve"][0][1]))
+        story=begun.story, spaces=begun.spaces, doors=door_pairs(rooms, set(ids), begun.spaces), shifts=shifts, sea_cliffs=frozenset(cliffs),
+        sea_level=float(heights["height_curve"][0][1]))
 
 
 def with_the_map_beside(payload, beside):

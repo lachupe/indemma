@@ -28,6 +28,7 @@ class Problem:
     occupied: frozenset
     seen: dict
     way_in: Held
+    doors: list
     layer: dict
     readings: dict | None
     land: Land
@@ -46,7 +47,8 @@ def solve(problem):
     height, neighbours, report, solved = room_heights(
         problem.rooms, problem.heights, lambda x, y: problem.prior[(x, y)], problem.stood, layer=problem.layer, readings=problem.readings,
         land=problem.land, seen=problem.seen, way_in=problem.way_in, statement_edges=story["statement_edges"] if story else (),
-        occupied=problem.occupied, faces_across=problem.faces_across)
+        occupied=problem.occupied, faces_across=problem.faces_across,
+        doors=problem.doors)
     rh_height = dict(height)
     hill_lifted = solved.pop("hill_lifted")
     solved["sea_cliffs"] = (problem.sea_cliffs, problem.sea_level)

@@ -6,7 +6,7 @@ import math
 import os
 
 from bake.inputs.rect_points import drawn_at, drawn_cell
-from bake.inputs.way_in import way_in_of
+from bake.inputs.way_in import door_pairs, way_in_of
 from bake.land import house_solve, land_lay, landform_field, settle_rows, solve_regions, water_falls, water_rules
 from bake.land.area_solve import drops_across
 from bake.land.held import Asked, Held, LeftOut
@@ -145,7 +145,8 @@ def cut(rooms, begun, heights, prior_of, shifts=None, face_lines=(), cliffs=()):
         rooms=Held("rooms", records, reach), stood=stood, body=stood.difference(begun.beds), heights=heights, prior=prior, occupied=occupied,
         seen=gem_nodes.seen_table(rooms, ids, begun.stand_in), way_in=Asked("ways into a space", begun.way_in, targets), layer=layer,
         readings=readings, land=_land(begun.land, members, story), faces_across=side_hand.faces_across(face_lines, rooms, members), story=story,
-        spaces=_spaces(begun.spaces, stood), shifts=None if shifts is None else Asked("floor shifts", shifts, stood),
+        spaces=_spaces(begun.spaces, stood), doors=door_pairs(rooms, members, begun.spaces),
+        shifts=None if shifts is None else Asked("floor shifts", shifts, stood),
         sea_cliffs=frozenset(c for c in cliffs if c[0] in stood), sea_level=float(heights["height_curve"][0][1]))
     beside = Beside(
         prior={i: prior_of(*drawn_cell(room)) for i, room in rooms.items() if room["z"] == 0 and i not in members and i not in absent},

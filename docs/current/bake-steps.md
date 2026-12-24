@@ -359,7 +359,7 @@ and land: two trials, then the real one, because rivers and decks move floors af
 the function step 5 stamps with; what the land did to them is what the next pass allows for.
 
 - **Does**: lays Arda's heightmap under MUME's rooms, bent to MMapper's cells (`fit_warp`, `bake/land/warp.py`); solves
-  one floor height per land room from the prior, the exits and the facts (`room_heights`, `bake/land/room_heights.py`)
+  one floor height per land room from the prior, the exits and the facts (`room_heights`, `bake/land/room_heights.py`; the doors of one space follow the land between them, `door_pairs`, `bake/inputs/way_in.py`)
   with the story's ups, downs and storeys (`story_enforce`, `bake/land/story.py`); makes the coarse land (2 texels a cell).
 - **Reads**: the map, Arda, `bake.json`, `found.json`'s `bake` section, the hand layers and the readings that move a height (`recipe.HEIGHTS_SOURCES` names the
   room layers), masks, facts, relief and the settle input's pieces. `tests/test_heights_wakes.py` runs the step on the made-up map and holds what wakes it.

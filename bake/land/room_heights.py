@@ -14,7 +14,7 @@ from bake.land.area_solve import drops_across, solve_area
 from bake.shared.common import COMPASS, ENCLOSED_TERRAIN, WATERY, flow_order
 from bake.land.readings import area_reading_facts, order_states, reading_pass
 from bake.rooms.room_graph import RoomGraph
-from bake.inputs.way_in import cut_off_ways
+from bake.inputs.way_in import cut_off_ways, tie_doors
 from bake.inputs.rect_points import drawn_at, drawn_cell
 from bake.shared.slope_words import DIRECTION, DOWN_WORDS, SEEN, UP_WORDS, slope_cues  # noqa: F401  (re-exported: world_bake, terrain_facts)
 
@@ -461,7 +461,7 @@ def occupied_cells(rooms, absent):
 
 
 def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None, readings=None, land=None, seen=None, way_in=None,
-                 statement_edges=(), occupied=None, faces_across=()):
+                 statement_edges=(), occupied=None, faces_across=(), doors=()):
     """The height of every room of `body` on level 0: the heightmap's shape, lifted where MUME
     has hills and mountains, stepped where its words and exits say the ground rises, and limited to
     steps a player walks without trouble. A room of level 0 off the body takes no height here: it stands on the prior
@@ -478,7 +478,8 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     `settings["silent"]` (heights.silent, silent_rooms()): rooms no other room hears in any step here; each is placed
     last from the rooms round it (listen()). `seen`: exit_edges().
     `occupied`: occupied_cells() of the map where `rooms` are not all of its rooms, None where they are. `faces_across`: the hand's face lines between
-    two of the rooms (bake/side_plan/side_hand.py faces_across()), handed on in the solve.
+    two of the rooms (bake/side_plan/side_hand.py faces_across()), handed on in the solve. `doors` (bake/inputs/way_in.py door_pairs()): in the
+    first solve the two doors of a pair follow the land between them (tie_doors()).
     `way_in` (bake/inputs/way_in.py way_in_of()): a room every exit of which leads into a space is heard through the spaces' front rooms (cut_off_ways()).
     The returned solve holds "first_solve" (on the grid)."""
     ids = [i for i, r in rooms.items() if r["z"] == 0 and i in body and i not in absent]
@@ -537,7 +538,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     weight_of_prior = settings["prior_weight"]
     height = dict(prior)
     anchors = {i: (weight_of_prior, prior[i]) for i in ids}
-    solver.gauss_seidel(ids, height, heard, anchors, sweeps=FIRST_SOLVE_SWEEPS)
+    solver.gauss_seidel(ids, height, tie_doors(heard, doors, prior, silent, edges), anchors, sweeps=FIRST_SOLVE_SWEEPS)
     solver.on_grid(height)
     first_solve = dict(height)
     limits = []
