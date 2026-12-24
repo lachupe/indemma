@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "overlay_keys_smoke is green on main"}
+topic_plan: "self"
+fast_check: "overlay_keys_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1668 — overlay_keys_smoke is red on main: it reads a made-up map that never went through the bake
