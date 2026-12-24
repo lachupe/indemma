@@ -9,6 +9,9 @@ QUOINS = frozenset(("quoin", "pier_corner"))
 SHADOW = ("shadow", "74553a")
 CEILING_UNDER = 0.1
 EAVE_REACH = 0.5
+KEPT_DARK = frozenset(("shadow", "timber", "iron", "oak"))
+DARKEST = 56.0
+SLATE = (0x5a, 0x56, 0x50)
 SLANTS = frozenset(("bargeboard", "gable_beam"))
 PANES = frozenset(("blind_glass", "window_pane", "arrow_slit"))
 ROOFS = frozenset(("roof_plane", "thatch_ridge", "ridge", "chimney", "dormer_roof", "dormer_wall", "tower_core", "tower_cap", "tower_band", "roof_parapet", "roof_walk", "parapet"))
@@ -19,6 +22,15 @@ TIMBER_PROUD = 0.14
 PANE_PROUD = 0.09
 DOOR = ("oak", "3b2a1e")
 FACES_DOWN = -0.2
+
+
+def _lifted(kind: str, colour: str) -> str:
+    if not colour or kind in KEPT_DARK:
+        return colour
+    red, green, blue = (int(colour[i:i + 2], 16) for i in (0, 2, 4))
+    if 0.3 * red + 0.6 * green + 0.1 * blue >= DARKEST:
+        return colour
+    return "".join(f"{(value + slate) // 2:02x}" for value, slate in zip((red, green, blue), SLATE, strict=True))
 
 
 def _turn(row: dict) -> list[list[float]]:
@@ -115,7 +127,7 @@ def small_form(rows: list[dict], rects: list[list[float]] | None = None) -> dict
     faces: list[tuple[str, str, list]] = []
 
     def add(row: dict, corners: list) -> None:
-        faces.append((row["material"], row.get("colour", ""), corners))
+        faces.append((row["material"], _lifted(row["material"], row.get("colour", "")), corners))
 
     walls = [row for row in drawn if row["part"] in WALLS and _upright(row) and row["role"] != "solid" and row["size"][1] >= LEAST_WALL]
 

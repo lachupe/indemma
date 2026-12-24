@@ -39,7 +39,7 @@ class SmallFormTest(unittest.TestCase):
     def test_the_small_form_paints_only_with_the_houses_paints(self):
         for anchor, crown in self.crowns.items():
             rows = crown["miniature_ground"] + crown["placements"]
-            own = {(row["material"], row.get("colour", "")) for row in rows} | {("oak", "3b2a1e"), SHADOW}
+            own = {(row["material"], _lifted(row["material"], row.get("colour", ""))) for row in rows} | {("oak", "3b2a1e"), SHADOW}
             self.assertLessEqual({tuple(paint) for paint in crown["small"]["paints"]}, own, anchor)
 
     def test_every_house_has_walls_and_a_roof_seen_from_outside(self):
