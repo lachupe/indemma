@@ -163,12 +163,9 @@ const FIGHT_EASE_MS: int = int(CombatCamera.EASE_SECONDS * 1000.0) + 150
 func fps_forward() -> Vector3:
 	return Vector3(-sin(ports.body.fps.yaw), 0.0, -cos(ports.body.fps.yaw))
 
-## The compass word a movement letter sends in the first-person view: up or down where the view is
-## on the room's way up or down (FirstPersonView.vertical), and otherwise the compass direction the
-## letter means with the view facing as it does. It is always a word MUME knows.
 func fps_direction(letter: String) -> String:
 	var ways: Dictionary = {}
-	if ports.map.catalogue() != null and ports.map.catalogue().rooms.has(ports.body_view.current):
+	if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(ports.body_view.current):
 		for way: String in ["up", "down"]:
 			var entry: Dictionary = ports.map.catalogue().exits_of(ports.body_view.current).get(way, {})
 			if TypedRead.arr(entry, "flags").has("EXIT"):
@@ -517,12 +514,10 @@ func shown_pose() -> Vector2:
 func chosen_base() -> float:
 	return preset_for(orbit_mode()).y
 
-## Whether the body's room is under a roof or the ground, or in an instance: where third person stands at the high
-## view's tilt (FEAT.291; FEAT.293 decides more).
 func under_cover() -> bool:
 	var window: MapWindow = ports.map.window()
 	var here: String = ports.body_view.current
-	if window == null or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(here):
+	if window == null or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(here):
 		return false
 	return TravelZoom.instance_place(window, here) or BakedRooms.indoor(ports.map.catalogue(), here)
 
@@ -656,7 +651,7 @@ static func atlas_amount(window: MapWindow, current: String, rig: OrbitRig, firs
 	if size <= ATLAS_BEGIN or window.active_frame != MapLayout.WORLD or not window.horizon.built or window.horizon.frame != MapLayout.WORLD:
 		return 0.0
 	var map: MapCatalogue = window.catalogue
-	if map == null or map.layout == null or not map.rooms.has(current) or map.layout.frame_of(current) != MapLayout.WORLD:
+	if map == null or map.layout == null or not map.room_table.has(current) or map.layout.frame_of(current) != MapLayout.WORLD:
 		return 0.0
 	return smoothstep(log(ATLAS_BEGIN), log(ATLAS_FULL), log(size))
 
@@ -772,9 +767,6 @@ func frame_view() -> void:
 		height *= maxf(1.0, 1.6 / aspect)
 	ports.body.rig.camera.v_offset = -ports.ui.hud.view_lift() * height
 
-## Plays from the character's own eyes, or goes back to the map camera above, in the orbit mode `to` (the one the eyes
-## were taken from where it is left out). Inside a room there is nothing to cut away, so walls stay solid and roofed and
-## underground rooms get their ceilings; the figure the camera rides in is hidden, and the mouse is taken to look around.
 func set_first_person(on: bool, to: StringName = &"") -> void:
 	if on == ports.body.first_person():
 		return
@@ -786,21 +778,13 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 	ports.body.set_view_mode(FIRST_PERSON if on else to)
 	if not on:
 		fit_rig()
-	# What the eyes see of rooms not discovered is there only while looking out of them: gone before the
-	# map's first frame, and back as they open.
 	discovery.refresh_sight()
 	keep_overview()
-	# The pace belongs to the view it was taken in: the map camera is left at the zoom the player
-	# chose, and steps taken looking out of the character's eyes do not zoom the map afterwards. That
-	# zoom as the room shows it (view_scale()): the base itself stood the camera at the full-size zoom in
-	# a miniature, which it jumped in from on the first frame back on the map.
 	if on and ports.body.rig.follow_enabled and not is_equal_approx(ports.body.travel_zoom.scale, 1.0):
 		ports.body.rig.camera.size = ports.body.zoom_base() * view_scale()
 	ports.body.travel_zoom.reset()
 	ports.body.rig.pace_weight = 0.0
 	if on:
-		# Kept to go back to: the map camera as the player had it, at their own zoom, and the size of the
-		# room it was on, which the eyes may leave for a room of another size.
 		fps_map_angle = {"yaw": ports.body.rig.yaw, "pitch": ports.body.rig.pitch, "size": ports.body.rig.camera.size, "scale": view_scale(),
 			"mode": left}
 	_zoom_shown = ports.body.rig.camera.size
@@ -809,14 +793,10 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 			editor.set_enabled(false)
 		_walls_before_fps = ports.map.window().transparent_walls
 		ports.map.window().transparent_walls = false
-		# As far as the eyes see, the distant map beyond (MapWindow.EYES_REACH); and then the ceilings, over the
-		# rooms that are left: set first, they were built over the whole window only for most of it to go (75-85 ms
-		# against 23-37, the review of 2026-09-30). MapWindow.set_view_regime() keeps that order.
 		follow_regime()
 		ports.body.rig.set_map_input(false)
 		ports.body.fps.enable(ports.body.ghost if ports.body_view.peeking else ports.body.actor, ports.body.rig.yaw)
 		ride_in(ports.body.ghost if ports.body_view.peeking else ports.body.actor)
-		# With the large map up the pointer stays the map's until it closes (set_large_map()).
 		if ports.ui.hud.map_large:
 			_map_took_pointer = true
 		else:
@@ -824,19 +804,11 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		ports.ui.hud.crosshair.visible = true
 		ports.ui.tell("First-person view. Esc frees the pointer, and Esc again takes it back; V goes back to the map.")
 	else:
-		# The map camera comes back as it was before the eyes were taken: turned, tilted and zoomed
-		# as the player left it. It used to take the way the eyes last looked, which left the map
-		# turned at whatever angle the mouse had ended on. With nothing kept it faces north. Its zoom is
-		# the one kept, in the measure of the room the camera is on now (view_scale()), which the pace
-		# holds it at from the next frame on (pace_zoom()): kept as it was, it stood a frame at the size
-		# of the room left, the full-size zoom in a miniature walked into looking out of the eyes.
 		if fps_map_angle.is_empty():
 			ports.body.rig.yaw = 0.0
 			if ports.body.rig.follow_enabled:
 				ports.body.rig.camera.size = ports.body.zoom_base() * view_scale()
 		elif StringName(str(fps_map_angle.get("mode", HIGH_VIEW))) != to:
-			# Back to another orbit mode than the one the eyes were taken from (V's round, a direct action): that mode as
-			# it was left, turned as the map camera was.
 			ports.body.rig.yaw = TypedRead.num(fps_map_angle, "yaw")
 			put_view(_poses[to], true)
 		else:
@@ -856,9 +828,7 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		ports.body.ghost.set_first_person(false)
 		ports.ui.hud.crosshair.visible = false
 		ports.ui.tell("Map view.")
-	# The crowd was laid out for what the other view saw: from the eyes, a crowd spread for the map camera can
-	# stand beside or behind them. Everyone walks to where this view sees them (RoomOccupants.relay_view()).
-	if not ports.body_view.peeking and not ports.body_view.body_room.is_empty() and ports.map.catalogue().rooms.has(ports.body_view.body_room):
+	if not ports.body_view.peeking and not ports.body_view.body_room.is_empty() and ports.map.catalogue().room_table.has(ports.body_view.body_room):
 		if on:
 			ports.body.set_facing(fps_forward())
 		ports.session.occupants.relay_view(ports.body.facing(), walker.crowd_look(), on)

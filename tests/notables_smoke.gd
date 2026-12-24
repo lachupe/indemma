@@ -283,11 +283,11 @@ func spot_checks() -> void:
 # -- The map's flags ----------------------------------------------------------------------------
 
 func room_named(name: String, flag: String = "") -> String:
-	for id: String in app.catalogue.rooms:
-		if str(app.catalogue.rooms[id]["name"]) != name:
+	for id: String in app.catalogue.room_table.ids():
+		if app.catalogue.room_table.name_of(id) != name:
 			continue
-		if flag.is_empty() or flag in app.catalogue.rooms[id]["fields"].get("mobflag", []) \
-				or flag in app.catalogue.rooms[id]["fields"].get("loadflag", []):
+		if flag.is_empty() or flag in app.catalogue.room_table.values(id, "mobflag") \
+				or flag in app.catalogue.room_table.values(id, "loadflag"):
 			return id
 	return ""
 
@@ -323,8 +323,8 @@ func service_checks() -> void:
 		check("guild" in MapPresentation.services(app.catalogue, kennels), "a guild nothing names is just a guild")
 	var mail: String = ""
 	var stable: String = ""
-	for id: String in app.catalogue.rooms:
-		var loads: Array = app.catalogue.rooms[id]["fields"].get("loadflag", [])
+	for id: String in app.catalogue.room_table.ids():
+		var loads: Array = app.catalogue.room_table.values(id, "loadflag")
 		if mail.is_empty() and "MAIL" in loads:
 			mail = id
 		if stable.is_empty() and "STABLE" in loads:
@@ -340,8 +340,6 @@ func service_checks() -> void:
 	check(not faldor.is_empty(), "the map has a room named %s" % "Faldor's Fine Weapons")
 	if not faldor.is_empty() and app.navigator.request_room(faldor, true):
 		app.update_room_details()
-		# Since 7613ea0ac (HUD v1 second round, merged in 60bb172cb) the line beside the name holds only the symbols of
-		# InfoBar.SYMBOLS (⌂ ☼ ...); every word is on its hover and in the Details window's Kind (flag_words()).
 		check("weapon shop" in app.hud.info.flag_words() and app.hud.info.flags.tooltip_text.contains("weapon shop"),
 			"the words reach the room panel, on the name's hover and in Details: " + app.hud.info.flags.tooltip_text)
 
@@ -503,7 +501,7 @@ func mark_checks() -> void:
 	check(not lairs.is_empty(), "the Balrog's infomark names a room")
 	var hall: String = room_named("Hall of the Valarauko")
 	if not lairs.is_empty() and not hall.is_empty():
-		var distance: float = Vector3(catalogue.coordinate(lairs[0]) - catalogue.coordinate(hall)).length()
-		check(distance <= 4.0, "beside the Hall of the Valarauko: %s is %.1f rooms away" % [catalogue.rooms[lairs[0]]["name"], distance])
+		var distance: float = Vector3(catalogue.room_table.coordinate(lairs[0]) - catalogue.room_table.coordinate(hall)).length()
+		check(distance <= 4.0, "beside the Hall of the Valarauko: %s is %.1f rooms away" % [catalogue.room_table.name_of(lairs[0]), distance])
 	check(not notables.usual_rooms(catalogue, "witch-king").is_empty(), "and the Witch-king's too")
 	notables.free()

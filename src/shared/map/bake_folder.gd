@@ -41,6 +41,7 @@ const FEATURES: String = "features.json.gz"
 const ROOM_NOTES: String = "room_notes.json.gz"
 const LAYOUT: String = "layout.var"
 const OVERLAY: String = "overlay.var"
+const MAP_TABLE: String = "map.var"
 const MAP_FILES: Array[String] = [CAVE_SHELL, WAYS, FRONT_STAIRS, MOUTH_SEATS, ROOM_FLOORS, FRAME_LAND, PEOPLE, EDGES, SIDE_PIECES, SIDE_WAYS,
 	ROOMS, PLAY_ZONES, FEATURES, ROOM_NOTES, LAYOUT, OVERLAY]
 

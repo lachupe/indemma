@@ -1,0 +1,61 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "Part 5, the guard cabin. One single separate building piece for a game model kit, cut out of the timber gate in the reference picture: the same weathered grey-brown squared oak, the same black iron, the same worn grey ruin stone and the same colours. ONLY this one piece is shown, nothing else of the gate. A high three-quarter view from the front left, so that the front, the left side and the top are all clearly seen and the true depth can be read; the whole piece in frame and filling it, nothing cut off. A small plain free-standing guard cabin for three or four soldiers, a little wider than it is deep: walls of squared horizontal logs jointed at the corners on one row of old grey stone blocks, a simple gable roof of thick wooden shingles with a small overhang. On the front one narrow closed plank door with two black iron bands and beside it one small square window with a timber cross. On the visible left side a plain log wall with one small shuttered window. No chimney, no thatch, no porch, no lean-to. Thick chunky solid parts, no thin sticks, clear edges. Sober and well made by the Dunedain of the North. Realistic, muted, worn, detailed game art, never low-poly. Even soft light from all sides, no cast shadow, no fire, no torches. It stands on nothing: no ground, no earth, no base plate, no grass. Plain light grey background. No people, no text, no letters, no frame.",
+   "category": "building",
+   "culture": "Dunedain of the North",
+   "look": "weathered grey-brown squared oak, black iron, worn grey ruin stone; muted, sober",
+   "placement": "Fornost palisade gate, room 3902 (FEAT.633): the guard cabin 3903 beside the gate, its door on the +X side",
+   "provenance": {
+    "request": "FEAT.633",
+    "who": "the user, 2026-12-23: the gate has to open",
+    "writer": "claude-sonnet-5-5",
+    "written_on": "2026-12-23"
+   },
+   "tool": "Tripo page / GPT Image 2.5 picture from the reference gate C-take2; Meshy image-to-3D",
+   "when": "2026-12-23",
+   "why": "the guard cabin 3903 beside the gate, its door on the +X side"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:fornost-gate-cabin",
+ "jobs": [
+  {
+   "at": "2026-12-23",
+   "credits": 15,
+   "job": "fornost-gate-1223-cabin",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a2a04e-7e83-746e-89f0-726f4e58757f",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the gate session, off-screen stills against the picture and the assembled gate, 2026-12-23",
+   "bytes": 5946808,
+   "file": "cabin.glb",
+   "installed": {
+    "asset": "assets/props/meshy-fornost-gate/Gate_Guard_Cabin.glb",
+    "pack": "meshy-fornost-gate-1223"
+   },
+   "job": "fornost-gate-1223-cabin",
+   "made_with": "Meshy image-to-3D meshy-t2.5 smart topology, meshy-n1 paint, from the picture 5-cabin-take2",
+   "md5": "ee032ad616acfea442709dc0bcd25f09",
+   "verdict": "accepted",
+   "when": "2026-12-23",
+   "why": "the guard cabin 3903 beside the gate, its door on the +X side; installed unplaced, placing at 3902 later"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

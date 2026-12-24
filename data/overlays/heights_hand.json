@@ -1971,18 +1971,6 @@
 			"made": "2026-11-07"
 		},
 		{
-			"id": "HS.640",
-			"kind": "at",
-			"rooms": [
-				"114593"
-			],
-			"height": 1.5234,
-			"request": "MAPEDIT.328",
-			"reason": "Docks on the Bank of the Water 114593 (MAPEDIT.328, the user, 2026-11-04: \"Pier is dry\"): 'The Water flows calmly to the north here making a soft sound when it caresses the wood of the docks ... The river can be entered here, but you need a boat to do it'; The Water 2465 (north, 'To the south is a small wooden dock where you can leave the water') and Road to the Hill 2433 (east, 'a small dock used to launch boats'). The pier is a room of the hand space Road to the Hill (a realised room), so the bake's dock rule (water_bake: a dock's deck stands DOCK_OVER 0.3 over the water beside it) skips it (r.realised); its floor is the road's, 1.76, 0.54 over the water of 2465 (level 1.2227 in the bake of 2026-11-07, reach 129; the 0.14 of the ticket was an older reach id). Set to 1.5234, what the dock rule would give (1.2227 + 0.3, float16 up): the planks stand 0.3 over the water, 0.24 under the road east (a short gangway, not a step), never under the water. Check at the next bake: heights.json hand_floors for 114593 (now/held; 'not on storey 0' means a realised room ignores it: then only the FIX for docks in a hand space helps). Undo: drop this statement and bake again.",
-			"author": "ThinkPad session (MAPEDIT batch e3-shire)",
-			"made": "2026-11-07"
-		},
-		{
 			"id": "HS.642",
 			"kind": "above",
 			"rooms": [
@@ -6278,6 +6266,150 @@
 			"author": "map-edit wave 1221, Mirkwood batch",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1342"
+		},
+		{
+			"id": "HS.1095",
+			"kind": "at",
+			"rooms": [
+				"110570"
+			],
+			"height": -2.2,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Shallow Defile: its words call it a long narrow plain between sheer escarpments, nowhere more than four times the height of a man; the floor lay 13 and 17 under both sides. Now 3.1 under the north side and 6.3 under the south. (was -12.15). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1096",
+			"kind": "at",
+			"rooms": [
+				"110553"
+			],
+			"height": 0.0,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Ancient Ruins, the east end of the Shallow Defile: between the defile and the plains on both sides, 2.2 over the defile and 1.4 under 110464. The way south to 110554 stays a climb of 5.0 (was 8.2): 110554 stands over a river at 3.6 and cannot come down. (was -3.19). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1097",
+			"kind": "at",
+			"rooms": [
+				"110405"
+			],
+			"height": 4.5,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Shrubbery: the outer edge of the plateau behind the low cliff, raised gently so that the cliff can have its height. (was 3.02). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1098",
+			"kind": "at",
+			"rooms": [
+				"110416"
+			],
+			"height": 4.9,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Wheat Field: the outer edge of the plateau behind the low cliff, raised gently so that the cliff can have its height. (was 3.43). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1099",
+			"kind": "at",
+			"rooms": [
+				"110406"
+			],
+			"height": 6.6,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Green Meadow: the plateau behind the low cliff rises toward its rim, 2.1 over the Shrubbery. (was 4.29). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1100",
+			"kind": "at",
+			"rooms": [
+				"110411"
+			],
+			"height": 7.0,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Wild Flowers: the plateau behind the low cliff rises toward its rim, 2.1 over the Wheat Field. (was 3.79). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1101",
+			"kind": "at",
+			"rooms": [
+				"110412"
+			],
+			"height": 7.6,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Carefully-tended Garden: the plateau behind the low cliff rises toward its rim, 0.6 over the Wild Flowers and 0.7 under the cliff top beside it. The Airy House 110453 on its south side is a miniature on the garden's own ground and rises with it. (was 4.50). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1102",
+			"kind": "at",
+			"rooms": [
+				"110407"
+			],
+			"height": 8.8,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Top of a Low Cliff: its words drop nearly fifty feet to the west; 8.5 over 110469, less than the middle of the cliff. (was 8.35). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1103",
+			"kind": "at",
+			"rooms": [
+				"110408"
+			],
+			"height": 9.2,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Precipitous Drop: its words make it the highest part of the cliff, one hundred feet, and it was the lowest rim (5.4 over its foot). Now the tallest drop of the three, 9.5 over 110468; the walked ways of the plateau hold no more. (was 5.09). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1104",
+			"kind": "at",
+			"rooms": [
+				"110409"
+			],
+			"height": 8.3,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Atop a Low Cliff: its words say low and not vertical; 7.6 over 110467, the least of the three, 0.7 over the garden. (was 8.71). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1105",
+			"kind": "at",
+			"rooms": [
+				"110645"
+			],
+			"height": 4.1,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Sloping Vinyard: its words have a hill to the east and a hillside rising to the west; both now rise 1.4, and the way north to the Muddy Field drops 1.7 instead of 2.6. (was 4.65). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1106",
+			"kind": "at",
+			"rooms": [
+				"110646"
+			],
+			"height": 2.4,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Muddy Field: raised a little so that the way down from the Sloping Vinyard is 1.7. (was 2.07). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
 		}
 	]
 }

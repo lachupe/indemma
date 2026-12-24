@@ -27,13 +27,12 @@ static func look_at(catalogue: MapCatalogue, edge: EdgeWay, id: String, side: in
 		return ""
 	return str(edge.portal.get("front", ""))
 
-## The record of the space whose main way is side `side` of room `id`, {} for none or one that wants no front (wants()).
 static func space_across(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	if catalogue == null or catalogue.layout == null:
 		return {}
 	var direction: String = BakedRooms.SIDES[side]
 	var far: String = KnownWays.far_end(catalogue, id, direction, DiscoveryPolicy.of(catalogue))
-	if far.is_empty() or not catalogue.rooms.has(far):
+	if far.is_empty() or not catalogue.room_table.has(far):
 		return {}
 	var space: StringName = catalogue.layout.space_of(far)
 	if str(space).is_empty() or space == MapLayout.WORLD or space == catalogue.layout.space_of(id):

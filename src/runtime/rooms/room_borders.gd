@@ -6,9 +6,6 @@ extends RefCounted
 ## the tone of a bank's stones. Moved out of RoomBands as a group (R4 of docs/tasks/optimize/PLAN.md); each function takes
 ## the room it builds in as `view`, and reads what the room is built from through `view.room_build` (RoomBuild).
 
-## The rectangles, in room `view`'s frame (as MapRoomView.kept_clear), of the tops of single boulders or rocks beside it
-## (faces_clean_top()): no piece of its sides' runs stands on one. The land of a boulder's top reaches past the side the two rooms
-## share, and 101918 Sharply Rising Plain's lip along its other side stood a rock on 101929 Top of a Huge Boulder's rim.
 static func clean_tops_beside(view: MapRoomView) -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	if view.room_build == null:
@@ -18,7 +15,7 @@ static func clean_tops_beside(view: MapRoomView) -> Array[Rect2]:
 	var centre: Vector2 = layout.centre_of(view.id)
 	for side: int in range(4):
 		for other: Variant in layout.beside(view.id, side):
-			if not TerrainPlacing.clean_top(str(catalogue.rooms.get(str(other), {}).get("name", ""))):
+			if not TerrainPlacing.clean_top(catalogue.room_table.name_of(str(other))):
 				continue
 			var rect: Rect2 = layout.rect_of(str(other))
 			var middle: Vector2 = rect.get_center() - centre
@@ -31,7 +28,7 @@ static func faces_clean_top(view: MapRoomView, side: int) -> bool:
 		return false
 	var catalogue: MapCatalogue = view.room_build.catalogue
 	for other: Variant in view.room_build.layout.beside(view.id, side):
-		if TerrainPlacing.clean_top(str(catalogue.rooms.get(str(other), {}).get("name", ""))):
+		if TerrainPlacing.clean_top(catalogue.room_table.name_of(str(other))):
 			return true
 	return false
 
@@ -834,13 +831,10 @@ static func growth_side(view: MapRoomView, side: int, kind: String, accent: Stri
 		return false
 	return BakedEdges.class_in(RoomBands.side_facts(view, side), "growth", kind)
 
-## A barrier of growth's site (build_land_border(), `site.accent` "trees" a wood's edge, its own trees, else brush): the room's words
-## (GrowthBarrier.words_of(): the look, dense), an exit's gap, the barrier detail, the core's and the scrub's mass, at most two trees,
-## the generated pieces' variant, and each mesh the plan may ask for.
 static func growth_site(view: MapRoomView, site: BorderSite) -> void:
 	site.kind = "growth"
 	var text: String = ""
-	if view.room_build != null and view.room_build.catalogue.rooms.has(view.id):
+	if view.room_build != null and view.room_build.catalogue.room_table.has(view.id):
 		text = view.room_build.catalogue.field(view.id, "description")
 	var words: Dictionary = GrowthBarrier.words_of(text)
 	site.look = GrowthBarrier.look_of(site.accent == "trees", words)
@@ -855,7 +849,6 @@ static func growth_site(view: MapRoomView, site: BorderSite) -> void:
 	var trees: Array[String] = []
 	if site.look == "forest":
 		trees.assign(NatureKit.TREES[NatureKit.FOREST_TREES[clampi(view.variant, 0, NatureKit.FOREST_TREES.size() - 1)]])
-		# The kit's trees of the look while the kit-trees trial is on (NatureKit.trial_looks()); a conifer wood keeps its own.
 		trees = NatureKit.trial_swap_pool(NatureKit.trial_looks(), trees)
 	else:
 		trees.assign(NatureKit.HEDGE_TREES)

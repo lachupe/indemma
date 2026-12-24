@@ -22,7 +22,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, fi
 	check(map.index_room(record), map.error)
 
 func link(map: MapCatalogue, id: String, direction: String, target: String) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]})
 
 func kinds_of(records: Array[Dictionary]) -> Array[String]:
 	var result: Array[String] = []
@@ -320,7 +320,7 @@ func check_overlay(map: MapCatalogue) -> void:
 	var hand: Array[Dictionary] = MapOverlay.listed_items("hand", shop_variants["103"]["hand"], "hand")
 	shop_variants["103"]["remove"] = [hand[0]["id"]]
 	for id: String in shop_variants:
-		var variant: Dictionary = map.rooms["1"].duplicate(true)
+		var variant: Dictionary = map.room_table.record("1")
 		variant["room_id"] = id
 		variant["server_id"] = str(1000 + int(id))
 		variant["map_position_enu"] = [int(id), 0, 0]
@@ -333,7 +333,7 @@ func check_overlay(map: MapCatalogue) -> void:
 	overlay.data["regions"]["wood"] = {"variant": 0}
 	overlay.data["areas"]["Test Wood"] = {"region": "wood"}
 	for id: String in ["11", "12"]:
-		map.rooms[id]["fields"]["area"] = ["Test Wood"]
+		map.room_table.set_field(id, "area", ["Test Wood"])
 	add_room(map, "106", Vector3i(106, 0, 0), "FOREST", {"name": "Pine Wood", "description": "Tall pines and a few firs.", "area": "Test Wood"})
 	overlay.set_room_entry("106", {"variant": 3})
 	var spans: Array[String] = ["bridge:marble@east", "bridge:silver@north", "bridge:stone@north", "bridge:covered@north",
@@ -407,7 +407,7 @@ func check_bake_entries(source: MapCatalogue) -> void:
 		from_words = from_words and baked_prop is Dictionary and baked_prop.get("origin") == "words" \
 			and not str(baked_prop.get("evidence", "")).is_empty()
 	check(from_words and not entry.has("note"), "A baked entry says each prop came from the room's words, and which words")
-	check(str(entry.get("server_id", "")) == str(map.rooms["1"]["server_id"]), "A baked entry records the server id for reimport checks")
+	check(str(entry.get("server_id", "")) == map.room_table.server_of("1"), "A baked entry records the server id for reimport checks")
 	check(int(inputs.bake_entry(map, "11").get("variant", -1)) == 2, "A forest's baked entry carries the look its trees decide")
 	check(inputs.bake_entry(map, "2").is_empty(), "A room whose text earns nothing has no entry")
 	check(OverlaySchema.patch_error(entry).is_empty(), "A baked entry is a valid overlay entry")
@@ -464,7 +464,7 @@ func check_doorways_and_sides(map: MapCatalogue) -> void:
 		add_room(map, room[0], room[1], "INDOORS", {"name": room[2]})
 	link(map, "60", "west", "61")
 	link(map, "60", "east", "62")
-	(map.rooms["60"]["exits"]["east"]["flags"] as Array).append("DOOR")
+	map.room_table.change_exit("60", "east", {"flags": ["EXIT", "DOOR"]})
 	var tally: Dictionary = {}
 	var hall: Array[String] = PropNames.names(RoomProps.derive(map, "60", tally))
 	check(hall == ["archway:worked@west"], "An archway that leads to a room due west is the west doorway: " + str(hall))
@@ -480,13 +480,13 @@ func check_doorways_and_sides(map: MapCatalogue) -> void:
 	add_room(map, "68", Vector3i(3, 22, 0), "INDOORS", {"name": "Yard"})
 	link(map, "66", "north", "67")
 	link(map, "66", "east", "68")
-	(map.rooms["66"]["exits"]["north"]["flags"] as Array).append("DOOR")
+	map.room_table.change_exit("66", "north", {"flags": ["EXIT", "DOOR"]})
 	made = PropNames.names(RoomProps.derive(map, "66"))
 	check(made == ["archway:worked@east"], "An archway that leads on is the doorway of the only way out with no door: " + str(made))
 	add_room(map, "69", Vector3i(4, 22, 0), "INDOORS", {"description": "This narrow passage ends at a larger chamber, which can be seen beyond a sturdy iron portcullis, to the south."})
 	add_room(map, "70", Vector3i(4, 23, 0), "INDOORS", {"name": "Chamber"})
 	link(map, "69", "south", "70")
-	(map.rooms["69"]["exits"]["south"]["flags"] as Array).append("DOOR")
+	map.room_table.change_exit("69", "south", {"flags": ["EXIT", "DOOR"]})
 	tally = {}
 	made = PropNames.names(RoomProps.derive(map, "69", tally))
 	check(made.is_empty() and int(tally.get("doorway: the exit's door draws it", 0)) == 1,
@@ -1508,7 +1508,7 @@ func check_kit_trees_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> voi
 			hand[room] = true
 	var woods: Array[String] = []
 	var dark: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if hand.has(id) or catalogue.layout.frame_of(id) != MapLayout.WORLD:
 			continue
 		if TerrainDressing.dark_wood(catalogue, overlay, id):
@@ -1548,7 +1548,7 @@ func check_kit_trees_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> voi
 		root.add_child(view)
 		view.build_map_room(catalogue, overlay, id)
 		var kit: int = trees_in(view, true)
-		var label: String = "%s (%s, %s, look %d)" % [id, catalogue.rooms[id]["name"], view.region, view.variant]
+		var label: String = "%s (%s, %s, look %d)" % [id, catalogue.room_table.name_of(id), view.region, view.variant]
 		if id in dark_sample:
 			check(kit > 0 or own == 0, "A dark wood's room outside the Mirkwood stretch stands the kit's tall trees: %s, %d of its own %d" % [label, kit, own])
 		elif view.variant == 2:
@@ -1561,9 +1561,8 @@ func check_kit_trees_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> voi
 			if kit == 0:
 				bare.append("%s: own %d" % [label, own])
 		if kit > 0:
-			var room: Dictionary = catalogue.rooms[id]
 			var mood: String = NatureKit.room_mood(catalogue, id)
-			check(mood == NatureKit.read_mood(str(room.get("name", "")), MapCatalogue.first_field(room, "description")),
+			check(mood == NatureKit.read_mood(catalogue.room_table.name_of(id), catalogue.room_table.field(id, "description")),
 				"Room %s's mood is what its words say, the same again: %s" % [id, mood])
 			moods[mood] = int(moods.get(mood, 0)) + 1
 		view.free()
@@ -1626,7 +1625,7 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var rooms: Dictionary = {}
 	var posts: int = 0
 	var elven_inside: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var names: Array[String] = overlay.room_props(catalogue, id)
 		var asked: bool = false
 		var sky: String = ""
@@ -1692,7 +1691,7 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 					var kind: String = str(child.get_meta("kind", ""))
 					if not kind in ["lamp", "torch", "vine", "shackles"] or bool(child.get_meta("pinned", false)):
 						continue
-					hung += check_hung(view, child as Node3D, "%s of room %s (%s)" % [kind, id, catalogue.rooms[id]["name"]], -1.0,
+					hung += check_hung(view, child as Node3D, "%s of room %s (%s)" % [kind, id, catalogue.room_table.name_of(id)], -1.0,
 						kind in ["lamp", "torch"])
 					for drawn: Node in child.find_children("*", "MeshInstance3D", true, false):
 						if drawn.has_meta("hung"):
@@ -1726,7 +1725,7 @@ func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var nth: int = -1
 	var faults: Array[String] = []
 	var stood: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if not catalogue.drawn(id):
 			continue
 		var asked: bool = false
@@ -1753,7 +1752,7 @@ func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				if bool(child.get_meta("standing", false)):
 					stood[str(child.get_meta("kind", ""))] = int(stood.get(str(child.get_meta("kind", "")), 0)) + 1
 					if MapProps.mounted(child as Node3D):
-						faults.append("%s (%s): %s stands by itself and is off the floor" % [id, catalogue.rooms[id]["name"], child.get_meta("kind", "")])
+						faults.append("%s (%s): %s stands by itself and is off the floor" % [id, catalogue.room_table.name_of(id), child.get_meta("kind", "")])
 			var records: Dictionary = {}
 			for record: Dictionary in view.get_node("Props").get_meta("records", []):
 				records[int(record["index"])] = record
@@ -1767,7 +1766,7 @@ func check_mounted_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 					continue
 				mounted += 1
 				if not RoomSides.walled(view, side, view.open_sides[side], view.doors.has(Grid.SIDES[side])):
-					faults.append("%s (%s): %s on its %s side, a side built as '%s', its foot %.2f off the floor" % [id, catalogue.rooms[id]["name"],
+					faults.append("%s (%s): %s on its %s side, a side built as '%s', its foot %.2f off the floor" % [id, catalogue.room_table.name_of(id),
 						child.get_meta("kind", ""), Grid.SIDES[side], view.boundary_styles[side], (holder.get_meta("extent") as AABB).position.y])
 			if id == "86":
 				var left: Array = view.get_node("Props").get_meta("unplaced", [])
@@ -2159,8 +2158,8 @@ func check_real_map(map_path: String) -> void:
 
 	if "--capture" in OS.get_cmdline_user_args():
 		var found: Dictionary[String, String] = {}
-		for id: String in catalogue.rooms:
-			var name: String = str(catalogue.rooms[id]["name"]).to_lower()
+		for id: String in catalogue.room_table.ids():
+			var name: String = catalogue.room_table.name_of(id).to_lower()
 			if name in ["vig's shop", "the fountain square", "an old campsite", "harlond's stable", "the cemetery"] and not found.has(name):
 				found[name] = id
 		await capture(catalogue, map_path, found)
@@ -2172,7 +2171,7 @@ func check_world_prop_items(catalogue: MapCatalogue, overlay: MapOverlay) -> voi
 	var with_props: int = 0
 	var forest_looks: int = 0
 	var word_props: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var look: Dictionary = overlay.resolve(catalogue, id)
 		var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)
 		with_props += int(not items.is_empty())
@@ -2196,7 +2195,7 @@ func check_world_prop_items(catalogue: MapCatalogue, overlay: MapOverlay) -> voi
 		word_props += from_words
 	check(with_props > 0, "The shipped room looks supply props")
 	print("baked props: %d of %d rooms, %d word-derived props, %d kinds, %d forest looks" % [
-		with_props, catalogue.rooms.size(), word_props, by_kind.size(), forest_looks])
+		with_props, catalogue.room_table.size(), word_props, by_kind.size(), forest_looks])
 
 func capture(catalogue: MapCatalogue, map_path: String, found: Dictionary[String, String]) -> void:
 	app = load("res://scenes/world.tscn").instantiate()
@@ -2217,8 +2216,8 @@ func capture(catalogue: MapCatalogue, map_path: String, found: Dictionary[String
 	var trade_kinds: Array[String] = ["butcher_block", "bread_oven", "bread_shelf", "produce", "fish_rack", "cloth_bolts", "dress_form",
 		"jewel_case", "hide_frame", "apothecary_shelf", "drying_herbs", "key_rack", "bow_rack", "pottery", "vat", "lumber", "stone_blocks"]
 	var seen_kinds: Dictionary = {}
-	for id: String in catalogue.rooms:
-		var name: String = str(catalogue.rooms[id]["name"]).to_lower()
+	for id: String in catalogue.room_table.ids():
+		var name: String = catalogue.room_table.name_of(id).to_lower()
 		if name in extra and not found.has(name):
 			found[name] = id
 	var console := CaptureConsole.new(app as MapExplorer, self, CaptureDir.path("props-shots").get_base_dir())

@@ -141,7 +141,7 @@ func run() -> void:
 	var edge_ground: Array[String] = []
 	var edge_own: Array[String] = []
 	var ways_counted: int = 0
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		var placed: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, [], cache)
@@ -151,7 +151,7 @@ func run() -> void:
 				continue
 			var far: String = RoomWays.far_end(catalogue, id, direction)
 			var back_dir: String = "down" if direction == "up" else "up"
-			if direction == "up" and not far.is_empty() and id in ExitRule.of_room(catalogue.rooms, far, back_dir):
+			if direction == "up" and not far.is_empty() and id in catalogue.room_table.leads(far, back_dir):
 				var back: Dictionary = RoomLayout.placed_ways(catalogue, overlay, far, [], cache).get(back_dir, {})
 				pairs += 1
 				var count: int = int(drawn(anchor)) + int(drawn(back))
@@ -217,11 +217,11 @@ func run() -> void:
 	if HeadlessWorld.flag("doors"):
 		await door_census(catalogue, overlay)
 	for id: String in asked:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			print("ROOM %s: not on the map" % id)
 			continue
 		var cell: Vector3i = layout.cell_of(id)
-		print("ROOM %s %s cell %s frame %s rect %s realised %s land %s stand %.2f" % [id, catalogue.rooms[id].get("name", ""), cell,
+		print("ROOM %s %s cell %s frame %s rect %s realised %s land %s stand %.2f" % [id, catalogue.room_table.name_of(id), cell,
 			layout.frame_of(id), layout.rect_of(id), layout.realised(id), layout.ground.land_holds(id), layout.ground.stand_height(id)])
 		var placed: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, [], cache)
 		for direction: String in placed:
@@ -283,7 +283,7 @@ static func drawn_middle(view: Node3D, node: Node) -> Vector2:
 func door_census(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var apart: Array[String] = []
 	var measured: int = 0
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		var exits: Dictionary = catalogue.exits_of(id)

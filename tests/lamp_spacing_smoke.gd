@@ -29,8 +29,8 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i) -> void:
 
 func link(map: MapCatalogue, a: String, direction: String, b: String) -> void:
 	var back: Dictionary = {"east": "west", "west": "east", "north": "south", "south": "north"}
-	map.rooms[a]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]}
-	map.rooms[b]["exits"][back[direction]] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [a]}
+	map.room_table.set_exit(a, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]})
+	map.room_table.set_exit(b, back[direction], {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [a]})
 
 ## The world positions (x, z) of each room's lamps.
 func lamps_of(map: MapCatalogue, overlay: MapOverlay, ids: Array[String]) -> Dictionary:
@@ -112,8 +112,8 @@ func check_fornost(map_path: String, spacing: float) -> void:
 	var catalogue: MapCatalogue = laid.catalogue
 	var overlay: MapOverlay = laid.overlay
 	for id: String in FORNOST:
-		check(catalogue.rooms.has(id), "The map has Market Square's room %s" % id)
-		if not catalogue.rooms.has(id):
+		check(catalogue.room_table.has(id), "The map has Market Square's room %s" % id)
+		if not catalogue.room_table.has(id):
 			return
 	var at: Vector2i = measure(catalogue, [FORNOST], spacing, overlay)
 	check(at.y == 0 and at.x == 0, "At Fornost's Market Square each street room keeps its lamp, none closer than %.1f to the next room's: %s"

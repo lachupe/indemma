@@ -58,8 +58,6 @@ def fronted(e, fronts):
 
 
 def restore(edges, keep=None):
-    """Puts back the pieces apply() took from the edges of `edges` (in place): every one, or (`keep`, a set of gem ids) those of the gems
-    not in it. Returns how many."""
     n = 0
     for e in edges:
         p = e.get("portal")
@@ -69,14 +67,13 @@ def restore(edges, keep=None):
         old = p.pop("gem_old_doorway", None)
         if old is not None:
             e["doorway"] = old
+        e.update(p.pop("gem_old_halves", {}))
         del p["gem"]
         n += 1
     return n
 
 
 def apply(edges, fronts):
-    """The rule over the edges of `edges` (in place; fronts_of()'s `fronts`): each way into a gem-fronted space keeps no doorway piece and
-    no portal piece (module doc). Idempotent: a table it already marked is restored first. Returns {gem id: edges marked}."""
     restore(edges)
     out = {}
     for e in edges:
@@ -90,6 +87,9 @@ def apply(edges, fronts):
         if isinstance(e.get("doorway"), dict):
             p["gem_old_doorway"] = e["doorway"]
             e["doorway"] = dict(e["doorway"], piece="", file="")
+        halves = {name: e.pop(name) for name in ("doorway_a", "doorway_b") if name in e}
+        if halves:
+            p["gem_old_halves"] = halves
         out[gem] = out.get(gem, 0) + 1
     return out
 

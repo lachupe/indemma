@@ -40,6 +40,7 @@ def load(map_path, project, people, props=None, props_path="", bake_folder="", l
     made.props["house_floors"] = overlay_load.house_models(data, catalogue, project)
     made.props["rock_floors"] = overlay_load.rock_floors(data)
     made.props["laid_floors"] = overlay_load.laid_floors(data)
+    made.props["dry_rooms"] = overlay_load.dry_rooms(data)
     set_decks(layout, catalogue, overlay)
     if land is not None:
         take_land(layout, made, land)

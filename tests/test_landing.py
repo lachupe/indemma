@@ -210,7 +210,7 @@ def laid():
 class LandBase(unittest.TestCase):
     """tools/land.sh in a worktree of a scratch repository against a bare origin; the gate is a stub."""
 
-    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/lib/path_lists.sh", "tools/sync_checkout.sh", "tools/gate_results.py",
+    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/lib/path_lists.sh", "tools/sync_checkout.sh", "tools/gate_results.py", "tools/gate_retest.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
              "tools/facts.py", "tools/tiers.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
 

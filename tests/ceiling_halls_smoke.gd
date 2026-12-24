@@ -48,7 +48,7 @@ func run() -> void:
 		"the pool open onto the hall is one ceiling with it, under its dark: %s" % [RoomCeiling.hall_of(map, overlay, "3")])
 	check(bool(RoomCeiling.outline_of(map, overlay, "3").get("unseen", false)), "the pool's ceiling is out of sight, as the hall's")
 	for id: String in ["4", "5", "6", "7", "8"]:
-		check(RoomCeiling.hall_of(map, overlay, id).is_empty(), "room %s %s keeps its own ceiling" % [id, map.rooms[id].get("name", "")])
+		check(RoomCeiling.hall_of(map, overlay, id).is_empty(), "room %s %s keeps its own ceiling" % [id, map.room_table.name_of(id)])
 	var risen := MapOverlay.new()
 	for id: String in ["1", "2"]:
 		risen.set_room_entry(id, {"ceiling_hall": "h2", "ceiling_rise": 6.0, "masonry": "natural"})

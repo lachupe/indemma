@@ -42,6 +42,8 @@ func run() -> void:
 			"%s: a secret not found is unknown only with Discovery on; the cartographer knows every secret" % mode)
 		check(policy.row_known(row) != on and policy.secret_known(map, "1", "east") != on, "%s: the leaf and the labels give the same answer" % mode)
 		check(policy.known_targets(map, "1", "east").is_empty() == on, "%s: the exit's far room is told by the same answer" % mode)
+		check(map.known_outgoing("1", "east").is_empty() == on and map.room_table.outgoing("1", "east") == ["2"],
+			"%s: the exit's written rooms are told by the same answer, the map itself keeps them" % mode)
 		policy.learn("2", "west")
 		check(not policy.way_unknown(map, "1", "east") and policy.row_known(row) and policy.secret_known(map, "1", "east"),
 			"%s: found from the room beyond, the way is known from both rooms, to labels and leaf alike" % mode)

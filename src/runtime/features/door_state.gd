@@ -494,45 +494,37 @@ func draw(direction: String, value: bool, animate: bool) -> void:
 	for pair: Array in leaves_of(direction):
 		WayLid.set_door_open(pair[0] as MapRoomView, str(pair[1]), value, animate, bool(pair[2]))
 
-## The key a room is known by here (`room`, is_open()): MUME's server id, else -- a room the map knows no MUME id for, which only
-## the offline game (OfflineDoors) can stand in -- RoomKey.MAP_PREFIX and its map id. Without it such a room's doors were never
-## spoken of, and `open` offline turned no leaf (FIX.392: 112237, of 2,600 rooms the map has no id for).
 static func key_of(catalogue: MapCatalogue, id: String) -> String:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return ""
-	var server: String = str(catalogue.rooms[id].get("server_id", ""))
+	var server: String = catalogue.room_table.server_of(id)
 	return server if not server.is_empty() else RoomKey.MAP_PREFIX + id
 
-## The map id of the room key_of() gave `key`, "" for none.
 static func local_of(catalogue: MapCatalogue, key: String) -> String:
 	if catalogue == null or key.is_empty():
 		return ""
 	if key.begins_with(RoomKey.MAP_PREFIX):
 		return key.trim_prefix(RoomKey.MAP_PREFIX)
-	return str(catalogue.server_ids.get(key, ""))
+	return catalogue.room_table.by_server(key)
 
-## The built rooms that hold the door this way out of the body's room, each with the direction the
-## door is in from it and whether it is the body's room, whose copy swings away (MapRoomView.set_door_open()).
 func leaves_of(direction: String) -> Array[Array]:
 	var found: Array[Array] = []
 	if ctx == null or ctx.map.catalogue() == null:
 		return found
 	var catalogue: MapCatalogue = ctx.map.catalogue()
 	var local: String = local_of(catalogue, room)
-	if local.is_empty() or not catalogue.rooms.has(local):
+	if local.is_empty() or not catalogue.room_table.has(local):
 		return found
 	if built(local) != null:
 		found.append([built(local), direction, true])
 	var side: int = Grid.SIDES.find(direction)
 	if side >= 0:
-		# The first built room in the cell beyond, as MapWindow.update_boundaries picks the room whose
-		# copy of the wall competes with this one's to be shown.
 		for candidate: String in catalogue.layout.beside(local, side):
 			if built(candidate) != null:
 				found.append([built(candidate), OPPOSITE[direction], false])
 				break
 	elif OPPOSITE.has(direction):
-		for target: String in ExitRule.of_room(catalogue.rooms, local, direction):
+		for target: String in catalogue.room_table.leads(local, direction):
 			if built(target) != null and target != local:
 				found.append([built(target), OPPOSITE[direction], false])
 	return found
@@ -585,18 +577,13 @@ func forget() -> void:
 		refresh_panel(left)
 		changed.emit()
 
-## The sides of the body's room MUME lists a way out by where the map has none and draws the side shut: each is
-## an open doorway in the wall as it stands, with no leaf, in the body's room and in the room across, which are
-## built again when that changes (MapRoomView.listed_openings, build_map_room()). A way the map has, a secret not
-## found included, is left as the map draws it. Only the sides of a room of one cell are opened so: a long side
-## is built by pieces that do not read it.
 func update_openings() -> void:
 	var wanted: Dictionary[String, bool] = {}
 	var local: String = ""
 	var catalogue: MapCatalogue = ctx.map.catalogue() if ctx != null else null
 	if catalogue != null and not room.is_empty():
 		local = local_of(catalogue, room)
-	if not local.is_empty() and catalogue.rooms.has(local):
+	if not local.is_empty() and catalogue.room_table.has(local) and KnownExits.sides_baked(catalogue, local):
 		for direction: String in listed:
 			var side: int = Grid.SIDES.find(direction)
 			if side < 0 or BakedRooms.visible(catalogue, local, direction):
@@ -623,12 +610,10 @@ func update_openings() -> void:
 	if window != null and not rooms.is_empty():
 		window.rebuild_rooms(rooms)
 
-## The room panel's exits follow the doors while it shows the room they are in: by default the
-## body's, or the one just left.
 func refresh_panel(server_id: String = "") -> void:
 	var catalogue: MapCatalogue = ctx.map.catalogue() if ctx != null else null
 	var current: String = ctx.map.current() if ctx != null else ""
-	if catalogue == null or not catalogue.rooms.has(current):
+	if catalogue == null or not catalogue.room_table.has(current):
 		return
 	var shown_server: String = key_of(catalogue, current)
 	if not shown_server.is_empty() and shown_server == (room if server_id.is_empty() else server_id):
