@@ -26,7 +26,7 @@ Outcome: The same header as before the drop.
 
 ## Validation
 
-A smoke of the reported case, then the stand-in play test.
+reconnect_header_smoke.
 
 ## Decisions and evidence
 
