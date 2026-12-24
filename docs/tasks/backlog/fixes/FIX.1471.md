@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "At 103155 no blue strip shows along a wall foot and no blue wedge beside the room, from the overview camera"}
+topic_plan: "self"
+fast_check: "covering tests of the changed files"
+deep_check: "look at 103155 in the game after the next bake or import"
 ---
 
 # FIX.1471 — 103155: blue strips at the wall feet and a blue wedge
