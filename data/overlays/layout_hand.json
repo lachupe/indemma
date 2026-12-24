@@ -9234,7 +9234,7 @@
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:6612013": {
-			"local": {"at": [514.0, -63.75, 2.0], "evidence": "FEAT.752 (the user, 2026-12-24, on the Beorning village: \"go on and reshape all houses, forts, villages out there\"): the Watchtower 9550 stands two storeys up in its own elm behind the Guardroom 9549, over the guardroom's roof and not in it: \"Climbing through the leaves and branches of this elm tree\"; 9544: \"the topmost part of a man-made structure\". Undo: drop this line", "origin": "hand", "space": "space:homestead-road", "was": [514.0, -64.0, 1.0]}
+			"local": {"at": [514.0, -63.5, 2.0], "evidence": "FEAT.752 (the user, 2026-12-24, on the Beorning village: \"go on and reshape all houses, forts, villages out there\"): the Watchtower 9550 stands two storeys up in its own elm behind the Guardroom 9549, over the guardroom's roof and not in it: \"Climbing through the leaves and branches of this elm tree\"; 9544: \"the topmost part of a man-made structure\". Undo: drop this line", "origin": "hand", "space": "space:homestead-road", "was": [514.0, -64.0, 1.0]}
 		},
 		"mume:6621143": {
 			"position": {"at": [249.0, -67.25, 0.0], "evidence": "MAPEDIT.755 (the user, 2026-11-14, at Hilltop 4735: \"this and eastern rooms may be squeezed into the southern rooms, to make place for the northern rooms\"): Hilltop 4735 squeezed into the south half of its cell, over Gentle Slope 4711 (its way south) and beside Hilltop 5380 east. Undo: drop this line (the user, 2026-11-14 and 2026-11-17 (MAPEDIT.755, 925, 926, 928, 929; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-weather-hills-tower)", "origin": "hand", "was": [249.0, -67.0, 0.0]},

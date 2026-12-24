@@ -49,7 +49,7 @@ class Living(Part):
 
     def __init__(self, name, half, caps=(), thin=lambda x: 1.0, crest=lambda x: CREST, rough=1.0, lap=0.0, level=0):
         super().__init__(name)
-        self.level = level
+        self.level, self.inset = level, 0.0 if level else INSET
         rng = self.rng
         self.half, self.caps, self.thin, self.crest, self.rough, self.lap, self.reach = half, caps, thin, crest, rough, lap, half + lap
         self.waves = [(rng.uniform(0.9, 2.4), rng.uniform(0.5, 1.6), rng.uniform(0, math.tau), rng.uniform(0.08, 0.16)) for _ in range(5)]
@@ -59,7 +59,7 @@ class Living(Part):
         self.thorns()
         self.vines()
         self.top()
-        for way in (-1.0, 1.0) if level < PLAIN else ():
+        for way in (-1.0, 1.0) if level < PLAIN else caps:
             self.joint(way)
         for way in caps:
             self.end(way)
@@ -112,7 +112,7 @@ class Living(Part):
 
     def hull(self):
         columns = max(2, round(self.half * 2 / COLUMN[self.level]))
-        xs = np.linspace(-self.half + INSET * (-1.0 in self.caps), self.half - INSET * (1.0 in self.caps), columns + 1)
+        xs = np.linspace(-self.half + self.inset * (-1.0 in self.caps), self.half - self.inset * (1.0 in self.caps), columns + 1)
         rows, heart = len(OUTSIDE) + len(INSIDE) + 1, 0.9 if self.level < PLAIN else 1.12
         for i in range(rows - 1):
             name = "thorn_mat" if i < len(OUTSIDE) else "vine_mat"
@@ -125,7 +125,7 @@ class Living(Part):
                 self.face([p for p, _ in spots], uvs, [heart * self.tone(p) for p, _ in spots], [n for _, n in spots], out)
         for way in self.caps:
             for i in range(rows // 2):
-                strip = [self.at(way * (self.half - INSET), f) for f in (i, rows - 1 - i, rows - 2 - i, i + 1)]
+                strip = [self.at(way * (self.half - self.inset), f) for f in (i, rows - 1 - i, rows - 2 - i, i + 1)]
                 _, v0, _, v1 = cell_uv("thorn_mat", 6.0)
                 self.face(strip, [((p[2] + 2.5) / MAT_LONG, v0 if (i + k) % 2 else v1) for p, k in zip(strip, (0, 0, 1, 1), strict=True)], [0.85] * 4, [(way, 0.1, 0.0)] * 4, np.array((way, 0.0, 0.0)))
 
@@ -225,7 +225,7 @@ class Living(Part):
                 share, proud = (k + rng.random()) * 0.31 - 0.12, rng.random()
                 z = near + (far - near) * share
                 aim = (way * rng.uniform(0.15, 0.6), rng.uniform(-0.9, 0.8), rng.uniform(-0.5, 0.5) + 1.2 * (share - 0.5))
-                self.card((way * (self.half - INSET + 0.02 + 0.12 * proud), y, z), aim, (way, 0.15, share - 0.5), rng.uniform(0.5, 0.78), rng.choice(("thorn_a", "thorn_b") if share > 0.45 else ("vine_a", "vine_b")), 0.7 + 0.28 * proud)
+                self.card((way * (self.half - self.inset + 0.02 + 0.12 * proud), y, z), aim, (way, 0.15, share - 0.5), rng.uniform(0.5, 0.78), rng.choice(("thorn_a", "thorn_b") if share > 0.45 else ("vine_a", "vine_b")), 0.7 + 0.28 * proud)
 
     def foot(self):
         rng, last = self.rng, len(OUTSIDE) + len(INSIDE)

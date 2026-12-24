@@ -37,6 +37,17 @@ class ValeParts(unittest.TestCase):
             row = pieces["vale_" + name.replace("-", "_")]
             self.assertEqual([path.rsplit("/", 1)[1] for path in row["lod"]], [vale_parts.file_of(name, level) + ".glb" for level in (1, 2)])
 
+    def test_shut_the_gate_shows_no_gap_from_afar(self):
+        for name in ("gate-leaf", "gate-shoulder-left", "gate-shoulder-right"):
+            for level in (1, 2):
+                part = built(name, level)
+                rows, order = part.arrays()
+                x = rows[order][:, :, 0]
+                heart = rows[order][np.ptp(rows[order][:, :, 1], axis=1) > 0.3]
+                for way in part.caps:
+                    self.assertTrue((np.abs(heart[:, :, 0] - way * part.half) < 1e-4).any(), (name, level))
+                self.assertLessEqual(np.abs(x).max(), part.reach + 1e-4)
+
     def test_the_sprays_across_a_joint_meet_their_other_halves_on_it(self):
         def on_the_joint(name, way):
             rows, _ = built(name).arrays()
