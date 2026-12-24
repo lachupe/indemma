@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"visual": "106309's floor reads as woven branches and web"}
 topic_plan: "self"
 fast_check: "cave surface tests"
 deep_check: "landing gate"
+implementers: ["1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "Graphics"]
+stage: "in-progress"
+branch: "feat/webbed-floor-761-1224"
+worktree: "mume3d-floor761"
+assignment: {"session": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-floor761", "branch": "feat/webbed-floor-761-1224", "started": "2026-12-24T22:08:58Z"}
 ---
 
 # FEAT.761 — Webbed tunnels among boughs: a floor of woven branches and web in place of the giant bark (106309)
