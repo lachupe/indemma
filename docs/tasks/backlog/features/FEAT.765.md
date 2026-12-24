@@ -12,10 +12,10 @@ fast_check: "architecture_smoke, scripts_compile_smoke"
 deep_check: "landing gate"
 review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "972509fa1b39", "verdict": "land", "check": ["client_verbs_smoke"], "source": "storage/topics/bugfixing-1223/review-765.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/765-retire-prop-editor-1224@972509fa1b39a4d395bb989a80840ed80eb77eb2"
 worktree: "mume3d-bf-765"
-stage_note: "Review LAND, 10 of 10 smokes, landing gate passed, no bake."
+stage_note: "package wide1224e"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-765", "branch": "feat/765-retire-prop-editor-1224@972509fa1b39a4d395bb989a80840ed80eb77eb2", "started": "2026-12-24T19:02:52Z"}
 ---
 

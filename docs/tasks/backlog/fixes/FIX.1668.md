@@ -12,10 +12,10 @@ fast_check: "overlay_keys_smoke"
 deep_check: "landing gate"
 review: {"reviewer": "fresh Sonnet reviewer, 24 Dec", "day": "2026-12-24", "sha": "57973f7d966d", "verdict": "land", "check": ["overlay_keys_smoke"], "source": "storage/topics/bugfixing-1223/review-1668.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonnet fixer, Bug fix tickets"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1668-overlay-keys-smoke-1224@57973f7d966dd9fbf5f285edac2284ab60b1b205"
 worktree: "mume3d-bf-1668"
-stage_note: "Review LAND, landing gate passed, no bake."
+stage_note: "package wide1224e"
 assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1668", "branch": "fix/1668-overlay-keys-smoke-1224@57973f7d966dd9fbf5f285edac2284ab60b1b205", "started": "2026-12-24T19:23:48Z"}
 ---
 

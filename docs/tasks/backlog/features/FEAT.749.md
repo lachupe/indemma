@@ -10,13 +10,13 @@ verification: {"scenario": "At dusk ground floors are mostly lit, upper floors f
 topic_plan: "self"
 fast_check: "window light smokes"
 deep_check: "dusk and night pictures of Bree before and after"
-stage: "handed-over"
-branch: "feat/evening-windows-749-1224"
-worktree: "mume3d-land1567"
-stage_note: "Windows by floor, use and hour. Door light and the lamp shadow trial are not in this branch: they wait for the user."
-assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-land1567", "branch": "feat/evening-windows-749-1224", "started": "2026-12-24T01:32:58Z"}
 implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 review: {"reviewer": "Exit line reviewer, wrote no code, 2026-12-24", "model": "sonnet", "day": "2026-12-24", "sha": "ea8dcde1d0fd", "verdict": "land", "check": ["window_light_smoke"], "remaining": "Door light and the lamp shadow trial, not started. The smoke misses the one-second timer, the line that adds Night, and SmallTown.panes().", "source": "<storage>/topics/bree-finish/1223/evening-windows-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
+stage: "baking"
+branch: "feat/evening-windows-749-1224"
+worktree: "mume3d-land1567"
+stage_note: "package wide1224e"
+assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-land1567", "branch": "feat/evening-windows-749-1224", "started": "2026-12-24T01:32:58Z"}
 ---
 
 # FEAT.749 — Bree's evening: windows lit by floor and use, restrained light at doors, late hours, a trial of lamp shadows

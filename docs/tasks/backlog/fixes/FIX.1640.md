@@ -10,13 +10,13 @@ verification: {"test": "44 in the room, 12 leave: all 32 left have a figure; a l
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke"
 deep_check: "fight_wells, room_chars, creature_entrances, riding, group_figures, occupant_spots smokes"
-stage: "handed-over"
-branch: "fix/1640-everyone-drawn@af0f2ee6039dc250be9cd61c7619f228c9e12d4d"
-worktree: "mume3d-combat"
-stage_note: "ready for coordinator, no bake"
-assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Playing area", "machine": "archalpha", "worktree": "mume3d-combat", "branch": "fix/1640-everyone-drawn@af0f2ee6039dc250be9cd61c7619f228c9e12d4d", "started": "2026-12-24T18:33:04Z"}
 implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Combat", "Playing area", "indemma-fixer (worker agent)"]
 review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-24", "sha": "af0f2ee6039d", "verdict": "land", "check": ["crowd_smoke", "room_chars_smoke", "fight_wells_smoke", "room_card_smoke", "free_travel_smoke", "hud_on_change_smoke"], "source": "storage/topics/crowd-review-1224/review-1640.md (independent, fresh context; LAND on the second look)", "topic": {}, "recorded_by": "2ece7520-b2f5-598d-a6fa-ca017a4c0762"}
+stage: "baking"
+branch: "fix/1640-everyone-drawn@af0f2ee6039dc250be9cd61c7619f228c9e12d4d"
+worktree: "mume3d-combat"
+stage_note: "package wide1224e"
+assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Playing area", "machine": "archalpha", "worktree": "mume3d-combat", "branch": "fix/1640-everyone-drawn@af0f2ee6039dc250be9cd61c7619f228c9e12d4d", "started": "2026-12-24T18:33:04Z"}
 ---
 
 # FIX.1640 — Figures past the 36th stay invisible after others leave; a look makes the crowd forget its places
