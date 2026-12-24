@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: Side pieces and heights give one answer to whether a room is hill land.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- hill_edge() in side_compose.py asks the owner land_hills.members_of(); a room named beside a hill and a hand's not_hill room are no hill there.
+- The sides that change are counted and named, before and after.
 
 ## Validation
 

@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: A bridge room a hand moved to another storey takes its floor from its own banks, so its way neither jumps up nor down.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 12833 On a Plank Bridge meets 12832 and 12834 with the steps the bridge rules allow; the deck of 12637 leaves the walker room.
+- The other deck-end pairs held in data/count_bands.json are each looked at and named: same cause or another.
+- Every room whose floor changes is counted.
 
 ## Validation
 

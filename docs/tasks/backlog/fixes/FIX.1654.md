@@ -13,7 +13,7 @@ verification: {}
 ## Goal and scope
 
 Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Outcome: data/overlays/place_culture.json has one truth about how it is made: its tool gives the file as it stands, or the file is hand kept and says so.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Running the tool changes nothing, or the tool has no writing half and the file's header says who keeps it.
+- The 14 rows FIX.1569 corrected cannot be lost by a plain run; a test holds it.
 
 ## Validation
 
