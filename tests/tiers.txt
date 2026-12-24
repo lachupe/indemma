@@ -854,6 +854,7 @@ filler_idle_smoke fast
 wall_idle_smoke fast
 land_idle_smoke fast
 thing_sounds_smoke fast
+way_out_labels_smoke fast
 room_around_smoke fast
 rules_roundtrip_smoke fast
 water_front_cover_smoke fast
