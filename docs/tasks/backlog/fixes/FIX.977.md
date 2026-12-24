@@ -7,7 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5810bab2ce 2026-12-17"
-stage: "shots"
+visual_proof: {"landed": "5810bab2ce 2026-12-17", "scope": "85d11fb6f5e10ee9bbb70d0c173b0e7a428f88f0328d7f4e9a389b256351aeb0", "cameras": [], "pictures": ["<keep>/finds/after-pictures/FIX.977/2026-12-24-111584-play-north.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-111584-play-south.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-111584-overview.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-111584-close.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-120813-play-north.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-120813-play-south.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-120813-overview.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-120813-close.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-9610-play-north.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-9610-play-south.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-9610-overview.png", "<keep>/finds/after-pictures/FIX.977/2026-12-24-9610-close.png"], "condition": null, "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: all three rooms show the front stair held on its room's flat plate at the face, the plate reaching the face and the stair staying on it"}
+stage: "live"
+stage_note: "Missing to close: the answer to its open question; an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.977 — A front stair at a face: the plate should reach the face, the stair does not leave it
@@ -137,3 +139,19 @@ Capture rooms: 111584, 120813, 9610
 ## Audit 2026-12-20
 
 Recorded verified ancestor `5810bab2ce` (ADR 0424, on `origin/main` in `bake1218b`) and staged `shots` for picture verification.
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.977/2026-12-24-111584-play-north.png
+- <keep>/finds/after-pictures/FIX.977/2026-12-24-111584-play-south.png
+- <keep>/finds/after-pictures/FIX.977/2026-12-24-111584-overview.png
+- <keep>/finds/after-pictures/FIX.977/2026-12-24-111584-close.png
+- <keep>/finds/after-pictures/FIX.977/2026-12-24-120813-play-north.png
+- <keep>/finds/after-pictures/FIX.977/2026-12-24-120813-play-south.png
+- <keep>/finds/after-pictures/FIX.977/2026-12-24-120813-overview.png
+- <keep>/finds/after-pictures/FIX.977/2026-12-24-120813-close.png
+- <keep>/finds/after-pictures/FIX.977/2026-12-24-9610-play-north.png
+- <keep>/finds/after-pictures/FIX.977/2026-12-24-9610-play-south.png
+- <keep>/finds/after-pictures/FIX.977/2026-12-24-9610-overview.png
+- <keep>/finds/after-pictures/FIX.977/2026-12-24-9610-close.png

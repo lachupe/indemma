@@ -1,7 +1,7 @@
 ---
 id: "FIX.1201"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "63679cd25803 2026-12-17"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
 review: {"reviewer": "independent re-reviewer (not named in the file)", "day": "2026-12-17", "sha": "63679cd258", "verdict": "land", "check": ["tree_kit_switch_smoke"], "source": "<storage>/reviews/fix1201-rereview.md", "landed": "63679cd25803 2026-12-17", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["fec118245d627d5e359d44ef8d9d79e1"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+visual_proof: {"landed": "63679cd25803 2026-12-17", "scope": "8f40aa3dd733e879bb8292f6600c78b9b376d98c2a97bacd87254b46447d9001", "cameras": ["6321|5350.09:11.79:632.85:321.6:14.6"], "pictures": ["<keep>/finds/after-pictures/FIX.1201/3b260342504f3dee30617f00d1a8c85f365da098a473582e3952015039a7072d-2026-12-24-6321-player.png", "<keep>/finds/after-pictures/FIX.1201/ee35df6f6fbabbe566f96a98d203afe12ba6f0af99a8df5bad28195b53833fb2-2026-12-24-6321-overview.png"], "condition": "Room 6321 on Full shows the full broadleaf models near the player", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: in 6321 the full-detail broadleaf tree now stands at the spot in front of the player where the request picture (FIX.1201.webp) showed the low-poly tree, and the trees around the player are full models (6321-player); the overview shows the full-tree room (6321-overview)"}
+closed: "2026-12-24"
 ---
 
 # FIX.1201 — Full trees chosen mid-game: the rooms already drawn (and cached) keep the light low-poly trees
@@ -162,3 +162,9 @@ Reopened 2026-12-22: request camera in request fec118245d627d5e359d44ef8d9d79e1 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests fec118245d627d5e359d44ef8d9d79e1)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1201/3b260342504f3dee30617f00d1a8c85f365da098a473582e3952015039a7072d-2026-12-24-6321-player.png
+- <keep>/finds/after-pictures/FIX.1201/ee35df6f6fbabbe566f96a98d203afe12ba6f0af99a8df5bad28195b53833fb2-2026-12-24-6321-overview.png

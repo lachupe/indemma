@@ -12,10 +12,11 @@ fast_check: "tests/test_ground_ways.py PierWays"
 deep_check: "a picture of 110713 after the bake"
 implementers: ["2691da9c-74d4-4681-98fd-2d00a39d7eb3", "fix-1008-wtf-pack"]
 landed: "25a9a192a484 2026-12-20"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 110713 shows a ladder beside the pier, no stair well under it into the water \u00b7 capture --queue"
 requests: ["MAPEDIT.1409"]
 dropped_requests: ["FIX.1192"]
+visual_proof: {"landed": "25a9a192a484 2026-12-20", "scope": "2315907c9d79288b7ce1a2fe94ebf125518395bce6c9faee13b416ed35cf66e4", "cameras": ["110713|421.75:8.39:815:232.5:8"], "pictures": ["<keep>/finds/after-pictures/FIX.1200/31c1ac7705947b58787c3c2197944c557b876e053ae76cbd0bc81d8effa589d5-2026-12-24-110713-player.png", "<keep>/finds/after-pictures/FIX.1200/4c639c7aa2c7d679fce8ce17fc7232c02596ddc76e592e4f5d75e4de5874c180-2026-12-24-110713-down.png", "<keep>/finds/after-pictures/FIX.1200/d1eee9108cb766589aaf94dc0a08161b98c4e31dab20b7d6372284bd65c89339-2026-12-24-110713-overview.png"], "condition": "110713 shows a ladder beside the pier, no stair well under it into the water", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: 110713 shows a ladder beside the pier going down into the water and no stair well or concrete square block under or through the deck (110713-player, 110713-down, 110713-overview)"}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # FIX.1200 — A pier's way down is the ladder its words name beside the deck, never a stair well hanging under it into the water
@@ -106,3 +107,10 @@ the user's report about this pier is the ticket's request (requests MAPEDIT.1409
 ## Request link 2026-12-22
 
 FIX.1192 is only the refinement that split this ticket off (requests MAPEDIT.1409. dropped FIX.1192, which held camera in room 117087 at 3533:1.69:1216:8.4:-0.3; camera in room 5615 at 4832.44:13.88:499.13:7.6:34.3; camera in room 3029 at 2534.28:27.7:729.55:14.7:42.1; camera in room 6859 at 5347.01:16.34:99.39:354:37; camera in room 110713 at 421.75:8.39:815:232.5:8; camera in room 106590 at 8000:6.15:909:112.3:-0.5; camera in room 5617 at 4864:1.14:483:297.7:-7.1; camera in room 104838 at 7664.85:1.55:846.77:44.1:21.9; camera in room 6859 at 5342.7:20.16:99.3:6:43.3; camera in room 102652 at 2544.98:6.3:716.04:342.1:25.2)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1200/31c1ac7705947b58787c3c2197944c557b876e053ae76cbd0bc81d8effa589d5-2026-12-24-110713-player.png
+- <keep>/finds/after-pictures/FIX.1200/4c639c7aa2c7d679fce8ce17fc7232c02596ddc76e592e4f5d75e4de5874c180-2026-12-24-110713-down.png
+- <keep>/finds/after-pictures/FIX.1200/d1eee9108cb766589aaf94dc0a08161b98c4e31dab20b7d6372284bd65c89339-2026-12-24-110713-overview.png
