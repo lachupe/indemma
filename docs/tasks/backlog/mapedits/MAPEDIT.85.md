@@ -78,3 +78,7 @@ The user, on the before/after pictures of 8670, 15161 and 8084 (winter; storage 
 - remaining: Landing. The follow-up commit d4b827ea0a (guard and dead word) was not re-read. Known: greyer patch on 8670's top; seam between blizzard and mountain snow.
 - source: <storage>/mapedit-batch/1223/reports/review-85.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Bake 2026-12-24
+
+Bake: goes into the next bake with BAKE.186, which redoes step 8f anyway; branch stays at cd4fadc68f, not landed alone.
