@@ -661,7 +661,7 @@ def verify_way_records(w, expect):
     expect(not faults, told("a traveller arrives beside his way, off every way", faults), "ways_arrive", len(faults))
     faults = way_rules.column_faults(ends, rects)
     expect(not faults, told("a linked way stands in its column", faults), "way_columns", len(faults))
-    faults = way_rules.lean_faults(ends) + way_rules.ladder_faults(ends, land_at)
+    faults = way_rules.lean_faults(ends, rects) + way_rules.ladder_faults(ends, land_at)
     expect(not faults, told("a climbed way leans on something or stands free", faults), "ways_lean", len(faults))
 
 

@@ -95,21 +95,21 @@ def closed_step(ctx, planned):
     return not ground_plan.floor_step(ctx.w, laid, planned)
 
 
-def _spots(direction, kind, side, depths, doorways):
+def _spots(direction, kind, side, depths, doorways, frame):
     if side >= 0:
         corner = rs.corner_of(direction, side)
         for toward in (corner, (corner + 2) % 4):
-            yield rs.place_against(kind, direction, side, toward, doorways[side], depths)
+            yield rs.place_against(kind, direction, side, toward, doorways[side], depths, frame)
     first = "nw" if direction == "down" else "ne"
     for slot in (first, *(slot for slot in rs.STEPS if slot != first)):
-        yield rs.place_in_slot(kind, direction, slot, depths, doorways)
+        yield rs.place_in_slot(kind, direction, slot, depths, doorways, frame)
 
 
 def _spot(ctx, rid, direction, kind, side, depths, doorways):
-    own = {}
-    for placed in _spots(direction, kind, side, depths, doorways):
+    own, frame = {}, ctx.frame(rid)
+    for placed in _spots(direction, kind, side, depths, doorways, frame):
         stood = dict(placed, way=kind)
-        if own and not rs.fits(ws.stairwell_rect(direction, stood), depths):
+        if own and not rs.fits(ws.stairwell_rect(direction, stood, frame=frame), depths, frame):
             continue
         if not ctx.in_passage(rid, direction, stood):
             return placed

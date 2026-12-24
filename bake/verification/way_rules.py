@@ -239,7 +239,7 @@ def column_faults(ends, rects):
     return out
 
 
-def lean_faults(ends):
+def lean_faults(ends, rects=None):
     """A climbed way that names no support and does not stand free, a rope drawn as another way, a support out of reach behind its way."""
     out = []
     for room, direction, end in rows(ends):
@@ -248,6 +248,8 @@ def lean_faults(ends):
         name, way, branch = "%s %s" % (room, direction), end.get("way"), end.get("branch")
         support = end.get("support") or {}
         kind = support.get("kind")
+        rect = (rects or {}).get(room)
+        own = way_records.RoomFrame((0.0, 0.0), (float(rect[2]), float(rect[3])), float(rect[4])) if rect else ORIGIN
         if way in CLIMBS or branch in ("no support", FREE):
             alone = branch == FREE or (kind == NO_SUPPORT and support.get("column"))
             if alone and (way not in CLIMBS or kind != NO_SUPPORT):
@@ -255,10 +257,10 @@ def lean_faults(ends):
             elif not alone and kind not in SUPPORTS:
                 out.append("%s: a %s with support %s" % (name, way, kind))
             spot = support.get("at")
-            box = way_records.piece_box(direction, way_records.anchor_of(end), ORIGIN)
+            box = way_records.piece_box(direction, way_records.anchor_of(end), own)
             if kind in ("face", "model") and spot and box and not end.get("ground"):
                 x0, y0, x1, y1 = box
-                x, y = float(spot[0]), float(spot[1])
+                x, y = own.in_plan(spot)
                 gap = math.hypot(max(x0 - x, 0.0, x - x1), max(y0 - y, 0.0, y - y1))
                 if gap > SUPPORT_REACH + LEAN_SLACK:
                     out.append("%s: its %s stands %.2f behind it" % (name, kind, gap))
