@@ -1101,14 +1101,6 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
 
 
 def candidates(c, key, given=()):
-    """FIX.793 S4b, option (A) (ADR 0234; the coordinator's condition 1): key `key`'s candidate stones, a pure function of the context `c`
-    (prepare()) and the spans `given` (u0, u1) of its line another key owns (side_stretches.plan()): seeded by its key (seed_of(key, "pieces")),
-    the same inputs give the same stones. It never writes `c` (no side's pieces, records, frames, counts or holds): it returns {"stones", "rec"
-    (the record it laid by: a retry's), "g" (its frame: a fine band's, a vacated cell's), and the side outputs run() commits for the keys
-    plan() keeps: "counts", "failures", "wall_extra", "over_ways", "small_gaps", "by_kind", "by_role", "why", "held", "landed", "made_fine",
-    "bodies", "bridge"}. Laid round `given`, a plot model's or a mouth's spans (`taken`, `trimmed`) and a gate tower's footprint
-    (`c.towered`), its own retries (a foot's rocks, a fine course, a vacated cell, a kit wall's course) inside. side_kits.LOOKS is an interning
-    table (side_kits.look_of(): a look row's index, the same row the same index), not a decision."""
     world, by_key, ground, index, trimmed, taken = c.world, c.by_key, c.ground, c.index, c.trimmed, c.taken
     out = {"rec": c.sides[key], "g": c.geos[key], "stones": [], "counts": Counter(), "failures": {t: [] for t in FAILURES}, "wall_extra": [],
            "over_ways": {"over": {}, "twin": {}}, "small_gaps": {}, "by_kind": Counter(), "by_role": Counter(), "why": {}, "held": {}, "landed": set(),
@@ -1131,7 +1123,7 @@ def candidates(c, key, given=()):
             break
         if rec.get("blocker") == sk.KIT:
             out["wall_extra"] = []
-            ps = sk.lay(sys.modules[__name__], g, rec, ground, index, out["wall_extra"], out["over_ways"], lambda w, e=by_key.get(key) or {"key": key}: sm.same_place(world, e, w), lambda w, e=by_key.get(key) or {"key": key}: sm.storey_apart(world, e, w), yielded); counts["kit_left_for_ways"] += not ps; by_kind[sk.KIT] += len(ps); by_role.update(p.role for p in ps)
+            ps = sk.lay(sys.modules[__name__], g, rec, ground, index, out["wall_extra"], out["over_ways"], lambda w, e=by_key.get(key) or {"key": key}: sm.same_place(world, e, w), lambda w, e=by_key.get(key) or {"key": key}: sm.storey_apart(world, e, w), yielded, key in c.back); counts["kit_left_for_ways"] += not ps; by_kind[sk.KIT] += len(ps); by_role.update(p.role for p in ps)
             stood = bool(ps)
             out["stones"] = off_given(ps, yielded, sk.TILED); out["wall_extra"].extend(yielded)
             if not stood and "entrance" not in rec and key in by_key and not retried:
@@ -1298,19 +1290,12 @@ def own_wall(e, rec, place, a, b):
     return rec.get("blocker") == sk.KIT and (any((e.get("kit_" + face) or {}).get("roofed") for face in "ab") or stretches.holds_way(place, a, b))
 
 
+def walls_back(c, key, e, rec, owners):
+    return (rec.get("blocker") == sk.KIT and not rec.get("low") and not rec.get("row") and key.endswith("|") and key not in c.trimmed
+            and sm.scale_of(c.world, e) == 1.0 and any("entrance" in o for o in owners))
+
+
 def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras=None):
-    """FIX.793 S4b, option (A) (Fable's review; the coordinator's call 2026-12-03; ADR 0234): the owner of every stretch two keys would lay,
-    decided before anything is laid, on the keys' candidate stones (candidates(), `stones` {key: stones}: their standing cover, after footing,
-    water, the ways and the mouth's and plots' spans) and records (`recs`, the records they laid by): side_stretches.plan(), a miniature or
-    instance behind first (behind_instance()), or its door where it hangs, then the ring where it is a line's closure (`ringed`,
-    city_ring.place_rings()), then a way with a leaf where it hangs (side_stretches.holds_way()), then plan_rank(), equals by own_wall(): a roofed room's kit
-    wall, or a way's where it stands, before an open place's (ADR 0531). A key owns nothing where its candidates stand nothing (side_stretches.bare()). Returns (ceded {key: plan()'s rows (lo, hi, owner)}, given
-    {key: side spans (u0, u1) it lays round: candidates(c, key, given)}, whole {keys ceded their whole stretch: not laid, held `stretch`}).
-    `quiet`: the keys whose candidates stand nothing and name no drawer (every stone fell: emptied, no foot rock, no leaf): where the other
-    keys' candidates close the line (covered() at COVER_MOST) such a key is held `stretch` too, never left on a reason no drawer proves.
-    `extras` {key: the side spans (u0, u1) its candidate's gap check counted closed with no stone of its own (water, a town wall beside it, a
-    mouth's or plot's span) or open floor (a way across it: an exit's, a bridge's)}: part of its proof (covered()'s `extra`), kept in its wall_extra for unproven_holds().
-    Nothing laid is ever taken away (verify()'s T10 asserts one course a stretch)."""
     rooms = c.world["rooms"]
     together = rim.together(c.world, c.rims, stretches.drawn_together(c.world, sm.seen_inside(c.world, sm.whole_buildings(c.inside, c.buildings), c.laid_inside)))
     outside = {k: why for k, why in c.held.items() if why in OUTSIDE_HELD and k in c.by_key and k not in stones}
@@ -1330,6 +1315,7 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
         return instance or (here and into_space(eo[k])), ring, here and leaf_way(c.world, eo[k]), on_rim
     rows = stretches.plan(rooms, eo, planned, built, spared, together, first, outside, joined, lambda k, a, b: own_wall(eo[k], planned[k], places[k], a, b))
     given, whole, extras = {}, set(), extras or {}
+    c.back = set()
 
     def own(key):
         return stretches.to_line(c.geos[key], rooms, eo[key], extras.get(key) or ())
@@ -1357,7 +1343,9 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
             c.counts["stretch_sides_ceded"] += 1
             continue
         all_of = sum(b - a for a, b in left) <= stretches.LEAST and stretches.covered(rooms, eo, stones, key, closer_band.COVER_MOST, c.ways, own(key), joined, lines)
-        if all_of and "entrance" not in rec and key not in ringed:
+        if all_of and "entrance" not in rec and key not in ringed and walls_back(c, key, e, rec, [planned.get(o) or {} for _, _, o in rows[key] if o != key]):
+            c.back.add(key); given[key] = []; c.counts["stretch_sides_set_back"] += 1
+        elif all_of and "entrance" not in rec and key not in ringed:
             whole.add(key); c.held[key] = stretches.HELD; c.counts["stretch_sides_held"] += 1
             c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, spans) + list(extras.get(key) or ()))
         else:
@@ -1417,7 +1405,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     extras = {k: list(o["wall_extra"]) + list(o["ways_on"]) + ([(0.0, o["g"].L)] if o["rec"].get("blocker") == cn.CANOPY else []) for k, o in first.items()}
     rows, given, whole = owners_before(c, stones, {k: first[k]["rec"] for k in first}, ringed, quiet, extras)
     ceded = {k: stretches.spans_of(v) for k, v in rows.items()}
-    laid = memo.laid(c, {k: given[k] for k in sorted(first) if k in given and k not in whole and k not in ringed}, candidates) if memo is not None else None
+    laid = memo.laid(c, {k: given[k] for k in sorted(first) if k in given and k not in whole and k not in ringed}, candidates, c.back) if memo is not None else None
     for key in sorted(first):
         if key in whole or key in ringed:
             continue

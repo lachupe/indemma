@@ -103,6 +103,7 @@ POST_TOP = 4.4
 ACROSS = (0.0, 0.5, 1.0)
 FLOOR_IN = 3.0
 LIFT_IN = 1.0
+SET_BACK = 0.85
 ALONG = (-0.45, -0.2, 0.0, 0.2, 0.45)
 
 LOOKS: list = []
@@ -509,32 +510,11 @@ def tiers(lows, height, built, shared=True):
     return out
 
 
-def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None, yielded=()):
-    """The pieces of kit edge `rec` on side frame `g` (P: bake/side_pieces/side_pieces.py, for its Piece): Piece objects with z set. Where the whole wall would
-    stand in an exit's way (`index`: side_pieces' corridors by cell, T3), the way left clear (S4 B5): another room's way that crosses the side's line
-    (two rooms on one cell line, a room drawn beside a tower's stair) gets a gap in the wall there, half walls either side as a kit doorway's but no
-    doorway piece (the way is not this side's), widened until no piece stands in it. [] where it cannot be: a bridge's way along or over the side
-    (its deck and approach, T9), or a way that does not cross the line or runs along it (the gaps would take more than GAP_MOST of the side;
-    the closed side is then laid as its course, side_pieces.kit_course()). A side that is itself a way through keeps its doorway at its middle and leaves the other way its gap beside it, as any
-    kit wall (modules(): the doorway's gap one of the gaps; a long way's face on a line another room's way out crosses, the catacombs' 95233
-    north under 123147's way south, 2026-11-11). A way beside the side's end that does not cross it (a door of a room drawn smaller than its cell
-    near the corner of the room it opens into, FEAT.210: 117674's door by 117719's north wall in Bree) first has the wall modules near it laid as
-    half walls, whose narrower footprint keeps out of its way (split_near()). `left`, a list, gets the spans [(lo, hi)] along the side the wall
-    leaves clear for other rooms' ways (side_pieces' `wall_extra`: the enclosure checks, T8 by a doorway, do not count them as gaps).
-    FIX.532 (decided by Fable, 2026-11-15; the user on 93651 east: "there is NO exit leading east. Walls are completelly broken"; 2026-11-13:
-    exits decide passage): a side with no exit is opened only for the way of a room drawn on its own rectangle (`shared`, a predicate of the
-    way: side_small.same_place(); the two are one place there and the exit is real). Any other way across its line -- a one-face way of the
-    room beside it that leads elsewhere, a way of a room a storey below or above, a room the layout drew on another's way -- is the layout's
-    fault, never a hole in the wall: the wall stands whole and `over`, a dict, gets under "over" {the side's key: those ways' keys}
-    (side_pieces' `over_ways`: T3 does not count the wall's pieces in those ways; the header lists them for the layout), and under "twin"
-    the sides with no exit opened for a twin's way (the header's `twin_ways`). `apart`, a predicate of a way: a way on another storey
-    (side_small.storey_apart(): their height ranges do not meet) is no way across the side at all: no gap, no `over` listing. `yielded`
-    [(lo, hi)]: the stretches of the line another key owns (side_stretches.plan()): the modules tile up to each, as round a gap, so none stands
-    half over the owner's course (FIX.793 C2: a module kept by its centre outside the span reached 1.4 into 120171's wall in Bree)."""
+def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None, yielded=(), back=False):
     if rec.get("row"):
         from bake.side_pieces import side_houses
         return side_houses.lay(P, g, rec, ground, index, yielded)
-    plan = layout(P, g, rec, ground, index, shared, apart, yielded)
+    plan = layout(P, g, rec, ground, index, shared, apart, yielded, back)
     if plan is None:
         return []
     out, gaps, ignored = plan
@@ -557,16 +537,14 @@ def stands(P, g, rec, ground, index=None, shared=None, apart=None):
     return plan is not None and bool(plan[0])
 
 
-def layout(P, g, rec, ground, index=None, shared=None, apart=None, yielded=()):
-    """(modules, gaps {way key: (at, half)}, ignored way keys) of kit edge `rec` on side frame `g` (lay()'s rule, below), or None where the wall
-    cannot stand clear of the ways (lay() []). Pure: no list or dict of the caller is written."""
+def layout(P, g, rec, ground, index=None, shared=None, apart=None, yielded=(), back=False):
     ignored = set()
 
     def hits_of(ps):
         return [w for w in ways_hit(P, g, ps, ground, index, apart) if w["key"] not in ignored]
 
     ceded = [((lo + hi) / 2.0, (hi - lo) / 2.0) for lo, hi in yielded]
-    out = modules(P, g, rec, ground, ceded=ceded)
+    out = modules(P, g, rec, ground, ceded=ceded, back=back)
     hit = ways_hit(P, g, out, ground, index, apart) if index is not None and out else []
     if hit and not rec.get("doorway"):
         ignored = {w["key"] for w in hit if not w.get("bridge") and crossing(g, w) is not None and abs(w["ax"] * g.nx + w["ay"] * g.ny) >= WAY_ACROSS
@@ -574,7 +552,7 @@ def layout(P, g, rec, ground, index=None, shared=None, apart=None, yielded=()):
         hit = [w for w in hit if w["key"] not in ignored]
     if hit and not rec.get("doorway") and all(not w.get("bridge") and crossing(g, w) is None for w in hit):
         split = split_near(g, hit, ceded)
-        halved = modules(P, g, rec, ground, split=split, ceded=ceded) if split else []
+        halved = modules(P, g, rec, ground, split=split, ceded=ceded, back=back) if split else []
         if halved and not hits_of(halved):
             return halved, {}, ignored
     gaps: dict = {}
@@ -589,7 +567,7 @@ def layout(P, g, rec, ground, index=None, shared=None, apart=None, yielded=()):
             gaps[w["key"]] = (crossing(g, w), gaps.get(w["key"], (0.0, WAY_GAP / 2.0 - GAP_STEP))[1] + GAP_STEP)
         if sum(min(g.L, c + h) - max(0.0, c - h) for c, h in gaps.values()) > g.L * GAP_MOST:
             return None
-        out = modules(P, g, rec, ground, list(gaps.values()), ceded=ceded)
+        out = modules(P, g, rec, ground, list(gaps.values()), ceded=ceded, back=back)
         hit = hits_of(out)
     if hit:
         return None
@@ -800,12 +778,7 @@ def pack_height(family):
     return MODULES["%s/%s" % (wall_kits.packs()[family], WALL)][1]
 
 
-def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
-    """The modules of kit edge `rec` (lay()); `gaps` [(centre, half width)]: other rooms' ways the wall leaves clear (gapped_slots()); `split` the
-    middles of the whole walls laid as two half walls instead (split_near()); `ceded` [(centre, half width)]: the spans of the side other keys own
-    (side_stretches.plan()), the wall tiled up to them, split or not. A way's doorway with gaps beside it: its gap at the middle is one of them, the
-    wall tiled round all (lay()). Every face is built in its own family: the standing module's, the lining's; a whole wall stands without a lining
-    unless the other face keeps its own inside (one_wall.two_insides())."""
+def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=(), back=False):
     faces, hewn = rec["faces"], bool(rec.get("hewn"))
     paired = wall_kits.paired_face(faces)
     if paired:
@@ -823,7 +796,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     low = float(rec.get("low") or 0.0)
     if low and not way:
         return parapet(P, g, faces, looks[0], face_yaw, low, ground, list(gaps) + list(ceded))
-    blind = blind_of(rec, g, list(gaps) + list(ceded)) if not way and not low else {}
+    blind = blind_of(rec, g, list(gaps) + list(ceded)) if not way and not low and not back else {}
     slots = gapped_slots(g.L, ([(g.L / 2.0, WAY_GAP / 2.0)] if way or blind else []) + list(gaps) + list(ceded))
     if blind:
         slots = sorted(slots + [(g.L / 2.0, WALL, WAY_GAP)])
@@ -862,7 +835,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
         shade = rng.randrange(SHADES) if natural else 1 + rng.randrange(3)
         for foot, tall, lifted in tiers(lows, height * rise, built, two_rooms):
             tall = max(tall, plain * rise + TIER_SINK) if lifted else tall
-            v = lifted_in(lows) if lifted else 0.0
+            v = lifted_in(lows) if lifted else -(SET_BACK + across_box(file)[1] * module_depth(file)) if back else 0.0
             out.append(piece(P, g, mesh_name(file, mirror), KIT, u, v, width * stretch * fit, tall, face_yaw + k * math.pi + lean, looks[k], shade,
                              foot, lifted, module_depth(file)))
             for lk, lface, lrng, _, lfile in lining:
@@ -872,7 +845,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw, way, course_beside(g, out)))
     if blind and fr.walled_both_sides(out, g.L / 2.0):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind, course_beside(g, out), True))
-    if not hewn and not tiered and not way and not blind and not gaps and not ceded:
+    if not hewn and not tiered and not way and not blind and not gaps and not ceded and not back:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if rock[k] and not faces[k].get("rock_behind")])
     return out
 

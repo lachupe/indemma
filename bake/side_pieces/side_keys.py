@@ -420,14 +420,12 @@ class Memo:
             d.close()
         return out
 
-    def laid(self, c, given, candidates):
-        """{key: candidates(c, key, given[key])} for every key of `given`: computed for a dirty key or one whose `given` changed, the rest
-        from the store. `candidates`: side_pieces.candidates."""
+    def laid(self, c, given, candidates, back=frozenset()):
         p = Dirty(PLAN, [], store=self.store)
         try:
             old = set(p.all_bytes(K_GIVEN))
             for k in sorted(given):
-                p.put(K_GIVEN, k, canon(given[k]))
+                p.put(K_GIVEN, k, canon([given[k], "back"] if k in back else given[k]))
             for k in sorted(old - set(given)):
                 p.remove(K_GIVEN, k)
             self.report["plan"] = p.done()

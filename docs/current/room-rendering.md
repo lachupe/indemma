@@ -110,7 +110,9 @@ with no exit stands whole from corner to corner (`bake/side_pieces/side_kits.py 
 its own rectangle on its floor (`side_small.same_place()`, two rooms the layout draws as one place; the header's `twin_ways`).
 Any other way across its line (a one-face way of the room beside it that leads elsewhere, a way a storey below, a room the
 layout drew on another's way) is the layout's fault, listed in the header's `over_ways`, never a hole in the wall; T3 does
-not count the wall's pieces in those ways. `bake/tools/place_walls_census.py` counts every side with no exit of every place (a
+not count the wall's pieces in those ways. A full-size room's side with no exit whose whole line another key's side with an
+opening owns still lays its own whole wall, set back into its room behind the frame (`side_kits.SET_BACK`,
+`side_pieces.walls_back()`; lone faces only, not low walls or house rows). `bake/tools/place_walls_census.py` counts every side with no exit of every place (a
 town, another space, a building's room on the land) by what closes it, and `tests/test_place_walls.py` holds the wrong
 buckets (`tests/place_walls_ratchet.json`, each only falls).
 
