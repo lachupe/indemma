@@ -243,7 +243,7 @@ func late_picture(job: FloorPictureJob) -> void:
 	late.append(job)
 	if not job.sent_late:
 		job.sent_late = true
-		queue.run(FloorPictureJob.BUDGET, queue.stamp(FloorPictureJob.BUDGET), job.compute.bind(false), _picture_taken)
+		queue.run(FloorPictureJob.BUDGET, queue.stamp(FloorPictureJob.BUDGET), FloorPictureJob.work_out.bind(job), _picture_taken)
 
 func _picture_taken(_result: Variant) -> void:
 	pass

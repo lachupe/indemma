@@ -600,7 +600,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   the ground record before any dressing, with the kind the floor is drawn with (`numbers_as_drawn`: a floor the room's words name makes land CITY, `RoomFloors.drawn_kind()`, the rule `RoomMaterials.dress_floor()` uses too; the names come to the step as the store pieces `room_floor` (key the room, value the name), put by step 5 from `room_floors.json`, whose writer `bake/rooms/room_floors.py` is the only one; a changed name wakes that room alone), their SHA-256 digest (the game computes
   it by the same code), the ground's own asks of the player's knowledge, and one more entry per single other answer that
   changes the numbers. Relief is not in the numbers: its light stays in the shader. The ground a space's footprint lays
-  (`FootNumbers`, `src/shared/map/foot_numbers.gd`, the code `LocalSpaceRoot.build_ground()` uses too) has its own rows in the
+  (`FootNumbers`, `src/shared/rooms/foot_numbers.gd`, the code `LocalSpaceRoot.build_ground()` uses too) has its own rows in the
   same kind, key `space:<id>#x,y,z`, only for a cell that needs a picture: shard 0 computes them in every run that reaches the
   shards (scoped or global) and the step writes only the rows that changed and removes the rows of a footprint that is gone (the
   keys it held are the list `room_tiles.file` `feet`). A change to `layout.var` or `room_rows.bin` moves the global part of the

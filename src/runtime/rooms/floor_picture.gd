@@ -13,6 +13,9 @@ var colours := PackedColorArray([Color.BLACK, Color.BLACK, Color.BLACK, Color.BL
 var textures: FloorTextures = null
 var _users: Array[Dictionary] = []
 
+static func of(material: ShaderMaterial) -> FloorPicture:
+	return material.get_meta(KEPT) as FloorPicture if material.has_meta(KEPT) else null
+
 func attach(material: ShaderMaterial, fitting: Callable = Callable()) -> void:
 	if not fitting.is_valid():
 		fitting = FloorSlots.refit

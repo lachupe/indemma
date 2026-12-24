@@ -32,6 +32,9 @@ static func begin_held(plans: RoomPlans, deferred: bool, catalogue: MapCatalogue
 static func numbers_of(catalogue: MapCatalogue, ground: RoomFloor) -> Dictionary:
 	return FloorNumbers.numbers_as_drawn(ground, RoomFloors.of(catalogue, ground.id) if catalogue != null else "")
 
+static func work_out(job: FloorPictureJob) -> void:
+	job.compute(false)
+
 func _init(held: Dictionary = {}, held_shelf: FloorPictureShelf = null, made: FloorPicture = null) -> void:
 	numbers = held
 	shelf = held_shelf
