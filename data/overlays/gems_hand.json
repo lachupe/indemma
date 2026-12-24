@@ -20,10 +20,10 @@
 				{"piece": "houses_small_cabin", "at": [2.0, 0.0], "turn": 270, "scale": 0.6},
 				{"piece": "towers_primrose_red", "at": [-2.4, 1.6], "turn": 0, "scale": 0.6},
 				{"piece": "towers_primrose_yellow", "at": [-1.6, -1.2], "turn": 40, "scale": 0.6},
-				{"piece": "tevy_wildflower_patch", "at": [-2.8, -0.2], "turn": 0, "scale": 0.561},
+				{"piece": "tevy_wildflower_patch", "at": [-2.8, -0.2], "turn": 0, "scale": 0.6},
 				{"piece": "rustic_fence_low_braced", "at": [-1.8, 3.5], "turn": 0, "scale": 0.5},
 				{"piece": "single_driftwood_bough", "at": [0.8, -3.0], "turn": 20, "scale": 0.6},
-				{"piece": "tevy_cattail_clump_sparse", "at": [-3.4, -3.2], "turn": 0, "scale": 0.437}
+				{"piece": "tevy_cattail_clump_sparse", "at": [-3.4, -3.2], "turn": 0, "scale": 0.6}
 			],
 			"exits": [
 				{"key": "11794 east", "side": "W", "way": "opening", "size": "small", "leaf": "none", "main": true},
