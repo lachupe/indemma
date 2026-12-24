@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "sides composed as hill land in rooms that are no hill, before and after"}
+topic_plan: "self"
+fast_check: "test_side_compose"
+deep_check: "landing gate"
 ---
 
 # FIX.1576 — Side pieces still take a room named beside a hill as hill land
