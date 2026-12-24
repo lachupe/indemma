@@ -49,28 +49,66 @@ static func ends(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionar
 static func apart(points: Array[Vector3]) -> float:
 	return Vector2(points[0].x - points[1].x, points[0].z - points[1].z).length()
 
+func climb_catalogue() -> MapCatalogue:
+	var rooms: Dictionary = {}
+	var rows: Dictionary = {}
+	var cases: Array = [["1", BakedRooms.OPEN, "climb", {}], ["3", BakedRooms.ROOFED, "climb", {}], ["5", BakedRooms.OPEN, "climb", {"aloft": true}],
+		["7", BakedRooms.OPEN, "hole", {}]]
+	for at: int in range(cases.size()):
+		var near: String = cases[at][0]
+		var far: String = str(int(near) + 1)
+		rooms[near] = {"cell": Vector3i(at * 3, 0, 0), "exits": {"up": far}}
+		rooms[far] = {"cell": Vector3i(at * 3, 0, 1), "exits": {"down": near}}
+		rows[near] = {"look_sky": cases[at][1], "exits": {"up": {"far_end": far, "derived_kind": cases[at][2]}}}
+		var far_row: Dictionary = (cases[at][3] as Dictionary).duplicate()
+		far_row["look_sky"] = BakedRooms.OPEN
+		rows[far] = far_row
+	var map: MapCatalogue = made_up_catalogue(rooms)
+	BakedFixture.room_rows(map, rows)
+	map.set_meta(BakedEdges.HELD, BakedEdges.new())
+	map.set_meta(&"way_records", WayRecords.new())
+	return map
+
+func climb_door(catalogue: MapCatalogue, id: String, sky: int, is_aloft: bool, way: Dictionary) -> MapRoomView:
+	var view := MapRoomView.new()
+	view.id = id
+	view.sky = sky
+	view.aloft = is_aloft
+	view.trim = view.make_material(Color.BROWN)
+	view.room_build = RoomBuild.new(catalogue, null)
+	view.vertical_exits = ["up"]
+	view.anchors["exit:up"] = {"at": [0.0, 0.0, 0.0], "way": "ladder", "ground_way": way}
+	root.add_child(view)
+	RoomExits.build_vertical_door(view, catalogue, {"flags": ["EXIT", "DOOR"]}, "up")
+	return view
+
+func leaf_box(view: MapRoomView) -> AABB:
+	var leaf := view.find_child("DoorLeaf", true, false) as MeshInstance3D
+	return leaf.global_transform * leaf.mesh.get_aabb() if leaf != null and leaf.mesh != null else AABB()
+
 func climb_head_checks() -> void:
-	var catalogue := MapCatalogue.new()
-	BakedFixture.bake_input(catalogue)
-	var profile := PackedVector3Array()
+	var catalogue: MapCatalogue = climb_catalogue()
+	var world := PackedVector3Array()
 	for step: int in range(12):
-		profile.append(Vector3(step * 0.5, 0.0 if step < 4 else (step - 3) * 1.0 if step < 8 else 4.0, 0.0))
-	var anchor: Dictionary = {"at": [0.0, 0.0, 0.0], "way": "ladder",
-		"ground_way": {"profile": profile, "faces": [[4, 8]], "lo": "1", "hi": "2", "piece": "ladder"}}
-	var stand: Dictionary = RoomExits.climb_head(catalogue, "1", anchor, "up")
-	check(not stand.is_empty(), "A way over the ground that climbs a rock face has a stand at its head")
-	if not stand.is_empty():
-		var frame: Transform3D = stand["frame"]
-		check(frame.origin.is_equal_approx(profile[8]), "The door stands at the top of the face: %s" % [frame.origin])
-		check((frame.basis * Vector3.UP).is_equal_approx(stand["toward"]) and (stand["toward"] as Vector3).dot(Vector3.LEFT) > 0.99,
-			"its leaf looks back toward the foot of the climb: %s" % [stand["toward"]])
-		check((frame.basis * Vector3.BACK).is_equal_approx(Vector3.DOWN), "and it stands upright, its depth running down the face")
-		var swung: Vector3 = Basis(frame.basis * Vector3.FORWARD, RoomExits.HATCH_SWING) * (frame.basis * Vector3.LEFT)
-		check(swung.dot(stand["toward"]) > 0.5, "an open leaf swings out of the face toward the climber, clear of the opening: %s" % [swung])
-	var low: Dictionary = anchor.duplicate(true)
-	(low["ground_way"] as Dictionary)["faces"] = []
-	check(RoomExits.climb_head(catalogue, "1", low, "up").is_empty(), "A way over the ground with no face at its head keeps its hatch")
-	check(RoomExits.climb_head(catalogue, "1", anchor, "down").is_empty(), "A way down keeps its hatch")
+		world.append(Vector3(step * 0.5, 0.0 if step < 4 else (step - 3) * 1.0 if step < 8 else 4.0, 0.0))
+	var cases: Array = [["open climb", "1", BakedRooms.OPEN, false, true], ["roofed climb", "3", BakedRooms.ROOFED, false, false],
+		["aloft climb", "5", BakedRooms.OPEN, true, false], ["hole", "7", BakedRooms.OPEN, false, false]]
+	for given: Array in cases:
+		var id: String = given[1]
+		var way: Dictionary = {"profile": world, "faces": [[4, 8]], "lo": id, "hi": str(int(id) + 1), "piece": "ladder"}
+		var view: MapRoomView = climb_door(catalogue, id, given[2], given[3], way)
+		var local: PackedVector3Array = WayShape.local_profile(catalogue.layout, id, way)
+		var box: AABB = leaf_box(view)
+		check(box.size != Vector3.ZERO, "%s: the door draws a leaf" % given[0])
+		if bool(given[4]):
+			check(box.size.y > 0.8, "%s: the leaf stands upright in the face: %s" % [given[0], box.size])
+			check(box.position.y > local[8].y - 0.2, "%s: the leaf's sill is on the head, not down in the rock: sill %s, face top %s" % [given[0], box.position.y, local[8].y])
+			check(box.position.y < local[8].y + 0.4, "%s: and no higher than the head: sill %s, face top %s" % [given[0], box.position.y, local[8].y])
+			check(box.get_center().x > local[8].x, "%s: and it stands on the head, set back from the lip away from the climber: %s" % [given[0], box.get_center()])
+		else:
+			check(box.size.y < 0.4, "%s: the leaf lies flat: %s" % [given[0], box.size])
+			check(box.size.x > 0.8 and box.size.z > 0.8, "%s: a flat lid still covers its opening: %s" % [given[0], box.size])
+		view.free()
 
 func synthetic_checks() -> void:
 	climb_head_checks()

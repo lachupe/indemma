@@ -445,10 +445,11 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 				+ Vector3.UP * (maxf(float(anchor.get("rise", 0.0)), 0.0) + 0.9)
 			marker_label(text, top, Color("aad6d5") if DiscoveryPolicy.secret_of(catalogue, view.id, direction) else Color("d0c9ae"), hatch)
 		return
-	var stand: Dictionary = climb_head(catalogue, view.id, anchor, direction)
+	var door_lid: Dictionary = WayLid.lid_of(view, direction) if found_lid.is_empty() else found_lid
+	var stand: Dictionary = climb_head(view, catalogue, anchor, direction, door_lid)
 	if not stand.is_empty():
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * (stand["frame"] as Transform3D) \
-			* Transform3D(Basis(), Vector3(0.0, 0.0, (place["size"] as Vector2).y * 0.5))
+			* Transform3D(Basis(), Vector3(0.0, -HEAD_SETBACK, -(place["size"] as Vector2).y * 0.5))
 		place = {"center": Vector3.ZERO, "size": place["size"]}
 	elif anchor.has("ground_way"):
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * Transform3D(Basis(Vector3.UP, WayShape.exit_turn(direction, anchor)), WayShape.point(anchor))
@@ -469,7 +470,6 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	var center: Vector3 = place["center"]
 	var opening: Vector2 = place["size"]
 	var seamless: bool = BakedEdges.seamless(catalogue, view.id, direction)
-	var door_lid: Dictionary = WayLid.lid_of(view, direction) if found_lid.is_empty() else found_lid
 	if str(door_lid.get("leaf", "")).is_empty():
 		WayLid.count(view, WayLid.UNBAKED)
 	if not hang_lid(view, hatch, door_lid, direction, center, opening) and WayMouth.stand_in_lid(anchor):
@@ -487,11 +487,40 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	if not text.is_empty():
 		marker_label(text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
 
-static func climb_head(catalogue: MapCatalogue, id: String, anchor: Dictionary, direction: String) -> Dictionary:
+static func climb_head(view: MapRoomView, catalogue: MapCatalogue, anchor: Dictionary, direction: String, door_lid: Dictionary) -> Dictionary:
 	if catalogue == null or catalogue.layout == null or direction != "up" or not anchor.has("ground_way"):
 		return {}
+	if view.aloft or WayMouth.into_tree_of(catalogue, view.id, direction) or not WayMouth.open_air(catalogue, view.id, direction, anchor):
+		return {}
+	if LID_MADE.has(str(door_lid.get("leaf", ""))) or BakedRooms.exit_word(catalogue, view.id, direction, "derived_kind") == "hole":
+		return {}
 	var way: Dictionary = anchor["ground_way"]
-	return WayShape.head_stand(WayShape.local_profile(catalogue.layout, id, way), WayShape.local_faces(id, way))
+	return head_stand(WayShape.local_profile(catalogue.layout, view.id, way), WayShape.local_faces(view.id, way))
+
+static func head_stand(profile: PackedVector3Array, faces: Array) -> Dictionary:
+	if profile.size() < 2 or faces.is_empty():
+		return {}
+	var top: Vector3 = profile[0]
+	var found: bool = false
+	var low: Vector3 = profile[0]
+	for face: Array in faces:
+		for index: int in face:
+			if index >= 0 and index < profile.size() and (not found or profile[index].y > top.y):
+				top = profile[index]
+				found = true
+	for face: Array in faces:
+		for index: int in face:
+			if index >= 0 and index < profile.size() and profile[index].y < top.y and (low.y >= top.y or profile[index].y < low.y):
+				low = profile[index]
+	var foot: Vector3 = low if low.y < top.y else (profile[0] if profile[0].y <= profile[profile.size() - 1].y else profile[profile.size() - 1])
+	var toward := Vector3(foot.x - top.x, 0.0, foot.z - top.z)
+	if not found or toward.length() < 0.01:
+		foot = profile[0] if profile[0].y <= profile[profile.size() - 1].y else profile[profile.size() - 1]
+		toward = Vector3(foot.x - top.x, 0.0, foot.z - top.z)
+	if not found or toward.length() < 0.01:
+		return {}
+	toward = toward.normalized()
+	return {"frame": Transform3D(Basis(Vector3.UP, atan2(toward.x, toward.z)) * Basis(Vector3.RIGHT, PI / 2.0), top), "toward": toward}
 
 static func lay_lid(view: MapRoomView, hatch: Node3D) -> void:
 	var box := AABB()
@@ -537,6 +566,7 @@ const STONE_LIDS: Array[String] = ["stone", "marble", "granite", "rock"]
 
 const CARPET_SWING: float = PI - 0.12
 
+const HEAD_SETBACK: float = 0.25
 const LID_MADE: Dictionary = {"growth": "growth", "boulder": "rock", "coffin": "furniture", "altar": "furniture", "carpet": "cloth"}
 
 static func lid_size(lid_leaf: String, opening: Vector2) -> Vector3:
