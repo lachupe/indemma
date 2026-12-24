@@ -8095,6 +8095,25 @@
    "state": "settled"
   },
   {
+   "id": "building.encloses",
+   "sees": "whether a room is a building (a roof over it): the room's stated `building`, else its look sky read roofed; the layout's building keys and the edge table's planned houses (a legend home's plot included) both ask it, so no house is planned on a room the layout counts as no building",
+   "stage": "3 bake Python",
+   "owner": "bake/room_rules/room_facts/world.py:encloses",
+   "record": "data/world/edges.json.gz#plots; data/world/layout.var (building keys)",
+   "readers": [
+    "bake/layout_py/map_buildings.py",
+    "bake/room_rules/side_records/plot_house.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_plots.py"
+   ],
+   "drawn_check": "tests/legend_home_smoke.gd (a legend home stands as a house in its town)",
+   "ticket": "FIX.1657",
+   "state": "settled"
+  },
+  {
    "id": "building.one_house",
    "sees": "which ways into a place are doors of one house (one model, the others stand nothing) and which stand a building of their own: a way with its own model (a hand's) is never another's door",
    "stage": "3 bake Python",

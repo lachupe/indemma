@@ -3411,6 +3411,11 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Grand Hallway (111247, rivendell), a building: proofreading class A1 (I1), \"spacious hallway runs east\"; roofed and indoors."
 		},
+		"mume:7986050": {
+			"building": true,
+			"curated": true,
+			"note": "hand entry, 2026-12-24 (FIX.1657): Arvegil's Stone Hall (110127, Fornost), a legend home whose words say a hall \"built from solid rock\" with torches, coats of arms and \"the home a warm welcoming quality\"; its look-only sky reads underground from the class of rock halls, so the world counted it no building while the edge table planned a house on it. It is a building: the layout and the plots both ask World.encloses. Undo: drop this room's row."
+		},
 		"mume:6508520": {
 			"sky": "underground",
 			"building": true,
