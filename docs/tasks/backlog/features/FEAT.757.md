@@ -10,13 +10,13 @@ verification: {"test": "26 on a deck 2.0 wide and a ramp 3 wide: nobody off the 
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke"
 deep_check: "bridge_deck_crowd_smoke"
-stage: "handed-over"
-branch: "feat/757-one-floor-for-fighters@aa476316897b190f5073ccad06a8be893dc7ac20"
-worktree: "mume3d-combat2"
-stage_note: "ready for coordinator, no bake, lands after FIX.1640"
-assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Playing area", "machine": "archalpha", "worktree": "mume3d-combat2", "branch": "feat/757-one-floor-for-fighters@aa476316897b190f5073ccad06a8be893dc7ac20", "started": "2026-12-24T19:43:49Z"}
 implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Combat", "Playing area", "indemma-fixer (worker agent)"]
 review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-24", "sha": "aa476316897b", "verdict": "land", "check": ["crowd_smoke", "fight_wells_smoke", "combat_smoke", "bridge_deck_crowd_smoke"], "source": "storage/topics/crowd-review-1224/review-757.md (independent, fresh context; LAND)", "topic": {}, "recorded_by": "2ece7520-b2f5-598d-a6fa-ca017a4c0762"}
+stage: "baking"
+branch: "feat/757-one-floor-for-fighters@aa476316897b190f5073ccad06a8be893dc7ac20"
+worktree: "mume3d-combat2"
+stage_note: "package wide1224f"
+assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Playing area", "machine": "archalpha", "worktree": "mume3d-combat2", "branch": "feat/757-one-floor-for-fighters@aa476316897b190f5073ccad06a8be893dc7ac20", "started": "2026-12-24T19:43:49Z"}
 ---
 
 # FEAT.757 — One floor for fighters: nobody off the playable area; crowd size and camera zoom fit everyone
