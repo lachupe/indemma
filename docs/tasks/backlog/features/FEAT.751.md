@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "Caras Galadhon gate stands on the middle of its road, white bridge 21954 is drawn, platforms look out over the forest"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "89 Python tests round the change; mallorn_city_smoke.gd"
 deep_check: "Trial pictures of halls, pavilion, forge and platforms 22022, 22009, 22041; bake and landing gate"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "feat/lorien-city-1224"
+worktree: "mume3d-lorien"
+stage_note: "Assigned to House kit on the user's word (2026-12-24); in work"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-lorien", "branch": "feat/lorien-city-1224", "started": "2026-12-24T21:54:47Z"}
 ---
 
 # FEAT.751 — Caras Galadhon in Lorien on the house kit: walls, gate, tree houses and halls
