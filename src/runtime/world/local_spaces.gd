@@ -414,9 +414,27 @@ func lidded_roots() -> Dictionary:
 			whole[space] = space_roots[space]
 	return whole
 
+func homes_over(index: Dictionary) -> Dictionary:
+	if not index.has("homes_over"):
+		var layout: MapLayout = window.catalogue.layout
+		var found: Dictionary[String, Array] = {}
+		for space: StringName in TypedRead.dict(index, "order"):
+			var record: Dictionary = layout.space(space)
+			if not SpaceSchema.legend_house(record):
+				continue
+			for room: String in HouseKitRoofs.stood_over(SpaceSchema.front_into(record)):
+				if not found.has(room):
+					found[room] = []
+				found[room].append(space)
+		index["homes_over"] = found
+	return TypedRead.dict(index, "homes_over")
+
 func spaces_held_with(room: String, index: Dictionary) -> Array[StringName]:
 	var held: Array[StringName] = []
 	held.assign(TypedRead.arr(TypedRead.dict(index, "by_room"), room))
+	var standing: Array[StringName] = []
+	standing.assign(TypedRead.arr(homes_over(index), room))
+	held.append_array(standing)
 	if window.catalogue.discovering():
 		for space: StringName in HouseReach.places_beside(window.catalogue, room):
 			if TypedRead.dict(index, "order").has(space):

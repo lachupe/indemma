@@ -110,6 +110,17 @@ static func house_seen(catalogue: MapCatalogue, room: String) -> Array:
 			else house_of(room).filter(func(one: String) -> bool: return one == room or not mates.has(one))
 
 
+static func stood_over(entrance: String) -> Array[String]:
+	var found: Array[String] = []
+	for section: String in ["roofs", "homes"]:
+		var rows := table(section)
+		for room: String in rows:
+			for variant: Variant in TypedRead.arr(TypedRead.dict(rows, room), "alone"):
+				if TypedRead.arr(TypedRead.dict_of(variant), "without").has(entrance) and not found.has(room):
+					found.append(room)
+	return found
+
+
 static func seen_as(catalogue: MapCatalogue, rooms: Array) -> Array:
 	return rooms.map(func(room: String) -> Array: return [one_house(catalogue, room), left_by(catalogue, room)]) \
 			+ [HouseKitCrown.boarded(catalogue, rooms), HouseKitCrown.ways_seen(catalogue, rooms)]
