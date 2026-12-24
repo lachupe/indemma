@@ -24241,9 +24241,9 @@
 		},
 		{
 			"id": "ambientcg-cave-wood-2026-12-01",
-			"name": "ambientCG Wood062 and Bark001 (the cave shell's wood inside a trunk and the bark of webbed boughs, FEAT.453 step 7), with a spun web drawn by tools/pack_cave_stone.py; the cave_stones arrays hold every cave surface",
+			"name": "ambientCG Wood062 (the cave shell's wood inside a trunk, FEAT.453 step 7), with a spun web drawn by tools/pack_cave_stone.py and our own woven boughs rendered by tools/blender/make_woven_boughs.py in the bark of our Meshy trunk Fallen_Oak_Trunk_Bridge (FEAT.761); the cave_stones arrays hold every cave surface",
 			"author": "ambientCG (Lennart Demes)",
-			"url": "https://ambientcg.com/view?id=Wood062 ; https://ambientcg.com/view?id=Bark001",
+			"url": "https://ambientcg.com/view?id=Wood062",
 			"license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
 			"attribution_required": false,
 			"imported": "assets/mountain",
@@ -24254,13 +24254,13 @@
 			"files": [
 				{
 					"path": "assets/mountain/cave_stones_albedo_height.png",
-					"bytes": 40579026,
-					"sha256": "6e014b77aab9219dd6bbc619a1a89a519575dc82d9387f5e4efc33b6d37faf95"
+					"bytes": 40047295,
+					"sha256": "9145557931acc5fa881baab8d4ca331d3520c4451d3e5b485b1cca108ca94fd7"
 				},
 				{
 					"path": "assets/mountain/cave_stones_normals.png",
-					"bytes": 31489169,
-					"sha256": "db9ea70ddd902a57be86ddbd09764fe3e8adb7cf5c8a30e9d3c3622bb1f61ba1"
+					"bytes": 31610453,
+					"sha256": "868cb435ad76bbe9b2de96529f71e02f082f2a4c571b1ba6085a7a4753565926"
 				}
 			]
 		},

@@ -57,8 +57,9 @@ shell draws them where a room's words dig it through earth (`bake/cave_shell/ton
 ## Cave surfaces of a tree: wood, bark and web (FEAT.453 step 7, 2026-12-01)
 
 Picked by look by the Caves session from ten ambientCG Bark and Wood candidates (keep/downloads/cc0-cave-wood-2026-12-01, PROVENANCE.md):
-**Wood062**, a dark rough grain, for the hollow inside a trunk; **Bark001**, a grey oak bark with deep ridges, for the boughs that floor
-the webbed tunnels of the canopy. The web is drawn by `tools/pack_cave_stone.py` (`web_maps()`: fine strands over a haze of silk, the
+**Wood062**, a dark rough grain, for the hollow inside a trunk. The floor of the canopy's webbed tunnels ("bark") is our own picture of
+branches laid over each other and matted with web, at a person's size over the shader's 13 m (`tools/blender/make_woven_boughs.py`, kept in
+keep/downloads/made-woven-boughs-2026-12-24; FEAT.761); before it was Bark001, a close-up of one trunk. The web is drawn by `tools/pack_cave_stone.py` (`web_maps()`: fine strands over a haze of silk, the
 same on every run); no CC0 set holds woven web. The shell draws them where a room's words make it a tree's hollow
 (`bake/cave_shell/tone.py` `trees_of_frame()`), in their pictures' own colour (the shader's `STONE_OWN`), not the land's rock.
 
@@ -78,7 +79,7 @@ surface, `layers_at()`). Without them the shell is the palette's flat colour.
 
 | File | Made from | Channels |
 | --- | --- | --- |
-| `cave_stones_albedo_height.png` (1024 x 16384) | rock_albedo_height.png, Ice001, Rock050, **Ground103**, **Ground051**, **Wood062**, **Bark001** (Color, Displacement), the drawn web, **Granite005A** (Color) over **Rock028** (Displacement), **Marble012**, **Rock035**, then the ground pack's Rock051 (limestone, chalk, sandstone, slate) and Rock035 (obsidian) turned to their rocks' colours | rgb colour, a height |
+| `cave_stones_albedo_height.png` (1024 x 16384) | rock_albedo_height.png, Ice001, Rock050, **Ground103**, **Ground051**, **Wood062**, **WovenBoughs** (Color, Displacement), the drawn web, **Granite005A** (Color) over **Rock028** (Displacement), **Marble012**, **Rock035**, then the ground pack's Rock051 (limestone, chalk, sandstone, slate) and Rock035 (obsidian) turned to their rocks' colours | rgb colour, a height |
 | `cave_stones_normals.png` (1024 x 16384) | mountain_normals.png, the NormalGL maps (granite's from Rock028), the web's and the ground pack's | rg normal x, y; b 128, a 255 |
 
 ## Cave rock: limestone, chalk, sandstone, slate and obsidian (FEAT.453 step 4, 2026-12-17)
