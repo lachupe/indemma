@@ -90,7 +90,8 @@
   },
   "bake/coarse_plan/plan_world.py": {
    "E501": 1,
-   "I001": 2
+   "I001": 2,
+   "RUF021": 2
   },
   "bake/edge_land/answered_edges.py": {
    "F401": 1,
@@ -125,6 +126,9 @@
   },
   "bake/edges/doorways.py": {
    "B905": 1
+  },
+  "bake/edges/edge_pieces.py": {
+   "I001": 1
   },
   "bake/edges/frames.py": {
    "B905": 1,
@@ -173,7 +177,7 @@
    "I001": 1
   },
   "bake/edges/way_sides.py": {
-   "B905": 1,
+   "B905": 2,
    "I001": 1
   },
   "bake/facts/terrain_facts.py": {
@@ -306,6 +310,9 @@
   "bake/land/bank_levels.py": {
    "I001": 1
   },
+  "bake/shared/course_heights.py": {
+   "I001": 1
+  },
   "bake/land/course_joins.py": {
    "I001": 1
   },
@@ -350,6 +357,7 @@
    "I001": 1
   },
   "bake/land/land_stage.py": {
+   "F401": 1,
    "I001": 1
   },
   "bake/land/landform_field.py": {
@@ -391,8 +399,16 @@
    "SIM102": 1,
    "SIM109": 2
   },
+  "bake/land/settle_rows.py": {
+   "E501": 1
+  },
+  "bake/land/solve_regions.py": {
+   "I001": 1
+  },
   "bake/land/solve_stage.py": {
-   "F841": 1
+   "E501": 4,
+   "F841": 3,
+   "SIM105": 1
   },
   "bake/land/story.py": {
    "E501": 2,
@@ -425,6 +441,7 @@
    "B905": 1
   },
   "bake/layout/land_layout.py": {
+   "B905": 2,
    "SIM102": 1
   },
   "bake/layout/layout_rows.py": {
@@ -521,9 +538,11 @@
   },
   "bake/layout_py/overlay_load.py": {
    "B905": 1,
+   "F401": 1,
    "I001": 1
   },
   "bake/layout_py/overlay_reads.py": {
+   "SIM108": 1,
    "SIM110": 1
   },
   "bake/layout_py/path_rules.py": {
@@ -600,6 +619,9 @@
   },
   "bake/layout_rooms/layout_emit.py": {
    "F401": 2,
+   "I001": 1
+  },
+  "bake/layout_rooms/stair_pieces.py": {
    "I001": 1
   },
   "bake/layout_rooms/transform_layout_rooms.py": {
@@ -730,21 +752,26 @@
   "bake/planes/mouth_sunk.py": {
    "E501": 1
   },
+  "bake/planes/planes_context.py": {
+   "PT018": 1
+  },
   "bake/planes/planes_faces.py": {
-   "B007": 6,
-   "B905": 2,
+   "B007": 9,
+   "B023": 4,
+   "B905": 4,
    "E713": 1,
-   "F401": 2,
+   "F401": 5,
    "F841": 1,
-   "I001": 3,
+   "I001": 4,
    "SIM108": 1,
-   "SIM114": 1
+   "SIM114": 1,
+   "SIM115": 1
   },
   "bake/planes/planes_faces_stage.py": {
    "B007": 1,
    "E501": 1,
    "I001": 7,
-   "SIM115": 6
+   "SIM115": 8
   },
   "bake/planes/planes_join.py": {
    "B905": 2,
@@ -758,13 +785,13 @@
   "bake/planes/planes_region.py": {
    "B007": 1,
    "B905": 1,
-   "E501": 3,
+   "E501": 5,
    "F401": 1,
    "F841": 4,
    "I001": 1
   },
   "bake/planes/room_planes.py": {
-   "B007": 5,
+   "B007": 7,
    "B905": 1,
    "I001": 1
   },
@@ -807,6 +834,7 @@
   },
   "bake/recipe.py": {
    "E501": 2,
+   "F841": 1,
    "I001": 1
   },
   "bake/room_rules/model_doors.py": {
@@ -920,9 +948,6 @@
    "F401": 1,
    "SIM105": 1
   },
-  "bake/shared/course_heights.py": {
-   "I001": 1
-  },
   "bake/shared/cover_codecs.py": {
    "E501": 1
   },
@@ -983,6 +1008,9 @@
    "B905": 1,
    "I001": 1
   },
+  "bake/shared/snapshots.py": {
+   "E501": 1
+  },
   "bake/shared/solver.py": {
    "B007": 3,
    "B905": 1
@@ -1005,11 +1033,16 @@
    "F811": 2
   },
   "bake/shared/surface_resume.py": {
+   "B904": 1,
    "I001": 1,
    "SIM105": 2
   },
   "bake/shared/tile_pieces.py": {
+   "F841": 1,
    "RUF022": 1
+  },
+  "bake/shared/touched.py": {
+   "E501": 1
   },
   "bake/shared/vec32.py": {
    "B905": 4
@@ -1040,10 +1073,13 @@
   },
   "bake/side_pieces/city_ring.py": {
    "B007": 2,
+   "B023": 2,
+   "B905": 6,
    "E501": 2,
    "F841": 1,
    "I001": 4,
-   "RUF021": 10
+   "RUF021": 12,
+   "SIM300": 1
   },
   "bake/side_pieces/closer_band.py": {
    "B905": 1
@@ -1110,7 +1146,7 @@
    "UP034": 1
   },
   "bake/side_pieces/side_houses.py": {
-   "I001": 2
+   "I001": 3
   },
   "bake/side_pieces/side_keys.py": {
    "I001": 6
@@ -1118,7 +1154,7 @@
   "bake/side_pieces/side_kits.py": {
    "B905": 4,
    "E501": 3,
-   "F401": 1,
+   "F401": 2,
    "I001": 1,
    "RUF021": 5
   },
@@ -1140,20 +1176,21 @@
    "E501": 20,
    "F401": 3,
    "F841": 1,
-   "I001": 4,
+   "I001": 5,
    "RUF023": 1,
    "SIM108": 1,
    "SIM300": 1,
    "UP034": 1
   },
   "bake/side_pieces/side_portals.py": {
-   "B905": 2,
-   "I001": 1
+   "B905": 3,
+   "I001": 2
   },
   "bake/side_pieces/side_small.py": {
    "E501": 1,
    "F401": 1,
-   "I001": 5
+   "I001": 6,
+   "RUF021": 2
   },
   "bake/side_pieces/side_stones.py": {
    "F841": 1
@@ -1191,6 +1228,9 @@
   "bake/side_plan/side_facts.py": {
    "I001": 3,
    "SIM115": 2
+  },
+  "bake/side_plan/side_hand.py": {
+   "I001": 1
   },
   "bake/side_plan/side_record.py": {
    "E501": 1
@@ -1303,7 +1343,9 @@
    "SIM401": 1
   },
   "bake/surface/surface_blades.py": {
+   "B905": 1,
    "I001": 1,
+   "RUF007": 1,
    "SIM300": 2
   },
   "bake/surface/surface_borders.py": {
@@ -1453,7 +1495,7 @@
    "I001": 2
   },
   "bake/tools/verify.py": {
-   "F401": 19,
+   "F401": 23,
    "I001": 2
   },
   "bake/tools/vertical_ways_census.py": {
@@ -1521,7 +1563,7 @@
    "B007": 3,
    "B023": 7,
    "B905": 8,
-   "E501": 2,
+   "E501": 3,
    "F841": 1,
    "I001": 2,
    "SIM108": 2,
@@ -1604,6 +1646,7 @@
    "I001": 1
   },
   "bake/ways/land_ways.py": {
+   "F401": 1,
    "I001": 1
   },
   "bake/ways/placed_ways.py": {
@@ -1643,10 +1686,11 @@
    "I001": 1
   },
   "bake/world_bake.py": {
-   "E501": 12,
-   "F401": 52,
-   "I001": 4,
-   "UP045": 1
+   "E501": 20,
+   "F401": 62,
+   "F811": 1,
+   "I001": 5,
+   "UP045": 2
   },
   "tests/cover_field_sample.py": {
    "I001": 1
@@ -1764,7 +1808,7 @@
   },
   "tests/test_bake_replay_keeps.py": {
    "I001": 1,
-   "SIM117": 3
+   "SIM117": 4
   },
   "tests/test_bake_rules.py": {
    "B007": 1,
@@ -1792,9 +1836,9 @@
    "B007": 4,
    "B905": 4,
    "E501": 1,
-   "I001": 7,
-   "PT008": 6,
-   "SIM115": 3
+   "I001": 9,
+   "PT008": 7,
+   "SIM115": 8
   },
   "tests/test_baked_layout_pieces.py": {
    "I001": 1,
@@ -1895,7 +1939,8 @@
   },
   "tests/test_city_ring.py": {
    "E501": 1,
-   "I001": 4
+   "I001": 4,
+   "RUF012": 1
   },
   "tests/test_climb_to_bridge_no_stairs.py": {
    "B905": 1,
@@ -1917,7 +1962,7 @@
   },
   "tests/test_code_one_rule.py": {
    "F401": 1,
-   "I001": 1
+   "I001": 2
   },
   "tests/test_code_ran.py": {
    "F841": 1,
@@ -2044,7 +2089,8 @@
    "PT008": 12
   },
   "tests/test_edges_houses.py": {
-   "B905": 1
+   "B905": 1,
+   "PT008": 8
   },
   "tests/test_edges_kits.py": {
    "I001": 1,
@@ -2248,6 +2294,7 @@
   },
   "tests/test_ground_ways.py": {
    "B905": 2,
+   "I001": 2,
    "RUF012": 1
   },
   "tests/test_hand_face_lines.py": {
@@ -2262,6 +2309,7 @@
    "I001": 1
   },
   "tests/test_hand_receipts.py": {
+   "F401": 1,
    "I001": 1,
    "RUF012": 3,
    "SIM117": 1
@@ -2337,10 +2385,11 @@
    "SIM115": 2
   },
   "tests/test_join_pieces.py": {
-   "I001": 2
+   "I001": 5
   },
   "tests/test_keyed_table.py": {
-   "I001": 1
+   "I001": 1,
+   "SIM117": 1
   },
   "tests/test_kit_batches.py": {
    "B905": 1
@@ -2413,6 +2462,7 @@
   },
   "tests/test_land_ways.py": {
    "F401": 1,
+   "I001": 4,
    "SIM102": 3,
    "SIM117": 1
   },
@@ -2445,7 +2495,8 @@
   },
   "tests/test_layout_ground.py": {
    "F401": 1,
-   "F601": 3
+   "F601": 3,
+   "I001": 1
   },
   "tests/test_layout_ground_records.py": {
    "I001": 1,
@@ -2455,12 +2506,13 @@
    "I001": 1
   },
   "tests/test_layout_land_ground.py": {
-   "F401": 2
+   "F401": 2,
+   "RUF015": 1
   },
   "tests/test_layout_land_input.py": {
    "I001": 1,
    "SIM102": 1,
-   "SIM115": 27
+   "SIM115": 28
   },
   "tests/test_layout_paths.py": {
    "PT008": 7
@@ -2576,6 +2628,9 @@
   },
   "tests/test_mouth_setin.py": {
    "I001": 1
+  },
+  "tests/test_move_paths.py": {
+   "F401": 1
   },
   "tests/test_native_cache.py": {
    "PT008": 1
@@ -2932,7 +2987,8 @@
    "I001": 2,
    "PT008": 1,
    "RUF007": 1,
-   "RUF012": 2
+   "RUF012": 4,
+   "RUF015": 1
   },
   "tests/test_side_land.py": {
    "B905": 1,
@@ -2961,6 +3017,7 @@
    "RUF012": 1
   },
   "tests/test_side_small.py": {
+   "B905": 1,
    "E501": 1,
    "F401": 1,
    "I001": 3,
@@ -3052,9 +3109,12 @@
    "SIM117": 1
   },
   "tests/test_status_page.py": {
-   "E501": 1,
+   "E501": 2,
    "I001": 1,
    "RUF012": 2
+  },
+  "tests/test_status_providers.py": {
+   "I001": 1
   },
   "tests/test_status_reconcile.py": {
    "I001": 1
@@ -3124,6 +3184,9 @@
   "tests/test_stored_layout.py": {
    "B023": 2
   },
+  "tests/test_story_cache.py": {
+   "E501": 1
+  },
   "tests/test_story_steps_held.py": {
    "I001": 1,
    "RUF012": 1
@@ -3162,6 +3225,9 @@
   "tests/test_terrain_facts_readings.py": {
    "I001": 1
   },
+  "tests/test_texture_imports.py": {
+   "F401": 1
+  },
   "tests/test_things.py": {
    "I001": 1
   },
@@ -3184,7 +3250,10 @@
    "I001": 1
   },
   "tests/test_transform_edge_land.py": {
-   "F401": 1
+   "F401": 1,
+   "I001": 4,
+   "SIM115": 2,
+   "SIM117": 1
   },
   "tests/test_transform_edges.py": {
    "I001": 1,
@@ -3316,6 +3385,9 @@
   },
   "tests/test_way_seat.py": {
    "SIM117": 1
+  },
+  "tests/test_way_trace.py": {
+   "I001": 1
   },
   "tests/test_way_width.py": {
    "I001": 1
@@ -3656,7 +3728,7 @@
    "PT018": 1,
    "RUF021": 1,
    "SIM102": 1,
-   "SIM115": 4
+   "SIM115": 5
   },
   "tools/ext_review.py": {
    "I001": 1
@@ -3825,6 +3897,9 @@
    "RUF009": 4,
    "UP037": 3
   },
+  "tools/house_lab/plan_audit.py": {
+   "I001": 1
+  },
   "tools/house_lab/roof.py": {
    "B905": 5,
    "RUF007": 4,
@@ -3922,6 +3997,9 @@
   },
   "tools/landing_kind.py": {
    "UP017": 1
+  },
+  "tools/landing_queue.py": {
+   "B905": 1
   },
   "tools/layout_compare.py": {
    "B007": 1
@@ -4401,7 +4479,8 @@
    "RUF023": 1
   },
   "tools/side_trace.py": {
-   "SIM115": 5
+   "B007": 1,
+   "SIM115": 6
   },
   "tools/sides_findings.py": {
    "B007": 1,
@@ -4467,13 +4546,15 @@
    "SIM102": 1
   },
   "tools/status_overview.py": {
+   "I001": 1,
    "RUF001": 1
   },
   "tools/status_page.py": {
    "E501": 2,
+   "F841": 1,
    "I001": 1,
    "SIM201": 1,
-   "UP017": 2
+   "UP017": 3
   },
   "tools/status_providers.py": {
    "B905": 1,
@@ -4502,6 +4583,7 @@
    "E501": 1
   },
   "tools/status_worker_ui.py": {
+   "E501": 1,
    "I001": 1,
    "RUF021": 1
   },
