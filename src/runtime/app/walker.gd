@@ -509,11 +509,77 @@ func ground_path(from: Vector3, to: Vector3) -> PackedVector3Array:
 		points.append(to)
 		return points
 	const STEPS: int = 8
+	var shares: Array[float] = []
 	for i: int in range(1, STEPS):
-		var at: Vector3 = on_drawn_ground(from.lerp(to, float(i) / STEPS))
-		points.append(at)
+		shares.append(float(i) / STEPS)
+	var decks: Dictionary[MapRoomView, Vector2] = decks_walked(from, to, shares)
+	for span: Vector2 in decks.values():
+		if span.x > 0.0:
+			shares.append(span.x)
+		if span.y < 1.0:
+			shares.append(span.y)
+	if not decks.is_empty():
+		shares.sort()
+	for share: float in shares:
+		var at: Vector3 = from.lerp(to, share)
+		var deck: MapRoomView = null
+		for view: MapRoomView in decks:
+			if share >= decks[view].x and share <= decks[view].y:
+				deck = view
+		if deck != null:
+			at.y = deck_height(deck, at)
+			points.append(at)
+		else:
+			points.append(on_drawn_ground(at))
 	points.append(to)
 	return points
+
+const DECK_INSET: float = 0.05
+const ON_DECK: float = 0.25
+
+func decks_walked(from: Vector3, to: Vector3, shares: Array[float]) -> Dictionary[MapRoomView, Vector2]:
+	var decks: Dictionary[MapRoomView, Vector2] = {}
+	var field: GroundField = ground_field()
+	if field == null:
+		return decks
+	var looked: Array[float] = [0.0, 1.0]
+	looked.append_array(shares)
+	for share: float in looked:
+		for held: Variant in field.level_candidates(from.lerp(to, share)):
+			if not is_instance_valid(held):
+				continue
+			var view: MapRoomView = held as MapRoomView
+			if view == null or not view.bridge or decks.has(view) or not view.is_inside_tree() or not view.is_visible_in_tree():
+				continue
+			var start: Vector3 = view.to_local(from)
+			var end: Vector3 = view.to_local(to)
+			var span: Vector2 = share_within(Vector2(start.x, start.z), Vector2(end.x, end.z), Grid.SIZE * 0.5 - DECK_INSET)
+			if span.x >= span.y or (span.x <= 0.0 and span.y >= 1.0):
+				continue
+			var on: Vector3 = to
+			if span.x <= 0.0:
+				on = from
+			elif span.y < 1.0:
+				on = on_drawn_ground(from.lerp(to, (span.x + span.y) * 0.5))
+			if absf(on.y - deck_height(view, on)) <= ON_DECK:
+				decks[view] = span
+	return decks
+
+static func deck_height(view: MapRoomView, point: Vector3) -> float:
+	return view.global_position.y + DrawnGround.deck_lift(view, point)
+
+static func share_within(start: Vector2, end: Vector2, reach: float) -> Vector2:
+	var span := Vector2(0.0, 1.0)
+	for axis: int in range(2):
+		var run: float = end[axis] - start[axis]
+		if is_zero_approx(run):
+			if absf(start[axis]) > reach:
+				return Vector2.ZERO
+			continue
+		var low: float = (-reach - start[axis]) / run
+		var high: float = (reach - start[axis]) / run
+		span = Vector2(maxf(span.x, minf(low, high)), minf(span.y, maxf(low, high)))
+	return span
 
 func arch_over(point: Vector3) -> float:
 	var field: GroundField = ground_field()
