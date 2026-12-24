@@ -33402,6 +33402,23 @@
 			]
 		},
 		{
+			"id": "house-parts-tharbad",
+			"name": "The cut stone walls of Tharbad",
+			"author": "modelled by the project with tools/house_lab/city_stone.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/tharbad",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Geometry, vertex tone and damp only, no picture: the parts wear the scans of assets/house_materials (data/house_kit/materials.json, pieces, city_masonry). Remake: python3 -m tools.house_lab.city_stone --out assets/house_parts/tharbad"
+			]
+		},
+		{
 			"id": "house-parts-elven",
 			"name": "House kit parts of the elven family",
 			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",

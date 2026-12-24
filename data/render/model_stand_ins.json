@@ -144,6 +144,8 @@
     "res://assets/house_parts/rivendell_green/green-wall-rose.glb": ["wall",[-0.7958,0.0129,-0.5368],[1.5911,3.7057,0.5366],"364343f2cd3351ee"],
     "res://assets/house_parts/shutter-left.glb": ["door_leaf",[-0.3775,-0.8789,0.0372],[0.7695,1.7576,0.0964],"0d92b7a5bc427a6c"],
     "res://assets/house_parts/shutter-right.glb": ["door_leaf",[-0.392,-0.8782,0.0372],[0.7695,1.7582,0.0964],"00b70ba2f7e14004"],
+    "res://assets/house_parts/tharbad/low-wall-short.glb": ["wall",[-0.75,0.0,-0.3],[1.5,1.2,0.6],"d02437e8f892986a"],
+    "res://assets/house_parts/tharbad/low-wall.glb": ["wall",[-2.0,0.0,-0.3],[4.0,1.2,0.6],"4f7c670b84a60a99"],
     "res://assets/house_parts/window.glb": ["block",[-1.16,-1.2,-0.27],[2.32,2.435,0.43],"dea3b96ef8e91076"],
     "res://assets/murals/angmar-frieze-angular-runes.tscn": ["panel",[-2.25,1.55,0.04],[4.5,1.5,0.0],"2b67173e1aaa85ad"],
     "res://assets/murals/angmar-frieze-phantasms.tscn": ["panel",[-2.25,1.55,0.04],[4.5,1.5,0.0],"9457f1b39117e49c"],

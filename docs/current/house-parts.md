@@ -241,6 +241,10 @@ lengths, whose leaves reach over each joint; `blender -b -P tools/blender/bree_l
 courses and tones of `gate_tower.py`. All but the hedge carry no picture: they wear the scans of the houses (Materials, below).
 `tools/house_lab/ring_view.gd` stands the parts beside Bree's houses in the game's light and ground and takes pictures; `bree_ring_view.json` holds the places.
 
+Tharbad's walls are the cut stone of `assets/house_parts/tharbad/`, made by `python3 -m tools.house_lab.city_stone --out assets/house_parts/tharbad`: calm flat blocks with recessed joints, modelled, in the finish
+`city_masonry` (Materials, below). Every other course goes on through the end of a length with one tone and one face, so no joint line stands at a module's end. `low-wall` (4.0 x 1.2 x 0.6 m, body 0.5) and `low-wall-short`
+(1.5 m) stand on the middle of their foot with X along the wall.
+
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
 tower cell 3863 included and no gap beside gate passage 3855, with a wall walk to its outer edges and its pale stone; the tower
