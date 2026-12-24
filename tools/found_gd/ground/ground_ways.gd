@@ -75,6 +75,9 @@ static func on_land(layout: MapLayout, a: String, b: String) -> bool:
 	var ground: GroundHeight = layout.ground
 	return ground.has_land() and layout.frame_of(a) == MapLayout.WORLD and ground.land_holds(a) and ground.land_holds(b)
 
+static func aloft_climb(ground: GroundHeight, lo: String, hi: String, a: Vector3, b: Vector3) -> String:
+	return "ladder" if (ground.is_aloft(lo) or ground.is_aloft(hi)) and absf(b.y - a.y) >= FACE_LEAST else ""
+
 static func plan(layout: MapLayout, id: String, far: String, hand: String = "", model: String = "", beside: int = -1,
 		words: String = "", text: String = "", fall_aside: float = 0.0, deck: String = "", deck_edge: float = 0.0) -> Dictionary:
 	if not applies(layout, id, far, not model.is_empty()):
@@ -122,9 +125,12 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 		b = spanned[1]
 	var pair: Array = [lo, hi]
 	pair.sort()
-	var result: Dictionary = between(layout, a, b, on_land(layout, lo, hi), hand, not ladder.is_empty() or
+	var climb: String = aloft_climb(ground, lo, hi, a, b) if hand.is_empty() else ""
+	var result: Dictionary = between(layout, a, b, on_land(layout, lo, hi), climb if hand.is_empty() else hand, not ladder.is_empty() or
 		(beside < 0 and (not is_nan(WayRules.deck_drop(layout, lo, hi, "up")) or not is_nan(WayRules.deck_drop(layout, lo, hi, "down")))),
 		false, ground.has_land() and ground.land_holds(lo), ground.has_land() and ground.land_holds(hi), words, wide_enough(layout, lo, hi))
+	if not climb.is_empty():
+		result["chosen_by"] = "aloft"
 	if beside >= 0:
 		result["beside"] = beside
 	if not ladder.is_empty():

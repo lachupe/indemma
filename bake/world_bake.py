@@ -77,6 +77,7 @@ from bake.land.land_blend import blend, carve_coast, clear_footprint_classes, wa
 from bake.land import arda_rivers
 from bake.land import arda_cache
 from bake.inputs import miniature_levels
+from bake.room_rules import aloft_tree
 from bake.shared import land_codecs  # noqa: E402
 from bake.land import water_falls
 from bake.sockets import gem_fronts
@@ -393,7 +394,7 @@ def fine_field_stage(ctx):
               "steps": [(u, l, e["need"]) for (u, l), e in story["needs"].items()],
               "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces), "room_cells": arda_cache.room_cells(rooms),
               "falls": water_falls.bake_water_falls(rooms, overlay_ids(rooms, args.map)),
-              "land_rooms": land_kept(spaces_source),
+              "land_rooms": land_kept(spaces_source), "aloft": sorted(aloft_tree.found_aloft()),
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}
     detail = float(heights.get("detail", 1.0))
     fine, fine_rooms, fine_overlaps, fine_report, fine_extra, for_surface = fine_stage(
@@ -469,7 +470,7 @@ def write_stage(ctx):
                            "its floor, its four sides' kinds in the order n, e, s, w (F flat, S slope, T steep, C cliff), the points of "
                            "its flat core [i0, i1, j0, j1] (half open, of height_fine.bin) and the band widths [n, e, s, w]; "
                            "overlaps: [smaller, larger] rects that share points, the smaller wins; fixed: the floors of rooms the grid does not "
-                           "hold (a bridge's deck, settle_surface()), {room: {floor, kind, water (a deck that is its river's own cell: "
+                           "hold (a bridge's deck, settle_surface(); a room up a tree's, kind `aloft`), {room: {floor, kind, rect (kind `aloft`: the deck's cells [west, south, width, height]), water (a deck that is its river's own cell: "
                            "the water under it)}}; a room of water's floor is its reach's level (water.json), written by water_verdict.levels(); deck_ends: {pairs: [[deck, bank]] settle.deck_banks()'s, unmet: [{deck, bank, gap, why}] the banks settle.bank_steps() listed, sides: [[bank, other]] settle.moved_bank_sides()'s}; a row with `bed` (a negative id, no room of the map) is an AWAY gem's bed as the solve placed it (bake/sockets/gem_nodes.py).",
                    "fixed": dict(sorted(fine_extra["fixed"].items(), key=lambda kv: int(kv[0]))),
                    "hand_floors": fine_extra.get("hand_floors") or [],

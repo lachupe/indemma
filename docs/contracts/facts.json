@@ -2750,6 +2750,37 @@
    "state": "open"
   },
   {
+   "id": "land.under_aloft",
+   "sees": "the ground under a room up a tree: the land round it (the blend of its neighbours' ground, the terrain prior where none is near), never a hill raised to its deck; the deck the figure stands on is a fixed floor (heights.json `fixed`, kind `aloft`) and its ways meet the ground room below and the deck at their two ends, a ladder where nothing by hand says otherwise",
+   "stage": "5 land",
+   "owner": "bake/land/fine_stage.py:fine_stamp",
+   "record": "data/world/heights.json (`fixed`, kind `aloft`; no `rooms` row)",
+   "readers": [
+    "bake/land/land_lay.py",
+    "bake/land/solve_stage.py",
+    "bake/world_bake.py",
+    "bake/land/heights_step.py",
+    "bake/layout/land_layout.py",
+    "bake/ways/ground_plan.py",
+    "bake/ways/deck_ends.py",
+    "bake/planes/footprint_levels.py",
+    "bake/planes/aloft_fronts.py",
+    "src/shared/map/height/ground_height.gd",
+    "tools/found_gd/ground/ground_ways.gd",
+    "tools/found_gd/ways/way_rules.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_aloft_land.py",
+    "tests/test_building_fronts.py",
+    "tests/building_fronts_smoke.gd"
+   ],
+   "drawn_check": "tests/test_aloft_land.py (made-up rooms through fine_stamp and land_lay.laid: the ground under a deck is the neighbours' land, the deck is a fixed floor, the garden below is untouched)",
+   "ticket": "FIX.1367",
+   "state": "settled"
+  },
+  {
    "id": "land.cell",
    "sees": "what a cell of the world is, as the land decided it: sea or lake (the mean blue of its classes.bin texels at or over land_codecs.READ_SEA) and land (the drawn land at its middle over 0.5); a cell outside the box is neither. Contact with the true sea is land.sea_cell",
    "stage": "5 land",
@@ -3809,7 +3840,7 @@
   },
   {
    "id": "building.front_row",
-   "sees": "which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), how far its threshold stands over the floor of the room it is entered from (rise), whether it stands over the water, its model and height, a second door's `with`, no ground",
+   "sees": "which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), how far its threshold stands over the floor of the room it is entered from (rise; under 0 for a front off a deck up a tree: the model stands on the land under the deck, its way in at the deck, bake/planes/aloft_fronts.py), whether it stands over the water, its model and height, a second door's `with`, no ground",
    "stage": "3 bake Python",
    "owner": "bake/planes/building_fronts.py:written",
    "record": "data/world/mouth_seats.json#buildings",
@@ -3860,6 +3891,7 @@
    "record": "data/world/mouth_seats.json#buildings",
    "readers": [
     "bake/planes/building_fronts.py:fit_models",
+    "bake/planes/aloft_fronts.py:stand",
     "bake/planes/entrance_fronts.py:fit_fronts",
     "bake/planes/entrance_fronts.py:extra_fronts",
     "src/runtime/world/building_front.gd:shown_of",

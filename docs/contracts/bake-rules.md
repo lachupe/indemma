@@ -345,7 +345,7 @@ takes the whole map.
 | `3r` | decides the facts of a room that the game reads: sky, ground, ways | room |
 | `3y` | judges the edges and the doors and stops the bake on a fault | check |
 | `5h` | solves the height of every room and lays the coarse land | room |
-| `5` | lays the land on those heights: water, cliffs, and the floors in the ground | tile |
+| `5` | lays the land on those heights: water, cliffs, and the floors in the ground (the deck of a room up a tree is a fixed floor and lays no ground: the land under it is the land round it; a building entered off that deck stands on that land, its way in at the deck: `bake/planes/aloft_fronts.py`) | tile |
 | `6e` | answers the sides that step 3 left open because they depend on the land | side |
 | `6c` | names the rooms and frames that belong to a cave shell | cave |
 | `6w` | decides how every way climbs on the land and where it ends | room |
