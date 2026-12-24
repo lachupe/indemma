@@ -107,3 +107,7 @@ The user: "Better pass this ticket to house kit session. It will likely do simil
 ## Released 2026-12-24
 
 passed to House kit on the user's word of 2026-12-24
+
+## Look ready, 2026-12-24
+
+Branch feat/walkway-causeway-1236-1224 @ 7a2711742f; sheet storage/topics/feat-633/review-43/claude-1221/causeway-1236/sheet.png; waits for the user's look. bridge_placeholders_smoke to be rerun; review to look at its junction exemption. Needs a bake. Walls: FIX.1676.
