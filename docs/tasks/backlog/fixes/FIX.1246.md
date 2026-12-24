@@ -12,10 +12,10 @@ fast_check: "Focused foliage/tree clearance smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
 landed: "b4e26aec7bac 2026-12-19"
-stage: "shots"
-branch: "fix/1246-trees-in-animal-pen-1219@6fd4e4c115acde7ef7f6a783beb1d543a7938d53"
-stage_note: "Verifier \u00b7 visual \u00b7 No trees stand inside Animal Pen (8343) or fenced enclosures \u00b7 capture --queue"
 requests: ["4e198dc3f702d9722f7f5a0d24384d49"]
+visual_proof: {"landed": "b4e26aec7bac 2026-12-19", "scope": "9d5069d131566abb776dbb4d26775c3f8063f2a347822b66047b06303fef4318", "cameras": ["8343|6991.77:64.98:356.36:272.2:9.6"], "pictures": ["<keep>/finds/after-pictures/FIX.1246/af454af82aa59478c5ed0c68c181d09391bb680199a2575e0a877c2122fda813-2026-12-24-8343-player.png", "<keep>/finds/after-pictures/FIX.1246/010910cb3d489bd3ffa7cc2d32de580bebe70d879b32a0e9a78829753a29f125-2026-12-24-8343-overview.png"], "condition": "No trees stand inside Animal Pen (8343) or fenced enclosures", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the grey rock Animal Pen around the figure is clear of trees; the green bush and leafy tree stand beyond the fence/foreground, not inside the pen (8343-player, 8343-overview)"}
+stage: "live"
+stage_note: "Missing to close: an independent review"
 ---
 
 # FIX.1246 — Trees stand inside Animal Pen (8343)
@@ -65,3 +65,9 @@ The code is right by reading. Missing: the picture of 8343 from the camera store
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 4e198dc3f702d9722f7f5a0d24384d49)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1246/af454af82aa59478c5ed0c68c181d09391bb680199a2575e0a877c2122fda813-2026-12-24-8343-player.png
+- <keep>/finds/after-pictures/FIX.1246/010910cb3d489bd3ffa7cc2d32de580bebe70d879b32a0e9a78829753a29f125-2026-12-24-8343-overview.png

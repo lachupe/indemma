@@ -1,7 +1,7 @@
 ---
 id: "FIX.1243"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "9e386b9f3cf5 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 3c01a9e4 (Antigravity subagent)", "day": "2026-12-19", "sha": "9e386b9f3c", "verdict": "land", "check": ["way_object_rows_smoke", "way_object_smoke"], "source": "reviewer's own transcript, Antigravity session 3c01a9e4 (verdict PASS); it judged the diff of 9e386b9f3c, compared line by line on 2026-12-22", "landed": "9e386b9f3cf5 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["07a002b3eb12eb93254720d296a07abb"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+visual_proof: {"landed": "9e386b9f3cf5 2026-12-19", "scope": "46ab07849cf46cb7a83a1c77d41c3c7cd4a1b72df49d6da26217e145d6421591", "cameras": ["103155|4835:1.69:512:273.1:-3.6"], "pictures": ["<keep>/finds/after-pictures/FIX.1243/19c20cea6c4899db4e3ef3673ac21e857f672a1006664e510e21bf8470e0b688-2026-12-24-103155-player.png", "<keep>/finds/after-pictures/FIX.1243/d71a473aa27ac6bd33f566d802883a4e5a2d48c215c60e10becedc88a9736c01-2026-12-24-103155-overview.png"], "condition": "The Guardroom (103155) arched doorway shows its door instead of standing empty", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the arched doorway in 103155's stone wall is filled by a closed brown door leaf instead of standing empty (103155-player)"}
+closed: "2026-12-24"
 ---
 
 # FIX.1243 — The Guardroom (103155): its door is missing, the arched doorway stands empty
@@ -75,3 +75,9 @@ Reopened 2026-12-22: request camera in request 07a002b3eb12eb93254720d296a07abb 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 07a002b3eb12eb93254720d296a07abb)
+
+## Verification 2026-12-24: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.1243/19c20cea6c4899db4e3ef3673ac21e857f672a1006664e510e21bf8470e0b688-2026-12-24-103155-player.png
+- <keep>/finds/after-pictures/FIX.1243/d71a473aa27ac6bd33f566d802883a4e5a2d48c215c60e10becedc88a9736c01-2026-12-24-103155-overview.png

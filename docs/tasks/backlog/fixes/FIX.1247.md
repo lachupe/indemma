@@ -1,7 +1,7 @@
 ---
 id: "FIX.1247"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,6 @@ fast_check: "Focused multi-storey shell/roof visibility smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
 landed: "e3f10bb67424 2026-12-19"
-stage: "shots"
-branch: "fix/1247-upper-storey-model-tear-1219@0b703ca62cfeda55a14957e36134c78e28f5d985"
-stage_note: "Verifier \u00b7 visual \u00b7 Upper rooms in stacked towers (115506, 11593) do not have the lower room's model tearing through or storeys disappearing \u00b7 capture --queue"
 requests: ["63b7e970ec0c8add78278086d7593d87", "MAPEDIT.1472"]
 ---
 
@@ -68,3 +65,21 @@ A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabili
 ## Request link 2026-12-22
 
 the request the intake held for this ticket, and the disappearing-storeys half of MAPEDIT.1472 it covers (requests 63b7e970ec0c8add78278086d7593d87, MAPEDIT.1472)
+
+## Verification 2026-12-24: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: in 115506 Guard Tower the dark tent from below that tore through the request picture is gone, but a dark tree crown still fills the back-left of the upper room inside its walls, over the floor (115506-player, 115506-down), in the same place as in the request picture; the upper room is still broken by a model that does not belong in it.
+
+Look at: room 115506, upper room, back-left corner inside the walls
+
+Pictures:
+- <storage>/verify-queue/deepseek-1224/b07/FIX.1247/115506-player.png
+- <storage>/verify-queue/deepseek-1224/b07/FIX.1247/11593-player.png
+- <storage>/verify-queue/deepseek-1224/b07/FIX.1247/115506-up.png
+- <storage>/verify-queue/deepseek-1224/b07/FIX.1247/115506-down.png
+- <storage>/verify-queue/deepseek-1224/b07/FIX.1247/115506-overview.png
+- <storage>/verify-queue/deepseek-1224/b07/FIX.1247/11593-up.png
+- <storage>/verify-queue/deepseek-1224/b07/FIX.1247/11593-down.png
+- <storage>/verify-queue/deepseek-1224/b07/FIX.1247/11593-overview.png

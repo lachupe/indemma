@@ -88,3 +88,9 @@ Reopened 2026-12-22: request camera in request d2764da16b56e0e4d6839b1e5f9b3642 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests d2764da16b56e0e4d6839b1e5f9b3642, ce6d3cf5e61881332e271c2afd0b6d1b, 7a92a1752df7f8b45328ffac13f9612b)
+
+## Retake 2026-12-24
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the domed or vaulted ceilings the words name: the player shots look level at walls/columns in the dark, the -down shots look straight down at the floor, and the overviews are top-down maps, so the splitting middle bar and the dome's stretched texture mapping cannot be seen or judged
+Missing view: rooms 119746, 103161, 37253: view up at the dome/vaulted ceiling from inside at eye height (119746's dome with its rosette, 103161's sun dome, 37253's columned hall ceiling)
+Capture plan: 9b8c1c0fe206322475b63a1953a89237a3b829f5340dae8b416f31ab1397c89b
