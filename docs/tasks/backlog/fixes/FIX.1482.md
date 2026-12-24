@@ -1,7 +1,7 @@
 ---
 id: "FIX.1482"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,10 @@ verification: {"test": "tests/test_rehearsal.py: two sessions' kept folders both
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_rehearsal"
 deep_check: "tools/preflight.sh in a checkout without its models says not run"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a DeepSeek and a Sonnet worker led by the Bugfixing session", "mume-9f"]
 landed: "7b5b5bfcce8b 2026-12-24"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "0afcb2c20dc6", "verdict": "land", "check": ["test_rehearsal.py"], "source": "<storage>/topics/bugfixing-1223/review-tools3.md; review started by the Bugfixing session, which led the builders", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7b5b5bfcce8b 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged 0afcb2c20dc6)"
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a DeepSeek and a Sonnet worker led by the Bugfixing session", "mume-9f"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "0786aa6219ee", "verdict": "land", "check": ["test_rehearsal.py"], "source": "<storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session", "landed": "7b5b5bfcce8b 2026-12-24", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+closed: "2026-12-24"
 ---
 
 # FIX.1482 — A kept or failed rehearsal deletes the folder another session kept, and a checkout without its models reads as a failed bake step
@@ -65,4 +64,15 @@ Blockers / unverified: the list of models the steps open
 - verdict: land
 - check: test_rehearsal.py
 - source: <storage>/topics/bugfixing-1223/review-tools3.md; review started by the Bugfixing session, which led the builders
+- recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Independent review 2026-12-24 · 0786aa6219ee · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: opus
+- day: 2026-12-24
+- sha: 0786aa6219ee
+- verdict: land
+- check: test_rehearsal.py
+- source: <storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
