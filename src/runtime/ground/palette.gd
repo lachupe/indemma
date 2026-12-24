@@ -114,7 +114,6 @@ const SHARED_PARAMETERS: Array[String] = ["use_texture", "source_texture", "tint
 static var _faded: Dictionary[String, ShaderMaterial] = {}
 ## How much of a faded wall shows: palette_fade.gdshader's own default.
 const FADE_OPACITY: float = 0.24
-static var _shelled: Dictionary[String, ShaderMaterial] = {}
 static var _canopies: Dictionary[String, ShaderMaterial] = {}
 static var _both: Dictionary[int, ShaderMaterial] = {}
 const OPENED: StringName = &"opened_twin"
@@ -319,12 +318,12 @@ static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> Sh
 static func shelled(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
 	if material.shader == HOUSE_WALL:
 		return faded(material, opacity)
-	var key: String = "%d|%.3f" % [material.get_instance_id(), opacity]
-	if _shelled.has(key):
-		return _shelled[key]
+	var key: String = "shell|%d|%.3f" % [material.get_instance_id(), opacity]
+	if _faded.has(key):
+		return _faded[key]
 	var copy: ShaderMaterial = twin(material, SHELL_SHADER)
 	copy.set_shader_parameter("opacity", opacity)
-	_shelled[key] = copy
+	_faded[key] = copy
 	return copy
 
 static func cuts(material: ShaderMaterial) -> bool:
