@@ -56,8 +56,8 @@ vec3 rock_parallax(vec3 p, vec3 n, vec3 to_eye, sampler2D map, float tile, float
 	return p + shift;
 }
 
-vec3 rock_parallax_layer(vec3 p, vec3 n, vec3 to_eye, sampler2DArray map, float layer, float tile, float depth, vec2 turn, bool turned, float share, int steps) {
-	float lod = clamp(log2(max(length(fwidth(p)), 1e-4) / tile * 1024.0), 0.0, 8.0);
+vec3 rock_parallax_layer(vec3 p, float pixel, vec3 n, vec3 to_eye, sampler2DArray map, float layer, float tile, float depth, vec2 turn, bool turned, float share, int steps) {
+	float lod = clamp(log2(max(pixel, 1e-4) / tile * 1024.0), 0.0, 8.0);
 	if (steps <= 0 || share <= 0.0) {
 		return p;
 	}

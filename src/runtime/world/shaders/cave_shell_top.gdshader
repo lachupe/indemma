@@ -128,6 +128,9 @@ void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
+	vec3 world_x = dFdx(world);
+	vec3 world_y = dFdy(world);
+	vec3 albedo = palette_albedo(UV).rgb;
 	if (cut_away(world, eye, FRAGCOORD.xy)) {
 		discard;
 	}
@@ -146,7 +149,6 @@ void fragment() {
 			}
 		}
 	}
-	vec3 albedo = palette_albedo(UV).rgb;
 	float wet = surface_overlays.x;
 	float smooth_share = 0.0;
 	float crystal = 0.0;
@@ -155,21 +157,19 @@ void fragment() {
 		float rock_away = length(eye - world);
 		vec4 two = top_two();
 		float share = two.z / max(two.z + two.w, 0.0001);
-		vec3 rock_world = rock_parallax_layer(world, rock_normal, (eye - world) / max(rock_away, 0.001), stone_maps, two.x, ROCK_TILE, ROCK_RELIEF * stone_relief(two.x), vec2(1.0, 0.0), false,
+		vec3 rock_world = rock_parallax_layer(world, length(abs(world_x) + abs(world_y)), rock_normal, (eye - world) / max(rock_away, 0.001), stone_maps, two.x, ROCK_TILE, ROCK_RELIEF * stone_relief(two.x), vec2(1.0, 0.0), false,
 			ground_fine ? rock_parallax_share(rock_away) : 0.0, ground_fine ? rock_parallax_steps(rock_away) : 0);
 		vec3 w = triplanar_weights(rock_normal);
-		vec3 rock_x = dFdx(rock_world);
-		vec3 rock_y = dFdy(rock_world);
-		vec4 read = stone_read(rock_world, rock_x, rock_y, w, two.x);
+		vec4 read = stone_read(rock_world, world_x, world_y, w, two.x);
 		vec3 mean = textureLod(stone_maps, vec3(0.5, 0.5, two.x), 12.0).rgb;
-		vec3 tilt = stone_tilt(rock_world, rock_x, rock_y, w, two.x);
+		vec3 tilt = stone_tilt(rock_world, world_x, world_y, w, two.x);
 		float own = step(0.001, stone_own(two.x));
 		if (share < 0.995) {
-			vec4 other = stone_read(rock_world, rock_x, rock_y, w, two.y);
+			vec4 other = stone_read(rock_world, world_x, world_y, w, two.y);
 			float k = smoothstep(-STONE_MEET, STONE_MEET, (other.a + (1.0 - share)) - (read.a + share));
 			read = mix(read, other, k);
 			mean = mix(mean, textureLod(stone_maps, vec3(0.5, 0.5, two.y), 12.0).rgb, k);
-			tilt = mix(tilt, stone_tilt(rock_world, rock_x, rock_y, w, two.y), k);
+			tilt = mix(tilt, stone_tilt(rock_world, world_x, world_y, w, two.y), k);
 			own = mix(own, step(0.001, stone_own(two.y)), k);
 		}
 		float light = dot(read.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);

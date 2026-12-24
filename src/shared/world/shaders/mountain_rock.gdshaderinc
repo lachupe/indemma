@@ -206,7 +206,7 @@ MountainPoint mountain_rock_point(vec2 xz, float h, vec3 normal, float country, 
 	relief_on = ground_fine_on;
 #endif
 #endif
-	vec3 seen = rock_parallax_layer(p, proj, (eye - world_at) / max(rock_away, 0.001), gs_albedo_map, float(GS_ROCK), MS_ROCK_TILE, MS_ROCK_RELIEF, vec2(0.906, 0.423), true,
+	vec3 seen = rock_parallax_layer(p, length(fwidth(p)), proj, (eye - world_at) / max(rock_away, 0.001), gs_albedo_map, float(GS_ROCK), MS_ROCK_TILE, MS_ROCK_RELIEF, vec2(0.906, 0.423), true,
 		relief_on ? rock_parallax_share(rock_away) : 0.0, relief_on ? rock_parallax_steps(rock_away) : 0);
 	vec4 rock_fine = ms_rock_triplanar(seen, n, proj, dpdx, dpdy, MS_ROCK_TILE, vec2(0.906, 0.423), vec2(0.0), bump_near, fine_normal);
 	vec4 rock_broad = ms_rock_triplanar(seen, n, proj, dpdx, dpdy, MS_ROCK_TILE_BROAD, vec2(0.5, 0.866), vec2(0.31, 0.47), bump_near,
