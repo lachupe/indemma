@@ -81,6 +81,12 @@ class HouseRow extends SidePieces:
 				return key
 		return ""
 
+func piece_rule() -> void:
+	for file: String in SideKitDraw.INNER_FACE:
+		var made := HouseKitCrown.piece_material(CaveKit.loaded(file, "res://assets/%s.glb" % file))
+		check(made != null and made.shader == Palette.HOUSE_WALL, "A part in the houses' scans is drawn with their wall shader: %s" % file)
+		check(made != null and made.get_shader_parameter("blocks") is Vector2, "The finish says its block size: %s" % file)
+
 func run() -> void:
 	class_rule()
 	size_rule(DistanceDial.numbers())
@@ -88,6 +94,7 @@ func run() -> void:
 	follows_rule(DistanceDial.numbers())
 	follows_rule(DistanceDial.with("classes", {"tree": {"size_far": 0.5}, "structure": {"follows": "tree"}}))
 	door_rule()
+	piece_rule()
 	await follow_rule()
 	await khuzur_portal_rule()
 	house_wall_rule()

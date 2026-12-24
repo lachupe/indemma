@@ -251,7 +251,7 @@ static func piece_material(mesh: Mesh, turns: bool = false) -> ShaderMaterial:
 		values["blocks"] = Vector2(TypedRead.num_of(blocks[0]), TypedRead.num_of(blocks[1]))
 	values["piece"] = true
 	values["piece_turns"] = turns
-	return MaterialLibrary.shaded_with(RELIEF_SHADER, values)
+	return MaterialLibrary.shaded_with(Palette.HOUSE_WALL, values)
 
 
 static func mean_tone(kind: String, painted: String = "") -> Color:

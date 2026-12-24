@@ -99,7 +99,7 @@ def recess(made, put, half, low, high, deep, centre=0.0):
     ring = [(a, low), (b, low), (b, high), (a, high)]
     made.quad([put(u, v, -deep) for u, v in ring], DARK, BASE, 0.0)
     for (u0, v0), (u1, v1) in pairwise([*ring, ring[0]]):
-        made.quad([put(u0, v0, 0.0), put(u1, v1, 0.0), put(u1, v1, -deep), put(u0, v0, -deep)][::-1], (0.5, 0.49, 0.47), BASE, 1.0)
+        made.quad([put(u0, v0, 0.0), put(u1, v1, 0.0), put(u1, v1, -deep), put(u0, v0, -deep)], (0.5, 0.49, 0.47), BASE, 1.0)
 
 
 def arch_y(x, radius):
@@ -159,6 +159,7 @@ def gate_front(made, index):
         far = outer + (0.18 if key else 0.0)
         ring = [(r * math.cos(t), SPRING + r * math.sin(t)) for r, t in ((RADIUS, a), (RADIUS, b), (far, b), (far, a))]
         heart = np.mean(ring, axis=0)
+        made.quad([put(u, v, 0.06) for u, v in ring], MORTAR, BASE, 0.0)
         made.stone([tuple(heart + (np.array(p) - heart) * 0.988) for p in ring], put, tone_of(rng, 0.88, 0.06), rng.uniform(0, 8), bevel=0.045, proud=0.2 + (0.08 if key else rng.uniform(0.0, 0.03)), rough=0.008)
     wide, low, high = SLOT
     recess(made, lambda u, v, d: put(u, v, d + 0.012), wide, low, high, 0.7)
@@ -211,12 +212,12 @@ def breastwork(made, index):
     short = side_of(index, lambda v: tuple(a - b for a, b in zip(BREAST_PLAN, (0.95, 0.95, 0.4), strict=True)))[1](BREAST_TOP)
     under, under_half = side_of(index, plan_at)
     e = under_half(WALL_TOP)
-    made.quad([put(-h, WALL_TOP, 0.0), under(-e, WALL_TOP, 0.0), under(e, WALL_TOP, 0.0), put(h, WALL_TOP, 0.0)][::-1], (0.5, 0.49, 0.47), BASE, 0.0)
+    made.quad([put(-h, WALL_TOP, -0.03), under(-e, WALL_TOP, 0.0), under(e, WALL_TOP, 0.0), put(h, WALL_TOP, -0.03)], (0.5, 0.49, 0.47), BASE, 0.0)
     made.quad([put(-h, WALL_TOP, -0.03), put(h, WALL_TOP, -0.03), put(h, BREAST_TOP, -0.03), put(-h, BREAST_TOP, -0.03)], MORTAR, BASE, 0.0)
     for u0, u1 in lengths(made.rng, -h, h, 1.9):
         dressed(made, (u0, WALL_TOP, u1, BREAST_TOP), lambda u, v, d: put(u, v, d - 0.03), tone_of(made.rng), made.rng.uniform(0, 8), 0.03, edge=0.035)
         s0, s1 = u0 * short / h, u1 * short / h
-        made.quad([put(u0, BREAST_TOP, 0.0), put(u1, BREAST_TOP, 0.0), inner(s1, BREAST_TOP, 0.0), inner(s0, BREAST_TOP, 0.0)], tone_of(made.rng, 0.9), BASE, made.rng.uniform(0, 8))
+        made.quad([put(u0, BREAST_TOP, -0.03), put(u1, BREAST_TOP, -0.03), inner(s1, BREAST_TOP, 0.0), inner(s0, BREAST_TOP, 0.0)], tone_of(made.rng, 0.9), BASE, made.rng.uniform(0, 8))
     made.face([inner(short, DECK, 0.0), inner(-short, DECK, 0.0), inner(-short, BREAST_TOP, 0.0), inner(short, BREAST_TOP, 0.0)], [(-short, 0.0), (short, 0.0), (short, BREAST_TOP - DECK), (-short, BREAST_TOP - DECK)])
     middles = {0: (0.0,), 1: (-7.04, -3.42, 0.0, 3.42, 7.04), 3: (-5.25, -1.88, 1.88, 5.25)}[1 if index % 4 == 1 else 3 if index % 4 == 3 else 0]
     for at in middles:
@@ -238,7 +239,7 @@ def passage(made):
     made.quad([(JAMB, SPRING, deep(SPRING)), (RADIUS, SPRING, deep(SPRING)), (RADIUS, SPRING, -deep(SPRING)), (JAMB, SPRING, -deep(SPRING))], STONE, BASE, 0.0)
     for a, b in pairwise(turns):
         pa, pb = ((RADIUS * math.cos(t), SPRING + RADIUS * math.sin(t)) for t in (a, b))
-        za, zb = deep(pa[1]) + 0.12, deep(pb[1]) + 0.12
+        za, zb = deep(pa[1]) + 0.05, deep(pb[1]) + 0.05
         ring = [(*pa, za), (*pa, -za), (*pb, -zb), (*pb, zb)]
         spots = [(za, a * RADIUS), (-za, a * RADIUS), (-zb, b * RADIUS), (zb, b * RADIUS)]
         ways = [np.array((-math.cos(t), -math.sin(t), 0.0)) for t in (a, a, b, b)]
@@ -316,8 +317,7 @@ def hut(made):
         p = middle + long * end * (half - 0.45)
         corners = [up(p - wide * (reach - 0.5), 15.8), up(p + wide * (reach - 0.5), 15.8), up(p, ridge - 0.15)]
         for ring, way in ((corners, 1), (corners, -1)):
-            ids = [made.vertex(q, (long[0] * way, 0.0, long[1] * way), tuple(v * 0.8 for v in oak(rng)), FRAME, 2.0) for q in ring]
-            made.turned(ids, np.array((long[0] * way, 0.0, long[1] * way)))
+            made.quad(ring[::way], tuple(v * 0.8 for v in oak(rng)), FRAME, 2.0)
 
 
 def masonry_damp(top):
@@ -374,7 +374,7 @@ def corner_tower(name):
     drum(0.7, 0.86, FLARE - 0.08, SHAFT, slope=0.9)
     for low, high in pairwise((0.86, 2.7, 4.5, ROUND_TOP)):
         drum(low, high, SHAFT, SHAFT)
-    drum(ROUND_TOP, ROUND_TOP + 0.14, SHAFT, CROWN - 0.03, slope=-0.9)
+    drum(ROUND_TOP, ROUND_TOP + 0.13, SHAFT, CROWN, slope=-0.9)
     count = 14
     for k in range(count):
         a, b = math.tau * k / count, math.tau * (k + 1) / count
