@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Request and plan 2026-12-24
 
 Step 8 of docs/plan/bree-finish.md, idea 3 of FEAT.624 (light as a guide). The user, 2026-12-23, to the order street, evening with idea 3, materials, daily life: 'Sounds good. 3, 4, 5, 6 sounds great!'. Study: storage/topics/bree-finish/1223/evening-study.md. Steps: 1 windows by floor and use (runtime, near no cost, needs House Kit's agreement); 2 restrained door spill with 3 a cap on overlapping lights; 4 late hours; 5 a trial of one shadowed street lamp, last, with an ADR. Night fill, exposure, carried light and DARK rooms stay as they are; 117711 names no lamp and stays dark. Check before step 1: which meshes use the second, always lit window glow in house_relief.gdshaderinc:222-237. Open with the user: homes dark late, the old lamp at 117088 dim, the lamp shadow trial, door light only on Forward+ Enhanced.
+
+## House Kit's answer 2026-12-24
+
+House Kit agrees that Graphics changes class Panes in house_kit_crown.gd, room_windows.gd and model_windows.gd (board b4e1b2e0a9d1). The ground-floor window bays are drawn by side_kit_draw.gd glazed_field() and lit alike by house_relief.gdshaderinc; both files are being changed on feat/house-kit-all-1223, so the ground floor follows after that branch is on main.
