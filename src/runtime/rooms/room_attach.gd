@@ -141,7 +141,9 @@ static func way_opening(catalogue: MapCatalogue, id: String, side: int, lane: Ve
 	var scale := MapLayout.room_scale(catalogue.layout, id)
 	var opening := face_opening(face, side, catalogue.layout.rect_of(id).size, scale)
 	if lane.y > 0.0 and side % 2 != int(lane.w) and opening.y > 0.0:
-		return clipped_opening(opening, StreetDressing.open_edge(lane, side, StreetDressing.breadth(catalogue, id)[1 - side % 2]) * scale)
+		var middle := Vector2(StreetDressing.lane_bend(catalogue, id)[side / 2] * scale, 0.0)
+		var clipped := clipped_opening(opening - middle, StreetDressing.open_edge(lane, side, StreetDressing.breadth(catalogue, id)[1 - side % 2]) * scale)
+		return clipped + middle if clipped.y > 0.0 else clipped
 	return opening
 
 static func unframed(catalogue: MapCatalogue, id: String, side: int) -> bool:
@@ -154,7 +156,10 @@ static func passage(search: WallSearch, side: int, lane: Vector4, opening: Vecto
 	var beyond := HouseKitCrown.street_widths(far)
 	if (lane.y > 0.0 and beyond.y > 0.0) or (lane.y == 0.0 and beyond.y == 0.0 and not search.closes(side)):
 		return Vector2(opening.x, -opening.y)
-	var across := way_opening(search.catalogue, far, (side + 2) % 4, beyond)
+	var back := (side + 2) % 4
+	if DiscoveryPolicy.secret_either(search.catalogue, far, back, search.catalogue.layout.beside(far, back)):
+		return Vector2.ZERO
+	var across := way_opening(search.catalogue, far, back, beyond)
 	if across.y == 0.0:
 		return opening
 	var axis := 1 - side % 2
@@ -165,7 +170,10 @@ static func passage(search: WallSearch, side: int, lane: Vector4, opening: Vecto
 	return Vector2((low + high) * 0.5, (high - low) * 0.5) if high > low else Vector2(opening.x, -opening.y)
 
 static func doorway(search: WallSearch, side: int, walls: Array[Dictionary], lane: Vector4) -> Vector2:
-	var opening := passage(search, side, lane, way_opening(search.catalogue, search.id, side, lane))
+	var way := way_opening(search.catalogue, search.id, side, lane)
+	var opening := passage(search, side, lane, way)
+	if way.y != 0.0 and opening.y == 0.0:
+		return Vector2.ZERO
 	for wall: Dictionary in walls:
 		if opening.y == 0.0 and wall["half"] != 0.0:
 			var span: Vector2 = wall["span"]
@@ -257,6 +265,7 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 	var params := {"wall_runs": RoadLines.span_vectors(spans), "wall_feet": feet, "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}
 	if street.y > 0.0:
 		params["street_widths"] = street
+		params["street_bend"] = StreetDressing.lane_bend(search.catalogue, view.id)
 	return params
 
 static func floor_shader(cut: bool = false) -> Shader:

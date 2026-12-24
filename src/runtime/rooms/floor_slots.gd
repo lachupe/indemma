@@ -25,7 +25,7 @@ const GRAVEL_WEIGHTS: Vector3 = Vector3(0.0, 1.0, 0.0)
 const PAVED_WEIGHTS: Vector3 = Vector3(0.0, 0.0, 1.0)
 const FITTED: Array[StringName] = [&"terrain_type", &"floor_kind", &"culture_floor", &"ground_color", &"weathered"]
 const PASSED: Array[StringName] = [&"map_origin", &"room_scale", &"relief_in_uv2", &"has_frontage", &"wall_runs", &"wall_feet", &"entry_centres",
-	&"entry_half_widths", &"street_widths", &"wall_grime_sides", &"wall_grime", &"land_sides", &"cover", &"culture_floor_picture", &"culture_floor_tile",
+	&"entry_half_widths", &"street_widths", &"street_bend", &"wall_grime_sides", &"wall_grime", &"land_sides", &"cover", &"culture_floor_picture", &"culture_floor_tile",
 	&"culture_floor_level", &"floor_grain_on", &"gs_albedo_map", &"gs_normal_map", &"earth_sample", &"gravel_sample", &"stone_sample",
 	&"rock_sample", &"yard_sample"]
 const BOUND: Array[StringName] = [&"floor_look", &"floor_slope", &"floor_stain", &"floor_where", &"floor_shade", &"where_uv", &"shade_uv",

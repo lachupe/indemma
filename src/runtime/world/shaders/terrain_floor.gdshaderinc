@@ -1,6 +1,7 @@
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/shared/world/shaders/slope_light.gdshaderinc"
 #include "res://src/shared/world/shaders/ground_cover.gdshaderinc"
+#include "res://src/shared/world/shaders/road_line.gdshaderinc"
 #include "res://src/runtime/world/shaders/floor_where.gdshaderinc"
 
 global uniform bool ground_fine;
@@ -34,6 +35,7 @@ uniform vec4 wall_feet = vec4(0.0);
 uniform vec4 entry_centres = vec4(0.0);
 uniform vec4 entry_half_widths = vec4(0.0);
 uniform vec4 street_widths = vec4(0.0);
+uniform vec2 street_bend = vec2(0.0);
 uniform vec4 wall_grime_sides = vec4(0.0);
 uniform bool wall_grime = false;
 #ifdef FLOOR_CUT
@@ -147,6 +149,15 @@ float side_of(vec4 v, int side) {
 	return side == 0 ? v.x : side == 1 ? v.y : side == 2 ? v.z : v.w;
 }
 
+vec2 street_line(float along, float extent) {
+	float offset = along < 0.0 ? street_bend.x : street_bend.y;
+	float end = along < 0.0 ? street_widths.x : street_widths.z;
+	float reach = max(extent - end * 0.5, extent * 0.5);
+	float t = clamp(abs(along) / reach, 0.0, 1.0);
+	float lean = offset * 6.0 * t * (1.0 - t) / reach;
+	return vec2(road_line_bend(offset, extent, end, abs(along)), sqrt(1.0 + lean * lean));
+}
+
 float kerb_foot(int side, float along, vec2 extent) {
 	float foot = side_of(wall_feet, side);
 	if (foot <= 0.0 || street_widths.y <= 0.0 || side % 2 != int(street_widths.w)) {
@@ -157,7 +168,8 @@ float kerb_foot(int side, float along, vec2 extent) {
 	float end = along < 0.0 ? street_widths.x : street_widths.z;
 	float open_end = max(street_widths.y * 0.5, (upright ? extent.x : extent.y) - 1.79);
 	float edge = end > 0.0 ? mix(street_widths.y, end, t) * 0.5 : mix(street_widths.y * 0.5, open_end, smoothstep(0.0, 1.0, t));
-	return foot - (edge - street_widths.y * 0.5);
+	vec2 bent = street_line(along, upright ? extent.y : extent.x);
+	return foot - (edge * bent.y - street_widths.y * 0.5) - (side < 2 ? -bent.x : bent.x);
 }
 
 vec3 trodden(vec2 real, vec4 feet) {
@@ -212,16 +224,18 @@ vec3 street_soil(vec2 real, vec2 p) {
 	vec2 line = east_west ? real : real.yx;
 	vec2 extent = 8.0 * (east_west ? room_scale : room_scale.yx);
 	float along = line.x / extent.x;
-	float across = abs(line.y);
+	vec2 bent = street_line(line.x, extent.x);
+	float from_street = line.y - bent.x;
+	float across = abs(from_street);
 	float end_width = along < 0.0 ? street_widths.x : street_widths.z;
 	float opening = end_width > 0.0 ? 0.0 : smoothstep(0.0, 1.0, abs(along));
 	float width = mix(street_widths.y, end_width > 0.0 ? end_width : street_widths.y, abs(along));
 	float wobble = cover_noise_at(p * 0.39);
-	float verge = across - 0.5 * width - opening * 3.0 + (wobble - 0.5) * 0.6;
-	int side = east_west ? (real.y < 0.0 ? 1 : 3) : (real.x < 0.0 ? 0 : 2);
+	float verge = across - 0.5 * width * bent.y - opening * 3.0 + (wobble - 0.5) * 0.6;
+	int side = east_west ? (from_street < 0.0 ? 1 : 3) : (from_street < 0.0 ? 0 : 2);
 	float gap = max(side_of(entry_half_widths, side), 0.85 * (1.0 - side_of(wall_grime_sides, side)));
 	float access = gap > 0.0 ? smoothstep(gap, gap + 0.85, abs(line.x - side_of(entry_centres, side))) : 1.0;
-	float margin = smoothstep(-0.15, 0.25, verge) * (1.0 - opening) * access * smoothstep(0.0, 0.8, extent.y - across);
+	float margin = smoothstep(-0.15, 0.25, verge) * (1.0 - opening) * access * smoothstep(0.0, 0.8, extent.y - abs(line.y));
 	float growth = smoothstep(0.55, 2.8, verge) * smoothstep(0.27, 0.8, wobble);
 	return mix(vec3(1.0), mix(vec3(0.68, 0.56, 0.42), vec3(0.48, 0.58, 0.34), growth), margin);
 }
