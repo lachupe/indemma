@@ -5,15 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "1f720ed1577b4e2ba1fd2bbb94b1b41c"
 requested_at: "2026-11-25T23:59:54Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "9bf6695e-0156-4aee-ac21-2d436372b403", "Mapedits", "mapedit-1236"]
-stage: "in-progress"
-branch: "mapedit/me1223-c-sessions"
-worktree: "mume3d-me1223-c"
-stage_note: "fixed for the next map-edit package; in review"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-c", "branch": "mapedit/me1223-c-sessions", "started": "2026-12-23T20:10:28Z"}
 ---
 
 # MAPEDIT.1236 — causeway? where is it though?
@@ -104,3 +99,7 @@ The user, asked whether laid floors are enough or the walkway is raised: "The ro
 ## Passed to House kit 2026-12-24
 
 The user: "Better pass this ticket to house kit session. It will likely do similar things in moria". Nothing of the raised causeway is built. To look at first: ks2_dwarven_causeway_span and ks2_dwarven_causeway_corner (data/props/bridges.json, used on the Great Causeway 12132, 12139, 12133; about 16 m long, 8 m wide; no piece for a three-way junction, which 118667 is: N 118675, S 118668, E 118664); the dry bridge 118677 beside it for its chasm; tests/chasm_smoke.gd. Every exit stays reached at floor height; the walls with torches stand beyond the chasm. The user wants to see the look before it lands.
+
+## Released 2026-12-24
+
+passed to House kit on the user's word of 2026-12-24
