@@ -60,7 +60,9 @@
   },
   "pieces": {
     "bree_masonry": {"base": {"material": "ashlar"}, "outer": {"material": "wrought_iron"}},
-    "bree_timber": {"base": {"material": "timber"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "ashlar"}}
+    "bree_timber": {"base": {"material": "timber"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "ashlar"}},
+    "vale_timber": {"base": {"material": "timber"}, "outer": {"material": "wrought_iron"}, "frame": {"material": "rock"}},
+    "vale_thatch": {"base": {"material": "thatch"}}
   },
   "variation": {"house": 0.07},
   "shades": {

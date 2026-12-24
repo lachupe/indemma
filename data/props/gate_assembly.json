@@ -37,6 +37,12 @@
    "wall": {"piece": "bree_palisade", "others": ["bree_palisade_b"], "length": 7.93, "handed": "plain"},
    "parts": {"frame": {"piece": "bree_gate_frame", "position": [0.0, 0.0, 0.3]}, "post_left": {"piece": "bree_timber_post", "position": [-3.85, 0.0, 0.0]}, "post_right": {"piece": "bree_timber_post", "position": [3.85, 0.0, 0.0]}},
    "leaves": {"piece": "bree_gate_leaf", "offset": [1.342, 0.0, 0.0], "left": {"hinge": [-2.698, 0.0, 0.3], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]}, "right": {"hinge": [2.698, 0.0, 0.3], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}
+  },
+  "ingrove": {
+   "opening": {"width": 4.8, "height": 4.4},
+   "wall": {"piece": "vale_wall_a", "others": ["vale_wall_b", "vale_wall_c"], "length": 5.0, "handed": "plain"},
+   "parts": {"post_left": {"piece": "vale_gate_post", "position": [-2.85, 0.0, 0.0]}, "post_right": {"piece": "vale_gate_post", "position": [2.85, 0.0, 0.0]}},
+   "leaves": {"piece": "vale_gate_leaf", "offset": [1.25, 0.0, 0.0], "left": {"hinge": [-2.5, 0.0, 0.0], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]}, "right": {"hinge": [2.5, 0.0, 0.0], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}}
   }
  }
 }

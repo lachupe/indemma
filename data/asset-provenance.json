@@ -33391,6 +33391,24 @@
 			]
 		},
 		{
+			"id": "house-parts-vale-village",
+			"name": "Ingrove, the Beorning village: living wall, gate leaf and post, guardroom, thatch roof, watchtower platform and elm",
+			"author": "modelled by the project with tools/house_lab/vale_parts.py; the leaf, blossom, moss and bark picture drawn by tools/house_lab/vale_sheet.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/vale_village",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Every leaf, blossom and bark is drawn by the script, no picture of another pack. The wall, gate leaf and elm carry the picture vale_green.png and its normal; the post, guardroom, platform and roof carry none and wear the scans of the houses (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.vale_sheet --out assets/house_parts/vale_village; python3 -m tools.house_lab.vale_parts --out assets/house_parts/vale_village"
+			]
+		},
+		{
 			"id": "house-parts-elven",
 			"name": "House kit parts of the elven family",
 			"author": "modelled by the project with tools/blender/elven_parts.py (Blender 5.2.2)",
