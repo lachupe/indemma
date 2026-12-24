@@ -12,17 +12,18 @@ verification: {}
 # FIX.1453 — Six closed cave pairs keep steps or a ladder planned into the rock, and 119382's ledge has no climb on its open face
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Six closed cave pairs keep steps or a ladder planned into the rock, and 119382's ledge has no climb on its open face.
+Outcome: A closed pair plans no steps or ladder into the rock, and a mapped climb at a ledge is drawn on its open face.
+Depends on: none
+Constraints: docs/contracts/bake-rules.md
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: ground ways (bake/ways/ground_placed.py, ground_plan.py)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The way records of the six closed pairs hold no steps or ladder into the rock.
+- 119382 has a climb on its ledge's open face.
+- The whole-map difference of the way records shows no other room changed without a reason.
 
 ## Validation
 

@@ -12,17 +12,17 @@ verification: {}
 # FIX.1437 — 17 cave ways down (ladders, slopes, none a pit) hide their arrow behind the rock's height from some camera turns
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: 17 cave ways down (ladders and slopes, none a pit) hide their arrow behind the rock's height from some camera turns (counted when the ticket was filed).
+Outcome: Every cave way down shows its arrow from every camera turn, by a rule of the seat, not by room.
+Depends on: none
+Constraints: docs/contracts/bake-rules.md
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: cave ways: seat of a way down (bake/cave_shell/ways.py)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The whole-map count of cave ways down hidden from some camera turn falls from 17 to 0, or each one left is named with its reason.
+- No way that a hand edit or a room's words place is moved.
 
 ## Validation
 
