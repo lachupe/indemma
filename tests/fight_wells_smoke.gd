@@ -370,8 +370,9 @@ func all_well() -> void:
 func look_in_fight() -> void:
 	set_wells([])
 	viewer = -facing * 3.0
-	chars.receive(Protocol.ROOM_INFO, {"id": 705, "name": "A Wide Hall"})
 	fighters(6)
+	chars.receive(Protocol.ROOM_INFO, {"id": 705, "name": "A Wide Hall"})
+	chars.receive(Protocol.ROOM_CHARS_SET, chars.occupants.values().duplicate(true))
 	lay(true)
 	chars.apply_remove(FIRST)
 	await settle(2)
@@ -381,7 +382,6 @@ func look_in_fight() -> void:
 	var people: Array = chars.order.map(func(id: int) -> Dictionary: return chars.occupants[id].duplicate())
 	var stood: Dictionary[int, Vector3] = places()
 	var drawn: Dictionary[int, EntityView] = occupants.views.duplicate()
-	chars.receive(Protocol.ROOM_CHARS_SET, people)
 	chars.receive(Protocol.ROOM_INFO, {"id": 705, "name": "A Wide Hall"})
 	chars.receive(Protocol.ROOM_CHARS_SET, people)
 	check(places() == stood, says("a look in a fight moves nobody: %s, stood %s" % [places(), stood]))
