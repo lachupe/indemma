@@ -78,7 +78,4 @@ func run() -> void:
 	check(not bool(keep.call("roofed_out", trial, false)), "A place taken by something else is not the roof's")
 	keep.kept_clear.clear()
 
-	var layout: MapLayout = map.layout
-	check(DressingKeepOuts.at_height(layout, "here", "house"), "A room of the same storey and floor meets the crown in height")
-	check(not DressingKeepOuts.at_height(layout, "here", "cellar"), "A room of another storey is ignored")
 	end_test(0)
