@@ -699,6 +699,21 @@ class KnobMouth(unittest.TestCase):
         for length, word in ((sm.knob_width() + 1.0, sm.KNOB), (16.0, "water_rock")):
             self.assertIsNone(sm.face_spans({"key": "7:north|"}, rec, {}, ground, lambda n=length: side(n), gap_rule.GAP_MOST, {("7", "n"): word}))
 
+    def test_a_side_whose_line_another_course_keeps_stays_held(self):
+        ground = types.SimpleNamespace(west=0, north=0)
+        rec = {"enclosure": {"kind": "rock"}}
+        e, knobs = {"key": "7:north|"}, {("7", "n"): sm.KNOB}
+        self.assertIsNone(sm.face_spans(e, rec, {}, ground, lambda: side(16.0), gap_rule.GAP_MOST, knobs, lambda other: True))
+
+    def test_a_course_keeps_the_line_where_the_two_cannot_give_way(self):
+        def edge(key, x0, x1):
+            return {"key": key, "a": key.split(":")[0], "dir_a": "north", "stretch": [[x0, 1], [x1, 1]]}
+        rooms = {"7": {"z": 0}, "8": {"z": 0}, "9": {"z": -1}}
+        mine, level, below = edge("7:north|", 0, 1), edge("8:south|", 0, 1), edge("9:south|", 0, 1)
+        for other, together, kept in ((level, True, False), (level, False, True), (below, True, True), (edge("7:south|", 0, 1), False, False),
+                                      (edge("8:south|", 1, 2), False, False)):
+            self.assertEqual(sm.line_kept(rooms, sm.course_lines(rooms, [other]), mine, lambda a, b, t=together: t), kept, other["key"])
+
 
 class MouthHold(unittest.TestCase):
     """FIX.799: a side held "mouth" is proven by the spans the mouth's land stands on (side_small.mouth_hold(), T4 holds_cover()), never on

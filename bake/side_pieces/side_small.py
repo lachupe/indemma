@@ -477,10 +477,30 @@ def mouth_spans(g, points, west, north, step=0.25):
     return spans
 
 
-def face_spans(e, rec, laid, ground, geo, least, knobs=()):
+def course_lines(rooms, edges):
+    """{(axis, fixed): [(lo, hi, storey, edge)]} of `edges`, the sides that lay a course, by their line on every storey (line_kept())."""
+    from bake.side_pieces import side_stretches as stretches
+    out = {}
+    for e in edges:
+        ln = stretches.line_of(rooms, e)
+        if ln is not None:
+            out.setdefault(ln[0][:2], []).append((ln[1], ln[2], ln[0][2], e))
+    return out
+
+
+def line_kept(rooms, lines, e, together):
+    """Whether another room's course in `lines` (course_lines()) stands where edge `e` would and neither can give way to the other: it is of
+    another storey, or its rooms are not drawn together with `e`'s (side_stretches.drawn_together()). A rock's side is then left held whole."""
+    from bake.side_pieces import side_stretches as stretches
+    ln = stretches.line_of(rooms, e)
+    return ln is not None and any(min(hi, ln[2]) - max(lo, ln[1]) > stretches.LEAST and not (rooms_of(e) & rooms_of(o))
+                                  and (storey != ln[0][2] or not together(e, o)) for lo, hi, storey, o in lines.get(ln[0][:2], ()))
+
+
+def face_spans(e, rec, laid, ground, geo, least, knobs=(), kept=lambda e: False):
     face = mouth_face(e, laid)
     rock = face is None and knob_face(e, knobs) == KNOB
-    if face is None and not rock or "enclosure" not in rec:
+    if face is None and not rock or "enclosure" not in rec or rock and kept(e):
         return None
     g = geo()
     if g is None:
