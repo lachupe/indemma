@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import recipe  # noqa: E402
 from bake.floor_pictures import export, file, kinds, materials, picture, produce, renderer  # noqa: E402
 from bake.floor_pictures.room import Pictures  # noqa: E402
-from bake.shared import game_file  # noqa: E402
+from bake.shared import game_file, piece_runner  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
 GRASS = [0.396, 0.408, 0.353, 1.0]
@@ -157,14 +157,18 @@ class Drawing(Step):
                 self.run_step()
 
 
+HELDS = [road(), road((2576.0, 912.0)), road((2560.0, 912.0), (0.0, 3.6, 0.0, 3.6)), road((2560.0, 928.0), (0.0, 3.6, 0.0, 3.6))]
+
+
+def drawn_pair(index):
+    return Pictures().room(dict(produce.parameters(entry(HELDS[index]))))[:2]
+
+
 class Neighbours(unittest.TestCase):
     def test_pictures_of_neighbours_agree_within_one_step_at_shared_edges(self):
-        pictures = Pictures()
-        centre = pictures.room(dict(produce.parameters(entry(road()))))[:2]
-        east = pictures.room(dict(produce.parameters(entry(road((2576.0, 912.0))))))[:2]
-        south_held = road((2560.0, 928.0), (0.0, 3.6, 0.0, 3.6))
-        north_south = pictures.room(dict(produce.parameters(entry(road((2560.0, 912.0), (0.0, 3.6, 0.0, 3.6))))))[:2]
-        south = pictures.room(dict(produce.parameters(entry(south_held))))[:2]
+        found = {}
+        piece_runner.as_done(drawn_pair, [0, 1, 2, 3], 1, lambda item, value: found.__setitem__(item, value), step="test", isolate=True)
+        centre, east, north_south, south = (found[index] for index in range(4))
         for index in range(2):
             self.assertLessEqual(np.abs(centre[index][:, -1].astype(int) - east[index][:, 0].astype(int)).max(), 1)
             self.assertLessEqual(np.abs(north_south[index][-1].astype(int) - south[index][0].astype(int)).max(), 1)
