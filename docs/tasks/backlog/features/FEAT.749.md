@@ -53,3 +53,7 @@ Step 8 of docs/plan/bree-finish.md, idea 3 of FEAT.624 (light as a guide). The u
 ## House Kit's answer 2026-12-24
 
 House Kit agrees that Graphics changes class Panes in house_kit_crown.gd, room_windows.gd and model_windows.gd (board b4e1b2e0a9d1). The ground-floor window bays are drawn by side_kit_draw.gd glazed_field() and lit alike by house_relief.gdshaderinc; both files are being changed on feat/house-kit-all-1223, so the ground floor follows after that branch is on main.
+
+## The user's decision 2026-12-24
+
+The user, 2026-12-24 about 01:20. On 'Should homes go dark late at night?': 'yes, with may be some diversity.' On 'May I try lamp shadows on one street lamp, highest setting only?' (a trial judged from pictures): 'yes, highest settings should do that'. Built as: homes go dark at different hours, seeded per house, some stay lit late; lamp shadows as a trial on the highest setting only.
