@@ -16,8 +16,8 @@ landed: "89cca6448a11 2026-12-22"
 landed_work: "e545d9f8942c"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["structure_dial_smoke"], "remaining": "no picture; FIX.1574 open at 11540", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "89cca6448a11 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: no picture; FIX.1574 open at 11540"
+asked_user: "2026-12-24 89cca6448a11 aa69adbd7789b71d the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
+stage: "user"
 ---
 
 # MAPEDIT.954 — the city walls here also have a gap between the room and the wall. THis is nopt bad per se, but it l
