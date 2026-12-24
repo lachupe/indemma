@@ -330,9 +330,10 @@ class RoofProbe extends CoverClutterScript:
 func check_roofed(src: CoverPlan.Source, dial: Dictionary) -> void:
 	var c := Vector2i(1, 1)
 	var probe := RoofProbe.new()
-	probe.middle = CoverPlan.cell_middle(src, c)
+	var room_middle: Vector2 = CoverPlan.cell_middle(src, c)
+	probe.middle = room_middle
 	var window := MapWindow.new()
-	var under: Callable = func(r: Array) -> bool: return Rect2(-3.0, -3.0, 6.0, 6.0).has_point((r[1] as Vector2) - probe.middle)
+	var under: Callable = func(r: Array) -> bool: return Rect2(-3.0, -3.0, 6.0, 6.0).has_point((r[1] as Vector2) - room_middle)
 	var detail: Dictionary = CoverPlan.DETAIL["normal"]
 	var roofed: Dictionary = {}
 	var open: Dictionary = {}
