@@ -5,16 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"scenario": "the ground under a web tunnel is named and drawn as its room says"}
 topic_plan: "self"
 fast_check: "landing gate"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
-stage: "in-progress"
-branch: "fix/1673-web-tunnel-ground-1224"
-worktree: "mume3d-bf-1673"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1673", "branch": "fix/1673-web-tunnel-ground-1224", "started": "2026-12-24T20:26:10Z"}
 ---
 
 # FIX.1673 — 107107 and 108048: blue-black stepped ground under the web tunnels
