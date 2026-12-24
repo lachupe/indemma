@@ -13,7 +13,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.room_rules import wall_kits  # noqa: E402
-from bake.side_pieces import side_kits, side_pieces, side_variants  # noqa: E402
+from bake.side_pieces import side_kits, side_pieces, side_stones, side_variants  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 
 KIT_REC = {"blocker": "kit", "family": "worked", "faces": {"a": {"kit": "mannish"}, "b": {"kit": "dwarven"}}}
@@ -39,15 +39,15 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
         self.assertGreaterEqual(base[-1][1], WIDTH / 2.0 - 0.01)
         self.assertTrue(all(b[0] <= a[1] + 0.01 for a, b in zip(base, base[1:])), "the base course leaves no gap across the window: %s" % base)
         self.assertAlmostEqual(max(s[3] + s[6] for s in stones), 1.79, delta=0.03)
-        self.assertGreater(len({s[3] for s in stones}), 1, "the wall's courses stand one on another, not one stretched block a column")
-        self.assertTrue(all(s[5] <= 1.0 and s[6] <= 0.9 for s in stones), "every stone keeps a stone's size: %s" % stones)
+        self.assertEqual({s[3] for s in stones}, {0.0}, "each wall model stands on the ground at the wall's height, none stacked on another")
+        self.assertTrue(all(s[5] <= side_stones.WALL_MODULE for s in stones), "no model is stretched past one wall module: %s" % stones)
 
     def test_a_cover_is_laid_by_the_courses_own_laying(self):
         got = side_pieces.cover_of(face(), "a", "course:drystone_wall", "worked", {}, set(), "1:north|2:south", 1.79)
         again = side_pieces.cover_of(face(), "a", "course:drystone_wall", "worked", {}, set(), "1:north|2:south", 1.79)
         self.assertEqual(got["stones"], again["stones"], "the same stones every bake")
         tints = {int(s[8], 16) for s in got["stones"]}
-        self.assertGreater(len(tints), 1, "each stone its own tint, as the course's")
+        self.assertEqual(len(tints), 1, "a cover inside one section of the wall takes that section's one tint")
 
     def test_a_hedge_is_continued_by_its_own_thicket(self):
         got = side_pieces.cover_of(face(), "b", "course:hedgerow", "natural", {}, set(), "1:north|2:south")
