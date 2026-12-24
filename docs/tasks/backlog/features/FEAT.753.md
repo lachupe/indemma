@@ -68,3 +68,7 @@ Sample on feat/dol-guldur-camp-1224 @ 9c31e58e73, nothing placed; waits for the 
 ## The user's answer, 24 December: build the orc camp
 
 Asked whether the Dol Guldur orc camp looks right to build: > In general, yes. Exit out, first screenshot - there is a square model, didnt load fully? The first picture is today's game, 115477 looking out: the two plain orange-brown boxes are to be explained and must be gone with the new gate.
+
+## House kit, 2026-12-24: parked at a clean point
+
+feat/dol-guldur-camp-1224 @ 3afbb47783. Camp stated for 29 rooms, Python checks only; no Godot run, no picture. Parked until the outdoor places' turn (user's order of places). Before landing the user decides: the five approach rooms now stand south of the gate, which changes the layout of MAPEDIT.994.
