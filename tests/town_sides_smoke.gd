@@ -371,25 +371,23 @@ func lid_flags_rule() -> void:
 	check(RoofFit.flags_of({"part": "lintel_heavy", "layer": "walls", "ground": true}) & RoofFit.GROUND_WALL == 0, "A part that is no wall body is no wall foot")
 	check(RoofFit.flags_of({"part": "parapet", "layer": "roof"}) & RoofFit.ROOF_PARAPET != 0, "A stone crown's parapet in the roof layer is its roof's edge")
 	check(RoofFit.flags_of({"part": "parapet", "layer": "walls"}) & RoofFit.ROOF_PARAPET == 0, "A parapet in the walls layer is not the roof's edge")
-	var floors := AABB(Vector3.ZERO, Vector3(16.0, 0.0, 16.0))
+	var cell := AABB(Vector3(0.0, 0.0, -Grid.SIZE), Vector3(Grid.SIZE, 0.0, Grid.SIZE))
 	var eave: float = MapRoof.EAVE + 0.06
-	var span := Vector3.ONE
+	var stand := Rect2(0.0, 0.0, 1.0, 1.0)
 	check(RoofFit.bare([{"crown": {"placements": []}, "shift": Vector3.ZERO}] as Array[Dictionary]), "A planned lid whose plan draws no roof is bare")
 	check(not RoofFit.bare([{"crown": {"placements": [{"part": "roof_plane"}]}, "shift": Vector3.ZERO}] as Array[Dictionary]), "A planned lid with a roof drawn is not bare")
-	var covered := roofless_faults(floors.grow(eave), span, Rect2(0.0, 0.0, 1.0, 1.0), true)
-	check_eq(covered.size(), 0, "A room with no roof of its own is excused where the home standing over it has a roof over all its rooms")
-	check_eq(roofless_faults(floors.grow(eave), span, Rect2(0.0, 0.0, 1.0, 1.0), false).size(), 1, "A room with no roof of its own and no home over it has a fault")
-	var short := AABB(Vector3.ZERO, Vector3(8.0, 0.0, 16.0)).grow(eave)
-	check(roofless_faults(short, span, Rect2(0.0, 0.0, 1.0, 1.0), true).size() > 0, "A home's roof too short over a room it covers is found")
-	check(roofless_faults(floors.grow(eave), span, Rect2(5.0, 5.0, 1.0, 1.0), true).size() == 1, "A home standing elsewhere is no roof over the room")
+	check_eq(roofless_faults(cell.grow(eave), stand, true).size(), 0, "A room with no roof of its own is excused where the home standing over it has a roof over all its rooms")
+	check_eq(roofless_faults(cell.grow(eave), stand, false).size(), 1, "A room with no roof of its own and no home over it has a fault")
+	var short := AABB(cell.position, Vector3(Grid.SIZE * 0.5, 0.0, Grid.SIZE)).grow(eave)
+	check(roofless_faults(short, stand, true).size() > 0, "A home's roof too short over a room it covers is found")
+	check_eq(roofless_faults(cell.grow(eave), Rect2(5.0, 5.0, 1.0, 1.0), true).size(), 1, "A home standing elsewhere is no roof over the room")
 
-func roofless_faults(lid: AABB, span: Vector3, stand: Rect2, with_home: bool) -> Array:
-	var home_floors := AABB(Vector3.ZERO, Vector3(8.0, 0.0, 16.0))
-	var bare_box := AABB(Vector3(8.0, 0.0, 0.0), Vector3(8.0, 0.0, 16.0))
-	var found: Array[Dictionary] = [{"space": "", "bare": true, "centres": [Vector2(0.75, 0.5)] as Array[Vector2], "floors": bare_box,
+func roofless_faults(lid: AABB, stand: Rect2, with_home: bool) -> Array:
+	var bare_cell := AABB(Vector3(0.0, 0.0, -Grid.SIZE), Vector3(Grid.SIZE, 0.0, Grid.SIZE))
+	var found: Array[Dictionary] = [{"space": "", "bare": true, "centres": [Vector2(0.5, 0.5)] as Array[Vector2], "floors": bare_cell,
 		"faults": [] as Array[String], "sides": [0.0, 0.0, 0.0, 0.0] as Array[float]}]
 	if with_home:
-		found.append({"space": "space:home", "stand": stand, "floors": home_floors, "lid": lid, "span": span, "faults": [] as Array[String]})
+		found.append({"space": "space:home", "home": true, "stand": stand, "lid": lid, "span": Vector3.ONE, "faults": [] as Array[String]})
 	RoofFit.settle_bare(found)
 	return found[0]["faults"]
 
