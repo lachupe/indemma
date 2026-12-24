@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "105212 has white carved stone east and the white kit south"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Tests not named, not decided"
 deep_check: "Pictures after a bake of 105212, 105219, 8050"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "main"
+worktree: "mume3d-homes-1444"
+stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:56:08Z"}
 ---
 
 # FIX.1672 — Rivendell 105212: a black timber gate wall in the east and an old grey town gate in the south, where the text has white carved stone
