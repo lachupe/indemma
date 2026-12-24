@@ -62,8 +62,9 @@ def failed(record: dict) -> set[str]:
     return names - set(record.get("shared_reds") or [])
 
 
-def left(head: str) -> tuple[dict | None, set[str]]:
-    held = [record for record in stored(history(head)) if counts(record)]
+def left(head: str, branch: str = "") -> tuple[dict | None, set[str]]:
+    branch = branch or gate_results.git("rev-parse", "--abbrev-ref", "HEAD")
+    held = [record for record in stored(history(head)) if counts(record) and record.get("branch") == branch]
     held = [record for record in held if same_world(record["head"], head)]
     last = next((i for i in range(len(held) - 1, -1, -1) if finished(held[i])), None)
     if last is None:
@@ -91,11 +92,12 @@ def postponed(text: str) -> dict[str, str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--head", default="HEAD")
+    parser.add_argument("--branch", default="", help="whose gates count; the current branch when not given")
     parser.add_argument("--postpone", default="")
     parser.add_argument("--names", action="store_true", help="print the names alone, one per line")
     args = parser.parse_args()
     later = postponed(args.postpone)
-    whole, reds = left(gate_results.resolve(args.head, "HEAD"))
+    whole, reds = left(gate_results.resolve(args.head, "HEAD"), args.branch)
     if whole is None:
         print("gate_retest: no finished whole gate of this world in the history: every test runs", file=sys.stderr)
         return 3

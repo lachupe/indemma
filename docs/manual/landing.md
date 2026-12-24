@@ -134,7 +134,7 @@ before any lock or push; a package fails, naming the generator and `regenerate.l
 which tests failed, we fix them once by one, see if this is a small fix, neglectible or may be postponed. Then we rerun SINGLE TESTS and
 land it"; the checks before the bake stay as they are). A package whose tests failed names them and stops; nothing restarts by itself. Fix
 each, then `tools/land_package.sh --resume NAME fix/BRANCH`: when no bake is needed, `land.sh --gate --retest` reruns only the tests
-that failed in the last whole gate of this same baked world and have not passed since (`tools/gate_retest.py` names them), with the compile test and the lint checks, and lands. `--tests=a,b`
+that failed in the package's own last whole gate of this same baked world and have not passed since (`tools/gate_retest.py` names them), with the compile test and the lint checks, and lands. `--tests=a,b`
 adds some, `--all-tests` runs every one, `--postpone=TEST:TICKET,...` lands with that test red, only by the user's word. A new bake, or a gate that did not
 finish, means every test again.
 

@@ -17,7 +17,7 @@ import test_landing  # noqa: E402
 
 class LeftToPass(test_gate_results.GateRepository, unittest.TestCase):
     def record(self, head, when, name="", **fields):
-        row = {"head": head, "kind": "landing", "status": 1, "dirty": False, "recorded": when, "full_gate": True, "named": [], "phase": "",
+        row = {"head": head, "branch": "main", "kind": "landing", "status": 1, "dirty": False, "recorded": when, "full_gate": True, "named": [], "phase": "",
                "reds": [], "passed": [], "shared_reds": [], "python_reds": [], "bad_checks": [], "checks_failed": False, **fields}
         path = gate_results.records() / f"{name or head}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -53,6 +53,12 @@ class LeftToPass(test_gate_results.GateRepository, unittest.TestCase):
         git(self.repo, "checkout", "-q", "main")
         git(self.repo, "merge", "-q", "-m", "m", "fix")
         self.assertIn("a_smoke", gate_retest.left(git(self.repo, "rev-parse", "HEAD"))[1])
+
+    def test_a_merged_branchs_own_gate_is_not_the_packages(self):
+        head = self.commit("src/a.gd", "2")
+        self.record(head, 20, branch="fix/a", reds=[], passed=["d_smoke"])
+        self.assertEqual(gate_retest.left(head)[1], {"a_smoke", "b_smoke", "test_c"})
+        self.assertEqual(gate_retest.left(head, "land/new"), (None, set()))
 
     def test_a_later_gate_that_did_not_finish_still_names_its_failures(self):
         head = self.commit("src/a.gd", "2")
