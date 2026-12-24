@@ -124,6 +124,7 @@ var _minimum_said: bool = false
 var _login_ended: bool = false
 var _connect_held: bool = false
 var _hold_said: bool = false
+var _placed_looked: bool = false
 
 func setup_link() -> void:
 	hud.bind_reactions(commands.engine.reactions if commands != null else hud.reactions, console, readers.comms_feed)
@@ -1255,8 +1256,12 @@ func apply_remote_position() -> bool:
 	return true
 
 func update_body_look() -> void:
-	actor.marks.set_spirit(ports.session.link_now().is_open() and not ports.body_view.body_placed())
+	var placed: bool = ports.body_view.body_placed()
+	actor.marks.set_spirit(ports.session.link_now().is_open() and not placed)
 	navigator.show_observed()
+	if placed != _placed_looked:
+		_placed_looked = placed
+		ports.ui.update_room_details()
 
 func save_mobs() -> void:
 	if mob_db.save_file() == OK:
