@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "After the bake 120219 shows the new round tower and low guardhouse, not the old model"}
 topic_plan: "self"
 fast_check: "tests/test_gate_tower.py"
 deep_check: "tests/space_shell_smoke.gd"
+implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit"]
+stage: "in-progress"
+branch: "feat/bree-east-tower-1223"
+worktree: "mume3d-take-ticket"
+stage_note: "Tower accepted by the user on the picture 2026-12-23; merged in the bake group"
+assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "House kit", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "feat/bree-east-tower-1223", "started": "2026-12-24T08:24:52Z"}
 ---
 
 # MAPEDIT.1523 — Bree's east gate: the old tower model goes, a tower that fits the kit stands there
