@@ -9078,15 +9078,15 @@
 				},
 				{
 					"path": "assets/wallkits/mannish/wall.glb",
-					"bytes": 235832,
-					"sha256": "2c833563c4cc9c262bf4f4a0c5d17872b6338f6be57a5f8f6721191d2c39e639",
+					"bytes": 103612,
+					"sha256": "579d26fb4fe00b0712583e7ddc2196566d0ad07028088067f9e44855a0dd8e71",
 					"source": "storage/meshy/kit-mannish/wall-buttress",
 					"picture": "men/walls/stone-wall-buttress",
 					"picture_from": [
 						"men/walls/stone-wall"
 					],
 					"prompt": "Keep the same stonework exactly: the same grey-brown fieldstone blocks in uneven courses with pale mortar, the same footing course and flat coping of capstones, the same colours, the same three-quarter view and flat matte low-poly style. Plain light grey background, one object only, no text. Keep this exact wall section, its size and its flat vertical ends. Change only one thing: add ONE plain sloping buttress of the same stone against the middle of the front face, about a fifth of the wall's width, standing on the footing and leaning back to end under the coping, sticking out about half a metre at its foot.",
-					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then mirror_flank.py --cut 0.0 on the buttress wall (its left flank and that flank mirrored: the plain wall's own two models, jobs kit-mannish/wall and wall-b, came with a smeared texture and are not used), then fit_box.py --box=-2,2,0,4.15,-1,0 --stack 2"
+					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then mirror_flank.py --cut 0.0 on the buttress wall (its left flank and that flank mirrored: the plain wall's own two models, jobs kit-mannish/wall and wall-b, came with a smeared texture and are not used), then fit_box.py --box=-2,2,0,4.15,-1,0 --stack 2, then tools/meshy/solid_bands.py (the loose plinth and coping stones made unbroken bands, FIX.1469)"
 				},
 				{
 					"path": "assets/wallkits/mannish/wall_Image_0.jpg",
@@ -9095,15 +9095,15 @@
 				},
 				{
 					"path": "assets/wallkits/mannish/wall-half.glb",
-					"bytes": 235832,
-					"sha256": "49b9d99121c6adc12a6dfa1a6a27504183b8aad32cd9a02be2561c2ee4ecc289",
+					"bytes": 104612,
+					"sha256": "f3d3d9b493682623b6aea4e7cdd59a352ffb4e9825eca462cc5c23745fb9ebc5",
 					"source": "storage/meshy/kit-mannish/wall-buttress",
 					"picture": "men/walls/stone-wall-buttress",
 					"picture_from": [
 						"men/walls/stone-wall"
 					],
 					"prompt": "Keep the same stonework exactly: the same grey-brown fieldstone blocks in uneven courses with pale mortar, the same footing course and flat coping of capstones, the same colours, the same three-quarter view and flat matte low-poly style. Plain light grey background, one object only, no text. Keep this exact wall section, its size and its flat vertical ends. Change only one thing: add ONE plain sloping buttress of the same stone against the middle of the front face, about a fifth of the wall's width, standing on the footing and leaning back to end under the coping, sticking out about half a metre at its foot.",
-					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then as the wall, --box=-1,1,0,4.15,-1,0"
+					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then as the wall, --box=-1,1,0,4.15,-1,0, then tools/meshy/solid_bands.py (the loose plinth and coping stones made unbroken bands, FIX.1469)"
 				},
 				{
 					"path": "assets/wallkits/mannish/wall-half_Image_0.jpg",
@@ -9112,15 +9112,15 @@
 				},
 				{
 					"path": "assets/wallkits/mannish/wall-buttress.glb",
-					"bytes": 239984,
-					"sha256": "4ad6200b285e3daf0df7e3c3fe6e12c6511579a7e9fbd497515b81345764d018",
+					"bytes": 120984,
+					"sha256": "b6075c1199f9746fac014bac7032c3f4b2793b5a6ca125a4526030d09c62dade",
 					"source": "storage/meshy/kit-mannish/wall-buttress",
 					"picture": "men/walls/stone-wall-buttress",
 					"picture_from": [
 						"men/walls/stone-wall"
 					],
 					"prompt": "Keep the same stonework exactly: the same grey-brown fieldstone blocks in uneven courses with pale mortar, the same footing course and flat coping of capstones, the same colours, the same three-quarter view and flat matte low-poly style. Plain light grey background, one object only, no text. Keep this exact wall section, its size and its flat vertical ends. Change only one thing: add ONE plain sloping buttress of the same stone against the middle of the front face, about a fifth of the wall's width, standing on the footing and leaning back to end under the coping, sticking out about half a metre at its foot.",
-					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then fit_box.py --box=-2,2,0,4.15,-1.6,0 --turn 180 --stack 2 --stack-with the plain wall (the buttress below, the plain wall above)"
+					"fit": "tools/blender/meshy_finish.py --smooth --angle 30 --texture 1024, then fit_box.py --box=-2,2,0,4.15,-1.6,0 --turn 180 --stack 2 --stack-with the plain wall (the buttress below, the plain wall above), then tools/meshy/solid_bands.py (the loose plinth and coping stones made unbroken bands, FIX.1469)"
 				},
 				{
 					"path": "assets/wallkits/mannish/wall-buttress_Image_0.jpg",
