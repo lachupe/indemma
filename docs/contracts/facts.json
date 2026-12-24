@@ -10888,7 +10888,7 @@
   },
   {
    "id": "shell.side_end",
-   "sees": "how the cave shell's rock ends where a shell room meets a room the shell does not draw and where a way leaves the shell: at a room under a roof or rock on its line, with the shell's own face over the whole side cut only by the way; toward a room under the open sky as the rock's own wandering edge, the way a round mouth through it; out of the frame onto its way out's outside cell (frame.way_out) as toward a room under the open sky, a round mouth; a hidden way onto open ground uses that same round mouth in its discovery patch; a way with nothing across its side (including an outside cell a room of the frame holds) as a flat end; never by a kit wall expected from the neighbour; a way through a framed window (a door, a gate, an arch: way_records.framed_windows()) has the shell's rock closed along its side but over the window (field.necks()), so the frame fills the opening",
+   "sees": "how the cave shell's rock ends where a shell room meets a room the shell does not draw and where a way leaves the shell: at a room under a roof or rock on its line, with the shell's own broken face over the whole side, open only at the way, whose edge is a ragged lip of rock narrowing to its crown (bake/cave_shell/joins.py; behind a framed window the plain cut, the frame's own wall stands before it), the cave's ground reaching the side; toward a room under the open sky as the rock's own wandering edge, the way a round mouth through it; out of the frame onto its way out's outside cell (frame.way_out) as toward a room under the open sky, a round mouth; a hidden way onto open ground uses that same round mouth in its discovery patch; a way with nothing across its side (including an outside cell a room of the frame holds) as a flat end; never by a kit wall expected from the neighbour; a way through a framed window (a door, a gate, an arch: way_records.framed_windows()) has the shell's rock closed along its side but over the window (field.necks()), so the frame fills the opening",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/rooms.py:end_of",
    "record": "the shell's tiles and discovery patches",
@@ -10897,7 +10897,8 @@
     "bake/cave_shell/secrets.py",
     "bake/cave_shell/mesh.py",
     "bake/tools/cave_shell_census.py",
-    "src/runtime/rooms/side_pieces.gd:shell_drawn"
+    "src/runtime/rooms/side_pieces.gd:shell_drawn",
+    "bake/cave_shell/joins.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -10916,6 +10917,7 @@
    ],
    "guards": [
     "tests/test_cave_shell.py",
+    "tests/test_cave_joins.py",
     "tests/test_cave_shell_census.py",
     "tests/side_one_drawer_smoke.gd"
    ],

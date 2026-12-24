@@ -7,7 +7,7 @@ from __future__ import annotations
 import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
-from bake.cave_shell import aprons, field as fields, outline, rooms
+from bake.cave_shell import aprons, field as fields, joins, outline, rooms
 from bake.shared.noise import value_noise
 
 BAND_ROWS = 7
@@ -866,60 +866,88 @@ def jamb_runs(f, side, step, wall=None, ways=()):
     return runs, gaps
 
 
+def framed_side(f, side, built):
+    framed = f.kept("framed_sides", lambda: fields.framed_by_side(f.place))
+    for k, other, line in fields.opening_rows(f.place, f.storey):
+        if line == side and other == built.id:
+            word = rooms.step_to(f.place.rooms[k], side)
+            return fields.window_of(framed, k, word, built) is not None
+    return False
+
+
 def jambs(f, seed=SEED, wall=None):
-    """((points, triangles) up to the rock's cap, (points, triangles) over it): the rock's flat face along each side a way crosses from the
-    shell into a built room whose kit does not wall it (fields.closing_rows(), hidden ways too) and behind a ruined kit's gaps
-    (rooms.closing_sides()), facing the built room. The built room draws no side there (the way's edge is the shell's gap in the cave's frame),
-    so without it the room looked into the void (MAPEDIT.1218, the Hewn Halls 109770; MAPEDIT.1294, the Shattered Forge 119144 over its
-    jambs). It stands over the whole side (jamb_runs()), from under the lower of the two floors up to the built room's ceiling
-    (BUILT_CEILING, never under the rock's cap), and over the way's hollow from the cave's roof up to the same: a lintel. What stands over
-    the rock's cap is seen only from inside, with the ceilings (walls_high): the map view keeps the low rock top, so no flap stands over it
-    from above."""
-    low, high = ([], [], 0), ([], [], 0)
+    low, high, sills = ([], [], 0), ([], [], 0), ([], [], 0)
 
-    def strip(part, px, py, bottom, top, step):
+    def added(part, v, tri):
         vs, ts, at = part
-        n = len(px)
-        rows = [np.stack([px, bottom + (top - bottom) * r / LOW_ROWS, -py], axis=1) for r in range(LOW_ROWS + 1)]
-        tri = open_quads(at, LOW_ROWS, n)
-        v = np.concatenate(rows)
-        front = -np.cross(v[tri[0, 1] - at] - v[tri[0, 0] - at], v[tri[0, 2] - at] - v[tri[0, 0] - at])
-        if front[0] * -step[0] + front[2] * step[1] < 0:      # its front to the built room: (-dx, -dy) in plan, z = -y
-            tri = tri[:, ::-1]
-        vs.append(v)
-        ts.append(tri)
-        return vs, ts, at + len(v)
+        return vs + [v], ts + [tri + at], at + len(v)
 
-    def columns(side, a, b, step):
-        x0, y0, x1, y1 = side
-        length = float(np.hypot(x1 - x0, y1 - y0))
-        t = np.linspace(a, b, max(2, int(np.ceil((b - a) / JAMB_ALONG)) + 1))
-        return x0 + (x1 - x0) * t / length + step[0] * JAMB_OFF, y0 + (y1 - y0) * t / length + step[1] * JAMB_OFF
+    def strip(part, line, along, bottom, top, rows, back):
+        n = len(along)
+        heights_of = [bottom + (top - bottom) * r / rows for r in range(rows + 1)]
+        placed = []
+        for h in heights_of:
+            x, y = line.at(along, JAMB_OFF + back(along, h))
+            placed.append(np.stack([x, h, -y], axis=1))
+        v, tri = np.concatenate(placed), open_quads(0, rows, n)
+        front = -np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
+        if float((front[:, 0] * -line.step[0] + front[:, 2] * line.step[1]).sum()) < 0:
+            tri = tri[:, ::-1]
+        return added(part, v, tri)
+
+    def columns(a, b):
+        return np.linspace(a, b, max(2, int(np.ceil((b - a) / JAMB_ALONG)) + 1))
+
+    def roof_at(x, y):
+        F = f(x, y)
+        return roof_field(f, x, y, F, heights(f, x, y)[1], seed) - LINTEL_LAP
+
+    def ground_at(x, y):
+        return floor_field(f, x, y, f(x, y), seed)
 
     for step, side, built, ways in fields.closing_rows(f.place, f.storey):
+        line = joins.Side(side, step)
         runs, gaps = jamb_runs(f, side, step, wall, ways)
+        gaps = [(a, b) for a, b in gaps if b - a >= 1e-3]
+        over = built.floor + BUILT_CEILING
+        framed = framed_side(f, side, built)
+
+        def back(along, h):
+            return np.zeros(np.shape(along)) if framed else joins.relief(line, along, h, seed, joins.solid_depth(f, line, along))
+
+        def rows_to(bottom, top):
+            return max(1, int(np.ceil(float((top - bottom).max()) / HIGH_STEP)))
+
         for a, b in runs:
             if b - a < 1e-3:
                 continue
-            px, py = columns(side, a, b, step)
+            along = columns(a, b)
+            px, py = line.at(along, JAMB_OFF)
             top, _m, fl, _ce = rock_top(f, px, py, f(px, py), seed)
             fl = np.minimum(water_bed(f, px, py, fl), built.floor)
-            low = strip(low, px, py, fl - SINK, top + JAMB_OVER, step)
-            over = np.maximum(built.floor + BUILT_CEILING, top + JAMB_OVER)
-            if (over > top + JAMB_OVER + 1e-3).any():
-                high = strip(high, px, py, top, over, step)
+            low = strip(low, line, along, fl - SINK, top + JAMB_OVER, LOW_ROWS, back)
+            crown = np.maximum(over, top + JAMB_OVER)
+            if (crown > top + JAMB_OVER + 1e-3).any():
+                high = strip(high, line, along, top + JAMB_OVER, crown, LOW_ROWS if framed else rows_to(top, crown), back)
         for a, b in gaps:
-            if b - a < 1e-3:
-                continue
-            px, py = columns(side, a, b, step)
-            F = f(px, py)
-            _fl, ce = heights(f, px, py)
-            roof = roof_field(f, px, py, F, ce, seed) - LINTEL_LAP
-            over = built.floor + BUILT_CEILING
+            along = columns(a, b)
+            px, py = line.at(along, JAMB_OFF)
+            roof = np.minimum(roof_at(px, py), over)
             if (over > roof).any():
-                high = strip(high, px, py, np.minimum(roof, over), over, step)
+                high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
+            sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor))
+            if framed:
+                continue
+            foot = float(min(built.floor, heights(f, px, py)[0].min())) - joins.LIP_FOOT
+            made = joins.lip(f, line, (a, b), [w for w in ways if a <= w <= b], foot, lambda x, y: np.minimum(roof_at(x, y), over), seed, JAMB_OFF, over)
+            if made is None:
+                continue
+            v, tri = made
+            cap = rock_top(f, v[:, 0], -v[:, 2], f(v[:, 0], -v[:, 2]), seed)[0] + JAMB_OVER
+            under = (v[tri, 1] <= cap[tri]).all(axis=1)
+            low, high = added(low, v, tri[under]), added(high, v, tri[~under])
     empty = (np.zeros((0, 3)), np.zeros((0, 3), int))
-    return tuple((np.concatenate(vs), np.concatenate(ts)) if vs else empty for vs, ts, _at in (low, high))
+    return tuple((np.concatenate(vs), np.concatenate(ts)) if vs else empty for vs, ts, _at in (low, high, sills))
 
 
 def open_quads(first, rows, n):
@@ -1089,13 +1117,15 @@ def build(f, seed=SEED):
     wall, high, rim, feet, heads = walls(f, loops, seed)
     rim = off_built(f, rim)
     used = np.unique(wall[1]) if len(wall[1]) else np.zeros(0, int)
-    (jv, jt), (hv, ht) = jambs(f, seed, np.stack([wall[0][used, 0], -wall[0][used, 2]], axis=1) if len(used) else None)
+    (jv, jt), (hv, ht), (sv, st) = jambs(f, seed, np.stack([wall[0][used, 0], -wall[0][used, 2]], axis=1) if len(used) else None)
     if len(jt):        # the jambs are the rock's face too: drawn with the wall, what stands over the cap with the wall above it
         wall = (np.concatenate([wall[0], jv]), np.concatenate([wall[1], jt + len(wall[0])]))
     if len(ht):
         high = (np.concatenate([high[0], hv]), np.concatenate([high[1], ht + len(high[0])]))
     floor, CE = heights(f, CX, CY)
     ground, roof = hollow(f, plan_pts, plan_tri, plan_loops, feet, heads, seed)
+    if len(st):
+        ground = (np.concatenate([ground[0], sv]), np.concatenate([ground[1], st + len(ground[0])]))
     share = unseen_share(f, CX, CY)      # by cell, so that every cell is either rock or darkness and no gap runs between the two
     dark = (share[:-1, :-1] + share[1:, :-1] + share[:-1, 1:] + share[1:, 1:]) / 4 > 0.5
     in_dark = dark[plan_cell[:, 0], plan_cell[:, 1]] if len(plan_cell) else np.zeros(0, bool)
