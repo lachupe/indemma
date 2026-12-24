@@ -1,16 +1,12 @@
 ---
 id: "MAPEDIT.328"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
-stage: "in-progress"
-branch: "mapedit/me1223-all"
-worktree: "mume3d-me1223-opens"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-opens", "branch": "mapedit/me1223-all", "started": "2026-12-23T22:24:08Z"}
 ---
 
 # MAPEDIT.328 — Hobbiton docks (114593): the pier stands dry, 0.7-1.1 over the water, the river bed a cell away
@@ -66,3 +62,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.388 covers it; this place is in its note of 2026-12-21.
+
+## Outcome 2026-12-24: met
+
+Its cause was FIX.388, whose fix is on main (package nb1233 or before, checked 2026-12-24). Waits for a picture of this place.
