@@ -34,6 +34,21 @@ class NorthInTwoParts extends SidePieces:
 	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
 		return WAY if id == "home" and side == 1 else ""
 
+class PostedSides extends RoomBuild:
+	const RUN: Array = [{"kind": "wall", "from": -8.0, "to": 8.0}]
+
+	func _init() -> void:
+		var map := MapCatalogue.new()
+		map.layout = MapLayout.new(map)
+		super(map, null)
+
+	func bake_sides(_id: String) -> Array[Dictionary]:
+		return [{"walled": true, "stretches": RUN, "top": 4.4}, {"walled": true, "stretches": RUN, "top": 4.4, "storey_top": 4.4},
+			{"walled": true, "stretches": RUN, "top": 4.15}, {"walled": false, "stretches": [], "top": 4.4}]
+
+	func own_top_by_bake(_id: String, _side: int) -> float:
+		return 4.15
+
 class HouseRow extends SidePieces:
 	const FRONT: String = "home:south|lane:north"
 	const BACK: String = "home:north|yard:south"
@@ -81,6 +96,12 @@ class HouseRow extends SidePieces:
 				return key
 		return ""
 
+func piece_rule() -> void:
+	for file: String in SideKitDraw.INNER_FACE:
+		var made := HouseScans.piece_material(CaveKit.loaded(file, "res://assets/%s.glb" % file))
+		check(made != null and made.shader == Palette.HOUSE_WALL, "A part in the houses' scans is drawn with their wall shader: %s" % file)
+		check(made != null and made.get_shader_parameter("blocks") is Vector2, "The finish says its block size: %s" % file)
+
 func run() -> void:
 	class_rule()
 	size_rule(DistanceDial.numbers())
@@ -88,12 +109,14 @@ func run() -> void:
 	follows_rule(DistanceDial.numbers())
 	follows_rule(DistanceDial.with("classes", {"tree": {"size_far": 0.5}, "structure": {"follows": "tree"}}))
 	door_rule()
+	piece_rule()
 	await follow_rule()
 	await khuzur_portal_rule()
 	house_wall_rule()
 	wall_tile_rule()
 	foundation_rule()
 	ground_frame_rule()
+	ring_side_one_inner_face()
 	house_row_rule()
 	lent_corner_rule()
 	known_corner_rule()
@@ -108,6 +131,7 @@ func run() -> void:
 	front_walks()
 	settlement_rule()
 	roof_ownership_rule()
+	gable_foot_rule()
 	joined_rooms_fit()
 	print("Structure dial smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
@@ -433,6 +457,59 @@ func ground_frame_rule() -> void:
 		check(absf(frame.get_aabb().get_center().x - 1.5 * Grid.SIZE) < 0.01, "The ground frame stands on the middle of the house, not of the part that holds it")
 	tile.free()
 
+class RingSide extends SidePieces:
+	const EDGE: String = "lane:north|"
+
+	func _init() -> void:
+		loaded = true
+		edges = [EDGE]
+		edge_index = {EDGE: 0}
+		closed = PackedByteArray([1])
+		_walls = PackedInt32Array([-1])
+
+func wall_rows(poses: Array[Transform3D]) -> PackedFloat32Array:
+	var rows := PackedFloat32Array()
+	for pose: Transform3D in poses:
+		rows.append_array(PackedFloat32Array([pose.basis.x.x, pose.basis.y.x, pose.basis.z.x, pose.origin.x,
+			pose.basis.x.y, pose.basis.y.y, pose.basis.z.y, pose.origin.y, pose.basis.x.z, pose.basis.y.z, pose.basis.z.z, pose.origin.z]))
+	return rows
+
+func ring_side_one_inner_face() -> void:
+	var town := hillside_town()
+	town.set_meta(BakedEdges.HELD, BakedEdges.new())
+	town.set_meta(&"way_records", WayRecords.new())
+	town.derived_set(BuildingIndex.PLANS, &"current", {"owners": {}, "sockets": {}, "finishes": {}, "courses": {}})
+	var pieces := RingSide.new()
+	var frame := town.layout.frame_of("lane")
+	pieces.ring_faces = {RingSide.EDGE: [RingSide.EDGE, false, str(frame)]}
+	var normal := RectIndex.side_normal(1)
+	var along := Vector3.UP.cross(normal)
+	var centre := RectIndex.room_transform(town.layout, "lane", frame).origin
+	var seat := centre + normal * (Grid.SIZE * 0.5 + 1.0) - Vector3.UP * 1.0
+	var kit := SideKitDraw.new()
+	var groups: Dictionary = {}
+	for which: int in 2:
+		var file := "house_parts/tharbad/city-wall-%s" % ["a", "b"][which]
+		var facts := {"path": "res://assets/%s.glb" % file, "own": [1.0, 1.0, 1.0]}
+		var poses: Array[Transform3D] = []
+		for module: int in range(which, 4, 2):
+			poses.append(Transform3D(Basis.IDENTITY, seat + along * (-6.0 + 4.0 * module)))
+		var rows := wall_rows(poses)
+		groups["kit:" + file] = ["kit:" + file, [], 0, poses.size(), rows, 0.0, Rect2(), true, facts]
+	var tile := Node3D.new()
+	SideKitDraw.new().build(pieces, tile, {"groups": {RingSide.EDGE: groups}, "lines": {}, "locals": {}, "tile": Vector4i(1, 0, 0, 0)}, town)
+	var faces: Array[MultiMeshInstance3D] = []
+	for holder: Node in tile.get_children():
+		for layer: Node in holder.get_children():
+			if str(layer.name).begins_with("InnerFace") and layer is MultiMeshInstance3D:
+				faces.append(layer as MultiMeshInstance3D)
+	var laid: int = 0
+	for layer: MultiMeshInstance3D in faces:
+		laid += layer.multimesh.instance_count
+	check_eq(faces.size(), 2, "A ring side of city-wall-a and city-wall-b has its inner face in one set of two layers, not one set for each wall")
+	check_eq(laid, roundi(Grid.SIZE / SideKitDraw.FACE_LONG), "Its inner face is laid once along the room, %d stones" % roundi(Grid.SIZE / SideKitDraw.FACE_LONG))
+	tile.free()
+
 func board_rule() -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -542,7 +619,7 @@ func whole_post() -> int:
 	var bases: Array[AABB] = []
 	SideKitDraw.corner_blocks(Vector3.ZERO, Vector3.ZERO, 4.15, 0.0, true, bases, one)
 	var post := Node3D.new()
-	HouseKitCrown.add_course(post, "CornerPost", one, HouseKitCrown.material_for("timber"))
+	HouseKitCrown.add_course(post, "CornerPost", one, HouseScans.material_for("timber"))
 	var whole := points_of(post.get_child(0) as MeshInstance3D).size()
 	post.free()
 	return whole
@@ -861,14 +938,14 @@ func house_wall_rule() -> void:
 	var street := draw.wall_finish("street:north|house:south", finishes)
 	check(street != null, "A house finish applies to the actual edge even when the street owns it")
 	if street != null:
-		var plaster := HouseKitCrown.material_for("plaster") as ShaderMaterial
+		var plaster := HouseScans.material_for("plaster") as ShaderMaterial
 		var frame := draw.piece_finish(street, "kit:wallkits/timber/gate")
 		check(frame != null and frame != street and Palette.cuts(frame) and Palette.fades(frame), "Timber frames follow the wall cut and fade")
 		check_eq(Palette.faded(street).get_shader_parameter("frame_layer"), frame.get_shader_parameter("layer"), "The timber survives wall fading")
 		check_eq(draw.piece_finish(street, "kit:look/earth/gate:m"), frame, "Mirrored gate keeps the same reveal")
 		check_eq(draw.piece_finish(street, "kit:look/earth/wall"), street, "Gate material leaves the actual lining intact")
 		check(draw.piece_finish(null, "kit:wallkits/timber/gate") == null, "Unplanned gates keep their own materials")
-		var plank := HouseKitCrown.material_for("plank") as ShaderMaterial
+		var plank := HouseScans.material_for("plank") as ShaderMaterial
 		check_eq(street.get_shader_parameter("layer"), plaster.get_shader_parameter("layer"), "The room keeps its planned plaster")
 		check_eq(street.get_shader_parameter("outer_layer"), plank.get_shader_parameter("layer"), "Exterior boards stay outside")
 		check_eq(street.get_shader_parameter("outer_metres"), plank.get_shader_parameter("metres"), "Outside board scale follows the outer material")
@@ -985,11 +1062,41 @@ func house_wall_rule() -> void:
 	HouseKitCrown.draw_plans(pale, "a", [{"crown": plan, "shift": Vector3.ZERO}])
 	pale.bearings["a"] = PackedFloat32Array([0.0, 5.0, 3.0, 5.0])
 	pale.seat_on(5.0, 3.0)
-	var gable := HouseKitCrown.material_for("white_plaster", "f0ede6") as ShaderMaterial
+	var gable := HouseScans.material_for("white_plaster", "f0ede6") as ShaderMaterial
 	var head := pale.bearing.material_override as ShaderMaterial
 	for field: String in ["layer", "tint"]:
 		check_eq(head.get_shader_parameter(field), gable.get_shader_parameter(field), "A lower wall is closed in the wall its plan names")
+	check(is_equal_approx(pale.bearing.mesh.get_aabb().end.x, Grid.SIZE * 0.5 - 0.02), "A head with no depth of its own stands behind the wall's face")
+	pale.wall_head["deep"] = 0.5
+	pale.fit_bearings()
+	check(is_equal_approx(pale.bearing.mesh.get_aabb().end.x, Grid.SIZE * 0.5 + 0.25), "A gable's foot reaches down in the gable's own plane")
 	pale.free()
+
+func gable_foot_rule() -> void:
+	var roof := MapRoof.new()
+	roof.anchor_id = "a"
+	roof.rooms.assign(["a"])
+	roof.cells.assign([Vector3i.ZERO])
+	var plan := {"wall_top": 4.15, "wall_head": {"material": "white_plaster", "colour": "f0ede6", "deep": 0.5}, "size": [0.5, 1.0], "placements": []}
+	var targets: Array[Dictionary] = [{"crown": plan, "shift": Vector3.ZERO}]
+	HouseKitCrown.draw_plans(roof, "a", targets)
+	HouseKitRoofs.keep_true(roof, targets)
+	roof.seat_on_plan(PostedSides.new())
+	check(is_equal_approx(roof.base, 4.4), "The roof rests on the corner post")
+	var wanted: Array[float] = [4.15, 4.4, 4.15, 0.0]
+	for side: int in wanted.size():
+		check(is_equal_approx(roof.bearings["a"][side], wanted[side]), "Side %d is closed from %.2f, the wall under its post: %s" % [side, wanted[side], roof.bearings["a"]])
+	for side: int in 4:
+		roof.bearings["a"] = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+		roof.bearings["a"][side] = 4.15
+		roof.fit_bearings()
+		var out := MapRoof.offset(Grid.OFFSETS[side]).normalized()
+		var axis := out.abs().max_axis_index()
+		var box := AABB(roof.bearing.mesh.get_aabb().position * roof.bearing.scale, roof.bearing.mesh.get_aabb().size * roof.bearing.scale)
+		var room := Vector3(0.5, 1.0, 1.0)
+		check(is_equal_approx(box.size[axis] * room[axis], 0.5) and is_equal_approx(absf(box.get_center()[axis]), Grid.SIZE * 0.5),
+			"In a room half as wide the head stays as deep as the gable, on the wall's line: side %d, %s" % [side, box])
+	roof.free()
 
 func roof_ownership_rule() -> void:
 	var cells: Array[Vector3i] = [Vector3i.ZERO, Vector3i.RIGHT, Vector3i(2, 0, 0)]
@@ -1233,6 +1340,16 @@ func front_walks() -> void:
 		check(foot.has_point(edge + normal * 0.1) and not foot.has_point(edge - normal * 0.1), "Foot stays outside the room")
 		check(foot.has_point(edge + normal * 0.1 + Vector3.UP * 3.9), "The inner wall meets the room at every height below the walk")
 		check(foot.end.y < wall.end.y - 1.0, "The walk leaves the parapet exposed")
+		var poses := SideKitDraw.face_poses(foot, normal, slab.end.y)
+		var body := AABB(Vector3(-SideKitDraw.FACE_LONG * 0.5, 0.0, -1.6), Vector3(SideKitDraw.FACE_LONG, SideKitDraw.FACE_TOP, 1.6))
+		var laid := poses[0] * body
+		for pose: Transform3D in poses:
+			check(pose.basis.determinant() > 0.0, "The inner face is not mirrored")
+			laid = laid.merge(pose * body)
+		var core := SideKitDraw.behind_face(foot, normal)
+		check(is_equal_approx(laid.size.dot(Vector3.UP.cross(normal).abs()), foot.size.dot(Vector3.UP.cross(normal).abs())), "The inner face runs from end to end")
+		check(foot.grow(0.02).encloses(laid) and is_equal_approx(laid.end.y, foot.end.y), "The inner face fills the footing up to the walk")
+		check(laid.grow(0.01).has_point(edge) and foot.grow(0.01).encloses(core) and not core.has_point(edge + normal * 0.05), "The core stays behind the stones")
 		var low := AABB(wall.position, wall.size - Vector3.UP * 3.0)
 		check(SideKitDraw.ring_foot(slab, false, low).end.y < low.end.y, "Low walls keep their own skyline")
 		var threshold := SideKitDraw.ring_foot(slab, true, deep)

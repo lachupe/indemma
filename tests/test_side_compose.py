@@ -9,6 +9,7 @@ from collections import Counter
 
 from bake.coarse_plan import coarse_bodies as cb
 from bake.coarse_plan import plan_world as pw
+from bake.inputs import side_words
 from bake.water import fall_cliff as fc
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_wall_openings
@@ -247,7 +248,7 @@ class Compose(unittest.TestCase):
         rooms = {"a": room(0, 0, text=text), "b": room(0, -1)}
         world, result = run(rooms, [opening("a", "south", "b", "north", way="door")])
         self.assertEqual(result["sides"]["a:south|b:north"]["enclosure"]["family"], "fence")     # a gate's enclosure reads the same words
-        self.assertEqual(pw.side_sentences("Fields lie to the east; a hedge runs north.", "east"), "fields lie to the east")
+        self.assertEqual(side_words.side_sentences("Fields lie to the east; a hedge runs north.", "east"), "fields lie to the east")
 
     def test_built_kinds_need_words(self):
         for terrain in ("FIELD", "HILLS", "FOREST", "ROAD", "MOUNTAINS"):

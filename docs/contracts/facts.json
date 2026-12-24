@@ -2617,7 +2617,7 @@
   },
   {
    "id": "way.into_town",
-   "sees": "where a road that leads into a town or site drawn as a miniature beside its rooms ends on the land, and that it is the most used road there: every way the map marks ROAD, that is not HIDDEN, from a room of the land into a laid site whose opening is proven (a gate of its enclosure, the exit entry's `at`, or a door measured on its model) runs on, unbroken and at its whole width, to the opening in the site's outer line, or onto the outer lip of a ditch that runs whole before it, under the bridge's end and wider than it. The place is worked out from the site's own row, so a changed miniature moves the road's end. A way into a `settlement` is worn deeper than an earth road of the country (road_surfaces.used_most()), in the cells of the road and the town alone (way_cells()); an unmarked walk, a secret way and an unproven opening get no road",
+   "sees": "where a road that leads into a town or site drawn as a miniature beside its rooms ends on the land, and that it is the most used road there: every way the map marks ROAD (or the site's row says is a road: its exit entry's `road`, for a way the map leaves unmarked), that is not HIDDEN, from a room of the land into a laid site whose opening is proven (a gate of its enclosure, the exit entry's `at`, or a door measured on its model) runs on, unbroken and at its whole width, to the opening in the site's outer line, or onto the outer lip of a ditch that runs whole before it, under the bridge's end and wider than it. The place is worked out from the site's own row, so a changed miniature moves the road's end. A way into a `settlement` is worn deeper than an earth road of the country (road_surfaces.used_most()), in the cells of the road and the town alone (way_cells()); an unmarked walk, a secret way and an unproven opening get no road",
    "stage": "3 bake Python",
    "owner": "bake/paint/site_roads.py:roads_into",
    "record": "data/world/world.json surface.paint.site_roads (the room, the town's cell, whether it is a town: paint_files.site_roads()); drawn by paint.bin and paint_ways.bin, the wear by the cover's road surface",
@@ -4805,7 +4805,6 @@
       "src/runtime/ground/drawn_ground.gd"
      ],
      "known": [
-      "bake/side_pieces/city_ring.py",
       "bake/coarse_plan/plan_world.py",
       "bake/surface/cover_stage.py",
       "bake/planes/instance_rules.py",
@@ -4880,7 +4879,7 @@
       "bake/water/marsh.py",
       "bake/coarse_plan/plan_world.py",
       "bake/coarse_plan/coarse_bodies.py",
-      "bake/side_pieces/city_ring.py",
+      "bake/inputs/town_ring.py",
       "bake/side_pieces/side_compose.py",
       "bake/side_pieces/side_rim.py"
      ],
@@ -12420,6 +12419,28 @@
    "state": "settled"
   },
   {
+   "id": "wall.stands_before",
+   "sees": "what stands before a stretch of wall within three units (open_air.REACH): another closed room, a room under the rock, raised earth, the town's own ring wall, the house a lane draws. A window stands only where nothing does; the kit's or the house's plain wall stands there else. Judged at the window's own height, so an upper window looks over a low neighbour. A gallery, balcony or porch before it is air, and so is a room the words of either side give a window to",
+   "stage": "bake: shared, read by the edge step's houses and the side pieces",
+   "owner": "bake/inputs/open_air.py:before",
+   "record": "",
+   "readers": [
+    "bake/side_pieces/side_kits.py:airless",
+    "bake/side_pieces/side_frames.py:stands_before",
+    "bake/edges/plots.py:blank_walls",
+    "tools/house_lab/bree_crowns.py:walled_in",
+    "tools/windows_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_open_air.py"
+   ],
+   "drawn_check": "tools/windows_census.py measures every baked window's ray against what stands, apart from the rule",
+   "ticket": "FIX.1638",
+   "state": "settled"
+  },
+  {
    "id": "side.doorway_depth",
    "sees": "how deep a kit doorway's piece (a gate, an open archway, a rock mouth) stands across its side and where: its middle on the middle of the one wall laid beside it, as deep as that wall where the model is deeper, so it stands past neither face (FIX.1195, FIX.1221). The wall is the owner face's module and the other face's lining (side_kits.wall_span()), read for each piece laid, so one file two kits lay fits each kit's wall. A blind arch, an ornament on a whole wall, stands out of the far face as deep as the owner's module. A doorway that would stand below the floor of every course beside it (side_kits.course_beside()) by more than floors agree (side_stand.FLOOR_AGREE) stands on the lowest of those floors, held there so that no seating stretches it down, at that course's place across; between two level rooms it stands on their floor and keeps its place on the line (side_kits.way_piece(), FIX.1566). A door's gate raised to its room's floor takes the lifted course's floor and place however little lower that floor is. The leaf's and cover's places follow it (side_kits.moved_in())",
    "stage": "bake: side pieces",
@@ -15986,6 +16007,29 @@
    "state": "settled"
   },
   {
+   "id": "wall.surface",
+   "sees": "which scanned stone or plaster a wall kit's picture is drawn with, and which part of a piece is which stone, dressed stone or plaster (the kit itself: wall.wears)",
+   "stage": "runtime: materials",
+   "owner": "src/runtime/render/wall_surfaces.gd:dressed",
+   "record": "data/props/wall_surfaces.json and the maps in assets/wall_surfaces, made from the kits' models by tools/wall_surfaces.py",
+   "readers": [
+    "src/runtime/ground/palette.gd",
+    "src/runtime/rooms/room_tone.gd",
+    "src/runtime/rooms/way_object.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/world/shaders/palette_opaque.gdshaderinc"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_wall_surfaces.py",
+    "tests/material_library_smoke.gd"
+   ],
+   "drawn_check": "tests/material_library_smoke.gd (check_wall_surfaces: every mapped kit picture is drawn with its scan, its cut twin too, its see-through twin keeps the picture)",
+   "ticket": "FEAT.743",
+   "state": "settled"
+  },
+  {
    "id": "render.palette_pbr",
    "sees": "how palette-shaded buildings, roofs, walls and props derive per-material PBR roughness, specular, metallic and exposed rain wetness without extra texture samplers",
    "stage": "runtime: materials",
@@ -17540,18 +17584,21 @@
   },
   {
    "id": "building.elven_roof_plan",
-   "sees": "the roof over an elven house of the Grey Havens and Rivendell: one roof over all houses that touch, with its ridges, hips, valleys, gables and eaves, its curve, and whether it is grey slate or white tile; for the rooms a hand joined also their shares of one roof over their rectangle, its ridge along the longer side, drawn only while they stand as one house (house.one_house)",
+   "sees": "the roof over an elven house or player's home of the Grey Havens and Rivendell: one roof over all houses that touch, with its ridges, hips, valleys, gables and eaves, its curve, and whether it is grey slate or white tile; for the rooms a hand joined also their shares of one roof over their rectangle, its ridge along the longer side, drawn only while they stand as one house (house.one_house)",
    "stage": "house kit export",
    "owner": "tools/house_lab/elven_roofs.py:build",
-   "record": "data/house_kit/elven_roofs.json `roofs`: each room's own roof, and `joined`, what differs in its share of the joined house's, and `alone`, what differs while the secret house `without` beside it is away (house.secret); `houses`: `joined`, the rooms of a hand's row in plot_houses.json, and `runs_on`, the corners where their outer wall passes from room to room and no other wall meets it",
+   "record": "data/house_kit/elven_roofs.json `roofs`: each room's own roof, and `joined`, what differs in its share of the joined house's, and `alone`, a list of what differs while the secret houses and hidden homes `without` are away, the most of them first (house.secret); `homes`: the same for each player's home on a street of the place, its form and rise by the stable key, no placements where it is open or lies under a room; `houses`: `joined`, the rooms of a hand's row in plot_houses.json, and `runs_on`, the corners where their outer wall passes from room to room and no other wall meets it",
    "readers": [
     "src/runtime/houses/house_kit_roofs.gd",
-    "tools/house_drawers.py"
+    "src/runtime/rooms/legend_house.gd",
+    "tools/house_drawers.py",
+    "tools/roofs_through_floors.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/elven_lids_map_smoke.gd",
+    "tests/legend_home_smoke.gd",
     "tests/test_family_parts.py",
     "tests/test_house_drawers_ratchet.py"
    ],
@@ -17845,6 +17892,9 @@
       "src/runtime/world/shaders/palette_cutout.gdshader",
       "src/runtime/world/shaders/palette_canopy.gdshader",
       "src/runtime/world/shaders/palette_cut.gdshader",
+      "src/runtime/world/shaders/palette_scan.gdshaderinc",
+      "src/runtime/world/shaders/palette_scan.gdshader",
+      "src/runtime/world/shaders/palette_scan_cut.gdshader",
       "src/runtime/world/shaders/way_piece.gdshader"
      ],
      "allow": [],

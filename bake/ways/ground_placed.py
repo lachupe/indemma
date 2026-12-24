@@ -7,11 +7,12 @@ import math
 
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import snapped
-from bake.ways import deck_ends, ground_anchor, ground_passage, ground_plan, kinds, shell_ways
+from bake.ways import deck_ends, ground_anchor, ground_ends, ground_passage, ground_plan, kinds, shell_ways
 from bake.shared.ground_reach import side_toward
 
 CLIMBS = ("climb", "ladder", "rope", "rope_ladder")
 LANDING_LEAST = 1.0
+HOLE_ASIDE = 2.4
 SIDES = ("west", "north", "east", "south")
 WAY_FIELDS = ("origin", "evidence", "material", "door", "said")
 
@@ -52,7 +53,8 @@ def fall_aside(w, laid, rid, far):
         fall = entry.get("waterfall") if isinstance(entry, dict) else None
         if not isinstance(fall, dict) or str(fall.get("side", "")) != SIDES[side_toward(laid, here, there)]:
             continue
-        return -1.0 if float(fall.get("along", 0.0)) > 0.0 else 1.0
+        share = HOLE_ASIDE / ground_ends.FALL_ASIDE if "hole" in fall else 1.0
+        return -share if float(fall.get("along", 0.0)) > 0.0 else share
     return 0.0
 
 

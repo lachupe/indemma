@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 WALL_KITS = {
-    "grey-castle": {"wall": "urgent_town_wall_stone_module", "tower": "urgent_town_wall_corner_tower",
+    "grey-castle": {"ring": "stone", "wall": "urgent_town_wall_stone_module", "tower": "urgent_town_wall_corner_tower",
                     "gate": "icons_old_castle_gatehouse", "corner": None, "stair": "castle_wall_stair_grey",
                     "ruined": ["desolation_models_ruin_wall_mannish_run"],
                     "buildings": ["icons_old_castle_gatehouse", "castle_keep_grey", "castle_wall_stair_grey"]},

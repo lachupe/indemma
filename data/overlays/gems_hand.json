@@ -554,7 +554,7 @@
 			],
 			"exits": [
 				{"key": "11214 south", "side": "N", "way": "gate", "size": "large", "leaf": "double", "main": true, "at": -8.0},
-				{"key": "11603 north", "side": "S", "way": "gate", "size": "large", "leaf": "double", "at": 8.0}
+				{"key": "11603 north", "side": "S", "way": "gate", "size": "large", "leaf": "double", "at": 8.0, "road": true}
 			],
 			"reason": "MAPEDIT.1505, user 2026-12-21. Keep the two land gates on the upper row. One closed ring of wall stands round the two north cells; the southwest cell is an open quay with no wall. The river comes from 11846 through an open, dark arch in the east wall, passes under the sentry house 93651 (\"should flow literally under the house\"), leaves through a plain arch in the south wall and returns to the pool 11262 around the quay. No iron grille stands outside: the gates are at 11591 and 11599. The southeast notch belongs to the raised road 11603. Leave 11845 beside the causeway. Keep the Nen Kalthar west of town. Undo by restoring the rectangular frontage.",
 			"author": "the user",
