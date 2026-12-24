@@ -61,6 +61,7 @@ TOLD = """	vec3 told = bake_pass == 5 ? vec3(gp.light, snowy, max(cover.litter, 
 	}
 	if (bake_pass == 30) { told = vec3(crop_told[0], crop_told[1], crop_told[2]); }
 	if (bake_pass == 31) { told = vec3(crop_told[3], crop_told[4], surf_told); }
+	if (bake_pass == 32) { told = vec3(face_more.x / max(dot(face_kind, vec4(1.0)) + face_more.x, 1.0)); }
 	if (bake_pass > 4) { ALBEDO = to_output(told); ALPHA = 1.0; }
 """
 painter = glsl.program(g, PAINTER, [

@@ -145,7 +145,7 @@ def stone_program(g):
 
 
 class Stones:
-    def __init__(self, g, w):
+    def __init__(self, g, w, lot=False):
         p = stone_program(g)
         self.chain, self.lean, self.period, self.kind = [], [], [], {}
         for name, (kind, unit, count, grain) in STONE_KINDS.items():
@@ -155,8 +155,8 @@ class Stones:
                 self.kind[name, condition] = len(self.chain)
                 period, levels, leans, size = unit * count, [], [], SIZE
                 while size:
-                    pixel = period / size
-                    v = dict(w.vals, stone_period=period, stone_pixel=pixel * 1.4142, stone_kind=kind, stone_wear=(*wear, 0), stone_grain=grain)
+                    pixel = period / size * (0.84 if lot and name != "gravel" else 1.0)
+                    v = dict(w.vals, stone_lot=float(lot), stone_period=period, stone_pixel=pixel * 1.4142, stone_kind=kind, stone_wear=(*wear, 0), stone_grain=grain)
                     a, b = glsl.draw(g, p, v, (0.0, 0.0, 1.0), size, step=0.25, targets=2)
                     levels.append(np.dstack([np.clip(a[..., :3] * 4 * 127.5, 0, 255), np.clip(b[..., 2] * 255, 0, 255)]).round().astype(np.uint8))
                     leans.append(np.dstack([np.clip(b[..., :2] / 6.4 * 255 + 127.5, 0, 255), b[..., :2] * 0]).round().astype(np.uint8))

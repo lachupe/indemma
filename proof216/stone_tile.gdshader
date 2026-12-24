@@ -10,6 +10,7 @@ uniform float stone_period = 8.0;
 uniform float stone_pixel = 0.01;
 uniform int stone_kind = 7;
 uniform vec4 stone_wear;
+uniform float stone_lot = 0.0;
 uniform float stone_grain = 0.0;
 
 float stone_fit(float size) {
@@ -43,5 +44,7 @@ void fragment() {
 	vec4 grain = gs_ground(hex, hex, COVER_LAYER_GRANITE, fine, broad, unused);
 	vec3 c = look.rgb * mix(vec3(1.0), grain.rgb, stone_grain);
 	ALBEDO = to_output(c * 0.25);
-	EMISSION = vec3(slope, look.a);
+	vec2 middle = road_stone_middle(xz, stone_kind);
+	float lot = textureLod(noise_map, middle / stone_fit(1.7) + vec2(0.37, 0.61), 0.0).r * 0.65 + textureLod(noise_map, middle / stone_fit(0.85), 0.0).b * 0.35;
+	EMISSION = vec3(slope, mix(look.a, lot, stone_lot));
 }

@@ -8,13 +8,23 @@ KEEP = [(r"const int P_TONE = 4;", "const int P_TONE = 7;"), (r"const int P_SPOT
         (r"place\(layer \+ P_TONE \+ 2, at\)", "place(layer + 4, at)")]
 HALF = [(r"int fine_layer = layer \+ 9 \+", "int fine_layer = layer + 7 +")]
 NEAR = [(r"place\(fine_layer \+ 4, fine_at\)", "place(layer + 11, edge_at)")]
+CURES = {
+    "tree shade in wet rooms": [(r"mix\(more, vec3\(1\.0\), max\(face, facts\.r\)\)", "mix(more, vec3(1.0), face)")],
+    "wood walks no brighter than today": [(r"float dark = 0\.15 \* wood;", "float dark = 0.15 * wood * max(1.0 - 2.0 * p.r, 0.0);")],
+    "whole stones missing": [(r"float gap = smoothstep\(-0\.06, 0\.06, nD\.r \* 0\.65 \+ b\.nC\.b \* 0\.35 - 1\.0 \+ r2\.z\)",
+                              "float gap = smoothstep(-0.06, 0.06, mix(nD.r * 0.65 + b.nC.b * 0.35, pic.height, r5.y > 0.0 ? 1.0 - smoothstep(0.05, 0.15, e.pixel) : 0.0) - 1.0 + r2.z)")],
+    "ragged last row": [(r"float road_in = \(1\.0 - smoothstep\(1\.0 - soft, 1\.0 \+ soft, ue\)\)",
+                         "Ground pic = material(int(r0.x), e.xz, e.dx, e.dy);\nfloat torn = pic.height > 0.51 ? paved * r5.y / half_width * (1.0 - smoothstep(0.05, 0.15, e.pixel)) : 0.0;\nfloat road_in = (1.0 - smoothstep(1.0 - soft, 1.0 + soft, ue + torn))"),
+                        (r"(?<=e\.pixel\);\n)\s*Ground pic = material\(int\(r0\.x\), e\.xz, e\.dx, e\.dy\);", "")]}
+CURED = [pair for pairs in CURES.values() for pair in pairs]
+SPOTS_AS_TODAY = [(r"layer \+ P_SPOTS, at, tone, e, told\)", "layer + P_SPOTS, at, tone, Eye(field, e.dx, e.dy, e.pixel), told)")]
 TEXT = {"newone": (("WITH_LAND",), KEEP), "newhalf": (("WITH_LAND", "HALF_TONE"), KEEP + HALF), "newnear": (("WITH_LAND", "HALF_TONE"), KEEP + HALF + NEAR)}
-TEXT["newloss"] = TEXT["newhalf"]
+TEXT["newloss"], TEXT["newfine"] = TEXT["newhalf"], TEXT["newnear"]
 SAME_PATTERN = [(r"Eye e = Eye\(field,", "Eye e = Eye(world_xz,"), (r"vec2 r = e\.xz / 16\.0 \+", "xz += world_origin * vec2(16.0, -16.0);\nvec2 r = xz / 16.0 +"),
                 (r"float show = marked \? 0\.95", "float show = ways_shown * (marked ? 0.95"), (r"max\(0\.88 \* p\.b, 0\.6 \* wood\);", "max(0.88 * p.b, 0.6 * wood));"),
                 (r"struct Ground \{", "uniform float ways_shown = 1.0;\nstruct Ground {")]
 PLAIN = [(r"ALBEDO = to_output\(look\.colour\);", "ALBEDO = to_output(color);")]
-LAYERS = {"newone": 9, "newhalf": 15, "newloss": 15, "newnear": 12}
+LAYERS = {"newone": 9, "newhalf": 15, "newloss": 15, "newnear": 12, "newfine": 12}
 WAY = np.array([0.35, 0.8, 0.5])
 LIGHT = dict(lit_share=1.0, lit_split=1.0, lit_ambient=data.linear([0.60, 0.64, 0.70]) * 0.62, lit_sun=data.linear([0.99, 0.95, 0.85]) * 0.74, lit_sun_way=WAY / np.linalg.norm(WAY))
 TILE, APRON, SIDE = 256, 4, 264
@@ -27,9 +37,9 @@ shown = lambda a: tiles.encoded(np.asarray(a, float))
 step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 
 
-def webp(a):
+def webp(a, quality=90):
     held = io.BytesIO()
-    Image.fromarray(a).save(held, "WEBP", quality=90)
+    Image.fromarray(a).save(held, "WEBP", quality=quality, method=6)
     return np.asarray(Image.open(io.BytesIO(held.getvalue())).convert("RGB")), len(held.getvalue())
 
 
@@ -42,7 +52,7 @@ def lossless(a):
 class Materials:
     def __init__(self, g, w, unit, told):
         keep, tiles.SIZE = tiles.SIZE, 512
-        made, stones = tiles.Tiles(g, w, unit), tiles.Stones(g, w)
+        made, stones = tiles.Tiles(g, w, unit), tiles.Stones(g, w, True)
         tiles.SIZE = keep
         flat, colour = told["flat"], told["cover_colour"]
         look, slope = list(made.look[:28]), list(made.slope[:28])
@@ -106,7 +116,7 @@ class Materials:
                     b[..., :3] *= box(mottle, k)
             levels = [np.clip(b, 0, 255).round().astype(np.uint8) for b in levels]
             chains[len(look)] = (levels, stones.lean[n])
-            rows.append((len(look), 1 / stones.period[n], 2.0, 0.5))
+            rows.append((len(look), 1 / stones.period[n], 2.0, 0.0))
             look.append(levels[0])
             slope.append(stones.lean[n][0])
         look, slope = np.stack(look), np.stack(slope)
@@ -192,10 +202,10 @@ class Contract:
             defs, pairs = TEXT[v]
             key = (defs, len(pairs))
             if key not in self.programs:
-                self.programs[key] = glsl.program(g, NAME, pairs + SAME_PATTERN + PLAIN, defs, base="contract")
+                self.programs[key] = glsl.program(g, NAME, pairs + CURED + SPOTS_AS_TODAY + SAME_PATTERN + PLAIN, defs, base="contract")
             self.programs[v] = self.programs[key]
         defs, pairs = TEXT["newhalf"]
-        self.lit = glsl.program(g, NAME, pairs + SAME_PATTERN, defs, base="contract")
+        self.lit = glsl.program(g, NAME, pairs + CURED + SPOTS_AS_TODAY + SAME_PATTERN, defs, base="contract")
         cell = lambda k: np.frombuffer(bytes(w.li[k]), np.uint8).reshape(data.HT, data.WD, -1)
         ground = np.dstack([w.country, w.owned * 255, w.country * 0, w.country * 0]).astype(np.uint8)
         self.fields = g.tex(np.ascontiguousarray(np.stack([data.far("grounds"), data.far("cover_base"), data.far("cover_region"), ground, cell("rock")]).astype(np.uint8)), wrap="edge", mips=False)
@@ -261,7 +271,7 @@ class Contract:
         at5, at6, at7 = near(5), near(6), near(7)
         water, wet_pool = near(1)[..., 2:], glsl.draw(g, self.painter, dict(here, bake_pass=1, land_tone=0.0), p0, fine, part=256)[0][..., 2:3]
         any_water = near(2)[..., 2:]
-        facts = byte(np.dstack([np.maximum(box(water, 16), box(wet_pool, 4)), box(any_water, 16), box(at5[..., 1:2], 16), box(at6[..., :1], 16)]))
+        facts = byte(np.dstack([np.maximum(box(water, 16), box(wet_pool, 4)), box(any_water, 16), np.maximum(box(at5[..., 1:2], 16), 0.65 * box(near(32)[..., :1], 16)), box(at6[..., :1], 16)]))
         many, surf = self.shares(here, p0, sharp, 16, given["words"])
         spots = self.spots(here, p0, fine, 8)
         reach = np.dstack([box((given["reach_close"] * given["state"][..., 0])[..., None], 8), box((given["reach"] * given["state"][..., 0])[..., None], 8), box(given["state"][..., 1:2], 8), box(surf[..., None], 2)])
@@ -273,7 +283,7 @@ class Contract:
         kind_of = paint[..., 2] / 255.0
         stony = box(many[..., [7, 11, 12, 13]].sum(-1)[..., None], 2)[..., 0]
         wider = 1 + 0.2 * step(0.3, 0.7, stony) * (1 - step(0.55, 0.7, kind_of))
-        way_a = np.dstack([np.round(wider * 127.5).astype(np.uint8), paint[..., 1:]])
+        way_a = np.dstack([np.round(np.where(kind_of >= 0.45, wider, paint[..., 0] / 255.0) * 127.5).astype(np.uint8), paint[..., 1:]])
         way_b = ways.copy()
         mid = 2 * np.arange(span // 2) + 1
         columns, rows = (east + mid + 8) // 16 - data.W, (south + mid + 8) // 16 + data.N
@@ -307,9 +317,12 @@ class Contract:
         report["surf"] = round(float(surf.max()), 3)
         size = {}
         for key, a in tone.items():
-            size["%s %g" % key] = dict(q90=webp(a)[1], lossless=lossless(a), units2=span * span)
+            size["%s %g" % key] = dict(q90=webp(a)[1], q96=webp(a, 96)[1], lossless=lossless(a), units2=span * span)
         size["cliff"] = dict(q90=webp(cliff)[1], lossless=lossless(cliff), units2=span * span)
+        only = np.where(weight > 1e-3, cliff, np.round(cliff.reshape(-1, 3).mean(0)).astype(np.uint8))
+        size["cliff, flat elsewhere"] = dict(q90=webp(only)[1], q96=webp(only, 96)[1], lossless=lossless(only), units2=span * span, share=round(float((weight > 1e-3).mean()), 3))
         report["tone bytes"] = size
+        np.savez_compressed(os.path.join(out, name + "_tones.npz"), near=tone["near", 0.5], far=tone["far", 0.5], near1=tone["near", 1], far1=tone["far", 1], cliff=cliff, facts=facts)
 
         def part(a, unit, x, s, texels, apron, left=0, top=0):
             col = np.clip(((256 * x + left - east) / unit + np.arange(texels) - apron).astype(int), 0, a.shape[1] - 1)
@@ -337,13 +350,13 @@ class Contract:
                         one[layer, 132 * (q >> 1):132 * (q >> 1) + 132, 132 * (q & 1):132 * (q & 1) + 132] = a
                 at = 7
                 for which in ("near", "far"):
-                    half = v in ("newhalf", "newloss") or (v == "newnear" and which == "near")
+                    half = v in ("newhalf", "newloss") or (v in ("newnear", "newfine") and which == "near")
                     if half:
                         row = np.concatenate([part(tone[which, 0.5], 0.5, x, s, 264, 4, 128 * (q & 1), 128 * (q >> 1)) for q in range(4)], 1)
                     else:
                         row = part(tone[which, 1], 1, x, s, SIDE, 4)
                     if v != "newloss":
-                        row = webp(row)[0]
+                        row = webp(row, 96 if v == "newfine" else 90)[0]
                     for q in range(row.shape[1] // 264):
                         one[at, ..., :3], one[at, ..., 3] = row[:, 264 * q:264 * q + 264], 255
                         at += 1
