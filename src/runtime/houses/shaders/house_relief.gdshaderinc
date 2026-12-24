@@ -35,6 +35,7 @@ uniform float frame_paint = 0.0;
 uniform vec3 frame_tint : source_color = vec3(1.0);
 uniform bool piece = false;
 uniform bool piece_turns = false;
+uniform vec2 blocks = vec2(0.0);
 #endif
 
 uniform bool roof_courses = false;
@@ -68,6 +69,33 @@ vec2 hs_pom(vec2 uv, vec2 dir, float depth, float slice_index) {
 	}
 	return cur;
 }
+
+#ifdef HOUSE_WALL
+float hs_joint(vec2 p) {
+	return fract(43.7 * fract(dot(p, vec2(0.7548777, 0.5698403))));
+}
+
+vec4 hs_block(vec2 at) {
+	float row = floor(at.y / blocks.y);
+	float start = 0.5 * mod(row, 2.0) + 0.16 * hs_joint(vec2(row, 3.0));
+	float wide = at.x / blocks.x + start;
+	float column = floor(wide);
+	float left = column + 0.24 * (hs_joint(vec2(column, row)) - 0.5);
+	float right = column + 1.0 + 0.24 * (hs_joint(vec2(column + 1.0, row)) - 0.5);
+	if (wide < left) {
+		right = left;
+		column -= 1.0;
+		left = column + 0.24 * (hs_joint(vec2(column, row)) - 0.5);
+	} else if (wide > right) {
+		left = right;
+		column += 1.0;
+		right = column + 1.0 + 0.24 * (hs_joint(vec2(column + 1.0, row)) - 0.5);
+	}
+	vec2 before = vec2((wide - left) * blocks.x, at.y - row * blocks.y);
+	vec2 behind = vec2((right - wide) * blocks.x, (row + 1.0) * blocks.y - at.y);
+	return vec4(mix(-before, behind, lessThan(behind, before)), column, row);
+}
+#endif
 
 float hs_micro(vec3 p) {
 	vec2 q = p.xz * 7.3 + p.y * vec2(5.1, 8.7);
@@ -107,6 +135,9 @@ void fragment() {
 		}
 		at_grain += vec3(1.7, 2.9, 2.3) * UV2.y;
 	}
+	bool coursed = piece && blocks.x > 0.0 && UV2.x > 0.2 && UV2.x < 0.4;
+	vec4 block = coursed ? hs_block(UV) : vec4(0.0);
+	at_grain += vec3(1.7, 2.9, 2.3) * floor(hs_joint(block.zw + 5.0) * 8.0);
 #endif
 	vec3 w = hs_weights(n);
 	float slice_index = layer;
@@ -209,6 +240,23 @@ void fragment() {
 		float cap = 1.05 + 0.42 * (1.0 - smoothstep(0.0, 0.035, below));
 		float groove = 1.0 - smoothstep(0.0, 0.028 + blur, abs(below - 0.12));
 		colour *= mix(cap, panel, smoothstep(0.10, 0.13, below)) * (1.0 - 0.65 * groove * 0.028 / (0.028 + blur));
+	}
+	if (coursed) {
+		vec3 across_a = dFdx(world_position);
+		vec3 across_b = dFdy(world_position);
+		vec2 moved_a = dFdx(UV);
+		vec2 moved_b = dFdy(UV);
+		vec3 face_a = cross(n, across_a);
+		vec3 face_b = cross(across_b, n);
+		float turn = dot(across_a, face_b) < 0.0 ? -1.0 : 1.0;
+		vec3 along_u = normalize((face_b * moved_a.x + face_a * moved_b.x) * turn + n * 1e-6);
+		vec3 along_v = normalize((face_b * moved_a.y + face_a * moved_b.y) * turn + n * 1e-6);
+		vec2 spread = max(abs(moved_a) + abs(moved_b), vec2(0.001));
+		vec2 reach = abs(block.xy);
+		vec2 groove = (1.0 - smoothstep(vec2(0.007), vec2(0.007) + max(spread, vec2(0.006)), reach)) * min(vec2(1.0), 0.014 / spread);
+		vec2 worn = (1.0 - smoothstep(vec2(0.012), vec2(0.045), reach)) * min(vec2(1.0), 0.03 / spread);
+		bent = normalize(bent + (along_u * sign(block.x) * worn.x + along_v * sign(block.y) * worn.y) * 0.55);
+		colour *= (0.89 + 0.2 * hs_joint(block.zw)) * (1.0 - 0.62 * max(groove.x, groove.y));
 	}
 	if (piece) {
 		bent = own * bent;
