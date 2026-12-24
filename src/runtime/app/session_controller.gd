@@ -222,6 +222,7 @@ func setup_link() -> void:
 	auto_gate.listen(ports.session.link_now())
 	sink.auto_wait = auto_gate.auto_wait
 	sink.player_sent = auto_gate.player_sent
+	auto_gate.reading_source = quiet.reading
 	quiet.gate = auto_gate
 	console.set_source(important_log, &"line_added", "log")
 	important_log.availability_changed.connect(console.use_log)
