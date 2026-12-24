@@ -104,7 +104,9 @@ class Frame(unittest.TestCase):
         self.assertTrue((south <= -6.0 + 0.01).all(), south)
         corner = h[row(12.4), col(10.6)]                                 # past the corner of two faces of room 1: no notch
         self.assertGreaterEqual(corner, 6.0 - 0.01)
-        self.assertTrue((land.face > 0).any(), "the step is a face")
+        drops = fl.drop_points(land.height)
+        self.assertTrue(drops[row(12.4) - 2:row(12.4) + 3, col(11.25):col(11.75)].any(), "the north step stands a drop")
+        self.assertTrue(drops[row(10.6) - 3:row(10.6) + 3, col(12.25):col(12.75)].any(), "the south step stands a drop")
 
 
 class Baked(unittest.TestCase):

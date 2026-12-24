@@ -86,6 +86,8 @@ class Rules:
         for a, b, fa, fb in ((h[:, :-1], h[:, 1:], f[:, :-1], f[:, 1:]), (h[:-1, :], h[1:, :], f[:-1, :], f[1:, :])):
             self.assertTrue(np.all(fa[a - b >= fl.FACE_DROP] > 0), "a drop with no face")
             self.assertTrue(np.all(fb[b - a >= fl.FACE_DROP] > 0), "a drop with no face")
+        drops = fl.drop_points(h)
+        self.assertTrue(np.all(f[drops & (land.kind == fl.OPEN) & (land.water == 0)] > 0), "a drop with no face")
 
 class GameMapping(unittest.TestCase):
     """Contract: a room's own points, read back through the game's window mapping, are that room's points (the bake's row offset once matched
@@ -381,7 +383,7 @@ class Terraces(Rules, unittest.TestCase):
 
     def test_faces_at_drops(self):
         self.assert_faces(self.land)
-        self.assertTrue((self.land.face > 0).any())
+        self.assertTrue(fl.drop_points(self.land.height).any(), "the land has a drop")
 
     def test_past_the_rooms_never_under_the_base(self):
         self.assertGreaterEqual(float(self.land.height.min()), self.land.base - UNDER_ROOM - 1e-3)
@@ -1197,4 +1199,4 @@ class CourseGround(unittest.TestCase):
         ix_in, ix_out, iy = int(np.argmin(abs(px + 1.8))), int(np.argmin(abs(px + 2.3))), int(np.argmin(abs(py - 0.0)))
         self.assertGreaterEqual(float(land.height[iy, ix_in] - land.height[iy, ix_out]), fl.FACE_DROP)
         line = (px[None, :] >= -2.4) & (px[None, :] <= -1.6) & (py[:, None] >= -2.3) & (py[:, None] <= 2.3)
-        self.assertTrue(np.any(land.face[line] > 0), "no cliff face along the open side")
+        self.assertTrue(np.any(fl.drop_points(land.height)[line]), "no cliff drop along the open side")

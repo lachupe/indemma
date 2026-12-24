@@ -1237,6 +1237,17 @@ def ground_faces(fam, kind, water, source, order, facts, rows):
     return out
 
 
+def drop_points(height):
+    """The points that stand FACE_DROP or more above a neighbour: where a drop is (the points faces_of() tags by their own drop)."""
+    out = np.zeros(height.shape, bool)
+    across, down = height[:, :-1] - height[:, 1:], height[:-1, :] - height[1:, :]
+    out[:, :-1] |= across >= FACE_DROP
+    out[:, 1:] |= -across >= FACE_DROP
+    out[:-1, :] |= down >= FACE_DROP
+    out[1:, :] |= -down >= FACE_DROP
+    return out
+
+
 def faces_of(height, water, source, order, facts, rows, bodies):
     """face u8 of each point: 1 + face_kinds family of the largest drop of FACE_DROP or more to a neighbour, 0 none."""
     shape = height.shape
@@ -1518,8 +1529,8 @@ def run(table, facts, folder=None, world_rooms=None, out=None, overlays_dir=None
 def census(lands):
     lines = ["frame land: %d frames" % len(lands)]
     for fid, land in sorted(lands.items()):
-        faces = int((land.face > 0).sum())
-        lines.append("  %s: %dx%d cells, storeys %s, base %.2f, %d face points, bodies %s" % (
+        faces = int(drop_points(land.height).sum())
+        lines.append("  %s: %dx%d cells, storeys %s, base %.2f, %d drop points, bodies %s" % (
             fid, land.wide, land.deep, land.storeys, land.base, faces, ", ".join("%s %s(%s)" % (b["kind"], b["level"], b["kind_by"]) for b in land.bodies) or "none"))
     return "\n".join(lines)
 
