@@ -15,6 +15,7 @@ stage: "in-progress"
 branch: "fix/thrones-1369-1224"
 worktree: "mume3d-thrones"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-thrones", "branch": "fix/thrones-1369-1224", "started": "2026-12-24T20:57:32Z"}
+track: "House kit track"
 ---
 
 # FIX.1369 — An iron throne lies unused, and every throne with no named look is a chair

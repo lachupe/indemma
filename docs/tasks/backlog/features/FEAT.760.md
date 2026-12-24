@@ -10,6 +10,7 @@ verification: {"visual": "Each named bridge shows its side ways joined"}
 topic_plan: "self"
 fast_check: "bridge_deck_crowd_smoke, bridge_arch_smoke"
 deep_check: "landing gate"
+track: "House kit track"
 ---
 
 # FEAT.760 — Bridges with a side way look like 5110's: Moria, and three on the land

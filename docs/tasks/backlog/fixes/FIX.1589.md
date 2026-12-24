@@ -14,6 +14,7 @@ implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "5f9e243109de 2026-12-24"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+track: "House kit track"
 ---
 
 # FIX.1589 — Built floors bend like rubber: a hall's or paved road's tiled floor swings up and down in waves between rooms of different height (Moria 96472)

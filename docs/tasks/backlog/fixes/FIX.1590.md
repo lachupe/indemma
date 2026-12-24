@@ -16,6 +16,7 @@ landed: "45ceeea9b8dd 2026-12-24"
 landed_work: "45ceeea9b8dd"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+track: "House kit track"
 ---
 
 # FIX.1590 — A stair up or down in a built opening is narrower than the opening: black gaps left and right of it (Moria 37879 north)

@@ -16,6 +16,7 @@ stage: "in-progress"
 branch: "fix/1232-square-floor-1224"
 worktree: "mume3d-refix-f"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "fix/1232-square-floor-1224", "started": "2026-12-24T18:00:30Z"}
+track: "House kit track"
 ---
 
 # FIX.1232 — Room 14417: its front stair at a frame front stands within the footing margin of 14416's core

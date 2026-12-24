@@ -6,6 +6,7 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+track: "House kit track"
 ---
 
 # FEAT.451 — Moria: four layout rules that need no route decision (falls-out checker, stair rule, up/down in one column, one Durin's Chimney)

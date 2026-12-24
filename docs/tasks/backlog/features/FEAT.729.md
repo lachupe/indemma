@@ -10,6 +10,7 @@ verification: {"visual": "18058 up and 36309 up show dwarven steps, cheeks and n
 topic_plan: "self"
 fast_check: "kit_stair_smoke"
 deep_check: "stairs_smoke and way_kit_smoke, then the pictures of 18058, 36309, 37590 and a two-storey climb"
+track: "House kit track"
 ---
 
 # FEAT.729 — Dwarven halls draw the dwarven stair

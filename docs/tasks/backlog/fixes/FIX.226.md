@@ -7,6 +7,7 @@ area: "fix"
 legacy_id: "FIX.226"
 owner: "unassigned"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+track: "House kit track"
 ---
 
 # FIX.226 — A Great Hall (34276): a stretched, shattered rock band between the wall's cornice and the vault

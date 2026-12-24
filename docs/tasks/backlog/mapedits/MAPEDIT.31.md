@@ -6,6 +6,7 @@ priority: "P3"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.31"
 owner: "unassigned"
+track: "House kit track"
 ---
 
 # MAPEDIT.31 — Hall of Lore, Moria: black marble columns and the fountain with a statue in the middle

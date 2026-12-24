@@ -15,7 +15,7 @@ branch: "feat/way-station-229-1224"
 worktree: "mume3d-way-station-229"
 stage_note: "Reading: the house stands OUTSIDE, in the north-west corner of the Wagon Trail 113719 (the request's display position 83,-66 is that cell; its text: 'An old way station butts up against the steep hillside to the northwest'); west door to 113720, north door to 113722"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-way-station-229", "branch": "feat/way-station-229-1224", "started": "2026-12-24T20:08:25Z"}
-track: "House kit"
+track: "House kit track"
 ---
 
 # MAPEDIT.229 — actually if possible place like L shaped house in the norther west corner of the room? wide one west

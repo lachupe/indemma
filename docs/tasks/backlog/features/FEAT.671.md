@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FEAT.671 — Dwarven cavern walkway kit (Moria): narrow stone walkways, platforms and pillars as a kit, aligned with the House Kit
