@@ -1646,7 +1646,8 @@ def cmd_store(a):
         if os.path.isfile(path):
             for _, _, line in read_lines([path]):
                 r = json.loads(line)
-                old[r['key']] = r
+                if not newer_copy(old.get(r['key']), r):
+                    old[r['key']] = r
         old.update(new)
         for key, h in heights.get(area, {}).items():
             # A supplement goes into the stored reading of the same text, which keeps its own version (and so its own
@@ -1853,13 +1854,23 @@ def drop_older_copies(mm, index, paths):
     return count, sorted({os.path.dirname(f) for f in gone})
 
 
+def newer_copy(held, line):
+    """True when `held` (a stored reading of the key) is of the same text as `line` and read on a later date: the
+    newest copy counts, whatever its place in the file (newest_lines says the same for the stale check)."""
+    return (held is not None and held.get('text_hash') == line.get('text_hash')
+            and (held.get('reader') or {}).get('date', '') > (line.get('reader') or {}).get('date', ''))
+
+
 def drop_doubles(out_dir, kept):
     """Lines of the keys just stored in <area>.jsonl.gz leave every other area file of the folder."""
+    elsewhere = {area: {k for other, v in kept.items() if other != area for k in v} for area in kept}
     for path in sorted(glob.glob(os.path.join(out_dir, '*.jsonl.gz'))):
         area = os.path.basename(path)[:-len('.jsonl.gz')]
         lines = [line for _, _, line in read_lines([path])]
-        keep = [line for line in lines if json.loads(line)['key'] not in {k for other, v in kept.items()
-                                                                           if other != area for k in v}]
+        gone = elsewhere.get(area)
+        if gone is None:
+            gone = {k for v in kept.values() for k in v}
+        keep = [line for line in lines if json.loads(line)['key'] not in gone]
         if len(keep) != len(lines):
             write_gz(path, keep)
             print('%d older copies of re-stored rooms left %s' % (len(lines) - len(keep), os.path.basename(path)))

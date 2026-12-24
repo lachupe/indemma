@@ -3,7 +3,10 @@
 a room: the key, the name and what to do next. The quick gate wakes it for data/map/ and data/world/readings/
 (tools/gate_lists.py scope `readings`). It never restamps: a hash is set only by `room_reading.py store` after a reading.
 """
+import argparse
+import contextlib
 import gzip
+import io
 import json
 import os
 import sys
@@ -83,6 +86,61 @@ class Doubles(unittest.TestCase):
         with gzip.open(os.path.join(self.dir, 'old-area.jsonl.gz'), 'rt', encoding='utf-8') as handle:
             self.assertEqual([json.loads(line)['key'] for line in handle], ['k:2'])
         self.assertEqual(rr.stale_rooms(self.mm, self.index, [self.dir]), ([], []))
+
+
+class Store(unittest.TestCase):
+    """cmd_store rewrites an area's file over what it holds: a copy of the same text read on a later date stays,
+    wherever it stands in the file (FIX.1634: mm:3278 lost its newer November row to the October line after it)."""
+    def setUp(self):
+        self.saved = {name: getattr(rr, name) for name in ('load', 'by_key', 'gathered', 'normalised', 'must_reread',
+                                                          'area_of', 'write_index', 'is_sides')}
+        self.dir = tempfile.mkdtemp()
+        reading = {'key': 'k:2', 'text_hash': 'h', 'reader': {'date': '2026-12-24'}, 'verdicts': {}}
+        rr.load = lambda path: {1: {'name': 'Glade'}, 2: {'name': 'Ford'}}
+        rr.by_key = lambda mm: ({1: 'k:1', 2: 'k:2'}, {'k:1': 1, 'k:2': 2})
+        rr.gathered = lambda paths: ({'k:2': reading}, 0, [])
+        rr.normalised = lambda mm, index, r, facts, older=False: r
+        rr.must_reread = lambda mm, index, r, prompt=None, since=None: ''
+        rr.area_of = lambda mm, i: 'area'
+        rr.write_index = lambda *args: None
+        rr.is_sides = lambda r: False
+
+    def tearDown(self):
+        for name, value in self.saved.items():
+            setattr(rr, name, value)
+
+    def stored(self):
+        with gzip.open(os.path.join(self.dir, 'area.jsonl.gz'), 'rt', encoding='utf-8') as handle:
+            return [(r['key'], r['reader']['date'], r.get('note')) for r in map(json.loads, handle)]
+
+    def test_the_newer_copy_of_the_same_text_stays_whatever_its_place(self):
+        with gzip.open(os.path.join(self.dir, 'area.jsonl.gz'), 'wt', encoding='utf-8') as handle:
+            for date in ('2026-11-25', '2026-10-03'):       # the newer line first, as old-forest.jsonl.gz held mm:3278
+                handle.write(json.dumps({'key': 'k:1', 'text_hash': 'h', 'reader': {'date': date}, 'note': date}) + '\n')
+        args = argparse.Namespace(map='m', paths=['p'], prompt=None, out_dir=self.dir, failed=None, since=None)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rr.cmd_store(args)
+        self.assertEqual(self.stored(), [('k:1', '2026-11-25', '2026-11-25'), ('k:2', '2026-12-24', None)])
+
+    def test_a_copy_of_another_text_is_replaced_by_the_later_line(self):
+        self.assertFalse(rr.newer_copy({'text_hash': 'a', 'reader': {'date': '2026-11-25'}}, {'text_hash': 'b', 'reader': {'date': '2026-10-03'}}))
+        self.assertTrue(rr.newer_copy({'text_hash': 'a', 'reader': {'date': '2026-11-25'}}, {'text_hash': 'a', 'reader': {'date': '2026-10-03'}}))
+        self.assertFalse(rr.newer_copy(None, {'text_hash': 'a'}))
+
+
+class DropDoubles(unittest.TestCase):
+    """drop_doubles: the keys just stored in one area's file leave every other area file of the folder, and nothing else."""
+    def test_older_copies_leave_the_other_files(self):
+        d = tempfile.mkdtemp()
+        for area, keys in (('a', ['k:1', 'k:2']), ('b', ['k:1', 'k:3']), ('c', ['k:2'])):
+            rr.write_gz(os.path.join(d, area + '.jsonl.gz'), [json.dumps({'key': k}) for k in keys])
+        with contextlib.redirect_stdout(io.StringIO()):
+            rr.drop_doubles(d, {'a': {'k:1': {}}, 'c': {'k:2': {}}})
+        left = {}
+        for area in 'abc':
+            with gzip.open(os.path.join(d, area + '.jsonl.gz'), 'rt', encoding='utf-8') as handle:
+                left[area] = [json.loads(line)['key'] for line in handle]
+        self.assertEqual(left, {'a': ['k:1'], 'b': ['k:3'], 'c': ['k:2']})
 
 
 if __name__ == '__main__':

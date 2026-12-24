@@ -21,7 +21,7 @@ class RealGateLists(unittest.TestCase):
         self.assertLessEqual(sum(1 for name, _ in land if name.endswith("_smoke")), 10)
 
     def test_a_map_edit_wakes_the_stale_readings_test(self):
-        for path in ("data/map/rooms/000.txt", "data/world/readings/eregion.jsonl.gz"):
+        for path in ("data/map/rooms/000.txt", "data/world/readings/eregion.jsonl.gz", "bake/shared/exit_rule.py", "bake/shared/mapxml.py"):
             picked, _ = gate_lists.select([path], "quick", "python", REAL)
             self.assertIn("tests.test_readings_stale", picked, path)
 
