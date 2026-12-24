@@ -100,6 +100,37 @@ func run() -> void:
 	# The database's word overrides the name's: a "guard" of the other side is no reason to hold back.
 	var named: Dictionary = {"name": "a man of the Tower guard", "kind": "creature", "type": "npc", "side": "shadow"}
 	check(FriendRules.judge(named, friends.rules, "free", {})["verdict"] == "", "and where the database names the other side, the name's 'guard' does not spare it")
+	var chars := RoomChars.new()
+	chars.apply_set([
+		{"id": 10, "name": "A Bree guard", "type": "npc"}, {"id": 11, "name": "A fortress guard", "type": "npc"},
+		{"id": 12, "name": "A snaga", "type": "npc"}, {"id": 13, "name": "A grey wolf", "type": "npc"},
+		{"id": 14, "name": "A smuggler", "type": "npc"}, {"id": 15, "name": "An elven scout", "type": "npc"},
+		{"id": 16, "name": "An orc scout", "type": "npc"}, {"id": 17, "name": "A pedlar", "type": "npc"},
+		{"id": 20, "name": "Gandalf", "type": "ally"}, {"id": 21, "name": "Kazadoe", "type": "enemy"},
+		{"id": 22, "name": "Wanderer", "type": "neutral"}])
+	friends.set_side("free")
+	var free_sees: Array = [FriendRules.Whose.OURS, FriendRules.Whose.ENEMYS, FriendRules.Whose.ENEMYS, FriendRules.Whose.NOBODYS,
+		FriendRules.Whose.NOBODYS, FriendRules.Whose.OURS, FriendRules.Whose.ENEMYS, FriendRules.Whose.NOBODYS,
+		FriendRules.Whose.OURS, FriendRules.Whose.ENEMYS, FriendRules.Whose.NOBODYS]
+	var told: Array = []
+	for id: int in [10, 11, 12, 13, 14, 15, 16, 17, 20, 21, 22]:
+		told.append(friends.whose(chars, null, id))
+	check(told == free_sees, "to a player of the Free: own guard, the other side's guard and mob, a neutral mob, one the database does not know, an elven and an orcish name, a pedlar, an ally, an enemy and a neutral player: %s" % [told])
+	check(friends.verdict_of(chars, null, 10)["verdict"] == FriendRules.ANGER and friends.whose(chars, null, 10) == FriendRules.Whose.OURS,
+		"a guard of our own side who is not to be angered is still of our side")
+	check(friends.whose(chars, null, 99) == FriendRules.Whose.NOBODYS, "nobody in the room is nobody's")
+	friends.hand[FriendRules.hand_key("A pedlar")] = FriendRules.FOE
+	check(friends.whose(chars, null, 17) == FriendRules.Whose.ENEMYS, "a marked foe is the other side's")
+	friends.hand.clear()
+	friends.set_side("shadow")
+	check(friends.whose(chars, null, 12) == FriendRules.Whose.OURS and friends.whose(chars, null, 11) == FriendRules.Whose.OURS
+		and friends.whose(chars, null, 10) == FriendRules.Whose.ENEMYS and friends.whose(chars, null, 16) == FriendRules.Whose.OURS
+		and friends.whose(chars, null, 15) == FriendRules.Whose.ENEMYS and friends.whose(chars, null, 13) == FriendRules.Whose.NOBODYS,
+		"to a player of the Shadow the sides turn round, the neutral wolf stays nobody's")
+	friends.set_side("")
+	check(friends.whose(chars, null, 12) == FriendRules.Whose.NOBODYS and friends.whose(chars, null, 21) == FriendRules.Whose.ENEMYS,
+		"with the player's side unknown, no mob is anybody's, an enemy player is still the enemy")
+	chars.free()
 	# The client's save never touches the shipped file (FEAT.417, ADR 0175): its own parts go to its own file.
 	var before: String = FileAccess.get_file_as_string(path)
 	db.local_path = ROOT.path_join("own.json")

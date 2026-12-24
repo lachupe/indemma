@@ -900,8 +900,14 @@ func battle_lines() -> void:
 			await third_on_a_flank(place, from_eyes)
 			await comes_and_goes(place, from_eyes)
 			await riders_in_lines(place, from_eyes)
+	await sides_from_friend_rules(places[0])
 	for from_eyes: bool in [false, true]:
 		await small_fight(places[0], from_eyes)
+		await charmed_beside_its_owner(places[0], from_eyes)
+		await strangers_and_the_company(places[0], from_eyes)
+		await two_of_one_side(places[0], from_eyes)
+		await bashing_the_third_of_three(places[0], from_eyes)
+		await group_member_hit_last(places[0], from_eyes)
 		for place: Place in [Place.new(Floor.new("a short deck", 2.0, 5.0)), Place.new(Floor.new("a small room", 8.0, 8.0))]:
 			await no_room_ahead(place, from_eyes)
 
@@ -1096,3 +1102,117 @@ func small_fight(place: Place, from_eyes: bool) -> void:
 	var beside: Battle = await battle(place, from_eyes, soldiers(OURS_FROM, 1, 200) + soldiers(THEIRS_FROM, 1, "you"), "two against one")
 	check(absf(beside.ahead(100) - beside.ahead(200)) > 1.0 and beside.ahead(100) < beside.ahead(200), "%s: the helper stands on the player's side" % beside.where)
 	await close(beside.occupants)
+
+func background() -> Array[Dictionary]:
+	return soldiers(OURS_FROM, 3, 200) + soldiers(THEIRS_FROM, 3, 100)
+
+static func person(id: int, name: String, foe: Variant) -> Dictionary:
+	var one: Dictionary = {"id": id, "name": name, "type": "npc", "position": "standing"}
+	if foe != null:
+		one["fighting"] = foe
+	return one
+
+func sided_fight(place: Place, from_eyes: bool, extras: Array[Dictionary], what: String) -> Battle:
+	return await battle(place, from_eyes, background() + extras, what)
+
+func charmed_beside_its_owner(place: Place, from_eyes: bool) -> void:
+	for troll_first: bool in [true, false]:
+		var troll: Dictionary = person(250, "a cave troll", 251)
+		var orc: Dictionary = person(251, "an orc", 250)
+		var fight: Battle = await sided_fight(place, from_eyes, [troll, orc] if troll_first else [orc, troll],
+			"an ungrouped ally's troll against an orc, %s listed first" % ("the troll" if troll_first else "the orc"))
+		fight.occupants.line.struck(fight.occupants, 251, YOU)
+		var line: RoomOccupantsLine = fight.occupants.line
+		check(line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(250) == RoomOccupantsLine.Camp.OURS,
+			"%s: the orc stands opposite, the troll on our half: %d, %d" % [fight.where, line.camp_of(251), line.camp_of(250)])
+		var kept: Dictionary[int, RoomOccupantsLine.Camp] = line.camps.duplicate()
+		fight.wait(0)
+		check(line.camps == kept, "%s: asked again, the same sides" % fight.where)
+		await close(fight.occupants)
+		var mob: Dictionary = person(150, "a charmed warg", 151)
+		var ally: Dictionary = person(151, "a ranger", 150)
+		fight = await sided_fight(place, from_eyes, [ally, mob] if troll_first else [mob, ally],
+			"an enemy's charmed mob against an ungrouped ally, %s listed first" % ("the ally" if troll_first else "the mob"))
+		fight.occupants.line.struck(fight.occupants, YOU, 150)
+		line = fight.occupants.line
+		check(line.camp_of(151) == RoomOccupantsLine.Camp.OURS and line.camp_of(150) == RoomOccupantsLine.Camp.THEIRS,
+			"%s: the ally on our half, the mob opposite: %d, %d" % [fight.where, line.camp_of(151), line.camp_of(150)])
+		await close(fight.occupants)
+
+func strangers_and_the_company(place: Place, from_eyes: bool) -> void:
+	for wolf_first: bool in [true, false]:
+		var wolf: Dictionary = person(300, "a grey wolf", 301)
+		var bear: Dictionary = person(301, "a brown bear", 300)
+		var fight: Battle = await sided_fight(place, from_eyes, [wolf, bear] if wolf_first else [bear, wolf],
+			"a wolf and a bear, %s listed first" % ("the wolf" if wolf_first else "the bear"))
+		var line: RoomOccupantsLine = fight.occupants.line
+		check(line.camp_of(300) != RoomOccupantsLine.Camp.NONE and line.camp_of(300) != line.camp_of(301),
+			"%s: strangers fighting stand on two sides" % fight.where)
+		var kept: Dictionary[int, RoomOccupantsLine.Camp] = line.camps.duplicate()
+		fight.wait(0)
+		check(line.camps == kept, "%s: asked again, the same sides" % fight.where)
+		line.struck(fight.occupants, 301, YOU)
+		check(line.camp_of(301) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(300) == RoomOccupantsLine.Camp.OURS,
+			"%s: the player attacks the bear: it stands opposite, the wolf on our half: %d, %d" % [fight.where, line.camp_of(301), line.camp_of(300)])
+		await close(fight.occupants)
+
+func two_of_one_side(place: Place, from_eyes: bool) -> void:
+	for first_listed: bool in [true, false]:
+		var one: Dictionary = person(260, "an orc", 261)
+		var other: Dictionary = person(261, "an orc", 260)
+		var fight: Battle = await sided_fight(place, from_eyes, [one, other] if first_listed else [other, one], "two orcs fight each other, the player looks on")
+		var line: RoomOccupantsLine = fight.occupants.line
+		check(line.camp_of(260) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(261) == RoomOccupantsLine.Camp.THIRD,
+			"%s: one keeps his side, the other stands on the flank, neither on our half: %d, %d" % [fight.where, line.camp_of(260), line.camp_of(261)])
+		var kept: Dictionary[int, RoomOccupantsLine.Camp] = line.camps.duplicate()
+		fight.wait(0)
+		check(line.camps == kept, "%s: asked again, the same sides" % fight.where)
+		await close(fight.occupants)
+
+func bashing_the_third_of_three(place: Place, from_eyes: bool) -> void:
+	var fight: Battle = await battle(place, from_eyes, soldiers(THEIRS_FROM, 3, "you"), "three on the player, the third bashed")
+	fight.occupants.line.struck(fight.occupants, 202, YOU)
+	var before: Dictionary[int, Vector3] = by_id(fight.occupants)
+	for turn: int in range(2):
+		fight.wait(11000)
+		same_places(fight, before, [], "11 s after the bash")
+		fight.occupants.line.struck(fight.occupants, 202, YOU)
+		same_places(fight, before, [], "bashing again")
+	await close(fight.occupants)
+
+func group_member_hit_last(place: Place, from_eyes: bool) -> void:
+	var crowd: Array[Dictionary] = [person(100, "a tall man", 201), person(200, "an orc", 100), person(201, "an orc", null), person(202, "an orc", null)]
+	var fight: Battle = await battle(place, from_eyes, crowd, "a group member hit last")
+	fight.occupants.party = func() -> Dictionary: return {"players": [100], "followers": [], "picked": -1}
+	RoomOccupantsParty.party_changed(fight.occupants)
+	fight.occupants.line.struck(fight.occupants, 201, YOU)
+	fight.wait(3000)
+	fight.say(200, null)
+	fight.wait(3000)
+	var before: Dictionary[int, Vector3] = by_id(fight.occupants)
+	fight.wait(11000)
+	same_places(fight, before, [], "11 s after the last blow on him")
+	fight.occupants.line.struck(fight.occupants, 100, 200)
+	same_places(fight, before, [], "hit again")
+	await close(fight.occupants)
+
+func sides_from_friend_rules(place: Place) -> void:
+	var friends := FriendRules.new()
+	check(friends.load_rules(), "the shipped friend rules are read")
+	friends.set_side("free")
+	var crowd: Array[Dictionary] = []
+	for index: int in range(3):
+		crowd.append(person(OURS_FROM + index, "an elven ranger", THEIRS_FROM))
+		crowd.append(person(THEIRS_FROM + index, "an orc scout", OURS_FROM))
+	crowd.append(person(WILD_FROM, "a grey wolf", OURS_FROM))
+	var fight: Battle = await battle(place, false, crowd, "sides from FriendRules")
+	var chars: RoomChars = fight.occupants.chars
+	var line: RoomOccupantsLine = fight.occupants.line
+	line.sides = func(id: int) -> FriendRules.Whose: return friends.whose(chars, null, id)
+	line.forget_sides()
+	fight.wait(0)
+	for index: int in range(3):
+		check(line.camp_of(OURS_FROM + index) == RoomOccupantsLine.Camp.OURS, "%s: an elven ranger is on our half" % fight.where)
+		check(line.camp_of(THEIRS_FROM + index) == RoomOccupantsLine.Camp.THEIRS, "%s: an orc scout is opposite" % fight.where)
+	check(line.camp_of(WILD_FROM) == RoomOccupantsLine.Camp.THEIRS, "%s: a wolf of no side stands opposite whom it fights" % fight.where)
+	await close(fight.occupants)

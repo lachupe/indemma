@@ -63,6 +63,7 @@ func short_checks() -> void:
 	await flee_checks()
 	await death_checks()
 	await unarmed_checks()
+	await bash_line_checks()
 
 func feed_checks() -> void:
 	var link := MumeLink.new()
@@ -817,6 +818,21 @@ func state_checks() -> void:
 	check(director.state_words() == "Casting", director.state_words())
 	actor.set_casting(false)
 	await end_fight(room)
+
+func bash_line_checks() -> void:
+	for dodged: bool in [false, true]:
+		var room: Dictionary = await fight_room(["a burly orc", "a tall man", "a lean elf"])
+		var occupants: RoomOccupants = room["occupants"]
+		var feed: CombatFeed = room["feed"]
+		var what: String = "a bash that misses" if dodged else "a bash that lands"
+		check(not occupants.line.is_hit(12), "%s: the elf is not in front before it" % what)
+		var event: Dictionary = {"kind": "bash", "actor": "a tall man", "target": "a lean elf"}
+		if dodged:
+			event["phase"] = "dodged"
+		feed.receive("MMapper.Combat.Event", event)
+		check(occupants.line.is_hit(12), "%s counts as a blow on the one it was aimed at: he stands in front" % what)
+		check(not occupants.line.is_hit(11), "%s gives the one who bashes no line" % what)
+		await end_fight(room)
 
 func bash_checks() -> void:
 	var room: Dictionary = await fight_room(["a burly orc"])
