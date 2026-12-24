@@ -12,10 +12,11 @@ verification: {"visual": "Inspect 117097 east and 117063 west, both transitions 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Count town owners and fit transformed bounds to the socket, gate openings and approach clearances."
 deep_check: "Inspect 117097 east and 117063 west, both transitions and return at near and far distances."
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit"]
 landed: "cc159cf77cc9 2026-12-22"
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit"]
+review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_lab_bree.py", "small_town_smoke"], "remaining": "117063 side has no picture", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 stage: "shots"
-stage_note: "landed 2026-12-22; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+stage_note: "Missing to close: the rest of the work: 117063 side has no picture; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1477 — I like the miniature, but it seems to be at the wrong place? And the eastern one takes space as well
@@ -165,3 +166,15 @@ Isolated on fix/bree-miniature-1221 at 2956ba0404 from win1221r. Both roads pres
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows room 117063 or its west side, so the western miniature/socket transition and the return at near and far distances cannot be checked; the queue only has 117097 player, side-east, down and overview.
 Missing view: room 117063, west side, near and far at eye height, plus the return transition to room 117097 east
 Capture plan: 82589811601f9a60b8c17fd801973fdc623bfa6894cc23f60bc47c30b929631a
+
+## Independent review 2026-12-24 · 95d38da78bdd · independent review for the acceptance page, 2026-12-24
+
+- reviewer: independent review for the acceptance page, 2026-12-24
+- model: claude-sonnet-5-6
+- day: 2026-12-24
+- sha: 95d38da78bdd
+- verdict: land
+- check: test_lab_bree.py, small_town_smoke
+- remaining: 117063 side has no picture
+- source: <storage>/verify-queue/review-accept-1224.md
+- recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
