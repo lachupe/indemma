@@ -29,9 +29,9 @@ func walk_in(world: MapCatalogue, visuals: MapOverlay, house: String) -> bool:
 	var modelled: bool = roof != null
 	if modelled:
 		var view: MapRoomView = window.views[house]
-		WindowRoofs.follow_way_lids(window.views, roof, false)
+		WindowRoofs.follow_way_lids(window.views, roof, false, window.catalogue)
 		check(floor_of(view) == null, "%s keeps the land under its model seen from outside" % house)
-		WindowRoofs.follow_way_lids(window.views, roof, true)
+		WindowRoofs.follow_way_lids(window.views, roof, true, window.catalogue)
 		var laid := floor_of(view)
 		check(laid != null and laid.is_visible_in_tree(), "%s has a floor of its own while the body is inside" % house)
 		if laid != null:

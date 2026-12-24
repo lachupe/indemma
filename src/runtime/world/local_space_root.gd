@@ -1332,7 +1332,7 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 		roof.take_off(inside)
 		WindowRoofs.follow_turf_walls(window, roof, inside)
 		if window != null:
-			WindowRoofs.follow_way_lids(window.views, roof, inside)
+			WindowRoofs.follow_way_lids(window.views, roof, inside, window.catalogue)
 		if over:
 			roof.set_faded(false)
 		elif inside:
