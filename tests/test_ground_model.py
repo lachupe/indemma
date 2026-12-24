@@ -4,6 +4,7 @@ rooms behind a secret way. Made-up rooms, no map."""
 import json
 import os
 import sys
+import types
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -85,6 +86,33 @@ class BehindRooms(unittest.TestCase):
         catalogue = type("Catalogue", (), {"rooms": rooms({"1": {"west": way("2", secret=True), "south": way("3", secret=True),
                                                                   "north": way("4")}})})
         self.assertEqual(ground_model.secret_sides(catalogue, "1"), 0b1001)
+
+
+class Watchers(unittest.TestCase):
+    @staticmethod
+    def layout(fronts, members):
+        spaces = {space: {"members": held} for space, held in members.items()}
+        return types.SimpleNamespace(doors=types.SimpleNamespace(front_ways=fronts),
+                                     frames=types.SimpleNamespace(spaces=spaces, groups={}))
+
+    def test_a_space_is_watched_by_the_room_its_way_leaves_and_the_one_it_enters(self):
+        layout = self.layout({"s": {"room": "1", "to": "2"}}, {"s": ["9"]})
+        found = ground_model.watchers(types.SimpleNamespace(rooms=rooms({"1": {}, "2": {}})), layout, {"s": []})
+        self.assertEqual(found, {"s": ["1", "2"]})
+
+    def test_a_space_whose_front_room_is_not_in_the_map_is_watched_by_its_members_too(self):
+        layout = self.layout({"s": {"room": "0", "to": "2"}}, {"s": ["7", "8"]})
+        found = ground_model.watchers(types.SimpleNamespace(rooms=rooms({"2": {}})), layout, {"s": []})
+        self.assertEqual(found, {"s": ["0", "2", "7", "8"]})
+
+    def test_a_space_with_no_front_way_is_watched_by_its_members(self):
+        layout = self.layout({}, {"s": ["7"]})
+        self.assertEqual(ground_model.watchers(types.SimpleNamespace(rooms={}), layout, {"s": []}), {"s": ["7"]})
+
+    def test_a_room_watching_two_spaces_is_listed_in_each(self):
+        layout = self.layout({"a": {"room": "1", "to": ""}, "b": {"room": "1", "to": ""}}, {})
+        found = ground_model.watchers(types.SimpleNamespace(rooms=rooms({"1": {}})), layout, {"a": [], "b": []})
+        self.assertEqual(found, {"a": ["1"], "b": ["1"]})
 
 
 if __name__ == "__main__":
