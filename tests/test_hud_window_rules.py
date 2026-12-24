@@ -7,7 +7,7 @@
 - No window centres itself on the full screen: Hud.add_popup() places every window it takes in inside
   Hud.dialog_region() (the room panel is never covered); a CenterContainer round a popup is the old path.
 - No in-game Godot Window pops up centred on the full screen: WindowPlace.popup() stands it in the same region
-  (FEAT.256); `popup_centered` is left only to the developer's file pickers and the overlay editor's props report.
+  (FEAT.256); `popup_centered` is left only to the developer's file pickers and props report.
 
     python3 -m unittest tests.test_hud_window_rules
 """
@@ -24,7 +24,7 @@ BUTTON_COPY = re.compile(r"^func setup_button\(")
 CLOSE_WORD = re.compile(r"(\.text\s*=\s*|framed_button\([^,]+,\s*|small_button\(|window_button\([^,]+,\s*)\"Close\"")
 CENTRED_POPUP = re.compile(r"CenterContainer\.new\(\)|as CenterContainer\b")
 CENTRED_WINDOW = re.compile(r"\bpopup_centered\w*\(")
-## Developer windows, not in-game ones: the file pickers and the overlay editor's props report (FEAT.256).
+## Developer windows, not in-game ones: the file pickers and the props report (FEAT.256).
 CENTRED_WINDOW_ALLOWED = re.compile(r"_picker\.popup_centered_ratio\(|props_report\.popup_centered\(")
 
 

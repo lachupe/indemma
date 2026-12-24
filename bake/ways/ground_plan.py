@@ -7,7 +7,7 @@ import math
 
 from bake.ways import deck_ends, ground_between, ground_ends, ground_look
 from bake.shared import vec32 as v
-from bake.ways.ground_faces import FLAT, SAMPLE
+from bake.ways.ground_faces import CLIMB_RISE_LEAST, FLAT, SAMPLE
 from bake.shared.ground_reach import applies, side_toward
 
 SIDES = ("west", "north", "east", "south")
@@ -70,6 +70,11 @@ def _decked(laid, lo, hi):
     return not math.isnan(deck_ends.deck_drop(laid, lo, hi, "up")) or not math.isnan(deck_ends.deck_drop(laid, lo, hi, "down"))
 
 
+def aloft_climb(laid, lo, hi, a, b):
+    up_a_tree = laid.is_aloft(lo) or laid.is_aloft(hi)
+    return "ladder" if up_a_tree and abs(b[1] - a[1]) >= CLIMB_RISE_LEAST else ""
+
+
 def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_aside=0.0, deck="", deck_edge=0.0, deck_room=""):
     w, laid = ways.w, ways.laid
     if not applies(laid, rid, far, bool(model), deck_room):
@@ -102,9 +107,12 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
         a, b = ground_ends.over_the_water(laid, lo, hi, a, b)
     key = "|".join(sorted((lo, hi)))
     decked = bool(ladder) or (beside < 0 and _decked(laid, lo, hi))
-    result = ground_between.between(laid, a, b, ground_ends.on_land(laid, lo, hi), hand, decked, False,
+    climb = "" if hand else aloft_climb(laid, lo, hi, a, b)
+    result = ground_between.between(laid, a, b, ground_ends.on_land(laid, lo, hi), hand or climb, decked, False,
                                     laid.has_land() and laid.land_holds(lo), laid.has_land() and laid.land_holds(hi), said,
                                     ground_ends.wide_enough(laid, lo, hi))
+    if climb:
+        result["chosen_by"] = "aloft"
     if beside >= 0:
         result["beside"] = beside
     if ladder:
