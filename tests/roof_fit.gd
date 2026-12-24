@@ -163,7 +163,7 @@ static func settle_bare(found: Array[Dictionary]) -> void:
 		for at: int in found.size():
 			var other: Dictionary = found[at]
 			var stand: Rect2 = other.get("stand", Rect2())
-			if not bool(other.get("bare", false)) and other["space"] == one["space"] and stand.has_area() \
+			if not bool(other.get("bare", false)) and stand.has_area() \
 					and (one["centres"] as Array[Vector2]).all(func(centre: Vector2) -> bool: return stand.grow(0.01).has_point(centre)):
 				home = at
 				break

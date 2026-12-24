@@ -389,7 +389,7 @@ func roofless_faults(lid: AABB, span: Vector3, stand: Rect2, with_home: bool) ->
 	var found: Array[Dictionary] = [{"space": "", "bare": true, "centres": [Vector2(0.75, 0.5)] as Array[Vector2], "floors": bare_box,
 		"faults": [] as Array[String], "sides": [0.0, 0.0, 0.0, 0.0] as Array[float]}]
 	if with_home:
-		found.append({"space": "", "stand": stand, "floors": home_floors, "lid": lid, "span": span, "faults": [] as Array[String]})
+		found.append({"space": "space:home", "stand": stand, "floors": home_floors, "lid": lid, "span": span, "faults": [] as Array[String]})
 	RoofFit.settle_bare(found)
 	return found[0]["faults"]
 
