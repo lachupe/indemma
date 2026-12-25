@@ -284,8 +284,22 @@ func dump_webs(ids: PackedStringArray) -> PackedStringArray:
 				continue
 			count += 1
 			lines.append(web_line(id, holder as Node3D, meshes, trees))
+			if count == 1:
+				lines.append("  drawn near the first web: " + "; ".join(drawn_around((holder as Node3D).global_position + Vector3.UP * 2.5)))
 		lines.append("webs %s: %d drawn" % [id, count])
 	return lines
+
+func drawn_around(from: Vector3) -> PackedStringArray:
+	var found: PackedStringArray = []
+	for node: Node in app.window.find_children("*", "GeometryInstance3D", true, false):
+		var item: GeometryInstance3D = node as GeometryInstance3D
+		if not item.is_visible_in_tree() or drawn_by_prop(item):
+			continue
+		var world: AABB = item.global_transform * item.get_aabb()
+		if world.grow(3.0).has_point(from):
+			found.append("%s %s/%s box %.1f,%.1f,%.1f size %.1f,%.1f,%.1f" % [item.get_class(), str(app.window.get_path_to(item)).get_slice("/", 0), item.name,
+				world.position.x, world.position.y, world.position.z, world.size.x, world.size.y, world.size.z])
+	return found
 
 func drawn_by_prop(node: Node) -> bool:
 	var up: Node = node
