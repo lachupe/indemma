@@ -6,6 +6,54 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Grass no longer grows up through the floor of a ruined farmhouse.
+
+## 2026-12-25 — Bushes, reeds and fallen wood no longer poke in through house walls.
+
+## 2026-12-25 — In the ruined farmhouse you now stand on its floor, and the floor no longer ends at your feet.
+
+## 2026-12-25 — The sentry house at Tharbad's north gate no longer sometimes shows a round green hobbit door.
+
+## 2026-12-25 — Hedges and thickets no longer turn nearly black when seen from far off.
+
+## 2026-12-25 — Every spell lands with one sound of its own
+
+A spell now sounds once, when it lands, with its own sound or its group's; the flight is silent and the casting murmur stays.
+A lost armour, shield or sanctuary rings, and the cure spells, silence, colour spray and the rest each have their own.
+
+## 2026-12-25 — Every spell lands with one sound of its own
+
+A spell now sounds once, when it lands, with its own sound or its group's; the flight is silent and the casting murmur stays.
+A lost armour, shield or sanctuary rings, and the cure spells, silence, colour spray and the rest each have their own.
+
+## 2026-12-25 — Fixed casting spinner backspaces accumulating in the transcript and log.
+
+## 2026-12-25 — Release notes for 0.4.1.
+
+## 2026-12-25 — The ground around houses in Hobbiton, on the coast and near Bree is no longer black.
+
+## 2026-12-25 — Stand-in play server supports timed powwow .mov log replay with speed, cap, and replay-stop
+
+## 2026-12-25 — Long group call banners and lines above the bottom bars now wrap between the Log and the lower-right corner instead of overlapping them.
+
+## 2026-12-25 — Character plays queued while MUME's character list is paging are now held if the entry gate closes or show a warning notice if sending fails, rather than dropping silently.
+
+## 2026-12-25 — Release notes for 0.4.0.
+
+## 2026-12-25 — The newcomer guide now uses six chapters with the data question last and corrected text.
+
+## 2026-12-25 — A house you step behind opens again without risking the graphics limit in a crowded street
+
+## 2026-12-25 — Grass no longer comes up through the floors of houses.
+
+## 2026-12-25 — A ruined house opened toward the camera no longer shows a black floor with grass growing out of it; the ground shows instead.
+
+## 2026-12-25 — A ruined house opened toward the camera no longer shows a black floor with grass growing out of it; the ground shows instead.
+
+## 2026-12-25 — A ruined house opened toward the camera no longer shows a black floor with grass growing out of it; the ground shows instead.
+
+## 2026-12-25 — The floor of the webbed tunnels is woven of branches and web at your own size, instead of one enlarged piece of bark.
+
 ## 2026-12-25 — On bridges people use the whole deck in and out of a fight.
 
 ## 2026-12-25 — On bridges people use the whole deck in and out of a fight.
@@ -248,51 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-25 — The parity fixture now holds the deck ladder and the lean of a climb.
 
 ## 2026-12-25 — The found tool's own way rules now end a bridge's ladder as the bake does.
-
-## 2026-12-25 — The found tool's own way rules now place a waterfront deck and a free climb as the bake does.
-
-## 2026-12-25 — The players' homes of Rivendell have roofs of their own shape, joined where they share a wall.
-
-## 2026-12-24 — The light you carry is brighter and reaches further in caves.
-
-## 2026-12-24 — The stone spiral stairs of the Grey Havens are no longer drawn black.
-
-## 2026-12-24 — Narrow town lanes bend to meet the opening at their end, so Fornost's alley no longer passes beside its doorway.
-
-## 2026-12-24 — The client's messages about failures, results, data collection and position show in the Log and for a few seconds above the bottom bars.
-
-## 2026-12-24 — Everyone in a room now fits on its floor, fights included: on a narrow bridge people stand closer, then all get smaller together and the camera comes closer.
-
-## 2026-12-24 — The second hobbit warrior and the woman mage have new bodies with natural faces and clear eyes.
-
-## 2026-12-24 — Twelve player faces, the elf scout among them, have clear eyes instead of pale ones.
-
-## 2026-12-24 — A guild, shop or trophy window opened while the client is reading something waits and asks when it is free, instead of staying refused as busy.
-
-## 2026-12-24 — Bree's windows light by floor and by the house's use: bedrooms late, shops early dark, the inn alive into the night.
-
-## 2026-12-24 — The developer menu no longer has the overlay editor (Edit the overlay, Load, Save, Default overlay, Indoor / outdoor, Keep room props) or Ctrl+Shift+E; map changes go through requests.
-
-## 2026-12-24 — Bree's windows light by floor and by the house's use: bedrooms late, shops early dark, the inn alive into the night.
-
-## 2026-12-24 — Trees, bushes, flowers, straw and dead wood show their own colours instead of a grey-brown wash; Mirkwood and Lórien still lean them their own way.
-
-## 2026-12-24 — The developer menu no longer has the overlay editor (Edit the overlay, Load, Save, Default overlay, Indoor / outdoor, Keep room props) or Ctrl+Shift+E; map changes go through requests.
-
-## 2026-12-24 — In a crowded room everyone gets a figure as soon as there is room, the room card says how many more there are, and a look in a fight no longer moves anyone.
-
-## 2026-12-24 — Client Settings shows key names in full in small windows.
-
-## 2026-12-24 — Trees, bushes, flowers, straw and dead wood show their own colours instead of a grey-brown wash; Mirkwood and Lórien still lean them their own way.
-
-## 2026-12-24 — The earthquake wave no longer draws a stray dark dot at its centre.
-
-## 2026-12-24 — The earthquake wave no longer draws a stray dark dot at its centre.
-
-## 2026-12-24 — Changing the graphics preset while playing also renews the bushes and ground plants already on the screen.
-
-## 2026-12-24 — On the Laptop and Minimum settings, bushes and tall grass no longer turn into a few huge leaves a short way off.
-
-## 2026-12-24 — On the Laptop and Minimum settings, hazel, juniper, bilberry and heather are drawn with lighter models near the character.
-
-## 2026-12-24 — On the Laptop and Minimum settings, trees and shrubs keep their finer models until they are small on the screen.

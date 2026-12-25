@@ -19,6 +19,7 @@ var sounds: Dictionary = {}
 var folder: String = FILES
 var reactions: Reactions = null
 var own: PlayerSounds = PlayerSounds.new()
+var version: int = 0
 
 func _init(made: Dictionary = {}, files_folder: String = FILES, table: Reactions = null) -> void:
 	sounds = made
@@ -34,6 +35,7 @@ func take_own(found: PlayerSounds, bus: String) -> void:
 		if yours(id):
 			sounds.erase(id)
 	own = found
+	version += 1
 	for id: String in found.new_ids(self):
 		sounds[id] = {"status": YOURS, "files": [], "bus": bus, YOURS: true}
 
