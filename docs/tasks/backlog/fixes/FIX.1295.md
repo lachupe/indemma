@@ -15,7 +15,7 @@ branch: "fix/1295-house-receipts-1224"
 worktree: "mume3d-refix-f"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "fix/1295-house-receipts-1224", "started": "2026-12-24T18:24:28Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "c83237c526", "verdict": "hold", "check": ["test_hand_field_answers.py"], "source": "storage/verify-queue/review-repaired-1225.md", "holders": ["indemma-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "c1e27b0362", "verdict": "land", "check": ["test_hand_field_answers.py"], "source": "storage/verify-queue/review-repaired-1225.md", "held_by": ["indemma-reviewer-1225"], "answers": "test reads the wrapped RECEIPT_FIELDS with re.S; list equals receipt_fields()", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1295 — House models moved and receipted: an unseated or plateless hand house model moves and notes moved, house_model and the house fields answer (FIX.832 child 2, slice b, ADR 0216)
@@ -77,4 +77,17 @@ Pushed fix/1295-house-receipts-1224 @ 628e4a414f, stacked on unlanded FIX.1296. 
 - check: test_hand_field_answers.py
 - source: storage/verify-queue/review-repaired-1225.md
 - holders: indemma-reviewer-1225
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Independent review 2026-12-25 · c1e27b0362 · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: c1e27b0362
+- verdict: land
+- check: test_hand_field_answers.py
+- source: storage/verify-queue/review-repaired-1225.md
+- held_by: indemma-reviewer-1225
+- answers: test reads the wrapped RECEIPT_FIELDS with re.S; list equals receipt_fields()
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
