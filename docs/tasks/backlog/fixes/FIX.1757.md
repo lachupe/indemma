@@ -12,36 +12,19 @@ verification: {}
 # FIX.1757 — The village model at 14094 east stands on the room's corner, 8 units beside its road
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the review of FIX.1748 (Bugfixing session, 2026-12-26).
+Outcome: the village stands with its entrance at the way that leads into it, and the road meets it there.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The way in at 14094 east lies at the baked opening and its road; the figure walks along the road into the village.
+- 117802 east (a camp, 6.35 aside, the walk ends 8.6 before it) is looked at with it: cured, or its reason named.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+way_models_walk_smoke; a picture of 14094 and 117802 from above after the bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+The model covers two cells, so the middle of its box is the room's corner. Do not bend the walk to the model instead (FIX.1748): the opening and the road are right.
+Source: storage/topics/bugfixing-1224b/review-independent-1748.md.
