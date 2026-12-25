@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Testing track"
 verification: {"test": "When a teacher answers in the current room under a different name than keeper, GuildWindow shows that teacher's table; after moving to another room with no teacher, GuildWindow still shows 'No teacher answered here'."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/trade_windows_smoke.gd"
 deep_check: "Live stand-in guild test opening guild with a keeper name differing from MUME's prac teacher name, then moving rooms"
 track: "Testing track"
+implementers: ["Testing track"]
+stage: "in-progress"
+branch: "fix/1744-guild-keeper-match"
+worktree: "mume3d-fix-1744"
+assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-fix-1744", "branch": "fix/1744-guild-keeper-match", "started": "2026-12-25T17:00:05Z"}
 ---
 
 # FIX.1744 — Guild window shows 'No teacher answered here' when keeper description does not match MUME's prac teacher name
