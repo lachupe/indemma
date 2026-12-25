@@ -1715,7 +1715,7 @@
     "density": 0.15,
     "evidence": "reading (tools/readings_mist.py, Y.11): a light place of 11 rooms; this room: light mist, stated \"fine mist which hangs like\"",
     "origin": "reading",
-    "sides": "water"
+    "sides": "all"
    }
   },
   "mume:4795495": {
