@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "9cc4fe5d3594", "verdict": "land", "check": ["room_shade_smoke"], "remaining": "after the bake (3r): counts 665/3/7/45, no sheet for the unknown rows, pictures of 101639, 101442 and a silent whole room, draw cost of the added sheets", "source": "storage/topics/bugfixing-1224b/review-independent-1680.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+verification: {"visual": "101639 is roofed and shaded; 101442 is not shaded as a whole roof"}
+topic_plan: "self"
+fast_check: "room_shade_smoke"
+deep_check: "landing gate and the picture"
 ---
 
 # FIX.1680 — Roofed rooms without a sun flag can still show the dark strip on their floor: the game cannot read whether their roof is whole
