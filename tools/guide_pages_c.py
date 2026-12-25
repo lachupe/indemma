@@ -109,9 +109,68 @@ def report_a_problem(shots_dir, _by_cmd):
     return s
 
 
+def logging_off(_shots_dir, _by_cmd):
+    s = g.blank(87)
+    g.note(s, (64, 34), "leaving MUME safely:", 28, 1.2)
+
+    s.rrect((64, 108, 616, 466), 14, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=2)
+    g.note(s, (92, 130), "Rent at an inn (recommended)", 25, 0, path=g.HEADING)
+    g.note(s, (92, 178), "Find an innkeeper, click them and choose Rent.", 22, 0)
+    g.note(s, (92, 234), "The Inn window shows your rent quote first;\nnothing happens until you confirm.", 22, 0)
+    g.note(s, (92, 326), "Your character leaves the world safely and\nkeeps all worn and carried gear.", 22, 0)
+    s.rrect((92, 404, 376, 446), 8, fill=g.DARK, outline=g.INK, width=2.0, seed=3)
+    s.text((112, 414), "offer   /   rent", g.MONO, 20, g.GOLD)
+
+    s.rrect((666, 108, 1236, 360), 14, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=4)
+    g.note(s, (694, 130), "Quit without renting", 25, 0, path=g.HEADING, fill=g.RED)
+    g.note(s, (694, 178), "Typing quit outside an inn drops your gear\non the ground — only use it if you have\nnothing to keep.", 22, 0)
+    g.note(s, (694, 286), "Closing the window without renting leaves\nyour character standing in the world briefly.", 21, 0)
+
+    g.mascot(s, 1090, 540, 1.0, "wave", seed=5)
+    g.note(s, (666, 434), "Safe travels —\nsee you at the inn!", 25, -1.5)
+    return s
+
+
+def discovery_and_offline(_shots_dir, _by_cmd):
+    s = g.blank(89)
+    g.note(s, (64, 34), "explore at your own pace:", 28, 1.2)
+
+    s.rrect((64, 108, 614, 514), 14, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=2)
+    g.note(s, (92, 130), "Discovery mode", 26, 0, path=g.HEADING)
+    g.note(s, (92, 178), "Hides every place, way, door name and sign\nyou have not visited yet — like exploring\nMiddle-earth for the first time.", 22, 0)
+    g.note(s, (92, 294), "Toggle in Settings > Gameplay & Discovery\nor right click the minimap > Map.", 22, 0)
+    g.note(s, (92, 386), "Fine-tune options for deathtraps, minimap\nfog, secret doors and early signs.", 21, 0)
+
+    s.rrect((664, 108, 1236, 514), 14, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=3)
+    g.note(s, (692, 130), "Offline play", 26, 0, path=g.HEADING)
+    g.note(s, (692, 178), "Walk the 3D world with no MUME account\nusing an offline character from the\nstart screen.", 22, 0)
+    g.note(s, (692, 294), "While offline, gear menu > World lets you\nchange time of day, weather and snow.", 22, 0)
+    g.mascot(s, 1110, 492, 0.9, "point", seed=4)
+    return s
+
+
+def sound(shots_dir, _by_cmd):
+    s = g.blank(93)
+    src = shot_path(shots_dir, "hud-calm.png")
+    if src:
+        g.pin(s, src, (1120, 0, 1920, 170), 190, 52, 920, 196, -0.4, "top-right strip: music, sound, status, link, flag & gear", 2, true_colour=True)
+
+    g.note(s, (64, 344), "Sound & music", 26, 1.0, path=g.HEADING)
+    g.note(s, (64, 386), "The speaker on the top-right strip mutes\nor adjusts music and effects on the fly.\nFull sliders live in Settings > Sound & Alerts.", 23, -0.6)
+
+    g.note(s, (664, 344), "Bring your own sounds", 26, -1.0, path=g.HEADING)
+    g.note(s, (664, 386), "Drop your own .ogg or .wav files into\nuser://sounds to override music, ambient\nbeds, combat hits or alerts.", 23, 0.6)
+    g.arrow(s, (260, 336), (344, 100), -18, 3)
+    g.mascot(s, 1150, 550, 0.95, "wave", seed=4)
+    return s
+
+
 BATCH_C_NEW = {
     "finding_your_way": finding_your_way,
     "fighting": fighting,
     "help_with_keys": help_with_keys,
     "report_a_problem": report_a_problem,
+    "logging_off": logging_off,
+    "discovery_and_offline": discovery_and_offline,
+    "sound": sound,
 }

@@ -255,6 +255,18 @@
       "picture": "res://assets/guide/keepers_and_teachers.webp"
     },
     {
+      "id": "logging_off",
+      "chapter": "playing",
+      "headline": "Rent at an inn to leave safely",
+      "footer": "Click an innkeeper for Rent to see the quote before confirming. Quitting outside an inn drops your gear on the ground.",
+      "body": [
+        "Renting at an inn keeps all worn and carried gear between sessions",
+        "Typing quit outside an inn leaves your gear behind",
+        "Closing the game without renting leaves your character in the world briefly"
+      ],
+      "picture": "res://assets/guide/logging_off.webp"
+    },
+    {
       "id": "two_keyboards",
       "chapter": "keys_client",
       "headline": "One keyboard, two ways to use it",
@@ -353,6 +365,20 @@
         "Another client: turn on in Connection & Proxy to listen on localhost:4242, with optional MMapper _ commands"
       ],
       "picture": "res://assets/guide/connecting.webp"
+    },
+    {
+      "id": "discovery_and_offline",
+      "chapter": "setup",
+      "headline": "Discovery mode and offline exploring",
+      "footer": "Turn on Discovery mode in Settings › Gameplay & Discovery (or Minimap › Map) to hide unvisited places. Offline characters can walk the whole world and change time, weather and snow from gear menu › World.",
+      "picture": "res://assets/guide/discovery_and_offline.webp"
+    },
+    {
+      "id": "sound",
+      "chapter": "setup",
+      "headline": "Sound, music, and your own overrides",
+      "footer": "The speaker on the top-right strip mutes or adjusts audio; full controls live in Settings › Sound & Alerts. Drop custom files into user://sounds to override any sound.",
+      "picture": "res://assets/guide/sound.webp"
     },
     {
       "id": "report_a_problem",
