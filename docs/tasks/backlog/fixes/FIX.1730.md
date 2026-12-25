@@ -54,3 +54,7 @@ Moved out of FIX.1683 (small faults of the closing pictures). Picture storage/re
 ## The user, 2026-12-25
 
 "Oh, yeah. The door just appeared out of nowhere. Please, make sure to dig to the root causes of such error." So the ticket also asks: which change brought the door, the chain from the drawn door back to the step that should have refused it, and a check over the whole map that is red on this place before the cure.
+
+## Capture
+
+Capture rooms: 93651
