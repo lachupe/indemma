@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 const WayFixture = preload("res://tests/way_fixture.gd")
+const BakedSide = preload("res://tests/baked_side.gd")
 
 # The garden gate of a house in an instance (MAPEDIT.1528, 2026-12-25): a way into a place that has a model of its own, whose hand
 # door look is `fence` and whose outside room's side is a fence, is drawn as a field gate on the outside face (it opens and shuts, a

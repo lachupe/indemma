@@ -321,7 +321,7 @@ a boulder between two shoulder stones that rolls aside; `ground` a low earth mou
 A way in that stands a house model (a portal with a `model`) is drawn by that model, which hangs its leaf on its inside face only. Where
 a hand states the look `fence` on the outside room's side of that way, the portal says `gated`: the way draws that gate with its own
 leaf on the outside, the portal's model stands behind it, and the side pass lays the way as a course gate's (`portal_look.fence_gate()`,
-`WaySides.model_of()`). No other look and no unstated look does this.
+`WaySides.model_of()`): the fence runs from the gate to both corners (`building_fronts.beyond()` gives no front for it) and the house stands at least the course gate's gap (5.0) behind the fence line. No other look and no unstated look does this.
 
 **Secrets.** With Discovery mode on, a secret door not found is not in `exits_of()`, so its side is a side with no way
 out: no gap, leaf, frame or label, and `door_look()` is never asked. Found (`search`), the side is built again with its
