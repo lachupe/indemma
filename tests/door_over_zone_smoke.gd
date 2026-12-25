@@ -131,17 +131,21 @@ func move_now(at: Vector2) -> void:
 	Input.parse_input_event(motion)
 	Input.flush_buffered_events()
 
-# A resting pointer and camera keep the last pick (PERF.220); every input of the pick is seen at once.
 func resting_pointer(every: EveryZone, corner: Vector2) -> void:
+	app.world_hover.clear()
+	var started: int = Time.get_ticks_msec()
 	hover()
 	var asked: int = every.asked
-	for frame: int in range(20):
+	for frame: int in range(200):
 		hover()
-	check(every.asked == asked and app.world_hover.zone == "lhun-valley", "resting, nothing is picked again: %d" % (every.asked - asked))
+	var due: int = floori(float(Time.get_ticks_msec() - started) / WorldHover.REPICK_MSEC)
+	check(every.asked - asked <= due and app.world_hover.zone == "lhun-valley",
+		"resting, it is picked again only as time passes: %d for %d" % [every.asked - asked, due])
 	var camera: Camera3D = app.get_viewport().get_camera_3d()
 	var changes: Dictionary[String, Callable] = {
 		"the pointer": func() -> void: move_now(corner + Vector2(3, 3)),
 		"the camera's place": func() -> void: camera.global_position += Vector3(0.5, 0.0, 0.0),
+		"the picture's lift": func() -> void: camera.v_offset += 0.5,
 		"the camera's lens": func() -> void: camera.near += 0.01,
 		"the window's size": func() -> void: root.size = Vector2i(1400, 800),
 		"the body's room": func() -> void: app.contexts.body_view.stand("6"),
@@ -149,6 +153,7 @@ func resting_pointer(every: EveryZone, corner: Vector2) -> void:
 	}
 	var room: String = app.contexts.body_view.body_room
 	for name: String in changes:
+		app.world_hover.clear()
 		hover()
 		asked = every.asked
 		changes[name].call()
@@ -161,6 +166,11 @@ func resting_pointer(every: EveryZone, corner: Vector2) -> void:
 	check(app.world_hover.zone.is_empty(), "a look clears the hover at once")
 	hover()
 	check(app.world_hover.zone == "lhun-valley", "and the pointer is picked again when the look ends")
+	app.room_context.visible = true
+	hover()
+	check(app.world_hover.zone.is_empty(), "a menu opened over it clears it at once")
+	app.room_context.visible = false
+	hover()
 	move_now(Vector2(-10, -10))
 	hover()
 	check(app.world_hover.zone.is_empty(), "a pointer off the window clears it at once")

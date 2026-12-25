@@ -93,7 +93,7 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	var lens := Projection.IDENTITY
 	if camera != null:
 		camera_id = camera.get_instance_id()
-		view = camera.global_transform
+		view = camera.get_camera_transform()
 		lens = camera.get_camera_projection()
 	var rect: Rect2 = viewport.get_visible_rect()
 	var room: String = ""

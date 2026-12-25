@@ -106,6 +106,17 @@ func idle_light_checks(lighting: MapLighting, clock: WorldClock, weather: Weathe
 	check(lighting.dome.values["cloud_offset"] != drift
 		and lighting.dome.material.get_shader_parameter("cloud_offset") == lighting.dome.values["cloud_offset"], "while its clouds drift")
 
+	settle_light(lighting)
+	skies = made(lighting, "skies_made")
+	states = made(lighting, "states_made")
+	drawn = made(lighting.dome, "worked")
+	for frame: int in range(120):
+		clock.advance(1.0 / 60.0)
+		lighting.advance(1.0 / 60.0)
+	check(skies >= 0 and made(lighting, "skies_made") == skies, "By day with the clock running the skies stand: %d" % (made(lighting, "skies_made") - skies))
+	check(states >= 0 and made(lighting, "states_made") - states <= 24, "and the state is made for refreshes and sun steps alone: %d of 120 frames" % (made(lighting, "states_made") - states))
+	check(drawn >= 0 and made(lighting.dome, "worked") - drawn <= 12, "and the dome's colours likewise: %d" % (made(lighting.dome, "worked") - drawn))
+
 	var sky_inputs: Dictionary[String, Callable] = {
 		"the hour": func() -> void: lighting.hours["twilight"] = 0.5,
 		"the weather": func() -> void: lighting.mix["cloud"] = 0.5,
