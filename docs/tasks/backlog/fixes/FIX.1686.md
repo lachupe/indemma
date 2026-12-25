@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "Bridge 116166 model underside clears room 12034 floor by 2.5 at the middle in the next bake's heights"}
 topic_plan: "self"
 fast_check: "python test_bridge_headroom.py"
 deep_check: "bake verification bridge headroom check"
+implementers: ["Bake", "d869c508-761f-535d-9205-e0d6efccbc04"]
+stage: "in-progress"
+branch: "fix/bridge-headroom-1686-1225"
+worktree: "mume3d-bake-hold"
+assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bake-hold", "branch": "fix/bridge-headroom-1686-1225", "started": "2026-12-25T01:50:54Z"}
 ---
 
 # FIX.1686 — The river under the Mighty Tree Bridge 116166 rose toward its deck; the bake must keep a bridge's room clear of its underside
