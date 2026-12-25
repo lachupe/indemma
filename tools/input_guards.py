@@ -68,7 +68,7 @@ def _play_zones(map_path, root):
 
 
 def _space_lists(map_path, root):
-    from bake.inputs import space_lists
+    from bake.verification import space_lists
     space_lists.refuse_unknown(root)
 
 
@@ -85,7 +85,7 @@ GUARDS = (
     ("found facts.chamber", "read", "bake.cave_shell.masonry", _chambers),
     ("hand layers", "read", "bake.inputs.hand_layers", _hand_layers),
     ("play zones", "write", "bake.play_zones", _play_zones),
-    ("spaces the hand lists name", "read", "bake.inputs.space_lists", _space_lists),
+    ("spaces the hand lists name", "read", "bake.verification.space_lists", _space_lists),
 )
 
 

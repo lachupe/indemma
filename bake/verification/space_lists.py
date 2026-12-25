@@ -10,11 +10,14 @@ import re
 
 from bake.inputs import town_ring
 from bake.inputs.space_records import load_spaces
-from bake.shared import paths
-from bake.side_pieces import city_ring, frame_land
+from bake.shared import hand_layer_files, paths
+from bake.shared.common import PROJECT
+from bake.side_pieces import city_ring, frame_coast, frame_land
 
 FILES = ("data/cave_shell_waves.json", "data/cave_shell_pilot.json", "data/props/wall_kits.json", "data/props/kit_styles.json",
-         "data/house_kit/*.json", "data/overlays/gems_hand.json", "data/overlays/instances_hand.json", "data/overlays/frame_sides_hand.json")
+         "data/house_kit/*.json", *(os.path.relpath(path, PROJECT) for path in (
+             hand_layer_files.path_of("gems"), hand_layer_files.path_of("instances"),
+             os.path.join(hand_layer_files.OVERLAYS, frame_coast.FILE))))
 NAME = re.compile(r"space:[^\s|]+")
 
 
