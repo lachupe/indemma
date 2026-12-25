@@ -11,28 +11,31 @@ worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/inspector_smoke.gd"
 deep_check: "Headless stand-in play session testing press Info, menu item press, and multi-line type"
+track: "Testing track"
 ---
 
 # FIX.1745 — GameHands: type supports TextEdit, press prefers exact button text, and open PopupMenu items can be pressed by name
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Testing track roadmap step 3 (2026-12-25): "`type` fills one-line fields only; `press Info` presses 'Room info settings'; menu items cannot be pressed by name."
+Outcome: In `src/runtime/app/game_hands.gd`:
+1. `type_into`: support `TextEdit` (including `CodeEdit`) in addition to `LineEdit`, matching against placeholder/text, focusing it, setting `text`, and emitting `text_changed`.
+2. `press_button`: prefer an exact case-insensitive match on `button.text` (trimmed) over substring/tooltip matches (while still preferring popup/non-root viewports when matching).
+3. `buttons` / `press`: detect visible `PopupMenu` items so open menu items are listed and can be pressed by name (emitting `id_pressed` / `index_pressed` or clicking the item rect and hiding the popup, matching exact text first then substring).
+Depends on: none
+Constraints: Preserve existing `GameHands` commands and `tests/inspector_smoke.gd`; no comments in changed code.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `type HINT|TEXT` fills a visible `TextEdit` / `CodeEdit` (as well as `LineEdit`) and emits `text_changed`.
+- `press Info` when both `"Info"` and `"Room info settings"` are visible presses `"Info"` (exact text match wins over substring/tooltip).
+- When a `PopupMenu` is visible, `buttons` lists its enabled/disabled items and `press <item>` activates the matching menu item by name.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/inspector_smoke.gd`
 
 ## Decisions and evidence
 
