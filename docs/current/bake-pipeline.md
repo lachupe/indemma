@@ -512,8 +512,10 @@ each tag with the code its command runs and what it reads and writes.
   as soon as its turn comes (`python3 -m bake.look_ahead stop`), so with a package in the queue the list stays short. Its steps read the
   checkout as it is: the list says when that changed meanwhile. The resume knows nothing of it.
 - **Tried before.** `python3 -m bake.look_ahead trial --store=FILE` (BAKE.191) looks at a merge before its bake, in the same sandbox and with the
-  same list, without a failed run: it copies the store alone and begins there as a release does, so the steps the last good run finished and
-  nothing woke are not run. It waits for the end, prints the list and exits 1 when a step did not hold, 75 when it was refused (a package or a
+  same list, without a failed run: it copies the store alone (under the bake lock: a bake that starts then waits for the copy) and begins there as a release
+  does, so the steps the last good run finished and nothing woke are not run, also when the merge's map lies at another path. Where that run's
+  folder is gone every step runs, and the list says so. It asks release.sh's map-lineage, map-bound and found-fresh checks first; whether the
+  baking machine draws far levels and its worktree is ready it does not ask. It waits for the end, prints the list and exits 1 when a step did not hold, 75 when it was refused (a package or a
   bake runs, no store, no room). With a red step its copy stays until the next landing, bake or trial; `--go-on` begins in it again after a
   mend and refuses when the store has moved since. When it may run: docs/manual/landing.md, "No routine trial bakes".
 - **Try one step.** `python3 -m bake.step_folders try TAG --work=DIR` runs one step as release.sh would, its in/ from DIR's earlier steps.

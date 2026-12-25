@@ -79,6 +79,23 @@ def begins(work, _map):
     paths.write_json(os.path.join(work, ".store", "begin.json"), {"seq": 0, "store": "made-up"})
 
 
+def begins_as_a_release(work, map_path):
+    from bake.inputs import ingest
+    with mock.patch.object(ingest, "ingest"), mock.patch("bake.bake_store_driver.recipe_writer", return_value=True):
+        step_folders._begin(work, map_path)
+
+
+def begins_never(_work, _map):
+    raise ValueError("room 7 has no sector")
+
+
+def on_map(own, map_path):
+    return {tag: [*argv, "--map=" + map_path, map_path] for tag, argv in own.items()}
+
+
+BEGINS = {"release": begins_as_a_release, "never": begins_never}
+
+
 @contextlib.contextmanager
 def recipe_of(tmp):
     project = os.path.join(tmp, "checkout")
@@ -101,8 +118,11 @@ def child(what, tmp, slow, run):
             with mock.patch.object(look_ahead, "FREE_GB", 0), mock.patch.object(look_ahead, "MEMORY_MB", 0):
                 sys.exit(look_ahead.trial("map", False, [*CHILD, "look", tmp, slow], lambda: ""))
         if what == "look":
-            sys.exit(look_ahead.look(run, [*CHILD, "inside", tmp, slow, run], commands(look_ahead.work_of(run), tmp, slow == "slow", slow == "mended"), tell))
-        sys.exit(look_ahead.inside(run, begins))
+            own = commands(look_ahead.work_of(run), tmp, slow == "slow", slow == "mended")
+            own = on_map(own, "map") if slow == "release" else own
+            sys.exit(look_ahead.look(run, [*CHILD, "inside", tmp, slow, run], own, tell))
+        asked = {"map-bound": ["bash", "-c", "echo the map moved; exit 1"], "found-fresh": ["true"]} if slow == "release" else {}
+        sys.exit(look_ahead.inside(run, BEGINS.get(slow, begins), asked))
 
 
 def sums(*folders):
@@ -249,6 +269,50 @@ class Trial(BeforeABake, unittest.TestCase):
         with open(os.environ["BAKE_LOCK"], "a") as lock:
             fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
 
+    def last_good(self, map_path):
+        """A finished run of a and f on the map at `map_path`, as release.sh leaves it: its hash seed set, kept as the store's last good one."""
+        good = os.path.join(self.tmp, "good")
+        with mock.patch.dict(os.environ, {"PYTHONHASHSEED": "0"}):
+            begins_as_a_release(good, map_path)
+            own = on_map(commands(good, self.tmp), map_path)
+            for tag in ("a", "f"):
+                script = own[tag] if tag == "a" else ["bash", "-c", "echo six > %s/f/out/six.txt" % good, *own[tag][3:]]
+                self.assertEqual(step_folders.run(tag, good, script), 0)
+        done = os.path.join(good, "f", step_folders.DONE)
+        record = paths.read_json(done)
+        paths.write_json(done, dict(record, argv=step_folders._normalized(own["f"], good)), sort_keys=True)
+        held = piece_store.Store(paths.bake_store())
+        with held.tx() as tx:
+            tx.db.execute("INSERT OR REPLACE INTO meta VALUES ('last_good', ?)", (good,))
+        held.close()
+        return good
+
+    def test_steps_the_last_good_run_finished_are_not_run_from_a_plain_shell_and_another_map_folder(self):
+        self.last_good("/the/landing/map")
+        with mock.patch.dict(os.environ):
+            os.environ.pop("PYTHONHASHSEED", None)
+            code, said = self.trial("release")
+        self.assertEqual(code, 1, said)
+        for words in ("[map-bound] RED: release.sh would refuse before step 1", "    the map moved", "[found-fresh] held",
+                      "[a] kept: nothing it reads changed", "[f] kept", "[b] RED"):
+            self.assertIn(words, said)
+        self.assertNotIn("Every step runs", said)
+
+    def test_a_last_good_run_that_is_gone_is_said(self):
+        good = self.last_good("/the/landing/map")
+        step_folders._writable(good)
+        shutil.rmtree(good)
+        said = self.trial("release")[1]
+        self.assertIn("Every step runs, not only the woken ones: the store's last good run", said)
+        self.assertIn("[a] held", said)
+
+    def test_a_begin_that_fails_is_told_by_its_error(self):
+        code, said = self.trial("never")
+        self.assertEqual(code, 1, said)
+        self.assertIn("[begin] CRASHED", said)
+        self.assertIn("    ValueError: room 7 has no sector", said)
+        self.assertNotIn("itself broke", said)
+
     def test_after_a_mend_it_goes_on_in_the_copy_and_a_green_one_leaves_none(self):
         self.trial()
         self.assertEqual(len(self.copies()), 1)
@@ -296,6 +360,10 @@ class TrialRefused(BeforeABake, unittest.TestCase):
         with open(look_ahead.lock_file(), "a+") as held:
             fcntl.flock(held.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
             self.refused("another look-ahead or trial runs")
+
+    def test_with_a_setting_no_bake_has(self):
+        with mock.patch.object(manifest, "knobs", return_value={"PYTHONHASHSEED": "0", "PLACE_BY_HAND_LAYER": "off"}):
+            self.refused("PLACE_BY_HAND_LAYER set in the environment")
 
     def test_without_room_a_store_or_a_copy(self):
         self.refused("start without --go-on", go_on=True)

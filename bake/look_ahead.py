@@ -19,7 +19,8 @@ whole disk read-only, only <run>/ and the Godot slot folder writable, the checko
 changes lie in copy/. Steps 11 and 12 are never part of it.
 
 A trial has no failed run: it copies the store alone (--store: the landing's), begins there as a release does, which takes over the finished steps
-of the store's last good run, and looks at every step. Its copy stays when a step is red: --go-on begins in it again after a mend, and the
+of the store's last good run (its map's path may differ, what the map holds is compared), and looks at every step. Before them come the checks
+release.sh makes before step 1 that the merge decides (checks()); those of the machine and the worktree it leaves out. Its copy stays when a step is red: --go-on begins in it again after a mend, and the
 steps that still hold are not run again. A landing or a bake stops it and removes the copy, as it does the look-ahead's.
 
 A step that judges its own whole result tells the broken rule and goes on (bake/shared/fault.py). A step that fails in any other way makes
@@ -37,7 +38,8 @@ import sys
 import time
 
 from bake import recipe, step_folders
-from bake.shared import fault, manifest, paths, pool_size
+from bake.shared import fault, manifest, paths, pool_size, step_record
+from bake.shared import store as piece_store
 
 TOLD = ("3y", "6w", "7y", "7s", "7sy", "7k", "7ky", "8o", "8y")
 FREE_GB = 20
@@ -284,12 +286,16 @@ def trial(map_path, go_on=False, argv=None, busy=_package_runs):
     why = busy()
     if why:
         return _refused(why)
+    strange = sorted(set(manifest.knobs()) - {step_record.SEED})
+    if strange:
+        return _refused("%s set in the environment, a bake has none of it" % " ".join(strange))
     if not _store_files():
         return _refused("no piece store at %s (--store=FILE)" % paths.bake_store())
     os.makedirs(home(), exist_ok=True)
     with open(lock_file(), "a+") as lock, open(step_folders.lock_path(), "a") as bake:
         if not _take(lock):
             return _refused("another look-ahead or trial runs (pid %d)" % _owner(lock))
+        lock.truncate(0)
         if not _take(bake):
             return _refused("a bake runs")
         store, left = os.path.realpath(paths.bake_store()), None
@@ -297,20 +303,24 @@ def trial(map_path, go_on=False, argv=None, busy=_package_runs):
             left, why = _left_copy(store)
             if why:
                 return _refused(why)
-        lock.truncate(0)
         clear(spared=left)
         why = no_room(copied=bool(left))
         if why:
             return _refused(why)
-        plan = {"trial": True, "kept": None, "tag": steps()[0], "map": map_path, "store": store, "stamp": _store_stamp(), "copied": bool(left)}
+        plan = {"trial": True, "kept": None, "tag": steps()[0], "map": map_path, "store": store, "stamp": _store_stamp(), "copied": False}
         run = _new_run(time.strftime("trial-%Y%m%d-%H%M%S"), plan)
         if left:
             step_folders._writable(copy_of(run))
             os.rmdir(copy_of(run))
             os.rename(copy_of(left), copy_of(run))
+            paths.write_json(os.path.join(run, PLAN), dict(plan, copied=True))
         child = _detach(run, lock, argv)
     say("trial of the woken steps in a throwaway copy (pid %d); a landing or a bake stops it. Its list: %s" % (child.pid, os.path.join(run, LIST)))
-    code = child.wait()
+    try:
+        code = child.wait()
+    except KeyboardInterrupt:
+        child.terminate()
+        code = child.wait()
     print("\n".join(_lines(os.path.join(run, LIST))), flush=True)
     return code or int(_faulty(run))
 
@@ -364,7 +374,7 @@ def environment(run):
     """What the steps of the look-ahead see: every path they write lies in the copy."""
     return dict(os.environ, MUME_BAKE_STORE=copy_of(run, "store", "pieces.sqlite"), MUME_BAKE_RUNS=copy_of(run, "runs"),
                 BAKE_POOL_PEAKS=copy_of(run, "pools", "worker-peaks.json"), SCRATCH=copy_of(run, "tmp"), TMPDIR=copy_of(run, "tmp"),
-                BAKE_LOOK_AHEAD=notes_of(run))
+                BAKE_LOOK_AHEAD=notes_of(run), **{step_record.SEED: "0"})
 
 
 def sandbox(run, command):
@@ -487,6 +497,10 @@ class List:
         self.lines += ["    " + line for line in lines]
         self.write()
 
+    def note(self, line):
+        self.lines += [line, ""]
+        self.write()
+
     def end(self):
         self.lines += ["", "ended: " + "; ".join("%s %s" % (state, " ".join(tags)) for state, tags in self.count.items())]
         self.write()
@@ -531,7 +545,61 @@ def _judge_present(work, tag, command, lost):
         return step_folders.wait_stopping(step_folders.start_step(argv, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT))
 
 
-def inside(run, begin=step_folders._begin):
+def checks(map_path):
+    """{name: argv} of what release.sh asks before step 1 and the merge decides."""
+    python = [sys.executable]
+    return {"map-lineage": [*python, "tools/preflight.py", "map-lineage", "--map=" + map_path],
+            "map-bound": [*python, "tools/preflight.py", "map-bound", "--map=" + map_path],
+            "found-fresh": [*python, "-m", "bake.layout_py.found_fresh", "--map=" + map_path]}
+
+
+def _take_over(work, map_path):
+    """Name the trial's map in the done.json `work` took over from the store's last good run, whose map lay elsewhere: a step's sources compare
+    what the maps hold. Returns why nothing was taken over, "" when something was."""
+    held = piece_store.Store(paths.bake_store(), create=False)
+    try:
+        row = held.db.execute("SELECT value FROM meta WHERE name='last_good'").fetchone()
+    finally:
+        held.close()
+    if not row:
+        return "the store names no last good run"
+    begun = os.path.join(row[0], ".store", "begin.json")
+    if not os.path.isfile(begun):
+        return "the store's last good run %s is not on this machine" % row[0]
+    before = paths.read_json(begun)["map"]
+    found = False
+    for tag in steps():
+        done = step_folders._done_record(work, tag)
+        if not done:
+            continue
+        found = True
+        argv = [map_path if word == before else "--map=" + map_path if word == "--map=" + before else word for word in done["argv"]]
+        if argv != done["argv"]:
+            paths.write_json(os.path.join(step_folders.folder(work, tag), step_folders.DONE), dict(done, argv=argv), sort_keys=True)
+    return "" if found else "no step of the store's last good run %s could be taken over" % row[0]
+
+
+def _begin_trial(plan, work, found, begin, asked):
+    """The checks before step 1 and the begin of a release in the copy. Whether the steps can run."""
+    for name, argv in asked.items():
+        ended = subprocess.run(argv, cwd=manifest.PROJECT, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if ended.returncode:
+            found.add(name, RED, ended.stdout.splitlines()[-TAIL:], note="release.sh would refuse before step 1")
+        else:
+            found.add(name, HELD)
+    fresh = not os.path.isdir(work) or not os.listdir(work)
+    try:
+        begin(work, plan["map"])
+        why = _take_over(work, plan["map"]) if fresh else ""
+    except (Exception, SystemExit) as error:
+        found.add("begin", CRASHED, ["%s: %s" % (type(error).__name__, error)], note="the bake would end before step 1; no step was looked at")
+        return False
+    if why:
+        found.note("Every step runs, not only the woken ones: %s." % why)
+    return True
+
+
+def inside(run, begin=step_folders._begin, asked=None):
     """The steps from the red one on, in the copy (module doc)."""
     from bake.shared import code_ran
     plan = paths.read_json(os.path.join(run, PLAN))
@@ -540,8 +608,9 @@ def inside(run, begin=step_folders._begin):
     found = List(run, plan)
     alone = bool(plan.get("trial"))
     lost, tainted, told, sandboxed = set(), set() if alone else {first}, set(), None
-    if alone:
-        begin(work, plan["map"])
+    if alone and not _begin_trial(plan, work, found, begin, checks(plan["map"]) if asked is None else asked):
+        found.end()
+        return 0
 
     def log_of(tag):
         path = os.path.join(step_folders.folder(work, tag), step_folders.LOG)
