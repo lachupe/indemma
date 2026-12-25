@@ -17,39 +17,32 @@ track: "Testing track"
 # FIX.1732 — Group calls banner and line centre on the whole screen and can overlap the Log
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: Testing track handover 2026-12-25 — "group calls are centred against the whole screen and may reach the Log (`src/runtime/hud/group_calls.gd`)".
+Outcome: Wrap and clamp `GroupCalls` (`banner` and `line` inside `shown`) within `hud.bottom_span` above the bottom bars, matching `ActionNotice` (FIX.1721), so calls and `#show banner` text never overlap the Log or the lower-right status corner at 1280x720 or 1600x900.
+Depends on: none
+Constraints: Preserve `ActionNotice` stacking above `GroupCalls/Heard` (FIX.1721), centred on the screen where it fits inside `hud.bottom_span`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 1280x720 and 1600x900, a short or long `GroupCalls` banner or line stays inside `hud.bottom_span` above `hud.bars`, intersecting neither the Log (`console`) nor the lower-right status corner.
+- A short call that fits centred on the screen stays centred; a wider one wraps inside `hud.bottom_span` and rises upward.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/bottom_bars_smoke.gd`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Confirmed 2026-12-25 in `src/runtime/hud/group_calls.gd` and headless Godot (see below).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 +0100
+Commit: none
+Implemented: none
+Validation: reproduced on main
+Next action: fix in worktree `mume3d-fix-1732`
+Blockers / unverified: none
 
 ## Confirmed 2026-12-25
 

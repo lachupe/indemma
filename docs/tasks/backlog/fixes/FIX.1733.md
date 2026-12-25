@@ -17,39 +17,33 @@ track: "Testing track"
 # FIX.1733 — Play queued behind a paging character list is dropped silently when sending fails
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: Testing track handover 2026-12-25 — "a play queued behind a paging character list may still be refused in silence (`send_waiting`)".
+Outcome: Never drop a queued play in silence when `send_waiting()` runs (or when `send_line()` fails): if the entry gate closed meanwhile, hold the play with a notice as FIX.1720 does; if `answer_pager("q", true)` or sending fails, show a clear notice (and do not emit `play_requested` prematurely before the line actually goes, or handle the failure cleanly).
+Depends on: none
+Constraints: Preserve FIX.1720 held-play semantics ("enters when the world is ready", dropped with notice when choosing something else) and `account_pager_smoke.gd` pager flows.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- When Play is queued behind an in-flight pager page and the entry gate is closed when the next page arrives, the play is held (`_held_play`) and `notice` explains it will enter when ready (instead of vanishing silently).
+- When `answer_pager("q", true)` or `sender.call(line)` fails in `send_waiting()` (or `send_line()`), a visible warning notice is shown rather than failing silently.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/account_pager_smoke.gd`
+- `tests/account_screen_smoke.gd`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Confirmed 2026-12-25 in headless Godot (see below).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 +0100
+Commit: none
+Implemented: none
+Validation: reproduced on main
+Next action: fix in worktree `mume3d-fix-1733`
+Blockers / unverified: none
 
 ## Confirmed 2026-12-25
 

@@ -17,39 +17,32 @@ track: "Testing track"
 # FIX.1731 — Guild window shows the previous teacher's table for a new teacher that gives none
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: Testing track handover 2026-12-25 — "the guild window may show the last teacher's table for a new teacher that gives none".
+Outcome: Clear stale teacher tables when leaving a guild room (or opening for a new room/teacher) and do not fall back to an unrelated teacher's table when a named keeper has not answered. Preserve multi-teacher tabs within the same room.
+Depends on: none
+Constraints: Multi-teacher tabs in the same room (guild G4) and empty-state wording after ended requests (FIX.1716) must keep working.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After receiving teacher A's table in room 1, moving to room 2 and opening the guild for teacher B (who gives no table) shows the asking/empty state ("No teacher answered here" once `guild.list` finishes `done`) and never teacher A's title or rows.
+- Two teachers answering in the same room still appear as two tabs in `GuildWindow.tabs`.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/trade_windows_smoke.gd`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Confirmed 2026-12-25 in headless Godot (see below).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 +0100
+Commit: none
+Implemented: none
+Validation: reproduced on main
+Next action: fix in worktree `mume3d-fix-1731`
+Blockers / unverified: none
 
 ## Confirmed 2026-12-25
 
