@@ -12,36 +12,52 @@ verification: {}
 # FEAT.780 — Shipped keys: left hand for critical, right for calm; non-keypad twins for keypad actions
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25, in the chat (verbatim, in order):
+> We need duplicating keys on keypad and without keypad. So, where is look? -> L. Open communiation tag -> N. How do you set target?  -> Y and Z  (opens prompt). How do you set a door? -> X (opens prompt). How do you group-tell? -> G (opens prompt). How do you reply? -> R (opens prompt). How do you stat? -> Caps lock and hold caps lock (is this doable?)  (stat panel). hit, bash, flee - this are all normal F1 or other special keys. The actions above are normal operations everyone needs. Ok, swap mood: wimpy -> aggressive and back on H. Swap spellcasting on J. Change the default settings to this. Check for duplicates and overlapping keys.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Ok, narrate may stay, use C for comms. Ok, lets not do caps lock for default keys. C is score. O is then comms. Right sight of the keyboard should be for the things needed in calm situations. left side for critical. How about the button, the one left of 123. Is it bindable as a button, not as a symbol? because it differs in different layout, so i need to catch the physical button. that one for stat
+
+> exits - should be Z then and Y for target
+
+Outcome: the shipped bindings (data/config/system/keys.txt) become:
+
+| Key | Command |
+|---|---|
+| L | look |
+| C | score |
+| O | #comms |
+| N | narrate prompt, unchanged |
+| Y | target prompt (#prompt -value=$target) |
+| Z | #peek exits |
+| X | door prompt (#prompt -value=$door) |
+| Shift+X | #var door=exit |
+| B | kill $target |
+| Shift+F | escape |
+| H | swap mood wimpy/aggressive, as one click on the mood pill does |
+| J | swap casting quick/normal, as one click on the casting cell does |
+| Ctrl+J | #cycle cast |
+| physical key left of 1 (QuoteLeft position) | #peek stat, hold as Keypad Enter |
+| Ctrl+T, Ctrl+D | removed (Y and X replace them) |
+
+Unchanged: R, T, G, F, F1, keypad bindings, Alt+P, Ctrl+W, Ctrl+M, Ctrl+L, class starters. No Caps Lock binding.
+B for kill, Shift+F, Shift+X, Ctrl+J and removing Ctrl+T/D are Claude's picks under the user's left/right rule, told to the user.
+
+Constraints: ADR 0483 (every key a rebindable binding; no key that types a character acts while typing). Its items 9 and 11
+change: a new ADR records these keys, the user's words and the left = critical, right = calm rule.
+The key left of 1 is matched by physical position, whatever the layout prints on it, and never acts while typing.
+A player's own files still win over the shipped ones.
+
+Fact and owner: input.binding (InputBindings); find others with `tools/facts.py who`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each row of the table: pressing the key in play runs that command; the removed keys run nothing.
+- On a layout where the key left of 1 types another symbol, it still shows stat while held; typed in the command line it types its symbol.
+- H and J send what a click on the mood pill and casting cell send, with the same refusal rules.
+- With Y and X, the prompt opens with the current value and typing replaces it (report if it appends instead).
+- No key is bound twice in one context; a rule test holds it.
+- keys.txt comments, the keys window, the player guide and the newcomer guide's page texts name the keys as shipped. Guide pictures are not redrawn here.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Rule tests in the client bindings smoke; quick gate --landing; one fresh review.
