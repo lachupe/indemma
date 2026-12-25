@@ -5,8 +5,13 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fixer-963"
 landed: "695a127a99df 2026-12-18"
+implementers: ["fixer-963"]
+stage: "in-progress"
+branch: "fix/963-side-variant-tests-1226"
+worktree: "mume3d-bf-963"
+assignment: {"session": "fixer-963", "name": "fixer-963", "machine": "archalpha", "worktree": "mume3d-bf-963", "branch": "fix/963-side-variant-tests-1226", "started": "2026-12-25T23:09:59Z"}
 ---
 
 # FIX.963 — Side meshes draw one model each: a side's variant is chosen by a rule (words, culture, state, hand), not a single list
