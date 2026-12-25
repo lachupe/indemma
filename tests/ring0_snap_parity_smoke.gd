@@ -180,6 +180,11 @@ func calibrate() -> bool:
 			grey = grey and pixel.r8 == pixel.g8 and pixel.g8 == pixel.b8
 			seen[pixel.r8] = id
 		print("ring0_snap_parity_smoke: byte ramp with encoding %d comes back as %d distinct values, grey %s" % [encode, seen.size(), grey])
+		if seen.size() != CASE_WIDE:
+			var back := PackedInt32Array()
+			for id: int in range(CASE_WIDE):
+				back.append(image.get_pixel(SLOTS * id, 0).r8)
+			print("ring0_snap_parity_smoke: ramp back, encoding %d: %s" % [encode, back])
 		if seen.size() == CASE_WIDE and grey:
 			received = seen
 			return true
