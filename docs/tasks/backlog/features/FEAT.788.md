@@ -1,23 +1,21 @@
 ---
 id: "FEAT.788"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 worker_size: "medium"
 fast_check: "tests/hud_corners_smoke.gd"
 deep_check: "tests/hud_round3_smoke.gd"
 verification: {"test": "hud_corners_smoke, stats_bar_smoke: Armour % shown beside OB/DB/PB, thin XP and TP bars sit side by side with tooltips, small MoneyView sits in lower right of status corner"}
 topic_plan: "self"
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "35da2fa0a6d1", "verdict": "land", "check": ["bottom_bars_smoke", "status_line_smoke", "hud_corners_smoke", "hud_lower_right_smoke", "key_hints_smoke", "hud_targets_smoke", "money_view_smoke", "xp_floor_smoke"], "source": "storage/small-fixes-1225/review-788.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "baking"
-branch: "feat/status-panel-1225@35da2fa0a6d134a44b6c8d604924865f4105b618"
-worktree: "mume3d-status-panel"
-stage_note: "package nl1935"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-status-panel", "branch": "feat/status-panel-1225@35da2fa0a6d134a44b6c8d604924865f4105b618", "started": "2026-12-25T18:18:06Z"}
+landed: "35da2fa0a6d1 2026-12-25"
+landed_work: "35da2fa0a6d1"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "35da2fa0a6d1", "verdict": "land", "check": ["bottom_bars_smoke", "status_line_smoke", "hud_corners_smoke", "hud_lower_right_smoke", "key_hints_smoke", "hud_targets_smoke", "money_view_smoke", "xp_floor_smoke"], "source": "storage/small-fixes-1225/review-788.md", "topic": {}, "recorded_by": "unregistered", "landed": "35da2fa0a6d1 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FEAT.788 — Status panel: Armour % in OB/DB/PB row, thin XP + TP bars, small money in lower right
