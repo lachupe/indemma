@@ -190,6 +190,7 @@ func run() -> void:
 	slate_overlay.set_room_entry("2", {"materials": {"culture": "silvan", "roof": "stone", "roof_stone": "slate", "how": {"roof": "named", "culture": "stated"}}})
 	slate_overlay.set_room_entry("3", {"materials": {"culture": "elven", "roof": "stone", "how": {"roof": "named", "culture": "stated"}}})
 	slate_overlay.set_room_entry("4", {"materials": {"culture": "silvan", "roof": "stone", "how": {"roof": "desc", "culture": "stated"}}})
+	slate_map.set_meta(PlacePeople.HELD, {"rooms": {"1": ["silvan", "room reading"], "2": ["silvan", "room reading"], "3": ["elven", "room reading"], "4": ["silvan", "room reading"]}})
 	bake_made_up(slate_map, slate_overlay)
 	var slate_view := MapRoomView.new()
 	for each: Array in [["1", "dark_slate"], ["2", "slate_slab"], ["3", "pale_ashlar"], ["4", "white_plaster"]]:
