@@ -12,12 +12,13 @@ topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd + user visual check of rendered sheets"
 track: "UX & UI track"
-implementers: ["92f36bc5", "Guide update"]
 stage: "in-progress"
 branch: "feat/guide-pipeline-1225"
 worktree: "mume3d-guide-pipeline"
 stage_note: "Build guide picture pipeline, Batch A redraws, and Connecting page"
 assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-pipeline", "branch": "feat/guide-pipeline-1225", "started": "2026-12-25T14:43:18Z"}
+implementers: ["92f36bc5", "Guide update"]
+review: {"reviewer": "indemma-reviewer (8dfbf7af)", "day": "2026-12-25", "sha": "cf5f0eb30b", "verdict": "land", "check": ["guide_smoke"], "source": "subagent 8dfbf7af-8699-4305-ba15-90fd67f69c6d", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.783 — Guide picture pipeline, Batch A redraws, and Connecting page
@@ -62,3 +63,13 @@ Implemented: pipeline, capture script, key check test, Connecting page, Batch A 
 Validation: pending capture on vast-3990x, user look, review, and landing gate.
 Next action: build `tools/guide_render.py`, update `tools/guide_capture.gd`, add `tests/test_guide_keys.py`, capture on `vast-3990x`, render Batch A + `connecting.webp`.
 Blockers / unverified: none
+
+## Independent review 2026-12-25 · cf5f0eb30b · indemma-reviewer (8dfbf7af)
+
+- reviewer: indemma-reviewer (8dfbf7af)
+- day: 2026-12-25
+- sha: cf5f0eb30b
+- verdict: land
+- check: guide_smoke
+- source: subagent 8dfbf7af-8699-4305-ba15-90fd67f69c6d
+- recorded_by: unregistered
