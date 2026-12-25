@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.1737 — Bushes, reeds, boulders and other cover drawn as models are kept off house floors by their root only, so they may reach in through the wall
