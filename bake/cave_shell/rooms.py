@@ -539,9 +539,11 @@ def sources(edges_path, map_path):
 
 def owners(table: dict, names: dict, pilot: dict) -> dict:
     """{room id: (frame, Room)} of the first frame that owns each room (frame_rooms())."""
+    from bake.cave_shell import masonry
     owned = {}
+    forms, chambers = masonry.forms(table), masonry.chambers(table)
     for frame, body in table["frames"].items():
-        for k, room in frame_rooms(table, body["rooms"], names, pilot).items():
+        for k, room in frame_rooms(table, body["rooms"], names, pilot, forms, chambers).items():
             owned.setdefault(k, (frame, room))
     return owned
 

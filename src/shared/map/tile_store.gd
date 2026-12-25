@@ -48,6 +48,7 @@ var start: int = 0
 var tile: float = 128.0
 var materials: Array = []
 var doors: Dictionary = {}
+var seams: Dictionary = {}
 var frame_of: Dictionary[String, String] = {}
 var rock_of: Dictionary[String, String] = {}
 var formation_kinds: Array = []
@@ -107,6 +108,8 @@ static func read(named: String) -> TileStore:
 			store.rock_of[str(room)] = str(store.frames[frame].get("rock", ""))
 			store.frame_of[str(room)] = frame
 		store.doors.merge(store.frames[frame].get("doors", {}) as Dictionary)
+		for room: Variant in store.frames[frame].get("seams", {}):
+			(store.seams.get_or_add(str(room), {}) as Dictionary).merge(store.frames[frame]["seams"][room] as Dictionary, true)
 	return store
 
 func read_rooms(handle: FileAccess, named: String) -> bool:
@@ -191,6 +194,10 @@ static func room_record(geometry: Dictionary, index: int, slot: int) -> Dictiona
 
 static func parsed(text: PackedByteArray) -> Variant:
 	return JSON.parse_string(text.get_string_from_utf8())
+
+func seam_of(id: String, side: int) -> Vector2:
+	var held: Array = (seams.get(id, {}) as Dictionary).get(str(side), [])
+	return Vector2(float(held[0]), float(held[1])) if held.size() == 2 else Vector2.ZERO
 
 func look_of(frame: String) -> String:
 	return str((frames.get(frame, {}) as Dictionary).get("rock", "6a6058"))

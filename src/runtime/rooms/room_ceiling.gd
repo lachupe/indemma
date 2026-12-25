@@ -128,6 +128,12 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 				room_through[side] = true
 			elif their_top < float(outline["tops"][side]) * scale - SEAM_LEAST:
 				lower[side] = their_top / scale
+	var up_to: Array[float] = [-1.0, -1.0, -1.0, -1.0]
+	for side: int in range(4):
+		var seam: Vector2 = TileStore.of(catalogue).seam_of(view.id, side) if mapped and room_sides[side] == OPEN else Vector2.ZERO
+		if seam != Vector2.ZERO:
+			lower[side] = minf(seam.x / scale, lower[side] if lower[side] >= 0.0 else float(outline["tops"][side]))
+			up_to[side] = seam.y / scale
 	if (vaulted or beams >= 0) and mapped:
 		for side: int in range(4):
 			if room_through[side] or room_sides[side] != OPEN or side % 2 != (int(outline["axis"]) if vaulted else beams):
@@ -192,7 +198,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	for m: int in range(4):
 		sides.append(str(room_sides[posmod(m - turn, 4)]))
 		through.append(room_through[posmod(m - turn, 4)])
-	return {"skirts": skirts, "scale": scale,
+	return {"skirts": skirts, "up_to": up_to, "scale": scale,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"variant": seed % (VARIANTS if kind == ROCK or kind == CUT else BUILT_VARIANTS), "turn": turn,
 		"family": family, "look": look, "picture": "" if bool(outline.get("unseen", false)) else stone_picture(view, catalogue, overlay, kind, look, bool(outline.get("domed", false))), "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
@@ -1051,7 +1057,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		skirted = skirted or skirt >= 0.0
 	var key: String = "%s|%d|%.2f|%.2f|%s|%s|%s|%.2f|%s|%s|%s|%s|%s|%s" % [plan["kind"], plan["variant"], plan["edge"], plan["rise"],
 		plan["family"], str(plan.get("look", "")) + str(plan.get("picture", "")), plan["large"], minf(float(plan.get("cap", INF)), 99.0), str(plan["turn"]) if skirted else "-",
-		plan.get("skirts", []), plan.get("sides", []), plan.get("through", []), plan.get("hall", Rect2()),
+		str(plan.get("skirts", [])) + str(plan.get("up_to", [])), plan.get("sides", []), plan.get("through", []), plan.get("hall", Rect2()),
 		plan.get("tops", []) if skirted else "-"] + ("|unseen" if bool(plan.get("unseen", false)) else "") \
 		+ ("|domed" if bool(plan.get("domed", false)) else "") \
 		+ ("|painted" if bool(plan.get("painted", false)) else "")
@@ -1283,6 +1289,9 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 			continue
 		quad(surface, a + Vector3.UP * bottom, b + Vector3.UP * bottom, b + Vector3.UP * top,
 			a + Vector3.UP * top, -normal, colour, tex)
+		var high: float = float(plan["up_to"][side])
+		if high > bottom:
+			quad(surface, a + Vector3.UP * bottom, b + Vector3.UP * bottom, b + Vector3.UP * high, a + Vector3.UP * high, normal, colour, tex)
 		if bool(plan.get("painted", false)) and top - bottom > CORNICE_FROM:
 			add_ledge(surface, a, b, normal, bottom, 0.22, 0.3, colour.darkened(0.28), tex)
 			add_ledge(surface, a, b, normal, top - 0.32, 0.32, 0.26, colour.darkened(0.28), tex)

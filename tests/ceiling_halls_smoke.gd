@@ -28,6 +28,9 @@ func shell_rooms(map: MapCatalogue) -> void:
 		var shells := TileStore.new()
 		for id: String in shelled:
 			shells.owned[id] = true
+		var kit_room: String = "2" if shelled[0] == "3" else "3"
+		var side: int = 2 if kit_room == "2" else 0
+		shells.set("seams", {kit_room: {str(side): [4.5, 9.0]}})
 		map.set_meta(&"cave_shells", shells)
 		var mixed: MapOverlay = MapOverlay.new()
 		for id: String in ["1", "2"]:
@@ -36,18 +39,34 @@ func shell_rooms(map: MapCatalogue) -> void:
 		check_eq(BakedFixture.layout(map, mixed), "", "the made-up map's layout is baked under mixed")
 		check_eq(BakedFixture.ways(map, mixed), "", "the made-up map's edges are baked")
 		check(RoomCeiling.hall_of(map, mixed, "3").is_empty(), "room 3 is not one ceiling with a hall another drawer roofs (the shell has %s)" % [shelled])
-		var kit_room: String = "2" if shelled[0] == "3" else "3"
-		var side: int = 2 if kit_room == "2" else 0
 		var view := MapRoomView.new()
 		view.id = kit_room
 		view.bake_sides = [{}, {}, {}, {}] as Array[Dictionary]
 		var plan: Dictionary = RoomCeiling.plan_for(view, map, mixed)
 		view.free()
 		check(not bool(plan["through"][posmod(side + int(plan["turn"]), 4)]), "room %s's ceiling does not run through into the shell's room: %s" % [kit_room, plan["through"]])
-		if float(plan["tops"][side]) > RoomCeiling.standard_edge() + RoomCeiling.SEAM_LEAST:
-			check(is_equal_approx(float(plan["skirts"][side]), snappedf(RoomCeiling.standard_edge() - 0.05, 0.05)),
-				"and is closed down to the walls' height there: %s" % [plan["skirts"]])
+		no_open_strip(plan, side, Vector2(4.5, 9.0))
 	map.remove_meta(&"cave_shells")
+
+func no_open_strip(plan: Dictionary, side: int, seam: Vector2) -> void:
+	var back := Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0)
+	var normal: Vector3 = (back * RoomCeiling.NORMALS[side]).round()
+	var mesh: ArrayMesh = RoomCeiling.mesh_for(plan)
+	var vertices: PackedVector3Array = []
+	for surface: int in range(mesh.get_surface_count()):
+		vertices.append_array(mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
+	var spans: Array[Vector2] = [Vector2(INF, -INF), Vector2(INF, -INF)]
+	for i: int in range(0, vertices.size(), 3):
+		var corners: Array[Vector3] = [vertices[i], vertices[i + 1], vertices[i + 2]]
+		if corners.any(func(v: Vector3) -> bool: return absf(v.dot(normal) - (Grid.SIZE / 2.0 - 0.02)) > 0.005):
+			continue
+		var facing: int = int((corners[1] - corners[0]).cross(corners[2] - corners[0]).dot(normal) > 0.0)
+		for v: Vector3 in corners:
+			spans[facing] = Vector2(minf(spans[facing].x, v.y), maxf(spans[facing].y, v.y))
+	var bottom: float = seam.x / float(plan["scale"])
+	var roof: float = seam.y / float(plan["scale"])
+	check(spans.all(func(span: Vector2) -> bool: return span.x <= bottom), "the side towards the shell is faced both ways down to its jambs: %s" % [spans])
+	check(spans.any(func(span: Vector2) -> bool: return span.y >= roof), "and up to the shell's roof, with no open strip: %s" % [spans])
 
 func run() -> void:
 	var map := MapCatalogue.new()
