@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1531"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 request_id: "7e4d59b02923ea94db028c1c083e84b1"
 requested_at: "2026-12-24T23:40:36Z"
 track: "House kit"
@@ -14,10 +14,9 @@ topic_plan: "self"
 fast_check: "python3 tools/place_by_hand.py check on the spec"
 deep_check: "shots of 101675 after the bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "fix/fornost-home-911-1225"
-worktree: "mume3d-way-station-229"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-way-station-229", "branch": "fix/fornost-home-911-1225", "started": "2026-12-25T00:37:43Z"}
+landed: "270984e678c1 2026-12-25"
+stage: "shots"
+stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1531 — This room is part of the instance 1s, why is it drawn this way?

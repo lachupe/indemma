@@ -1,22 +1,21 @@
 ---
 id: "FIX.1641"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"visual": "No black slit at 105603's opening"}
 topic_plan: "self"
 fast_check: "a test of the shell mesh's edges"
 deep_check: "bake"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "10db8eed05", "verdict": "land", "check": ["cave_formation_loose_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1641.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-ready-1225@d2efcd3de7"
-worktree: "mume3d-bf-1641"
-stage_note: "in the joint branch for Bake's night bake of 12-25; reviewed LAND, landing gate PASSED"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1641", "branch": "fix/bugfixing-ready-1225@d2efcd3de7", "started": "2026-12-25T03:06:23Z"}
+landed: "a07fda0a1914 2026-12-25"
+landed_work: "d2efcd3de754"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "10db8eed05", "verdict": "land", "check": ["cave_formation_loose_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1641.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "a07fda0a1914 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 10db8eed05)"
 ---
 
 # FIX.1641 — Dark slits in the rock at the rim of a cave shell's way down (105603)

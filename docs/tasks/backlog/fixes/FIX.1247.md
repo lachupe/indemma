@@ -1,23 +1,22 @@
 ---
 id: "FIX.1247"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"visual": "Upper rooms in stacked towers (115506, 11593) do not have the lower room's model tearing through or storeys disappearing"}
 topic_plan: "self"
 fast_check: "Focused multi-storey shell/roof visibility smoke test"
 deep_check: "quick_gate --landing + visual check"
-landed: "e3f10bb67424 2026-12-19"
 requests: ["63b7e970ec0c8add78278086d7593d87", "MAPEDIT.1472"]
-stage: "in-progress"
-branch: "fix/1247-refix-1224"
-worktree: "mume3d-refix-i"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-i", "branch": "fix/1247-refix-1224", "started": "2026-12-24T17:56:59Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "agy-ca702afd"]
-review: {"reviewer": "verify-reviewer-1224", "model": "sonnet", "day": "2026-12-24", "sha": "612ec9b427b0", "verdict": "land", "check": ["storey_rendering_smoke"], "remaining": "run shader_compile_smoke; picture of 115506 going up (no crown or trunk inside the walls, not reproduced yet)", "source": "<storage>/verify-queue/review-green-1224.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+landed: "612ec9b427b0 2026-12-25"
+landed_work: "612ec9b427b0"
+review: {"reviewer": "verify-reviewer-1224", "model": "sonnet", "day": "2026-12-24", "sha": "612ec9b427b0", "verdict": "land", "check": ["storey_rendering_smoke"], "remaining": "run shader_compile_smoke; picture of 115506 going up (no crown or trunk inside the walls, not reproduced yet)", "source": "<storage>/verify-queue/review-green-1224.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "612ec9b427b0 2026-12-25"}
+stage: "shots"
+stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: run shader_compile_smoke; picture of 115506 going up (no crown or trunk inside the walls, not reproduced yet); the picture check (the request stores a camera)"
 ---
 
 # FIX.1247 — Going up, the model of the room below tears through the upper room, and storeys disappear (115506 Guard Tower; 11593, MAPEDIT.1472)

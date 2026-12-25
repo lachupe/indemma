@@ -1,22 +1,20 @@
 ---
 id: "FIX.1656"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bug fixes"
+owner: "unassigned"
 verification: {"scenario": "A face cut into a hill has the kind of the land it is cut from"}
 topic_plan: "self"
 fast_check: "a rule test on a made-up hill with a cut plot"
 deep_check: "pictures of 119733 and two other homes after the bake"
-stage: "handed-over"
-branch: "fix/1656-cut-face-land-kind-1224@187db44e355231781a9c40165fa755ca1deea97f"
-worktree: "mume3d-bf-1656"
-stage_note: "ready; needs a bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bug fixes", "machine": "archalpha", "worktree": "mume3d-bf-1656", "branch": "fix/1656-cut-face-land-kind-1224@187db44e355231781a9c40165fa755ca1deea97f", "started": "2026-12-24T20:49:23Z"}
 implementers: ["Bug fixes", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "indemma-fixer subagent af03d05221198d6df"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "187db44e35", "verdict": "land", "check": ["test_frame_land.py", "frame_land_made_up_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1656.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "f6501b906b50 2026-12-25"
+landed_work: "187db44e3552"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "187db44e35", "verdict": "land", "check": ["test_frame_land.py", "frame_land_made_up_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1656.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "f6501b906b50 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1656 — Clay-brown strip where a home is cut into a rock cliff (Fornost garden 119733)

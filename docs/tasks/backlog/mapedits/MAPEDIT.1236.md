@@ -1,18 +1,18 @@
 ---
 id: "MAPEDIT.1236"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 request_id: "1f720ed1577b4e2ba1fd2bbb94b1b41c"
 requested_at: "2026-11-25T23:59:54Z"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "9bf6695e-0156-4aee-ac21-2d436372b403", "House kit", "Mapedits", "mapedit-1236"]
-stage: "in-progress"
-branch: "feat/walkway-causeway-1236-1224"
-worktree: "mume3d-causeway-1236"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-causeway-1236", "branch": "feat/walkway-causeway-1236-1224", "started": "2026-12-24T23:02:57Z"}
+landed: "ab5f29367ac7 2026-12-25"
+landed_work: "474eeffc6589"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1236 — causeway? where is it though?

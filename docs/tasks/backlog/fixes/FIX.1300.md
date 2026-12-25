@@ -1,22 +1,21 @@
 ---
 id: "FIX.1300"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"measurement": "hand_receipts.json after the package bake holds one receipt for every line of the prop and place fields"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_prop_receipts tests.test_look_receipts tests.test_way_receipts tests.test_hand_field_answers"
 deep_check: "tests/test_hand_receipts_baked.py after the package bake"
-stage: "in-progress"
-branch: "fix/1300-prop-receipts-1224"
-worktree: "mume3d-refix-f"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "fix/1300-prop-receipts-1224", "started": "2026-12-24T18:16:35Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "6ac69a46e7", "verdict": "land", "check": ["test_prop_receipts.py", "test_look_receipts.py", "test_way_receipts.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1300.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "6ac69a46e734 2026-12-25"
+landed_work: "6ac69a46e734"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "6ac69a46e7", "verdict": "land", "check": ["test_prop_receipts.py", "test_look_receipts.py", "test_way_receipts.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1300.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6ac69a46e734 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1300 — Prop and place fields answer in the receipt book: props, add, baked_props, remove, accents, place, landmark (FIX.832 child 7)

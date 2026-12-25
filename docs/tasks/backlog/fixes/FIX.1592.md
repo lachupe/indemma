@@ -1,22 +1,20 @@
 ---
 id: "FIX.1592"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 track: "House kit track"
 verification: {"visual": "From 11603 looking north the road runs into Tharbad"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "tests/test_town_roads.py"
 deep_check: "Look from 11603 after the bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker"]
-stage: "in-progress"
-branch: "feat/tharbad-rest-1224"
-worktree: "mume3d-tharbad-rest"
-stage_note: "Assigned to House kit on the user's word (2026-12-24); in work"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-tharbad-rest", "branch": "feat/tharbad-rest-1224", "started": "2026-12-24T21:54:36Z"}
+landed: "4837e3de09c9 2026-12-25"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1592 — Tharbad: the road north of 11603 stops short of the town, because the map does not flag that way as a road

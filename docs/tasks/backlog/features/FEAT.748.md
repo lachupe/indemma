@@ -1,21 +1,19 @@
 ---
 id: "FEAT.748"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"visual": "Wall, doorway, posts and gable of 101335, 8050, 105252, 1685 and 114396 read as one stone without a slot, in the branch's pictures and again after the bake", "measurement": "Every new part closed, one mesh, within its limit; doorway and leaf measures equal the elven ones (test_rivendell_parts)"}
 topic_plan: "self"
 fast_check: "tests/test_rivendell_parts.py, tests/wall_kits_smoke.gd, tests/structure_dial_smoke.gd"
 deep_check: "tests/town_sides_smoke.gd, tests/elven_lids_map_smoke.gd, tests/side_draw_smoke.gd"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "handed-over"
-branch: "feat/rivendell-one-look-1224@313fc5a42f"
-worktree: "mume3d-rivendell-look"
-stage_note: "merged with main 75eaca60e2; rented tests 8 of 8, python 166 ok; gate not run (no Godot here); lands with or just before the next bake"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-rivendell-look", "branch": "feat/rivendell-one-look-1224@313fc5a42f", "started": "2026-12-25T00:09:09Z"}
+landed: "b7756fdee7d4 2026-12-25"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: measurement \u00b7 Every new part closed, one mesh, within its limit; doorway and leaf measures equal the elven ones (test_rivendell_parts)"
 ---
 
 # FEAT.748 — Rivendell's houses wear one look: doorways, corners, leaves, pillars and pavilion roofs match the new walls and slates

@@ -1,22 +1,21 @@
 ---
 id: "FIX.1501"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"scenario": "No gable in Bree or Fornost passes into a neighbour's room one storey up"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Tests not named, not decided"
 deep_check: "Rooms to look at not decided"
-stage: "in-progress"
-branch: "main"
-worktree: "mume3d-homes-1444"
-stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:35Z"}
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-review: {"reviewer": "claude-1221", "day": "2026-12-25", "sha": "75eaca60e2", "verdict": "land", "check": ["test_past_walls.py"], "source": "storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+landed: "b999788368f0 2026-12-25"
+landed_work: "103a4ca85370"
+review: {"reviewer": "claude-1221", "day": "2026-12-25", "sha": "75eaca60e2", "verdict": "land", "check": ["test_past_walls.py"], "source": "storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "landed": "b999788368f0 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (120 commit(s) with changes after the judged 75eaca60e2) \u00b7 planned: scenario \u00b7 No gable in Bree or Fornost passes into a neighbour's room one storey up"
 ---
 
 # FIX.1501 — Gables in Bree and Fornost pass into a neighbour's room one storey up

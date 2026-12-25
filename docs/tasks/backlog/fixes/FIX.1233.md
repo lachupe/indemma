@@ -1,24 +1,23 @@
 ---
 id: "FIX.1233"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "refix-1233"
+owner: "unassigned"
 verification: {"visual": "Top of an Enormous Yew (118101) and similar rooms show a visible opening in their floor for a down climb drawn below"}
 topic_plan: "self"
 fast_check: "Focused down-way floor opening rule test"
 deep_check: "quick_gate --landing + visual check"
-landed: "db056fd04385 2026-12-19"
 requests: ["11a326afc443f2b094d41791ff5dc51a", "15d0d61b64fb4cd75615dc24029e1cbb", "MAPEDIT.1407"]
 dropped_requests: ["FIX.1008"]
-stage: "in-progress"
-branch: "fix/1233-refix-1224"
-worktree: "mume3d-refix-c"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "refix-1233", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1233-refix-1224", "started": "2026-12-24T17:56:59Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "agy-ca702afd", "refix-1233"]
-review: {"reviewer": "verify-reviewer-1224", "model": "sonnet", "day": "2026-12-24", "sha": "a64dadc7a9e5", "verdict": "land", "check": ["test_cave_shell_ways.py"], "remaining": "rule test over the bake's way records for every arrow-only way down (acceptance 2); cave shell bake; picture of 104838", "source": "<storage>/verify-queue/review-green-1224.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+landed: "a64dadc7a9e5 2026-12-25"
+landed_work: "a64dadc7a9e5"
+review: {"reviewer": "verify-reviewer-1224", "model": "sonnet", "day": "2026-12-24", "sha": "a64dadc7a9e5", "verdict": "land", "check": ["test_cave_shell_ways.py"], "remaining": "rule test over the bake's way records for every arrow-only way down (acceptance 2); cave shell bake; picture of 104838", "source": "<storage>/verify-queue/review-green-1224.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "a64dadc7a9e5 2026-12-25"}
+stage: "shots"
+stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: rule test over the bake's way records for every arrow-only way down (acceptance 2); cave shell bake; picture of 104838; the picture check (the request stores a camera)"
 ---
 
 # FIX.1233 — A way down whose climb is drawn in the room below shows no opening in its own floor (118101 Top of an Enormous Yew, MAPEDIT.1407)

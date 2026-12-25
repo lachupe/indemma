@@ -1,21 +1,20 @@
 ---
 id: "FIX.1392"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"scenario": "The village is seen two cells west of 5409, under the ledge; 5409's exits and sides are unchanged and no way or arrow leads to it"}
 topic_plan: "self"
 fast_check: "rule test: a gem only seen lays no way and no arrow"
 deep_check: "bake, then pictures of mapedit739:5409:side:west"
-stage: "in-progress"
-branch: "fix/1392-seen-only-place-1224"
-worktree: "mume3d-refix-c"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1392-seen-only-place-1224", "started": "2026-12-24T18:17:49Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "0580f148a6", "verdict": "land", "check": ["test_socket_bed.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1392.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "0580f148a674 2026-12-25"
+landed_work: "0580f148a674"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "0580f148a6", "verdict": "land", "check": ["test_socket_bed.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1392.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "0580f148a674 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1392 — A place that is only seen: a model in view of a room with no way to it

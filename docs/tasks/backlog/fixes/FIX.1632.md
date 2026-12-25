@@ -1,22 +1,22 @@
 ---
 id: "FIX.1632"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "1c9c0a5b-a3d6-5222-8cf4-0f91579be282"
+owner: "unassigned"
 verification: {"visual": "A textured stone wall stands at 11502, 11503 and 11576 where the smooth blocks were"}
 topic_plan: "self"
 fast_check: "test_side_stones"
 deep_check: "trial bake pictures of Tharbad and a field"
 track: "House kit track"
-stage: "in-progress"
-branch: "fix/tharbad-walls-1632-1224"
-worktree: "mume3d-roadbree"
-assignment: {"session": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "name": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "machine": "archalpha", "worktree": "mume3d-roadbree", "branch": "fix/tharbad-walls-1632-1224", "started": "2026-12-25T00:45:29Z"}
 implementers: ["1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "sonnet", "day": "2026-12-25", "sha": "ab107e23a4", "verdict": "land", "check": ["test_wall_slopes.py", "test_side_families.py", "test_side_stones.py"], "remaining": "Pictures of 11502, 11503, 11576 on the bake's own world (11502 west is a house side now); block E's yard wall from House kit", "source": "<storage>/topics/drystone-wall-1224/review.md, Fourth review", "topic": {}, "recorded_by": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282"}
+landed: "9bcad782180f 2026-12-25"
+landed_work: "a09462966099"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "sonnet", "day": "2026-12-25", "sha": "ab107e23a4", "verdict": "land", "check": ["test_wall_slopes.py", "test_side_families.py", "test_side_stones.py"], "remaining": "Pictures of 11502, 11503, 11576 on the bake's own world (11502 west is a house side now); block E's yard wall from House kit", "source": "<storage>/topics/drystone-wall-1224/review.md, Fourth review", "topic": {}, "recorded_by": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "landed": "9bcad782180f 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Pictures of 11502, 11503, 11576 on the bake's own world (11502 west is a house side now); block E's yard wall from House kit; a review of what landed (2 commit(s) with changes after the judged ab107e23a4)"
 ---
 
 # FIX.1632 — The code-made low wall of smooth round stones (drystone_wall) still stands, round Tharbad's houses and elsewhere: replace it everywhere with a modelled, textured wall

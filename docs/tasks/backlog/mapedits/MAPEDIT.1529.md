@@ -1,24 +1,22 @@
 ---
 id: "MAPEDIT.1529"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
+owner: "unassigned"
 request_id: "a55a7207398da2e47c12162815f3121a"
 requested_at: "2026-12-24T23:24:14Z"
 verification: {"visual": "Cave mouth of 111412's west exit stands inside 111412 and no tearing shows under it; whole room inspected"}
 topic_plan: "self"
 fast_check: "place_by_hand check of the spec"
 deep_check: "landing gate"
-stage: "handed-over"
-branch: "mapedit/1529-1225"
-worktree: "mume3d-refix-b"
-stage_note: "cave mouth moved inside 111412 (hand position); visual acceptance waits for a bake"
-assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "mapedit/1529-1225", "started": "2026-12-25T00:57:48Z"}
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "d7c0702575", "verdict": "land", "remaining": "bake; picture 111412", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+landed: "07a4683684f8 2026-12-25"
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "d7c0702575", "verdict": "land", "remaining": "bake; picture 111412", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "07a4683684f8 2026-12-25"}
+stage: "shots"
+stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: bake; picture 111412; a review of what landed (2 commit(s) with changes after the judged d7c0702575); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1529 — Is this tearing or some water? under the cave. The cave could be in the room I stand in and avoid th

@@ -1,21 +1,21 @@
 ---
 id: "FIX.840"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "a wrong answer leaves no stuck outbox"}
 topic_plan: "self"
 fast_check: "net fuzz smoke"
 deep_check: "architecture_smoke net_edge"
-stage: "in-progress"
-branch: "fix/840-uploads-behind-decoder-1224"
-worktree: "mume3d-bf-840"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-840", "branch": "fix/840-uploads-behind-decoder-1224", "started": "2026-12-24T22:48:09Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b6d2e23d32", "verdict": "land", "check": ["net_fuzz_smoke", "finds_share_smoke"], "remaining": "the link-probe half, waits for FEAT.466", "source": "storage/topics/bugfixing-1224b/review-independent-840.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "801e316c5f78 2026-12-25"
+landed_work: "b6d2e23d3220"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b6d2e23d32", "verdict": "land", "check": ["net_fuzz_smoke", "finds_share_smoke"], "remaining": "the link-probe half, waits for FEAT.466", "source": "storage/topics/bugfixing-1224b/review-independent-840.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "801e316c5f78 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the link-probe half, waits for FEAT.466 \u00b7 planned: scenario \u00b7 a wrong answer leaves no stuck outbox"
 ---
 
 # FIX.840 — Link edge: finds-upload and link-probe answers behind a decoder (audit C and E4)

@@ -1,20 +1,19 @@
 ---
 id: "MAPEDIT.589"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 request_id: "ba277cf3e2e9d6b492f3fadb7ffadbd4"
 requested_at: "2026-11-12T22:33:51Z"
-landed: "369596246582 2026-12-21"
-stage: "in-progress"
-branch: "mapedit/refix-i-1224"
-worktree: "mume3d-refix-i"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-i", "branch": "mapedit/refix-i-1224", "started": "2026-12-24T16:06:01Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "a10ebf993d", "verdict": "land", "check": ["test_word_cliffs.py"], "remaining": "bake; pictures 120416 east, 120302", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+landed: "a10ebf993df5 2026-12-25"
+landed_work: "a10ebf993df5"
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "a10ebf993d", "verdict": "land", "check": ["test_word_cliffs.py"], "remaining": "bake; pictures 120416 east, 120302", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "a10ebf993df5 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: bake; pictures 120416 east, 120302"
 ---
 
 # MAPEDIT.589 — this exit east should be more cliffy

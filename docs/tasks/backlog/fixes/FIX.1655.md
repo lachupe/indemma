@@ -1,13 +1,16 @@
 ---
 id: "FIX.1655"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
-review: {"reviewer": "reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "a76d708ed67c", "verdict": "land", "check": ["way_openings_smoke", "architecture_smoke"], "source": "review of git diff a163bd1d96 HEAD", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+landed: "ac240ec46650 2026-12-25"
+review: {"reviewer": "reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "a76d708ed67c", "verdict": "land", "check": ["way_openings_smoke", "architecture_smoke"], "source": "review of git diff a163bd1d96 HEAD", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "landed": "ac240ec46650 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1655 --session=NAME)"
 ---
 
 # FIX.1655 — Michel Delving: the hidden way down lies as a big flat door before the Mathom-house

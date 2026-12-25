@@ -1,21 +1,20 @@
 ---
 id: "FIX.1391"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"visual": "After a bake the gates at 111338 west and 112245 east open with their doors and the Blackened Outpost keeps its two"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_gem_leaves"
 deep_check: "bake, then pictures of 112245 east and 111338 west"
-stage: "in-progress"
-branch: "fix/1391-second-gates-1224"
-worktree: "mume3d-refix-c"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1391-second-gates-1224", "started": "2026-12-24T18:12:12Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "d7a12cc9cc", "verdict": "land", "check": ["test_gem_leaves.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1391.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "d7a12cc9ccb9 2026-12-25"
+landed_work: "d7a12cc9ccb9"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "d7a12cc9cc", "verdict": "land", "check": ["test_gem_leaves.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1391.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "d7a12cc9ccb9 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1391 — The gates of a building model used at a second place never open

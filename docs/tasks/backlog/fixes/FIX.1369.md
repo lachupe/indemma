@@ -1,22 +1,22 @@
 ---
 id: "FIX.1369"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"visual": "119278 without its hand row and another throne room with no named look show a throne, not a chair, on pictures after the bake"}
 topic_plan: "self"
 fast_check: "rule test in tests/test_props_registry.py: a throne with no named look draws no chair"
 deep_check: "pictures of the rooms after the bake"
-stage: "in-progress"
-branch: "fix/thrones-1369-1224"
-worktree: "mume3d-thrones"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-thrones", "branch": "fix/thrones-1369-1224", "started": "2026-12-24T20:57:32Z"}
 track: "House kit track"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House kit", "fixer-1369"]
-review: {"reviewer": "claude-reviewer-1221", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "819894434b2f", "verdict": "land", "check": ["test_props_registry.py"], "remaining": "elven throne model for the five elven halls (stand-in m3_elven_chair); after-bake pictures", "source": "<storage>/topics/feat-633/review-43/claude-1221/review-1369-1224.md", "held_by": ["claude-reviewer-1221"], "answers": "HOLD met: the elven stand-in (m3_elven_chair) is decided by House kit lead and pinned as an exact named set in the test; iron throne texts corrected", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+landed: "819894434b2f 2026-12-25"
+landed_work: "819894434b2f"
+review: {"reviewer": "claude-reviewer-1221", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "819894434b2f", "verdict": "land", "check": ["test_props_registry.py"], "remaining": "elven throne model for the five elven halls (stand-in m3_elven_chair); after-bake pictures", "source": "<storage>/topics/feat-633/review-43/claude-1221/review-1369-1224.md", "held_by": ["claude-reviewer-1221"], "answers": "HOLD met: the elven stand-in (m3_elven_chair) is decided by House kit lead and pinned as an exact named set in the test; iron throne texts corrected", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "landed": "819894434b2f 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: elven throne model for the five elven halls (stand-in m3_elven_chair); after-bake pictures; camera unclear: the text of FIX.1369 names MAPEDIT.1267; say whose request it is with task_index.py set FIX.1369 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.1369 — An iron throne lies unused, and every throne with no named look is a chair

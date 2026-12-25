@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1530"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
+owner: "unassigned"
 request_id: "84306fb8a9c6492be73a883fc2f4f415"
 requested_at: "2026-12-24T23:30:23Z"
 follows: "MAPEDIT.1359"
@@ -13,13 +13,12 @@ verification: {"visual": "Secluded Valley takes nothing of the cell to its north
 topic_plan: "self"
 fast_check: "place_by_hand check of hand_20261130_ridges"
 deep_check: "user looks at 5926 after the bake"
-stage: "handed-over"
-branch: "mapedit/1530-1225@98c4fa56b7"
-worktree: "mume3d-refix-c"
-stage_note: "5926 1x1 at 341,-77; 5925 1x1 at 341,-76; gate --landing passed; not reviewed; look unproven until the bake"
-assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "mapedit/1530-1225@98c4fa56b7", "started": "2026-12-25T01:24:20Z"}
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "98c4fa56b7", "verdict": "land", "remaining": "bake; pictures 5926, and 5925 from the south (MAPEDIT.1195)", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+landed: "98c4fa56b748 2026-12-25"
+landed_work: "98c4fa56b748"
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "98c4fa56b7", "verdict": "land", "remaining": "bake; pictures 5926, and 5925 from the south (MAPEDIT.1195)", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "98c4fa56b748 2026-12-25"}
+stage: "shots"
+stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: bake; pictures 5926, and 5925 from the south (MAPEDIT.1195); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1530 — This room may be of normal size, no need to take 0.5 room to the north

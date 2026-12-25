@@ -1,17 +1,17 @@
 ---
 id: "FIX.873"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
-stage: "handed-over"
-branch: "fix/873-1225"
-worktree: "mume3d-refix-d"
-assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "fix/873-1225", "started": "2026-12-24T23:16:12Z"}
+owner: "unassigned"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "ef155d6f80", "verdict": "land", "check": ["prop_amount_dial_smoke"], "remaining": "near and far picture of a littered room", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+landed: "f815bd35cddf 2026-12-25"
+landed_work: "ef155d6f801e"
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "ef155d6f80", "verdict": "land", "check": ["prop_amount_dial_smoke"], "remaining": "near and far picture of a littered room", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "f815bd35cddf 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: near and far picture of a littered room"
 ---
 
 # FIX.873 — Cover kinds of amount many or littered thin far through PiecePlacer.thinning(), as props do (Fable's ruling on FIX.754)
