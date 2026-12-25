@@ -22,8 +22,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A branch that changes a shader runs shader_compile_smoke and the facts check at landing.
 
 ## Validation
 

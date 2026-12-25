@@ -22,8 +22,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 109512 up, 109516 and 109517 west: the holes of the Warrens open and do not end in rock.
 
 ## Validation
 
@@ -75,3 +74,7 @@ Found by the Bake session in nb1225, 2026-12-25. The hole of the passage 109512 
 - source: storage/topics/bugfixing-1224b/review-independent-1707.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Capture
+
+Capture rooms: 109512, 109516, 109517

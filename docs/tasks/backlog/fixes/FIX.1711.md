@@ -22,8 +22,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The entrances at 8464 north, 101335 and 8020 stand at their ways after the bake.
 
 ## Validation
 

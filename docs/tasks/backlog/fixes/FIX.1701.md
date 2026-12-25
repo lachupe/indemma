@@ -22,8 +22,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 115892 looking north: no black gap at the hall's ceiling.
 
 ## Validation
 
@@ -52,3 +51,7 @@ Found while curing FIX.1688. Room 115892 (the lake, underground, water) with its
 ## Waits for the picture machine, 2026-12-25
 
 No cause proven, no code. Lead: hall h115892 is an L of three rooms; its box takes in the missing corner cell 115895, a cave room of its own, and the ceiling's skirt rule (room_ceiling.gd plan_for) may leave the sides towards that corner open. Next: one run that prints plan_for and side_top for 115892 to 115895. Findings: storage/topics/bugfixing-1224b/1701-findings.md. Look also at fix/ceilings-of-their-place-1225 first, which changes ceilings today.
+
+## Capture
+
+Capture rooms: 115892

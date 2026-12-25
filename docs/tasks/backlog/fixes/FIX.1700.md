@@ -22,8 +22,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 105228 west and 105229: the curving bridge has no wall foot in the air.
 
 ## Validation
 
@@ -74,3 +73,7 @@ Picture t-105228-west.png (run fix-roof-spire-1496-1225-1225-032711-3263114, 105
 - remaining: after the bake: 105228 and 105229 bare with open_by bridge; plot houses at 105224, 105221 and Elsurion's balcony compared; pictures of 105228 west and from below, 105229 from inside and from 105224; the west end of 105228 has no rail
 - source: storage/topics/bugfixing-1224b/review-independent-1700.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Capture
+
+Capture rooms: 105228, 105229

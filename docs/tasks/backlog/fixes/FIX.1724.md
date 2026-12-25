@@ -22,8 +22,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 115782 and 121126: a cave room's slope rises towards the room it leads to.
 
 ## Validation
 
@@ -62,3 +61,7 @@ Review of FIX.1707: arrange() takes a slot's own facing and never applies shell_
 - remaining: eight slopes whose far room lies beyond SHELL_REACH still rise away
 - source: storage/topics/bugfixing-1224b/review-independent-1724.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Capture
+
+Capture rooms: 115782, 121126

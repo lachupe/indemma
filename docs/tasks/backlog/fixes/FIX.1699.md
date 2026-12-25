@@ -57,3 +57,7 @@ On main 9ca867ced6 blades stand on the floor of 17823 in the back left corner an
 - check: cover_house_floor_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-1699.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Capture
+
+Capture rooms: 17823, 93651

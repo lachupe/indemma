@@ -22,8 +22,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 113746 and 38004 opened: the house's own floor is whole on both sides of the figure.
 
 ## Validation
 
@@ -50,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-25
 
 Seen in the pictures of FIX.1678 (storage/rented/results/fix-1678b-1225-1225-pics-b1a71bf2/pics/n0.png, n180.png); the reviewer's reading, not proven by a run: the opening of a house spares only what lies under 0.25 above the figure's feet (SightCone.house_amount, KNEE), and this model's floor top lies 0.49 to 0.50 above the model's foot. The figure seems to stand at foot height, half a unit inside the floor. So the cone cuts the floor on the camera's side, up to the plane through the figure. Lead for the root: the standing height in a house drawn by a model should be the model's floor. Count all model houses that open (9 in the world). Source: storage/topics/bugfixing-1224b/review-independent-1678c.md.
+
+## Capture
+
+Capture rooms: 113746, 38004

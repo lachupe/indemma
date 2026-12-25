@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 109512 and 109516: the way meets its opening after the bake.
 
 ## Validation
 
@@ -49,3 +48,7 @@ Blockers / unverified: <explicit, or none>
 ## Same fault as FIX.1707
 
 Cured with FIX.1707 on fix/1707-warrens-hole-1225; close it with that ticket after the bake.
+
+## Capture
+
+Capture rooms: 109512, 109516

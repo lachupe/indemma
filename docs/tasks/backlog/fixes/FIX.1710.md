@@ -22,8 +22,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 9655, 12702 and 21562: the stair or shaft head stands on something, with no crag under it, and does not float.
 
 ## Validation
 
@@ -50,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding 2026-12-25
 
 Found by the census of FIX.1304 (main 56b35d0fab): 15 shaft heads and 7 stair heads carry a rock foot (Placement.FOOT) with 0.4 to 9 m of air under the piece, because the room's floor stands above the land there. Read from code and numbers, not traced room by room, and not seen in pictures. Not part of FIX.1304 (waymarks, thickets, cave knobs). Belongs to the same wish of the user (FIX.538, 2026-11-15): 'Can we get rid of it and sit the object properly instead during bake?' Open: why the floor lies so high in each case (a raised room, a hill beside it, a room drawn small), then whether the land rises to the head or the head comes down. Census: <storage>/topics/bugfixing-1224b/1304-findings.md
+
+## Capture
+
+Capture rooms: 9655, 12702, 21562
