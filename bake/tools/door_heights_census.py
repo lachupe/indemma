@@ -6,9 +6,7 @@ Forms: none (no tie), all (every pair of a place's doors, DOOR_WEIGHT each: the 
 pairs), all1 (every pair, weight 1). The census counts, for the places of two or more doors within the reach (level: the land under their doors
 within LEVEL of each other), those whose doors stand more than STEP apart; each one left over gets its reason. It counts the exits over their
 limits, and the rooms each form moves against none. Read-only on the map and the Arda inputs; writes OUT/door_heights.json alone."""
-import argparse
 import collections
-import copy
 import itertools
 import json
 import statistics
@@ -20,9 +18,10 @@ from bake.land import heights_step, land_lay, room_heights, solve_prepare
 from bake.shared import paths as store_paths
 from bake.shared import snapshots
 from bake.surface import land_compile
+from bake.tools import door_stages
 
 STEP = 2.4
-LEVEL = 1.2
+LEVEL = 0.6
 TOWNS = ("bree", "tharbad", "fornost", "rivendell", "grey havens")
 FORMS = ("none", "all", "shared", "all1")
 REAL_TIE = way_in.tie_doors
@@ -102,6 +101,23 @@ def census(one, prior, places):
     return out
 
 
+def stage_table(one, prior, places):
+    """For each place of level doors that ends over STEP: its doors' heights after every stage, the spread at each, the first stage over STEP and
+    the jump into it (from the stage before)."""
+    stages, rows = door_stages.harvest["stages"], {}
+    for sid, found in places.items():
+        near = sorted({i for pair in reach_of(one.rooms, found) for i in pair})
+        if len(near) < 2 or spread([prior[i] for i in near]) > LEVEL or spread([one.height[i] for i in near]) <= STEP:
+            continue
+        spreads = {name: round(spread([stages[name][i] for i in near if i in stages[name]]), 2) for name in door_stages.ORDER}
+        first = next((name for name in door_stages.ORDER if spreads[name] > STEP), None)
+        before = door_stages.ORDER[door_stages.ORDER.index(first) - 1] if first and first != door_stages.ORDER[0] else None
+        rows[sid] = {"doors": {i: {name: stages[name].get(i) for name in door_stages.ORDER} for i in near}, "spreads": spreads, "first_over": first,
+                     "jump": round(spreads[first] - (spreads[before] if before else 0.0), 2) if first else None,
+                     "terrain": {i: one.rooms[i]["terrain"] for i in near}, "prior": {i: round(prior[i], 2) for i in near}}
+    return rows
+
+
 def over_limits(one):
     return {(a, b) for a, b, limit, *_ in one.solve["limits"] if abs(one.height[b] - one.height[a]) > limit + 0.01}
 
@@ -123,13 +139,17 @@ def main(argv=None):
     parser = heights_step.argument_parser()
     parser.set_defaults(out=tempfile.gettempdir())
     parser.add_argument("--forms", default=",".join(FORMS))
+    parser.add_argument("--stages", action="store_true")
     parser.add_argument("--watch", default="14093,14094,14095,14101,14105,14096")
     args = parser.parse_args(argv)
     settle = heights_step.settle_of(args.map)
     objects = store_paths.scratch_dir("door-census-")
     land_compile.compile_into(args.map, objects, settle, heights_step.map_spaces.FOUND_PATH)
+    parser_forms = args.forms.split(",")
+    if args.stages:
+        door_stages.install()
     base, base_over, rows = None, set(), {}
-    for form in args.forms.split(","):
+    for form in parser_forms:
         one = solve_once(args, objects, settle, form)
         small = snapshots.Pixels(one.arda["small"])
         heights = one.recipe["heights"]
@@ -143,11 +163,13 @@ def main(argv=None):
             base, base_over = dict(one.height), over
             keys = list(one.rooms[next(iter(one.height))])
             row["room_keys"] = keys
+        if args.stages:
+            row["stage_table"] = stage_table(one, prior, places_of(one, prior))
         row["new_over"] = len(over - base_over)
         row["cured_over"] = len(base_over - over)
         row["moved"] = moved(base, one, one.rooms)
         rows[form] = row
-        print(form, json.dumps({k: v for k, v in row.items() if k not in ("over", "rows")}), flush=True)
+        print(form, json.dumps({k: v for k, v in row.items() if k not in ("over", "rows", "stage_table")}), flush=True)
     with open(args.out.rstrip("/") + "/door_heights.json", "w", encoding="utf-8") as handle:
         json.dump(rows, handle, indent=1)
     return 0
