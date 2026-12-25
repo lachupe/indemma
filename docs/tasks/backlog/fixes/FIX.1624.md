@@ -42,3 +42,7 @@ Left out of FIX.1208 by the Bugfixing session, because it rebuilds the placement
 ## Code done, unrun (2026-12-24)
 
 Branch fix/1624-refix-1224 @ 499b308eaa, stacked on origin/fix/1208-deck-pair-lean-1223 @ 43b416a112 (reset from origin/main before any commit); lands after FIX.1208. Changed: way_rules.gd has the ground plan as ground_plan(), which placed_own() calls; passage_of(), in_passage(), climbs_through() and lift_reach() mirror the bake; lean() refuses a moved spot in a passage at both places. WayShape.mouth_past() is new. The fixture's 'climbs' section holds one climb refused and one kept (hand-written from the assertions of test_ground_ways.py, not generated), read by test_bridge_one_owner.py and way_rules_smoke. Open: the acceptance is only partly covered. The fixture cases test climbs_through(), not lean()/in_passage() on a room scene; the left-out stub in test_bridge_one_owner.py lean_of() stays. A scene case needs anchors written by running the bake. Unrun: everything - no Godot (not even a parse), no Python tests, no gate. No PLEASE LAND sent.
+
+## Note 2026-12-25
+
+Review 2026-12-25 of 499b308eaa, left out of the bake: HOLD. lean() and in_passage() have no test. Rebase on FIX.1629's branch: both change placed_own() in tools/found_gd/ways/way_rules.gd. Not a bake item. Detail: storage bake-review-1221/checks/review-next-bake-1225.md
