@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "118675's east and north walls show no daylight between their panels from the ticket's cameras"}
+topic_plan: "self"
+fast_check: "a unit test: no far level of a kit wall piece opens more of its face than its finest level"
+deep_check: "pictures of 118675 from the ticket's four cameras"
 ---
 
 # FIX.1681 — Open slits between the wall panels of 118675 (Ancient Broken Road), and half of its east wall not drawn
