@@ -12,12 +12,13 @@ topic_plan: "self"
 fast_check: "tests/guide_smoke.gd"
 deep_check: "quick_gate.sh --landing (text/asset-only guide update, no code change)"
 track: "UX & UI track"
-implementers: ["92f36bc5", "Guide update"]
 stage: "in-progress"
 branch: "feat/guide-text-1225"
 worktree: "mume3d-guide-text"
 stage_note: "Step 1 of guide update: text fixes, 6-chapter split, delete 5 unused pictures"
 assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-text", "branch": "feat/guide-text-1225", "started": "2026-12-25T12:05:45Z"}
+implementers: ["92f36bc5", "Guide update"]
+review: {"reviewer": "indemma-reviewer (b1b566e0)", "day": "2026-12-25", "sha": "c5ac18b00a", "verdict": "land", "check": ["guide_smoke"], "source": "subagent b1b566e0-dc02-46b0-896d-d6815c732362", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.782 — Guide text fixes, 6-chapter split, and unused pictures cleanup
@@ -56,3 +57,13 @@ Implemented: 6-chapter split, data question moved last, text fixes in `data/guid
 Validation: pending `tests/guide_smoke.gd` and `tools/quick_gate.sh --landing`.
 Next action: run gate, independent review, and hand over.
 Blockers / unverified: none
+
+## Independent review 2026-12-25 · c5ac18b00a · indemma-reviewer (b1b566e0)
+
+- reviewer: indemma-reviewer (b1b566e0)
+- day: 2026-12-25
+- sha: c5ac18b00a
+- verdict: land
+- check: guide_smoke
+- source: subagent b1b566e0-dc02-46b0-896d-d6815c732362
+- recorded_by: unregistered
