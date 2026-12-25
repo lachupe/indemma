@@ -237,7 +237,15 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
 	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE,
-		"open_sky": open_sky}
+		"in_the_way": open_sky and raised_left(body.slice(at + 5 * count, at + 6 * count), heights, kinds, blocked, shown, cut)}
+
+## True where a column of a storey above `shown` still stands over the `cut` and has ground of its own (no rock, no void over it).
+static func raised_left(levels: PackedByteArray, heights: PackedFloat32Array, kinds: PackedByteArray, blocked: PackedByteArray, shown: int,
+		cut: float) -> bool:
+	for k: int in range(heights.size()):
+		if levels.decode_s8(k) > shown and heights[k] > cut + SLIVER and kinds[k] != ROCK and (blocked.is_empty() or blocked[k] == 0):
+			return true
+	return false
 
 static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
 		wide: int, deep: int, spacing: float) -> PackedVector3Array:
@@ -796,16 +804,19 @@ static func build(file: FrameLandFile, frame: StringName, origin: Vector3i, grou
 		return null
 	return build_from(meshes_of(made), file, frame, ground_material)
 
-## make()'s arrays as meshes: {"ground": mesh or null, "water": {body id: mesh or null}}. Main thread (the meshes go to the GPU).
+## make()'s arrays as meshes: {"ground": mesh or null, "water": {body id: mesh or null}}. Runs where make() ran (SurroundMesh.make_all, on
+## InstanceSurround's worker): a ground in the way keeps its arrays and has its triangles built here, for SightLand's first reading.
 static func meshes_of(made: Dictionary) -> Dictionary:
 	if made.is_empty():
 		return {}
 	var meshes: Dictionary = {}
 	for id: Variant in made["water"]:
 		meshes[id] = mesh_of(made["water"][id])
-	var in_the_way: bool = made["open_sky"]
-	return {"ground": mesh_of(made["ground"], made["masonry"], in_the_way), "water": meshes, "map_origin": made["map_origin"],
-		"in_the_way": in_the_way}
+	var in_the_way: bool = made["in_the_way"]
+	var ground: ArrayMesh = mesh_of(made["ground"], made["masonry"], in_the_way)
+	if in_the_way and ground != null:
+		GpuReadback.triangles(ground)
+	return {"ground": ground, "water": meshes, "map_origin": made["map_origin"], "in_the_way": in_the_way}
 
 ## build_from()'s node under `parent`, where there is a land.
 static func add_to(parent: Node3D, made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material) -> void:
