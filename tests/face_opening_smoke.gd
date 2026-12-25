@@ -1,5 +1,9 @@
-# tier: fast
+# tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
+
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
+const MapSource = preload("res://tests/map_source.gd")
 
 const LINTEL: float = 3.4
 const CENTRE: float = 3.0
@@ -28,9 +32,21 @@ func run() -> void:
 			inside += 1
 	check(inside == 0, "no face stands in the opening of a piece: %d points" % inside)
 	check(RoomFaces.in_piece({"face": true}, Vector2(4.0, 4.0)) == {"face": true}, "a side without openings is left as it is")
-	check(is_equal_approx(MapRoomView.opening_centre(8.0, [4.0, 8.0], 3, true), 8.0), "a hand-sized gate stands in the middle of the room across: %s" % MapRoomView.opening_centre(8.0, [4.0, 8.0], 3, true))
-	check(is_equal_approx(MapRoomView.opening_centre(8.0, [4.0, 8.0], 3, false), 12.0), "a way's window is counted from the middle of the room across")
+	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
+	check(result.error.is_empty(), "the map loads: " + result.error)
+	if result.error.is_empty():
+		real_ways(result.catalogue)
 	end_test(0)
+
+func real_ways(catalogue: MapCatalogue) -> void:
+	var layout: MapLayout = catalogue.layout
+	var half: Array[Vector3] = MapRoomView.openings_of(catalogue, "37325", 3, "37392")
+	check(half.size() == 1, "the half-wide room's way opens the south side of the room above it once: %s" % [half])
+	if half.size() == 1:
+		var middle: float = (layout.rect_of("37392").get_center().x - layout.rect_of("37325").get_center().x) * Grid.SIZE
+		check(is_equal_approx(half[0].x, middle), "the opening is cut at the half-wide room's middle, %s from the room above: %s" % [middle, half[0].x])
+	var whole: Array[Vector3] = MapRoomView.openings_of(catalogue, "96845", 1, "101330")
+	check(whole.size() == 1 and is_equal_approx(whole[0].x, 0.0), "a way between whole rooms opens at their common middle: %s" % [whole])
 
 func within(rows: FaceRows, high: bool) -> int:
 	var count: int = 0
