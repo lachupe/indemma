@@ -39,6 +39,7 @@
   "canyon_exits": "a held canyon wall point on an exit's tube is a defect",
   "deck_headroom": "a bridge drawn as a model (data/props/bridges.json) whose underside, the roadway less the model's `under` (data/props/imported_pieces.json walk), leaves under MODEL_CLEAR over the highest floor of the rooms its down ways lead to is a defect (settle.model_floor(), FIX.1686): a trunk hanging into the room below",
   "deck_passage": "a deck over water (a bridge over its river, held or not, its arch added; a deck that is its river's own cell) whose crown's underside does not clear the water.json level of its water by BRIDGE_CLEARANCE_MIN (settle.passage_floor(), FIX.462) is a defect: a deck lying on the river with no room under it",
+  "aloft_decks": "a deck up a tree (heights.json `fixed`, kind `aloft`) standing under UNDER_CLEAR over the highest land under its rect in height_fine.bin, or under CLIMB_RISE_LEAST over a room its ladder comes up from, is a defect: a platform lying inside the hill or level with its ladder's foot (FIX.1692)",
   "deck_ends_record": "a heights.json without the deck ends settle.bank_steps() held (FIX.798 step 5) is a world the read-back cannot check",
   "statements": "the hand's statements hold in the baked world",
   "storey_seats": "a stacked room neither a storey off the floor under it nor moved by a way is a defect",

@@ -25,7 +25,7 @@ import numpy as np
 from bake.shared import count_bands
 from bake.shared import reads, surface_resume
 from bake.shared.common import PROJECT, is_deck, log
-from bake.land import landform_field
+from bake.land import aloft_deck, landform_field
 from bake.shared.world_io import derived_coarse
 from bake.shared.fineio import read_fine
 from bake.shared.grid import CELL_UNITS, FINE, STEP_MAX, rect_texels
@@ -58,7 +58,7 @@ STAGES = {
     ROOMS: Stage("3y", "verify_rooms_verdict", "verify.rooms", ("door_secrets",)),
     LAND: Stage("7y", "verify_land_verdict", "verify.land", (
         "fine_file", "doors", "surface_floors", "pits", "held", "straight_faces", "open_sides", "mouth_land", "water_verdict",
-        "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage", "deck_headroom",
+        "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage", "deck_headroom", "aloft_decks",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
         "way_in_words", "water_spikes", "places", "storey_seats")),
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
@@ -573,6 +573,7 @@ def _verify_fine(folder, pieces, exported=False):
     run("deck_ends", lambda: verify_deck_ends(w.heights(), expect))
     run("deck_passage", lambda: verify_deck_passage(w.heights(), w.water(), expect))
     run("deck_headroom", lambda: verify_deck_headroom(w.heights(), w.rooms(), expect))
+    run("aloft_decks", lambda: verify_aloft_decks(w.heights(), aloft_deck.exits_of(w.rooms()), w.fine(), w.world(), expect))
     run("gem_thresholds", lambda: verify_gem_thresholds(folder, expect))
     run("house_faults", lambda: verify_house_faults(folder, expect))
     run("house_pads", lambda: verify_house_pads(folder, expect))
@@ -1169,6 +1170,15 @@ def verify_deck_headroom(heights, rooms, expect, hang_of=None):
            "deck_headroom", len(faults))
     left = sorted(bid for bid in MODEL_KEPT if bid in (heights.get("fixed") or {}))
     expect.note("deck_headroom_kept", "deck headroom: %d bridges kept low by a stated reason %s" % (len(left), left), kept=left)
+
+
+def verify_aloft_decks(heights, rooms, fine, world, expect):
+    """aloft_deck.faults() as a rule check: each deck up a tree under UNDER_CLEAR over the highest land under its rect or under CLIMB_RISE_LEAST
+    over a room its ladder comes up from, read from the finished heights.json, the map's exits (`rooms`) and height_fine.bin, is a defect."""
+    floors = {room: row["floor"] for room, row in (heights.get("rooms") or {}).items()}
+    faults = aloft_deck.faults(heights.get("fixed") or {}, rooms, floors, fine, world["box"])
+    expect(not faults, "aloft decks: every deck up a tree stands %.1f over the highest land under its rect and %.1f over its ladder's foot: %d short %s" % (
+        aloft_deck.UNDER_CLEAR, aloft_deck.CLIMB_RISE_LEAST, len(faults), faults[:8]), "aloft_decks", len(faults))
 
 
 def verify_deck_ends(heights, expect):

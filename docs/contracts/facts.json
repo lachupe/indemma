@@ -2798,10 +2798,10 @@
   },
   {
    "id": "land.under_aloft",
-   "sees": "the ground under a room up a tree: the land round it (the blend of its neighbours' ground, the terrain prior where none is near), never a hill raised to its deck; the deck the figure stands on is a fixed floor (heights.json `fixed`, kind `aloft`) and its ways meet the ground room below and the deck at their two ends, a ladder where nothing by hand says otherwise",
+   "sees": "the ground under a room up a tree: the land round it (the blend of its neighbours' ground, the terrain prior where none is near), never a hill raised to its deck nor a neighbour's wall in words laid into its cells (that side is closed without the land's rise); the deck the figure stands on is a fixed floor (heights.json `fixed`, kind `aloft`) that stands UNDER_CLEAR (2.0, the clearance a bridge keeps over the land under it) over the highest land under its whole rect and CLIMB_RISE_LEAST (1.2) over the room its ladder comes up from, raised once on the finished surface by bake/land/aloft_deck.py (decks joined by a compass exit rise together by the greatest need, so no step comes between them; from the bottom up, a ladder's foot that is a deck counted where it was raised to; raises only), the land of its cells and the floors at its ladder's foot held through the planes stage as the raise measured them, and its ways meet the ground room below and the deck at their two ends, a ladder where nothing by hand says otherwise",
    "stage": "5 land",
-   "owner": "bake/land/fine_stage.py:fine_stamp",
-   "record": "data/world/heights.json (`fixed`, kind `aloft`; no `rooms` row)",
+   "owner": "bake/land/aloft_deck.py:raise_decks",
+   "record": "data/world/heights.json (`fixed`, kind `aloft`; no `rooms` row; stamped by bake/land/fine_stage.py:fine_stamp at the solver's floor, raised by the owner)",
    "readers": [
     "bake/land/land_lay.py",
     "bake/land/solve_stage.py",
@@ -2812,6 +2812,9 @@
     "bake/ways/deck_ends.py",
     "bake/planes/footprint_levels.py",
     "bake/planes/aloft_fronts.py",
+    "bake/planes/planes_faces_stage.py",
+    "bake/planes/word_cliffs.py",
+    "bake/verification/checks.py",
     "src/shared/map/height/ground_height.gd",
     "tools/found_gd/ground/ground_ways.gd",
     "tools/found_gd/ways/way_rules.gd"
@@ -2820,10 +2823,12 @@
    "forbid": [],
    "guards": [
     "tests/test_aloft_land.py",
+    "tests/test_planes_tiles.py",
+    "tests/test_word_cliffs.py",
     "tests/test_building_fronts.py",
     "tests/building_fronts_smoke.gd"
    ],
-   "drawn_check": "tests/test_aloft_land.py (made-up rooms through fine_stamp and land_lay.laid: the ground under a deck is the neighbours' land, the deck is a fixed floor, the garden below is untouched)",
+   "drawn_check": "tests/test_aloft_land.py (made-up rooms through fine_stamp and land_lay.laid: the ground under a deck is the neighbours' land, the deck is a fixed floor, the garden below is untouched; aloft_deck.raise_decks: clear over the land, a climb over the ladder, a joined group together, a deck over a deck); tests/test_planes_tiles.py and tests/test_word_cliffs.py (a neighbour's wall in words leaves the land in a deck's cell as it was); bake/verification/checks.py verify_aloft_decks (rule check aloft_decks: the finished heights.json read against height_fine.bin)",
    "ticket": "FIX.1367",
    "state": "settled"
   },
