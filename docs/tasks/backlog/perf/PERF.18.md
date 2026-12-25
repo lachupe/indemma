@@ -253,3 +253,7 @@ Direct, verbatim: "So there are two goals A) find a way to pre-compile all shade
 ## The user's answer, 2026-12-23: every way into MUME waits
 
 Asked: "should every way into MUME wait until the shaders are ready, including typing play NAME, MMapper's login and powwow? I recommend yes." The user, verbatim: "For now, yes". Told to the user with it: one gate at the connection itself, progress shown, offline play stays open, a start that is known to be ready is not held. It ends the exception of ADR 0478 item 11 (typed `play NAME`, MMapper's own login). Reading: storage topics/shaders-1221/login-hold.md. Branch perf/18-login-waits-1223, on perf/18-no-early-open-1223.
+
+## Left when closed 2026-12-25
+
+Closed on the user's word. Not done: the cold tour still counted 6 compiles that can hold a frame (loot picture and name; rows added since, no new tour yet) and 244 background ones; the laptop cold run was not made.
