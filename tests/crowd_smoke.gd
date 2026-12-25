@@ -35,6 +35,7 @@ func run() -> void:
 	await size_eases()
 	await battle_lines()
 	await shapes()
+	await knots()
 	await everyone_drawn()
 	await who_goes_first()
 	await own_side_first()
@@ -1144,7 +1145,7 @@ func rows_and_gaps(place: Place, from_eyes: bool) -> void:
 			check(gap > 0.8 and gap > between * 1.2, "%s: the front stands clear of the back line: %.2f, %.2f between its rows; %s" % [fight.where, gap, between, fight.told()])
 			var asides: Array = sides[index].map(fight.aside)
 			middles.append((asides.min() + asides.max()) * 0.5 - fight.aside(YOU))
-		var file: float = RoomOccupantsFight.FILE_PITCH * fight.occupants.spacing()
+		var file: float = RoomOccupantsFight.file_of(fight.occupants)
 		check(absf(middles[0] - middles[1]) <= file and absf(middles[0]) <= file and absf(middles[1]) <= file,
 			"%s: both sides stand on one axis: %.2f and %.2f off the player; %s" % [fight.where, middles[0], middles[1], fight.told()])
 		if not player:
@@ -1206,6 +1207,81 @@ func third_together(place: Place, from_eyes: bool) -> void:
 		for other: int in wild:
 			var apart: float = RoomOccupants.flat_distance(fight.at(one), fight.at(other))
 			check(apart < 3.5, "%s: the third side stays together: %d and %d are %.2f apart; %s" % [fight.where, one, other, apart, fight.told()])
+	await close(fight.occupants)
+
+func knots() -> void:
+	var place := Place.new(Floor.new("a room of a cell", 16.0, 16.0))
+	for from_eyes: bool in [false, true]:
+		await rings_stand_together(place, from_eyes)
+		await duels_stand_apart(place, from_eyes)
+		await chain_of_three_sides(place, from_eyes)
+		await one_changes_target(place, from_eyes)
+
+static func ring(ours: int, theirs: int) -> Array[Dictionary]:
+	return [person(ours, "a soldier", theirs), person(theirs, "an orc", ours + 1), person(ours + 1, "a soldier", theirs + 1), person(theirs + 1, "an orc", ours)]
+
+func knots_apart(fight: Battle, groups: Array[Array]) -> void:
+	var spans: Array[Vector2] = []
+	var inside: float = 0.0
+	for group: Array in groups:
+		var span := Vector2(INF, -INF)
+		for from: int in [OURS_FROM, THEIRS_FROM]:
+			var asides: Array = group.filter(func(id: int) -> bool: return id >= from and id < from + 100).map(fight.aside)
+			asides.sort()
+			for index: int in range(asides.size()):
+				span = Vector2(minf(span.x, asides[index]), maxf(span.y, asides[index]))
+				if index > 0:
+					inside = maxf(inside, asides[index] - asides[index - 1])
+		spans.append(span)
+	inside = maxf(inside, RoomOccupantsFight.BODY_APART)
+	spans.sort_custom(func(one: Vector2, other: Vector2) -> bool: return one.x < other.x)
+	for index: int in range(1, spans.size()):
+		var between: float = spans[index].x - spans[index - 1].y
+		check(between > inside * 1.3, "%s: clearly more room between the knots than inside one: %.2f against %.2f; %s" % [fight.where, between, inside, fight.told()])
+
+func rings_stand_together(place: Place, from_eyes: bool) -> void:
+	var fight: Battle = await battle(place, from_eyes, ring(100, 200) + ring(102, 202), "two rings of four")
+	knots_apart(fight, [[100, 101, 200, 201], [102, 103, 202, 203]])
+	stands_rightly(fight.occupants, place, fight.where)
+	for pair: Vector2i in [Vector2i(100, 200), Vector2i(101, 201), Vector2i(102, 202), Vector2i(103, 203)]:
+		var file: float = RoomOccupantsFight.file_of(fight.occupants)
+		check(absf(fight.aside(pair.x) - fight.aside(pair.y)) < file * 1.5, "%s: %s stand opposite each other; %s" % [fight.where, pair, fight.told()])
+	await close(fight.occupants)
+
+func duels_stand_apart(place: Place, from_eyes: bool) -> void:
+	var crowd: Array[Dictionary] = [person(100, "a soldier", 200), person(200, "an orc", 100), person(101, "a soldier", 201), person(201, "an orc", 101)]
+	var fight: Battle = await battle(place, from_eyes, crowd, "two duels")
+	check(fight.occupants.line.knots.get(100) == fight.occupants.line.knots.get(200) and fight.occupants.line.knots.get(100) != fight.occupants.line.knots.get(101),
+		"%s: two knots: %s" % [fight.where, fight.occupants.line.knots])
+	var reach: float = RoomOccupants.flat_distance(fight.at(100), fight.at(200))
+	var between: float = absf(fight.aside(100) - fight.aside(101))
+	check(between > reach, "%s: more room between the duels than between two who fight: %.2f, %.2f; %s" % [fight.where, between, reach, fight.told()])
+	await close(fight.occupants)
+
+func chain_of_three_sides(place: Place, from_eyes: bool) -> void:
+	var crowd: Array[Dictionary] = ring(100, 200) + [person(102, "a soldier", 300), person(300, "a grey wolf", 202), person(202, "an orc", 102)] as Array[Dictionary]
+	var fight: Battle = await battle(place, from_eyes, crowd, "a chain across three sides")
+	knots_apart(fight, [[100, 101, 200, 201], [102, 202]])
+	for near: int in [102, 202]:
+		for far: int in [100, 101, 200, 201]:
+			check(RoomOccupants.flat_distance(fight.at(near), fight.at(300)) < RoomOccupants.flat_distance(fight.at(far), fight.at(300)),
+				"%s: %d, linked with the wolf, stands nearer to it than %d; %s" % [fight.where, near, far, fight.told()])
+	await close(fight.occupants)
+
+func one_changes_target(place: Place, from_eyes: bool) -> void:
+	var crowd: Array[Dictionary] = []
+	for index: int in range(3):
+		crowd.append(person(OURS_FROM + index, "a soldier", THEIRS_FROM + index))
+		crowd.append(person(THEIRS_FROM + index, "an orc", OURS_FROM + index))
+	crowd.append(person(103, "a soldier", 200))
+	var fight: Battle = await battle(place, from_eyes, crowd, "three duels and a helper")
+	var before: Dictionary[int, Vector3] = by_id(fight.occupants)
+	fight.say(103, null)
+	fight.wait(5000)
+	same_places(fight, before, [], "a short pause")
+	fight.say(103, 202)
+	same_places(fight, before, [103], "a new target")
+	check(absf(fight.aside(103) - fight.aside(202)) < absf(fight.aside(103) - fight.aside(200)), "%s: he stands by the one he hits now; %s" % [fight.where, fight.told()])
 	await close(fight.occupants)
 
 func background() -> Array[Dictionary]:

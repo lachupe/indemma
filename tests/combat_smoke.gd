@@ -2394,8 +2394,54 @@ func camera_checks() -> void:
 	await settle_scene()
 	await crowd_camera_checks(rig, vitals, camera)
 	end_camera_fight(fight)
+	await field_camera_checks()
 
 const CROWDED: float = 0.6
+const FIELD_EACH: int = 13
+
+func on_screen(camera: CombatCamera, rig: OrbitRig) -> Rect2:
+	var points: Array[Vector3] = camera.extents()
+	var box := Rect2(rig.camera.unproject_position(points[0]), Vector2.ZERO)
+	for point: Vector3 in points:
+		box = box.expand(rig.camera.unproject_position(point))
+	return box
+
+func field_camera_checks() -> void:
+	var fight: Dictionary = await camera_fight()
+	var rig: OrbitRig = fight["rig"]
+	var camera: CombatCamera = fight["camera"]
+	var chars: RoomChars = fight["chars"]
+	var occupants: RoomOccupants = fight["occupants"]
+	occupants.line.sides = func(id: int) -> FriendRules.Whose: return FriendRules.Whose.ENEMYS if id >= 200 else FriendRules.Whose.OURS
+	rig.camera.h_offset = 0.0
+	rig.camera.size = 40.0
+	var sizes: Dictionary[int, float] = {}
+	for each: int in [1, FIELD_EACH]:
+		var people: Array[Dictionary] = []
+		for index: int in range(each):
+			people.append({"id": 100 + index, "name": "a soldier", "type": "npc", "position": "standing", "fighting": 200 + index % 2})
+			people.append({"id": 200 + index, "name": "an orc", "type": "npc", "position": "standing", "fighting": 100 + index % 2})
+		chars.apply_set(people)
+		await create_timer(CombatCamera.EASE_SECONDS * 2.0 + 1.0).timeout
+		check(camera.framing, "%d against %d: the lines are framed though the player hits nobody" % [each, each])
+		var screen: Vector2 = root.get_visible_rect().size
+		var box: Rect2 = on_screen(camera, rig)
+		check(root.get_visible_rect().encloses(box), "%d against %d: nobody is cut off: %s of %s" % [each, each, box, screen])
+		sizes[each] = rig.camera.size
+		if each == FIELD_EACH:
+			var share: float = maxf(box.size.x / screen.x, box.size.y / screen.y)
+			check(share > 0.5, "%d against %d: the fight fills the picture: %s of %s" % [each, each, box.size, screen])
+	check(sizes[1] < sizes[FIELD_EACH] * 0.8, "a duel is seen from nearer than a battle: %.1f, %.1f" % [sizes[1], sizes[FIELD_EACH]])
+	for turn: int in range(3):
+		chars.apply_add({"id": 150, "name": "a soldier", "type": "npc", "position": "standing", "fighting": 200})
+		await create_timer(CombatCamera.EASE_SECONDS).timeout
+		chars.apply_remove(150)
+		await create_timer(CombatCamera.EASE_SECONDS).timeout
+		check(absf(rig.camera.size - sizes[FIELD_EACH]) <= sizes[FIELD_EACH] * 0.1, "one who comes and goes leaves the camera be: %.1f, was %.1f" % [rig.camera.size, sizes[FIELD_EACH]])
+	rig.camera.size = 25.0
+	await create_timer(CombatCamera.EASE_SECONDS + 0.5).timeout
+	check(is_equal_approx(rig.camera.size, 25.0), "the player's own zoom wins over the framing: %.1f" % rig.camera.size)
+	end_camera_fight(fight)
 
 func crowd_camera_checks(rig: OrbitRig, vitals: CharVitals, camera: CombatCamera) -> void:
 	var ease: float = CombatCamera.EASE_SECONDS + 0.2

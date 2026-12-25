@@ -312,7 +312,8 @@ func setup_link() -> void:
 	PackageRouter.of(ports.session.link_now()).on(Protocol.MMAPPER_COMM_GROUP, on_group_tell)
 	setup_actions(gate)
 	ports.ui.add_node(combat_camera)
-	combat_camera.bind(rig, combat, actor, func() -> bool: return ports.body.first_person(), camera_controller.player_zoom)
+	combat_camera.bind(rig, combat, actor, func() -> bool: return ports.body.first_person(), camera_controller.player_zoom,
+		func() -> Rect2: return hud.free_rect)
 	travel_zoom.locate = func() -> Vector3:
 		return ports.map.window().center(ports.body_view.current) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(ports.body_view.current) else TravelZoom.NOWHERE
 	room_chars.people_changed.connect(ports.ui.refresh_present)

@@ -14,6 +14,8 @@ var camps: Dictionary[int, Camp] = {}
 var fronts: Dictionary[int, bool] = {}
 var leads: Dictionary[Camp, int] = {}
 var player_foe: int = NOBODY
+var aims: Dictionary[int, int] = {}
+var knots: Dictionary[int, int] = {}
 var ended: bool = false
 
 var _hit_until: Dictionary[int, int] = {}
@@ -25,6 +27,7 @@ var _taken_part: Dictionary[int, bool] = {}
 var _fought_until: int = 0
 var _fighting: bool = false
 var _due: int = 0
+var _aimed_until: Dictionary[int, int] = {}
 var _whose: Dictionary[int, FriendRules.Whose] = {}
 var _riders: Dictionary[int, int] = {}
 
@@ -63,6 +66,9 @@ func end() -> void:
 	_struck_by.clear()
 	_rescued.clear()
 	_taken_part.clear()
+	aims.clear()
+	knots = {}
+	_aimed_until.clear()
 	_fighting = false
 	_fought_until = 0
 	_due = 0
@@ -72,6 +78,8 @@ func struck(occ: RoomOccupants, id: int, striker: int) -> void:
 	_hit_until[unit] = now() + HOLD_MSEC
 	_fought_until = maxi(_fought_until, _hit_until[unit])
 	_struck_by[unit] = RoomOccupantsFight.unit_of(occ, striker)
+	if _struck_by[unit] != unit:
+		aim(_struck_by[unit], unit)
 	_rescued.erase(unit)
 	_stale.erase(striker)
 	if refresh(occ):
@@ -84,8 +92,10 @@ func rescued(occ: RoomOccupants, saver: int, saved: int) -> void:
 			var foe: int = occ.foe_of(id)
 			if foe != NOBODY and RoomOccupantsFight.unit_of(occ, foe) == behind:
 				_stale[id] = behind
+				aims.erase(RoomOccupantsFight.unit_of(occ, id))
 		if player_foe == behind:
 			_stale[PLAYER] = behind
+			aims.erase(PLAYER)
 		_hit_until.erase(behind)
 		_named.erase(behind)
 		_struck_by.erase(behind)
@@ -111,6 +121,7 @@ func refresh(occ: RoomOccupants) -> bool:
 	var before_camps: Dictionary[int, Camp] = camps.duplicate()
 	var before_fronts: Dictionary[int, bool] = fronts.duplicate()
 	var before_leads: Dictionary[Camp, int] = leads.duplicate()
+	var before_knots: Dictionary[int, int] = knots
 	var living: Dictionary[int, bool] = bodies(occ)
 	var blows: Array[Vector2i] = who_fights_whom(occ, living)
 	hold(living)
@@ -122,8 +133,9 @@ func refresh(occ: RoomOccupants) -> bool:
 			end()
 		else:
 			take_lines(living, blows)
+			tie_knots(living)
 	set_due()
-	return camps != before_camps or fronts != before_fronts or leads != before_leads
+	return camps != before_camps or fronts != before_fronts or leads != before_leads or knots != before_knots
 
 func bodies(occ: RoomOccupants) -> Dictionary[int, bool]:
 	var living: Dictionary[int, bool] = {PLAYER: true}
@@ -162,6 +174,7 @@ func who_fights_whom(occ: RoomOccupants, living: Dictionary[int, bool]) -> Array
 		var unit: int = RoomOccupantsFight.unit_of(occ, id)
 		if living.has(unit) and living.has(target) and unit != target:
 			found.append(Vector2i(unit, target))
+			aim(unit, target)
 	player_foe = NOBODY
 	var opponent: int = occ.targets.opponent_id() if occ.targets != null else NOBODY
 	if opponent >= 0 and occ.views.has(opponent) and not occ.is_dead(opponent):
@@ -171,6 +184,7 @@ func who_fights_whom(occ: RoomOccupants, living: Dictionary[int, bool]) -> Array
 		if living.has(player_foe) and player_foe != PLAYER and not _stale.has(PLAYER):
 			named[player_foe] = true
 			found.append(Vector2i(PLAYER, player_foe))
+			aim(PLAYER, player_foe)
 	var lasting: int = now() + HOLD_MSEC
 	for unit: int in _named:
 		_hit_until[unit] = lasting
@@ -187,6 +201,31 @@ func who_fights_whom(occ: RoomOccupants, living: Dictionary[int, bool]) -> Array
 		elif _struck_by[unit] != unit:
 			found.append(Vector2i(_struck_by[unit], unit))
 	return found
+
+func aim(unit: int, target: int) -> void:
+	aims[unit] = target
+	_aimed_until[unit] = now() + HOLD_MSEC
+
+func others_fight() -> bool:
+	return aims.keys().any(func(unit: int) -> bool: return unit != PLAYER and aims[unit] != PLAYER)
+
+func tie_knots(living: Dictionary[int, bool]) -> void:
+	var links: Dictionary[int, Array] = {}
+	for unit: int in aims.keys():
+		var target: int = aims[unit]
+		if _aimed_until[unit] <= now() or not living.has(unit) or not living.has(target):
+			aims.erase(unit)
+			continue
+		link(links, unit, target)
+		link(links, target, unit)
+	var tied: Dictionary[int, int] = {}
+	var seen: Dictionary[int, bool] = {}
+	for unit: int in links:
+		if not seen.has(unit):
+			var group: Array[int] = strand(links, unit, seen)
+			for one: int in group:
+				tied[one] = group[0]
+	knots = tied
 
 func hold(living: Dictionary[int, bool]) -> void:
 	for unit: int in _hit_until.keys():

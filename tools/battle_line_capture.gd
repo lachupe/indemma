@@ -44,10 +44,20 @@ func run() -> void:
 			push_error(why)
 			quit(1)
 			return
-	for id: String in HeadlessWorld.list("rooms", ["98676", "3184"]):
-		await stage_room(link, id, out)
+	var floors: PackedStringArray = HeadlessWorld.list("floors")
+	for id: String in floors:
+		await floor_counted(id)
+	if floors.is_empty():
+		for id: String in HeadlessWorld.list("rooms", ["98676", "3184"]):
+			await stage_room(link, id, out)
 	print("battle_line_capture: done")
 	quit(0)
+
+func floor_counted(id: String) -> void:
+	app.navigator.request_room(id, true)
+	await Probe.settle(self, app)
+	var places: Array[Vector3] = app.occupants.legal_places()
+	print("OPEN %s %d %s things %d doors %d" % [id, places.size(), app.occupants.room_rect.size, app.occupants.obstacles.size(), app.occupants.doors.size()])
 
 func stage_room(link: OfflineLink, id: String, out: String) -> void:
 	link.feed([[Protocol.ROOM_CHARS_SET, []]])
@@ -67,6 +77,7 @@ func stage_room(link: OfflineLink, id: String, out: String) -> void:
 				link.feed([[Protocol.ROOM_CHARS_UPDATE, {"id": THEIRS_FROM + index, "fighting": OURS_FROM + 1}]])
 		await rested()
 		tell(id, stage)
+		view_told(id, stage)
 		if stage == "lines":
 			floor_told(id)
 		if drawing:
@@ -77,11 +88,24 @@ func rested() -> void:
 		await process_frame
 	await Probe.still(self, app)
 	await create_timer(1.5).timeout
+	while app.combat_camera.is_processing() and (app.combat_camera.waiting() or app.combat_camera.easing()):
+		await process_frame
+	await create_timer(0.5).timeout
+
+func view_told(id: String, stage: String) -> void:
+	var box := Rect2()
+	for figure: EntityView in app.occupants.views.values() + [app.actor]:
+		for height: float in [0.0, figure.figure_height() + CombatCamera.NAME_RISE]:
+			var at: Vector2 = app.rig.camera.unproject_position(figure.global_position + Vector3.UP * height * figure.scale.y)
+			box = box.expand(at) if box != Rect2() else Rect2(at, Vector2.ZERO)
+	print("VIEW %s %s framed %s, camera size %.1f of %.1f, the fight at %s of %s, free %s" % [id, stage, app.combat_camera.framing, app.rig.camera.size,
+		app.camera_controller.player_zoom(), box, root.get_visible_rect().size, app.hud.free_rect])
 
 func pictures(named: String) -> void:
 	var axis: Vector3 = app.occupants.global_basis * app.occupants.field.axis
 	var along: float = atan2(-axis.x, -axis.z)
 	await picture(named + "-game")
+	app.combat_camera.set_process(false)
 	var before := Vector3(app.rig.yaw, app.rig.pitch, app.rig.camera.size)
 	for view: String in ["behind", "side"]:
 		app.rig.yaw = along + (PI / 2.0 if view == "side" else 0.0)
@@ -101,6 +125,9 @@ func pictures(named: String) -> void:
 	await rested()
 	await picture(named + "-eyes")
 	app.camera_controller.set_first_person(false)
+	app.rig.camera.size = before.z
+	app.rig.settle_keep()
+	app.combat_camera.set_process(true)
 	await rested()
 
 func picture(named: String) -> void:
