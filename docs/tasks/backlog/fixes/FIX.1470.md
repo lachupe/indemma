@@ -102,3 +102,8 @@ fix/mural-mipmaps-1470-1224@c17dd48e95: main merged, murals pack rebuilt on the 
 Pictured on main @ 2b2f4c53c2 at noon (storage/rented/results/main-1225-024656-2892397/pics): 5616 north, the relief panel reads as carved
 stone with no speckle. The view of 33 shows no relief panel: by storage/topics/sheet-speckle-1467/cause.md the panel named "west of 33" is on the
 north wall of room 31 (king-relief). A picture of 31 north is ordered. Still missing to close: that picture, and a review of c17dd48e95.
+
+## Note 2026-12-25, room 31
+
+31 north pictured near and from size 60 on main (storage/rented/results/main-1225-031637-3200969/pics): the king relief is clean stone, no
+speckle at either distance. Both pictures of the acceptance are done. Missing to close: a review of c17dd48e95 (the .import files and the pack).
