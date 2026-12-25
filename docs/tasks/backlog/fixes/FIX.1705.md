@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence and scope
+
+Measured on main on the rented machine, run main-1225-023519: the stage room.gems of room 117061 takes 439 ms in one frame on entry. By reading, not by profile: GemStand.stand() does hang_gates, leaves, floor gems and parts in one go. Outcome wanted: no long frame from room.gems on the first entry; the blocking-call limit is not raised. Way: split the work into slices, or build the pieces ahead on a worker, as the castle's draft does on feat/outside-forts-1224 (land that first and reuse it). Check: batch_captures #view 117061, first entry, several runs before and after.
