@@ -52,7 +52,8 @@ them and drops what contradicts them (`normalised`).
   `sides_prompt.md` (sd-2), `place_prompt.md` (pr-1). A change is a new version: bump the number in the file.
 - **Stamps.** Each stored line carries `key` (`mume:<id>` or `mm:<id>`, the overlay's keys), `text_hash` (12 hex of
   the sha256 of the room's name, texts, flags and exits, kept by `prepare` and stamped by `check` and `store`), and
-  `reader` `{model, prompt, date}`. A changed text makes the line stale (`room_reading.py stale`).
+  `reader` `{model, prompt, date}`; a row edited by hand after its reading keeps that stamp and gains
+  `reader.edited` (`by`, `model`, `date`, `why`). A changed text makes the line stale (`room_reading.py stale`).
   The loader (`bake/surface/land_world.py` `load`) uses the rows without looking at the hash, so
   `tests/test_readings_stale.py` is what guards it.
 - **Coverage.** `index.json` lists per area the rooms, prompts and readers: 29,937 rooms, all rr-6, all
