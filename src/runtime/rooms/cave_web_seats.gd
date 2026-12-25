@@ -57,8 +57,8 @@ var _field: CaveRoomField = null
 var _store: TileStore = null
 var _tiles: Array = []
 var _desk: Desk = null
-var _back := Transform3D.IDENTITY
-var _lift := Vector3.ZERO
+var into_room := Transform3D.IDENTITY
+var lift := Vector3.ZERO
 var _low := Vector2.ZERO
 var _high := Vector2.ZERO
 var _points := PackedVector3Array()
@@ -74,10 +74,10 @@ static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id:
 	var store: TileStore = TileStore.of(catalogue)
 	if field == null or layout == null or not store.frame_of.has(id):
 		return
-	job._stand(layout, id)
+	job.place(layout, id)
 	var desk: Desk = _desk_of(store)
 	var held: CaveWebSeats = desk.made.get(id)
-	if held != null and not held.failed() and held._back.is_equal_approx(job._back) and held._lift.is_equal_approx(job._lift):
+	if held != null and not held.failed() and held.into_room.is_equal_approx(job.into_room) and held.lift.is_equal_approx(job.lift):
 		view.set_meta(META, held)
 		return
 	desk.made[id] = job
@@ -156,13 +156,13 @@ func wait_done() -> void:
 	FanOut.wait(group)
 	group = -1
 
-func _stand(layout: MapLayout, id: String) -> void:
-	_back = RectIndex.room_transform(layout, id, layout.frame_of(id)).affine_inverse()
-	_lift = Vector3(0.0, layout.cell_of(id).z * Grid.LEVEL_HEIGHT, 0.0)
+func place(layout: MapLayout, id: String) -> void:
+	into_room = RectIndex.room_transform(layout, id, layout.frame_of(id)).affine_inverse()
+	lift = Vector3(0.0, layout.cell_of(id).z * Grid.LEVEL_HEIGHT, 0.0)
 
 func _gather(layout: MapLayout, id: String) -> void:
 	var cell: Vector3i = layout.cell_of(id)
-	var seat: Transform3D = _back.affine_inverse()
+	var seat: Transform3D = into_room.affine_inverse()
 	_low = Vector2(INF, INF)
 	_high = Vector2(-INF, -INF)
 	for corner: Vector2 in [Vector2(-BOX, -BOX), Vector2(BOX, -BOX), Vector2(-BOX, BOX), Vector2(BOX, BOX)]:
@@ -190,7 +190,7 @@ func _run(_index: int) -> void:
 				continue
 			var world: PackedVector3Array = cells[cell]
 			for first: int in range(0, world.size(), 3):
-				_keep(_back * (world[first] + _lift), _back * (world[first + 1] + _lift), _back * (world[first + 2] + _lift))
+				_keep(into_room * (world[first] + lift), into_room * (world[first + 1] + lift), into_room * (world[first + 2] + lift))
 	_measure()
 	unread = _store.faults != faults
 	_field = null
