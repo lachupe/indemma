@@ -35,27 +35,7 @@ def anchor(file: str) -> dict:
             "origin": [0.0, 0.0, 0.0], "size": [0.0, 0.0, 0.0], "yaw": 0.0, "pitch": 0.0, **FOOT}
 
 
-def footing(key: str, x: float, z: float, wide: float, long: float, deep: float, yaw: float) -> dict:
-    return {"key": key, "part": "plinth", "shape": "box", "role": "exterior", "layer": "wall", "origin": [round(x, 4), round(-deep / 2, 4), round(z, 4)],
-            "size": [round(wide, 4), deep, round(long, 4)], "yaw": yaw, "pitch": 0.0, **FOOT}
-
-
-def footings(shape: dict) -> list[dict]:
-    share, deep = shape.get("drawn", 1.0), shape["deep"]
-    rows = []
-    for spec in shape.get("plinth", []):
-        if "box" in spec:
-            x0, x1, z0, z1 = (v * share for v in spec["box"])
-            rows.append(footing(f"plinth/{len(rows)}", (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, deep, 0.0))
-        else:
-            (x, z), side = spec["at"], spec["across"] * share * math.cos(math.pi / 8)
-            rows += [footing(f"plinth/{len(rows) + k}", x * share, z * share, side, side, deep, 45.0 * k) for k in range(2)]
-    return rows
-
-
 def plinth(shape: dict) -> list[dict]:
-    if "deep" in shape:
-        return footings(shape)
     site, share = Site(shape["file"], []), shape.get("drawn", 1.0)
     for spec in shape.get("plinth", []):
         if "box" in spec:
