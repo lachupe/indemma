@@ -180,7 +180,7 @@ def far_of(mm, i, d, among):
     """The one room room `i`'s exit `d` (a letter) pairs with (exit_rule.far(), FIX.926: the target whose exit back leads here, else
     the first), of `among` (its targets this reader takes); None where it is none of them. `mm` the reading's letter graph."""
     def rows(k):
-        return [(WORD[x], list(mm[k]['exs'][x]), list(mm[k]['xf'].get(x, ()))) for x in mm[k]['exs']] if k in mm else []
+        return [(WORD[x], list(mm[k]['exs'][x]), list(mm[k]['xf'].get(x, ()))) for x in mm[k]['exs'] if x in WORD] if k in mm else []
     view = {k: rows(k) for k in [i] + [t for t in mm[i]['exs'][d] if t in mm]}
     far = exit_rule.far(view, i, WORD[d])
     return far if far in among else (among[0] if among else None)
@@ -1525,6 +1525,9 @@ def cmd_check(a):
             seen_here.add('props.text')
         fields.update(seen_here)
     zone, odd = height_census(mm, keys, index, everyone)
+    left_out = sum(len(mm[index[k]]['exs'].get('?', ())) > 0 for k in everyone if k in index)
+    if left_out:
+        census['rooms with an exit of unknown direction (left out of the pairing)'] = left_out
     if sides:
         sides_report(sides, a.show)
     if census['lines'] or not sides:    # a run folder of sides only has no room readings to report
