@@ -3,6 +3,33 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:5375695": {
+			"hand": [
+				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [-6.6, -6.6], "facing": 0.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: The Great Hall (9243): \"Thin reeds of smoke, from the iron brackets on the walls and the fire in the middle, drunkenly stagger inexorably to the oculus in the centre of the hall.\": the hall's one great fire, under the smoke hole, off the walking lines and the way down. Undo: drop this line"}
+			]
+		},
+		"mume:9940890": {
+			"suppress": ["throne", "sign_trade", "notice"],
+			"hand": [
+				{"prop": "throne:obsidian", "pieces": ["bmh_obsidian_throne"], "anchor": "floor", "at": [4.6, -4.6], "facing": 320.0, "height": 3.6, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A great throne, a grim blend of jagged iron and stone, looms over the cavern.\": a dark stone throne on its dais, facing the fire. Undo: drop this line"},
+				{"prop": "notice", "pieces": ["single_signboard_posts"], "anchor": "floor", "at": [-5.0, -4.2], "facing": 45.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A large WARNING SIGN has been posted by the Great Goblin here.\": a board on two posts, turned to the middle. Undo: drop this line"},
+				{"prop": "notice", "pieces": ["made_notice_board"], "anchor": "floor", "at": [5.0, 4.8], "facing": 225.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A large bulletin board, entitled \"The Board of the Tarkhnarb\", is mounted here.\": the bulletin board, turned to the middle. Undo: drop this line"}
+			]
+		},
+		"mume:12710188": {
+			"suppress": ["campfire"]
+		},
+		"mume:7958089": {
+			"hand": [
+				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "east", "along": 0.25, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: The Great Hall (9244): \"Thin reeds of smoke from the iron brackets on the walls and the fire in the middle claw for freedom through the oculus in the centre of the dome.\": an iron bracket on the unbroken east wall. Undo: drop this line"},
+				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "east", "along": 0.75, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: The Great Hall (9244): \"Thin reeds of smoke from the iron brackets on the walls and the fire in the middle claw for freedom through the oculus in the centre of the dome.\": an iron bracket on the unbroken east wall. Undo: drop this line"}
+			]
+		},
+		"mume:4151172": {
+			"hand": [
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [5.8, 5.8], "facing": 0.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: The Great Hall (9242): \"Swirling winds, no doubt created by the oculus high above, have gathered small pieces of matted fur and other such sundries into a little pile in the corner.\": the little pile of matted fur in the north-east corner. Undo: drop this line"}
+			]
+		},
 		"mume:2676104": {
 			"curated": true,
 			"suppress": ["column"],
