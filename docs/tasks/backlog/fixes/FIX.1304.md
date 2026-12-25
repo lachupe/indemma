@@ -10,6 +10,7 @@ verification: {"scenario": "No small way-in piece or stands:room model floats ov
 topic_plan: "self"
 fast_check: "Unit tests of entrance_fronts small-piece rows and raised ground on flat, slope, cliff-edge and water-edge fixtures; tests/test_entrance_no_foot.py"
 deep_check: "After the landing bake on the test machine: entrances_smoke, placement_contract_smoke, rules_build_smoke R2, cave_mouths_smoke, and a census of pieces with a rock foot before and after"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "c8a2a27763ec", "verdict": "land", "check": ["entrances_smoke"], "remaining": "the 16 cave knobs and the 22 shaft and stair heads (FIX.1710)", "source": "storage/topics/bugfixing-1224b/review-independent-1304.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1304 — Bake rows for the small way-in pieces and ground under stands:room seats; the game draws them with no rock foot (FIX.538 part)
@@ -81,3 +82,15 @@ Blockers / unverified: the census (the laptop cannot load the full map).
 ## Census and slice 2026-12-25 (Bugfixing)
 
 84 world pieces carry a foot on main 56b35d0fab: cave knobs 16, waymarks 11, thickets 7 (this ticket); shaft heads 15, stair heads 7 (FIX.1710); huts 9, other cave pieces 8, hand models and settlements 10, one house (not this ticket). Slice 1: bake rows and pads for waymarks and thickets, and LocalSpaceRoot.build_foot() deleted (it draws nothing). Slice 2: the knobs, in mouth_land. Findings: <storage>/topics/bugfixing-1224b/1304-findings.md
+
+## Independent review 2026-12-25 · c8a2a27763ec · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: c8a2a27763ec
+- verdict: land
+- check: entrances_smoke
+- remaining: the 16 cave knobs and the 22 shaft and stair heads (FIX.1710)
+- source: storage/topics/bugfixing-1224b/review-independent-1304.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
