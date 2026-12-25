@@ -121,7 +121,7 @@ func check_built_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
 	print("built cave rooms, rock ringed round: webs %d, in corners %d" % [ringed.size(), cornered])
 	check(ringed.size() > 0, "Built cave rooms ringed by rock stand webs: %d" % ringed.size())
 	check(cornered > 0, "Built cave rooms ringed by rock stand webs in their corners: %d" % cornered)
-	var one_side: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(7.8, true))
+	var one_side: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(7.5, true))
 	var west_corners: int = 0
 	var east_corners: int = 0
 	for held: Dictionary in one_side:
