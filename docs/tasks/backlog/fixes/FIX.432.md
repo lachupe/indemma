@@ -5,7 +5,12 @@ status: "open"
 priority: "P1"
 area: "rooms/exits"
 renamed_from: []
-owner: "unassigned"
+owner: "fixer-432"
+implementers: ["fixer-432"]
+stage: "in-progress"
+branch: "fix/432-exit-5532-1225"
+worktree: "mume3d-bf-432"
+assignment: {"session": "fixer-432", "name": "fixer-432", "machine": "archalpha", "worktree": "mume3d-bf-432", "branch": "fix/432-exit-5532-1225", "started": "2026-12-25T22:08:41Z"}
 ---
 
 # FIX.432 — The exit out of 5532 is unrecognisable: only some rock on the ground
