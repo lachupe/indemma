@@ -15,7 +15,7 @@ import json
 import os
 
 from bake.inputs import hand_receipts
-from bake.shared import side_key
+from bake.shared import edge_way, side_key
 
 MOUND_KINDS = ("bank", "ditch", "gully")
 BANK_STEP = 1.0             # the floors' step across a side from which a bank may mark it
@@ -111,11 +111,10 @@ def held_sides(overlays_dir):
 def check_housed(housed, rooms, by_key, key_of):
     """Stops the bake (HandLineError) on a housed side (held_sides()) whose room is not in `rooms`, or whose edge `key_of` {(room, side): edge key}
     answers is a way (an exit, a door, an opening: `by_key` {key: edge}; a house never takes a way's side from the player)."""
-    from bake.side_pieces import hold_proofs
     for (rid, side), name in sorted(housed.items()):
         if rid not in rooms:
             raise HandLineError("sides_hand.json line %r: room %r (held_by) is in no map room" % (name, rid))
-        if hold_proofs.is_way(by_key.get(key_of.get((rid, side)))):
+        if edge_way.is_way(by_key.get(key_of.get((rid, side)))):
             raise HandLineError("sides_hand.json line %r: %s %s (held_by) is a way, a house may not take it" % (name, rid, side))
 
 

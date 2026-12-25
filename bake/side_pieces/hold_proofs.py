@@ -1,4 +1,4 @@
-from bake.shared import vocab
+from bake.shared import edge_way, vocab
 from bake.side_pieces import side_houses
 from bake.side_pieces.closer_band import COVER_MOST
 from bake.side_pieces.gap_rule import GAP_MOST, merge
@@ -18,15 +18,6 @@ OPEN_HELD = "open"
 ROOM_DRAWN = ("sea_cliff",)
 
 
-def is_way(e, face=None):
-    """Whether edge `e` is a way at face `face` ("a", "b"; None either): an exit on that face, or an opening or drawn way (WAY's proof)."""
-    if e is None:
-        return False
-    if face is not None:
-        return bool(e.get("exit_" + face)) or bool(e.get("exit_across")) and e.get("kind") in ("opening", "drawn")
-    return bool(e.get("exit_a") or e.get("exit_b") or e.get("exit_across")) or e.get("kind") in ("opening", "drawn")
-
-
 def open_by(e):
     """The stated reason edge `e` leaves a face open (a closure's `open_by`: waterfront, sea, bridge, bank, hand, palisade...), or ""."""
     return next((str((e.get(c) or {}).get("open_by")) for c in ("closure_a", "closure_b") if (e or {}).get(c) and (e.get(c) or {}).get("open_by")), "")
@@ -40,7 +31,7 @@ def header_proof(reason, e):
     if kind is None:
         return False
     if kind == WAY:
-        return is_way(e)
+        return edge_way.is_way(e)
     if kind == OPEN_BY:
         return bool(open_by(e))
     return None

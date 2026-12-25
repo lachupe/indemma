@@ -43,7 +43,7 @@ from bake.planes import building_fronts as bf
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT
-from bake.shared import gate_tower, side_key, walk_opening
+from bake.shared import edge_way, gate_tower, side_key, walk_opening
 from bake.side_plan import side_hand
 from bake.side_pieces import closer_band
 from bake.side_pieces import entrance_stretch
@@ -1457,7 +1457,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
             continue
         commit(c, key, (laid[key] if laid is not None else candidates(c, key, given[key])) if key in given else first[key])
     for key in sorted(first):
-        if key not in whole and key not in ringed and not pieces.get(key) and key not in held and hold_proofs.is_way(by_key.get(key)):
+        if key not in whole and key not in ringed and not pieces.get(key) and key not in held and edge_way.is_way(by_key.get(key)):
             held[key] = hold_proofs.OPEN_HELD; why.pop(key, None); counts["ways_open_unlaid"] += 1
     for key, ps in placed["pieces"].items():
         pieces[key], geos[key] = city_ring.laid_round(sys.modules[__name__], R, key, given[key]) if key in given else ps, placed["geos"][key]

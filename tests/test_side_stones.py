@@ -157,7 +157,7 @@ class ShortRuns(unittest.TestCase):
             for seed in range(30):
                 for p in self.wall(length, seed):
                     model = sv.families()[p.mesh]["models"][sv.choose(p.mesh, "drystone_wall", "k%d" % seed, p.x, p.y, False, sp.PLACES)[0]]
-                    row = sv.pieces()["pieces"][model]
+                    row = sv.pieces()[model]
                     ratio = (2.0 * p.wr / row["width"]) / (max(p.h, sp.gap_rule.CLOSE_H + ss.RISEN) / row["height"])
                     self.assertGreaterEqual(ratio, ss.SQUASH - 1e-6, (length, seed, p.mesh))
                     self.assertLessEqual(ratio, 1.0 / ss.SQUASH, (length, seed, p.mesh))

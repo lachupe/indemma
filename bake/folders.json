@@ -17,6 +17,7 @@
     "bake.shared.ctx",
     "bake.shared.dirty",
     "bake.shared.dry_ground",
+    "bake.shared.edge_way",
     "bake.shared.gzip_io",
     "bake.shared.exit_rule",
     "bake.shared.fault",
