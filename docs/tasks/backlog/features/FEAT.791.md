@@ -17,36 +17,39 @@ track: "UX & UI track"
 # FEAT.791 — Guide new pages (Part 2): Logging off, Discovery and offline play, and Sound
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-25): "Check our current wizard, proof read the facts stated. Check for missing things, for things that changes, screenshots (or rather stylized images) that need updating" and "dont ask keep working on the track".
+Outcome:
+- Add the final 3 missing topic pages from `<storage>/guide-update/PLAN.md` to `data/guide/pages.json` (keeping `help_the_map_grow` last):
+  1. `logging_off` (chapter `playing`): renting at an innkeeper to keep gear vs `quit` (drops gear) and link-death.
+  2. `discovery_and_offline` (chapter `setup`): Discovery mode (`Settings › Gameplay & Discovery`) and Offline play (offline characters, gear menu › `World` time/weather/snow controls).
+  3. `sound` (chapter `setup`): top-right sound strip, `Settings › Sound & Alerts`, and player sound overrides (`user://sounds`).
+- Add renderers for `logging_off`, `discovery_and_offline`, and `sound` in `tools/guide_pages_c.py`, render and install their `.webp` + `.webp.import` files.
+Depends on: FEAT.790 (merged into branch).
+Constraints: ADR 0489 (Westmarch palette & shipped fonts). No comments in code; no absolute paths.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `data/guide/pages.json` (`GuideBook`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- All 3 new pages exist in `data/guide/pages.json` in their planned chapters (`playing` and `setup`), with `help_the_map_grow` still last.
+- All 3 `.webp` and `.webp.import` files are installed in `assets/guide/` and visually verified.
+- `tests/test_guide_keys.py`, `tests/test_uid_check.py`, `tests/guide_smoke.gd`, `ruff_check.py`, and `rented.sh gate --landing --add-test=guide_smoke.gd` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/test_guide_keys.py`
+- `tests/guide_smoke.gd`
+- `rented.sh gate feat/guide-pages-2-1225 --landing --add-test=guide_smoke.gd`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-25 (user): Approved 6-chapter split with missing topics in sections IV and VI, Wandering Chronicler mascot, and continuing the guide track without pausing.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 +01:00
+Commit: feat/guide-pages-2-1225 (in progress)
+Implemented: pending render, review, and gate.
+Validation: pending.
+Next action: render the 3 `.webp`s, verify by eye, review, gate via `rented.sh`, and hand over.
+Blockers / unverified: none
