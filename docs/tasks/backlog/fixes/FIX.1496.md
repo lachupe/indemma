@@ -60,3 +60,7 @@ Blockers / unverified: <explicit, or none>
 ## Closing review 2026-12-24
 
 Kept open. Proved after nb1233: 8015, 8056, 8057, 103176, 105212. Missing: one picture inside 8048 looking east and one inside 1709 looking west. Review: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md
+
+## Closing review 2026-12-25
+
+Held. 8048 east and 1709 west show no roof through the ceiling. Missing: bullet 3 (114395, 114396, 1638) was never looked at. Cheapest proof: an orbit from above and an eyes-inside view of those three rooms. Test tests/test_roofs_through_floors.py names no room of this ticket, so it does not close it.
