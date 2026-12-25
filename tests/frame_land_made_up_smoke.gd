@@ -565,6 +565,10 @@ func check_rock_kinds() -> void:
 		if field.s_rockness < 0.999:
 			said.append("%s %.2f" % [at, field.s_rockness])
 	check(said.is_empty(), "Rock of the bake's kinds, and past a border of it, is the surround's rock: %s" % [said])
+	check(field.over_land_gap(Vector3(148.0, 0.0, 36.0), Vector3(156.0, 0.0, 36.0), Vector3(148.0, 0.0, 40.0)),
+		"a face with one corner over what the land leaves to the rock is the rock's, its other corners over open land (FIX.1471)")
+	check(not field.over_land_gap(Vector3(140.0, 0.0, 36.0), Vector3(152.0, 0.0, 36.0), Vector3(140.0, 0.0, 40.0)),
+		"a face that only reaches the border of it is the land's")
 
 func check_rock_cap(land: FrameLandFile) -> void:
 	var cap: Dictionary = land.cap_of(&"f")
