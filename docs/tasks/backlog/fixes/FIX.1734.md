@@ -62,3 +62,7 @@ Found with FIX.1304 slice 2, by reading. The room's words tell of a wide opening
 ## Capture
 
 Capture rooms: 96294
+
+## Findings 2026-12-25
+
+96294: the building's two hidden cellars counted as underground rooms, so the place became a cave (tools/found_gd/layout/space_rules.gd kind_of). Cured on fix/1734-granite-doorway-1225; a stone arch for ways read as an opening of stone set into a building follows there. Not cured, other cause (nothing asks the reading of the single way): 118841 east, 12917 west, 13420 north, 7325 south lead from a built place through a rock mouth. Findings: storage/topics/bugfixing-1224b/1734-findings.md
