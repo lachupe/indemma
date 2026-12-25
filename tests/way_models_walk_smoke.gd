@@ -42,7 +42,7 @@ func check_all(catalogue: MapCatalogue) -> void:
 	var told: Array[String] = []
 	var spots: Array[String] = []
 	var doors: Array[String] = []
-	var cured: Dictionary = {"arrivals": 0, "doorways": 0}
+	var cured: Dictionary = {"arrivals": 0, "doorways": 0, "walked_doorways": 0}
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "portal":
@@ -151,24 +151,20 @@ func measure_readers(catalogue: MapCatalogue, made: LocalSpaceRoot, cured: Dicti
 		print("front arrival: " + line)
 		if absf(spot - along(at, side)) * scale > OFF:
 			spots.append(line)
+	roots.clear()
+	var old: float = along(app.walker.crossing_door(room, side), side)
+	roots[&"probe"] = made
+	var door: float = along(app.walker.crossing_door(room, side), side)
+	cured["doorways"] += 1
+	var told: String = "%s %s drawn=%.2f doorway=%.2f without=%.2f" % [room, Grid.SIDES[side], along(at, side) * scale, door * scale, old * scale]
+	print("front doorway: " + told)
+	if absf(door - along(at, side)) * scale > OFF:
+		doors.append(told)
 	var normal: Vector3 = RectIndex.side_normal(side)
-	var start: Vector3 = app.window.in_room(room, at - normal * 2.0)
-	var goal: Vector3 = app.window.in_room(room, at + normal * 2.0)
 	for to: String in catalogue.room_table.leads(room, MapLayout.HORIZONTAL[side]):
-		if not catalogue.room_table.has(to):
-			continue
-		roots.clear()
-		var bare: PackedVector3Array = app.walker.doorways(room, to, Grid.SIDES[side], start, goal)
-		roots[&"probe"] = made
-		var through: PackedVector3Array = app.walker.doorways(room, to, Grid.SIDES[side], start, goal)
-		if through.is_empty() or to in layout.beside(room, side):
-			continue
-		cured["doorways"] += 1
-		var line: String = "%s %s drawn=%.2f doorway=%.2f without=%.2f" % [room, Grid.SIDES[side], along(at, side) * scale,
-			along(back * through[0], side) * scale, along(back * bare[0], side) * scale if not bare.is_empty() else NAN]
-		print("front doorway: " + line)
-		if absf(along(back * through[0], side) - along(at, side)) * scale > OFF:
-			doors.append(line)
+		if catalogue.room_table.has(to) and not to in layout.beside(room, side) \
+				and not app.walker.doorways(room, to, Grid.SIDES[side], app.window.in_room(room, at - normal * 2.0), app.window.in_room(room, at + normal * 2.0)).is_empty():
+			cured["walked_doorways"] += 1
 	roots.clear()
 	roots.merge(held)
 
