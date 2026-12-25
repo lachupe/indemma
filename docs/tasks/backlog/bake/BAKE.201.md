@@ -61,3 +61,8 @@ Fixes asked: the props floor (a worker peaked at 271 MB against 250), the unused
 test_piece_runner 48, test_file_sizes 7, test_bake_import_contracts 60, test_bake_recipe 38; ruff nothing new. No gate, no bake.
 Open before the hand-over: the whole map compared again for props and 3l, done together with the review of BAKE.202, which contains this branch.
 Wakes props, 3l, 6e, 6w, 8, 8s.
+
+## Whole map compared 2026-12-26
+
+At ced5edad68, which contains 9b38cc4e24: 90,173 outputs of props and 32,072 of 3l equal to the base with 1 and 4 workers, step rows and stair files too (review-202.md in the storage folder bake-review-1221).
+On the loaded machine (load 15 to 22) 4 workers were no faster than 1: 164.5 s against 133.5 s for both steps, one run each. Handed to the coordinator; needs a bake.
