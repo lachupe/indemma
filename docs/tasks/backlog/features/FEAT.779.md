@@ -12,36 +12,32 @@ verification: {}
 # FEAT.779 — Showcase page for the alpha: main page, details page, new pictures
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request (the user, 2026-12-25): "We will have a little alpha-release, asking people to join for testing. So I want to
+create a new showcase." "see how we could reduce it, greatly. Focus on the main stuff." "May be add something like
+\"details\" button, not a big one, which leads you on a page, where a bit more is explained about the map, the views,
+how its made etc. But also not for a developer, but old player." "Plan the shots. [...] Land one track for your shots."
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: a short main page for MUME players who may test the alpha, and a details page for an old player, both with new
+pictures. The old showcase page stays as it is.
+
+Plan and topic acceptance: [showcase track](../../../plan/showcase-track.md).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The main page and the details page meet the track's topic acceptance.
+- The user picked every picture.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The user looks at both pages and at the candidate pictures. No tests: pages and pictures only.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Page source and pictures stay outside this repository until the host is chosen (open).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25
+Implemented: the plan and the shot list.
+Next action: capture 2-3 candidates per slot.
+Blockers / unverified: the host and publishing wait for the user.
