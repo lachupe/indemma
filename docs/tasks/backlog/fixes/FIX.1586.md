@@ -69,3 +69,7 @@ House kit takes this ticket (agreed with Laptop Stabilization and Mapedits on th
 ## Note 2026-12-25
 
 Cure is on branch feat/rivendell-one-look-1224 @ b29c93e723 (carried with FEAT.748, lands with it); kit_stair_smoke, ceilings_smoke, house_parts_smoke and far_ways_smoke are run on the rented machine on that tip
+
+## Note 2026-12-25
+
+Room 8048 east (FIX.1496 closing review, black bar over the wall): same kind, a 4.4 m post top over a 4.15 m wall is 0.25 m; the skirt now starts at the wall's own top. By calculation, not by picture.
