@@ -148,3 +148,7 @@ The cause is not a placement on the map. FIX.798 covers it; this place is in its
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.798: it does not cover this place yet. NOT fixed: land 15.36 at (581,-75.75) before the north door, floor 10.47 (+4.9)
+
+## Cause and fix 2026-12-26
+
+Not fixed by FIX.798: on the bake of 12-25 two points 4.4 and 4.9 over the floor stood in the north doorway of 111644, 5 units inside the side. The mouth stage cleared only MOUTH_IN = 2 units inside the side, so the room's own cliff face further in stayed. mapedit/1226-unblocked clears the opening's width up to the room's stand area. Replayed over the 317 mouths on the shipped land: no seat moves; 111644 N, 7436 S, 8859 S and 13815 N lose a bar; 585 W and 8640 N gain 1-2 raised points from the wider window; 8699 N is refused as the shipped bake already has it. View after the bake: 111644:side:north. The rock 7 units east of the middle is the wall down to 111584, 3 lower; look at it in the same picture.
