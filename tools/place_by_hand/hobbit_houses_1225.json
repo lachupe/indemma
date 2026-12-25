@@ -37,30 +37,16 @@
 				"house_model": "res://data/house_kit/hobbit/stone-hall.json",
 				"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25): 17700: a large stone house whose floor lies below its door: \"a few steps lead up to a door\""
 			}
+		},
+		{
+			"room": "map:110144",
+			"frame": "",
+			"evidence": "FEAT.633 hobbit houses (the user approved the look, 2026-12-25): 110144 Pawn Shop, a small shop of its own at the street. Undo: drop this line (spec hobbit-houses-1225)",
+			"fields": {
+				"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
+				"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25): 110144 Pawn Shop, a small shop of its own at the street"
+			}
 		}
 	],
-	"spaces": {
-		"space:house-110144": {
-			"model": "res://data/house_kit/hobbit/stone-cottage.json",
-			"portals": {
-				"mume:7180177 south": {
-					"claim": true,
-					"size": [
-						0.75,
-						0.5625
-					]
-				}
-			},
-			"evidence": "FEAT.633 hobbit houses (the user approved the look, 2026-12-25): 110144 Pawn Shop, a small shop of its own at the street. Undo: drop this line (spec hobbit-houses-1225)",
-			"replace": true,
-			"display": "instance",
-			"front": "mume:7180177 south",
-			"house_model": true,
-			"icon": "house",
-			"name": "Pawn Shop",
-			"rooms": [
-				"mume:2186047"
-			]
-		}
-	}
+	"spaces": {}
 }
