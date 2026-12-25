@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Fixed casting spinner backspaces accumulating in the transcript and log.
+
 ## 2026-12-25 — Release notes for 0.4.1.
 
 ## 2026-12-25 — The ground around houses in Hobbiton, on the coast and near Bree is no longer black.
@@ -294,5 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — Twelve player faces, the elf scout among them, have clear eyes instead of pale ones.
 
 ## 2026-12-24 — A guild, shop or trophy window opened while the client is reading something waits and asks when it is free, instead of staying refused as busy.
-
-## 2026-12-24 — Bree's windows light by floor and by the house's use: bedrooms late, shops early dark, the inn alive into the night.
