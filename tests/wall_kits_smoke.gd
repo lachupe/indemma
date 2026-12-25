@@ -34,6 +34,9 @@ const CURTAIN_MODULES: Dictionary[String, Vector3] = {
 	"grey-castle": Vector3(5.4, 6.0, 3.1),
 	"numenorean-ashlar": Vector3(4.24, 4.5, 1.28),
 }
+const GATE_MODULES: Dictionary[String, Vector3] = {
+	"tharbad_court": Vector3(4.0, 4.15, 0.6),
+}
 
 var failed: bool = false
 
@@ -545,7 +548,9 @@ func check_lookup() -> void:
 		var half: AABB = CaveKit.mesh("wall_half", family, kit).get_aabb()
 		check(absf(half.size.x - 2.0) < 0.05 and absf(half.size.y - kit_box.size.y) < 0.05 and absf(half.end.z) < 0.02, "%s's half wall is 2 wide: %s" % [kit, half])
 		var gate: AABB = CaveKit.mesh("gate", family, kit).get_aabb()
-		check(absf(gate.size.x - 4.4) < 0.06 and absf(gate.size.y - 4.4) < 0.05 and absf(gate.get_center().z) < 0.02, "%s's doorway straddles the side: %s" % [kit, gate])
+		var gate_module: Vector3 = GATE_MODULES.get(kit, Vector3(4.4, 4.4, gate.size.z))
+		check(absf(gate.size.x - gate_module.x) < 0.06 and absf(gate.size.y - gate_module.y) < 0.05 and absf(gate.size.z - gate_module.z) < 0.05 and absf(gate.get_center().z) < 0.02,
+			"%s's doorway is its module and straddles the side: %s" % [kit, gate])
 		# Measured on the doorway (WayOpening, FIX.922): inside the piece, and a leaf's height in it (a kit with a doorway piece).
 		if WallKits.has_piece(kit, "gate"):
 			var clear: Vector3 = DoorwayOpenings.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
