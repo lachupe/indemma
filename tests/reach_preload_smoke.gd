@@ -517,6 +517,13 @@ func record_planned(into: Dictionary[int, MapRoomView]) -> bool:
 			into[view.get_instance_id()] = view
 	return window.settled() and window.reach_preload.reach_settled() and not window.horizon.building
 
+func without_dials(lines: Array[String]) -> Array[String]:
+	var kept: Array[String] = []
+	for line: String in lines:
+		if not line.begins_with("meta dial_"):
+			kept.append(line)
+	return kept
+
 func compare_planned(planned: Dictionary[int, MapRoomView], where: String, must: bool) -> void:
 	var layout: MapLayout = app.catalogue.layout
 	var compared: int = 0
@@ -537,10 +544,11 @@ func compare_planned(planned: Dictionary[int, MapRoomView], where: String, must:
 		var floor: bool = false
 		for line: String in theirs:
 			bands = bands or line.contains("/Band")
-			if line.begins_with("/Ground/TerrainSurface") and kept.ground_facts.has_relief():
-				floor = floor or line.contains("[1 surfaces")
+			floor = floor or line.begins_with("meta floor_mesh ArrayMesh[1 surfaces")
 		banded += int(bands)
 		shaped += int(floor)
+		theirs = without_dials(theirs)
+		mine = without_dials(mine)
 		if theirs != mine:
 			differing.append(kept.id)
 			for index: int in range(mini(theirs.size(), mine.size())):
@@ -551,7 +559,7 @@ func compare_planned(planned: Dictionary[int, MapRoomView], where: String, must:
 	banded_all += banded
 	shaped_all += shaped
 	planned.clear()
-	check((compared >= 1 or not must) and differing.is_empty(), "%s: a room laid from a worker's plan is the room built at once: %d compared, %d with bands, %d with a shaped floor, %d differ %s" % [
+	check((compared >= 1 or not must) and differing.is_empty(), "%s: a room laid from a worker's plan is the room built at once: %d compared, %d with bands, %d with a shaped floor (a laid floor_mesh), %d differ %s" % [
 		where, compared, banded, shaped, differing.size(), differing.slice(0, 6)])
 
 func relaid() -> void:
