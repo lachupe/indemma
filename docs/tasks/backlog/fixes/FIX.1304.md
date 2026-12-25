@@ -10,8 +10,8 @@ verification: {"scenario": "No small way-in piece or stands:room model floats ov
 topic_plan: "self"
 fast_check: "Unit tests of entrance_fronts small-piece rows and raised ground on flat, slope, cliff-edge and water-edge fixtures; tests/test_entrance_no_foot.py"
 deep_check: "After the landing bake on the test machine: entrances_smoke, placement_contract_smoke, rules_build_smoke R2, cave_mouths_smoke, and a census of pieces with a rock foot before and after"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "c8a2a27763ec", "verdict": "land", "check": ["entrances_smoke"], "remaining": "the 16 cave knobs and the 22 shaft and stair heads (FIX.1710)", "source": "storage/topics/bugfixing-1224b/review-independent-1304.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 track: "Bugfixing"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4a5faab44a1b", "verdict": "land", "check": ["test_small_seats.py"], "remaining": "landing gate on this SHA; after the bake a front picture of 106628 east (opening may be half shut)", "source": "storage/topics/bugfixing-1224b/review-independent-1304d.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1304 — Bake rows for the small way-in pieces and ground under stands:room seats; the game draws them with no rock foot (FIX.538 part)
@@ -99,3 +99,15 @@ Blockers / unverified: the census (the laptop cannot load the full map).
 ## Bugfixing 12-25: slice 1B, waymarks and thickets
 
 Reviewed LAND at c8a2a27763, merged in fix/bugfixing-joint-1225d. Needs a bake: everything that reads height_fine.bin or mouth_seats.json (step 7 on, the 8 family, the verifies), not only 3 5 7 7s; branch and bake land together, entrances_smoke is red (8464 north) until baked. Open question from the review: 27 pieces stand at secret sides, 16 of them with a pad; the piece is hidden until found, the cut land is not. Pictures after the bake: 111481 S, 112783 S, 111371 E and 107256 N (both also with Discovery on, not found), 6978 S, 18274 E, 8464 N, 109115 E, 16749 N, 12742 N.
+
+## Independent review 2026-12-25 · 4a5faab44a1b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 4a5faab44a1b
+- verdict: land
+- check: test_small_seats.py
+- remaining: landing gate on this SHA; after the bake a front picture of 106628 east (opening may be half shut)
+- source: storage/topics/bugfixing-1224b/review-independent-1304d.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
