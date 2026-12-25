@@ -11,13 +11,13 @@ fast_check: "tests/last_teller_smoke.gd"
 deep_check: "tests/window_front_smoke.gd"
 verification: {"test": "last_teller_smoke: typing filters and selects names by freshness score (tell > narrate > same-side seen), Space confirms name and moves to message, Enter sends"}
 topic_plan: "self"
-stage: "in-progress"
-branch: "feat/tell-prompt-1225"
-worktree: "mume3d-tell-prompt"
-stage_note: "Dedicated fixer worker for FEAT.784"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-tell-prompt", "branch": "feat/tell-prompt-1225", "started": "2026-12-25T15:04:07Z"}
-implementers: ["Small fixes"]
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "e2da182b65f9", "verdict": "land", "check": ["last_teller_smoke", "window_front_smoke", "client_bindings_smoke", "client_verbs_smoke"], "source": "storage/small-fixes-1225/review-784.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Small fixes"]
+stage: "handed-over"
+branch: "feat/tell-prompt-1225@e2da182b65f90053ac03596c7e9a4a7a5b64d77f"
+worktree: "mume3d-tell-prompt"
+stage_note: "reviewed LAND, quick_gate --landing PASSED (4/4 + 3 extra smokes + 11 Python modules)"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-tell-prompt", "branch": "feat/tell-prompt-1225@e2da182b65f90053ac03596c7e9a4a7a5b64d77f", "started": "2026-12-25T15:20:32Z"}
 ---
 
 # FEAT.784 — Tell prompt: type-to-filter name selector with Space confirm and freshness-ranked session names
