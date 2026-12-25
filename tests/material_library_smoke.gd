@@ -24,12 +24,18 @@ func run() -> void:
 	check_roof()
 	check_chamber()
 	check_palette_pbr()
+	check_wall_surfaces()
 	print("material_library_smoke: ", "FAILED" if failed else "passed")
 	end_test(1 if failed else 0)
 
 ## Whether `material` is still the plain, solid material it was handed out as.
 static func solid(material: StandardMaterial3D, albedo: Color) -> bool:
 	return material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and material.albedo_color == albedo
+
+static func see_through(material: Material) -> bool:
+	if material is ShaderMaterial:
+		return not Palette.fades(material as ShaderMaterial)
+	return (material as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
 
 func check_library() -> void:
 	var tan := Color(0.36, 0.23, 0.12)
@@ -138,17 +144,17 @@ func check_props() -> void:
 	var before: Array[Material] = materials_of(deck)
 	var colours: Array[Color] = []
 	for material: Material in before:
-		colours.append((material as StandardMaterial3D).albedo_color)
+		colours.append((material as StandardMaterial3D).albedo_color if material is StandardMaterial3D else Color.WHITE)
 	WallFade.fade_all(deck, true)
 	var faded: Array[Material] = materials_of(deck)
 	var copies: bool = true
 	for index: int in range(faded.size()):
-		copies = copies and faded[index] != before[index] and (faded[index] as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
+		copies = copies and faded[index] != before[index] and see_through(faded[index])
 	check(copies, "a faded bridge is drawn in see-through copies")
 	check(materials_of(other) == before, "the other bridge still holds the shared materials")
 	var untouched: bool = true
 	for index: int in range(before.size()):
-		untouched = untouched and solid(before[index] as StandardMaterial3D, colours[index])
+		untouched = untouched and not see_through(before[index]) and (not (before[index] is StandardMaterial3D) or solid(before[index] as StandardMaterial3D, colours[index]))
 	check(untouched, "the shared materials stay solid and their colour while a bridge is faded")
 	WallFade.fade_all(deck, false)
 	check(materials_of(deck) == before, "the faded bridge gets the shared materials back")
@@ -267,3 +273,65 @@ func check_palette_pbr() -> void:
 	var dark_a: StandardMaterial3D = MaterialLibrary.darkened(iron, Color(0.5, 0.5, 0.5))
 	var dark_b: StandardMaterial3D = MaterialLibrary.darkened(iron, Color(0.5, 0.5, 0.5))
 	check(is_same(dark_a, dark_b) and not is_same(dark_a, iron), "MaterialLibrary.darkened shares the same copy")
+
+func check_wall_surfaces() -> void:
+	for model: String in models_with_scans():
+		var path: String = WallKits.kit_path(model)
+		if not ResourceLoader.exists(path):
+			print("material_library_smoke: SKIPPED the scan on %s: %s is not in this checkout" % [model, path])
+			continue
+		var mesh: Mesh = CaveKit.loaded("wall_surfaces/" + model, path)
+		var source := mesh.surface_get_material(0) as StandardMaterial3D
+		var laid: ShaderMaterial = WallSurfaces.dressed(Palette.shade(source, Color(0.61, 0.6, 0.59), 1.0))
+		check(laid.shader == Palette.SCAN_SHADER, "%s is drawn with its scan" % model)
+		check(laid.get_shader_parameter("source_texture") == source.albedo_texture, "%s keeps its own picture" % model)
+		var layers: Vector3 = laid.get_shader_parameter("scan_layers")
+		check(minf(layers.x, minf(layers.y, layers.z)) >= 0.0, "%s names three layers of the pack" % model)
+		check(Palette.cuts(laid) and Palette.fades(laid) and Palette.opens(laid), "%s is cut, faded and opened as any kit wall" % model)
+		var cut: ShaderMaterial = Palette.cut(laid, 3.0)
+		check(cut.shader == Palette.SCAN_CUT_SHADER and cut.get_shader_parameter("surface_map") == laid.get_shader_parameter("surface_map")
+			and is_equal_approx(float(cut.get_shader_parameter("cut_y")), 3.0), "%s keeps its scan when it is cut" % model)
+		var faded: ShaderMaterial = Palette.faded(laid)
+		check(faded.shader == Palette.FADE_SHADER and faded.get_shader_parameter("source_texture") == source.albedo_texture, "%s fades to its picture" % model)
+
+	check_fine_ground_off()
+
+	var plain: ShaderMaterial = Palette.shade(null, Color(0.31, 0.32, 0.33), 1.0)
+	var early: ShaderMaterial = Palette.cut(plain, 2.0)
+	Palette.lay_scan(plain, {"scan_layers": Vector3(1.0, 2.0, 0.0)})
+	check(early.shader == Palette.SCAN_CUT_SHADER and early.get_shader_parameter("scan_layers") == Vector3(1.0, 2.0, 0.0),
+		"a wall cut before its scan was read takes the scan when it comes")
+
+func check_fine_ground_off() -> void:
+	var path: String = WallKits.kit_path(models_with_scans()[0])
+	if not ResourceLoader.exists(path):
+		print("material_library_smoke: SKIPPED fine ground off: %s is not in this checkout" % path)
+		return
+	var setting: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.GROUND_FINE_KEY]
+	var was: Variant = ProjectSettings.get_setting(setting) if ProjectSettings.has_setting(setting) else null
+	var mesh: Mesh = CaveKit.loaded("wall_surfaces/fine", path)
+	ProjectSettings.set_setting(setting, false)
+	var laid: ShaderMaterial = WallSurfaces.dressed(Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(0.41, 0.42, 0.43), 1.0))
+	var cut: ShaderMaterial = Palette.cut(laid, 3.0)
+	check(_without_scan(laid, cut), "with fine ground off a wall is drawn as before and reads no scan")
+	ProjectSettings.set_setting(setting, true)
+	WallSurfaces.follow_ground_fine()
+	check(laid.shader == Palette.SCAN_SHADER and cut.shader == Palette.SCAN_CUT_SHADER and laid.get_shader_parameter("surface_map") is Texture2D,
+		"fine ground switched on lays the scan, on the cut wall too")
+	ProjectSettings.set_setting(setting, false)
+	WallSurfaces.follow_ground_fine()
+	check(_without_scan(laid, cut), "fine ground switched off takes the scan away again")
+	ProjectSettings.set_setting(setting, was)
+	WallSurfaces.follow_ground_fine()
+
+func _without_scan(laid: ShaderMaterial, cut: ShaderMaterial) -> bool:
+	return laid.shader == Palette.SHADER and cut.shader == Palette.CUT_SHADER and laid.get_shader_parameter("surface_map") == null \
+		and laid.get_shader_parameter("scan_albedo_height") == null and cut.get_shader_parameter("surface_map") == null \
+		and float(laid.get_shader_parameter("relief")) == Palette.WALL_RELIEF
+
+func models_with_scans() -> PackedStringArray:
+	var found := PackedStringArray()
+	for entry: Variant in TypedRead.dict(WallSurfaces.table(), "maps").values():
+		found.append_array(TypedRead.strings(TypedRead.dict_of(entry), "models"))
+	check(not found.is_empty(), "the table of wall surfaces maps some models")
+	return found

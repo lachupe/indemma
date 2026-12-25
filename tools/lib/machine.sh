@@ -195,6 +195,15 @@ require_integrator() {
 run_record() {
   timeout -k 1 2 python3 -I -S "$machine_lib_root/tools/status_run_records.py" "$@" "--pid=$$" < /dev/null > /dev/null 2>&1 || true
 }
+lease_beat() {
+  (
+    for fd in "/proc/$BASHPID/fd/"*; do
+      fd="${fd##*/}"
+      (( fd <= 2 || fd == 255 )) || exec {fd}>&-
+    done
+    exec python3 -B "$machine_lib_root/tools/machine_lease.py" beat "$1" "$$"
+  ) < /dev/null > /dev/null 2>&1 &
+}
 proc_start() {
   local s
   { s="$(< "/proc/$1/stat")"; } 2>/dev/null || return 0

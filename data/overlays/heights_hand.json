@@ -6410,6 +6410,18 @@
 			"author": "House kit, heights around the Havens",
 			"made": "2026-12-23",
 			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1107",
+			"kind": "at",
+			"rooms": [
+				"11409"
+			],
+			"height": 0.9,
+			"reason": "MAPEDIT.405 (the user, at On Top of a Dam 11251): \"This room and western are on one height, eastern room (down one) is below and this is the dam\". The pool behind the dam (11244-11250) comes up to the dam's height, but the baked A Small Grassy Meadow 11409 stood at -0.18 beside its rooms 11247 and 11249, so the water could only come up to -0.28 and stayed 1.06 under the dam. The meadow's words say it overlooks the river from steep banks above the Nen Kalthar (\"Overlooking the running water of the river west and south ... the steep banks above the Nen Kalthar\"), in a slight depression behind a bank to the north; 0.9 puts it just over the pool's new water (0.45) and under its land neighbours 11410 (2.12) and 11407 (2.83), the north and east ways climb 1.9 and 1.2 where they climbed 3.0 and 2.3. The user gave no number: the height is the fixer's choice. Undo: drop this statement.",
+			"author": "FIX.379 fixer for the coordinator, from the user's MAPEDIT.405 words",
+			"made": "2026-12-24",
+			"request": "MAPEDIT.405"
 		}
 	]
 }

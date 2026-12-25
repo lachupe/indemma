@@ -11,7 +11,7 @@ extends "res://tests/test_support.gd"
 
 ## The listeners of the link's state, in the order they are called (file of the object that owns each).
 const LINK_ORDER: Array[String] = [
-	"collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "session_controller.gd",
+	"room_chars.gd", "collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "session_controller.gd",
 	"account_screen.gd", "session_controller.gd", "live_capture.gd", "profiles_controller.gd", "start_controller.gd",
 	"log_off_controller.gd",
 ]

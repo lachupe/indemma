@@ -262,6 +262,7 @@ func _ready() -> void:
 	session.lifecycle = lifecycle
 	session.host_game_away = func() -> String: return game_away
 	session.host_mmapper_url = func() -> String: return mmapper_url
+	session.host_mmapper_fixed = func() -> bool: return mmapper_cli_override
 	session.host_choose_link = choose_link
 	session.host_connection_settings = connection_settings
 	session.host_set_connection_settings = update_connection_settings
@@ -656,7 +657,7 @@ func update_room_details(away_first: bool = false) -> void:
 				suffix = " · one way"
 			var road: Dictionary = KnownExits.road(catalogue, body_view.current, direction)
 			suffix += " · " + str(road["classification"]) if not road.is_empty() else ""
-			if DiscoveryPolicy.secret_of(catalogue, body_view.current, direction):
+			if KnownWays.secret_of(catalogue, body_view.current, direction):
 				suffix += " · hidden door"
 			var destination: String = target
 			var way: String = direction

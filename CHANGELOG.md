@@ -6,6 +6,75 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — The game no longer opens folders or files; it shows the path and copies it to the clipboard.
+
+## 2026-12-25 — Walls, trunks and props in front of your figure open in soft irregular gaps instead of a grid of dots.
+
+## 2026-12-25 — Blue slits and wedges beside walls, where the ground beside a building stands over cellars or tunnels, are closed with rock.
+
+## 2026-12-25 — A web hanging across a doorway now looks like a web, with threads you can see between.
+
+## 2026-12-25 — The first cave or wall painting you meet no longer stops the game to read its pictures; they load before Play.
+
+## 2026-12-25 — Relief pictures on walls no longer glitter with black and white speckle when seen from a distance.
+
+## 2026-12-25 — A very small game window on the Mobile renderer no longer logs a glow error every frame.
+
+## 2026-12-25 — Relief pictures on walls no longer glitter with black and white speckle when seen from a distance.
+
+## 2026-12-25 — The start window now shows the address and port of a separate MMapper and lets you change them; a failed look says which address it tried.
+
+## 2026-12-25 — Offline, the buttons under the minimap open their list, and a new small button pauses and resumes the changing day and weather.
+
+## 2026-12-25 — Stairs and slopes going down, and the left-turning causeway corner, are lit from the correct side.
+
+## 2026-12-25 — The river now falls into marsh shallows instead of rising into them (after the next bake).
+
+## 2026-12-25 — Trees no longer push their crowns through the walls of small houses.
+
+## 2026-12-25 — A side described together with another one in a sentence no longer takes the other side's words; the dead end between hazels has its stone wall to the south.
+
+## 2026-12-25 — Trees no longer push their crowns through the walls of small houses.
+
+## 2026-12-25 — In Front of a Big Cliff has its hidden way as a door in the cliff's rock again.
+
+## 2026-12-25 — A side described together with another one in a sentence no longer takes the other side's words; the dead end between hazels has its stone wall to the south.
+
+## 2026-12-25 — Rooms whose words name no wear or ruin no longer show one: fishing quays, tunnels and a cave of wolves.
+
+## 2026-12-25 — Rooms and floors set by hand now count everywhere: abandoned farmland and ruined temple rooms show their state, and Grey Havens, Rivendell and Blue Mountains streets are laid in their people's stone.
+
+## 2026-12-25 — Special attacks, a kick, getting on and off a mount, climbing, falling into deep water and an arrow on mail have their sounds
+
+A spider's web, a wraith's wind and shriek, a lion's roar, a wolf's howl (near and far), a whip, a tail slap and a kick play at the creature, and a missed arrow passes beyond its target; the kept takes are in the game.
+The saddle, the dismount, the climb and the splash play at the moment of the line or the state; an arrow that strikes you in mail rings on the mail.
+
+## 2026-12-25 — The river below the dam on the Greyflood lies a step lower than the dam, and the pool behind the dam stands nearly as high as it.
+
+## 2026-12-25 — The reeds along room borders are now the same reed plant as the reeds inside rooms, not flat green blades.
+
+## 2026-12-25 — Bridges over chasms inside caves and halls no longer have a paved floor hanging below them.
+
+## 2026-12-25 — Nettles, wild flowers, clover, cattails, sedge and heather are new plants, each at its own height.
+
+## 2026-12-25 — Mountain snow lies only on the high tops and snowy places, and fades into the rock with a ragged edge.
+
+## 2026-12-25 — The facts row of the vertical ways names the one rule the found tool's lean still lacks.
+
+## 2026-12-25 — The way rules' parity test follows the bake's lean after the side-passage change.
+
+## 2026-12-25 — The way-ends comparison tool refuses two dumps of one source and sorts differences by cause.
+
+## 2026-12-25 — A check lists where the found tool's way rules differ from the baked way records.
+
+## 2026-12-25 — The parity fixture now holds the deck ladder and the lean of a climb.
+
+## 2026-12-25 — The found tool's own way rules now end a bridge's ladder as the bake does.
+
+## 2026-12-25 — The found tool's own way rules now place a waterfront deck and a free climb as the bake does.
+
+## 2026-12-25 — The players' homes of Rivendell have roofs of their own shape, joined where they share a wall.
+
 ## 2026-12-24 — The light you carry is brighter and reaches further in caves.
 
 ## 2026-12-24 — The stone spiral stairs of the Grey Havens are no longer drawn black.
@@ -227,73 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-24 — A damaged game file is now refused by its name instead of being read as if it were good.
 
 ## 2026-12-24 — A damaged game file is now refused by its name instead of being read as if it were good.
-
-## 2026-12-24 — Hobbit homes under a hill are no longer taller than the houses round them
-
-## 2026-12-24 — Instances: the ground around rooms no longer lies over the floors of large or sloping rooms, as in Bree's streets.
-
-## 2026-12-24 — Paths and valleys that only run beside hills no longer stand as high as the hills themselves.
-
-## 2026-12-24 — Plain and windowed walls in elven houses now have the same plaster, with no seam between them.
-
-## 2026-12-24 — The game starts with a smaller room table: the map stage takes about 0.35 s instead of 0.50 s, and loading peaks at 75 MB of memory instead of 400 MB.
-
-## 2026-12-24 — An elven wall beside an arch keeps one plaster from corner to corner.
-
-## 2026-12-24 — Cellars under houses are built rooms instead of caves.
-
-## 2026-12-24 — In Tharbad's gatehouse the paving no longer shows through in ragged patches.
-
-## 2026-12-24 — At A Small Encampment, the south way now has a palisade gate.
-
-## 2026-12-24 — Seen from the Entrance to a Village, the north gate is now a palisade gate.
-
-## 2026-12-24 — Hobbit homes have a clean front wall under a grassy hill with real turf, not flat green sheets across it
-
-## 2026-12-24 — The white tiled roofs of Rivendell no longer show dark streaks
-
-## 2026-12-24 — The top of the old guard tower by the Road to Tharbad is walled with a parapet and open to the sky.
-
-## 2026-12-24 — Water no longer drips from the ceiling of rooms where it only trickles over the floor or down a wall.
-
-## 2026-12-24 — The room dossier names the height of the land under a room, where it said 0 for most rooms.
-
-## 2026-12-24 — In Felak Uzbad Khuzdul the king's throne now stands at the far end of the hall and faces you as you come in.
-
-## 2026-12-24 — The cave entrance east of the Confluence of Two Streams opens into the bank instead of showing a loose rock.
-
-## 2026-12-24 — The sea bed round a sunken wreck stays shallow by the shore.
-
-## 2026-12-24 — The sea bed round the sunken wreck slopes down to it instead of dropping into a square pit.
-
-## 2026-12-24 — Sandy Beach by the Lhun mouth now meets the sea on its west side instead of a strip of dry sand.
-
-## 2026-12-24 — A pier that belongs to a drawn-in-place miniature, as at Hobbiton, now stands over the water.
-
-## 2026-12-24 — A damaged game file is now refused by its name instead of being read as if it were good.
-
-## 2026-12-24 — Bree's east gate has a new stone tower and guardhouse in the town's own building style.
-
-## 2026-12-24 — A marsh way the map does not know yet now shows the entrance of the Foul Swamp.
-
-## 2026-12-24 — Walking between two rooms joined by two exits now follows the exit you took, without a detour along the other one.
-
-## 2026-12-24 — Road and trail paint no longer climbs the rock walls of narrow passes.
-
-## 2026-12-24 — Ruined piers now show their stone pillars in the water, as many as the room describes, in a line.
-
-## 2026-12-24 — Seven places whose words say dry land are no longer drawn as water, among them the Dried-up Ford and the grassy peninsula at the bridge across the Mitheithel, so the bridge has a bank to land on (FIX.1347).
-
-## 2026-12-24 — Water lilies float on the water instead of lying on the river bed.
-
-## 2026-12-24 — Water lilies are real lily pads with white flowers instead of toy trays.
-
-## 2026-12-24 — The ground round the trunk of the big oak no longer has a hole in it.
-
-## 2026-12-24 — Five stretches that the rooms call hedges now show a hedge instead of rocks.
-
-## 2026-12-24 — The ruined walls beside the old castle's gate arch are there at last.
-
-## 2026-12-24 — The boulder wall closing the gorge east of the river under the creaking bridge stands again.
-
-## 2026-12-24 — A test or landing check that finds no free Godot slot now says "no slot" instead of reporting a failure.
