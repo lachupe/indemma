@@ -388,6 +388,9 @@ requested, and is named as off-screen in the report.
   - `#fine on|off`: Graphics > Fine ground (off as the laptop preset has it). `#water plain|low|high`: Graphics >
     Water. `#grid off|full|soft`: the room grid's mode (FEAT.385).
   - `#accent NAME`: the look every accent takes (PropLooks.ACCENT_LOOKS), to picture each.
+  - `#shell SPACE RES_PATH [ROOM ...]|off`: a shell plan drawn by the game's own shell reader over the space (its `model`
+    set for the run, no bake), the space's old body (masses, lids, cap, the side walls of its rooms) hidden from every
+    picture; the reply measures the shell and the named rooms in the world. Stand in a room beside the space first.
   - `#stats [FRAMES]`: draw calls, primitives and ms a frame over FRAMES (10), resident memory, the dressing.
   - `#dump sides ID,...|near X0 Z0 X1 Z1`: what stands on a room's sides (SideNodes), or every drawn node in a box.
 - `tools/verify_capture.sh VIEWS OUT` runs a view list on the GPU: a view a line (`name:room:...`, as `#view` takes

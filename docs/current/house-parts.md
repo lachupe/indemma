@@ -308,7 +308,7 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
 
 A miniature whose shape its rooms' square walls cannot make is a **shell plan** (`data/house_kit/shells/`, named by the space's `model`): the house from
-outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The one plan is Bree's East Gate tower:
+outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The plans are Bree's East Gate tower and Tharbad's Old Tower (`tools/house_lab/old_tower.py`: stone body, brick drum, corbel and brick cone of the tower from the street to the roof 11586, whose walk (`RoofWalk`) draws only the plank disc; no far form: Tharbad has no small-town row, its gem is a composed icon). Bree's East Gate tower:
 `tools/house_lab/bree_crowns.py` writes it with the crowns, `gate_tower.py` lays the round tower (stones, iron bands, slits, sacks, open top with a
 railing at 117647's floor) and `guardhouse()` the low house of 117641, 117642 and 117643. The tower stands in the south-west corner of its cell, set into
 both house walls; a spur of its own stone, 6 m high, runs from it to the town wall on the cell's east side.
@@ -367,6 +367,13 @@ its own rubble or timber.
 The house stands on the storey of its way out. A loft, bedroom or cellar drawn at the same cell is another storey (`authored_storey`), never a neighbour; a bedroom
 above gives the house a second storey, a loft does not. Where the layout makes one building of a house and rooms that are none of it, the
 house's `leaves` row names its own `rooms`; the others keep their lid. A room whose text says it has no windows gets none.
+
+A roof the player walks is a room of its own over the house. `data/house_kit/roof_walks.json` holds one row a room: `form` (`hip`, `planks`, `cap` on a worn brick drum of the tower's own size (courses, a corbelled edge, no wall above the falls), `air` for a room that is only a fall), `rise`, `body`
+(the storey its plain walls start at, so a cell without a house is not hollow), `beams` (a side with a timber crossing over a street), `ladder`, and `ways` (where the arrow of a way beside the roof stands).
+`RoofWalk` (`src/runtime/houses/roof_walk.gd`) draws it and gives its height and its routes; figures, ghosts and the ground query ask it. The house below takes its roof from `walked` in `plot_houses.json`:
+`walkhip` (slate at the kit's lowest pitch, hipped) or `walkplanks` (flat, no parapet), with no chimney and no dormer, always under the walked surface (`tests/test_roof_walk.py`). Its lid stays while a walker stands on it.
+The bake lays no wall, gate or parapet on the sides of these rooms (`side_frames.on_walked_roof`), so an edge the text lets you fall from is open.
+A roofed house under an open room that no `walked` row names still gets no plot house.
 
 Rooms of a town that are one house by their words stand under one roof only by a row of `joined`: its rooms, its source and its reason. They cover at most two cells and
 fill one rectangle, else the step stops. The house is built as one room of that rectangle. Its design holds each room's own tiles (`1.0.1x2` covers one by two), and

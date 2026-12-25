@@ -40,7 +40,7 @@ extends RefCounted
 #                                         with a character in it: no theory mobs, the game's clock over #hour)
 #   #discovery on|off                     the profile's Discovery mode
 #   #doors open|shut                      every door of the rooms built drawn open (each #shot opens those built since)
-#   #hide, #dial, #fine, #water, #grid, #accent, #stats, #dump   diagnostics: tools/lib/capture_looks.gd
+#   #hide, #dial, #fine, #water, #grid, #accent, #shell, #stats, #dump   diagnostics: tools/lib/capture_looks.gd
 #
 # Not yet (FEAT.355's later steps): #clock, #anim.
 
@@ -78,7 +78,7 @@ var _spots: Dictionary = {}
 var doors_open: bool = false
 ## The run has a fixed step (--fixed-fps), set by the runner: shots are aligned to SHOT_ALIGN_FRAMES.
 var fixed_step: bool = false
-## #hide, #dial, #fine, #water, #grid, #accent, #stats, #dump (tools/lib/capture_looks.gd).
+## #hide, #dial, #fine, #water, #grid, #accent, #shell, #stats, #dump (tools/lib/capture_looks.gd).
 var looks: CaptureLooks
 ## #ground's objects ({"name": ...} rows), laid in every room the body is set down in; empty for none.
 var _ground_rows: Array = []
@@ -146,6 +146,7 @@ func _run_one(line: String) -> Dictionary:
 		"water": error = looks.water(args)
 		"grid": error = looks.grid(args)
 		"accent": error = looks.accent(args)
+		"shell": error = looks.shell(args, reply)
 		"stats": await looks.stats(tree, maxi(1, int(args[0])) if not args.is_empty() else 10, reply)
 		"dump":
 			var dumped: Variant = looks.dump(args)
@@ -565,7 +566,7 @@ func take_picture(reply: Dictionary) -> Image:
 		for step: int in range(3):
 			app.lighting.advance(30.0)
 		app.lighting.snap(app.lighting.sky)
-	await draw_frames(1 if looks.hidden.is_empty() and looks.pieces.is_empty() else 1 + HIDDEN_FRAMES)
+	await draw_frames(1 if looks.hidden.is_empty() and looks.pieces.is_empty() and looks.shell_space.is_empty() else 1 + HIDDEN_FRAMES)
 	var picture: Image = drawn_picture()
 	var tries: int = 0
 	while near_black(picture) and tries < BLACK_RETRIES:

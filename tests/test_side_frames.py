@@ -146,6 +146,21 @@ class Frames(unittest.TestCase):
         for key in (e["key"] for e in table["edges"]):
             self.assertEqual({p.mesh for f in framed for p in f["result"]["pieces"].get(key, ())}, {wall}, key)
 
+    def test_a_walked_roof_has_no_wall_and_its_neighbour_keeps_its_own(self):
+        table, facts = frame_table(n=3, storeys=(0,))
+        wall = tk.stone("building", "dwarven")
+        for e in table["edges"]:
+            e.update(kit_a=wall, side_kit="dwarven", outside_kit="dwarven")
+        base = pw.make_world(facts)
+        walled = {k for f in sf.lay_frames(dict(base), table) for k, ps in f["result"]["pieces"].items() if ps}
+        self.assertEqual(walled, {e["key"] for e in table["edges"]})
+        framed = sf.lay_frames(dict(base, roof_walks=["s0r1"]), table)
+        self.assertEqual(sf.failures(framed), [])
+        self.assertEqual(sf.unproven_holds({}, framed, table["edges"]), {})
+        roof = {"s0r1:north|", "s0r1:south|"}
+        self.assertEqual({k for f in framed for k, ps in f["result"]["pieces"].items() if ps}, walled - roof)
+        self.assertEqual({k: v for f in framed for k, v in f["result"]["held"].items()}, dict.fromkeys(roof, sf.DROP))
+
     def test_a_side_beside_a_room_of_another_storey_is_laid_as_one_beside_nobody(self):
         """Rivendell's ledge 111189 (12-25): its south side names the river room beside it, which lies a storey higher."""
         key = "s0r0:south|"
