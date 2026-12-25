@@ -14,10 +14,10 @@ deep_check: "quick_gate.sh --landing (text/asset-only guide update, no code chan
 track: "UX & UI track"
 review: {"reviewer": "indemma-reviewer (b1b566e0)", "day": "2026-12-25", "sha": "c5ac18b00a", "verdict": "land", "check": ["guide_smoke"], "source": "subagent b1b566e0-dc02-46b0-896d-d6815c732362", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["92f36bc5", "Guide update"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/guide-text-1225@43a9ceb355"
 worktree: "mume3d-guide-text"
-stage_note: "Ready for coordinator: reviewed PASS (c5ac18b00a), merged origin/main (43a9ceb355), quick_gate --landing passed with guide_smoke"
+stage_note: "package nl1555"
 assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-text", "branch": "feat/guide-text-1225@43a9ceb355", "started": "2026-12-25T14:33:26Z"}
 ---
 
