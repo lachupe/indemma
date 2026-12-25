@@ -32,6 +32,7 @@ static func listed(shipped_files: PackedStringArray = PackedStringArray(), playe
 	var pictures: Array[String] = []
 	gather(JsonFile.read(ROOM_ART), pictures, PICTURES)
 	gather(JsonFile.read(GUIDE), pictures, PICTURES)
+	gather(ImportedPieces.column("on_rock"), pictures, PICTURES)
 	pictures.sort()
 	for path: String in pictures:
 		_add(path, order, seen)

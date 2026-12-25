@@ -704,6 +704,10 @@ func models_listed_and_loaded() -> void:
 	ModelPreload.gather(JsonFile.read(ModelPreload.GUIDE), pages, ModelPreload.PICTURES)
 	var unseen: Array = pages.filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
 	check(unseen.is_empty(), "every guide picture is loaded before play (%d missed, first %s)" % [unseen.size(), unseen.slice(0, 3)])
+	var walls: Array = ImportedPieces.column("on_rock").values()
+	check(not walls.is_empty(), "the catalogue names mural pictures for rock")
+	var bare: Array = walls.filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
+	check(bare.is_empty(), "every mural picture laid on rock is loaded before play (%d missed, first %s)" % [bare.size(), bare.slice(0, 3)])
 	if not ResourceLoader.exists(ANIMATED) or ResourceLoader.has_cached(ModelTextures.resolve(ANIMATED)):
 		skip("no animated model left to read (%s)" % ANIMATED)
 		return
