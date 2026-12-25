@@ -661,7 +661,7 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 		var end: Dictionary = ports.map.window().places(id).get("exit:" + came_from, {})
 		if not end.has("way"):
 			return stair_point(id, came_from)
-		return ports.map.window().in_ground(id, WayShape.in_room(came_from, end, WayShape.arrive(end)))
+		return ports.map.window().in_ground(id, WayShape.walk_in_room(came_from, end, WayShape.arrive(end)))
 	var side: int = Grid.SIDES.find(came_from)
 	if side < 0:
 		return ports.map.window().spot(id, "player")
@@ -749,7 +749,7 @@ func stair_point(id: String, direction: String) -> Vector3:
 	if anchors.has("exit:" + direction):
 		var anchor: Dictionary = anchors["exit:" + direction]
 		if anchor.has("way"):
-			var mouth: Vector3 = ports.map.window().in_ground(id, WayShape.in_room(direction, anchor, WayShape.mouth(anchor)))
+			var mouth: Vector3 = ports.map.window().in_ground(id, WayShape.walk_in_room(direction, anchor, WayShape.mouth(anchor)))
 			if anchor.has("border"):
 				mouth.y = ports.map.window().shaped.surface_at(mouth, mouth.y)
 			return mouth
@@ -812,11 +812,11 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 		if WayShape.drawn_room_end(drawn) and not drawn.has("ground_route"):
 			var out_of: PackedVector3Array = WayShape.route(drawn, back)
 			for k: int in range(out_of.size() - 1, -1, -1):
-				points.append(ports.map.window().in_ground(far, WayShape.in_room(back, drawn, out_of[k])))
+				points.append(ports.map.window().in_ground(far, WayShape.walk_in_room(back, drawn, out_of[k])))
 			climb_anchor = drawn
 			climb_direction = back
 	for local: Vector3 in WayShape.route(anchor, direction):
-		points.append(ports.map.window().in_ground(id, WayShape.in_room(direction, anchor, local)))
+		points.append(ports.map.window().in_ground(id, WayShape.walk_in_room(direction, anchor, local)))
 	var route_count: int = points.size()
 	var reached: Array[float] = [0.0]
 	for i: int in range(1, route_count):

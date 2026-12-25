@@ -258,6 +258,9 @@ static func in_room(direction: String, anchor: Dictionary, local: Vector3) -> Ve
 static func frame(direction: String, anchor: Dictionary) -> Transform3D:
 	return Transform3D(turned(direction, anchor), point(anchor) * Vector3(1.0, 0.0, 1.0) + Vector3.UP * foot_of(anchor))
 
+static func walk_in_room(direction: String, anchor: Dictionary, local: Vector3) -> Vector3:
+	return in_room(direction, anchor, local) if anchor.has("ground_route") else frame(direction, anchor) * local
+
 static func ground_in_frame(way_frame: Transform3D, room_height: float, local: Vector3) -> float:
 	var at: Vector3 = way_frame * local
 	return (way_frame.affine_inverse() * Vector3(at.x, room_height, at.z)).y
