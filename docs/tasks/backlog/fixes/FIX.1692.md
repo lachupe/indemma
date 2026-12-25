@@ -66,3 +66,7 @@ Review 2026-12-25 of the first version (2249874081): HOLD. At 107059, 107060, 10
 ## Note 2026-12-25
 
 Reworked: fix/aloft-decks-1692-1225 @ 0972aa08ad; replay 0 faults of 26 decks (17 before); second independent review running. The pair 107060/107061 is FIX.1693.
+
+## Note 2026-12-25
+
+Second independent review: LAND at 0972aa08ad, merged into merge/bake-1225. The bake's aloft_decks check must confirm it (nine decks at 2.00-2.02 against 2.0). Look after the bake: 109115/109116, 111358/111360, 114146, 115278. Left: FIX.1693, FIX.1694.
