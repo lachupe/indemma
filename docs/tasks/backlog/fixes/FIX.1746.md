@@ -1,24 +1,24 @@
 ---
 id: "FIX.1746"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "fix-1746"
+owner: "unassigned"
 verification: {"test": "PlayServer enforces CLIENT_LIMIT_S after client_ready (not counting slot wait or world load) and check --pictures saves step pictures when running plans like windows."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "python3 -m unittest tests.test_play_server"
 deep_check: "No extra deep check beyond test_play_server and plan execution"
 track: "Testing track"
-review: {"reviewer": "indemma-reviewer subagent 1e60d3c5", "day": "2026-12-25", "sha": "d0e4338b41b9", "verdict": "land", "check": ["test_play_server.py"], "source": "subagent 1e60d3c5-fc81-4a33-b77f-a7ac971b4362", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Testing track", "fix-1746", "indemma-fixer subagent afe3177c"]
-stage: "baking"
-branch: "fix/1746-play-server-life-pictures@d0e4338b41b94cf3691dbf3c794e55aaca208b64"
-worktree: "mume3d-fix-1746"
-stage_note: "package nl1925"
-assignment: {"session": "fix-1746", "name": "fix-1746", "machine": "archalpha", "worktree": "mume3d-fix-1746", "branch": "fix/1746-play-server-life-pictures@d0e4338b41b94cf3691dbf3c794e55aaca208b64", "started": "2026-12-25T18:13:30Z"}
+landed: "d0e4338b41b9 2026-12-25"
+landed_work: "d0e4338b41b9"
+review: {"reviewer": "indemma-reviewer subagent 1e60d3c5", "day": "2026-12-25", "sha": "d0e4338b41b9", "verdict": "land", "check": ["test_play_server.py"], "source": "subagent 1e60d3c5-fc81-4a33-b77f-a7ac971b4362", "topic": {}, "recorded_by": "unregistered", "landed": "d0e4338b41b9 2026-12-25"}
+proven: "d7e76ee495d8 2026-12-25 test_play_server.py"
+proof_landing: "d0e4338b41b9 2026-12-25"
+closed: "2026-12-25"
 ---
 
 # FIX.1746 — Play server: client life timer starts after ready and check windows --pictures saves screenshots
