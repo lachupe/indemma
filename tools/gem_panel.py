@@ -332,8 +332,18 @@ def build(tris, normals, uvs, which, axis_i, lateral_i, sign, plane, cover, ramp
     return arrays, pick, float(cells.mean())
 
 
+def clockwise(values, width):
+    """`values` (a flat float array, `width` numbers to a vertex) with each triangle's second and third vertex swapped: the glTF's counter
+    clockwise front faces as Godot's ArrayMesh takes them (clockwise)."""
+    tri = np.asarray(values, dtype="<f4").reshape(-1, 3, width).copy()
+    tri[:, [1, 2]] = tri[:, [2, 1]]
+    return tri.reshape(-1)
+
+
 def encode(arrays):
-    return {"n": len(arrays["pos"]) // 3, **{k: base64.b64encode(v.tobytes()).decode("ascii") for k, v in arrays.items()}}
+    """The sidecar entry of `arrays` (pos, nrm, uv), its triangles wound the way Godot draws their front."""
+    widths = {"pos": 3, "nrm": 3, "uv": 2}
+    return {"n": len(arrays["pos"]) // 3, **{k: base64.b64encode(clockwise(v, widths[k]).tobytes()).decode("ascii") for k, v in arrays.items()}}
 
 
 def concealed():

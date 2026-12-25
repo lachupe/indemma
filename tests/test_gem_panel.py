@@ -82,6 +82,14 @@ class PanelData(unittest.TestCase):
             self.assertLessEqual(float(pos[:, 1].max()) - shift[1], top + ramp + 1e-3, key)
             self.assertGreater(float(lateral.max() - lateral.min()), (hi - lo) * 0.98, "%s: the patch spans the cover" % key)
 
+    def test_every_triangle_faces_the_way_its_normals_do_in_godots_winding(self):
+        for key, entry in self.sidecar.items():
+            pos = decode(entry, "pos", 3).reshape(-1, 3, 3)
+            nrm = decode(entry, "nrm", 3).reshape(-1, 3, 3).sum(axis=1)
+            face = np.cross(pos[:, 2] - pos[:, 0], pos[:, 1] - pos[:, 0])
+            facing = (face * nrm).sum(axis=1)
+            self.assertGreater(float((facing > 0).mean()), 0.9, "%s: clockwise triangles face along their normals" % key)
+
     def test_the_data_is_what_the_measure_gives_now(self):
         for key, entry in self.sidecar.items():
             name, _sep, exit_key = key.partition(" ")
