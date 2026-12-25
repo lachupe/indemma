@@ -15,39 +15,35 @@ deep_check: "tests/window_front_smoke.gd"
 # FEAT.784 — Tell prompt: type-to-filter name selector with Space confirm and freshness-ranked session names
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-25): "I expect the following, i hit T, prompt appears where I can type. There is a name selector, when i just start typing, it quickly searches in the list of names. Best case, it noticed a name or remembered names from BEFORE and offers me based on freshness (we just spoke, someone just narrated. telling has greater score over narrates, we just saw same side person etc, or we know from before someone like that exists (skip last one for now, just current session). Soi type a few letters, each letter selects someone from the list, i press space -> this confirms selection and i can type my message, enter confirms and it goes out."
+Outcome: Upgrade `#prompt -pick=...` (`PromptField`) and session-level tell candidates (`$tellers` / tell candidate tracker) so pressing `T` opens the prompt with a live type-to-filter name selector ranked by freshness and source priority (tells > narrates > same-side players seen in the current session; cross-session persistence explicitly excluded for now). Each typed letter narrows and highlights the best match; pressing Space confirms the selected name and moves focus to the message field; pressing Enter sends the tell.
+Depends on: none.
+Constraints: Keep `R` (`#prompt -pick=tellers -value=$tell tell: tell $0`) and generic `#prompt -pick=VAR` working; keep `$tell` strictly as the last private teller; follow GDScript style (`skills/gdscript/indemma-gdscript/SKILL.md`), no comments in code, no absolute paths.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `src/runtime/app/command_runner.gd` (session tell/narrate/player name tracking) and `src/runtime/hud/prompt_field.gd` (prompt pick UI).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Pressing `T` opens the tell prompt with focus in the name selector; typing filters the candidate list live (prefix match preferred over substring, case-insensitive) and selects the top matching name.
+- Candidates in the current session are ranked by freshness weighted by source: private tells (received or sent) outrank narrates, which outrank same-side players seen in rooms/group; no cross-session persistence yet.
+- Pressing `Space` in the name selector confirms the currently selected candidate (or the typed text if no candidate matches) and moves focus to the message field; `Up`/`Down` still step through matching candidates.
+- Pressing `Enter` in the message field sends `tell <name> <message>` and closes the prompt; `Escape` cancels.
+- Existing `R` (reply to `$tell`) and arbitrary `#prompt -pick=VAR` bindings keep working.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: last_teller_smoke
+- check: window_front_smoke
+- check: client_bindings_smoke
+- check: client_verbs_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Current session only; cross-session name memory explicitly deferred by the user (2026-12-25).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: build in dedicated worktree `mume3d-tell-prompt` (`feat/tell-prompt-1225`), test on `vast-3990x` via `rented.sh`, then one fresh independent review.
 
 ## User request 2026-12-25
 
