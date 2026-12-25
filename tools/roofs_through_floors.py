@@ -15,6 +15,7 @@ from bake.edges import plots  # noqa: E402
 from bake.shared import game_file, mapxml  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT  # noqa: E402
+from tools.house_lab.past_walls import in_units_of  # noqa: E402
 
 ROOT = Path(store_paths.ROOT)
 ROOF_CODE = ROOT / "src" / "runtime" / "rooms" / "map_roof.gd"
@@ -293,8 +294,10 @@ def census(drawn: Drawn, planned: bool = True, aloft: bool = True) -> list[dict]
                 if covered or rise <= heights["wall"][0] * own[5] or (not plan and room in in_plans):
                     continue
                 if plan:
-                    found = reach_of(plan["placements"], own, row) if other not in members and not over_member(drawn, plan, room, row) else None
-                    low_high = [height + lifts.get(room, 0.0) - rise for height in found] if found else [0.0, -1.0]
+                    tall = plan.get("tall", 1.0)
+                    seen = in_units_of({room: [*own[:4], 0, 0.0, tall], other: [*row[:4], 0, 0.0, 1.0]}, room)
+                    found = reach_of(plan["placements"], seen[room], seen[other]) if other not in members and not over_member(drawn, plan, room, row) else None
+                    low_high = [height * tall + lifts.get(room, 0.0) - rise for height in found] if found else [0.0, -1.0]
                     least = most = low_high[1] if low_high[0] < heights["wall"][0] else -1.0
                 else:
                     least, most = (low * own[5] - rise, high * own[5] - rise) if share > SHARE else (-1.0, -1.0)
