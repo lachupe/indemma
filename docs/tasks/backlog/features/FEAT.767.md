@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Bree thatch roofs at 117089 and 117078 show laid courses and uneven wear with no hard rectangles; farm thatch at 11008 and 2390 unchanged"}
+topic_plan: "docs/plan/bree-finish.md"
+fast_check: "house_roof_detail_smoke"
+deep_check: "quick_gate --landing"
 ---
 
 # FEAT.767 — Bree's thatch roofs read as straw from playing height: courses, bundles and wear instead of one flat sheet with hard patches
