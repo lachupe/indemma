@@ -788,13 +788,15 @@ static func names_ceiling(catalogue: MapCatalogue, room: MapRoomView, items: Arr
 			return true
 	return false
 
+const HELD_ENDS: float = 0.5
+
 static func held_at(room: MapRoomView, slot: Dictionary) -> bool:
 	if room == null or not slot.has("position"):
 		return true
 	if room.open_sides.is_empty():
 		return false
 	if int(slot.get("side", -1)) >= 0:
-		return walled_slot(room, slot)
+		return walled_slot(room, slot) and CaveRoomField.rock_at_ends(room, slot, HELD_ENDS)
 	var at: Vector3 = slot["position"]
 	return walled_slot(room, {"position": Vector3(signf(at.x), 0.0, 0.0)}) and walled_slot(room, {"position": Vector3(0.0, 0.0, signf(at.z))})
 

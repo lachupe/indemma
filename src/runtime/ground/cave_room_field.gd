@@ -10,6 +10,7 @@ const FLOOR_STEPS: float = 64.0
 const PIECE: int = 10
 const WALL_REACH: float = 14.0
 const WALL_STEP: float = 0.2
+const END_SLACK: float = 0.3
 
 var columns: int = 0
 var rows: int = 0
@@ -91,6 +92,21 @@ static func on_wall(room: Node, start: Vector3, way: Vector3, slot: Dictionary, 
 	if out != Vector3.ZERO:
 		slot["yaw"] = atan2(out.x, out.z)
 	return slot
+
+static func rock_at_ends(room: Node, slot: Dictionary, half: float) -> bool:
+	var field: CaveRoomField = of(room)
+	if field == null or not slot.has("position"):
+		return true
+	var seat: Vector3 = slot["position"]
+	var out: Vector3 = field.into(seat.x, seat.z)
+	if out == Vector3.ZERO:
+		return false
+	var along := Vector3(-out.z, 0.0, out.x)
+	for way: float in [-1.0, 1.0]:
+		var end: Vector3 = seat + along * half * way
+		if field.depth_at(end.x, end.z) > WALL_KEEP + END_SLACK:
+			return false
+	return true
 
 static func ground_of(room: Node) -> Callable:
 	var field: CaveRoomField = of(room)

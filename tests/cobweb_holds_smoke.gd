@@ -51,6 +51,33 @@ func loose_count(webs: Array[Dictionary]) -> int:
 		loose += int(maxf(absf(at.x), absf(at.z)) < reach)
 	return loose
 
+func cave_field(edge_far: float) -> CaveRoomField:
+	var field := CaveRoomField.new()
+	field.columns = 21
+	field.rows = 21
+	field.west = -10.0
+	field.north = -10.0
+	field.depths.resize(21 * 21)
+	for row: int in range(21):
+		for column: int in range(21):
+			var edge: float = 3.0 if row < 10 else edge_far
+			field.depths.encode_s8(row * 21 + column, clampi(roundi((edge - (column - 10)) * 8.0), -127, 127))
+	return field
+
+func check_cave_rock() -> void:
+	var straight := Node3D.new()
+	CaveRoomField.attach(straight, cave_field(3.0))
+	var slot: Dictionary = {"position": Vector3(2.3, 0.0, -0.5)}
+	check(CaveRoomField.rock_at_ends(straight, slot, 1.0), "A web whose two ends stand at straight rock is held")
+	var receding := Node3D.new()
+	CaveRoomField.attach(receding, cave_field(6.0))
+	check(not CaveRoomField.rock_at_ends(receding, slot, 1.0), "A web with one end in the open, the rock drawn further off, is not held")
+	var flat := Node3D.new()
+	check(CaveRoomField.rock_at_ends(flat, slot, 1.0), "A room with no cave rock keeps its flat walls as the hold")
+	flat.free()
+	straight.free()
+	receding.free()
+
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	check(bool(PropNames.kind_row("cobweb").get("holds", false)) and bool(PropNames.kind_row("cocoon").get("holds", false)),
@@ -95,24 +122,21 @@ func run() -> void:
 		var roofed: Array[Dictionary] = webs_in(map, overlay, str(pair[0]))
 		var low: int = 0
 		var high: int = 0
-		var hung: int = 0
+		var free: int = loose_count(roofed)
+		var hung_high: int = 0
 		for ceiling_web: Dictionary in roofed:
-			var at: Vector3 = ceiling_web["at"]
-			if maxf(absf(at.x), absf(at.z)) >= half - 0.9:
-				continue
-			hung += 1
 			var box: AABB = ceiling_web["box"]
-			if hung <= 3:
-				print("  %s web at %s y %.2f to %.2f, ceiling %.2f" % [pair[1], at, box.position.y, box.end.y, float(ceiling_web["ceiling"])])
 			low += int(box.position.y < PropSlots.HEAD_HEIGHT - 0.02)
 			high += int(box.end.y > float(ceiling_web["ceiling"]) + 0.02)
-		print("%s: webs %d, over the room %d, below head height %d, above the ceiling %d" % [pair[1], roofed.size(), hung, low, high])
-		check(low == 0, "%s: no web over the room reaches lower than head height: %d" % [pair[1], low])
-		check(high == 0, "%s: no web over the room stands above the drawn ceiling: %d" % [pair[1], high])
-	var tall: Array[Dictionary] = webs_in(map, overlay, "3")
-	var tall_hung: int = 0
-	for tall_web: Dictionary in tall:
-		var tall_at: Vector3 = tall_web["at"]
-		tall_hung += int(maxf(absf(tall_at.x), absf(tall_at.z)) < half - 0.9)
-	check(tall_hung > 0, "The words name the ceiling beams, so some webs hang from the ceiling over the room: %d" % tall_hung)
+			hung_high += int(box.end.y > float(ceiling_web["ceiling"]) - 0.3)
+		print("%s: webs %d, free of the walls %d, below head height %d, above the ceiling %d, at the ceiling joint %d" % [pair[1], roofed.size(), free, low, high, hung_high])
+		check(free == 0, "%s: a ceiling alone holds no web, none stands over the open floor: %d" % [pair[1], free])
+		check(low == 0, "%s: no web reaches lower than head height: %d" % [pair[1], low])
+		check(high == 0, "%s: no web stands above the drawn ceiling: %d" % [pair[1], high])
+	var joint: Array[Dictionary] = webs_in(map, overlay, "3")
+	var joint_high: int = 0
+	for joint_web: Dictionary in joint:
+		joint_high += int((joint_web["box"] as AABB).end.y > float(joint_web["ceiling"]) - 0.3)
+	check(joint_high > 0, "The words name the ceiling beams, so webs hang high at the wall and ceiling joint: %d" % joint_high)
+	check_cave_rock()
 	end_test(1 if failed else 0)
