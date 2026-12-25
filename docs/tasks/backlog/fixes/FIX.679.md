@@ -68,3 +68,7 @@ The two views asked for on 2026-12-17 (overview and play view of 110036, noon: r
 ## Look 2026-12-25
 
 Not decided by the pictures of the 10:15 bake: see storage/topics/bugfixing-1224b/look-findings.md for what is still to be looked at.
+
+## Finding 2026-12-25 evening (Bugfixing)
+
+No code changed. No outside water in any of eight pictures of 110035 and 110036 on main c563da061d (storage/rented/results/main-1225-204815-446709/pics, opened). The flat olive plane is the ground outside the cave's mouth to the south (InstanceSurround Ground, way_tiles()), laid on purpose and held by instance_surround_smoke; a small strip shows through the mouth, more with the camera turned to the side. Proposed: close as not a fault; the look of that ground (plain, straight far edge) would be a choice for the user and serves 1136 ways in 779 frames.
