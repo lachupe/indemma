@@ -1,11 +1,13 @@
 ---
 id: "FEAT.498"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.498 — Effects display: one home each; good and bad told apart by colour and shape; events in the right stream
@@ -108,3 +110,9 @@ down is the wash alone; hunger and thirst coming and going are no change line ei
 ## Answer 2026-12-21 (urgency and sounds)
 
 The UX review of 2026-12-21 found that Hungry, Poisoned and a grievous wound share one yellow style. The user: "Extend FEAT 498, I like the idea. Also sounds? There for sure should be different sounds for different real bad events - poisons, wounds, backstab - think of some more?" Added to the scope: - Three urgencies in the troubles column, told apart by frame and by colour: needs (hunger, thirst) quiet; troubles that weaken; dangers (poison, bleeding, grievous wounds, blindness, sleep, paralysis) loud. The class and severity in data/ui/message_places.json decide, no view does. - A sound of its own for each real bad event, once when it starts, never on a repeat or a bleed tick. Proposed sound list, for the user to cut or add to (proposal, not a decision): 1. poison takes hold; 2. a deep or worse wound, bleeding starts; 3. you are backstabbed; 4. you are bashed down; 5. blinded; 6. put to sleep, held or webbed; 7. sanctuary, armour or shield lost; 8. health falls under the wimpy, then a second, stronger one at "bad" or worse; 9. disarmed; 10. an enemy enters while you rest or sleep; 11. a group member is close to dying; 12. a curse, disease or black breath; 13. too exhausted to flee. Hunger and thirst stay silent (the user, 2026-12-04, on their text lines). Known facts: the catalogue has one wanted entry for all of these, note.bad_up (no file yet), and note.bad_down for relief; message_places.json says "no sound" in its rules, which this replaces for the events above. Which of the thirteen arrive as typed facts from MMapper has not been checked. Added acceptance: - In a greyscale picture a need, a trouble and a danger are told apart. - Each chosen event plays its own sound once at its start, from the typed event, and none on a repeat.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

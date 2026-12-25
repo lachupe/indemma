@@ -1,11 +1,13 @@
 ---
 id: "FEAT.416"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.416 — MMapper fork: merge upstream master into Indemma; its map shows when the user runs it
@@ -55,3 +57,9 @@ On starting MMapper once and checking that its map shows: "will do". It waits fo
 ## Note 2026-12-22
 
 2026-12-22 23:42: the user's MMapper is rebuilt from lachupe/mume3d f1516c542e with libraries 780a841e14 (build-frontend, exit 0). It is ready for the user to start once and check that its map shows; that check is what keeps this ticket open.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

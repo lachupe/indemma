@@ -1,11 +1,13 @@
 ---
 id: "FEAT.423"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.423 — One home for our MMapper additions: the text parsing and the frontend protocol as libraries both MMapper builds use
@@ -206,3 +208,9 @@ Blockers / unverified: the game's `outdoors` (decision 4) needs a design call: h
   only MMapper can work out); until then trolls get the sunrise lines indoors too, as the core already did. No live
   MUME session with 5a-5d (the GUI's new `{}` and `hidden` exits seen in tests only); a
   reused native/build-mumecore needs --clean once (stale moc)
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

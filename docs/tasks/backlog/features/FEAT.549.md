@@ -1,11 +1,13 @@
 ---
 id: "FEAT.549"
 kind: "feature"
-status: "parked"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.549 — Speedwalk and paths
@@ -50,3 +52,9 @@ Blockers / unverified: FEAT.457 slice 3 (step 1).
 ### 2026-12-09 (ADR 0302: powwow form stays)
 
 Parked by ADR 0302 item 4: not part of the minimal client.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

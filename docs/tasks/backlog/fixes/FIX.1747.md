@@ -12,23 +12,20 @@ verification: {}
 # FIX.1747 — People in a room may stand in the rocks at its sides: the list of obstacles holds no side pieces
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the worker of FIX.1709 and confirmed by the Opus reviewer by reading (`storage/topics/bugfixing-1224b/review-independent-1742.md`).
+Outcome: count over the whole map how many stand places lie inside a side piece with a full room of people; if there are hits, include side pieces in the room obstacle list so figures never stand inside side rocks; if zero hits, document the census and close as not seen.
+Depends on: none
+Constraints: fix the root cause in the room obstacle list, no per-room patches.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A full-map census of stand places against side pieces is recorded.
+- Either zero stand places collide with side pieces (confirmed by census), or side pieces are added to the room obstacle list and a regression smoke proves figures do not stand inside side rocks.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Full-map census script against baked side pieces and room stand points.
+- Room obstacle smoke test if code is changed.
 
 ## Decisions and evidence
 

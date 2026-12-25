@@ -1,11 +1,13 @@
 ---
 id: "FEAT.414"
 kind: "feature"
-status: "needs-review"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.414 — mumesync: a C++ position sync library for the built-in core (Pandora's candidates and passes, MMapper's exit checks and server id)
@@ -99,3 +101,9 @@ Next action: land with FEAT.415 (Indemma `feat/l-sync-414` contains it) and MMap
 `exp/core-backend`. Follow-up: the core never calls `FrontendSync::onStepSent()` (steps sent ahead are not queued yet).
 Blockers / unverified: what MUME sends in the dark is inferred from MMapper's code, not seen on the wire (no live
 recording, the user's decision); not tried on the whole map in a running game.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

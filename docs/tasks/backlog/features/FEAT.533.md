@@ -1,11 +1,13 @@
 ---
 id: "FEAT.533"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.533 — Client guide for AI: one file made from the #help pages, and a Copy for AI button
@@ -54,3 +56,9 @@ Implemented: nothing
 Validation: none
 Next action: build with FEAT.442's wizard track (Release train)
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

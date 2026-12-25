@@ -1,7 +1,7 @@
 ---
 id: "FEAT.503"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -10,6 +10,8 @@ verification: {"scenario": "Reproduce the recorded probe on current main and see
 topic_plan: "self"
 fast_check: "the recorded probe or named smoke"
 deep_check: "the recorded tour or picture check"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.503 — Character info page: current stats in MUME's own format, a bit bigger; the rest in one fold-out (train status, TPs, citizenships, weight); keep the focus with name and age
@@ -83,3 +85,9 @@ Check of main's sheet against the user's quote above (read from the code, no pic
 - Met: head with name, level, title and age (bio line holds sex, age, height, weight); alignment card ("Alignment & Citizenship", the alignment sentence next to the citizenship words); TP line ("TP N · N to level"); weight (the Carried Weight section, and "Height .. · Weight .." in the copied text); no three buttons for ability sets (two small icon buttons: copy base stats, show stat details).
 - Missing: (1) stats in MUME's own print format (the three lines `Str:.. Int:..`, `OB: ..%, DB: ..%, PB: ..%, Armour: ..%. Wimpy: .. Mood: ..`, `Needed: .. xp, .. tp. Gold: .. Alert: ..`); main shows OB/DB/PB/Armour as tiles and the abilities as a grid, in the sheet's own face; (2) train status / practice sessions left: no "prac" request or sessions figure in character_sheet_window.gd (main's session/known_skills.gd keeps `sessions_left` through take_sessions, so the figure exists, but the sheet window never shows it and has no click that asks `prac`; the branch had that click through KnownSkills.request() and the fact row `character.practice_sessions`); (3) "one fold-out below the stats that shows all the rest at once": main has a stat-details toggle for the ability-set table only, and the rest is one page, not behind a fold-out. The ability-set table the user called unnecessary ("no need to make a table of all the additionals") is still there, hidden until the toggle.
 - Needs the user's look: whether the one-page sheet's tiles are acceptable in place of MUME's own lines ("Old players are very used"). If not, redo points 1 to 3 on the new window; the branch's window code does not rebase, but its text in ADR 0246 (the three lines and the practice-sessions fact) is the spec.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

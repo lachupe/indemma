@@ -1,7 +1,7 @@
 ---
 id: "FEAT.466"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -10,6 +10,8 @@ verification: {"scenario": "The branch's own tests and proof named in this recor
 topic_plan: "self"
 fast_check: "the tests named in this record"
 deep_check: "one bake or live check named in this record"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.466 — Link quality from GMCP Core.Ping (through MMapper) and a native ICMP probe for loss; the system ping removed
@@ -85,3 +87,9 @@ Branch origin/feat/link-probe-466 (reviewed 2026-12-16): whole slice: native ICM
 ## Note 2026-12-25
 
 The link probe's answer (rttMs, lost) must be read through one typed reader at its edge and be added to tests/net_fuzz_smoke.gd: the open half of FIX.840.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
