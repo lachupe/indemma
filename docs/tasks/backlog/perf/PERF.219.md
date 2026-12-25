@@ -1,12 +1,14 @@
 ---
 id: "PERF.219"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P3"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Check all Bake and PERF tickets, close landed ones,", "day": "2026-12-25", "source": "the user in the Bake maintenance session chat; landed as e3d52531de on main", "recorded_by": "29a42101-26b3-5da6-908d-7615aaec9d97"}
+closed: "2026-12-25"
 ---
 
 # PERF.219 — SidePieces.of() reads a refused side file again on every lookup, 11 MB each time
@@ -49,3 +51,9 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-25
 
 Found by the Bake session, 2026-12-25. When the game refuses a side file (an older format than the code expects), SidePieces.of() does not remember the refusal and reads the 11 MB again for every lookup; ceilings_smoke and props_smoke ran over their time by it (FIX.1632). It costs players nothing while game and world match; it makes tests on an older world very slow. Outcome: one read, one refusal, one message.
+
+## Closed by the user, 2026-12-25
+
+> Check all Bake and PERF tickets, close landed ones,
+
+Source: the user in the Bake maintenance session chat; landed as e3d52531de on main. Recorded by 29a42101-26b3-5da6-908d-7615aaec9d97.
