@@ -44,11 +44,13 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25, local time
+Commit: 1c505d1265e4ccbddbfb53454051e2a0030fcdfe (fix/pictures-before-play-1225)
+Implemented: the owners of the cave, rock and mural pictures name them; `StartupWatch.played_files()` lists them for Loading.
+Validation: kit_load_smoke, tile_store_smoke, architecture_smoke 3 of 3; quick_gate --landing passed (rented machine), both on this SHA.
+Next action: land, then read the next laptop session's logs.
+Blockers / unverified: that this read was the freeze. Cost, by the reviewer's reading: about 200 MB more held for the session, 144 MB of it the 63 lossless murals.
+
+## Independent review 2026-12-25 · 1c505d1265 · fresh Sonnet reviewer
+
+Verdict LAND, no must-fix; by reading, notes in `<storage>/perf/bree-1225/review-1684.md`. Follow-ups, pictures no list names that are first read in play: way_material.gd:75 (scree), world_terrain.gd:278 (LandTable.GROUND_MAPS), room_ceiling.gd:955, room_trees.gd:66-67, cave_formations.gd:199, town_kit.gd:178. The murals are read on the Compatibility renderer too, which never draws them on rock.
