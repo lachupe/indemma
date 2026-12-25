@@ -17,10 +17,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.edges import edge_pieces  # noqa: E402
 from bake.inputs import earthworks_spec, hand_layers  # noqa: E402
+from bake.planes import face_kinds as fk  # noqa: E402
 from bake.side_pieces import frame_earthworks as fe  # noqa: E402
 from bake.side_pieces import frame_land as fl
 from bake.side_pieces import side_frames, side_water
-from bake.planes import face_kinds as fk  # noqa: E402
 from bake.sockets import socket_bed  # noqa: E402
 
 DEPTH = 3.0

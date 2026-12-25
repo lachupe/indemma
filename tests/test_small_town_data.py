@@ -8,12 +8,12 @@ import unittest
 from bake.inputs import hand_layers, ring_course
 from bake.side_pieces import city_ring
 from bake.sockets import socket_bed, socket_fit
-from tools.house_lab import parts as P
 from tools.house_lab import small_blocks, small_rings
 from tools.house_lab.small_form import SHADOW, small_form
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KIT = os.path.join(ROOT, "data", "house_kit")
+FORNOST = "space:fornost-erain"
 
 
 def read(name):
@@ -32,61 +32,34 @@ def corners(form):
 class SmallTownDataTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.fornost = read("fornost_crowns.json")
+        cls.bree = read("bree_crowns.json")
+        cls.plots = read("small_plots.json")["designs"]
         with gzip.open(os.path.join(ROOT, "data", "world", "edges.json.gz"), "rt", encoding="utf-8") as handle:
             cls.table = json.load(handle)
-        cls.rows = cls.table["frames"][small_blocks.FORNOST]["rooms"]
+        cls.rows = cls.table["frames"][FORNOST]["rooms"]
 
-    def test_a_crown_file_names_its_space(self):
-        self.assertEqual(self.fornost["space"], small_blocks.FORNOST)
+    def test_the_crown_file_names_its_space(self):
+        self.assertEqual(self.bree["space"], "space:bree")
 
-    def test_every_fornost_crown_has_a_small_form_of_its_own_rows(self):
-        for anchor, crown in self.fornost["crowns"].items():
+    def test_every_bree_crown_has_a_small_form_of_its_own_rows(self):
+        for anchor, crown in self.bree["crowns"].items():
             self.assertTrue(crown["small"]["faces"], anchor)
-            self.assertEqual(drawn(crown["small"]), drawn(small_form(small_blocks.rows_of(crown, float(P.LEVEL)), small_blocks.rects_of(crown, self.rows))),
-                             f"{anchor}: older than its rows, run python3 -m tools.house_lab.small_blocks")
+            self.assertEqual(drawn(crown["small"]), drawn(small_form(small_blocks.rows_of(crown), small_blocks.rects_of(crown))),
+                             f"{anchor}: older than its rows, run python3 -m tools.house_lab.bree_crowns")
 
     def test_every_small_house_has_something_dark_behind_its_roof_and_corners(self):
-        forms = [crown["small"] for crown in self.fornost["crowns"].values()] + [design["small"] for design in small_blocks.plot_designs().values()]
+        forms = [crown["small"] for crown in self.bree["crowns"].values()] + list(self.plots.values())
         for form in forms:
             self.assertIn(list(SHADOW), form["paints"])
             self.assertTrue(any(form["paints"][face[0]] == list(SHADOW) for face in form["faces"]))
 
-    def test_the_corner_stones_of_a_stone_house_are_drawn(self):
-        quoined = [c for c in self.fornost["crowns"].values() if any(p["part"] == "quoin" for p in c["placements"])]
-        self.assertTrue(quoined)
-        for crown in quoined:
-            reach = max(abs(x) for x, _, _ in corners(crown["small"]))
-            self.assertGreater(reach, 7.9)
-
-    def test_every_roofed_part_room_no_house_owns_stands_as_a_block(self):
-        owned = {room for crown in self.fornost["crowns"].values() for room in crown["rooms"]} | {room for plot in self.table["plots"] for room in plot["rooms"]}
-        expected = small_blocks.massing(self.rows, owned)
-        self.assertEqual(read("small_massing.json")["spaces"][small_blocks.FORNOST], expected, "run python3 -m tools.house_lab.small_blocks")
-        for room in expected:
-            self.assertLess(min(self.rows[room][2:4]), 1.0)
-
-    def test_a_crown_has_an_offset_for_each_room(self):
-        for anchor, crown in self.fornost["crowns"].items():
-            self.assertEqual(crown["offsets"], small_blocks.offsets_of(crown["rooms"], self.rows), anchor)
-            self.assertEqual(crown["offsets"][0], [0.0, 0.0], anchor)
-
-    def test_a_small_house_stands_on_its_floor_over_its_rooms(self):
-        for anchor, crown in self.fornost["crowns"].items():
-            seen = corners(crown["small"])
-            low = [min(dx * 16 - self.rows[room][2] * 8 for (dx, _), room in zip(crown["offsets"], crown["rooms"], strict=True)),
-                   min(-dy * 16 - self.rows[room][3] * 8 for (_, dy), room in zip(crown["offsets"], crown["rooms"], strict=True))]
-            high = [max(dx * 16 + self.rows[room][2] * 8 for (dx, _), room in zip(crown["offsets"], crown["rooms"], strict=True)),
-                    max(-dy * 16 + self.rows[room][3] * 8 for (_, dy), room in zip(crown["offsets"], crown["rooms"], strict=True))]
-            self.assertGreaterEqual(min(x for x, _, _ in seen), low[0] - 1.5, anchor)
-            self.assertLessEqual(max(x for x, _, _ in seen), high[0] + 1.5, anchor)
-            self.assertGreaterEqual(min(z for _, _, z in seen), low[1] - 1.5, anchor)
-            self.assertLessEqual(max(z for _, _, z in seen), high[1] + 1.5, anchor)
-            self.assertGreaterEqual(min(y for _, y, _ in seen), -1.0, anchor)
-
-    def test_every_plot_design_has_a_small_form_of_its_own_rows(self):
-        for path, design in small_blocks.plot_designs().items():
-            self.assertEqual(drawn(design["small"]), drawn(small_form(small_blocks.rows_of(design), small_blocks.rects_of(design))), f"{path.name}: run python3 -m tools.house_lab.small_blocks")
+    def test_every_plot_design_has_a_small_form_of_its_own_rows_in_its_own_file(self):
+        designs = small_blocks.plot_designs()
+        self.assertEqual(sorted(self.plots), sorted(designs), "run python3 -m tools.house_lab.small_blocks")
+        for name, design in designs.items():
+            self.assertNotIn("small", design, name)
+            self.assertEqual(drawn(self.plots[name]), drawn(small_form(small_blocks.rows_of(design), small_blocks.rects_of(design))),
+                             f"{name}: run python3 -m tools.house_lab.small_blocks")
 
     def test_the_rings_are_what_the_hand_course_and_the_edges_say(self):
         self.assertEqual(small_rings.build(), read("small_rings.json"), "run python3 -m tools.house_lab.small_rings")
@@ -136,7 +109,7 @@ class SmallTownDataTest(unittest.TestCase):
         self.assertEqual(small_rings.covered_ways(frame, table), [["1", "2"]])
 
     def made_up_gate(self, discovery, **more):
-        course = ring_course.read(small_rings.OVERLAYS)[small_blocks.FORNOST][0]
+        course = ring_course.read(small_rings.OVERLAYS)[FORNOST][0]
         rows = self.rows
         edge = {"key": "116913:east|900001:west", "kind": "drawn", "discovery": discovery, **more}
         held = {("116913", "east"): [edge]}

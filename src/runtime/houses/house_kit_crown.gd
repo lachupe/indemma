@@ -2,7 +2,7 @@ class_name HouseKitCrown
 extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
-const MASSING_PATH: String = "res://data/house_kit/small_massing.json"
+const SMALL_PLOTS_PATH: String = "res://data/house_kit/small_plots.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
@@ -102,11 +102,7 @@ static func town_plans(map_data: MapCatalogue, space: StringName) -> Dictionary:
 		for room: Variant in TypedRead.arr(TypedRead.dict(plans, anchor), "rooms"):
 			owned[TypedRead.text_of(room)] = true
 	var layout := map_data.layout
-	var massed := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MASSING_PATH)), "spaces"), str(space))
-	for room: String in massed:
-		if not owned.has(room) and layout.room_table.has(room):
-			plans[room] = TypedRead.dict(massed, room)
-			owned[room] = true
+	var forms := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(SMALL_PLOTS_PATH)), "designs")
 	for row: Variant in BakedEdges.plots_on(map_data):
 		var plot := TypedRead.dict_of(row)
 		var rooms := TypedRead.arr(plot, "rooms")
@@ -114,11 +110,12 @@ static func town_plans(map_data: MapCatalogue, space: StringName) -> Dictionary:
 			continue
 		if not SpaceRead.within(layout, layout.frame_of(TypedRead.text_of(rooms[0])), space):
 			continue
-		var design := TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + TypedRead.text(plot, "design") + ".json"))
-		if TypedRead.dict(design, "small").is_empty():
+		var design := TypedRead.text(plot, "design")
+		if TypedRead.dict(forms, design).is_empty():
 			continue
-		var plan := stood_on(rooms, design)
+		var plan := stood_on(rooms, TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + design + ".json")))
 		if not plan.is_empty():
+			plan["small"] = forms[design]
 			plans[TypedRead.text_of(rooms[0])] = plan
 	return plans
 

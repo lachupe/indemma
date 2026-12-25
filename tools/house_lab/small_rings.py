@@ -3,6 +3,7 @@ from __future__ import annotations
 import gzip
 import json
 import sys
+from itertools import pairwise
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,11 +35,11 @@ def normal_of(a: list[float], b: list[float]) -> tuple[float, float]:
 
 def stood_out(points: list[list[float]], reach: float) -> list[list[float]]:
     lines = []
-    for a, b in zip(points, points[1:], strict=False):
+    for a, b in pairwise(points):
         n = normal_of(a, b)
         lines.append(([a[0] + n[0] * reach, a[1] + n[1] * reach], [b[0] + n[0] * reach, b[1] + n[1] * reach], b[0] != a[0]))
     found = [lines[0][0]]
-    for (_a, b, along_x), (c, _d, next_x) in zip(lines, lines[1:], strict=False):
+    for (_a, b, along_x), (c, _d, next_x) in pairwise(lines):
         found.append([c[0] if not next_x else b[0], c[1] if next_x else b[1]] if along_x != next_x else b)
     found.append(lines[-1][1])
     return [[round(x, 3), round(z, 3)] for x, z in found]
