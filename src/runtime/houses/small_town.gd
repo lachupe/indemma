@@ -98,6 +98,7 @@ class Plan:
 	var row: Dictionary
 	var listed: Array[Dictionary] = []
 	var plans: Dictionary = {}
+	var spent: Dictionary[String, float] = {}
 	var form: Form
 	var windows: HouseKitCrown.Panes
 	var detail: Form
@@ -107,17 +108,23 @@ class Plan:
 	var waiting: Array[Callable] = []
 
 	func read() -> void:
+		var began := Time.get_ticks_usec()
 		plans = HouseKitCrown.town_plans_of(listed, TypedRead.text(row, "space"))
+		spent["read_ms"] = (Time.get_ticks_usec() - began) / 1000.0
 
 	func build() -> void:
+		var began := Time.get_ticks_usec()
 		town = SmallTown.new(map, row, plans)
+		spent["init_ms"] = (Time.get_ticks_usec() - began) / 1000.0
 		plans = {}
 
 	func shape() -> void:
+		var began := Time.get_ticks_usec()
 		town.settle()
 		form = town.form()
 		detail = town.fine
 		windows = town.panes()
+		spent["shape_ms"] = (Time.get_ticks_usec() - began) / 1000.0
 
 	func make() -> void:
 		if town == null:
@@ -143,6 +150,7 @@ class Plan:
 		Workers.owe(task)
 
 	func finish() -> void:
+		print("SMALLTOWN %s" % [spent])
 		if task >= 0:
 			Workers.wait(task)
 			Workers.forget(task)
@@ -244,9 +252,11 @@ static func drawable(map: MapCatalogue, row: Dictionary) -> bool:
 	if kept is bool:
 		var known: bool = kept
 		return known
+	var began := Time.get_ticks_usec()
 	var found := HouseKitCrown.small_listed(map, TypedRead.text(row, "space")).any(
 		func(entry: Dictionary) -> bool: return not TypedRead.arr(TypedRead.dict(entry, "small"), "faces").is_empty())
 	map.derived_set(BuildingIndex.PLANS, key, found)
+	print("SMALLTOWN drawable listed_ms=%.1f" % ((Time.get_ticks_usec() - began) / 1000.0))
 	return found
 
 
