@@ -1,24 +1,22 @@
 ---
 id: "FEAT.789"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Guide update"
+owner: "unassigned"
 verification: {"test": "tests/test_guide_keys.py and tests/guide_smoke.gd pass; all 9 Batch B webps rendered from current Westmarch UI"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
 track: "UX & UI track"
-review: {"reviewer": "indemma-reviewer (aa764fe7)", "day": "2026-12-25", "sha": "c888852952", "verdict": "land", "check": ["guide_smoke"], "source": "subagent aa764fe7-e54c-42b6-a155-cc26a75da0f5", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["92f36bc5", "Guide update"]
-stage: "baking"
-branch: "feat/guide-batch-b-1225@c888852952"
-worktree: "mume3d-guide-batch-b"
-stage_note: "package nl2031"
-assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-batch-b", "branch": "feat/guide-batch-b-1225@c888852952", "started": "2026-12-25T19:26:51Z"}
+landed: "c8888529523c 2026-12-25"
+landed_work: "c8888529523c"
+review: {"reviewer": "indemma-reviewer (aa764fe7)", "day": "2026-12-25", "sha": "c888852952", "verdict": "land", "check": ["guide_smoke"], "source": "subagent aa764fe7-e54c-42b6-a155-cc26a75da0f5", "topic": {}, "recorded_by": "unregistered", "landed": "c8888529523c 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FEAT.789 — Guide Batch B: refresh remaining 9 UI and Settings pictures
