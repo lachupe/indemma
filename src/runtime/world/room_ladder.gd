@@ -195,7 +195,7 @@ func build_now(id: String, frame: StringName) -> MapRoomView:
 		pass
 	job.view.soil_near = null
 	window.finish_shell(job.view)
-	if window.plans.waits_for_deck(job.view):
+	if window.plans.waits_for_deck(job.view) or not CaveWebSeats.ready(job.view):
 		return job.view
 	for stage: StringName in PROP_STAGES:
 		window.props_piece(job.view, stage)

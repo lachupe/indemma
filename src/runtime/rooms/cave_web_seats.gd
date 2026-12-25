@@ -44,12 +44,14 @@ class Desk:
 
 	var lock := Mutex.new()
 	var soups: Dictionary = {}
+	var made: Dictionary = {}
 	var running: Array[CaveWebSeats] = []
 
 var seats: Array[Dictionary] = []
 var main_usec: int = 0
 var work_usec: int = 0
 var group: int = -1
+var unread: bool = false
 
 var _field: CaveRoomField = null
 var _store: TileStore = null
@@ -72,6 +74,13 @@ static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id:
 	var store: TileStore = TileStore.of(catalogue)
 	if field == null or layout == null or not store.frame_of.has(id):
 		return
+	job._stand(layout, id)
+	var desk: Desk = _desk_of(store)
+	var held: CaveWebSeats = desk.made.get(id)
+	if held != null and not held.failed() and held._back.is_equal_approx(job._back) and held._lift.is_equal_approx(job._lift):
+		view.set_meta(META, held)
+		return
+	desk.made[id] = job
 	job.launch(field, store, layout, id)
 	job.main_usec = Time.get_ticks_usec() - begun
 
@@ -85,6 +94,9 @@ static func ready(room: Node) -> bool:
 	var job: CaveWebSeats = of(room)
 	return job == null or FanOut.finished(job.group)
 
+func failed() -> bool:
+	return FanOut.finished(group) and unread
+
 static func finish_all(catalogue: MapCatalogue) -> void:
 	if catalogue == null:
 		return
@@ -92,6 +104,12 @@ static func finish_all(catalogue: MapCatalogue) -> void:
 	for job: CaveWebSeats in desk.running:
 		job.wait_done()
 	desk.running.clear()
+
+static func why_none(room: Node) -> String:
+	var job: CaveWebSeats = of(room)
+	if job != null and job.unread:
+		return "the drawn rock could not be read, so no web was measured"
+	return "no drawn rock holds a web here"
 
 static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3]) -> Dictionary:
 	var job: CaveWebSeats = of(room)
@@ -124,6 +142,7 @@ static func _reap(desk: Desk) -> void:
 			desk.running.remove_at(index)
 
 func launch(field: CaveRoomField, store: TileStore, layout: MapLayout, id: String) -> void:
+	unread = true
 	_field = field
 	_store = store
 	_desk = _desk_of(store)
@@ -137,11 +156,13 @@ func wait_done() -> void:
 	FanOut.wait(group)
 	group = -1
 
+func _stand(layout: MapLayout, id: String) -> void:
+	_back = RectIndex.room_transform(layout, id, layout.frame_of(id)).affine_inverse()
+	_lift = Vector3(0.0, layout.cell_of(id).z * Grid.LEVEL_HEIGHT, 0.0)
+
 func _gather(layout: MapLayout, id: String) -> void:
 	var cell: Vector3i = layout.cell_of(id)
-	var seat: Transform3D = RectIndex.room_transform(layout, id, layout.frame_of(id))
-	_back = seat.affine_inverse()
-	_lift = Vector3(0.0, cell.z * Grid.LEVEL_HEIGHT, 0.0)
+	var seat: Transform3D = _back.affine_inverse()
 	_low = Vector2(INF, INF)
 	_high = Vector2(-INF, -INF)
 	for corner: Vector2 in [Vector2(-BOX, -BOX), Vector2(BOX, -BOX), Vector2(-BOX, BOX), Vector2(BOX, BOX)]:
@@ -161,6 +182,7 @@ func _run(_index: int) -> void:
 	var begun: int = Time.get_ticks_usec()
 	var low: Vector2 = _low - Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
 	var high: Vector2 = _high + Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
+	var faults: int = _store.faults
 	for tile: Array in _tiles:
 		var cells: Dictionary = _soup(tile[0], tile[1])
 		for cell: Vector2i in cells:
@@ -170,6 +192,7 @@ func _run(_index: int) -> void:
 			for first: int in range(0, world.size(), 3):
 				_keep(_back * (world[first] + _lift), _back * (world[first + 1] + _lift), _back * (world[first + 2] + _lift))
 	_measure()
+	unread = _store.faults != faults
 	_field = null
 	_store = null
 	_desk = null
@@ -182,8 +205,13 @@ func _soup(key: String, row: Array) -> Dictionary:
 	_desk.lock.unlock()
 	if not found.is_empty():
 		return found
+	var faults: int = _store.faults
 	var lists: Dictionary = {}
-	var decoded: Dictionary = TileStore.decode_tile(_store.section(row), _store, [TileStore.GEOMETRY] as Array[int], _unpack)
+	var raw: PackedByteArray = _store.section(row)
+	if raw.is_empty():
+		_store.fault("a drawn tile with no section to read")
+		return found
+	var decoded: Dictionary = TileStore.decode_tile(raw, _store, [TileStore.GEOMETRY] as Array[int], _unpack)
 	for one: Array in (decoded.get(TileStore.GEOMETRY, {}) as Dictionary).get("batches", []):
 		if not CaveShellMeshes.BATCH_OF.get(_store.material_key(int(one[1])), -1) in DRAWN:
 			continue
@@ -191,6 +219,8 @@ func _soup(key: String, row: Array) -> Dictionary:
 	for cell: Vector2i in lists:
 		var list: Array = lists[cell]
 		found[cell] = PackedVector3Array(list)
+	if _store.faults != faults:
+		return found
 	_desk.lock.lock()
 	_desk.soups[key] = found
 	while _desk.soups.size() > TILES_KEPT:

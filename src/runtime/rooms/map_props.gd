@@ -203,7 +203,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		elif measured:
 			slot = CaveWebSeats.take(room, spec, taken)
 			if slot.is_empty():
-				fates[str(item["id"])] = "no drawn rock holds a web here"
+				fates[str(item["id"])] = CaveWebSeats.why_none(room)
 				continue
 		elif fixed and seeded and not bool(item.get("by_hand", false)):
 			slot = PropSlots.tucked_slot(room, sides, item["at"], float(spec.get("footprint", 0.5)), taken)

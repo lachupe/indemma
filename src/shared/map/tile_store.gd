@@ -54,6 +54,7 @@ var rock_of: Dictionary[String, String] = {}
 var formation_kinds: Array = []
 var layers: Array = [""]
 var opened: FileAccess = null
+var faults: int = 0
 var variant: bool = false
 var strings: PackedStringArray = []
 var tile_rows := PackedByteArray()
@@ -217,6 +218,7 @@ func material_key(index: int) -> String:
 
 func fault(why: String) -> void:
 	_read_lock.lock()
+	faults += 1
 	var first: bool = not _warned.has(why)
 	_warned[why] = true
 	_read_lock.unlock()
