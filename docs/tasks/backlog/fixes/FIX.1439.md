@@ -76,3 +76,7 @@ Review 2026-12-25 of e2bfc04ef3, left out of the bake: HOLD. The parity test and
 - source: storage/topics/bugfixing-1224b/review-independent-1439.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Note 2026-12-25
+
+2026-12-25 (Bugfixing): fix/1439-parity-1225 @ 3b4558042d; ring0_snap_parity_smoke reads the shader's own ring0_drawn back: positions bit for bit at 0.5, 1.0 and 2.0, heights within 2.4e-7; red with the earlier ground_height.gd. Landing gate on the rented machine PASSED (worker). Unproven: the Forward+ textureGather path. Needs a bake. At the independent review.
