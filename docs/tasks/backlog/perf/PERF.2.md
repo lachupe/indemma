@@ -9,10 +9,10 @@ owner: "Performance"
 review: {"reviewer": "indemma-reviewer-ae8f3e6301d53fe91", "day": "2026-12-25", "sha": "b28c097084e2", "verdict": "land", "check": ["heap_return_smoke"], "remaining": "Slice only, ticket stays open: laptop start must show MB given back and the pause (heap_return in startup.jsonl); what fills the rest of the 12 GB is still open", "source": "storage/topics/memory-1225/review-heap-back.md", "topic": {}, "recorded_by": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"}
 implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "indemma-fixer-a6e8c880876475d8c"]
 stage: "handed-over"
-branch: "perf/2-heap-back-1225@b28c097084e21422a8bb85af9c2abbabfda4adb0"
+branch: "perf/2-heap-back-1225@9b0b960c8258e984379dcb1f25449c7382c0a5d1"
 worktree: "mume3d-heapback"
 stage_note: "Heap-return slice only; ticket stays open for the laptop numbers"
-assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-heapback", "branch": "perf/2-heap-back-1225@b28c097084e21422a8bb85af9c2abbabfda4adb0", "started": "2026-12-25T18:38:40Z"}
+assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-heapback", "branch": "perf/2-heap-back-1225@9b0b960c8258e984379dcb1f25449c7382c0a5d1", "started": "2026-12-25T18:48:34Z"}
 ---
 
 # PERF.2 — the game fits the machine's memory and never swaps (room buffer from free RAM)
