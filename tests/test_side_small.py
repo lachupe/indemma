@@ -327,6 +327,14 @@ class Ways(unittest.TestCase):
         self.assertEqual(sm.doorway_clear(g, mine, [twin, beside])[0]["h"], way_clear.CLEAR_H)
         self.assertEqual(sm.doorway_clear(g, mine, [dict(twin, h=way_clear.LEAF_CLEAR_H), beside])[0]["h"], way_clear.LEAF_CLEAR_H)
 
+    def test_a_wider_way_through_the_sides_own_doorway_clears_the_own_way_as_wide(self):
+        g = side()
+        mine = [{"cx": 4.0, "cy": 0.0, "ax": 0.0, "ay": 1.0, "hw": 1.0, "u": 4.0}]
+        road = {"cx": 4.5, "cy": 0.1, "ax": 0.0, "ay": 1.0, "hw": 3.0}
+        beside = dict(road, cx=12.0)
+        self.assertAlmostEqual(sm.doorway_clear(g, mine, [road, beside])[0]["hw"], 3.5)
+        self.assertEqual(sm.doorway_clear(g, mine, [dict(road, cx=4.0, hw=0.5), beside])[0]["hw"], 1.0)
+
 
 
 class LegendHouse(unittest.TestCase):

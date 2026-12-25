@@ -847,9 +847,15 @@ def on_own(gv, w, mine):
 
 def doorway_clear(gv, mine, ways):
     """The side's own corridors `mine` each as clear as the clearest way of `ways` through its doorway (FIX.949: one doorway, one opening; a
-    twin's leaf hangs in it, so the own way clears to the twin's LEAF_CLEAR_H and the twin's way is the own one, on_own())."""
+    twin's leaf hangs in it, so the own way clears to the twin's LEAF_CLEAR_H and the twin's way is the own one, on_own()), and as wide as every way
+    through it reaches: a full room's way through a small room's doorway is wider than the doorway (T3, 22317 east in the way 20817 east)."""
     from bake.side_pieces import way_clear
-    return [dict(m, h=min([m.get("h", way_clear.CLEAR_H)] + [w.get("h", way_clear.CLEAR_H) for w in ways if through(gv, w, m)])) for m in mine]
+    out = []
+    for m in mine:
+        shared = [w for w in ways if through(gv, w, m)]
+        out.append(dict(m, h=min([m.get("h", way_clear.CLEAR_H)] + [w.get("h", way_clear.CLEAR_H) for w in shared]),
+                        hw=max([m["hw"]] + [abs(gv.uv(w["cx"], w["cy"])[0] - m["u"]) + w["hw"] for w in shared])))
+    return out
 
 
 def rooms_of(e):
@@ -892,8 +898,7 @@ def room_units_side(P, world, e, g, rec, ground, near):
     if is_front(e):
         mine = [dict(w, hw=max(w["hw"], w["w"] / 2.0)) for w in mine]
     others = [grown(g, gv, w, s) for w in near if w["key"] != g.key and in_way(world, e, w, g)]
-    mine = doorway_clear(gv, mine, others)
-    own = mine + [w for w in others if not on_own(gv, w, mine)]
+    own = doorway_clear(gv, mine, others) + [w for w in others if not on_own(gv, w, mine)]
     return gv, rv, land, own
 
 

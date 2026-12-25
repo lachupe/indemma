@@ -26,7 +26,7 @@ def open_by(e):
 def header_proof(reason, e):
     """Whether held reason `reason` of edge `e` is proven by the facts the header has (WAY, OPEN_BY); None for a proof made elsewhere
     (SPANS, MODEL, TWIN, COVERED, OPEN_GROUND by the stage, DRAWER by the census after the bake, HAND by the hand line that states it:
-    side_hand.check_housed() refuses a way's side); False for a reason HOLD_PROOFS does not name."""
+    side_hand.check_housed_ways() refuses a way's side); False for a reason HOLD_PROOFS does not name."""
     kind = HOLD_PROOFS.get(reason)
     if kind is None:
         return False
