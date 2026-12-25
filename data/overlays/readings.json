@@ -3,6 +3,28 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:14930181": {
+			"hand": [
+				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [0.0, -4.8], "facing": 0.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: Mineshaft (9368): \"The ceiling is very low and sagging wooden beams support a large amount of dirt and stone above your head.\": props and a beam over the south way. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [-4.8, 0.0], "facing": 90.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: Mineshaft (9368): \"The ceiling is very low and sagging wooden beams support a large amount of dirt and stone above your head.\": props and a beam over the west way. Undo: drop this line"}
+			]
+		},
+		"mume:13842130": {
+			"suppress": ["rubble"],
+			"hand": [
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-5.8, 0.0], "facing": 90.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Collapsed Tunnel (9422): \"This tunnel ends abruptly at a pile of rubble and broken timber.\": the heap at the closed west end. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_log_heap"], "anchor": "floor", "at": [-4.8, 2.4], "facing": 70.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Collapsed Tunnel (9422): \"This tunnel ends abruptly at a pile of rubble and broken timber.\": broken timber beside the heap. Undo: drop this line"},
+				{"prop": "lumber:broken", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-4.6, -2.3], "facing": 115.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Collapsed Tunnel (9422): \"This tunnel ends abruptly at a pile of rubble and broken timber.\": a broken frame beside the heap. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [-1.6, 0.0], "facing": 90.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: Collapsed Tunnel (9422): \"The beams overhead don't look very stable\": a beam overhead on two posts, short of the heap. Undo: drop this line"}
+			]
+		},
+		"mume:7806573": {
+			"suppress": ["lumber"],
+			"hand": [
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: A Narrow Tunnel (109550): \"Support beams on either side indicate this might not be the strongest part of the tunnel.\": a support post against the north wall. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: A Narrow Tunnel (109550): \"Support beams on either side indicate this might not be the strongest part of the tunnel.\": a support post against the south wall. Undo: drop this line"}
+			]
+		},
 		"mume:1669150": {
 			"hand": [
 				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [0.0, -5.6], "facing": 0.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: Guard Cave (9274): \"Stone walls have been carved here by brute force, and timbers shore up the mine entrance to the south.\": two posts and a beam just inside the south way, the way passing between them. Undo: drop this line"}
