@@ -344,7 +344,7 @@ class Runner(unittest.TestCase):
         self.assertEqual([pool_size.workers_for("rooms", count) for count in (200, 201, 4000)], [12, 2, 2])
 
     def test_a_step_that_counts_parts_or_shares_its_name_never_falls(self):
-        for step in ("people", "pmap", "far_packed", "far_levels", "frame_storeys", "sheet_beds", "way_ends", "surface_keep", "side_batches"):
+        for step in ("people", "pmap", "far_packed", "far_levels", "world_storeys", "sheet_beds", "way_ends", "surface_keep", "side_batches"):
             with self.subTest(step=step):
                 self._record({step: 4000})
                 self.assertEqual(pool_size.workers_for(step, 48), 1)
@@ -353,6 +353,13 @@ class Runner(unittest.TestCase):
                 self.assertEqual(pool_size.workers_for(step, 48), 1)
                 self._ran(step, 48, 4, 5000)
                 self.assertEqual(pool_size.worker_mb(step), 5750)
+
+    def test_storeys_and_surface_tiles_use_the_machine_again_after_one_old_large_run(self):
+        self._record({"frame_storeys": 2745, "surface_tiles": 3173}, free=12000)
+        for step, items, peak in (("frame_storeys", 1780, 379), ("surface_tiles", 878, 675)):
+            for _run in range(3):
+                self._ran(step, items, 2, peak)
+            self.assertEqual(pool_size.workers_for(step, items), 12)
 
     def test_edges_floor_is_what_a_worker_was_measured_to_take(self):
         self.assertGreaterEqual(pool_size.FLOOR_MB["edges"], 3048)

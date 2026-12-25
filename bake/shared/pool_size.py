@@ -2,7 +2,7 @@
 start, in_order), the planes tiles and the cave shell.
 
 workers_for(step): the processes wanted (BAKE_PIECE_WORKERS in the environment, else BAKE_JOBS of machine.conf, all cores by default),
-capped by memory: MemAvailable less the pool's reserve (RESERVE_MB; the cave shell keeps GODOT_SLOT_GB) and less the growth promised in
+capped by memory: MemAvailable less the pool's reserve (RESERVE_MB) and less the growth promised in
 godot_slot.sh's ledger (<git common dir>/godot-slots or GODOT_SLOT_DIR, bake/shared/slot_charge.py owed(live())): each running Godot's
 charge and each other live pool's promise less what it holds now, over the step's worker charge. The charge is the step's floor (FLOOR_MB,
 else DEFAULT_MB) or, where larger, what a worker of the step was measured to take, with MARGIN. The record holds two kinds of number:
@@ -37,6 +37,7 @@ FLOOR_MB = {
     "side_laid": 400,
     "frame_land": 300,
     "frame_storeys": 600,
+    "world_storeys": 3200,
     "people": 200,
     "pmap": 1000,
     "rooms": 200,
@@ -47,12 +48,11 @@ FLOOR_MB = {
     "planes_tiles": 1700,
     "way_ends": 700,
 }
-FALLING = frozenset(("edges", "rooms", "side_first", "side_laid", "frame_land", "mountain", "mouth_land", "word_cliffs", "planes_records",
-                     "solve_regions", "cover_field", "paint_tiles"))
+FALLING = frozenset(("edges", "rooms", "side_first", "side_laid", "frame_land", "frame_storeys", "surface_tiles", "mountain", "mouth_land",
+                     "word_cliffs", "planes_records", "solve_regions", "cover_field", "paint_tiles"))
 DEFAULT_MB = 1000
 MARGIN = 1.15
 RESERVE_MB = 3000
-GODOT_SLOT_GB = 8
 ENV = "BAKE_PIECE_WORKERS"
 RECORD_ENV = "BAKE_POOL_PEAKS"
 SLOTS = "godot-slots"
@@ -115,14 +115,6 @@ def jobs():
     if not value.isdigit():
         value = paths.machine("BAKE_JOBS", "")
     return max(1, int(value)) if value.isdigit() else (os.cpu_count() or 1)
-
-
-def godot_slot_mb():
-    """GODOT_SLOT_GB of machine.conf in MB: the room the cave shell keeps for a Godot started beside it."""
-    try:
-        return int(float(paths.machine("GODOT_SLOT_GB", "") or GODOT_SLOT_GB) * 1024)
-    except ValueError:
-        return GODOT_SLOT_GB * 1024
 
 
 def slot_dir():
