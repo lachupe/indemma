@@ -11,12 +11,13 @@ fast_check: "tests/hud_corners_smoke.gd"
 deep_check: "tests/hud_round3_smoke.gd"
 verification: {"test": "hud_corners_smoke, stats_bar_smoke: Armour % shown beside OB/DB/PB, thin XP and TP bars sit side by side with tooltips, small MoneyView sits in lower right of status corner"}
 topic_plan: "self"
-implementers: ["Small fixes"]
 stage: "in-progress"
 branch: "feat/status-panel-1225"
 worktree: "mume3d-status-panel"
 stage_note: "Dedicated fixer worker for FEAT.788"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-status-panel", "branch": "feat/status-panel-1225", "started": "2026-12-25T18:00:10Z"}
+implementers: ["Small fixes"]
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "35da2fa0a6d1", "verdict": "land", "check": ["bottom_bars_smoke", "status_line_smoke", "hud_corners_smoke", "hud_lower_right_smoke", "key_hints_smoke", "hud_targets_smoke", "money_view_smoke", "xp_floor_smoke"], "source": "storage/small-fixes-1225/review-788.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.788 — Status panel: Armour % in OB/DB/PB row, thin XP + TP bars, small money in lower right
@@ -54,3 +55,14 @@ User (2026-12-25): "gold in the right lower corner, small", "xp bar needs tp bar
 ## Handoff / resume
 
 Next action: build in dedicated worktree `mume3d-status-panel` (`feat/status-panel-1225`), review, capture screenshot of the updated status panel for the user's look, gate, and hand over.
+
+## Independent review 2026-12-25 · 35da2fa0a6d1 · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- model: pro
+- day: 2026-12-25
+- sha: 35da2fa0a6d1
+- verdict: land
+- check: bottom_bars_smoke, status_line_smoke, hud_corners_smoke, hud_lower_right_smoke, key_hints_smoke, hud_targets_smoke, money_view_smoke, xp_floor_smoke
+- source: storage/small-fixes-1225/review-788.md
+- recorded_by: unregistered
