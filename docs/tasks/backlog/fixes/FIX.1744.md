@@ -13,7 +13,7 @@ fast_check: "tests/trade_windows_smoke.gd"
 deep_check: "Live stand-in guild test opening guild with a keeper name differing from MUME's prac teacher name, then moving rooms"
 track: "Testing track"
 implementers: ["Testing track", "fix-1744"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/1744-guild-keeper-match"
 worktree: "mume3d-fix-1744"
 assignment: {"session": "fix-1744", "name": "fix-1744", "machine": "archalpha", "worktree": "mume3d-fix-1744", "branch": "fix/1744-guild-keeper-match", "started": "2026-12-25T17:00:48Z"}
