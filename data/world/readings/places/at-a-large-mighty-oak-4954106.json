@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "at-a-large-mighty-oak-4954106",
  "space": "space:at-a-large-mighty-oak",
- "bundle_hash": "e5115ad80868",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A large, moss-grown oak stands alone in thick brushwood beside the Old East Road, on muddy ground where the brush seems to sink into the earth. A walker can climb the trunk to the tree top, where the branches give safe footing, a hawk's nest sits in the higher perches and the brushwood country can be seen between the leaves.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "grows surrounded by thick brushwood"
+   "quote": "grows surrounded by thick brushwood",
+   "text_hash": "6bc39dc84540"
   },
   {
    "key": "mume:11422820",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "branches of the old tree offer safe footing"
+   "quote": "branches of the old tree offer safe footing",
+   "text_hash": "b2d8793a6835"
   }
  ],
  "ways": [

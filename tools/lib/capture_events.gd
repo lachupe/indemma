@@ -70,7 +70,7 @@ func parts() -> Dictionary[String, bool]:
 	var rooms: bool = goto and not window.building() and window.plans.pending() == 0 \
 		and window.view_of(room) != null and (window.mobs == null or window.mobs.waiting() == 0)
 	var tiles: bool = window.warmer.busy() == 0 and window.barrier_preload.done and land_idle()
-	var shaders: bool = app.startup_watch.warmup.stage == ShaderWarmup.Stage.OFF and land_warmed() and features_idle()
+	var shaders: bool = app.startup_watch.warmup.stage == ShaderWarmup.Stage.OFF and features_idle()
 	return {"goto_done": goto, "rooms_ready": rooms, "tiles_idle": tiles, "shaders_ready": shaders, "camera_settled": camera_settled(),
 		"ui_settled": ui_frames >= 1}
 
@@ -78,14 +78,9 @@ func camera_settled() -> bool:
 	return (app.first_person or app.rig.at_rest()) and LabelKinds.at_rest() and app.window.exit_lines.at_rest() \
 		and app.camera_controller.land_cut_at_rest()
 
-## Whether the land bake (land_bake.gd, no class name) has nothing pending or queued, and whether its variants are compiled.
 func land_idle() -> bool:
-	var bake: Node = app.world_terrain.land_bake
-	return bake == null or bool(bake.call("idle"))
-
-func land_warmed() -> bool:
-	var bake: Node = app.world_terrain.land_bake
-	return bake == null or bool(bake.call("warmed"))
+	var place: LandPlace = app.world_terrain.place
+	return place == null or place.settled()
 
 func features_idle() -> bool:
 	return not app.lighting.feature_warm.running() and held_choices().is_empty()

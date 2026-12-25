@@ -18,6 +18,60 @@ def write_executable(path: Path, content: str) -> None:
     path.chmod(0o755)
 
 
+def audio_drivers(args):
+    named = [args[i + 1] for i, word in enumerate(args) if word == "--audio-driver"]
+    return named + [word.split("=", 1)[1] for word in args if word.startswith("--audio-driver=")]
+
+
+class RunShAudioTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        self.checkout = root / "checkout"
+        shutil.copytree(ROOT / "tools" / "lib", self.checkout / "tools" / "lib")
+        for name in ("run.sh", "map.conf", "project.godot", "tools/machine.sh", "tools/env_names.sh",
+                     "tools/stale_imports.py", "tools/import_cache.py"):
+            if (ROOT / name).exists():
+                shutil.copy(ROOT / name, self.checkout / name)
+        engine = root / "engine"
+        write_executable(engine, "#!/usr/bin/env bash\nprintf '%s\\n' \"$@\" > \"$0.args\"\n")
+        self.seen = Path(f"{engine}.args")
+        kept = {k: v for k, v in os.environ.items() if not k.startswith(("XDG_", "INDEMMA_", "GODOT_"))}
+        self.env = {**kept, "HOME": str(root / "home"), "GODOT_BIN": str(engine), "INDEMMA_MAP_CHECK": "0",
+                    "SCRATCH": str(root / "scratch"), "MUME_MAP": str(root)}
+
+    def engine_args(self, *args):
+        ran = subprocess.run(["bash", str(self.checkout / "run.sh"), *args], env=self.env, capture_output=True,
+                             text=True, check=False, timeout=60)
+        self.assertEqual(ran.returncode, 0, ran.stderr)
+        return self.seen.read_text(encoding="utf-8").splitlines()
+
+    def test_a_script_run_names_the_silent_audio_driver(self):
+        for args in (["--script", "tools/capture_console.gd"], ["--script=tools/capture_console.gd"],
+                     ["-s", "tools/capture_console.gd"], ["--headless", "--script", "tools/play_driver.gd"],
+                     ["--script", "tools/capture_console.gd", "--", "--audio-driver", "ALSA"]):
+            with self.subTest(args=args):
+                seen = self.engine_args(*args)
+                before = seen[: seen.index("--")] if "--" in seen else seen
+                self.assertEqual(audio_drivers(before), ["Dummy"])
+
+    def test_a_callers_audio_driver_is_passed_once_and_unchanged(self):
+        for given in (["--audio-driver", "ALSA"], ["--audio-driver=ALSA"]):
+            with self.subTest(given=given):
+                seen = self.engine_args(*given, "--script", "tools/capture_console.gd")
+                self.assertEqual(audio_drivers(seen), ["ALSA"])
+
+    def test_a_script_run_that_asks_for_sound_keeps_the_desktops_driver(self):
+        seen = self.engine_args("--script", "tools/sound_replay.gd", "--", "--map=data/map", "--sound")
+        self.assertEqual(audio_drivers(seen), [])
+
+    def test_a_game_start_names_no_audio_driver(self):
+        for args in ([], ["--", "--link=embedded"], ["--rendering-method", "mobile", "--", "--script"]):
+            with self.subTest(args=args):
+                self.assertEqual(audio_drivers(self.engine_args(*args)), [])
+
+
 class HeadlessGpuRunTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix="headless-gpu-test-"))
@@ -44,6 +98,7 @@ class HeadlessGpuRunTest(unittest.TestCase):
         write_executable(
             self.godot,
             "#!/usr/bin/env bash\n"
+            "printf '%s\\n' \"$@\" > \"$0.args\"\n"
             "echo 'Vulkan 1.3.274 - Forward+ - Using Device #0: Fake - FakeGPU'\n"
             "echo 'CHECK ok'\n",
         )
@@ -140,7 +195,7 @@ class HeadlessGpuRunTest(unittest.TestCase):
             env.update(extra)
         return env
 
-    def run_helper(self, out: Path, extra_args=None, env=None):
+    def run_helper(self, out: Path, extra_args=None, env=None, engine_args=()):
         cmd = [
             SCRIPT,
             f"--out={out}",
@@ -155,12 +210,36 @@ class HeadlessGpuRunTest(unittest.TestCase):
         if extra_args:
             cmd.extend(extra_args)
         cmd.append("--")
+        cmd.extend(engine_args)
         return subprocess.run(cmd, env=env or self.base_env(), capture_output=True, text=True)
+
+    def engine_args(self, display, *args):
+        result = self.run_helper(self.root / "out-audio", [f"--display={display}"], engine_args=args)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return Path(f"{self.godot}.args").read_text(encoding="utf-8").splitlines()
 
     def records(self):
         if not self.record.exists():
             return []
         return [json.loads(line) for line in self.record.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+    def test_unattended_runs_name_the_silent_audio_driver(self):
+        for display in ("cage", "xvfb", "window"):
+            with self.subTest(display=display):
+                seen = self.engine_args(display, "--script", "tools/play_driver.gd", "--", "--audio-driver", "ALSA")
+                before = seen[: seen.index("--")]
+                self.assertEqual(audio_drivers(before), ["Dummy"])
+
+    def test_a_callers_audio_driver_is_passed_once_and_unchanged(self):
+        for display in ("cage", "xvfb", "window"):
+            for given in (["--audio-driver", "ALSA"], ["--audio-driver=ALSA"]):
+                with self.subTest(display=display, given=given):
+                    seen = self.engine_args(display, *given, "--script", "tools/perf_probe.gd")
+                    self.assertEqual(audio_drivers(seen), ["ALSA"])
+
+    def test_a_run_that_asks_for_sound_keeps_the_desktops_driver(self):
+        seen = self.engine_args("xvfb", "--script", "tools/perf_probe.gd", "--", "--sound")
+        self.assertEqual(audio_drivers(seen), [])
 
     def test_cage_masks_xwayland_and_strips_display_env(self):
         lock1 = self.x11 / ".X1-lock"

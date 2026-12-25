@@ -189,9 +189,9 @@ shader_compile_smoke@forward_plus capture xvfb --rendering-method forward_plus -
 shader_compile_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan -- --renderer=mobile
 shader_compile_smoke@gl_compatibility capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3 -- --renderer=gl_compatibility
 pipeline_cache_smoke capture
-land_bake_alpha_smoke capture
-land_bake_alpha_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
-land_bake_alpha_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan
+land_foam_smoke capture
+land_foam_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
+land_foam_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan
 pipeline_cache_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan timeout=900
 presentation_smoke@capture capture xvfb --rendering-driver opengl3 -- --capture
 terrain_facts_smoke fast
@@ -577,6 +577,9 @@ plant_colour_smoke fast
 side_dressing_wood_smoke fast
 deck_one_walk_smoke fast
 land_way_out_smoke fast
+land_place_smoke fast
+land_place_agree_smoke fast
+land_place_discovery_smoke fast
 arrival_spots_smoke fast
 arrival_off_wells_smoke fast
 prop_place_walls_smoke fast
@@ -691,7 +694,6 @@ music_fade_smoke fast
 music_player_smoke fast
 bed_player_smoke fast
 wall_kits_parity_smoke fast
-land_bake_levels_smoke fast
 land_rings_smoke fast
 point_sounds_smoke fast
 audio_command_smoke fast
@@ -700,8 +702,6 @@ edge_faces_discovery_smoke fast
 baked_fixture_smoke fast
 system_report_smoke fast
 start_ladder_smoke fast
-land_bake_plan_smoke fast
-land_bake_held_smoke fast
 detail_changed_smoke fast
 bed_stingers_smoke fast
 warm_pick_smoke fast
@@ -731,7 +731,6 @@ far_ring_smoke fast
 closer_sight_smoke fast
 world_rows_smoke fast
 world_readonly_smoke fast
-ground_field_window_smoke fast
 far_levels_file_smoke fast
 cover_cells_smoke fast
 far_ground_secrets_smoke fast
@@ -887,4 +886,8 @@ top_strip_smoke fast
 face_opening_smoke map
 bridge_air_rules_smoke fast
 cave_formation_loose_smoke fast
+land_array_mips_smoke fast
+land_band_smoke fast
+ring0_snap_parity_smoke capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3
 side_pieces_refused_smoke fast
+cover_house_floor_smoke map

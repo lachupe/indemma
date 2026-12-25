@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "upon-a-mossy-rock-14172630",
  "space": "space:upon-a-mossy-rock",
- "bundle_hash": "99cd0246f486",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A great blue boulder juts out of the grassland of the Anduin Vale; a walker climbs its steep mossy face from the field below onto its broad top, with a fir tree in a crack to the west and a spring in a granite bowl to the east. Where the rock juts up at the eastern end a further climb leads to a small stone pinnacle above the treetops, roomy enough to rest on, with a clear view all round.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "offers views for miles in all directions"
+   "quote": "offers views for miles in all directions",
+   "text_hash": "a34846d26245"
   },
   {
    "key": "mume:13659252",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "Perched atop this rocky peak"
+   "quote": "Perched atop this rocky peak",
+   "text_hash": "717180b58ff1"
   }
  ],
  "ways": [

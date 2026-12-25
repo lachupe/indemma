@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "entrance-to-a-tunnel-10331412",
  "space": "space:entrance-to-a-tunnel",
- "bundle_hash": "c544cf3ab80a",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hidden boulder in a steep forest slope opens on a cramped, timber-shored tunnel dug through soil and rock, which turns north and west past bones and a broken pickaxe to a collapsed end where a dangerous shaft drops into a natural cave below. There a web-hung spiders' nest joins a passage descending north to a rancid underground spring and a stalagmite cavern to the west, and both lead down into a cold, flooded cavern whose only way out is a crack up into the stalagmite cavern.",
