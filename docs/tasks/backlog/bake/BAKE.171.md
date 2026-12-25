@@ -93,3 +93,18 @@ Branch tools/bake-171-switch-on-1225 @ b4fb2c1ff56d38037061089d302ea75229fe071b 
   loads ctypes, 6 for a compiled file with a platform in its name. Both cured. Of four such modules tried again two are held; the other two read the
   machine's slots in the git folder and are rightly asked.
 - Left before the switch goes on, after the bake nb1300: the count over all 179 modules, the preflight twice (trial point 4), an independent review.
+
+## Note 2026-12-25 17:30: finished with the switch off, handed over
+
+tools/bake-171-switch-on-1225 @ bbabc5274f. Three independent looks (<storage>/bake-review-1221/review-171-c.md): LAND at 6de301ba01; the tip adds three
+one-line cures that look asked for, with tests, not looked at again. No landing gate ran.
+- Both readers now count every successful open for the file the kernel names (strace -y). Reviewer: as far as wrong holds go the switch may be turned on.
+- Proof with real Godot tests at 6de301ba01: door_look, region, room_table recorded, all held after an unrelated change, only region asked after an edit of it.
+- Python, 179 modules, vast-3990x, run times added up: plain 846 s, recording 1584 s, later 348 s (141 held). The wait there did not get shorter (83 s plain,
+  120 s later): test_task_index was red on that machine and is traced each time.
+- Five Godot tests, same machine, shared with other sessions: plain 200-209 s, recording 442 s, after unrelated changes 437 s with 3 of 5 held. The slowest,
+  space_shell_smoke, was asked and traced.
+- So the switch stays off for a gate: recording doubles a test's time and the slowest test that is asked eats the gain. Proposal, not built: record apart
+  from any landing (at night), let the gate only hold.
+- Left, exotic, no present test found that meets them: in a Godot test a failed lookup, a stat or an exec through an outside link into the repository that the
+  test deletes or renames, or that was made under one folder name and used under another; in both readers a missing name through an older link to /proc/self/cwd.
