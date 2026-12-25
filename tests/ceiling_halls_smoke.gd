@@ -8,8 +8,6 @@ extends "res://tests/test_support.gd"
 #   - a room of other walls (masonry) open onto it, and one saying its own height: their own;
 #   - a room open onto the joined room only: not reached (one step);
 #   - a hall with a rise: a room open onto it takes the rise;
-#   - a room a cave shell roofs (FIX.1701) is not joined to a hall of kit ceilings, nor a kit room to a hall the shell roofs; a ceiling
-#     towards a shell's room is not run through: it is closed down to the height of the walls.
 #
 #   ./run.sh --headless --script tests/ceiling_halls_smoke.gd
 
@@ -24,6 +22,32 @@ func room(id: String, name: String, position: Array, exits: Dictionary, doors: A
 		entry["exits"][direction] = {"outgoing": [str(exits[direction])], "door_name": "", "flags": ["EXIT", "DOOR"] if direction in doors else ["EXIT"],
 			"door_flags": [], "fields": {}, "attributes": {"dir": direction}}
 	return entry
+
+func shell_rooms(map: MapCatalogue) -> void:
+	for shelled: PackedStringArray in [["3"], ["1", "2"]]:
+		var shells := TileStore.new()
+		for id: String in shelled:
+			shells.owned[id] = true
+		map.set_meta(&"cave_shells", shells)
+		var mixed: MapOverlay = MapOverlay.new()
+		for id: String in ["1", "2"]:
+			mixed.set_room_entry(id, {"ceiling_hall": "h3", "ceiling_rise": 6.0, "masonry": "natural"})
+		mixed.set_room_entry("3", {"masonry": "natural"})
+		check_eq(BakedFixture.layout(map, mixed), "", "the made-up map's layout is baked under mixed")
+		check_eq(BakedFixture.ways(map, mixed), "", "the made-up map's edges are baked")
+		check(RoomCeiling.hall_of(map, mixed, "3").is_empty(), "room 3 is not one ceiling with a hall another drawer roofs (the shell has %s)" % [shelled])
+		var kit_room: String = "2" if shelled[0] == "3" else "3"
+		var side: int = 2 if kit_room == "2" else 0
+		var view := MapRoomView.new()
+		view.id = kit_room
+		view.bake_sides = [{}, {}, {}, {}] as Array[Dictionary]
+		var plan: Dictionary = RoomCeiling.plan_for(view, map, mixed)
+		view.free()
+		check(not bool(plan["through"][posmod(side + int(plan["turn"]), 4)]), "room %s's ceiling does not run through into the shell's room: %s" % [kit_room, plan["through"]])
+		if float(plan["tops"][side]) > RoomCeiling.standard_edge() + RoomCeiling.SEAM_LEAST:
+			check(is_equal_approx(float(plan["skirts"][side]), snappedf(RoomCeiling.standard_edge() - 0.05, 0.05)),
+				"and is closed down to the walls' height there: %s" % [plan["skirts"]])
+	map.remove_meta(&"cave_shells")
 
 func run() -> void:
 	var map := MapCatalogue.new()
@@ -69,6 +93,7 @@ func run() -> void:
 	var alone: Dictionary = RoomCeiling.outline_of(map, plain, "3")
 	check(float(joined_room["lift"]) + float(joined_room["rise"]) > float(alone["lift"]) + float(alone["rise"]),
 		"it rises with its hall: %.2f over %.2f alone" % [float(joined_room["lift"]) + float(joined_room["rise"]), float(alone["lift"]) + float(alone["rise"])])
+	shell_rooms(map)
 	var dark_high := MapOverlay.new()
 	dark_high.set_room_entry("8", {"masonry": "natural", "ceiling_unseen": true, "ceiling_rise": 20.0})
 	check_eq(BakedFixture.layout(map, dark_high), "", "the made-up map's layout is baked under dark_high")
@@ -76,30 +101,6 @@ func run() -> void:
 	var high: Dictionary = RoomCeiling.outline_of(map, dark_high, "8")
 	check(bool(high.get("unseen", false)), "a dark said with a rise is still the dark: %s" % [high])
 	check(float(high["lift"]) <= RoomCeiling.LIFT_MOST_UNDER + 0.01, "on the world's land it is capped as under rock: lift %.2f" % float(high["lift"]))
-	for shelled: PackedStringArray in [["3"], ["1", "2"]]:
-		var shells := TileStore.new()
-		for id: String in shelled:
-			shells.owned[id] = true
-		map.set_meta(&"cave_shells", shells)
-		var mixed: MapOverlay = MapOverlay.new()
-		for id: String in ["1", "2"]:
-			mixed.set_room_entry(id, {"ceiling_hall": "h3", "ceiling_rise": 6.0, "masonry": "natural"})
-		mixed.set_room_entry("3", {"masonry": "natural"})
-		check_eq(BakedFixture.layout(map, mixed), "", "the made-up map's layout is baked under mixed")
-		check_eq(BakedFixture.ways(map, mixed), "", "the made-up map's edges are baked")
-		check(RoomCeiling.hall_of(map, mixed, "3").is_empty(), "room 3 is not one ceiling with a hall another drawer roofs (the shell has %s)" % [shelled])
-		var kit_room: String = "2" if shelled[0] == "3" else "3"
-		var side: int = 2 if kit_room == "2" else 0
-		var view := MapRoomView.new()
-		view.id = kit_room
-		view.bake_sides = [{}, {}, {}, {}] as Array[Dictionary]
-		var plan: Dictionary = RoomCeiling.plan_for(view, map, mixed)
-		view.free()
-		check(not bool(plan["through"][posmod(side + int(plan["turn"]), 4)]), "room %s's ceiling does not run through into the shell's room: %s" % [kit_room, plan["through"]])
-		if float(plan["tops"][side]) > RoomCeiling.standard_edge() + RoomCeiling.SEAM_LEAST:
-			check(is_equal_approx(float(plan["skirts"][side]), snappedf(RoomCeiling.standard_edge() - 0.05, 0.05)),
-				"and is closed down to the walls' height there: %s" % [plan["skirts"]])
-	map.remove_meta(&"cave_shells")
 	if failed:
 		end_test(1)
 		return
