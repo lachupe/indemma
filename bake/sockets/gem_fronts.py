@@ -33,7 +33,8 @@ def fronts_of(rows):
             for one in [space] + list(row.get("also") or ()):      # (`also`: the other spaces the one model is the outside of)
                 rooms = {str(r) for r in (row.get("rooms") or {})}
                 rooms.update(waterway.portals(row.get("waterway")))
-                out[str(one)] = (str(row.get("id", "")), rooms)
+                ways = {(str(w["room"]), str(w["direction"])): w for w in row.get("door_ways") or ()}
+                out[str(one)] = (str(row.get("id", "")), rooms, ways)
     return out
 
 
@@ -55,6 +56,23 @@ def fronted(e, fronts):
     if hit is None or not ({str(e.get("a", "")), str(e.get("b", ""))} & hit[1]):
         return ""
     return hit[0]
+
+
+def leaf_opening(opening, way):
+    """`opening` (a doorway's: width, height, depth, shape) cut to the model: its door way's `scale`, and never higher than the lowest wall."""
+    width, height = float(opening["width"]) * way["scale"], float(opening["height"]) * way["scale"]
+    if way["wall"] > 0.0:
+        height = min(height, way["wall"])
+    return dict(opening, width=round(min(width, float(opening["width"])), 3), height=round(height, 3))
+
+
+def way_of(e, front):
+    """The door way (gem_doors.door_ways()) of the front `front` that edge `e` is a face of, else None."""
+    ways = front[2] if len(front) > 2 else {}
+    for room, direction in ((str(e.get("a", "")), str(e.get("dir_a", ""))), (str(e.get("b", "")), str(e.get("dir_b", "")))):
+        if (room, direction) in ways:
+            return ways[(room, direction)]
+    return None
 
 
 def restore(edges, keep=None):
@@ -87,6 +105,9 @@ def apply(edges, fronts):
         if isinstance(e.get("doorway"), dict):
             p["gem_old_doorway"] = e["doorway"]
             e["doorway"] = dict(e["doorway"], piece="", file="")
+        way = way_of(e, fronts[str(p["space"])])
+        if way is not None and not way["owned"] and isinstance(e.get("doorway"), dict) and isinstance(e["doorway"].get("opening"), dict):
+            e["doorway"]["opening"] = leaf_opening(e["doorway"]["opening"], way)
         halves = {name: e.pop(name) for name in ("doorway_a", "doorway_b") if name in e}
         if halves:
             p["gem_old_halves"] = halves
