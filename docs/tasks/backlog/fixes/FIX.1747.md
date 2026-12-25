@@ -10,11 +10,12 @@ verification: {"scenario": "Full-map stand-place census against side pieces has 
 topic_plan: "self"
 fast_check: "room obstacle smoke"
 deep_check: "full map stand-place census"
-implementers: ["fixer-1747"]
 stage: "in-progress"
 branch: "fix/1747-side-obstacles-1225"
 worktree: "mume3d-bf-1747"
 assignment: {"session": "fixer-1747", "name": "fixer-1747", "machine": "archalpha", "worktree": "mume3d-bf-1747", "branch": "fix/1747-side-obstacles-1225", "started": "2026-12-25T22:10:00Z"}
+implementers: ["fixer-1747"]
+review: {"reviewer": "reviewer-1747-03547c3b", "model": "Gemini", "day": "2026-12-25", "sha": "31bcd00b8e", "verdict": "land", "check": ["crowd_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.1747.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1747 — People in a room may stand in the rocks at its sides: the list of obstacles holds no side pieces
@@ -54,3 +55,14 @@ Blockers / unverified: <explicit, or none>
 ## Origin 2026-12-25
 
 Found by the worker of FIX.1709 and confirmed by the Opus reviewer by reading (storage/topics/bugfixing-1224b/review-independent-1742.md); not a user report, not seen in a picture. The figures' obstacle list has held no side rocks since before 9 December (06760f44c0: build_band had no caller). Figures normally stay within 4 units of the stand point and the side is 8 from the middle, so only off-centre stand points, drawn play zones or a crowd spilling over could show it. First step: count over the whole map the stand places that lie inside a side piece, with a full room of people; without a hit, close it as not seen. Not taken by Bugfixing yet.
+
+## Independent review 2026-12-25 · 31bcd00b8e · reviewer-1747-03547c3b
+
+- reviewer: reviewer-1747-03547c3b
+- model: Gemini
+- day: 2026-12-25
+- sha: 31bcd00b8e
+- verdict: land
+- check: crowd_smoke
+- source: storage/topics/bugfixing-1225-b1/review-FIX.1747.md
+- recorded_by: unregistered
