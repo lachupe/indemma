@@ -136,3 +136,7 @@ Looked into today; it waits on FIX.1367 (land under a room up a tree). NOT fixed
 ## Measured 2026-12-26
 
 On the bake of 12-25 the land under 109989 is 0.5-2.5 and the deck's floor 4.7: the hill that cut the room is gone since FIX.1367. What is left is the square platform with no branch, which mapedit/1536-deck-1226 replaces (ragged board deck, trunk and boughs round it while inside).
+
+## Picture 2026-12-26
+
+With mapedit/1536-deck-1226 the platform is a ragged deck with a branch rail and no land cuts it. It still is no branch: the room's own trunk and boughs, tried beside the deck, read as bare horns and were taken out. Needs a tree piece to stand by the deck. <storage>/ticket-shots/mapedits-1226/deck-branch.png
