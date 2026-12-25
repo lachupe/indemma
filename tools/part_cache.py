@@ -181,6 +181,8 @@ class Trace:
                 self.folders[pid][0] = path
         elif name == "getcwd":
             return
+        elif name in READS | ASKS and words.startswith('""'):
+            return
         elif name in READS | ASKS:
             self.touch(name, self.path(pid, PLAIN.match(words), None), words, done, said)
         elif name in READS_AT | ASKS_AT:

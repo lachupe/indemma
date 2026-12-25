@@ -503,6 +503,10 @@ class Reader(unittest.TestCase):
                          {("d", "/usr/bin"): None})
         self.refused(r'''1 openat(AT_FDCWD, "/usr/bin/odd\n.txt", O_RDONLY) = 3''', "a path no list can hold")
 
+    def test_an_empty_path_names_nothing_and_not_the_folder_it_is_asked_from(self):
+        self.assertEqual(self.read("""1 stat("/repo", {st_mode=S_IFDIR|0775, st_size=4096, ...}) = 0
+1 stat("", 0x7ffd) = -1 ENOENT (No such file or directory)"""), {("f", "."): True})
+
     def test_what_no_list_can_prove_is_refused(self):
         for text, why in (('1 openat(AT_FDCWD, "/common/.git/HEAD", O_RDONLY) = 3', "it reads git"),
                           ('1 connect(3, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr("1.2.3.4")}, 16) = 0', "the network"),
