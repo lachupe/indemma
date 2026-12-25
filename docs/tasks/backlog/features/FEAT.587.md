@@ -6,6 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+verification: {"test": "item_notes_smoke: key uses and herb names show on item card/tooltip from data/items/item_notes.json, spell words named in Log from data/spells/spells.json, core.txt cleaned"}
+topic_plan: "self"
+fast_check: "tests/item_notes_smoke.gd"
+deep_check: "tests/item_stats_smoke.gd"
 ---
 
 # FEAT.587 — Reading aids move from the core template into the game: key uses and herb names on the item card, spell words named in the Log
