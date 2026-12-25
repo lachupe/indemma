@@ -37,19 +37,15 @@ class Slab extends MeshInstance3D:
 	## Half its width: where the hinge stands.
 	var half: float = 0.0
 
-## Builds the look of leaf `kind` (the row's leaf.kind, or a found secret's found leaf) in `holder`, which stands in the tree under its
-## WayObject (the ground is read through it): `size` the row's leaf.size, `material` its material, `family` the kit family the side's wall
-## is built of ("" for none), `secret` a secret's leaf (greyed, or the barrier's screen while not found). True where it drew; false where
-## the look's pack is not installed here or WayObject draws the kind itself (OWN_LEAVES): the caller draws its plain leaf.
 static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary, kind: String, material: String, size: Vector2,
-		family: String, secret: bool, catalogue: MapCatalogue = null) -> bool:
+		family: String, secret: bool, catalogue: MapCatalogue = null, found: bool = false) -> bool:
 	var turn := Transform3D.IDENTITY
 	var entry: Dictionary = view.door_entries[side] if side < view.door_entries.size() else {}
 	var carved: Dictionary = leaf.get("carved", {}) as Dictionary if leaf.get("carved") is Dictionary else {}
 	match kind:
 		"plank":
 			build_box_doorway(view, holder, turn, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y, seat_depth(leaf),
-				not secret and not material in STONY and not material in ["iron", "metal"])
+				(not secret or found) and not material in STONY and not material in ["iron", "metal"])
 		"kit", "timber_gate", "iron_gate", "portcullis":
 			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
 				kind, material, seat_depth(leaf))
