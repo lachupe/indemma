@@ -1,17 +1,15 @@
 ---
 id: "BAKE.119"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: ["FEAT.599"]
-owner: "Bake workers"
-stage: "in-progress"
-branch: "perf/bake-119-one-layout-in-8-1222"
-worktree: "mume3d-bake119"
-assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake119", "branch": "perf/bake-119-one-layout-in-8-1222", "started": "2026-12-22T11:50:34Z"}
+owner: "unassigned"
 implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers", "Bake workers (1708b84f)"]
 review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus", "day": "2026-12-23", "sha": "1fcabf728c", "verdict": "land", "check": ["test_layout_found_land.py"], "remaining": "LAND as part 1 only; parts 2 and 3 open", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-GROUP.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # BAKE.119 — One Python layout for 3l, 6w, 8s and 8
@@ -165,3 +163,9 @@ Part 1 written, perf/bake-119-one-layout-in-8-1222 @ da26bc84c7: step 8 lays the
 ## Review notes 2026-12-23 (REVIEW-GROUP.md)
 
 Independent review at 1fcabf728c: LAND as part 1 only (recorded), check test_layout_found_land.py; cmp-119-step8.log EQUAL. Parts 2 and 3 and the lines in ADR 0255, 0266, 0464 remain. Also: .gitignore no longer names data/world/found_land.json, so an older-world checkout shows it untracked (suspected risk with git add -A). Source: checks/morning/REVIEW-GROUP.md.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

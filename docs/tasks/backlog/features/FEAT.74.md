@@ -1,11 +1,13 @@
 ---
 id: "FEAT.74"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/height-field"
 legacy_id: "FEAT.74"
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.74 — Up/down between neighbours: a real step in the land (a higher upper room, a cut face between them)
@@ -137,3 +139,9 @@ Merged in 2026-10-29: FIX.125 (one class: a room up stands beside its room)
 ## Refresh 2026-12-22
 
 On main: tools/updown_steps.py and its test, baked since. "The combined release bake lands it" is over. Left: the client's way up a cut face, which belongs to FEAT.272 (ways up and down). Open: an independent review and the named check (tests/test_updown_steps.py).
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.198"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "runtime"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.198 — Outer land rings drawn from a pre-baked colour, the live land shader only near the camera
@@ -49,3 +51,9 @@ levels; close this as done by PERF.38 when PERF.38 lands. Do not build it separa
 Validation: see PERF.38
 Next action: none (PERF.38)
 Blockers / unverified: PERF.38's
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

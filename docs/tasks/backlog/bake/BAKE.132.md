@@ -1,11 +1,13 @@
 ---
 id: "BAKE.132"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: ["FEAT.607"]
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # BAKE.132 — Build area masks from MMapper without the Pandora map (1m)
@@ -69,3 +71,9 @@ Blockers / unverified: none
 ## Refresh 2026-12-22
 
 Landed 2026-12-13: 5d2295a95b. Step 1m runs from bake/inputs/area_masks.py; "nothing yet" is older. It is part of every release bake since. Left: the shared proof of FEAT.586 (a bake without Godot): a cold bake compared, a one-room edit against a clean bake. Reviewed before landing (the record did not say so): merge, no blocker (<storage>/bake-split/neon/REVIEW-607-r4.md).
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

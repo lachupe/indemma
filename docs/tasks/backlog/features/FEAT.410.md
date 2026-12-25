@@ -1,11 +1,13 @@
 ---
 id: "FEAT.410"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "hud/input"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.410 — Create a ticket without the command line: a HUD button, and F11 in aza opens a ticket prompt
@@ -55,3 +57,9 @@ Blockers / unverified: <explicit, or none>
 ## Refresh 2026-12-22
 
 Built, though the handoff is an empty template: the prompt on F11 (7f59b850b8, 2026-12-06) and the button in the top bar (FEAT.463, done). ADR 0452 (2026-12-21) takes F11 out of the shipped keys; FIX.1397 (default keys) carries that, so check the key against it. Left: the wider prompt of item 3, if it is still wanted after that.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.195"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.195 — An idle character is pulled into the void: show a detached state, and expect to be moved on return
@@ -74,3 +76,9 @@ It sat at stage `live` with no evidence a tool wrote (no `landed:` from a `Fixes
 ## Refresh 2026-12-22
 
 On main since 2026-11-12: 482cab2b9 (old history, came over with the import aed458f614 of 2026-12-01). What is left is the live check: the character idle for about ten minutes. Open: an independent review and the named check (tests/startup_in_game_smoke.gd).
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

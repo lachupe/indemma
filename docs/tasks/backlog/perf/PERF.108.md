@@ -1,11 +1,13 @@
 ---
 id: "PERF.108"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # PERF.108 — Ground and side layouts of a room baked: the game reads the ground and side facts instead of working them out per room
@@ -75,3 +77,9 @@ ShellFacts.of over the whole map, 29,987 drawn rooms, headless: 28 s on one thre
 ## Measured and proposed form, 2026-12-25 (Performance)
 
 Correction 02:51: 3 to 14 workers make no measurable difference to ShellFacts.of (17-21 s on average, runs differ by up to 12 s), so there is no quick fix on the game's side. PERF.218 logs the laptop's true time for this phase from its next start.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.177"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.177 — A village instance's way in drawn as a village entrance at the room's side, with a village icon, not a gate in the room's middle (Flattened Grasses 110537)
@@ -39,3 +41,9 @@ Blockers / unverified: none
 ## Refresh 2026-12-22
 
 Done by hand, though the record says "nothing yet": the entry for 110537 in data/overlays/layout_hand.json names MAPEDIT.254 and gives it the village icon at the way's side. Village icons in general came with FEAT.274 (icons by evidence, landed). Open: an independent review.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

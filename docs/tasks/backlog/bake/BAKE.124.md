@@ -1,11 +1,13 @@
 ---
 id: "BAKE.124"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: ["FEAT.598"]
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # BAKE.124 — Terrain facts in Python from elevation records and area pieces (1t)
@@ -58,3 +60,9 @@ Blockers / unverified: none
 ## Refresh 2026-12-22
 
 Landed 2026-12-13: e21c1a54a1. Step 1t runs from bake/facts/terrain_facts.py; "owner merges into feat/bake-batch-a" is done. It is part of every release bake since. Left: the shared proof of FEAT.586 (a bake without Godot): a cold bake compared, a one-room edit against a clean bake, an independent review.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

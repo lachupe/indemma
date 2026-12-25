@@ -1,11 +1,13 @@
 ---
 id: "FEAT.187"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.187 — Object verbs from MUME's help: put, drop, wear, eat, light, pour, give, pull/push and the rest, on things in the room and in the inventory (right-click menu, thing card)
@@ -84,3 +86,9 @@ It sat at stage `live` with no evidence a tool wrote (no `landed:` from a `Fixes
 ## Refresh 2026-12-22
 
 On main since 2026-11-12: 91cc1315b (old history, came over with the import aed458f614 of 2026-12-01). What is left is the live try listed above, which needs the user's character. Open: an independent review and the named check (tests/fixture_verbs_smoke.gd).
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

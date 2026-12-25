@@ -1,11 +1,13 @@
 ---
 id: "FEAT.363"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.363 — Map requests carry a screenshot of the player view (asked first in a popup)
@@ -74,3 +76,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Refresh 2026-12-22
 
 On main since 2026-11-27: 42184d577 (old history, came over with the import aed458f614 of 2026-12-01). Two parts are unproven: that intake writes what the picture shows into the ticket, and that pictures are deleted after 30 days. Check those two, then an independent review.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

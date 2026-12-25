@@ -1,11 +1,13 @@
 ---
 id: "FEAT.476"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.476 — Character list filters: by side (three sides), by race and by class
@@ -39,3 +41,9 @@ Blockers / unverified: which side a race belongs to: from the game's own data, n
 ## Refresh 2026-12-22
 
 Built, against "Implemented: none": 11bf1e9566 (2026-12-03), and again in the roster of 100 characters, 55f16a97c9 (2026-12-13). Left: the third side (`SIDE_CHIPS` in src/runtime/hud/account_screen.gd has Free Peoples and Dark Side) and the choice kept per account.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

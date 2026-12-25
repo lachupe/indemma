@@ -1,11 +1,13 @@
 ---
 id: "FEAT.467"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.467 — News, boards, justice, mail, books and help: one long-text reader with a picker
@@ -131,3 +133,9 @@ The user, 2026-12-09: "Reader of the news posts?" Asks to keep: marks what is ne
 ## Refresh 2026-12-22
 
 Built, against "Implemented: none": 3baac6a2b7 (2026-12-13) and 09cdf2d2c9 (2026-12-19). src/runtime/hud/global_reader_window.gd holds News, Justice, FAQ, Help and Viewed; room_reader_window.gd the boards of a room. Left: mail and books checked, and the notice for a new post carried over from FEAT.589 (news reader).
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

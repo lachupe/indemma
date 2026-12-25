@@ -1,11 +1,13 @@
 ---
 id: "BAKE.126"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: ["FEAT.601"]
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # BAKE.126 — Answer uncached land faces in Python (6e)
@@ -62,3 +64,9 @@ over the ported land layout (workers/layout-land-plan.md, groups G1-G7), not a s
 ## Refresh 2026-12-22
 
 Landed 2026-12-13: 0f5aa2ef1c. Step 6e runs from bake/edge_land/transform_edge_land.py; "nothing yet" is older. It is part of every release bake since. Left: the shared proof of FEAT.586 (a bake without Godot): a cold bake compared, a one-room edit against a clean bake. Reviewed before landing (the record did not say so): land steps HOLD, answered in aef9c09724, no second verdict (<storage>/bake-split/neon/REVIEW-land-switch-codex6.md).
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.189"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.189 — Fixture props are actionable on arrival: a click on a chest, rack, well, fountain, lever or board prop opens its card with its verbs
@@ -71,3 +73,9 @@ It sat at stage `live` with no evidence a tool wrote (no `landed:` from a `Fixes
 ## Refresh 2026-12-22
 
 On main since 2026-11-12: d79c7d9c9 (old history, came over with the import aed458f614 of 2026-12-01). What is left is the live check listed above, which needs the user's character. Open: an independent review and the named check (tests/fixture_verbs_smoke.gd).
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
