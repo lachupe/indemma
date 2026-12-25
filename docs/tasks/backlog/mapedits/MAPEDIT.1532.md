@@ -130,3 +130,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1532.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## House kit 2026-12-25
+
+Assigned to House kit. In work on fix/modelled-bridges-1532-1225, with a census of every bridge still built by code.
