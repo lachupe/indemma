@@ -2836,7 +2836,7 @@
   },
   {
    "id": "land.under_aloft",
-   "sees": "the ground under a room up a tree: the land round it (the blend of its neighbours' ground, the terrain prior where none is near), never a hill raised to its deck nor a neighbour's wall in words laid into its cells (that side is closed without the land's rise); the deck the figure stands on is a fixed floor (heights.json `fixed`, kind `aloft`) that stands UNDER_CLEAR (2.0, the clearance a bridge keeps over the land under it) over the highest land under its whole rect and CLIMB_RISE_LEAST (1.2) over the room its ladder comes up from, raised once on the finished surface by bake/land/aloft_deck.py (decks joined by a compass exit rise together by the greatest need, so no step comes between them; from the bottom up, a ladder's foot that is a deck counted where it was raised to; raises only), the land of its cells and the floors at its ladder's foot held through the planes stage as the raise measured them, and its ways meet the ground room below and the deck at their two ends, a ladder where nothing by hand says otherwise",
+   "sees": "the ground under a room up a tree: the land round it (the blend of its neighbours' ground, the terrain prior where none is near), never a hill raised to its deck nor a neighbour's wall in words laid into its cells (a stated non-walked rise beside a deck cell stands in the neighbour's own cell, capped below blade_census.BLADE_DROP, leaving the deck's cell untouched); the deck the figure stands on is a fixed floor (heights.json `fixed`, kind `aloft`) that stands UNDER_CLEAR (2.0, the clearance a bridge keeps over the land under it) over the highest land under its whole rect and CLIMB_RISE_LEAST (1.2) over the room its ladder comes up from, raised once on the finished surface by bake/land/aloft_deck.py (decks joined by a compass exit rise together by the greatest need, so no step comes between them; from the bottom up, a ladder's foot that is a deck counted where it was raised to; raises only), the land of its cells and the floors at its ladder's foot held through the planes stage as the raise measured them, and its ways meet the ground room below and the deck at their two ends, a ladder where nothing by hand says otherwise",
    "stage": "5 land",
    "owner": "bake/land/aloft_deck.py:raise_decks",
    "record": "data/world/heights.json (`fixed`, kind `aloft`; no `rooms` row; stamped by bake/land/fine_stage.py:fine_stamp at the solver's floor, raised by the owner)",
@@ -2851,6 +2851,7 @@
     "bake/planes/footprint_levels.py",
     "bake/planes/aloft_fronts.py",
     "bake/planes/planes_faces_stage.py",
+    "bake/planes/planes_region.py",
     "bake/planes/word_cliffs.py",
     "bake/verification/checks.py",
     "src/shared/map/height/ground_height.gd",

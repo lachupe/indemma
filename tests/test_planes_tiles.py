@@ -213,6 +213,48 @@ class TileReport(unittest.TestCase):
         self.assertGreater(after["free"].max(), before["free"].max() + 5.0, "the wall stands in a free cell")
         np.testing.assert_array_equal(after["deck"], before["deck"])
 
+    def test_a_stated_rise_beside_a_deck_stands_in_the_rooms_own_cell(self):
+        from bake import shape_checks
+        from bake.planes import blade_census
+        solve, stage = planes_region.run, planes_faces_stage.run_in
+        box = {"west": -6, "east": 8, "south": -6, "north": 8}
+        deck_cell = (slice((8 - 2) * 8, (8 - 2) * 8 + 8), slice(7 * 8, 7 * 8 + 8))
+        own_edge = (slice((8 - 1) * 8, (8 - 1) * 8 + 2), slice(7 * 8 + 2, 7 * 8 + 6))
+        own_core = (slice((8 - 1) * 8 + 2, (8 - 1) * 8 + 6), slice(7 * 8 + 2, 7 * 8 + 6))
+        rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FOREST", "f": 12.0, "name": "Woods"},
+                 {"id": "2", "x": 2, "y": 1, "terrain": "FOREST", "f": 12.0, "name": "Woods"},
+                 {"id": "3", "x": 3, "y": 0, "terrain": "WATER", "f": 5.0, "name": "Pond"}]
+        deck = {"9": {"floor": 30.0, "kind": "aloft", "rect": [0.5, 1.5, 1.0, 1.0]}}
+        cliff = {"height": 10.0, "way": "up", "angle": 84.0, "source": "rises", "quote": "a high cliff rises"}
+        cases = (("stated", deck, cliff), ("plain", deck, None), ("free", None, cliff), ("walked", deck, dict(cliff, walked=True)))
+        before, after = {}, {}
+        for name, fixed, fact in cases:
+            def walled(pc, C, key, inputs, descs, today, fact=fact):
+                if fact is not None:
+                    pc.side_facts["1"] = {"n": dict(fact)}
+                inputs["info"]["1"]["core"] = [7 * 8 + 2, 7 * 8 + 6, (8 - 1) * 8 + 2, (8 - 1) * 8 + 6]
+                return solve(pc, C, key, inputs, descs, today)
+
+            def opened(world, *given, name=name, **named):
+                before[name] = np.array(load_fine(world))
+                return stage(world, *given, **named)
+
+            with (tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", walled),
+                  mock.patch.object(planes_faces_stage, "run_in", opened)):
+                report = json.loads(self.run_stage(Path(root) / "one", 1.0, 1, fixed=fixed, rooms=rooms)[0])
+                after[name] = np.array(load_fine(str(Path(root) / "one")))
+            self.assertEqual(report["failed"], [], report["tiles"])
+        for name in ("stated", "plain", "walked"):
+            np.testing.assert_array_equal(after[name][deck_cell], before[name][deck_cell])
+        stated_rise = float(after["stated"][own_edge].max() - np.median(after["stated"][own_core]))
+        plain_rise = float(after["plain"][own_edge].max() - np.median(after["plain"][own_core]))
+        self.assertGreater(stated_rise, 1.5)
+        self.assertLess(stated_rise, blade_census.BLADE_DROP)
+        self.assertEqual(shape_checks.blade_points(after["stated"], box, cells={(1, 1), (1, 2)}), [])
+        self.assertLess(plain_rise, 0.2)
+        np.testing.assert_array_equal(after["walked"][own_edge], after["plain"][own_edge])
+        self.assertGreater(float(after["free"][deck_cell].max() - before["free"][deck_cell].max()), blade_census.BLADE_DROP + 1.0)
+
     def outcomes(self, root, jobs):
         kept = root / "outcomes"
         kept.mkdir(parents=True)
