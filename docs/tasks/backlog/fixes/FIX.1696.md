@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "room_reading.py check runs to its end over the whole store"}
+topic_plan: "self"
+fast_check: "test_room_reading.py"
+deep_check: "one whole check on main"
 ---
 
 # FIX.1696 — room_reading.py check stops with KeyError '?' in height_census: an exit direction '?' is unknown to it
