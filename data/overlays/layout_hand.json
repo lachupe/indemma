@@ -18843,13 +18843,13 @@
 		},
 		"space:naron-s-mansion": {
 			"display": "instance",
-			"evidence": "Naron's Mansion (103760) a legend home: one room, entered from Small Park among the Vineyards (101332) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "Naron's Mansion (103760) a legend home: one room, entered from Small Park among the Vineyards (101332) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); FIX.1706: Naron's Mansion (103760) stands on the east half of Small Park among the Vineyards' (101332) south side (at 395.0, -20.0, 1x1), freeing 393.5, -20.5 for Day's Laboratory (110120). Undo: drop `at` and `size` (the user, 2026-12-25 (FIX.1706: legend homes follow the lanes; Rivendell plan MAPEDIT.1527)) (tools/place_by_hand.py, rivendell-naron-mansion-1706)",
 			"family": "legend",
 			"front": "mume:10554640 south",
 			"name": "Naron's Mansion",
 			"number": 997,
 			"origin": "hand",
-			"portals": {"mume:10554640 south": {"look": "door"}},
+			"portals": {"mume:10554640 south": {"at": [395.0, -20.0], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:10319008"]
 		},
 		"space:narrow-corridor": {
