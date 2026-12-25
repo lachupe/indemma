@@ -985,17 +985,11 @@
   },
   "mm:110068": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (building) as Northern Entrance of the Last Homely Home, 2 steps away, stone resembling brown hardwood: \"made from stone, but the brown\"; floor planks (building) as The Tower of the North, 3 steps away, ground boards: \"made of soft wood\"; roof stone (desc, its own words)",
-    "family": "worked",
-    "floor": "planks",
+    "evidence": "reading (Y.21): roof stone (desc, its own words)",
     "how": {
-     "floor": "building",
-     "roof": "desc",
-     "walls": "building"
+     "roof": "desc"
     },
-    "roof": "stone",
-    "tone": "warm",
-    "walls": "dressed_stone"
+    "roof": "stone"
    }
   },
   "mm:110126": {
@@ -10262,17 +10256,11 @@
   },
   "mume:10239726": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (building) as Northern Entrance of the Last Homely Home, 2 steps away, stone resembling brown hardwood: \"made from stone, but the brown\"; floor planks (building) as The Tower of the North, 3 steps away, ground boards: \"made of soft wood\"; roof stone (building, the rooms of its building)",
-    "family": "worked",
-    "floor": "planks",
+    "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
-     "floor": "building",
-     "roof": "building",
-     "walls": "building"
+     "roof": "building"
     },
-    "roof": "stone",
-    "tone": "warm",
-    "walls": "dressed_stone"
+    "roof": "stone"
    }
   },
   "mume:10239967": {
@@ -23976,17 +23964,11 @@
   },
   "mume:11839563": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (building) as Northern Entrance of the Last Homely Home, 1 step away, stone resembling brown hardwood: \"made from stone, but the brown\"; floor planks (building) as The Tower of the North, 2 steps away, ground boards: \"made of soft wood\"; roof stone (desc, its own words)",
-    "family": "worked",
-    "floor": "planks",
+    "evidence": "reading (Y.21): roof stone (desc, its own words)",
     "how": {
-     "floor": "building",
-     "roof": "desc",
-     "walls": "building"
+     "roof": "desc"
     },
-    "roof": "stone",
-    "tone": "warm",
-    "walls": "dressed_stone"
+    "roof": "stone"
    }
   },
   "mume:11845588": {
@@ -80244,17 +80226,11 @@
   },
   "mume:3574266": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (building) as Northern Entrance of the Last Homely Home, 2 steps away, stone resembling brown hardwood: \"made from stone, but the brown\"; floor planks (building) as The Tower of the North, 3 steps away, ground boards: \"made of soft wood\"; roof stone (building, the rooms of its building)",
-    "family": "worked",
-    "floor": "planks",
+    "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
-     "floor": "building",
-     "roof": "building",
-     "walls": "building"
+     "roof": "building"
     },
-    "roof": "stone",
-    "tone": "warm",
-    "walls": "dressed_stone"
+    "roof": "stone"
    }
   },
   "mume:3576395": {

@@ -13828,8 +13828,6 @@
    "up_a_tree": false
   },
   "mume:11839563": {
-   "look_sky": "open",
-   "note": "reading (tools/readings_skies.py, Y.8): A3 I7, indoors implied \"A narrow path curves\"; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its stated sky took it out of a hand or Pandora frame or its reading's space (SKY_STOPPED_KEYS); held before for: Path towards the Northern Part of Elrond's Home (Rivendell): open by its words, but its open sky dissolves the Northern Entrance's keep (keep:mume:11263752), the frame FIX.52's hand layout of the north of the Last Homely Home places its rooms in (data/overlays/spaces.json, the user, 2026-10-03): the hand wins, reported to Map Editing",
    "up_a_tree": false
   },
   "mume:11840705": {
