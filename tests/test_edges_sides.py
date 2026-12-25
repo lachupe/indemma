@@ -432,6 +432,98 @@ class TheLeafFittedToTheOpening(MadeUpSides):
             self.assertEqual(self.gated(opening, door=door(leaf="boulder"))["kind"], "boulder")
 
 
+class PlainArchedLeaves(MadeUpSides):
+    PLAIN_KITS = dict(KITS, plain_leaves=[
+        {"cave": True, "people": ["orc"], "materials": ["timber", ""], "file": "orc/leaf-arch", "size": [1.5, 2.5, 0.25], "pair": False},
+        {"cave": True, "people": ["orc"], "materials": ["timber", ""], "file": "orc/leaf-square", "size": [1.5, 2.5, 0.25], "pair": False},
+        {"cave": True, "materials": ["rock", "stone"], "file": "rock/slab-arch", "size": [2.5, 2.5, 0.5], "pair": False},
+        {"cave": True, "materials": ["rock", "stone"], "file": "rock/slab-wide", "size": [4.4, 3.1, 1.0], "pair": False},
+        {"materials": ["timber"], "file": "plank/arch", "size": [2.5, 2.5, 0.25], "pair": False},
+    ], kits=dict(KITS["kits"],
+                 arched_wood={"base": "worked", "leaf": "base", "files": {"wall": "arched_wood/wall", "gate": "arched_wood/gate"},
+                              "own_leaf": {"file": "arched_wood/leaf", "size": [2.5, 2.5, 0.25], "pair": False}}))
+    PLAIN_LEAVES = dict(LEAVES, **{
+        "wallkits/orc/leaf-arch": {"width": 1.5, "height": 2.5, "shape": "arch", "depth": 0.25},
+        "wallkits/orc/leaf-square": {"width": 1.5, "height": 2.5, "shape": "square", "depth": 0.25},
+        "wallkits/rock/slab-arch": {"width": 2.5, "height": 2.5, "shape": "arch", "depth": 0.5},
+        "wallkits/rock/slab-wide": {"width": 4.4, "height": 3.1, "shape": "arch", "depth": 1.0},
+        "wallkits/plank/arch": {"width": 2.5, "height": 2.5, "shape": "arch", "depth": 0.25},
+        "wallkits/arched_wood/leaf": {"width": 2.5, "height": 2.5, "shape": "arch", "depth": 0.25},
+    })
+    NARROW_ARCH = {"width": 1.5, "height": 2.5, "shape": "arch", "depth": 0.5}
+    CAVE_WEAR = {"kit": "", "look": "", "family": "natural", "cause": "cave", "walls": ""}
+
+    def setUp(self):
+        super().setUp()
+        for held in (mock.patch.object(wall_kits, "table", lambda: self.PLAIN_KITS),
+                     mock.patch.object(doorway_openings, "document", lambda: {"openings": {}, "leaves": self.PLAIN_LEAVES})):
+            held.start()
+            self.addCleanup(held.stop)
+        self.step.people = types.SimpleNamespace(of=lambda rid: "")
+
+    def test_orc_cave_takes_fitting_orc_leaf_and_refuses_square_in_arch(self):
+        self.step.people = types.SimpleNamespace(of=lambda rid: "orc")
+        leaf = self.row(way_kind="door", door=door(leaf="kit", material="timber"),
+                        doorway={"piece": "gate", "file": "cavekit/gate", "opening": self.NARROW_ARCH},
+                        kit_a=self.CAVE_WEAR, kit_b=self.CAVE_WEAR)["leaf"]
+        self.assertEqual((leaf["kind"], leaf.get("plain")), ("kit", None))
+        for f in ("a", "b"):
+            self.assertEqual(leaf["per_face"][f]["model"]["file"], "res://assets/wallkits/orc/leaf-arch.glb")
+            self.assertEqual(leaf["per_face"][f]["model"]["kit"], "")
+        square_only = dict(self.PLAIN_KITS, plain_leaves=[self.PLAIN_KITS["plain_leaves"][1]])
+        with mock.patch.object(wall_kits, "table", lambda: square_only):
+            kept = self.row(way_kind="door", door=door(leaf="kit", material="timber"),
+                            doorway={"piece": "gate", "file": "cavekit/gate", "opening": self.NARROW_ARCH},
+                            kit_a=self.CAVE_WEAR, kit_b=self.CAVE_WEAR)["leaf"]
+        self.assertEqual((kept["kind"], kept["plain"], kept["per_face"]), ("kit", True, {"a": {}, "b": {}}))
+
+    def test_cave_rock_or_stone_takes_fitting_slab_and_stays_plain_when_distorted(self):
+        for material in ("rock", "stone"):
+            leaf = self.row(way_kind="door", door=door(leaf="kit", material=material),
+                            doorway={"piece": "gate", "file": "cavekit/gate", "opening": ARCH},
+                            kit_a=self.CAVE_WEAR, kit_b=self.CAVE_WEAR)["leaf"]
+            self.assertEqual((leaf["kind"], leaf.get("plain")), ("kit", None), material)
+            self.assertEqual(leaf["per_face"]["a"]["model"]["file"], "res://assets/wallkits/rock/slab-arch.glb")
+        wide_only = dict(self.PLAIN_KITS, plain_leaves=[self.PLAIN_KITS["plain_leaves"][3]])
+        with mock.patch.object(wall_kits, "table", lambda: wide_only):
+            kept = self.row(way_kind="door", door=door(leaf="kit", material="rock"),
+                            doorway={"piece": "gate", "file": "cavekit/gate", "opening": ARCH},
+                            kit_a=self.CAVE_WEAR, kit_b=self.CAVE_WEAR)["leaf"]
+        self.assertEqual((kept["kind"], kept["plain"], kept["per_face"]), ("kit", True, {"a": {}, "b": {}}))
+
+    def test_timber_elsewhere_takes_plank_model_and_one_walled_face_fits_both(self):
+        cave = self.row(way_kind="door", door=door(leaf="kit", material="timber"),
+                        doorway={"piece": "gate", "file": "cavekit/gate", "opening": ARCH},
+                        kit_a=self.CAVE_WEAR, kit_b=self.CAVE_WEAR)["leaf"]
+        self.assertEqual((cave["kind"], cave.get("plain")), ("kit", None))
+        self.assertEqual(cave["per_face"]["a"]["model"]["file"], "res://assets/wallkits/plank/arch.glb")
+        self.assertEqual(cave["per_face"]["b"]["model"]["file"], "res://assets/wallkits/plank/arch.glb")
+        walled = dict(WEAR, kit="arched_wood")
+        one_face = self.row(way_kind="door", door=door(leaf="kit", material="timber"),
+                            doorway={"piece": "gate", "opening": ARCH}, kit_a=walled, kit_b=dict(WEAR, kit=""))["leaf"]
+        self.assertEqual((one_face["kind"], one_face.get("plain")), ("kit", None))
+        for f in ("a", "b"):
+            self.assertEqual(one_face["per_face"][f]["model"]["file"], "res://assets/wallkits/arched_wood/leaf.glb")
+
+    def test_rock_door_never_takes_wooden_kit_leaf_and_unmatched_material_stays_plain(self):
+        walled = dict(WEAR, kit="arched_wood")
+        rock_out = self.row(way_kind="door", door=door(leaf="kit", material="rock"),
+                            doorway={"piece": "gate", "opening": ARCH}, kit_a=walled, kit_b=dict(WEAR, kit=""))["leaf"]
+        self.assertEqual((rock_out["kind"], rock_out["plain"], rock_out["per_face"]), ("kit", True, {"a": {}, "b": {}}))
+        iron = self.row(way_kind="door", door=door(leaf="kit", material="iron"),
+                        doorway={"piece": "gate", "file": "cavekit/gate", "opening": ARCH},
+                        kit_a=self.CAVE_WEAR, kit_b=self.CAVE_WEAR)["leaf"]
+        self.assertEqual((iron["kind"], iron["plain"], iron["per_face"]), ("kit", True, {"a": {}, "b": {}}))
+
+    def test_hidden_door_stays_secret_and_covered_while_carrying_chosen_leaf(self):
+        secret = {"secret": True, "secret_a": True, "secret_b": False, "covered_a": True, "covered_b": False}
+        made = self.row(way_kind="hidden", door=door(leaf="kit", material="timber"),
+                        doorway={"piece": "gate", "file": "cavekit/gate", "opening": ARCH},
+                        discovery=secret, kit_a=self.CAVE_WEAR, kit_b=self.CAVE_WEAR)
+        self.assertEqual((made["faces"]["a"]["secret"], made["faces"]["a"]["covered"]), (True, True))
+        self.assertEqual(made["leaf"]["per_face"]["a"]["model"]["file"], "res://assets/wallkits/plank/arch.glb")
+
+
 class WhatTheDrawerNeedsOfALeaf(MadeUpSides):
     rooms = {"1": {"cell": [0, 0, 0], "exits": {"east": "2"}}, "2": {"cell": [1, 0, 0], "exits": {"west": "1"}}}
 
