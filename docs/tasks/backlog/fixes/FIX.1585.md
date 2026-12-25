@@ -57,3 +57,7 @@ The session 'Bake and house workers' has a reader on the cause together with FIX
 ## Study 2026-12-23
 
 1566-study.md (<storage>/topics/bake-house-workers) does not explain the slit: the bake's ground at the wall is the upper floor, but the game's floor bends down inside the wall line (pictures-bake2/third/gate96472-top.png). House kit takes FIX.1585 and FIX.1566 together.
+
+## Closing review 2026-12-25
+
+Held (narrow). 96472 foot north is shown: floor flat to the wall, no slit. Missing: the straight ramp in a real lower room; 34387 west is a flat dark road and 37883 east cannot show the slope. Cheapest proof: a side camera at floor level along the ramp in 34387 west or 37883 east, or the height calculated from the nb1224c layout.
