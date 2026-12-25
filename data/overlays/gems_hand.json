@@ -624,7 +624,8 @@
 			"id": "gem.rivendell-house",
 			"socket": "land",
 			"gem": "instance_front",
-			"model": "composed:rivendell-house",
+			"model": "building:rivendell-small",
+			"piece": "rivendell_small",
 			"space": "space:rivendell-2",
 			"rooms": {
 				"mume:10085070": "away"
@@ -651,46 +652,9 @@
 			"replaces": [
 				"sides"
 			],
-			"parts": [
-				{
-					"piece": "town_rivendell_house",
-					"at": [
-						0.0,
-						0.0
-					],
-					"turn": 180,
-					"scale": 7.0
-				},
-				{
-					"piece": "stair_flight_weathered",
-					"at": [
-						-5.2,
-						0.4
-					],
-					"turn": 0,
-					"scale": 1.2
-				},
-				{
-					"piece": "stair_flight_weathered",
-					"at": [
-						5.2,
-						0.4
-					],
-					"turn": 0,
-					"scale": 1.2
-				},
-				{
-					"piece": "single_footbridge_stone",
-					"at": [
-						-3.0,
-						-5.5
-					],
-					"turn": 90,
-					"scale": 4.0
-				}
-			],
+			"parts": [],
 			"exits": [],
-			"reason": "MAPEDIT.903 / FIX.308 step 2 (the user, 2026-11-29, Cities Icons: \"retire the model and i guess prepare the valley according to the lore\"; \"lets first try to place some parts and see how it works out\"; ADR 0171): Rivendell from outside is the Last Homely House on a shelf of the north bank, in the vale cell (386,-76) between the Roaring Waterfall 7136 east of it and the Rapids 6969 west (the study, mume3d-knowledge readings/rivendell-2026-11-29: the world's \"wide bowl-shaped valley ... westward\" of the falls, 7058; the House \"atop the steep bank\" north of the river, 8036; balconies \"facing south over the river\"). The bed is a narrow shelf (13 x 4) on the cell's north side, offset 5.5 north so the Bruinen's channel from the falls to the rapids (LM.rivendell-falls) runs south of it, at level 14.0: about 4 over the pool (6969 at 9.8) and 8 under the north rim (119699 High Moor 22.0, HS.60), the walls of the gorge above and below it. Parts, installed models only: the House (town_rivendell_house, the town pack's Rivendell_House.glb, 7 m wide, its front south), two weathered stone flights either side of it climbing north toward the rim (the hidden paths down from the moors; the ways in themselves stay the instance's portals on the rims: 7492 N the front, 7491 N, 7488 W, 6977 E, 120218 S, 6972 E, 6978 S, 120216 S), the slim Elven arch at the foot of the west flight (8037's \"beautifully painted archway\"), and step 3, the one bridge: the pale railless stone footbridge (single_footbridge_stone, 8 m span at scale 4, turned to run north-south) from the shelf's south edge over the Bruinen's channel (8035 Gracefully Arched Bridge: \"In a single curving span this bridge leaps twenty feet over the Bruinen, without rail or kerb ... off-white stone\"; 7988 \"graceful and thin\"); west of the House as the words have it (the House \"east of the bridge\", 8036); it stands at the shelf's level, about 4 over the pool. No way enters the vale cell from the world (exits []), so the gem has no door. Undo: drop this row and put the model back on space:rivendell-2 (spec rivendell-icon-1129).",
+			"reason": "Pre-built single-draw Rivendell miniature (rivendell_small, tools/house_lab/rivendell_small.py, 3 authored LODs, 1026/250/112 tris) replacing the four un-LODed parts (25611 tris) and fixing the floating west stair and short midair bridge on the valley shelf (386,-76) at level 14.0. MAPEDIT.903 / FIX.308 step 2 (the user, 2026-11-29, Cities Icons: \"retire the model and i guess prepare the valley according to the lore\"; \"lets first try to place some parts and see how it works out\"; ADR 0171): Rivendell from outside is the Last Homely House on a shelf of the north bank, in the vale cell (386,-76) between the Roaring Waterfall 7136 east of it and the Rapids 6969 west (the study, mume3d-knowledge readings/rivendell-2026-11-29: the world's \"wide bowl-shaped valley ... westward\" of the falls, 7058; the House \"atop the steep bank\" north of the river, 8036; balconies \"facing south over the river\"). The bed is a narrow shelf (13 x 4) on the cell's north side, offset 5.5 north so the Bruinen's channel from the falls to the rapids (LM.rivendell-falls) runs south of it, at level 14.0: about 4 over the pool (6969 at 9.8) and 8 under the north rim (119699 High Moor 22.0, HS.60), the walls of the gorge above and below it. Parts, installed models only: the House (town_rivendell_house, the town pack's Rivendell_House.glb, 7 m wide, its front south), two weathered stone flights either side of it climbing north toward the rim (the hidden paths down from the moors; the ways in themselves stay the instance's portals on the rims: 7492 N the front, 7491 N, 7488 W, 6977 E, 120218 S, 6972 E, 6978 S, 120216 S), the slim Elven arch at the foot of the west flight (8037's \"beautifully painted archway\"), and step 3, the one bridge: the pale railless stone footbridge (single_footbridge_stone, 8 m span at scale 4, turned to run north-south) from the shelf's south edge over the Bruinen's channel (8035 Gracefully Arched Bridge: \"In a single curving span this bridge leaps twenty feet over the Bruinen, without rail or kerb ... off-white stone\"; 7988 \"graceful and thin\"); west of the House as the words have it (the House \"east of the bridge\", 8036); it stands at the shelf's level, about 4 over the pool. No way enters the vale cell from the world (exits []), so the gem has no door. Undo: drop this row and put the model back on space:rivendell-2 (spec rivendell-icon-1129).",
 			"author": "the user (2026-11-29: the valley from the lore, parts first; Cities Icons)",
 			"made": "2026-11-29",
 			"request": "MAPEDIT.903"

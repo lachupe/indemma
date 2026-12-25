@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+import json
+import struct
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from tools.house_lab import rivendell_small
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class RivendellSmallTests(unittest.TestCase):
+    def test_check_current(self) -> None:
+        self.assertEqual(0, rivendell_small.main(["--check"]))
+
+    def test_glb_invariants(self) -> None:
+        limits = (
+            ("rivendell.glb", rivendell_small.LOD0_LIMIT),
+            ("rivendell_LOD1.glb", rivendell_small.LOD1_LIMIT),
+            ("rivendell_LOD2.glb", rivendell_small.LOD2_LIMIT),
+        )
+        for name, limit in limits:
+            path = ROOT / "assets/house_parts/small_towns" / name
+            self.assertTrue(path.exists(), str(path))
+            raw = path.read_bytes()
+            jlen = struct.unpack_from("<I", raw, 12)[0]
+            j = json.loads(raw[20:20 + jlen].decode("utf-8"))
+            blob = raw[28 + jlen:]
+            v_acc, n_acc, _, i_acc = j["accessors"]
+            self.assertAlmostEqual(0.0, float(v_acc["min"][1]), places=4)
+            v = np.frombuffer(blob, dtype="<f4", count=v_acc["count"] * 3, offset=j["bufferViews"][0]["byteOffset"]).reshape(-1, 3)
+            n = np.frombuffer(blob, dtype="<f4", count=n_acc["count"] * 3, offset=j["bufferViews"][1]["byteOffset"]).reshape(-1, 3)
+            idtype = "<u2" if i_acc["componentType"] == 5123 else "<u4"
+            idx = np.frombuffer(blob, dtype=idtype, count=i_acc["count"], offset=j["bufferViews"][3]["byteOffset"]).reshape(-1, 3)
+            self.assertLessEqual(len(idx), limit)
+            e1 = v[idx[:, 1]] - v[idx[:, 0]]
+            e2 = v[idx[:, 2]] - v[idx[:, 0]]
+            cr = np.cross(e1, e2)
+            navg = n[idx[:, 0]] + n[idx[:, 1]] + n[idx[:, 2]]
+            bad = int(np.sum(np.sum(cr * navg, axis=1) <= 0.0))
+            self.assertEqual(0, bad, name)
+
+    def test_gem_row(self) -> None:
+        gh = json.loads((ROOT / "data/overlays/gems_hand.json").read_text(encoding="utf-8"))
+        row = next(g for g in gh["gems"] if g.get("id") == "gem.rivendell-house")
+        self.assertEqual("rivendell_small", row.get("piece"))
+        self.assertEqual("building:rivendell-small", row.get("model"))
+        self.assertEqual([], row.get("parts"))
+        self.assertEqual([[386, -76]], row.get("cells"))
+
+
+if __name__ == "__main__":
+    unittest.main()

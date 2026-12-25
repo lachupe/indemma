@@ -14878,6 +14878,28 @@
 			"kit": "tharbad-stone-1224",
 			"item": 7,
 			"what": "the gate tower of a city wall in cut stone, 30.8 x 17.5 x 23.9 m, a round-arched passage through it, a timber hut on its deck"
+		},
+		"rivendell_small": {
+			"path": "res://assets/house_parts/small_towns/rivendell.glb",
+			"lod": [
+				"res://assets/house_parts/small_towns/rivendell_LOD1.glb",
+				"res://assets/house_parts/small_towns/rivendell_LOD2.glb"
+			],
+			"width": 15.09,
+			"depth": 15.09,
+			"height": 3.85,
+			"centre": false,
+			"kit": "small-towns-rivendell-1225",
+			"item": 1,
+			"what": "Rivendell miniature (Last Homely House with south veranda, east council porch, west wing, upper hillside pavilion, terraced gardens and railless arched stone bridge across the Bruinen)",
+			"gem": {
+				"size": [
+					13.0,
+					4.0
+				],
+				"floor": 0.0,
+				"sink": 0.0
+			}
 		}
 	}
 }
