@@ -17,8 +17,8 @@ The way lines (FIX.1297) are noted at release step 8w from the finished records 
 woken rooms, the book answers every line. A `way_models` line is `taken` where its way stands and carries it; whether the model is drawn is
 the game's choice (tests/hand_edits_hold_smoke.gd looks at the drawn world). The door and wall look lines (FIX.1296) are noted at the same step
 from the finished room facts, door pieces and edge records (bake/edges/look_receipts.py), as are the sky, light, look and ceiling lines
-(FIX.1298). The prop and place lines (FIX.1300) are noted there too, from the props pieces and the way records
-(bake/props/prop_receipts.py).
+(FIX.1298). The land, water and plant lines (FIX.1299) come from the finished room facts (bake/ways/land_receipts.py), the prop and place
+lines (FIX.1300) from the props pieces and the way records (bake/props/prop_receipts.py).
 
 Slice a (UI Fixes): the rooms' `elevation` (layout_hand.json, readings.json) and the heights' `set_in` statements. Slices b and c
 (the models, the door and side fields) note theirs here too; the Godot stages hand theirs in through their own record's `hand` section.
@@ -41,7 +41,8 @@ HOLD_SMOKE = "tests/hand_edits_hold_smoke.gd"
 WAY_RECEIPTS = "bake/ways/way_receipts.py"
 LOOK_RECEIPTS = "bake/edges/look_receipts.py"
 PROP_RECEIPTS = "bake/props/prop_receipts.py"
-HOUSES, SPACES, LAND = "FIX.1295", "FIX.1301", "FIX.1299"
+LAND_RECEIPTS = "bake/ways/land_receipts.py"
+HOUSES, SPACES = "FIX.1295", "FIX.1301"
 ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
     **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
@@ -62,7 +63,7 @@ ROOM_FIELD_ANSWERS = {
     dry_ground.FIELD: ("receipt", "bake/land/story.py"),
     **{field: ("receipt", WAY_RECEIPTS) for field in ("way_models", "ways", "path_course", "trodden", "road_style", "streets",
                                                       "up_a_tree")},
-    **{field: ("open", LAND) for field in ("tree_scale", "vegetation", "variant", "canopy", "tree_height", "dead_trees", "filler",
+    **{field: ("receipt", LAND_RECEIPTS) for field in ("tree_scale", "vegetation", "variant", "canopy", "tree_height", "dead_trees", "filler",
                                            "snow", "land", "relief_scale", "scale", "water_pace", "waterfall", "waterfront",
                                            "town_edge", "envelope")},
     **{field: ("receipt", PROP_RECEIPTS) for field in ("props", "add", "baked_props", "remove", "accents", "place", "landmark")},

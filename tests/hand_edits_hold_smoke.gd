@@ -108,10 +108,12 @@ func none_lost() -> void:
 			% [answered.size(), ", ".join(answered)])
 
 const RECEIPT_FIELDS: Array[String] = [
-	"accents", "add", "baked_props", "biome", "ceiling_hall", "ceiling_rise", "ceiling_unseen", "cobwebs", "culture", "curated", "dome",
-	"door_leaves", "door_looks", "door_sizes", "elevation", "environment", "eyes", "gloom", "ground_color", "ground_cover", "lamp", "landmark",
-	"look_sky", "looks_out", "masonry", "materials", "mist", "one_sided_doors", "palette", "particles", "path_course", "place", "props",
-	"region", "remove", "road_style", "saturation", "sky", "streets", "trodden", "up_a_tree", "water_dry", "way_models", "ways"]
+	"accents", "add", "baked_props", "biome", "canopy", "ceiling_hall", "ceiling_rise", "ceiling_unseen", "cobwebs", "culture", "curated",
+	"dead_trees", "dome", "door_leaves", "door_looks", "door_sizes", "elevation", "envelope", "environment", "eyes", "filler", "gloom",
+	"ground_color", "ground_cover", "lamp", "land", "landmark", "look_sky", "looks_out", "masonry", "materials", "mist", "one_sided_doors",
+	"palette", "particles", "path_course", "place", "props", "region", "relief_scale", "remove", "road_style", "saturation", "scale", "sky",
+	"snow", "streets", "town_edge", "tree_height", "tree_scale", "trodden", "up_a_tree", "variant", "vegetation", "water_dry", "water_pace",
+	"waterfall", "waterfront", "way_models", "ways"]
 const RECEIPT_LAYERS: Array[String] = ["layout_hand.json", "readings.json"]
 const RECEIPT_VERDICTS: Array[String] = ["taken", "moved", "waiting", "dropped"]
 

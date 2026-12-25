@@ -52,6 +52,7 @@ from bake.shared.manifest import WAYS_RECORDS
 from bake.side_pieces import side_pieces
 from bake.surface import constraint_pieces, paint_files
 from bake.ways import gate_pieces, land_ways, seat_pieces, shell_pieces, wall_pieces, way_pieces, way_receipts
+from bake.ways import land_receipts
 
 PYTHON = "python3"
 HEIGHTS_BAKE = "bake.land.heights_step"
@@ -273,7 +274,7 @@ RELEASE_STEPS = {
     "8w": Code(rows=("way_export",), entry="bake.ways.way_export", data=ROOM_HAND,
                reads=tuple(("store", kind) for kind in (way_pieces.END, side_way_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS
                            + seat_pieces.KINDS + way_receipts.INPUTS + look_receipts.INPUTS
-                           + prop_receipts.INPUTS),
+                           + prop_receipts.INPUTS + land_receipts.INPUTS),
                writes=(WAYS_RECORDS, "ways.var", hand_receipts.FILE)),
     "8": Code(sources=PLACEMENT, rows=("layout",), entry="bake.layout.transform_layout",
               reads=world_files(name for name in WORLD_FILES if name not in TAIL_FILES["7k"] + ("ground.bin",))
