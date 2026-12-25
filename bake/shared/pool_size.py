@@ -86,6 +86,13 @@ def _swapped_kb():
         return None
 
 
+def note_swapped():
+    """Notes what of this process is swapped out now, just before it forks workers: worker_peak_mb() leaves it out of theirs."""
+    swapped = _swapped_kb()
+    if swapped is not None:
+        _SWAPPED[os.getpid()] = swapped
+
+
 def worker_peak_mb():
     """The most this process held of its own pages, MB: its resident high-water mark and what it has swapped out, less the pages it shares, its
     parent's above all, and less the shared pages the kernel swapped out since the fork (what was out before it, promised() notes, is in no
@@ -291,9 +298,7 @@ class promised:
         pools = {step: n, **(beside or {})}
         for name, workers in pools.items():
             _POOLS.setdefault(name, {}).update(workers=workers, began=time.monotonic())
-        swapped = _swapped_kb()
-        if swapped is not None:
-            _SWAPPED[os.getpid()] = swapped
+        note_swapped()
         self.folder, self.name = slot_dir(), ""
         if sum(pools.values()) > 1 and self.folder and (os.environ.get("GODOT_SLOT_DIR") or not in_test_run()):
             from bake.shared import slot_charge

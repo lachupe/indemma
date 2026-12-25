@@ -114,18 +114,22 @@ def whole_block(inputs):
 TILES_STEP = "planes_tiles"
 WINDOWS_STEP = "planes_windows"
 PEAK_FILE = "window-%03d.mb"
+STARTED_FILE = "window-%03d.started"
+ENDED_FILE = "windows.ended"
 
 
 def bake_jobs():
-    """The processes the tiles may use at once: BAKE_JOBS of machine.conf, as the bake's one memory rule allows (pool_size.workers_for())."""
+    """(tiles, windows): the processes that solve the tiles and those that make their windows ahead (WindowsAhead), at once. The bake's one memory rule
+    (pool_size.workers_for()) says how many fit together, each charged as a tile; a third of them make windows, about their share of the
+    work, and none where fewer than three fit. BAKE_PIECE_WORKERS=N gives N tiles and N - 1 windows."""
     from bake.shared import pool_size
-    return pool_size.workers_for(TILES_STEP)
-
-
-def window_jobs(jobs, count):
-    """The processes that make `count` windows ahead beside `jobs` tiles: one fewer than the tiles, as the memory rule allows beside the tiles' charge."""
-    from bake.shared import pool_size
-    return pool_size.workers_for(WINDOWS_STEP, count, want=max(jobs - 1, 1), reserve=pool_size.RESERVE_MB + jobs * pool_size.worker_mb(TILES_STEP))
+    if os.environ.get(pool_size.ENV, "").isdigit():
+        tiles = pool_size.workers_for(TILES_STEP)
+        return tiles, tiles - 1
+    most = pool_size.jobs()
+    fit = pool_size.workers_for(TILES_STEP, want=2 * most - 1)
+    windows = min(most - 1, fit // 3)
+    return min(most, fit - windows), windows
 
 
 def tiles_side_by_side(tiles, jobs, ready, work, take, reach):
@@ -327,6 +331,7 @@ class WindowsAhead:
     def take(self, k):
         path = os.path.join(self.folder, "window-%03d.pkl" % k)
         if not os.path.exists(path):
+            _mark(self.folder, STARTED_FILE % k)
             return False
         with open(path, "rb") as handle:
             kept = pickle.load(handle)
@@ -335,9 +340,11 @@ class WindowsAhead:
         return C
 
     def close(self, wait):
-        """The launcher's end: waited for after the tiles (it ended long before), killed when the tiles failed. Returns the most private memory
-        one of its processes took (MB; 0: none was made)."""
-        if not wait:
+        """The launcher's end: after the tiles it starts no window more and is waited for, when the tiles failed it is killed. Returns the
+        most private memory one of its processes took (MB; 0: none was made)."""
+        if wait:
+            _mark(self.folder, ENDED_FILE)
+        else:
             self.launcher.kill()
         self.launcher.join()
         peaks = [0]
@@ -352,12 +359,19 @@ class WindowsAhead:
 _AHEAD = None
 
 
+def _mark(folder, name):
+    with open(os.path.join(folder, name), "w", encoding="ascii"):
+        pass
+
+
 def _windows_ahead(jobs):
-    """The launcher: tile k's window built in a process of its own, forked from this one (untouched), `jobs` at a time, in the tiles' order."""
+    """The launcher: tile k's window built in a process of its own, forked from this one (untouched), `jobs` at a time, in the tiles' order. A tile
+    that started without its window makes it itself, so none is made for it here; none is started once the tiles are done."""
     from bake.shared import pool_size
     inputs, tiles, folder, whole, skip, parent = _AHEAD
     die_with_parent(signal.SIGKILL, parent)
     launcher = os.getpid()
+    pool_size.note_swapped()
     alive = 0
     for k in range(len(tiles)):
         if k in skip:
@@ -365,6 +379,10 @@ def _windows_ahead(jobs):
         if alive >= jobs:
             os.wait()
             alive -= 1
+        if os.path.exists(os.path.join(folder, ENDED_FILE)):
+            break
+        if os.path.exists(os.path.join(folder, STARTED_FILE % k)):
+            continue
         if os.fork() == 0:
             code = 1
             try:
@@ -643,7 +661,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     kept = PieceKeep(keep["store"], places, ground.box, say, pc, inputs, descs, world, whole, ground.surface()) if (keep or {}).get("store") else NoKeep(places)
     lap("tiles, their land and keys read")
     held_faces = []
-    jobs = bake_jobs() if len(tiles) > 1 else 1
+    jobs, windows = bake_jobs() if len(tiles) > 1 else (1, 0)
     ahead = None
 
     def solve(k):
@@ -662,22 +680,22 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         import gc
 
         from bake.shared import pool_size
-        windows = window_jobs(jobs, len(tiles) - len(kept.reuse))
         say("planes and faces: the tiles in up to %d processes (BAKE_JOBS and memory), their windows made ahead in %d" % (jobs, windows))
         parse_ahead()
         gc.freeze()
         window_peak = 0
         with pool_size.promised(TILES_STEP, jobs, beside={WINDOWS_STEP: windows}):
-            ahead = WindowsAhead(tile_inputs, tiles, windows, scratch, whole, skip=kept.reuse)
+            ahead = WindowsAhead(tile_inputs, tiles, windows, scratch, whole, skip=kept.reuse) if windows else None
             ended = False
             try:
                 clock = made.run(jobs)
                 ended = True
             finally:
-                window_peak = ahead.close(ended)
+                window_peak = ahead.close(ended) if ahead is not None else 0
                 gc.unfreeze()
         pool_size.note_peak(TILES_STEP, clock["peak_mb"])
-        pool_size.note_peak(WINDOWS_STEP, window_peak)
+        if windows:
+            pool_size.note_peak(WINDOWS_STEP, window_peak)
         say("planes and faces: the tiles' processes: solving and laying %(work).0fs, here pasting and collecting %(here).1fs and waiting %(wait).0fs, "
             "most at once %(most)d" % clock)
     else:

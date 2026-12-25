@@ -134,7 +134,7 @@ class TileReport(unittest.TestCase):
               mock.patch.object(side_kinds, "stage"),
               mock.patch.object(paths, "scratch", return_value=str(scratch)),
               mock.patch.object(time, "time", lambda: next(ticks)),
-              mock.patch.object(planes_faces_stage, "bake_jobs", return_value=jobs),
+              mock.patch.object(planes_faces_stage, "bake_jobs", return_value=(jobs, jobs - 1)),
               mock.patch.object(land_cells_step, "run", return_value={}),
               mock.patch.object(side_banks, "run", return_value=0),
               mock.patch.object(people_pieces, "stored_ids", return_value={}),
@@ -332,15 +332,31 @@ class TileCode(unittest.TestCase):
               mock.patch.object(pool_size, "worker_peak_mb", return_value=321),
               code_ran.step("windows", str(self.root)) as run):
             ahead = planes_faces_stage.WindowsAhead(None, [((0, 7, 0, 7), 1)], 1, str(folder), None)
+            ahead.launcher.join()
             self.peak = ahead.close(True)
         return run, sorted(path.name for path in folder.glob("*.pkl"))
 
-    def test_windows_are_sized_beside_the_tiles_charge(self):
-        room = pool_size.RESERVE_MB + 6 * pool_size.FLOOR_MB["planes_tiles"]
-        for free, windows in ((room - 500, 1), (room + 2 * pool_size.FLOOR_MB["planes_windows"], 2), (room + 60000, 5)):
-            with (mock.patch.object(pool_size, "mem_available_mb", return_value=free), mock.patch.object(pool_size, "owed_mb", return_value=0),
+    def test_tiles_and_windows_share_the_memory_that_is_there(self):
+        charge = pool_size.FLOOR_MB["planes_tiles"]
+        for fit, expected in ((1, (1, 0)), (2, (2, 0)), (3, (2, 1)), (6, (4, 2)), (11, (8, 3)), (60, (12, 7))):
+            with (mock.patch.object(pool_size, "mem_available_mb", return_value=pool_size.RESERVE_MB + fit * charge + 10),
+                  mock.patch.object(pool_size, "owed_mb", return_value=0), mock.patch.object(pool_size, "jobs", return_value=12),
                   mock.patch.dict(os.environ, {pool_size.RECORD_ENV: "", pool_size.ENV: ""})):
-                self.assertEqual(planes_faces_stage.window_jobs(6, 193), windows, free)
+                self.assertEqual(planes_faces_stage.bake_jobs(), expected, fit)
+        with mock.patch.dict(os.environ, {pool_size.ENV: "4"}):
+            self.assertEqual(planes_faces_stage.bake_jobs(), (4, 3))
+
+    def test_no_window_is_made_for_a_tile_that_started_or_once_the_tiles_are_done(self):
+        for mark, expected in ((planes_faces_stage.STARTED_FILE % 0, ["window-001.pkl"]), (planes_faces_stage.ENDED_FILE, [])):
+            with (tempfile.TemporaryDirectory(dir=self.root) as folder,
+                  mock.patch.object(planes_faces_stage, "build_window", side_effect=lambda inputs, cells, whole: self.tile.solve(1)),
+                  mock.patch.object(surface_bake, "window_state", lambda window: window[1]),
+                  code_ran.step("windows", str(self.root))):
+                planes_faces_stage._mark(folder, mark)
+                ahead = planes_faces_stage.WindowsAhead(None, [((0, 7, 0, 7), 1), ((8, 15, 0, 7), 1)], 1, folder, None)
+                ahead.launcher.join()
+                self.assertEqual(sorted(name for name in os.listdir(folder) if name.endswith(".pkl")), expected)
+                self.assertEqual(ahead.launcher.exitcode, 0)
 
     def test_a_window_made_ahead(self):
         run, made = self.windows()
