@@ -67,3 +67,7 @@ It shows in the game: storage/topics/bugfixing-1224b/1675-crops.png (whole pictu
 ## The user's decision 2026-12-25
 
 Asked: should the flat ground reach out to the stairs (recommended, as chosen for stairs at a cliff face, FIX.977) or should the stairs move inward by about 4 metres? The user: 'yes', taken as the recommended choice: the flat ground reaches out to the stair, the stair stays. It widens ADR 0497's block bound for a stair not at a face: a new or revised ADR goes with the code.
+
+## Note 2026-12-25
+
+Built 2026-12-25: fix/1675-front-stairs-plates-1224 @ 7d3714a1d3, landing gate PASSED, needs a bake. Of the rooms with front stairs 169 hold them on their flat ground (23 before), 155 still do not (land too steep, another room, a face or water beside). At-face rooms unchanged (16 of 16). Pictures after the bake: 110858, 118248, 110471, 2297, 120395. ADR draft revising 0497: storage/topics/bugfixing-1224b/1675-adr-draft.md. In independent review.
