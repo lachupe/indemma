@@ -96,6 +96,8 @@ def _wear_of(low: str) -> tuple[str, ...]:
         tags.append("patched_thatch")
     if any(w in low for w in ("paint has peeled", "decades of abandonment", "last much longer")):
         tags.append("faded")
+    if "planks have been nailed to cover the windows" in low or "boarded up" in low or "boarded-up" in low:
+        tags.append("boarded_windows")
     if any(w in low for w in ("abandoned", "dilapidated", "decrepit", "decayed", "rotting", "rotted", "last much longer", "crickety", "primitive", "broken door")):
         tags.append("worn")
     return tuple(tags)
@@ -120,6 +122,9 @@ def look_of(kind: str, seed: str, text: str = "", open_sides: tuple[str, ...] = 
         paint = "8a7a62"
         footing = False
         shutters = False
+    elif "weather-beaten grey" in low or "weather- beaten grey" in low or "walls look grey" in low:
+        wall = "board"
+        paint = "7d7a73"
 
     if "tiny shack" in low or "built in a hurry" in low or "poorly constructed" in low:
         footing = False
@@ -267,6 +272,15 @@ class Build:
     def window(self, side: str, along: float) -> None:
         look = self.look
         out = SKIN[look.wall]
+        if "boarded_windows" in look.wear:
+            w, h = 0.88, 0.98
+            self.lay(f"bdark/{side}/{along:.1f}", "home_dark", self.on(side, along, WINDOW_AT, out + 0.005), SIDES[side], (w, h, 0.06), "home_paint", "1a1410", shape="box")
+            for tag, ax, ay, sx, sy in (("top", 0.0, h / 2 + 0.05, w + 0.2, 0.1), ("bot", 0.0, -h / 2 - 0.05, w + 0.2, 0.1),
+                                        ("l", -w / 2 - 0.05, 0.0, 0.1, h), ("r", w / 2 + 0.05, 0.0, 0.1, h)):
+                self.lay(f"wframe/{side}/{along:.1f}/{tag}", "home_wframe", self.on(side, along + ax, WINDOW_AT + ay, out + 0.03), SIDES[side], (sx, sy, 0.12), "home_timber", look.trim, shape="box")
+            for idx, (dy, roll, tone) in enumerate(((-0.28, -2.5, "6b5d4e"), (0.02, 1.8, "7c6d5b"), (0.3, -1.2, "625648"))):
+                self.lay(f"board/{side}/{along:.1f}/{idx}", "home_board_win", self.on(side, along, WINDOW_AT + dy, out + 0.085), SIDES[side], (w + 0.28, 0.24, 0.06), "home_board", tone, roll=roll, shape="box")
+            return
         worn_win = "fallen_shutter" in look.wear or ("worn" in look.wear and pick([0, 1], self.seed, "wshut", side, round(along, 1)) == 1)
         if not look.shutters or worn_win:
             w, h = (0.72, 0.78) if not look.shutters else (0.88, 0.98)
@@ -339,7 +353,9 @@ class Build:
                 wide, high = table()["doors"]["home"]
                 half = wide / 2 + 0.12
                 self.lay(f"edoor/{side}/frame", "home_door_frame", self.on(side, 0.0, high / 2, SKIN[look.wall]), SIDES[side], (0.0, 0.0, 0.0), "home_timber", look.trim)
-                self.lay(f"edoor/{side}/open", "home_hole", self.on(side, 0.0, high / 2, 0.02), SIDES[side], (wide, high, 0.16), "home_paint", "1a1410", shape="box")
+                self.lay(f"edoor/{side}/leaf", "home_edoor_leaf", self.on(side, 0.0, high / 2, 0.01), SIDES[side], (wide, high, 0.1), "oak", "5e4a38", shape="box")
+                for b_idx, by in enumerate((0.45, high - 0.45)):
+                    self.lay(f"edoor/{side}/bar{b_idx}", "home_edoor_bar", self.on(side, 0.0, by, 0.07), SIDES[side], (wide * 0.88, 0.14, 0.05), "home_timber", look.trim, shape="box")
                 self.wall(side, -self.wide[side] / 2, -half)
                 self.wall(side, half, self.wide[side] / 2)
                 self.footing(side, -self.wide[side] / 2, -half - 0.08)
