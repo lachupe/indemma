@@ -443,6 +443,7 @@ func stretched_room_checks() -> void:
 				said + " keeps its arrow as far off as it was recorded: %s" % out)
 			var building := MapRoomView.new()
 			root.add_child(building)
+			building.transform = view.global_transform
 			building.begin_build(catalogue, overlay, id)
 			ground_way_checks(building, direction, anchor, said)
 			building.free()
