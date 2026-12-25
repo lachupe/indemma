@@ -88,6 +88,8 @@ func run() -> void:
 	check(short == 0, "A web across a corner touches both walls with its ends: %d of %d" % [short, cornered])
 	var open_room: Array[Dictionary] = webs_in(map, overlay, "2")
 	print("cobwebs in the room with no holds: %d" % open_room.size())
+	for lone: Dictionary in open_room:
+		print("  lone web at %s box %s" % [lone["at"], lone["box"]])
 	check(open_room.is_empty(), "A room with no wall, corner or ceiling to hold a web draws none: %d" % open_room.size())
 	for pair: Array in [["3", "ceiling room"], ["4", "ceiling room at scale 0.5"]]:
 		var roofed: Array[Dictionary] = webs_in(map, overlay, str(pair[0]))
@@ -100,6 +102,8 @@ func run() -> void:
 				continue
 			hung += 1
 			var box: AABB = ceiling_web["box"]
+			if hung <= 3:
+				print("  %s web at %s y %.2f to %.2f, ceiling %.2f" % [pair[1], at, box.position.y, box.end.y, float(ceiling_web["ceiling"])])
 			low += int(box.position.y < PropSlots.HEAD_HEIGHT - 0.02)
 			high += int(box.end.y > float(ceiling_web["ceiling"]) + 0.02)
 		print("%s: webs %d, over the room %d, below head height %d, above the ceiling %d" % [pair[1], roofed.size(), hung, low, high])
