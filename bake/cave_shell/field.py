@@ -453,6 +453,7 @@ def collars(place, storey, kept=False):
 
 
 NECK_PAST = 0.5
+SWELL, SWELL_FROM, SWELL_TO = 2.6, 0.4, 2.4
 
 
 def link_radius(ra, rb):
@@ -549,14 +550,28 @@ def necks(place, storey):
     return out
 
 
+FRAME_PAST = -0.6
+
+
+def framed_stretches(side, windows):
+    """[(x0, y0, x1, y1)] the stretches of a neck's side its frames stand on, drawn in by -FRAME_PAST, since the evening reaches PREPARED_REACH past them: rock made even for them; the rest
+    of the side is as rough as its rooms."""
+    x0, y0, x1, y1 = side
+    if x0 == x1:
+        return [(x0, max(w[1] - FRAME_PAST, y0), x1, min(w[3] + FRAME_PAST, y1)) for w in windows]
+    return [(max(w[0] - FRAME_PAST, x0), y0, min(w[2] + FRAME_PAST, x1), y1) for w in windows]
+
+
 CROWN_LEAST = 2.6
-CROWN_SLOPE = 7.0
+CROWN_SLOPE = 10.0
+LINTEL_IN = 0.5
 
 
 def crowns(place, storey):
     """[((x0, y0, x1, y1), height)] in plan units: the rock over each framed window of a level way (way_records.framed_windows()) that the
-    shell closes with a neck (necks()): the window's plan across the neck's band and how high over the ground its crown stands, the window's
-    own height at its room's scale, CROWN_LEAST at the least."""
+    shell closes with a neck (necks()): the window's plan across the neck's band, LINTEL_IN short of the band's faces, so that the rock over
+    the opening rises in line with the wall beside it, and how high over the ground its crown stands, the window's own height at its room's
+    scale, CROWN_LEAST at the least."""
     framed = framed_by_side(place)
     out = []
     for k, step, other, _radius, (x, y) in level_ways(place, storey):
@@ -566,7 +581,8 @@ def crowns(place, storey):
             continue
         wide = r.way_frame.shape(float(window["width"])) / 2.0
         band = max(float(window.get("depth") or 0.0) / 2.0, RIB_HALF)
-        hx, hy = (band, wide) if step[0] else (wide, band)
+        deep = max(band - LINTEL_IN, 0.1)
+        hx, hy = (deep, wide) if step[0] else (wide, deep)
         out.append(((x - hx, y - hy, x + hx, y + hy), max(r.way_frame.shape(float(window["height"])), CROWN_LEAST)))
     return out
 
@@ -840,7 +856,7 @@ class StoreyField:
         self.necks = necks(place, storey)
         self.crowns = crowns(place, storey)
         self.prepared = [prepared_side(r, side) for r in self.members if r.owner == "natural" for side in r.art_sides]
-        self.prepared += [side for side, _windows, _half in self.necks]
+        self.prepared += [stretch for side, windows, _half in self.necks for stretch in framed_stretches(side, windows)]
         self.secret_lines = [line for k, d, _, _ in place.secrets if k in ids for line in stub_lines(place.rooms[k], d)]
         self.cuts = [(place.rooms[k], d, "secret", o) for k, d, o in cut[0]] if cut is not None else []
         self.cut_box, self.cut_far = (cut[1], cut[2]) if cut is not None else (None, None)
@@ -1013,9 +1029,19 @@ class StoreyField:
         field's last word on a framed side: a way up or down's collar never opens it (cut_into()) and none is seated in it (ways.seat())."""
         return in_blocks(self.necked, px, py)
 
+    def neck_swell(self, x, y):
+        """How much thicker a neck's band stands than its frame asks, as uneven as its rooms' rock wanders (Finish.wander: a cut hall's runs
+        straight): nothing round its openings and off the walking lines, all of it SWELL_TO units past them."""
+        if not len(self.necks):
+            return 0.0
+        clear = np.minimum(nearest(rect_rows, self.shapes.windows, x, y), nearest(segment_rows, self.shapes.lines, x, y) - WALK_CLEAR)
+        share = np.clip((clear - SWELL_FROM) / (SWELL_TO - SWELL_FROM), 0.0, 1.0)
+        rough = 0.65 * value_noise(x / 2.7 + self.seed, y / 2.7 + 1.9) + 0.35 * value_noise(x / 1.2 + 6.1, y / 1.2 - self.seed)
+        return share * share * (3.0 - 2.0 * share) * SWELL * self.finishes(x, y, ("wander",))[0] * np.clip(rough * 1.5 - 0.2, 0.0, 1.0)
+
     def necked(self, x, y):
         """neck_rock() of a block of points."""
-        band = self.shapes.neck_halves - segment_rows(self.shapes.neck_sides, x, y)
+        band = self.shapes.neck_halves + self.neck_swell(x, y) - segment_rows(self.shapes.neck_sides, x, y)
         lowest(band, rect_rows(self.shapes.windows, x, y), self.shapes.window_of)
         return np.maximum.reduce(band, axis=0, initial=-FAR)
 

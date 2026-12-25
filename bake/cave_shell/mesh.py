@@ -107,11 +107,17 @@ def heights(f, px, py):
     return fl, crowned(f, px, py, fl, ce)
 
 
+CROWN_ROUND = 0.25
+
+
 def crowned(f, px, py, fl, ce):
     """The ceiling brought down to the crown of each framed opening (fields.crowns()), rising away from it at CROWN_SLOPE."""
     for (x0, y0, x1, y1), height in getattr(f, "crowns", []):
         past = np.maximum(fields.outline_rect(px, py, x0, y0, x1, y1), 0.0)
-        ce = np.minimum(ce, fl + height + past * fields.CROWN_SLOPE)
+        wide = max(x1 - x0, y1 - y0) / 2.0
+        off = np.abs(px - (x0 + x1) / 2.0) if x1 - x0 > y1 - y0 else np.abs(py - (y0 + y1) / 2.0)
+        round_ = min(wide * CROWN_ROUND, height - fields.CROWN_LEAST * 0.85) * (1.0 - np.sqrt(1.0 - np.minimum(off / wide, 1.0) ** 2))
+        ce = np.minimum(ce, fl + height - round_ + past * fields.CROWN_SLOPE)
     return ce
 
 
@@ -698,12 +704,18 @@ def arch_push(px, py, h, fl, tall, half, seed):
     return np.minimum(crown + ragged, clear)
 
 
+FRAME_NEAR, FRAME_FADE = 0.4, 1.0
+
+
 def at_necks(f, px, py):
-    """1 on a neck's band (fields.necks()), falling to 0 at END_NEAR from it: the wall there stands upright, never leaning over the
-    window its frame fills; its rim stays, the band's top."""
+    """1 round the openings of a neck's band (fields.necks()), falling to 0 at END_NEAR from the band and FRAME_FADE along it past FRAME_NEAR
+    from the opening: the wall there stands upright, never leaning over the window its frame fills; farther along it is rough rock as any
+    wall. Its rim stays, the band's top."""
     out = np.zeros(np.shape(px))
-    for side, _window, half in getattr(f, "necks", []):
-        out = np.maximum(out, np.clip(1.0 - (f.near_lines(px, py, [side]) - half) / END_NEAR, 0.0, 1.0))
+    for side, windows, half in getattr(f, "necks", []):
+        on = np.clip(1.0 - (f.near_lines(px, py, [side]) - half) / END_NEAR, 0.0, 1.0)
+        off = np.min([fields.outline_rect(px, py, *box) for box in windows], axis=0) if windows else np.full(np.shape(px), np.inf)
+        out = np.maximum(out, on * np.clip(1.0 - (off - FRAME_NEAR) / FRAME_FADE, 0.0, 1.0))
     return out
 
 
@@ -1184,6 +1196,7 @@ def build(f, seed=SEED):
     # border (outline.cells())
     plan_pts, plan_tri, plan_cell, plan_loops = outline.cells(cx, cy, CF)
     loops = [f.soften(plan_pts[ids]) for ids in plan_loops]
+    plan_pts, plan_tri, plan_cell, plan_loops, loops = finer(f, plan_pts, plan_tri, plan_cell, plan_loops, loops)
     wall, high, rim, feet, heads = walls(f, loops, seed)
     rim = off_built(f, rim)
     used = np.unique(wall[1]) if len(wall[1]) else np.zeros(0, int)
@@ -1210,6 +1223,31 @@ def build(f, seed=SEED):
     parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed}
     parts = {name: under_built_above(f, part) for name, part in parts.items()}
     return shaded(parts)
+
+
+FINE_NEAR, FINE_EDGE, FINE_PASSES = 1.2, 0.4, 3
+
+
+def finer(f, pts, tri, cell, ids, loops):
+    """The storey's plan mesh cut finer round each framed opening (fields.crowns()): the rock over it rises within LINTEL_IN, which the grid
+    of GRID alone smeared over a whole cell, a slanting edge either side of every opening. The line's own points, already softened
+    (`loops`), are cut with it."""
+    boxes = [box for box, _height in getattr(f, "crowns", [])]
+    if not boxes or not len(tri):
+        return pts, tri, cell, ids, loops
+    soft = pts.copy()
+    for ring, line in zip(ids, loops):
+        soft[ring] = line
+
+    def wanted(x, y, length):
+        return (length > FINE_EDGE) & (np.min([fields.outline_rect(x, y, *box) for box in boxes], axis=0) < FINE_NEAR)
+
+    for _ in range(FINE_PASSES):
+        pts, tri, cell, ids, parents = outline.split(pts, tri, cell, ids, wanted)
+        if not len(parents):
+            break
+        soft = np.concatenate([soft, (soft[parents[:, 0]] + soft[parents[:, 1]]) / 2.0])
+    return pts, tri, cell, ids, [soft[ring] for ring in ids]
 
 
 DRAG = 1.0     # units past a wall's lean over which the floor's and the ceiling's points near it follow its foot and head
