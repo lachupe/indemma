@@ -121,6 +121,9 @@ var closures_produced: int = 0
 var read_ms: int = -1
 var slices: int = 0
 var kit_waits: int = 0
+var facts_from_ms: int = -1
+var facts_ms: int = -1
+var facts_batches: int = 0
 var spent_usec: Dictionary[StringName, int] = {}
 var props_ahead: PropsAhead = null
 
@@ -331,6 +334,8 @@ func step(until: int, block: bool = false) -> void:
 		_spend(&"facts", at)
 		return
 	at = _spend(&"facts", at)
+	if facts_ms < 0 and facts_from_ms >= 0:
+		facts_ms = Time.get_ticks_msec() - facts_from_ms
 	if face_batch != null:
 		if not block and not FanOut.finished(face_batch.group):
 			return
@@ -472,6 +477,9 @@ func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 		return null
 	var overlay: MapOverlay = _overlay
 	var buildings: BuildingIndex = held_buildings()
+	facts_batches += 1
+	if facts_from_ms < 0:
+		facts_from_ms = Time.get_ticks_msec()
 	var batch := Batch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
 	batch.make(0)
 	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts")
