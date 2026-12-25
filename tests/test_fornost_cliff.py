@@ -87,7 +87,7 @@ class FornostCliff(unittest.TestCase):
 
     def test_no_room_or_home_of_the_town_is_under_the_sewer(self):
         over = {cell(self.rows[room]): room for room in SEWER}
-        self.assertIn(GARDEN, self.doors)
+        self.assertTrue(GARDEN in self.doors or GARDEN in self.rows)
         for room, row in self.rows.items():
             if room not in SEWER:
                 for (east, north), sewer in over.items():

@@ -915,6 +915,19 @@ func drawn_checks() -> void:
 			else:
 				space_wrong.append("%s (census): drawn %s, its line %s" % [id, got if not got.is_empty() else "nothing", want.get_file()])
 			made.free()
+	for id: String in HouseKitCrown.portal_ids():
+		if id in (lines["spaces"] as Dictionary):
+			continue
+		var made := LocalSpaceRoot.new()
+		holder.add_child(made)
+		made.configure(catalogue, laid.overlay, StringName(id), index, Vector3i.ZERO, MapLayout.WORLD)
+		made.follow("")
+		var crown_why: String = crown_problem(made, catalogue, id, "")
+		if crown_why.is_empty():
+			crowns.append("%s (crown %s)" % [id, HouseKitCrown.portal_plan(id).get("key", "")])
+		else:
+			space_wrong.append("%s (crown): %s" % [id, crown_why])
+		made.free()
 	print("place model superseded by its hand gem (%d, a warning: the line stays the gem's fallback): %s" % [superseded.size(), superseded])
 	print("place model superseded by its active kit crown (%d): %s" % [crowns.size(), crowns])
 	print("place model lines drawn nowhere (%d): %s" % [space_wrong.size(), space_wrong])

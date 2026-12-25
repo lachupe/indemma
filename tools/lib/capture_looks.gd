@@ -2,6 +2,7 @@ class_name CaptureLooks
 extends RefCounted
 
 const SideNodes = preload("res://tools/lib/side_nodes.gd")
+const CeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
 const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
 const CoverClutter = preload("res://src/runtime/world/cover_clutter.gd")
 const LAYERS: Array[String] = ["land", "distant", "horizon", "spaces", "rooms", "bake", "edges", "surround", "water", "figure", "particles", "boats", "cover"]
@@ -224,9 +225,11 @@ static func resident_mb() -> int:
 func dump(args: PackedStringArray) -> Variant:
 	if args.size() >= 2 and args[0] == "sides":
 		return dump_sides(",".join(args.slice(1)).split(",", false))
+	if args.size() >= 2 and args[0] == "ceiling":
+		return dump_ceiling(",".join(args.slice(1)).split(",", false))
 	if args.size() == 5 and args[0] == "near":
 		return dump_near(Vector2(float(args[1]), float(args[2])), Vector2(float(args[3]), float(args[4])))
-	return "#dump takes sides ID,... or near X0 Z0 X1 Z1"
+	return "#dump takes sides ID,..., ceiling ID,... or near X0 Z0 X1 Z1"
 
 ## Every drawn node (and MultiMesh piece) whose place lies in the box, grouped by its path's first three parts: a count and
 ## the span it covers.
@@ -285,4 +288,19 @@ func dump_sides(ids: PackedStringArray) -> PackedStringArray:
 				SidePieces.drawer_of(app.window.catalogue, id, side), view.open_sides[side], view.aloft,
 				EdgeLayer.owns_side(app.window.edge_context(), view, side),
 				app.window.catalogue.layout.beside(id, side), view.edge_key(side), copy, edge])
+	return lines
+
+func dump_ceiling(ids: PackedStringArray) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	for id: String in ids:
+		var view: MapRoomView = app.window.views.get(id) as MapRoomView
+		if view == null:
+			lines.append("ceiling %s: not drawn" % id)
+			continue
+		var plan: Dictionary = CeilingScript.plan_for(view, app.window.catalogue, app.window.overlay)
+		lines.append("ceiling %s: kind %s kit %s scale %.3f edge %.2f cap %s rise %.2f lift %.2f tops %s skirts %s" % [id, plan["kind"], view.wall_kit,
+			float(plan["scale"]), float(plan["edge"]), plan["cap"], float(plan["rise"]), float(plan["lift"]), plan["tops"], plan["skirts"]])
+		for side: int in range(4):
+			lines.append("  %s wall top %.2f baked %.2f walled %s" % [Grid.SIDES[side], RoomSides.side_top(view, side, false), RoomBuild.wall_top(view, side),
+				RoomBuild.side(view, side).get("walled", false)])
 	return lines

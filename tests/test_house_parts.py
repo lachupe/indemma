@@ -13,9 +13,14 @@ TABLE = json.loads((ROOT / "data" / "house_kit" / "parts.json").read_text(encodi
 MATERIALS = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
 FOLDER = ROOT / TABLE["folder"].removeprefix("res://")
 NAMES = {"body", "trim", "accent"}
-CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_right": 200, "door": 600, "door_leaf": 600, "door_leaf_wide": 600,
+CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_right": 200, "door": 600, "door_leaf": 600, "door_leaf_ruined": 600, "door_leaf_wide": 600,
         "chimney": 700, "inn_sign": 850, "eave_run": 500, "eave_corner": 250, "ridge_run": 300, "hip_run": 200, "valley_run": 200, "verge_run": 250,
-        "verge_foot_left": 250, "verge_foot_right": 250, "spire": 200, "gable_light": 500}
+        "verge_foot_left": 250, "verge_foot_right": 250, "spire": 200, "gable_light": 500,
+        "home_thatch_run_narrow": 1200, "home_thatch_run_wide": 1450, "home_thatch_gable_narrow": 950, "home_thatch_gable_wide": 1100,
+        "home_thatch_half_narrow": 1050, "home_thatch_half_wide": 1250, "home_timber": 44, "home_log_wall": 320, "home_log_corner": 300, "home_log_gable": 300,
+        "home_log_gable_half": 200, "home_board_wall": 170, "home_board_gable": 430, "home_board_gable_half": 470, "home_lap_wall": 180, "home_lap_gable": 240,
+        "home_lap_gable_half": 150, "home_foot": 240, "home_foot_corner": 150, "home_window": 350, "home_door_frame": 300, "home_barn_door_frame": 340,
+        "home_hatch": 300, "home_porch": 870, "home_dormer": 870, "home_chimney": 950, "home_wood_stack": 730}
 
 
 def files_of(name: str, spec: dict) -> list[str]:
@@ -56,7 +61,7 @@ class HouseParts(unittest.TestCase):
                     self.assertTrue(np.isfinite(each["coords"]).all(), file)
 
     def test_bars_and_leaves_fill_the_box_they_are_stretched_from(self):
-        for name in ("beam", "post", "door_leaf", "door_leaf_wide"):
+        for name in ("beam", "post", "door_leaf", "door_leaf_ruined", "door_leaf_wide"):
             spec = TABLE["pieces"][name]
             for file in spec["files"]:
                 low, high = part_mesh.bounds(self.meshes[file])
@@ -89,6 +94,24 @@ class HouseParts(unittest.TestCase):
                 every = part_mesh.triangles(self.meshes[file])
                 bold = part_mesh.bold(self.meshes[file])
                 self.assertTrue(bold == every or every * 0.3 <= bold <= every * 0.75, "%s: %d of %d" % (file, bold, every))
+
+    def test_a_gable_light_keeps_its_window_at_the_far_level(self):
+        spec = TABLE["pieces"]["gable_light"]
+        self.assertEqual(spec.get("far"), ["body", "accent"])
+        mesh = self.meshes[spec["files"][0]]
+        far = [each for each in mesh if each["surface"] in spec["far"]]
+        self.assertEqual({each["surface"] for each in far}, {"body", "accent"})
+        shown = 0
+        for each in far:
+            corners = each["vertices"][each["triangles"]]
+            way = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+            way *= np.where(np.einsum("ij,ij->i", way, each["normals"][each["triangles"]].sum(axis=1)) < 0, -1.0, 1.0)[:, None]
+            way /= np.linalg.norm(way, axis=1, keepdims=True) + 1e-12
+            bold = each["tones"][each["triangles"]][:, :, 3].min(axis=1) > 0.5
+            shown += int((bold & (way[:, 2] > 0.95)).sum())
+        self.assertGreater(shown, 20)
+        self.assertLessEqual(shown, 60)
+        self.assertEqual(spec["surfaces"]["accent"]["material"], "glass")
 
     def test_the_held_ends_leave_a_middle_to_stretch(self):
         for name, spec in {**TABLE["bays"]["slots"], **TABLE["pieces"]}.items():

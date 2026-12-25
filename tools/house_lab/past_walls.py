@@ -24,6 +24,18 @@ def level_of(row: list) -> float:
     return round(float(row[4]) * LEVEL_HEIGHT + float(row[5]), 3)
 
 
+def in_units_of(rows: dict, room: str) -> dict[str, list]:
+    own = rows[room]
+    unit, level = float(own[6]), level_of(own)
+    x, y = own[0] + own[2] / 2, own[1] + own[3] / 2
+    out = {}
+    for other, row in rows.items():
+        if row:
+            lift = level + (level_of(row) - level) / unit - float(row[4]) * LEVEL_HEIGHT
+            out[other] = [x + (row[0] - x) / unit, y + (row[1] - y) / unit, row[2] / unit, row[3] / unit, row[4], lift, float(row[6]) / unit, *row[7:]]
+    return out
+
+
 def stands_over(row: list, own: list) -> bool:
     return all(min(row[i] + row[i + 2], own[i] + own[i + 2]) - max(row[i], own[i]) > NEAR for i in (0, 1))
 

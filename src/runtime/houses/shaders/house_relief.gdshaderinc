@@ -39,6 +39,7 @@ uniform vec2 blocks = vec2(0.0);
 #endif
 
 uniform bool roof_courses = false;
+uniform bool own_grain = false;
 varying vec3 course_position;
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -194,6 +195,22 @@ void fragment() {
 		m = texture(normal_rough, vec3(at, slice_index));
 		vec3 detail = hs_unpack(m, strength);
 		bent = normalize(eave * detail.x - down * detail.y + n * detail.z);
+	} else if (own_grain) {
+		vec2 uv = UV.yx / scale_m;
+		vec3 step_x = dFdx(world_position);
+		vec3 step_y = dFdy(world_position);
+		vec2 turn_x = dFdx(uv);
+		vec2 turn_y = dFdy(uv);
+		float hand = turn_x.x * turn_y.y - turn_x.y * turn_y.x < 0.0 ? -1.0 : 1.0;
+		vec3 across = (step_x * turn_y.y - step_y * turn_x.y) * hand;
+		vec3 along_grain = (step_y * turn_x.x - step_x * turn_y.x) * hand;
+		across /= max(length(across), 1.0e-9);
+		along_grain /= max(length(along_grain), 1.0e-9);
+		vec2 at = hs_pom(uv, vec2(dot(view_w, across), dot(view_w, along_grain)), pdepth, slice_index);
+		a = textureGrad(albedo_height, vec3(at, slice_index), turn_x, turn_y);
+		m = textureGrad(normal_rough, vec3(at, slice_index), turn_x, turn_y);
+		vec3 detail = hs_unpack(m, strength);
+		bent = normalize(across * detail.x - along_grain * detail.y + n * detail.z);
 	} else {
 		vec2 ux = hs_pom(hs_way(vec2(p.z * sign(n.x), -p.y), turned), hs_way(vec2(view_w.z * sign(n.x), -view_w.y), turned), pdepth, slice_index);
 		vec2 uy = hs_pom(hs_way(vec2(p.x, -p.z * sign(n.y)), turned), hs_way(vec2(view_w.x, -view_w.z * sign(n.y)), turned), pdepth, slice_index);
@@ -231,9 +248,9 @@ void fragment() {
 	float patch_tone = 0.94 + 0.12 * hs_noise(roof_courses ? course_position.xz / 4.5 : vec2(floor(world_position.x / 6.0) + floor(world_position.z / 6.0), floor(world_position.y / 3.0)));
 #endif
 	float age = clamp(house_age, 0.0, 1.0);
-	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5);
+	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5 + 0.5 * even);
 	vec3 base = mix(a.rgb, vec3(grain), paint);
-	vec3 colour = base * pigment * patch_tone * (0.84 + 0.28 * macro) * (0.93 + 0.14 * micro) * (1.0 + house_shade * 1.6);
+	vec3 colour = base * pigment * mix(patch_tone * (0.84 + 0.28 * macro) * (0.93 + 0.14 * micro) * (1.0 + house_shade * 1.6), 1.0, even);
 #ifdef HOUSE_WALL
 	float along = world_position.x + world_position.z;
 	float blur = max(fwidth(along), 0.002);
@@ -309,7 +326,7 @@ void fragment() {
 	colour = mix(colour, vec3(grey) * vec3(0.97, 0.95, 0.9), age * 0.35) * (1.0 - age * 0.18);
 	float cavity = mix(1.0, smoothstep(0.0, 0.65, a.a), clamp(0.72 * strength, 0.0, 1.0));
 	ALBEDO = colour * COLOR.rgb;
-	AO = m.b * cavity;
+	AO = mix(m.b * cavity, 1.0, even);
 	AO_LIGHT_AFFECT = 0.78;
 	ROUGHNESS = clamp(mix(m.a, roughness, 0.18) + age * 0.08 + (1.0 - macro) * 0.06 + (0.5 - micro) * 0.08, 0.0, 1.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);

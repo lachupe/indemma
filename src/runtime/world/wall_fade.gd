@@ -20,8 +20,8 @@ var local_spaces: LocalSpaces
 func _init(owner_window: MapWindow) -> void:
 	window = owner_window
 
-## Lets go of the links so the subsystems do not hold each other alive.
 func unlink() -> void:
+	keep_clear(AABB())
 	reach_preload = null
 	roofing = null
 	local_spaces = null
@@ -32,6 +32,7 @@ var _tree_inside: int = 0
 var _trunk_inside: int = 0
 var over_rooms: Dictionary[String, bool] = {}
 var cut_rooms: Dictionary[String, float] = {}
+var clear_volume := AABB()
 var _cut_views: Dictionary[int, Vector2] = {}
 var _cut_spaces: Dictionary[int, float] = {}
 var _cuts_for: Array = []
@@ -95,6 +96,7 @@ func forget_covers() -> void:
 	_trunk_inside = 0
 	over_rooms = {}
 	cut_rooms = {}
+	keep_clear(AABB())
 	_cut_views = {}
 	_cut_spaces = {}
 	_cuts_for = []
@@ -344,6 +346,28 @@ func update_storey_cuts() -> void:
 		_cuts_for = seen
 		cut_views(catalogue)
 	cut_spaces()
+	keep_clear(room_volume(catalogue, window.views, window.current, cut_rooms))
+
+func keep_clear(volume: AABB) -> void:
+	if volume == clear_volume:
+		return
+	clear_volume = volume
+	RenderingServer.global_shader_parameter_set("storey_room",
+		Vector4(volume.position.x, volume.position.z, volume.end.x, volume.end.z))
+	RenderingServer.global_shader_parameter_set("storey_floor", volume.position.y)
+
+static func room_volume(catalogue: MapCatalogue, views: Dictionary, current: String, cuts: Dictionary[String, float]) -> AABB:
+	var view := views.get(current) as MapRoomView
+	if catalogue == null or view == null or not view.is_inside_tree() or not BakedRooms.indoor(catalogue, current):
+		return AABB()
+	var layout: MapLayout = catalogue.layout
+	var rect: Rect2 = layout.rect_of(current)
+	for id: String in cuts:
+		if layout.storey_of(id) < layout.storey_of(current) and layout.frame_of(id) == layout.frame_of(current) \
+				and layout.rect_of(id).intersects(rect):
+			var size := Vector3(rect.size.x * Grid.SIZE, STOREY_UNCUT, rect.size.y * Grid.SIZE)
+			return AABB(view.global_position - Vector3(size.x * 0.5, STOREY_CUT_MARGIN, size.z * 0.5), size)
+	return AABB()
 
 func cut_views(catalogue: MapCatalogue) -> void:
 	var cuts: Dictionary[String, float] = {}

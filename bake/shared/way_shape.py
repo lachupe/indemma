@@ -192,7 +192,11 @@ def hole(anchor, project=PROJECT):
     if cut == "rect":
         return rect(row["rect"])
     if cut == "front":
-        return rect((-float(whole[0]) / 2.0, -back + float(row["front"]), float(whole[0]), float(whole[1]) - float(row["front"])))
+        wide, deep = float(whole[0]), float(whole[1]) - float(row["front"])
+        lid = row.get("under_door", {}) if anchor.get("way_door", False) else {}
+        if lid:
+            wide, deep = min(wide, float(lid["width"])), min(deep, float(lid["depth"]))
+        return rect((-wide / 2.0, -back + float(row["front"]), wide, deep))
     if cut == "none":
         return (F(0.0), F(0.0), F(0.0), F(0.0))
     return (-whole[0] / F(2.0), -whole[1] / F(2.0), whole[0], whole[1])
@@ -223,8 +227,16 @@ def plus(a, b):
     return tuple(p + q for p, q in zip(a, b))
 
 
-def in_room(direction, anchor, local, project=PROJECT):
-    return plus(point(anchor), turned(exit_turn(direction, anchor, project), local))
+def in_shape(anchor, frame=None):
+    if frame is None:
+        return anchor
+    at = anchor.get("at") or (0.0, 0.0)
+    east, north = frame.to_shape(at)
+    return dict(anchor, at=[east, north] + list(at[2:]))
+
+
+def in_room(direction, anchor, local, project=PROJECT, frame=None):
+    return plus(point(in_shape(anchor, frame)), turned(exit_turn(direction, anchor, project), local))
 
 
 def mouth(anchor, project=PROJECT):
@@ -244,11 +256,11 @@ def turned_rect(offsets, pivot, turn):
     return out
 
 
-def stairwell_rect(direction, anchor, project=PROJECT):
+def stairwell_rect(direction, anchor, project=PROJECT, frame=None):
     reach_rect = footprint(anchor, project) if "way" in anchor else rect(rows("stairwell", project)[direction])
-    return turned_rect(reach_rect, point(anchor), exit_turn(direction, anchor, project))
+    return turned_rect(reach_rect, point(in_shape(anchor, frame)), exit_turn(direction, anchor, project))
 
 
-def hole_rect(anchor, project=PROJECT):
+def hole_rect(anchor, project=PROJECT, frame=None):
     cut = hole(anchor, project) if "way" in anchor else default_hole(project)
-    return turned_rect(cut, point(anchor), exit_turn("down", anchor, project))
+    return turned_rect(cut, point(in_shape(anchor, frame)), exit_turn("down", anchor, project))
