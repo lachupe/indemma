@@ -34,7 +34,7 @@ func webs_in(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array[Dictio
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, id)
-	if map.has_meta(&"cave_shells"):
+	if TileStore.of(map).owns(id):
 		for side: int in range(view.bake_sides.size()):
 			view.bake_sides[side] = view.bake_sides[side].merged({"drawn": true, "walled": true}, true)
 	if not view.has_node("Props"):
