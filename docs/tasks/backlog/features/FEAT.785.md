@@ -13,7 +13,7 @@ fast_check: "python3 -m unittest tests.test_play_server"
 deep_check: "Replay a real .mov log snippet from the archive through the stand-in play server into the headless client"
 track: "Testing track"
 implementers: ["Testing track", "feat-785"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/785-timed-mov-replay"
 worktree: "mume3d-feat-785"
 assignment: {"session": "feat-785", "name": "feat-785", "machine": "archalpha", "worktree": "mume3d-feat-785", "branch": "feat/785-timed-mov-replay", "started": "2026-12-25T15:19:39Z"}
