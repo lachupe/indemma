@@ -150,7 +150,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | `Game` | the corner game-menu button (`EdgeMenu`): Settings…, Client Settings…, Keymap…, Guide…, Log off…, Exit Indemma |
 | `Settings/Profiles & Data` | Shared data includes Data collection program…, Send report about this run… and How map requests work…. The report asks for confirmation every time and leaves program membership unchanged. |
 | `Settings/<tab>` | `SettingsWindow` categories in five rail groups: Look (Interface & HUD, Graphics, Camera & View), Feel (Sound & Alerts, Gameplay & Discovery, the last holding the Comfort rows), Input (Mouse & Controls), Client (Client Settings), Account (Connection & Proxy, Profiles & Data); then, below a line and last, Developer |
-| `Settings/Developer` | The last page (`MenuRegistry.DEVELOPER`): the switch "Developer options", then Map overlay (Props in this room…), Sky and weather preview (one list each for time of day, moon, weather, fog and ground) and Tools (Mobs, Demo studio…). `MenuRegistry.needs_developer()` leaves out every entry of the page but the switch while the options are off, and Settings then opens on Interface & HUD instead. Switching them off ends the previews chosen on the page (`SkyPreview.end_choices()`); offline the World menu keeps them. A feature adds a group with `add_separator()` and its rows under this path. |
+| `Settings/Developer` | The last page (`MenuRegistry.DEVELOPER`): the switch "Developer options", then Map overlay (Props in this room…), Sky and weather preview (one list each for time of day, moon, weather, fog and ground) and Tools (Mobs). `MenuRegistry.needs_developer()` leaves out every entry of the page but the switch while the options are off, and Settings then opens on Interface & HUD instead. Switching them off ends the previews chosen on the page (`SkyPreview.end_choices()`); offline the World menu keeps them. A feature adds a group with `add_separator()` and its rows under this path. |
 | `Settings › Log & Transcript` | After Client Settings; opens the dedicated Log & Transcript dialog, the same one the prompt gear opens; it is not a Settings tab. |
 | `Settings/Log & Transcript` | After Profiles & Data, in order: Room descriptions in the transcript, Boards and viewed texts in the transcript, Stat in the transcript, Automatic commands in the Log. Both shortcuts update the same settings as the dialog. |
 | `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, First person, Reset view, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
@@ -161,7 +161,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 Off the menu by the user's choice (FEAT.386, ADR 0165), each still a command: the rules files (`#rules`, `#import`,
 `#export`, `#reload`; also the Keys and aliases footer), Load a map folder (`#loadmap [FOLDER]`, or `--map=FOLDER` at
 launch) and Save the mob database (`#savemobs`; the database saves itself, and the mob panel has "Save database"). Settings ›
-Profiles & Data holds Capture, Open session logs, Picture with map requests and, under Scripts, Player scripts (off as
+Profiles & Data holds Capture, Copy session logs path, Picture with map requests and, under Scripts, Player scripts (off as
 shipped).
 
 `SettingsWindow` draws a tab from its `Settings/<tab>` entries (a check is a check box, a submenu of choices a
@@ -410,7 +410,7 @@ The rows of the first five tabs are `RuleRows`': every line of every file with i
 its own order under its headings (`ConfigText.places()`), `sort_picker` sorts all of them by name, by file or in file order,
 and **Show overridden** adds the lines a later file replaces, struck through. A kind with no form of its own (`#level`,
 `#mark`, `#reaction`, `#list`) is a row edited as its whole line. A renamed line is changed where it stands; a new one goes
-to the section picked; a shipped line is saved over in the character's file unless Core is picked. **Open file** opens the text.
+to the section picked; a shipped line is saved over in the character's file unless Core is picked. **Copy file path** shows the file's path and copies it.
 A Prompted binding opens `PromptField` over the command line, labelled with its label; Enter runs with the text as
 `$0`. When a key runs is `KeyPresses`' (FEAT.478): on press, unless a bound combo (`W+E`, any modifiers) names the
 key; then on release, and the combo once all its keys are up (an unbound set runs each key's own binding, in the order

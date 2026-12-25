@@ -23,7 +23,7 @@ var map: MapCatalogue
 var commands: CommandRunner
 var engine: CommandEngine
 var said: Array[String] = []
-var opened: Array[String] = []
+var copied: Array[String] = []
 var picked: Array[String] = []
 var handed: Array[Dictionary] = []
 var zoom: float = 0.0
@@ -106,7 +106,7 @@ func play() -> void:
 	engine = commands.engine
 	engine.clock = func() -> float: return seconds
 	engine.said.connect(func(text: String, bad: bool) -> void: said.append(("! " if bad else "") + text))
-	commands.open_path = func(path: String) -> void: opened.append(path)
+	commands.paths.clipboard = func(text: String) -> void: copied.append(text)
 	app.session_controller.mapedit_requests.send = func(request: Dictionary) -> Dictionary:
 		handed.append(request)
 		return {"ok": true, "message": "queued"}
@@ -253,7 +253,8 @@ func answered() -> bool:
 	return asked and link.sent == ["tell Bob hi there"]
 
 func folder_shown() -> bool:
-	return opened == [ConfigTree.folder(ROOT)] and DirAccess.dir_exists_absolute(ConfigTree.folder(ROOT))
+	var full: String = ProjectSettings.globalize_path(ConfigTree.folder(ROOT))
+	return copied == [full] and DirAccess.dir_exists_absolute(full) and said.any(func(line: String) -> bool: return line.contains(full))
 
 func refused_without_a_map() -> bool:
 	app.catalogue = map
