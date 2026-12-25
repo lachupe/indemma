@@ -6,6 +6,7 @@ the track between the bridge's two ends and the East Gate. Real hand rows; only 
 """
 import json
 import unittest
+from itertools import pairwise
 from unittest import mock
 
 import numpy as np
@@ -27,7 +28,7 @@ TRACK = np.array([(249.25, -111.0), (249.25, -113.5), (248.0, -113.5)])
 
 def distance_to_track(points):
     best = np.full(len(points), np.inf)
-    for a, b in zip(TRACK[:-1], TRACK[1:], strict=True):
+    for a, b in pairwise(TRACK):
         ab = b - a
         t = np.clip(((points - a) @ ab) / (ab @ ab), 0.0, 1.0)
         best = np.minimum(best, np.hypot(*(points - (a + t[:, None] * ab)).T))
