@@ -3,6 +3,93 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:182613": {
+			"suppress": ["table", "chair", "bones"],
+			"hand": [
+				{"prop": "table", "pieces": ["made_table_trestle"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.85, "tint": "none", "evidence": "FEAT.776: Abandoned Foreman's Office (110155): \"A desk, propped up at one end by a couple of elf skulls, marks the centre of the room.\": the desk in the centre. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skull_human"], "anchor": "floor", "at": [1.25, 0.18], "facing": 250.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Abandoned Foreman's Office (110155): \"A desk, propped up at one end by a couple of elf skulls, marks the centre of the room.\": an elf skull at the propped end. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skull_human"], "anchor": "floor", "at": [1.25, -0.18], "facing": 290.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Abandoned Foreman's Office (110155): \"A desk, propped up at one end by a couple of elf skulls, marks the centre of the room.\": the second elf skull at the propped end. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["img_chair_plain_oak"], "anchor": "floor", "at": [0.0, 1.1], "facing": 180.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Abandoned Foreman's Office (110155): \"A beaten old chair made of genuine warghide is the room's only other furniture.\": the one chair, behind the desk, facing the door. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["towers_rock_pile_round"], "anchor": "wall", "side": "north", "along": 0.56, "off": 8.0, "up": 0.85, "facing": 0.0, "height": 0.12, "tint": "none", "evidence": "FEAT.776: Abandoned Foreman's Office (110155): \"A handful of rocks, a severed humanoid hand, and a heavy club serve as paperweights.\": the handful of rocks on the desk top. Undo: drop this line"}
+			]
+		},
+		"mume:14930181": {
+			"hand": [
+				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [0.0, -4.8], "facing": 0.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: Mineshaft (9368): \"The ceiling is very low and sagging wooden beams support a large amount of dirt and stone above your head.\": props and a beam over the south way. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [-4.8, 0.0], "facing": 90.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: Mineshaft (9368): \"The ceiling is very low and sagging wooden beams support a large amount of dirt and stone above your head.\": props and a beam over the west way. Undo: drop this line"}
+			]
+		},
+		"mume:13842130": {
+			"suppress": ["rubble"],
+			"hand": [
+				{"prop": "rubble", "pieces": ["ruins1219_rubble_heap"], "anchor": "floor", "at": [-5.8, 0.0], "facing": 90.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Collapsed Tunnel (9422): \"This tunnel ends abruptly at a pile of rubble and broken timber.\": the heap at the closed west end. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_log_heap"], "anchor": "floor", "at": [-4.8, 2.4], "facing": 70.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Collapsed Tunnel (9422): \"This tunnel ends abruptly at a pile of rubble and broken timber.\": broken timber beside the heap. Undo: drop this line"},
+				{"prop": "lumber:broken", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-4.6, -2.3], "facing": 115.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Collapsed Tunnel (9422): \"This tunnel ends abruptly at a pile of rubble and broken timber.\": a broken frame beside the heap. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [-1.6, 0.0], "facing": 90.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: Collapsed Tunnel (9422): \"The beams overhead don't look very stable\": a beam overhead on two posts, short of the heap. Undo: drop this line"}
+			]
+		},
+		"mume:7806573": {
+			"suppress": ["lumber"],
+			"hand": [
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: A Narrow Tunnel (109550): \"Support beams on either side indicate this might not be the strongest part of the tunnel.\": a support post against the north wall. Undo: drop this line"},
+				{"prop": "timber_supports", "pieces": ["rustic_post_banded"], "anchor": "wall", "side": "south", "along": 0.5, "off": 0.9, "up": 0.0, "facing": 0.0, "height": 2.9, "tint": "none", "evidence": "FEAT.776: A Narrow Tunnel (109550): \"Support beams on either side indicate this might not be the strongest part of the tunnel.\": a support post against the south wall. Undo: drop this line"}
+			]
+		},
+		"mume:1669150": {
+			"hand": [
+				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [0.0, -5.6], "facing": 0.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: Guard Cave (9274): \"Stone walls have been carved here by brute force, and timbers shore up the mine entrance to the south.\": two posts and a beam just inside the south way, the way passing between them. Undo: drop this line"}
+			]
+		},
+		"mume:16649802": {
+			"hand": [
+				{"prop": "rubble", "pieces": ["decor_ore_lumps_a"], "anchor": "floor", "at": [5.5, 5.5], "facing": 30.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Midst of a Quarry (9432): \"Open pits where the slaves dig ore from the ground line the walkway\": dug ore beside the walkway. Undo: drop this line"},
+				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [-5.5, 4.8], "facing": 120.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Midst of a Quarry (9432): \"Open pits where the slaves dig ore from the ground line the walkway\": the diggers' tools. Undo: drop this line"},
+				{"prop": "digging_tools", "pieces": ["single_pickaxe_stone"], "anchor": "floor", "at": [5.2, -5.0], "facing": 300.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Midst of a Quarry (9432): \"An elven slave, wielding a pick, is standing here.\": a slave's pick. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skeleton_heap"], "anchor": "floor", "at": [-4.8, -5.2], "facing": 200.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Midst of a Quarry (9432): \"Bones are mixed in with the rubble heaps\": bones among the rubble. Undo: drop this line"}
+			]
+		},
+		"mume:2060386": {
+			"hand": [
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-5.6, 5.4], "facing": 20.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Drafty Tunnel (101281): \"Loose rock is all over the corridor, carried from the ore pits and quarries from the east\": a heap of loose rock along the wall, clear of the ways. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-5.2, -5.6], "facing": 150.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Drafty Tunnel (101281): \"Loose rock is all over the corridor, carried from the ore pits and quarries from the east\": a heap of loose rock along the wall, clear of the ways. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [3.2, -5.9], "facing": 260.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Drafty Tunnel (101281): \"Loose rock is all over the corridor, carried from the ore pits and quarries from the east\": a heap of loose rock along the wall, clear of the ways. Undo: drop this line"}
+			]
+		},
+		"mume:6510190": {
+			"suppress": ["bed"],
+			"hand": [
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "wall", "side": "north", "along": 0.65, "off": 1.0, "up": 0.0, "facing": 0.0, "height": 0.8, "tint": "#8a2a22", "evidence": "FEAT.776: Harkz's Horrible Sleeping Chamber (9247): \"Along another wall there is what looks like a bed, but instead of soft grass or something similar it is built upon bones of dead whities, with only a red blanket thrown on top of it.\": a pallet dyed red for the blanket. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skeleton_heap"], "anchor": "floor", "at": [0.7, 6.8], "facing": 90.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Harkz's Horrible Sleeping Chamber (9247): \"Along another wall there is what looks like a bed, but instead of soft grass or something similar it is built upon bones of dead whities, with only a red blanket thrown on top of it.\": bones at the foot of the bed. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skeleton_heap"], "anchor": "floor", "at": [4.2, 6.8], "facing": 250.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Harkz's Horrible Sleeping Chamber (9247): \"Along another wall there is what looks like a bed, but instead of soft grass or something similar it is built upon bones of dead whities, with only a red blanket thrown on top of it.\": bones at the head of the bed. Undo: drop this line"}
+			]
+		},
+		"mume:5375695": {
+			"hand": [
+				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [-6.6, -6.6], "facing": 0.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: The Great Hall (9243): \"Thin reeds of smoke, from the iron brackets on the walls and the fire in the middle, drunkenly stagger inexorably to the oculus in the centre of the hall.\": the hall's one great fire, under the smoke hole, off the walking lines and the way down. Undo: drop this line"}
+			]
+		},
+		"mume:9940890": {
+			"suppress": ["throne", "sign_trade", "notice"],
+			"hand": [
+				{"prop": "throne:obsidian", "pieces": ["bmh_obsidian_throne"], "anchor": "floor", "at": [4.6, -4.6], "facing": 320.0, "height": 3.6, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A great throne, a grim blend of jagged iron and stone, looms over the cavern.\": a dark stone throne on its dais, facing the fire. Undo: drop this line"},
+				{"prop": "notice", "pieces": ["single_signboard_posts"], "anchor": "floor", "at": [-5.0, -4.2], "facing": 45.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A large WARNING SIGN has been posted by the Great Goblin here.\": a board on two posts, turned to the middle. Undo: drop this line"},
+				{"prop": "notice", "pieces": ["made_notice_board"], "anchor": "floor", "at": [5.0, 4.8], "facing": 225.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A large bulletin board, entitled \"The Board of the Tarkhnarb\", is mounted here.\": the bulletin board, turned to the middle. Undo: drop this line"}
+			]
+		},
+		"mume:12710188": {
+			"suppress": ["campfire"]
+		},
+		"mume:7958089": {
+			"hand": [
+				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "east", "along": 0.25, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: The Great Hall (9244): \"Thin reeds of smoke from the iron brackets on the walls and the fire in the middle claw for freedom through the oculus in the centre of the dome.\": an iron bracket on the unbroken east wall. Undo: drop this line"},
+				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "east", "along": 0.75, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: The Great Hall (9244): \"Thin reeds of smoke from the iron brackets on the walls and the fire in the middle claw for freedom through the oculus in the centre of the dome.\": an iron bracket on the unbroken east wall. Undo: drop this line"}
+			]
+		},
+		"mume:4151172": {
+			"hand": [
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [5.8, 5.8], "facing": 0.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: The Great Hall (9242): \"Swirling winds, no doubt created by the oculus high above, have gathered small pieces of matted fur and other such sundries into a little pile in the corner.\": the little pile of matted fur in the north-east corner. Undo: drop this line"}
+			]
+		},
 		"mume:2676104": {
 			"curated": true,
 			"suppress": ["column"],
