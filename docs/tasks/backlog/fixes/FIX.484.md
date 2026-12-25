@@ -6,11 +6,12 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 stage: "in-progress"
 branch: "fix/484-1225"
 worktree: "mume3d-fix-484"
 assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-fix-484", "branch": "fix/484-1225", "started": "2026-12-25T09:57:43Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "8cbf042017", "verdict": "land", "check": ["test_hut_culture_model.py"], "remaining": "bake; 12864 east waits on model building:dunland-round-house-ruined; west rough stone dwelling", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.484 — Instance culture mannish picks a town house for mud huts (12864) and the Dunlending encampment package (12856, 12855, 12836)
@@ -97,3 +98,15 @@ space:dunlending-hut (13228, 13229) stand Dunland_Round_House; MAPEDIT.572, 573 
 ## Audit 2026-12-20
 
 Stale stage `gate` cleared: people fix `e51bb5e6fe` landed 2026-12-17; model rule remainder stays open.
+
+## Independent review 2026-12-25 · 8cbf042017 · review-five-1225 sonnet reviewer
+
+- reviewer: review-five-1225 sonnet reviewer
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: 8cbf042017
+- verdict: land
+- check: test_hut_culture_model.py
+- remaining: bake; 12864 east waits on model building:dunland-round-house-ruined; west rough stone dwelling
+- source: storage/verify-queue/review-five-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
