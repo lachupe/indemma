@@ -10,11 +10,12 @@ verification: {"scenario": "A hand spot in a side passage is refused in words th
 topic_plan: "self"
 fast_check: "rule tests on the FIX.1355 fixture"
 deep_check: "quick gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/979-cabin-secret-side-1225"
 worktree: "mume3d-bf-979"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-979", "branch": "fix/979-cabin-secret-side-1225", "started": "2026-12-25T18:18:51Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "1d3cf08ac788", "verdict": "land", "check": ["test_way_told.py"], "remaining": "the six crowded rooms are BAKE.206", "source": "storage/topics/bugfixing-1224b/review-independent-979.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # BAKE.176 — Hand-placed way in a passage: wrong refusal words, silent overlap
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Cause and acceptance
 
 Cause: (a) a way placed by hand in a side passage (e.g. exit:down at (4.2, 4.2) on the FIX.1355 test fixture) is refused by way_refusals.refused() with 'no corner is free of it' although (2.4, -4.2) is free; the words should say the hand's spot lies in the passage (a way into a hand-made space has one spot and no other corner, same case by reading). (b) well_ways.arrange() (called at placed_ways.py:301) finding no free slot leaves two ways overlapping and tells nobody; older silence, no live case. Acceptance: a test with a hand-placed way in a passage gets a refusal naming the passage; a well with no free slot refuses or tells (fault.tell), by a test red on today's code. Source: checks/morning/REVIEW-STAIRS.md, SECOND LOOK 'Proved' 4 and 'By reading' 4. Related: FIX.1355.
+
+## Independent review 2026-12-25 · 1d3cf08ac788 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 1d3cf08ac788
+- verdict: land
+- check: test_way_told.py
+- remaining: the six crowded rooms are BAKE.206
+- source: storage/topics/bugfixing-1224b/review-independent-979.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
