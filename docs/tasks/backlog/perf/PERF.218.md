@@ -12,36 +12,37 @@ verification: {}
 # PERF.218 — Loading: the walls' facts on fewer worker threads, more rooms a batch, and their time in the log
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25 (Performance session): "Why filling room tiles takes so long during loading? How may this be improved?" and, on baking the walls' facts: "Yes, align with bake session. It like had a plan for this. You part would be more to check if we really load the information in efficient way."
+Outcome: until the bake writes the finished walls (PERF.108, Bake's), the game works them out on at most half the processors (eight at the most) and 512 rooms a batch; the startup log tells how long that took. No change to what is drawn. Not here: the baked table and its reader (PERF.108).
+Depends on: none
+Constraints: FIX.1609 (a step never waits for the workers; a batch is dropped only for a write the facts read); ADR 0464.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `room_shell.facts`, unchanged (ShellFacts); only when and on how many threads it is made.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The walls' facts run on at most half the processors, never more than eight, in batches of 512 rooms.
+- A step of the fill still does not wait for the workers, and a find while a batch is out leaves nothing stale.
+- The startup record of `tiles` holds facts_ms, facts_batches and facts_workers.
+- On the user's laptop facts_ms is clearly under the ~100 s inferred for the start of 12-25 01:38.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `fill_facts_wait_smoke`. Deeper: `face_rows_smoke` (the real map's fill to its end). The laptop time is read from the next start's startup.jsonl.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Measured, rented machine (busy, times rough): notes `storage/perf/bree-1225/wall-facts-reads.md`, probe branch `probe/baked-reads-1225` (never lands).
+  One batch at a time: 8 workers 10-12 s, 16 20-22 s, all 32 25-49 s. Pool of 14 in frames: best 12-16 s, all 20-24 s.
+- Each baked row is decoded about once (4 s of 27 on one thread); the cost is 1.77 million lookups and the combining.
+- The worker cap and the batch size are this session's choice, not the user's.
+- Unproven: that 128 rooms a frame cost the laptop time at its ~195 ms frames (at least 235 frames by arithmetic).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25
+Commit: perf/wall-facts-workers-1225
+Implemented: FanOut.start takes a worker count, FanOut.half; RoomFill one batch size, facts_ms, facts_batches; startup_watch writes them.
+Validation: running
+Next action: independent review, then hand over
+Blockers / unverified: the gain on the laptop
