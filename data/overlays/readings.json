@@ -3,6 +3,16 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:182613": {
+			"suppress": ["table", "chair", "bones"],
+			"hand": [
+				{"prop": "table", "pieces": ["made_table_trestle"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 0.85, "tint": "none", "evidence": "FEAT.776: Abandoned Foreman's Office (110155): \"A desk, propped up at one end by a couple of elf skulls, marks the centre of the room.\": the desk in the centre. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skull_human"], "anchor": "floor", "at": [1.25, 0.18], "facing": 250.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Abandoned Foreman's Office (110155): \"A desk, propped up at one end by a couple of elf skulls, marks the centre of the room.\": an elf skull at the propped end. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skull_human"], "anchor": "floor", "at": [1.25, -0.18], "facing": 290.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Abandoned Foreman's Office (110155): \"A desk, propped up at one end by a couple of elf skulls, marks the centre of the room.\": the second elf skull at the propped end. Undo: drop this line"},
+				{"prop": "chair", "pieces": ["img_chair_plain_oak"], "anchor": "floor", "at": [0.0, 1.1], "facing": 180.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: Abandoned Foreman's Office (110155): \"A beaten old chair made of genuine warghide is the room's only other furniture.\": the one chair, behind the desk, facing the door. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["towers_rock_pile_round"], "anchor": "wall", "side": "north", "along": 0.56, "off": 8.0, "up": 0.85, "facing": 0.0, "height": 0.12, "tint": "none", "evidence": "FEAT.776: Abandoned Foreman's Office (110155): \"A handful of rocks, a severed humanoid hand, and a heavy club serve as paperweights.\": the handful of rocks on the desk top. Undo: drop this line"}
+			]
+		},
 		"mume:14930181": {
 			"hand": [
 				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [0.0, -4.8], "facing": 0.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: Mineshaft (9368): \"The ceiling is very low and sagging wooden beams support a large amount of dirt and stone above your head.\": props and a beam over the south way. Undo: drop this line"},
