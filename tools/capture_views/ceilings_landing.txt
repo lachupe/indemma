@@ -1,0 +1,8 @@
+murky-tunnel-103387:103387:eyes:0:0.45
+dark-road-102803:102803:eyes:0:0.45
+walkway-118675:118675:eyes:0:0.45
+elven-home-108331:108331:eyes:0:0.45
+elven-library-1832:1832:eyes:0:0.45
+rivendell-8047:8047:eyes:0:0.45
+rivendell-110148:110148:eyes:0:0.45
+rivendell-103175:103175:eyes:0:0.45

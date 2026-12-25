@@ -353,6 +353,9 @@ func stretch_of(layout: MapLayout, key: String, id: String) -> Vector2:
 		faces.reverse()
 	return RectIndex.edge_stretch(layout, str(faces[0][0]), int(faces[0][1]), str(faces[1][0]) if faces.size() > 1 else "")
 
+func way_middle(layout: MapLayout, key: String, id: String, side: int) -> Vector3:
+	return RectIndex.stretch_middle(layout.rect_of(id), side, stretch_of(layout, key, id))
+
 func keys_along(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> PackedStringArray:
 	var own := key_of(ways, id, side)
 	if own.is_empty() or stretch_of(layout, own, id) == RectIndex.side_span(layout.rect_of(id), side):

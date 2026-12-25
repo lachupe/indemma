@@ -112,6 +112,7 @@ func strip_and_owners() -> void:
 	var cycles: KeyCycles = hud.bindings.cycles
 	for list_name: String in ["view", "mood", "cast", "alert"]:
 		check(cycles.lists.has(list_name) and cycles.lists[list_name].size() >= 2, "the shipped list %s is laid" % list_name)
+	check(cycles.lists["view"] == PackedStringArray(["log", "transcript"]), "the shipped view list holds the two views: %s" % [cycles.lists["view"]])
 	for list_name: String in ["mood", "cast", "alert"]:
 		check(cycles.owned(list_name), "the HUD's setting owns %s" % list_name)
 	check(hud.bindings.hints("#cycle alert").is_empty(), "alert ships with no key")

@@ -25,6 +25,8 @@ static func over_sand(ground: Color, alpha: float) -> Color:
 
 static func corner_point(rect: Rect2, corner: Vector2, far: bool, inset: float = 2.0) -> Vector2:
 	var at: Vector2 = corner if not far else Vector2.ONE - corner
+	if corner.y == 0.5:
+		return Vector2(rect.position.x + inset if at.x < 0.5 else rect.end.x - inset, rect.position.y + inset if far else rect.get_center().y)
 	return Vector2(rect.position.x + inset if at.x < 0.5 else rect.end.x - inset, rect.position.y + inset if at.y < 0.5 else rect.end.y - inset)
 
 func in_centre(grounds: HudCorners, point: Vector2) -> bool:
@@ -36,13 +38,15 @@ func words_of(hud: Hud, console: ConsolePanel, name: StringName) -> Rect2:
 		&"log": return HudCorners.log_lines(console)
 		&"command": return console.input_row.get_global_rect()
 		&"clock":
-			var rect: Rect2 = hud.game_clock.get_global_rect().merge(hud.menu.get_global_rect())
-			return rect.merge(hud.sound_strip.get_global_rect()) if hud.sound_strip.is_visible_in_tree() else rect
+			return hud.top_strip.get_global_rect()
 	var words := Rect2()
-	for block: Control in [hud.stats, hud.mode_row, hud.system]:
+	for block: Control in [hud.stats, hud.mode_row]:
 		if block.visible:
 			words = block.get_global_rect() if not words.has_area() else words.merge(block.get_global_rect())
 	return words
+
+static func reach_down(corner: Vector2) -> float:
+	return -1.0 if corner.y == 1.0 else 1.0 - corner.y
 
 func top_left(hud: Hud) -> Dictionary:
 	for ground: Dictionary in hud.grounds.shown:
@@ -139,7 +143,7 @@ func run() -> void:
 		grounds.refresh()
 		var said: String = "%dx%d" % [int(size.x), int(size.y)]
 		var names: Array = grounds.shown.map(func(ground: Dictionary) -> StringName: return ground["name"])
-		for wanted: StringName in [&"top_left", &"log", &"command", &"lower_right", &"clock"]:
+		for wanted: StringName in [&"top_left", &"log", &"command", &"figures", &"clock"]:
 			check(wanted in names, "%s: a %s ground shows: %s" % [said, wanted, names])
 		var per_corner: Dictionary = {}
 		for ground: Dictionary in grounds.shown:
@@ -163,17 +167,18 @@ func run() -> void:
 					var t: float = step / 10.0
 					var before: float = (step - 1) / 10.0
 					var o: float = other / 10.0
-					var across_now: float = box.colour_at(Vector2(absf(corner.x - t), absf(corner.y - o))).a
-					var across_then: float = box.colour_at(Vector2(absf(corner.x - before), absf(corner.y - o))).a
-					var down_now: float = box.colour_at(Vector2(absf(corner.x - o), absf(corner.y - t))).a
-					var down_then: float = box.colour_at(Vector2(absf(corner.x - o), absf(corner.y - before))).a
+					var out: Vector2 = Vector2.ONE - corner
+					var across_now: float = box.colour_at(corner + Vector2(out.x - corner.x, 0.0) * t + Vector2(0.0, reach_down(corner) * o)).a
+					var across_then: float = box.colour_at(corner + Vector2(out.x - corner.x, 0.0) * before + Vector2(0.0, reach_down(corner) * o)).a
+					var down_now: float = box.colour_at(corner + Vector2((out.x - corner.x) * o, reach_down(corner) * t)).a
+					var down_then: float = box.colour_at(corner + Vector2((out.x - corner.x) * o, reach_down(corner) * before)).a
 					if across_now > across_then + 0.001 or down_now > down_then + 0.001:
 						rising.append(Vector2(t, o))
 			check(rising.is_empty() and box.colour_at(corner).a >= box.colour.a - 0.001,
 				"%s: the %s ground is darkest in its corner %s and never deepens away from it: %s" % [said, name, corner, rising.slice(0, 3)])
 			var side: float = rect.position.x if corner.x < 0.5 else screen.end.x - rect.end.x
 			check(absf(side) < 0.5, "%s: the %s ground runs on to the screen's edge: %s" % [said, name, rect])
-			if name in [&"top_left", &"command", &"lower_right", &"clock"]:
+			if name in [&"top_left", &"command", &"clock"]:
 				var upright: float = rect.position.y if corner.y < 0.5 else screen.end.y - rect.end.y
 				check(absf(upright) < 0.5, "%s: the %s ground runs on to the screen's corner: %s" % [said, name, rect])
 			var jumps: Array = []
@@ -194,6 +199,9 @@ func run() -> void:
 					if absf(inner - outer) > SEAM:
 						jumps.append("%s %.2f/%.2f" % [on, inner, outer])
 			check(jumps.is_empty(), "%s: no edge of the %s ground shows inside the screen (<= %.2f): %s" % [said, name, SEAM, jumps.slice(0, 3)])
+		var buttons: Rect2 = hud.system.get_global_rect()
+		check(hud.system.is_visible_in_tree() and grounds.alpha_at(buttons.get_center()) == 0.0 and grounds.alpha_at(Vector2(buttons.get_center().x, buttons.position.y + 1.0)) == 0.0,
+			"%s: the figures' ground ends above the buttons under them: %s" % [said, buttons])
 		var worst: float = 0.0
 		for row: int in range(41):
 			for column: int in range(41):
@@ -265,11 +273,11 @@ func run() -> void:
 	hud.grounds.refresh()
 	var lower_ground: Dictionary = {}
 	for entry: Dictionary in hud.grounds.shown:
-		if entry["name"] == &"lower_right":
+		if entry["name"] == &"figures":
 			lower_ground = entry
 	check(hud.variables.is_visible_in_tree() and not lower_ground.is_empty()
 		and hud.variables.get_global_rect().end.y <= (lower_ground["block"] as Rect2).position.y + 0.5,
-		"target and door pills stand above the dark lower-right corner block")
+		"target and door pills stand above the figures' dark ground")
 	var poison_cell: Button = hud.effects.trouble_cells.get("poison")
 	var poison_box: StyleBoxFlat = poison_cell.get_theme_stylebox(&"normal") as StyleBoxFlat if poison_cell != null else null
 	check(poison_cell != null and poison_cell.visible and poison_box != null and poison_box.bg_color.a >= 0.7
