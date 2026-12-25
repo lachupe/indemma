@@ -2,11 +2,13 @@
 
     python3 -m unittest tests.test_small_seats
 """
+import os
 import unittest
 
 import numpy as np
 
-from bake.planes import small_seats
+from bake.planes import mouth_land as ml, small_seats
+from bake.shared.world_io import as_folder
 
 N = 40
 FOOT = np.zeros((N, N), bool)
@@ -78,6 +80,16 @@ class Rows(unittest.TestCase):
                  {"a": "4", "dir_a": "west", "portal": {"face": "a", "piece": "thicket", "model": "hand.glb"}},
                  {"a": "5", "dir_a": "up", "portal": {"face": "a", "piece": "waymark"}}]
         self.assertEqual(sorted(small_seats.ways_of(edges)), [("1", "north"), ("3", "east")])
+
+
+class Baked(unittest.TestCase):
+    def test_every_small_piece_of_a_baked_map_has_a_row(self):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "world")
+        world = as_folder(path) if os.path.isdir(path) else None
+        if world is None or not world.exists(ml.SEATS) or "markers" not in world.load(ml.SEATS):
+            self.skipTest("no baked map with the markers table")
+        ways = {"%s:%s" % key for key in small_seats.ways_of(ml.edges_of(world))}
+        self.assertEqual(ways - set(world.load(ml.SEATS)["markers"]), set())
 
 
 if __name__ == "__main__":
