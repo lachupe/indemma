@@ -68,6 +68,12 @@ STAGES = {
 }
 
 
+def mouth_doors(seats):
+    """The doors of mouth_seats.json (`seats`) whose land a cave mouth laid, so no threshold is asked of them. A house front and a small piece
+    (`markers`: a waymark, a thicket) lay land too, and their doors keep their thresholds: one left out gives its ground to the door next to it."""
+    return set(seats.get("laid") or {}) - set(seats.get("buildings") or {}) - set(seats.get("markers") or {})
+
+
 def verify_bands():
     """data/count_bands.json and, over it, the rows only the verify reads (data/verify_bands.json)."""
     shared, own = count_bands.load(), count_bands.load(OWN_BANDS)
@@ -447,7 +453,7 @@ def _verify_fine(folder, pieces, exported=False):
                     seats = json.load(handle)
                 for row in (seats.get("buildings") or {}).values():
                     steps.update(row.get("steps") or {})
-                mouths = set(seats.get("laid") or {}) - set(seats.get("buildings") or {})
+                mouths = mouth_doors(seats)
             from bake.edges.door_sites import game_floors
             decks = {}
             if os.path.exists(os.path.join(folder, "water.json")):
