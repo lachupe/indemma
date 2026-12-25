@@ -64,20 +64,16 @@ func run() -> void:
 	await settle(2)
 	var row: Rect2 = world.buttons.get_global_rect()
 	var picture: Rect2 = hud.art_corner.get_global_rect()
-	var grid: Rect2 = hud.menu.grid_button.get_global_rect()
-	var find: Rect2 = hud.menu.search_button.get_global_rect()
 	check(hud.art_corner.visible and is_equal_approx(row.position.y, picture.position.y) and is_equal_approx(row.end.y, picture.end.y),
 		"the buttons' top and bottom line up with the place picture's: %s, %s" % [row, picture])
-	check(row.end.x < picture.position.x and picture.end.x <= grid.position.x and grid.end.x <= find.position.x and is_equal_approx(find.end.x, hud.map_corner.end.x)
-		and is_equal_approx(grid.position.y, picture.position.y) and is_equal_approx(find.position.y, picture.position.y),
-		"they stand left of the picture, which stands left of the room grid and Find, all one row on the minimap's right edge: %s, %s, %s, %s" % [row, picture, grid, find])
+	check(row.end.x < picture.position.x and is_equal_approx(picture.end.x, hud.map_corner.end.x),
+		"they stand left of the picture, one row on the minimap's right edge: %s, %s" % [row, picture])
 	hud.info.art_thumb.visible = false
 	hud.layout()
 	await settle(2)
 	row = world.buttons.get_global_rect()
-	grid = hud.menu.grid_button.get_global_rect()
-	check(is_equal_approx(row.end.x + 4.0, grid.position.x) and is_equal_approx(row.position.y, hud.map_corner.end.y + Hud.MARGIN),
-		"with no picture the row ends at the room grid's button, the same gap below the minimap: %s, %s" % [row, hud.map_corner])
+	check(is_equal_approx(row.end.x, hud.map_corner.end.x) and is_equal_approx(row.position.y, hud.map_corner.end.y + Hud.MARGIN),
+		"with no picture the row ends at the minimap's edge, the same gap below the minimap: %s, %s" % [row, hud.map_corner])
 
 	hud.minimap.restore_corner_settings({"minimap_width": 1.0, "minimap_height": 1.0})
 	hud.info.art_thumb.visible = true

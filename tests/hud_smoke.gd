@@ -395,10 +395,9 @@ func menu_checks(hud: Hud) -> void:
 		"the time, the link mark, the report flag and the gear in that order, over the minimap: %s" % strip)
 	var search: Rect2 = hud.menu.search_button.get_global_rect()
 	var grid: Rect2 = hud.menu.grid_button.get_global_rect()
-	check(hud.menu.search_button.get_parent() == hud.map_row and hud.menu.grid_button.get_parent() == hud.map_row
-		and near(search.end.x, hud.map_corner.end.x, 1.0) and grid.end.x <= search.position.x + 0.5
-		and near(search.position.y, hud.map_corner.end.y + Hud.MARGIN, 1.0) and near(grid.position.y, search.position.y, 0.5),
-		"find and the room grid right under the minimap's right corner: %s %s" % [search, grid])
+	check(hud.map_corner.encloses(search) and hud.map_corner.encloses(grid) and near(search.get_center().x, gear.get_center().x, 0.5)
+		and grid.end.x <= search.position.x + 0.5 and near(search.position.y, hud.map_corner.position.y, 1.0) and near(grid.position.y, search.position.y, 0.5),
+		"find right below the gear and the room grid beside it, in the minimap's upper right corner: %s %s" % [search, grid])
 	check(not strip.intersects(hud.info.get_rect()) and not strip.intersects(hud.frame.get_rect()),
 		"the strip covers neither the room panel nor the frame")
 	hud.set_panels_shown(false)

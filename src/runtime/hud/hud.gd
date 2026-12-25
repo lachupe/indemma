@@ -11,6 +11,7 @@ signal exits_peek_changed(active: bool)
 const INSET: float = 0.0
 const BOTTOM_INSET: float = 4.0
 const EDGE_PAD: float = 8.0
+const MAP_TOOLS_ALPHA: float = 0.62
 const ROOM_SHARE: float = 0.31
 const ROOM_MIN: float = 340.0
 const ROOM_HEIGHT: float = 0.27
@@ -111,6 +112,7 @@ var status_corner := StatusCorner.new()
 var link := LinkStatus.new()
 var top_strip := TopStrip.new()
 var map_row := HBoxContainer.new()
+var map_tools := PanelContainer.new()
 var variables := VariablesLine.new()
 var mode_row: ModeBadges
 var comms_drawer: Control = null
@@ -314,9 +316,6 @@ func _ready() -> void:
 	map_row.add_theme_constant_override("separation", int(ORDER_GAP))
 	top.add_child(map_row)
 	map_row.add_child(art_corner)
-	for button: Button in [menu.grid_button, menu.search_button]:
-		button.reparent(map_row, false)
-		button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	map_row.minimum_size_changed.connect(queue_layout)
 	art_corner.add_child(info.art_thumb)
 	info.art_thumb.size = InfoBar.ART_THUMB_SIZE
@@ -327,6 +326,15 @@ func _ready() -> void:
 	strip.visibility_changed.connect(queue_layout)
 	compass.map = minimap
 	top.add_child(compass)
+	map_tools.name = "MapTools"
+	map_tools.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_corner", 0.0, false, MAP_TOOLS_ALPHA))
+	var tools_row := HBoxContainer.new()
+	tools_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tools_row.add_theme_constant_override("separation", int(ORDER_GAP))
+	map_tools.add_child(tools_row)
+	menu.grid_button.reparent(tools_row, false)
+	menu.search_button.reparent(tools_row, false)
+	top.add_child(map_tools)
 	minimap.compass_indicator = compass
 	minimap.bind_palette(palette)
 	palette.changed.connect(apply_palette)
@@ -835,12 +843,13 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	map_row.visible = minimap.visible and not map_large
 	art_corner.visible = map_row.visible and info.art_thumb.visible
 	var row_size: Vector2 = map_row.get_combined_minimum_size()
-	var stats_top: float = status_corner.minimap_floor() - (row_size.y + MARGIN if map_row.visible else 0.0)
+	var row_gap: float = MARGIN if row_size.y > 0.0 else 0.0
+	var stats_top: float = status_corner.minimap_floor() - (row_size.y + row_gap if map_row.visible else 0.0)
 	var awareness_right: float = maxf(room_panel_rect().end.x, frame.get_rect().end.x if frame.visible else 0.0)
 	map_corner = minimap.corner_rect(size, menu_bottom, stats_top - MARGIN, awareness_right + REGION_GAP)
 	var default_map_side: float = Minimap.default_side(size.y)
 	map_row.size = row_size
-	map_row.position = Vector2(map_corner.end.x - row_size.x, map_corner.end.y + MARGIN)
+	map_row.position = Vector2(map_corner.end.x - row_size.x, map_corner.end.y + row_gap)
 	status_corner.place_upper(under_map() + MARGIN)
 	var notice_left: float = frame.get_rect().end.x + margin
 	highlight_notice.position = Vector2(notice_left, below_line(maxf(frame.position.y, GAME_TIME_HEIGHT + 6.0)))
@@ -891,6 +900,9 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	compass.position = map_corner.position + Vector2(6.0, 6.0)
 	compass.visible = minimap.visible and not map_large and map_corner.size.x >= compass.size.x + 12.0
 	compass.queue_redraw()
+	map_tools.visible = map_row.visible
+	map_tools.size = map_tools.get_combined_minimum_size()
+	map_tools.position = Vector2(size.x - EDGE_PAD - map_tools.size.x, map_corner.position.y)
 	var strip_top: float = (bars_top if bars.visible else size.y - BOTTOM_INSET) - STRIP_GAP - QuickStrip.HEIGHT
 	strip.place(Rect2(size.x * 0.5 - default_map_side * 0.5, strip_top, default_map_side, QuickStrip.HEIGHT), map_large or covered)
 

@@ -101,20 +101,20 @@ func run() -> void:
 
 		hud.layout(screen)
 		await settle(2)
-		var row: Rect2 = hud.map_row.get_global_rect()
-		var find: Rect2 = hud.menu.search_button.get_global_rect()
-		var grid: Rect2 = hud.menu.grid_button.get_global_rect()
+		check(is_equal_approx(hud.under_map(), map.end.y), "%s: with nothing under the minimap no room is kept for its row" % said)
 		hud.info.art_thumb.visible = true
 		hud.layout(screen)
 		await settle(2)
 		var picture: Rect2 = hud.art_corner.get_global_rect()
-		find = hud.menu.search_button.get_global_rect()
-		grid = hud.menu.grid_button.get_global_rect()
-		row = hud.map_row.get_global_rect()
-		check(absf(find.end.x - map.end.x) < 0.5 and grid.end.x <= find.position.x + 0.5 and picture.end.x <= grid.position.x + 0.5
-			and absf(row.position.y - (map.end.y + Hud.MARGIN)) < 0.5
-			and absf(find.position.y - row.position.y) < 0.5 and absf(grid.position.y - row.position.y) < 0.5 and absf(picture.position.y - row.position.y) < 0.5,
-			"%s: place picture, room grid and Find in one row under the minimap's right corner, tops lined up: %s %s %s %s" % [said, picture, grid, find, map])
+		var find: Rect2 = hud.menu.search_button.get_global_rect()
+		var grid: Rect2 = hud.menu.grid_button.get_global_rect()
+		map = hud.map_corner
+		var row: Rect2 = hud.map_row.get_global_rect()
+		check(absf(picture.end.x - map.end.x) < 0.5 and absf(row.position.y - (map.end.y + Hud.MARGIN)) < 0.5 and absf(picture.position.y - row.position.y) < 0.5,
+			"%s: the place picture under the minimap's right corner: %s %s" % [said, picture, map])
+		check(map.encloses(find) and map.encloses(grid) and absf(find.get_center().x - hud.menu.menu_button.get_global_rect().get_center().x) < 0.5
+			and absf(find.position.y - map.position.y) < 0.5 and grid.end.x <= find.position.x + 0.5 and not hud.map_tools.get_global_rect().intersects(hud.compass.get_global_rect()),
+			"%s: Find right below the gear with the room grid beside it, in the minimap's upper right corner, clear of the compass: %s %s %s" % [said, grid, find, map])
 		check(not row.intersects(map) and not row.intersects(hud.status_corner.words_rect()) and not row.intersects(strip),
 			"%s: the row overlaps no minimap, status corner or strip" % said)
 		hud.grounds.refresh()
