@@ -15,7 +15,6 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL = 16.0
-STEEP = 1.4
 RISE = 3.2
 LIFT = 0.04
 BED_HALF = 5.35
