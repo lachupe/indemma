@@ -1236,7 +1236,7 @@ class NineWritesTheManifestOnly(unittest.TestCase):
             os.makedirs(done)
             os.makedirs(out)
             tags = [recipe.LAND_STEP, bake_inputs.MAP_TABLE_STEP]
-            for tag, seed in zip(tags, ("seed of the land", "seed edited since")):
+            for tag, seed in zip(tags, ("seed of the land", "seed edited since"), strict=True):
                 with open(os.path.join(done, tag + ".json"), "w") as handle:
                     json.dump({"format": step_folders.FORMAT, "code": {}, "static": {}, "data": {}, "reads": [],
                                "sources": {"arg:map": seed}}, handle)
