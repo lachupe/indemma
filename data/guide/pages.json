@@ -138,6 +138,18 @@
       "picture": "res://assets/guide/walking_from_above.webp"
     },
     {
+      "id": "finding_your_way",
+      "chapter": "around",
+      "headline": "Find a room, pan the map, travel there",
+      "footer": "Click the search icon beside the minimap to find a room by name. Drag to pan, double click a room to travel, or right click the minimap for Reset view.",
+      "body": [
+        "Double click any mapped room to walk there",
+        "Use the magnifying glass to search rooms and places by name",
+        "Drag to pan the camera; double click the minimap or choose Reset view to return"
+      ],
+      "picture": "res://assets/guide/finding_your_way.webp"
+    },
+    {
       "id": "where_you_are",
       "chapter": "screen",
       "headline": "Left: your frame and the room",
@@ -191,6 +203,18 @@
         "Cards and dialogs carry the actions you know: trade, practise, rent, follow"
       ],
       "picture": "res://assets/guide/click_on_anyone.webp"
+    },
+    {
+      "id": "fighting",
+      "chapter": "playing",
+      "headline": "In a fight: strike, flee, and command followers",
+      "footer": "Group frames show your party's health and mana. Ctrl+F1 to Ctrl+F12 order your followers to assist, hit, kill, bash, rescue or stand.",
+      "body": [
+        "F1 kills your target (slot 1); F flees and Shift+F escapes",
+        "Hold Space and left click a room on the minimap to escape in that direction",
+        "Z or Keypad 5 peeks at exits without leaving the fight"
+      ],
+      "picture": "res://assets/guide/fighting.webp"
     },
     {
       "id": "the_action_panel",
@@ -267,6 +291,13 @@
       "picture": "res://assets/guide/prompting_keys.webp"
     },
     {
+      "id": "help_with_keys",
+      "chapter": "keys_client",
+      "headline": "Key hints and the full Keymap",
+      "footer": "Hold Alt any time to see timestamps on the Log and key badges on HUD controls. Shift+/ (or gear menu › Keymap…) opens every binding at a glance.",
+      "picture": "res://assets/guide/help_with_keys.webp"
+    },
+    {
       "id": "the_built_in_client",
       "chapter": "keys_client",
       "headline": "A client inside, in powwow's manner",
@@ -322,6 +353,13 @@
         "Another client: turn on in Connection & Proxy to listen on localhost:4242, with optional MMapper _ commands"
       ],
       "picture": "res://assets/guide/connecting.webp"
+    },
+    {
+      "id": "report_a_problem",
+      "chapter": "setup",
+      "headline": "Spot a map problem? Flag it in place",
+      "footer": "Click the flag on the top-right strip, or type #createticket on the command line. It notes the room you stand in so builders can fix missing doors, walls or descriptions.",
+      "picture": "res://assets/guide/report_a_problem.webp"
     },
     {
       "id": "help_the_map_grow",
