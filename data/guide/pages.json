@@ -212,6 +212,7 @@
       "footer": "Every key can be rebound: Game › Client Settings…",
       "body": [
         "One key, one action: F flees, Tab takes the next target, I opens what you carry",
+        "L looks, C shows your score, Z the exits; H swaps your mood, J your spellcasting",
         "The quick action bar appears above your slots with what you can do right now",
         "The hotkeys sleep while you type: on the command line, in the transcript, or in a prompt like a tell"
       ],
@@ -225,7 +226,7 @@
       "body": [
         "G: type your line, Enter tells your group",
         "R answers whoever told you last: Up and Down pick the name, type, Enter replies; T tells a name you choose",
-        "Ctrl sets: Ctrl+T the target, Ctrl+D the door, Ctrl+W your wimpy"
+        "Y asks for your target, X for your door, Ctrl+W for your wimpy"
       ],
       "picture": "res://assets/guide/prompting_keys.webp"
     },
@@ -251,7 +252,7 @@
       "id": "the_stat_corner",
       "chapter": "yours",
       "headline": "Your stats, as numbers or in MUME's words",
-      "footer": "Bottom right: OB, DB and PB as numbers, from your last stat; a click asks MUME again. Hold Keypad Enter and the corner shows MUME's own stat text for as long as you hold it; let go and the numbers return.",
+      "footer": "Bottom right: OB, DB and PB as numbers, from your last stat; a click asks MUME again. Hold Keypad Enter, or the key left of 1, and the corner shows MUME's own stat text for as long as you hold it; let go and the numbers return.",
       "picture": "res://assets/guide/the_stat_corner.webp"
     },
     {

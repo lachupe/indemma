@@ -252,6 +252,7 @@ func run() -> void:
 	check(link.sent.size() == sent_before, "and nothing plays a character meanwhile (a double click, Enter): %s" % [link.sent])
 	ready[0] = true
 	await process_frame
+	check(link.sent.slice(sent_before) == ["play Azazello"], "the play asked for meanwhile goes once ready: %s" % [link.sent])
 	check(not play.disabled and play.text == "Enter Middle-earth", "once ready, Play is on again: %s" % play.text)
 	screen.set("entry_refusal", wired)
 

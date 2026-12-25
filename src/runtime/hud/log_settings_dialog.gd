@@ -17,6 +17,8 @@ var reload_rules: Callable
 var edit_rule: Callable
 var new_rule: Callable
 var region: Callable
+var full_screen: Callable
+var set_full_screen: Callable
 
 var title := HudStyle.label(TITLE, HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
@@ -79,7 +81,7 @@ func fill_both() -> void:
 	var alphas: Array = Array(ALPHAS)
 	var percents: Array = alphas.map(func(alpha: float) -> String: return "%d%%" % roundi(alpha * 100.0))
 	choice("log_ground", "Background, Log", alphas, percents, console.log_alpha)
-	choice("reader_alpha", "Background, large transcript", alphas, percents, console.reader_alpha)
+	choice("reader_alpha", "Background, transcript", alphas, percents, console.reader_alpha)
 	var lengths: Array = Array(ConsolePanel.SCROLLBACKS)
 	choice("scrollback", "Scrollback", lengths, lengths.map(func(lines: int) -> String: return "%d lines" % lines),
 		console.scrollback_lines)
@@ -115,6 +117,8 @@ func fill_transcript() -> void:
 	if descriptions == null:
 		return
 	section("Transcript")
+	if full_screen.is_valid():
+		check("transcript_full", "Full screen transcript", full_screen.call(), set_full_screen)
 	check("descriptions", "Room descriptions", descriptions.shown, func(on: bool) -> void:
 		descriptions.set_descriptions_shown(on)
 		changed.emit())

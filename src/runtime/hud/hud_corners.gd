@@ -11,11 +11,14 @@ const CORNER_TAIL: float = 24.0
 const KEPT_ACROSS: float = 0.7
 const KEPT_DOWN: float = 0.9
 const FRAME_PAD: float = 6.0
+const FIGURES_HEAD: float = 8.0
+const RIGHT_SIDE := Vector2(1.0, 0.5)
 const LOG_TOP: float = 6.0
 const SEAM_HOLD: float = 0.6
 const CLOCK_TAIL: Vector2 = Vector2(18.0, 8.0)
 const MAP_TAIL: Vector2 = Vector2(48.0, 40.0)
 const STEPS: int = 24
+const FINEST_STEP: float = 4.0
 
 var hud: Hud
 var shown: Array[Dictionary] = []
@@ -38,11 +41,11 @@ func process_frame_work(_delta: float) -> void:
 	var lines: Rect2 = log_lines(console) if console != null else Rect2()
 	var now: Array = [screen(), HudStyle.ink(self, &"surface_corner"), lines, console.log_alpha if console != null else 0.0,
 		console.get_global_rect() if console != null and console.is_visible_in_tree() and not console.expanded else Rect2()]
-	for block: Control in [hud.frame, hud.modes, hud.game_clock, hud.menu, hud.sound_strip]:
+	for block: Control in [hud.frame, hud.modes, hud.top_strip, hud.map_row]:
 		now.append(block.get_global_rect() if block.is_visible_in_tree() else Rect2())
 	now.append(hud.minimap.get_global_rect() if hud.minimap.is_visible_in_tree() and not hud.map_large else Rect2())
 	now.append(hud.info.words_rect())
-	now.append(hud.status_corner.words_rect())
+	now.append(hud.status_corner.figures_rect())
 	if now != _seen:
 		_seen = now
 		refresh()
@@ -51,8 +54,10 @@ func refresh() -> void:
 	var now: Array[Dictionary] = grounds()
 	var said: String = ""
 	for ground: Dictionary in now:
-		var box: HudFade = ground["box"]
-		said += "%s%s%s%s%s;" % [ground["name"], ground["rect"], box.colour, box.hold, box.reach]
+		said += str(ground["name"])
+		for part: Dictionary in parts_of(ground):
+			var box: HudFade = part["box"]
+			said += "%s%s%s%s;" % [part["rect"], box.colour, box.hold, box.reach]
 	if said != _said:
 		_said = said
 		shown = now
@@ -87,27 +92,37 @@ func grounds() -> Array[Dictionary]:
 				across, -1.0, false, LOG_TOP)
 		add(list, &"command", Rect2(0.0, row_top, reach, area.end.y - row_top), Vector2(0.0, 1.0), HudFade.CORNER_GROUND_ALPHA,
 			across, console.log_alpha / HudFade.CORNER_GROUND_ALPHA if log_on else -1.0, true)
-	var words: Rect2 = hud.status_corner.words_rect()
-	if words.has_area():
-		var block := Rect2(words.position.x, words.position.y - 8.0, area.end.x - words.position.x, area.end.y - words.position.y + 8.0)
+	var figures: Rect2 = hud.status_corner.figures_rect()
+	if figures.has_area():
+		var block := Rect2(figures.position.x, figures.position.y - FIGURES_HEAD, area.end.x - figures.position.x, figures.size.y + FIGURES_HEAD)
 		var across: float = HudFade.hold_keeping(block.size.x / (block.size.x + CORNER_TAIL), KEPT_ACROSS)
-		var box: HudFade = HudStyle.corner_ground(self, Vector2.ONE, 0.0, HudFade.CORNER_GROUND_ALPHA,
-			Vector2(across, HudFade.hold_keeping(block.size.y / (block.size.y + TAIL_DOWN), KEPT_DOWN)), Vector2(CORNER_TAIL, TAIL_DOWN))
-		list.append({"name": &"lower_right", "corner": Vector2.ONE, "block": block, "rect": box.ground_rect(block, area), "box": box})
-	if hud.game_clock.is_visible_in_tree():
-		var strip: Rect2 = hud.game_clock.get_global_rect().merge(hud.menu.get_global_rect())
-		if hud.sound_strip.is_visible_in_tree():
-			strip = strip.merge(hud.sound_strip.get_global_rect())
-		var tail: Vector2 = CLOCK_TAIL
+		var box: HudFade = HudStyle.corner_ground(self, RIGHT_SIDE, 0.0, HudFade.CORNER_GROUND_ALPHA,
+			Vector2(across, HudFade.hold_keeping(block.size.y / (block.size.y + TAIL_DOWN * 2.0), KEPT_DOWN)), Vector2(CORNER_TAIL, TAIL_DOWN))
+		list.append({"name": &"figures", "corner": RIGHT_SIDE, "block": block, "rect": box.ground_rect(block, area), "box": box})
+	if hud.top_strip.status.is_visible_in_tree():
+		var strip: Rect2 = hud.top_strip.get_global_rect()
+		var parts: Array[Dictionary] = [top_right_part(strip.position.x, strip.end.y, CLOCK_TAIL)]
 		if hud.minimap.is_visible_in_tree() and not hud.map_large and hud.map_corner.has_area():
-			strip = strip.merge(hud.map_corner)
-			tail = MAP_TAIL
-		strip = Rect2(strip.position.x, 0.0, area.end.x - strip.position.x, strip.end.y)
-		var box: HudFade = HudStyle.corner_ground(self, Vector2(1.0, 0.0), 0.0, HudFade.CORNER_GROUND_ALPHA,
-			Vector2(HudFade.hold_keeping(strip.size.x / (strip.size.x + tail.x), KEPT_ACROSS),
-			HudFade.hold_keeping(strip.size.y / (strip.size.y + tail.y), KEPT_DOWN)), tail)
-		list.append({"name": &"clock", "corner": Vector2(1.0, 0.0), "block": strip, "rect": box.ground_rect(strip, area), "box": box})
+			parts.append(top_right_part(hud.map_corner.position.x, hud.under_map(), MAP_TAIL))
+		var whole: Rect2 = parts[0]["rect"]
+		for part: Dictionary in parts:
+			whole = whole.merge(part["rect"])
+		list.append({"name": &"clock", "corner": Vector2(1.0, 0.0), "block": parts[0]["block"], "rect": whole, "box": parts[0]["box"],
+			"parts": parts})
 	return list
+
+func top_right_part(left: float, foot: float, tail: Vector2) -> Dictionary:
+	var area: Rect2 = screen()
+	var block := Rect2(left, 0.0, area.end.x - left, foot)
+	var box: HudFade = HudStyle.corner_ground(self, Vector2(1.0, 0.0), 0.0, HudFade.CORNER_GROUND_ALPHA,
+		Vector2(HudFade.hold_keeping(block.size.x / (block.size.x + tail.x), KEPT_ACROSS),
+		HudFade.hold_keeping(block.size.y / (block.size.y + tail.y), KEPT_DOWN)), tail)
+	return {"block": block, "rect": box.ground_rect(block, area), "box": box}
+
+static func parts_of(ground: Dictionary) -> Array[Dictionary]:
+	if not ground.has("parts"):
+		return [ground]
+	return ground["parts"]
 
 func add(list: Array[Dictionary], named: StringName, block: Rect2, corner: Vector2, alpha: float, across: float,
 		reach_down: float, bleed: bool, tail: float = TAIL_DOWN) -> void:
@@ -133,11 +148,29 @@ func centre_cap(point: Vector2) -> float:
 	return HudFade.CENTRE_MOST + smoothstep(1.0, 1.0 + CENTRE_SOFT, away.length())
 
 func ground_alpha(ground: Dictionary, point: Vector2) -> float:
-	var rect: Rect2 = ground["rect"]
-	if not rect.grow(0.001).has_point(point):
-		return 0.0
-	var box: HudFade = ground["box"]
-	return minf(box.colour_at((point - rect.position) / rect.size).a, centre_cap(point))
+	return minf(shade_at(ground, point).a, centre_cap(point))
+
+static func shade_at(ground: Dictionary, point: Vector2) -> Color:
+	var parts: Array[Dictionary] = parts_of(ground)
+	var first: HudFade = parts[0]["box"]
+	var deepest := Color(first.colour, 0.0)
+	for part: Dictionary in parts:
+		var rect: Rect2 = part["rect"]
+		if rect.has_area() and rect.grow(0.001).has_point(point):
+			var box: HudFade = part["box"]
+			var shade: Color = box.colour_at((point - rect.position) / rect.size)
+			deepest = shade if shade.a >= deepest.a else deepest
+	return deepest
+
+static func grid_lines(ground: Dictionary, axis: int) -> PackedFloat32Array:
+	var lines := PackedFloat32Array()
+	for part: Dictionary in parts_of(ground):
+		var rect: Rect2 = part["rect"]
+		var steps: int = clampi(ceili(rect.size[axis] / FINEST_STEP), 1, STEPS)
+		for step: int in range(steps + 1):
+			lines.append(lerpf(rect.position[axis], rect.end[axis], float(step) / float(steps)))
+	lines.sort()
+	return lines
 
 func alpha_at(point: Vector2) -> float:
 	var clear: float = 1.0
@@ -150,27 +183,26 @@ func kept_clear() -> Array[Rect2]:
 
 func _draw() -> void:
 	for ground: Dictionary in shown:
-		var rect: Rect2 = ground["rect"]
-		var box: HudFade = ground["box"]
-		if not rect.has_area():
+		if not (ground["rect"] as Rect2).has_area():
 			continue
-		var step: Vector2 = rect.size / float(STEPS)
+		var across: PackedFloat32Array = grid_lines(ground, Vector2.AXIS_X)
+		var down: PackedFloat32Array = grid_lines(ground, Vector2.AXIS_Y)
+		var wide: int = across.size()
 		var points := PackedVector2Array()
 		var colours := PackedColorArray()
-		for row: int in range(STEPS + 1):
-			for column: int in range(STEPS + 1):
-				var corner := Vector2(column, row)
-				var at: Vector2 = rect.position + corner * step
-				var shade: Color = box.colour_at(corner / float(STEPS))
+		for y: float in down:
+			for x: float in across:
+				var at := Vector2(x, y)
+				var shade: Color = shade_at(ground, at)
 				shade.a = minf(shade.a, centre_cap(at))
 				points.append(at - global_position)
 				colours.append(shade)
 		var indices := PackedInt32Array()
-		for row: int in range(STEPS):
-			for column: int in range(STEPS):
-				var a: int = row * (STEPS + 1) + column
+		for row: int in range(down.size() - 1):
+			for column: int in range(wide - 1):
+				var a: int = row * wide + column
 				var b: int = a + 1
-				var d: int = a + STEPS + 1
+				var d: int = a + wide
 				var c: int = d + 1
 				if colours[a].a > 0.002 or colours[b].a > 0.002 or colours[c].a > 0.002 or colours[d].a > 0.002:
 					indices.append_array([a, b, d, b, c, d])
