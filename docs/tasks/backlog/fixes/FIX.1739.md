@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "set_arrow writes shape units as every other way offset"}
 topic_plan: "self"
 fast_check: "test_way_records_contract.py"
 deep_check: "landing gate; pictures where a room is named"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1740-walk-through-opening-1225"
+worktree: "mume3d-bf-1740"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1740", "branch": "fix/1740-walk-through-opening-1225", "started": "2026-12-25T18:09:43Z"}
 ---
 
 # FIX.1739 — way_records.set_arrow writes room units where every other way offset is in shape units (next bake)
