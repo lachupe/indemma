@@ -63,3 +63,7 @@ The side index in `a9b5ef3028` and PERF.36 approach plans in `d28cc872c5` are on
 ## Refresh 2026-12-22
 
 On main: a9b5ef3028, d8766b6bec and d28cc872c5, with several release bakes since, so "NEEDS BAKE" is over. Next: one check of the Halls and Bree for the landed part. What is still made per room at run time belongs to FEAT.664 (the world prepared at start).
+
+## Note 2026-12-25
+
+Performance, 02:06: the user approved baking the walls' facts: 'Yes, align with bake session. It like had a plan for this. You part would be more to check if we really load the information in efficient way.' Split: the Bake session writes the facts, Performance the reading side. The case: ShellFacts.of (src/runtime/rooms/shell_facts.gd) runs for all rooms at every start; about 100 of 181 s of 'Filling the rooms' tiles' on the user's laptop, a phase inferred from the frame log, to be measured first. Starting point for the design, unchecked: one table of the different finished side records (9,141 among 119,948, PERF.167) and an index by room and side. Unfound ways are written as plain wall and never named. Live in the game: found ways, a neighbour's catalogue.drawn, building_drawn, listed openings. No second path that works everything out beside the baked one. House kit advises starting from bake/side_pieces/side_compose.py, on its package branch or after its bake. NEEDS BAKE.
