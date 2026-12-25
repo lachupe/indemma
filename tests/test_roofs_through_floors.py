@@ -41,6 +41,28 @@ class RoofsThroughFloors(unittest.TestCase):
         self.assertEqual(self.over(at(1, 0, LEVEL_HEIGHT)), [])
         self.assertEqual(self.over(at(0, 0, 3 * LEVEL_HEIGHT)), [])
 
+    def beside(self, row: list, people: str = "elven", aloft: bool = True, ridge_x: bool = True) -> list[dict]:
+        small = [0.0, 0.0, 0.5, 0.5, 0.0, 0.5]
+        made = drawn({"1": small, "2": row}, people=people)
+        made.world.clusters["1"]["ridge_x"] = ridge_x
+        return census.census(made, aloft=aloft)
+
+    def test_a_gable_overhang_and_spire_reach_a_room_that_stands_over_open_ground_beside_the_house(self):
+        found = self.beside(at(0.5, 0, LEVEL_HEIGHT), aloft=False)
+        self.assertEqual([row["over"] for row in found], ["2"])
+        self.assertIn("spire", found[0]["drawn"])
+        self.assertGreater(found[0]["metres"][1], census.NEAR)
+
+    def test_the_eave_rule_keeps_the_roof_out_of_a_room_over_the_open_side(self):
+        self.assertEqual(self.beside(at(0.5, 0, LEVEL_HEIGHT), aloft=True), [])
+        self.assertEqual(self.beside(at(0.5, 0.5, LEVEL_HEIGHT), aloft=True), [])
+        self.assertEqual(self.beside(at(0.0, 0.5, LEVEL_HEIGHT), aloft=True, ridge_x=False), [])
+
+    def test_a_room_beside_the_house_on_its_own_floor_or_far_above_is_not_named(self):
+        self.assertEqual(self.beside(at(0.5, 0, 0.0), aloft=False), [])
+        self.assertEqual(self.beside(at(0.5, 0, 4 * LEVEL_HEIGHT), aloft=False), [])
+        self.assertEqual(self.beside(at(3.0, 0, LEVEL_HEIGHT), aloft=False), [])
+
     def test_a_deathtrap_over_a_house_is_never_drawn_and_not_named(self):
         self.assertEqual(self.over(at(0, 0, LEVEL_HEIGHT), deadly=True), [])
 

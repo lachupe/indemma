@@ -818,7 +818,7 @@ func survey_risen(window: MapWindow, world: MapCatalogue) -> Dictionary:
 				var said: float = RoomCeiling.vault_height(plan, 0.0)
 				var middle: float = height_over(view, Vector2.ZERO)
 				found["ridges_apart"] += int(middle != INF and absf(middle - said) > 0.6)
-		if float(plan.get("lift", 0.0)) <= 0.0:
+		if float(plan.get("lift", 0.0)) <= 0.0 and str(plan.get("family", "")) != "worked":
 			continue
 		found["rooms"] += 1
 		for side: int in range(4):
