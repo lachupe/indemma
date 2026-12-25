@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "spider_comfort_smoke"
 landed: "69b45213aa14 2026-12-20"
-implementers: ["159b905a-063f-431f-a5ec-0fb8f01f11b7", "98eadd96-ad25-5797-8023-ee0843e66119", "Models generator procedural model replacement", "Tickets Verification"]
 stage: "in-progress"
 branch: "feat/682-refix-1224"
 worktree: "mume3d-refix-j"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-j", "branch": "feat/682-refix-1224", "started": "2026-12-24T17:56:59Z"}
+implementers: ["159b905a-063f-431f-a5ec-0fb8f01f11b7", "98eadd96-ad25-5797-8023-ee0843e66119", "Models generator procedural model replacement", "Tickets Verification"]
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "0c206bd3a6", "verdict": "land", "check": ["test_side_pieces.py"], "remaining": "item 9 (18763 hut waits FEAT.683); pictures after bake; ruin stubs over 0.4 high are raised to a full wall by side_rise.raised()", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FEAT.682 — Procedural pieces replaced by models: stone blocks, crystals, beehives, nests, cocoons, rubble, corpses, ruined walls, burned farmhouse ruin
@@ -132,3 +133,15 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 2026-12-24 re-fix, branch feat/682-refix-1224 @ 404872c340, pushed, not landed. Item 8 cause: the 16989 wall was still 39 procedural 'block' stones (edge 16886:north|17064:south) from bake/side_pieces/side_stones.py. Change: dry-stone runs and ruin stubs lay the installed wall_broken model, standing ruin stretches the ruin wall models; stone stacking, caps and the unrested pass deleted; tests updated. Client block() stays for field-gate stone posts (side_frame.py). Item 9 NOT fixed: 18763 needs the FEAT.683 house type (Blender model build and bake, not run here). Unrun: all tests, ruff, gate, Godot, bake (needs-bake names 5, 7, 7s, 8f, 8g, 8t; 8* for native changes not from this branch's files), pictures. A picture of 16989 play-north after a bake must show model wall pieces at the tree line, no rounded stacked blocks.
+
+## Independent review 2026-12-25 · 0c206bd3a6 · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: 0c206bd3a6
+- verdict: land
+- check: test_side_pieces.py
+- remaining: item 9 (18763 hut waits FEAT.683); pictures after bake; ruin stubs over 0.4 high are raised to a full wall by side_rise.raised()
+- source: storage/verify-queue/review-repaired-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
