@@ -15,7 +15,7 @@ branch: "fix/1675-front-stairs-plates-1224"
 worktree: "mume3d-bf-1675"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1675", "branch": "fix/1675-front-stairs-plates-1224", "started": "2026-12-24T22:48:37Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "7d3714a1d3", "verdict": "land", "check": ["test_front_stair_plates.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1675.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b0b38a1bad", "verdict": "land", "check": ["test_front_stair_plates.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1675.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1675 — Front stairs: 299 of 373 ways down with a plate have their opening outside it, because the layout step writes them without fitting a plate
@@ -79,6 +79,17 @@ Built 2026-12-25: fix/1675-front-stairs-plates-1224 @ 7d3714a1d3, landing gate P
 - model: opus
 - day: 2026-12-25
 - sha: 7d3714a1d3
+- verdict: land
+- check: test_front_stair_plates.py
+- source: storage/topics/bugfixing-1224b/review-independent-1675.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-25 · b0b38a1bad · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: b0b38a1bad
 - verdict: land
 - check: test_front_stair_plates.py
 - source: storage/topics/bugfixing-1224b/review-independent-1675.md
