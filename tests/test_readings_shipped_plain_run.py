@@ -1,5 +1,5 @@
 """The shipped reading layers are what their tools write from the stored readings: data/overlays/readings_materials,
-_water, _mist, _climbs, _skies and data/door_reads.json, each compared with a plain run of its tool (the same map,
+_water, _mist, _climbs, _skies, _ground and data/door_reads.json, each compared with a plain run of its tool (the same map,
 the stored readings, an empty --out). A layer that falls behind its readings (FIX.1664) fails here.
 """
 import os
@@ -16,6 +16,7 @@ LAYERS = (
     ('readings_mist', 'data/overlays/readings_mist.json'),
     ('readings_climbs', 'data/overlays/readings_climbs.json'),
     ('readings_skies', 'data/overlays/readings_skies.json'),
+    ('readings_ground', 'data/overlays/readings_ground.json'),
     ('readings_exits', 'data/door_reads.json'),
 )
 
