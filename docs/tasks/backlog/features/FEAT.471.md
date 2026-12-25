@@ -10,12 +10,13 @@ verification: {"test": "architecture_smoke: net_edge forbid holds at 0 on main"}
 topic_plan: "self"
 fast_check: "tests/architecture_smoke.gd"
 deep_check: "tests/architecture_smoke.gd"
-implementers: ["Small fixes"]
 stage: "in-progress"
 branch: "feat/471-net-edge-1225"
 worktree: "mume3d-net-edge-471"
 stage_note: "Dedicated worker for FEAT.471"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-net-edge-471", "branch": "feat/471-net-edge-1225", "started": "2026-12-25T22:10:36Z"}
+implementers: ["Small fixes"]
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "b6d2fd0b237a", "verdict": "land", "check": ["architecture_smoke", "launcher_install_smoke"], "source": "storage/small-fixes-1225/review-471.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.471 — ADR 0223 slice 6: the net_edge contract rule (no network parsing outside the decoders)
@@ -56,3 +57,14 @@ Blockers / unverified: none
 > close
 
 Source: in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
+
+## Independent review 2026-12-25 · b6d2fd0b237a · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- model: pro
+- day: 2026-12-25
+- sha: b6d2fd0b237a
+- verdict: land
+- check: architecture_smoke, launcher_install_smoke
+- source: storage/small-fixes-1225/review-471.md
+- recorded_by: unregistered
