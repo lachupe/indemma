@@ -69,3 +69,7 @@ Found in FIX.1669. window.at of a way face is counted by cells (bake/room_rules/
 - remaining: bake; list the rows left with reasons; about 12 near ones closable
 - source: storage/verify-queue/review-five-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Note 2026-12-25
+
+Rows left (acceptance 2) are listed with a reason each in docs/reviews/fix-1719-window-rows-left.tsv on fix/1719-1225 @ 9c0b7f8a44 (204 rows: 151 no shared length along the wall, 48 other storey, 5 hand fronts). After the bake: recount from its output and look at room 38539's wall.
