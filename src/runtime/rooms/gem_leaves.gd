@@ -107,7 +107,7 @@ const PANEL: String = "GemPanel_"
 const FACES: float = 0.6
 
 class Switch extends Node:
-	var discovery: DiscoveryPolicy
+	var policy: DiscoveryPolicy
 	var catalogue: MapCatalogue
 	var way_row: Dictionary
 	var room: String
@@ -115,14 +115,14 @@ class Switch extends Node:
 	var panel: Node3D
 
 	func follow() -> void:
-		discovery.secrets_changed.connect(_on_secrets)
+		policy.secrets_changed.connect(_on_secrets)
 		update()
 
 	func _on_secrets(_id: String, _direction: String) -> void:
 		update()
 
 	func update() -> void:
-		var hidden: bool = discovery.face_hidden(catalogue, way_row, room)
+		var hidden: bool = policy.face_hidden(catalogue, way_row, room)
 		panel.visible = hidden
 		leaves.visible = not hidden
 
@@ -146,7 +146,7 @@ static func stand_panel(view: MapRoomView, leaves: Node3D, way: Dictionary, piec
 	holder.add_child(wall)
 	view.add_child(holder)
 	var switch := Switch.new()
-	switch.discovery = DiscoveryPolicy.of(catalogue)
+	switch.policy = DiscoveryPolicy.of(catalogue)
 	switch.catalogue = catalogue
 	switch.way_row = way_row
 	switch.room = view.id
@@ -191,7 +191,7 @@ static func panel_mesh(piece: String, spec: Dictionary) -> ArrayMesh:
 		var carry: Transform3D = NatureMeshes.relative_transform(child as Node3D, root)
 		var mesh: Mesh = (child as MeshInstance3D).mesh
 		for surface: int in range(mesh.get_surface_count()):
-			var cut: Dictionary = clip_wall(mesh.surface_get_arrays(surface), carry, axis, lateral, outward, plane, band, source, rect)
+			var cut: Dictionary = clip_wall(GpuReadback.arrays(mesh, surface), carry, axis, lateral, outward, plane, band, source, rect)
 			if not (cut["vertex"] as PackedVector3Array).is_empty():
 				var vertices: PackedVector3Array = cut["vertex"]
 				for i: int in range(vertices.size()):
