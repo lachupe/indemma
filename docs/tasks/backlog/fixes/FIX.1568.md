@@ -10,12 +10,13 @@ verification: {"visual": "the ridge north of 5370 has no flat steps"}
 topic_plan: "self"
 fast_check: "a made-up ridge of two rooms"
 deep_check: "bake"
-stage: "in-progress"
-branch: "fix/1568-ridge-crest-1224"
-worktree: "mume3d-bf-1568"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1568", "branch": "fix/1568-ridge-crest-1224", "started": "2026-12-24T22:48:40Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "6b47c3adae", "verdict": "land", "check": ["test_coarse_bodies.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1568.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-ready-1225@d2efcd3de7"
+worktree: "mume3d-bf-1568"
+stage_note: "in the joint branch for Bake's night bake of 12-25; reviewed LAND, landing gate PASSED"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1568", "branch": "fix/bugfixing-ready-1225@d2efcd3de7", "started": "2026-12-25T03:06:21Z"}
 ---
 
 # FIX.1568 — A border ridge's crest stands as one flat level per map column
