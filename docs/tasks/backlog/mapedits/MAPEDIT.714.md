@@ -128,3 +128,7 @@ The plain mannish parapet runs on all sides of 17856 (mapedit/me1223-c-sessions)
 ## Aligned with House kit 2026-12-24
 
 House kit takes this (board b7f5e1fe8dc4); nobody else starts it.
+
+## Closing review 2026-12-25
+
+Held. Merlon run on every closed side is landed (test_battlements.py). Missing: the Numenorean battlement; piece_of() gives a numenorean, not-ruined face the Men's parapet (low_walls/parapet-mannish at 1.7), and the baked kit of 17856 is numenorean. Cheapest proof: a picture of 17856 after the Numenorean crown and corner pieces are placed, plus a test that names the numenorean piece.
