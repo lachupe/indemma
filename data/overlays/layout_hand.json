@@ -4357,6 +4357,14 @@
 			"note": "The barn 3859: \"several of the planks making up the walls are missing. This makes the environment in here much the same as the one outside\". A roof that keeps the weather out would say otherwise, and no word says half of it is gone: holes in it.",
 			"roof_state": "holed"
 		},
+		"mume:16728172": {
+			"note": "The ruined building 101638: \"while the roof is still complete, it seems ready to collapse and bears a regular hole in its centre\". A hole in the roof, the rest stands.",
+			"roof_state": "holed"
+		},
+		"mume:15111286": {
+			"note": "The troll hole 7593: \"the hole is barely lit with light that comes from the opening above\". An opening in its roof lets the day in: holed.",
+			"roof_state": "holed"
+		},
 		"mume:14738245": {
 			"local": {"at": [353.0, -33.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [356.0, -18.0, -3.0]}
 		},
