@@ -36,11 +36,12 @@ def apply_ceiling(room, value):
         room.ceiling = float(value)
 
 
-DOME_CORNER = 3.0      # the vault's plan between a circle (2) and the hall's square (endless)
-DOME_BELLY = 0.62      # how full it swells between its foot at the walls and its top
+DOME_PLAN_SQUARENESS = 3.0
+DOME_SWELL_FULLNESS = 0.62
 
 
 class Dome(NamedTuple):
+    """One vault over a hall of several rooms."""
     storey: int
     box: tuple
     top: float
@@ -51,8 +52,8 @@ class Dome(NamedTuple):
         x0, y0, x1, y1 = self.box
         u = np.abs((np.asarray(x, float) - (x0 + x1) / 2) / ((x1 - x0) / 2))
         v = np.abs((np.asarray(y, float) - (y0 + y1) / 2) / ((y1 - y0) / 2))
-        out = np.minimum((u ** DOME_CORNER + v ** DOME_CORNER) ** (1.0 / DOME_CORNER), 1.0)
-        return (1.0 - out ** 2) ** DOME_BELLY
+        out = np.minimum((u ** DOME_PLAN_SQUARENESS + v ** DOME_PLAN_SQUARENESS) ** (1.0 / DOME_PLAN_SQUARENESS), 1.0)
+        return (1.0 - out ** 2) ** DOME_SWELL_FULLNESS
 
     def hole_box(self):
         x, y, half = (self.box[0] + self.box[2]) / 2, (self.box[1] + self.box[3]) / 2, self.hole / 2

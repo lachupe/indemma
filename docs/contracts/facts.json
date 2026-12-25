@@ -19025,6 +19025,26 @@
    "drawn_check": "tests/test_cave_tunnels.py (the built parts of a tunnel are measured: width, arch and bowl)",
    "ticket": "FEAT.776",
    "state": "open"
+  },
+  {
+   "id": "cave.vault",
+   "sees": "how high the one vault over a hall of several cave rooms rises and how wide the smoke hole at its top is",
+   "stage": "cave shell",
+   "owner": "data/cave_shell_pilot.json",
+   "record": "rooms.Place.domes, set by bake/cave_shell/space.py domes_of",
+   "readers": [
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py:vaulted",
+    "bake/cave_shell/ways.py:opened"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_domes.py"
+   ],
+   "drawn_check": "tests/test_cave_domes.py (the built ceiling of a hall is measured: its height, its open smoke hole and the rock round it)",
+   "ticket": "FEAT.776",
+   "state": "open"
   }
  ],
  "mirror_phrases": {
