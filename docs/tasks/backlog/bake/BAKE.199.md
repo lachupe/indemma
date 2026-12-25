@@ -22,7 +22,8 @@ Fact and owner: the memory rule stays `pool_size.workers_for()`.
 ## Acceptance
 
 - A tile worker is charged 1,000 MB, or what one was measured to take with the margin where that is more.
-- The windows' processes are a pool of their own (`planes_windows`): sized by the memory left beside the tiles, measured, and named in the log.
+- The processes that fit are shared out between tiles and windows (`planes_windows`), a third for windows, none where fewer than three fit. The windows' peak is in the log, and in the record where two or more ran.
+- No window is made for a tile that already started, and none once the tiles are done: the stage never waits for windows nobody needs.
 - Both share one promise in the slot ledger, for a promise counts what all of the process's descendants hold.
 - No output changes.
 
@@ -33,14 +34,16 @@ Deeper: the two pools' lines in step 5's log of the next two bakes.
 
 ## Decisions and evidence
 
-Logs of 2026-12-25: 3 workers 104.1 s, 6 workers 64.8 s; a worker took 687 and 662 MB at most.
+Logs of 2026-12-25: 3 workers 104.1 s, 6 workers 64.8 s; a worker took 687 and 662 MB at most. The record holds 973 MB as the most ever, so a release charges 1,119 MB.
 Before, up to one window process fewer than the tiles ran uncharged. Their memory was never measured, so they start at the common charge of 1,000 MB.
 
 ## Handoff / resume
 
 Updated: 2026-12-25 (Europe/Berlin)
-Commit: perf/199-planes-windows-1225 @ 5decae4a1aceca104a2361a62badd6eebc4686f9
+Commit: perf/199-planes-windows-1225 @ 6be093dfba62d6aa8b72c0966d60099ec766d7f1
 Implemented: all
 Validation: the fast tests pass on this commit's code
-Next action: independent review, then hand over
+Review: independent, 2026-12-25, land after fixes. Its main finding: windows made one by one would have outlasted the tiles; fixed as above, with the swap count of the windows' parent. The fixes themselves had no second review.
+Wakes: step 5 and all 193 kept tiles, once (its code changed)
+Next action: the coordinator lands it; then read the two pools' lines of the next two bakes
 Blockers / unverified: no bake measured; the windows' memory is not known yet
