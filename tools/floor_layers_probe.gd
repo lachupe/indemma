@@ -3,6 +3,11 @@ extends "res://tools/see_through_probe.gd"
 const STATES: Array[String] = ["all", "no_land", "no_floor"]
 
 func measure_room() -> void:
+	if HeadlessWorld.flag("counts"):
+		await settle(2.0)
+		var terrain: Node = app.world_terrain
+		print("FC counts room=%s held_drawn=%s cuts_floors=%d stats=%s" % [room, terrain.held_floors_drawn(), terrain.cuts_of(&"floors").size(), str(terrain.stats)])
+		return
 	_out = HeadlessWorld.argument("shot", "")
 	if _out.is_empty():
 		print("FC no --shot=DIR")
