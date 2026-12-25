@@ -69,7 +69,7 @@ def natural(mesh, kind, key, tall, places, model=None):
     if model is None:
         _, width, _, height = side_variants.extent(mesh, kind, key, places)
     else:
-        row = side_variants.pieces()["pieces"][models[model]]
+        row = side_variants.pieces()[models[model]]
         width, height = float(row["width"]), float(row["height"])
     return width * tall / height
 

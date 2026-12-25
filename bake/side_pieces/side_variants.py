@@ -13,7 +13,7 @@ import zlib
 
 import numpy as np
 
-from bake.shared import code_ran, side_key
+from bake.shared import code_ran, keyed_table, side_key
 from bake.side_pieces import side_fallen
 
 PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "props", "side_families.json")
@@ -130,16 +130,15 @@ def choose(mesh, kind, key, x, y, closes, places=None):
 
 
 @code_ran.memo()
-def pieces(path=os.path.join(os.path.dirname(PATH), "imported_pieces.json")):
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle)
+def pieces(path=None):
+    return keyed_table.load(path or keyed_table.path_of(keyed_table.PIECES))["pieces"]
 
 
 def extent(mesh, kind, key, places=None):
     """(model, width, depth, height) of the model a course of `kind` on edge `key` draws in family `mesh`: choose()'s variant and the model's own
     facts (data/props/imported_pieces.json), the one place a layout reads a model's size."""
     model = families()[mesh]["models"][choose(mesh, kind, key, 0.0, 0.0, False, places)[0]]
-    row = pieces()["pieces"][model]
+    row = pieces()[model]
     return model, float(row["width"]), float(row["depth"]), float(row["height"])
 
 
