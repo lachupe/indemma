@@ -5,12 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "room_reading.py check runs to its end over the whole store"}
 topic_plan: "self"
 fast_check: "test_room_reading.py"
 deep_check: "one whole check on main"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "f014e5ed72", "verdict": "land", "check": ["test_room_reading.py"], "remaining": "land with the next bake; one whole check on main", "source": "storage/topics/bugfixing-1224b/review-independent-1696.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225c"
+worktree: "mume3d-bf-joint"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225c", "started": "2026-12-25T13:03:33Z"}
 ---
 
 # FIX.1696 — room_reading.py check stops with KeyError '?' in height_census: an exit direction '?' is unknown to it
