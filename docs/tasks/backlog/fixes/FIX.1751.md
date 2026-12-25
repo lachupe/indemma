@@ -15,7 +15,7 @@ branch: "fix/1751-mirdain-ready-1225"
 worktree: "mume3d-bf-1751"
 assignment: {"session": "fixer-1751", "name": "fixer-1751", "machine": "archalpha", "worktree": "mume3d-bf-1751", "branch": "fix/1751-mirdain-ready-1225", "started": "2026-12-25T22:10:13Z"}
 implementers: ["fixer-1751"]
-review: {"reviewer": "reviewer-1751-cc02761f", "model": "Gemini", "day": "2026-12-25", "sha": "ce7d1845e0", "verdict": "land", "check": ["capture_console_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.1751.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "reviewer-1751-cc02761f", "model": "Gemini", "day": "2026-12-25", "sha": "b9313a076d", "verdict": "land", "check": ["capture_console_smoke", "architecture_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.1751.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1751 — A picture run waits forever in the House of Mirdain (13343): rooms_ready never comes though nothing is busy
@@ -47,5 +47,16 @@ Log: storage/rented/results/main-1225-221132-787345.
 - sha: ce7d1845e0
 - verdict: land
 - check: capture_console_smoke
+- source: storage/topics/bugfixing-1225-b1/review-FIX.1751.md
+- recorded_by: unregistered
+
+## Independent review 2026-12-25 · b9313a076d · reviewer-1751-cc02761f
+
+- reviewer: reviewer-1751-cc02761f
+- model: Gemini
+- day: 2026-12-25
+- sha: b9313a076d
+- verdict: land
+- check: capture_console_smoke, architecture_smoke
 - source: storage/topics/bugfixing-1225-b1/review-FIX.1751.md
 - recorded_by: unregistered
