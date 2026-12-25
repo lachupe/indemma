@@ -24,6 +24,12 @@ feature registers with the switch in one place (one owner), so the list cannot d
 - One switch, shown on the HUD while on; every client-computed action asks it.
 - A detected fight with a player turns it on; off again when the fight ends.
 
+## Validation
+
+- check: pk_switch_smoke
+- check: quick_strip_smoke
+- check: hud_corners_smoke
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
