@@ -1,21 +1,20 @@
 ---
 id: "FIX.1684"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Performance"
+owner: "unassigned"
 verification: {"scenario": "After Loading, drawing a cave or a mural on rock reads no picture from disk"}
 topic_plan: "self"
 fast_check: "kit_load_smoke"
 deep_check: "the next laptop session: no mural in models_late, no disk wait in the first cave frame"
 implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
-stage: "handed-over"
-branch: "fix/pictures-before-play-1225@1c505d1265"
-worktree: "mume3d-pictures1684"
-stage_note: "PLEASE LAND, no bake; reviewed LAND"
-assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-pictures1684", "branch": "fix/pictures-before-play-1225@1c505d1265", "started": "2026-12-25T01:04:38Z"}
+landed: "c6b529dd6b9f 2026-12-25"
+landed_work: "c6b529dd6b9f"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 After Loading, drawing a cave or a mural on rock reads no picture from disk"
 ---
 
 # FIX.1684 — Mural rock pictures are read after the Loading step: missing from the preload list
