@@ -421,6 +421,22 @@ class Reader(unittest.TestCase):
 1 openat(AT_FDCWD, "{folder}/tools/__pycache__", O_RDONLY|O_DIRECTORY) = 4""", root=folder)
             self.assertEqual(found, {("f", "tools/helper.py"): None})
 
+    def test_a_compiled_file_with_a_platform_in_its_name_has_its_source(self):
+        with tempfile.TemporaryDirectory(prefix="pyc-test-") as folder:
+            (Path(folder) / "tools" / "__pycache__").mkdir(parents=True)
+            (Path(folder) / "tools" / "_config__x86_64-linux-gnu.py").write_text("X = 1\n")
+            text = f'1 openat(AT_FDCWD, "{folder}/tools/__pycache__/_config__x86_64-linux-gnu.cpython-314.pyc", O_RDONLY) = 3'
+            self.assertEqual(self.read(text, root=folder), {("f", "tools/_config__x86_64-linux-gnu.py"): None})
+
+    def test_the_mount_table_counts_by_what_it_says(self):
+        found = self.read('1 openat(AT_FDCWD, "/proc/mounts", O_RDONLY) = 3')
+        self.assertEqual(found, {("f", "/proc/mounts"): True})
+        states = {subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, 'tools'); import part_cache; from pathlib import Path; "
+                                  "print(part_cache.Parts(Path('.').resolve(), {}).state('f', '/proc/mounts'))"],
+                                 cwd=ROOT, capture_output=True, text=True, check=True).stdout for _ in range(2)}
+        self.assertEqual(len(states), 1, "two processes read the same table")
+        self.assertNotIn(" stat ", states.pop())
+
     def test_a_compiled_file_with_no_source_or_an_odd_name_is_asked_again(self):
         with tempfile.TemporaryDirectory(prefix="pyc-test-") as folder:
             (Path(folder) / "tools" / "__pycache__").mkdir(parents=True)

@@ -105,7 +105,7 @@ KEEP_DAYS = 30
 KEEP_LISTS = 8
 # Files the importer writes in every checkout.
 NOISE = (".import", ".uid")
-PYC = re.compile(r"^(.*)/__pycache__/([A-Za-z_][A-Za-z_0-9]*)\.[a-z]+-[0-9]+(?:\.opt-[12])?\.pyc$")
+PYC = re.compile(r"^(.*)/__pycache__/([A-Za-z_][A-Za-z_0-9-]*)\.[a-z]+-[0-9]+(?:\.opt-[12])?\.pyc$")
 
 
 def pyc_source(path: str) -> str | None:

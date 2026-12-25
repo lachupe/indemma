@@ -40,7 +40,7 @@ FRAMING = ("tools/py_tests.sh", "tools/preflight.sh", "tools/part_cache.py", "to
 RUNS_STRACE = ("test_quick_gate_cache.py", "test_quick_gate_verifier.py")
 SETTINGS = ("MUME_", "INDEMMA_", "PYTHON", "LC_", "LANG", "GODOT_BIN", "BAKE_JOBS", "SHAPE_LAND_ONLY")
 SETTINGS_WHOLE = ("PATH", "HOME")
-KERNEL_CONSTANTS = ("/proc/sys/", "/proc/filesystems", "/sys/devices/system/cpu", "/sys/fs/cgroup")
+KERNEL_CONSTANTS = ("/proc/sys/", "/proc/filesystems", "/proc/mounts", "/sys/devices/system/cpu", "/sys/fs/cgroup")
 TRACE = ("%file,clone,clone3,fork,vfork,unshare,setns,kill,pidfd_open,process_vm_readv,fchdir,connect,sendto,sendmsg,"
          "sendmmsg")
 LOAD = ("import os, sys, unittest; sys.path.insert(0, os.path.abspath('tests')); "
