@@ -36,7 +36,7 @@ STEP = 0.05
 FACING = 0.6
 BAND = (-0.3, 0.12)
 SIDE_REACH = 1.6
-GAPS = [0.02 * k for k in range(0, 61, 3)] + [0.04 * k for k in range(31, 60)]
+GAPS = [0.1 * k for k in range(0, 15)]
 
 
 def read(path):
@@ -152,13 +152,10 @@ def measure(path, names):
         for left in (True, False):
             f0 = l0 - gap - width if left else l1 + gap
             share, depths = covered(wall, y0, y1, f0, f0 + width, axis_i, lateral_i)
-            if share >= COVER:
-                spread = float(np.std(depths * sign)) if len(depths) else 9.0
-                key = (round(abs(f0 - l0), 2), spread)
+            if share >= COVER and len(depths):
+                key = float(np.std(depths * sign)) + 0.01 * abs(f0 - l0)
                 if best is None or key < best[0]:
                     best = (key, f0, share)
-        if best is not None:
-            break
     if best is None:
         return None, "no stretch of wall beside the opening is covered %.0f%% by faces at the wall's plane" % (COVER * 100)
     return {"axis": axis, "sign": sign, "plane": round(plane, 3), "rect": [round(l0, 3), round(l1, 3), round(y0, 3), round(y1, 3)],

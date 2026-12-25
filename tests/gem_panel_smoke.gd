@@ -19,6 +19,25 @@ var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")
 
+class Sides extends SidePieces:
+	func _init() -> void:
+		loaded = true
+		edges = [KEY, SOUTH]
+		edge_index = {KEY: 0, SOUTH: 1}
+		closed = PackedByteArray([1, 1])
+		_walls = PackedInt32Array([-1, -1])
+		room_a = PackedStringArray(["31", "31"])
+		room_b = PackedStringArray(["40", "40"])
+		_lit.resize(2)
+		for room: String in ["31", "40"]:
+			add_room_tile(room, Vector4i(0, 0, 0, 0))
+
+	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
+		for key: String in edges:
+			if "%s:%s" % [id, Grid.SIDES[side]] in key.split("|"):
+				return key
+		return ""
+
 func face(room: String, far: String, dir: String, hidden: bool, at: Array) -> Dictionary:
 	return {"room": room, "far": far, "frame": "space:l", "dir": dir, "exit": true, "wall": "kit", "secret": hidden, "covered": hidden,
 		"cover": {"of": "kit", "family": "worked", "kit": "", "reach": [0.5, 0.5]} if hidden else null,
@@ -34,7 +53,11 @@ func town(hidden: bool) -> MapCatalogue:
 	LayoutOrder.add_room(map, "31", Vector3i(0, 1, 0), "FIELD", {"south": "40", "east": "40"})
 	for direction: String in ["south", "east"]:
 		map.room_table.change_exit("31", direction, {"flags": ["EXIT", "DOOR"]})
-	map.layout.ground = GroundHeight.new()
+	BakedFixture.room_rows(map, {"31": {"sky": BakedRooms.OPEN}, "40": {"sky": BakedRooms.OPEN}})
+	map.layout.take_grounds({"31": {"f": 0.0}, "40": {"f": 0.0}})
+	var pieces := BakedEdges.new()
+	pieces.bake_pieces = Sides.new()
+	map.set_meta(BakedEdges.HELD, pieces)
 	var file := WayRecords.new()
 	file.found = true
 	file.side_rows = {
@@ -128,18 +151,6 @@ func run() -> void:
 	var wanted: AABB = uncut_leaf_box(view, map, row)
 	var got: AABB = box_of(leaf)
 	check(differs(wanted, got) <= 0.02, "the hung leaf stands where the uncut part's own leaf node stands (off by %.3f m): %s against %s" % [differs(wanted, got), got, wanted])
-	var mesh: ArrayMesh = GemLeaves.panel_mesh(PIECE, real_panel())
-	print("gem_panel_smoke: panel mesh ", mesh.get_aabb() if mesh != null else "null", " side row empty: ", WayRecords.side_row(map, "31", "east").is_empty(),
-			" conceals: ", DiscoveryPolicy.row_conceals(WayRecords.side_row(map, "31", "east")))
-	var dbg: Node3D = (load(NatureKit.path_of(PIECE)) as PackedScene).instantiate()
-	for m: Node in dbg.find_children("*", "MeshInstance3D", true, false):
-		var mi := m as MeshInstance3D
-		var ar: Array = mi.mesh.surface_get_arrays(0)
-		var vv: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]
-		var nn: Variant = ar[Mesh.ARRAY_NORMAL]
-		var uu: Variant = ar[Mesh.ARRAY_TEX_UV]
-		var ii: Variant = ar[Mesh.ARRAY_INDEX]
-		print("gem_panel_smoke: ", mi.name, " surfaces ", mi.mesh.get_surface_count(), " v ", vv.size(), " n ", (nn as PackedVector3Array).size() if nn != null else -1, " uv ", (uu as PackedVector2Array).size() if uu != null else -1, " idx ", (ii as PackedInt32Array).size() if ii != null else -1, " aabb ", mi.mesh.get_aabb(), " rel ", NatureMeshes.relative_transform(mi, dbg), " cut ", GemLeaves.is_cut(NatureKit.entry_of(PIECE)), " leaf ", GemLeaves.is_leaf(mi))
 	var panel: Node3D = view.get_node_or_null(GemLeaves.PANEL + "east") as Node3D
 	check(panel != null, "a hidden way's leaf has its wall patch")
 	if panel == null:
