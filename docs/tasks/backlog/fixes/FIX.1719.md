@@ -10,11 +10,12 @@ verification: {"scenario": "Row 37391:south and 37392:north has both faces' wind
 topic_plan: "self"
 fast_check: "unit test of a way window across a gap"
 deep_check: "bake of the side records, then the count over all rows"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 stage: "in-progress"
 branch: "fix/1719-1225"
 worktree: "mume3d-fix-1719"
 assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-fix-1719", "branch": "fix/1719-1225", "started": "2026-12-25T10:01:48Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "b747c6bacd", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "bake; list the rows left with reasons; about 12 near ones closable", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1719 — Bake: a way window's middle is up to 4 m off where the two rooms' rects do not touch
@@ -56,3 +57,15 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-25
 
 Found in FIX.1669. window.at of a way face is counted by cells (bake/room_rules/side_records/geometry.py door_local); centre_windows (bake/edges/way_sides.py) corrects it only where the two rooms' rects touch. Row 37391:south|37392:north has a gap of 0.75 cell, and face b is 4 m off the drawn gate. 249 of 7383 rows with both ends in one frame disagree by more than 0.05 room units (east and west sign not separately checked). The game's opening now takes the gate's own middle, but the other readers of at (WayObject, active_area) still get the wrong place. Needs a bake.
+
+## Independent review 2026-12-25 · b747c6bacd · review-five-1225 sonnet reviewer
+
+- reviewer: review-five-1225 sonnet reviewer
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: b747c6bacd
+- verdict: land
+- check: test_edges_sides.py
+- remaining: bake; list the rows left with reasons; about 12 near ones closable
+- source: storage/verify-queue/review-five-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
