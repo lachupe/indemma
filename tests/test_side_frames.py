@@ -380,6 +380,19 @@ class WaterAndDrops(unittest.TestCase):
         self.assertEqual(listing.get(sf.DROP), len(drops))
         self.assertFalse(listing.get("unlisted"))
 
+    def test_a_bridges_edge_over_its_river_is_the_drops_and_only_an_open_airs_one(self):
+        river = {"terrain": "WATER", "floor": -3.85, "rect": (9.0, 0.0, 12.0, 1.0), "sky": "open"}
+        bridge = {"terrain": "ROAD", "floor": 0.0, "rect": (10.0, 0.0, 11.0, 1.0), "sky": "open"}
+        lone, to_bank = closed("bridge", "east"), closed("bridge", "north", "bank", "south")
+        here = {"bridge": bridge, "river": river, "bank": dict(bridge, rect=(10.0, 1.0, 11.0, 2.0))}
+        self.assertTrue(sf.over_river(here, lone))
+        self.assertFalse(sf.over_river(here, to_bank))
+        self.assertFalse(sf.over_river(here, closed("river", "east")))
+        self.assertFalse(sf.over_river(here, closed("bank", "east")))
+        for changed in ({"floor": -3.0}, {"rect": (8.0, 0.0, 11.0, 1.0)}, {"terrain": "CITY"}, {"sky": "roofed"}):
+            self.assertFalse(sf.over_river(dict(here, bridge=dict(bridge, **changed)), lone), changed)
+        self.assertEqual(sf.drop_keys({lone["key"]}, {lone["key"]: {"blocker": "bramble"}}, {lone["key"]: lone}, here), {lone["key"]})
+
     def test_a_side_over_the_drop_is_the_drops_with_no_piece_whatever_the_seed(self):
         """FIX.439: the drop is the map's (over_drop()), never the seeded laying's: under two seeds the same sides are DROP, none with a piece."""
         from unittest import mock
