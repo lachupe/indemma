@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b7b0341f1318", "verdict": "hold", "check": ["room_shade_smoke"], "remaining": "no sheet for 101442 and 119744, each held by a test; the 689 whole rooms searched again for sun and opening words", "source": "storage/topics/bugfixing-1224b/review-independent-1680.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "9cc4fe5d3594", "verdict": "land", "check": ["room_shade_smoke"], "remaining": "after the bake (3r): counts 665/3/7/45, no sheet for the unknown rows, pictures of 101639, 101442 and a silent whole room, draw cost of the added sheets", "source": "storage/topics/bugfixing-1224b/review-independent-1680.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1680 — Roofed rooms without a sun flag can still show the dark strip on their floor: the game cannot read whether their roof is whole
@@ -62,4 +62,17 @@ Left over from FIX.1667, filed by Bugfixing 2026-12-25. 1,823 rooms are roofed; 
 - remaining: no sheet for 101442 and 119744, each held by a test; the 689 whole rooms searched again for sun and opening words
 - source: storage/topics/bugfixing-1224b/review-independent-1680.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-25 · 9cc4fe5d3594 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 9cc4fe5d3594
+- verdict: land
+- check: room_shade_smoke
+- remaining: after the bake (3r): counts 665/3/7/45, no sheet for the unknown rows, pictures of 101639, 101442 and a silent whole room, draw cost of the added sheets
+- source: storage/topics/bugfixing-1224b/review-independent-1680.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
