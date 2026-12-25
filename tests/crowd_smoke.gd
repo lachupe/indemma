@@ -1063,6 +1063,7 @@ func battle_lines() -> void:
 	for from_eyes: bool in [false, true]:
 		await small_fight(places[0], from_eyes)
 		await charmed_beside_its_owner(places[0], from_eyes)
+		await sides_change_with_the_fight(places[0], from_eyes)
 		await strangers_and_the_company(places[0], from_eyes)
 		await two_of_one_side(places[0], from_eyes)
 		await bashing_the_third_of_three(places[0], from_eyes)
@@ -1494,6 +1495,7 @@ func charmed_beside_its_owner(place: Place, from_eyes: bool) -> void:
 		var kept: Dictionary[int, RoomOccupantsLine.Camp] = line.camps.duplicate()
 		fight.wait(0)
 		check(line.camps == kept, "%s: asked again, the same sides" % fight.where)
+		line.struck(fight.occupants, 251, 250)
 		fight.wait(RoomOccupantsLine.HOLD_MSEC + 1000)
 		line.refresh(fight.occupants)
 		check(line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(250) == RoomOccupantsLine.Camp.OURS,
@@ -1520,6 +1522,34 @@ func charmed_beside_its_owner(place: Place, from_eyes: bool) -> void:
 		check(line.camp_of(250) == RoomOccupantsLine.Camp.OURS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS,
 			"%s: the ally leaves off, the troll stays: %d, %d" % [fight.where, line.camp_of(250), line.camp_of(251)])
 		await close(fight.occupants)
+
+func sides_change_with_the_fight(place: Place, from_eyes: bool) -> void:
+	var fight: Battle = await sided_fight(place, from_eyes, [person(151, "a ranger", 251), person(251, "an orc", 151), person(301, "a grey wolf", 151)],
+		"a wolf on an ally, then on the orc too, the player looks on")
+	var line: RoomOccupantsLine = fight.occupants.line
+	check(line.camp_of(301) == RoomOccupantsLine.Camp.THEIRS, "%s: the wolf stands opposite the ally first: %d" % [fight.where, line.camp_of(301)])
+	line.struck(fight.occupants, 251, 301)
+	check(line.camp_of(151) == RoomOccupantsLine.Camp.OURS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(301) == RoomOccupantsLine.Camp.THIRD,
+		"%s: it attacks both, it stands on the flank: %d, %d, %d" % [fight.where, line.camp_of(151), line.camp_of(251), line.camp_of(301)])
+	await close(fight.occupants)
+	fight = await sided_fight(place, from_eyes, [person(151, "a ranger", 251), person(250, "a cave troll", 251), person(251, "an orc", 151)],
+		"a troll turns on its owner, the player looks on")
+	line = fight.occupants.line
+	check(line.camp_of(250) == RoomOccupantsLine.Camp.OURS, "%s: the troll stands with its owner first: %d" % [fight.where, line.camp_of(250)])
+	fight.say(250, 151)
+	fight.wait(0)
+	check(line.camp_of(151) == RoomOccupantsLine.Camp.OURS and line.camp_of(250) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS,
+		"%s: the owner on our half, the troll and the orc opposite: %d, %d, %d" % [fight.where, line.camp_of(151), line.camp_of(250), line.camp_of(251)])
+	await close(fight.occupants)
+	fight = await sided_fight(place, from_eyes, [person(151, "a ranger", 251), person(251, "an orc", 151)], "both are marked the other way, the player looks on")
+	line = fight.occupants.line
+	line.sides = func(id: int) -> FriendRules.Whose:
+		return FriendRules.Whose.ENEMYS if id == 151 else (FriendRules.Whose.OURS if id == 251 else side_of(id))
+	line.forget_sides()
+	fight.wait(0)
+	check(line.camp_of(151) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(251) == RoomOccupantsLine.Camp.OURS,
+		"%s: they change sides at once: %d, %d" % [fight.where, line.camp_of(151), line.camp_of(251)])
+	await close(fight.occupants)
 
 func strangers_and_the_company(place: Place, from_eyes: bool) -> void:
 	for wolf_first: bool in [true, false]:
@@ -1590,8 +1620,8 @@ func sides_from_friend_rules(place: Place) -> void:
 	var fight: Battle = await battle(place, false, crowd, "sides from FriendRules")
 	var chars: RoomChars = fight.occupants.chars
 	var line: RoomOccupantsLine = fight.occupants.line
+	line.clear()
 	line.sides = func(id: int) -> FriendRules.Whose: return friends.whose(chars, null, id)
-	line.forget_sides()
 	fight.wait(0)
 	for index: int in range(3):
 		check(line.camp_of(OURS_FROM + index) == RoomOccupantsLine.Camp.OURS, "%s: an elven ranger is on our half" % fight.where)

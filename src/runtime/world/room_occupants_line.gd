@@ -30,6 +30,7 @@ var _due: int = 0
 var _aimed_until: Dictionary[int, int] = {}
 var _whose: Dictionary[int, FriendRules.Whose] = {}
 var _settled: Dictionary[int, Camp] = {}
+var _settled_known: Dictionary[int, Camp] = {}
 var _riders: Dictionary[int, int] = {}
 
 func camp_of(unit: int) -> Camp:
@@ -68,6 +69,7 @@ func end() -> void:
 	_rescued.clear()
 	_taken_part.clear()
 	_settled.clear()
+	_settled_known.clear()
 	aims.clear()
 	knots = {}
 	_aimed_until.clear()
@@ -154,6 +156,7 @@ func bodies(occ: RoomOccupants) -> Dictionary[int, bool]:
 		if not living.has(unit):
 			camps.erase(unit)
 			_settled.erase(unit)
+			_settled_known.erase(unit)
 	return living
 
 func who_fights_whom(occ: RoomOccupants, living: Dictionary[int, bool]) -> Array[Vector2i]:
@@ -312,9 +315,7 @@ func settle(occ: RoomOccupants, group: Array[int], links: Dictionary[int, Array]
 		if is_company(occ, unit):
 			fixed[unit] = Camp.OURS
 	if fixed.is_empty():
-		for unit: int in group:
-			if _settled.has(unit):
-				fixed[unit] = _settled[unit]
+		fixed = still_settled(occ, group, links)
 	if fixed.is_empty():
 		fixed = by_known_foes(occ, group, links)
 	var certain: bool = not fixed.is_empty()
@@ -348,6 +349,28 @@ func settle(occ: RoomOccupants, group: Array[int], links: Dictionary[int, Array]
 		camps[unit] = side_of(masks.get(unit, 0))
 		if certain:
 			_settled[unit] = camps[unit]
+			_settled_known[unit] = known(occ, unit)
+
+func still_settled(occ: RoomOccupants, group: Array[int], links: Dictionary[int, Array]) -> Dictionary[int, Camp]:
+	var found: Dictionary[int, Camp] = {}
+	var turned: bool = false
+	var learned: bool = false
+	for unit: int in group:
+		if not _settled.has(unit):
+			continue
+		found[unit] = _settled[unit]
+		learned = learned or _settled_known[unit] != known(occ, unit)
+		var near: Array[int] = links[unit]
+		turned = turned or (_settled[unit] != Camp.THIRD and near.any(func(other: int) -> bool: return _settled.get(other, Camp.NONE) == _settled[unit]))
+	if not turned and not learned:
+		return found
+	for unit: int in group:
+		_settled.erase(unit)
+		_settled_known.erase(unit)
+		if turned:
+			camps.erase(unit)
+	found.clear()
+	return found
 
 func by_known_foes(occ: RoomOccupants, group: Array[int], links: Dictionary[int, Array]) -> Dictionary[int, Camp]:
 	var found: Dictionary[int, Camp] = {}
@@ -355,7 +378,7 @@ func by_known_foes(occ: RoomOccupants, group: Array[int], links: Dictionary[int,
 		var side: Camp = known(occ, unit)
 		var near: Array[int] = links[unit]
 		if side != Camp.NONE and near.any(func(other: int) -> bool: return known(occ, other) not in [Camp.NONE, side]):
-			found[unit] = side
+			found[unit] = Camp.THIRD if near.any(func(other: int) -> bool: return other < unit and found.has(other) and known(occ, other) == side) else side
 	return found
 
 func by_facts(occ: RoomOccupants, group: Array[int], links: Dictionary[int, Array]) -> Dictionary[int, Camp]:

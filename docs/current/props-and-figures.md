@@ -253,9 +253,11 @@ two things about everybody in it, and `RoomOccupantsFight.fight_places()` only f
 - **Side** (`camp_of()`): the player's company is ours. Working outwards along the blows (`settle()`), whoever fights
   the company or is fought by it stands opposite and whoever fights one of those stands with us, whatever
   `FriendRules.whose()` says of him, so an ungrouped ally's charmed troll fighting an orc stands on our half; where the
-  company is not in the fight, a blow between two of different known sides settles it the same way (`by_known_foes()`). Sides
-  settled so stay while the fight lasts, also after that blow has run out (FIX.1728). With neither, the known sides decide,
-  and of two of one known side the lower id keeps his and the other stands on the flank. Somebody of no known side stands opposite whom he fights; one who trades blows with both
+  company is not in the fight, a blow between two of different known sides settles it the same way
+  (`by_known_foes()`). Sides settled so stay while the fight lasts, also after that blow has run out (FIX.1728), until two
+  on one side trade blows, somebody's known side changes or the company joins in: then they are worked out anew
+  (`still_settled()`). With neither, the known sides decide, and of two of one known side the lower id keeps his and the
+  other stands on the flank. Somebody of no known side stands opposite whom he fights; one who trades blows with both
   sides is the third side, on a flank. Sides given without facts are worked out anew when the company joins in. Nothing
   depends on the order of the list. People of a known side who take no part stand in their side's back line; people of
   no side who take no part keep the crowd's places, off the lines.
