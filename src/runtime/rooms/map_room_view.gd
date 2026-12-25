@@ -617,7 +617,8 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: 
 	if across.is_empty() or not abuts(layout, id, side, across) or absf(layout.ground.floor_gap(across, id)) >= Grid.LEVEL_HEIGHT * 6.0:
 		return found
 	var rows: Dictionary = WayRecords.sides(catalogue)
-	var pieces: SidePieces = SidePieces.of(BakedEdges.of(catalogue))
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
 	for pair: Variant in WayRecords.sides_of(catalogue, across):
 		var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
 		var faces: Dictionary = TypedRead.dict(row, "faces")
@@ -630,13 +631,14 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: 
 			ends_here = ends_here or str(TypedRead.dict_of(end).get("room", "")) == id
 		if ends_here:
 			continue
-		var centre: float = opening_centre(layout, pieces, str((pair as Array)[0]), id, across, side, window)
+		var centre: float = opening_centre(layout, pieces, ways, id, across, side, window)
 		found.append(Vector3(centre, float(window["width"]) * 0.5, layout.ground.floor_gap(across, id) + float(window.get("height", 0.0))))
 	return found
 
-static func opening_centre(layout: MapLayout, pieces: SidePieces, key: String, id: String, across: String, side: int, window: Dictionary) -> float:
+static func opening_centre(layout: MapLayout, pieces: SidePieces, ways: BakedEdges, id: String, across: String, side: int, window: Dictionary) -> float:
 	var mine: Vector2 = layout.rect_of(id).get_center()
-	if pieces != null and pieces.draws(key):
+	var key: String = pieces.key_of(ways, across, (side + 2) % 4) if pieces != null else ""
+	if not key.is_empty() and pieces.draws(key):
 		var middle: Vector3 = pieces.way_middle(layout, key, across, (side + 2) % 4)
 		return middle.x - mine.x * Grid.SIZE if side % 2 == 1 else middle.z + mine.y * Grid.SIZE
 	var theirs: Vector2 = layout.rect_of(across).get_center()
