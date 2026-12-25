@@ -6945,6 +6945,27 @@
    "state": "open"
   },
   {
+   "id": "prop.wall_art",
+   "sees": "whether a room's wall art (mural, wall_painting, wall_relief) is faded or limited to a few places: decided from the art's words and quote sentence in the props bake (faded: true, amount: few) and carried onto PropWallArt.read_wall_art(), alongside faded/few flags in data/props/murals.json for rooms whose reading lacks a wall art item",
+   "stage": "props bake",
+   "owner": "bake/props/decide.py:apply_wall_art",
+   "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props",
+   "readers": [
+    "src/shared/map/overlay_schema.gd",
+    "src/runtime/rooms/prop_wall_art.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_props_bake.py",
+    "tests/test_overlay_check.py",
+    "tests/murals_smoke.gd"
+   ],
+   "drawn_check": "tests/murals_smoke.gd check_faded_and_few() and check_every_room() verify faded strength on panels and rock decals and few_pictures count capping",
+   "ticket": "FIX.431",
+   "state": "open"
+  },
+  {
    "id": "prop.water",
    "sees": "automatic land growth and floating boats stay out of underwater terrain; land growth in open water stands on its bank",
    "stage": "props bake",

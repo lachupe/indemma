@@ -1137,7 +1137,7 @@ static func exact_hand_error(line: Dictionary) -> String:
 	return ""
 
 const BAKED_KEYS: Array[String] = ["prop", "origin", "evidence", "n", "where", "builder", "source", "rule", "material", "make",
-	"size", "state", "also", "amount", "on"]
+	"size", "state", "also", "amount", "on", "faded"]
 const BAKED_AMOUNTS: Array[String] = ["one", "few", "many", "covers", "littered"]
 
 static func valid_baked(entry: Variant) -> bool:
@@ -1154,6 +1154,8 @@ static func valid_baked(entry: Variant) -> bool:
 	if baked.has("amount") and not str(baked["amount"]) in BAKED_AMOUNTS:
 		return false
 	if baked.has("on") and (not baked["on"] is String or not PropNames.has_kind(PropNames.kind_of(str(baked["on"])))):
+		return false
+	if baked.has("faded") and not baked["faded"] is bool:
 		return false
 	return not baked.has("n") or (finite_number(baked["n"]) and float(baked["n"]) >= 1.0 and float(baked["n"]) <= 99.0)
 

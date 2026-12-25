@@ -58,6 +58,48 @@ from bake.shared import count_bands
 from bake.room_rules import model_pool
 from bake.shared import vocab
 
+WALL_ART_KINDS = ('mural', 'wall_painting', 'wall_relief')
+ART_NOUN = (r'(?:paintings?|murals?|frescoe?s?|carvings?|bas-reliefs?|reliefs?|runes?|etchings?|engravings?|drawings?|'
+            r'images?|pictures?|portraits?|tapestr(?:y|ies)|writings?|letters?|inscriptions?|motifs?|maps?|designs?|'
+            r'patterns?|symbols?)')
+FADED_ART = re.compile(
+    r'(?:almost completely faded|all but faded|faded?(?: away| with age)?|faint|dimly (?:seen|visible)|'
+    r'dim remnants? of|barely (?:visible|legible|detectable)|scarcely visible|hardly visible|blurred(?: with age)?|'
+    r'flaked away|worn away|peeling|unreadable)\W+(?:\w+\W+){0,4}?' + ART_NOUN
+    + r'|' + ART_NOUN + r'\W+(?:\w+\W+){0,8}?(?:have |has |are |is |seem |were |was |now |still |almost |completely |'
+    r'mostly |nearly |for the most part |many are |though |and |but )*'
+    r'(?:faded|faint|blurred(?: with age)?|worn away|peeling|unreadable|barely (?:visible|legible|detectable)|'
+    r'dimly (?:seen|visible)|almost completely faded|all but faded|no longer able to be seen)'
+    + r'|\bpaint\W+(?:\w+\W+){0,2}?peeling\b',
+    re.I,
+)
+FEW_ART = re.compile(r'\b(?:a few|few|couple of|some old)\W+(?:[\w-]+\W+){0,6}?' + ART_NOUN + r'\b', re.I)
+
+
+def sentence_at(text, quote):
+    if not text or not quote:
+        return quote or ''
+    low_t = text.lower()
+    low_q = quote.lower().strip()
+    idx = low_t.find(low_q)
+    if idx < 0:
+        return quote
+    start = max(low_t.rfind('.', 0, idx), low_t.rfind('!', 0, idx), low_t.rfind('?', 0, idx)) + 1
+    ends = [pos for pos in (low_t.find('.', idx + len(low_q)), low_t.find('!', idx + len(low_q)), low_t.find('?', idx + len(low_q))) if pos >= 0]
+    end = min(ends) + 1 if ends else len(text)
+    return text[start:end].strip()
+
+
+def apply_wall_art(item, kind, p, desc):
+    if kind not in WALL_ART_KINDS:
+        return
+    text = '%s. %s' % (str(p.get('what', '')), sentence_at(desc, str(p.get('e', ''))))
+    if FADED_ART.search(text):
+        item['faded'] = True
+    if 'amount' not in item and FEW_ART.search(text):
+        item['amount'] = 'few'
+
+
 RULES = pr.RULES
 HAND_LAYERS = ('readings.json', 'layout_hand.json', 'relief_climbs.json', 'relief_scale.json')
 TOOL = 'reading'
@@ -837,6 +879,7 @@ class Baker:
             decide('merged')
             same.setdefault('also', []).append('%s %s "%s"' % (category, regkey, quote))
             merge_count(same, p, category)
+            apply_wall_art(same, kind, p, room.get('desc', ''))
             return
         what = str(p.get('what', '')).strip()
         detail = '; '.join(s for s in (what, str(p.get('where', '')).strip()) if s and category != 'exit')
@@ -855,6 +898,7 @@ class Baker:
                 'source': category, 'evidence': evidence, '_at': at}
         item.update(fields)
         counted(item, p)
+        apply_wall_art(item, kind, p, room.get('desc', ''))
         if hut and hut.get('one'):
             item.pop('amount', None)
             if 'n' in item:

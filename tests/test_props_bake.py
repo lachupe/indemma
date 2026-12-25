@@ -1295,3 +1295,80 @@ class WagonLook(unittest.TestCase):
             contents=contents,
         )
         self.assertEqual(names(entry), ['cart:wrecked'])
+
+
+class WallArt(unittest.TestCase):
+    def test_faded_and_few_follow_the_words(self):
+        desc = 'The walls of this cave are cracked and there are some old and now almost completely faded paintings on them.'
+        entry, _, _ = bake(
+            props=[prop('wall_painting', 'completely faded paintings on them', what='faded wall paintings', where='on the walls')],
+            desc=desc,
+            terrain='CAVERN',
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual((item['prop'], item.get('faded'), item.get('amount')), ('wall_painting', True, 'few'))
+
+    def test_a_few_faint_carvings_bake_faded_and_few(self):
+        desc = 'There are a few faint carvings on the wall of the cavern, showing goblins worshipping their leaders.'
+        entry, _, _ = bake(
+            props=[prop('wall_relief', 'a few faint carvings on the wall', what='faint carvings', where='on the wall')],
+            desc=desc,
+            terrain='CAVERN',
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual((item['prop'], item.get('faded'), item.get('amount')), ('wall_relief', True, 'few'))
+
+    def test_blurred_and_peeling_bake_faded_without_forcing_few(self):
+        blurred = 'Painted images line the walls, though many are blurred with age and even more have been defaced by the orcs.'
+        entry, _, _ = bake(
+            props=[prop('wall_painting', 'Painted images line the walls', what='blurred painted images', where='along the walls')],
+            desc=blurred,
+            terrain='INDOORS',
+            rr7_items={'p0': {'kind': 'wall_painting', 'n': 0, 'amount': 'many'}},
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual((item.get('faded'), item.get('amount')), (True, 'many'))
+
+        peeling = 'The walls have been painted, but the plaster is crumbling and the paint peeling.'
+        entry, _, _ = bake(
+            props=[prop('wall_painting', 'the plaster is crumbling and the paint peeling', what='painted walls', where='on the walls')],
+            desc=peeling,
+            terrain='INDOORS',
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual((item.get('faded'), item.get('amount')), (True, None))
+
+    def test_unrelated_few_or_faded_words_leave_normal_art_alone(self):
+        desc = 'A few torches line the way. Glory long since faded. Intricate carvings cover the walls.'
+        entry, _, _ = bake(
+            props=[prop('wall_relief', 'Intricate carvings cover the walls', what='carvings', where='on the walls')],
+            desc=desc,
+            terrain='INDOORS',
+        )
+        item = entry['baked_props'][0]
+        self.assertNotIn('faded', item)
+        self.assertNotIn('amount', item)
+
+    def test_merged_faded_mention_marks_the_kept_item(self):
+        desc = 'Carvings cover the walls. Faint carvings can be seen on each wall.'
+        entry, _, _ = bake(
+            props=[
+                prop('wall_relief', 'Carvings cover the walls', what='carvings', where='on the walls'),
+                prop('wall_relief', 'Faint carvings can be seen', what='faint carvings', where='on each wall'),
+            ],
+            desc=desc,
+            terrain='INDOORS',
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual(item.get('faded'), True)
+
+    def test_existing_reread_amount_is_kept(self):
+        desc = 'The walls are decorated with paintings, a few portraits and one landscape.'
+        entry, _, _ = bake(
+            props=[prop('wall_painting', 'paintings, a few portraits', what='paintings', where='on the walls')],
+            desc=desc,
+            terrain='INDOORS',
+            rr7_items={'p0': {'kind': 'wall_painting', 'n': 0, 'amount': 'many'}},
+        )
+        item = entry['baked_props'][0]
+        self.assertEqual(item.get('amount'), 'many')

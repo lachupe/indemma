@@ -648,6 +648,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "intricate pictures have been chiselled out of the solid rock, depicting now long forgotten Dwarven heroes, proudly brandishing their magnificent weapons"
 				}
 			]
@@ -1207,6 +1208,7 @@
 					],
 					"wish": "faint goblin carvings: goblins worshipping leaders, leaders heading inward followed by slaves carrying large chests",
 					"faded": true,
+					"few": true,
 					"quote": "There are a few faint carvings on the wall of the cavern, showing goblins worshipping their leaders"
 				}
 			],
@@ -1553,6 +1555,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "a multitude of intricately carved runes on the walls, though for the most part they are unreadable now"
 				}
 			]
@@ -3084,6 +3087,7 @@
 						"north"
 					],
 					"wish": "very ancient huge mural of many scenes, parts flaked away",
+					"faded": true,
 					"quote": "This crossing is largely dominated by the huge mural that is on the north wall"
 				}
 			]
@@ -3931,6 +3935,7 @@
 						"any"
 					],
 					"wish": "remnant writing on the stumps of eight old columns, figures destroyed",
+					"faded": true,
 					"quote": "only some writing can still be seen on them"
 				}
 			]
@@ -4273,6 +4278,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "The walls of this tomb are covered in strange runes and paintings"
 				},
 				{
@@ -4285,6 +4291,7 @@
 						"all"
 					],
 					"wish": "barely legible strange runes among the paintings, worn by ages",
+					"faded": true,
 					"quote": "The walls of this tomb are covered in strange runes and paintings"
 				}
 			]
@@ -4395,6 +4402,7 @@
 						"east"
 					],
 					"wish": "blurred old painted images lining the corridor walls, many scratched and defaced by orcs",
+					"faded": true,
 					"quote": "Painted images line the walls, though many are blurred with age and even more have been defaced by the orcs"
 				}
 			]
@@ -6671,6 +6679,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "Looking at the walls one can see that they have been painted and sculpted"
 				},
 				{
@@ -6682,6 +6691,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "painted and sculpted, but plaster is crumbling and the paint peeling"
 				}
 			]
@@ -6871,6 +6881,7 @@
 					"sides": [
 						"all"
 					],
+					"faded": true,
 					"quote": "The walls and ceiling are faced with white marble, once inlaid with runes of some more precious stone. The filling is gone and the runes chipped and defaced"
 				}
 			]
@@ -7186,6 +7197,7 @@
 					"sides": [
 						"any"
 					],
+					"faded": true,
 					"quote": "completely unadorned save for a single faded painting and a set of hooks"
 				}
 			],

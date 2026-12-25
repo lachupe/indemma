@@ -48,7 +48,7 @@ PATCH_VALUES = {
     "land": ({"rock": "abc", "form": {"ridge": 1.0}}, {"form": {"ridge": 3.0}}),
     "props": ([PROP, {"prop": PROP, "at": [1.0, 1.0], "n": 2.0}], [{"prop": PROP, "at": [9.0, 0.0]}]),
     "hand_props": ([PROP, EXACT], [dict(EXACT, tint="#+12345")]),
-    "baked_props": ([{"prop": PROP, "amount": "few"}], [{"prop": PROP, "colour": "red"}]),
+    "baked_props": ([{"prop": PROP, "amount": "few", "faded": True}], [{"prop": PROP, "faded": "yes"}]),
     "removals": (["baked:%s#0" % PROP], ["list:%s#0" % PROP]),
     "fingerprints": ({"reading:x#1": "ab"}, {"reading:x#1": ""}),
     "places": ({"baked:x#0": {"at": [1.0, 1.0]}, "exit:up": {"reach": 4.0}}, {"exit:up": {"reach": 10.0}}),
