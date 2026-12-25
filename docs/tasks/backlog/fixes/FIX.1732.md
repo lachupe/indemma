@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Testing track"
 verification: {"test": "GroupCalls banner and line wrap and clamp within hud.bottom_span above the bottom bars, covering neither the Log nor the lower-right corner at 1280x720 and 1600x900."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/bottom_bars_smoke.gd"
 deep_check: "Layout check at 1280x720 and 1600x900; no extra deep check beyond bottom_bars_smoke"
 track: "Testing track"
+implementers: ["Testing track"]
+stage: "in-progress"
+branch: "fix/1732-group-calls-log"
+worktree: "mume3d-fix-1732"
+assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-fix-1732", "branch": "fix/1732-group-calls-log", "started": "2026-12-25T12:43:09Z"}
 ---
 
 # FIX.1732 — Group calls banner and line centre on the whole screen and can overlap the Log
