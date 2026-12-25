@@ -9,11 +9,12 @@ owner: "fixer-935"
 landed: "41cb230cd3 2026-12-19"
 requests: []
 dropped_requests: ["FIX.922"]
-implementers: ["fixer-935"]
 stage: "in-progress"
 branch: "fix/935-space-across-way-1225"
 worktree: "mume3d-bf-935"
 assignment: {"session": "fixer-935", "name": "fixer-935", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/935-space-across-way-1225", "started": "2026-12-25T22:08:46Z"}
+implementers: ["fixer-935"]
+review: {"reviewer": "reviewer-935-416d7d00", "model": "Gemini", "day": "2026-12-25", "sha": "07d892bd87", "verdict": "land", "check": ["model_door_passage_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.935.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
@@ -152,3 +153,14 @@ The Large_Tent item (14428 to 14432) is no niche: the shrunken tent's door is to
 ## From FIX.1714, 2026-12-25
 
 The sight ray towards the cottage 2227 from 2224 starts behind the miniature, since the way window is at the south edge of the cell, so the ray reports the house's back although its door faces the viewer. The check should start its ray in front of the miniature.
+
+## Independent review 2026-12-25 · 07d892bd87 · reviewer-935-416d7d00
+
+- reviewer: reviewer-935-416d7d00
+- model: Gemini
+- day: 2026-12-25
+- sha: 07d892bd87
+- verdict: land
+- check: model_door_passage_smoke
+- source: storage/topics/bugfixing-1225-b1/review-FIX.935.md
+- recorded_by: unregistered
