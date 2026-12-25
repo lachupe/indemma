@@ -156,3 +156,7 @@ The half size rock door was laid in the cliff, but the side row named drawer mod
 ## Baked 2026-12-25
 
 The fix b290d4af3e is in main and in the bake f93076ff4d: the row 15279:east|15280:west has its drawer (way_object, rock door) and is not covered. Not yet seen in a picture: 15279:side:east.
+
+## Picture 2026-12-26
+
+Seen on main 7f443584cd: a rock door in a stone frame stands in the cliff on the east side of 15279. <storage>/ticket-shots/mapedits-1226/east-door.png, east-wide.png; 8896 north: secret.png.
