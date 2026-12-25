@@ -52,6 +52,9 @@ func shell_rooms(map: MapCatalogue) -> void:
 		check(not bool(plan["through"][posmod(side + int(plan["turn"]), 4)]), "room %s's ceiling does not run through into the shell's room: %s" % [kit_room, plan["through"]])
 		no_open_strip(built, side, Vector2(4.5, 9.0))
 		no_open_strip(other, side, Vector2(5.0, 11.0))
+		var closing := built.get_node_or_null(RoomCeiling.SEAM_FACE) as MeshInstance3D
+		check(closing != null and closing.material_override == built.material_override and closing.cast_shadow == built.cast_shadow,
+			"the face towards the shell is its room's own, drawn as the ceiling is")
 		built.free()
 		other.free()
 	map.remove_meta(&"cave_shells")

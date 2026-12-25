@@ -56,6 +56,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 	node.mesh = lifted(mesh_for(plan), view.ground_facts.relief, int(plan["turn"]), scale)
 	node.material_override = material_for(view, plan)
 	var art: Material = ceiling_art(view, catalogue, plan)
+	var skirt_look: Material = node.material_override if art == null or bool(plan.get("painted", false)) else art
 	if art != null and bool(plan.get("painted", false)) and node.mesh != null and node.mesh.get_surface_count() > 1:
 		node.set_surface_override_material(0, art)
 		node.set_surface_override_material(1, node.material_override)
@@ -72,6 +73,14 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		node.mesh = null
 		node.set_meta("envelope_dark", true)
 		return node
+	var face: ArrayMesh = seam_face(plan)
+	if face != null:
+		var closing := MeshInstance3D.new()
+		closing.name = SEAM_FACE
+		closing.mesh = lifted(face, view.ground_facts.relief, int(plan["turn"]), scale)
+		closing.material_override = skirt_look
+		DrawReach.none(closing)
+		node.add_child(closing)
 	var veil: ArrayMesh = dark_veil(plan)
 	if veil != null:
 		var hung := MeshInstance3D.new()
@@ -128,12 +137,12 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 				room_through[side] = true
 			elif their_top < float(outline["tops"][side]) * scale - SEAM_LEAST:
 				lower[side] = their_top / scale
-	var up_to: Array[float] = [-1.0, -1.0, -1.0, -1.0]
+	var roofs: Array[float] = [-1.0, -1.0, -1.0, -1.0]
 	for side: int in range(4):
 		var seam: Vector2 = TileStore.of(catalogue).seam_of(view.id, side) if mapped and room_sides[side] == OPEN else Vector2.ZERO
 		if seam != Vector2.ZERO:
 			lower[side] = minf(seam.x / scale, lower[side] if lower[side] >= 0.0 else float(outline["tops"][side]))
-			up_to[side] = seam.y / scale
+			roofs[side] = seam.y / scale
 	if (vaulted or beams >= 0) and mapped:
 		for side: int in range(4):
 			if room_through[side] or room_sides[side] != OPEN or side % 2 != (int(outline["axis"]) if vaulted else beams):
@@ -159,6 +168,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	if "up" in view.vertical_exits and WayShape.drawn_room_end(up) and WayShape.top_of(up, "up") > edge - 0.4:
 		room_hole = opening_for(WayShape.stairwell_rect("up", up))
 	var skirts: Array[float] = []
+	var seam_skirts: Array[float] = [-1.0, -1.0, -1.0, -1.0]
 	var relief: PackedFloat32Array = view.ground_facts.relief
 	for side: int in range(4):
 		var top: float = RoomSides.side_top(view, side, false)
@@ -166,7 +176,10 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			top -= GroundHeight.room_lift_at(relief, Vector2(NORMALS[side].x, NORMALS[side].z) * Grid.SIZE * 0.5)
 			top /= scale
 		var meets: float = float(outline["tops"][side])
-		if lower[side] >= 0.0:
+		if roofs[side] >= 0.0:
+			seam_skirts[side] = snappedf(lower[side] - 0.05, 0.05)
+			skirts.append(-1.0)
+		elif lower[side] >= 0.0:
 			skirts.append(snappedf(lower[side] - 0.05, 0.05))
 		else:
 			var most: float = INF if float(outline.get("lift", 0.0)) > 0.0 else MAX_SKIRT
@@ -198,7 +211,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	for m: int in range(4):
 		sides.append(str(room_sides[posmod(m - turn, 4)]))
 		through.append(room_through[posmod(m - turn, 4)])
-	return {"skirts": skirts, "up_to": up_to, "scale": scale,
+	return {"skirts": skirts, "seam_skirts": seam_skirts, "seam_roofs": roofs, "scale": scale,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"variant": seed % (VARIANTS if kind == ROCK or kind == CUT else BUILT_VARIANTS), "turn": turn,
 		"family": family, "look": look, "picture": "" if bool(outline.get("unseen", false)) else stone_picture(view, catalogue, overlay, kind, look, bool(outline.get("domed", false))), "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
@@ -435,6 +448,7 @@ const VEIL_TAKES := Vector2(0.07, 0.3)
 const APRON_REACH: float = 3.2
 const APRON_TAKES: float = 0.9
 const VEIL: String = "DarkVeil"
+const SEAM_FACE: String = "SeamFace"
 const VEIL_AFTER: float = 4000.0
 
 static func toned_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, low: Color, high: Color, uv: Vector2) -> void:
@@ -1057,7 +1071,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		skirted = skirted or skirt >= 0.0
 	var key: String = "%s|%d|%.2f|%.2f|%s|%s|%s|%.2f|%s|%s|%s|%s|%s|%s" % [plan["kind"], plan["variant"], plan["edge"], plan["rise"],
 		plan["family"], str(plan.get("look", "")) + str(plan.get("picture", "")), plan["large"], minf(float(plan.get("cap", INF)), 99.0), str(plan["turn"]) if skirted else "-",
-		str(plan.get("skirts", [])) + str(plan.get("up_to", [])), plan.get("sides", []), plan.get("through", []), plan.get("hall", Rect2()),
+		plan.get("skirts", []), plan.get("sides", []), plan.get("through", []), plan.get("hall", Rect2()),
 		plan.get("tops", []) if skirted else "-"] + ("|unseen" if bool(plan.get("unseen", false)) else "") \
 		+ ("|domed" if bool(plan.get("domed", false)) else "") \
 		+ ("|painted" if bool(plan.get("painted", false)) else "")
@@ -1289,12 +1303,24 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 			continue
 		quad(surface, a + Vector3.UP * bottom, b + Vector3.UP * bottom, b + Vector3.UP * top,
 			a + Vector3.UP * top, -normal, colour, tex)
-		var high: float = float(plan["up_to"][side])
+		var high: float = float(plan["seam_roofs"][side]) if plan.has("seam_roofs") else -1.0
 		if high > bottom:
 			quad(surface, a + Vector3.UP * bottom, b + Vector3.UP * bottom, b + Vector3.UP * high, a + Vector3.UP * high, normal, colour, tex)
 		if bool(plan.get("painted", false)) and top - bottom > CORNICE_FROM:
 			add_ledge(surface, a, b, normal, bottom, 0.22, 0.3, colour.darkened(0.28), tex)
 			add_ledge(surface, a, b, normal, top - 0.32, 0.32, 0.26, colour.darkened(0.28), tex)
+
+static func seam_face(plan: Dictionary) -> ArrayMesh:
+	var bottoms: Array = plan.get("seam_skirts", [])
+	if bottoms.all(func(bottom: float) -> bool: return bottom < 0.0):
+		return null
+	var closed: Dictionary = plan.duplicate()
+	closed["skirts"] = bottoms
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	add_skirts(surface, closed, swatch(str(plan["family"])))
+	var face: ArrayMesh = GpuReadback.made(surface)
+	return face if face.get_surface_count() > 0 else null
 
 const CORNICE_FROM: float = 1.2
 
