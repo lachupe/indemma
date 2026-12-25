@@ -2455,21 +2455,62 @@
 			"footprint": 0.9,
 			"pieces": [
 				{
-					"piece": "temple_wooden_chair",
-					"any": [
-						"temple_wooden_chair",
-						"img_chair_plain_oak"
-					],
-					"height": 1.35
-				},
-				{
-					"piece": "night_banner_pole",
-					"height": 2.6,
-					"dz": -0.55
+					"piece": "bmh_obsidian_throne",
+					"height": 2.2
 				}
 			],
 			"max": 1,
 			"appearances": {
+				"orcish": {
+					"_comment": "FIX.1369: a throne in a room orcs built or hold is the crude stone seat with a fur (MapRoomView.things_culture); the dwarven marble throne is the default only for dwarven and numenorean halls.",
+					"pieces": [
+						{
+							"piece": "night_troll_seat",
+							"height": 2.2
+						}
+					]
+				},
+				"elven": {
+					"_comment": "FIX.1369 (Akasha's Meditation Chamber: \"carved with elvish motifs\"): the elven throne is the leaf-backed elven seat, larger than the chair; no taller elven throne is installed yet (docs/model-requests.md).",
+					"pieces": [
+						{
+							"piece": "m3_elven_chair",
+							"height": 1.4
+						}
+					]
+				},
+				"silvan": {
+					"pieces": [
+						{
+							"piece": "m3_elven_chair",
+							"height": 1.4
+						}
+					]
+				},
+				"mannish": {
+					"pieces": [
+						{
+							"piece": "bmh_ebony_high_seat",
+							"height": 1.8
+						}
+					]
+				},
+				"dunlending": {
+					"pieces": [
+						{
+							"piece": "bmh_ebony_high_seat",
+							"height": 1.8
+						}
+					]
+				},
+				"hobbit": {
+					"pieces": [
+						{
+							"piece": "bmh_ebony_high_seat",
+							"height": 1.8
+						}
+					]
+				},
 				"graven": {
 					"_comment": "By hand only (2026-10-09; Meshy, kit moria-east-gate item 5): The Graven Throne of the Dwarf-lords on its dais, 2.6 high and about 2.4 across.",
 					"pieces": [
@@ -2503,6 +2544,22 @@
 						{
 							"piece": "bmh_ebony_high_seat",
 							"height": 1.8
+						}
+					]
+				},
+				"marble": {
+					"pieces": [
+						{
+							"piece": "bmh_marble_throne",
+							"height": 2.2
+						}
+					]
+				},
+				"iron": {
+					"pieces": [
+						{
+							"piece": "way_iron_throne",
+							"height": 3.0
 						}
 					]
 				}

@@ -403,6 +403,8 @@ meshy-bm-halls/Dwarven_Mahal_Stalagmite.glb  # reserved: FEAT.507 list c, made f
 meshy-bm-halls/Dwarven_Mahal_Stalagmite_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Marble_Counter.glb
 meshy-bm-halls/Dwarven_Marble_Counter_Image_0.jpg
+meshy-bm-halls/Dwarven_Marble_Throne.glb
+meshy-bm-halls/Dwarven_Marble_Throne_Image_0.jpg
 meshy-bm-halls/Dwarven_Mountain_Banner.glb
 meshy-bm-halls/Dwarven_Mountain_Banner_Image_0.jpg
 meshy-bm-halls/Dwarven_Mushroom_Table.glb
@@ -2512,8 +2514,8 @@ meshy-ways/Way_Cave_Mouth_Narrow.glb
 meshy-ways/Way_Cave_Mouth_Narrow_Image_0.jpg
 meshy-ways/Way_Cave_Mouth_Wide.glb
 meshy-ways/Way_Cave_Mouth_Wide_Image_0.jpg
-meshy-ways/Way_Iron_Throne_Raised_Dais.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-meshy-ways/Way_Iron_Throne_Raised_Dais_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-ways/Way_Iron_Throne_Raised_Dais.glb  # reserved: drawn only by the hand rows of 7928, 102838, 9321 (FIX.1369)
+meshy-ways/Way_Iron_Throne_Raised_Dais_Image_0.jpg  # reserved: drawn only by the hand rows of 7928, 102838, 9321 (FIX.1369)
 meshy-ways/Way_Mine_Timber_Opening.glb
 meshy-ways/Way_Mine_Timber_Opening_Image_0.jpg
 meshy-ways/Way_Rock_Cut_Steps.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
