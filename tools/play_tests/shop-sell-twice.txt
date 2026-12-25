@@ -9,21 +9,26 @@ the character enters an armour shop with two helms
   is 20s session.playing true
   world room 3887
   expect 10s The King's Armoury
-  send buy 101
-  expect 10s You now have a fine leather helmet
+  send buy 103
+  expect 10s You now have a pot helm
   send buy 102
   expect 10s You now have a great helm
 the inventory window shows both helms
   press Inventory
   reads 30s InventoryWindow great helm
-  reads 10s InventoryWindow fine leather helmet
-selling one helm and pressing Sell again before the new listing leaves the other helm unsold
-  set Inventory.window.selected_source {"kind":"mume_item","role":"inventory","index":0,"name":"a great helm","count":1}
-  call Inventory.window.refresh_action_bar
+  reads 10s InventoryWindow pot helm
+selling one helm and pressing Sell again before the new listing sends nothing for the other
+  is 5s readers.trade._serial 0
+  call Inventory.window.storage.pool.0.pick
   press Sell
   expect 10s You sell a great helm
+  isnt 5s readers.trade.current m3d-1
+  is 5s readers.char_items.carried_doubted true
   press Sell
+  is 1s readers.trade._serial 1
+  reads 5s InventoryWindow Select it again
   wait 2
+  is 1s readers.trade._serial 1
   send inventory
-  expect 10s a fine leather helmet
-  reads 10s InventoryWindow fine leather helmet
+  expect 10s a pot helm
+  reads 10s InventoryWindow pot helm

@@ -54,6 +54,8 @@ SHOP_STOCK = (
      "condition": "flawless", "age": "new", "price": "4 silver 41 copper", "copper": 441, "group": 0},
     {"number": 102, "count": "four", "plural": "great helms", "singular": "a great helm",
      "condition": "flawless", "age": "new", "price": "4 gold 17 silver", "copper": 9700, "group": 0},
+    {"number": 103, "count": "six", "plural": "pot helms", "singular": "a pot helm",
+     "condition": "flawless", "age": "new", "price": "1 gold 5 silver", "copper": 2500, "group": 0},
     {"number": 203, "count": "six", "plural": "iron broadswords", "singular": "an iron broadsword",
      "condition": "flawless", "age": "new", "price": "2 gold 15 silver", "copper": 5500, "group": 1},
     {"number": 304, "count": "nine", "plural": "strips of dried meat", "singular": "a strip of dried meat",
@@ -112,7 +114,7 @@ def item_matches(thing, needle):
     if " " in needle:
         return needle in low
     words = re.findall(r"[a-z0-9]+", low)
-    return any(part.startswith(needle) or (len(needle) >= 3 and part.endswith(needle)) for part in words)
+    return any(part.startswith(needle) for part in words)
 
 
 def pick_item(items, query):
@@ -526,9 +528,6 @@ class Session:
             return next((item for item in SHOP_STOCK if item["number"] == number), None)
         return next((item for item in SHOP_STOCK if cleaned in item["singular"].lower() or cleaned in item["plural"].lower()), None)
 
-    def carried_item(self, query):
-        return pick_item(self.carried, query)[1]
-
     def sell_price(self, item_name):
         match = next((item for item in SHOP_STOCK if item["singular"] == item_name), None)
         return max(1, match["copper"] // 2) if match is not None else DEFAULT_SELL_COPPER
@@ -875,6 +874,8 @@ class StandIn:
         elif action == "page":
             if not value.isdigit():
                 return "world page N: lines per page (0 disables the pager)"
+            if session.pager is not None:
+                return "cannot change page size while the pager is waiting"
             session.page_size = int(value)
         elif action == "void":
             session.say(VOID + "\r\n")
