@@ -724,6 +724,7 @@ func side_rock_obstacles() -> void:
 	var layout_order := preload("res://tests/layout_order_smoke.gd")
 	var map := MapCatalogue.new()
 	layout_order.add_room(map, "0", Vector3i(1, 1, 0), "FIELD", {})
+	bake_made_up(map)
 	var meshes: Array[String] = ["rock", "tuft", "crown", "kit:wallkits/mannish/wall", "field_wall"]
 	var records := PackedByteArray()
 	records.append_array(pack_side_piece(18.0, 16.0, 0.0, 2.0, 1.8, 0, 0))
