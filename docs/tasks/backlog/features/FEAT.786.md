@@ -6,10 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "action_bar_smoke, test_default_bindings: F1-F12 bind #slot 1..12, Slot 1 defaults to kill $target, Slots 5-8 default to open/close/unlock/lock $door"}
 worker_size: "medium"
 fast_check: "tests/action_bar_smoke.gd"
 deep_check: "tests/fight_keys_smoke.gd"
+verification: {"test": "action_bar_smoke, test_default_bindings: F1-F12 bind #slot 1..12, Slot 1 defaults to kill $target, Slots 5-8 default to open/close/unlock/lock $door"}
+topic_plan: "self"
 ---
 
 # FEAT.786 — Default slots on F1-F12: Kill in Slot 1, doors in Slots 5-8, class starters in Slots 2-4
