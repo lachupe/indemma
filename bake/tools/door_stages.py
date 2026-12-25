@@ -1,10 +1,10 @@
 # ticket: FIX.1619
 """The heights of every room after each stage of the height solve of step 5h (FIX.1619's census): the stages' functions are wrapped where the
 solve calls them, in the forked window workers too, and the marks ride back in the window payload to the merge (harvest["stages"]), kept by the
-window that owns the room. A stage a window never runs (no silent room, no area) has the mark of the stage before it."""
+window that owns the room. No window is read back from the store: each is solved. A stage a window never runs (no silent room, no area) has the mark of the stage before it."""
 import functools
 
-from bake.land import landform_field, room_heights, solve_regions, water_rules, window_solve
+from bake.land import landform_field, room_heights, solve_regions, water_rules, window_pieces, window_solve
 from bake.shared import solver
 
 ORDER = ("first solve", "river", "hill faces", "clamps", "water", "areas", "silent", "canyons", "channel cut", "story", "final")
@@ -78,3 +78,4 @@ def install():
     around(window_solve, "story_enforce", after="story", at=lambda story, rooms, height, *a: height)
     window_solve.solve = solving(window_solve.solve)
     solve_regions.merged = harvesting(solve_regions.merged)
+    window_pieces.kept = lambda data, code_of: window_pieces.Kept("census", {}, None, None, None)
