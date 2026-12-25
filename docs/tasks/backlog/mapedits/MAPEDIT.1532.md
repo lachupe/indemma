@@ -117,7 +117,24 @@ _Read at intake on 2026-12-25 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The road 117067, the bridge 117068 and the approach 120214 share one centre line at x 248.75 where they meet: the deck, the road and the wheel track enter and leave on the same line, and the ground edges, hedge and fence no longer jump at the seams.
+- No way changes in any of the six rooms (table below). The hedge and the dike keep their room west of x 248.5.
+- 117068 shows a modelled stone humpback bridge (installed `br1219_stone_arch`: solid sides, low parapets, ends on whole ground) over the dike, not the plain plank mat.
+- The one rule and the census of every bridge still built by code are written in the bridges file, with the room, the words, the builder, the fitting model and the reason for each one left.
+- Every room the rule covers shows its installed model; the rest are listed with what is missing. 21954, 21966, 21969 and Moria are untouched.
+- Cost near 117067 (draws, triangles, loads) is given before and after.
+- Capture rooms: 117067, 117068, 120214, 8035, 8537, 12833
+
+Before and after (frame space:bree, middle x,y; size width x depth in cells):
+
+| Room | Before middle | Before size | After middle | After size | Ways (unchanged) |
+|---|---|---|---|---|---|
+| 117070 | 248.75,-111 | 0.5x1 | same | same | S 117067, E 117065 |
+| 117067 | 248.75,-112 | 0.5x1 | same | same | N 117070, S 117068, E 117066 |
+| 117066 | 249.25,-112 | 0.5x1 | same | same | W 117067, N 117065 |
+| 117065 | 249.25,-111 | 0.5x1 | same | same | |
+| 117068 | 248.5,-113 | 1.0x1 | 248.75,-113 | 0.5x1 | N 117067, S 120214 |
+| 120214 | 248.125,-114 | 1.25x1 | 248.25,-114 | 1.5x1 | N 117068, W 120219 |
 
 ## Processing and acceptance
 
