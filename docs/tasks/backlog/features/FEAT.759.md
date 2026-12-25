@@ -10,13 +10,11 @@ verification: {"scenario": "a HUD smoke: one press of the look button sends one 
 topic_plan: "self"
 fast_check: "the button's HUD smoke"
 deep_check: "crowd_smoke, combat_smoke"
-review: {"reviewer": "indemma-reviewer (fresh context)", "model": "opus", "day": "2026-12-25", "sha": "bd251605f890", "verdict": "land", "check": ["fight_prompt_smoke", "crowd_smoke"], "remaining": "compare the look lines with Room.Chars over a real recorded fight (tools/look_compare.py on probe/759-look-compare); read the lines only if Room.Chars proves late or incomplete", "source": "storage/topics/crowd-review-1224/review-759.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
 implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
-stage: "handed-over"
-branch: "feat/759-look-button@bd251605f890ac6580cfdd3b21088b466a700916"
+stage: "in-progress"
+branch: "feat/759-look-button"
 worktree: "mume3d-combat759"
-stage_note: "The button only; the ticket stays open for the comparison over a recorded fight"
-assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat759", "branch": "feat/759-look-button@bd251605f890ac6580cfdd3b21088b466a700916", "started": "2026-12-25T21:28:38Z"}
+assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat759", "branch": "feat/759-look-button", "started": "2026-12-25T21:29:14Z"}
 ---
 
 # FEAT.759 — Look in a fight: a look button, and who fights whom read from its lines
