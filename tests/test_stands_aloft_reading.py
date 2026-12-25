@@ -5,7 +5,6 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
-import readings_skies
 from bake.room_rules.room_facts import presentation
 from bake.room_rules.room_facts.catalogue import Catalogue
 from bake.room_rules.room_facts.layout import Layout
@@ -13,6 +12,7 @@ from bake.room_rules.room_facts.overlay import Overlay
 from bake.room_rules.room_facts.people import People
 from bake.room_rules.room_facts.world import World
 from bake.shared import paths
+from tools import readings_skies
 
 
 class StandsAloftReadingTest(unittest.TestCase):
