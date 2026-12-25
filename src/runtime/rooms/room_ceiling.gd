@@ -789,7 +789,7 @@ static func placed_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 		look = house_look(catalogue, id, sky)
 	if look.is_empty():
 		look = men_look(sky, catalogue.room_table.name_of(id))
-	if look_kind(look) == TIMBER and not cave_look(sky, catalogue.field(id, "terrain", "")).is_empty():
+	if not look.is_empty() and not cave_look(sky, catalogue.field(id, "terrain", "")).is_empty():
 		look = cave_look(sky, catalogue.field(id, "terrain", ""))
 	return look if kind != TIMBER or look_kind(look) == TIMBER else ""
 

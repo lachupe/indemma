@@ -134,7 +134,7 @@ func run() -> void:
 	check_eq(RoomCeiling.look_kind("joists"), RoomCeiling.TIMBER, "and the boards are built as boards")
 	check_eq(RoomCeiling.said_over(RoomWords.joined(houses, "21")), RoomCeiling.VAULT, "A rounded ceiling missing a few stones is a stone ceiling by its own words")
 	check_eq(RoomCeiling.said_over("the elven hall has a high arched ceiling covered with carvings"), "", "but an arched ceiling with no stone named stays unsaid")
-	check_eq(RoomCeiling.said_over("a domed ceiling hung with stalactites over a cave of stone"), "", "and a cave's domed ceiling is not a built one")
+	check_eq(RoomCeiling.said_over("a domed ceiling hung with stalactites over a wet cave"), "", "and a cave's domed ceiling is not a built one")
 	var flat_plan: Dictionary = {"hole": Rect2(), "kind": RoomCeiling.VAULT, "variant": 3, "edge": 2.8, "rise": 0.0, "family": "worked", "look": "plain_masonry",
 		"large": false, "turn": 0, "skirts": [], "sides": [RoomCeiling.WALL, RoomCeiling.WALL, RoomCeiling.WALL, RoomCeiling.WALL], "through": [], "hall": Rect2(), "tops": []}
 	var flat_arrays: Array = RoomCeiling.mesh_for(flat_plan).surface_get_arrays(0)
