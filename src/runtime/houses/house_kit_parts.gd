@@ -35,6 +35,7 @@ class Fill:
 	var laid: Array[Laid] = []
 	var lanterns := PackedVector3Array()
 	var waits := PackedStringArray()
+	var fetched_on_main: int = 0
 
 	func take(rows: PackedInt32Array, parts: Array[Dictionary], flat: bool = false) -> void:
 		var level: Level = Level.RELIEF if flat else Level.BOTH
@@ -90,6 +91,8 @@ class Stock:
 		return solids[key]
 
 	func fetch(file: String) -> void:
+		if Threads.main():
+			fetched_on_main += 1
 		KitLoad.open_scope()
 		var kept := HouseKitParts.shapes(file)
 		waits.append_array(KitLoad.close_scope())
@@ -100,6 +103,19 @@ class Stock:
 
 	func complete() -> bool:
 		return parts_short.is_empty() and solids_short.is_empty()
+
+	func files_there() -> bool:
+		var there := true
+		for file: String in parts_short:
+			var path := TypedRead.text(HouseKitParts.table(), "folder") + file + ".glb"
+			KitLoad.ask(path)
+			if not KitLoad.has(path):
+				there = false
+		return there
+
+	func supply_all() -> void:
+		while supply():
+			pass
 
 	func supply() -> bool:
 		if not parts_short.is_empty():

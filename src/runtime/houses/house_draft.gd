@@ -103,7 +103,9 @@ func step(until: int) -> bool:
 			var key: String = pour.kinds.keys()[pour.meshes.size()]
 			pour.mesh_of(key)
 			pour.material_of(key)
-		elif not stock.supply():
+		elif not stock.files_there():
+			return false
+		else:
 			start()
 			return false
 		if Time.get_ticks_usec() >= until:
@@ -111,9 +113,14 @@ func step(until: int) -> bool:
 	return ready()
 
 
+func supply_and_lay() -> void:
+	stock.supply_all()
+	lay()
+
+
 func start() -> void:
 	var own := self
-	task = Workers.start(func() -> void: own.lay(), null, true, "House draft")
+	task = Workers.start(func() -> void: own.supply_and_lay(), null, true, "House draft")
 
 
 func finish_task() -> void:

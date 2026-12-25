@@ -77,6 +77,7 @@ func _gem_warm() -> void:
 		await process_frame
 	var draft: HouseDraft = kept.get(id)
 	check(draft != null and draft.ready(), "the castle's draft is ready after %d slices" % steps)
+	check(draft != null and draft.stock.fetched_on_main == 0, "no part file was fetched on the main thread: %d" % (draft.stock.fetched_on_main if draft != null else -1))
 	var fort: Node3D = HouseKitCrown.stand_gem(kept, id)
 	check(kept.get(id) == draft, "the stand keeps the draft it was given")
 	check(fort != null and fort.get_child_count() > 0, "a ready draft hangs at once: %d nodes" % (fort.get_child_count() if fort != null else -1))
