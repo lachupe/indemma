@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "transcript_key_smoke: Ctrl+L switches between the Log and the transcript only; Full screen transcript decides how it opens"}
+topic_plan: "self"
+fast_check: "transcript_key_smoke"
+deep_check: "transcript_mode_smoke, hud_smoke, menu_smoke"
 ---
 
 # FEAT.778 — Ctrl+L switches between the Log and the transcript; full screen is a setting under the Log's gear
