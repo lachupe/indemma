@@ -5,11 +5,14 @@ from itertools import pairwise
 
 import numpy as np
 
+from bake.inputs import hand_gatehouse
 from tools.house_lab.city_stone import JOINT, main, tone_of
-from tools.house_lab.city_towers import DARK, STONE, Coursed, masonry_damp
+from tools.house_lab.city_towers import COURSED, DARK, STONE, Coursed, masonry_damp
 from tools.house_lab.ring_parts import BASE, FRAME, OUTER, iron_tone, oak
 
-HALF, SPRING = 2.0, 3.5
+KEY = "11507:south|11602:north"
+HALF = float(hand_gatehouse.read()[KEY]["passage_half"])
+SPRING = 3.5
 LEAF_AT = 1.4
 CROWN = SPRING + HALF
 NEAR, FAR = -1.7, 5.2
@@ -32,6 +35,19 @@ def quad_out(made, points, spots, out, tone=STONE, soil=0.0):
     made.face(points, spots, tone, soil)
 
 
+def cheek(made, a, b, c, spots, out):
+    p = [np.asarray(q, float) for q in (a, b, c)]
+    if np.cross(p[1] - p[0], p[2] - p[0]) @ np.asarray(out, float) < 0:
+        p, spots = p[::-1], spots[::-1]
+    flat = np.cross(p[1] - p[0], p[2] - p[0])
+    ids = []
+    for q, spot in zip(p, spots, strict=True):
+        made.spot = spot
+        ids.append(made.vertex(q, flat, STONE, COURSED, 0.0, 0.0))
+    made.spot = (0.0, 0.0)
+    made.fan(ids)
+
+
 def wall(made, a, b, low, high, out, cell=3.0):
     (ax, az), (bx, bz) = a, b
     length = math.hypot(bx - ax, bz - az)
@@ -46,12 +62,16 @@ def wall(made, a, b, low, high, out, cell=3.0):
             quad_out(made, [(x0, v0, z0), (x1, v0, z1), (x1, v1, z1), (x0, v1, z0)], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], out)
 
 
-def slope(made, a, b, low, high, out, lean):
-    (ax, az), (bx, bz) = a, b
-    length = math.hypot(bx - ax, bz - az)
-    push = np.asarray(out, float) * lean
-    pts = [(ax + push[0], low, az + push[2]), (bx + push[0], low, bz + push[2]), (bx, high, bz), (ax, high, az)]
-    quad_out(made, pts, [(0.0, low), (length, low), (length, high), (0.0, high)], np.asarray(out, float) + (0.0, lean / (high - low), 0.0))
+def foot(made, s):
+    x0, x1 = s * INNER, s * OUTERX
+    lean = s * FLARE
+    far, side = FAR + FLARE, x1 + lean
+    quad_out(made, [(x0, SKIRT, far), (side, SKIRT, far), (x1, FOOTTOP, FAR), (x0, FOOTTOP, FAR)],
+             [(0.0, SKIRT), (abs(side - x0), SKIRT), (abs(x1 - x0), FOOTTOP), (0.0, FOOTTOP)], (0, FLARE / (FOOTTOP - SKIRT), 1))
+    quad_out(made, [(side, SKIRT, NEAR), (side, SKIRT, far), (x1, FOOTTOP, FAR), (x1, FOOTTOP, NEAR)],
+             [(0.0, SKIRT), (far - NEAR, SKIRT), (FAR - NEAR, FOOTTOP), (0.0, FOOTTOP)], (s, FLARE / (FOOTTOP - SKIRT), 0))
+    cheek(made, (x0, SKIRT, FAR), (x0, SKIRT, far), (x0, FOOTTOP, FAR), [(0.0, SKIRT), (FLARE, SKIRT), (0.0, FOOTTOP)], (-s, 0, 0))
+    cheek(made, (x1, SKIRT, NEAR), (side, SKIRT, NEAR), (x1, FOOTTOP, NEAR), [(0.0, SKIRT), (FLARE, SKIRT), (0.0, FOOTTOP)], (0, 0, -1))
 
 
 def stone_box(made, low, high, light=0.9, bevel=0.03, skip=()):
@@ -97,8 +117,7 @@ def tower(made, s):
     wall(made, (x1, NEAR), (x1, FAR), FOOTTOP, SHAFT, out_x)
     wall(made, (x1, NEAR), (x0, NEAR), SKIRT, SHAFT, (0, 0, -1))
     wall(made, (x0, NEAR), (x0, FAR), SKIRT, SHAFT, (-s, 0, 0))
-    slope(made, (x0, FAR), (x1 + s * FLARE, FAR), SKIRT, FOOTTOP, (0, 0, 1), FLARE)
-    slope(made, (x1, NEAR), (x1, FAR + FLARE), SKIRT, FOOTTOP, out_x, FLARE)
+    foot(made, s)
     lo_x, hi_x = sorted((x0, x1 + s * CORNICE))
     stone_box(made, (lo_x, SHAFT, FAR - 0.02), (hi_x, SHAFT + 0.34, FAR + CORNICE), 0.9, 0.04)
     lo_x, hi_x = sorted((x1 - 0.02, x1 + s * CORNICE))
@@ -258,7 +277,7 @@ def leaf(name, hand):
     if hand > 0:
         for face in (1, -1):
             z0, z1 = sorted((face * (LEAF_THICK / 2 + 0.005), face * (LEAF_THICK / 2 + 0.05)))
-            made.box((-0.1, 0.0, z0), (0.05, leaf_edge(0.0), z1), iron_tone(rng), OUTER, rng.uniform(0, 8), 0.006)
+            made.box((-0.1, 0.0, z0), (0.05, SPRING - 0.2, z1), iron_tone(rng), OUTER, rng.uniform(0, 8), 0.006)
     for y in BANDS:
         x0, x1 = sorted((hand * 0.03, hand * (reach - 0.02)))
         made.box((x0, y - 0.09, LEAF_THICK / 2 - 0.01), (x1, y + 0.09, LEAF_THICK / 2 + 0.045), iron_tone(rng), OUTER, rng.uniform(0, 8), 0.01)

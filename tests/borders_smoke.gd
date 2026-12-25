@@ -33,6 +33,7 @@ const LETTERS: Array[int] = [3, 0, 1, 2]
 const PLACE_TERRAINS: Array[String] = ["MOUNTAINS", "HILLS", "FOREST", "FIELD", "BRUSH", "ROAD", "SHALLOW", "WATER", "RAPIDS"]
 
 var failed: bool = false
+var water_checked: bool = false
 var app: MapExplorer
 var codes: Dictionary = {}
 var seen: Dictionary = {}
@@ -69,6 +70,7 @@ func run() -> void:
 	await await_until(func() -> bool: return not app.loading, 240.0)
 	for place: String in PLACES:
 		await visit(place)
+	check(water_checked, "The border rule of the water room beside the dock was judged")
 	var layout: MapLayout = app.catalogue.layout
 	for entry: Array in waiting:
 		var id: String = entry[0]
@@ -99,12 +101,17 @@ func visit(room: String) -> void:
 	for frame: int in range(4):
 		await process_frame
 	var window: MapWindow = app.window
+	if room == WATER_WITH_DOCK_ACROSS:
+		var water_view: MapRoomView = window.views.get(room) as MapRoomView
+		var present: bool = water_view != null and is_instance_valid(water_view)
+		check(present, "The water room %s is drawn when it is visited" % room)
+		if present:
+			check(not RoomBorders.land_across(water_view, Grid.SIDES.find("north")), "A water room lays no rock border toward the waterfront dock that faces it")
+			water_checked = true
 	for id: String in window.views:
 		var view: MapRoomView = window.views[id]
 		if view == null or not is_instance_valid(view) or not view.surfaced or not view.is_visible_in_tree() or seen.has(id):
 			continue
-		if id == WATER_WITH_DOCK_ACROSS:
-			check(not RoomBorders.land_across(view, Grid.SIDES.find("north")), "A water room lays no rock border toward the waterfront dock that faces it")
 		if view.segment != Transform3D.IDENTITY or view.miniature or RoomBorders.border_place(view, 0, app.catalogue).is_empty():
 			continue
 		seen[id] = true

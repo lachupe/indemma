@@ -52,20 +52,47 @@ class SouthGate(unittest.TestCase):
         self.assertGreater(float(head[:, 1].max()), south_gate.CROWN - 0.3)
 
 
-    def test_the_ring_leaves_the_gap_the_passage_has(self):
+    def test_the_one_row_states_the_passage_and_the_gap(self):
         import json
 
-        from bake.side_pieces import city_ring
+        from bake.inputs import hand_gatehouse
 
+        rows = hand_gatehouse.read()
+        self.assertEqual(rows[south_gate.KEY]["passage_half"], south_gate.HALF)
         with open(ROOT / "data" / "house_kit" / "bree_crowns.json", encoding="utf-8") as handle:
-            rows = json.load(handle)["gate_models"]
-        self.assertLessEqual(set(city_ring.HAND_GATEHOUSE), set(rows))
-        for key, gap in city_ring.HAND_GATEHOUSE.items():
-            self.assertEqual(gap, rows[key]["leaves"]["ring_gap"])
-            self.assertGreaterEqual(gap, 2 * south_gate.HALF)
-            self.assertLessEqual(gap, 2 * south_gate.HALF + 0.4)
-            model = city_ring.course_gate_model({}, {"key": key}, None)
-            self.assertTrue(model["clear"] and "path" not in model and model["width"] == gap)
+            model = json.load(handle)["gate_models"][south_gate.KEY]
+        self.assertEqual(model["leaves"]["half"], south_gate.HALF)
+        self.assertNotIn("ring_gap", model["leaves"])
+        self.assertGreaterEqual(hand_gatehouse.gap_of(south_gate.KEY, rows), 2 * south_gate.HALF)
+        self.assertLess(south_gate.INNER + 0.5, south_gate.OUTERX)
+
+    def covered(self, axis, value, point):
+        mesh = part_mesh.read(FOLDER / "south-gatehouse.glb")[0]
+        corners = mesh["vertices"][mesh["triangles"]]
+        flat = [i for i in range(3) if i != axis]
+        for tri in corners[np.all(abs(corners[:, :, axis] - value) < 1e-3, axis=1)]:
+            a, b, c = (tri[k][flat] for k in range(3))
+            area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+            if abs(area) < 1e-9:
+                continue
+            u = ((point[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (point[1] - a[1])) / area
+            v = ((b[0] - a[0]) * (point[1] - a[1]) - (point[0] - a[0]) * (b[1] - a[1])) / area
+            if u >= -1e-6 and v >= -1e-6 and u + v <= 1 + 1e-6:
+                return True
+        return False
+
+    def test_the_battered_foot_has_its_cheeks_closed(self):
+        far, outer = south_gate.FAR + south_gate.FLARE, south_gate.OUTERX
+        low, top = south_gate.SKIRT, south_gate.FOOTTOP
+        for s in (-1, 1):
+            third = (south_gate.FAR + far + south_gate.FAR) / 3
+            self.assertTrue(self.covered(0, s * south_gate.INNER, ((low + low + top) / 3, third)), "passage end of the foot")
+            self.assertTrue(self.covered(2, south_gate.NEAR, (s * (outer + (south_gate.FLARE / 3)), (low + low + top) / 3)), "outer end of the foot")
+
+    def test_the_leaves_are_closed_bodies(self):
+        for name in ("south-gate-leaf-left", "south-gate-leaf-right"):
+            surfaces = part_mesh.read(FOLDER / f"{name}.glb")
+            self.assertEqual((part_mesh.open_edges(surfaces), part_mesh.turned_away(surfaces)), (0, 0), name)
 
 
 if __name__ == "__main__":

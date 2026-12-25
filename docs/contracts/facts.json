@@ -9782,6 +9782,27 @@
    "state": "open"
   },
   {
+   "id": "town.hand_gatehouse",
+   "sees": "the hand-made gatehouse of a way through a town's ring (MAPEDIT.1507, Tharbad's south gate): the half width of its passage and the gap the ring's wall leaves for it (the passage plus a reveal of at most 0.4 m, the wall ends inside the towers), by the way's edge key; a way with a row has no kit gate piece and no lintel wall, the ring's wall is cut open to its full height, and the part's maker and the leaves' hinge read the same half width",
+   "stage": "3 bake Python (step 7s) and the house lab",
+   "owner": "bake/inputs/hand_gatehouse.py:read",
+   "record": "data/props/hand_gatehouse.json (gatehouses by edge key: passage_half, gap); the part and its leaves in data/house_kit/bree_crowns.json#gate_models, made by tools/house_lab/bree_crowns.py",
+   "readers": [
+    "bake/side_pieces/city_ring.py:course_gate_model",
+    "tools/house_lab/bree_crowns.py:build_crowns"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_south_gate.py",
+    "tests/test_city_ring.py",
+    "tests/way_object_smoke.gd"
+   ],
+   "drawn_check": "tests/way_object_smoke.gd check_gatehouse (the model row, the frame box and the two hung leaves across open and shut)",
+   "ticket": "MAPEDIT.1507",
+   "state": "open"
+  },
+  {
    "id": "town.gate_assembly",
    "sees": "the wall and gate of a part of a town's ring course, the row of the assembly table that part names (read by name; each row states opening, wall, joint, tower, parts and leaves): the wall in runs of the stated length turned as `handed` says, whole ones only where they are turned or jointed, the joint pieces clear of towers and gates, the towers at corners and free ends, the parts standing in the wall where a way crosses, and both leaves hung as the way's own doors in both rooms (of a town shown outside as its model on the town's face alone, town.gate_face), turning into the town with the door's state, the opening (width, height) of the way with its collision; while the way is a secret not found, from both sides, one whole run of the same log wall in its place (fact face.cover) and none of the gate's pieces; no way marker stands in the opening",
    "stage": "1 the hand and 3 bake Python",

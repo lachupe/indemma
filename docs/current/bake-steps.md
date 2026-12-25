@@ -522,7 +522,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   hand receipts and the layout before the first Godot step.
 - **7s side pieces** (`bake/side_pieces/side_pieces.py`): wall modules, rocks and hedges along every composed side, each
   standing on the final land (about 550,000 pieces), the frames' land, the way walls, the hand receipts. Per side key,
-  resumable from checkpoints.
+  resumable from checkpoints. It also reads `data/props/hand_gatehouse.json`: the gap the ring's wall leaves for a hand-made gatehouse
+  (Tharbad's south gate), by the way's edge key; that way gets no kit gate piece and no lintel wall.
 - **7k cave shell** (`bake/cave_shell/step.py --zones`): the caves' meshes per space in forked processes, as a tile store
   (appendix), then the play zones.
 - **Hard part**: these ran in one process with the land; split, each reads only what it declares, and a stop keeps its

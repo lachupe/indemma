@@ -16,7 +16,7 @@ if not __package__:
 
 from bake.edges import plots, plots_beside
 from bake.edges.plots_beside import SIDES, standing, surroundings
-from bake.inputs import open_air
+from bake.inputs import hand_gatehouse, open_air
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from tools.house_lab import bree, broken_roof, framing, gate_tower, laid_town
 from tools.house_lab import parts as P
@@ -894,7 +894,7 @@ def build_crowns() -> dict:
             crown["placements"].append(inn_sign(dict(crown, placements=crown["miniature_ground"]), *sign))
         crown["small"] = small_form(crown["miniature_ground"] + crown["placements"])
     return {"schema": "house-kit-crowns-1", "space": TOWN_FRAMES[0], "crowns": crowns,
-            "gate_models": {"11507:south|11602:north": {"gatehouse": "south-gatehouse", "leaves": {"left": "south-gate-leaf-left", "right": "south-gate-leaf-right", "half": 2.0, "at": 1.4, "high": 5.4, "ring_gap": 4.2}},
+            "gate_models": {"11507:south|11602:north": {"gatehouse": "south-gatehouse", "leaves": {"left": "south-gate-leaf-left", "right": "south-gate-leaf-right", "half": hand_gatehouse.read()["11507:south|11602:north"]["passage_half"], "at": 1.4, "high": 5.4}},
                             "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7,
                                                       "outer_pair": "opening_door_leaf_studded_gate"}}}
 
