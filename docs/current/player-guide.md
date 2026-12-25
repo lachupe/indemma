@@ -12,8 +12,11 @@ The keys below are the ones the game ships with. You can change every one of the
 ## Starting
 
 1. Choose **Play offline** to explore with a local profile, or **Play online** to log in to MUME. For online play
-   leave **Proxy** on **Integrated MMapper core**, which connects directly to MUME. Choose **MMapper** to play through a
-   [separate MMapper](../../Installing.md#play-through-a-separate-mmapper), alone or alongside another client.
+   leave **Proxy** on **Built-in core**, which connects directly to MUME. Choose **Separate MMapper** to play through a
+   [separate MMapper](../../Installing.md#play-through-a-separate-mmapper), alone or alongside another client; the
+   **Address** and **Port** that appear under Proxy say where it runs (127.0.0.1 and 4243 unless you changed them), are
+   the same settings as Settings > Connection & Proxy, and a change is looked for at once. If nothing answers there, the
+   window names the address it tried. Started with `--mmapper=`, they show that address and cannot be changed.
    On a first start the game prepares its shaders; the connection to MUME waits for that and is then made by itself.
    The start window's Play buttons, Play offline too, open once that preparation is done.
 2. When MUME asks for the account name and pass phrase,
@@ -43,7 +46,7 @@ about first and kept as a `.bak` file.
 | Top left | Your frame: portrait, hit points, mana and moves with MUME's words ("hurt", "tired"), experience as a hairline, the effects on you. A bar says "—" until MUME has reported; a word without figures shows over a hatched estimate |
 | Under it | The **room card**: name, kind of place, who and what is here, the exits as MUME writes them (`[east]` shut, `(east)` open) and secret doors' names on their own line. The icons at the name's end copy the room number and open **Details** |
 | Beside your frame | Your group: one frame per member, dimmed when in another room; a right click pins, auto-orders or hides a member |
-| Top right | MUME's time, the magnifier (find a room) and the **game menu**; under them the minimap |
+| Top right | One strip along the top edge: the sound button, MUME's time, the link mark (a click connects, or cancels a waiting connection; while you are connected it offers **Disconnect**), the report flag and, in the corner, the gear of the **game menu**. The minimap lies under it, with the room grid and the magnifier (find a room) in its upper right corner, right below the gear, and the place picture under it (offline the time, weather and ground buttons stand left of the picture) |
 | Bottom left | The **Log** and the command line. Ride, climb, swim, sneak and hidden show left of `>`; a click toggles one |
 | Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve slots for skills, spells, commands and aliases (bind your own keys to them), and a commands row; the followers' orders above when you have any |
 | Bottom right | System buttons (Account, Inventory, Info, Skills, Trading, Inn, Guild, …), mood, spellcasting effort and alertness, OB/DB/PB, your effects and the notices of them changing |
@@ -51,9 +54,10 @@ about first and kept as a `.bak` file.
 Holding **Alt** alone for a few seconds shows each control's key and a short note as small bubbles. Buttons carry
 no key labels and play has no tooltips except the creature and item cards.
 
-The **Log** shows recent lines flowing up over the command line; **Ctrl+L** steps between the world, the opened-up Log
-and the full transcript. Scrolling back splits the view: history above, live lines below; Escape joins them.
-The gear right of the command line opens the Log and Transcript settings. A right click on a Log line offers to
+The **Log** shows recent lines flowing up over the command line; **Ctrl+L** switches between the Log and the transcript.
+Scrolling back splits the view: history above, live lines below; Escape joins them.
+The gear right of the command line opens the Log and Transcript settings; **Full screen transcript** there covers the
+screen with the transcript. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
 
 ## Moving
@@ -180,7 +184,7 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
   secret door's word, else `exit`; you cannot `#var` them. A door line is a plain line over them:
   `#alias brk=cast quick 'break door' ${map.door.$1} $1` makes `brk w` send `cast quick 'break door' thornyshrubs w`.
   `$door`, the current door, reads as `$map.door` until you set it. The client never refuses a door line.
-- Open your config folder with `#rules`. Try `oe n` to open a door to the north or `ce n` to close it. The system
+- `#rules` shows your config folder's path and copies it to the clipboard. Try `oe n` to open a door to the north or `ce n` to close it. The system
   supplies those two aliases and the starter controls. A new `core.txt` adds `gt ready` to tell your group you are ready.
   Your characters share that file. Each `characters/NAME.txt` begins with `#include core` and can override it.
   Mage and warrior starters add two example buttons to the action bar. Drag a button to choose its slot.
@@ -222,12 +226,12 @@ a different job in play. Search for `#edit` to find these shortcuts or `#camera`
 You can reopen the editor from the game menu if you change its shortcut.
 
 **From** in each list names the file a line comes from. Choose a file to read it in its own order, or tick
-**Show overridden** to see the lines another file replaces. **Open file** opens it as text, and **Setup…** shows the
+**Show overridden** to see the lines another file replaces. **Copy file path** shows its path and copies it, and **Setup…** shows the
 proposed setup again.
 
 ## Menus and settings
 
-The button in the top-right corner is the game menu: Settings…, Client Settings…, Keymap…, Guide…, Log off… and Exit
+The gear in the top-right corner is the game menu: Settings…, Client Settings…, Keymap…, Guide…, Log off… and Exit
 Indemma. **Settings** has these pages:
 
 | Page | What is there |
@@ -244,17 +248,21 @@ Indemma. **Settings** has these pages:
 | Log & Transcript | What the Log and the transcript show |
 | Developer | One switch, Developer options, off as shipped; the page's other rows show once it is ticked |
 
-Offline, the World menu and the buttons under the minimap set the time, weather and ground.
+Offline, the World menu and the buttons in the row under the minimap set the time, weather and ground. A click on Time, Weather or Ground (marked with ▾) opens its list with the present choice ticked. The small button at the row's end pauses the world at a clear, dry noon with the hour standing still and no weather changes; a press again goes on.
 
 **Developer options** adds the props report of a room, the sky and weather preview, the mob panel (Ctrl+Shift+B,
-with a "Save database" button; the mob database also saves itself) and the demo studio to the Developer page. Another
+with a "Save database" button; the mob database also saves itself) to the Developer page. Another
 map folder is played with `#loadmap` (or `--map=FOLDER` at launch).
+
+The game opens no folder or file: `#rules`, **Copy session logs path**, **Copy my sounds folder path**, **Copy import
+folder path** and **Copy file path** show the path and copy it to the clipboard, for your file manager or editor. The
+demo studio is started from a checkout with `./demo.sh`.
 
 ## Reporting a problem
 
 ### Something in the world or the game
 
-Stand in the room, or look at it. Press the flag at the top right, or type `#createticket` and what is wrong:
+Stand in the room, or look at it. Press the flag in the top strip, left of the gear, or type `#createticket` and what is wrong:
 
 ```text
 #createticket The door north of here is drawn on the wrong side

@@ -1,0 +1,300 @@
+"""A town's ground sloped as one hillside, from the statement of its space (bake/inputs/hillside_spec.py): the floors of the rooms on it
+(bake/layout_py/town_hill.py), its frame's land (bake/side_pieces/frame_hill.py), and what the shipped statements have to satisfy.
+
+    python3 -m unittest tests.test_hillside
+"""
+from __future__ import annotations
+
+import copy
+import itertools
+import json
+import os
+import sys
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from bake.inputs import hillside_spec  # noqa: E402
+from bake.layout_py import map_layout, rect_index, space_elevation, town_hill  # noqa: E402
+from bake.shared import paths  # noqa: E402
+from bake.shared import relief_height as rm  # noqa: E402
+from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
+from bake.side_pieces import frame_land as fl  # noqa: E402
+from bake.side_pieces import side_frames  # noqa: E402
+
+LAYER = os.path.join(ROOT, "data", "overlays", "layout_hand.json")
+EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
+TOWN = "space:t"
+GRADE_MOST = 0.175
+CELL = 16.0
+MEETS = 0.05
+UNTOUCHED = ("space:bree", "space:moria")
+
+
+def statement(**more):
+    return dict({"storey": 0, "area": [-0.5, -0.5, 3.5, 6.5], "lines": [{"x": 0.0, "points": [[0.5, 0.0], [5.5, 10.0]]}],
+                 "rooms": ["lane", "top"], "ramps": {"arch": [[0.5, 4.6], [3.5, 9.2]]}, "over": ["loft"], "evidence": "a made-up slope"}, **more)
+
+
+def row(x, y, wide=1.0, deep=1.0, storey=0, floor=0.0, sky="open"):
+    return [x, y, wide, deep, storey, floor, 1.0, "----", sky, "FIELD", "", ""]
+
+
+def rows():
+    hill = hillside_spec.Hillside(statement())
+    return {"square": row(-0.5, -0.5, 4.0), "lane": row(-0.5, 0.5, 1.0, 5.0, floor=float(hill.floor("lane", 0.0, 3.0))),
+            "top": row(-0.5, 5.5, 4.0, floor=10.0), "arch": row(0.5, 0.5, 1.0, 3.0, storey=1, floor=2.3), "loft": row(1.5, 2.5, storey=1)}
+
+
+def made(rooms, hill=None):
+    return fl.make(rooms, hill=hillside_spec.Hillside(statement()) if hill is None else hill or None)
+
+
+def points(land, room):
+    px, py = fl.point_axes(land.west, land.north, land.wide, land.deep)
+    x0, y0, x1, y1 = fl.lattice_rect(room)
+    return np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1)), px, py
+
+
+class Statement(unittest.TestCase):
+    def test_the_first_fault_is_named(self):
+        self.assertEqual(hillside_spec.fault(statement()), "")
+        for wrong in ({"storey": 0.5}, {"evidence": " "}, {"area": [0, 0, 0, 1]}, {"lines": []}, {"rooms": []}, {"over": ["lane"]}, {"slope": 1},
+                      {"lines": [{"x": 0.0, "points": [[1.0, 0.0], [0.0, 1.0]]}]}, {"ramps": {"arch": [[0.0, 1.0]]}},
+                      {"lines": [{"x": 1.0, "points": [[0, 0], [1, 1]]}, {"x": 0.0, "points": [[0, 0], [1, 1]]}]}):
+            self.assertNotEqual(hillside_spec.fault(statement(**wrong)), "", wrong)
+
+    def test_the_height_runs_straight_between_points_and_lines_and_holds_past_them(self):
+        hill = hillside_spec.Hillside(statement(lines=[{"x": 0.0, "points": [[0.0, 0.0], [4.0, 8.0]]}, {"x": 2.0, "points": [[0.0, 2.0], [4.0, 2.0]]}]))
+        self.assertAlmostEqual(float(hill.height(0.0, 2.0)), 4.0)
+        self.assertAlmostEqual(float(hill.height(1.0, 2.0)), 3.0)
+        self.assertAlmostEqual(float(hill.height(-9.0, 9.0)), 8.0)
+        self.assertAlmostEqual(float(hill.height(9.0, -9.0)), 2.0)
+
+    def test_a_room_the_map_has_not_is_refused(self):
+        with mock.patch.object(hillside_spec, "read", return_value={TOWN: statement()}), \
+                mock.patch.object(hillside_spec.mapxml, "rooms_of", return_value=[]), self.assertRaisesRegex(ValueError, "lane"):
+            hillside_spec.on_map("")
+
+
+class Floors(unittest.TestCase):
+    def setUp(self):
+        self.rows = {key: value for key, value in rows().items()}
+        spaces = {TOWN: {"entry": {"hillside": statement()}}, "space:flat": {"entry": {}}}
+        self.layout = SimpleNamespace(rooms={rid: {} for rid in [*self.rows, "elsewhere"]},
+                                      frames=SimpleNamespace(frame_of=dict.fromkeys(self.rows, TOWN), spaces=spaces))
+        rect = lambda _layout, rid: tuple(self.rows[rid][:4])  # noqa: E731
+        for name, stub in (("frame_of", lambda layout, rid: layout.frames.frame_of.get(rid, "")), ("rect_of", rect),
+                           ("storey_of", lambda _layout, rid: self.rows[rid][4]), ("cell_of", lambda _layout, rid: (0, 0, self.rows[rid][4]))):
+            patch = mock.patch.object(map_layout, name, stub)
+            patch.start()
+            self.addCleanup(patch.stop)
+        patch = mock.patch.object(town_hill, "key_in", lambda _layout, rid, named: rid if rid in named else "")
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_a_floor_is_measured_from_the_rooms_own_storey(self):
+        self.assertAlmostEqual(town_hill.middle_height(self.layout, "lane"), 5.0)
+        self.assertAlmostEqual(town_hill.middle_height(self.layout, "arch"), 6.9 - LEVEL_HEIGHT)
+
+    def test_the_way_to_a_home_leaves_the_floor_at_its_own_edge(self):
+        self.assertAlmostEqual(town_hill.height_toward(self.layout, "lane", (3.0, 2.0)), 3.0)
+        self.assertAlmostEqual(town_hill.height_toward(self.layout, "lane", (0.0, 9.0)), 10.0)
+        self.assertIsNone(town_hill.height_toward(self.layout, "square", (0.0, 0.0)))
+
+    def test_only_a_named_room_of_the_space_stands_on_it(self):
+        self.assertEqual([rid for rid in self.layout.rooms if town_hill.stands(self.layout, rid)], ["lane", "top", "arch"])
+        self.layout.frames.frame_of["lane"] = "space:flat"
+        self.assertFalse(town_hill.stands(self.layout, "lane"))
+
+    def test_the_grid_of_a_floor_rises_as_the_slope_does(self):
+        edge = town_hill.floor_grid(self.layout, "lane", 5.0)
+        self.assertEqual(len(edge), rm.GRID_SIZE)
+        self.assertAlmostEqual(rm.grid_height(edge, (0.0, 0.0)), 0.0, places=4)
+        self.assertAlmostEqual(rm.grid_height(edge, (0.0, -8.0)), 5.0, places=4)
+        self.assertAlmostEqual(rm.grid_height(edge, (0.0, 8.0)), -5.0, places=4)
+
+    def met(self, rid, side):
+        index = {}
+        for other, room in self.rows.items():
+            for cell in rect_index.rect_cells(tuple(room[:4]), room[4]):
+                index.setdefault(tuple(cell), []).append(other)
+        level = [other for other in self.rows if other != rid and self.rows[other][4] == self.rows[rid][4]
+                 and rect_index.stands_across(tuple(self.rows[rid][:4]), tuple(self.rows[other][:4]), side)]
+        with mock.patch.object(map_layout, "index_of", return_value=index), \
+                mock.patch.object(town_hill.ground_choice, "room_floor", lambda _layout, other: self.rows[other][5]):
+            return level, town_hill.beside(self.layout, rid, side, level)
+
+    def test_rooms_meet_on_the_slope_where_their_floors_do(self):
+        self.assertEqual(self.met("lane", 3), (["square"], ["square"]))
+        self.assertEqual(self.met("lane", 1), (["top"], ["top"]))
+        self.rows["low"] = row(-1.5, 3.5, deep=2.0)
+        self.rows["high"] = row(-1.5, 3.5, deep=2.0, storey=1, floor=3.4)
+        for rid in ("low", "high"):
+            self.layout.rooms[rid] = {}
+            self.layout.frames.frame_of[rid] = TOWN
+        self.assertEqual(self.met("lane", 0), (["low"], ["high"]))
+        self.assertEqual(self.met("high", 2), ([], ["lane"]))
+        self.assertEqual(self.met("low", 2), (["lane"], []))
+
+    def test_a_town_without_a_hillside_keeps_the_rooms_of_its_storey(self):
+        for rid in self.rows:
+            self.layout.frames.frame_of[rid] = "space:flat"
+        for side in range(4):
+            level, met = self.met("lane", side)
+            self.assertIs(met, level)
+
+    def test_a_room_that_states_a_height_of_its_own_too_is_refused(self):
+        catalogue = SimpleNamespace(rooms=dict.fromkeys(self.rows))
+        said = SimpleNamespace(overlay=SimpleNamespace(data={"rooms": {"lane": {"elevation": 1.0}}}), catalogue=catalogue, layout=self.layout, counts={})
+        with self.assertRaisesRegex(ValueError, "lane"):
+            space_elevation.Solver.apply_hillsides(said, {}, {})
+        said.overlay.data["rooms"].clear()
+        heights = {}
+        space_elevation.Solver.apply_hillsides(said, heights, {})
+        self.assertAlmostEqual(heights["lane"], 5.0)
+        self.assertNotIn("square", heights)
+
+
+class Land(unittest.TestCase):
+    def setUp(self):
+        self.rows = rows()
+        self.land = made(self.rows)
+
+    def test_the_lane_lies_on_its_own_floor(self):
+        here, px, py = points(self.land, self.rows["lane"])
+        floor = np.interp(py[here[0].ravel()] - 0.5, [0.5, 5.5], [0.0, 10.0])
+        self.assertTrue(np.allclose(self.land.height[here], floor[:, None], atol=1e-3))
+
+    def test_the_ground_covers_no_floor(self):
+        for rid, room in self.rows.items():
+            here, _px, _py = points(self.land, room)
+            floors = np.interp(_py[here[0].ravel()] - 0.5, [0.5, 3.5], [4.6, 9.2])[:, None] if rid == "arch" \
+                else np.interp(_py[here[0].ravel()] - 0.5, [0.5, 5.5], [0.0, 10.0])[:, None] if rid == "lane" else room[4] * LEVEL_HEIGHT + room[5]
+            self.assertTrue((self.land.height[here] <= floors + 1e-3).all(), rid)
+
+    def test_the_slope_has_no_sheer_step_between_open_points(self):
+        slope = self.land.slope & (self.land.kind == fl.OPEN)
+        for axis in (0, 1):
+            step = np.abs(np.diff(self.land.height, axis=axis))
+            both = slope[1:] & slope[:-1] if axis == 0 else slope[:, 1:] & slope[:, :-1]
+            self.assertLessEqual(float(step[both].max()), fl.FACE_DROP)
+
+    def test_the_slope_is_land_of_its_own_storey_however_high(self):
+        self.assertEqual({int(storey) for storey in np.unique(self.land.storey[self.land.slope])}, {0})
+
+    def test_a_room_of_no_slope_keeps_its_land(self):
+        plain = made(self.rows, hill=False)
+        here, _px, _py = points(self.land, self.rows["square"])
+        there, _px, _py = points(plain, self.rows["square"])
+        self.assertTrue(np.array_equal(self.land.height[here], plain.height[there]))
+
+    def test_a_ledge_below_the_storey_has_its_ground_at_its_own_height(self):
+        falls = [[-3.5, -6.0], [-0.5, 0.0], [0.5, 0.0], [5.5, 10.0]]
+        below = hillside_spec.Hillside(statement(area=[-0.5, -3.5, 3.5, 6.5], lines=[{"x": 0.0, "points": falls}], rooms=["lane", "top", "ledge"]))
+        rooms = dict(self.rows, ledge=row(0.5, -2.5, 1.0, 1.0, storey=-1, floor=0.6))
+        land = made(rooms, below)
+        here, _px, _py = points(land, row(-0.5, -3.0, 4.0, 2.0))
+        _x, y = np.meshgrid(_px[here[1].ravel()] - 0.5, _py[here[0].ravel()] - 0.5)
+        ground = np.interp(y, [-3.5, -0.5], [-6.0, 0.0])
+        self.assertTrue(np.allclose(land.height[here], ground, atol=0.2))
+
+    def test_the_walls_ground_of_the_lane_slopes_with_it(self):
+        rooms = {rid: {"rect": fl.lattice_rect(self.rows[rid]), "floor": self.rows[rid][5]} for rid in ("square", "lane", "top")}
+        ground = side_frames.flat_ground(rooms, 0, self.land, 0)
+        px = (ground.west - 0.5) + (np.arange(ground.wide * fl.PER) + 0.5) / fl.PER
+        py = (ground.north + 0.5) - (np.arange(ground.deep * fl.PER) + 0.5) / fl.PER
+        column = ground.fine[:, int(np.abs(px).argmin())]
+        climb = (py > 0.6) & (py < 5.4)
+        self.assertTrue(np.allclose(column[climb], (py[climb] - 0.5) * 2.0, atol=0.01))
+
+
+class OtherTowns(unittest.TestCase):
+    def test_a_town_without_a_hillside_keeps_every_byte(self):
+        table = {"edges": [], "frames": {TOWN: {"rooms": rows()}, "space:other": {"rooms": rows()}}}
+        before = fl.make_all(copy.deepcopy(table))
+        after = fl.make_all(table, hills={TOWN: hillside_spec.Hillside(statement())})
+        self.assertEqual(fl.encode({"space:other": before["space:other"]}), fl.encode({"space:other": after["space:other"]}))
+        self.assertNotEqual(fl.encode({TOWN: before[TOWN]}), fl.encode({TOWN: after[TOWN]}))
+        self.assertIsNone(after["space:other"].slope)
+
+    @unittest.skipUnless(os.path.exists(EDGES), "no baked edges here")
+    def test_bree_moria_and_every_other_frame_keep_every_byte(self):
+        from bake.coarse_plan import plan_world
+        table = plan_world.read_edges(EDGES)
+        hills = hillside_spec.on_map(paths.map_path())
+        before, after = fl.make_all(table), fl.make_all(table, hills=hills)
+        changed = {fid for fid in before if fl.encode({fid: before[fid]}) != fl.encode({fid: after[fid]})}
+        self.assertLessEqual(changed, set(hills))
+        for named in UNTOUCHED:
+            self.assertIn(named, table["frames"])
+            self.assertNotIn(named, changed)
+
+
+class Shipped(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open(LAYER, encoding="utf-8") as handle:
+            cls.layer = json.load(handle)
+        cls.hills = hillside_spec.read()
+
+    def rects(self, hill, frame):
+        found = {}
+        for key in hill.rooms | set(hill.ramps):
+            line = self.layer["rooms"].get(key, {})
+            at, size = line.get("local", {}), line.get("size", {}).get("cells", [1.0, 1.0])
+            if at.get("space") != frame:
+                self.assertIn(key, hill.ramps, "%s stands on the hillside of %s but not in that town" % (key, frame))
+                continue
+            found[key] = (at["at"][0] - size[0] / 2.0, at["at"][1] - size[1] / 2.0, at["at"][0] + size[0] / 2.0, at["at"][1] + size[1] / 2.0)
+        return found
+
+    def test_every_statement_is_whole(self):
+        for space, stated in self.hills.items():
+            self.assertEqual(hillside_spec.fault(stated), "", space)
+
+    def test_no_floor_is_steeper_than_a_walk(self):
+        for space, stated in self.hills.items():
+            hill = hillside_spec.Hillside(stated)
+            for key, (x0, y0, x1, y1) in self.rects(hill, space).items():
+                middle = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+                along_y = np.linspace(y0, y1, 200)
+                along_x = np.linspace(x0, x1, 200)
+                for name, heights, length in (("north", hill.floor(key, middle[0], along_y), y1 - y0), ("east", hill.floor(key, along_x, middle[1]), x1 - x0)):
+                    grade = float(np.abs(np.diff(np.broadcast_to(heights, 200))).max()) / (length * CELL / 199.0)
+                    self.assertLessEqual(grade, GRADE_MOST, "%s %s rises %.3f to the %s" % (space, key, grade, name))
+
+    def test_no_floor_of_its_own_is_steeper_than_a_walk(self):
+        for space, stated in self.hills.items():
+            for key, points in stated.get("ramps", {}).items():
+                for low, high in itertools.pairwise(points):
+                    grade = abs(high[1] - low[1]) / ((high[0] - low[0]) * CELL)
+                    self.assertLessEqual(grade, GRADE_MOST, "%s %s rises %.3f" % (space, key, grade))
+
+    def test_rooms_of_the_slope_that_touch_meet_in_height(self):
+        for space, stated in self.hills.items():
+            hill = hillside_spec.Hillside(stated)
+            rects = {key: rect for key, rect in self.rects(hill, space).items() if key in hill.rooms}
+            for a, one in rects.items():
+                for b, two in rects.items():
+                    shared = max(one[0], two[0]), max(one[1], two[1]), min(one[2], two[2]), min(one[3], two[3])
+                    if a >= b or shared[2] < shared[0] or shared[3] < shared[1] or shared[2] - shared[0] + shared[3] - shared[1] <= 0.01:
+                        continue
+                    at = (shared[0] + shared[2]) / 2.0, (shared[1] + shared[3]) / 2.0
+                    self.assertLessEqual(abs(float(hill.floor(a, *at)) - float(hill.floor(b, *at))), MEETS, "%s %s %s" % (space, a, b))
+
+    def test_a_home_off_a_ledge_under_the_town_is_a_door_and_no_house(self):
+        for key, space in self.layer["spaces"].items():
+            for way, said in (space.get("portals") or {}).items():
+                front = self.layer["rooms"].get(way.rsplit(" ", 1)[0], {}).get("local", {})
+                if said.get("look") == "door" and front.get("space") == "space:rivendell-2" and front["at"][2] <= -3.0 and way.rsplit(" ", 1)[1] not in ("up", "down"):
+                    self.assertIn("facing", said, "%s is entered from a room below the town's ground and states no door-only spot" % key)
+
+
+if __name__ == "__main__":
+    unittest.main()

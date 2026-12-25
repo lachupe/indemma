@@ -33,6 +33,7 @@ FACT_FORMATS = {
     "tiles.store": "format: the baked tile store (TIL1) and its one reader",
     "shader.colour_space": "format: the shaders' sRGB-to-output colour encoding, one include for the bake's land and the game",
     "plant.drawn_height": "reader: a plant row's stated drawn height, data/props/imported_pieces.json",
+    "bridge.chasm_bed": "reader: a bridge room's `under` field of data/props/bridges.json, BridgeCatalogue the one reader",
 }
 
 DECIDING_LEFT = {

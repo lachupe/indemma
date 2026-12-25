@@ -115,6 +115,49 @@ func check_over_dike() -> void:
 			var corner := corners[row * 9 + column]
 			check(row in [3, 4, 5] or not is_nan(corner), "Each bank under the bridge is one slope")
 
+func hill_file(tag: int) -> PackedByteArray:
+	var frames: Dictionary = {"f": {"west": 0, "north": 0, "wide": 2, "deep": 1, "offset": 0, "count": 8, "base": 0.0, "storeys": [0, 0], "bodies": []}}
+	var head: PackedByteArray = JSON.stringify({"schema": FrameLandFile.SCHEMA, "per": 2, "level_height": 4.6,
+		"families": ["rock", "clay", "sandstone", "ice", "bank", "chalk"], "frames": frames}).to_utf8_buffer()
+	var raw := PackedByteArray()
+	raw.append_array("FLND".to_ascii_buffer())
+	var size := PackedByteArray()
+	size.resize(4)
+	size.encode_u32(0, head.size())
+	raw.append_array(size)
+	raw.append_array(head)
+	var heights := PackedByteArray()
+	heights.resize(16)
+	for k: int in range(8):
+		heights.encode_s16(2 * k, 300)
+	raw.append_array(heights)
+	raw.append_array(PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0]))
+	raw.append_array(PackedByteArray([tag, tag, tag, tag, tag, tag, tag, tag]))
+	raw.append_array(PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0]))
+	raw.append_array(PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0]))
+	return raw
+
+func cut_face_colour(tag: int) -> Color:
+	var land := FrameLandFile.new()
+	check(land.from_raw(hill_file(tag)), "the hill file decodes (%s)" % land.reason)
+	var floors: Array = [{"rect": Rect2(8.0, -8.0, 16.0, 16.0), "floor": 0.0}]
+	var ground: Array = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0, floors)["ground"]
+	var found := Color.TRANSPARENT
+	for i: int in (ground[0] as PackedVector3Array).size():
+		if absf((ground[1] as PackedVector3Array)[i].x) > 0.9 and is_equal_approx((ground[0] as PackedVector3Array)[i].x, 8.0):
+			found = (ground[2] as PackedColorArray)[i]
+	return found
+
+func check_cut_into_hill() -> void:
+	for family: String in ["rock", "clay", "sandstone"]:
+		var tag: int = ["rock", "clay", "sandstone", "ice", "bank", "chalk"].find(family) + 1
+		var want: Color = FrameLand.FAMILY_COLOURS[family]
+		var got := cut_face_colour(tag)
+		check(is_equal_approx(got.r / got.b, want.r / want.b), "a face cut into a %s hill is %s (%s)" % [family, family, got])
+	var none := cut_face_colour(0)
+	var clay: Color = FrameLand.FAMILY_COLOURS[FrameLand.FAMILY_DEFAULT]
+	check(is_equal_approx(none.r / none.b, clay.r / clay.b), "a face cut into land that states no kind takes the default (%s)" % none)
+
 func check_step_seam() -> void:
 	for axis: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
 		for shared: int in 4:
@@ -298,6 +341,7 @@ func run() -> void:
 	check_step_seam()
 	check_dry_dike()
 	check_over_dike()
+	check_cut_into_hill()
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up()), "the made-up file decodes (%s)" % land.reason)
 	check(land.has_frame(&"f") and not land.has_frame(&"g"), "a frame has a land by the file")
@@ -552,7 +596,8 @@ func check_rock_kinds() -> void:
 	check(land.from_raw(made_up_wide(true)), "the made-up file with rock in the east decodes (%s)" % land.reason)
 	var holes: Array[Dictionary] = [{"rect": Rect2(72.0, 56.0, 32.0, 32.0), "floor": 3.0, "sky": InstanceSurround.OPEN},
 		{"rect": Rect2(8.0, 8.0, 16.0, 16.0), "floor": 3.0, "sky": InstanceSurround.UNDERGROUND}]
-	var field := SurroundField.new(holes, {"land_cap": {"file": land, "frame": "w", "origin": Vector3i.ZERO}}, 1)
+	var look: Dictionary = {"land_cap": {"file": land, "frame": "w", "origin": Vector3i.ZERO}}
+	var field := SurroundField.new(holes, look, 1)
 	var said: Array[String] = []
 	for at: Vector2 in [Vector2(28.0, 120.0), Vector2(44.0, 36.0), Vector2(120.0, 120.0)]:
 		field.sample(at)
@@ -565,6 +610,25 @@ func check_rock_kinds() -> void:
 		if field.s_rockness < 0.999:
 			said.append("%s %.2f" % [at, field.s_rockness])
 	check(said.is_empty(), "Rock of the bake's kinds, and past a border of it, is the surround's rock: %s" % [said])
+	check(field.over_land_gap(Vector3(148.0, 0.0, 36.0), Vector3(156.0, 0.0, 36.0), Vector3(148.0, 0.0, 40.0)),
+		"a face with one corner over what the land leaves to the rock is the rock's, its other corners over open land (FIX.1471)")
+	check(not field.over_land_gap(Vector3(140.0, 0.0, 36.0), Vector3(152.0, 0.0, 36.0), Vector3(140.0, 0.0, 40.0)),
+		"a face that only reaches the border of it is the land's")
+	var made: Dictionary = SurroundMesh.make(holes, look, 1)
+	var gapped: int = 0
+	var ground_faces: PackedVector3Array = SurroundMesh.mesh_of(made["ground_arrays"]).get_faces()
+	for first: int in range(0, ground_faces.size(), 3):
+		gapped += 1 if field.over_land_gap(ground_faces[first], ground_faces[first + 1], ground_faces[first + 2]) else 0
+	check(ground_faces.size() > 0 and gapped == 0, "no face of the surround's ground reaches over what the land leaves to the rock: %d of %d" % [gapped, ground_faces.size() / 3])
+	var over_open: int = 0
+	var rock_faces: PackedVector3Array = SurroundMesh.mesh_of(made["rock_arrays"]).get_faces()
+	for first: int in range(0, rock_faces.size(), 3):
+		for corner: int in range(3):
+			field.sample(Vector2(rock_faces[first + corner].x, rock_faces[first + corner].z))
+			if field.s_rockness < 0.001:
+				over_open += 1
+				break
+	check(over_open > 0, "the surround's rock holds a face with a corner over open land: %d of %d" % [over_open, rock_faces.size() / 3])
 
 func check_rock_cap(land: FrameLandFile) -> void:
 	var cap: Dictionary = land.cap_of(&"f")

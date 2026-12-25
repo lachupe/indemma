@@ -1,6 +1,6 @@
 class_name RoomBorders
 extends RefCounted
-## The borders of a room's closed sides that are not a band (RoomBands.build_band()): the run of a bank or a hedge along a
+## The borders of a room's closed sides that are not a band: the run of a bank or a hedge along a
 ## side (build_natural_boundary()), the accents of a side the land holds (build_land_border(): rocks, a lip, cairns, a wall,
 ## a hedge, a fence, trees, reeds) and whether a side is a cliff whose face is its border (cliff_side()), a town's fence, and
 ## the tone of a bank's stones. Moved out of RoomBands as a group (R4 of docs/tasks/optimize/PLAN.md); each function takes
@@ -462,9 +462,13 @@ static func land_across(view: MapRoomView, side: int) -> bool:
 	if catalogue == null:
 		return false
 	var water: Array[String] = Vocab.terrain("water_and_under")
+	var facing: String = BakedRooms.opposite(Grid.SIDES[side])
 	for other: Variant in rooms_across(view, side, catalogue):
-		if not BakedRooms.word(catalogue, str(other), "floor_terrain") in water:
-			return true
+		if BakedRooms.word(catalogue, str(other), "floor_terrain") in water:
+			continue
+		if facing in BakedRooms.record(catalogue, str(other), "waterfront").get("water_sides", []):
+			continue
+		return true
 	return false
 
 ## Whether no room is across side `side` of `view`: the rim rule then reads the whole cell across (RIM_ACROSS_FREE).

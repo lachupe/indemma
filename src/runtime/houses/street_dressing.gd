@@ -7,6 +7,13 @@ const CURB_WIDTH: float = 0.28
 const CURB_HEIGHT: float = 0.18
 const HALF := Grid.SIZE * 0.5
 const DROP_LENGTH := 0.85
+const ACROSS_STEPS := 4
+const BLOCK := 1.45
+const SWELL_MOST := 0.03
+const LOOSE: Array[String] = ["gravel", "earth", "sand"]
+const FLOWERS: Array[String] = ["flower_yellow", "flower_purple", "fern", "flower_yellow"]
+const FLOWER_STEP := 0.55
+const FLOWER_BAND := 0.9
 const SLAB_REACH := 0.8
 const RUN_MIN := SIDEWALK_WIDTH + CURB_WIDTH * 0.5 + DROP_LENGTH
 
@@ -84,12 +91,25 @@ static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: boo
 	at.y = DrawnGround.in_room(view, at)
 	lip.y = DrawnGround.in_room(view, lip)
 	toe.y = DrawnGround.in_room(view, toe)
+	if raised:
+		var between := PackedFloat32Array()
+		for step: int in range(1, ACROSS_STEPS):
+			between.append(DrawnGround.in_room(view, at.lerp(lip, float(step) / ACROSS_STEPS)))
+		var over := swell(at.y, between, lip.y)
+		at.y += over
+		lip.y += over
 	# Loose road edges wear down towards the wheel tracks without a stone lip.
 	if raised and paving_of(view) in ["earth", "sand"]:
 		return PackedVector3Array([at, at + Vector3.UP * 0.075, lip + Vector3.UP * 0.05, lip + Vector3.UP * 0.05, toe, toe])
 	var slab := Vector3.UP * (SIDEWALK_HEIGHT if raised else 0.0)
 	var curb := Vector3.UP * (CURB_HEIGHT if raised else 0.0)
 	return PackedVector3Array([at, at + slab, lip + slab, lip + curb, toe + curb, toe])
+
+static func swell(from: float, between: PackedFloat32Array, to: float) -> float:
+	var over := 0.0
+	for step: int in range(between.size()):
+		over = maxf(over, between[step] - lerpf(from, to, float(step + 1) / (between.size() + 1)))
+	return over
 
 static func slab_line(ground: MapRoomView, edge_points: PackedVector3Array, steps: int) -> PackedVector3Array:
 	var from := edge_points[1]
@@ -122,11 +142,25 @@ static func strip(walk: SurfaceTool, curb: SurfaceTool, a: PackedVector3Array, b
 	_quad(curb, a[3], b[3], b[4], a[4], Vector3.UP)
 	_quad(curb, a[4], b[4], b[5], a[5], across)
 
+static func smooth_run(view: MapRoomView, start: Vector3, finish: Vector3, length: float) -> bool:
+	var steps := maxi(2, roundi(length / BLOCK) * 2)
+	var last := DrawnGround.in_room(view, start)
+	var middle := last
+	for step: int in range(1, steps + 1):
+		var here := DrawnGround.in_room(view, start.lerp(finish, float(step) / steps))
+		if step % 2 == 0:
+			if absf(middle - (last + here) * 0.5) > SWELL_MOST:
+				return false
+			last = here
+		else:
+			middle = here
+	return true
+
 static func laid_run(view: MapRoomView, walk: SurfaceTool, curb: SurfaceTool, start: Vector3, finish: Vector3,
 		start_dir: Vector3, end_dir: Vector3) -> void:
 	var plot := breadth(view.catalogue_of(), view.id)
 	var length := ((finish - start) * Vector3(plot.x, 1.0, plot.y)).length()
-	var blocks := maxi(1, roundi(length / 1.45))
+	var blocks := maxi(1, roundi(length / (BLOCK if smooth_run(view, start, finish, length) else BLOCK / 3.0)))
 	# A complete run needs a vertex at its narrowest point, even when
 	# the nominal slab length would leave one slab across the middle.
 	if is_equal_approx(start.distance_to(finish), Grid.SIZE) and HouseKitCrown.street_widths(view.id).y > 0.0:
@@ -344,6 +378,8 @@ static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, sp
 	var nearest := INF
 	var result := {}
 	var level := 0.06 if view != null and paving_of(view) in ["earth", "sand"] else SIDEWALK_HEIGHT
+	if view != null and village_lane(BakedRooms.word(catalogue, id, "culture"), paving_of(view)):
+		level = 0.0
 	for side: int in range(4):
 		var normal: Vector3 = RectIndex.side_normal(side)
 		var tangent: Vector3 = RectIndex.side_normal(3 - side % 2)
@@ -367,8 +403,61 @@ static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, sp
 					nearest = distance
 	return result
 
+static func village_lane(culture: String, paving: String) -> bool:
+	return culture == "hobbit" and paving in LOOSE
+
+static func flower_border(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	if not NatureKit.available():
+		return
+	var plot := breadth(catalogue, view.id)
+	var runs := pavement_runs(view.id, catalogue)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (view.id + ":flowers").hash()
+	var beds: Dictionary[String, Array] = {}
+	for side: int in range(4):
+		var normal: Vector3 = view.normals[side]
+		var tangent: Vector3 = view.normals[3 - side % 2]
+		var long := plot[1 - side % 2]
+		for run: Vector2 in runs[side]:
+			if run.x <= -HALF and run.y >= HALF and not catalogue.room_table.leads(view.id, Grid.SIDES[side]).is_empty():
+				continue
+			var along := run.x * long + FLOWER_STEP
+			while along < run.y * long - FLOWER_STEP:
+				var deep := 0.25 + rng.randf() * FLOWER_BAND
+				var at := normal * (HALF - deep / plot[side % 2]) + tangent * (along / long)
+				at.y = DrawnGround.in_room(view, at)
+				var kind := FLOWERS[rng.randi() % FLOWERS.size()]
+				if not beds.has(kind):
+					beds[kind] = []
+				beds[kind].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.8, 1.25)), at))
+				along += FLOWER_STEP * rng.randf_range(0.6, 1.5)
+	if beds.is_empty():
+		return
+	var holder := Node3D.new()
+	holder.name = "FlowerBorder"
+	view.add_child(holder)
+	for kind: String in beds:
+		var mesh := NatureMeshes.mesh(kind)
+		if mesh == null:
+			continue
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = mesh
+		many.instance_count = beds[kind].size()
+		var poses: Array[Transform3D] = []
+		poses.assign(beds[kind])
+		for index: int in range(poses.size()):
+			many.set_instance_transform(index, Placement.base_on_origin(poses[index], mesh.get_aabb()))
+		var node: MultiMeshInstance3D = DrawReach.batch(many, FarLevels.bias_of(poses))
+		node.name = kind
+		node.material_override = view.shaded_material(mesh, 0)
+		holder.add_child(node)
+
 static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if view == null or catalogue == null or view.bridge or not is_street(catalogue, view.id):
+		return
+	if village_lane(BakedRooms.word(catalogue, view.id, "culture"), paving_of(view)):
+		flower_border(view, catalogue)
 		return
 	var walk_st := SurfaceTool.new()
 	walk_st.begin(Mesh.PRIMITIVE_TRIANGLES)

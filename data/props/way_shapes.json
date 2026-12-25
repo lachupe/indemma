@@ -54,7 +54,7 @@
 	},
 	"hole": [-1.3, -1.7, 2.6, 3.4],
 	"holes": {
-		"_about": "A way's opening in the floor it comes down through, by kind. cut `back`: [x, back - from_back, width, depth]; `sides`: the footprint's width less `side` each side, [.., back - from_back, .., depth]; `middle`: the footprint less numbers.hole_rim, at most `most` each way, about the middle; `rect`: as written; `front`: the footprint from `front` behind its front edge; `whole`: the footprint; `none`: no opening. A kind with no row: `whole`.",
+		"_about": "A way's opening in the floor it comes down through, by kind. cut `back`: [x, back - from_back, width, depth]; `sides`: the footprint's width less `side` each side, [.., back - from_back, .., depth]; `middle`: the footprint less numbers.hole_rim, at most `most` each way, about the middle; `rect`: as written; `front`: the footprint from `front` behind its front edge; `whole`: the footprint; `none`: no opening. A kind with no row: `whole`. `under_door`: a walked way with a door in the floor (`way_door`) opens the floor at most `width` wide and `depth` deep from its cut's front edge, about the middle: a lid a hand lifts, the flight running on under the floor (FIX.1655).",
 		"ladder": {"cut": "back", "x": -0.6, "from_back": 1.0, "width": 1.2, "depth": 1.0},
 		"rope": {"cut": "back", "x": -0.5, "from_back": 1.1, "width": 1.0, "depth": 1.0},
 		"rope_ladder": {"cut": "back", "x": -0.6, "from_back": 0.9, "width": 1.2, "depth": 0.9},
@@ -63,8 +63,8 @@
 		"hole": {"cut": "middle", "most": 1.4},
 		"tree": {"cut": "rect", "rect": [-0.8, -0.8, 1.6, 1.6]},
 		"winding": {"cut": "whole", "round": true},
-		"stairs": {"cut": "front", "front": 0.3},
-		"slope": {"cut": "front", "front": 0.3},
+		"stairs": {"cut": "front", "front": 0.3, "under_door": {"width": 1.4, "depth": 2.0}},
+		"slope": {"cut": "front", "front": 0.3, "under_door": {"width": 1.4, "depth": 2.0}},
 		"water": {"cut": "none"}
 	},
 	"stands": {

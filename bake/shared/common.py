@@ -22,6 +22,7 @@ ENCLOSED_TERRAIN = set(vocab.terrain("built_or_dug"))
 WATER_TERRAINS = vocab.terrain("water")    # the bake's terrains of water (terrain_kinds.json; the client's adds UNDERWATER)
 WATERY = set(WATER_TERRAINS)
 COMPASS = {"north", "south", "east", "west"}
+CLIMB_RISE_LEAST = 1.2
 
 
 def log(message):

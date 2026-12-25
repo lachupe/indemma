@@ -244,6 +244,15 @@ class ADerivedFact(AnEdit):
         self.assertIn((per_room.FACTS, "mm:3"), base.pieces)
         self.assertFalse([key for kind, key in only.pieces if kind == per_room.FACTS and key in ("mm:%d" % n for n in range(1, 7))])
 
+    def test_every_fact_decided_again_by_its_name_is_held(self):
+        """nb1225 (12-25): under_model was decided again and not held, so the run that woke it found it read and kept by nobody."""
+        step = tool.step_of(inputs_of(town()))
+        rid = next(iter(step.catalogue.rooms))
+        for name in per_room.ASKED:
+            name += ".0" if name == per_room.portals.ENTERED else ""
+            per_room.asked(step, rid, name)
+            self.assertIn(reads.fact_token(rid, name), step.facts.held)
+
     def test_a_fact_that_cannot_be_decided_again_by_its_name_stops_the_run(self):
         known = {name: rule for name, rule in per_room.ASKED.items() if name != "sky"}
         with mock.patch.object(per_room, "ASKED", known):

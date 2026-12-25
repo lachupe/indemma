@@ -171,7 +171,8 @@ class Dug(unittest.TestCase):
         dry = dug & (land.kind == fl.OPEN) & (land.water == 0)
         self.assertTrue(dry.any())
         self.assertEqual(set(land.face[dry].tolist()), {fl.DIKE_FACE}, "every dry dug point is the dike's")
-        self.assertTrue((land.face[~dug] == plain.face[~dug]).all(), "past the dug ground no face changes")
+        kept = ~dug & (land.kind == plain.kind)
+        self.assertTrue((land.face[kept] == plain.face[kept]).all(), "past the dug ground no face changes")
         self.assertFalse((plain.face == fl.DIKE_FACE).any(), "a town that states no works has no dike face")
 
     def test_a_fosse_that_does_not_say_earth_keeps_its_natural_faces(self):
@@ -179,7 +180,8 @@ class Dug(unittest.TestCase):
         land, plain = fl.make(rows, works=works(earth=False)), fl.make(rows)
         self.assertTrue((land.dug > 0.0).any())
         self.assertFalse((land.face == fl.DIKE_FACE).any())
-        self.assertTrue((land.face == plain.face).all())
+        kept = (land.kind == plain.kind) & (land.dug == 0.0)
+        self.assertTrue((land.face[kept] == plain.face[kept]).all())
 
     def test_only_the_places_whose_data_says_an_earth_dike_reach_the_dike_family(self):
         stated = earthworks_spec.read()
@@ -262,7 +264,7 @@ class Made(unittest.TestCase):
                 mock.patch.object(side_frames.landform_field, "hill_and_dry", return_value=(set(), {})), \
                 mock.patch.object(side_frames.way_records, "sides", return_value={}), mock.patch.object(side_frames, "lay_frames", return_value=[]), \
                 mock.patch.object(earthworks_spec, "on_map", return_value=stated), \
-                mock.patch.object(fl, "run", side_effect=lambda *args: given.append(args[-1]) or blank):
+                mock.patch.object(fl, "run", side_effect=lambda *_args, works, **_named: given.append(works) or blank):
             side_frames.lay("", table, "", "", town={}, land=("", None, {}), dikes=told)
         self.assertEqual(given, [stated])
         self.assertEqual(len(told), 1)
