@@ -1005,6 +1005,24 @@ class Clashes(unittest.TestCase):
         self.assertEqual(rows[0]["moved_others"], 0)
         self.assertEqual(mouth_faults([m], {"100": PLATE}, fine, BOX, seats_of(rows[0])), (1, []))
 
+    def test_no_bar_is_left_between_the_opening_and_where_the_room_stands(self):
+        """The room's own cliff face stands across the way in, past the threshold and before the stand area (111644 N): it is cut over the
+        opening's width, the land beside it stays, and a bar on ground the mouth may not touch is counted."""
+        _ex, _ny, out, along = self.frame()
+        bar = (out > -6.0) & (out < -4.0)
+        fine = flanked(np.where(bar, 20.0, 15.0))
+        cores = [("100", core_rows(PLATE, -11.0, -7.0))]
+        way = bar & (np.abs(along) < ml.POCKET_HALF)
+        m = {"key": "100:north|7:south", "room": "100", "side": "n", "value": "rock_face"}
+        for ways, left in ((None, False), (way, True)):
+            land = fine.copy()
+            rows, _laid = ml.lay_all([dict(m)], {"100": PLATE}, land, BOX, np.zeros(SHAPE, bool), cores, [], ways=ways)
+            self.assertIn("seat", rows[0], rows[0])
+            self.assertEqual(float(land[way].max()) > 15.0 + ml.LIP, left)
+            self.assertEqual("barred" in rows[0], left)
+            aside = bar & (np.abs(along) > ml.MOUTH_HALF + ml.TERRACE_WARP + 1.0)
+            self.assertTrue(np.array_equal(land[aside], fine[aside]))
+
     def test_the_room_across_the_own_way_is_no_stand_area_here(self):
         """A room across the mouth's own way with a stand area in the own cell at the side (an instance once plated there: 4962 in 4957):
         it never holds the pocket; another room's there does."""

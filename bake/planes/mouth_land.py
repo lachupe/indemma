@@ -588,6 +588,28 @@ def flank_front(out, along, seat, half):
     return (np.abs(along - at) < half) & (out >= min(-MOUTH_IN, seat - MOUTH_IN)) & (out < seat)
 
 
+def stand_depth(plate, letter, core, box):
+    """Units inside the side `letter` at which the room's own stand area `core` (c0, c1, d0, d1) begins, None for a room without one: the
+    ground between an opening there and that depth is the way in. Pure."""
+    if core is None:
+        return None
+    c0, c1, d0, d1 = core
+    jj, ii = np.mgrid[d0:d1, c0:c1]
+    out, _along, _run = frame(plate, letter, east_cells(box, ii), north_cells(box, jj))
+    return max(0.0, -float(out.max()))
+
+
+def bar_before(out, along, over, seat, depth, half=POCKET_HALF):
+    """(units inside the side, height over the floor) of the bar on the way in from the opening at `seat` to the room's stand area `depth`
+    units inside the side (stand_depth()): the farthest point and the most of the land (`over`: minus the door's floor) past LIP over the
+    opening's `half` width. (0, 0) where the way is clear or `depth` is None. Pure."""
+    if depth is None:
+        return 0.0, 0.0
+    seat, at = (float(seat[0]), float(seat[1])) if isinstance(seat, (list, tuple)) else (float(seat), 0.0)
+    bar = (np.abs(along - at) < half) & (out < min(seat, 0.0)) & (out > -depth) & (over > LIP + TOLERANCE)
+    return (float(-out[bar].min()), float(over[bar].max())) if bar.any() else (0.0, 0.0)
+
+
 def pocket_fault(out, along, over, seat, step=None, water=False, crawl=False, roof=None, deck=None, half=None):
     """Why the pocket at seat `seat` (units past the side, or [out, along]: the front of the pocket, slid along the side by `along`) does not
     hold on points (`out`, `along` in units from the side and its middle, `over` the land minus the door's floor), None where it does: the
@@ -1013,7 +1035,8 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
         o, at = seat
         seat_xy = (cx + (sx * (half + o) + (at if letter in "ns" else 0.0)) / CELL,
                    cy + (sy * (half + o) + (at if letter in "ew" else 0.0)) / CELL)
-        reach = max(o, 0.0) + MOUTH_IN
+        bar, _height = bar_before(out, along, new - base, seat, m.get("stand_in"), max(POCKET_HALF, framed))
+        reach = max(max(o, 0.0) + MOUTH_IN, o + bar)
         t_new, psi = terrace(new, ex, ny, seat_xy, (-sx, -sy), base, width, reach, m["key"], held, least, most,
                              mouth_sunk.TOP + TOLERANCE if bare else FACE_LEAST, narrowest=narrowest)
         p_new, wall, area = pocket(t_new, ex, ny, seat_xy, (-sx, -sy), base, reach, held, least, most, mouth_sunk.TOP if bare else
@@ -1072,6 +1095,9 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
         return None, None, row, None
     seat, step, new_p, psi, wall, area, fault, margin = chosen or first
     row["rim_margin"] = round(float(margin), 3)
+    _bar, height = bar_before(out, along, new_p - base, seat, m.get("stand_in"))
+    if height > 0.0:
+        row["barred"] = round(height, 2)
     thr = regions(out, along, seat)[0] & ~held
     if thr.any() and float((hd - base)[thr].max()) > LIP + TOLERANCE:
         row["tilted"] = True
@@ -1249,6 +1275,7 @@ class _Laying:
         self.cuts, self.rock, self.ways, self.mouth_doors, self.canyon, self.pieces = cuts, rock, ways, mouth_doors, canyon, pieces
         self.roof = deck_roof(plates, box, fine.shape) if roof is None else roof
         self.held = np.zeros(fine.shape, bool)
+        self.core_of = {str(oid): c for oid, c in cores}
         self.boxes = corridor_boxes(corridors)
         self.index = beyond_index(plates)
         self.rows, self.laid = [], 0
@@ -1264,7 +1291,7 @@ class _Laying:
         shut = mouth_water.excluded(m, plate, self.plates, middle)
         if shut in (mouth_water.UNDER, mouth_water.FALLS):
             return (dict(row, unlaid=UNLAID[shut]),) + none
-        m = dict(m, shut=shut) if shut else m
+        m = dict(m, stand_in=stand_depth(plate, m["side"], self.core_of.get(str(m["room"])), self.box), **({"shut": shut} if shut else {}))
         floor = mouth_floor(m, plate)
         if m.get("up") and shut:
             return (dict(row, skipped=UP_LOW),) + none
@@ -1581,7 +1608,8 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     tilt = sum(1 for r in rows if r.get("tilted"))
     unseated = sum(1 for r in rows if "unseated" in r)
     say("mouth land: %d raising and bank mouths, %d laid (%d as a lip on the side line), %d seated, %d unseated (the pocket does not hold), "
-        "%d tilted, other rooms' points moved %d, skipped %s" % (len(mouths), laid, band, seated, unseated, tilt, moved, json.dumps(why, sort_keys=True)))
+        "%d tilted, %d with a bar left on the way in, other rooms' points moved %d, skipped %s"
+        % (len(mouths), laid, band, seated, unseated, tilt, sum(1 for r in rows if "barred" in r), moved, json.dumps(why, sort_keys=True)))
     return {"mouths": len(mouths), "laid": laid, "band": band, "seated": seated, "unseated": unseated, "tilted": tilt, "moved_others": moved,
             "skipped": why}
 
