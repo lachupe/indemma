@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "map.var holds no hash; an unchanged seed takes the file, an edited one the text"}
 topic_plan: "docs/plan/bake-track.md"
 fast_check: "test_map_table and room_table_parts_smoke: an edited seed is read from its text"
 deep_check: "room_table_smoke with the placed file after its bake"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1727-off-the-heap-1225"
+worktree: "mume3d-bf-1727"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1727", "branch": "fix/1727-off-the-heap-1225", "started": "2026-12-25T18:17:32Z"}
 ---
 
 # BAKE.155 — map.var of 8m holds the hash of the map: compare with the map's sum in manifest.json instead
