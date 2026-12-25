@@ -132,36 +132,35 @@ def produce(baker, contexts, totals, previous, catalogue=None, book=None, pooled
             targets = {far for side in sides for far in exits.get(decide.SIDE_EXIT[side], ()) if far != rid}
             target_keys = sorted(baker.keys[t] for t in targets if t in baker.keys)
             if target_keys:
-                done.append((key, own, target_keys, answer, None, None, None))
+                done.append((key, own, target_keys, answer, entry, room, baker.take_counts(), None, None))
             else:
                 contribution = {k: v for k, v in baker.report(1).items() if v}
-                done.append((key, own, target_keys, answer, entry, why_of(key, room), contribution))
+                done.append((key, own, target_keys, answer, entry, None, None, why_of(key, room), contribution))
         return done
 
     batches = ([made for _, made in piece_runner.parts("props", contexts, run_part)]
                if pooled and len(contexts) >= piece_runner.MIN_KEYS else [run_part(sorted(contexts))])
 
     for batch in batches:
-        for key, own, target_keys, answer, entry, why, contribution in batch:
+        for key, own, target_keys, answer, entry, room, counts, why, contribution in batch:
             context = contexts[key]
             context["answer"] = answer
             context["own"] = own
             context["targets"] = target_keys
             owners[context["id"]] = own
-            if entry is None:
-                pending.append(key)
+            if room is not None:
+                pending.append((key, entry, room, counts))
             else:
                 finish(key, entry, why, contribution)
 
-    for key in pending:
+    for key, entry, room, counts in pending:
         context = contexts[key]
         rid = context["id"]
         for target in context["targets"]:
             if target not in contexts:
                 kept = previous[target]
                 owners[kept["id"]] = kept["own"]
-        baker.reset_counts()
-        entry, room = baker.room(key, rid, context["answer"])
+        baker.set_counts(counts)
         baker.drop_seen_beyond({key: entry}, {rid: room}, owners)
         contribution = {k: v for k, v in baker.report(1).items() if v}
         finish(key, entry, why_of(key, room), contribution)
