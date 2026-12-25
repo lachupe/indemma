@@ -1,0 +1,5 @@
+lake-115892:115892:eyes:0:0.45
+murky-tunnel-103387:103387:eyes:0:0.45
+elven-home-108331:108331:eyes:0:0.45
+dark-road-102803:102803:eyes:0:0.45
+walkway-118675:118675:eyes:0:0.45
