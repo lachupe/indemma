@@ -5,13 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "The branch's own tests and proof named in this record pass on current main"}
 topic_plan: "self"
 fast_check: "the tests named in this record"
 deep_check: "one bake or live check named in this record"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "e26cdc2cd5", "verdict": "land", "check": ["test_readings_shipped_plain_run.py"], "remaining": "land after FIX.1664; found refresh, bake, pictures of 99388 and 99390; the open rooms 116024, 21985, 119741, 1635", "source": "storage/topics/bugfixing-1224b/review-independent-1123-2.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225c"
+worktree: "mume3d-bf-joint"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225c", "started": "2026-12-25T13:03:28Z"}
 ---
 
 # FIX.1123 — Place automatic props using the room's sky, terrain and reading
