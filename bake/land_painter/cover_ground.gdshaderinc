@@ -211,10 +211,14 @@ float cover_ridge(int kind, vec2 dir, vec2 xz, float px) {
 	if (share <= 0.0) {
 		return 0.0;
 	}
+#ifdef LAND_TONE
+	return share;
+#else
 	float row_spacing = cover_table(COVER_CROP_ROW_ROW, at) * COVER_LAND_DETAIL_SCALE;
 	float across = dot(cover_abs(xz), vec2(-dir.y, dir.x)) / row_spacing;
 	float w = max(px / row_spacing, 1e-3);
 	return clamp((cover_pulse(across + 0.5 * w, share) - cover_pulse(across - 0.5 * w, share)) / w, 0.0, 1.0);
+#endif
 }
 
 void cover_roads(inout CoverMix m, vec2 r) {

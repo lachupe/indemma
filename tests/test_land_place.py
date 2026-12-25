@@ -17,7 +17,7 @@ from bake.far import land_place_file as lpf  # noqa: E402
 from bake.paint import paint_tiles, secret_walks, surface_paint  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from land_place_fixture import (  # noqa: E402
-    PAIR, TILES, Land, composed, made_up_file, mini, no_home, other_ground, painted, points_at, summaries_of, weaker_far, write_made_up_file)
+    PAIR, TILES, Land, blank_at, blank_mask, composed, made_up_file, mini, no_home, other_ground, painted, points_at, summaries_of, weaker_far, write_made_up_file)
 
 WEST_TILE, EAST_TILE = (0, 0), (1, 0)
 BOX = {"west": -4, "north": 4, "east": 35, "south": -35}
@@ -56,29 +56,41 @@ class Shares(unittest.TestCase):
 
 
 class Palette(unittest.TestCase):
-    def test_neighbours_hold_the_same_materials_at_their_line(self):
-        def rare_at_the_line(weight, _land):
+    def test_a_material_strong_at_the_line_is_held_on_both_sides(self):
+        def strong_at_the_line(weight, _land):
             weight[15] = 0.0
-            weight[15, :, 2 * (land_place.TILE_POINTS + 2) + 8 - 6:2 * (land_place.TILE_POINTS + 2) + 8] = 0.4
-        land = Land(change=rare_at_the_line)
+            weight[15, :, 2 * (land_place.TILE_POINTS + 2) + 8 - 16:2 * (land_place.TILE_POINTS + 2) + 8] = 60.0
+        land = Land(change=strong_at_the_line)
         held = land_place.palettes({key: land_place.summary(key, land.tile(key)) for key in TILES})
         for key in TILES:
             self.assertIn(30, held[key])
             self.assertEqual(held[key], sorted(set(held[key])))
             self.assertLessEqual(len(held[key]), lpf.PALETTE)
 
-    def test_a_tile_with_more_materials_at_its_lines_than_it_holds_leaves_out_the_weakest(self):
-        lines = {((0, 0), (1, 0)): {layer: 0.02 + 0.01 * layer for layer in range(lpf.PALETTE + 1)}}
-        held = land_place.palettes({(0, 0): ({20: 1000}, lines), (1, 0): ({20: 1000}, {})})
-        self.assertEqual(held, {key: list(range(1, lpf.PALETTE + 1)) for key in ((0, 0), (1, 0))})
+    def test_a_field_alone_on_its_ground_is_held_before_traces_at_the_lines(self):
+        side = lpf.SIDE
+        ids = list(range(20))
+        shares = np.zeros((len(ids), side, side), np.uint8)
+        shares[0] = 255
+        shares[1:19, :, lpf.APRON:lpf.APRON + 8] = 13
+        shares[0, :, lpf.APRON:lpf.APRON + 8] = 21
+        shares[:, 100:132, 100:132] = 0
+        shares[19, 100:132, 100:132] = 255
+        lines = land_place.line_shares((0, 0), [(ids, shares)], side)
+        held = land_place.palettes({(0, 0): (land_place.weights_of(ids, shares), lines)})
+        self.assertIn(19, held[0, 0])
+        self.assertEqual(len(held[0, 0]), lpf.PALETTE)
+
+    def test_what_a_neighbour_would_lose_at_the_line_counts(self):
+        many = {layer: 10.0 for layer in range(lpf.PALETTE)}
+        alone = land_place.palettes({(0, 0): (many, {})})
+        beside = land_place.palettes({(0, 0): (many, {}), (1, 0): ({20: 500.0}, {((1, 0), (0, 0)): {20: 50.0}})})
+        self.assertNotIn(20, alone[0, 0])
+        self.assertIn(20, beside[0, 0])
 
     def test_a_material_only_one_side_holds_is_shown_on_neither_side_of_their_line(self):
-        lines = {layer: 0.5 for layer in range(1, lpf.PALETTE)}
-        crowded = {((0, 0), (1, 0)): {**lines, 0: 0.02}, ((0, 0), (-1, 0)): {20: 0.5, 21: 0.4}}
-        held = land_place.palettes({(0, 0): ({}, crowded), (1, 0): ({}, {})})
-        self.assertNotIn(0, held[0, 0])
-        self.assertIn(0, held[1, 0])
-        shown = land_place.shown_layers((1, 0), held)[held[1, 0].index(0)]
+        held = {(0, 0): list(range(1, 13)), (1, 0): list(range(12))}
+        shown = land_place.shown_layers((1, 0), held)[0]
         self.assertFalse(shown[:, :2 * lpf.APRON].any())
         self.assertTrue(shown[:, 2 * lpf.APRON:].all())
 
@@ -166,7 +178,10 @@ class Ways(unittest.TestCase):
         for key in TILES:
             paint, ways = points_at(points, key)
             way_a, way_b = lpf.quadrants(pictures[key][lpf.WAYS])[:2]
-            self.assertTrue(np.array_equal(way_b, ways) and np.array_equal(way_a[..., 1:], paint[..., 1:]))
+            blank = blank_at(key)
+            self.assertTrue(np.array_equal(way_b[~blank], ways[~blank]) and np.array_equal(way_a[~blank][..., 1:], paint[~blank][..., 1:]))
+            self.assertFalse(way_a[blank].any() or way_b[blank].any())
+        self.assertTrue(any(blank_at(key).any() for key in TILES))
 
     def test_way_a_red_is_the_width_of_a_marked_way_and_the_paints_own_for_the_rest(self):
         land = Land()
@@ -175,12 +190,12 @@ class Ways(unittest.TestCase):
         key = WEST_TILE
         paint, _ways = points_at(points, key)
         way_a = lpf.quadrants(pictures[key][lpf.WAYS])[0]
-        marked = paint[..., 2] >= land_place.MARKED
+        marked = (paint[..., 2] >= land_place.MARKED) & ~blank_at(key)
         self.assertTrue(marked.any() and (~marked).any())
         stony = land.tile(key).stony.astype(np.float64)
         self.assertTrue(np.array_equal(way_a[marked][:, 0], land_place.byte(127.5 * (1.0 + 0.2 * stony / 255.0))[marked]))
         self.assertTrue(((way_a[marked][:, 0] >= 128) & (way_a[marked][:, 0] <= 153)).all())
-        loose = ~marked
+        loose = ~marked & ~blank_at(key)
         self.assertTrue(np.array_equal(way_a[loose][:, 0], land_place.byte(paint[loose][:, 0] / 255.0 * 127.5)))
 
     def home(self, roads, offsets=(128, 128, 128, 128), owned=False):
@@ -189,10 +204,11 @@ class Ways(unittest.TestCase):
         held[1, 1] = roads
         return land_place.home_paths(held, np.broadcast_to(np.array(offsets, np.uint8), (*shape, 4)), np.full(shape, owned), 2, -2, (0, 0))
 
-    def quadrants(self, home):
+    def quadrants(self, home, blank=None):
         paint, ways = np.zeros((lpf.POINTS, lpf.POINTS, 4), np.uint8), np.zeros((lpf.POINTS, lpf.POINTS, 4), np.uint8)
         paint[..., 1], ways[..., :2] = 255, 255
-        return land_place.way_quadrants(paint, ways, np.zeros((lpf.POINTS, lpf.POINTS), np.uint8), home)
+        blank = np.zeros((lpf.POINTS, lpf.POINTS), bool) if blank is None else blank
+        return land_place.way_quadrants(paint, ways, np.zeros((lpf.POINTS, lpf.POINTS), np.uint8), home, blank)
 
     def test_a_path_outside_owned_land_is_drawn(self):
         way_a, way_b, taken = self.quadrants(self.home((32, 0, 32, 0)))
@@ -206,6 +222,13 @@ class Ways(unittest.TestCase):
         reached = south + (way_b[rows, columns, 1].astype(int) - 128) / 16
         self.assertTrue((abs(reached - 48) < 0.1).all())
 
+    def test_a_path_in_a_water_rooms_cell_is_left_blank(self):
+        home = self.home((32, 0, 32, 0))
+        blank = np.zeros((lpf.POINTS, lpf.POINTS), bool)
+        blank[:, :] = True
+        way_a, way_b, taken = self.quadrants(home, blank)
+        self.assertFalse(taken.any() or way_a.any() or way_b.any())
+
     def test_an_arm_ends_at_its_own_offset(self):
         _way_a, way_b, taken = self.quadrants(self.home((0, 0, 32, 0), (128, 128, 160, 128)))
         row, column = (50 + 3 + 0) // 2, (48 + 7 + 3) // 2
@@ -217,6 +240,11 @@ class Ways(unittest.TestCase):
 
     def test_the_steps_are_the_paints(self):
         self.assertEqual((land_place.PATH_FAR, land_place.OFFSET_STEP), (surface_paint.PATH_RANGE, surface_paint.WAY_SCALE))
+
+    def test_rooms_of_the_kinds_four_to_six_are_the_water_cells(self):
+        grounds = np.zeros((1, 8, 4), np.uint8)
+        grounds[0, :, 3] = [0, 28 * 1, 28 * 4, 28 * 5, 28 * 6, 28 * 7, 28 * 8, 28 * 3]
+        self.assertEqual(land_place.watery_cells(grounds)[0].tolist(), [False, False, False, True, True, True, False, False])
 
 
 class Rooms(unittest.TestCase):
@@ -301,7 +329,7 @@ class Miniatures(unittest.TestCase):
         minis = [mini("space:a", self.BOX, changed)]
         doc, pictures = composed(Land(), minis, laid=("space:a",))
         held = tuple(land_place.palettes(part) for part in summaries_of(Land(), minis))
-        whole = land_place.built(WEST_TILE, changed.tile(WEST_TILE), land_place.neighbours(held, WEST_TILE), *points_at(painted(), WEST_TILE), no_home(), (), (),
+        whole = land_place.built(WEST_TILE, changed.tile(WEST_TILE), land_place.neighbours(held, WEST_TILE), *points_at(painted(), WEST_TILE), no_home(), blank_at(WEST_TILE), (), (),
                                  weaker_far, codec=1)
         expected = lpf.pictures(1, whole)
         for layer in range(lpf.WAYS + 1):
@@ -364,7 +392,7 @@ class Patches(unittest.TestCase):
             rooms = [patch for patch in doc.tiles[key].patches if patch.kind == lpf.ROOMS]
             self.assertEqual([(patch.subject, patch.rect, patch.raw) for patch in rooms], [(0, (0, 0, lpf.POINTS, lpf.POINTS), lpf.ROOMS_RAW)])
 
-    def test_a_pair_leaves_a_home_path_alone(self):
+    def test_a_pair_leaves_a_home_path_and_a_water_cell_alone(self):
         home = no_home()
         home.cells[30:32, 30:32], home.distance[30:32, 30:32], home.half[30:32, 30:32] = True, 0.0, 1.0
         points = painted()
@@ -374,6 +402,10 @@ class Patches(unittest.TestCase):
         way_a = lpf.quadrants(pictures[WEST_TILE][lpf.WAYS])[0]
         self.assertFalse(way_a[30:32, 30:32, 1].any())
         self.assertTrue(np.array_equal(way_a[34:40, 34:40, 1:3], pair[2][12:18, 12:18, 1:3]))
+        blank = blank_mask()
+        self.assertTrue(blank.any())
+        way_b = lpf.quadrants(pictures[WEST_TILE][lpf.WAYS])[1]
+        self.assertFalse(way_b[blank_at(WEST_TILE)].any())
 
     def test_a_kept_tile_is_the_tile_that_was_made(self):
         minis = [mini("space:a", (30, 40, 30, 20), Land(change=other_ground((30, 40, 30, 20), 14, 9.0)))]

@@ -29,7 +29,6 @@ CELL = int(CELL_UNITS)
 TILE_POINTS = lpf.TILE_UNITS // 2
 APRON_POINTS = lpf.APRON // 2
 BAND = 8
-FORCED_SHARE = 0.01
 PATH_KIND = 0.65
 PATH_FAR = 4.0
 OFFSET_STEP = 16.0
@@ -87,6 +86,23 @@ def arms(widths, offsets):
         across = bend((offsets[side] - OFFSET_ZERO) / 16.0, width, along)
         toward = along if side in (EAST, SOUTH) else -along
         yield width / 2, (toward, across) if side in (WEST, EAST) else (across, toward)
+
+
+def watery_cells(grounds):
+    kind = (grounds[..., 3].astype(np.int64) + ROOM_KIND_STEP // 2) // ROOM_KIND_STEP - 1
+    return (grounds[..., 3] >= 13) & np.isin(kind, WATERY)
+
+
+def blank_points(watery, west, north, key):
+    left, top = corner_of(key)
+    east = 2 * (left + np.arange(lpf.POINTS)) + 1
+    south = 2 * (top + np.arange(lpf.POINTS)) + 1
+    columns, rows = (east + CELL // 2) // CELL - west, (south + CELL // 2) // CELL + north
+    high, wide = watery.shape
+    inside = np.ix_((rows >= 0) & (rows < high), (columns >= 0) & (columns < wide))
+    out = np.zeros((lpf.POINTS, lpf.POINTS), bool)
+    out[inside] = watery[np.ix_(np.clip(rows, 0, high - 1), np.clip(columns, 0, wide - 1))][inside]
+    return out
 
 
 def home_paths(roads, offsets, owned, west, north, key):
@@ -151,6 +167,7 @@ ROOM_SAME = 2
 CLIFF_SPREAD = 6
 CLIFF_FLAT = 128
 ROOM_KIND_STEP = 28
+WATERY = (4, 5, 6)
 OWNER_AT = 10**6
 OWNER_STEP = 10**7
 
@@ -199,18 +216,17 @@ def strips(key, size):
 
 
 def weights_of(ids, shares):
-    return {layer: int(part.sum()) for layer, part in zip(ids, shares.reshape(len(ids), -1).astype(np.int64), strict=True) if part.any()}
+    whole = (shares.reshape(len(ids), -1).astype(np.int64) ** 2).sum(-1) / 255.0
+    return {layer: float(part) for layer, part in zip(ids, whole, strict=True) if part > 0}
 
 
 def line_shares(key, pictures, size):
     found = {}
     for line, at in strips(key, size).items():
-        held = {}
+        held = found[line] = {}
         for ids, shares in pictures:
             for layer, weight in weights_of(ids, shares[(slice(None),) + at]).items():
-                held[layer] = max(held.get(layer, 0), weight)
-        count = np.empty((size, size), bool)[at].size
-        found[line] = {layer: weight / (255 * count) for layer, weight in held.items() if weight > FORCED_SHARE * 255 * count}
+                held[layer] = max(held.get(layer, 0.0), weight)
     return found
 
 
@@ -239,22 +255,13 @@ def summary(key, drawn, minis=(), what=GROUNDS):
 
 
 def palettes(summaries, limit=lpf.PALETTE):
-    at_line = {}
+    lost = {key: dict(weights) for key, (weights, _lines) in summaries.items()}
     for _weights, lines in summaries.values():
-        for (here, there), layers in lines.items():
-            held = at_line.setdefault(tuple(sorted((here, there))), {})
-            held.update({layer: max(share, held.get(layer, 0.0)) for layer, share in layers.items()})
-    forced = {key: {} for key in summaries}
-    for line, layers in at_line.items():
-        for key in line:
-            if key in forced:
-                forced[key].update({layer: max(share, forced[key].get(layer, 0.0)) for layer, share in layers.items()})
-    out = {}
-    for key, (weights, _lines) in summaries.items():
-        lines = sorted(forced[key], key=lambda layer: (-forced[key][layer], layer))[:limit]
-        rest = sorted((layer for layer in weights if layer not in forced[key]), key=lambda layer: (-weights[layer], layer))
-        out[key] = sorted([*lines, *rest[:limit - len(lines)]])
-    return out
+        for (_here, there), layers in lines.items():
+            if there in lost:
+                for layer, weight in layers.items():
+                    lost[there][layer] = lost[there].get(layer, 0.0) + weight
+    return {key: sorted(sorted(layers, key=lambda layer: (-layers[layer], layer))[:limit]) for key, layers in lost.items()}
 
 
 def left_out(summaries, limit=lpf.PALETTE):
@@ -335,12 +342,13 @@ def width_byte(paint_r, kind, stony):
     return np.where(np.asarray(kind) >= MARKED, wide, plain)
 
 
-def way_quadrants(paint, ways, stony, home):
+def way_quadrants(paint, ways, stony, home, blank):
     way_a = paint.copy()
     way_a[..., 0] = width_byte(paint[..., 0], paint[..., 2], stony)
     way_b = ways.copy()
+    way_a[blank], way_b[blank] = 0, 0
     distance = byte(np.minimum(home.distance / PATH_FAR, 1.0) * 255.0)
-    take = home.cells & (distance < way_a[..., 1])
+    take = home.cells & ~blank & (distance < way_a[..., 1])
     way_a[take, 0] = width_byte(0, byte(PATH_KIND * 255.0), stony)[take]
     way_a[take, 1] = distance[take]
     way_a[take, 2] = byte(PATH_KIND * 255.0)
@@ -419,7 +427,7 @@ def room_patch(key, drawn):
     return lpf.patch_of(lpf.ROOMS, 0, (0, 0, lpf.POINTS, lpf.POINTS), owner, drawn.near_bare, drawn.far_bare)
 
 
-def pair_patches(key, pairs, stony, taken):
+def pair_patches(key, pairs, stony, taken, blank):
     out = []
     for pair, corner, points, rank in pairs:
         place = meeting(key, corner, rank.shape[::-1])
@@ -427,7 +435,7 @@ def pair_patches(key, pairs, stony, taken):
             continue
         tile, box = place
         whole = np.zeros((lpf.POINTS, lpf.POINTS), np.uint8)
-        whole[tile] = np.where(taken[tile], 0, rank[box])
+        whole[tile] = np.where(taken[tile] | blank[tile], 0, rank[box])
         at = cropped(whole)
         if at is None:
             continue
@@ -501,13 +509,13 @@ def mini_patches(key, minis, base, palette, shown, share_at, look=accent_look):
     return out
 
 
-def built(key, drawn, around, paint, ways, home, pairs, minis, share_at, look=accent_look, codec=lpf.TONE_CODEC):
+def built(key, drawn, around, paint, ways, home, blank, pairs, minis, share_at, look=accent_look, codec=lpf.TONE_CODEC):
     palette = (around[0][key], around[1][key])
     shown = (shown_layers(key, around[0], lpf.SIDE), shown_layers(key, around[1], lpf.POINTS))
-    way_a, way_b, taken = way_quadrants(paint, ways, drawn.stony, home)
+    way_a, way_b, taken = way_quadrants(paint, ways, drawn.stony, home, blank)
     base = tile_layers(drawn, palette, shown, way_a, way_b, look)
     rooms = room_patch(key, drawn)
-    patches = ([rooms] if rooms else []) + pair_patches(key, pairs, drawn.stony, taken) + mini_patches(key, minis, base, palette, shown, share_at, look)
+    patches = ([rooms] if rooms else []) + pair_patches(key, pairs, drawn.stony, taken, blank) + mini_patches(key, minis, base, palette, shown, share_at, look)
     return lpf.tile_of(key[0], key[1], palette[0], palette[1], base, patches, codec, drawn.near)
 
 
@@ -573,11 +581,15 @@ class Homes(NamedTuple):
     roads: np.ndarray
     offsets: np.ndarray
     owned: np.ndarray
+    watery: np.ndarray
     west: int
     north: int
 
     def at(self, key):
         return home_paths(self.roads, self.offsets, self.owned, self.west, self.north, key)
+
+    def blank(self, key):
+        return blank_points(self.watery, self.west, self.north, key)
 
 
 def owned_of(reader, box):
@@ -599,7 +611,8 @@ def homes_of(store):
     box, raw = far_rasters.read(store)
     shape = (int(box["height"]), int(box["width"]), far_rasters.DEPTH)
     fields = (np.frombuffer(raw[name], np.uint8).reshape(shape) for name in ("roads", "offsets"))
-    return Homes(*fields, owned_of(store.reader(), box), int(box["west"]), int(box["north"]))
+    watery = watery_cells(np.frombuffer(raw["grounds"], np.uint8).reshape(shape))
+    return Homes(*fields, owned_of(store.reader(), box), watery, int(box["west"]), int(box["north"]))
 
 
 def minis_of(reader, layout):
@@ -621,11 +634,11 @@ def words_of(tiles, exits, minis):
 
 def tile_inputs(key, digests, around, points, homes, pairs, minis):
     paint, ways = points.cut(key)
-    home = homes.at(key)
+    home, blank = homes.at(key), homes.blank(key)
     met = [(pair, digests[pair], corner) for pair, corner, _, rank in pairs if meeting(key, corner, rank.shape[::-1])]
     laid = [(mini.space, digests[mini.space], mini.corner, mini.rect) for mini in minis if meeting(key, mini.corner, mini_size(mini))]
     return {"drawn": digests[key], "materials": digest_of([{tile_name(k): v for k, v in part.items()} for part in around]), "paint": digest_of((paint, ways)),
-            "home": digest_of(home) if home.cells.any() else "", "pairs": digest_of(met), "miniatures": digest_of(laid)}
+            "home": digest_of((*home, blank)) if home.cells.any() or blank.any() else "", "pairs": digest_of(met), "miniatures": digest_of(laid)}
 
 
 def neighbours(held, key):
@@ -665,7 +678,7 @@ def inputs_of(store, layout, pieces, say=print, secret=True):
 
 def trial_file(store, layout, pieces, say=print, secret=True):
     made = inputs_of(store, layout, pieces, say, secret)
-    tiles = [built(key, land_drawn.unpack(pieces[key]), neighbours(made.held, key), *made.points.cut(key), made.homes.at(key), made.pairs, made.minis,
+    tiles = [built(key, land_drawn.unpack(pieces[key]), neighbours(made.held, key), *made.points.cut(key), made.homes.at(key), made.homes.blank(key), made.pairs, made.minis,
                    land_shown.miniature_share, codec=lpf.TONE_CODEC) for key in made.keys]
     return lpf.pack_file(tiles, words_of(tiles, made.exits, made.minis), lpf.TONE_CODEC)
 
@@ -685,7 +698,7 @@ def step(store, layout, say=print):
         todo = [key for key in keys if names[key] in dirty]
 
         def solve(key):
-            tile = built(key, land_drawn.unpack(pieces[key]), neighbours(held, key), *points.cut(key), homes.at(key), pairs, minis, land_shown.miniature_share, codec=lpf.TONE_CODEC)
+            tile = built(key, land_drawn.unpack(pieces[key]), neighbours(held, key), *points.cut(key), homes.at(key), homes.blank(key), pairs, minis, land_shown.miniature_share, codec=lpf.TONE_CODEC)
             return pack_tile(lpf.TONE_CODEC, tile)
 
         def take(key, data):

@@ -92,6 +92,17 @@ def points_at(points, key):
     return held[..., :4], held[..., 4:]
 
 
+def blank_mask(seed=11):
+    mask = np.zeros((POINTS, POINTS), bool)
+    mask[70:90, 60:100] = True
+    return mask
+
+
+def blank_at(key):
+    left, top = land_place.corner_of(key)
+    return blank_mask()[top + ORIGIN // 2:top + ORIGIN // 2 + lpf.POINTS, left + ORIGIN // 2:left + ORIGIN // 2 + lpf.POINTS]
+
+
 def weaker_far(rect, x, y):
     west, south, wide, high = rect
     return np.clip(np.maximum(np.maximum(west - x, x - west - wide), np.maximum(south - y, y - south - high)), 0.0, 1.0)
@@ -121,7 +132,7 @@ def summaries_of(land, minis=()):
 def composed(land, minis=(), pairs=(), points=None, homes=None, laid=(), lit=None, codec=1, look=land_place.accent_look):
     points = painted() if points is None else points
     held = tuple(land_place.palettes(part) for part in summaries_of(land, minis))
-    tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), (homes or {}).get(key) or no_home(), pairs, minis,
+    tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), (homes or {}).get(key) or no_home(), blank_at(key), pairs, minis,
                               weaker_far, look, codec) for key in TILES]
     exits = {pair: [("9", "north", True)] for pair, *_ in pairs}
     doc = lpf.read_file(lpf.pack_file(tiles, land_place.words_of(tiles, exits, minis), codec))
@@ -141,7 +152,7 @@ def made_up_file(codec=lpf.TONE_CODEC):
     pairs = [(PAIR, (land_place.TILE_POINTS - 9, 50), np.random.default_rng(8).integers(0, 256, (12, 18, 8), np.uint8), rank)]
     held = tuple(land_place.palettes(part) for part in summaries_of(land, minis))
     points = painted()
-    tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), no_home(), pairs, minis, weaker_far,
+    tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), no_home(), blank_at(key), pairs, minis, weaker_far,
                               land_place.accent_look, codec) for key in TILES]
     exits = {PAIR: [("9", "north", True), ("10", "south", True)]}
     return lpf.pack_file(tiles, land_place.words_of(tiles, exits, minis), codec)

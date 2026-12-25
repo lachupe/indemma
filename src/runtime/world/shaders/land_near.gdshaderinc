@@ -414,7 +414,7 @@ float land_near(inout FarLand near, vec2 field, float pixel, vec3 normal, vec3 c
 	vec3 world_dy = dFdy(world_at);
 	vec2 inside = (field - place_first * place_shape.x) / (place_shape.x * 3.0);
 	vec2 rim = min(inside, 1.0 - inside);
-	float use = smoothstep(0.0, 0.01, min(rim.x, rim.y)) * (1.0 - smoothstep(1.0, 2.0, pixel));
+	float use = smoothstep(0.0, 0.01, min(rim.x, rim.y)) * (1.0 - smoothstep(0.5, 1.0, pixel)) * (1.0 - atlas_amount);
 	if (use <= 0.0 || ((place_held >> slot) & 1) == 0) {
 		return 0.0;
 	}

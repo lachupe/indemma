@@ -44,7 +44,7 @@ def drawn_pieces(args, copy, wanted):
     corner, _units = far_levels.tile_place(wanted[0])
     far_key = far_key_near(far_levels.tiles_of(reads.land), corner)
     near.tiles = list(wanted)
-    near.minis = []
+    near.minis = [mini for mini in near.minis if any(land_place.meeting(key, mini.corner, mini.size) for key in wanted)]
     folder = os.path.join(args.work, "draw")
     os.makedirs(folder, exist_ok=True)
     held = {}
