@@ -20,7 +20,8 @@ from the finished room facts, door pieces and edge records (bake/edges/look_rece
 (FIX.1298). The land, water and plant lines (FIX.1299) come from the finished room facts (bake/ways/land_receipts.py), the prop and place
 lines (FIX.1300) from the props pieces and the way records (bake/props/prop_receipts.py). The hand's river
 courses and summits (FIX.1302) are noted there from the heights step's report (bake/land/layer_receipts.py); LAYER_ANSWERS names how each
-other hand layer's rows answer.
+other hand layer's rows answer. The house lines
+(FIX.1295) come from the room facts and the surface (bake/edges/house_receipts.py).
 
 Slice a (UI Fixes): the rooms' `elevation` (layout_hand.json, readings.json) and the heights' `set_in` statements. Slices b and c
 (the models, the door and side fields) note theirs here too; the Godot stages hand theirs in through their own record's `hand` section.
@@ -46,15 +47,16 @@ PROP_RECEIPTS = "bake/props/prop_receipts.py"
 LAND_RECEIPTS = "bake/ways/land_receipts.py"
 LAYER_RECEIPTS = "bake/land/layer_receipts.py"
 LAYERS_OPEN = "FIX.1302"
-HOUSES, SPACES = "FIX.1295", "FIX.1301"
+HOUSE_RECEIPTS = "bake/edges/house_receipts.py"
+SPACES = "FIX.1301"
 ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
     **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
     "note": ("words", "a note for people: applies nothing"),
     "server_id": ("words", "names the room: applies nothing"),
     "fingerprints": ("words", "names the room: applies nothing"),
-    **{field: ("open", HOUSES) for field in ("house_model", "house_inside", "house_in_place", "built_floor", "building", "elven_roof",
-                                             "complex")},
+    **{field: ("receipt", HOUSE_RECEIPTS) for field in ("house_model", "house_inside", "house_in_place", "built_floor", "building",
+                                                        "elven_roof", "complex")},
     **{field: ("receipt", LOOK_RECEIPTS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials",
                                                        "sky", "look_sky", "lamp", "environment", "culture", "region", "biome",
                                                        "ground_color", "palette", "saturation", "mist", "particles", "ground_cover",

@@ -591,6 +591,7 @@
     "bake/edges/look_receipts.py",
     "bake/props/prop_receipts.py",
     "bake/land/layer_receipts.py",
+    "bake/edges/house_receipts.py",
     "bake/ways/way_receipts.py",
     "bake/ways/land_receipts.py",
     "bake/world_bake.py",
@@ -633,6 +634,7 @@
     "tests/test_prop_receipts.py",
     "tests/test_room_look_receipts.py",
     "tests/test_layer_receipts.py",
+    "tests/test_house_receipts.py",
     "tests/test_hand_room_keys.py",
     "tests/test_side_hand.py",
     "tests/test_way_receipts.py"

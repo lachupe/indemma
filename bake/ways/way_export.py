@@ -5,7 +5,7 @@ import json
 import os
 import sys
 
-from bake.edges import look_receipts
+from bake.edges import house_receipts, look_receipts
 from bake.inputs import hand_receipts
 from bake.land import layer_receipts
 from bake.props import prop_receipts
@@ -34,6 +34,8 @@ def export(store, out, through=None, say=print, receipts=False):
         book = look_receipts.carry(reader, book)
         book = prop_receipts.carry(reader, doc["ends"], book)
         book = land_receipts.carry(reader, book)
+        book = layer_receipts.carry(reader, book)
+        book = house_receipts.carry(reader, book)
         hand_receipts.write(os.path.dirname(os.path.abspath(out)), book)
     say("way records: %d rooms' ends%s -> %s" % (len(doc["ends"]), " through the %s" % through if through else "", out))
     return out
