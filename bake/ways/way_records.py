@@ -291,9 +291,10 @@ def stand_box(record, direction, dims, scale):
 
 def set_arrow(anchor, frame, point):
     """The way's arrow (its mouth) set on plan point `point` (east, north), its spot kept: the record's `arrow_off` from the spot, in the
-    spot's units (RoomFrame.from_plan()), what the game reads as its mouth (WayRecords.decode(), RoomWays.mouth())."""
+    way's shape units (RoomFrame.to_shape()), what arrow_spot() and the game read as its mouth (WayRecords.decode(), RoomWays.mouth())."""
     local, at = frame.from_plan(point), anchor["at"]
-    anchor["arrow_off"] = (round(local[0] - float(at[0]), 2), round(local[1] - float(at[1]), 2))
+    off = frame.to_shape((local[0] - float(at[0]), local[1] - float(at[1])))
+    anchor["arrow_off"] = (round(off[0], 2), round(off[1], 2))
 
 
 def arrow_of(anchor):

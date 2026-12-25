@@ -223,11 +223,14 @@ static func off_the_route(place: Dictionary, direction: String) -> void:
 		var next: Vector3 = route[-1 - i if from_last else i]
 		var away := Vector3(end.x - next.x, 0.0, end.z - next.z)
 		if away.length() > 0.01:
+			away = WayShape.back_of(place).inverse() * away
 			var mouth: Vector3 = away.normalized() * WayShape.mouth(place).length()
 			var local: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(direction, place)).inverse() * mouth
 			place[WayShape.MOUTH_AT] = [local.x, local.z]
+			place[MOUTH_OF_ROUTE] = true
 			return
 
+const MOUTH_OF_ROUTE: String = "mouth_of_route"
 const ARRIVE_OFF: String = "arrive_off"
 const ARRIVE_STEP: float = 3.5
 const ARRIVE_MOST: float = 4.0

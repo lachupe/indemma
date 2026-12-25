@@ -896,3 +896,4 @@ foliage_level_smoke fast
 stones_buried_smoke fast
 ground_entry_smoke fast
 heap_return_smoke fast
+way_models_walk_smoke map

@@ -12,6 +12,7 @@ const SEATS: String = CaveMouth.SEATS
 ## The icon's meta that says it stands where the bake put it (ModelFooting.seat() reads it).
 const META: StringName = &"front_stand"
 const CITY: String = "town"
+const OPENING_IN_PLACE: float = 0.05
 
 ## The bake's front of the way `way` ({"room", "dir"}: the room outside and its side), {} where the bake gave none.
 ## The keys of a front row (mouth_seats.json `buildings`) the game reads: here, RoomExits.inside_fronts(), KeptClear.front_no_ground(),
@@ -124,9 +125,25 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 		placed = placed_of(ModelFooting.bounds(root.icon), (line[0] as Vector3) + Vector3.UP * rise_of(front), line[1], front)
 	root.icon.transform = root.transform.affine_inverse() * placed
 	root.icon.set_meta(META, front)
+	keep_opening(root, room, direction, RectIndex.room_transform(layout, room, MapLayout.WORLD, origin).affine_inverse() * placed)
 	if bool(front.get("on_water", false)):
 		root.icon.set_meta(ON_WATER, true)     # FIX.785: a boathouse, a mill, a pier house stands over the water at its doorway (the bake's row)
 	return true
+
+static func keep_opening(root: LocalSpaceRoot, room: String, direction: String, in_room: Transform3D) -> void:
+	var side: int = MapLayout.HORIZONTAL.find(direction)
+	var icon: PortalIcon = root.icon
+	var door: Vector3 = door_of(icon, ModelFooting.bounds(icon))[0]
+	if icon.has_meta("mouth_front"):
+		door = Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front")))
+	door = in_room * door
+	var normal: Vector3 = RectIndex.side_normal(side)
+	var face: float = door.dot(normal)
+	var along: Vector3 = door - normal * face
+	along.y = 0.0
+	if along.length() <= OPENING_IN_PLACE and face >= RoomOccupants.ENTRY_RADIUS:
+		return
+	root.set_meta(ModelFooting.DRAWN_OPENING, {"room": room, "side": side, "at": along + normal * minf(face, RoomOccupants.ENTRY_RADIUS)})
 
 ## Where a model whose bounds are `box` (its own frame, its door toward -Z) stands for the bake's row `front` on the side line through `point`
 ## (the room's floor) with the outward normal `normal`, in the frame of both. Pure.
