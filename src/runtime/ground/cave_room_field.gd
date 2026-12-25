@@ -13,6 +13,7 @@ const WALL_STEP: float = 0.2
 const END_SLACK: float = 0.3
 const NONE: float = -1.0e9
 const TOP_REACH: float = 1.2
+const HELD_LEAST: float = 0.8
 
 var columns: int = 0
 var rows: int = 0
@@ -59,7 +60,7 @@ func top_near(x: float, z: float, reach: float = TOP_REACH) -> float:
 	return best
 
 func held_up(point: Vector3) -> bool:
-	return top_near(point.x, point.z) - point.y >= PropSlots.HELD_LEAST
+	return top_near(point.x, point.z) - point.y >= HELD_LEAST
 
 func into(x: float, z: float) -> Vector3:
 	var way := Vector3(depth_at(x + STEP, z) - depth_at(x - STEP, z), 0.0, depth_at(x, z + STEP) - depth_at(x, z - STEP))
