@@ -88,7 +88,7 @@ def side_header(path: str) -> dict:
 
 
 SOFT_MESHES = {"mound", "scree", "stone", "tuft", "reed", "snow", "ice", "cobble", "step", "rubble", "mouth", "lintel", "crown", "limb"}
-STACK_MESHES = {"block", "wall"}
+STACK_MESHES = {"wall"}
 
 
 KIT_ROLES = {"kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", "kit_lining"}

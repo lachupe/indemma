@@ -2,7 +2,8 @@
  "_comment": [
   "The user's lines of closed sides (FEAT.91 package 17, the user 2026-10-25: \"I will sometimes give my opinion on what this or the other line (a set of neighbouring sides) should be ... And this should then be prefered\"). Read by tools/side_kinds.py: the strongest evidence, above a room's own words; a line's sides are one run.",
   "lines: {\"<name>\": {\"kind\": one of tools/side_kinds.py KINDS, \"sides\": [\"<map room id> <north|east|south|west>\", ...], \"origin\": \"hand\", \"evidence\": who said it, when, their words}}. Write with tools/side_kinds.py --add-line.",
-  "A line of a face kind (cliff: bake/side_hand.py face_lines()) also states \"way\": \"up\" (the land beyond stands over the room) or \"down\" (under it), and may state \"by_at_least\" (the step at the least, else side_hand.FACE_HEIGHT): a height statement the story and the side facts hold (FIX.798 call C)."
+  "A line of a face kind (cliff: bake/side_hand.py face_lines()) also states \"way\": \"up\" (the land beyond stands over the room) or \"down\" (under it), and may state \"by_at_least\" (the step at the least, else side_hand.FACE_HEIGHT): a height statement the story and the side facts hold (FIX.798 call C).",
+  "A line of kind wall may state \"held_by\": \"house\" (side_hand.held_sides()): a house of the room fills its sides and closes them, so the bake lays no piece on them (side_pieces holds them as \"house\"); they stay closed for the player and the checks, and a side that is a way (an exit, a door) or a room the map lacks stops the bake (HandLineError), as does any other held_by value (FIX.1632)."
  ],
  "lines": {
   "river-1199-steep-slopes": {
@@ -662,6 +663,66 @@
    "origin": "hand",
    "evidence": "98768: \"the strong hedges of thornbushes that protected the fields to the north and east\"; 98784: \"To the south is a hedge of dense bushes\". Hand line instead of a rule, FIX.773, 2026-12-23, decided by the Stabilize lead."
   },
+  "tharbad-house-fills-block-a": {
+   "kind": "wall",
+   "sides": [
+    "11504 north",
+    "11502 west",
+    "11515 south",
+    "11516 east"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "Tharbad block A: each house is 16x16 m and fills its block, so the house closes the side and no low wall is laid (House kit's answer, board e8a5c0cb4b15, FIX.1632). The side stays closed as a drystone wall for the player and the checks; only the drawing goes."
+  },
+  "tharbad-house-fills-block-b": {
+   "kind": "wall",
+   "sides": [
+    "11506 north",
+    "11508 east",
+    "11513 south",
+    "11516 west"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "Tharbad block B: each house is 16x16 m and fills its block, so the house closes the side and no low wall is laid (House kit's answer, board e8a5c0cb4b15, FIX.1632). The side stays closed as a drystone wall for the player and the checks; only the drawing goes."
+  },
+  "tharbad-house-fills-block-c": {
+   "kind": "wall",
+   "sides": [
+    "11514 north",
+    "11522 east",
+    "11524 south"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "Tharbad block C: each house is 16x16 m and fills its block, so the house closes the side and no low wall is laid (House kit's answer, board e8a5c0cb4b15, FIX.1632). The side stays closed as a drystone wall for the player and the checks; only the drawing goes."
+  },
+  "tharbad-house-fills-block-d": {
+   "kind": "wall",
+   "sides": [
+    "11499 west",
+    "11515 north",
+    "11525 south"
+   ],
+   "origin": "hand",
+   "held_by": "house",
+   "evidence": "Tharbad block D: each house is 16x16 m and fills its block, so the house closes the side and no low wall is laid (House kit's answer, board e8a5c0cb4b15, FIX.1632). The side stays closed as a drystone wall for the player and the checks; only the drawing goes."
+  },
+  "tharbad-cut-stone-low-walls": {
+   "kind": "wall",
+   "model": "tharbad_low_wall",
+   "sides": [
+    "11564 south",
+    "11574 north",
+    "11574 east",
+    "11602 east",
+    "11602 west",
+    "119659 west"
+   ],
+   "origin": "hand",
+   "evidence": "Tharbad's low walls are modelled cut stone, 4 m long with a 1.5 m short beside it (House kit, tharbad-finish, FIX.1632); these six sides stand the model in place of the field wall. No exit or door is on any of them."
+   },
   "fix1660-wall-98679-south": {
    "kind": "wall",
    "sides": [

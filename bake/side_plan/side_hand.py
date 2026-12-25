@@ -15,7 +15,7 @@ import json
 import os
 
 from bake.inputs import hand_receipts
-from bake.shared import side_key
+from bake.shared import edge_way, side_key
 
 MOUND_KINDS = ("bank", "ditch", "gully")
 BANK_STEP = 1.0             # the floors' step across a side from which a bank may mark it
@@ -80,6 +80,42 @@ def hand_models(overlays_dir):
                 raise HandLineError("sides_hand.json line %r: side %r is not '<room> north|east|south|west'" % (name, text))
             out[(rid, side)] = (str(line["model"]), name)
     return out
+
+
+HOUSED = "house"      # a hand line's `held_by`: the side stays the line's kind, closed; a house of the room fills it, so nothing is laid
+
+
+def held_sides(overlays_dir):
+    """{(map room id, side): line name} of the hand's lines that name a `held_by` (sides_hand.json in `overlays_dir`): the sides whose closing is
+    another's drawing (HOUSED: the house of the room fills the side), so the bake lays no piece on them. The side still closes as the line's kind
+    (hand_sides()), for the player and the checks. Raises HandLineError on a `held_by` other than HOUSED or a side that is no side; {} without the file."""
+    path = os.path.join(overlays_dir, "sides_hand.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        lines = json.load(handle).get("lines") or {}
+    out = {}
+    for name, line in sorted(lines.items()):
+        if "held_by" not in line:
+            continue
+        if line["held_by"] != HOUSED:
+            raise HandLineError("sides_hand.json line %r: held_by %r is not %r" % (name, line["held_by"], HOUSED))
+        for text in line.get("sides") or ():
+            rid, _, side = str(text).partition(" ")
+            if side not in SIDES:
+                raise HandLineError("sides_hand.json line %r: side %r is not '<room> north|east|south|west'" % (name, text))
+            out[(rid, side)] = name
+    return out
+
+
+def check_housed(housed, rooms, by_key, key_of):
+    """Stops the bake (HandLineError) on a housed side (held_sides()) whose room is not in `rooms`, or whose edge `key_of` {(room, side): edge key}
+    answers is a way (an exit, a door, an opening: `by_key` {key: edge}; a house never takes a way's side from the player)."""
+    for (rid, side), name in sorted(housed.items()):
+        if rid not in rooms:
+            raise HandLineError("sides_hand.json line %r: room %r (held_by) is in no map room" % (name, rid))
+        if edge_way.is_way(by_key.get(key_of.get((rid, side)))):
+            raise HandLineError("sides_hand.json line %r: %s %s (held_by) is a way, a house may not take it" % (name, rid, side))
 
 
 def face_lines(overlays_dir):

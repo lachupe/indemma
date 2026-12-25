@@ -25476,7 +25476,8 @@
 			"added": "2026-11-07",
 			"notes": [
 				"225 credits (2026-11-07): 15 x meshy-t2.5 (15); jobs keep/meshy/urgent-<slug>. Buildings and towers at 6,000 triangles (cap 8,000), the rest 3,000 (cap 4,000); never decimated. Not yet looked at in 3D (no rendering without the user's yes).",
-				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/urgent-batch-2.json."
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/urgent-batch-2.json.",
+				"FIX.1632 (2026-12-24): Dry_Stone_Field_Wall_Short_A.glb and _B.glb are made from Dry_Stone_Field_Wall_Run.glb by tools/blender/join_ends.py (A: --left 0.3 0.5 --length 1.05; B: --left 0.5 0.72 --length 1.05), a short piece from the two ends of the long run. Same picture: their material names Dry_Stone_Field_Wall_Run_Image_0.jpg (byte for byte the long model's own embedded texture) instead of carrying a copy."
 			],
 			"imported": "assets/props/meshy-urgent",
 			"files": [
@@ -25519,6 +25520,16 @@
 					"path": "assets/props/meshy-urgent/Dry_Stone_Field_Wall_Run_Image_0.jpg",
 					"bytes": 150394,
 					"sha256": "9f909fbeff624bfa6e8903cce322b794868176d6791e6c68d6bc9b314f59dc4d"
+				},
+				{
+					"path": "assets/props/meshy-urgent/Dry_Stone_Field_Wall_Short_A.glb",
+					"bytes": 39364,
+					"sha256": "474c84f2f8ca63f34e9eacf0f2b921bb83112149f09a3de9958939a06afc0ec8"
+				},
+				{
+					"path": "assets/props/meshy-urgent/Dry_Stone_Field_Wall_Short_B.glb",
+					"bytes": 40016,
+					"sha256": "276da47f65977762d402468f8655ea51267d9ef1fc8c5fbae70bf439f36a5e9b"
 				},
 				{
 					"path": "assets/props/meshy-urgent/Dwarven_Tunnel_Portal.glb",

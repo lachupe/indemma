@@ -1,4 +1,4 @@
-from bake.shared import vocab
+from bake.shared import edge_way, vocab
 from bake.side_pieces import side_houses
 from bake.side_pieces.closer_band import COVER_MOST
 from bake.side_pieces.gap_rule import GAP_MOST, merge
@@ -7,24 +7,15 @@ HOLDERS = ("model", "twin")
 SPAN_HOLDERS = ("icon", "gem", "mouth")
 TAKEN_OFF = ("building", "storey", "portal")
 TOWN_OPEN = side_houses.OPEN
-SPANS, MODEL, TWIN, COVERED, WAY, OPEN_BY, OPEN_GROUND, DRAWER = "spans", "model", "twin", "covered", "way", "open_by", "open_ground", "drawer"
+SPANS, MODEL, TWIN, COVERED, WAY, OPEN_BY, OPEN_GROUND, DRAWER, HAND = "spans", "model", "twin", "covered", "way", "open_by", "open_ground", "drawer", "hand"
 HOLD_PROOFS = {"icon": SPANS, "gem": SPANS, "mouth": SPANS, "model": MODEL, "twin": TWIN, "stretch": COVERED,
                "open": WAY, "open_way": WAY, "knob": WAY, "aloft": WAY, "ring": WAY, "over_wall": WAY, "small_room": WAY,
                "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY, "gate_tower": OPEN_BY, "course_wall": OPEN_BY,
                TOWN_OPEN: OPEN_GROUND,
-               "bridge": SPANS, "miniature": DRAWER}
+               "bridge": SPANS, "miniature": DRAWER, "house": HAND}
 HOLD_TICKETS = {}
 OPEN_HELD = "open"
 ROOM_DRAWN = ("sea_cliff",)
-
-
-def is_way(e, face=None):
-    """Whether edge `e` is a way at face `face` ("a", "b"; None either): an exit on that face, or an opening or drawn way (WAY's proof)."""
-    if e is None:
-        return False
-    if face is not None:
-        return bool(e.get("exit_" + face)) or bool(e.get("exit_across")) and e.get("kind") in ("opening", "drawn")
-    return bool(e.get("exit_a") or e.get("exit_b") or e.get("exit_across")) or e.get("kind") in ("opening", "drawn")
 
 
 def open_by(e):
@@ -34,12 +25,13 @@ def open_by(e):
 
 def header_proof(reason, e):
     """Whether held reason `reason` of edge `e` is proven by the facts the header has (WAY, OPEN_BY); None for a proof made elsewhere
-    (SPANS, MODEL, TWIN, COVERED, OPEN_GROUND by the stage, DRAWER by the census after the bake); False for a reason HOLD_PROOFS does not name."""
+    (SPANS, MODEL, TWIN, COVERED, OPEN_GROUND by the stage, DRAWER by the census after the bake, HAND by the hand line that states it:
+    side_hand.check_housed() refuses a way's side); False for a reason HOLD_PROOFS does not name."""
     kind = HOLD_PROOFS.get(reason)
     if kind is None:
         return False
     if kind == WAY:
-        return is_way(e)
+        return edge_way.is_way(e)
     if kind == OPEN_BY:
         return bool(open_by(e))
     return None

@@ -2446,8 +2446,10 @@ meshy-urgent/Column_Stump_Ruin.glb  # reserved: FEAT.507 list c, made for us and
 meshy-urgent/Column_Stump_Ruin_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-urgent/Crest_Overhang_Crag.glb
 meshy-urgent/Crest_Overhang_Crag_Image_0.jpg
-meshy-urgent/Dry_Stone_Field_Wall_Run.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-meshy-urgent/Dry_Stone_Field_Wall_Run_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-urgent/Dry_Stone_Field_Wall_Run.glb
+meshy-urgent/Dry_Stone_Field_Wall_Run_Image_0.jpg
+meshy-urgent/Dry_Stone_Field_Wall_Short_A.glb
+meshy-urgent/Dry_Stone_Field_Wall_Short_B.glb
 meshy-urgent/Dwarven_Tunnel_Portal.glb
 meshy-urgent/Dwarven_Tunnel_Portal_Image_0.jpg
 meshy-urgent/Ford_Stepping_Stones.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it

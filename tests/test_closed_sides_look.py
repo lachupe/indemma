@@ -157,7 +157,7 @@ OPEN = {"open": True, "shut": True, "named": []}
 
 
 def top_over_foot(ground, p):
-    return p.z + p.h + p.cap - float(ground.at(p.x, p.y))
+    return p.z + p.h - float(ground.at(p.x, p.y))
 
 
 def stands(ground, p):
@@ -208,8 +208,7 @@ class OpenLand(unittest.TestCase):
             for ground in (flat_ground(FLOOR), land(lambda X, Y: FLOOR + 0.3 * Y)):
                 with self.subTest(kind=kind):
                     g, ps, _ = on_open_land(kind, ground, OPEN)
-                    ps = sp.stack_walls(g, ps)
-                    wall = [p for p in ps if p.kind == kind and p.mesh == "block"]
+                    wall = [p for p in ps if p.kind == kind and p.mesh == "field_wall"]
                     screen = [p for p in ps if p.kind == side_rise.SCREEN and sp.closes(p)]
                     self.assertTrue(wall and screen)
                     self.assertLessEqual(max(top_over_foot(ground, p) for p in wall), side_rise.UNNAMED_MOST + 0.03)
@@ -233,7 +232,7 @@ class OpenLand(unittest.TestCase):
                     self.assertFalse([p for p in ps if p.kind == side_rise.SCREEN])
                     self.assertLess(left, gap_rule.GAP_MOST)
             for p in on_open_land("drystone_wall", ground, OPEN)[1]:
-                if p.mesh == "block":
+                if p.mesh == "field_wall":
                     self.assertLessEqual(top_over_foot(ground, p), 1.5 + 0.02)
 
     def test_a_fence_stands_at_the_files_height_wherever_it_is_stood(self):
@@ -250,7 +249,7 @@ class OpenLand(unittest.TestCase):
             with self.subTest(kind=kind):
                 ground = flat_ground(FLOOR)
                 g, ps, _ = on_open_land(kind, ground, dict(OPEN, named=[kind]))
-                wall = sp.stack_walls(g, ps)
+                wall = ps
                 self.assertFalse([p for p in ps if p.kind == side_rise.SCREEN])
                 self.assertLess(widest_over(g, ps), gap_rule.GAP_MOST)
                 self.assertLessEqual(max(top_over_foot(ground, p) for p in wall), side_rise.NAMED_MOST + 0.03)
@@ -271,7 +270,7 @@ class OpenLand(unittest.TestCase):
         for kind in ("bramble", "drystone_wall", "field_fence", "boulder_field", "earth_bank"):
             for ground in (flat_ground(FLOOR - 1.0), self.SLOPE()):
                 with free_limits(), self.subTest(kind=kind):
-                    row = [[(p.kind, p.mesh, p.x, p.y, p.z, p.h, p.cap, p.r) for p in on_open_land(kind, ground, look)[1]] for look in (OPEN, None)]
+                    row = [[(p.kind, p.mesh, p.x, p.y, p.z, p.h, p.r) for p in on_open_land(kind, ground, look)[1]] for look in (OPEN, None)]
                     self.assertEqual(row[0], row[1])
 
     def test_growth_behind_a_wall_keeps_off_a_way_that_reaches_the_side(self):

@@ -15,14 +15,18 @@ import struct
 
 import numpy as np
 
-SCHEMA = 3
+SCHEMA = 4
 RECORD = np.dtype([("variant", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"),
                    ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4"),
                    ("mesh", "<u2")])
 
 
 class OldSidePieces(ValueError):
-    """A side_pieces.bin of another schema than SCHEMA: baked before its record changed; rebake it."""
+    """A side_pieces.bin of another schema than SCHEMA: baked before its record changed; rebake it. `schema` is the file's own."""
+
+    def __init__(self, message, schema=None):
+        super().__init__(message)
+        self.schema = schema
 
 
 def _raw(path: str) -> bytes:
@@ -61,7 +65,7 @@ def of_bytes(raw: bytes) -> tuple[dict, np.ndarray]:
     raw = unpack(raw)
     head, start = split(raw)
     if head.get("schema") != SCHEMA:
-        raise OldSidePieces("side_pieces.bin of schema %r, not %d: baked before its record changed; rebake it" % (head.get("schema"), SCHEMA))
+        raise OldSidePieces("side_pieces.bin of schema %r, not %d: baked before its record changed; rebake it" % (head.get("schema"), SCHEMA), head.get("schema"))
     return head, np.frombuffer(raw, RECORD, int(head.get("count", (len(raw) - start) // RECORD.itemsize)), start)
 
 

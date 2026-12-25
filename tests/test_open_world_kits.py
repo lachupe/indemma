@@ -20,6 +20,7 @@ from bake.shared import kit_ways
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
+from tests.old_bake_support import needs_bake
 from tests.test_side_kits import KIT_TABLE, closed, face, ground_of, room, stone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -120,6 +121,7 @@ class NamedWay(unittest.TestCase):
             self.assertIn("They should be elven. Send to house kit anyways.", row["words"])
 
 
+@needs_bake
 def kit_sides(folder):
     """{edge key: kit modules} laid on the world's frame (frame 0, any storey) of folder's side_pieces.bin outside the header's `inside_only`;
     None where there is no baked file, or one baked before the rule."""

@@ -13,6 +13,7 @@ import numpy as np
 from bake.edges import way_sides
 from bake.shared import mapxml
 from bake.side_pieces import side_pieces_file
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORLD = os.path.join(ROOT, "data", "world")
@@ -50,6 +51,7 @@ def layout_of(rooms, frame):
     return types.SimpleNamespace(of=of, storey_of=lambda rid: rooms[(frame, rid)][1])
 
 
+@needs_bake
 def gates():
     head, rows = side_pieces_file.read(PIECES)
     role = head["roles"].index("kit_door")

@@ -22,6 +22,7 @@ from bake.planes import building_size
 from bake.side_pieces import side_water as sw
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 
 class Flat:
@@ -227,6 +228,7 @@ class OwnStretch(unittest.TestCase):
         self.assertEqual(list(sp.past_stretch({g.key: [near, far]}, {g.key: g}, {})), [g.key])
         self.assertEqual(sp.past_stretch({g.key: [near]}, {g.key: g}, {}), {})
 
+    @needs_bake
     def test_the_shipped_sides_have_no_piece_past_their_stretch(self):
         import os
         from bake.tools import place_walls_census as census
@@ -587,6 +589,7 @@ class ShellRooms(unittest.TestCase):
 
 
 class Shipped(unittest.TestCase):
+    @needs_bake
     def test_no_piece_is_laid_for_a_room_a_model_stands_over(self):
         import gzip
         import json

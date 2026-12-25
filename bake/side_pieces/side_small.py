@@ -871,7 +871,7 @@ def shrink(g, ps, s, z0):
     for p in ps:
         p.deep, p.moved = p.deep * s, p.moved * s
         p.u, p.v, p.r, p.wr, p.ar, p.h, p.lift = p.u * s, p.v * s, p.r * s, p.wr * s, p.ar * s, p.h * s, p.lift * s
-        p.z, p.cap = z0 + (p.z - z0) * s, p.cap * s
+        p.z = z0 + (p.z - z0) * s
         p.x, p.y = g.xy(p.u, p.v)
     return ps
 
@@ -952,7 +952,6 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
     ps, left = (ps, 0.0) if fr.free_arch(rec) else \
         P.close_side(gv, rng, main, ps, land, own, counts, (sw.wet_spans(gv, land) if main not in sw.HAND_WET_KINDS else []) + doorway,
                      rec.get("by") == "hand", None, floor, beside)
-    ps = P.stack_walls(gv, ps)
     ps, _ = sw.out_of_water(ps, land)
     if gaps is not None:
         gaps[g.key] = left
@@ -1081,7 +1080,7 @@ def emptied(P, g, rec, kind, ground, counts, floor=None, k=1.0):
         return []
     rng = random.Random(P.seed_of(g.key, "emptied"))
     ps = P.sw.nudge_dry(g, P.lay_course(g, rng, rec.get("fine") or kind if (rec.get("fine") or kind) in P.SPEC else P.DEFAULT_KIND, 0.0, g.L), ground, counts)
-    ps, _ = P.stand(ground, ps)
+    ps, _ = P.stand(ground, ps, side=g)
     ps, _ = P.sw.out_of_water(P.rise.raised(P, g, ps, ground, floor, k), ground)
     counts["small_emptied_relaid"] += 1 if ps else 0
     return ps

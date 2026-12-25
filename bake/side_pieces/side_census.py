@@ -38,7 +38,7 @@ def exempt_spans(g, ways):
     return out
 
 
-LINEAR = ("wall", "fence", "log", "block", "post", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
+LINEAR = ("wall", "fence", "log", "field_wall", "field_wall_short", "post", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
 ON_LINE = 0.4
 
 

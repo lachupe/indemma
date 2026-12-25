@@ -42,7 +42,7 @@ from bake.inputs import gate_assembly, open_air, ring_course, town_hedge, town_r
 from bake.land import landform_field
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
-from bake.shared import grid, meet, side_key
+from bake.shared import edge_way, grid, meet, side_key
 from bake.side_pieces import side_city
 from bake.room_rules.side_records.frame_rect import lattice_rect as rect_of
 from bake.side_pieces import city_ring
@@ -460,7 +460,7 @@ def over_dike(here, e, land):
 
 
 def state_tower(result, key, edge):
-    if not hold_proofs.is_way(edge):
+    if not edge_way.is_way(edge):
         result["held"].setdefault(key, GATE_TOWER)
         result.setdefault("open_by", {})[key] = GATE_TOWER
 

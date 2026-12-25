@@ -33,14 +33,13 @@ class TheCoverIsTheFacesOwnWall(unittest.TestCase):
         self.assertEqual({k: got[k] for k in ("of", "kind", "mesh", "piece", "colour")},
                          {"of": "course", "kind": "drystone_wall", "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6]})
         stones = got["stones"]
-        self.assertTrue(stones and all(s[0] == "block" for s in stones), stones)
+        self.assertTrue(stones and all(s[0] in ("field_wall", "field_wall_short") for s in stones), stones)
         base = sorted((s[2] - s[5] / 2.0, s[2] + s[5] / 2.0) for s in stones if s[3] == 0.0)
         self.assertLessEqual(base[0][0], -WIDTH / 2.0 + 0.01)
         self.assertGreaterEqual(base[-1][1], WIDTH / 2.0 - 0.01)
         self.assertTrue(all(b[0] <= a[1] + 0.01 for a, b in zip(base, base[1:])), "the base course leaves no gap across the window: %s" % base)
         self.assertAlmostEqual(max(s[3] + s[6] for s in stones), 1.79, delta=0.03)
-        self.assertGreater(len({s[3] for s in stones}), 1, "the wall's courses stand one on another, not one stretched block a column")
-        self.assertTrue(all(s[5] <= 1.0 and s[6] <= 0.9 for s in stones), "every stone keeps a stone's size: %s" % stones)
+        self.assertTrue(all(s[3] == 0.0 and s[6] <= 1.79 + 1e-6 for s in stones), "the cover stands on the ground and no higher than the wall beside it: %s" % stones)
 
     def test_a_cover_is_laid_by_the_courses_own_laying(self):
         got = side_pieces.cover_of(face(), "a", "course:drystone_wall", "worked", {}, set(), "1:north|2:south", 1.79)
@@ -81,7 +80,7 @@ class TheCoverWithoutASpanIsOnlyTheCoursesLaying(unittest.TestCase):
                             side_pieces.ENCLOSURE_BAND / 2.0, side_pieces.sc.run_course(KEY, 1, side_pieces.ENCLOSURE_BAND))
         rng = random.Random(side_pieces.seed_of(g.key))
         tall = top if top and top > 0.0 else None
-        ps = side_pieces.stack_walls(g, side_pieces.lay_stone_wall(g, rng, kind, 0.0, width, tall=tall)) \
+        ps = side_pieces.lay_stone_wall(g, rng, kind, 0.0, width, tall=tall) \
             if kind in side_pieces.WALL_BOX_KINDS else side_pieces.lay_course(g, rng, kind, 0.0, width)
         ps = [p for p in ps if p.role in side_pieces.COVER_ROLES and p.h > 0.0]
         return [[p.mesh, int(side_variants.choose(p.mesh, p.kind, KEY, p.x, p.y, False)[0]), round(p.x, 3), round(p.z, 3),
