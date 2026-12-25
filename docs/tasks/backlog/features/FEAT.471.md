@@ -10,13 +10,13 @@ verification: {"test": "architecture_smoke: net_edge forbid holds at 0 on main"}
 topic_plan: "self"
 fast_check: "tests/architecture_smoke.gd"
 deep_check: "tests/architecture_smoke.gd"
-stage: "in-progress"
-branch: "feat/471-net-edge-1225"
-worktree: "mume3d-net-edge-471"
-stage_note: "Dedicated worker for FEAT.471"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-net-edge-471", "branch": "feat/471-net-edge-1225", "started": "2026-12-25T22:10:36Z"}
-implementers: ["Small fixes"]
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "b6d2fd0b237a", "verdict": "land", "check": ["architecture_smoke", "launcher_install_smoke"], "source": "storage/small-fixes-1225/review-471.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Small fixes"]
+stage: "handed-over"
+branch: "feat/471-net-edge-1225@b6d2fd0b237ab60e8c5aadc5d0628b4e05b6c6a0"
+worktree: "mume3d-net-edge-471"
+stage_note: "reviewed LAND, quick_gate --landing PASSED (5/5 + 18 Python modules)"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-net-edge-471", "branch": "feat/471-net-edge-1225@b6d2fd0b237ab60e8c5aadc5d0628b4e05b6c6a0", "started": "2026-12-25T22:26:13Z"}
 ---
 
 # FEAT.471 — ADR 0223 slice 6: the net_edge contract rule (no network parsing outside the decoders)
