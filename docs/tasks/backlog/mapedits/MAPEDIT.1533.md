@@ -138,3 +138,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## House kit 2026-12-25
 
 Assigned to House kit. In work on feat/city-miniatures-1224.
+
+## Decision 2026-12-25: the hillside town
+
+The user, 2026-12-25, asked "shall I build Bree's icon as the hillside town, with houses climbing the hill and a shallow half-circle dike?": "Yes!" Brief: storage/topics/feat-633/review-43/claude-1221/city-icons-1225/bree-build-brief.md. No bridge on the east side; the west gatehouse stays.
