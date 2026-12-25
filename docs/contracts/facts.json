@@ -14984,7 +14984,7 @@
    "sees": "what hangs over a room seen from inside it and where it ends: its kind (rock, cut, hewn vault, vault, timber, the dark when out of sight), its edge, lift and rise under the room over it, its sides (a wall, open into a neighbour's ceiling, or a mouth onto nothing roofed), and at every mouth a face up from the ceiling's edge over the whole side outside a way's opening, the flat dark too (FIX.1019: Durin's Chimney's dark and The Endless Stair's vault hung over their open sides); the ceiling follows the room's floor lift",
    "stage": "game: room build",
    "owner": "src/runtime/rooms/room_ceiling.gd:plan_for",
-   "record": "data/house_kit/ceilings.json (the words that say stone or boards over a roofed room)",
+   "record": "data/house_kit/ceilings.json (the words that say stone or boards over a roofed room; stone_picture.layers, each people's plaster layer, and stone_picture.named, its pale dressed stone where the roof record's basis is `named`: the room's own words put stone overhead, data/vocab/roof_words.json STONE_OVER less STONE_GONE)",
    "readers": [
     "src/runtime/rooms/room_sides.gd",
     "src/runtime/rooms/map_room_view.gd"
