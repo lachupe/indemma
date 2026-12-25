@@ -8,7 +8,7 @@ const WHAT: String = ("What a map request is\n" +
 	"It is about the room you stand in or look at. Say in a few words what is wrong: a wall in the way, " +
 	"a missing door, a house that should be a hall.")
 const HOW: String = ("How to file one\n" +
-	"Press the flag at the top right, beside the magnifier, and type what is wrong. " +
+	"Press the flag at the top right, beside the gear, and type what is wrong. " +
 	"Or type #createticket and your words on the command line. Both do the same.")
 const WHERE: String = ("Where it goes\n" +
 	"A request goes only to the Indemma project, and only while you are in the data collection program " +
