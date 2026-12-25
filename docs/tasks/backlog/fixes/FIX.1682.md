@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 requests: ["4329683b6fabf8210fca4ba1e028da4f"]
 track: "House kit"
 verification: {"visual": "11794 east: the hut's door is lower than its wall and in scale"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_door_height"
 deep_check: "shots of 11794 after the bake"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "fix/fornost-home-911-1225"
+worktree: "mume3d-way-station-229"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-way-station-229", "branch": "fix/fornost-home-911-1225", "started": "2026-12-25T00:37:35Z"}
 ---
 
 # FIX.1682 — 11794 Brushy Grassland: the hut's door is far too big for the hut
