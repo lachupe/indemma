@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4692b33a64b5", "verdict": "land", "check": ["test_way_placement.py"], "remaining": "eight slopes whose far room lies beyond SHELL_REACH still rise away", "source": "storage/topics/bugfixing-1224b/review-independent-1724.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1724 — A slope moved to another corner of a cave room can rise away from the room it leads to (115782 to 115783; after the next bake 109516 to 109517)
@@ -49,3 +50,15 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-25
 
 Review of FIX.1707: arrange() takes a slot's own facing and never applies shell_placed()'s turn towards the far room again (bake/ways/shell_ways.py 149-152). The climber comes out facing away from where the way went. 115782 to 115783 is baked so today. 115753 to 115782 also rises away, but arrange() did not move it: another cause. Needs a bake. Source: storage/topics/bugfixing-1224b/review-independent-1707.md
+
+## Independent review 2026-12-25 · 4692b33a64b5 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 4692b33a64b5
+- verdict: land
+- check: test_way_placement.py
+- remaining: eight slopes whose far room lies beyond SHELL_REACH still rise away
+- source: storage/topics/bugfixing-1224b/review-independent-1724.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
