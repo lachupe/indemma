@@ -138,7 +138,7 @@ func resting_pointer(every: EveryZone, corner: Vector2) -> void:
 	var asked: int = every.asked
 	for frame: int in range(200):
 		hover()
-	var due: int = floori(float(Time.get_ticks_msec() - started) / WorldHover.REPICK_MSEC)
+	var due: int = floori(float(Time.get_ticks_msec() - started) / RestingPick.REPICK_MSEC)
 	check(every.asked - asked <= due and app.world_hover.zone == "lhun-valley",
 		"resting, it is picked again only as time passes: %d for %d" % [every.asked - asked, due])
 	var camera: Camera3D = app.get_viewport().get_camera_3d()

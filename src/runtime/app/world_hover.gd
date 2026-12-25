@@ -4,7 +4,6 @@ extends RefCounted
 const SHADER := preload("res://src/runtime/world/shaders/hover_rim.gdshader")
 const CURSOR_OFFSET := Vector2(16.0, -28.0)
 const EDGE_MARGIN: float = 8.0
-const REPICK_MSEC: int = 100
 
 var material: ShaderMaterial = null
 var pill := PanelContainer.new()
@@ -17,14 +16,7 @@ var _hover_marks: BodyMarks = null
 var _cursor_active: bool = false
 var zone: String = ""
 var picks: int = 0
-var _kept: bool = false
-var _picked_msec: int = 0
-var _picked_point := Vector2.ZERO
-var _picked_rect := Rect2()
-var _picked_camera: int = 0
-var _picked_view := Transform3D.IDENTITY
-var _picked_lens := Projection.IDENTITY
-var _picked_room: String = ""
+var _resting := RestingPick.new()
 var _picked_under_card: bool = false
 
 static func warm_drawn() -> Array[Dictionary]:
@@ -87,32 +79,16 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	if not viewport.get_visible_rect().has_point(pos):
 		clear()
 		return
-	var camera: Camera3D = viewport.get_camera_3d()
-	var camera_id: int = 0
-	var view := Transform3D.IDENTITY
-	var lens := Projection.IDENTITY
-	if camera != null:
-		camera_id = camera.get_instance_id()
-		view = camera.get_camera_transform()
-		lens = camera.get_camera_projection()
-	var rect: Rect2 = viewport.get_visible_rect()
 	var room: String = ""
 	if ports.body_view != null:
 		room = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
 	var under_card: bool = _hover_card_visible(hud)
-	var now: int = Time.get_ticks_msec()
-	if _kept and now - _picked_msec < REPICK_MSEC and pos == _picked_point and rect == _picked_rect and camera_id == _picked_camera \
-			and view.is_equal_approx(_picked_view) and lens == _picked_lens and room == _picked_room and under_card == _picked_under_card:
+	if under_card != _picked_under_card:
+		_resting.drop()
+	if _resting.stands(pos, viewport, room):
 		return
 	pick(ports, commands, thing_card, ground_loot, hud, viewport, pos)
-	_kept = true
-	_picked_msec = now
-	_picked_point = pos
-	_picked_rect = rect
-	_picked_camera = camera_id
-	_picked_view = view
-	_picked_lens = lens
-	_picked_room = room
+	_resting.keep()
 	_picked_under_card = under_card
 
 func pick(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, ground_loot: GroundLoot, hud: Hud, viewport: Viewport, pos: Vector2) -> void:
@@ -161,7 +137,7 @@ func pick(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, groun
 
 func highlight_meshes(nodes: Array[MeshInstance3D], colour: Color, text: String = "", point: Vector2 = Vector2.ZERO) -> void:
 	restore_meshes()
-	_kept = false
+	_resting.drop()
 	_signature = "custom"
 	material.set_shader_parameter("rim_color", colour)
 	apply_meshes(nodes)
@@ -173,7 +149,7 @@ func highlight_meshes(nodes: Array[MeshInstance3D], colour: Color, text: String 
 		pill.visible = false
 
 func clear() -> void:
-	_kept = false
+	_resting.drop()
 	zone = ""
 	restore_meshes()
 	_signature = ""
