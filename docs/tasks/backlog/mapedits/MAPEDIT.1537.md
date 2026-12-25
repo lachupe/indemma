@@ -12,11 +12,12 @@ verification: {"visual": "Every requested change seen in the reported room, whol
 topic_plan: "self"
 fast_check: "tests/test_specs_apply.py"
 deep_check: "capture of the room after a bake"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 stage: "handed-over"
 branch: "mapedit/1536-1225"
 worktree: "mume3d-refix-g"
 assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "mapedit/1536-1225", "started": "2026-12-25T00:54:37Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "07858c0fe3", "verdict": "land", "remaining": "bake; picture from 1950", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # MAPEDIT.1537 — This oak to the south is not correct, it should be an actual tree, with a platfor
@@ -135,3 +136,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1537.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-25 · 07858c0fe3 · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: 07858c0fe3
+- verdict: land
+- remaining: bake; picture from 1950
+- source: <storage>/verify-queue/review-mapedit-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
