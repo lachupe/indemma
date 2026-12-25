@@ -52,7 +52,7 @@ func run() -> void:
 		check(str(layout.space(id).get("stairwell_model", "")) == CATACOMB and SpaceSchema.front_stair(layout.space(id)) == "down",
 			"%s is entered down from %s and has the catacomb" % [id, anchor])
 		app.navigator.request_room(anchor, true)
-		await await_frames_until(func() -> bool: return app.window.drawn_whole())
+		await await_window(app.window)
 		var place: LocalSpaceRoot = app.window.local_spaces.space_roots.get(id)
 		var icon: PortalIcon = place.icon if place != null else null
 		check(icon != null and str(icon.get_meta("model", "")) == CATACOMB, "At %s the way down is the catacomb: %s" % [anchor,
@@ -71,7 +71,7 @@ func run() -> void:
 			print("The catacomb of %s has no anchor room: %s" % [key, layout.front_way(key)])
 			continue
 		app.navigator.request_room(anchor_room, true)
-		await await_frames_until(func() -> bool: return app.window.drawn_whole())
+		await await_window(app.window)
 		var made: LocalSpaceRoot = app.window.local_spaces.space_roots.get(key)
 		if made == null or made.icon == null or not ModelFooting.applies(made):
 			print("The catacomb of %s (from %s) is not on the land (%s)" % [key, anchor_room, "not drawn" if made == null or made.icon == null
@@ -109,7 +109,7 @@ func room_checks() -> void:
 	var tall: int = 0
 	for id: String in ELEVEN:
 		app.navigator.request_room(id, true)
-		await await_frames_until(func() -> bool: return app.window.drawn_whole())
+		await await_window(app.window)
 		var view: MapRoomView = app.window.view_of(id)
 		var head: MeshInstance3D = view.find_child("WayHead", true, false) as MeshInstance3D if view != null else null
 		check(head != null, "%s: the catacomb is the way down" % id)
@@ -145,12 +145,12 @@ func room_checks() -> void:
 			tall += 1
 	check(tall >= 8, "most of the eleven stand at a ruin's size, one walks into (2.5 tall or more): %d" % tall)
 	app.navigator.request_room("4574", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	var plain: MapRoomView = app.window.view_of("4574")
 	check(plain != null and plain.find_child("WayHead", true, false) == null, "a room with no hand head has none")
 	for anchor: String in PLACES:
 		app.navigator.request_room(anchor, true)
-		await await_frames_until(func() -> bool: return app.window.drawn_whole())
+		await await_window(app.window)
 		var room: MapRoomView = app.window.view_of(anchor)
 		var descent: Node = room.find_child("Descent", true, false) if room != null else null
 		var shown: Array = descent.find_children("*", "MeshInstance3D", true, false).filter(func(mesh: Node) -> bool: return (mesh as MeshInstance3D).is_visible_in_tree()) \

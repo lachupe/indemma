@@ -81,7 +81,7 @@ func load_land(what: Node3D, map_path: String) -> bool:
 	what.startup_watch.begin_load(map_path, MapSource.OVERLAY)
 	if not await await_until(func() -> bool: return not what.loading, 600.0, "the map load"):
 		return false
-	return await await_frames_until(func() -> bool: return what.window.drawn_whole(), 180.0)
+	return await await_window(what.window)
 
 ## Takes the tree down the way the engine does at quit: the root's children leave, deepest first, each node
 ## through its own _exit_tree() and NOTIFICATION_PREDELETE.

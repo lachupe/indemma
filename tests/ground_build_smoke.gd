@@ -42,7 +42,7 @@ func settle(frames: int = 4) -> void:
 	for i: int in range(frames):
 		await process_frame
 	var waited: int = 0
-	await await_frames_until(func() -> bool: return not (app.window.horizon.building or app.window.horizon.making_any() or not app.window.drawn_whole()))
+	await await_window(app.window, func() -> bool: return not (app.window.horizon.building or app.window.horizon.making_any() or not app.window.drawn_whole()))
 	for i: int in range(2):
 		await process_frame
 

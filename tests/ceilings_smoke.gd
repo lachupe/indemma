@@ -235,7 +235,7 @@ func run() -> void:
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(catalogue, overlay, "1")
-	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await await_window(window)
 	check(window.views.size() >= 7, "The window built the rooms: %d" % window.views.size())
 	for view: MapRoomView in window.views.values():
 		check(view.ceiling == null, "No ceiling is built for the map's camera: room %s" % view.id)

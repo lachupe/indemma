@@ -153,7 +153,7 @@ func game_checks(unpaired: Unpaired, drawn: bool) -> void:
 		app.navigator.confirm_room(str(room), first)
 		first = false
 		await frames(8)
-		await await_frames_until(func() -> bool: return app.window.drawn_whole(), 30.0)
+		await await_window(app.window)
 		app.camera_controller.set_first_person(true)
 		await frames(8)
 		app.camera_controller.set_first_person(false)

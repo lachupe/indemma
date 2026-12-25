@@ -75,7 +75,7 @@ func run() -> void:
 
 func visit(room: String, only_room: bool) -> void:
 	app.navigator.request_room(room, true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole(), 60.0)
+	await await_window(app.window)
 	for frame: int in range(4):
 		await process_frame
 	var window: MapWindow = app.window

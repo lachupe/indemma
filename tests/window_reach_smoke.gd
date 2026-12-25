@@ -90,7 +90,7 @@ func run() -> void:
 	check(beside_lead(window), "the rooms beside the body never wait behind a room farther off, whatever the order was")
 	window.nearest_first()
 	check(in_order(window), "and nearest first puts any order back by rings")
-	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await await_window(window)
 	check(window.views.size() == window.desired.size(), "the smaller window fills whole: %d rooms" % window.views.size())
 	window.radius = 2
 	window.refresh(window.current)

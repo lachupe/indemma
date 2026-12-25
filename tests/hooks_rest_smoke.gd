@@ -52,8 +52,9 @@ func window_rests() -> void:
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	window.configure(map, overlay, "13")
 	var filler: Node = window.map_filler
+	await await_window(window)
 	await await_frames_until(func() -> bool:
-		return window.drawn_whole() and not (filler.get("_by_chunk") as Dictionary).is_empty() and not window.hooks_building(), 60.0)
+		return not (filler.get("_by_chunk") as Dictionary).is_empty() and not window.hooks_building(), 60.0)
 	check(window.busy_hooks().is_empty(), "every hook rests on the land: %s" % window.busy_hooks())
 	var chunks: Dictionary = filler.get("_by_chunk")
 	check(not chunks.is_empty(), "the wood has trees to pose")

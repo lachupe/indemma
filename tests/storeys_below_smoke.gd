@@ -81,7 +81,7 @@ func frames(count: int) -> void:
 		await process_frame
 
 func settle_scene() -> void:
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	await frames(4)
 
 func go(id: String) -> void:

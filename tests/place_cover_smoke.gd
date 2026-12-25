@@ -146,7 +146,7 @@ func window_rooms() -> void:
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "1")
-	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await await_window(window)
 	await frames(3)
 	var cover: Node = window.place_cover
 	var air: Node = window.place_particles

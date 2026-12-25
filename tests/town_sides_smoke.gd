@@ -183,7 +183,7 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func measure_lids(into: Dictionary, tall: Dictionary) -> void:
-	await await_frames_until(func() -> bool: return app.window.settled(), 30.0)
+	await await_window(app.window, app.window.settled)
 	for id: String in app.window.views:
 		for line: String in WallStretch.tall_sides(app.window.views[id]):
 			tall[line] = true

@@ -34,7 +34,7 @@ static func count(test: SceneTree, app: Node, each: Callable = Callable()) -> Di
 					reloaded = true
 				windows += 1
 				window.settle_now()
-				if not await support.await_frames_until(func() -> bool: return window.drawn_whole(), 120.0):
+				if not await support.await_window(window):
 					unsettled.append(id)
 				if each.is_valid():
 					await each.call()

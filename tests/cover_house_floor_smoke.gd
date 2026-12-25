@@ -226,7 +226,7 @@ func run() -> void:
 	check(hooks.size() == 2, "the window holds its two cover layers (%d)" % hooks.size())
 	for id: String in HOUSES:
 		app.navigator.request_room(id, true)
-		await await_frames_until(func() -> bool: return window.settled(), 120.0)
+		await await_window(window, window.settled)
 		window.settle_now()
 		await await_frames_until(func() -> bool: return hooks.all(func(h: Node) -> bool: return h.source_read()), 60.0)
 		var total: int = 0
@@ -252,7 +252,7 @@ func run() -> void:
 			await check_ruin_turned()
 	for id: String in MODEL_HOUSES:
 		app.navigator.request_room(id, true)
-		await await_frames_until(func() -> bool: return window.settled(), 120.0)
+		await await_window(window, window.settled)
 		window.settle_now()
 		await await_frames_until(func() -> bool: return hooks.all(func(h: Node) -> bool: return h.source_read()), 60.0)
 		var before: int = 0

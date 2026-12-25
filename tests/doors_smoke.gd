@@ -105,7 +105,7 @@ func run() -> void:
 	app.window.configure(map, overlay, "20")
 	app.body_view.place_synced(MapMatch.CONFIRMED)
 	app.navigator.confirm_room("20", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(30): await process_frame
 	var fits: PackedStringArray = []
 	var gate_leaves: int = 0
@@ -163,7 +163,7 @@ func run() -> void:
 ## gate of room 70 stands off the middle, beside its way up; the gate of room 30 in the middle.
 func check_walk_out() -> String:
 	app.navigator.confirm_room("70", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(10): await process_frame
 	var view: MapRoomView = app.window.views.get("70")
 	check(view != null and WayObject.middle_of(view, 2) != Vector3.INF, "Room 70 is built with its gate")
@@ -507,7 +507,7 @@ func check_named_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 ## A secret door called wall between two halls: a piece of the wall, flush and frameless, that turns on a jamb.
 func check_wall_door() -> String:
 	app.navigator.confirm_room("80", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(10): await process_frame
 	var view: MapRoomView = app.window.views.get("80")
 	var other: MapRoomView = app.window.views.get("81")
@@ -554,7 +554,7 @@ func check_box_slab() -> String:
 ## into the hall when the way opens; from the hall across it hangs on the far face.
 func check_cloth_door() -> String:
 	app.navigator.confirm_room("90", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(10): await process_frame
 	var view: MapRoomView = app.window.views.get("90")
 	var other: MapRoomView = app.window.views.get("91")
@@ -576,7 +576,7 @@ func check_cloth_door() -> String:
 ## A bookcase nobody's words speak of: a piece of the wall with a bookcase against each face, turning as one.
 func check_furniture_door() -> String:
 	app.navigator.confirm_room("100", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(10): await process_frame
 	var view: MapRoomView = app.window.views.get("100")
 	check(view != null, "The hall with the bookcase is built")
@@ -608,7 +608,7 @@ func check_lids(map: MapCatalogue) -> String:
 		if pair[1] != "cloth" and not NatureKit.available():
 			continue
 		app.navigator.confirm_room(pair[0], true)
-		await await_frames_until(func() -> bool: return app.window.drawn_whole())
+		await await_window(app.window)
 		for frame: int in range(6): await process_frame
 		var view: MapRoomView = app.window.views.get(pair[0])
 		var hatch: Node = view.get_node_or_null("Hatch_down") if view != null else null
@@ -641,7 +641,7 @@ func check_unfound_named(map: MapCatalogue, overlay: MapOverlay) -> String:
 			"An unfound secret door by name opens nothing in its wall (%s): %s" % [id, edge])
 	app.navigator.confirm_room("80", true)
 	app.window.rebuild_rooms(["80", "100"] as Array[String])
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(6): await process_frame
 	var view: MapRoomView = app.window.views.get("80")
 	var gap: String = "not built"
@@ -654,7 +654,7 @@ func check_unfound_named(map: MapCatalogue, overlay: MapOverlay) -> String:
 	check(bool(MapPresentation.boundary(map, BakedFixture.baking(overlay), "80", 2)["opening"]), "Found, the door by name opens its wall again")
 	DiscoveryPolicy.of(map).configure(map, {}, false)
 	app.window.rebuild_rooms(["80", "100"] as Array[String])
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(4): await process_frame
 	return "unfound: %s" % gap
 
@@ -723,7 +723,7 @@ func check_scramble(id: String, kind: String) -> String:
 	if not NatureKit.available():
 		return "climb: no nature pack"
 	app.navigator.confirm_room(id, true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(8): await process_frame
 	var view: MapRoomView = app.window.views.get(id)
 	var other: MapRoomView = app.window.views.get(str(int(id) + 1))
@@ -767,7 +767,7 @@ func scramble_of(view: MapRoomView, side: int) -> Array:
 ## A door nobody can block, break or pick is a piece of the wall, flush, with no frame, from both rooms.
 func check_seamless() -> String:
 	app.navigator.confirm_room("140", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(8): await process_frame
 	var said: PackedStringArray = []
 	for pair: Array in [["140", 2], ["141", 0]]:
@@ -785,7 +785,7 @@ func check_seamless() -> String:
 ## is an ordinary door from, and no words over it.
 func check_one_sided() -> String:
 	app.navigator.confirm_room("160", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(8): await process_frame
 	var faces: PackedStringArray = []
 	for pair: Array in [["160", 2, 2], ["161", 0, 1]]:
@@ -813,7 +813,7 @@ func check_door_model() -> String:
 		and WayLooks.carved_face({"door_flags": [], "flags_both": ["HIDDEN"]}) == 2,
 		"Hidden from both rooms' words (34276 and 38018), the carving faces the room flagged HIDDEN")
 	app.navigator.confirm_room("180", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(8): await process_frame
 	var carved: PackedStringArray = []
 	for pair: Array in [["180", 2, 1], ["181", 0, 2]]:
@@ -837,7 +837,7 @@ func check_hanging_model(map: MapCatalogue) -> String:
 	app.navigator.confirm_room("200", true)
 	DiscoveryPolicy.of(map).learn("200", "east")
 	app.window.rebuild_rooms(["200", "201"] as Array[String])
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(8): await process_frame
 	var hung: PackedStringArray = []
 	for pair: Array in [["200", "east"], ["201", "west"]]:
@@ -867,7 +867,7 @@ func check_door_gaps() -> String:
 
 func check_swing_away() -> String:
 	app.navigator.confirm_room("150", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(6): await process_frame
 	var near: MapRoomView = app.window.views["150"]
 	var far: MapRoomView = app.window.views["151"]
@@ -884,11 +884,11 @@ func check_swing_away() -> String:
 
 func check_listed_exit() -> String:
 	app.navigator.confirm_room("170", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(6): await process_frame
 	check(not app.window.views["170"].open_sides[2], "Two halls with no way between them are walled")
 	app.link.feed([["Room.Info", {"id": 670, "name": "Room 170", "exits": {"e": {"id": 999}}}]])
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(4): await process_frame
 	var view: MapRoomView = app.window.views.get("170")
 	var other: MapRoomView = app.window.views.get("171")
@@ -897,19 +897,19 @@ func check_listed_exit() -> String:
 	if view != null and other != null:
 		check(way_leaf_pieces(view, "east") == 0 and way_leaf_pieces(other, "west") == 0, "with no leaf")
 	app.link.feed([["Room.Info", {"id": 671, "name": "Room 171", "exits": {"e": {"id": 998}}}]])
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(4): await process_frame
 	view = app.window.views.get("170")
 	check(view != null and not view.open_sides[2], "Left, the side is walled again (171's own east side opens): %s" % [MapRoomView.listed_openings])
 	app.session_controller.on_link_state("disconnected")
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(4): await process_frame
 	check(MapRoomView.listed_openings.is_empty(), "and nothing is kept once the link goes: %s" % [MapRoomView.listed_openings])
 	return "a listed way the map walls opens"
 
 func check_hatch_rebuilt() -> String:
 	app.navigator.confirm_room("30", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for frame: int in range(4): await process_frame
 	check(not app.window.views.has("32"), "The room above the hatch is not built from the storey below")
 	app.link.feed([["Room.Info", {"id": 530, "name": "Room 30", "exits": {"u": {"id": 532, "name": "trapdoor"}}}]])

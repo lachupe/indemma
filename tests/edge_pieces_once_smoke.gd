@@ -94,7 +94,7 @@ func run() -> void:
 	for place: String in PLACES:
 		app.navigator.confirm_room(place, true)
 		window.reload_visuals(true)
-		await await_until(func() -> bool: return window.drawn_whole(), 120.0, "the window round %s" % place)
+		check(await await_window(window), "the window round %s" % place)
 		window.settle_now()
 		for frame: int in range(10):
 			await process_frame

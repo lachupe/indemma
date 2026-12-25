@@ -80,8 +80,8 @@ func _initialize() -> void:
 
 ## The game's frames until nothing waits, then everything else at once (tests/instance_cache_smoke.gd's settle_scene()).
 func settle_scene() -> void:
-	await await_frames_until(func() -> bool:
-		return window.settled() and window.reach_preload.reach_settled() and not window.surround.building and not window.horizon.building, 120.0)
+	await await_window(window, func() -> bool:
+		return window.settled() and window.reach_preload.reach_settled() and not window.surround.building and not window.horizon.building)
 	window.surround.finish()
 	if window.reach_preload.reach_on():
 		window.reach_preload.settle_reach_now()

@@ -105,7 +105,7 @@ func synthetic() -> void:
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "1")
-	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await await_window(window)
 	await frames(3)
 	var mist: Node = window.maze_mist
 	check(window.desired.size() == 8, "The window holds all eight rooms: %s" % str(window.desired))
@@ -239,7 +239,7 @@ func real_map(map_path: String) -> void:
 	app.world_clock.set_preview(12.0)
 	app.weather.set_preview("clear", "none")
 	app.navigator.request_room(room, true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole() and app.window.current == room)
+	await await_window(app.window, func() -> bool: return app.window.drawn_whole() and app.window.current == room)
 	await frames(4)
 	var window: MapWindow = app.window
 	var mist: Node = window.maze_mist

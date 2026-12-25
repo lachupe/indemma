@@ -344,7 +344,7 @@ func see_the_framed_road(xml_path: String, overlay_path: String, a: String, b: S
 	var layout: MapLayout = app.catalogue.layout
 	check(int(layout.framed_sides.get(a, 0)) & (1 << EAST) != 0, "The bake frames the side the archway stands on: %s" % [layout.framed_sides])
 	app.navigator.request_room(a, true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	meets(layout, app.window.views, a, EAST, b, "A road through a framed side")
 	var end: Dictionary = drawn_end(layout, app.window.views[a], EAST)
 	check(not end.is_empty() and absf((end["point"] as Vector2).y - layout.rect_of(a).get_center().y) <= MEET,
@@ -380,7 +380,7 @@ func walk_crossing(xml_path: String) -> void:
 		return
 	var to: String = str(int(from) + 1)
 	app.navigator.request_room(from, true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	var crossing: Vector2 = RectIndex.way_crossing(layout, from, to)
 	var point := Vector3((crossing.x - app.window.origin.x) * Grid.SIZE, 0.0, -(crossing.y - app.window.origin.y) * Grid.SIZE)
 	var doors: PackedVector3Array = app.walker.doorways(from, to, "east", app.actor.position, app.walker.player_spot(to, "west"))
@@ -460,7 +460,7 @@ func walk_road(app: Node, ids: Array) -> Dictionary:
 	var result: Dictionary = {"straight": 0.0, "corner": 0.0, "stands": 0.0, "depth": 0.0, "aside": 0.0, "crowd": INF,
 		"behind": [], "steps": 0}
 	app.navigator.request_room(str(ids[0]), true)
-	check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "The window round %s is drawn whole before the walk" % ids[0])
+	check(await await_window(app.window), "The window round %s is drawn whole before the walk" % ids[0])
 	var crowd: Array = []
 	for k: int in range(12):
 		crowd.append({"id": 500 + k, "name": "a traveller %d" % k, "type": "npc"})
@@ -568,7 +568,7 @@ func arrive(xml_path: String, overlay_path: String) -> void:
 	var fields: Array[String] = []
 	for pair: Array in [["42", "60"], ["60", "61"]]:
 		app.navigator.request_room(str(pair[0]), true)
-		await await_frames_until(func() -> bool: return app.window.drawn_whole())
+		await await_window(app.window)
 		app.navigator.request_room(str(pair[1]))
 		var expected: Vector3 = app.window.in_room(str(pair[1]), Vector3(0.0, 0.0, Walker.PLAYER_INSET))
 		var spot: Vector3 = app.walker.player_spot(str(pair[1]), "south")
@@ -578,7 +578,7 @@ func arrive(xml_path: String, overlay_path: String) -> void:
 	var arranged: Array[String] = []
 	var would: float = 0.0
 	app.navigator.request_room("80", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for id: String in ["81", "82"]:
 		app.navigator.request_room(id)
 		var record: Dictionary = (app.window.views[id] as MapRoomView).ground_facts.road_lines

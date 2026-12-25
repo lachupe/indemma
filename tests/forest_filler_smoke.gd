@@ -108,7 +108,7 @@ func synthetic() -> void:
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "6")
-	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await await_window(window)
 	var footprint := Vector3i(-2, 3, 0)
 	map.layout.claimed.cells[MapLayout.WORLD] = {footprint: true}
 	var filler: Node = window.map_filler

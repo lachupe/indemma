@@ -146,7 +146,7 @@ func run() -> void:
 	lid_follows_kit_wall(window, camera, end)
 
 	window.refresh("305")
-	await await_frames_until(func() -> bool: return window.drawn_whole() and window.roofing.roofs_dirty.is_empty() and window._owners_dirty.is_empty())
+	await await_window(window, func() -> bool: return window.drawn_whole() and window.roofing.roofs_dirty.is_empty() and window._owners_dirty.is_empty())
 	check(window.roofing.roofs_dirty.is_empty() and window._owners_dirty.is_empty(), "The step's lids and walls are synced within the frames")
 	var streamed: Dictionary = state(window)
 	var lids: Array = window.roofing.roofs.keys()

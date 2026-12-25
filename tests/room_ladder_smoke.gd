@@ -90,7 +90,7 @@ func check_cancel(window: MapWindow) -> void:
 	var left: Array[String] = building.filter(func(id: String) -> bool: return window.ladder.building(id))
 	check(left.is_empty() and window.ladder.cancelled > before,
 		"a room that left the window is cancelled before it is finished: %s (cancelled %d)" % [left, window.ladder.cancelled - before])
-	var calm: bool = await await_frames_until(window.settled, 60.0)
+	var calm: bool = await await_window(window, window.settled)
 	check(calm, "the window settles after the cancelled build")
 
 func check_rungs(window: MapWindow) -> void:

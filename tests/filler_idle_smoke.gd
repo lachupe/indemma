@@ -63,7 +63,7 @@ func run() -> void:
 	window = MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "1")
-	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await await_window(window)
 	window.map_filler.set_process(false)
 	filler = CountingFiller.new()
 	filler.attach(window)

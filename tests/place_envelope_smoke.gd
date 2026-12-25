@@ -448,7 +448,7 @@ func check_schema() -> void:
 	check(rooms.size() == 13 and bad_rooms == 0, "The shipped layer holds the chosen places' 13 rooms, valid, each with its note: %d, %d bad" % [rooms.size(), bad_rooms])
 
 func settle_scene() -> void:
-	await await_frames_until(func() -> bool: return app.window.drawn_whole() and not app.window.surround.building)
+	await await_window(app.window, func() -> bool: return app.window.drawn_whole() and not app.window.surround.building)
 	for frame: int in range(5):
 		await process_frame
 	app.window.place_envelope.finish()

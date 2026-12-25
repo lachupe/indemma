@@ -20,7 +20,7 @@ func lap(what: String) -> void:
 
 func settle_scene() -> void:
 	app.window.settle_now()
-	if await await_frames_until(func() -> bool: return app.window.drawn_whole()):
+	if await await_window(app.window):
 		return
 	check(false, "Detail generation settled")
 

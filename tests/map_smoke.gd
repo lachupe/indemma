@@ -17,7 +17,7 @@ func write_file(path: String, text: String) -> void:
 
 ## The overlay being laid out on its thread taken up, and the rooms it builds again over frames built.
 func settle_scene() -> void:
-	if await await_frames_until(func() -> bool: return app.window.drawn_whole()):
+	if await await_window(app.window):
 		return
 	check(false, "Neighborhood did not settle")
 

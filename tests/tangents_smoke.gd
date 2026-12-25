@@ -226,7 +226,7 @@ func real_map() -> void:
 	check(app.catalogue != null, "The explorer loaded the map")
 	if app.catalogue == null:
 		return
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	var all: Dictionary[String, int] = {}
 	report("the start", all)
 	for id: String in VISITS:
@@ -234,7 +234,7 @@ func real_map() -> void:
 			check(false, "Room %s is on the map" % id)
 			continue
 		app.navigator.request_room(id, true)
-		check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "The window round %s is drawn whole" % id)
+		check(await await_window(app.window), "The window round %s is drawn whole" % id)
 		for _i: int in range(5):
 			await process_frame
 		report("room %s" % id, all)

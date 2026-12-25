@@ -40,7 +40,7 @@ func run() -> void:
 	check(app.hud.menu.popup_of(DemoStudioScript.MENU) != null and app.hud.menu.registry.developer, "the game menu has the studio's submenu, and the developer options are on")
 	for id: String in DemoStage.kind_ids():
 		check(studio.go_to(id), "the studio goes to the %s stage" % id)
-		await await_frames_until(func() -> bool: return app.window.drawn_whole())
+		await await_window(app.window)
 		var room: String = DemoStage.room_of(id)
 		check(app.body_view.current == room and studio.stage == id, "the player stands on the %s stage: %s" % [id, app.body_view.current])
 		check(app.window.views.has(room), "the %s stage is drawn" % id)

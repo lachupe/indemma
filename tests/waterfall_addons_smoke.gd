@@ -108,7 +108,7 @@ func check_channel() -> void:
 	root.add_child(window)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	window.configure(map, overlay, "1")
-	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await await_window(window)
 	await frames(3)
 	var falls: Node = window.waterfalls
 	print("falls %d; skipped %s" % [falls.falls.size(), str(falls.skipped)])

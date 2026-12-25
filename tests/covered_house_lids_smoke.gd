@@ -11,7 +11,7 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func settle_scene() -> void:
-	await await_frames_until(func() -> bool: return window.settled(), 120.0)
+	await await_window(window, window.settled)
 	window.settle_now()
 	await process_frame
 	await process_frame

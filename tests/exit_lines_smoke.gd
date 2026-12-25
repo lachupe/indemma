@@ -138,7 +138,7 @@ func synthetic() -> void:
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, MapOverlay.new(), "1")
-	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await await_window(window)
 	await frames(2)
 	var lines: Node = window.exit_lines
 	check(lines != null and lines.get_parent() == window, "The window has its exit lines")
@@ -309,7 +309,7 @@ func synthetic() -> void:
 
 
 func settle_scene() -> void:
-	check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "The window is drawn whole")
+	check(await await_window(app.window), "The window is drawn whole")
 	await frames(3)
 
 func rebuilt(lines: Node, built: int) -> int:

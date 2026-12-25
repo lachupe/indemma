@@ -146,7 +146,7 @@ func run() -> void:
 		% [PROUD, sunk_proud.map(func(row: Dictionary) -> String: return "%s %s %.2f" % [row["id"], row["name"], row["by"]])])
 
 	app.navigator.confirm_room("8475", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	for i: int in range(6):
 		await process_frame
 	var view: MapRoomView = app.window.views.get("8475")

@@ -115,7 +115,7 @@ func synthetic() -> void:
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "1")
-	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await await_window(window)
 	await frames(3)
 	var falls: Node = window.waterfalls
 	print("Desired: %s; falls %d; skipped %s" % [str(window.desired), falls.falls.size(), str(falls.skipped)])
@@ -294,7 +294,7 @@ func real_map(map_path: String, census: bool) -> void:
 		if seen.has(id):
 			continue
 		app.navigator.request_room(id, true)
-		await await_frames_until(func() -> bool: return app.window.drawn_whole() and app.window.current == id, 60.0)
+		await await_window(app.window, func() -> bool: return app.window.drawn_whole() and app.window.current == id)
 		await frames(3)
 		var falls: Node = app.window.waterfalls
 		for fall: Dictionary in falls.falls:

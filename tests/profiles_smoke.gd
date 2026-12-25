@@ -484,7 +484,7 @@ func app_checks() -> void:
 
 	var outside: String = app.body_view.current
 	app.navigator.confirm_room(SmallWorld.HALL, true)
-	check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "the hall is drawn whole")
+	check(await await_window(app.window), "the hall is drawn whole")
 	app.profiles_controller.open_profiles()
 	await settle(3)
 	check(screen.visible, "the profile screen opens over the hall")

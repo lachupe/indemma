@@ -44,7 +44,7 @@ func run() -> void:
 	app.overlay = overlay
 	app.window.configure(map, overlay, "140")
 	app.navigator.confirm_room("140", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	var walker: Walker = app.walker
 	var view: MapRoomView = app.window.view_of("141")
 	check(view != null, "the far room is built")

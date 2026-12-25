@@ -45,7 +45,7 @@ func choose(kit: String) -> void:
 func settle_drawn() -> void:
 	for i: int in range(4):
 		await process_frame
-	await await_frames_until(func() -> bool: return app.window.drawn_whole() and app.window.plans.pending() == 0)
+	await await_window(app.window, func() -> bool: return app.window.drawn_whole() and app.window.plans.pending() == 0)
 	for i: int in range(6):
 		await process_frame
 

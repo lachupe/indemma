@@ -12,7 +12,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func settle_scene() -> void:
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await await_window(app.window)
 	await create_timer(1.5).timeout
 	for i: int in range(6):
 		await process_frame
