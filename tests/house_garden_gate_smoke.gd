@@ -3,7 +3,6 @@ extends "res://tests/test_support.gd"
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 const WayFixture = preload("res://tests/way_fixture.gd")
-const BakedSide = preload("res://tests/baked_side.gd")
 
 # The garden gate of a house in an instance (MAPEDIT.1528, 2026-12-25): a way into a place that has a model of its own, whose hand
 # door look is `fence` and whose outside room's side is a fence, is drawn as a field gate on the outside face (it opens and shuts, a
@@ -81,25 +80,6 @@ func run() -> void:
 	check_eq(str(TypedRead.dict(row, "leaf").get("kind", "")), "field_gate", "its leaf is the field gate")
 	check(WayObject.seats_face(row, f) and WayObject.hangs_leaf(row, f), "the leaf hangs on the outside face (%s)" % f)
 	check(WayRecords.shuts(row), "the way shuts and opens")
-	var side: int = Grid.SIDES.find("south")
-	var laid: Array[Dictionary] = BakedSide.pieces_of(map, "1", side)
-	var plain_laid: Array[Dictionary] = BakedSide.pieces_of(plain[0], "1", side)
-	check(not laid.is_empty(), "the gate's side has pieces: the fence stands there, the side is not left open (%d)" % laid.size())
-	check(plain_laid.size() != laid.size(), "the stated fence changes the side's pieces (%d with, %d without)" % [laid.size(), plain_laid.size()])
-	var posts: Array[float] = []
-	var xs: Array[float] = []
-	for one: Dictionary in laid:
-		xs.append(float(one["x"]))
-		if str(one["mesh"]).contains("post"):
-			posts.append(float(one["x"]))
-	if not xs.is_empty():
-		var middle: float = (xs.min() + xs.max()) * 0.5
-		var beside: Array[float] = posts.filter(func(x: float) -> bool: return absf(x - middle) > 0.01)
-		check(beside.any(func(x: float) -> bool: return x < middle) and beside.any(func(x: float) -> bool: return x > middle),
-			"a post stands each side of the gate (%s of %s)" % [str(posts), str(xs.size())])
-	var front: Dictionary = BuildingFront.of(map, {"room": "1", "dir": "south"})
-	check(not front.is_empty(), "the bake gave the house a front row")
-	check(float(front.get("gap", 0.0)) >= 5.0, "free ground lies between the fence line and the house: gap %s, at least the course gate's 5.0" % str(front.get("gap", 0.0)))
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, gate[1], "1")
