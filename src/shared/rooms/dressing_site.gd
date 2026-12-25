@@ -7,6 +7,8 @@ const CLOSERS: String = ":closers-v1"
 const STAMP_LENGTH: int = 24
 const LAND_SAMPLES: int = 5
 const SIDE_NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
+const THICKET_FLOOR_STEP: float = 0.75
+const WOOD_FLOOR_STEP: float = 1.1
 const MARSH_REEDS := Vector2(8.0, 22.0)
 const MARSH_STONES := Vector2(7.0, 1.0)
 
@@ -288,6 +290,9 @@ func place() -> Dictionary:
 	SideDressing.dress(groups, self)
 	if not under.is_empty():
 		dress_under(groups, rng)
+	elif stand == "deep":
+		rng.seed = (key + ":floor-v1").hash()
+		TerrainPlacing.floor_growth(groups, self, rng, WOOD_FLOOR_STEP)
 	if bare_rock:
 		TerrainPlacing.drop_rocks(groups, light)
 	var feature_groups: Dictionary[String, Array] = {}
@@ -307,6 +312,7 @@ func dress_under(groups: Dictionary[String, Array], rng: RandomNumberGenerator) 
 	var shrubs: Array = NatureKit.UNDERGROWTH["shrubs"]
 	if under == "whole":
 		TerrainPlacing.scatter(groups, self, rng, 36, shrubs, 1.1)
+		TerrainPlacing.floor_growth(groups, self, rng, THICKET_FLOOR_STEP)
 	else:
 		for i: int in range(3 if under == "patches" else 1):
 			TerrainPlacing.thicket(groups, self, rng, TerrainPlacing.lean_point(border_open, rng, 5.5), 1.8, 5, shrubs, 0.9)

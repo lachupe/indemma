@@ -210,6 +210,14 @@ func tree_count(plan: DressingPlan, light: bool) -> int:
 			total += row.size()
 	return total
 
+func plants_on_area(plan: DressingPlan, site: DressingSite) -> int:
+	var found := 0
+	for piece: String in plan.settled:
+		if NatureKit.is_plant(piece, site.light):
+			for pose: Transform3D in plan.settled[piece]:
+				found += 1 if site.area.on_area(pose.origin) else 0
+	return found
+
 func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -> void:
 	var land: GroundLand = map.layout.ground.land
 	var original := land.surface
@@ -254,6 +262,11 @@ func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -
 			if NatureKit.is_plant(piece, site.light):
 				plants += (ground.settled[piece] as Array).size()
 		check((plants > 0) == (amount == "whole"), "standing thicket and bare mountain respect the growth record")
+		if amount == "whole":
+			check(plants_on_area(ground, site) > 0, "a whole floor of undergrowth grows where the player stands too")
+	surface.surface_info = {"cover": {"growth": {view.id: {"stand": "deep"}}}}
+	site.set_growth(map)
+	check(plants_on_area(site.place()["own"], site) > 0, "a thick closed wood has low growth where the player stands")
 	map.layout.frames.frame_of[view.id] = &"space:camp"
 	surface.surface_info = {"cover": {"growth": {view.id: {"stand": "scattered"}}}}
 	site.set_growth(map)

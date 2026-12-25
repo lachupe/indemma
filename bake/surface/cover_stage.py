@@ -83,6 +83,7 @@ NEIGHBOUR_STEPS = 2
 NEIGHBOUR_WEIGHT = (1.0, 0.5)
 SPREAD = 2
 NEVER_LENT = ("ash",)
+BARE_STONE = ("bare_rock", "scree", "gravel")
 HEADLAND = "grass"
 NO_VOTE = ("ROAD", "SHALLOW")
 TERRAIN_DEFAULT = {
@@ -270,6 +271,10 @@ def accents_of(cover):
     return [(k, cc.SIZES[s]) for k, s in ranked]
 
 
+def lendable(kind, terrain):
+    return kind not in NEVER_LENT and not (terrain == "FOREST" and kind in BARE_STONE)
+
+
 def fill(rooms, own):
     """Rule 2. `rooms` {id: {"terrain", "area", "exits": [ids]}} (the open rooms), `own` {id: own_cover() or None}. Returns {id: record} for
     every room of `rooms`: its own cover with basis "reading", or the filled base with basis "neighbours", "area" or "terrain" and only the room's own read accents.
@@ -279,7 +284,7 @@ def fill(rooms, own):
         if c is None or rid not in rooms:
             continue
         for kind, share in c["base"]:
-            if kind not in CROPS and kind not in NEVER_LENT:
+            if kind not in CROPS and lendable(kind, rooms[rid]["terrain"]):
                 by_area[(rooms[rid]["area"], rooms[rid]["terrain"])][kind] += share * c["conf"]
     out = {}
     for rid in sorted(rooms):
@@ -305,7 +310,7 @@ def fill(rooms, own):
                     if other is None or rooms[there]["area"] != room["area"]:
                         continue
                     for kind, share in other["base"]:
-                        if kind in NEVER_LENT:
+                        if not lendable(kind, room["terrain"]):
                             continue
                         votes[HEADLAND if kind in CROPS else kind] += share * other["conf"] * NEIGHBOUR_WEIGHT[step]
             frontier = nxt
