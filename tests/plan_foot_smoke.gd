@@ -2,6 +2,7 @@
 # world: readonly
 extends "res://tests/test_support.gd"
 
+const SpaceFixture = preload("res://tests/space_fixture.gd")
 const FORTRESS: String = "space:the-last-bridge-fortress|5567:east"
 
 var failed: bool = false
@@ -12,7 +13,8 @@ func run() -> void:
 	var map := MapCatalogue.new()
 	map.index_room({"room_id": "5567", "server_id": "", "name": "Room 5567", "attributes": {}, "map_position_enu": [0, 0, 0],
 		"fields": {"terrain": ["FIELD"]}, "exits": {"east": {"flags": ["EXIT"], "outgoing": ["5579"], "door_name": "", "door_flags": [], "fields": {}}}})
-	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({}))
+	bake_made_up(map, MapOverlay.new())
 	LandRead.take_land(map.layout, func(x: int, y: int) -> float: return 12.0 - 3.0 * float(x) - 2.0 * float(y))
 	var holder := Node3D.new()
 	root.add_child(holder)
