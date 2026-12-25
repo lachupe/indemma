@@ -83,7 +83,7 @@ func check_roof(room: String, walk: RoofWalk) -> void:
 			var sample := field.surface(at.x, at.y, y, false)
 			check(is_equal_approx(TypedRead.num(sample, "ground_y"), y) and TypedRead.text(sample, "room") == room, "footing %s %s" % [room, at])
 			if walk.form != RoofWalk.CAP or at.length() <= RoofWalk.CAP_RADIUS:
-				var board := at + Vector2(0.0, 0.1) if walk.form == RoofWalk.CAP else at
+				var board := at + Vector2(0.0, 0.05) if walk.form == RoofWalk.CAP else at
 				check(absf(highest(view, board) - y) < 0.12, "drawn under the feet %s %s: %.3f, stands %.3f" % [room, at, highest(view, board), y])
 	if walk.beams != Vector3.ZERO:
 		check(field.level_room(walk.beams * Grid.SIZE) == view, "the crossing holds")
