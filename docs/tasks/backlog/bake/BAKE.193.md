@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-25
+
+Follow-up of the review of d50b4ff33a (FIX.1305), 2026-12-25, verdict LAND: water_ends() should ask way_rules.waterside() with the surfaces built as in bake/verification/checks.py:653 (least rise 1.2, the room's floor and not the reach level). Tests: a pair less than 1.2 apart, a lifted upper end, tolerance 0.01. Source: <storage>/bake-review-1221/checks/review-water-ledge-1225.md.
