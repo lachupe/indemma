@@ -11,6 +11,7 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd + user visual check of rendered sheets"
+track: "UX & UI track"
 ---
 
 # FEAT.783 — Guide picture pipeline, Batch A redraws, and Connecting page
