@@ -80,17 +80,17 @@
   "tunnels": {
     "the Burrow": {
       "rooms": ["9389", "9404", "9403", "9408", "9397", "9378", "9377", "9266", "9265", "9264", "9342"],
-      "width": 6.0,
-      "height": 4.0,
-      "bowl": 0.8,
-      "why": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Three men abreast could span this tunnel... curving walls arch above you\" (9397), \"walls long been shorn to a smooth, almost slick surface. The floor curves like the bottom of a bowl\" (9389). Undo: drop this row."
+      "width": 8.0,
+      "height": 5.0,
+      "bowl": 1.0,
+      "why": "FEAT.776 (the user, 2026-12-25, asked whether the main tunnel is as tight as \"Three men abreast\" or wider so the camera has room: \"wider\"); the words, about 5.5 wide and 2.6 high: \"Three men abreast could span this tunnel... curving walls arch above you\" (9397), \"walls long been shorn to a smooth, almost slick surface. The floor curves like the bottom of a bowl\" (9389). Undo: drop this row."
     },
     "Goblins' Pass": {
       "rooms": ["9402", "9401", "9400", "9381", "9351", "9350", "9349", "9415", "9410", "9416", "9387", "9388", "9361"],
-      "width": 8.0,
-      "height": 4.0,
+      "width": 10.0,
+      "height": 5.0,
       "bowl": 0.0,
-      "why": "FEAT.776 (the user, 2026-12-25, as the Burrow; of the main tunnel: \"3 wider\"); the words: \"smooth walls and wide berth allow the passage of companies of orcs simultaneously\" (9415), \"Wide and smooth\" (9410). Undo: drop this row."
+      "why": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); wider than the Burrow, by the words: \"smooth walls and wide berth allow the passage of companies of orcs simultaneously\" (9415), \"Wide and smooth\" (9410). Undo: drop this row."
     }
   },
   "domes": {
