@@ -113,7 +113,8 @@ _Read at intake on 2026-12-25 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Secluded Valley 5926 is one normal cell (341,-77), size 1 x 1, and takes nothing of the cell to its north.
+- On a Rocky Hilltop 5925 fills its own cell (341,-76), so the way 5926 north to 5925 still meets; the ways west, east, south and down of 5926 are unchanged.
 
 ## Processing and acceptance
 
