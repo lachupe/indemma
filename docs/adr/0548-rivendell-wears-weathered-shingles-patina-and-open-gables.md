@@ -22,9 +22,10 @@ The pictures are private reference. No piece of them is copied; the ornament is 
   ("A low railing, dark in colour to match the walls", room 111187).
 - The bridge 111186 stays white tile (its room: "covered by an arched roof of white tile"), the cottage 95144 grey slate ("roof is constructed of grey slates").
 - Dark wood on pavilions stays (ADR 0174).
+- Rivendell's windows have no square panes and no orange wood: the frame and the tracery are pale wood like the posts (the user, 2026-12-24, "Go for the style on the pictures"). The Grey Havens keep their own windows.
 
 ## Consequences
-- Revises ADR 0174 (white tile on houses, white house walls) and ADR 0530 (the shape in Rivendell; the plain ridge and gable edge there).
+- Revises ADR 0174 (white tile on houses, white house walls, and its honey oak window frames: the frames of the bay windows are now the pale wood of the posts, carrying a tracery of slender interlacing pointed arches, a ring and a leaf, and no square panes) and ADR 0530 (the shape in Rivendell; the plain ridge and gable edge there).
 - The planned roofs, their parts and the older lids need no bake. The planting, the yard lamps and the dark railing follow with one; the region then states `weathered_shingle` itself.
 
 ## Sources
