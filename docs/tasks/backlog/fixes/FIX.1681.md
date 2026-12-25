@@ -60,3 +60,7 @@ Pictures: storage/rented/results/tmp-causeway-1236-shots-1224-1225-003327-134003
 ## Pictures
 
 Capture rooms: 118675
+
+## Note 2026-12-25
+
+2026-12-25 (Bugfixing): cause found offline: in assets/wallkits/mannish/wall.glb side faces of the strip in the panel's middle are wound backwards; with back faces culled the panel is open 0.4 m wide when seen from one side at about 35 degrees (storage/topics/bugfixing-1224b/1681-oblique.py). Not the far copies. Every room with this panel is affected. Next: a census of the wall kits for such faces, then turn them in the models.
