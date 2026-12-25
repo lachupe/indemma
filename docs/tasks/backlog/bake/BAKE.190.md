@@ -12,39 +12,38 @@ verification: {}
 # BAKE.190 — Room tiles: one global change makes all 70,810 room families again, 327 of the 1,807 seconds of the bake of 12-25
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: step 8t, 265-438 s in each of the four last bakes, costs a third of its processor time and uses more of the machine. The tiles stay the same, byte for byte.
+Depends on: none for the first part; the narrower key (second part) needs BAKE.184.
+Constraints: ADR 0256, 0362.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every room's families, stamps, asks, reads, numbers, the footprints, the dial and the table parts read are equal before and after.
+- The processor seconds of a full run fall to at most half.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/test_room_tiles.py, tests/test_room_tiles_stamps.py, tests/test_bake_recipe.py, land_hang_measure_smoke, room_tiles_smoke, fill_facts_wait_smoke.
+Deeper: a full run before and after, compared room by room.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Function profile of 300 rooms, 2026-12-25: half of the time read the land's height under each plant (33 points each, 1.9 million points through four small functions), a sixth looked up the same plant kinds 800,000 times, a tenth prepared the trees' facts, twice per room.
+First part: heights of a batch from one window of the land, each kind looked up once per process, one prepared site for both kits, shards that claim blocks of 128 rooms, at most 5 in place of 3.
+Full run on the rented machine, 3 shards each: 1056 processor seconds before, 368 after; 29,864 rooms equal in every field.
+Second part, open: a changed table row or world file makes only the families that read it.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 (Europe/Berlin)
+Commit: perf/190-room-tiles-1225 @ 45fa3c6076
+Implemented: the first part
+Validation: Python tests of the step; the full comparison above; Godot smokes and the review run
+Next action: review, then hand over
+Blockers / unverified: not baked; the time with 5 shards on arch is not measured
 
 ## Note 2026-12-25
 

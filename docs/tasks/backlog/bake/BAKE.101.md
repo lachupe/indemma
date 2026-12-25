@@ -65,3 +65,7 @@ Implemented: nothing yet
 Validation: none
 Next action: a fresh reader checks the record (ADR 0371), then build
 Blockers / unverified: whether GitHub accepts such a pack was not tried
+
+## Note 2026-12-25
+
+Measured again on two bakes whose worlds the store still holds: 344 of 410 MB changed (12-23 23:47) and 506 of 518 MB (12-25 17:37). git packs 491.9 MB as today and 483.0 MB with the parent named for the packing (graft file, `pack.useSparse=false`), 16-19 s of processor either way. So for a package with several branches the gain is 2-16 % of the bytes, not the 40 s of 2026-12-21; it stays large only for a small edit. Later than the steps that compute. What would save the whole step: sending beside the verify and turning the branches last.
