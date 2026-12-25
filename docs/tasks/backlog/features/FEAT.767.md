@@ -10,12 +10,12 @@ verification: {"visual": "Bree thatch roofs at 117089 and 117078 show laid cours
 topic_plan: "docs/plan/bree-finish.md"
 fast_check: "house_roof_detail_smoke"
 deep_check: "quick_gate --landing"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "day": "2026-12-25", "sha": "1ea7f90b8e", "verdict": "land", "check": ["house_roof_detail_smoke"], "source": "<storage>/topics/thatch-767/review.md, Second review", "topic": {}, "recorded_by": "79917765-c8e9-44ab-adaa-a9dacae0def8"}
+implementers: ["79917765-c8e9-44ab-adaa-a9dacae0def8", "Graphics"]
+stage: "handed-over"
 branch: "feat/thatch-roofs-767-1224"
 worktree: "mume3d-thatch767"
 assignment: {"session": "79917765-c8e9-44ab-adaa-a9dacae0def8", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-thatch767", "branch": "feat/thatch-roofs-767-1224", "started": "2026-12-25T12:42:05Z"}
-implementers: ["79917765-c8e9-44ab-adaa-a9dacae0def8", "Graphics"]
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "day": "2026-12-25", "sha": "1ea7f90b8e", "verdict": "land", "check": ["house_roof_detail_smoke"], "source": "<storage>/topics/thatch-767/review.md, Second review", "topic": {}, "recorded_by": "79917765-c8e9-44ab-adaa-a9dacae0def8"}
 ---
 
 # FEAT.767 — Bree's thatch roofs read as straw from playing height: courses, bundles and wear instead of one flat sheet with hard patches
