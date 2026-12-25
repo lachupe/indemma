@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Same fault as FIX.1707
+
+Cured with FIX.1707 on fix/1707-warrens-hole-1225; close it with that ticket after the bake.
