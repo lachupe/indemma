@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance"
 verification: {"scenario": "The startup record tells facts_ms, and it is clearly shorter on the laptop"}
 topic_plan: "self"
 fast_check: "fill_facts_wait_smoke"
 deep_check: "face_rows_smoke"
+implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
+stage: "in-progress"
+branch: "perf/wall-facts-workers-1225"
+worktree: "mume3d-wallworkers"
+assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-wallworkers", "branch": "perf/wall-facts-workers-1225", "started": "2026-12-25T01:33:14Z"}
 ---
 
 # PERF.218 — Loading: the walls' facts on fewer worker threads, more rooms a batch, and their time in the log
