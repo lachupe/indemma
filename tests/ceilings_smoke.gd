@@ -414,6 +414,7 @@ func run() -> void:
 		print("Ceilings over the map: %s; roofs the words say nothing of: %s" % [counts, silent])
 		for kind: String in [RoomCeiling.ROCK, RoomCeiling.HEWN, RoomCeiling.VAULT, RoomCeiling.TIMBER]:
 			check(int(counts.get(kind, 0)) > 20, "Some rooms have %s over them" % kind)
+		print("Elven and silvan stone rooms: %d with the plaster layer, %d with another" % [elven_pictures, rough_elven.size()])
 		check(elven_pictures > 20 and rough_elven.is_empty(), "An elven or silvan stone room has the smooth pale plaster, never the rough stone or rubble: %d have the plaster, %d another layer %s" % [elven_pictures, rough_elven.size(), rough_elven.slice(0, 8)])
 		var sampled: Array[String] = []
 		for named: String in ["108331", "1832"]:
