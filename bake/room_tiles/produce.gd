@@ -9,6 +9,7 @@ var shard: String = ""
 var chunk: Array = []
 var mine: bool = false
 var unclaimable: bool = false
+var entries: Array[Dictionary] = []
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -60,7 +61,7 @@ func run() -> void:
 	var extra: int = 0
 	var asked_most: int = 0
 	var crowded: int = 0
-	NatureKit.hold_entries()
+	entries = [{}, {}]
 	if claimed("feet"):
 		write_feet(FootNumbers.rows(catalogue, world.overlay))
 	var block: int = -1
@@ -100,6 +101,9 @@ func run() -> void:
 	print("room_tiles: %d rooms seen, %d families produced in %.1f s (the map read in %.1f s), shard %s" % [seen, made,
 		float(Time.get_ticks_msec() - loaded) / 1000.0, float(loaded - began) / 1000.0, "/".join(parts)])
 	done(0)
+
+func held_entries() -> Array[Dictionary]:
+	return entries
 
 func claimed(work: String) -> bool:
 	var said: Error = DirAccess.make_dir_absolute(out.path_join("claim_" + work))

@@ -60,7 +60,7 @@ func town(hidden: bool) -> MapCatalogue:
 	map.set_meta(&"way_records", file)
 	return map
 
-func hut_row(map: MapCatalogue, panel: Dictionary) -> Dictionary:
+func hut_row(panel: Dictionary) -> Dictionary:
 	return {"id": "gem.l", "gem": "instance_front", "piece": null, "space": "space:l", "laid": true, "drawn": true, "centre": [0.0, 0.0], "turn": 0.0, "level": 0.0,
 		"base": "pad", "sink": 0.0, "rooms": {"31": "away"}, "carrier": "31", "size": [12.0, 12.0],
 		"parts": [{"piece": PIECE, "at": [2.0, 0.0], "turn": 270.0, "scale": 0.6}],
@@ -72,11 +72,11 @@ func real_panel() -> Dictionary:
 	var pieces: Dictionary = (JSON.parse_string(file.get_as_text()) as Dictionary)["pieces"]
 	return pieces[PIECE]["gem"]["leaves"]["openings"]["the way in"]["panel"]
 
-func built(map: MapCatalogue, hidden: bool) -> Array:
+func built(map: MapCatalogue) -> Array:
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.id = "31"
-	var row: Dictionary = hut_row(map, real_panel())
+	var row: Dictionary = hut_row(real_panel())
 	var hung: Array[MeshInstance3D] = GemLeaves.hang(view, GemStand.spot_in(row, map.layout, "31"), row, {}, map)
 	return [view, hung, row]
 
@@ -148,7 +148,7 @@ func run() -> void:
 	var map := town(true)
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
-	var made: Array = built(map, true)
+	var made: Array = built(map)
 	var view: MapRoomView = made[0]
 	var hung: Array[MeshInstance3D] = made[1]
 	var row: Dictionary = made[2]
@@ -219,7 +219,7 @@ func run() -> void:
 
 	var open_map := town(false)
 	DiscoveryPolicy.of(open_map).configure(open_map, {}, true)
-	var plain: Array = built(open_map, false)
+	var plain: Array = built(open_map)
 	var plain_view: MapRoomView = plain[0]
 	check(plain_view.get_node_or_null(GemLeaves.PANEL + "east") == null, "a way that is not hidden never gets a patch")
 	check((plain[1] as Array).size() == 1 and (plain[1][0] as MeshInstance3D).is_visible_in_tree(), "its leaf shows")
