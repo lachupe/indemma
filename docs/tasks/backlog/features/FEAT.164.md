@@ -1,11 +1,13 @@
 ---
 id: "FEAT.164"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "review/bake"
 legacy_id: "FEAT.164"
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.164 — BAKE.5 verdict 1 — bridges' arches and held decks: computed once by the bake on the final land, read by the client
@@ -71,3 +73,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Refresh 2026-12-22
 
 On main since 2026-11-12: 932432377 (old history, came over with the import aed458f614 of 2026-12-01). The bake settles the arch and the held deck (bake/land/settle.py), the game reads them. Open: an independent review and the named check (tests/bridge_arch_smoke.gd).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

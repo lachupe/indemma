@@ -1,7 +1,7 @@
 ---
 id: "PERF.218"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "none: two counters"
 implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
 landed: "a3662e72931b 2026-12-25"
 landed_work: "a3662e72931b"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: scenario \u00b7 The next start's startup record holds facts_ms"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # PERF.218 — Loading: the walls' facts on fewer worker threads, more rooms a batch, and their time in the log
@@ -52,3 +52,9 @@ Implemented: RoomFill facts_ms and facts_batches; startup_watch writes them.
 Validation: quick_gate --landing passed (5 of 5 tests, 12 Python modules) on the rented machine; the review (storage/perf/bree-1225/review-218.md) covered the counters in the dropped branch and found no fault in them
 Next action: land
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

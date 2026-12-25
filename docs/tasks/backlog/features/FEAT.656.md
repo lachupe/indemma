@@ -1,12 +1,14 @@
 ---
 id: "FEAT.656"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.656 — Worker types for every agent: one neutral definition, written for Claude, Codex and Antigravity; workspace links by one tool
@@ -101,3 +103,9 @@ enforcement; agy plan mode for reader/reviewer (can it write the findings file);
 ## Refresh 2026-12-22
 
 Landed 2026-12-17: effcc634bf; "next action: review, land" is over. Reviewed before landing (the record did not say so): LAND (<storage>/reviews/claude/feat-656-agent-types.md). Open: the named check (tests/test_agent_types.py). Codex and Antigravity started as one of the types are still unproven.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

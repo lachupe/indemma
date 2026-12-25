@@ -1,7 +1,7 @@
 ---
 id: "PERF.221"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "indemma-f
 landed: "defbcdfc3a0a 2026-12-25"
 landed_work: "defbcdfc3a0a"
 review: {"reviewer": "indemma-reviewer-ad119721781f1512e", "day": "2026-12-25", "sha": "defbcdfc3a0a", "verdict": "land", "check": ["chimney_shaft_smoke", "bed_player_smoke", "hover_card_smoke", "loot_dialog_smoke"], "remaining": "the measured number: world.chimney_shaft, audio.beds, hud.hover_card and hud.ground_loot standing in Bree on the laptop, under 0.5 ms against about 1.6 ms", "source": "<storage>/perf/idle-frame-1225/review221.md; a fresh subagent started by the Performance session, entered by that session", "topic": {}, "recorded_by": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "landed": "defbcdfc3a0a 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the measured number: world.chimney_shaft, audio.beds, hud.hover_card and hud.ground_loot standing in Bree on the laptop, under 0.5 ms against about 1.6 ms; the measured number \u00b7 planned: scenario \u00b7 Standing still in Bree on the laptop, world.chimney_shaft, audio.beds, hud.hover_card and hud.ground_loot together take under 0.5 ms a frame, against about 1.6 ms on 2026-12-25"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # PERF.221 — Standing still, the chimney shaft, the ambient sound, the loot card and the hover card do their work again every frame
@@ -70,3 +70,9 @@ Blockers / unverified: the saving on the laptop
 ## Review file 2026-12-25
 
 The review and notes files under <storage>/perf/idle-frame-1225 went with <storage>/perf, deleted on the user's order on 2026-12-25. The recorded verdict (LAND), its judged commit, checks and what is left stand in this record.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

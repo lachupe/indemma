@@ -1,11 +1,13 @@
 ---
 id: "FEAT.211"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.211 — 92 open ways between two open-land stone faces get no kit record from side_compose, so the client still draws them
@@ -75,3 +77,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Refresh 2026-12-22
 
 On main since 2026-11-09: 709a0b5c0 (old history, came over with the import aed458f614 of 2026-12-01). "Not landed; next: land with the bake" in the handoff is over. Open: an independent review and the named check (tests/test_side_portals.py).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

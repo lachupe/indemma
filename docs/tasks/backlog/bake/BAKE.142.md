@@ -1,11 +1,13 @@
 ---
 id: "BAKE.142"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: ["FIX.1139"]
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # BAKE.142 — land_cells/side_banks live twice on the world surface (cells/banks aliases)
@@ -46,3 +48,9 @@ Blockers / unverified: evidence lines read on main 2b7852a4e1; callers not opene
 ## Refresh 2026-12-22
 
 Landed 2026-12-14: 1db1528e86, 30862e3fa3, merge 3ab8651f44. `bake/` holds no `getattr(land, "...")` any more. The handoff above ("nothing yet") is older than the landing. Reviewed before landing (the record did not say so): HOLD, answered in 30862e3fa3, no second verdict (<storage>/bake-split/neon/REVIEW-1139-1140-codex.md). Open: the named check (tests/test_land_layout.py).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

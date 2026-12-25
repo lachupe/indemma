@@ -1,22 +1,20 @@
 ---
 id: "FEAT.626"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
-owner: "Graphics"
+owner: "unassigned"
 verification: {"visual": "Keep relief and colour across zoom and clear on instance entry", "scenario": "Atlas Off and Auto persist and respond live without changing overlays"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "map_areas_smoke and graphics_settings_smoke"
 deep_check: "Compare the same world pose on both lighting paths, enter Bree and return at survey distance"
 landed: "f2f3a2fc2fa0 2026-12-15"
-stage: "in-progress"
-branch: "feat/atlas-stronger-626-1223"
-worktree: "mume3d-atlas626"
-assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-atlas626", "branch": "feat/atlas-stronger-626-1223", "started": "2026-12-23T10:09:55Z"}
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d", "8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-23", "sha": "3d9398a7b9ec", "verdict": "land", "check": ["test_atlas_wood_cue.py"], "remaining": "The marsh farther out needs a baked open-water share (BAKE.186); frame time not measured", "source": "storage/topics/bree-finish/1223/atlas-look-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017"}
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.626 — Living atlas trial — preserve 3D relief and paint regional terrain beyond Nearby in the open world
@@ -72,3 +70,9 @@ The user, 2026-12-23 about 21:17, in the Graphics session, after the before and 
 - remaining: The marsh farther out needs a baked open-water share (BAKE.186); frame time not measured
 - source: storage/topics/bree-finish/1223/atlas-look-review.md
 - recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

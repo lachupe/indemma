@@ -1,11 +1,13 @@
 ---
 id: "BAKE.110"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.91"]
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # BAKE.110 — Bake code in per-step folders, pieces keyed by the code they ran
@@ -84,3 +86,9 @@ acceptance line ("step TAG: kept or reason"): `<storage>/bake-model/switch/perf9
 ## Refresh 2026-12-22
 
 Landed: 512132b39c, 357933bdcd (2026-12-11), used by every release bake since. The handoff ("nothing yet") is older. A bake with nothing changed ran each step in about 1 s (<storage>/packages/win1300-1220/land.log). Reviewed before landing (the record did not say so): five blockers in the last review, answered in REVIEW-FIXES.md, no second verdict (<storage>/bake-model/switch/perf91/FABLE-REVIEW-FINAL.md). Open: the named check (tests/test_step_folders.py).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

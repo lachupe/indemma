@@ -1,11 +1,11 @@
 ---
 id: "PERF.18"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.346"]
-owner: "fbdd83b1-4529-51e6-b165-46e239402316"
+owner: "unassigned"
 worker_size: "medium"
 verification: {"measurement": "the warm-cache Bree tour after the start: DRAW pipeline compiles 0, SURFACE rises no waiting piece explains 0 in long frames, before and after (the counter of step1-plan 1b item 1)"}
 topic_plan: "docs/plan/shader-track.md"
@@ -13,10 +13,8 @@ fast_check: "the counter's smoke and shader_warmup_smoke (the fixer names the ne
 deep_check: "the warm-cache Bree tour on the test machine (the release check rule, item 5), then the laptop batch"
 landed: "33a40aa45e51 2026-12-23"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shader", "Shaders track", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "fbdd83b1-4529-51e6-b165-46e239402316", "mume-14"]
-stage: "in-progress"
-branch: "perf/18-fade-over-houses-1225"
-worktree: "mume3d-fade-houses"
-assignment: {"session": "fbdd83b1-4529-51e6-b165-46e239402316", "name": "fbdd83b1-4529-51e6-b165-46e239402316", "machine": "archalpha", "worktree": "mume3d-fade-houses", "branch": "perf/18-fade-over-houses-1225", "started": "2026-12-25T00:50:35Z"}
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # PERF.18 — shader compiles in play: close the warm-up's gaps
@@ -257,3 +255,9 @@ Asked: "should every way into MUME wait until the shaders are ready, including t
 ## Left when closed 2026-12-25
 
 Closed on the user's word. Not done: the cold tour still counted 6 compiles that can hold a frame (loot picture and name; rows added since, no new tour yet) and 244 background ones; the laptop cold run was not made.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

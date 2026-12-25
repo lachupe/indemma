@@ -1,11 +1,13 @@
 ---
 id: "FEAT.452"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.452 — Indemma: rename the 34 indemma-* skills in the rename freeze
@@ -47,3 +49,9 @@ Blockers / unverified: waits on the clean-up and the FEAT.448 freeze
 ## Refresh 2026-12-22
 
 Done in fact: every skill folder on main is named indemma-*. The wait for the FEAT.448 freeze (renaming the repositories) is over. Open: an independent review and the named check (tests/test_agent_skills.py).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

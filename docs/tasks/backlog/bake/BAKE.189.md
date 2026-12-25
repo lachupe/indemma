@@ -1,7 +1,7 @@
 ---
 id: "BAKE.189"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "69d6d5829156 2026-12-25"
 landed_work: "54d417eb2ab4"
 proven: "691a05d341cc 2026-12-25 test_bake_candidates.py,test_land_queue.py,test_machine_lease.py"
 proof_landing: "69d6d5829156 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # BAKE.189 — Decouple tests from the bake: candidates tested on entry, the machine held from bake to landing
@@ -62,3 +62,9 @@ Blockers / unverified: <explicit, or none>
 ## State 2026-12-25
 
 Built and independently reviewed (HOLD, every finding repaired with tests: storage/bake-review-1221/bake189-review.md). Decision: ADR 0550. Main 75eaca60e2 merged into tools/bake-hold-1224, landing gate running. Lands alone, no bake.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

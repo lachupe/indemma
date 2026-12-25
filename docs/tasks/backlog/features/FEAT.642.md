@@ -1,12 +1,14 @@
 ---
 id: "FEAT.642"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.642 — Meshy API v2: meshy.py, img.py and prompt.py speak only v2 before v1 ends (features end 2027-01-15, stops 2027-03-15)
@@ -45,3 +47,9 @@ Branch origin/feat/meshy-v2 is worth landing (small, low risk, has a deadline); 
 ## Refresh 2026-12-22
 
 Landed 2026-12-16: ea62e75b67, 556c320e2d. tools/meshy/meshy.py speaks openapi/v2 and no v1 address is left in tools/. "Nothing on main; land feat/meshy-v2" is over. Reviewed before landing (the record did not say so): LAND with notes, notes fixed (<storage>/branch-review-1216/review-meshy-v2b.md). Open: the named check (tests/test_meshy_v2.py, tests/test_meshy_dry.py). No paid v2 job has been run from main as far as the record shows.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

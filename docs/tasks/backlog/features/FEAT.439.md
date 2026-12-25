@@ -1,11 +1,13 @@
 ---
 id: "FEAT.439"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.439 — Freyja zone paintings and area music as a store pack (zones), read by the zone cards and shipped in a release
@@ -57,3 +59,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Refresh 2026-12-22
 
 On main since 2026-11-30: the pack is in the store and `ZoneBook` reads it. Open: one start of a released game that shows a zone card's painting. No other work is left here. Freyja's permission for a public release stays its own step, as written above.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

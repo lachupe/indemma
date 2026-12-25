@@ -1,15 +1,15 @@
 ---
 id: "BAKE.194"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "d4384f18073a 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 name the builder with ticket_review.py attribute BAKE.194 --session=ID"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # BAKE.194 — Tests of the landing tools spend their time waiting: eight Python modules take 510 seconds of every full run
@@ -44,3 +44,9 @@ Filed 2026-12-25 by the Bake session for the board session "bake worker".
 ## Note 2026-12-25
 
 Branch perf/bake-194-1225 @ cf8a7c3a485c32c5c218c650a9d39c4fea72baeb (on d4384f1807). Old->new check mapping tables (365/365 checks preserved 1:1) and 24/24 planted faults verified RED & restored: <storage>/bake-review-1221/bake-194-group1.md (129 checks, 9 faults), bake-194-group2.md (145 checks, 6 faults), bake-194-group3.md (91 checks, 9 faults). Reviewer 3x alone timings at d4384f1807 (load 3.6-7.4, <storage>/bake-review-1221/review-194.md): godot_slot 18.5/18.4/18.8, landing 13.4/11.8/13.0, land_package 11.2/10.1/10.2, quick_gate_gate 8.8/8.1/8.7, quick_gate_verifier 8.0/7.5/7.5, quick_gate_cache 6.1/6.1/5.9, jobs_wait 3.4/3.4/3.4, machine_lease 9.6 (~79 s total vs 510 s baseline, limit 130 s). Post-repair sequential timings on arch @ cf8a7c3a48: godot_slot 20.34s, jobs_wait 4.84s, machine_lease 14.47s, landing 19.66s, land_package 16.60s, quick_gate_gate 9.41s, quick_gate_cache 8.62s, quick_gate_verifier 9.73s (103.67s total under 0.4.0 load; F1 mem_ok fault 20/20 RED).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

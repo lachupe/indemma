@@ -1,11 +1,13 @@
 ---
 id: "FEAT.436"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.436 — Sign-in and session: Play online or offline, one-step forms, outcome-named log-off
@@ -98,3 +100,9 @@ Start window, proxy line (branch feat/start-proxy-choice; the user, 2026-12-02: 
 ## Refresh 2026-12-22
 
 All its slices are on main; what follows is FEAT.437 (in-play surfaces), also landed. Open: an independent review and the named check (tests/start_screen_smoke.gd).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

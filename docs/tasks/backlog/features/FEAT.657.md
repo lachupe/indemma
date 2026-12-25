@@ -1,21 +1,19 @@
 ---
 id: "FEAT.657"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "fixer-657-outside"
+owner: "unassigned"
 verification: {"test": "tests/test_cave_shell_trunk.py passes: every trunk rule holds on made-up rooms and on the shipped map's trunks"}
 topic_plan: "self"
 fast_check: "python3 -m pytest tests/test_cave_shell_trunk.py"
 deep_check: "tools/quick_gate.sh --landing"
 landed: "fb64f151d5 2026-12-18"
 implementers: ["933a3b65", "c67ccd5f-3872-563f-9b98-3787ef7966cf", "fixer-657-outside"]
-stage: "handed-over"
-branch: "feat/657-trunk-outside-1221@6e69574bc8"
-worktree: "mume3d-657"
-assignment: {"session": "933a3b65", "name": "fixer-657-outside", "machine": "archalpha", "worktree": "mume3d-657", "branch": "feat/657-trunk-outside-1221@6e69574bc8", "started": "2026-12-21T12:06:57Z"}
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.657 — Rooms inside a tree trunk are round wooden hollows of the cave shell, along their trunk: a lying trunk a tube, a standing trunk a shaft
@@ -141,3 +139,9 @@ Coordinator 12-21 14:15: user asked to land feat/657-trunk-outside-1221 @ 6e6957
 MAPEDIT.891, 121459 Inside a Tree. The user, 2026-12-17: "waiting for the caves-based replacement. not yet done". The check of 2026-12-20 still saw an open enclosure with a gate.
 
 Capture lines: `inside-a-tree:121459:orbit:0:0.7:25`
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.156"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.156"
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.156 — Place labels round 2: hide unrevealed places, notable rooms, region style, entrance arrows
@@ -80,3 +82,9 @@ caves and towns close up.
 ## Refresh 2026-12-22
 
 On main: src/runtime/map/place_labels.gd, with `regions_first()` for the minimap. "Then land" is over. Open: an independent review and the named checks (tests/place_labels_smoke.gd, tests/minimap_smoke.gd).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

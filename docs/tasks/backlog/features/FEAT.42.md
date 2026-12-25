@@ -1,11 +1,13 @@
 ---
 id: "FEAT.42"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "gameplay/group"
 legacy_id: "FEAT.42"
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.42 — Group tell button, and a group button beside a player who raises a hand
@@ -126,3 +128,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Refresh 2026-12-22
 
 On main on both sides: `ROOM_HAND_RAISED` is read in src/runtime/session/protocol.gd and drawn by src/runtime/hud/group_asks.gd. "Coordinator lands ..." is over. Open: an independent review and the named check (tests/group_asks_smoke.gd). The live look belongs to FEAT.482 (group commands).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

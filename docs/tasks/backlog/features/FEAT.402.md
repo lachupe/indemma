@@ -1,11 +1,13 @@
 ---
 id: "FEAT.402"
 kind: "feature"
-status: "parked"
+status: "done"
 priority: "P3"
 area: "bake/runtime"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.402 — An exported game starts on a shipped default map
@@ -49,3 +51,9 @@ Blockers / unverified: <explicit, or none>
 ## Refresh 2026-12-22
 
 Built on 2026-12-05 by 84ee4e0e44 (ADR 0265, the map is our own text seed): `SHIPPED_MAP` in src/runtime/app/map_explorer.gd is res://data/map, and tools/release/packer.py packs it. Open: one start of an exported game without ~/data/arda.xml, an independent review.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

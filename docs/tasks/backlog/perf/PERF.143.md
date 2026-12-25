@@ -1,7 +1,7 @@
 ---
 id: "PERF.143"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -10,6 +10,8 @@ verification: {"measurement": "The forest census counts at most the MaterialLibr
 fast_check: "Contract check forbids a fresh runtime material per node outside MaterialLibrary (ratchet 0)"
 deep_check: "The study probe census before and after; pictures of the same rooms"
 topic_plan: "docs/plan/loading-track.md"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # PERF.143 — Share materials: 678 made in code against 79 shared kinds
@@ -53,3 +55,9 @@ Blockers / unverified: none
 ## Refresh 2026-12-22
 
 Landed 2026-12-19: 96094b6479. Eight materials made per node are now shared. Sharing the floor's material is ruled out: its 43 values exceed the engine's limit of 16 (docs/plan/performance-track.md). The handoff above ("nothing yet") is older than the landing. Reviewed before landing (the record did not say so): PASS (status board, 2026-12-19). Open: the named check (tests/material_library_smoke.gd).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

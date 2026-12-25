@@ -1,7 +1,7 @@
 ---
 id: "PERF.220"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "indemma-f
 landed: "df8f81d90cc4 2026-12-25"
 landed_work: "df8f81d90cc4"
 review: {"reviewer": "indemma-reviewer-a0f1724332347cde0", "day": "2026-12-25", "sha": "df8f81d90cc4", "verdict": "land", "check": ["door_over_zone_smoke", "sun_steps_smoke", "kit_load_smoke"], "remaining": "the measured number: light, kit.poll and explorer.pointer standing in Bree on the laptop, under 1 ms against about 4.3 ms", "source": "<storage>/perf/idle-frame-1225/review220.md; a fresh subagent started by the Performance session, entered by that session", "topic": {}, "recorded_by": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "landed": "df8f81d90cc4 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the measured number: light, kit.poll and explorer.pointer standing in Bree on the laptop, under 1 ms against about 4.3 ms; the measured number \u00b7 planned: scenario \u00b7 Standing still in Bree, light, kit.poll and explorer.pointer together take under 1 ms a frame on the laptop, against about 4.3 ms on 2026-12-25"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # PERF.220 — Standing still, the lights, the model loader and the pointer's pick do their work again every frame
@@ -76,3 +76,9 @@ Fresh review at 5201aea4c4: FIX FIRST, no wrong behaviour in the lights or the l
 ## Review file 2026-12-25
 
 The review and notes files under <storage>/perf/idle-frame-1225 went with <storage>/perf, deleted on the user's order on 2026-12-25. The recorded verdict (LAND), its judged commit, checks and what is left stand in this record.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

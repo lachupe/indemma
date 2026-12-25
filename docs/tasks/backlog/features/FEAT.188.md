@@ -1,11 +1,13 @@
 ---
 id: "FEAT.188"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.188 — Mend and resize from the inventory and the right-click menu: a tool dropped on the item, a resize offer when the worn size is wrong, in the armourer's room
@@ -37,3 +39,9 @@ Blockers / unverified: a live mend and resize (costs money; ask the user); worn 
 ## Refresh 2026-12-22
 
 On main: `repair_verbs()` gives Mend and Resize in the inventory and the shop window. "Next action: land with the package" is over. The gestures are FEAT.254. Open: an independent review, the named check (tests/inventory_actions_smoke.gd), and the live mend and resize, which cost the character money.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

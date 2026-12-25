@@ -1,11 +1,13 @@
 ---
 id: "FEAT.437"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.437 — In-play surfaces keep orientation: room details, cards, examine, large map, transcript, picker, menus
@@ -94,3 +96,9 @@ Slice 4, large map (branch feat/inplay-437-map): a frame along the large map's t
 ## Refresh 2026-12-22
 
 Slices 4 to 9 landed on 2026-12-01: 6165af0997, 2f8b74b328, 57ec04e478, c8cbb6a98e, b7bd1a3b50, 83d8e84ee6. "Next action: slice 4" is over. No slice is left. Open: an independent review and the named checks (tests/minimap_smoke.gd, tests/log_settings_smoke.gd, tests/menu_smoke.gd).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

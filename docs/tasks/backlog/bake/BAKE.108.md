@@ -1,18 +1,15 @@
 ---
 id: "BAKE.108"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.76"]
-owner: "Bake workers"
+owner: "unassigned"
 implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers", "Bake workers (1708b84f)"]
 review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus", "day": "2026-12-23", "sha": "1fcabf728c", "verdict": "land", "check": ["test_planes_tile_keys.py", "test_tile_laying.py"], "remaining": "pieces touched by a one-room edit in a real bake not measured", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-GROUP.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
-stage: "baking"
-branch: "perf/bake-108-tiles-laid-once-1222"
-worktree: "mume3d-bake108"
-stage_note: "package bake1223"
-assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake108", "branch": "perf/bake-108-tiles-laid-once-1222", "started": "2026-12-22T12:15:26Z"}
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # BAKE.108 — Planes and faces follow the 8-cell tile decision (ADR 0261): stage 2 redoes what the ledges touch, not 59 of 62 tiles
@@ -112,3 +109,9 @@ Measured in the release bake of 2026-12-21 16:53 (<storage>/bake-logs/20261221-1
 ## Review notes 2026-12-23 (REVIEW-GROUP.md)
 
 Independent review at 1fcabf728c: LAND, check test_planes_tile_keys.py, test_tile_laying.py (recorded). Missing: the pieces touched by a one-room edit in a real bake; the bound of 9 tiles stands in the ticket but was not measured. Source: checks/morning/REVIEW-GROUP.md.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

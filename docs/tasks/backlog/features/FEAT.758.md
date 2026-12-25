@@ -1,7 +1,7 @@
 ---
 id: "FEAT.758"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
 landed: "f8dfc87cc4ae 2026-12-25"
 landed_work: "f8dfc87cc4ae"
 review: {"reviewer": "indemma-reviewer (fresh context)", "model": "opus", "day": "2026-12-25", "sha": "f8dfc87cc4ae", "verdict": "land", "check": ["crowd_smoke"], "remaining": "confirm live whether MUME ever lists an unknown enemy without an article (*orc*); the look in a real room is unseen", "source": "storage/topics/crowd-review-1224/review-758.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "landed": "f8dfc87cc4ae 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: confirm live whether MUME ever lists an unknown enemy without an article (*orc*); the look in a real room is unseen \u00b7 planned: scenario \u00b7 crowd_smoke kind_areas: a kind that left or fought returns to its area; one who returns stands where MUME counts him; left to right is MUME's order"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.758 — Areas by kind in a room: dwarves return to the dwarves' area, order inside it stays MUME's
@@ -85,3 +85,9 @@ Blockers / unverified: the open points above
 - remaining: confirm live whether MUME ever lists an unknown enemy without an article (*orc*); the look in a real room is unseen
 - source: storage/topics/crowd-review-1224/review-758.md
 - recorded_by: ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

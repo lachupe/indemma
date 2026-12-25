@@ -1,22 +1,19 @@
 ---
 id: "BAKE.103"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.198"]
-owner: "Bake workers"
+owner: "unassigned"
 verification: {"measurement": "seconds of 6w and 8s after a changed door and in a full bake, old and new"}
 topic_plan: "self"
 fast_check: "tests/test_land_ways.py"
 deep_check: "old against new on a store copy, rehearsal bake, next normal bake"
 implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake workers", "Bake workers (1708b84f)"]
 review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus", "day": "2026-12-23", "sha": "1fcabf728c", "verdict": "land", "check": ["test_land_ways.py", "test_transform_edge_land.py"], "remaining": "seconds of a changed door on real data not measured (join comparison stopped at first part)", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-GROUP.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
-stage: "baking"
-branch: "perf/bake-103-edge-table-out-1222"
-worktree: "mume3d-farview"
-stage_note: "package bake1223"
-assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake workers", "machine": "archalpha", "worktree": "mume3d-farview", "branch": "perf/bake-103-edge-table-out-1222", "started": "2026-12-22T10:04:42Z"}
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # BAKE.103 — Steps 6w and 8s load the whole edge table for doors nobody reads, and three more steps read it through text
@@ -80,3 +77,9 @@ Cut F (nobody parses the map only for ids and keys) left this ticket on 2026-12-
 ## Review notes 2026-12-23 (REVIEW-GROUP.md)
 
 Independent review at 1fcabf728c: LAND, check test_land_ways.py, test_transform_edge_land.py (recorded). Missing: the seconds of 6w and 8s after a changed door on real data. cmp-103-cd.log ends '1 FAULTS / the first part differs; the doors are not tried'; the first part differs only in land_stamp of seat.baked_layout, but it stopped the program, so the changed door was never run. Source: checks/morning/REVIEW-GROUP.md finding 3.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

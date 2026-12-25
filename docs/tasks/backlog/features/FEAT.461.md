@@ -1,11 +1,13 @@
 ---
 id: "FEAT.461"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.461 — MMapper fork: the frontend endpoint for Indemma on by default, with a checkbox and a port field in Preferences
@@ -49,3 +51,9 @@ Blockers / unverified: not started with a GUI; not connected to MUME
 ## Refresh 2026-12-22
 
 Landed: MMapper `lachupe/mume3d` holds the commit of the `MMapper:` line, and configuration.cpp reads the endpoint as on by default. "Next action: land with land.sh" is over. Open: one start of the fork with its window, an independent review.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

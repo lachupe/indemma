@@ -1,7 +1,7 @@
 ---
 id: "PERF.149"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -10,6 +10,8 @@ verification: {"measurement": "no other bucket above 1 ms average over a play-wa
 topic_plan: "docs/plan/loading-track.md"
 fast_check: "smoke on the frame log owner list"
 deep_check: "laptop or arch play walk, frame log read back"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # PERF.149 — Main-thread work in the before.other and after.other frame buckets has no owner name
@@ -54,3 +56,9 @@ Landed 2026-12-19: 1b5d9eee90, 16 named scopes. "none (record only)" is older. O
 ## Audit 2026-12-22
 
 The text is out of date: the work it asks for has landed. Evidence in <storage>/topics/ux-review-1221/hud-perf-study.md, the ticket table. What is still open is said there.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

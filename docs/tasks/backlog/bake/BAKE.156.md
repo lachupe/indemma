@@ -1,22 +1,19 @@
 ---
 id: "BAKE.156"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
-owner: "Bake workers"
+owner: "unassigned"
 verification: {"measurement": "windows solved in step 5 of the next normal bake when no height input moved: 0 of 33, against 33 of 33 today, with every height byte-equal"}
 topic_plan: "self"
 fast_check: "tests/test_warm_read_back.py, tests/test_solve_regions.py, tests/test_story_cache.py"
 deep_check: "old against new bit for bit on the last landing's inputs, rehearsal bake, next normal bake"
 implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "Bake workers", "Bake workers (1708b84f)"]
 review: {"reviewer": "fresh reviewer started by Bake session d869c508", "model": "Opus", "day": "2026-12-23", "sha": "1fcabf728c", "verdict": "land", "check": ["test_window_problem.py", "test_window_pieces.py"], "remaining": "digests; moved windows over six landed trees; 0 of 33 windows in a normal bake", "source": "<storage>/bake-review-1221/checks/morning/REVIEW-GROUP.md", "topic": {}, "recorded_by": "d869c508-761f-535d-9205-e0d6efccbc04"}
-stage: "baking"
-branch: "perf/bake-156-window-problem-1222"
-worktree: "mume3d-bake156"
-stage_note: "package bake1223"
-assignment: {"session": "1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "name": "Bake workers", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-bake156", "branch": "perf/bake-156-window-problem-1222", "started": "2026-12-22T10:53:51Z"}
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # BAKE.156 — A height window is solved again although its problem is the same: it hangs on files and on the code that prepares it
@@ -84,3 +81,9 @@ Carries cut F of BAKE.103 as its first commit (7ff76dbb0e: nobody parses the map
 ## Review notes 2026-12-23 (REVIEW-GROUP.md)
 
 Independent review at 1fcabf728c: LAND, check test_window_problem.py, test_window_pieces.py (recorded). Missing: the digests (not run); moved windows over six landed trees; and the measurement of 0 of 33 windows solved in a normal bake. Source: checks/morning/REVIEW-GROUP.md finding 4 and table.
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

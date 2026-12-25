@@ -1,7 +1,7 @@
 ---
 id: "FEAT.780"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["333f306f-9918-54fe-9f00-ff4494fc2541"]
 landed: "2ab0f921479c 2026-12-25"
 landed_work: "11e5480c2f7c"
 review: {"reviewer": "indemma-reviewer-FEAT780", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "2ab0f921479c", "verdict": "land", "check": ["client_bindings_smoke", "test_default_bindings.py"], "source": "reviewer report to the launching session: LAND; notes on ADR 0556 attribution, Ctrl+T migration, mood pill wording", "topic": {}, "recorded_by": "333f306f-9918-54fe-9f00-ff4494fc2541", "landed": "2ab0f921479c 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 2ab0f921479c)"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.780 — Shipped keys: left hand for critical, right for calm; non-keypad twins for keypad actions
@@ -90,3 +90,9 @@ fight_keys_smoke
 - check: client_bindings_smoke, test_default_bindings.py
 - source: reviewer report to the launching session: LAND; notes on ADR 0556 attribution, Ctrl+T migration, mood pill wording
 - recorded_by: 333f306f-9918-54fe-9f00-ff4494fc2541
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

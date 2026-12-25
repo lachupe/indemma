@@ -1,7 +1,7 @@
 ---
 id: "PERF.127"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "docs/plan/loading-track.md"
 fast_check: "Smokes on KitLoad's pin (never released) and MemoryBudget's two cache sizes (4-8 GB, under-requirement case)"
 deep_check: "The walls probe cold and warm, stand-in counts after the start and after a relocation"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # PERF.127 — A Loading models step at start fills a never-released models cache with every placed model
@@ -141,3 +143,9 @@ Unmet acceptance: no main-thread load() of a model in the tour, on the ThinkPad 
 ## Refresh 2026-12-22
 
 Landed: 24179234cd, 254a40480b (2026-12-16), 56496e7b81 (2026-12-17). "Next action: land fix/loading-next-1217" is over. Open: the laptop's numbers with all six performance switches on, a start with an empty file cache. Reviewed before landing (the record did not say so): LAND (<storage>/reviews/loading-next-1217-review.md).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.349"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.349 — Sockets step 2b: away gems get their own bed plate and an approach per entering room
@@ -62,3 +64,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Refresh 2026-12-22
 
 On main since 2026-11-21: d49ee0689 (old history, came over with the import aed458f614 of 2026-12-01). MAPEDIT.1089 (the gem row it waited for) is done and the bakes have run; "next: the one landing bake" is over. Open: an independent review and the named check (tests/test_socket_bed.py).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

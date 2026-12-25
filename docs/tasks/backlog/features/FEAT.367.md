@@ -1,11 +1,13 @@
 ---
 id: "FEAT.367"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "hud/settings"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.367 — Client language 2: keys and settings windows laid out on the one bindings list
@@ -88,3 +90,9 @@ Notes from branch chore/record-718 copied 2026-12-16; branch deleted. The branch
 ## Refresh 2026-12-22
 
 On main since 2026-11-29: a6d5dde49 (old history, came over with the import aed458f614 of 2026-12-01). Its windows were laid out again by e323b49c8f (2026-12-12). "Land with FEAT.386" is over. Open: an independent review and the named check (tests/menu_smoke.gd).
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

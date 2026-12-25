@@ -1,15 +1,15 @@
 ---
 id: "BAKE.195"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "7828739a13b9 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 name the builder with ticket_review.py attribute BAKE.195 --session=ID"
+user_word: {"quote": "Close all of this", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # BAKE.195 — Five bake test modules take 447 seconds: make the same checks in a quarter of that
@@ -45,3 +45,9 @@ Review: independent, 2026-12-25 (<storage>/bake-review-1221/review-195.md): abou
 (processor time 352 and 130 s), on a busy machine.
 Decision of the Bake session: the target of 115 s is given up at 130 s of processor time, rather than cutting more of test_lab_town.py's houses. There six houses are checked at four headings, the others at one.
 Next action: the coordinator lands it (tests only, no bake)
+
+## Closed by the user, 2026-12-25
+
+> Close all of this
+
+Source: in chat to Orga Small, 2026-12-25. Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
