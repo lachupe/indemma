@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "18b5bbcba327", "verdict": "hold", "check": ["test_cave_shell_ways.py"], "remaining": "toward_words has no effect in the real room: delete it, and test with the room's own way down", "source": "storage/topics/bugfixing-1224b/review-independent-1707.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1707 — Troll Warrens: the hole from 109512 up to 109516 is about 6 off its climb
@@ -49,3 +50,16 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-25
 
 Found by the Bake session in nb1225, 2026-12-25. The hole of the passage 109512 > 109516 lies 6.2 away from its climb: the room above (109516) covers only the east half of the room below. The bake did not stop on it. Older repair of the same way: MAPEDIT.1212. Outcome: hole and climb meet inside both rooms. Needs a bake; no picture taken yet. Source: <storage>/bake-review-1221/STATE-bake-workers.md, 07:46 on 12-25.
+
+## Independent review 2026-12-25 · 18b5bbcba327 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 18b5bbcba327
+- verdict: hold
+- check: test_cave_shell_ways.py
+- remaining: toward_words has no effect in the real room: delete it, and test with the room's own way down
+- source: storage/topics/bugfixing-1224b/review-independent-1707.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
