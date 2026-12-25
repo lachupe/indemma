@@ -5,18 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Testing track"
+owner: "fix-1743"
 verification: {"test": "ConsolePanel.write() handles backspace (char(8)) by erasing the previous visible character on the pending line instead of accumulating literal \\b and spinner characters in the Log."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/console_lines_smoke.gd"
 deep_check: "No extra deep check beyond console_lines_smoke and ansi_strip_smoke"
 track: "Testing track"
-implementers: ["Testing track"]
+implementers: ["Testing track", "fix-1743"]
 stage: "in-progress"
 branch: "fix/1743-log-backspace"
 worktree: "mume3d-fix-1743"
-assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-fix-1743", "branch": "fix/1743-log-backspace", "started": "2026-12-25T15:45:45Z"}
+assignment: {"session": "fix-1743", "name": "fix-1743", "machine": "archalpha", "worktree": "mume3d-fix-1743", "branch": "fix/1743-log-backspace", "started": "2026-12-25T15:46:35Z"}
 ---
 
 # FIX.1743 — Backspace (\b) in MUME terminal output (casting spinner) is kept verbatim in the Log
