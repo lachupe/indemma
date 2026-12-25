@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 verification: {"test": "pk_switch_smoke: PK switch toggles by hand and on player fight, shows on HUD while on, and turns off client-computed actions (Save pick, heard-call rescue)"}
 topic_plan: "self"
 fast_check: "tests/pk_switch_smoke.gd"
 deep_check: "tests/quick_strip_smoke.gd"
+implementers: ["Small fixes"]
+stage: "in-progress"
+branch: "feat/490-pk-switch-1225"
+worktree: "mume3d-pk-switch-490"
+stage_note: "Dedicated worker for FEAT.490"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-pk-switch-490", "branch": "feat/490-pk-switch-1225", "started": "2026-12-25T22:27:11Z"}
 ---
 
 # FEAT.490 — PK switch: in a fight with players, turn off client-computed actions (Save's pick, heard-call rescue, pursue helpers) per MUME's rules
