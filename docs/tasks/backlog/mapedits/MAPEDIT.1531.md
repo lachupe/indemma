@@ -144,3 +144,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## House kit 2026-12-25
 
 Assigned to House kit. In work on fix/fornost-home-911-1225.
+
+## What was wrong and what changed, 2026-12-25 (House kit)
+
+Why it was drawn so: the hovel's three rooms each read their own people (101674 orcish by its own words, 101675 and 101676 mannish from the site), only 101674 was roofed and the cave shell needs every room underground, so the quarters came out as an open dirt box beside a separate dark block. Cured by hand rows (spec hand-20261225-damp-chamber-1531, applied on the rented machine): one people (orcish) for all three rooms and 101674 underground like the quarters it opens into; 101676 stays the tower above; the way in at 101581 north is unchanged. NOT SEEN: the bake must show 101674 and 101675 as one dirt and stone cellar with a rocky ceiling and 101676 above. The rule behind it (134 spaces mix underground INDOORS rooms with roofed or open ones) is listed in storage/topics/feat-633/review-43/claude-1221/mixed-instances-1225.md for the rule ticket; none of them is changed here.
