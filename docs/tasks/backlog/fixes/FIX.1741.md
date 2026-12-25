@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-25
+
+Seen by Bugfixing while checking FIX.711; main @ 2c724ad95f fails alone (storage/rented/results/main-1225-144214-2713031). Capture rooms are 18155 and 101329. Not taken by Bugfixing.
