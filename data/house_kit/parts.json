@@ -97,11 +97,11 @@
    "surfaces": {"body": {"material": "ashlar_small", "colour": "c2bcae"}, "trim": {"material": "ashlar_small", "colour": "858f58"}, "accent": {"material": "timber"}}
   },
   "fort_ettenmoors_gate": {
-   "files": ["fort/ettenmoors-gate"], "made": [8.133, 6.879, 5.48], "hold": [0.0, 0.0, 0.0], "size": [[8.133, 6.879, 5.48], [8.133, 6.879, 5.48]], "takes": ["fort_ettenmoors_gate"],
+   "files": ["fort/ettenmoors-gate"], "made": [8.013, 6.876, 5.48], "hold": [0.0, 0.0, 0.0], "size": [[8.013, 6.876, 5.48], [8.013, 6.876, 5.48]], "takes": ["fort_ettenmoors_gate"],
    "surfaces": {"body": {"material": "timber"}, "trim": {"material": "oak", "colour": "6f553c"}, "accent": {"material": "oak", "colour": "8a6a4c"}}
   },
   "fort_loseithel_guardroom": {
-   "files": ["fort/loseithel-guardroom"], "made": [5.744, 4.289, 5.344], "hold": [0.0, 0.0, 0.0], "size": [[5.744, 4.289, 5.344], [5.744, 4.289, 5.344]], "takes": ["fort_loseithel_guardroom"],
+   "files": ["fort/loseithel-guardroom"], "made": [5.744, 4.428, 5.344], "hold": [0.0, 0.0, 0.0], "size": [[5.744, 4.428, 5.344], [5.744, 4.428, 5.344]], "takes": ["fort_loseithel_guardroom"],
    "surfaces": {"body": {"material": "timber"}, "trim": {"material": "oak", "colour": "624b36"}, "accent": {"material": "oak", "colour": "7d6247"}}
   },
   "fort_door": {

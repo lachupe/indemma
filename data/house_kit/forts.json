@@ -144,7 +144,7 @@
 				"118836: planks of wood and all manner of other types of foliage have been tightly bound together to create this bridge"
 			],
 			"shapes": [
-				{"file": "loseithel-guardroom", "kind": "pontoon_guardroom", "plinth": [{"box": [-2.7, 2.7, -2.5, 2.5]}], "across": 4.8, "deep": 4.4, "high": 2.9, "door": {"wide": 1.15, "tall": 2.15, "leaf": true}}
+				{"file": "loseithel-guardroom", "kind": "pontoon_guardroom", "plinth": [{"box": [-2.7, 2.7, -2.5, 2.5]}], "across": 4.8, "deep": 4.4, "high": 3.05, "door": {"wide": 1.15, "tall": 2.15, "leaf": true}}
 			]
 		}
 	}

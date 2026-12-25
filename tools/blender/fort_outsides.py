@@ -1062,6 +1062,7 @@ def timber_gatehouse(part, spec):
     half_x, half_z, high = spec["wide"] / 2, spec["across"] / 2, spec["high"]
     door = spec["door"]
     t_half, t_high = spec["tower_across"] / 2, spec["tower_high"]
+    t_eave = t_high - 0.65
     sides = {
         "north": ((-half_x, -half_z), (half_x, -half_z), (0, -1)),
         "east": ((half_x, -half_z), (half_x, half_z), (1, 0)),
@@ -1072,14 +1073,17 @@ def timber_gatehouse(part, spec):
         frame = Flat(start, end, out)
         holes = [Hole(frame.long / 2, door["wide"], 0.0, door["tall"])] if name in ("north", "south") else []
         mass(part, frame, 0.48, high, 1.8, holes=holes, tint=(0.48, 0.37, 0.27), inner=(0.42, 0.33, 0.24), level=CORE)
-        for row in range(int(high / 0.34)):
-            y0, y1 = row * 0.34, min(high, (row + 1) * 0.34 - 0.02)
+        rows = max(1, round(high / 0.34))
+        step = high / rows
+        for row in range(rows):
+            y0, y1 = row * step, (row + 1) * step - 0.015
             spans = [(0.0, frame.long)]
             for hole in holes:
                 spans = clear(spans, hole, y0, y1)
             for a, b in spans:
                 tint = times((0.55, 0.42, 0.30), rng.uniform(0.82, 1.06))
                 slab(part, frame, (a, b), (y0, y1), (-0.02, 0.06), "accent", MIDDLE, (times(tint, 0.8), tint))
+        slab(part, frame, (-0.08, frame.long + 0.08), (high - 0.16, high + 0.06), (-0.08, 0.12), "accent", MIDDLE, ((0.42, 0.32, 0.23), (0.5, 0.39, 0.28)))
         if name in ("east", "west"):
             for s in (1.2, frame.long - 1.2):
                 slab(part, frame, (s - 0.14, s + 0.14), (1.35, 2.05), (-0.42, 0.08), "body", FINE, ((0.18, 0.14, 0.11), (0.22, 0.18, 0.14)))
@@ -1089,9 +1093,9 @@ def timber_gatehouse(part, spec):
             for hand in (-1, 1):
                 slab(part, frame, sorted((mid + hand * hw, mid + hand * (hw + 0.24))), (0.0, door["tall"] + 0.22), (-0.52, 0.12), "accent", MIDDLE, ((0.4, 0.3, 0.22), (0.5, 0.38, 0.28)))
             slab(part, frame, (mid - hw - 0.24, mid + hw + 0.24), (door["tall"], door["tall"] + 0.26), (-0.52, 0.14), "accent", MIDDLE, ((0.4, 0.3, 0.22), (0.5, 0.38, 0.28)))
-    for x in (-half_x - 0.18, half_x + 0.18):
-        for z in (-half_z + 0.3, 0.0, half_z - 0.3):
-            timbered(part, (x - 0.18, 0.0, z - 0.18), (x + 0.18, high + 0.45, z + 0.18), level=MIDDLE, tone=0.72)
+    for x in (-half_x - 0.14, half_x + 0.14):
+        for z in (-half_z + 0.24, 0.0, half_z - 0.24):
+            timbered(part, (x - 0.16, 0.0, z - 0.16), (x + 0.16, high + 0.38, z + 0.16), level=MIDDLE, tone=0.72)
     part.box((-half_x - 0.1, high - 0.16, -half_z - 0.1), (half_x + 0.1, high + 0.08, half_z + 0.1), "accent", CORE, (0.46, 0.36, 0.26))
     t_sides = {
         "north": ((-t_half, -t_half), (t_half, -t_half), (0, -1)),
@@ -1101,13 +1105,16 @@ def timber_gatehouse(part, spec):
     }
     for start, end, out in t_sides.values():
         frame = Flat(start, end, out)
-        mass(part, frame, 0.32, t_high - 0.65, 2.0, low=high, tint=(0.5, 0.39, 0.28), inner=(0.42, 0.33, 0.24), level=CORE)
-        for i in range(4):
-            s = frame.long * (i + 0.5) / 4
-            slab(part, frame, (s - 0.12, s + 0.12), (high, t_high), (-0.06, 0.09), "accent", MIDDLE, ((0.42, 0.32, 0.23), (0.52, 0.4, 0.29)))
-        for s in (0.9, frame.long - 0.9):
-            slab(part, frame, (s - 0.18, s + 0.18), (t_high - 1.25, t_high - 0.72), (-0.34, 0.08), "body", FINE, ((0.16, 0.13, 0.1), (0.2, 0.16, 0.13)))
-    hipped(part, (t_half, t_half), 0.42, t_high - 0.6, 0.58, 0.52, 0.72, tone=0.45)
+        mass(part, frame, 0.32, t_eave, 2.0, low=high, tint=(0.5, 0.39, 0.28), inner=(0.42, 0.33, 0.24), level=CORE)
+        for i in range(3):
+            s = frame.long * (i + 1) / 4
+            slab(part, frame, (s - 0.1, s + 0.1), (high, t_eave), (-0.04, 0.08), "accent", MIDDLE, ((0.42, 0.32, 0.23), (0.52, 0.4, 0.29)))
+        for s in (1.0, frame.long - 1.0):
+            slab(part, frame, (s - 0.16, s + 0.16), (high + 0.72, high + 1.32), (-0.34, 0.08), "body", FINE, ((0.16, 0.13, 0.1), (0.2, 0.16, 0.13)))
+    for x in (-t_half, t_half):
+        for z in (-t_half, t_half):
+            timbered(part, (x - 0.14, high, z - 0.14), (x + 0.14, t_eave + 0.04, z + 0.14), level=MIDDLE, tone=0.72)
+    hipped(part, (t_half, t_half), 0.42, t_eave + 0.02, 0.58, 0.52, 0.72, tone=0.45)
 
 
 def pontoon_guardroom(part, spec):
@@ -1128,8 +1135,10 @@ def pontoon_guardroom(part, spec):
         frame = Flat(start, end, out)
         holes = [Hole(frame.long / 2, door["wide"], deck_y, deck_y + door["tall"])] if name == "north" else []
         mass(part, frame, 0.28, high, 1.8, holes=holes, low=deck_y, tint=(0.45, 0.36, 0.28), inner=(0.38, 0.31, 0.24), level=CORE)
-        for row in range(int((high - deck_y) / 0.3)):
-            y0, y1 = deck_y + row * 0.3, min(high, deck_y + (row + 1) * 0.3 - 0.02)
+        rows = max(1, round((high - deck_y) / 0.3))
+        step = (high - deck_y) / rows
+        for row in range(rows):
+            y0, y1 = deck_y + row * step, deck_y + (row + 1) * step - 0.015
             spans = [(0.0, frame.long)]
             for hole in holes:
                 spans = clear(spans, hole, y0, y1)
@@ -1137,6 +1146,7 @@ def pontoon_guardroom(part, spec):
                 tint = times((0.49, 0.39, 0.3), rng.uniform(0.75, 1.05))
                 warp = rng.uniform(-0.018, 0.025)
                 slab(part, frame, (a, b), (y0, y1), (-0.01, 0.045 + warp), "accent", MIDDLE, (times(tint, 0.78), tint))
+        slab(part, frame, (-0.06, frame.long + 0.06), (high - 0.12, high + 0.04), (-0.06, 0.09), "accent", MIDDLE, ((0.38, 0.3, 0.22), (0.46, 0.37, 0.28)))
         if name == "north":
             hw = door["wide"] / 2
             mid = frame.long / 2
@@ -1145,7 +1155,7 @@ def pontoon_guardroom(part, spec):
             slab(part, frame, (mid - hw - 0.16, mid + hw + 0.16), (deck_y + door["tall"], deck_y + door["tall"] + 0.16), (-0.3, 0.1), "accent", CORE, ((0.38, 0.3, 0.22), (0.46, 0.37, 0.28)))
     for x in (-half_x, half_x):
         for z in (-half_z, half_z):
-            timbered(part, (x - 0.12, deck_y, z - 0.12), (x + 0.12, high + 0.05, z + 0.12), level=FINE, tone=0.68)
+            timbered(part, (x - 0.12, deck_y, z - 0.12), (x + 0.12, high + 0.04, z + 0.12), level=FINE, tone=0.68)
     hipped(part, (half_x, half_z), 0.38, high + 0.04, 0.55, 0.48, 0.65, tone=0.42)
 
 
