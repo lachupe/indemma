@@ -80,3 +80,7 @@ The smoke's outdated expectations are repaired on fix/1497-reach-preload-red-122
 - source: storage/topics/bugfixing-1224b/review-independent-1497.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Note 2026-12-25
+
+2026-12-25 (Bugfixing): third uncached green run of reach_preload_smoke at b75823a242 (fix-1497-green-1225-1225-082601-1950473, 196 s), after 081147 and 082002. Handed over for landing (63670661d62a). Left: one green run on main.
