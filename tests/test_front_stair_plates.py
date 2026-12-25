@@ -120,7 +120,7 @@ class NotAtAFace(unittest.TestCase):
     """A front stair that is not at a face keeps its spot as well: its room's core reaches it, never onto another core, across a face
     side or over a step of land (FIX.1675, the user's decision of 2026-12-25)."""
 
-    CORNER = [at(6.7, 6.7)]
+    CORNER = (at(6.7, 6.7),)
 
     def test_a_corner_stair_is_held_by_the_reaching_core(self):
         made = R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, within=CORE)
@@ -146,6 +146,17 @@ class NotAtAFace(unittest.TestCase):
             return pf.STEP_MAX + 0.1 if any(i < CORE[0] for i, _j in points) else 0.0
         made = R.core_holding_stairs(CORE, CI, CJ, west, MARGIN, steep, within=CORE, faces=frozenset("w"), at_face=west)
         self.assertTrue(R.core_holds(made, CI, CJ, west, MARGIN))
+
+    def test_a_gems_held_bed_is_ground_no_core_reaches_onto(self):
+        def gem(place):
+            return {"id": "gem.x", "laid": True, "rooms": {"1": place}, "half": [3.5, 3.5], "level": 0.0, "centre": [2.4375, -1.9375], "turn": 0}
+        cells = {"west": 0, "north": 0}
+        self.assertEqual(R.held_bed_boxes([gem("on")], cells), [])
+        bed = R.held_bed_boxes([gem("away")], cells)
+        self.assertEqual(len(bed), 1)
+        self.assertLess(bed[0][0], CORE[1] + 3)
+        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, within=CORE, others=bed))
+        self.assertIsNotNone(R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, within=CORE))
 
 
 class AtAFace(unittest.TestCase):

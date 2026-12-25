@@ -464,7 +464,7 @@ def core_reaching(box, ci, cj, stairs, margin, others=(), at_face=(), faces=froz
             return False
         if level is None:
             return True
-        asked = [(i, j) for i, j in points if not (own[0] <= i < own[1] and own[2] <= j < own[3])]
+        asked = [(i, j) for i, j in points if not ((free["w"] and i < c0) or (free["e"] and i >= c1) or (free["n"] and j < c2) or (free["s"] and j >= c3))]
         return core_may_become(box, b, asked, level) is not None
 
     def grown(b, sides):
@@ -505,7 +505,6 @@ def core_slid_to_stairs(box, reached, ci, cj, stairs, margin, level, within, fac
     wider and deeper, that does, every one within core_may_become()'s bounds counted from `box`, its block widened to `reached`."""
     if within is not None:
         within = (min(within[0], reached[0]), max(within[1], reached[1]), min(within[2], reached[2]), max(within[3], reached[3]))
-    holder = box
     box = reached
     if core_holds(box, ci, cj, stairs, margin):
         return box
@@ -529,6 +528,21 @@ def core_slid_to_stairs(box, reached, ci, cj, stairs, margin, level, within, fac
         if found:
             return min(found)[3]
     return None
+
+
+def held_bed_boxes(rows, box):
+    """The point boxes (west, east, north, south: core boxes' form) of every AWAY gem's held bed (socket_fit.held_beds(), bed_points()): the ground
+    its gem holds at its level, which no core reaches onto (FIX.1675). `box` the map's cells' box (west, north)."""
+    from bake.sockets import socket_fit
+    out = []
+    for row in socket_fit.held_beds(rows):
+        got = socket_fit.bed_points(row, (1 << 20, 1 << 20), box["west"], box["north"], pf.FINE)
+        if got is None or not got[2].any():
+            continue
+        j0, i0, inside, _ditch = got
+        js, is_ = np.nonzero(inside)
+        out.append((i0 + int(is_.min()), i0 + int(is_.max()) + 1, j0 + int(js.min()), j0 + int(js.max()) + 1))
+    return out
 
 
 def cores_at_stairs(core_box, stairs_of, place):
@@ -697,8 +711,10 @@ def stand_areas_step(ctx):
         core_box[i] = held_box[i] = grown
         core_follows(p, grown)
     margin = float(inputs.get("way_hole_margin") or 0.0)
+    beds = held_bed_boxes(getattr(C, "sockets", None) or (), ctx.box)
     def place(i, before, stairs, others):
         p = plates[i]
+        others = list(others) + beds
         e = inputs["info"].get(i)
         return core_holding_stairs(before, p["ci"], p["cj"], stairs, margin, level_of(p), land_samples.block_of(e) if e else None,
                                    frozenset(face_sides.get(i, set())), others, ctx.pc.front_stairs_at_face.get(i) or ())
