@@ -17,36 +17,38 @@ track: "UX & UI track"
 # FEAT.792 — Guide Batch C: refresh world, camera, miniatures, and instances pictures
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-25): "Update the visuals too, please. Follow the idea, but propose updated visuals" and "remove the worktrees and continue".
+Outcome:
+- Extend `tools/guide_capture.gd` to capture current Forward+ world, camera-view, weather/time, instance, and non-Hobbiton miniature views in one run (`world-high`, `world-third`, `world-first`, `world-night`, `world-rain`, `inst-outside`, `mini-outside`, `mini-inside`).
+- Add `tools/guide_pages_d.py` wired into `tools/guide_render.py` to refresh all 9 remaining Batch C pictures using the Wandering Chronicler mascot, shipped fonts, `keys.txt`, and fresh Forward+ world captures:
+  `miniatures`, `instances`, `this_is_indemma`, `what_it_gives`, `a_new_way_to_see`, `land_light_weather`, `three_ways_to_see`, `walking`, `walking_from_above`.
+- Replace rejected Hobbiton in `miniatures.webp` with Wooden Barn (outside + inside window cutaway), and drop the hollow-trunk doodle from `instances.webp` (ADR 0440: hollow trunks are miniatures).
+Depends on: FEAT.791 (landed on main).
+Constraints: ADR 0440 (hollow trunk is a miniature), ADR 0489 (shipped fonts & Westmarch palette), ADR 0498 (no seasons except snow), ADR 0502 (Hobbiton rejected as miniature example). No comments in code; no absolute paths.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `data/config/system/keys.txt` (`InputBindings`), `data/guide/pages.json` (`GuideBook`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- All 9 Batch C `.webp`s are regenerated from fresh Forward+ world captures via `tools/guide_render.py` + `tools/guide_pages_d.py`.
+- `miniatures.webp` no longer shows Hobbiton; `instances.webp` no longer draws a hollow trunk.
+- `tests/test_guide_keys.py`, `tests/guide_smoke.gd`, `ruff_check.py`, `gdlint_check.py`, and `rented.sh gate --landing --add-test=guide_smoke.gd` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/test_guide_keys.py`
+- `tests/guide_smoke.gd`
+- `rented.sh gate feat/guide-batch-c-1225 --landing --add-test=guide_smoke.gd`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-25 (user): Approved continuing straight into Batch C ("remove the worktrees and continue").
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 +01:00
+Commit: feat/guide-batch-c-1225 (in progress)
+Implemented: pending capture and render of 9 Batch C world/camera/miniatures/instances pictures.
+Validation: pending.
+Next action: extend `tools/guide_capture.gd`, add `tools/guide_pages_d.py`, capture on `vast-9950x`, render 9 sheets, verify by eye, review, gate, and hand over.
+Blockers / unverified: none
