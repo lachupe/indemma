@@ -12,9 +12,9 @@ fast_check: "proof216/size_drawn.py"
 deep_check: "one drawing run on the rented machine"
 implementers: ["fbdd83b1-4529-51e6-b165-46e239402316"]
 stage: "in-progress"
-branch: "perf/216-p5-shader"
+branch: "perf/216-first-tiles"
 worktree: "mume3d-216-p2"
-assignment: {"session": "fbdd83b1-4529-51e6-b165-46e239402316", "name": "fbdd83b1-4529-51e6-b165-46e239402316", "machine": "archalpha", "worktree": "mume3d-216-p3", "branch": "perf/216-p5-shader", "started": "2026-12-25T04:50:49Z"}
+assignment: {"session": "fbdd83b1-4529-51e6-b165-46e239402316", "name": "fbdd83b1-4529-51e6-b165-46e239402316", "machine": "archalpha", "worktree": "mume3d-216-p2", "branch": "perf/216-first-tiles", "started": "2026-12-25T06:00:43Z"}
 ---
 
 # PERF.216 — The land painter is the biggest shader left: prepare its patterns offline
