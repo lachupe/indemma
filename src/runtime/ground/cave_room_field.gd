@@ -11,6 +11,8 @@ const PIECE: int = 10
 const WALL_REACH: float = 14.0
 const WALL_STEP: float = 0.2
 const END_SLACK: float = 0.3
+const NONE: float = -1.0e9
+const TOP_REACH: float = 1.2
 
 var columns: int = 0
 var rows: int = 0
@@ -19,6 +21,7 @@ var north: float = 0.0
 var depths := PackedByteArray()
 var floors := PackedByteArray()
 var pieces := PackedByteArray()
+var tops := PackedFloat32Array()
 
 func _cell(x: float, z: float) -> Vector4:
 	var u: float = clampf((x - west) / STEP, 0.0, float(columns - 1))
@@ -41,6 +44,22 @@ func floor_at(x: float, z: float) -> float:
 	var near: float = lerpf(floors.decode_s16(at), floors.decode_s16(at + 2), c.z)
 	var far: float = lerpf(floors.decode_s16(at + step), floors.decode_s16(at + step + 2), c.z)
 	return lerpf(near, far, c.w) / FLOOR_STEPS
+
+func top_near(x: float, z: float, reach: float = TOP_REACH) -> float:
+	var best: float = NONE
+	if tops.size() != columns * rows:
+		return best
+	var first: int = maxi(floori((x - reach - west) / STEP), 0)
+	var last: int = mini(ceili((x + reach - west) / STEP), columns - 1)
+	var near: int = maxi(floori((z - reach - north) / STEP), 0)
+	var far: int = mini(ceili((z + reach - north) / STEP), rows - 1)
+	for row: int in range(near, far + 1):
+		for column: int in range(first, last + 1):
+			best = maxf(best, tops[row * columns + column])
+	return best
+
+func held_up(point: Vector3) -> bool:
+	return top_near(point.x, point.z) - point.y >= PropSlots.HELD_LEAST
 
 func into(x: float, z: float) -> Vector3:
 	var way := Vector3(depth_at(x + STEP, z) - depth_at(x - STEP, z), 0.0, depth_at(x, z + STEP) - depth_at(x, z - STEP))
@@ -106,9 +125,11 @@ static func rock_at_ends(room: Node, slot: Dictionary, half: float) -> bool:
 	var along := Vector3(-out.z, 0.0, out.x)
 	var off: float = slot["off_wall"] if slot.has("off_wall") else 0.0
 	var reach: float = maxf(WALL_KEEP, off) + END_SLACK
-	for way: float in [-1.0, 1.0]:
+	for way: float in [-1.0, 0.0, 1.0]:
 		var end: Vector3 = seat + along * half * way
-		if field.depth_at(end.x, end.z) > reach:
+		if way != 0.0 and field.depth_at(end.x, end.z) > reach:
+			return false
+		if not field.held_up(end):
 			return false
 	return true
 
@@ -126,7 +147,7 @@ static func rock_at_corner(room: Node, place: Vector3, half: float) -> bool:
 	var along := Vector3(-out.z, 0.0, out.x)
 	for way: float in [-1.0, 0.0, 1.0]:
 		var end: Vector3 = place + along * half * way
-		if field.depth_at(end.x, end.z) > WALL_KEEP + END_SLACK:
+		if field.depth_at(end.x, end.z) > WALL_KEEP + END_SLACK or not field.held_up(end):
 			return false
 	return true
 

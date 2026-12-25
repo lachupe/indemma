@@ -455,6 +455,9 @@ static func held_top(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		return 0.0
 	var at: Vector3 = slot["position"]
 	var top: float = RoomCeiling.height_over(room, catalogue, overlay, Vector3(at.x, 0.0, at.z)) - at.y
+	var field: CaveRoomField = CaveRoomField.of(room)
+	if field != null:
+		top = minf(top, field.top_near(at.x, at.z) - at.y)
 	return top - HANG_GAP if top > HELD_LEAST else 0.0
 
 static func hang_top(wanted: float) -> float:

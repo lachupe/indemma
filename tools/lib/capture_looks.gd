@@ -285,6 +285,10 @@ func dump_webs(ids: PackedStringArray) -> PackedStringArray:
 				continue
 			count += 1
 			lines.append(web_line(id, holder as Node3D, meshes, trees))
+			var field: CaveRoomField = CaveRoomField.of(view)
+			if field != null:
+				var seat: Vector3 = view.to_local((holder as Node3D).global_position)
+				lines.append("  drawn rock top near it: %.2f above its seat (field tops %d)" % [field.top_near(seat.x, seat.z) - seat.y, field.tops.size()])
 			if count == 1:
 				lines.append("  drawn near the first web: " + "; ".join(drawn_around((holder as Node3D).global_position + Vector3.UP * 2.5)))
 		lines.append("webs %s: %d drawn" % [id, count])
