@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Closing review 2026-12-25
+
+Held. The trunk half is proven (106310, 107037 are off the old drawer). Missing: the Angmar roads and passages 102796, 102797, 102824, 102825, 102830, 102835 still sit on drawer roof_older (flat slabs, no gable). Decide with the owner whether the flat stone lid is the roof asked for (user note on 102825, MAPEDIT.47: 'It is a citadel, so need roofs'). Cheapest proof: census on the nb1224c store, then an orbit of 102825 and 102797 once the roof is named.
