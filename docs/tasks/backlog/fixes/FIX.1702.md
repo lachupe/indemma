@@ -45,3 +45,5 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+Found while curing FIX.1688. Seven elven rooms whose own words name stone overhead take the elven plaster ceiling: 13355, 13343, 110118, 113476, 119841, 17870, 13387. They should have pale dressed stone, the plaster's smooth look cut as stone. The rule is the elven layer in data/house_kit/ceilings.json (stone_picture.layers) read through RoomCeiling.stone_picture. Not in the FIX.1688 branch.
