@@ -159,7 +159,7 @@ static func portal_ids() -> Array[String]:
 	for path: String in OUTER_FILES:
 		var spaces := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces")
 		for key: String in spaces:
-			if not key.contains("|") and not TypedRead.flag(TypedRead.dict(spaces, key), "gem"):
+			if TypedRead.dict(spaces, key).has("way"):
 				found.append(key)
 	return found
 
