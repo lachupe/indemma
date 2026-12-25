@@ -10557,6 +10557,26 @@
 					"path": "assets/props/meshy-orcish/Weapon_Rack_Crooked_Image_0.jpg",
 					"bytes": 141648,
 					"sha256": "cb5508458e2a3f6103e4a3bd53a1ee7580e37b8e2badcc3f3446d55361f1d037"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Beam.glb",
+					"bytes": 285672,
+					"sha256": "c7b611a654df998900bb60e7d10da45d47b14b607e89c76feda09bdac6282811"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Beam_Image_0.jpg",
+					"bytes": 164678,
+					"sha256": "14cec3d0a6cfe43bbbf262a59a1b576769169625a539361f551f1d3b3225dce0"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Post.glb",
+					"bytes": 211436,
+					"sha256": "aebdd968f6b5c01208f89b9712388c78ef2df2e16a28b72a3d6b6430eb23c357"
+				},
+				{
+					"path": "assets/props/meshy-orcish/Cave_Support_Post_Image_0.jpg",
+					"bytes": 105220,
+					"sha256": "6a8db37716cf21c8875e3f072b5bc68eae5da804e061232ed8707bd53268a1c1"
 				}
 			]
 		},

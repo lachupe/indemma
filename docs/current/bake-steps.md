@@ -190,7 +190,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 7s | side pieces | Python | 99 s | 5's files, 7's `sides.json`; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin` **E**; side kinds, `way_wall`, the receipt book for 8w |
 | 7sy | verify of the sides | Python | not timed | 7s's files, 5's and 7c's land, 7's edges | verdict pieces |
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
-| 7ky | verify of the caves | Python | not timed | `cave_shell.bin` | verdict pieces |
+| 7ky | verify of the caves | Python | not timed | `cave_shell.bin`, `edges.json.gz` | verdict pieces |
 | 8s | ways seated | Python (`bake/layout_py`) | ~75 s, every room decided (author's measurement outside a bake, 2 workers) | the final world files; store `land_answer`, `people`, `layout_stair`, rooms, shell, props, `way_end`, `way_shell_seat` | store `seat.baked_*`, `way_ground_seat`, `way_height` |
 | 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, `door`, `edge`, `props_room`, `heights_report`, 7s's receipt book, the surface piece | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
 | 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's and `ground.bin`, 8w, 2p/3l files; props, `shell_room` | `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |

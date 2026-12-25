@@ -412,7 +412,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 7s | the side pieces, the frames' land, the way walls, the hand lines' sides in the receipt book | Python | 5 7; store 2p 5 6c 7 (edge table, shell, receipt book) | side_pieces.bin, side_ways.json.gz, frame_land.bin; side kinds, way_wall, receipt book | |
 | 7sy | verify the sides: the frames' water, the hidden doors, what stands on the land; counts of the sides nothing holds | Python | 5 7 7c 7s | verdict pieces | not timed; its checks take 13 s one by one |
 | 7k | the cave shell and the play zones | Python, parallel | store 6e 6w 7 7v 7s (edge table, way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
-| 7ky | verify the caves: each cave room in its owner's stone | Python | 7k | verdict pieces | not timed; 5 s alone |
+| 7ky | verify the caves: each cave room in its owner's stone | Python | 7, 7k | verdict pieces | not timed; 5 s alone |
 | 8s | the ground ways seated on the final land, every way's heights | Python | 5 7c; store 2p props 3l 6e 6c 6w 7k | 8 kinds | 201.0 s as Godot |
 | 8w | the game's way records from the pieces, the hand receipts | Python | 5; store 12 | ways.json.gz/var, hand_receipts.json | 5.7 s |
 | 8 | found land: the layout into the store | Python | 5 7 7p 7c 7s 8w; store begin (`room`, `entry`) 2p props 3l 6c | overlay.var, 4 kinds | 102.1 s as Godot |
