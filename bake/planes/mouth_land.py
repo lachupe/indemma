@@ -589,9 +589,9 @@ def flank_front(out, along, seat, half):
 
 
 def stand_depth(plate, letter, core, box):
-    """Units inside the side `letter` at which the room's own stand area `core` (c0, c1, d0, d1) begins, None for a room without one: the
-    ground between an opening there and that depth is the way in. Pure."""
-    if core is None:
+    """Units inside the side `letter` at which the room's own stand area `core` (c0, c1, d0, d1) begins, None for a room without one and
+    for a room of water (its way in is its water): the ground between an opening there and that depth is the way in. Pure."""
+    if core is None or plate.get("water") is not None:
         return None
     c0, c1, d0, d1 = core
     jj, ii = np.mgrid[d0:d1, c0:c1]
@@ -1023,7 +1023,8 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
         seats += mouth_water.bank_seats(out, along, hd - base, run, seats, regions, POCKET_HALF, WATER_REACH,
                                         None if roof is None else np.isfinite(roof))
     moved = near = None
-    for seat in seats + lasts:
+    cleared = False
+    for seat, whole in [(s, w) for s in seats + lasts for w in (True, False)]:
         last = any(seat is h for h in lasts)
         if last and (not tore or near is not None):
             continue
@@ -1036,7 +1037,9 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
         seat_xy = (cx + (sx * (half + o) + (at if letter in "ns" else 0.0)) / CELL,
                    cy + (sy * (half + o) + (at if letter in "ew" else 0.0)) / CELL)
         bar, _height = bar_before(out, along, new - base, seat, m.get("stand_in"), max(POCKET_HALF, framed))
-        reach = max(max(o, 0.0) + MOUTH_IN, o + bar)
+        if not whole and (cleared or bar == 0.0):
+            continue
+        reach = max(max(o, 0.0) + MOUTH_IN, o + bar if whole else 0.0)
         t_new, psi = terrace(new, ex, ny, seat_xy, (-sx, -sy), base, width, reach, m["key"], held, least, most,
                              mouth_sunk.TOP + TOLERANCE if bare else FACE_LEAST, narrowest=narrowest)
         p_new, wall, area = pocket(t_new, ex, ny, seat_xy, (-sx, -sy), base, reach, held, least, most, mouth_sunk.TOP if bare else
@@ -1076,6 +1079,7 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
             dip = dip or fault
             continue
         if fault is None:
+            cleared = whole
             rank = grade(tried[-1], out, along, kept - base, seat, fitted if value in ROCK else None)
             if rank >= SET_IN:
                 chosen = tried
@@ -1297,7 +1301,8 @@ class _Laying:
             return (dict(row, skipped=UP_LOW),) + none
         band = taken_beyond(m, plate, self.plates, self.index) and not m.get("up")
         banked = m["value"] == BANK and not band
-        win = window_of(plate, m["side"], self.box, BANK_IN / CELL if banked else WINDOW_IN)
+        inner = 0.0 if m["stand_in"] is None else (m["stand_in"] + 2.0 * APRON_LEN) / CELL
+        win = window_of(plate, m["side"], self.box, BANK_IN / CELL if banked else max(WINDOW_IN, inner))
         j0, j1, i0, i1 = win
         if j0 < 0 or i0 < 0 or j1 > self.fine.shape[0] or i1 > self.fine.shape[1]:
             return (dict(row, skipped="the window leaves the map"),) + none

@@ -1023,6 +1023,27 @@ class Clashes(unittest.TestCase):
             aside = bar & (np.abs(along) > ml.MOUTH_HALF + ml.TERRACE_WARP + 1.0)
             self.assertTrue(np.array_equal(land[aside], fine[aside]))
 
+    def test_a_bar_deep_in_the_room_is_cut_and_never_costs_the_opening(self):
+        """However deep the room stands and however high the bar, the window holds the whole way in: the bar goes and the opening stays;
+        where half of it may not be touched the opening is laid as without the rule and the bar counted; a water room's way in is its water."""
+        _ex, _ny, out, along = self.frame()
+        dry = dict(PLATE, c=[5.0, 4.75])
+        for value, depth, high in (("rock_face", 9.0, 7.0), ("outcrop", 9.0, 7.0), ("hump", 9.0, 5.0), ("rock_face", 11.0, 7.0)):
+            bar = (out > 1.0 - depth) & (out < 3.0 - depth)
+            fine = flanked(np.where(bar, 15.0 + high, 15.0))
+            cores = [("100", core_rows(PLATE, -depth - 4.0, -depth))]
+            m = {"key": "100:north|7:south", "room": "100", "side": "n", "value": value}
+            way = bar & (np.abs(along) < ml.POCKET_HALF)
+            for ways, plate in ((None, dry), (bar & (along > 0.0), dry), (None, dict(dry, water=15.0))):
+                land = fine.copy()
+                rows, _laid = ml.lay_all([dict(m)], {"100": plate}, land, BOX, np.zeros(SHAPE, bool), cores, [], ways=ways)
+                said = (value, depth, ways is None, plate.get("water"), rows[0])
+                if plate is dry:
+                    self.assertIn("seat", rows[0], said)
+                    self.assertEqual("barred" in rows[0], ways is not None, said)
+                if ways is None:
+                    self.assertEqual(float(land[way].max()) > 15.0 + ml.LIP, plate is not dry, said)
+
     def test_the_room_across_the_own_way_is_no_stand_area_here(self):
         """A room across the mouth's own way with a stand area in the own cell at the side (an instance once plated there: 4962 in 4957):
         it never holds the pocket; another room's there does."""
