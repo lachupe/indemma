@@ -67,10 +67,20 @@ class Palette(unittest.TestCase):
             self.assertEqual(held[key], sorted(set(held[key])))
             self.assertLessEqual(len(held[key]), lpf.PALETTE)
 
-    def test_more_materials_at_the_lines_than_the_tile_holds_stop_the_bake(self):
-        lines = {((0, 0), (1, 0)): set(range(lpf.PALETTE + 1))}
-        with self.assertRaisesRegex(ValueError, "materials at its lines"):
-            land_place.palettes({(0, 0): ({}, lines)})
+    def test_a_tile_with_more_materials_at_its_lines_than_it_holds_leaves_out_the_weakest(self):
+        lines = {((0, 0), (1, 0)): {layer: 0.02 + 0.01 * layer for layer in range(lpf.PALETTE + 1)}}
+        held = land_place.palettes({(0, 0): ({20: 1000}, lines), (1, 0): ({20: 1000}, {})})
+        self.assertEqual(held, {key: list(range(1, lpf.PALETTE + 1)) for key in ((0, 0), (1, 0))})
+
+    def test_a_material_only_one_side_holds_is_shown_on_neither_side_of_their_line(self):
+        lines = {layer: 0.5 for layer in range(1, lpf.PALETTE)}
+        crowded = {((0, 0), (1, 0)): {**lines, 0: 0.02}, ((0, 0), (-1, 0)): {20: 0.5, 21: 0.4}}
+        held = land_place.palettes({(0, 0): ({}, crowded), (1, 0): ({}, {})})
+        self.assertNotIn(0, held[0, 0])
+        self.assertIn(0, held[1, 0])
+        shown = land_place.shown_layers((1, 0), held)[held[1, 0].index(0)]
+        self.assertFalse(shown[:, :2 * lpf.APRON].any())
+        self.assertTrue(shown[:, 2 * lpf.APRON:].all())
 
     def test_spot_kinds_are_held_by_the_same_rule(self):
         held = land_place.palettes({key: land_place.summary(key, Land().tile(key), (), land_place.SPOTS) for key in TILES})

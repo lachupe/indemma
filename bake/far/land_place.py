@@ -210,7 +210,7 @@ def line_shares(key, pictures, size):
             for layer, weight in weights_of(ids, shares[(slice(None),) + at]).items():
                 held[layer] = max(held.get(layer, 0), weight)
         count = np.empty((size, size), bool)[at].size
-        found[line] = {layer for layer, weight in held.items() if weight > FORCED_SHARE * 255 * count}
+        found[line] = {layer: weight / (255 * count) for layer, weight in held.items() if weight > FORCED_SHARE * 255 * count}
     return found
 
 
@@ -242,18 +242,18 @@ def palettes(summaries, limit=lpf.PALETTE):
     at_line = {}
     for _weights, lines in summaries.values():
         for (here, there), layers in lines.items():
-            at_line.setdefault(tuple(sorted((here, there))), set()).update(layers)
-    forced = {key: set() for key in summaries}
+            held = at_line.setdefault(tuple(sorted((here, there))), {})
+            held.update({layer: max(share, held.get(layer, 0.0)) for layer, share in layers.items()})
+    forced = {key: {} for key in summaries}
     for line, layers in at_line.items():
         for key in line:
             if key in forced:
-                forced[key] |= layers
+                forced[key].update({layer: max(share, forced[key].get(layer, 0.0)) for layer, share in layers.items()})
     out = {}
     for key, (weights, _lines) in summaries.items():
-        if len(forced[key]) > limit:
-            raise ValueError("land place: the tile %s has %d materials at its lines, more than %d: %s" % (key, len(forced[key]), limit, sorted(forced[key])))
+        lines = sorted(forced[key], key=lambda layer: (-forced[key][layer], layer))[:limit]
         rest = sorted((layer for layer in weights if layer not in forced[key]), key=lambda layer: (-weights[layer], layer))
-        out[key] = sorted([*forced[key], *rest[:limit - len(forced[key])]])
+        out[key] = sorted([*lines, *rest[:limit - len(lines)]])
     return out
 
 
