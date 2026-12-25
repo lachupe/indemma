@@ -8032,7 +8032,7 @@
   },
   {
    "id": "prop.amount_dial",
-   "sees": "how many of a scattered or littered prop's pieces show as the camera draws back: all near, 1/near of them far; a counted prop never changes",
+   "sees": "how many of a scattered or littered prop's or cover accent's pieces show as the camera draws back: all near, 1/near of them far; a counted one never changes",
    "stage": "game runtime",
    "owner": "src/shared/rooms/piece_placer.gd:thinning",
    "record": "",
@@ -8041,12 +8041,14 @@
     "src/runtime/rooms/map_props.gd",
     "src/runtime/rooms/dial_ranks.gd",
     "src/runtime/world/dial_follow.gd",
-    "src/shared/rooms/distance_dial.gd"
+    "src/shared/rooms/distance_dial.gd",
+    "src/runtime/world/cover_plan.gd",
+    "src/runtime/world/shaders/distance_dial.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [],
-   "drawn_check": "tests/prop_amount_dial_smoke.gd (the copies expand() makes for every kind that scatters, shown near and far through DistanceDial.faded_at(); DialRanks.size_thinned() hides a held prop far and shows it near)",
+   "drawn_check": "tests/prop_amount_dial_smoke.gd (the copies expand() makes for every kind that scatters, shown near and far through DistanceDial.faded_at(); DialRanks.size_thinned() hides a held prop far and shows it near; every many or littered cover accent's poses through DistanceDial.size_at())",
    "ticket": "FIX.754",
    "state": "settled"
   },
