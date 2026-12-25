@@ -176,7 +176,7 @@ vec3 face_bands(vec2 xz) {
 
 vec3 spots(int slot, int layer, vec2 at, vec3 tone, Eye field_eye, vec4 told) {
 	vec3 c = tone;
-	float reach = mix(told.x, told.y, smoothstep(0.1, 0.25, field_eye.pixel));
+	float pull = mix(told.x, told.y, smoothstep(0.1, 0.25, field_eye.pixel));
 	float bloom = told.z;
 	for (int k = 0; k < 12 + KEEP_LOOP; k++) {
 		int kind = place_spots[slot * 3 + (k >> 2)][k & 3];
@@ -199,15 +199,15 @@ vec3 spots(int slot, int layer, vec2 at, vec3 tone, Eye field_eye, vec4 told) {
 		}
 		float grainy = 1.0 + (grain(field_eye, 3.7, size.wz).r - 0.5) * 2.0 * COVER_ACCENT_GRAIN;
 		bool flower = stone.a < 0.0;
-		vec4 inner = grain(field_eye, flower ? 0.7 : 1.6, size.zw);
+		vec4 fine = grain(field_eye, flower ? 0.7 : 1.6, size.zw);
 		vec3 target = c * tint.rgb * grainy;
-		mask *= flower ? smoothstep(0.42, 0.62, inner.a) * mix(COVER_BLOOM_STRENGTH[0], COVER_BLOOM_STRENGTH[1], bloom) : (stone.a > 0.0 ? 1.0 : mix(0.55, 1.0, smoothstep(0.35, 0.65, inner.g)));
+		mask *= flower ? smoothstep(0.42, 0.62, fine.a) * mix(COVER_BLOOM_STRENGTH[0], COVER_BLOOM_STRENGTH[1], bloom) : (stone.a > 0.0 ? 1.0 : mix(0.55, 1.0, smoothstep(0.35, 0.65, fine.g)));
 		if (stone.a > 0.0) {
 			target = stone.rgb * grainy * clamp(dot(c, COVER_LUMA) / stone.a, 0.8, 1.2);
 		}
 		float light = dot(target, COVER_LUMA);
 		target *= clamp(light, COVER_LIGHT_MIN, COVER_LIGHT_MAX) / max(light, 1e-4);
-		c = mix(c, target, mask * tint.a * reach);
+		c = mix(c, target, mask * tint.a * pull);
 	}
 	return c / max(tone, vec3(1e-3));
 }
