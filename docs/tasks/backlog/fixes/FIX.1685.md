@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause and cure
 
 Cause: a held room (a model's room, left to the land until its floor draws) was cut from the land by whole mask texels only; a room under a texel's worth of its cell (the sentry house, 10 by 8 of 16 by 16) kept all the land under it, and the river banks at its corners stood above its slab. Cure: WorldTerrain.floor_cuts cuts the exact room rectangle once its floor draws (game code, no bake). Test: held_floor_land_smoke.
+
+## Goal and acceptance
+
+Goal: no terrain shows through the floor of 93651 (the sentry house before the north gate of Tharbad; the user: "terrain is drawing through the ground"). Acceptance: from the user's camera, at eye height west and from outside, the whole floor is cobbles with no dirt, grass or dark strip; every held room whose floor draws is cut from the land by its own rectangle.
