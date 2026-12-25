@@ -1034,23 +1034,6 @@ def changed_by_area(changed, owned, order, width, rows):
     return result
 
 
-def texel_runs(cells):
-    """Cells as rows for the report: {"<y>": [[west, east], ...]} with the runs of each row, north to south."""
-    by_row = collections.defaultdict(list)
-    for x, y in cells:
-        by_row[y].append(x)
-    rows = {}
-    for y in sorted(by_row, reverse=True):
-        runs = []
-        for x in sorted(by_row[y]):
-            if runs and x == runs[-1][1] + 1:
-                runs[-1][1] = x
-            else:
-                runs.append([x, x])
-        rows[str(y)] = runs
-    return rows
-
-
 DROP_ACROSS_LEAST = 5.0      # MapElevation.CLIFF: two rooms side by side further apart than this, with no exit, meet at a face of rock
 DROP_SIDES = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 
