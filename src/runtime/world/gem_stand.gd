@@ -84,7 +84,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		if node == null:
 			continue
 		lift(node, view)
-		node.transform = part_spot(p, float(row.get("sink", 0.0))) * node.transform
+		node.transform = GemLeaves.part_spot(p, float(row.get("sink", 0.0))) * node.transform
 		holder.add_child(node)
 		if TypedRead.flag(p, "quay") and quay_base < 0:
 			var bounds := node.transform * node.get_aabb()
@@ -252,17 +252,6 @@ static func spot(row: Dictionary, cell: Vector3i, room_floor: float) -> Transfor
 static func spot_in(row: Dictionary, layout: MapLayout, id: String) -> Transform3D:
 	var own: Transform3D = Transform3D(RectIndex.size_basis(layout, id), RectIndex.size_offset(layout, id))
 	return own.affine_inverse() * spot(row, layout.cell_of(id), layout.ground.room_floor(id))
-
-## A part's place in the gem's frame: `at` [east, north] units of the gem's front at turn 0, on the bed (`sink` over the model's
-## bottom, less the piece's own sink), turned by its `turn` (degrees counter clockwise), at its `scale`.
-static func part_spot(part: Dictionary, sink: float) -> Transform3D:
-	var at: Array = part["at"]
-	var scale: float = float(part.get("scale", 1.0))
-	# (the gem's frame is turned FRONT_YAW: its east is the world's west at turn 0); the piece's own `sink` (data/props/imported_pieces.json)
-	# let into the bed: a tent's round ground plate under it, not a dark disc on it
-	var own: float = float(NatureKit.entry_of(str(part.get("piece", ""))).get("sink", 0.0))
-	var place := Vector3(-float(at[0]), sink - own * scale + float(part.get("rise", 0.0)), float(at[1]))
-	return Transform3D(Basis(Vector3.UP, deg_to_rad(float(part.get("turn", 0.0)))).scaled(Vector3.ONE * scale), place)
 
 ## The height a room ATOP the gem stands at over the model's bottom (the gem's floor), and where that is in the room's frame: the
 ## row's `floors` less the model's bottom. A rule the smoke holds: the two meet within 0.05.

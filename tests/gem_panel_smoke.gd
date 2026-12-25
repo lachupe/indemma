@@ -102,7 +102,7 @@ func uncut_leaf_box(view: MapRoomView, map: MapCatalogue, row: Dictionary) -> AA
 	var stood: MeshInstance3D = MapProps.kit_piece({"piece": PIECE}, view)
 	var drawn: AABB = stood.mesh.get_aabb()
 	var shift := Vector3(drawn.get_center().x - original.get_center().x, drawn.position.y - original.position.y, drawn.get_center().z - original.get_center().z)
-	var spot: Transform3D = GemStand.spot_in(row, map.layout, "31") * GemStand.part_spot(part, 0.0) * stood.transform
+	var spot: Transform3D = GemStand.spot_in(row, map.layout, "31") * GemLeaves.part_spot(part, 0.0) * stood.transform
 	var local: Transform3D = Transform3D(Basis(), shift) * NatureMeshes.relative_transform(leaf, uncut)
 	var box: AABB = spot * local * leaf.mesh.get_aabb()
 	uncut.free()

@@ -33,15 +33,15 @@ func run() -> void:
 	# a part on the bed (the model's bottom + its sink), east of the gem's middle at turn 0
 	var flat: Dictionary = row.duplicate(true)
 	flat["turn"] = 0.0
-	var part: Transform3D = GemStand.spot(flat, Vector3i(10, -3, 0), 20.0) * GemStand.part_spot(flat["parts"][0], float(flat["sink"]))
+	var part: Transform3D = GemStand.spot(flat, Vector3i(10, -3, 0), 20.0) * GemLeaves.part_spot(flat["parts"][0], float(flat["sink"]))
 	check(absf(part.origin.y) <= 1e-4, "a part stands on the bed: %.3f" % part.origin.y)
 	check(part.origin.x > spot.origin.x + 2.9 and part.origin.z < -0.9, "a part stands at its place, east and north of the middle: %s" % part.origin)
 	check(absf(part.basis.get_scale().x - 0.5) <= 1e-4, "at its scale")
 	# FIX.308: a part with a `rise` stands that much over the bed
 	var risen: Dictionary = (flat["parts"][0] as Dictionary).duplicate()
 	risen["rise"] = 1.2
-	var up: Transform3D = GemStand.part_spot(risen, float(flat["sink"]))
-	check(absf(up.origin.y - GemStand.part_spot(flat["parts"][0], float(flat["sink"])).origin.y - 1.2) <= 1e-4, "a risen part stands its rise higher: %.3f" % up.origin.y)
+	var up: Transform3D = GemLeaves.part_spot(risen, float(flat["sink"]))
+	check(absf(up.origin.y - GemLeaves.part_spot(flat["parts"][0], float(flat["sink"])).origin.y - 1.2) <= 1e-4, "a risen part stands its rise higher: %.3f" % up.origin.y)
 	_floor_model(surface)
 	_old_drawing(row)
 	_front()

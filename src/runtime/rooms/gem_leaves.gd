@@ -83,7 +83,7 @@ static func hang(view: MapRoomView, spot: Transform3D, row: Dictionary, given: D
 			var part: Dictionary = part_of(row, own)
 			if part.is_empty():
 				continue
-			base = spot * GemStand.part_spot(part, float(row.get("sink", 0.0)))
+			base = spot * part_spot(part, float(row.get("sink", 0.0)))
 		if not cache.has(piece):
 			cache[piece] = parts(piece)
 		var found: Dictionary = cache[piece]
@@ -118,11 +118,14 @@ class Switch extends Node:
 		policy.secrets_changed.connect(_on_secrets)
 		update()
 
+	func in_house_wall() -> bool:
+		return HouseDoor.in_house_wall(catalogue, way_row, room)
+
 	func _on_secrets(_id: String, _direction: String) -> void:
 		update()
 
 	func update() -> void:
-		var hidden: bool = policy.face_hidden(catalogue, way_row, room)
+		var hidden: bool = policy.face_hidden(way_row, in_house_wall)
 		panel.visible = hidden
 		leaves.visible = not hidden
 
@@ -256,6 +259,15 @@ static func clip_side(poly: Array, component: int, bound: float, keep_above: boo
 			var share: float = da / (da - db)
 			out.append([(a[0] as Vector3).lerp(b[0], share), (a[1] as Vector3).lerp(b[1], share).normalized(), (a[2] as Vector2).lerp(b[2], share)])
 	return out
+
+## A part's place in the gem's frame: `at` [east, north] units of the gem's front at turn 0, on the bed (`sink` over the model's
+## bottom, less the piece's own sink), turned by its `turn` (degrees counter clockwise), at its `scale`.
+static func part_spot(part: Dictionary, sink: float) -> Transform3D:
+	var at: Array = part["at"]
+	var scale: float = float(part.get("scale", 1.0))
+	var own: float = float(NatureKit.entry_of(str(part.get("piece", ""))).get("sink", 0.0))
+	var place := Vector3(-float(at[0]), sink - own * scale + float(part.get("rise", 0.0)), float(at[1]))
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(float(part.get("turn", 0.0)))).scaled(Vector3.ONE * scale), place)
 
 static func part_of(row: Dictionary, piece: String) -> Dictionary:
 	for part: Variant in row.get("parts", []) as Array:
