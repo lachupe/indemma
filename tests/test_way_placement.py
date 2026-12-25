@@ -403,6 +403,7 @@ class Shell(unittest.TestCase):
                 ctx.laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 1), "centre": (offset, 0.0)}})
                 ctx.shell = {"1", "2"}
                 ctx.in_passage = lambda *asked: ""
+                ctx.on_doorway = lambda *asked: ""
                 ctx.frame = lambda rid: rs.UNIT
                 ctx.w = None
                 with mock.patch.object(shell_ways, "doorways_of", return_value=list(SHUT)):

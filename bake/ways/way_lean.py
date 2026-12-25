@@ -117,8 +117,12 @@ def stand_free(anchor):
     return free
 
 
-def _onto_doorway(ctx, rid, direction, moved, anchor):
-    return ctx.on_doorway(rid, direction, moved) and not ctx.on_doorway(rid, direction, anchor)
+def _onto_doorway(ctx, rid, direction, moved, anchor, result):
+    stands = [(direction, moved, anchor)]
+    mate = result.get(other_of(direction), {})
+    if mate.get("joined") == "post":
+        stands.append((other_of(direction), dict(mate, at=moved["at"]), mate))
+    return any(ctx.on_doorway(rid, way, there) and not ctx.on_doorway(rid, way, here) for way, there, here in stands)
 
 
 def lean(ctx, rid, result, depths_of, doorways):
@@ -175,7 +179,7 @@ def lean(ctx, rid, result, depths_of, doorways):
             if front >= 0:
                 if not against(anchor, direction, front, 0.0, frame):
                     moved = moved_against(anchor, direction, front, doorways, depths_with(depths, front, rs.SIDE_GAP), other, frame)
-                    if moved and not ctx.in_passage(rid, direction, moved) and not _onto_doorway(ctx, rid, direction, moved, anchor):
+                    if moved and not ctx.in_passage(rid, direction, moved) and not _onto_doorway(ctx, rid, direction, moved, anchor, result):
                         anchor = moved
                 if against(anchor, direction, front, rs.SIDE_GAP, frame):
                     support = side_support(anchor, direction, front, "model", rs.SIDE_GAP, frame)
@@ -189,7 +193,7 @@ def lean(ctx, rid, result, depths_of, doorways):
                         moved = ctx.plate_fitted(rid, moved)
                         if not against(moved, direction, side, depths[side], frame):
                             moved = {}
-                    if not moved or not beneath(moved) or ctx.in_passage(rid, direction, moved) or _onto_doorway(ctx, rid, direction, moved, anchor):
+                    if not moved or not beneath(moved) or ctx.in_passage(rid, direction, moved) or _onto_doorway(ctx, rid, direction, moved, anchor, result):
                         continue
                     anchor = moved
                     support = side_support(anchor, direction, side, "face", depths[side], frame)
