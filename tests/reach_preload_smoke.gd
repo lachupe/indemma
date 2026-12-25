@@ -515,6 +515,15 @@ func record_planned(into: Dictionary[int, MapRoomView]) -> bool:
 		note_planned(view, into)
 	for id: String in window.resting_pool.resting:
 		note_planned(window.resting_pool.resting[id], into)
+	for key: int in window.plans.waiting:
+		var entry: Dictionary = window.plans.waiting[key]
+		var held: MapRoomView = entry.get("view") as MapRoomView
+		if held == null or not is_instance_valid(held):
+			continue
+		for job: PlanJob in (entry["jobs"] as Array):
+			if job is FloorJob:
+				into[key] = held
+				floored[key] = held
 	return window.settled() and window.reach_preload.reach_settled() and not window.horizon.building
 
 func note_planned(view: MapRoomView, into: Dictionary[int, MapRoomView]) -> void:
@@ -805,6 +814,8 @@ func discovering() -> void:
 	if not await settle_reach("the window and its reach settling at the room found"):
 		return
 	check(window.reach_preload.reach.depth.has(east[6]) and window.views.has(east[6]), "and the room found is within the reach now, and drawn")
+	compare_planned(planned_all, "discovery", false)
+	compare_floors("discovery")
 
 func crossing() -> void:
 	print("Crossing")
