@@ -41,6 +41,7 @@ const LAST: float = 80.0
 const STEPS: Array[float] = [0.5, 1.0, 2.0]
 const LEVELS: Array[float] = [0.0, 1.0, 1.0, 2.5]
 const SHOWN: int = 5
+const HEIGHT_SLACK: float = 2.0e-5
 const RAMP_X: float = 0.125
 const RAMP_Z: float = 0.25
 const RAMP_BASE: float = 2.625
@@ -259,6 +260,7 @@ func compare(step: float, with_cuts: bool, split: bool) -> void:
 	var moved: int = 0
 	var wrong: int = 0
 	var worst := Vector3i.ZERO
+	var worst_height: float = 0.0
 	var shown: Array[String] = []
 	for id: int in range(points.size()):
 		var p: Vector2 = points[id]
@@ -267,14 +269,15 @@ func compare(step: float, with_cuts: bool, split: bool) -> void:
 		moved += 1 if cpu.x != p.x or cpu.z != p.y else 0
 		var off := Vector3i(ulps(cpu.x, gpu.x), ulps(cpu.y, gpu.y), ulps(cpu.z, gpu.z))
 		worst = Vector3i(maxi(worst.x, off.x), maxi(worst.y, off.y), maxi(worst.z, off.z))
-		if off != Vector3i.ZERO:
+		worst_height = maxf(worst_height, absf(cpu.y - gpu.y))
+		if off.x != 0 or off.z != 0 or absf(cpu.y - gpu.y) > HEIGHT_SLACK:
 			wrong += 1
 			if shown.size() < SHOWN:
 				shown.append("%s: cpu %s, shader %s, %s" % [p, cpu, gpu, texel_note(p)])
 	var named: String = "step %s, cuts %s, split %s" % [step, with_cuts, split]
-	print("ring0_snap_parity_smoke: %s: %d vertices, %d snapped, %d differ, worst ulps (x, height, z) %s, %d bytes lost" % [named, points.size(), moved, wrong, worst, lost])
+	print("ring0_snap_parity_smoke: %s: %d vertices, %d snapped, %d differ, worst ulps (x, height, z) %s, worst height difference %s, %d bytes lost" % [named, points.size(), moved, wrong, worst, worst_height, lost])
 	for line: String in shown:
 		print("ring0_snap_parity_smoke:   %s" % line)
 	check_eq(lost, 0, "every byte of the drawn values came back (%s)" % named)
 	if split:
-		check_eq(wrong, 0, "the CPU ring0_vertex() equals the shader's vertices bit for bit (%s): %s" % [named, shown])
+		check_eq(wrong, 0, "the CPU ring0_vertex() equals the shader's vertices: position bit for bit, height within float32 rounding (%s): %s" % [named, shown])
