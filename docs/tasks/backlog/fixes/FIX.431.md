@@ -5,9 +5,12 @@ status: "open"
 priority: "P3"
 area: "props/murals"
 renamed_from: []
-owner: "unassigned"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "251ca4f93dbc", "verdict": "land", "check": ["murals_smoke"], "remaining": "Acceptance not met as written: count is not a rule of the bake's prop record (FEAT.221) and tests/test_props_bake.py asserts nothing; 5533 has no reading; murals_smoke does not guard the faded/few flag wiring in place_wall_art or the faint rock decal; blurred/peeling readings (104893, forge-relief ones) not marked faded", "source": "verify-reviewer-1225 report to coordinator 2026-12-25; read-only diff review, no tests or captures run on arch", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+owner: "fixer-431"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "fixer-431"]
+stage: "in-progress"
+branch: "fix/431-mural-count-rule-1226"
+worktree: "mume3d-bf-431"
+assignment: {"session": "fixer-431", "name": "fixer-431", "machine": "archalpha", "worktree": "mume3d-bf-431", "branch": "fix/431-mural-count-rule-1226", "started": "2026-12-25T23:09:31Z"}
 ---
 
 # FIX.431 — Too many murals at 5532 and 5533: the words say a few, barely visible
