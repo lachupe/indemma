@@ -17,36 +17,36 @@ track: "UX & UI track"
 # FEAT.782 — Guide text fixes, 6-chapter split, and unused pictures cleanup
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-25): "Check our current wizard, proof read the facts stated. Check for missing things, for things that changes, screenshots (or rather stylized images) that need updating. Make a plan, we will work on it slowly." Follow-up answers (2026-12-25): first launch keeps requiring all pages ("First time, yes. There were a few important selectors"); approved 6-chapter layout with the data question last ("1 ok").
+Outcome: Step 1 of the newcomer guide update (<storage>/guide-update/PLAN.md): reorganize `data/guide/pages.json` into 6 chapters with `help_the_map_grow` last, fix wrong/overstated/stale text claims (including top-right gear menu and `Ctrl+L` Log/transcript switch), and delete 5 unused `.webp` pictures (and their `.import` files) from `assets/guide/`. Excludes new pages (connection page next), picture pipeline, and picture redraws.
+Depends on: FEAT.780 (landed on main).
+Constraints: ADR 0265 (Indemma owns the map seed, imported from MMapper), ADR 0440 (hollow trunk is a miniature), ADR 0498 (no seasons except snow), ADR 0556 (shipped keys). First launch keeps walking all pages.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `data/guide/pages.json` (GuideBook, `src/runtime/hud/guide/guide_book.gd`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `data/guide/pages.json` has 6 chapters (The world, Getting around, Your screen, Playing, Keys and client, Setting up) with `help_the_map_grow` as the last page.
+- Wrong and overstated text claims are corrected (`the_action_panel`, `change_it_later`, `words_and_commands`, `keys_in_the_world`, `where_you_are`, `how_the_world_is_drawn`, `instances`, `land_light_weather`).
+- The 5 unused pictures (`keep_your_own_client`, `quick_words`, `the_interface`, `through_mmapper`, `where_mumes_words_go`, `.webp` and `.webp.import`) are removed from `assets/guide/`, and every picture referenced by `pages.json` exists.
+- `tests/guide_smoke.gd` passes, including walking to the data question at the end and finishing the walk cleanly.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/guide_smoke.gd`
+- `tools/quick_gate.sh --landing`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-25 (user): First launch still requires clicking through all pages so the player sees every selector ("First time, yes. There were a few important selectors").
+- 2026-12-25 (user): Approved 6-chapter reorganization with the data question (`help_the_map_grow`) last ("1 ok").
+- Audit and plan: `<storage>/guide-update/PLAN.md` and `<storage>/guide-update/HANDOVER.md`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 +01:00
+Commit: feat/guide-text-1225 (in progress)
+Implemented: 6-chapter split, data question moved last, text fixes in `data/guide/pages.json`, 5 unused pictures deleted.
+Validation: pending `tests/guide_smoke.gd` and `tools/quick_gate.sh --landing`.
+Next action: run gate, independent review, and hand over.
+Blockers / unverified: none
