@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Confirmed 2026-12-25
+
+Reproduced in headless Godot: after opening guild for Erestor in room 1001 and receiving Erestor's table, moving to room 1002 and calling open_guild('Glorfindel') where guild.list finishes 'done' with no teacher table leaves GuildWindow showing title='Erestor teaches spells' and Erestor's rows. Root causes: TradeState.entered() never clears teachers/last_teacher (unlike inn_offer and open_shop's reset_shop()), and GuildWindow.matching_teacher() falls back to state.last_teacher even when keeper is non-empty and unmatched.
