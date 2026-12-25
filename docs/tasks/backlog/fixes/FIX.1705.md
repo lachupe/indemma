@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Performance track"
 ---
 
 # FIX.1705 — Entering room 117061 holds the main thread 439 ms while its large model is stood
