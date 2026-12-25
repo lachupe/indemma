@@ -15,39 +15,33 @@ deep_check: "tests/fight_keys_smoke.gd"
 # FEAT.786 — Default slots on F1-F12: Kill in Slot 1, doors in Slots 5-8, class starters in Slots 2-4
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-25): "Ok, so alt+number is the quick access bar. Slots per default are the F-keys (and on mac?), so, kill is the one and only defined slot too. We define a binding F1=kill $target and then we put the binding into the slot" and chose Option 3: "F1-F12 all mapped to #slot 1..12, with Kill in Slot 1 and doors in Slots 5-8" ("3, not sure how on mac").
+Outcome: Bind F1-F12 to `#slot 1`..`#slot 12` in `data/config/system/keys.txt`. Ship default slot contents so Slot 1 holds `Kill` (`kill $target`), Slots 5-8 hold doors (`open $door`, `close $door`, `unlock $door`, `lock $door`), and class starter templates populate Slots 2-4 (and mage 10/12) instead of separate direct F-key bindings. Update docs (`keys.txt`, `core.txt`, `docs/current/hud-and-input.md`, `docs/current/player-guide.md`) with a short macOS F-keys note, and update `tests/test_default_bindings.py` and slot/action bar smokes.
+Depends on: none.
+Constraints: Revises ADR 0483 / ADR 0556 (record new ADR on `ledger` once reviewed/landed). Do not break existing characters' saved slot choices; keep `Alt+1..6` for `#quick 1..6`, keep `Ctrl+F1..F12` follower orders and `Shift+F9` rescue worst, keep plain `1-9` unbound. Follow GDScript style, zero comments in new/changed code, no absolute paths.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `data/config/system/keys.txt`, `data/config/templates/characters/*.txt`, `src/runtime/hud/action_buttons.gd`, `src/runtime/hud/action_bar.gd`, `src/runtime/hud/fight_keys.gd`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `data/config/system/keys.txt` binds `F1` through `F12` to `#slot 1` through `#slot 12` (replacing direct `F1` and `F5-F8` bindings); `Alt+1..6` (`#quick 1..6`), `Ctrl+F1..F12` (follower orders), `Shift+F9` (`#rescue worst`), and plain `1-9` (unbound) are preserved.
+- With no saved slot choice for a character, Slot 1 defaults to `Kill` (`kill $target`) and Slots 5-8 default to `Open` (`open $door`), `Close` (`close $door`), `Unlock` (`unlock $door`), `Lock` (`lock $door`), showing `F1` and `F5-F8` in their cell corners and running those commands when pressed.
+- Class starter templates (`warrior.txt`, `mage.txt`, `healer.txt`, `ranger.txt`, `scout.txt`) place their starter attacks in Slots 2-4 (and mage `break door` / `block door` in Slots 10 & 12; scout `Alt+F11` pick door stays) rather than direct `F2-F4`/`F10`/`F12` bindings, without overwriting an existing character's saved choices.
+- Dragging or right-clicking any slot 1-12 changes what its F-key runs; `tests/test_default_bindings.py`, `tests/action_bar_smoke.gd`, and `tests/fight_keys_smoke.gd` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: tests/test_default_bindings.py
+- check: action_bar_smoke
+- check: fight_keys_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+User (2026-12-25) chose Option 3: `F1-F12` mapped to `#slot 1..12`, Kill in Slot 1, doors in Slots 5-8, class starters in Slots 2-4. Plain `1-9` stay unbound (macOS players can use `Fn`/standard F-keys or bind `1-9` in `core.txt`).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: implement in worktree `mume3d-fkeys-slots` (`feat/fkeys-slots-1225`), test, then fresh independent review and landing gate.
 
 ## User decision 2026-12-25
 
