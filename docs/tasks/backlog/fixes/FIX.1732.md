@@ -12,11 +12,12 @@ topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/bottom_bars_smoke.gd"
 deep_check: "Layout check at 1280x720 and 1600x900; no extra deep check beyond bottom_bars_smoke"
 track: "Testing track"
-implementers: ["Testing track"]
 stage: "in-progress"
 branch: "fix/1732-group-calls-log"
 worktree: "mume3d-fix-1732"
 assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-fix-1732", "branch": "fix/1732-group-calls-log", "started": "2026-12-25T12:43:09Z"}
+implementers: ["Testing track", "indemma-fixer subagent 87680ce7"]
+review: {"reviewer": "indemma-reviewer subagent 216c0987", "day": "2026-12-25", "sha": "b31b4bfd584e", "verdict": "land", "check": ["bottom_bars_smoke"], "source": "subagent 216c0987-900c-4904-aba3-1c92ff519cbe", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1732 — Group calls banner and line centre on the whole screen and can overlap the Log
@@ -52,3 +53,13 @@ Blockers / unverified: none
 ## Confirmed 2026-12-25
 
 Confirmed in src/runtime/hud/group_calls.gd refresh_shown() and headless Godot: shown.position.x = (screen.x - wanted.x) * 0.5 with no autowrap and no clamping to hud.bottom_span (unlike ActionNotice after FIX.1721). At 1422x800 bottom_span=(509.7, 1089.16) and log=[0..497.7, 584..800]; shown.y=728 sits inside the Log's vertical band, so a 56-char banner reaches x=510.0 and any wider banner or narrower screen (1280x720) overlaps the Log.
+
+## Independent review 2026-12-25 · b31b4bfd584e · indemma-reviewer subagent 216c0987
+
+- reviewer: indemma-reviewer subagent 216c0987
+- day: 2026-12-25
+- sha: b31b4bfd584e
+- verdict: land
+- check: bottom_bars_smoke
+- source: subagent 216c0987-900c-4904-aba3-1c92ff519cbe
+- recorded_by: unregistered
