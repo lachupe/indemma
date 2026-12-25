@@ -213,8 +213,8 @@ func search() -> void:
 		free[id] = true
 	var freed := Reach.new()
 	freed.search(catalogue, ROAD, 40, 12, 100, free)
-	check(small.steps >= 12 and small.steps < 40 and small.room_table.size() < rooms.size(), "a hundred rooms are fewer steps: %d steps, %d rooms" % [
-		small.steps, small.room_table.size()])
+	check(small.steps >= 12 and small.steps < 40 and small.rooms.size() < rooms.size(), "a hundred rooms are fewer steps: %d steps, %d rooms" % [
+		small.steps, small.rooms.size()])
 	check(least.steps == 12, "no rooms at all are still the least, 12 steps (%d rooms)" % least.rooms.size())
 	check(freed.steps > small.steps, "rooms held anyway are not counted: %d steps where the first %d rooms are free" % [freed.steps, free.size()])
 	var sliced := Reach.new()
