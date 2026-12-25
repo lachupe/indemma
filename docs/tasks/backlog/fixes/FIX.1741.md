@@ -10,11 +10,12 @@ verification: {"scenario": "instance_floors_smoke is green with no limit raised"
 topic_plan: "self"
 fast_check: "instance_floors_smoke"
 deep_check: "landing gate; pictures where a room is named"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1741-land-over-floor-1225"
 worktree: "mume3d-bf-1741"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1741", "branch": "fix/1741-land-over-floor-1225", "started": "2026-12-25T18:09:50Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b2b6441f6299", "verdict": "land", "check": ["town_hillside_smoke", "instance_floors_smoke"], "remaining": "pictures of 18155 and 101329", "source": "storage/topics/bugfixing-1224b/review-independent-1741.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1741 — Red on main: land lies over the drawn floor in Rivendell 18155 (2 cm) and 101329 (15 cm), instance_floors_smoke
@@ -56,3 +57,15 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-25
 
 Seen by Bugfixing while checking FIX.711; main @ 2c724ad95f fails alone (storage/rented/results/main-1225-144214-2713031). Capture rooms are 18155 and 101329. Not taken by Bugfixing.
+
+## Independent review 2026-12-25 · b2b6441f6299 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: b2b6441f6299
+- verdict: land
+- check: town_hillside_smoke, instance_floors_smoke
+- remaining: pictures of 18155 and 101329
+- source: storage/topics/bugfixing-1224b/review-independent-1741.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
