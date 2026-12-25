@@ -413,6 +413,9 @@ reports its least size. Hud does not position a region's children.
 | Bottom middle | `ActionBar` | orders, selected line, cells |
 | Bottom right | `StatusCorner` *(new)* | bottom up: system buttons; a rule; modes; figures; the troubles' column; change notices |
 
+The line above the bottom bars (`ActionNotice`) keeps to the bars' span, between the Log and `StatusCorner`
+(`Hud.bottom_span`): centred on the screen where it fits there, else moved inside, wrapping and rising.
+
 13.2 **The lower right is one container** (`StatusCorner`): right-aligned, bottom-anchored, 8 from the screen's edges,
 rows 24 high with 4 between, one rule (4.5) between figures and modes; it reports its top and left so the action
 block and the side panels keep clear. Its rows keep their order and right edge whatever shows; a row that is hidden
