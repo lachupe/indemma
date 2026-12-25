@@ -19,7 +19,14 @@ class Table:
 	var sealed: bool = false
 	var kept: Dictionary = {}
 	var bound: int = KEPT
+	var asks: int = 0
+	var decodes: int = 0
+	var decode_usec: int = 0
+	var seen: Dictionary = {}
 
+static var counting: bool = false
+static var free_reads: bool = false
+static var opened: Array[WorldRows] = []
 
 var path: String = ""
 var error: String = ""
@@ -42,6 +49,7 @@ static func read(file_path: String, writer: String = "") -> WorldRows:
 	var made := WorldRows.new()
 	made.path = file_path
 	made.error = made.take_file(writer)
+	opened.append(made)
 	return made
 
 
@@ -221,11 +229,19 @@ func nested_defaults(table: String, field: String) -> Dictionary:
 
 
 func _row(held: Table, at: int) -> Dictionary:
+	if free_reads:
+		var there: Variant = held.kept.get(at)
+		if there != null:
+			return there
 	_lock.lock()
+	if counting:
+		held.asks += 1
+		held.seen[at] = true
 	var kept: Variant = held.kept.get(at)
 	_lock.unlock()
 	if kept != null:
 		return kept
+	var began: int = Time.get_ticks_usec() if counting else 0
 	var start: int = held.starts[at]
 	var decoded: Variant
 	if held.deflated:
@@ -238,6 +254,9 @@ func _row(held: Table, at: int) -> Dictionary:
 	else:
 		found.make_read_only()
 	_lock.lock()
+	if counting:
+		held.decodes += 1
+		held.decode_usec += Time.get_ticks_usec() - began
 	while held.kept.size() >= held.bound:
 		for oldest: int in held.kept:
 			held.kept.erase(oldest)
