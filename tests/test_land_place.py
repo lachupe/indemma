@@ -28,7 +28,7 @@ from land_place_fixture import (  # noqa: E402
     write_made_up_file,
 )
 
-from bake.far import far_geometry, land_place, land_place_check  # noqa: E402
+from bake.far import far_geometry, land_drawn, land_place, land_place_check  # noqa: E402
 from bake.far import land_place_file as lpf  # noqa: E402
 from bake.paint import surface_paint  # noqa: E402
 
@@ -58,6 +58,25 @@ class Shares(unittest.TestCase):
     def test_a_layer_left_out_gives_its_share_to_those_beside_it_in_proportion(self):
         out = land_place.share_layers([1, 2, 3], np.array([100, 50, 90], np.uint8).reshape(3, 1, 1), [1, 2], np.ones((2, 1, 1), bool), 1)
         self.assertEqual(out[0, 0, 0].tolist(), [160, 80, 0, 0])
+
+    def test_a_way_of_a_crop_left_out_gives_its_share_to_a_held_way_of_the_same_crop(self):
+        ways = next(ways for ways in land_drawn.CROP_IDS if len(set(ways)) == len(ways))
+        ids, shares = [1, ways[0], ways[1], ways[2]], np.array([100, 50, 20, 60], np.uint8).reshape(4, 1, 1)
+        one = land_place.share_layers(ids[:3], shares[:3], [1, ways[0]], np.ones((2, 1, 1), bool), 1)
+        self.assertEqual(one[0, 0, 0].tolist(), [100, 70, 0, 0])
+        stronger = land_place.share_layers(ids, shares, [1, ways[0], ways[2]], np.ones((3, 1, 1), bool), 1)
+        self.assertEqual(stronger[0, 0, 0].tolist(), [100, 50, 80, 0])
+        behind_a_line = land_place.share_layers(ids, shares, [1, ways[0], ways[2]], np.array([True, True, False]).reshape(3, 1, 1), 1)
+        self.assertEqual(behind_a_line[0, 0, 0].tolist(), [100, 130, 0, 0])
+
+    def test_a_crop_with_no_way_held_is_counted_and_its_weight_left_out(self):
+        ways = next(ways for ways in land_drawn.CROP_IDS if len(set(ways)) == len(ways))
+        other = {layer: 100.0 for layer in range(lpf.PALETTE - 1)}
+        kept = {(0, 0): ({**other, ways[0]: 50.0, ways[1]: 10.0}, {})}
+        lost = {(0, 0): ({**other, 20: 100.0, ways[0]: 50.0, ways[1]: 10.0}, {})}
+        for summaries, fields, weight in ((kept, 0, 0.0), (lost, 1, 60.0 / 1260.0)):
+            self.assertEqual(land_place.fields_without_rows(summaries, land_place.palettes(summaries)), fields)
+            self.assertAlmostEqual(land_place.left_out(summaries, ways=land_drawn.CROP_IDS), weight)
 
     def test_the_tiles_own_shares_sum_to_what_the_painter_covered(self):
         land = Land()

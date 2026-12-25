@@ -260,11 +260,17 @@ def palettes(summaries, limit=lpf.PALETTE):
     return {key: sorted(sorted(layers, key=lambda layer: (-layers[layer], layer))[:limit]) for key, layers in lost.items()}
 
 
-def left_out(summaries, limit=lpf.PALETTE):
+def left_out(summaries, limit=lpf.PALETTE, ways=()):
     held = palettes(summaries, limit)
     whole = sum(sum(weights.values()) for weights, _ in summaries.values())
-    lost = sum(weight for key, (weights, _) in summaries.items() for layer, weight in weights.items() if layer not in held[key])
+    kept = {key: set(layers).union(*(crop for crop in ways if not set(crop).isdisjoint(layers))) for key, layers in held.items()}
+    lost = sum(weight for key, (weights, _) in summaries.items() for layer, weight in weights.items() if layer not in kept[key])
     return lost / whole if whole else 0.0
+
+
+def fields_without_rows(summaries, held):
+    return sum(1 for key, (weights, _) in summaries.items() for ways in land_drawn.CROP_IDS
+               if len(set(ways)) > 1 and not set(ways).isdisjoint(weights) and set(ways).isdisjoint(held[key]))
 
 
 def shown_layers(key, around, size=lpf.SIDE):
@@ -281,12 +287,27 @@ def shown_layers(key, around, size=lpf.SIDE):
     return out
 
 
+def keep_the_crop(exact, ids, shares, palette, shown, ways):
+    held = [n for n, layer in enumerate(palette) if layer in ways]
+    if not held:
+        return
+    dropped = np.zeros(shares.shape[1:])
+    for layer in set(ways).intersection(ids):
+        here = shown[palette.index(layer)] if layer in palette else False
+        dropped += np.where(here, 0, shares[ids.index(layer)])
+    takes = np.argmax([np.where(shown[n], 1 + exact[n], 0) for n in held], axis=0)
+    for at, n in enumerate(held):
+        exact[n] += np.where((takes == at) & shown[n], dropped, 0)
+
+
 def share_layers(ids, shares, palette, shown, share_layers=lpf.SHARE_LAYERS):
     shape = shares.shape[1:]
     exact = np.zeros((4 * share_layers,) + shape)
     for n, layer in enumerate(palette):
         if layer in ids:
             exact[n] = np.where(shown[n], shares[ids.index(layer)], 0)
+    for ways in land_drawn.CROP_IDS:
+        keep_the_crop(exact, ids, shares, palette, shown, ways)
     total = shares.sum(0, dtype=np.int64)
     held = exact.sum(0)
     exact *= np.where(held > 0, total / np.maximum(held, 1), 0.0)
@@ -661,8 +682,8 @@ def inputs_of(store, layout, pieces, say=print, secret=True):
     digests.update({mini.space: hashlib.sha256(reader.get_bytes(land_drawn.MINI, mini.space)).hexdigest() for mini in minis})
     summaries = [piece_runner.compute(STEP, keys, lambda key, what=what: summary(key, land_drawn.unpack(pieces[key]), minis, what)) for what in (GROUNDS, SPOTS)]
     held = tuple(palettes(part) for part in summaries)
-    say("  land place: %d tiles, %d secret pairs, %d miniatures; the weight left out of the materials %s, of the spot kinds %s" % (
-        len(keys), len(pairs), len(minis), said_left(summaries[0]), said_left(summaries[1])))
+    say("  land place: %d tiles, %d secret pairs, %d miniatures; the weight left out of the materials %s, of the spot kinds %s; %d crop fields of a tile without rows" % (
+        len(keys), len(pairs), len(minis), said_left(summaries[0], land_drawn.CROP_IDS), said_left(summaries[1]), fields_without_rows(summaries[0], held[0])))
     return Inputs(keys, homes, points, minis, exits, pairs, digests, summaries, held)
 
 
@@ -702,9 +723,9 @@ def step(store, layout, say=print):
     return exits, minis
 
 
-def said_left(summaries):
+def said_left(summaries, ways=()):
     try:
-        return "%.3f %%" % (100.0 * left_out(summaries))
+        return "%.3f %%" % (100.0 * left_out(summaries, ways=ways))
     except ValueError:
         return "not to be told, too many materials at a line"
 
