@@ -142,6 +142,10 @@ def tint_of(kit):
     return tuple(row(kit).get("tint", (1.0, 1.0, 1.0)))
 
 
+def rough(kit):
+    return bool(row(kit).get("rough", False))
+
+
 def bare_outside(kit):
     return bool(row(kit).get("bare_outside", False))
 
@@ -235,14 +239,27 @@ def under_roof(kit):
     return str(part("roofed").get(kit, kit))
 
 
-def placed_kits(spaces):
+def place_row(spaces):
     places = part("places")
     return next((places[space] for space in spaces if space in places), {})
 
 
+def stands_for(row):
+    return part("stand_ins")[row]["kits"] if isinstance(row, str) else row
+
+
+def placed_kits(spaces):
+    return stands_for(place_row(spaces))
+
+
+def placed_open(spaces):
+    row = place_row(spaces)
+    return isinstance(row, str) and bool(part("stand_ins")[row].get("open", False))
+
+
 def people_kit(kit):
     outer = outer_kit(kit) or kit
-    return next((str(people) for stands in part("places").values() for people, placed in stands.items() if placed == outer), outer)
+    return next((str(people) for row in part("places").values() for people, placed in stands_for(row).items() if placed == outer), outer)
 
 
 def placed_rail(placed, kit):

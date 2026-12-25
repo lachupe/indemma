@@ -177,6 +177,12 @@
    "shape": "arch",
    "width": 2.8
   },
+  "house_parts/old_stone/gate": {
+   "depth": 1.27,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.8
+  },
   "house_parts/grey_havens/gate": {
    "depth": 1.2,
    "height": 3.6,

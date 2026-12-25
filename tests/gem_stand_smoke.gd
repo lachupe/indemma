@@ -42,6 +42,16 @@ func run() -> void:
 	risen["rise"] = 1.2
 	var up: Transform3D = GemLeaves.part_spot(risen, float(flat["sink"]))
 	check(absf(up.origin.y - GemLeaves.part_spot(flat["parts"][0], float(flat["sink"])).origin.y - 1.2) <= 1e-4, "a risen part stands its rise higher: %.3f" % up.origin.y)
+	for space: String in ["space:old-watchtower", "space:ranger-outpost"]:
+		var icon := PortalIcon.new()
+		check(HouseKitCrown.build_portal(icon, space), "%s stands as its plan" % space)
+		var foot: Vector3 = icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
+		check(absf(ModelFooting.bounds(icon).position.y - foot.y) <= TOLERANCE, "the footing sets %s down at its doorstep, not on its foundation: %s" % [space, ModelFooting.bounds(icon)])
+		icon.free()
+	for file: String in DirAccess.get_files_at("res://data/house_kit/outer"):
+		check(HouseKitCrown.OUTER_FILES.has("res://data/house_kit/outer/" + file), "the game reads every file of outside plans: %s" % file)
+	_plan_foot()
+	await _gem_warm()
 	_floor_model(surface)
 	_old_drawing(row)
 	_front()
@@ -54,6 +64,63 @@ func run() -> void:
 	_hedge_ring()
 	_lift()
 	end_test(1 if failed else 0)
+
+## The castle's draft is made ahead (gem_ids() names it; stepping makes it ready on workers), and the stand hangs what was kept: no second draft,
+## nothing built by the stand itself.
+func _gem_warm() -> void:
+	var id: String = "space:the-old-castle-of-the-lone-lands"
+	check(HouseKitCrown.gem_ids().has(id), "the gem plans are listed: %s" % [HouseKitCrown.gem_ids()])
+	var kept: Dictionary = {}
+	var steps: int = 0
+	while not HouseKitCrown.warm_gems(kept, Time.get_ticks_usec() + 1000) and steps < 6000:
+		steps += 1
+		await process_frame
+	var draft: HouseDraft = kept.get(id)
+	check(draft != null and draft.ready(), "the castle's draft is ready after %d slices" % steps)
+	check(draft != null and draft.stock.fetched_on_main == 0, "no part file was fetched on the main thread: %d" % (draft.stock.fetched_on_main if draft != null else -1))
+	var fort: Node3D = HouseKitCrown.stand_gem(kept, id)
+	check(kept.get(id) == draft, "the stand keeps the draft it was given")
+	check(fort != null and fort.get_child_count() > 0, "a ready draft hangs at once: %d nodes" % (fort.get_child_count() if fort != null else -1))
+	if fort != null:
+		fort.free()
+	var early: Dictionary = {}
+	var empty: Node3D = HouseKitCrown.stand_gem(early, id)
+	check(empty != null and empty.get_child_count() == 0 and early.has(id), "an entry before the draft is ready waits for it without blocking: %d nodes" % (empty.get_child_count() if empty != null else -1))
+	if empty != null:
+		empty.free()
+	var held: HouseDraft = early.get(id)
+	if held != null and held.task >= 0:
+		held.finish_task()
+
+
+class Entering:
+	extends Node3D
+
+	var entry: Dictionary = {"room": "5567", "dir": "east"}
+	var catalogue: Variant = null
+
+
+## A plan with a plinth of its own stands on that one foot, sunk to the land: exactly one foot, and it reaches the lowest land under the plan
+## (a crag of the game's besides it showed as a dark plate hanging over the rock round the fortress at 5567).
+func _plan_foot() -> void:
+	var id: String = "space:the-last-bridge-fortress|5567:east"
+	check(HouseKitCrown.portal_ids().has(id), "the list of plans holds the forts: %s" % [HouseKitCrown.portal_ids()])
+	var way: Entering = Entering.new()
+	var icon := PortalIcon.new()
+	way.add_child(icon)
+	check(HouseKitCrown.build_portal(icon, "space:the-last-bridge-fortress"), "the fortress stands as its plan")
+	var box: AABB = ModelFooting.bounds(icon)
+	var air: float = 3.9
+	ModelFooting.lay_foot(icon, box, air + ModelFooting.FOOT_SINK, {})
+	ModelFooting.lay_foot(icon, box, air + ModelFooting.FOOT_SINK, {})
+	var feet: Array[Node] = icon.get_children().filter(func(child: Node) -> bool: return Placement.is_foot(child))
+	check(feet.size() == 1, "one foot under the fortress, not a crag on its plinth: %d" % feet.size())
+	for foot: Node in feet:
+		var node := foot as MeshInstance3D
+		var reach: float = (node.transform * node.mesh.get_aabb()).position.y if node != null and node.mesh != null else 0.0
+		check(reach <= box.position.y - air - ModelFooting.FOOT_SINK + 0.01, "the foot reaches the lowest land: %.2f, the air under the base %.2f" % [reach, air])
+	way.free()
+
 
 ## FIX.603: run pieces keep their own length (within RUN_STRETCH), cover their span, and stay out of the gates' openings.
 func _run_pieces() -> void:
