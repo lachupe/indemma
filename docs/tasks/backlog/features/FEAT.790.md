@@ -57,10 +57,10 @@ Fact and owner: `data/config/system/keys.txt` (`InputBindings`), `data/guide/pag
 ## Handoff / resume
 
 Updated: 2026-12-25 +01:00
-Commit: feat/guide-pages-1-1225 (in progress)
-Implemented: pending render, review, and gate.
-Validation: pending.
-Next action: render the 4 new `.webp`s, verify by eye, review, gate via `rented.sh`, and hand over.
+Commit: feat/guide-pages-1-1225 @ 42ea60fb3b
+Implemented: Added 4 missing guide pages (`finding_your_way`, `fighting`, `help_with_keys`, `report_a_problem`) to `data/guide/pages.json`, added `tools/guide_pages_c.py` wired into `tools/guide_render.py`, installed all 4 `.webp` + `.webp.import` files, and extended `tests/test_guide_keys.py`.
+Validation: `rented.sh gate feat/guide-pages-1-1225 --landing --add-test=guide_smoke.gd` PASSED on `vast-9950x` (5/5 Godot smokes including `guide_smoke`, 29/29 Python modules; gate record on arch); `ruff_check` 0 findings; independent review PASS (`indemma-reviewer` 4893da4f).
+Next action: coordinator lands `feat/guide-pages-1-1225` @ `42ea60fb3b`; next is the final 2 new pages (`discovery_and_offline`, `sound_and_logging_off`) + Batch C world/miniatures/instances refreshes.
 Blockers / unverified: none
 
 ## Independent review 2026-12-25 · 42ea60fb3b · indemma-reviewer (4893da4f)
