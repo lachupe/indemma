@@ -10,6 +10,7 @@ verification: {"scenario": "room_reading.py check runs to its end over the whole
 topic_plan: "self"
 fast_check: "test_room_reading.py"
 deep_check: "one whole check on main"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "f014e5ed72", "verdict": "land", "check": ["test_room_reading.py"], "remaining": "land with the next bake; one whole check on main", "source": "storage/topics/bugfixing-1224b/review-independent-1696.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1696 — room_reading.py check stops with KeyError '?' in height_census: an exit direction '?' is unknown to it
@@ -50,3 +51,15 @@ Blockers / unverified: <explicit, or none>
 ## Finding 2026-12-25
 
 Found by the FIX.1664 worker, not asked for by the user. `room_reading.py check` over the whole store stops with KeyError '?' at rows() in far_of() (bake/inputs/room_reading.py), called from height_census. The same crash on main's version. Cause: an exit direction '?' is not in WORD. Wanted: the check runs to its end; unknown directions are left out of the view and counted. Test: a small room graph with a '?' exit goes through far_of().
+
+## Independent review 2026-12-25 · f014e5ed72 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: f014e5ed72
+- verdict: land
+- check: test_room_reading.py
+- remaining: land with the next bake; one whole check on main
+- source: storage/topics/bugfixing-1224b/review-independent-1696.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
