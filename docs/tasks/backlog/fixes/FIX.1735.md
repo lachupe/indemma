@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"visual": "17501 south: the mouth stands up the cliff, not on the ground"}
+topic_plan: "self"
+fast_check: "the made-up case and the whole-map check"
+deep_check: "picture after the bake"
 ---
 
 # FIX.1735 — The mouth of the ventilation shaft (17501 south) is drawn on the ground, the words place it up the cliff
