@@ -178,7 +178,7 @@ func settle() -> Array[String]:
 		while _build_piece(true):
 			pass
 		window.plans.finish_all()
-		CaveWebSeats.finish_all()
+		CaveWebSeats.finish_all(window.catalogue)
 		woken.append_array(resting_pool.wake_some(-1, true))
 		while _replace_prop(_next_replacement(false)) or _props_piece(false):
 			pass

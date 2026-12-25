@@ -2,6 +2,7 @@ class_name CaveWebSeats
 extends RefCounted
 
 const META: StringName = &"web_seats"
+const DESK: StringName = &"web_desk"
 const DRAWN: Array[int] = [CaveShellMeshes.WALLS, CaveShellMeshes.TOP]
 const HALF: float = MapProps.HELD_ENDS
 const ACROSS: Array[float] = [-1.0, -0.5, 0.0, 0.5, 1.0]
@@ -38,9 +39,12 @@ const BUCKET: float = Grid.SIZE
 const BUCKET_MARGIN: float = 4.0
 const TILES_KEPT: int = 8
 
-static var _running: Array[CaveWebSeats] = []
-static var _soups: Dictionary = {}
-static var _soups_lock := Mutex.new()
+class Desk:
+	extends RefCounted
+
+	var lock := Mutex.new()
+	var soups: Dictionary = {}
+	var running: Array[CaveWebSeats] = []
 
 var seats: Array[Dictionary] = []
 var main_usec: int = 0
@@ -50,6 +54,7 @@ var group: int = -1
 var _field: CaveRoomField = null
 var _store: TileStore = null
 var _tiles: Array = []
+var _desk: Desk = null
 var _back := Transform3D.IDENTITY
 var _lift := Vector3.ZERO
 var _low := Vector2.ZERO
@@ -61,7 +66,6 @@ var _bins: Dictionary = {}
 
 static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id: String) -> void:
 	var begun: int = Time.get_ticks_usec()
-	_reap()
 	var job := CaveWebSeats.new()
 	view.set_meta(META, job)
 	var layout: MapLayout = catalogue.layout
@@ -70,10 +74,12 @@ static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id:
 		return
 	job._field = field
 	job._store = store
+	job._desk = _desk_of(store)
+	_reap(job._desk)
 	job._gather(layout, id)
 	job.group = FanOut.start(job._run, 1, "web seats")
 	if job.group >= 0:
-		_running.append(job)
+		job._desk.running.append(job)
 	job.main_usec = Time.get_ticks_usec() - begun
 
 static func of(room: Node) -> CaveWebSeats:
@@ -86,10 +92,13 @@ static func ready(room: Node) -> bool:
 	var job: CaveWebSeats = of(room)
 	return job == null or FanOut.finished(job.group)
 
-static func finish_all() -> void:
-	for job: CaveWebSeats in _running:
+static func finish_all(catalogue: MapCatalogue) -> void:
+	if catalogue == null:
+		return
+	var desk: Desk = _desk_of(TileStore.of(catalogue))
+	for job: CaveWebSeats in desk.running:
 		job._wait()
-	_running.clear()
+	desk.running.clear()
 
 static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3]) -> Dictionary:
 	var job: CaveWebSeats = of(room)
@@ -110,11 +119,16 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3]) -> 
 			"hang_top": 0.0 if bool(spec.get("spans", false)) else EYE}
 	return {}
 
-static func _reap() -> void:
-	for index: int in range(_running.size() - 1, -1, -1):
-		if FanOut.finished(_running[index].group):
-			_running[index]._wait()
-			_running.remove_at(index)
+static func _desk_of(store: TileStore) -> Desk:
+	if not store.has_meta(DESK):
+		store.set_meta(DESK, Desk.new())
+	return store.get_meta(DESK) as Desk
+
+static func _reap(desk: Desk) -> void:
+	for index: int in range(desk.running.size() - 1, -1, -1):
+		if FanOut.finished(desk.running[index].group):
+			desk.running[index]._wait()
+			desk.running.remove_at(index)
 
 func _wait() -> void:
 	FanOut.wait(group)
@@ -139,14 +153,14 @@ func _gather(layout: MapLayout, id: String) -> void:
 		var tz: int = key.get_slice(",", 1).to_int()
 		if (tx + 1) * _store.tile < _low.x or tx * _store.tile > _high.x or (tz + 1) * _store.tile < _low.y or tz * _store.tile > _high.y:
 			continue
-		_tiles.append(["%d/%s/%d/%s" % [_store.get_instance_id(), frame, cell.z, key], TypedRead.arr(tiles, key)])
+		_tiles.append(["%s/%d/%s" % [frame, cell.z, key], TypedRead.arr(tiles, key)])
 
 func _run(_index: int) -> void:
 	var begun: int = Time.get_ticks_usec()
 	var low: Vector2 = _low - Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
 	var high: Vector2 = _high + Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
 	for tile: Array in _tiles:
-		var cells: Dictionary = _soup(_store, tile[0], tile[1])
+		var cells: Dictionary = _soup(tile[0], tile[1])
 		for cell: Vector2i in cells:
 			if (cell.x + 1) * BUCKET < low.x or cell.x * BUCKET > high.x or (cell.y + 1) * BUCKET < low.y or cell.y * BUCKET > high.y:
 				continue
@@ -154,28 +168,32 @@ func _run(_index: int) -> void:
 			for first: int in range(0, world.size(), 3):
 				_keep(_back * (world[first] + _lift), _back * (world[first + 1] + _lift), _back * (world[first + 2] + _lift))
 	_measure()
+	_field = null
+	_store = null
+	_desk = null
+	_tiles = []
 	work_usec = Time.get_ticks_usec() - begun
 
-static func _soup(store: TileStore, key: String, row: Array) -> Dictionary:
-	_soups_lock.lock()
-	var found: Dictionary = _soups.get(key, {})
-	_soups_lock.unlock()
+func _soup(key: String, row: Array) -> Dictionary:
+	_desk.lock.lock()
+	var found: Dictionary = _desk.soups.get(key, {})
+	_desk.lock.unlock()
 	if not found.is_empty():
 		return found
 	var lists: Dictionary = {}
-	var decoded: Dictionary = TileStore.decode_tile(store.section(row), store, [TileStore.GEOMETRY] as Array[int], _unpack)
+	var decoded: Dictionary = TileStore.decode_tile(_store.section(row), _store, [TileStore.GEOMETRY] as Array[int], _unpack)
 	for one: Array in (decoded.get(TileStore.GEOMETRY, {}) as Dictionary).get("batches", []):
-		if not CaveShellMeshes.BATCH_OF.get(store.material_key(int(one[1])), -1) in DRAWN:
+		if not CaveShellMeshes.BATCH_OF.get(_store.material_key(int(one[1])), -1) in DRAWN:
 			continue
-		_bin_batch(store, one[2], lists)
+		_bin_batch(_store, one[2], lists)
 	for cell: Vector2i in lists:
 		var list: Array = lists[cell]
 		found[cell] = PackedVector3Array(list)
-	_soups_lock.lock()
-	_soups[key] = found
-	while _soups.size() > TILES_KEPT:
-		_soups.erase(_soups.keys()[0])
-	_soups_lock.unlock()
+	_desk.lock.lock()
+	_desk.soups[key] = found
+	while _desk.soups.size() > TILES_KEPT:
+		_desk.soups.erase(_desk.soups.keys()[0])
+	_desk.lock.unlock()
 	return found
 
 static func _unpack(raw: PackedByteArray, at: int, points: int, count_indices: int, layer_count: int,
