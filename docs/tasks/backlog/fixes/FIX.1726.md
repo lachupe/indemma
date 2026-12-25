@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-25
+
+Review of FIX.1723: tools/facts.py scans only bake, tools, src and native, so forbid rows whose paths name tests/* (way.height, face.cover, land.window and others) never match. Also: shader code set in a .gd string is caught only when the variable is called shader. Decide per row: scan tests too, or drop the pattern. Source: storage/topics/bugfixing-1224b/review-independent-1723.md
