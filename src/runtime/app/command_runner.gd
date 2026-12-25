@@ -668,8 +668,18 @@ const STEPS: Array[String] = ["north", "west", "south", "east", "up", "down"]
 func run_cell(command: String, ask_label: String, filled: Dictionary = {}) -> void:
 	_begin()
 	var context: Dictionary = filled.duplicate()
+	var targets: TargetState = ports.ui.combat.targets if ports.ui.combat != null else null
+	var client: bool = command.strip_edges().begins_with("#")
+	var uses_target: bool = "$target" in command and not client and not context.has("target") \
+		and (_target_synced or not engine.vars.has("target")) and targets != null
+	if uses_target:
+		if targets.target_word().is_empty():
+			ports.ui.flash("No target.")
+			return
+		if targets.aim_held():
+			return
 	for name: String in engine.variables_of(command):
-		if context.has(name):
+		if context.has(name) or (name == "target" and uses_target):
 			continue
 		var value: Variant = engine.value_of(name, context)
 		if value == null or str(value).strip_edges().is_empty():
@@ -683,17 +693,16 @@ func run_cell(command: String, ask_label: String, filled: Dictionary = {}) -> vo
 			return
 		context[name] = str(value)
 	if ask_label.is_empty():
-		run(command, context)
+		run_bound(command, context)
 		return
 	prompt.ask(ask_label, command, "", func(text: String) -> void:
-		var client: Array[String] = CommandEngine.split_client(command)
-		# A definition (`#alias x=$0`) takes the text as typed, as a Prompted binding's does (answer()).
-		if not client.is_empty() and client[0] in CommandEngine.RAW and client[1].ends_with("$0"):
+		var client_parts: Array[String] = CommandEngine.split_client(command)
+		if not client_parts.is_empty() and client_parts[0] in CommandEngine.RAW and client_parts[1].ends_with("$0"):
 			answer(text, command)
 			return
 		var given: Dictionary = args_of(text)
 		given.merge(context)
-		run(command, given))
+		run_bound(command, given))
 
 ## $target follows the fight's target (TargetState: Tab, #target, a frame, the opponent taken) whenever it changed since
 ## the variable was last set, as the player's own variable `#target` sets; a `#var target=...` of the player's own

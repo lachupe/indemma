@@ -81,5 +81,5 @@ func run() -> void:
 	for frame: int in range(5):
 		await process_frame
 	if not failed:
-		print("PASS: slots ship with no key; the player's own keys use picked skills and spells, a passive one explained")
+		print("PASS: slots ship bound to F1-F12; the player's own keys use picked skills and spells, a passive one explained")
 	end_test(1 if failed else 0)

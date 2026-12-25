@@ -118,5 +118,5 @@ func run() -> void:
 	app.queue_free()
 	await settle(2)
 	if not failed:
-		print("PASS: the slots are Bindings: none shipped, keys on cells, the window, #bind and #slot")
+		print("PASS: the slots are Bindings: F1-F12 shipped, keys on cells, the window, #bind and #slot")
 	end_test(1 if failed else 0)

@@ -8,6 +8,7 @@ const KIND_TITLES: Dictionary[String, String] = {"aliases": "Aliases", "bindings
 	"buttons": "Buttons", "quicks": "Quick buttons of places", "actions": "Actions, gags, levels and marks"}
 const RULE_VERBS: Array[String] = ["action", "gag", "level", "mark", "reaction", "event"]
 const LABEL_LETTERS: int = 16
+const MAX_BUTTON_SLOT: int = 24
 const ROOT: String = "user://"
 const ADDED_HEADING: String = "# Added in the editor"
 
@@ -957,8 +958,8 @@ static func split_button_options(text: String) -> Array:
 			rest = rest.trim_prefix("-slot ").strip_edges()
 			var space: int = rest.find(" ")
 			var word: String = rest if space < 0 else rest.substr(0, space)
-			if not word.is_valid_int() or word.to_int() <= 0:
-				return [icon, 0, rest, "#button -slot wants a slot number"]
+			if not word.is_valid_int() or word.to_int() < 1 or word.to_int() > MAX_BUTTON_SLOT:
+				return [icon, 0, rest, "#button -slot wants a slot number (1 to %d)" % MAX_BUTTON_SLOT]
 			slot = word.to_int()
 			rest = "" if space < 0 else rest.substr(space + 1).strip_edges()
 		else:

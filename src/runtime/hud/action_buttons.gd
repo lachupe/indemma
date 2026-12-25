@@ -584,6 +584,10 @@ func hint_of(place: int) -> String:
 static func key_in(keys: InputBindings, entry: Dictionary, number: int) -> String:
 	if keys == null:
 		return ""
+	if is_command(entry):
+		var own: String = keys.own_hint(str(entry["command"]))
+		if not own.is_empty():
+			return own
 	if number > 0:
 		var slot_key: String = keys.hint(FightKeys.slot_command(number))
 		if not slot_key.is_empty():

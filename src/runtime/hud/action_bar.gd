@@ -47,21 +47,28 @@ func migrate() -> int:
 		return 0
 	if rows[0].choice() == null or rows[1].choice() == null:
 		return 0
+	var initial: bool = rows[0].extra("migrated", null) == null
 	var done: Array = rows[0].extra("migrated", []) if rows[0].extra("migrated", []) is Array else []
-	var fresh: Array = []
+	var slotted: Array = []
+	var unslotted: Array = []
 	for button: Array in engine.effective_buttons():
 		var label: String = str(button[0])
 		if InputProfile.is_section(label) or label in done:
 			continue
-		fresh.append(button)
-	if fresh.is_empty():
+		var wanted_slot: int = int(button[4]) if button.size() > 4 else 0
+		if wanted_slot > 0:
+			slotted.append(button)
+		else:
+			unslotted.append(button)
+	if slotted.is_empty() and unslotted.is_empty():
 		return 0
 	var lists: Array = []
 	for row: ActionButtons in rows:
 		lists.append(row.saved_items())
 	var moved: int = 0
 	var changed: Array = [false, false, false]
-	for button: Array in fresh:
+	var ordered: Array = slotted + unslotted
+	for button: Array in ordered:
 		var wanted_slot: int = int(button[4]) if button.size() > 4 else 0
 		var placed: bool = false
 		if wanted_slot > 0:
@@ -70,13 +77,14 @@ func migrate() -> int:
 				if wanted_slot >= row.first_slot and wanted_slot < row.first_slot + row.places:
 					var place: int = wanted_slot - row.first_slot
 					var list: Array = lists[at]
-					while list.size() <= place:
-						list.append("")
-					list[place] = button_item(button, list, place)
-					changed[at] = true
-					placed = true
+					if is_empty_cell(list, place) or (initial and is_default_cell(row, list, place)):
+						while list.size() <= place:
+							list.append("")
+						list[place] = button_item(button, list, place)
+						changed[at] = true
+						placed = true
 					break
-		else:
+		if not placed:
 			for at: int in range(rows.size()):
 				var list: Array = lists[at]
 				var free: int = list.find("")
@@ -102,8 +110,17 @@ func migrate() -> int:
 	rows[0].set_extra("migrated", done)
 	return moved
 
+static func is_empty_cell(list: Array, place: int) -> bool:
+	return place >= list.size() or (list[place] is String and str(list[place]).is_empty())
+
+static func is_default_cell(row: ActionButtons, list: Array, place: int) -> bool:
+	if is_empty_cell(list, place):
+		return true
+	var defaults: Array = row.default_names()
+	return place < defaults.size() and JSON.stringify(list[place]) == JSON.stringify(defaults[place])
+
 static func button_item(button: Array, list: Array, skip: int) -> Dictionary:
-	var taken: Array = []
+	var taken: Array[String] = []
 	for index: int in range(list.size()):
 		if index == skip:
 			continue
