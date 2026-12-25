@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "1c9c0a5b-a3d6-5222-8cf4-0f91579be282"
 verification: {"visual": "Relief panels west of 33 and north of 5616 show no speckle"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "texture_imports.py check that murals have mipmaps"
 deep_check: "Pictures of 33 and 5616 after the pack lands"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "House kit"]
+stage: "handed-over"
+branch: "fix/mural-mipmaps-1470-1224@e43032b3dd"
+worktree: "mume3d-murals1470"
+stage_note: "landing gate clean on the rented machine; murals pack in store 46506dd1"
+assignment: {"session": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "name": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "machine": "archalpha", "worktree": "mume3d-murals1470", "branch": "fix/mural-mipmaps-1470-1224@e43032b3dd", "started": "2026-12-25T01:05:55Z"}
 ---
 
 # FIX.1470 — Relief wall panels show black-and-white speckle: the hall wall west of 33 and the north wall of 5616
