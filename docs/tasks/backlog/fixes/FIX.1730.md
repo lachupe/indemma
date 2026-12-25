@@ -78,3 +78,7 @@ Capture rooms: 93651
 - remaining: pictures of 93651 right after the start and settled
 - source: storage/topics/bugfixing-1224b/review-independent-1730.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Pictures 2026-12-25
+
+93651 from three sides on fix/1730-stray-front-1225: no hobbit front stands beside the sentry house (storage/rented/results/fix-1730-stray-front-1225-1225-135004-1893899/pics). A first picture right after the start is still wanted; it is in the laptop's run on ready-1225i.
