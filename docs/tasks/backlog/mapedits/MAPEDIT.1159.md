@@ -10,11 +10,12 @@ request_id: "d319c3c8cbf85d4a4156c9104a3825a1"
 requested_at: "2026-11-23T00:13:31Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "mapedit/refix-g-1224"
 worktree: "mume3d-refix-g"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "mapedit/refix-g-1224", "started": "2026-12-24T16:05:54Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "a0540e5e9d", "verdict": "land", "remaining": "bake; peak floor pictures; 112044-112046 walk", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # MAPEDIT.1159 — room name say this is a peak, forested. I see none of this
@@ -132,3 +133,14 @@ Checked twice (reviewer and verification session) on main 8cbc59f499. Already ri
 ## Refix 2026-12-24 (refix-g)
 
 Branch mapedit/refix-g-1224 @ a0540e5e9d. Cause: the peak (31.19) sat under the roomless rock ridge east of it (cells 31-34), which the top rule does not count, and the walking disc of radius 4 kept trees to the rim. Changed: HS.756 by_at_least 1.5 to 4.5 (about 34.2); new HS.1108 puts 112044 at 27.4 (step up about 6.8, climb max 6.9; 112044-112046 becomes about 4.8, just over rough step 4.6); growth row impenetrable/whole; play zone PZ.peak-112047 disc radius 2.2. Numbers are the worker's choice. UNCHECKED: no bake, pictures, tests or gate; step heights, peak outline against the east ridge and the tree cover are predictions. A picture must show: from 112044 and above, 112047 clearly highest, trees and shrubs over the middle, not a bare clearing.
+
+## Independent review 2026-12-25 · a0540e5e9d · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: a0540e5e9d
+- verdict: land
+- remaining: bake; peak floor pictures; 112044-112046 walk
+- source: <storage>/verify-queue/review-mapedit-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
