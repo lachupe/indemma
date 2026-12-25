@@ -86,6 +86,7 @@ That pack is not in git: `tools/store.sh pull` puts the version named in `data/s
 | `sea_mask.bin`, `sea_mask.json` | `WorldSurface.load_sea_mask()` | the same read; ignored if its `classes_sha256` does not match `classes.bin` |
 | `heights.json` | `WorldSurface`, `HeightStory` | the same read |
 | `paint.bin`, `paint_classes.bin`, `paint_ways.bin` | `LandPaint.take()` | when the land is configured |
+| `land_place.bin` | `LandPlace.open()`, tiles on workers | when the land is configured; tiles as the camera moves |
 | `exits.json`, `features.json.gz`, `rule_settings.json` | `ExitDatabase`, `FeatureLayer`, `RuleSettings` | on their first use |
 
 Without the files the surface is not loaded ("no land: …"); for a map it does not fit (`MapBake.fits()`) it is
@@ -448,8 +449,8 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
   died in it is tried once more, then on safer graphics, always with the warm-up on.
-- What opens play: the set through, then the first view's rooms standing (`drawn_whole()`), the land's variants through
-  (`LandBake.compiled()`) and their pipelines through. Every start not proven warm by its stamp holds its first view.
+- What opens play: the set through, then the first view's rooms standing (`drawn_whole()`), the near land's place tiles in
+  (`LandPlace.settled()`) and the pipelines through. Every start not proven warm by its stamp holds its first view.
   No clock ends a wait while anything compiles (ADR 0536). `CompileStall.hung()` alone gives up, for the set, the view and the land:
   no worker thread in a long run (`WorkerClock.working()`), no pipeline asked for and no room built (the set's wait: no
   marker or round through), for `MOST_MS` = 300 s counted at most 1 s a look; `UNREAD_MOST_MS` = 30 min where the
@@ -458,9 +459,8 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   the count goes on, a gap between two looks adding at most 1 s. Headless always counts as drawing. The pass itself goes
   on behind such a window: where it needs a drawn frame and none came, it draws one that is not presented
   (`CompileStall.draw_hidden()`, never measured by `UnseenWindow`). A kind counts as shown, for the progress, the note and
-  the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`, or such a hidden one). A land whose bake is not made yet is waited for
-  (`LandBake.compiled_for()`) until it is made, or decided against. Then the log says "gave up", the kinds waited for, and no stamp is written; a land whose
-  variants never came draws live. From 10 s on the loading line says what is waited for, or that nothing moves.
+  the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`, or such a hidden one). A wait given up logs "gave up" and the kinds waited for,
+  and no stamp is written. From 10 s on the loading line says what is waited for, or that nothing moves.
 - A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,
   the window minimised), no stamp is written, and the next start goes on from the caches. A pipeline still compiling
   at that moment is lost. A crash or a kill keeps what the engine saved by itself, every chunk.

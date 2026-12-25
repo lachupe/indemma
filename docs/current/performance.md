@@ -13,16 +13,16 @@ Load tests and changes up to 2026-12-07: [perf/progress.md](../perf/progress.md)
 
 | Path | Role |
 |---|---|
-| `src/shared/world/shaders/world_terrain_body.gdshaderinc`, `world_terrain_sampled_body.gdshaderinc` | the land producer's shader body (the pictures, run in `LAND_BAKE` by LandBake and the bake's far harness) and the placer's (ring 0's vertex stage, the levels read, the cut-outs, the cutaway, cut faces, the cover and the light live) |
-| `src/shared/world/shaders/world_terrain_bake.gdshader`, `world_terrain_sampled*.gdshader`, `data/render/shader_materials/` | the producer and the placer (plain and lit) as files, each with its saved material (tools/shader_materials.py writes one for every shader file under src/): the export's shader baker bakes them, `LandBake.variant()` loads them. There is no full land shader (PERF.62) |
-| `src/shared/world/shaders/mountain_surface.gdshaderinc`, `ground_surface.gdshaderinc` | the rock, scree and snow surface (biplanar); the ground's hex-tiled pictures |
-| `src/runtime/world/world_terrain.gd` | the land node: the 8 rings (`build_rings()`, `follow_point()`), Land mesh (`ring0_cut_frame()`), Land detail (`land_bake_frame()`) |
-| `src/runtime/world/land_bake.gd`, `far_levels_window.gd` | `LandBake`: the land's colour, normal and cover baked into 3 wrap-round near levels round the camera, a chunk a frame (Forward+ and Mobile, Land detail on); `FarLevelsWindow`: the far levels read from the release (PERF.38, PERF.62) |
+| `src/runtime/world/shaders/land*.gdshader*` | the land's shader in play: reads the place pictures and the far levels; the cut-outs, the cutaway, cut faces, the cover and the light live |
+| `bake/land_painter/`, `data/render/shader_materials/` | the painter, run by the bake only; each game shader file has its saved material (tools/shader_materials.py), baked by the export's shader baker |
+| `bake/land_painter/mountain_surface.gdshaderinc`, `ground_surface.gdshaderinc` | the rock, scree and snow surface (biplanar); the ground's hex-tiled pictures |
+| `src/runtime/world/world_terrain.gd` | the land node: the 8 rings (`build_rings()`, `follow_point()`), Land mesh (`ring0_cut_frame()`) |
+| `src/runtime/world/land_place.gd`, `far_levels_window.gd` | `LandPlace`: the near land's place pictures round the camera; `FarLevelsWindow`: the far levels read from the release (PERF.38, PERF.216) |
 | `src/runtime/world/land_rings.gd` | `LandRings`: each ring's spacing, grid, centre, square and hole (rings 1-7 hollow, PERF.37) |
 | `src/runtime/world/ring0_tiles.gd` | `Ring0Tiles`: ring 0 as world-fixed tiles, 4x4 only in the lattice quads a cut crosses and the ring round them (`GroundHeight.quad_refined()`) (`tile_arrays()`, `folded()`) |
 | `src/shared/map/height/ground_height.gd` | `drawn_ring0()`, `drawn_tiled()`: the surface ring 0 draws, where figures stand (`ring0_at()`) |
-| `src/runtime/render/graphics_settings.gd`, `src/runtime/hud/graphics_dialog.gd` | Graphics > Land detail (off, low, medium, high) and Land mesh (4, adaptive, 2, 1); the presets |
-| `src/runtime/render/shader_warmup.gd`, `src/runtime/app/startup_watch.gd` | the start's shader warm-up: only the kinds the settings, the start's place and the adapter's record call for (`ShaderWarmup.pick()`, the `needs` of `data/render/warm_kinds.json`); the land bake's variants are its heavy kinds, and `LandBake.warm_step()` compiles them itself only where the start's warm-up did not |
+| `src/runtime/render/graphics_settings.gd`, `src/runtime/hud/graphics_dialog.gd` | Graphics > Land detail (on; off draws the far levels only) and Land mesh (4, adaptive, 2, 1); the presets |
+| `src/runtime/render/shader_warmup.gd`, `src/runtime/app/startup_watch.gd` | the start's shader warm-up: only the kinds the settings, the start's place and the adapter's record call for (`ShaderWarmup.pick()`, the `needs` of `data/render/warm_kinds.json`) |
 | `src/runtime/core/frame_budget.gd`, `src/runtime/render/worker_clock.gd` | the long-frame log and its owners; the worker threads' run time |
 | `tools/frame_cost_probe.gd` | GPU and CPU ms of one view, row by row, each row between two base samples (A-B-A) |
 | `tools/long_frames_probe.gd` | a walk through places, every frame over a limit named by its owners |
@@ -199,47 +199,15 @@ rooms' built geometry and grounds, scatter, figures, water, horizon. Towns with 
 
 ### How the land is drawn
 
-The land producer (`world_terrain_bake.gdshader`, the `LAND_BAKE` body) works the land's colour, its bumped normal and
-what the cover reads of it per pixel. Two programs run it: `LandBake` in play for the near levels, and the bake's far
-step (`bake/steps/far_tiles.gd`) once for the far levels; `LandBind` binds its inputs for both. The placer
-(`LAND_SAMPLED`: about ten level reads; the cut-outs, the cutaway, cut faces, the cover and the light stay live) draws
-every ring from the levels. There is no full land shader and no second drawing of the far levels in play. Graphics > Land
-detail chooses the near levels' size (`DETAIL_TEXELS`); with it off, and on Compatibility (no LandBake), the placer draws
-from the shipped far levels alone.
+The bake draws the land; the game shows it (PERF.216). The near land comes from the place pictures of `land_place.bin`
+(`LandPlace`, a ring of tiles round the camera), farther land from the far levels, both with the material layers of
+`land_look.dds` and `land_slope.dds`. Nothing is painted or baked in play. The land's shader is held under 6,000
+instructions (the painter in play was about 82,000). Far levels: 2, 8 and 32 units a texel, three passes each,
+shipped as BC3 tiles in four parts (ADR 0312) and held in rings of tiles (`FarLevelsWindow`, DXT5 or RGBA8 where the
+renderer has no S3TC). `tools/shader_inputs.py` holds the shader to 16 texture inputs. Compatibility has near land
+too, without `land_slope`.
 
-- Near levels (`LEVEL_UNITS`): 64, 192 and 512 units at Land detail's texels. Each wraps: a world point always has the
-  same texel, so only the chunks the camera uncovers are baked. Their ground comes from the ground field's ring
-  (`GroundFieldWindow`); a chunk waits for its tile.
-- Far levels: 2, 8 and 32 units a texel, three passes each, shipped as BC3 tiles in four parts (ADR 0312) and held in
-  rings of tiles (`FarLevelsWindow`, one array, DXT5 or RGBA8 where the renderer has no S3TC). Marsh and mountain shares
-  are the alpha of passes 0 and 1. Each pass ships its mip chain to mip 2, the last its 4-texel apron holds (far file
-  version 3, ADR 0312 of 2026-12-10): about 211 MB in the parts instead of 160, the far array about 21 MB of video
-  memory instead of 16; the placer reads them with `textureLod`, the level from the pixel's size against the texel,
-  clamped to the file's last mip.
-- A ring reads three consecutive levels (`slots_for()`): near levels finest first, then far levels, the placer stopping
-  where one covers the point and drawing sea where none does. Where two rings meet the outer reads the inner's
-  coarsest level: no seam in look.
-- A chunk (64 texels) a frame, in five passes, drawn by the producer on a flat grid seen from above in SubViewports of
-  their own world and copied on the GPU the frame after. The producer writes alpha with `blend_premul_alpha` over a
-  transparent target. A chunk not yet held shows the next coarser level.
-- Mobile keeps LandBake as it was (its 3D target is 10 bits a channel; the user saw the pictures and accepted the
-  difference) and reads marsh and mountain from the maps (`LAND_SHARES_FROM_MAPS`); Forward+ reads them from the levels.
-- The reads of the placer and the producer are held to 16 texture inputs by `tools/shader_inputs.py`: placer 15 on
-  Forward+, 16 on Mobile, 13 on Compatibility; producer 16, 16 and 15. Country, owned cells and regions' rock reach the
-  producer as one array, `world_land`; no ceiling above 16 remains.
-- `changed()` queues every chunk of the near levels again, the old texels shown until then. No mipmaps: the shader picks
-  the level by the pixel's size.
-- The variants are compiled before anything is baked (`warm_step()`, FIX.573). They are the warm-up's
-  heavy kinds, the same materials it compiles (`WarmMaterials.material_of()`): where this start's warm-up showed both after a
-  wait that went through (MapLighting's `FeatureWarm.seen`, read again each frame it waits), the bake starts at once;
-  otherwise `warm_step()` shows hidden pieces of them and waits `CompileWait.begin_rounds()`: a high marker, then every
-  worker thread broken off since, twice on every start (a pipeline's task waits inside its worker for its shader's
-  compile, and the stamp does not see an edited shader), never the pool's quiet (FIX.1415: the quiet rule waited
-  minutes for the game's own jobs), capped at 300 s from the land's setup, the marker's queue included. The log's
-  `SHADER phase=land_warm|land_wait|land_first_pass|land_all_baked` lines say which way it took and what compiled at
-  draw.
-- The shader writes `to_output()` of sRGB colours and the viewport stores sRGB: the textures are read through a UNORM
-  view where the viewport's format is sRGB.
+The rows below about the land bake and Land detail are history.
 
 ## Done on 2026-10-23
 
@@ -327,7 +295,7 @@ room build's path reads them back (facts row `mesh.arrays`):
 ## Lessons for other shaders
 
 - A uniform `bool` keeps all the code compiled: register pressure on Intel slows even the parts switched off. Use
-  compile-time variants (`#define`, as `LandBake.variant()` puts in front of the code).
+  compile-time variants (`#define` put in front of the code).
 - A texture read after a per-pixel branch needs derivatives from before it (`textureGrad`), or quads across the branch
   take wrong mips. No vector indexed by a variable (SPIR-V OpVectorExtractDynamic); arrays are fine.
 - Gate an expensive path by where it can show, with a margin that covers the noise; never compute what the next block
@@ -342,7 +310,7 @@ room build's path reads them back (facts row `mesh.arrays`):
   (pre-existing; the bake's chunks may add to it). The walk's `draw` waits were 71.5 s of 159 s of slow frames.
 - Room exteriors and barriers: `room.sides` (9.1 s of the walk) and `room.dressing` (2.9 s); kit loads on the main
   thread wait on the disk.
-- The land fragment shader live (Land detail Off): ~64 ms at 7014, mostly the ground's pictures and the noise.
+- The land painted live, before PERF.216: ~64 ms at 7014, mostly the ground's pictures and the noise.
 - Re-bake on the detail and sight masks' changes; the store's mountain pack imported BPTC (store owner); Forward+ timing.
 - Towns with many built rooms: not measured on the iGPU.
 - The ThinkPad itself: its GPU clock throttles to ~430 MHz under load; the compositor (Hyprland) was seen at a full

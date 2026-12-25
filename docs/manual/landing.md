@@ -386,8 +386,12 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
   One exception the package makes itself (FIX.791 9c): a gate red that only some branches reach (tools/package_culprit.py:
   the branch that edits the red test, else those whose change picks it) drops those branches, merges land/NAME again with
   the rest and queues `--resume NAME` first (tools/landing_queue.py resume); the dropped branches go back to their sessions.
-- **No routine trial bakes** (the user, 2026-12-06). Check bake inputs, keys and post-bake tests
-  before handover. The landing package produces the release.
+- **No routine trial bakes** (the user, 2026-12-06), with one exception (the user, 2026-12-25: "If we get a machine for that..."): one trial for
+  each bake window, on the finished merge, by who builds that merge, on a machine that is free for it, never on arch beside a landing.
+  `python3 -m bake.look_ahead trial --store=<storage>/bake-store/indemma-landing/pieces.sqlite` runs the steps the merge wakes in a throwaway
+  copy (BAKE.191), names each red one and places nothing; after a mend `--go-on` runs what the mend woke. It is refused beside a package or a
+  bake, and a landing stops it. The machine must let a step run sealed (bwrap), or undeclared reads stay unseen. Check bake inputs, keys and
+  post-bake tests before handover all the same. The landing package produces the release.
 - Follow the [stage and evidence table](../agents/issue-tracker.md#evidence-and-closure). The landing routes
   test-only work to gate proof or `prove_by`. Use `capture --queue` for the oldest pending picture batch.
   A full `capture --stage=shots` is an explicit backlog pass.

@@ -30,6 +30,7 @@ HAND_KEPT = {
 }
 FILE_FORMATS = {
     ("bake/far/far_levels_file.py", "VERSION"): "far_levels.N.bin",
+    ("bake/far/land_place_file.py", "VERSION"): "land_place.bin",
     ("bake/land_inputs/land_inputs.py", "VERSION"): "land_inputs.bin",
     ("bake/layout_py/overlay_bake.py", "VERSION"): "overlay.var",
     ("bake/layout_py/world_surface.py", "ROWS_VERSION"): "the row files",

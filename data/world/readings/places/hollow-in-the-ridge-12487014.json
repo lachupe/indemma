@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "hollow-in-the-ridge-12487014",
  "space": "space:hollow-in-the-ridge",
- "bundle_hash": "fa6895d31de6",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small natural cave in the ridge north of the Tower Hills, entered through a thin crack (a door) in its southern wall. The level first hollow runs east into a damp cavern that dips slightly, from which a steep slope leads north and deeper underground into narrow shale caves, ending in a lit bat nest with carved shelves that once served as a hideout.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "walls of this cave have formed naturally"
+   "quote": "walls of this cave have formed naturally",
+   "text_hash": "4d7d3e1d9e7e"
   },
   {
    "key": "mume:5364195",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "from the cavern's roof as water trickles"
+   "quote": "from the cavern's roof as water trickles",
+   "text_hash": "db202f918310"
   },
   {
    "key": "mume:10548522",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "fallen from the roof and walls"
+   "quote": "fallen from the roof and walls",
+   "text_hash": "4bd3032bfedd"
   },
   {
    "key": "mume:3675872",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "grey and brown shale has naturally formed"
+   "quote": "grey and brown shale has naturally formed",
+   "text_hash": "9921acd5eb36"
   },
   {
    "key": "mume:5253758",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "high up on the northern cave wall"
+   "quote": "high up on the northern cave wall",
+   "text_hash": "9ab0acedb98b"
   }
  ],
  "ways": [

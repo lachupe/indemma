@@ -5,7 +5,6 @@ extends "res://tests/test_support.gd"
 
 const WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 const SideFillFixture = preload("res://tests/side_fill_fixture.gd")
 
 const BANK_ROOM: String = "12641"
@@ -64,7 +63,7 @@ func run() -> void:
 		check_bank()
 		check_hedge()
 		course.free()
-	check_road(loaded)
+	check_road()
 	check_rocks()
 	check_roofs()
 	for line: String in notes:
@@ -200,7 +199,7 @@ func check_course_rebuild(id: String, side: int, draw: SideDraw, pieces: Diction
 func check_room_stands_down(id: String, side: int, style: String) -> void:
 	var view: MapRoomView = build(id)
 	check(view.boundary_styles[side] == style and not view.open_sides[side],
-		"Room %s has a closed %s on its %s side" % [id, style, Grid.SIDES[side]])
+		"Room %s has a closed %s side with style %s" % [id, Grid.SIDES[side], style])
 	check(SidePieces.drawn_in(catalogue, id, side), "The bake draws %s's %s" % [id, style])
 	var duplicates: Array[Node] = view.find_children("*", "MultiMeshInstance3D", true, false).filter(
 		func(node: Node) -> bool: return node.has_meta("band") and int(node.get_meta("band_side", -1)) == side)
@@ -208,7 +207,9 @@ func check_room_stands_down(id: String, side: int, style: String) -> void:
 	view.free()
 
 func check_bank() -> void:
-	check_room_stands_down(BANK_ROOM, SOUTH, "rock")
+	check_room_stands_down(BANK_ROOM, SOUTH, "none")
+	check(TypedRead.text(KnownExits.closure_on(catalogue, BANK_ROOM, SOUTH), "open_by") == "bank",
+		"Room %s's %s side is closed by the water's cut bank" % [BANK_ROOM, Grid.SIDES[SOUTH]])
 	var draw: SideDraw = course
 	var key: String = sides.key_of(ways, BANK_ROOM, SOUTH)
 	var posed: Dictionary = pose_course(draw, key, BANK_ROOM)
@@ -462,7 +463,7 @@ func open_foot(rise: PackedByteArray, columns := Vector2i(9, 161)) -> float:
 		widest = maxi(widest, run)
 	return widest * 0.1
 
-func check_road(loaded: BakedMapLoad.Loaded) -> void:
+func check_road() -> void:
 	var layout: MapLayout = catalogue.layout
 	var cell: Vector3i = layout.cell_of(BANK_ROOM)
 	var table: GroundTable = GroundTable.of(catalogue, layout)
@@ -475,43 +476,15 @@ func check_road(loaded: BakedMapLoad.Loaded) -> void:
 	check(cell == catalogue.room_table.coordinate(BANK_ROOM), "The road stays in its map cell")
 	var land := WorldTerrain.new()
 	land.build_rings()
-	var placer: Shader = LandBakeScript.variant("LAND_SAMPLED", GraphicsSettings.effective_land_light() == "natural")
+	var placer: Shader = LandShaders.variant(GraphicsSettings.effective_land_light() == "natural")
 	check(not land.materials.is_empty() and land.materials.all(func(each: ShaderMaterial) -> bool: return each.shader == placer),
 		"The terrain's rings are built with the land shader of the effective terrain lighting")
 	land.free()
-	check_road_paint(loaded.surface, cell)
 	var leaf: Mesh = NatureMeshes.mesh("tree_broadleaf")
 	check(leaf != null, "The broadleaf tree has a material to shade")
 	if leaf != null:
 		var tree: ShaderMaterial = Palette.shade(leaf.surface_get_material(0) as StandardMaterial3D, Color.WHITE)
 		check(int(tree.get_shader_parameter("detail_kind")) == Palette.DETAIL_NONE, "A tree takes no rock grain")
-
-func check_road_paint(surface: WorldSurfaceScript, cell: Vector3i) -> void:
-	var paint: LandPaint = LandPaint.read(surface)
-	check(paint.paint != null and paint.ways != null, "The land draws roads from fine paint and route fields")
-	if paint.paint == null or paint.ways == null:
-		return
-	var per: int = WorldSurfaceScript.FINE_PER_CELL
-	var at := Vector2i(cell.x - surface.west, surface.north - cell.y) * per - paint.paint_origin
-	var points := Rect2i(at, Vector2i(per, per))
-	var image := Rect2i(Vector2i.ZERO, paint.paint.get_size())
-	check(image.encloses(points), "The fine road fields cover the road room")
-	if not image.encloses(points):
-		return
-	var columns: int = 0
-	var distances: Dictionary[int, bool] = {}
-	for x: int in range(per):
-		var core: bool = false
-		var verge: bool = false
-		for y: int in range(per):
-			var point: Vector2i = at + Vector2i(x, y)
-			var ink: Color = paint.paint.get_pixelv(point)
-			var route: Color = paint.ways.get_pixelv(point)
-			core = core or (ink.g < 0.25 and route.a > 0.5 and route.b > 0.0)
-			verge = verge or ink.g > 0.25
-			distances[ink.g8] = true
-		columns += int(core and verge)
-	check(columns == per and distances.size() > per, "The fine field resolves the road and verge across the cell")
 
 const ROCK_TERRAINS: Array[String] = ["MOUNTAINS", "HILLS", "RAPIDS", "SHALLOW", "FOREST", "BRUSH", "FIELD"]
 const ROCK_SAMPLE: int = 10

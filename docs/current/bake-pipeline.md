@@ -265,10 +265,11 @@ Run the found refresh first ([map-knowledge.md](map-knowledge.md), "The found la
 | `sea_mask.bin`, `sea_mask.json` | Sea apart from lakes, made from `classes.bin` (its `classes_sha256`) | `WorldSurface.load_sea_mask()` |
 | `side_kinds.json` | One kind per closed outdoor side on this bake's land (`bake/planes/side_kinds.py`), kept in the bake's folder only (neither the store nor git; its sha is in `manifest.json`) | The planes stage's face kinds and rock masses |
 | `rock.bin`, `corridors.bin`, `steps.json`, `unstacked_ups.json`, `planes_faces.json` | Steepness per texel, walked corridors (the surface's rows for the planes stage's word cliffs; written again by `bake/paint/paint_stage.py` with the final floors and land), up/down steps, unpaired ups, the stage report | Tools and checks only |
-| `ground_field.bin` | The ground field (PERF.62): what the ground is at every point a unit apart, from `cover.bin`, in tiles of 16 x 16 cells (`bake/surface/cover_field.py`) | `GroundFieldFile`, `GroundFieldWindow` (a ring of 3 x 3 tiles round the camera) |
+| `ground_field.bin` | The ground field (PERF.62): what the ground is at every point a unit apart, from `cover.bin`, in tiles of 16 x 16 cells (`bake/surface/cover_field.py`) | `GroundFieldFile`: the painter, the cover, the side falloff |
 | `land_inputs.bin` | The land's pictures made once in the bake (`bake/land_inputs/land_inputs.py`): country, the regions' rock, owned cells, plate cuts and the palette (kept as pieces in the store) | `LandInputsFile`, on the loader's thread; nothing in the game computes them again |
 | `room_rows.bin` | The rooms' rows the land and the far step read (`b` for a room behind a secret way, the feet's `hidden`), beside `layout.var` | `RoomRowsFile` |
-| `far_levels.0.bin` .. `far_levels.3.bin` | The land past the near levels (2, 8 and 32 units a texel; colour, bump and water, cover) drawn once by the far step (`bake/far/far_levels.py`, harness `bake/steps/far_tiles.gd`) with the land producer, as BC3 tiles with a 4-texel apron and their mips to mip 2 (about 211 MB), four parts each under 95 MB (ADR 0312) | `FarLevelsFile`, `FarLevelsWindow` |
+| `far_levels.0.bin` .. `far_levels.3.bin` | The land past the near levels (2, 8 and 32 units a texel; colour, bump and water, cover) drawn once by the far step (`bake/far/far_levels.py`, harness `bake/steps/far_tiles.gd`) with the land painter, as BC3 tiles with a 4-texel apron and their mips to mip 2 (about 211 MB), four parts each under 95 MB (ADR 0312) | `FarLevelsFile`, `FarLevelsWindow` |
+| `land_place.bin` | The near land as place pictures, a block a tile of 256 units with a 4-texel apron, and the patches of the secret walks and the miniatures (`bake/far/land_place.py`, the format `bake/far/land_place_file.py`), one file under 95 MB (PERF.216) | `LandPlaceFile`, `LandPlace` |
 | `reading_targets.json` | Rooms worth a sides reading (`tools/reading_targets.py`, not the bake) | Tools only |
 
 The bake's outputs above (but `world.json`, `massifs.json` and `steps.json`) are the store's world pack (`WORLD_FILES` in
@@ -404,7 +405,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 6c | the cave shell's rooms and frames | Python | store begin (`room`) 3 6e | 2 kinds | 7.7 s |
 | 6w | the land's layout, then every way end on it | Python | store 2p props 3l 5 6e 6c | 7 kinds | 227.6 s as Godot |
 | 7 | the edge table with the land's answers, and the side plan on it; opens no land grid (BAKE.102) | Python | store begin (`room`) 3 5 6e | edges.json.gz/var, sides.json, `world_edges` | 68 s |
-| 7p | the paint on the final plates, the walks' ends on the final land | Python | 5; store 5 (surface's inputs, constraints) | paint.bin, paint_ways.bin, corridors.bin; paint.world kinds | |
+| 7p | the paint on the final plates, the walks' ends on the final land | Python | 5; store 3 (side rows, exit doors, room ids) 5 (surface's inputs, constraints) | paint.bin, paint_ways.bin, corridors.bin; paint.world kinds, paint.secret | |
 | 7v | the ways through a gem's ring gate | Python | store 5 (surface.json) 6e (sides) | way_gate | |
 | 7c | the cover map, the ground field and the final world.json (the paint's fields merged) | Python | 5; store 5 7p (paint.world.entry) | cover.bin/json, ground_field.bin, world.json/var; cover_field.world kinds | |
 | 7y | verify the land: every check whose files are finished here; a fault stops the bake | Python | 5 7 7p 7c; the hand's places and side lines | verdict pieces | 53 s |
@@ -413,21 +414,22 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 7k | the cave shell and the play zones | Python, parallel | store 6e 6w 7 7v 7s (edge table, way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
 | 7ky | verify the caves: each cave room in its owner's stone | Python | 7k | verdict pieces | not timed; 5 s alone |
 | 8s | the ground ways seated on the final land, every way's heights | Python | 5 7c; store 2p props 3l 6e 6c 6w 7k | 8 kinds | 201.0 s as Godot |
-| 8w | the game's way records from the pieces, the hand receipts of the way, door and wall look, prop and place lines | Python | store 12 | ways.json.gz/var, hand_receipts.json | 5.7 s |
+| 8w | the game's way records from the pieces, the hand receipts | Python | 5; store 12 | ways.json.gz/var, hand_receipts.json | 5.7 s |
 | 8 | found land: the layout into the store | Python | 5 7 7p 7c 7s 8w; store begin (`room`, `entry`) 2p props 3l 6c | overlay.var, 4 kinds | 102.1 s as Godot |
 | 8o | who draws the ground at every point | Python | 5 7c 7s; store 7 8 | ground_owners.json.gz | 4.6 s |
 | 8i | the land's inputs: country, regions' rock, owned cells, palette | Python | 5 7c 7s; store 7 8 | land_inputs.bin, 6 kinds | 10.3 s |
 | 8x | the game's layout binary from the store | Python | store 4 | layout.var, room_rows.bin, 1 kind | 7.5 s |
 | 8y | verify the ways, the hand receipts, the layout and the standing houses, before the first Godot step | Python | 3r 5 7 7c 7k 8w 8x; store (layout) | verdict pieces | not timed |
 | 8g | the far land's ground rasters as the far draw binds them: grounds, roads, offsets, cover cells, room mask (the game's GroundRaster) | Godot | 5 7c; store 8 | 2 kinds | |
-| 8f | the far levels drawn and packed: the planner keys every tile by the bytes the far shader samples in its footprint (the stored rasters, heights, classes, sea mask, faces, land layers, its field picture) and Godot draws only the tiles whose bytes changed or have no kept draw on this driver; `python3 -m bake.far.far_levels --plan --in=DIR` lists them with the parts and rooms that changed, drawing nothing | Godot | 5 7c 7s; store 7 8 8i 8g | far_levels.0-3.bin, 12 kinds | 367.9 s |
+| 8f | the far levels drawn and packed: the planner keys every tile by the bytes the far shader samples in its footprint (the stored rasters, heights, classes, sea mask, faces, land layers, its field picture) and Godot draws only the tiles whose bytes changed or have no kept draw on this driver; `python3 -m bake.far.far_levels --plan --in=DIR` lists them with the parts and rooms that changed, drawing nothing | Godot | 5 7c 7s; store 7 7p 8 8i 8g | far_levels.0-3.bin, 21 kinds | 367.9 s |
+| 8n | the near land as place pictures: materials, water, ways, tone and marks of every near tile, with the patches of the secret walks and the miniatures | Python | store 7p 8 8i 8g 8f | land_place.bin, 6 kinds | not timed |
 | 8t | the rooms' ground and trees produced where their input changed | Godot shards | 3r 5 7 7c 7s 7k 8w 8 8x, features.json.gz; store 3r | 6 kinds | 177.0 s |
 | 8tp | the room tiles packed where a room changed | Python | store 3 | 3 kinds | 38.4 s |
 | 8te | room_tiles.bin from the store | Python | store 4 | room_tiles.bin | 0.7 s |
 | 8u | the floor pictures of the rooms with a road, a border or a shore, drawn offline | Python (Mesa) | store 1 | 1 kind | not timed |
 | 8ue | floor_pictures.bin from the store | Python | store 1 | floor_pictures.bin | not timed |
 | 9 | the release's manifest and the game's binary twins of its JSON files | Python | every release file | manifest.json | 6.8 s |
-| 10 | verify the release: the far levels and the manifest; every earlier verdict read back | Python | every release file, 9; store 3 3y 7y 7sy 7ky 8s 8 8x 8f 8y | verified.json | 18 s before its checks moved |
+| 10 | verify the release: the far levels, the place pictures and the manifest; every earlier verdict read back | Python | every release file, 9; store 3 3y 7p 7y 7sy 7ky 8s 8 8i 8x 8f 8n 8y | verified.json | 18 s before its checks moved |
 
 In that run step 7 laid the whole land a second time for the ledges' notches (645.2 s with the steps 7p to 7k in it, cold); BAKE.102 took that pass away, and FEAT.604 had made the steps
 after it (7p 7v 7c 7y 7s 7sy 7k 7ky) steps of their own. Which step writes a world file says `bake/recipe.py world_file()`. Three steps run Godot (8g, 8f, 8t); the rest are Python. 3y, 6c, 6w, 7v, 7y, 7sy, 7ky, 8s, 8y, 8g, 8t and 8tp write only pieces.
@@ -442,7 +444,7 @@ map -> bake begin (cell, room, exit, reading into the store)
   1m 1r 1t 2 2p 3 3l 3r -> 5 (the land) -> 6e -> 6c -> 6w
   3 5 6e -> 7 (answered edges, side plan)      5 -> 7p -> 7c      5 6e -> 7v
   5 7 7p 7c -> 7y (verify the land)            5 6c 7 -> 7s -> 7k (with 6e 6w 7v)
-  5 7c and the pieces of 3l..7k -> 8s -> 8w -> 8 -> 8x, 8o, 8i, 8g -> 8f (with 5 7 7c 7s)
+  5 7c and the pieces of 3l..7k -> 8s -> 8w -> 8 -> 8x, 8o, 8i, 8g -> 8f (with 5 7 7c 7p 7s) -> 8n
   3r 5 7 7c 7s 7k 8w 8 8x -> 8t -> 8tp -> 8te      7s -> 8c -> 8ce
   all release files -> 9 manifest -> 10 verify -> 11 place into data/world -> 12 store push
 ```
@@ -511,6 +513,13 @@ each tag with the code its command runs and what it reads and writes.
   the copy, or short of memory; the log says which. The next `release.sh --run`, `land_package.sh` or `land.sh` that tests or bakes ends it
   as soon as its turn comes (`python3 -m bake.look_ahead stop`), so with a package in the queue the list stays short. Its steps read the
   checkout as it is: the list says when that changed meanwhile. The resume knows nothing of it.
+- **Tried before.** `python3 -m bake.look_ahead trial --store=FILE` (BAKE.191) looks at a merge before its bake, in the same sandbox and with the
+  same list, without a failed run: it copies the store alone (under the bake lock: a bake that starts then waits for the copy) and begins there as a release
+  does, so the steps the last good run finished and nothing woke are not run, also when the merge's map lies at another path. Where that run's
+  folder is gone every step runs, and the list says so. It asks release.sh's map-lineage, map-bound and found-fresh checks first; whether the
+  baking machine draws far levels and its worktree is ready it does not ask. It waits for the end, prints the list and exits 1 when a step did not hold, 75 when it was refused (a package or a
+  bake runs, no store, no room). With a red step its copy stays until the next landing, bake or trial; `--go-on` begins in it again after a
+  mend and refuses when the store has moved since. When it may run: docs/manual/landing.md, "No routine trial bakes".
 - **Try one step.** `python3 -m bake.step_folders try TAG --work=DIR` runs one step as release.sh would, its in/ from DIR's earlier steps.
 
 `tools/land.sh --bake --bake-resume=DIR [--bake-from=TAG [--bake-manual]]` passes the resume on, `--bake-record=FILE` the record;

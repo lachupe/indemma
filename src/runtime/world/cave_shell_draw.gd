@@ -16,7 +16,6 @@ var _secrets := CaveSecretDraw.new()
 var _cells := CaveShellCells.new()
 var _cells_for: int = -1
 
-const TOP_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
 const BED_SHARE: float = 0.6
 const LOAD_REACH: float = 208.0
 const ASKED_MOST: int = 4
@@ -130,7 +129,7 @@ static func warm_piece(one: Array) -> MeshInstance3D:
 	if int(one[0]) == CaveShellMeshes.DARK:
 		piece.material_override = CaveLight.lost_ceiling()
 	else:
-		piece.material_override = MaterialLibrary.shaded(TOP_SHADER)
+		piece.material_override = MaterialLibrary.shaded(RockMass.SHELL_SHADER)
 	return piece
 
 func dress(meshes: Array, colour: String) -> void:
@@ -176,7 +175,7 @@ func follow_cells(catalogue: MapCatalogue) -> void:
 func bed_of(colour: String) -> Material:
 	var key: String = "#bed " + colour
 	if not _materials.has(key):
-		_materials[key] = shell_rock(colour_of(colour) * BED_SHARE)
+		_materials[key] = RockMass.shell_rock(colour_of(colour) * BED_SHARE, stone_layers())
 	return _materials[key]
 
 func material_for(batch: int, colour: String) -> Material:
@@ -247,57 +246,22 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 func ground_of(colour: String) -> Material:
 	var key: String = "#ground " + colour
 	if not _materials.has(key):
-		var ground: ShaderMaterial = shell_rock(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE))
+		var ground: ShaderMaterial = RockMass.shell_rock(colour_of(colour).lerp(GROUND_DUST, GROUND_SHARE), stone_layers())
 		ground.set_shader_parameter("lift", GROUND_LIFT)
 		_materials[key] = ground
 	return _materials[key]
 
-func shell_rock(base: Color) -> ShaderMaterial:
-	var made: ShaderMaterial = RockMass.rock_material(base).duplicate() as ShaderMaterial
-	made.shader = TOP_SHADER
-	var arrays: Dictionary = stone_arrays(file.layers if file != null else [""])
-	made.set_shader_parameter("rock_textured", not arrays.is_empty())
-	for parameter: String in arrays:
-		made.set_shader_parameter(parameter, arrays[parameter])
-	return made
-
-const CAVE_STONES: Dictionary[String, String] = {
-	"stone_maps": "res://assets/mountain/cave_stones_albedo_height.png",
-	"stone_normals": "res://assets/mountain/cave_stones_normals.png",
-}
-const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt",
-	"limestone", "chalk", "sandstone", "slate", "obsidian"]
+func stone_layers() -> Array:
+	return file.layers if file != null else [""]
 
 static func pictures() -> PackedStringArray:
-	return PackedStringArray(CAVE_STONES.values())
-
-static func stone_arrays(layers: Array) -> Dictionary:
-	if layers.size() > CAVE_STONE_LAYERS.size():
-		return _flat("the cave file names %d surfaces, the game knows %d" % [layers.size(), CAVE_STONE_LAYERS.size()])
-	for i: int in layers.size():
-		if str(layers[i]) != CAVE_STONE_LAYERS[i]:
-			return _flat("the cave file's surface %d is \"%s\", the game's \"%s\"" % [i, layers[i], CAVE_STONE_LAYERS[i]])
-	var made: Dictionary = {}
-	for parameter: String in CAVE_STONES:
-		var path: String = CAVE_STONES[parameter]
-		var array: TextureLayered = load(path) as TextureLayered if ResourceLoader.exists(path) else null
-		if array == null:
-			return _flat("%s is not imported (tools/store.sh pull, then an import)" % path)
-		if array.get_layers() < layers.size():
-			return _flat("%s holds %d surfaces, the cave file names %d (pull and import again)" % [path, array.get_layers(), layers.size()])
-		made[parameter] = array
-	return made
-
-
-static func _flat(why: String) -> Dictionary:
-	push_warning("CaveShellDraw: the caves are drawn in flat colour: " + why)
-	return {}
+	return PackedStringArray(RockMass.CAVE_STONES.values())
 
 func set_secret_cuts(cuts: PackedVector4Array) -> void:
 	var held := PackedVector4Array(cuts)
 	held.resize(CaveSecretDraw.MOST)
 	for material: Material in _materials.values() + _tops.values():
-		if material is ShaderMaterial and (material as ShaderMaterial).shader == TOP_SHADER:
+		if material is ShaderMaterial and (material as ShaderMaterial).shader == RockMass.SHELL_SHADER:
 			(material as ShaderMaterial).set_shader_parameter("secret_cuts", held)
 			(material as ShaderMaterial).set_shader_parameter("secret_cut_count", cuts.size())
 
@@ -325,7 +289,7 @@ static func third_cut(distance: float) -> float:
 func top_of(colour: String) -> ShaderMaterial:
 	if not _tops.has(colour):
 		var top: ShaderMaterial = (material_of(colour) as ShaderMaterial).duplicate() as ShaderMaterial
-		top.shader = TOP_SHADER
+		top.shader = RockMass.SHELL_SHADER
 		top.set_shader_parameter("lift", 0.06)
 		top.set_shader_parameter("cut_radius", CUT_RADIUS)
 		_tops[colour] = top
@@ -333,7 +297,7 @@ func top_of(colour: String) -> ShaderMaterial:
 
 func material_of(colour: String) -> Material:
 	if not _materials.has(colour):
-		_materials[colour] = shell_rock(colour_of(colour))
+		_materials[colour] = RockMass.shell_rock(colour_of(colour), stone_layers())
 	return _materials[colour]
 
 static func colour_of(look: String) -> Color:

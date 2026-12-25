@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-solitary-large-tree-11993888",
  "space": "space:a-solitary-large-tree",
- "bundle_hash": "205d82b2149f",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A lone, ancient oak stands on the open grass plain just north of the Anduin, reached from the grasslands on three sides and from the river on the fourth. A hidden ladder in its hollow trunk climbs to a small elven flet of woven branches in the tree-top, open to the wind but for one moveable wall, with a few provisions stored there.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "In the middle of this big plain"
+   "quote": "In the middle of this big plain",
+   "text_hash": "87cf1aa6e411"
   },
   {
    "key": "mume:1538600",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "only one moveable wall to shelter it"
+   "quote": "only one moveable wall to shelter it",
+   "text_hash": "85cacb8ca35c"
   }
  ],
  "ways": [

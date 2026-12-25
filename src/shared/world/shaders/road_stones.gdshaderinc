@@ -11,7 +11,6 @@
 //                 shade, cool or warm, its grain and lichen, worn crowns lighter, the joints' dirt and moss by the wear, their ambient
 //                 occlusion and the shadows the stones cast under the relief's light (SLOPE_LIGHT_FROM), all in the colour, so a floor
 //                 or a land texel without Fine ground has them too; and the normal's slope from the height's gradient.
-//   the parallax  road_stones_march(): where the eye's ray meets the height under the crowns, for the near camera behind Fine ground.
 //
 // The includer defines `vec4 stones_noise(vec2 uv)` first: the world's noise texture at `uv` (tiled, its finest mip), which the land
 // reads as noise_map and the rooms as the global sea_noise; cell_hash() (hash_noise.gdshaderinc) and SLOPE_LIGHT_FROM
@@ -44,8 +43,12 @@ const float STREET_FLAG_RATIO = 0.58;
 // The flags' and the setts' mean as the floors drew them over a town's ground before.
 const vec3 STREET_FLAGS_SRGB = vec3(0.455, 0.442, 0.41);
 const vec3 STREET_SETTS_SRGB = vec3(0.45, 0.437, 0.405);
+const float STREET_TONE_POWER = 2.2;
 vec3 street_stone_srgb(int kind) {
 	return kind == ROAD_STONES_COBBLES ? STREET_SETTS_SRGB : STREET_FLAGS_SRGB;
+}
+vec3 street_tone(vec3 c) {
+	return pow(max(c, vec3(0.0)), vec3(STREET_TONE_POWER));
 }
 // The wear a town's kept street is laid with (x moss and grass in the joints, y a share cracked, z a share gone), floor and land alike.
 const vec3 STREET_STONE_WEAR = vec3(0.18, 0.08, 0.008);
@@ -447,39 +450,6 @@ vec4 road_stones_look(vec2 xz, int kind, vec3 wear, float pixel, out vec2 slope)
 	// (in the land bake), and the stones only vary about it
 	c /= kind == ROAD_STONES_COBBLES ? 0.8 : (kind == ROAD_STONES_LONG_SETTS ? 0.82 : (scattered ? 0.97 : 0.9));
 	return vec4(mix(vec3(1.0), c, fade), mix(0.6, r.h, fade));
-}
-
-// Parallax near the camera (Fine ground's near detail): where the eye's ray, from `xz` on the ground towards the camera (`to_eye`,
-// unit, world), meets the stones' height under the crowns, marched in `steps`. The point the stones are drawn at there.
-vec2 road_stones_march(vec2 xz, int kind, vec3 wear, float pixel, vec3 to_eye, int steps) {
-	if (kind == ROAD_STONES_NONE || steps <= 0) {
-		return xz;
-	}
-	float depth = road_stone_depth(kind);
-	vec2 dir = -to_eye.xz / max(to_eye.y, 0.2) * depth;
-	float n = float(steps);
-	float prev_gap = 0.0;
-	float prev_t = 0.0;
-	for (int i = 1; i <= steps; i++) {
-		float t = float(i) / n;
-		// how far under the crowns the ray is (t) against how far the stones are (1 - h)
-		float gap = t - (1.0 - road_stone_height(xz + dir * t, kind, wear, pixel));
-		if (gap >= 0.0) {
-			float k = prev_gap / max(prev_gap - gap, 1e-5);
-			return xz + dir * mix(prev_t, t, clamp(k, 0.0, 1.0));
-		}
-		prev_gap = gap;
-		prev_t = t;
-	}
-	return xz + dir;
-}
-
-// How far from the camera (units) the parallax marches its full steps, and then half of them; none past.
-const vec2 ROAD_STONES_PARALLAX_REACH = vec2(14.0, 30.0);
-
-int road_stones_parallax_steps(float eye_away) {
-	// (16 near: at 10 the round domes showed the steps as stripes)
-	return eye_away < ROAD_STONES_PARALLAX_REACH.x ? 16 : (eye_away < ROAD_STONES_PARALLAX_REACH.y ? 8 : 0);
 }
 
 #endif
