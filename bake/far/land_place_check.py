@@ -16,7 +16,9 @@ TONES = ("near", "far", "cliff")
 MEAN_STEP = 2.0
 WITHIN = 8
 WITHIN_SHARE = 0.99
+SHIFT = 2.0
 CLIFF_WITHIN = 12
+CLIFF_SHIFT = 5.0
 SHARE_WITHIN = 32
 SHARE_MEAN = 5.0
 REACH_WITHIN = 16
@@ -57,15 +59,31 @@ def tone_figures(a, b):
     return {"mean": float(every.mean()), "worst mean": float(apart.mean()), "within": float((apart <= WITHIN).mean()), "most": int(apart.max())}
 
 
+def shift_of(a, b):
+    apart = a - b
+    parts = np.array_split(apart, 4, axis=int(apart.shape[1] > apart.shape[0]))
+    return max(float(np.abs(part.reshape(-1, part.shape[-1]).mean(0)).max()) for part in parts)
+
+
 def past(apart, within):
     return int((apart > within).sum())
 
 
 def tone_faults(a, b):
     figures = tone_figures(a, b)
-    if figures["mean"] <= MEAN_STEP and figures["within"] >= WITHIN_SHARE:
+    if figures["mean"] <= MEAN_STEP and figures["within"] >= WITHIN_SHARE and shift_of(a, b) <= SHIFT:
         return 0
     return max(1, past(np.abs(a - b).max(-1), WITHIN))
+
+
+def cliff_faults(a, b, sheer_here, sheer_there):
+    shown = sheer_here & sheer_there
+    alone = int((sheer_here ^ sheer_there).sum())
+    if not shown.any():
+        return alone
+    apart = (a - b)[shown]
+    count = past(np.abs(apart).max(-1), CLIFF_WITHIN)
+    return alone + (max(1, count) if np.abs(apart.mean(0)).max() > CLIFF_SHIFT else count)
 
 
 def share_faults(moved):
@@ -86,13 +104,13 @@ def line_parts(here, there, lossy=False):
     for name, a, b in zip(PARTS, here[2], there[2], strict=True):
         found[name] = past(np.abs(a - b).max(-1), REACH_WITHIN if lossy and name == PARTS[-1] else 1)
     for name, a, b in zip(TONES, here[3], there[3], strict=True):
-        if name == TONES[-1] and here[4] is not None and there[4] is not None:
-            shown = here[4] & there[4]
-            a, b = a[shown], b[shown]
-        if lossy and name != TONES[-1]:
-            found[name] = tone_faults(a, b)
+        if not lossy:
+            found[name] = past(np.abs(a - b).max(-1), 1)
+        elif name == TONES[-1]:
+            every = np.ones(a.shape[:-1], bool)
+            found[name] = cliff_faults(a, b, every if here[4] is None else here[4], every if there[4] is None else there[4])
         else:
-            found[name] = past(np.abs(a - b).max(-1), CLIFF_WITHIN if lossy else 1)
+            found[name] = tone_faults(a, b)
     return {name: count for name, count in found.items() if count}
 
 

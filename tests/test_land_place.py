@@ -188,7 +188,7 @@ class Edges(unittest.TestCase):
         sheer = np.ones((lpf.SIDE, lpf.SIDE), np.uint8)
         first = land_place_check.line_of(one.grounds, one.spots, pictures[WEST_TILE], "east", sheer)
         whole, near = slice(None), slice(lpf.NEAR, lpf.NEAR + lpf.SQUARES)
-        for layer, name, rows, step, told in ((lpf.FAR, "far", slice(20, 22), 90, False), (lpf.FAR, "far", slice(20, 100), 90, True), (lpf.FAR, "far", whole, 5, True),
+        for layer, name, rows, step, told in ((lpf.FAR, "far", slice(20, 21), 90, False), (lpf.FAR, "far", slice(20, 100), 90, True), (lpf.FAR, "far", whole, 5, True),
                                               (near, "near", whole, 5, True), (lpf.CLIFF, "cliff", slice(20, 21), 90, True), (0, "materials", slice(20, 24), 90, False),
                                               (0, "materials", slice(20, 40), 90, True), (0, "materials", whole, 12, True)):
             with self.subTest(name=name, rows=rows, step=step):
@@ -197,6 +197,29 @@ class Edges(unittest.TestCase):
                 moved[layer][..., rows, :, :3] = np.where(there < 128, there + step, there - step)
                 found = land_place_check.line_parts(first, land_place_check.line_of(two.grounds, two.spots, moved, "west", sheer), True)
                 self.assertEqual(name in found, told, found)
+
+    def test_a_shift_no_eye_would_miss_is_told_where_no_texel_is_past_its_limit(self):
+        doc, pictures = plain_land()
+        one, two = doc.tiles[WEST_TILE], doc.tiles[EAST_TILE]
+        sheer = np.ones((lpf.SIDE, lpf.SIDE), np.uint8)
+        first = land_place_check.line_of(one.grounds, one.spots, pictures[WEST_TILE], "east", sheer)
+        whole, near, red = slice(None), slice(lpf.NEAR, lpf.NEAR + lpf.SQUARES), slice(0, 1)
+        for layer, name, rows, channels, step, told in ((lpf.FAR, "far", whole, red, 6, True), (near, "near", whole, red, 6, True), (lpf.FAR, "far", slice(0, 66), slice(3), 8, True),
+                                                        (lpf.CLIFF, "cliff", whole, slice(3), 4, False), (lpf.CLIFF, "cliff", whole, slice(3), 6, True), (lpf.CLIFF, "cliff", slice(20, 21), slice(3), 13, True)):
+            with self.subTest(name=name, rows=rows, step=step):
+                moved = pictures[EAST_TILE].copy()
+                there = moved[layer][..., rows, :, channels].astype(int)
+                moved[layer][..., rows, :, channels] = there + (step if there.mean() < 128 else -step)
+                found = land_place_check.line_parts(first, land_place_check.line_of(two.grounds, two.spots, moved, "west", sheer), True)
+                self.assertEqual(name in found, told, found)
+
+    def test_sheer_ground_on_one_side_alone_is_told(self):
+        doc, pictures = plain_land()
+        one, two = doc.tiles[WEST_TILE], doc.tiles[EAST_TILE]
+        sheer = np.ones((lpf.SIDE, lpf.SIDE), np.uint8)
+        found = land_place_check.line_parts(land_place_check.line_of(one.grounds, one.spots, pictures[WEST_TILE], "east", sheer),
+                                            land_place_check.line_of(two.grounds, two.spots, pictures[EAST_TILE], "west", np.zeros_like(sheer)), True)
+        self.assertIn("cliff", found)
 
     def test_the_squares_are_cut_from_the_one_whole_near_picture(self):
         land = Land()
