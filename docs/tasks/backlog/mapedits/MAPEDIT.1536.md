@@ -5,14 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits 1226"
 request_id: "d380753752cdc67be90b6606c44613e3"
 requested_at: "2026-12-25T00:43:02Z"
 verification: {"visual": "Every requested change seen in the reported room, whole room looked at"}
 topic_plan: "self"
 fast_check: "tests/test_specs_apply.py"
 deep_check: "capture of the room after a bake"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "945cc9a8-eb81-5f35-9327-70f9596533ec", "Mapedits 1226"]
+stage: "in-progress"
+branch: "mapedit/1536-deck-1225"
+worktree: "mume3d"
+stage_note: "Picked up 2026-12-26: bring the finished deck branch up to date, review, gate, hand over"
+assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Mapedits 1226", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "mapedit/1536-deck-1225", "started": "2026-12-25T23:04:30Z"}
 ---
 
 # MAPEDIT.1536 — We should replace this platforms, still. This is kind of lousy square pice
