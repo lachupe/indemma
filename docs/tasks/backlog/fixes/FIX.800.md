@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "055d76d41f", "verdict": "land", "check": ["test_fact_owners.py", "test_world_bake.py"], "remaining": "branch covers part of steps 4 and 5 only; the umbrella ticket's other steps stay open; checks not run", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.800 — One fact, one writer: a registry of what the player sees and who decides it, the architecture map, and the copies deleted
@@ -268,3 +269,15 @@ Water tuple slice 95bfb054ec landed in f2aef37242. Umbrella stays open.
 ## Note 2026-12-24
 
 Code slice of steps 4 (folk.sizes) and 5 (water tuples) on branch fix/800-copies-1224 @ 0dce709557, pushed, NOT landed, no PLEASE LAND sent. All 6 folk.sizes and 15 water-tuple copies deleted: WallPieces.HEIGHT / bake grid.WALL_HEIGHT (parity line added in tests/test_world_bake.py), water sets read from terrain_kinds.json (no new set, no value changed); known lists emptied in facts.json; facts.py check: no problem. Unrun (user limits): all tests (test_fact_owners, test_vocab_parity, test_world_bake, side and cover tests), GDScript parse and smokes (cave_mouths, props_placed, portal_icons, doors), gate, bake or manifest comparison; Python only ast-parsed. The bake code changes will wake steps. Step 5 room.water entries under FIX.1347 untouched.
+
+## Independent review 2026-12-25 · 055d76d41f · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: 055d76d41f
+- verdict: land
+- check: test_fact_owners.py, test_world_bake.py
+- remaining: branch covers part of steps 4 and 5 only; the umbrella ticket's other steps stay open; checks not run
+- source: storage/verify-queue/review-repaired-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
