@@ -262,7 +262,7 @@ func mesh_over(meshes: Array, rect: Rect2) -> int:
 
 func wired_land(map: MapCatalogue, wired: bool) -> Dictionary:
 	var left: Dictionary[String, bool] = {}
-	var state: Dictionary = InstanceSurround.gather_state(map, null, CAVE, 0, Vector3i.ZERO, "cave", &"", left)
+	var state: Dictionary = InstanceSurround.gather_state(map, null, CAVE, 1, Vector3i.ZERO, "cave", &"", left)
 	InstanceSurround.gather_some(state, -1)
 	if not wired:
 		(state["wells"] as Array[Rect2]).clear()
