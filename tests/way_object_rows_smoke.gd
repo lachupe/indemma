@@ -117,10 +117,46 @@ func run() -> void:
 			check(way.shown == (WayObject.LEAF if leafed else WayObject.NOTHING), "%s: %s (%s)" % [said, "the leaf" if leafed else "nothing", way.shown])
 			way.queue_free()
 		looked += 1
+	gate_models_hang(catalogue, records, holder, doors)
 	print("way_object_rows_smoke: %d secret ways looked at of %d" % [looked, secrets.size()])
 	holder.queue_free()
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
 	end_test(0)
+
+func gate_models_hang(catalogue: MapCatalogue, records: WayRecords, holder: Node3D, doors: Node) -> void:
+	var models := TypedRead.dict(JsonFile.fixed(HouseKitCrown.PATH), "gate_models")
+	check(not models.is_empty(), "the crowns name gate models")
+	for key: String in models:
+		var row := TypedRead.dict(records.side_rows, key)
+		check(not row.is_empty(), "gate model %s names a row of the ways" % key)
+		if row.is_empty():
+			continue
+		var model := TypedRead.dict(models, key)
+		var lift := TypedRead.text(model, "lift_frame")
+		var faces := TypedRead.dict(row, "faces")
+		DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
+		var ways: Array[WayObject] = []
+		for f: String in faces:
+			var way: WayObject = WayObject.make(row, f)
+			check(way != null, "%s %s: a WayObject" % [key, f])
+			if way == null:
+				continue
+			holder.add_child(way)
+			way.follow(catalogue, doors, DiscoveryPolicy.of(catalogue))
+			ways.append(way)
+			var lifted: bool = not lift.is_empty() and TypedRead.text(TypedRead.dict(faces, f), "frame") == lift
+			var kind := TypedRead.text(TypedRead.dict(way.row, "leaf"), "kind", "none")
+			check((kind == "portcullis") == lifted, "%s %s: %s, its row's leaf is %s" % [key, f, "a portcullis" if lifted else "no portcullis", kind])
+		for f: String in faces:
+			DiscoveryPolicy.of(catalogue).learn(str(faces[f]["room"]), str(faces[f]["dir"]))
+		var hung: Array[int] = []
+		for way: WayObject in ways:
+			var leaf: Node = way.get_node_or_null(WayObject.LEAF_NODE)
+			if leaf != null:
+				hung.append(WayObject.hung_leaves(leaf).size())
+			way.queue_free()
+		var pieces: int = 1 if not lift.is_empty() else 2
+		check(hung == [pieces], "%s: its gate hangs on one face, leaves %d: %s" % [key, pieces, hung])
 
 func owners_seen(catalogue: MapCatalogue, row: Dictionary, f: String) -> Array[String]:
 	var out: Array[String] = []
