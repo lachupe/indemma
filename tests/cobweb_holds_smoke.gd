@@ -223,6 +223,97 @@ func check_cave_shell(map: MapCatalogue, overlay: MapOverlay) -> void:
 			check(webs == 0, "A cave shell with %s draws no web: %d" % [shell[0], webs])
 	map.remove_meta(&"cave_shells")
 
+const HOLD_MSEC: int = 6000
+
+func hold(lock: Mutex, locked: Semaphore, release: Semaphore, gave_up: Array[bool]) -> void:
+	lock.lock()
+	locked.post()
+	var began: int = Time.get_ticks_msec()
+	while not release.try_wait():
+		if Time.get_ticks_msec() - began > HOLD_MSEC:
+			gave_up[0] = true
+			break
+		OS.delay_msec(5)
+	lock.unlock()
+
+func holding(lock: Mutex) -> Array:
+	var locked := Semaphore.new()
+	var release := Semaphore.new()
+	var gave_up: Array[bool] = [false]
+	var thread := Thread.new()
+	thread.start(hold.bind(lock, locked, release, gave_up))
+	locked.wait()
+	return [thread, release, gave_up]
+
+func let_go(held: Array) -> void:
+	(held[1] as Semaphore).post()
+	(held[0] as Thread).wait_to_finish()
+
+func webs_shown(view: MapRoomView) -> int:
+	var shown: int = 0
+	if view.has_node("Props"):
+		for child: Node in view.get_node("Props").get_children():
+			shown += int(str(child.get_meta("kind", "")) == "cobweb")
+	return shown
+
+func check_rebuild(map: MapCatalogue, overlay: MapOverlay) -> void:
+	shell_map(map, 8.0, 6.5, RIM, 6.5)
+	var probe := MapRoomView.new()
+	root.add_child(probe)
+	probe.build_map_room(map, overlay, "6")
+	var desk: Variant = TileStore.of(map).get_meta(&"web_desk")
+	for job: Variant in desk.running:
+		job.wait_done()
+	probe.free()
+	var held: Array = holding(desk.lock)
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, overlay, "5")
+	if not window.views.has("5"):
+		window.create_room("5")
+	window.rebuild_rooms(["5"] as Array[String])
+	for frame: int in range(5):
+		await process_frame
+	var waited: bool = (held[2] as Array[bool])[0]
+	var early: int = webs_shown(window.views["5"])
+	let_go(held)
+	print("rebuild while the web job runs: main thread waited %s, webs before the job is done %d" % [waited, early])
+	check(not waited, "Rebuilding a room whose web job is not finished waits for nothing")
+	check(early == 0, "No web is drawn before its seats are measured: %d" % early)
+	var frames: int = 0
+	while webs_shown(window.views["5"]) == 0 and frames < 600:
+		frames += 1
+		await process_frame
+	var drawn: int = webs_shown(window.views["5"])
+	print("webs once the job is done: %d after %d frames" % [drawn, frames])
+	check(drawn > 0, "The ladder draws the webs once their seats are ready: %d" % drawn)
+	held = holding(desk.lock)
+	window.rebuild_rooms(["5"] as Array[String])
+	var again: int = webs_shown(window.views["5"])
+	waited = (held[2] as Array[bool])[0]
+	let_go(held)
+	print("rebuild of the same shell: main thread waited %s, webs at once %d of %d" % [waited, again, drawn])
+	check(not waited and again == drawn, "A rebuilt room with the same shell keeps its measured seats and draws them at once: %d of %d, waited %s" % [again, drawn, waited])
+	window.free()
+	map.remove_meta(&"cave_shells")
+
+func check_unread_rock(map: MapCatalogue, overlay: MapOverlay) -> void:
+	shell_map(map, 8.0, 6.5, RIM, 6.5)
+	var store: TileStore = TileStore.of(map)
+	var tiles: Dictionary = store.frames["cobweb 7"]["storeys"]["0"]
+	for key: String in tiles:
+		tiles[key] = [100000000, 16, 16]
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, "7")
+	if not view.has_node("Props"):
+		MapProps.build(view, map, overlay)
+	var said: Array = (view.get_meta(PropFates.META, {}) as Dictionary).values()
+	print("fates where the rock cannot be read: %s" % [said])
+	check(not said.is_empty() and not "no drawn rock holds a web here" in said, "A rock that could not be read is not told as no drawn rock: %s" % [said])
+	view.free()
+	map.remove_meta(&"cave_shells")
+
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	check(bool(PropNames.kind_row("cobweb").get("holds", false)) and bool(PropNames.kind_row("cocoon").get("holds", false)),
@@ -316,4 +407,6 @@ func run() -> void:
 		joint_high += int((joint_web["box"] as AABB).end.y > float(joint_web["ceiling"]) - 0.3)
 	check(joint_high > 0, "The words name the ceiling beams, so webs hang high at the wall and ceiling joint: %d" % joint_high)
 	check_cave_shell(map, overlay)
+	check_unread_rock(map, overlay)
+	await check_rebuild(map, overlay)
 	end_test(1 if failed else 0)
