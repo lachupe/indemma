@@ -9,6 +9,7 @@ const BLOCK := Rect2i(436, -64, 30, 22)
 const STOP: int = 8
 const RANDOM_ROOMS: int = 300
 const HEADS_ALOFT: Array[String] = ["2123", "9655", "12702", "21562"]
+const INSIDE_MARKS: Array[String] = ["built", "indoor", "house_inside"]
 
 var failed: bool = false
 var app: MapExplorer
@@ -73,7 +74,8 @@ func run() -> void:
 	for line: String in off.slice(0, 40):
 		print("  " + line)
 	check(not checked.is_empty(), "Placed things checked: %d" % checked.size())
-	check(int(counts.get("HEAD", 0)) >= HEADS_ALOFT.size(), "Heads of ways up judged aloft: %d" % int(counts.get("HEAD", 0)))
+	check(int(counts.get("HEAD", 0)) > 0, "Heads of ways up judged aloft under something: %d" % int(counts.get("HEAD", 0)))
+	check(int(counts.get("BARE", 0)) > 0, "Heads of ways judged under a bare sky: %d" % int(counts.get("BARE", 0)))
 	check(off.is_empty(), "Every placed thing is within %.2f of at() or its footing's rule: %d off, %s" % [TOLERANCE, off.size(), off.slice(0, 12)])
 	end_test(1 if failed else 0)
 
@@ -130,14 +132,33 @@ func judge_settled(made: LocalSpaceRoot, label: String) -> void:
 
 func judge_head(made: LocalSpaceRoot, label: String) -> void:
 	var icon: PortalIcon = made.icon
-	if LocalSpaceRoot.vertical_of(made.entry).is_empty() or not icon.has_meta(Placement.META):
+	var way: String = LocalSpaceRoot.vertical_of(made.entry)
+	if way.is_empty():
 		return
-	var box: AABB = (icon.get_meta(Placement.META) as Dictionary).get("box", AABB())
-	if icon.position.y + Placement.bottom_of(icon, box) <= Placement.FOOT_LEAST:
+	var aloft: bool = false
+	if icon.has_meta(Placement.META):
+		var box: AABB = (icon.get_meta(Placement.META) as Dictionary).get("box", AABB())
+		aloft = box.size != Vector3.ZERO and icon.position.y + Placement.bottom_of(icon, box) > Placement.FOOT_LEAST
+	if under_bare_sky(made.outside_room(), way):
+		counts["BARE"] = int(counts.get("BARE", 0)) + 1
+		if aloft:
+			off.append("%s %s: a head in the air with nothing above it" % [label, icon.kind])
+		return
+	if not aloft:
 		return
 	counts["HEAD"] = int(counts.get("HEAD", 0)) + 1
 	if icon.pieces.any(func(piece: MeshInstance3D) -> bool: return Placement.is_foot(piece)):
 		off.append("%s %s: a foot of rock under a head aloft" % [label, icon.kind])
+
+func under_bare_sky(room: String, way: String) -> bool:
+	var map: MapCatalogue = app.catalogue
+	if BakedRooms.look_sky(map, room) != BakedRooms.OPEN:
+		return false
+	var far: String = BakedRooms.exit_word(map, room, way, "far_end")
+	for mark: String in WayShape.overhead_marks():
+		if not mark in INSIDE_MARKS and (BakedRooms.flag(map, room, mark) or (not far.is_empty() and BakedRooms.flag(map, far, mark))):
+			return false
+	return true
 
 func judge_piece(piece: Dictionary, label: String) -> void:
 	var batch: Node3D = piece["batch"]
