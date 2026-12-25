@@ -48,3 +48,10 @@ tests/test_look_ahead.py's made-up runs, with a start that has no failed run. De
 ## Handoff / resume
 
 Updated: 2026-12-25 11:20 CET. Design written, nothing built. Next: the user's answer, then the second start in bake/look_ahead.py.
+
+## Note 2026-12-25 14:20: the user's answer
+
+Asked "may I run one trial bake per bake window, on the finished merge?", the user: "If we get a machine for that..." Taken as: yes, on a machine that is free for it; not on
+arch beside a landing, and no machine is rented without the user's word. This is the exception to the rule of 2026-12-06; it goes into docs/manual/landing.md with the code.
+- The machine must let bake steps run sealed (bwrap). The rented container refuses it (test_step_folders, 2026-12-25), so its trials run unsealed.
+- nb1300 stopped in step 10 because that step read a file it had not declared (a58e01f9b8). Only a sealed trial shows such a stop.
