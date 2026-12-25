@@ -273,6 +273,8 @@ func before_account_play(character: String, row: Dictionary) -> bool:
 
 func on_profile_chosen(chosen: Dictionary) -> void:
 	if _pending_play.is_empty():
+		if ports.ui.account_screen() != null:
+			ports.ui.account_screen().drop_held_play()
 		return
 	var account_facts: Dictionary = _pending_play
 	_pending_play = {}

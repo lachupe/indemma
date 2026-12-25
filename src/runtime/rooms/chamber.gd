@@ -108,7 +108,7 @@ static func fades(camera: Camera3D, from: Vector3, to: Vector3, normal: Vector3,
 	return SightCone.covers_span(eye, subject, SightCone.radius(scale, false), from, to)
 
 ## What fades of a side's wall group: its own pieces, the batches of a closed side's band of growth or rock
-## (MapRoomView.build_band()), and those of each cell's piece of a long side of a room drawn over several cells
+## (the bake's side pieces), and those of each cell's piece of a long side of a room drawn over several cells
 ## (MapRoomView.build_long_side()).
 static func wall_meshes(group: Node3D) -> Array[Node]:
 	var found: Array[Node] = []
