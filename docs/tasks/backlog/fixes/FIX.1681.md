@@ -10,6 +10,7 @@ verification: {"visual": "118675's east and north walls show no daylight between
 topic_plan: "self"
 fast_check: "a unit test: no far level of a kit wall piece opens more of its face than its finest level"
 deep_check: "pictures of 118675 from the ticket's four cameras"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "7297ec9f34", "verdict": "hold", "check": ["test_wall_kit_culling.py"], "remaining": "the low-texture copies of wall, wall-half and wall-buttress have the same fault; test gaps; pictures of the buttress and of low textures; the user's look; store push with its records", "source": "storage/topics/bugfixing-1224b/review-independent-1681.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1681 — Open slits between the wall panels of 118675 (Ancient Broken Road), and half of its east wall not drawn
@@ -68,3 +69,16 @@ Capture rooms: 118675
 ## Note 2026-12-25
 
 2026-12-25 (Bugfixing): cure built, models NOT yet in the store. fix/1681-1225 @ 7297ec9f34: tools/meshy_kit/turn_blocks.py turns the faces that look inward in five mannish models (wall, wall-half, wall-buttress, wall-course, wall-half-course), test tests/test_wall_kit_culling.py stays red until they are installed. Before and after, with the turn made at run time: storage/topics/bugfixing-1224b/1681-before-after.png: the slits at 118675 and 9204 east and the dark strips are gone, nothing vanished. Small dark nicks stay in plinth and middle course. No picture proves wall-buttress. House kit agrees (2c9086806d76). Next: review, the user's look, store push after tonight's bake.
+
+## Independent review 2026-12-25 · 7297ec9f34 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 7297ec9f34
+- verdict: hold
+- check: test_wall_kit_culling.py
+- remaining: the low-texture copies of wall, wall-half and wall-buttress have the same fault; test gaps; pictures of the buttress and of low textures; the user's look; store push with its records
+- source: storage/topics/bugfixing-1224b/review-independent-1681.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
