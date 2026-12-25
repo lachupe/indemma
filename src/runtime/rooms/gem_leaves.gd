@@ -118,14 +118,11 @@ class Switch extends Node:
 		policy.secrets_changed.connect(_on_secrets)
 		update()
 
-	func in_house_wall() -> bool:
-		return HouseDoor.in_house_wall(catalogue, way_row, room)
-
 	func _on_secrets(_id: String, _direction: String) -> void:
 		update()
 
 	func update() -> void:
-		var hidden: bool = policy.face_hidden(way_row, in_house_wall)
+		var hidden: bool = policy.face_hidden(way_row, func() -> bool: return HouseDoor.in_house_wall(catalogue, way_row, room))
 		panel.visible = hidden
 		leaves.visible = not hidden
 
