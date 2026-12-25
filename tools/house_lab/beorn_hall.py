@@ -68,7 +68,7 @@ PLATFORM_DEEP = 2.5
 PLATFORM_HIGH = 0.4
 HALL_IN = (-(WING_IN - 0.35), HALL_NORTH + 0.35, WING_IN - 0.35, HALL_SOUTH - 0.35)
 LOUVRE_X = (1.2, 4.8)
-TRUNK = {"x0": -7.6, "x1": -1.9, "z": -9.0, "radius": 0.62}
+TRUNK = {"x0": -7.6, "x1": -1.9, "z": -9.0, "radius": 0.625}
 TRUNK_TONE = "6e5e4a"
 
 
@@ -355,17 +355,17 @@ def louvre(rows: Rows) -> None:
 def trunk(rows: Rows) -> None:
     t = TRUNK
     rng = rows.rng
-    for k, (dz, y, thick) in enumerate(((-0.3, 0.35, 0.7), (0.3, 0.35, 0.68), (0.0, 0.87, 0.66))):
-        x = (t["x0"] + t["x1"]) / 2 + rng.uniform(-0.15, 0.15)
-        length = t["x1"] - t["x0"] + rng.uniform(-0.3, 0.3)
-        rows.log(f"courtyard/trunk/{k}", (x, y, t["z"] + dz + rng.uniform(-0.03, 0.03)), length, rng.uniform(-2.0, 2.0), thick, TRUNK_TONE, pitch=rng.uniform(-0.8, 0.8))
+    reach = t["radius"]
+    sides = 12
+    ring = [(t["z"] + reach * math.cos(math.tau * k / sides), reach + reach * math.sin(math.tau * k / sides)) for k in range(sides)]
+    rows.prism("courtyard/trunk/0", "felled_oak", ring, "x", t["x0"], t["x1"], LOG_MATERIAL, TRUNK_TONE, layer="walls", role="exterior", detail=WHOLE)
     wx = (t["x0"] + t["x1"]) / 2 - 0.4
-    rows.add("courtyard/trunk/wedge", "axe_hack", "box", (wx, t["radius"] * 1.88, t["z"] + 0.2), (0.9, 0.5, 0.42), 8.0, "plank", "bfa77c", detail=MIDDLE, roll=-22.0)
-    rows.add("courtyard/trunk/wedge/cut", "axe_hack", "box", (wx, t["radius"] * 1.9 + 0.08, t["z"] + 0.2), (0.55, 0.2, 0.3), 8.0, "plank", "1f1a14", detail=NEAR, roll=-22.0)
+    rows.add("courtyard/trunk/wedge", "axe_hack", "box", (wx, t["radius"] * 2.0, t["z"] + 0.2), (0.9, 0.5, 0.42), 8.0, "plank", "bfa77c", detail=MIDDLE, roll=-22.0)
+    rows.add("courtyard/trunk/wedge/cut", "axe_hack", "box", (wx, t["radius"] * 2.0 + 0.08, t["z"] + 0.2), (0.55, 0.2, 0.3), 8.0, "plank", "1f1a14", detail=NEAR, roll=-22.0)
     for i, x in enumerate((-6.8, -3.4, -2.6)):
-        rows.add(f"courtyard/trunk/hack/{i}", "axe_hack", "box", (x, t["radius"] * 1.8, t["z"] + rng.uniform(-0.25, 0.1)), (0.36, 0.14, 0.26), rng.uniform(-25, 25), "plank", "b49d74", detail=NEAR, roll=rng.uniform(-20, 20))
+        rows.add(f"courtyard/trunk/hack/{i}", "axe_hack", "box", (x, t["radius"] * 2.0, t["z"] + rng.uniform(-0.25, 0.1)), (0.36, 0.14, 0.26), rng.uniform(-25, 25), "plank", "b49d74", detail=NEAR, roll=rng.uniform(-20, 20))
     for i, (x, yaw, roll) in enumerate(((-7.0, 20.0, 55.0), (-5.9, 75.0, -40.0), (-4.3, 150.0, 50.0), (-3.2, 40.0, -60.0), (-2.3, 110.0, 65.0))):
-        rows.log(f"courtyard/trunk/stub/{i}", (x, t["radius"] * 1.7, t["z"] + (0.3 if roll > 0 else -0.35)), rng.uniform(0.4, 0.6), yaw, rng.uniform(0.45, 0.5), TRUNK_TONE, roll=roll, detail=NEAR)
+        rows.log(f"courtyard/trunk/stub/{i}", (x, t["radius"] * 1.9, t["z"] + (0.3 if roll > 0 else -0.35)), rng.uniform(0.4, 0.6), yaw, rng.uniform(0.45, 0.5), TRUNK_TONE, roll=roll, detail=NEAR)
     for i, (x, dz, yaw, length) in enumerate(((-6.8, 1.35, 70.0, 2.4), (-4.6, 1.5, 98.0, 2.9), (-2.7, 1.2, 118.0, 2.1))):
         rows.log(f"courtyard/branch/{i}", (x, 0.26, t["z"] + dz + 0.3), length, yaw, 0.52 - 0.02 * i, TRUNK_TONE, pitch=rng.uniform(-3, 3), detail=MIDDLE)
     for i in range(14):

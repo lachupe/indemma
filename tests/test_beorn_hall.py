@@ -130,12 +130,15 @@ class BeornHallTest(unittest.TestCase):
         self.assertEqual(len([k for k in keys if k.startswith("courtyard/trunk/stub/")]), 5)
         self.assertIn("courtyard/trunk/wedge", keys)
         self.assertGreaterEqual(len([k for k in keys if k.startswith("courtyard/chip/")]), 10)
-        trunk = [row for row in hall.exterior() if row["key"].startswith("courtyard/trunk/") and row["key"].count("/") == 2 and row["key"].split("/")[2].isdigit()]
-        self.assertEqual(len(trunk), 3)
-        self.assertGreaterEqual(max(row["origin"][1] + row["size"][1] / 2 for row in trunk) - min(row["origin"][1] - row["size"][1] / 2 for row in trunk), 1.2)
-        for row in trunk:
-            self.assertEqual((row["shape"], row["part"], row["material"]), ("anchor", hall.LOG, "home_timber"))
-            self.assertLess(int(row["colour"], 16) if isinstance(row["colour"], str) else 0, int(hall.BARK[0], 16))
+        trunk = [row for row in hall.exterior() if row["part"] == "felled_oak"]
+        self.assertEqual(len(trunk), 1)
+        row = trunk[0]
+        self.assertEqual((row["shape"], row["material"]), ("hull", "home_timber"))
+        self.assertGreaterEqual(row["size"][1], 1.2)
+        self.assertLessEqual(row["size"][1], 1.3)
+        self.assertGreaterEqual(row["size"][2], 1.2)
+        self.assertLessEqual(row["size"][2], 1.3)
+        self.assertNotIn("detail", row)
 
     def test_the_game_row_holds_no_second_interior(self) -> None:
         with open(os.path.join(ROOT, "data", "house_kit", "outer_crowns.json"), encoding="utf-8") as handle:
