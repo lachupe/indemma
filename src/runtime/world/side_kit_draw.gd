@@ -441,7 +441,7 @@ static func warm_drawn() -> Array[Dictionary]:
 
 func warm_baked(holder: Node3D, finish: ShaderMaterial) -> void:
 	var pieces := SidePieces.new()
-	if not pieces.read(BakeFolder.baking(SidePieces.FILE)):
+	if not pieces.read(BakeFolder.folder().path_join(SidePieces.FILE)):
 		push_error("SideKitDraw: " + pieces.reason)
 		return
 	for mesh_name: String in pieces.kit_meshes:
