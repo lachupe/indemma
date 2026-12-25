@@ -4,16 +4,12 @@ extends "res://tests/test_support.gd"
 const BODY: String = "res://src/shared/world/shaders/land_vertex.gdshaderinc"
 const CUTOFF: String = "void vertex() {"
 const PROBE_TAIL: String = """
-const int SLOTS = 13;
+const int SLOTS = 24;
 const int CASE_WIDE = 256;
 uniform sampler2D cases : filter_nearest, repeat_disable;
 uniform ivec2 out_size = ivec2(1);
 uniform int pass_kind = 1;
-uniform int encode = 0;
 varying flat float byte_value;
-float to_linear(float c) {
-	return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4);
-}
 void vertex() {
 	int slot = VERTEX_ID % SLOTS;
 	int id = VERTEX_ID / SLOTS;
@@ -29,21 +25,23 @@ void vertex() {
 	} else {
 		h = ring_height(v, spacing);
 	}
-	float value = slot < 4 ? on.x : slot < 8 ? on.y : h;
+	float value = slot < 8 ? on.x : slot < 16 ? on.y : h;
 	uint bits = floatBitsToUint(value);
-	byte_value = pass_kind == 0 ? float(id) : float((bits >> uint(8 * (slot % 4))) & 255u);
+	uint nibble = (bits >> uint(4 * (slot % 8))) & 15u;
+	byte_value = pass_kind == 0 ? float((id % 16) * 17) : float(nibble * 17u);
 	vec2 pixel = vec2(float(slot + SLOTS * (id % CASE_WIDE)), float(id / CASE_WIDE));
 	POSITION = vec4((pixel.x + 0.5) / float(out_size.x) * 2.0 - 1.0, 1.0 - (pixel.y + 0.5) / float(out_size.y) * 2.0, 0.5, 1.0);
 	POINT_SIZE = 1.0;
 }
 void fragment() {
-	float c = byte_value / 255.0;
-	ALBEDO = vec3(encode == 0 ? c : to_linear(c));
+	ALBEDO = vec3(byte_value / 255.0);
 	ALPHA = 1.0;
 }
 """
 
-const SLOTS: int = 13
+const SLOTS: int = 24
+const NIBBLES: int = 16
+const MIN_GAP: int = 8
 const CASE_WIDE: int = 256
 const WINDOW_CELLS: int = 8
 const PER: int = 8
@@ -59,7 +57,7 @@ var viewport: SubViewport = null
 var instance: MeshInstance3D = null
 var heights: Image = null
 var cuts: Image = null
-var received: Dictionary = {}
+var levels := PackedInt32Array()
 
 func run() -> void:
 	if RenderingServer.get_rendering_device() == null and DisplayServer.get_name() == "headless":
@@ -142,14 +140,13 @@ func cases_for(step: float) -> PackedVector2Array:
 			made.append(Vector2(1.0 + kx * step, 1.0 + kz * step))
 	return made
 
-func draw(points: PackedVector2Array, kind: int, encode: int) -> Image:
+func draw(points: PackedVector2Array, kind: int) -> Image:
 	var rows: int = ceili(float(points.size()) / CASE_WIDE)
 	var table := Image.create_empty(CASE_WIDE, rows, false, Image.FORMAT_RGF)
 	for n: int in range(points.size()):
 		table.set_pixel(n % CASE_WIDE, n / CASE_WIDE, Color(points[n].x, points[n].y, 0.0))
 	material.set_shader_parameter("cases", ImageTexture.create_from_image(table))
 	material.set_shader_parameter("pass_kind", kind)
-	material.set_shader_parameter("encode", encode)
 	var size := Vector2i(SLOTS * CASE_WIDE, rows)
 	material.set_shader_parameter("out_size", size)
 	viewport.size = size
@@ -171,25 +168,25 @@ func draw(points: PackedVector2Array, kind: int, encode: int) -> Image:
 func calibrate() -> bool:
 	var ramp := PackedVector2Array()
 	ramp.resize(CASE_WIDE)
-	for encode: int in range(2):
-		var image: Image = await draw(ramp, 0, encode)
-		var seen: Dictionary = {}
-		var grey: bool = true
-		for id: int in range(CASE_WIDE):
-			var pixel: Color = image.get_pixel(SLOTS * id, 0)
-			grey = grey and pixel.r8 == pixel.g8 and pixel.g8 == pixel.b8
-			seen[pixel.r8] = id
-		print("ring0_snap_parity_smoke: byte ramp with encoding %d comes back as %d distinct values, grey %s" % [encode, seen.size(), grey])
-		if seen.size() != CASE_WIDE:
-			var back := PackedInt32Array()
-			for id: int in range(CASE_WIDE):
-				back.append(image.get_pixel(SLOTS * id, 0).r8)
-			print("ring0_snap_parity_smoke: ramp back, encoding %d: %s" % [encode, back])
-		if seen.size() == CASE_WIDE and grey:
-			received = seen
-			return true
-	check(false, "the viewport carries every byte of the drawn value back distinct (no encoding found)")
-	return false
+	var image: Image = await draw(ramp, 0)
+	levels = PackedInt32Array()
+	var apart: bool = true
+	for id: int in range(NIBBLES):
+		var pixel: Color = image.get_pixel(SLOTS * id, 0)
+		apart = apart and pixel.r8 == pixel.g8 and pixel.g8 == pixel.b8
+		if id > 0:
+			apart = apart and pixel.r8 - levels[id - 1] >= MIN_GAP
+		levels.append(pixel.r8)
+	print("ring0_snap_parity_smoke: the 16 nibble levels come back as %s, apart %s" % [levels, apart])
+	check(apart, "the viewport carries the 16 nibble levels back grey, in order and well apart")
+	return apart
+
+func nibble_of(value: int) -> int:
+	var best: int = 0
+	for n: int in range(NIBBLES):
+		if absi(levels[n] - value) < absi(levels[best] - value):
+			best = n
+	return best
 
 static func ulps(a: float, b: float) -> int:
 	var ia: int = PackedFloat32Array([a]).to_byte_array().decode_s32(0)
@@ -203,19 +200,20 @@ func compare(step: float, with_cuts: bool, split: bool) -> void:
 	material.set_shader_parameter("ring0_step", step)
 	material.set_shader_parameter("near_cuts_on", with_cuts)
 	material.set_shader_parameter("split_on", split)
-	var image: Image = await draw(points, 1, 0)
+	var image: Image = await draw(points, 1)
 	var raw: PackedByteArray = image.get_data()
 	var width: int = image.get_width()
 	var bytes := PackedByteArray()
 	bytes.resize(points.size() * 12)
 	var lost: int = 0
 	for id: int in range(points.size()):
-		for slot: int in range(12):
-			var value: int = raw[((id / CASE_WIDE) * width + slot + SLOTS * (id % CASE_WIDE)) * 4]
-			if received.has(value):
-				bytes[id * 12 + slot] = received[value]
-			else:
-				lost += 1
+		for slot: int in range(0, SLOTS, 2):
+			var low: int = raw[((id / CASE_WIDE) * width + slot + SLOTS * (id % CASE_WIDE)) * 4]
+			var high: int = raw[((id / CASE_WIDE) * width + slot + 1 + SLOTS * (id % CASE_WIDE)) * 4]
+			var low_n: int = nibble_of(low)
+			var high_n: int = nibble_of(high)
+			lost += 1 if absi(levels[low_n] - low) > MIN_GAP / 2 or absi(levels[high_n] - high) > MIN_GAP / 2 else 0
+			bytes[id * 12 + slot / 2] = low_n | high_n << 4
 	var drawn: PackedFloat32Array = bytes.to_float32_array()
 	var ground: GroundHeight = ground_for(step, with_cuts)
 	var moved: int = 0
