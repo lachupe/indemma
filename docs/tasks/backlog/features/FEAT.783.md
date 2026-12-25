@@ -5,13 +5,19 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Guide update"
 verification: {"test": "tests/test_guide_keys.py and tests/guide_smoke.gd pass; guide_render.py builds Batch A + connecting.webp from shipped keys and captures"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd + user visual check of rendered sheets"
 track: "UX & UI track"
+implementers: ["92f36bc5", "Guide update"]
+stage: "in-progress"
+branch: "feat/guide-pipeline-1225"
+worktree: "mume3d-guide-pipeline"
+stage_note: "Build guide picture pipeline, Batch A redraws, and Connecting page"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-pipeline", "branch": "feat/guide-pipeline-1225", "started": "2026-12-25T14:43:18Z"}
 ---
 
 # FEAT.783 — Guide picture pipeline, Batch A redraws, and Connecting page
