@@ -12,11 +12,12 @@ topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/trade_windows_smoke.gd"
 deep_check: "Stand-in play test moving between guild rooms; no extra deep check needed beyond trade_windows_smoke once TradeState clears teachers on room change and GuildWindow stops falling back to an unrelated teacher"
 track: "Testing track"
-implementers: ["59a33874-7d2c-4e6a-a373-bb80c91712bb", "Testing track", "fix-1731"]
 stage: "handed-over"
 branch: "fix/1731-guild-old-teacher"
 worktree: "mume3d-fix-1731"
 assignment: {"session": "59a33874-7d2c-4e6a-a373-bb80c91712bb", "name": "fix-1731", "machine": "archalpha", "worktree": "mume3d-fix-1731", "branch": "fix/1731-guild-old-teacher", "started": "2026-12-25T12:44:07Z"}
+implementers: ["59a33874-7d2c-4e6a-a373-bb80c91712bb", "Testing track", "fix-1731", "indemma-fixer subagent 59a33874"]
+review: {"reviewer": "indemma-reviewer subagent 216c0987", "day": "2026-12-25", "sha": "dc38cf1069e8", "verdict": "land", "check": ["trade_windows_smoke"], "source": "subagent 216c0987-900c-4904-aba3-1c92ff519cbe", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1731 — Guild window shows the previous teacher's table for a new teacher that gives none
@@ -52,3 +53,13 @@ Blockers / unverified: none
 ## Confirmed 2026-12-25
 
 Reproduced in headless Godot: after opening guild for Erestor in room 1001 and receiving Erestor's table, moving to room 1002 and calling open_guild('Glorfindel') where guild.list finishes 'done' with no teacher table leaves GuildWindow showing title='Erestor teaches spells' and Erestor's rows. Root causes: TradeState.entered() never clears teachers/last_teacher (unlike inn_offer and open_shop's reset_shop()), and GuildWindow.matching_teacher() falls back to state.last_teacher even when keeper is non-empty and unmatched.
+
+## Independent review 2026-12-25 · dc38cf1069e8 · indemma-reviewer subagent 216c0987
+
+- reviewer: indemma-reviewer subagent 216c0987
+- day: 2026-12-25
+- sha: dc38cf1069e8
+- verdict: land
+- check: trade_windows_smoke
+- source: subagent 216c0987-900c-4904-aba3-1c92ff519cbe
+- recorded_by: unregistered
