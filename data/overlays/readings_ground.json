@@ -9362,7 +9362,7 @@
     "origin": "reading"
    },
    "particles": {
-    "evidence": "reading (tools/readings_ground.py, Y.12): stated \"trickles of water leak around\" -- not drawn: nothing is overhead under the open sky",
+    "evidence": "reading (tools/readings_ground.py, Y.12): stated \"trickles of water leak around\" -- not drawn: the words name no water dripping from overhead",
     "kind": "drips",
     "origin": "reading"
    }
