@@ -892,3 +892,4 @@ ring0_snap_parity_smoke capture xvfb --rendering-method gl_compatibility --rende
 knob_seat_smoke map
 side_pieces_refused_smoke fast
 cover_house_floor_smoke map
+foliage_level_smoke fast
