@@ -656,7 +656,7 @@ func update_room_details(away_first: bool = false) -> void:
 				suffix = " · one way"
 			var road: Dictionary = KnownExits.road(catalogue, body_view.current, direction)
 			suffix += " · " + str(road["classification"]) if not road.is_empty() else ""
-			if DiscoveryPolicy.secret_of(catalogue, body_view.current, direction):
+			if KnownWays.secret_of(catalogue, body_view.current, direction):
 				suffix += " · hidden door"
 			var destination: String = target
 			var way: String = direction

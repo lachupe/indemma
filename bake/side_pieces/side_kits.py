@@ -57,6 +57,7 @@ from bake.side_pieces import side_frame as fr
 from bake.side_pieces import side_one_wall as one_wall
 from bake.side_pieces.ruined_kits import RUINED_KITS
 from bake.side_plan import side_stand as sstand
+from bake.inputs import open_air
 from bake.room_rules import wall_kits
 from bake.room_rules.side_records import split_way
 from bake.shared import code_ran, glb
@@ -345,6 +346,25 @@ def ruined_of(world, room, kit):
     return ruined if ruined and ruined in TABLE and dz.ruined(world.get("desolation"), room) else kit
 
 
+def airless(world, e, faces):
+    rows, facts = world.get("frame_rows") or {}, world.get("frame_facts") or world["rooms"]
+    stretch = pw.stretch_of(world["rooms"], e)
+    if stretch is None or not any(wall_kits.windowed(f["kit"]) for f in faces.values() if f["kit"]):
+        return []
+    here, there, side = e.get("a"), e.get("b"), e.get("dir_a")
+    axis = 0 if side in ("north", "south") else 1
+    start, end = ((point[axis] - 0.5) * sc.CELL for point in stretch)
+    spans = []
+    for room, way in open_air.lookers(rows, [(here, side), (there, e.get("dir_b") or pw.OPPOSITE[side])]):
+        stands = open_air.before(rows, room, way, facts, world.get("stands_before"))
+        spans += open_air.shut_spans(stands, start, end, open_air.floor_of(rows[room]) + open_air.WINDOW_UP)
+    return sorted(spans)
+
+
+def walled_up(rec, u, length):
+    return any(low <= u / length <= high for low, high in rec.get("airless") or ())
+
+
 def record(world, e):
     e = bl.with_facts(world, e)
     given = {k: e["kit_" + k] for k in ("a", "b") if e.get("kit_" + k) and (k == "a" or e.get("b"))}
@@ -372,11 +392,12 @@ def record(world, e):
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
     front = any((TABLE.get(f["kit"]) or {}).get("front") for f in faces.values()) and not (len(given) == 2 and all(f.get("roofed") for f in given.values()))
+    shut = airless(world, e, faces)
     return {"blocker": KIT, "family": owner_family(e, given), "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
             "hewn": any(f.get("hewn") for f in given.values()), "faces": faces, "post": str(e.get("side_kit") or ""), "storey": room.get("z", 0),
             "run": None, "i": 0, "at": [0.0, sc.CELL], "forward": True, "secondary": [],
             "depth": {"total": deep, "a": deep / 2.0, "b": deep / 2.0, "beyond": 0.0}, "seed": sc.seed_of(e["key"], KIT),
-            **({"front": True} if front else {}), **({"blind": dict(e["blind"])} if e.get("blind") else {})}
+            **({"front": True} if front else {}), **({"blind": dict(e["blind"])} if e.get("blind") else {}), **({"airless": shut} if shut else {})}
 
 
 def outer_face(face, outside, bare):
@@ -832,19 +853,19 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
         slots = [x for u, mod, w in slots for x in ([(u - w / 4.0, HALF, w / 2.0), (u + w / 4.0, HALF, w / 2.0)] if round(u, 3) in split else [(u, mod, w)])]
     for i, (u, slot, along) in enumerate(slots):
         lows = ground_sides(g, ground, u, SEGMENT / 2.0)
-        chosen = []
+        chosen, no_air = [], walled_up(rec, u, g.L) or None
         for k, face in enumerate(("a", "b")):
             if faces[face].get("rock_behind"):
                 continue
             rng = random.Random(sc.seed_of(g.key, face, i))
             module = DETAIL if slot == WALL and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE and draws_details(faces[face]) else slot
             module = front_module(rec, faces[face], u, g.L) or module if slot == WALL else module
-            chosen.append((k, face, rng, module, file_of(module, faces[face], g.key, face, i)))
+            chosen.append((k, face, rng, module, file_of(module, faces[face], g.key, face, i, no_air)))
         if not chosen:
             continue
         own = owner_of(chosen, rec)
         if paired:
-            closed = any(f.get("under_rock") or f.get("art") for f in faces.values())
+            closed = bool(no_air) or any(f.get("under_rock") or f.get("art") for f in faces.values())
             own_at = next(j for j, item in enumerate(chosen) if item is own)
             owner_face = faces[own[1]]
             chosen = [(k, f, rng, own[3], file_of(own[3], faces[f], g.key, own[1], i, closed, owner_face, of_a_pair(faces[f])))
