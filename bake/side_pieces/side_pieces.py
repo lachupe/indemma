@@ -505,7 +505,7 @@ def lay_side(g, rng, rec, plain_joins=False):
     sec = [dict(s, **{"from": max(0.0, s["from"]), "to": min(g.L, s["to"])}) for s in rec.get("secondary") or ()]
     sec = sorted((s for s in sec if s["to"] > s["from"]), key=lambda s: s["from"])
     out, at, last = [], 0.0, None
-    for i, s in enumerate(sec):
+    for s in sec:
         if s["from"] > at:
             out.extend(lay_course(g, rng, main, at, s["from"], beside=(last in WALL_BOX_KINDS, s["kind"] in WALL_BOX_KINDS)))
         out.extend(sparse.stretch(sys.modules[__name__], g, rng, main, s))

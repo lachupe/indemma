@@ -17,6 +17,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools"), os.path.join(ROOT, "tests")]
 WORLD = os.path.join(ROOT, "data", "world")
 
 from test_house_walls import exceptions, rows  # noqa: E402
+
 from tests.old_bake_support import needs_bake  # noqa: E402
 
 

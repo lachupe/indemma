@@ -1,5 +1,6 @@
 """FIX.439: the height rules of the stone wall runs (bake/side_pieces/side_stones.py), on made-up runs. A ruin's standing stretch is a man's height or more and one
 of them covers a good share of the run; a heap only stands beside a standing stretch; a dry-stone wall tops out inside WALL_TALL."""
+import itertools
 import random
 import types
 import unittest
@@ -166,7 +167,7 @@ class ShortRuns(unittest.TestCase):
         g = frame("k1", 3.0)
         ps = ss.short_run(sp, g, random.Random(2), "drystone_wall", "core", "field_wall_short", 0.0, 3.0, 1.1)
         self.assertGreaterEqual(len(ps), 2)
-        for a, b in zip(ps, ps[1:]):
+        for a, b in itertools.pairwise(ps):
             self.assertNotAlmostEqual(a.yaw, b.yaw)
 
     def test_a_sliver_at_a_side_end_reaches_past_it_and_one_inside_is_rubble(self):
@@ -189,7 +190,6 @@ class ShortRuns(unittest.TestCase):
         self.assertIn("rubble", meshes)
 
     def doctored(self, pairs, table):
-        sv = ss.side_variants
         fams = dict(table["families"])
         fams["field_wall"] = dict(fams["field_wall"], models=["urgent_dry_stone_field_wall_run", "urgent_town_wall_stone_module"])
         fams["field_wall_short"] = dict(fams["field_wall_short"], pairs=pairs)
@@ -201,7 +201,7 @@ class ShortRuns(unittest.TestCase):
         key = "1:north|"
         places = {"desolation": {}, "people": {}, "hand": {("1", "north"): hand} if hand else {}}
         doctored = self.doctored(pairs, sv.table())
-        with mock.patch.object(sv, "table", lambda *a: doctored):
+        with mock.patch.object(sv, "table", return_value=doctored):
             sp.PLACES.update(places)
             try:
                 ps = sp.lay_stone_wall(frame(key, length), random.Random(3), "drystone_wall", 0.0, length)
@@ -230,6 +230,7 @@ class PlaceNamesModel(unittest.TestCase):
 
     def test_the_model_a_place_names_sets_the_module(self):
         from unittest import mock
+
         from bake.side_pieces import side_variants as sv
         other = "urgent_town_wall_stone_module"
         table = sv.table()
@@ -237,7 +238,7 @@ class PlaceNamesModel(unittest.TestCase):
                     "rules": table["rules"]}
         key = "1:north|"
         places = {"desolation": {}, "people": {}, "hand": {("1", "north"): other}}
-        with mock.patch.object(sv, "table", lambda *a: doctored):
+        with mock.patch.object(sv, "table", return_value=doctored):
             self.assertEqual(sv.extent("field_wall", "drystone_wall", key, places)[0], other)
             self.assertNotEqual(sv.extent("field_wall", "drystone_wall", key, None)[0], other)
             sp.PLACES.update(places)
@@ -252,7 +253,10 @@ class PlaceNamesModel(unittest.TestCase):
                 self.assertAlmostEqual(2.0 * p.wr / width, p.h / height, delta=0.5 * p.h / height)
 
     def test_a_hand_line_names_the_model_of_its_sides(self):
-        import json, os, tempfile
+        import json
+        import os
+        import tempfile
+
         from bake.side_plan import side_hand
         sides = ["11564 south", "11574 north", "11574 east", "11602 east", "11602 west", "119659 west"]
         line = {"kind": "drystone_wall", "sides": sides, "model": "named_model", "origin": "hand", "evidence": "test"}

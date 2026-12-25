@@ -9,8 +9,8 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import house_drawers  # noqa: E402
 
-from tools.house_lab import elven_roofs  # noqa: E402
 from tests.old_bake_support import needs_bake  # noqa: E402
+from tools.house_lab import elven_roofs  # noqa: E402
 
 RECORD = os.path.join(ROOT, "tests", "house_drawers_ratchet.json")
 EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")

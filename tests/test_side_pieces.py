@@ -23,7 +23,6 @@ from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_water as sw
 from bake.side_pieces import side_small as sm
 from bake.side_pieces import side_kits as sk
-from bake.side_pieces import side_stones as ss
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
 
@@ -1339,7 +1338,7 @@ class SecondLook(unittest.TestCase):
 
     def test_fix396_the_wall_is_seeded_and_stable(self):
         for kind in sp.WALL_BOX_KINDS:
-            row = lambda seed: [(p.mesh, round(p.x, 4), round(p.y, 4), round(p.z, 4), round(p.h, 4), round(p.yaw, 4), p.tint) for p in self.stacked(kind, seed)[1]]
+            row = lambda seed, kind=kind: [(p.mesh, round(p.x, 4), round(p.y, 4), round(p.z, 4), round(p.h, 4), round(p.yaw, 4), p.tint) for p in self.stacked(kind, seed)[1]]
             self.assertEqual(row(3), row(3))
             self.assertNotEqual(row(3), row(4))
 

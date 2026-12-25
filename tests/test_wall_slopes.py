@@ -3,10 +3,9 @@ import random
 import unittest
 from collections import Counter
 
-from bake.side_pieces import gap_rule
-from bake.side_pieces import side_pieces as sp
+from bake.side_pieces import gap_rule, side_rim, side_rise
 from bake.side_pieces import side_frame as sf
-from bake.side_pieces import side_rim, side_rise
+from bake.side_pieces import side_pieces as sp
 from tests.test_side_pieces import land, side_geo
 
 LENGTH = 16.0
@@ -155,7 +154,7 @@ class TheOpeningsStayWhereTheyWere(unittest.TestCase):
                         with self.subTest(kind=kind, slope=rise, at=at, width=width, seed=seed):
                             g, rec = enclosure(kind, at, width)
                             uc, w = sp.entrance_gap(g, rec)
-                            ground = land(lambda X, Y: 10.0 + rise * X)
+                            ground = land(lambda X, Y, rise=rise: 10.0 + rise * X)
                             rng = random.Random(seed)
                             ps, _ = sp.stand_across(g, ground, sf.lay_enclosure(sp, g, rng, rec))
                             ps, _ = sp.close_side(g, rng, kind, ps, ground, [sp.corridor_of(g, rec)], Counter())
