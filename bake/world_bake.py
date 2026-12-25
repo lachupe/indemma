@@ -403,10 +403,7 @@ def fine_field_stage(ctx):
         fine_extra["surface"] = surface_stage(solved, rooms, for_surface["specs"], fine_rooms, fine_extra["fixed"], for_surface["deathtraps"], spaces_source.get("realised", {}),
                                               in_spaces, for_surface["coarse"], water, box, texels, fine, detail)
         fine = fine_extra["surface"]["fine"]
-    raised_decks = aloft_deck.raise_decks(fine_extra["fixed"], rooms, {i: row["floor"] for i, row in fine_rooms.items()}, fine, box)
-    for deck, (_was, now) in raised_decks.items():
-        fine_extra["fixed"][deck]["floor"] = now
-    fine_report["aloft_decks_raised"] = {deck: [round(was, 3), round(now, 3)] for deck, (was, now) in raised_decks.items()}
+    fine_report["aloft_decks_raised"] = aloft_deck.settle(fine_extra["fixed"], rooms, fine_rooms, fine, box)
     log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("fine_stage (stamp, surface)")  # noqa: E702
     mark("fine_field")
     finished = story_finish(story, rooms, fine, fine_rooms, box, fine_extra["fixed"], fine_extra.get("reach_levels"))

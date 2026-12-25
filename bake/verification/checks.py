@@ -571,7 +571,7 @@ def _verify_fine(folder, pieces, exported=False):
     run("summit_floors", lambda: verify_summit_floors(landform_field.load(folder), w.heights(), expect))
     run("deck_ends", lambda: verify_deck_ends(w.heights(), expect))
     run("deck_passage", lambda: verify_deck_passage(w.heights(), w.water(), expect))
-    run("aloft_decks", lambda: verify_aloft_decks(w.heights(), w.fine(), w.world(), expect))
+    run("aloft_decks", lambda: verify_aloft_decks(w.heights(), aloft_deck.exits_of(w.rooms()), w.fine(), w.world(), expect))
     run("gem_thresholds", lambda: verify_gem_thresholds(folder, expect))
     run("house_faults", lambda: verify_house_faults(folder, expect))
     run("house_pads", lambda: verify_house_pads(folder, expect))
@@ -1156,12 +1156,13 @@ def verify_deck_passage(heights, water, expect):
            "deck_passage", len(faults))
 
 
-def verify_aloft_decks(heights, fine, world, expect):
-    """aloft_deck.clearance_faults() as a rule check: each deck up a tree under UNDER_CLEAR over the highest land under its rect, read from
-    the finished heights.json and height_fine.bin, is a defect."""
-    faults = aloft_deck.clearance_faults(heights.get("fixed") or {}, fine, world["box"])
-    expect(not faults, "aloft decks: every deck up a tree stands %.1f over the highest land under its rect: %d short %s" % (
-        aloft_deck.UNDER_CLEAR, len(faults), faults[:8]), "aloft_decks", len(faults))
+def verify_aloft_decks(heights, rooms, fine, world, expect):
+    """aloft_deck.faults() as a rule check: each deck up a tree under UNDER_CLEAR over the highest land under its rect or under CLIMB_RISE_LEAST
+    over a room its ladder comes up from, read from the finished heights.json, the map's exits (`rooms`) and height_fine.bin, is a defect."""
+    floors = {room: row["floor"] for room, row in (heights.get("rooms") or {}).items()}
+    faults = aloft_deck.faults(heights.get("fixed") or {}, rooms, floors, fine, world["box"])
+    expect(not faults, "aloft decks: every deck up a tree stands %.1f over the highest land under its rect and %.1f over its ladder's foot: %d short %s" % (
+        aloft_deck.UNDER_CLEAR, aloft_deck.CLIMB_RISE_LEAST, len(faults), faults[:8]), "aloft_decks", len(faults))
 
 
 def verify_deck_ends(heights, expect):
