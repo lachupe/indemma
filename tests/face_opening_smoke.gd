@@ -103,7 +103,7 @@ func land_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var layout: MapLayout = catalogue.layout
 	var open_ways: Dictionary = {}
 	var hidden_ways: Dictionary = {}
-	for id: String in layout.room_table:
+	for id: String in layout.room_table.ids():
 		var space: StringName = layout.space_of(id)
 		if not catalogue.drawn(id) or layout.ground.surfaced(id) or not FrameLandFile.has(catalogue, space):
 			continue
