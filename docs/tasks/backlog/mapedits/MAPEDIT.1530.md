@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "84306fb8a9c6492be73a883fc2f4f415"
 requested_at: "2026-12-24T23:30:23Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 follows: "MAPEDIT.1359"
+verification: {"visual": "Secluded Valley takes nothing of the cell to its north and the way north still meets"}
+topic_plan: "self"
+fast_check: "place_by_hand check of hand_20261130_ridges"
+deep_check: "user looks at 5926 after the bake"
 ---
 
 # MAPEDIT.1530 — This room may be of normal size, no need to take 0.5 room to the north
