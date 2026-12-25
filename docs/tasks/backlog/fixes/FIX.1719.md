@@ -5,14 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "Row 37391:south and 37392:north has both faces' window middle on the drawn gate"}
 topic_plan: "self"
 fast_check: "unit test of a way window across a gap"
 deep_check: "bake of the side records, then the count over all rows"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
-review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "b747c6bacd", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "bake; list the rows left with reasons; about 12 near ones closable", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 track: "Bugfixing"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1719-joined-1225"
+worktree: "mume3d-bf-1719"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1719", "branch": "fix/1719-joined-1225", "started": "2026-12-25T13:02:55Z"}
 ---
 
 # FIX.1719 — Bake: a way window's middle is up to 4 m off where the two rooms' rects do not touch
