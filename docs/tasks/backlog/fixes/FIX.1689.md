@@ -12,36 +12,28 @@ verification: {}
 # FIX.1689 — Cave rock with a named stone shows no tool marks: 481 of 1,312 hand-cut cave rooms look like plain natural rock
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found by the orc caves study (FEAT.776); the user, 2026-12-25: "This might be a general issue everywhere".
+A cave room that hands cut (owner rough or finished) should show tool marks. `surface_of()` in bake/cave_shell/tone.py returns the named rock (granite, slate, limestone ...) before it asks who cut the wall, so a hacked granite tunnel is drawn as plain granite.
+Measured on the world of 25 December: 1,312 hand-cut cave rooms; 753 show marks, 481 lose them to a named stone, 78 are earth, mud or ice. Most lost: the Troll Warrens 147, Goblin-town 131, the Troll Caves 57, Dol Guldur 36, Dunland 26 (these five include a few earth and mud rooms).
+Outcome: the stone keeps its colour and grain and also shows the marks of the hands that cut it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every hand-cut cave room with a named stone shows both the stone and tool marks; natural rooms of the same stone show none.
+- Earth, mud and ice rooms are unchanged.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on made-up rooms (stone named or not, hand-cut or natural). Pictures of one granite tunnel and one slate room before and after.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+See the study: indemma-knowledge `readings/orc-caves-2026-12-25/` (README.md, plan.md). Proposals there are not decided.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 CET
+Commit: none in mume3d; study on indemma-knowledge main 1b3afcd
+Implemented: nothing
+Validation: none
+Next action: design with the shell owner: marks as a layer over the stone, not a 17th surface (the 16 are full); same bake as the Great Hall dome

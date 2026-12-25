@@ -12,36 +12,30 @@ verification: {}
 # FEAT.776 — Orc caves reshaped: Goblin-town, the Zaugurz caves, the Old Orc Caves and the smaller orc places (look, layout, insides)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-25: "Lets start a side kick of our house kit session, this time for new orcish caves as well as their zaugurs caves and some others." "do the looksmaxxing on the new orcish caves!" "Do the layout replaning, do a study on everything, do tripo images for inspiration. Then, plan how to do internals, how to reuse cavern, caves, wall kits, mines, undergrounds etc. Take it as a well grounded reshaping of our existing orcish world."
+Outcome: the underground orc places look like orc places and follow their room texts. In scope: Goblin-town (280 rooms), the Zaugurz caves (34), the Old Orc Caves (51), the smaller orc places listed in the study, tunnels 115540-115546.
+Not in scope: Moria, the Dol Guldur camp and the outposts above ground (House kit), the Troll Caves and Troll Warrens (a later round).
+Child of FEAT.302. Packages use FEAT.214 (dressing by who holds the cave), FIX.1689 (tool marks), FIX.1676 and FEAT.754 (joins), FEAT.753 (orc parts), FEAT.186 (stepped ways), FEAT.262 (water).
+Constraints: ADR 0095, 0136, 0479, 0490, 0494; hidden rooms and doors stay hidden; no archways.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The user has chosen: lift the Great Hall or not, which rooms may grow, how wide the Burrow is, and whether building goes ahead of the order of 24 December.
+- One sample (the Great Hall with its dome and dressing) is accepted by the user before the rest is built.
+- Each package of plan.md lands with a before and after picture of the same view.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Matched pictures of the 14 views in the study's today run, judged by a fresh reviewer and the user. `goblin-town-check.py` shows no overlap and no wrong direction for the layout that is built.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+See the study: indemma-knowledge `readings/orc-caves-2026-12-25/` (README.md, plan.md). Proposals there are not decided.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 CET
+Commit: none in mume3d; study on indemma-knowledge main 1b3afcd
+Implemented: study only
+Validation: none
+Next action: judge the pictures of today and the concept pictures, then ask the user the questions of plan.md one at a time
