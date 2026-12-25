@@ -8,6 +8,7 @@ import numpy as np
 
 from bake.coarse_plan import coarse_bodies as cb
 from bake.coarse_plan import plan_world as pw
+from bake.inputs import side_words
 
 
 def room(x, y, terrain="HILLS", floor=10.0, z=0, **more):
@@ -338,10 +339,10 @@ class Words(unittest.TestCase):
     def test_a_sentence_about_every_side_reaches_each_side(self):
         text = "The river meanders. You see huge cliff walls on either side of you. The river leaves east."
         for side in ("north", "south", "west"):
-            self.assertIn("cliff walls", pw.side_sentences(text, side))
-            self.assertNotIn("leaves", pw.side_sentences(text, side))
-        self.assertIn("hills", pw.side_sentences("Low hills rise all around.", "north"))
-        self.assertEqual(pw.side_sentences("A path runs on.", "north"), "")
+            self.assertIn("cliff walls", side_words.side_sentences(text, side))
+            self.assertNotIn("leaves", side_words.side_sentences(text, side))
+        self.assertIn("hills", side_words.side_sentences("Low hills rise all around.", "north"))
+        self.assertEqual(side_words.side_sentences("A path runs on.", "north"), "")
 
     def test_a_fronted_clause_gives_each_side_only_its_own_words(self):
         text = "To the north a cobbled road leads on and to the south tall hazel hedges bar the way."

@@ -323,10 +323,11 @@ func run() -> void:
 	check(later.size() == 1 and FileAccess.get_file_as_string(ROOT.path_join("live").path_join(later[0])).contains("< The next session's first line.")
 		and FileAccess.get_file_as_string(ROOT.path_join("live").path_join(later[0])).contains("# all-log of Indemma"),
 		"and the next session begins a dated file of its own, with its header: %s" % [later])
-	# Game › Open session logs: the folder, in the file manager (a list here), and where it is said.
-	var opened: Array[String] = []
-	capture.show_folder = func(folder: String) -> void: opened.append(folder)
-	check(capture.open_logs() == ROOT.path_join("live") and opened == [ROOT.path_join("live")], "the menu's item shows the logs' folder: %s" % [opened])
+	# Game › Copy session logs path: the folder's path, on the clipboard (a list here).
+	var copied: Array[String] = []
+	capture.paths.clipboard = func(text: String) -> void: copied.append(text)
+	check(capture.copy_logs_path() == ROOT.path_join("live") and copied == [ProjectSettings.globalize_path(ROOT.path_join("live"))],
+		"the menu's item copies the logs' folder path: %s" % [copied])
 	# Nothing is ever sent.
 	check(link.sent.is_empty() and link.packages.is_empty(), "nothing was sent to MUME or to MMapper: %s %s" % [link.sent, link.packages])
 	var source: String = FileAccess.get_file_as_string("res://src/runtime/hud/live_capture.gd")

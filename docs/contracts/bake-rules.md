@@ -275,6 +275,15 @@ The house of a legend's home seen from the street asks the same rules. No code n
 *Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`.
 *From* 0174, FEAT.407.
 
+**5.15 A window stands only where there is open air before it.** What stands before a stretch of wall is one fact
+(wall.stands_before, `bake/inputs/open_air.py`): another closed room, rock, raised earth, the town's wall or a lane's house within three units,
+judged at the window's own height over the whole three units. A wall between a closed room and an open one is asked from the closed room; a yard's own wall from the yard. The side step lays the same kit's plain wall there and the edge step names the plot house whose wall is blank there;
+neither has a rule of its own. Three units, because everything that blocks a window stands within 2.2 (touching, or the town's wall outside its
+rooms) and the next thing out is an alley of 3.3 a player walks. A gallery, a balcony or a window the rooms' own words give is air. The rule never
+reads ways or secrets, so no window tells of a hidden one.
+*Held by* `tests/test_open_air.py`; `tools/windows_census.py` measures the baked windows.
+*From* FIX.1638.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,
@@ -367,9 +376,11 @@ takes the whole map.
 | `8y` | judges the ways, the hand edits and the layout, and stops the bake on a fault | check |
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
 | `8f` | draws the far view, in Godot | tile |
-| `8t` | makes ground, trees and props of every room, in Godot | room |
+| `8t` | makes ground, trees and props of every room, and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |
 | `8te` | writes the room tiles as one file | file |
+| `8u` | draws where the grounds, roads and shores of a room floor lie, as one small picture | picture |
+| `8ue` | writes the floor pictures as one file | file |
 | `8c` | packs the side pieces that changed into tiles | tile |
 | `8ce` | writes the side tiles as one file | file |
 | `8m` | writes the rooms of the map as one table for the game | file |

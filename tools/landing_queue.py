@@ -51,6 +51,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import machine_lease  # noqa: E402
 import status_store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -146,7 +147,33 @@ def save_times(queue: Path, entries: list[dict], times: dict[str, int]) -> None:
 def package_running() -> bool:
     """Whether a landing package runs now (tools/godot_slot.sh --package-status exits 0 when one does)."""
     command = shlex.split(os.environ.get("LANDING_QUEUE_STATUS", "")) or [str(ROOT / "tools/godot_slot.sh"), "--package-status"]
-    return subprocess.run(command, capture_output=True).returncode == 0
+    env = {**os.environ, "MACHINE_LEASE": machine_lease.live().get("package", "")}
+    return subprocess.run(command, capture_output=True, env=env).returncode == 0
+
+
+def one_waits_for_the_machine(entries: list[dict]) -> bool:
+    """While another package has the machine (tools/machine_lease.py) one started package waits for it, and takes the rest of the queue
+    into itself when it goes on; a second would be a bake of its own."""
+    holder = machine_lease.live().get("package")
+    if not holder or entries[0]["name"] == holder:
+        return False
+    turns = Path(os.environ.get("LAND_TURN_DIR") or f"{git_common()}/landing-turns")
+    return any(locked(ticket) for ticket in turns.glob("*-pkg-*"))
+
+
+def git_common() -> str:
+    return subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def locked(path: Path) -> bool:
+    try:
+        with open(path) as handle:
+            fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    except OSError:
+        return False
+    return False
 
 
 def start(entry: dict, queued_at: int | None = None) -> None:
@@ -523,7 +550,7 @@ def main() -> int:
             show(queue, entries)
         elif command == "pop" and not held:
             save_hold(queue, {})
-            if entries:
+            if entries and not one_waits_for_the_machine(entries):
                 popped, queued_at = take_first(entries, times)
                 print(f"{queued_at} {text(popped)}")
         elif command == "absorb":
@@ -540,7 +567,9 @@ def main() -> int:
         if command == "start" and not entries:
             print("landing_queue: the queue is empty")
         elif command in ("start", "add", "resume") and not held and not no_start:
-            if not package_running():
+            if one_waits_for_the_machine(entries):
+                print("landing_queue: another package has the machine and one waits for it already; that one takes this line along")
+            elif not package_running():
                 starting = take_first(entries, times)
             elif command == "start":
                 print("landing_queue: a package runs; it starts the next line when it ends")

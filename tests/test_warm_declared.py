@@ -35,6 +35,7 @@ HELD_ELSEWHERE = {
     "features/far_ways.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
     "houses/sentry_box.gd": "its slits are a plain course (HouseKitCrown.add_course sets normals only: format 7), held by the plain rows",
     "render/cave_light.gd": "a factory: lost_toned and lost_veil are declared by RoomCeiling.warm_drawn, lost_ceiling by CaveShellDraw",
+    "render/house_scans.gd": "the house scans' materials, drawn by every plan of HouseKitCrown.warm_drawn",
     "render/stand_in_mesh.gd": "declared by StandIns.warm_drawn",
     "rooms/barrier_opening.gd": "SurfaceTool mesh; plain format 7 rows hold it (format to be read on a run)",
     "rooms/barrier_rocks.gd": "plain StandardMaterial3D on a mesh with uv and normals (format 23), held by the plain rows",
@@ -63,7 +64,6 @@ HELD_ELSEWHERE = {
     "world/window_roofs.gd": "MaterialLibrary.see_through twins of held plain materials, held by ShaderWarmup.twins()",
 }
 NOT_DRAWN = {
-    "editor/selection_marker.gd": "the editor",
     "hud/avatar_portrait.gd": "a 2D canvas shader",
     "render/feature_warm.gd": "the warm-up itself",
     "render/material_library.gd": "the library",

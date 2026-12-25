@@ -145,6 +145,17 @@ var _outside_open: float = 1.0
 func _init() -> void:
 	HeldNodes.own(self)
 
+func _enter_tree() -> void:
+	RenderingServer.frame_pre_draw.connect(_fit_glow)
+
+func _exit_tree() -> void:
+	RenderingServer.frame_pre_draw.disconnect(_fit_glow)
+
+func _fit_glow() -> void:
+	var viewport: Viewport = get_viewport()
+	var drawn := Vector2i(viewport.get_texture().get_size() * viewport.scaling_3d_scale)
+	GraphicsSettings.fit_glow(environment, drawn)
+
 func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("linear_output", 0.0 if RenderPath.srgb_output() else 1.0)
 	var world := WorldEnvironment.new()
@@ -663,7 +674,7 @@ func process_frame_work(delta: float) -> void:
 	warm_step(delta)
 
 const WARM_AT := Vector3(0.0, -3000.0, 0.0)
-const WARM_FIRST: Array[String] = ["terrain_land.gdshader", "terrain_water.gdshader", "terrain_bottom.gdshader",
+const WARM_FIRST: Array[String] = ["terrain_floor.gdshader", "terrain_floor_cut.gdshader",
 	"palette.gdshader", "palette_fade.gdshader", "palette_both.gdshader", "palette_canopy.gdshader", "water_surface.gdshader", "water_surface_ssr.gdshader",
 	"water_reach.gdshader", "water_reach_ssr.gdshader"]
 static var _warmed: bool = false

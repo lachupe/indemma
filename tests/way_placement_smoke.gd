@@ -175,9 +175,9 @@ func lean_checks(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			and is_zero_approx(wrapf(float(cellar["facing"]) - RoomWays.facing_to("up", side), -180.0, 180.0)),
 			"and its back is against it, facing away from it: back %s, the wall at %s" % [back, spot])
 	var meadow: Dictionary = RoomLayout.resolve(catalogue, overlay, "100", ["up"])["exit:up"]
-	check(not str(meadow["way"]) in WayRules.CLIMBS and str(meadow.get("branch", "")) == "no support"
-		and str((meadow.get("support", {}) as Dictionary).get("kind", "")) == "none" and str(meadow.get("climbed", "")) != "",
-		"A climb with nothing in its room to lean on stands free, a walked kind: %s %s (%s)" % [meadow["way"], meadow.get("branch", ""), meadow.get("climbed", "")])
+	check(str(meadow["way"]) in WayRules.CLIMBS and str(meadow.get("branch", "")) == "free"
+		and str((meadow.get("support", {}) as Dictionary).get("kind", "")) == "none" and not meadow.has("climbed"),
+		"A climb with nothing in its room to lean on stands free as its own climbed kind, as the bake's way_lean.stand_free(): %s %s" % [meadow["way"], meadow.get("branch", "")])
 
 func side_passage_checks() -> void:
 	var catalogue := MapCatalogue.new()
@@ -274,6 +274,7 @@ func floor_step_checks() -> void:
 		{"id": 240, "open": false, "climb": true, "step": STEP, "flag": "", "back": false, "said": "A low cavern."},
 		{"id": 250, "open": false, "climb": true, "step": 4.6, "flag": "", "back": true, "said": "A ladder leads down."}]
 	WayRules.shell_rooms = {}
+	var raised: Dictionary = {}
 	for one: Dictionary in cases:
 		var at: int = int(one["id"])
 		var high: Dictionary = room(str(at), "CAVERN", "Low Cavern", str(one["said"]), [at, 0, 0], {"down": str(at + 1)})
@@ -284,8 +285,8 @@ func floor_step_checks() -> void:
 					(entry["exits"][direction]["flags"] as Array).append(str(one["flag"]))
 			catalogue.index_room(entry)
 			WayRules.shell_rooms[str(entry["room_id"])] = true
-		if float(one["step"]) > 0.0:
-			overlay.set_room_entry(str(at + 1), {"elevation": -float(one["step"])})
+		raised[at] = float(one["step"])
+	BakedFixture.land(catalogue.layout, func(x: int, _y: int) -> float: return 5.0 + float(raised.get(x, 0.0)))
 	bake_made_up(catalogue, overlay)
 	var layout: MapLayout = catalogue.layout
 	for one: Dictionary in cases:
@@ -298,8 +299,9 @@ func floor_step_checks() -> void:
 		var upper: Dictionary = RoomLayout.resolve(catalogue, overlay, high, ["down"])["exit:down"]
 		if bool(one.get("climb", false)):
 			var lower_end: Dictionary = RoomLayout.resolve(catalogue, overlay, low, ["up"])["exit:up"]
+			var lower_climbs: bool = str(lower_end.get("branch", "")) == "climb at side" if bool(one["back"]) else not lower_end.has("branch")
 			check(str(upper.get("branch", "")) == "climb at side" and str(upper.get("placed_by", "")) == "shell"
-				and str(lower_end.get("branch", "")) == "climb at side" and not upper.has("passage"),
+				and lower_climbs and not upper.has("passage"),
 				"%s climbs at its side: %s / %s" % [name, upper.get("branch", "none"), lower_end.get("branch", "none")])
 			continue
 		if not bool(one["open"]):

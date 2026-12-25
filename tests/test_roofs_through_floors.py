@@ -15,7 +15,7 @@ from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 
 def drawn(rows: dict[str, list], capped: bool = False, people: str = "mannish", deadly: bool = False) -> census.Drawn:
     made = census.Drawn.__new__(census.Drawn)
-    made.frames, made.frame_of, made.plots = {}, {}, {}
+    made.frames, made.frame_of, made.plots, made.homes = {}, {}, {}, {}
     for room, row in rows.items():
         made.put("space:made-up", room, row)
     roof = {"smial": False, "house": {}, "culture_around": people}

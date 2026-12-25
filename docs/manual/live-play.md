@@ -35,7 +35,8 @@ tools/play_server.py do "watch from=mume holds=Room.Info limit=5" "stop"
 - `click X Y` and the places `buttons` tells are pixels of the picture `shot` saves. `press` and `buttons` reach popup windows.
 - A test session uploads nothing: its `INDEMMA_FINDS_URL` is a dead local address unless the caller sets one.
 - `do` runs its commands in order and stops at the first that fails (exit 1). `tools/play_server.py --help` lists them.
-- A session waits for a Godot slot like any other run; `status` shows the wait and `ready` waits it out. It ends by itself
+- A session waits for a Godot slot like any other run; `status` shows the wait and `ready` waits it out. While the machine
+  is held for a package until it lands (`tools/machine_lease.py show`) its client ends at once with 75. A session ends by itself
   after 30 minutes without a command, and its client after 15 minutes of running.
 - `expect PATTERN` hears what MUME sent since the last command that did something; `expect from=core PATTERN` hears the core.
 - `is`, `isnt`, `has` and `above` check a value of the state (`is 5s room.id 3926`) and wait for it as long as told.
