@@ -890,3 +890,4 @@ cave_formation_loose_smoke fast
 side_pieces_refused_smoke fast
 cover_house_floor_smoke map
 foliage_level_smoke fast
+stones_buried_smoke fast
