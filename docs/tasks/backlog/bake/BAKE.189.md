@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## The user's plan, 2026-12-24
 
 'Run pre-bake tests for candidates, when they enter the candidates list. May be batched. Bake once, fix fast, resume fast. Machine is free for this step. Post-bake, as we did last time. Machine is free, run all, fix failed, rerun them. When they succeed, land. This requires implementing hold of the machine'. Brief: storage/bake-review-1221/BRIEF-bake189-hold.md; branch tools/bake-hold-1224; lands after tonight's bake.
+
+## State 2026-12-25
+
+Built and independently reviewed (HOLD, every finding repaired with tests: storage/bake-review-1221/bake189-review.md). Decision: ADR 0550. Main 75eaca60e2 merged into tools/bake-hold-1224, landing gate running. Lands alone, no bake.
