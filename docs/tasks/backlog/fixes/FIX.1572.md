@@ -1,7 +1,7 @@
 ---
 id: "FIX.1572"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,11 +10,11 @@ verification: {"scenario": "roofless-temple:8015:orbit:0:0.9:40 shows the white 
 topic_plan: "self"
 fast_check: "hard_edges_smoke, elven_roof_smoke, tests/test_meshy_install.py"
 deep_check: "picture check in the next capture round"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "cfe57df2bee4 2026-12-24"
 landed_work: "b5c060398d0a"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 roofless-temple:8015:orbit:0:0.9:40 shows the white tile slopes with no dark wedges"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+review: {"reviewer": "claude-1221", "day": "2026-12-25", "sha": "75eaca60e2", "verdict": "land", "check": ["test_roof_pieces.py"], "source": "storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md", "landed": "cfe57df2bee4 2026-12-24", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+closed: "2026-12-25"
 ---
 
 # FIX.1572 — Elven hipped roofs: long dark streaks across the south slopes (8015 and the row north of it)
@@ -64,3 +64,13 @@ Correction: most tiles that looked missing are there but wound inside out, and t
 ## Closing review 2026-12-25
 
 Correction: the fast check named hard_edges_smoke, deleted by cfe57df2be; the guard is tests/test_roof_pieces.py (fast_check field left as it was on the landed record). Condition met: main's props pack (store.json sha 7ac2742761, manifest at store 13505346) holds the five cured rv1129 roof models; the guard metrics pass on all five from main's assets (away-share at most 0.00017 below 0.001, hole share at most 0.00569 below 0.01). Pictures: v8056-play and v8015-play show even courses on the four slopes, no wedges. Review: storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md
+
+## Independent review 2026-12-25 · 75eaca60e2 · claude-1221
+
+- reviewer: claude-1221
+- day: 2026-12-25
+- sha: 75eaca60e2
+- verdict: land
+- check: test_roof_pieces.py
+- source: storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
