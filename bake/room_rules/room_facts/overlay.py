@@ -53,8 +53,20 @@ def convert_v2(candidate):
     candidate["schema"] = 3
 
 
+_PLAIN = (str, int, float, bool, type(None), tuple)
+
+
+def _clone(value):
+    t = type(value)
+    if t is dict:
+        return {k: _clone(v) for k, v in value.items()}
+    if t is list:
+        return [_clone(v) for v in value]
+    return value if t in _PLAIN else copy.deepcopy(value)
+
+
 def room_from_v3(entry):
-    out = copy.deepcopy(entry)
+    out = _clone(entry)
     position = out.get("position")
     if isinstance(position, dict):
         frame = str(position.pop("frame", ""))
@@ -123,7 +135,7 @@ def bind_rooms(candidate, catalogue, own=False):
 
     bound, ranks = {}, {}
     for key, value in (candidate.get("rooms") or {}).items():
-        entry = copy.deepcopy(value)
+        entry = _clone(value)
         server = keys.server_id_of(key)
         if server:
             rid = catalogue.room_of_key(key)
@@ -162,11 +174,11 @@ def lay_room_over(under, patch):
 
 
 def merge_patch(target, patch):
-    over = copy.deepcopy(patch)
+    over = _clone(patch)
     for field in KEYED_FIELDS:
         if field not in over or not target.get(field):
             continue
-        merged = copy.deepcopy(target[field])
+        merged = _clone(target[field])
         for key, said in (over[field] or {}).items():
             if field == "portals" and isinstance(said, dict) and isinstance(merged.get(key), dict):
                 merged[key].update(said)
@@ -181,7 +193,7 @@ def layer(target, addition, groups=GROUPS):
         section = target[group]
         for key, value in (addition.get(group) or {}).items():
             if key not in section:
-                section[key] = copy.deepcopy(value)
+                section[key] = _clone(value)
                 continue
             existing = section[key]
             patch = lay_room_over(existing, value) if group == "rooms" else value

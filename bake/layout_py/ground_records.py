@@ -14,6 +14,7 @@ from bake.layout_py import terrain_facts, town_hill
 from bake.layout_py.godot_values import PackedFloat32Array, PackedStringArray
 from bake.room_rules.room_facts import water
 from bake.room_rules.side_records import boundary
+from bake.shared import piece_runner, pool_size
 from bake.shared import relief_height as rm
 
 ORDER = ("f", "g", "e", "rl", "hr", "ed", "rf", "ls", "s", "h", "x", "w", "q", "H", "O", "S", "st", "rg", "ac", "ct", "ab", "gw", "pc", "dk",
@@ -26,9 +27,9 @@ class Unasked(NotImplementedError):
     pass
 
 
-def ground_shape(reads, layout, rid):
+def ground_shape(reads, layout, rid, lift=None):
     indoor = reads.sky.indoor(rid)
-    relief = terrain_facts.relief_of(reads.catalogue, layout, rid, not indoor)
+    relief = terrain_facts.relief_of(reads.catalogue, layout, rid, not indoor, lift=lift)
     edge = [] if indoor else terrain_facts.land_edge(reads.catalogue, layout, rid)
     if not len(relief) and len(edge):
         relief = terrain_facts.flat_relief(reads.catalogue, layout, rid)
@@ -49,10 +50,10 @@ def filled(values):
 
 
 class Grounds:
-    def __init__(self, reads, layout, w=None, laid=None):
-        self.reads, self.layout, self.w, self.laid = reads, layout, w, laid
+    def __init__(self, reads, layout, w=None, laid=None, blends=None):
+        self.reads, self.layout, self.w, self.laid, self.blends = reads, layout, w, laid, blends
         self.view = reads.catalogue
-        self.shapes, self.facts, self.floors = {}, {}, {}
+        self.shapes, self.facts, self.floors, self.lifts = {}, {}, {}, {}
         self.asks = {"f": self.floor, "g": self.under, "e": self.lift, "rl": self.relief, "hr": self.found_relief, "ed": self.edge, "rf": self.plain,
                      "ls": self.land_sides, "s": self.scale, "h": self.holds, "x": self.off_land, "w": self.built, "q": self.on_grid,
                      "H": self.house, "O": self.own_ground, "S": self.surfaced, "st": self.settled, "rg": self.rings, "ac": self.across,
@@ -71,8 +72,10 @@ class Grounds:
             raise Unasked("the ground records' way rules (bake/ways/ground_asks.GroundAsks over the live layout) were not given")
         return self.laid
 
-    def asking(self, w, laid):
+    def asking(self, w, laid, blends=None):
         self.w, self.laid = w, laid
+        if blends is not None:
+            self.blends = blends
         return self
 
     def value(self, rid, key):
@@ -87,9 +90,15 @@ class Grounds:
             return answers(self.surfaced_asks, SURFACED_WAY_KEYS, rid)
         return answers(self.asks, WAY_KEYS, rid)
 
+    def lift_controls(self, rid):
+        if rid not in self.lifts:
+            self.lifts[rid] = map_elevation.controls(self.view, self.layout, rid)
+        return self.lifts[rid]
+
     def shape(self, rid):
         if rid not in self.shapes:
-            self.shapes[rid] = ground_shape(self.reads, self.layout, rid)
+            lift = None if terrain_facts.gridded(self.layout, rid) else self.lift_controls(rid)
+            self.shapes[rid] = ground_shape(self.reads, self.layout, rid, lift=lift)
         return self.shapes[rid]
 
     def floor_pair(self, rid):
@@ -120,7 +129,10 @@ class Grounds:
         return filled(PackedFloat32Array(self.shape(rid)[1]))
 
     def plain(self, rid):
-        plain = terrain_facts.relief_of(self.view, self.layout, rid, False)
+        if self.reads.sky.indoor(rid):
+            return None
+        lift = None if terrain_facts.gridded(self.layout, rid) else self.lift_controls(rid)
+        plain = terrain_facts.relief_of(self.view, self.layout, rid, False, lift=lift)
         return None if list(plain) == list(self.shape(rid)[0]) else PackedFloat32Array(plain)
 
     def land_sides(self, rid):
@@ -171,7 +183,7 @@ class Grounds:
         return steps if any(steps) else None
 
     def controls(self, rid):
-        return filled(PackedFloat32Array(map_elevation.controls(self.view, self.layout, rid)))
+        return filled(PackedFloat32Array(self.lift_controls(rid)))
 
     def banks(self, rid):
         layout = self.layout
@@ -213,6 +225,8 @@ class Grounds:
         return self.facts[rid]
 
     def colour(self, rid):
+        if self.blends is not None and rid in self.blends and self.blends[rid] is not None:
+            return self.blends[rid][1]
         return ground_edges.ground_colour(self.world(), rid)
 
     def kind(self, rid):
@@ -228,7 +242,7 @@ class Grounds:
         return ground_edges.world_grid(self.layout, rid) or None
 
     def cell_grounds(self, rid):
-        return filled(ground_edges.cell_grounds(self.world(), self.layout, rid))
+        return filled(ground_edges.cell_grounds(self.world(), self.layout, rid, blends=self.blends))
 
     def spans(self, rid):
         kind, lies_open = self.ground(rid)
@@ -236,9 +250,11 @@ class Grounds:
         return spans if any(spans) else None
 
     def rects(self, rid):
-        return ground_edges.ground_rects(self.world(), self.layout, rid) or None
+        return ground_edges.ground_rects(self.world(), self.layout, rid, blends=self.blends) or None
 
     def blend(self, rid):
+        if self.blends is not None and rid in self.blends:
+            return self.blends[rid] or None
         return ground_edges.blend_ground(self.world(), self.layout, rid) or None
 
     def around(self, rid):
@@ -256,12 +272,23 @@ def answers(asks, keys, rid):
 
 
 def records(reads, layout, w, laid, grounds=None):
-    grounds = Grounds(reads, layout, w, laid) if grounds is None else grounds.asking(w, laid)
-    made = {str(rid): grounds.record(str(rid)) for rid in layout.rooms}
     map_layout.holes(layout, map_layout.WORLD)
     for space in layout.frames.spaces:
         map_layout.holes(layout, space)
-    return made
+    ground_choice.land_room_ids(layout)
+    ids = [str(rid) for rid in layout.rooms]
+    blends = {rid: ground_edges.blend_ground(w, layout, rid) for rid in ids}
+    if len(ids) >= piece_runner.MIN_KEYS and pool_size.workers_for("layout_grounds", len(ids)) > 1:
+        def batch(part):
+            local = Grounds(reads, layout, w, laid, blends=blends)
+            return [(rid, local.record(rid)) for rid in part]
+        by_id = {}
+        for _, chunk in piece_runner.parts("layout_grounds", ids, batch):
+            for rid, rec in chunk:
+                by_id[rid] = rec
+        return {rid: by_id[rid] for rid in ids}
+    grounds = Grounds(reads, layout, w, laid, blends=blends) if grounds is None else grounds.asking(w, laid, blends=blends)
+    return {rid: grounds.record(rid) for rid in ids}
 
 
 def way_records(layout, w, grounds):

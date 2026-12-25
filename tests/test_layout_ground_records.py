@@ -18,7 +18,7 @@ sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 import test_layout_land_input as land_test  # noqa: E402
 from bake.layout_py import ground_edges, ground_records, land_read, map_layout, world_surface as ws  # noqa: E402
 from bake.layout_py.godot_values import GodotObject, Vector2, Vector3i  # noqa: E402
-from bake.shared import land_surface_pieces  # noqa: E402
+from bake.shared import land_surface_pieces, store  # noqa: E402
 
 OPEN_SIDE = [Vector2(-ground_edges.LAND_PAST, ground_edges.LAND_PAST)]
 
@@ -116,6 +116,36 @@ class Marshiness(unittest.TestCase):
             surface = ws.WorldSurface.of_store(store_surf, require_heights=True)
             layout.ground.land.props["surface"] = surface
             self.assertEqual(ground_edges.marshiness(world_of(layout), layout, "a"), 0.65)
+
+
+class Workers(unittest.TestCase):
+    def test_one_and_four_workers_produce_identical_ground_records(self):
+        from bake.layout import baked_layout
+        from bake.layout_rooms import solve
+        from bake.ways import ground_asks
+        from tests import test_layout_layers, test_layout_pieces
+        with tempfile.TemporaryDirectory() as tmp:
+            small = test_layout_layers.Small(os.path.join(tmp, "world"))
+            many = test_layout_layers.rooms(True)
+            for k in range(12):
+                rid = 10 + k
+                terrain = ("FIELD", "FOREST", "HILLS", "ROAD")[k % 4]
+                many[rid] = [str(100 + rid), "Meadow %d" % k, "Bree", terrain, (10 + k, 0, 0), {}, {}, "Open grass."]
+            test_layout_pieces.write_map(small.map, many)
+            made = solve.lay_out(small.map, {}, {}, solve.PROPS_LAYER, small.project)
+            made.readers.attach(made.world)
+            asks = ground_asks.GroundAsks(solve.ways_laid(made))
+            reads, _ = made.views()
+            layout = made.state.layout
+            with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": "1"}):
+                one = ground_records.records(reads, layout, made.world, asks)
+            with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": "4"}):
+                four = ground_records.records(reads, layout, made.world, asks)
+            self.assertEqual(list(one), list(four))
+            enc_one = baked_layout.Encoder().value(one)
+            enc_four = baked_layout.Encoder().value(four)
+            self.assertEqual(store.canon(enc_one), store.canon(enc_four))
+            self.assertGreaterEqual(len(one), 12)
 
 
 if __name__ == "__main__":
