@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The figure walks through the drawn opening of 101335 east"}
+topic_plan: "self"
+fast_check: "walker smoke with an off-middle opening"
+deep_check: "walk 101335 east after the bake of FIX.1719"
 ---
 
 # FIX.1740 — The figure walks out through a side's old middle, not through its drawn opening: walker, far ways and model footing still ask the cell's middle
