@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "92aa665e35c0", "verdict": "land", "check": ["test_cave_shell_ways.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1707.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+owner: "Bugfixing"
 verification: {"visual": "109512 up, 109516 and 109517 west: the holes of the Warrens open and do not end in rock"}
 topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225d"
+worktree: "mume3d-bf-joint"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225d", "started": "2026-12-25T13:08:24Z"}
 ---
 
 # FIX.1707 — Troll Warrens: the hole from 109512 up to 109516 is about 6 off its climb
