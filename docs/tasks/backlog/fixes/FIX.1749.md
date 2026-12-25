@@ -12,36 +12,20 @@ verification: {}
 # FIX.1749 — The fronts at 8020 and 105226 (Rivendell) stand 14 units beside their way
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the independent review of FIX.1740 (Bugfixing session, 2026-12-25).
+Outcome: the building in Rivendell that is the way 8020 and 105226 stands at that way.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The front of 8020 and of 105226 stands at its side, with the walk's end at its door.
+- way_models_walk_smoke no longer prints them as known.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+way_models_walk_smoke (its printed list of fronts beside the walk), building_fronts_smoke; pictures of the rooms after the bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Their mouth_seats rows are not laid ("the room has no plate on the land"), the hand's place along the side is 16 and -16, outside the 8-unit half side, and their frame is space:rivendell-2, which BuildingFront.stand() refuses. The layout footprint then puts the model 14 units aside. Not the units fault of FIX.1738.
+Picture: storage/rented/results/fix-1740-walk-through-opening-1225-1225-215206-692234/pics/FAR.png (small pavilion, lower right).
+Source: storage/topics/bugfixing-1224b/review-independent-1740b.md and 1740-findings.md.

@@ -12,36 +12,22 @@ verification: {}
 # FIX.1748 — A house front placed by the room's footprint stands beside or over the end of its walk
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the independent review of FIX.1740 (Bugfixing session, 2026-12-25).
+Outcome: a front stands where its way ends also where the bake has no laid row for it, so the figure does not walk into the model or past it. Settle where the model stands first; the walk follows it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The fronts placed by the layout footprint have the walk's end at their face, not beyond it.
+- way_models_walk_smoke fails on them instead of printing them.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+way_models_walk_smoke (its printed list of fronts beside the walk), building_fronts_smoke; pictures of the rooms after the bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Of 31 fronts placed by the footprint 26 have the walk's end beyond the face: 121458 (-4.77), 110537, 120663 south (-3.20), 98914 (0.09), 117418 east, 9575 south (0.00), 120878 west, 7589 north, 12638 south, 110719, 2423 west, 4682, 12112, 11969, 120584.
+More than 0.5 aside: 14094 east 8.00, 117802 east 6.35 (a village miniature), 8640 north 2.00, 17760 north 1.60, 8344 west 1.44. Of 88 models at the side 14 are more than 0.5 aside (107803 6.00, 20712 5.20, 8565 3.89).
+98914's laid row is refused because its room is drawn at a scale (FIX.614).
+The far-ways label uses the side's middle and can sit up to 7 units from a cured front.
+Source: storage/topics/bugfixing-1224b/review-independent-1740b.md and 1740-findings.md.
