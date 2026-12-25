@@ -44,8 +44,9 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		return old(view, layout.ground.land.surface.failed_socket_of(view.id), layout.cell_of(view.id))
 	hang_gates(view, catalogue, row)        # the leaves of the gates its ways in from this room pass (FIX.604)
 	# the model's own leaves on the exits of this room (FEAT.324), lifted as the model they are cut from
-	for leaf: MeshInstance3D in GemLeaves.hang(view, spot_in(row, layout, view.id) if (row.get("leaves", []) as Array).size() > 0 else Transform3D.IDENTITY, row):
-		if bool((NatureKit.entry_of(piece_of(row)).get("gem", {}) as Dictionary).get("lift", false)):
+	var leaves: Array[MeshInstance3D] = GemLeaves.hang(view, spot_in(row, layout, view.id) if (row.get("leaves", []) as Array).size() > 0 else Transform3D.IDENTITY, row, {}, catalogue)
+	if bool((NatureKit.entry_of(piece_of(row)).get("gem", {}) as Dictionary).get("lift", false)):
+		for leaf: MeshInstance3D in leaves + GemLeaves.panels_of(view):
 			lift(leaf, view)
 	# (a gem is something to stand: a model, parts, or a ring; the Dunlending village with its parts lost stood nothing, not even its ring)
 	if carrier(row) != view.id or piece_of(row).is_empty() and (row.get("parts", []) as Array).is_empty() and not PalisadeRing.palisaded_row(row):

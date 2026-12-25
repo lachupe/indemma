@@ -27,6 +27,7 @@ entrances' doors and the solve; they move no water and read no side.
 """
 from __future__ import annotations
 
+import json
 import math
 import zlib
 
@@ -311,8 +312,15 @@ def leaves_of(table, gem):
     whose key the model's cut records (the piece's gem block `leaves`, tools/gem_leaves.py): the bake ties each leaf to its exit, the game only
     moves it with that exit's state (GemStand.hang_leaves()). [] for a model with no openings: it draws as it always did."""
     openings = ((gem or {}).get("leaves") or {}).get("openings") or {}
-    return [{"room": e["room"], "direction": e["direction"], "kind": openings[e["key"]]["kind"], "nodes": [dict(n) for n in openings[e["key"]]["nodes"]]}
-            for e in table if e["key"] in openings]
+    return [with_panel({"room": e["room"], "direction": e["direction"], "kind": openings[e["key"]]["kind"], "nodes": [dict(n) for n in openings[e["key"]]["nodes"]]},
+                        openings[e["key"]]) for e in table if e["key"] in openings]
+
+
+def with_panel(leaf, opening):
+    """`leaf` with the opening's measured `panel` (tools/gem_panel.py: the wall the game closes the opening with while its exit is secret and unfound)."""
+    if isinstance(opening.get("panel"), dict):
+        leaf["panel"] = json.loads(json.dumps(opening["panel"]))
+    return leaf
 
 
 def part_leaves(table, parts, pieces, turn):
@@ -335,8 +343,8 @@ def part_leaves(table, parts, pieces, turn):
             bearing = socket_fit.turned(door_bearing(doors[0]), float(part.get("turn", 0.0) or 0.0) + float(turn or 0.0))
             if socket_fit.apart(bearing, side) <= socket_fit.DOOR_SPREAD:
                 opening = next(iter(openings.values()))
-                out.append({"room": entry["room"], "direction": entry["direction"], "kind": opening["kind"],
-                            "nodes": [dict(n) for n in opening["nodes"]], "piece": str(part["piece"])})
+                out.append(with_panel({"room": entry["room"], "direction": entry["direction"], "kind": opening["kind"],
+                                       "nodes": [dict(n) for n in opening["nodes"]], "piece": str(part["piece"])}, opening))
                 break
     return out
 

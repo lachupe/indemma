@@ -67,7 +67,7 @@ static func holds(row: Dictionary, id: String, direction: String) -> bool:
 
 ## Hangs, in `view`, the leaves of gem `row` on the exits of its room, the model standing at `spot` in the view (GemStand.spot_in(); `given`:
 ## the model's parts() where the caller has them). Returns the leaves hung. The model file is read only for a room that has a leaf.
-static func hang(view: MapRoomView, spot: Transform3D, row: Dictionary, given: Dictionary = {}) -> Array[MeshInstance3D]:
+static func hang(view: MapRoomView, spot: Transform3D, row: Dictionary, given: Dictionary = {}, catalogue: MapCatalogue = null) -> Array[MeshInstance3D]:
 	var hung: Array[MeshInstance3D] = []
 	var row_piece: String = str(row["piece"]) if row.get("piece") is String else ""
 	var cache: Dictionary = {}
@@ -100,9 +100,161 @@ static func hang(view: MapRoomView, spot: Transform3D, row: Dictionary, given: D
 			middle += (found[str((node as Dictionary)["node"])]["at"] as Transform3D).origin / float(nodes.size())
 		for i: int in range(mini(nodes.size(), WayLid.LEAF_NAMES.size())):
 			hung.append(hang_one(view, holder, nodes[i], found[str((nodes[i] as Dictionary)["node"])], WayLid.LEAF_NAMES[i], middle))
+		stand_panel(view, holder, way as Dictionary, piece, catalogue)
 	return hung
 
-## The first part of `row` whose piece is `piece`: the one a leaf tied to a part (`piece` in the row's `leaves`) hangs on; {} for none.
+const PANEL: String = "GemPanel_"
+const FACES: float = 0.6
+
+class Switch extends Node:
+	var discovery: DiscoveryPolicy
+	var catalogue: MapCatalogue
+	var way_row: Dictionary
+	var room: String
+	var leaves: Node3D
+	var panel: Node3D
+
+	func follow() -> void:
+		discovery.secrets_changed.connect(_on_secrets)
+		update()
+
+	func _on_secrets(_id: String, _direction: String) -> void:
+		update()
+
+	func update() -> void:
+		var hidden: bool = discovery.face_hidden(catalogue, way_row, room)
+		panel.visible = hidden
+		leaves.visible = not hidden
+
+static func stand_panel(view: MapRoomView, leaves: Node3D, way: Dictionary, piece: String, catalogue: MapCatalogue) -> Switch:
+	if catalogue == null or not way.get("panel") is Dictionary:
+		return null
+	var way_row: Dictionary = WayRecords.side_row(catalogue, view.id, str(way["direction"]))
+	if way_row.is_empty() or not DiscoveryPolicy.row_conceals(way_row):
+		return null
+	var mesh: ArrayMesh = panel_mesh(piece, way["panel"] as Dictionary)
+	if mesh == null:
+		return null
+	var holder := Node3D.new()
+	holder.name = PANEL + str(way["direction"])
+	holder.transform = leaves.transform
+	var wall := MeshInstance3D.new()
+	wall.name = "Wall"
+	wall.mesh = mesh
+	for surface: int in range(mesh.get_surface_count()):
+		wall.set_surface_override_material(surface, view.kit_surface_material(mesh, surface))
+	holder.add_child(wall)
+	view.add_child(holder)
+	var switch := Switch.new()
+	switch.discovery = DiscoveryPolicy.of(catalogue)
+	switch.catalogue = catalogue
+	switch.way_row = way_row
+	switch.room = view.id
+	switch.leaves = leaves
+	switch.panel = holder
+	holder.add_child(switch)
+	switch.follow()
+	return switch
+
+static func panels_of(view: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for child: Node in view.get_children():
+		if str(child.name).begins_with(PANEL):
+			for wall: Node in child.find_children("*", "MeshInstance3D", true, false):
+				out.append(wall as MeshInstance3D)
+	return out
+
+static func panel_mesh(piece: String, spec: Dictionary) -> ArrayMesh:
+	var entry: Dictionary = NatureKit.entry_of(piece)
+	var path: String = NatureKit.path_of(piece)
+	if not is_cut(entry) or path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	var scene: PackedScene = KitLoad.scene(path, &"kit.load")
+	var root: Node3D = scene.instantiate() as Node3D if scene != null else null
+	if root == null:
+		return null
+	var meshes: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
+	var shift: Vector3 = centring(root, meshes) if bool(entry.get("centre", false)) else Vector3.ZERO
+	var axis: int = 0 if str(spec["axis"]) == "x" else 2
+	var lateral: int = 2 - axis
+	var outward: float = float(spec["sign"])
+	var plane: float = float(spec["plane"])
+	var band: Array = spec["band"]
+	var rect: Array = spec["rect"]
+	var source: Array = spec["from"]
+	var move := Vector3.ZERO
+	move[lateral] = float(rect[0]) - float(source[0])
+	var out := ArrayMesh.new()
+	for child: Node in meshes:
+		if is_leaf(child):
+			continue
+		var carry: Transform3D = NatureMeshes.relative_transform(child as Node3D, root)
+		var mesh: Mesh = (child as MeshInstance3D).mesh
+		for surface: int in range(mesh.get_surface_count()):
+			var cut: Dictionary = clip_wall(mesh.surface_get_arrays(surface), carry, axis, lateral, outward, plane, band, source, rect)
+			if not (cut["vertex"] as PackedVector3Array).is_empty():
+				var vertices: PackedVector3Array = cut["vertex"]
+				for i: int in range(vertices.size()):
+					vertices[i] += move + shift
+				var arrays: Array = []
+				arrays.resize(Mesh.ARRAY_MAX)
+				arrays[Mesh.ARRAY_VERTEX] = vertices
+				arrays[Mesh.ARRAY_NORMAL] = cut["normal"]
+				arrays[Mesh.ARRAY_TEX_UV] = cut["uv"]
+				out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+				out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(surface))
+	root.free()
+	return out if out.get_surface_count() > 0 else null
+
+static func clip_wall(arrays: Array, carry: Transform3D, axis: int, lateral: int, outward: float, plane: float, band: Array, source: Array, rect: Array) -> Dictionary:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	var count: int = index.size() if not index.is_empty() else vertices.size()
+	var got := {"vertex": PackedVector3Array(), "normal": PackedVector3Array(), "uv": PackedVector2Array()}
+	if normals.size() != vertices.size() or uvs.size() != vertices.size():
+		return got
+	for t: int in range(0, count - 2, 3):
+		var corners: Array = []
+		var facing: Vector3 = Vector3.ZERO
+		var middle: Vector3 = Vector3.ZERO
+		for k: int in 3:
+			var at: int = index[t + k] if not index.is_empty() else t + k
+			var point: Vector3 = carry * vertices[at]
+			var normal: Vector3 = (carry.basis * normals[at]).normalized()
+			corners.append([point, normal, uvs[at]])
+			facing += normal
+			middle += point / 3.0
+		var depth: float = (middle[axis] - plane) * outward
+		if facing.normalized()[axis] * outward <= FACES or depth < float(band[0]) or depth > float(band[1]):
+			continue
+		var poly: Array = corners
+		poly = clip_side(poly, lateral, float(source[0]), true)
+		poly = clip_side(poly, lateral, float(source[1]), false)
+		poly = clip_side(poly, 1, float(rect[2]), true)
+		poly = clip_side(poly, 1, float(rect[3]), false)
+		for k: int in range(1, poly.size() - 1):
+			for corner: Array in [poly[0], poly[k], poly[k + 1]]:
+				(got["vertex"] as PackedVector3Array).append(corner[0])
+				(got["normal"] as PackedVector3Array).append(corner[1])
+				(got["uv"] as PackedVector2Array).append(corner[2])
+	return got
+
+static func clip_side(poly: Array, component: int, bound: float, keep_above: bool) -> Array:
+	var out: Array = []
+	for i: int in range(poly.size()):
+		var a: Array = poly[i]
+		var b: Array = poly[(i + 1) % poly.size()]
+		var da: float = ((a[0] as Vector3)[component] - bound) * (1.0 if keep_above else -1.0)
+		var db: float = ((b[0] as Vector3)[component] - bound) * (1.0 if keep_above else -1.0)
+		if da >= 0.0:
+			out.append(a)
+		if (da >= 0.0) != (db >= 0.0):
+			var share: float = da / (da - db)
+			out.append([(a[0] as Vector3).lerp(b[0], share), (a[1] as Vector3).lerp(b[1], share).normalized(), (a[2] as Vector2).lerp(b[2], share)])
+	return out
+
 static func part_of(row: Dictionary, piece: String) -> Dictionary:
 	for part: Variant in row.get("parts", []) as Array:
 		if str((part as Dictionary).get("piece", "")) == piece:
