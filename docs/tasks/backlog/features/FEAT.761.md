@@ -10,12 +10,12 @@ verification: {"visual": "106309's floor reads as woven branches and web"}
 topic_plan: "self"
 fast_check: "cave surface tests"
 deep_check: "landing gate"
-stage: "in-progress"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "day": "2026-12-25", "sha": "06fe628355", "verdict": "land", "check": ["test_cave_shell.py"], "source": "<storage>/topics/webbed-floor-761/review.md, Second review", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "79917765-c8e9-44ab-adaa-a9dacae0def8", "Graphics"]
+stage: "handed-over"
 branch: "feat/webbed-floor-761-1224"
 worktree: "mume3d-floor761"
-assignment: {"session": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-floor761", "branch": "feat/webbed-floor-761-1224", "started": "2026-12-24T22:08:58Z"}
-implementers: ["1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "Graphics"]
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "day": "2026-12-25", "sha": "06fe628355", "verdict": "land", "check": ["test_cave_shell.py"], "source": "<storage>/topics/webbed-floor-761/review.md, Second review", "topic": {}, "recorded_by": "unregistered"}
+assignment: {"session": "79917765-c8e9-44ab-adaa-a9dacae0def8", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-floor761", "branch": "feat/webbed-floor-761-1224", "started": "2026-12-25T12:19:30Z"}
 ---
 
 # FEAT.761 — Webbed tunnels among boughs: a floor of woven branches and web in place of the giant bark (106309)
