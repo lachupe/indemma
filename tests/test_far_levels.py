@@ -642,7 +642,7 @@ class Rules(unittest.TestCase):
         producer = includes(manifest.FAR_PRODUCER)
         self.assertEqual(sorted(producer - row), [])
         placer = set()
-        for path in glob.glob(os.path.join(ROOT, "src", "runtime", "world", "shaders", "world_terrain_sampled*.gdshader")):
+        for path in glob.glob(os.path.join(ROOT, "src", "runtime", "world", "shaders", "land*.gdshader")):
             placer |= includes(os.path.relpath(path, ROOT))
         self.assertEqual(sorted((placer - producer) & row), [])
         self.assertIn(manifest.FAR_HARNESS, row)
