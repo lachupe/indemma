@@ -1,11 +1,13 @@
 ---
 id: "FEAT.125"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "session/data"
 legacy_id: "FEAT.125"
 owner: "unassigned"
+closed: "2026-12-25"
+superseded_by: "FEAT.405"
 ---
 
 # FEAT.125 — Finds from every machine and every player: examines, looks and requests gathered in one place
@@ -212,3 +214,7 @@ a creature nobody has examined carries a small muted dot after its name on its p
 ## Refresh 2026-12-22
 
 The sending half is FEAT.405 (the missing senders). Left here: the Wanted list only.
+
+## Superseded 2026-12-25 by FEAT.405
+
+merged into FEAT.405 on the user's word of 2026-12-25
