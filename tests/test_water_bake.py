@@ -908,6 +908,10 @@ class ShippedOutline(unittest.TestCase):
 
     @unittest.skipUnless(os.path.exists(os.path.join(WORLD, "water.bin")), "no baked water here")
     def test_the_shore_seldom_runs_straight_for_over_a_cell(self):
+        with open(os.path.join(WORLD, "manifest.json")) as f:
+            ran = f.read()
+        if "bake/planes/planes_faces.py" in ran and "bake/planes/channel_meander.py" not in ran:
+            self.skipTest("needs bake: the water was laid before bake/planes/channel_meander.py")
         with open(os.path.join(WORLD, "world.json")) as f:
             meta = json.load(f)
         wet = world_io.runs_labels(world_io.read_runs(WORLD), world_io.read_fine_grid(WORLD, meta).shape) > 0

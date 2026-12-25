@@ -913,6 +913,7 @@
     "bake.planes.building_size",
     "bake.planes.small_seats",
     "bake.planes.canyon_planes",
+    "bake.planes.channel_meander",
     "bake.planes.crest_planes",
     "bake.planes.deck_ends",
     "bake.planes.entrance_fronts",
@@ -1931,6 +1932,7 @@
   "bake.tools.vertical_ways_census",
   "bake.tools.walk_depth",
   "bake.tools.wall_owners_census",
+  "bake.tools.water_moves",
   "bake.tools.water_spikes",
   "bake.tools.ways_census",
   "bake.world_bake"

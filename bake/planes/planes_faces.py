@@ -36,7 +36,7 @@ import time
 import numpy as np
 
 from bake.planes import abrupt_face, canyon_planes
-from bake.planes.channel_meander import closing_pairs, meander_points
+from bake.planes.channel_meander import bend_share, closing_pairs, meander_points
 from bake.sockets import waterway
 from bake.surface import surface_window
 from bake.surface import surface_plates
@@ -831,7 +831,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         ch = (half_w, COURSE_DEPTH, 3.0 if rv.get("canyon") else 0.6)
         for k in range(len(pts) - 1):
             segs.append(((pts[k][0], pts[k][1]), (pts[k + 1][0], pts[k + 1][1]), vals[k], vals[k + 1], 0.0, 0.0, ch, (rv["id"], k)))
-    reach_u = CHANNEL_REACH
+    share = bend_share((H, W), segs, keep_off[0], is_bridge, j0, i0)
     best_d = np.full((H, W), np.inf)
     lev = np.full((H, W), np.nan)
     half = np.zeros((H, W))
@@ -842,12 +842,12 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     for n_seg, (p0, p1, l0, l1, f0, f1, ch, _) in enumerate(segs):
         a = np.array(p0) - np.array([i0, j0])
         b = np.array(p1) - np.array([i0, j0])
-        rpt = int(reach_u / UNIT) + 2
+        rpt = int(CHANNEL_REACH / UNIT) + 2
         xa, xb = max(int(min(a[0], b[0])) - rpt, 0), min(int(max(a[0], b[0])) + rpt + 2, W)
         ya, yb = max(int(min(a[1], b[1])) - rpt, 0), min(int(max(a[1], b[1])) + rpt + 2, H)
         if xa >= xb or ya >= yb:
             continue
-        X, Y = meander_points(xa, xb, ya, yb, j0, i0, segs[n_seg], lvl)
+        X, Y = meander_points(xa, xb, ya, yb, j0, i0, segs[n_seg], lvl, share)
         ab = b - a
         L2 = float((ab ** 2).sum())
         s = np.clip(((X - a[0]) * ab[0] + (Y - a[1]) * ab[1]) / max(L2, 1e-9), 0, 1)
@@ -936,7 +936,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     closed = 0
     for turn in range(6):
         add = np.zeros((H, W), bool)
-        for dy, dx, own in closing_pairs(segs, seg_at, lvl, turn > 0):
+        for dy, dx, own in closing_pairs(segs, seg_at, lvl, turn > 0, share):
             wl_ = np.zeros((H, W), bool)
             wr_ = np.zeros((H, W), bool)
             for k in range(1, CLOSE_REACH + 1):

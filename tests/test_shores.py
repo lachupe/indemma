@@ -158,9 +158,10 @@ class ChannelWander(unittest.TestCase):
         self.assertTrue((least == np.maximum(out, 3.5)).all(), "no wander takes a channel under its least")
 
 
-def _river(wide, beside=0):
+def _river(wide, beside=0, deck=None, foot=5.0):
     """Two rooms of water 64 points apart, along a row or (not `wide`) down a column, on land well over their level:
-    carve_and_fill()'s wet points with the channel along the rows. `beside`: a second pair, that many points south, in no way joined."""
+    carve_and_fill()'s wet points with the channel along the rows. `beside`: a second pair, that many points south, in no way joined. `deck`: columns of the window a bridge's deck lies over.
+    `foot`: the second room's level, the first one's being 5."""
     from bake.planes import planes_faces as pf
     H, W = (64, 96) if wide else (96, 64)
     ends = [(16, 32), (80, 32)] if wide else [(32, 16), (32, 80)]
@@ -176,9 +177,13 @@ def _river(wide, beside=0):
     ids = sorted(rooms)
     C = types.SimpleNamespace(plate_index={r: k for k, r in enumerate(ids)}, rivers=[], falls=[], canyon_members=frozenset(),
                               canyon_halves={})
+    decks = np.zeros((H, W), bool)
+    if deck:
+        decks[:, deck[0]:deck[1]] = True
+    levels = {r: (foot if r in ("2", "4") else 5.0,) for r in ids}
     _out, wet, _lev, _info = pf.carve_and_fill(np.full((H, W), 10.0), (1000, 1000 + H, 2000, 2000 + W), rooms, ids, plates,
-                                               {r: (5.0,) for r in ids}, {r: "water" for r in ids},
-                                               np.full((H, W), -1, np.int64), np.zeros((H, W), bool), C, {}, None, None, None, None,
+                                               levels, {r: "water" for r in ids},
+                                               np.full((H, W), -1, np.int64), decks, C, {}, None, None, None, None,
                                                {"west": 0.0, "north": 6.0})
     return wet if wide else wet.T
 
@@ -203,6 +208,11 @@ class ChannelMeander(unittest.TestCase):
     def test_two_bent_channels_side_by_side_keep_the_land_between(self):
         between = _river(True, 12)[32:45, 24:72]
         self.assertGreater((~between).sum(), 0.2 * between.size, "land between two channels that are not joined")
+
+    def test_the_bend_dies_out_under_a_bridge_and_at_a_fall_s_lip(self):
+        for what, made in (("under the deck", _river(True, deck=(44, 53))), ("at the lip", _river(True, foot=2.0))):
+            self.assertTrue((made[:, 45:52] == made[:, 45:46]).all(), what + " the shore runs straight")
+            self.assertFalse((made[:, 24:36] == made[:, 24:25]).all(), what + " only: further off it still bends")
 
 
 if __name__ == "__main__":
