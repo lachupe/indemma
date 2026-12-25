@@ -665,3 +665,46 @@ class SillAndSetIn(unittest.TestCase):
         self.assertTrue(row["laid"], row["reason"])
         self.assertAlmostEqual(row["set_in"]["cover"], 2.0 * s["scale"] - fit.SET_IN_DOOR_BACK - fit.point_reach(row["turn"]), places=3,
                                msg="a leafless mouth (the Troll Caves) dips in behind where its recess ends, as a hung door does")
+
+
+class SettlementFormMeetsItsLand(unittest.TestCase):
+    """A settlement form's ditch is a dike at the form's scale and never a pit between its hedge and the land beside it: on made-up land
+    that rises like a hill from every side in turn, hold_beds() leaves the ground no lower than a dike under the land or the level."""
+
+    DIKE = 0.2
+    SLOPE = 0.6
+
+    def rows(self):
+        from bake.inputs import hand_layers
+        return [r for r in hand_layers.gems() if r.get("settlement") and r.get("ditch")]
+
+    def held(self, gem, rise_side):
+        import numpy as np
+        level = 5.0
+        cx, cy = 20.0, -20.0
+        row = {"id": gem["id"], "laid": True, "drawn": True, "rooms": {"1": "away"}, "centre": [cx, cy], "turn": 0.0, "level": level,
+               "half": [gem["size"][0] / 2 + 0.5, gem["size"][1] / 2 + 0.5], "ditch": gem["ditch"]}
+        per = 8
+        fine = np.zeros((per * 40, per * 40))
+        jj, ii = np.mgrid[0:fine.shape[0], 0:fine.shape[1]]
+        wx = ((ii + 0.5) / per - 0.5) * fit.CELL
+        wy = (0.5 - (jj + 0.5) / per) * fit.CELL
+        ex, ey = wx - cx * fit.CELL, wy - cy * fit.CELL
+        out = {"north": ey, "south": -ey, "east": ex, "west": -ex}[rise_side] - row["half"][1] + fit.BED_HOLD_MARGIN
+        natural = level + self.SLOPE * np.maximum(out, 0.0)
+        fine[:] = natural
+        fit.hold_beds([row], fine, 0, 0, per)
+        return fine, natural, out
+
+    def test_no_pit_where_the_land_rises_from_any_side(self):
+        import numpy as np
+        for gem in self.rows():
+            for side in ("north", "south", "east", "west"):
+                fine, natural, out = self.held(gem, side)
+                near = (out > -3.0) & (out < 10.0)
+                low = float((fine - np.minimum(natural, 5.0))[near].min())
+                self.assertGreaterEqual(low, -self.DIKE, "%s: the land under the hill's %s foot is %.2f under it" % (gem["id"], side, -low))
+
+    def test_the_ditch_is_a_dike_at_the_forms_scale(self):
+        for gem in self.rows():
+            self.assertLessEqual(float(gem["ditch"]["depth"]), self.DIKE, gem["id"])
