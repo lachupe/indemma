@@ -146,6 +146,19 @@ class Frames(unittest.TestCase):
         for key in (e["key"] for e in table["edges"]):
             self.assertEqual({p.mesh for f in framed for p in f["result"]["pieces"].get(key, ())}, {wall}, key)
 
+    def test_a_side_beside_a_room_of_another_storey_is_laid_as_one_beside_nobody(self):
+        """Rivendell's ledge 111189 (12-25): its south side names the river room beside it, which lies a storey higher."""
+        key = "s0r0:south|"
+
+        def standing(beside):
+            table, facts = frame_table(n=1)
+            next(e for e in table["edges"] if e["key"] == key).update({"beside": beside} if beside else {})
+            framed = laid(table, facts)
+            self.assertEqual(sf.failures(framed), [])
+            return [(p.x, p.y) for f in framed for p in f["result"]["pieces"].get(key, ())]
+        self.assertTrue(standing(""))
+        self.assertEqual(standing("s1r0"), standing(""))
+
     def test_a_room_a_hair_off_the_line_leaves_the_rests_beside_it(self):
         for gap, rested in ((0.0, True), (0.0002, True), (-0.0002, True), (0.01, False)):
             here = {"a": {"rect": (0, 0, 1, 1), "floor": 0.0}, "b": {"rect": (0.25, -0.5 - gap, 0.75, -gap), "floor": 0.0, "scale": 0.5}}
@@ -379,6 +392,19 @@ class WaterAndDrops(unittest.TestCase):
         listing = sf.listing_of(dict(land_result(), held={}, why={}), framed, table["edges"], {"sides": {}})
         self.assertEqual(listing.get(sf.DROP), len(drops))
         self.assertFalse(listing.get("unlisted"))
+
+    def test_a_bridges_edge_over_its_river_is_the_drops_and_only_an_open_airs_one(self):
+        river = {"terrain": "WATER", "floor": -3.85, "rect": (9.0, 0.0, 12.0, 1.0), "sky": "open"}
+        bridge = {"terrain": "ROAD", "floor": 0.0, "rect": (10.0, 0.0, 11.0, 1.0), "sky": "open"}
+        lone, to_bank = closed("bridge", "east"), closed("bridge", "north", "bank", "south")
+        here = {"bridge": bridge, "river": river, "bank": dict(bridge, rect=(10.0, 1.0, 11.0, 2.0))}
+        self.assertTrue(sf.over_river(here, lone))
+        self.assertFalse(sf.over_river(here, to_bank))
+        self.assertFalse(sf.over_river(here, closed("river", "east")))
+        self.assertFalse(sf.over_river(here, closed("bank", "east")))
+        for changed in ({"floor": -3.0}, {"rect": (8.0, 0.0, 11.0, 1.0)}, {"terrain": "CITY"}, {"sky": "roofed"}):
+            self.assertFalse(sf.over_river(dict(here, bridge=dict(bridge, **changed)), lone), changed)
+        self.assertEqual(sf.drop_keys({lone["key"]}, {lone["key"]: {"blocker": "bramble"}}, {lone["key"]: lone}, here), {lone["key"]})
 
     def test_a_side_over_the_drop_is_the_drops_with_no_piece_whatever_the_seed(self):
         """FIX.439: the drop is the map's (over_drop()), never the seeded laying's: under two seeds the same sides are DROP, none with a piece."""

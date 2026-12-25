@@ -230,12 +230,34 @@ A roofed room of worked stone gets boards on joists only where something says ho
 words of `data/house_kit/ceilings.json`:
 
 1. A reading of the roof, or the room's own words about its ceiling (`says`), decide.
-2. Elven, dwarven, hobbit and orcish people keep their stone.
-3. The room's own name, or the file name of the model that stands over it, says stone (a hall, a tower, a cellar, a road): stone.
+2. Dwarven-made rooms keep their stone (`RoomCeiling.dwarven_made`).
+3. The room's own name, or the file name of the model that stands over it, says stone (a hall, a cellar, a road): stone. A tower or a keep does not.
 4. A model that stands (`house_model` of the baked room; a refused one says nothing), a kit house, or a house in the room's name: boards.
 5. The names of the building's rooms say stone, or its walls are read as marble or hewn rock: stone. Then a house among them: boards.
 6. The place is a stronghold: its own name is a `strongholds` word, or more than half of its covered rooms lie in the rock or are named for stone: stone.
 7. Nothing says anything: boards. These are private homes and back rooms.
+
+A vault or an underground hewn room is then given a look by the place (`RoomCeiling.own_look`, `placed_look`), never to dwarven-made rooms and never over a
+stone the room says for itself (words or roof reading of stone, a painted or domed ceiling, a castle crown). Dwarven-made is the one test
+`RoomCeiling.dwarven_made`: the people are in `keeps`, or no people is stated and the kit begins with `keeps_kit`; another people stated holds over a dwarven kit.
+In this order:
+
+1. Underground, a ceiling said or read as wood (a stated roof reading, or the room's own words) wins: the people's boards, else `wood_look` (`joists`).
+2. Underground, with no stated worked masonry, and words that say cave, cavern, grotto, stalactites, stalagmites or an underground lake (`cave_words`; a cave-in or a cellar is not one): rough rock (`cave_look`).
+3. A room of a read hall (`ceiling_hall`) keeps its stone.
+4. `people_looks`: elven and silvan pale boards on pale beams, hobbit wood panels on dark beams, orc and troll rooms logs when roofed and rough rock underground.
+5. A cellar or basement (`under_house`) of Men whose words name a house above it, or whose way up leads to a roofed room: boards on joists.
+6. Underground, or named for a `no_house` word (road, square, passage, passageway, checkpoint, junction, tunnel, prison, dungeon, catacombs, cistern, barrow, grave, pit, tube, cellar, cellars, basement), and not a `stone_over` word: `men_look`, plain masonry.
+
+Rooms of one hall (ADR 0190: the read halls and the open rooms joined to them by `join_open_rooms`, which compares the kind before any look) share one look: rough rock
+if any member says cave, else the commonest look when every member has one, else none (the hall keeps its stone). So no lake or hall changes its ceiling in the middle.
+
+`looks` names each look: its kind, the house material of its boards, the colours of boards and beams. Plain masonry is a flat vault without ribs.
+Every vault that is not painted or domed and not dwarven-made (plain masonry, or a stone vault kept by the room's words, a hall, a reading) keeps its shape and ribs
+but is drawn with a small-stone picture, not modelled blocks: the boards' shader (`ceiling_boards`, one variant) maps the house atlas layer `stone` or
+`rubble` by world position at the material's own metres, with its rough and bump, tinted like the room's walls. The layer is `stone` (dressed, cut or block walls),
+`rubble` where the walls reading is in `rubble_walls` or the kit is `rubble_kits` (ruined); `layers` fixes it for a people (elven and silvan: the plaster layer (white_plaster) held flat by its coat and tinted with the wall's own colour (wall_rock), ribs in the same plaster).
+Dwarven halls and dwarven-made places keep the vault of blocks and ribs (ADR 0186, 0190).
 
 ## Looks
 
@@ -478,7 +500,8 @@ player stands in and the inside view never change the choice.
 
 **A house is planned at the size its room has, and nothing stretches it.** `size` in a crown is the room's size in cells, and every reader takes it from there: `BuildingIndex.fits`
 (a room of another size gets no plan), `LidPlacement.of_house` (a planned lid stands on the middle of its anchor room, unscaled), `SideKitDraw`
-(one ground frame for a side, on the whole side) and `tools/house_lab/plan_audit.py`. A house without a plan keeps `LidPlacement.lid_transform`. A longer wall gets more
+(one ground frame for a side, on the whole side) and `tools/house_lab/plan_audit.py`. An elven room drawn small (`scale` under 1) has a roof of its own,
+planned in the room's own units with its scale in `tall` (`past_walls.in_units_of`); the lid is that much lower and `HouseKitRoofs.keep_true` gives the pieces the same scale sideways. A house without a plan keeps `LidPlacement.lid_transform`. A longer wall gets more
 bays: `bay_axes` lays the windows 4.5 to 9 m apart, on the same axes in every storey, with the door on the axis its way has; a side without a street keeps every second one. A house deeper than one roof can span (`WIDEST_RANGE`) carries equal parallel
 ranges. Where a neighbour touches only a part of a side (`held`, `Fixture.party`) that part is bare wall. The live
 ground timbers of the free rest still stand 0.46 m outside, so `grounded` plans the ground floor once more on that outline and only the storeys above keep the room's own line; the frame

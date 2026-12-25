@@ -21,7 +21,7 @@ from bake.shared import keys, map_seed, meet, paths  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from tools.house_lab import block_roof as B  # noqa: E402
 from tools.house_lab import elven_homes  # noqa: E402
-from tools.house_lab.past_walls import NEAR, Higher, enters, higher_rooms, level_of, stands_over  # noqa: E402
+from tools.house_lab.past_walls import NEAR, Higher, enters, higher_rooms, in_units_of, level_of, stands_over  # noqa: E402
 
 LOOKS_PATH = ROOT / "data" / "house_kit" / "elven_looks.json"
 OUT_PATH = ROOT / "data" / "house_kit" / "elven_roofs.json"
@@ -164,6 +164,22 @@ def held_in(world, rows: dict, homes: dict[str, elven_homes.Home]) -> dict[str, 
     return held
 
 
+def small_in(world, rows: dict, homes: dict[str, elven_homes.Home]) -> dict[str, dict]:
+    return {room: said for room, said in roofed_rooms(world, rows).items()
+            if room not in homes and rows.get(room) and rows[room][8] == "roofed" and 0.0 < float(rows[room][6]) < 1.0 and not said["capped"]}
+
+
+def small_roof(world, frame: str, rows: dict, room: str, held: dict[str, dict], homes: dict[str, elven_homes.Home], profile: B.Profile, finish: dict) -> dict:
+    seen, tall = in_units_of(rows, room), float(rows[room][6])
+    out = {**bare_roof(frame, rows[room], room, profile, finish), "tall": tall}
+    if built_over(seen, room, homes, profile.height(0.0, min(seen[room][2:4]) * B.CELL_UNITS / 2.0)):
+        return out
+    cell = roof_cell(room, seen[room])
+    cover = B.covers([cell], stops(seen, stands_in(world, seen), held, [cell]))[0]
+    clear = elven_homes.clear_of_corners(seen, clear_of_floors(seen, cover, profile), held.keys(), homes)
+    return {**out, "placements": B.rows_of(clear, profile, finish)}
+
+
 def built_over(rows: dict, room: str, homes: dict[str, elven_homes.Home], top: float) -> bool:
     others = rows if room in homes else [home for home in homes if home in rows]
     return any(rows[other] and 0.01 < level_of(rows[other]) - level_of(rows[room]) < top and stands_over(rows[other], rows[room]) for other in others if other != room)
@@ -215,6 +231,9 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "", homes: 
             beside = {side: at[B.beside(cell, side)] for side in cover.ridge + cover.gutters}
             out[cell.key] = {**bare_roof(frame, rows[cell.key], blocks[cell.key], profile, finish), "beside": beside,
                              "placements": B.rows_of(cover, profiles[cell.key], finish, inner[cell.key])}
+    small = small_in(world, rows, homes)
+    for room in sorted(small, key=int):
+        out[room] = small_roof(world, frame, rows, room, {**held, **small}, homes, profile, finish_of(looks, shape, small[room]["look"]))
     return out
 
 
@@ -407,8 +426,9 @@ def build(name: str = "", world=None) -> dict:
         every.update(roofs_in(world, frame, rows_in[frame], looks, name, homes[frame]))
     legends = {room for held in homes.values() for room in held}
     roofs = {room: roof for room, roof in every.items() if room not in legends}
-    under = columns_of([list(map(str, cluster["rooms"])) for cluster in world.clusters.values()], roofs, frames)
-    joined = joined_houses(plot_house.table()["joined"]["houses"], {key: room for room, key in stable.items()}, roofs, under, frames, lambda frame: world.spaces[frame].get("icon", ""))
+    full = {room: roof for room, roof in roofs.items() if "tall" not in roof}
+    under = columns_of([list(map(str, cluster["rooms"])) for cluster in world.clusters.values()], full, frames)
+    joined = joined_houses(plot_house.table()["joined"]["houses"], {key: room for room, key in stable.items()}, full, under, frames, lambda frame: world.spaces[frame].get("icon", ""))
     shared = [tops for tops in (tops_of(rooms, under) for rooms in joined) if len(tops) > 1]
 
     def with_shares(frame: str, rows: dict, made: dict[str, dict]) -> dict[str, dict]:
@@ -429,7 +449,7 @@ def build(name: str = "", world=None) -> dict:
         for room, variants in alone.items():
             every[room]["alone"] = variants
     return {"schema": "house-kit-roofs-2", "roofs": roofs, "homes": {room: every[room] for room in sorted(legends, key=int)},
-            "houses": house_table(roofs, under, frames, ways, stable, joined, edges["edges"])}
+            "houses": house_table(full, under, frames, ways, stable, joined, edges["edges"])}
 
 
 def main() -> None:

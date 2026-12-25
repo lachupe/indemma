@@ -21,7 +21,7 @@ face alone (bake/side_pieces/side_portals.py, keyed face_key()), as a way of one
 is its own wall or course (rests(), keyed rest_key()). Left to the room's own builders, unlisted: a tree room's ways. A room drawn smaller than its cell (a miniature realised into a frame) is laid on its own rectangle at its scale, as the world's (bake/side_pieces/side_small.py, FEAT.210 step 2). A frame's piece is in the frame's own coordinates (cell X's middle at 16 X), its z off
 its storey's level (floor - storey * LEVEL_HEIGHT), its tile row [tx, ty, first, count, frame, storey] (encode()).
 FIX.418: the flat ground knows the frame's water rooms and deathtraps (flat_ground(): never drawn, a hole), so no piece stands in the water or over
-the drop (T9, the footing), and a side with no floor either side (over_drop()) or along a town's dike (over_dike()) is the drop's (DROP, the header's `held`): nothing is kept
+the drop (T9, the footing), and a side with no floor either side (over_drop()), a bridge's edge over its river (over_river()) or along a town's dike (over_dike()) is the drop's (DROP, the header's `held`): nothing is kept
 on it, whatever the seeded laying did (drop_keys(), FIX.439).
 
     python3 -m bake.side_pieces.side_frames --map MAP [--edges FILE] [--out FILE]     the report over data/world (with --out, side_pieces.bin with frames)
@@ -444,6 +444,26 @@ def over_drop(here, e):
     return bool(rooms) and all(room in here and here[room].get("deathtrap") for room in rooms)
 
 
+def over_river(here, e):
+    """Whether edge `e` is the open side, nobody across, of a room in the open air that stands whole over a water room of its storey, its floor
+    more than half a storey above that water: a bridge's edge. Its deck is the bridge's own and past it is the drop to the river, so nothing
+    is composed there (8035 Gracefully Arched Bridge, "without rail or kerb", over 7988)."""
+    rooms = [room for room, _ in faces(e) if room]
+    if len(rooms) != 1 or rooms[0] not in here:
+        return False
+    deck = here[rooms[0]]
+    if not hold_proofs.open_air(deck.get("terrain"), deck.get("sky")) or deck.get("terrain") in sc.WATER_GROUND:
+        return False
+    west, south, east, north = deck["rect"]
+    for rid, room in here.items():
+        if rid == rooms[0] or room.get("terrain") not in sc.WATER_GROUND or float(deck["floor"]) - float(room["floor"]) <= LEVEL_HEIGHT / 2.0:
+            continue
+        x0, y0, x1, y1 = room["rect"]
+        if x0 <= west + 0.01 and y0 <= south + 0.01 and x1 >= east - 0.01 and y1 >= north - 0.01:
+            return True
+    return False
+
+
 def over_dike(here, e, land):
     """Whether a town's dike (Land.dug) runs under half or more of edge `e`'s line: the dike is the edge there, and what is left of a course
     beside it would stand alone and close nothing."""
@@ -467,7 +487,7 @@ def state_tower(result, key, edge):
 
 
 def drop_keys(course, sides, edge_of, here, listed=frozenset(), held=None, land=None):
-    """The course keys of a storey that are the drop's (DROP): a composed course (its record has a blocker, no plate) whose edge is over_drop() or, in the
+    """The course keys of a storey that are the drop's (DROP): a composed course (its record has a blocker, no plate) whose edge is over_drop(), over_river() or, in the
     frame's `land`, over_dike(), not a city's or interface side, a model's room nor a side a house fills. Decided from the map alone, before and whatever the laying: no piece is kept on such a
     side, so whether it shows the drop never rests on where the seeded stones happened to fall (FIX.439: a taller wall's draws turned two such
     sides from a stray stone into the drop and one back)."""
@@ -477,7 +497,7 @@ def drop_keys(course, sides, edge_of, here, listed=frozenset(), held=None, land=
     for key in course:
         rec = sides.get(key) or {}
         if "blocker" in rec and not rec.get("plate") and key not in listed and held.get(key) not in ("model", sp.HOUSE_HELD) and key in edge_of \
-                and (over_drop(here, edge_of[key]) or over_dike(here, edge_of[key], land)):
+                and (over_drop(here, edge_of[key]) or over_river(here, edge_of[key]) or over_dike(here, edge_of[key], land)):
             out.add(key)
     return out
 
@@ -571,7 +591,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
             continue
         elif e["key"] not in city and (how is None and course_way(e, frame_rooms, here) or how == "field" and field_way(e, here) or seat_way(world, e, frame_rooms)):
             ways.add(e["key"])
-        chosen.append({k: v for k, v in e.items() if k != "coarse"})
+        chosen.append({k: v for k, v in e.items() if k != "coarse" and (k != "beside" or v in here)})
     kept = course | kit | ways
     if not kept and not planks:
         left_ways = {e["key"]: way_left(e, frame_rooms) for e in chosen if e.get("kind") in WAY_KINDS}

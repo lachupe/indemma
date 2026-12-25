@@ -248,8 +248,8 @@ func run() -> void:
 		var slot: Rect2 = hud.loading_slot()
 		var centred: float = clampf((hud.screen.x - line.size.x) * 0.5, slot.position.x, slot.end.x - line.size.x)
 		check(absf(line.position.x - centred) <= 1.0, "%s: the line is centred in its slot: %s, slot %s" % [window, line, slot])
-		check(line.position.y >= hud.top_status.get_rect().end.y and line.position.y <= hud.top_status.get_rect().end.y + 2.0 * Hud.MARGIN,
-			"%s: the line stands right under the status strip: %s, strip %s" % [window, line, hud.top_status.get_rect()])
+		check(line.position.y >= hud.top_strip.get_rect().end.y and line.position.y <= hud.top_strip.get_rect().end.y + 2.0 * Hud.MARGIN,
+			"%s: the line stands right under the status strip: %s, strip %s" % [window, line, hud.top_strip.get_rect()])
 		for part: Control in [hud.fight_row, hud.bars, hud.system, hud.stats, hud.console, hud.minimap, hud.frame, hud.info, hud.menu_back]:
 			check(not part.is_visible_in_tree() or not line.intersects(part.get_global_rect()),
 				"%s: in play the line covers no panel, button or log line: %s over %s %s"
@@ -284,11 +284,13 @@ func run() -> void:
 		hud.set_panels_shown(true)
 		await settle(3)
 		var view_was: String = hud.view_mode
+		hud.set_full_transcript(true)
 		hud.set_view_mode("transcript", false)
 		await settle(3)
 		check(hud.console.get_global_rect().position.y >= line_panel.get_global_rect().end.y,
 			"%s: in transcript mode the log starts under the line: %s, line %s" % [window, hud.console.get_global_rect(), line_panel.get_global_rect()])
 		hud.set_view_mode(view_was, false)
+		hud.set_full_transcript(false)
 		await settle(2)
 		check(line.position.x >= 0.0 and line.end.x <= root.get_visible_rect().size.x, "%s: the line fits the width: %s" % [window, line])
 		var map: Rect2 = hud.shown_map()
