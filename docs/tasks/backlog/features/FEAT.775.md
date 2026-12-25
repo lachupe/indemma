@@ -16,36 +16,36 @@ deep_check: "hud_smoke, minimap_smoke"
 # FEAT.775 — One strip along the top right: music, status, link mark, report, gear; the minimap's buttons under the minimap
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request (the user, 2026-12-25): "Move the top status bar with capture fps examine mmapper to the right. Place it right on top of the screen, remove MMapper blabla leave just the link button indicator, make it clickable to connect. On the very right side place the settings button, replace the icon to something more standard
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Put report button next to it, music button on the left side. 
+The minimap buttons go to minimap
+right under it in the right corner"
+Outcome: the centred status bar and the corner's buttons become one strip along the top right edge; the minimap's own buttons (find a room, room grid) move under the minimap's right corner.
+Unchanged: what each button and mark does, the bar before the game (Settings, Quit), the large map's own frame.
+Constraints: ADR 0381 put the place picture directly under the minimap's right edge; the two buttons now take that corner and the picture stands left of them.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In the game one strip lies at the very top of the window, at its right edge, with nothing centred: from left to right the music button, the transcript chip and the capture, FPS and examine marks where shown, the time, the link mark, the report flag, and in the very corner the settings button. Growing texts push to the left; the time and the buttons keep their place.
+- The settings button shows a gear and opens the menu it opened before.
+- The link mark is an indicator without words, coloured by state, with a full click target; its tooltip says what the words said. A click connects while disconnected and cancels a waiting connection. While connected a click never drops the link by itself: it offers Disconnect.
+- Find a room and the room grid stand right under the minimap in its right corner; then to the left the place picture and, offline, the time, weather, ground and pause buttons, all lined up. Hidden with the minimap and under the large map as those are; the find key and Settings entries still work.
+- Nothing overlaps at 1280x720, 1600x900 and 2560x1440: strip, minimap, player frame, notices, transcript, status corner.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: hud_corners_smoke
+- check: hud_smoke
+- check: hud_edges_smoke
+- check: minimap_smoke
+- check: link_quality_smoke
+- check: offline_world_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The assistant's readings (reversible): "minimap buttons" are the magnifier and the grid; "music button on the left side" is the strip's left end; the time, not named, stays in the strip. The assistant decided that a click while connected offers Disconnect instead of cutting the link, since the mark is now small.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: the worker builds it, then one independent review.
