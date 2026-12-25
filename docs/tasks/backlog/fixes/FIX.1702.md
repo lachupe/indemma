@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "The seven rooms show pale dressed stone overhead"}
 topic_plan: "self"
 fast_check: "ceilings_smoke"
 deep_check: "landing gate; pictures where a room is named"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1702-elven-stone-ceilings-1225"
+worktree: "mume3d-bf-1702"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1702", "branch": "fix/1702-elven-stone-ceilings-1225", "started": "2026-12-25T18:10:04Z"}
 ---
 
 # FIX.1702 — Seven elven rooms whose words name stone overhead get the plaster ceiling; they should have pale dressed stone
