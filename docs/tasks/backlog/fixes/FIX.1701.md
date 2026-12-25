@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"visual": "115892 looking north: no black gap at the hall's ceiling"}
 topic_plan: "self"
 fast_check: "ceilings_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1701-lake-ceiling-1225"
+worktree: "mume3d-bf-1701"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1701", "branch": "fix/1701-lake-ceiling-1225", "started": "2026-12-25T13:07:54Z"}
 ---
 
 # FIX.1701 — Lake 115892: black gap between ceiling edge and rock wall at the upper right (also on main)
