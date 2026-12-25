@@ -49,6 +49,7 @@ const STAY_FAR: float = 1.5
 const WRONG_HALF: float = 100.0
 const ROW_APART: float = 0.5
 const DECK_EDGE: float = 0.2
+const END_SHARE: float = 0.25
 const EVERYWHERE := Vector2(-INF, INF)
 
 class Field extends RefCounted:
@@ -107,6 +108,14 @@ class Deck extends RefCounted:
 
 	func centre() -> Vector3:
 		return middle + side * (low + high) * 0.5
+
+	func near_end(at: Vector3) -> bool:
+		var ends := Vector2(INF, -INF)
+		for spot: Vector3 in spots:
+			var along: float = (spot - middle).dot(way)
+			ends = Vector2(minf(ends.x, along), maxf(ends.y, along))
+		var stood: float = (at - middle).dot(way)
+		return minf(stood - ends.x, ends.y - stood) < (ends.y - ends.x) * END_SHARE
 
 	func between_files(at: Vector3) -> bool:
 		return files > 0 and roundi(((at - middle).dot(side) - low) / (high - low) * float(files)) % 2 == 1
@@ -347,7 +356,7 @@ static func tries_of(occ: RoomOccupants, deck: Deck, ways: Array[Vector3], by_pl
 	var hit: bool = occ.line.stands_first(RoomChars.PLAYER)
 	var tries: Array[Try] = []
 	if deck != null:
-		for shift: int in range(2 if by_player and spill else 1):
+		for shift: int in range(2 if by_player and spill and deck.near_end(occ.viewer) else 1):
 			for way: Vector3 in ways:
 				for close: int in [0, PACKED - 1, PACKED]:
 					tries.append(Try.new(way, close, shift))

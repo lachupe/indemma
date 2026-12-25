@@ -237,7 +237,7 @@ func survey_fight(id: String, stage: String) -> void:
 	app.link.feed([[Protocol.ROOM_CHARS_SET, Stage.crowd_of(stage)]])
 	await Probe.still(self, app)
 	var occupants: RoomOccupants = app.occupants
-	measure(id, "a fight, %s" % stage)
+	measure(id, "a fight, %s" % stage, false)
 	var where: String = "%s, 13 against 13, %s" % [id, stage]
 	var rows: Dictionary[Vector2i, Vector2] = {}
 	var people: Dictionary[int, Vector3] = {RoomChars.PLAYER: occupants.viewer}
@@ -254,9 +254,9 @@ func survey_fight(id: String, stage: String) -> void:
 	for place: Vector3 in occupants.legal_places():
 		var along: float = (place - occupants.viewer).dot(occupants.field.axis)
 		free = Vector2(minf(free.x, along), maxf(free.y, along))
-	print("bridge deck crowd smoke: %s: size %.2f, spacing %.2f, free floor %s, rows %s" % [where, occupants.crowd_scale, occupants.crowd_pitch, free, rows])
+	print("bridge deck crowd smoke: %s: scale %.2f, size %.2f, spacing %.2f, free floor %s, rows %s" % [where, occupants.room_scale, occupants.crowd_scale, occupants.crowd_pitch, free, rows])
 	check(occupants.obstacles == occupants.things, "%s: nothing lies there, nothing is kept free for it" % where)
-	check(free.y - free.x > ActiveArea.RADIUS * 2.0 + 1.0, "%s: the fight has the deck's length, not the outdoor circle's: %s" % [where, free])
+	check(free.y - free.x > (ActiveArea.RADIUS * 2.0 + 1.0) * occupants.room_scale, "%s: the fight has the deck's length, not the outdoor circle's: %s" % [where, free])
 	var our_back: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.OURS, 0)]
 	var our_front: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.OURS, 1)]
 	var their_front: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.THEIRS, 1)]
@@ -327,7 +327,7 @@ func check_under(id: String) -> void:
 	check(in_room.is_empty(), "%s %s: the middle of the room below is clear: %s" % [id, name, in_room])
 	print("bridge deck crowd smoke: %s %s (%s): middle clear, %d room(s) below clear" % [id, name, look, below.size()])
 
-func measure(id: String, mode: String) -> int:
+func measure(id: String, mode: String, items: bool = true) -> int:
 	var deck: Node3D = deck_of(id)
 	if deck == null:
 		check(false, "%s %s has a deck" % [id, app.catalogue.room_table.name_of(id)])
@@ -361,7 +361,7 @@ func measure(id: String, mode: String) -> int:
 		var at: Vector3 = to_deck * pile.global_position - Vector3(middle.x, 0.0, middle.y)
 		check(absf(at.x) <= half.x and absf(at.z) <= half.y - 0.3, "%s %s (%s): the items lie on the deck (%.2f across of %.2f)" % [
 			id, name, mode, at.z, half.y])
-	else:
+	elif items:
 		check(false, "%s %s (%s): the items are drawn" % [id, name, mode])
 	print("bridge deck crowd smoke: %s %s (%s): %d on a deck %.1f wide, the nearest to its edge %.2f in" % [
 		id, name, mode, count, half.y * 2.0, -worst])

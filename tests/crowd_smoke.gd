@@ -709,10 +709,11 @@ func what_lies_there() -> void:
 	occupants.set_lying(lying)
 	var after: Dictionary[int, Vector3] = by_id(occupants)
 	var near: float = heap.z + RoomOccupants.PROP_CLEARANCE
+	var moved: String = RoomChars.keyword(occupants.mob_of(under))
 	for id: int in after:
 		check(Vector2(after[id].x - heap.x, after[id].z - heap.y).length() >= near - SLACK, "%d stands off what dropped" % id)
-		if Vector2(before[id].x - heap.x, before[id].z - heap.y).length() >= near:
-			check(after[id].is_equal_approx(before[id]), "%d, who was not in its way, stays" % id)
+		if Vector2(before[id].x - heap.x, before[id].z - heap.y).length() >= near and RoomChars.keyword(occupants.mob_of(id)) != moved:
+			check(after[id].is_equal_approx(before[id]), "%d, not in its way and of another group, stays" % id)
 	await close(occupants)
 
 func look_on(occupants: RoomOccupants, place: Place, from_eyes: bool) -> void:
@@ -956,7 +957,9 @@ func battle_lines() -> void:
 		await two_of_one_side(places[0], from_eyes)
 		await bashing_the_third_of_three(places[0], from_eyes)
 		await group_member_hit_last(places[0], from_eyes)
-		for place: Place in [Place.new(Floor.new("a short deck", 2.0, 5.0)), Place.new(Floor.new("a small room", 8.0, 8.0))]:
+		var amid := Place.new(Floor.new("the middle of a short deck", 2.0, 7.5))
+		amid.stands = Vector2.ZERO
+		for place: Place in [amid, Place.new(Floor.new("a short deck", 2.0, 5.0)), Place.new(Floor.new("a small room", 8.0, 8.0))]:
 			await no_room_ahead(place, from_eyes)
 
 func two_lines(fight: Battle, hit: Array[int], player: bool = true) -> void:

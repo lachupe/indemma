@@ -290,7 +290,8 @@ side; the place across from the opponent still counts there.
 
 On a narrow deck (`NARROW_WIDTH`) the lines run across it, one side to each end, at least `LEAST_FILES` abreast, a third
 side beyond the enemy; only when it is full do the rows close up entirely (`PACKED`). A player who is hit at the very
-end of a deck, with no room for his side behind him, has his line before him; the enemy never stands behind him.
+end of a deck, in its last quarter (`Deck.near_end()`), with no room for his side behind him, has his line before him;
+anywhere else everyone gets smaller instead. The enemy never stands behind him.
 Somebody whose line and side did not change keeps his place (`keeps()`), so hitting, disengaging and one more coming or
 leaving move only those whose row changed. Every place, and that of the mount, passes `clear_floor()`; when somebody
 finds none (`squeeze_in()`) or would stand before his own front row, the whole room is laid at the next level.
