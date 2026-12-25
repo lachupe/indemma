@@ -69,6 +69,7 @@
   },
   "gable_light": {
    "files": ["elven/gable-light"], "made": [1.56, 2.2, 0.35], "hold": [0.1, 0.1, 0.05], "size": [[1.56, 2.2, 0.35], [1.56, 4.2, 0.35]], "takes": ["gable_light"],
+   "far": ["body", "accent"],
    "surfaces": {"body": {"material": "carved_wood", "colour": "e4dfd2"}, "accent": {"material": "glass"}}
   },
   "door_leaf": {

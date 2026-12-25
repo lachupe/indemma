@@ -41,6 +41,8 @@ const ELVEN_LOOKS: Dictionary = {
 }
 const PAVILION_LOOK: String = "dark_wood"
 
+const ELVEN_LOOKS_PATH: String = "res://data/house_kit/elven_looks.json"
+
 const LID_KITS: Dictionary = {
 	"town": {
 		"span": {"piece": "roof_gable"},
@@ -48,7 +50,7 @@ const LID_KITS: Dictionary = {
 		"single": {"piece": "roof_pyramid"},
 	},
 	"white_tile": {
-		"own_colour": true, "saturation": 0.35,
+		"own_colour": true, "slates": true,
 		"span": {"piece": "rv1129_roof_span"},
 		"end": {"piece": "rv1129_roof_gable_end", "ridge": "z", "out": 1, "ridge_share": 0.66},
 		"single": {"piece": "rv1129_roof_square", "ridge_share": 0.71},
@@ -789,7 +791,8 @@ func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		var built: ArrayMesh = GpuReadback.made(surfaces[piece])
 		if built == null or built.get_surface_count() == 0:
 			continue
-		add_mesh(built, kit_material(look, meshes[piece].surface_get_material(0) as StandardMaterial3D,
+		add_mesh(built, slated(meshes[piece], kit_name) if bool(slots.get("slates", false))
+			else kit_material(look, meshes[piece].surface_get_material(0) as StandardMaterial3D,
 			float(slots.get("saturation", -1.0)) if own_colour else -1.0), "Roof")
 	if pieces.is_empty():
 		return false
@@ -803,6 +806,18 @@ func kit_material(look: Dictionary, source: StandardMaterial3D, saturation: floa
 		return covering_material(look, source)
 	var tint: Color = Color.WHITE.lerp(look.get("tint", Palette.COUNTRY) as Color, KIT_SHADE) * weathering()
 	return Palette.both(Palette.shade(source, tint, saturation, 0.0, Palette.DETAIL_NONE))
+
+func slated(mesh: Mesh, look_name: String) -> ShaderMaterial:
+	return Palette.both(Palette.as_colour(mesh, 0, slate_tone(look_name) * weathering(), Palette.DETAIL_NONE))
+
+static func slate_tone(look_name: String) -> Color:
+	var looks := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ELVEN_LOOKS_PATH)), "looks")
+	var covering := TypedRead.dict(TypedRead.dict(looks, look_name), "covering")
+	var kind := TypedRead.text(covering, "material")
+	var colour := TypedRead.text(covering, "colour")
+	var drawn := HouseScans.material_for(kind, colour) as ShaderMaterial
+	var lift: float = (drawn.get_shader_parameter("tint") as Color).g / Color(colour).g if drawn != null else 1.0
+	return HouseScans.mean_tone(kind, colour) * Color(lift, lift, lift)
 
 static func kit_frame(entry: Dictionary, mesh: Mesh) -> Dictionary:
 	var piece: String = str(entry["piece"])

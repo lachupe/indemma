@@ -43,6 +43,18 @@
    "shape": "arch",
    "width": 1.4
   },
+  "house_parts/grey_havens/door-leaf": {
+   "depth": 0.12,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 0.82
+  },
+  "house_parts/rivendell/door-leaf": {
+   "depth": 0.12,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 0.82
+  },
   "props/meshy-fornost-gate/Gate_Leaf": {
    "depth": 0.52,
    "height": 4.9,
@@ -152,6 +164,18 @@
    "height": 3.6,
    "shape": "arch",
    "width": 2.8
+  },
+  "house_parts/grey_havens/gate": {
+   "depth": 1.2,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 1.7
+  },
+  "house_parts/rivendell/gate": {
+   "depth": 1.2,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 1.7
   },
   "house_parts/tharbad/gate-tower": {
    "depth": 22.84,
