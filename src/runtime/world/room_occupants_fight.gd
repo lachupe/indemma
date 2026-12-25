@@ -1,7 +1,6 @@
 class_name RoomOccupantsFight
 extends RefCounted
 
-const Camp = RoomOccupantsLine.Camp
 const BODY_APART: float = 0.6
 const FULL_REACH: float = 2.2
 const SADDLE_ROW: float = 1.5
@@ -83,17 +82,17 @@ class Field extends RefCounted:
 	func middle() -> float:
 		return front + gap * 0.5
 
-	func depth(camp: Camp, y: float) -> float:
-		return front - y if camp == Camp.OURS else y - front - gap
+	func depth(camp: RoomOccupantsLine.Camp, y: float) -> float:
+		return front - y if camp == RoomOccupantsLine.Camp.OURS else y - front - gap
 
-	func line(camp: Camp, away: float) -> float:
-		return front - away if camp == Camp.OURS else front + gap + away
+	func line(camp: RoomOccupantsLine.Camp, away: float) -> float:
+		return front - away if camp == RoomOccupantsLine.Camp.OURS else front + gap + away
 
-	func faces(camp: Camp, from: Vector3) -> Vector3:
+	func faces(camp: RoomOccupantsLine.Camp, from: Vector3) -> Vector3:
 		match camp:
-			Camp.OURS:
+			RoomOccupantsLine.Camp.OURS:
 				return axis
-			Camp.THEIRS:
+			RoomOccupantsLine.Camp.THEIRS:
 				return -axis
 		return at(0.0, middle()) - from
 
@@ -231,7 +230,7 @@ class Knot extends RefCounted:
 	var band := EVERYWHERE
 
 	func widest(first: bool) -> int:
-		return maxi(in_line.get(Vector2i(Camp.OURS, int(first)), 0), in_line.get(Vector2i(Camp.THEIRS, int(first)), 0))
+		return maxi(in_line.get(Vector2i(RoomOccupantsLine.Camp.OURS, int(first)), 0), in_line.get(Vector2i(RoomOccupantsLine.Camp.THEIRS, int(first)), 0))
 
 	func files_at(first_ranks: int, ranks: int) -> int:
 		return maxi(1, maxi(ceili(float(widest(true)) / float(first_ranks)), ceili(float(widest(false)) / float(ranks))))
@@ -248,19 +247,19 @@ class Knot extends RefCounted:
 class Stand extends RefCounted:
 	var bands: Dictionary[int, Vector2] = {}
 	var points: Dictionary[int, Vector3] = {}
-	var camps: Dictionary[int, Camp] = {}
+	var camps: Dictionary[int, RoomOccupantsLine.Camp] = {}
 	var rooms: Dictionary[int, float] = {}
-	var deepest: Dictionary[Camp, float] = {}
-	var deepest_back: Dictionary[Camp, float] = {}
+	var deepest: Dictionary[RoomOccupantsLine.Camp, float] = {}
+	var deepest_back: Dictionary[RoomOccupantsLine.Camp, float] = {}
 	var missing: Array[int] = []
 
-	func put(unit: int, camp: Camp, point: Vector3, room: float) -> void:
+	func put(unit: int, camp: RoomOccupantsLine.Camp, point: Vector3, room: float) -> void:
 		points[unit] = point
 		camps[unit] = camp
 		rooms[unit] = room
 
-	func reached(camp: Camp, first: bool, depth: float) -> void:
-		var by_line: Dictionary[Camp, float] = deepest if first else deepest_back
+	func reached(camp: RoomOccupantsLine.Camp, first: bool, depth: float) -> void:
+		var by_line: Dictionary[RoomOccupantsLine.Camp, float] = deepest if first else deepest_back
 		by_line[camp] = maxf(by_line.get(camp, 0.0), depth)
 
 	func copy() -> Stand:
@@ -291,10 +290,10 @@ class Muster extends RefCounted:
 	var edges: Dictionary[Vector4, float] = {}
 	var _sorted: Dictionary[Vector2i, Array] = {}
 
-	func members(camp: Camp, first: bool) -> Array[int]:
+	func members(camp: RoomOccupantsLine.Camp, first: bool) -> Array[int]:
 		return sorted_out(Vector2i(camp, int(first)))
 
-	func of_camp(camp: Camp) -> Array[int]:
+	func of_camp(camp: RoomOccupantsLine.Camp) -> Array[int]:
 		return sorted_out(Vector2i(camp, -1))
 
 	func sorted_out(place: Vector2i) -> Array[int]:
@@ -340,6 +339,8 @@ static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 	if not spill:
 		return false
 	if best == null:
+		if occ.crowd_strict:
+			return false
 		on = Field.new(base, ways[0])
 		on.by_player = by_player
 		on.gap = RoomOccupants.PAIR_GAP * occ.unit()
@@ -402,7 +403,7 @@ static func line_gap(occ: RoomOccupants, field: Field) -> float:
 	return maxf(LINE_GAP * GAPS[field.close] * occ.unit(), LEAST_GAP * occ.spacing())
 
 static func half_width(occ: RoomOccupants, muster: Muster, first: bool) -> float:
-	if not muster.of_camp(Camp.THIRD).is_empty():
+	if not muster.of_camp(RoomOccupantsLine.Camp.THIRD).is_empty():
 		return BESIDE_HALF * occ.unit()
 	return (FRONT_HALF if first else BACK_HALF) * occ.unit()
 
@@ -411,7 +412,7 @@ static func muster_of(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 	muster.line = occ.line
 	muster.corpses = taken.duplicate()
 	for id: int in laid:
-		if occ.line.camp_of(id) != Camp.NONE:
+		if occ.line.camp_of(id) != RoomOccupantsLine.Camp.NONE:
 			muster.units.append(id)
 	for unit: int in occ.line.camps:
 		if unit != RoomChars.PLAYER and not muster.units.has(unit) and occ.views.has(unit) and not occ.is_dead(unit):
@@ -423,7 +424,7 @@ static func muster_of(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 	if occ.line.player_foe != -1:
 		muster.foes[RoomChars.PLAYER] = occ.line.player_foe
 	for unit: int in occ._fight_held:
-		if occ._fight_held[unit].camp == Camp.THIRD and occ.field != null and occ.line.camp_of(unit) == Camp.THIRD:
+		if occ._fight_held[unit].camp == RoomOccupantsLine.Camp.THIRD and occ.field != null and occ.line.camp_of(unit) == RoomOccupantsLine.Camp.THIRD:
 			muster.flank = -1.0 if occ.field.across(occ._fight_held[unit].point) < 0.0 else 1.0
 			break
 	if not occ.line.knots.is_empty() and occ.deck_here() == null:
@@ -441,7 +442,7 @@ static func tie(muster: Muster) -> void:
 			muster.tied.append(by_id[id])
 		var knot: Knot = by_id[id]
 		knot.members.append(unit)
-		if line.camp_of(unit) == Camp.THIRD:
+		if line.camp_of(unit) == RoomOccupantsLine.Camp.THIRD:
 			knot.by_third = true
 			continue
 		muster.home[unit] = knot
@@ -451,7 +452,7 @@ static func tie(muster: Muster) -> void:
 		muster.home.clear()
 		return
 	for unit: int in muster.units:
-		if muster.home.has(unit) or line.camp_of(unit) == Camp.THIRD:
+		if muster.home.has(unit) or line.camp_of(unit) == RoomOccupantsLine.Camp.THIRD:
 			continue
 		var place := Vector2i(line.camp_of(unit), int(line.stands_first(unit)))
 		var least: Knot = muster.tied[0]
@@ -499,9 +500,9 @@ static func files_across(occ: RoomOccupants, muster: Muster, field: Field, file:
 	return found
 
 static func row_open(occ: RoomOccupants, field: Field, x: float) -> bool:
-	for camp: Camp in [Camp.OURS, Camp.THEIRS]:
+	for camp: RoomOccupantsLine.Camp in [RoomOccupantsLine.Camp.OURS, RoomOccupantsLine.Camp.THEIRS]:
 		var at: Vector3 = field.at(x, field.line(camp, 0.0))
-		if not occ.legal(at) or not in_view(occ, field, at, camp == Camp.OURS and field.by_player):
+		if not occ.legal(at) or not in_view(occ, field, at, camp == RoomOccupantsLine.Camp.OURS and field.by_player):
 			return false
 	return true
 
@@ -511,7 +512,7 @@ static func in_view(occ: RoomOccupants, field: Field, at: Vector3, own: bool) ->
 static func fit_files(muster: Muster, floor_here: Vector2i, file: float) -> int:
 	var files: int = floor_here.y - floor_here.x + 1
 	var first: int = 0
-	for camp: Camp in [Camp.OURS, Camp.THEIRS]:
+	for camp: RoomOccupantsLine.Camp in [RoomOccupantsLine.Camp.OURS, RoomOccupantsLine.Camp.THEIRS]:
 		first = maxi(first, muster.members(camp, true).size())
 	var first_ranks: int = maxi(1, ceili(float(first) / float(files)))
 	for between: int in [KNOT_GAP, 0]:
@@ -554,7 +555,7 @@ static func recall(occ: RoomOccupants, muster: Muster, field: Field) -> void:
 		var high: float = -INF
 		for unit: int in knot.members:
 			var held: RoomOccupants.FightPlace = occ._fight_held.get(unit)
-			if held != null and held.camp != Camp.THIRD and before.get(unit, core - 1) == core:
+			if held != null and held.camp != RoomOccupantsLine.Camp.THIRD and before.get(unit, core - 1) == core:
 				low = minf(low, field.across(held.point))
 				high = maxf(high, field.across(held.point))
 		if low <= high:
@@ -677,7 +678,7 @@ static func ways_apart(occ: RoomOccupants, muster: Muster, deck: Deck) -> Array[
 		var way: Vector3 = deck.way if deck.way.dot(right + occ.look * 0.5) >= 0.0 else -deck.way
 		ways = [way, -way]
 	var keeper: int = first_fixed(occ, muster)
-	if keeper >= 0 and occ.line.camp_of(keeper) == Camp.THEIRS:
+	if keeper >= 0 and occ.line.camp_of(keeper) == RoomOccupantsLine.Camp.THEIRS:
 		var first: Vector3 = ways[0]
 		ways[0] = ways[1]
 		ways[1] = first
@@ -709,7 +710,7 @@ static func field_by_player(occ: RoomOccupants, muster: Muster, deck: Deck, one:
 		field.gap = player_reach(occ, -1) * s
 	elif not hit:
 		var files: int = 2 * floori(half_width(occ, muster, true) / file_of(occ)) + 1
-		var ranks: int = ceili(float(muster.members(Camp.OURS, true).size()) / float(files))
+		var ranks: int = ceili(float(muster.members(RoomOccupantsLine.Camp.OURS, true).size()) / float(files))
 		field.front = line_gap(occ, field) + float(maxi(0, ranks - 1)) * rank_of(occ)
 	if deck == null:
 		field.front += float(one.shift) * (file_of(occ) if hit else rank_of(occ))
@@ -717,7 +718,7 @@ static func field_by_player(occ: RoomOccupants, muster: Muster, deck: Deck, one:
 	keep_front(occ, field)
 	var least: float = -INF
 	if one.shift == 0 and not hit:
-		var ranks: int = ceili(float(muster.members(Camp.OURS, true).size()) / float(files_of(occ, deck)))
+		var ranks: int = ceili(float(muster.members(RoomOccupantsLine.Camp.OURS, true).size()) / float(files_of(occ, deck)))
 		least = occ.person_room() + (float(ranks) - 0.5) * occ.spacing()
 	if not fit_on_deck(occ, muster, field, least):
 		return null
@@ -739,7 +740,7 @@ static func field_apart(occ: RoomOccupants, muster: Muster, deck: Deck, base: Ve
 	var keeper: int = first_fixed(occ, muster)
 	var origin: Vector3 = base
 	if keeper >= 0:
-		origin = muster.fixed[keeper] + way * gap * (0.5 if occ.line.camp_of(keeper) == Camp.OURS else -0.5)
+		origin = muster.fixed[keeper] + way * gap * (0.5 if occ.line.camp_of(keeper) == RoomOccupantsLine.Camp.OURS else -0.5)
 	elif deck != null:
 		origin = deck.middle + deck.way * (base - deck.middle).dot(deck.way) + deck.side * (deck.low + deck.high) * 0.5
 	else:
@@ -796,26 +797,26 @@ static func duel_ground(occ: RoomOccupants, muster: Muster, near: Vector3, half:
 	return Vector3(NAN, NAN, NAN)
 
 static func fit_on_deck(occ: RoomOccupants, muster: Muster, field: Field, from: float) -> bool:
-	var ours: float = edge_needed(occ, muster, field, Camp.OURS)
+	var ours: float = edge_needed(occ, muster, field, RoomOccupantsLine.Camp.OURS)
 	if is_nan(ours):
 		return false
-	var least: float = maxf(from, ours + wider(occ, muster, field, Camp.OURS))
-	var most: float = edge_needed(occ, muster, field, Camp.THEIRS) - wider(occ, muster, field, Camp.THEIRS) - field.gap
+	var least: float = maxf(from, ours + wider(occ, muster, field, RoomOccupantsLine.Camp.OURS))
+	var most: float = edge_needed(occ, muster, field, RoomOccupantsLine.Camp.THEIRS) - wider(occ, muster, field, RoomOccupantsLine.Camp.THEIRS) - field.gap
 	if is_nan(most) or least > most + 0.001:
 		return false
 	field.front = maxf(least, minf(most, field.front))
 	return true
 
-static func wider(occ: RoomOccupants, muster: Muster, field: Field, camp: Camp) -> float:
+static func wider(occ: RoomOccupants, muster: Muster, field: Field, camp: RoomOccupantsLine.Camp) -> float:
 	if not has_front(muster, field, camp) or muster.members(camp, false).is_empty():
 		return 0.0
 	return line_gap(occ, field) - occ.spacing()
 
-static func edge_needed(occ: RoomOccupants, muster: Muster, field: Field, camp: Camp) -> float:
+static func edge_needed(occ: RoomOccupants, muster: Muster, field: Field, camp: RoomOccupantsLine.Camp) -> float:
 	var key := Vector4(field.axis.x, field.axis.z, float(camp), float(field.shift))
 	if muster.edges.has(key):
 		return muster.edges[key]
-	var towards: float = 1.0 if camp == Camp.OURS else -1.0
+	var towards: float = 1.0 if camp == RoomOccupantsLine.Camp.OURS else -1.0
 	var slots := slots_of(occ)
 	for spot: Vector3 in field.deck.spots:
 		var along: float = field.along(spot) * towards
@@ -824,8 +825,8 @@ static func edge_needed(occ: RoomOccupants, muster: Muster, field: Field, camp: 
 		slots.fold_corpse(circle)
 	slots.fold(player_circle(occ))
 	var edge: float = -INF
-	if camp == Camp.THEIRS:
-		edge = packed(occ, field, slots, Camp.THIRD, muster, edge)
+	if camp == RoomOccupantsLine.Camp.THEIRS:
+		edge = packed(occ, field, slots, RoomOccupantsLine.Camp.THIRD, muster, edge)
 		for index: int in range(slots.points.size()):
 			if slots.depth[index] < edge + DECK_FLANK * occ.spacing():
 				slots.taken[index] = 1
@@ -833,12 +834,12 @@ static func edge_needed(occ: RoomOccupants, muster: Muster, field: Field, camp: 
 	muster.edges[key] = (packed(occ, field, slots, camp, muster, edge) + behind) * towards
 	return muster.edges[key]
 
-static func has_front(muster: Muster, field: Field, camp: Camp) -> bool:
-	if (camp == Camp.OURS and field.player_first) or not muster.members(camp, true).is_empty():
+static func has_front(muster: Muster, field: Field, camp: RoomOccupantsLine.Camp) -> bool:
+	if (camp == RoomOccupantsLine.Camp.OURS and field.player_first) or not muster.members(camp, true).is_empty():
 		return true
 	return muster.fixed.keys().any(func(unit: int) -> bool: return muster.line.camp_of(unit) == camp and muster.line.stands_first(unit))
 
-static func packed(occ: RoomOccupants, field: Field, slots: Slots, camp: Camp, muster: Muster, from: float) -> float:
+static func packed(occ: RoomOccupants, field: Field, slots: Slots, camp: RoomOccupantsLine.Camp, muster: Muster, from: float) -> float:
 	var edge: float = from
 	for unit: int in muster.of_camp(camp):
 		var room: float = occ.fight_rooms[unit]
@@ -861,17 +862,17 @@ static func lay_lines(occ: RoomOccupants, muster: Muster, field: Field, ideal: S
 	for unit: int in muster.fixed:
 		stand.put(unit, occ.line.camp_of(unit), muster.fixed[unit], occ.person_room())
 	for first: bool in [true, false]:
-		for camp: Camp in [Camp.OURS, Camp.THEIRS]:
+		for camp: RoomOccupantsLine.Camp in [RoomOccupantsLine.Camp.OURS, RoomOccupantsLine.Camp.THEIRS]:
 			var people: Array[int] = muster.members(camp, first)
 			if not people.is_empty():
 				place_line(occ, muster, field, stand, camp, people, first, ideal)
 			if stand.missing.size() >= muster.most_missing:
 				return stand
-	if not muster.of_camp(Camp.THIRD).is_empty():
+	if not muster.of_camp(RoomOccupantsLine.Camp.THIRD).is_empty():
 		place_flank(occ, muster, field, stand, ideal)
 	return stand
 
-static func place_line(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, camp: Camp, people: Array[int], first: bool,
+static func place_line(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, camp: RoomOccupantsLine.Camp, people: Array[int], first: bool,
 		ideal: Stand) -> void:
 	var base: float = 0.0
 	if not first and has_front(muster, field, camp):
@@ -905,22 +906,22 @@ static func place_line(occ: RoomOccupants, muster: Muster, field: Field, stand: 
 static func is_big(occ: RoomOccupants, unit: int) -> bool:
 	return occ.fight_rooms[unit] > occ.person_room() + 0.001
 
-static func add_wide_ranks(occ: RoomOccupants, field: Field, stand: Stand, slots: Slots, camp: Camp, base: float, big: Array[int], half: float,
+static func add_wide_ranks(occ: RoomOccupants, field: Field, stand: Stand, slots: Slots, camp: RoomOccupantsLine.Camp, base: float, big: Array[int], half: float,
 		first: bool) -> void:
 	var room: float = 0.0
 	for unit: int in big:
 		room = maxf(room, occ.fight_rooms[unit])
-	var deepest: Dictionary[Camp, float] = stand.deepest if first else stand.deepest_back
+	var deepest: Dictionary[RoomOccupantsLine.Camp, float] = stand.deepest if first else stand.deepest_back
 	var from: float = deepest[camp] + (room + occ.person_room()) * 0.5 if deepest.has(camp) else base
 	var most: int = floori(half / room + 0.001)
 	for rank: int in range(big.size()):
 		var depth: float = from + float(rank) * room
 		for index: int in range(-most, most + 1):
 			var x: float = float(index) * room
-			add_slot(occ, field, slots, field.at(x, field.line(camp, depth)), x, depth, camp == Camp.OURS and field.by_player)
+			add_slot(occ, field, slots, field.at(x, field.line(camp, depth)), x, depth, camp == RoomOccupantsLine.Camp.OURS and field.by_player)
 
-static func beside_player(field: Field, camp: Camp) -> bool:
-	return camp == Camp.OURS and field.by_player and not field.player_first and field.deck == null
+static func beside_player(field: Field, camp: RoomOccupantsLine.Camp) -> bool:
+	return camp == RoomOccupantsLine.Camp.OURS and field.by_player and not field.player_first and field.deck == null
 
 static func small_first(occ: RoomOccupants, people: Array[int]) -> Array[int]:
 	var small: Array[int] = []
@@ -935,7 +936,7 @@ static func small_first(occ: RoomOccupants, people: Array[int]) -> Array[int]:
 	small.append_array(big)
 	return small
 
-static func stay_put(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, camp: Camp, people: Array[int], first: bool,
+static func stay_put(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, camp: RoomOccupantsLine.Camp, people: Array[int], first: bool,
 		ideal: Stand, base: float) -> Array[int]:
 	if ideal == null:
 		return people
@@ -949,7 +950,7 @@ static func stay_put(occ: RoomOccupants, muster: Muster, field: Field, stand: St
 			left.append(unit)
 	return left
 
-static func place_all(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, camp: Camp, people: Array[int], first: bool,
+static func place_all(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, camp: RoomOccupantsLine.Camp, people: Array[int], first: bool,
 		slots: Slots) -> void:
 	var foe_room: float = FOE_ROOM * occ.spacing()
 	fold_all(occ, muster, stand, camp, slots)
@@ -964,13 +965,13 @@ static func place_all(occ: RoomOccupants, muster: Muster, field: Field, stand: S
 	for unit: int in waiting:
 		var room: float = occ.fight_rooms[unit]
 		var partner: Vector3 = partner_point(occ, muster, field, stand, unit)
-		var band: Vector2 = stand.bands.get(unit, EVERYWHERE) if camp != Camp.THIRD else EVERYWHERE
+		var band: Vector2 = stand.bands.get(unit, EVERYWHERE) if camp != RoomOccupantsLine.Camp.THIRD else EVERYWHERE
 		var want: float = (band.x + band.y) * 0.5 if is_finite(band.x) else middle
 		if field.dense:
 			want = -INF_ACROSS
 		elif first and partner.is_finite():
 			want = field.across(partner)
-		elif field.deck == null and camp != Camp.THIRD:
+		elif field.deck == null and camp != RoomOccupantsLine.Camp.THIRD:
 			want = across_from(occ, muster, field, stand, unit, want)
 		var index: int = slots.best(room, foe_room, want, weight, footing(occ, field, camp, unit), band)
 		if index < 0:
@@ -979,7 +980,7 @@ static func place_all(occ: RoomOccupants, muster: Muster, field: Field, stand: S
 				return
 			continue
 		var point: Vector3 = slots.points[index]
-		if first and camp != Camp.THIRD and partner.is_finite() and slots.depth[index] < 0.6 * occ.spacing():
+		if first and camp != RoomOccupantsLine.Camp.THIRD and partner.is_finite() and slots.depth[index] < 0.6 * occ.spacing():
 			point = in_reach(occ, muster, field, stand, unit, camp, point, partner)
 		stand_at(occ, stand, slots, unit, camp, point, first, slots.depth[index])
 
@@ -998,24 +999,24 @@ static func across_from(occ: RoomOccupants, muster: Muster, field: Field, stand:
 		if stand.points.has(other):
 			return field.across(stand.points[other])
 	for other: int in others:
-		if muster.line.camp_of(other) == Camp.THIRD:
+		if muster.line.camp_of(other) == RoomOccupantsLine.Camp.THIRD:
 			return muster.flank * file_of(occ) * THIRD_FILES
 	return otherwise
 
-static func fold_all(occ: RoomOccupants, muster: Muster, stand: Stand, camp: Camp, slots: Slots) -> void:
+static func fold_all(occ: RoomOccupants, muster: Muster, stand: Stand, camp: RoomOccupantsLine.Camp, slots: Slots) -> void:
 	var foe_room: float = FOE_ROOM * occ.spacing()
 	for circle: Vector3 in muster.corpses:
 		slots.fold_corpse(circle)
-	slots.fold(player_circle(occ), foe_room if camp != Camp.OURS else 0.0)
+	slots.fold(player_circle(occ), foe_room if camp != RoomOccupantsLine.Camp.OURS else 0.0)
 	for unit: int in stand.points:
 		slots.fold(circle_of(stand.points[unit], stand.rooms[unit]), foe_room if stand.camps[unit] != camp else 0.0)
 
-static func footing(occ: RoomOccupants, field: Field, camp: Camp, unit: int) -> Callable:
+static func footing(occ: RoomOccupants, field: Field, camp: RoomOccupantsLine.Camp, unit: int) -> Callable:
 	if fighting_rider(occ, unit) < 0:
 		return Callable()
 	return func(at: Vector3) -> bool: return body_stands(occ, unit, at + field.faces(camp, at), at)
 
-static func stand_at(occ: RoomOccupants, stand: Stand, slots: Slots, unit: int, camp: Camp, point: Vector3, first: bool, depth: float) -> void:
+static func stand_at(occ: RoomOccupants, stand: Stand, slots: Slots, unit: int, camp: RoomOccupantsLine.Camp, point: Vector3, first: bool, depth: float) -> void:
 	var room: float = occ.fight_rooms[unit]
 	stand.put(unit, camp, point, room)
 	slots.fold(circle_of(point, room))
@@ -1026,7 +1027,7 @@ static func keeps(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand
 	var s: float = occ.unit()
 	if not occ.legal(held.point) or not free_at(occ, stand, unit, held.camp, held.point) or not body_stands(occ, unit, held.point + field.faces(held.camp, held.point), held.point):
 		return false
-	if held.camp == Camp.THIRD:
+	if held.camp == RoomOccupantsLine.Camp.THIRD:
 		return true
 	var depth: float = field.depth(held.camp, field.along(held.point))
 	var least: float = -FULL_REACH + RoomOccupants.PAIR_GAP - 0.1 if held.first else base / s - 0.1
@@ -1067,21 +1068,21 @@ static func reach_to(occ: RoomOccupants, muster: Muster, field: Field, unit: int
 		return player_reach(occ, unit) * occ.unit()
 	return fight_gap(occ, unit, muster.foes.get(unit, -1)) * occ.unit()
 
-static func in_reach(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, unit: int, camp: Camp, point: Vector3, partner: Vector3) -> Vector3:
+static func in_reach(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, unit: int, camp: RoomOccupantsLine.Camp, point: Vector3, partner: Vector3) -> Vector3:
 	var reach: float = reach_to(occ, muster, field, unit, partner)
 	var aside: float = field.across(point) - field.across(partner)
 	aside = 0.0 if absf(aside) <= REACH_ASIDE * occ.unit() else clampf(aside, -MOST_ASIDE * reach, MOST_ASIDE * reach)
-	var at: Vector3 = partner + field.right * aside + field.axis * sqrt(reach * reach - aside * aside) * (1.0 if camp == Camp.THEIRS else -1.0)
+	var at: Vector3 = partner + field.right * aside + field.axis * sqrt(reach * reach - aside * aside) * (1.0 if camp == RoomOccupantsLine.Camp.THEIRS else -1.0)
 	at.y = point.y
 	if occ.legal(at) and free_at(occ, stand, unit, camp, at) and body_stands(occ, unit, partner, at):
 		return at
 	return point
 
-static func free_at(occ: RoomOccupants, stand: Stand, unit: int, camp: Camp, at: Vector3) -> bool:
+static func free_at(occ: RoomOccupants, stand: Stand, unit: int, camp: RoomOccupantsLine.Camp, at: Vector3) -> bool:
 	var room: float = occ.fight_rooms[unit]
 	var own: Vector3 = player_circle(occ)
 	var off: float = (room + own.z) * 0.5
-	if RoomOccupants.flat_distance(at, occ.viewer) < (off if camp == Camp.OURS else foe_apart(occ, off)) - 0.001:
+	if RoomOccupants.flat_distance(at, occ.viewer) < (off if camp == RoomOccupantsLine.Camp.OURS else foe_apart(occ, off)) - 0.001:
 		return false
 	for other: int in stand.points:
 		off = (room + stand.rooms[other]) * 0.5
@@ -1098,7 +1099,7 @@ static func air_of(occ: RoomOccupants) -> float:
 static func foe_apart(occ: RoomOccupants, apart: float) -> float:
 	return minf(apart, maxf(FOE_ROOM * occ.spacing(), apart - air_of(occ)))
 
-static func deck_slots(occ: RoomOccupants, field: Field, camp: Camp, base: float) -> Slots:
+static func deck_slots(occ: RoomOccupants, field: Field, camp: RoomOccupantsLine.Camp, base: float) -> Slots:
 	var slots := slots_of(occ)
 	for spot: Vector3 in field.deck.spots:
 		var depth: float = field.depth(camp, field.along(spot))
@@ -1109,20 +1110,20 @@ static func deck_slots(occ: RoomOccupants, field: Field, camp: Camp, base: float
 static func file_cost(field: Field, spot: Vector3) -> float:
 	return HALF_FILE_COST if not field.dense and field.deck.between_files(spot) else 0.0
 
-static func ranks_of(occ: RoomOccupants, field: Field, camp: Camp, base: float, count: int, half: float, first: bool) -> Slots:
+static func ranks_of(occ: RoomOccupants, field: Field, camp: RoomOccupantsLine.Camp, base: float, count: int, half: float, first: bool) -> Slots:
 	var slots := slots_of(occ)
 	var touching: bool = field.close >= SHUT and not field.dense
 	var file: float = occ.person_room() if touching else file_of(occ)
 	var row: float = file * ROWS_TOUCH if touching else rank_of(occ)
 	var in_view: int = 0
-	var staggered: int = 0 if first or (camp == Camp.OURS and field.by_player and not field.player_first) else 1
+	var staggered: int = 0 if first or (camp == RoomOccupantsLine.Camp.OURS and field.by_player and not field.player_first) else 1
 	for rank: int in range(MOST_RANKS):
 		var depth: float = base + float(rank) * row
 		var offset: float = file * 0.5 * float((rank + staggered) % 2)
 		var most: int = floori((half - offset) / file + 0.001)
 		for index: int in range(-most - (1 if offset > 0.0 else 0), most + 1):
 			var x: float = float(index) * file + offset
-			in_view += 1 if add_slot(occ, field, slots, field.at(x, field.line(camp, depth)), x, depth, camp == Camp.OURS and field.by_player) else 0
+			in_view += 1 if add_slot(occ, field, slots, field.at(x, field.line(camp, depth)), x, depth, camp == RoomOccupantsLine.Camp.OURS and field.by_player) else 0
 		if in_view >= count * 2 + 6 and (rank >= 2 or occ.line.knots.is_empty()):
 			break
 	return slots
@@ -1135,16 +1136,16 @@ static func add_slot(occ: RoomOccupants, field: Field, slots: Slots, point: Vect
 	return shown
 
 static func place_flank(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, ideal: Stand) -> void:
-	var people: Array[int] = muster.members(Camp.THIRD, true) + muster.members(Camp.THIRD, false)
+	var people: Array[int] = muster.members(RoomOccupantsLine.Camp.THIRD, true) + muster.members(RoomOccupantsLine.Camp.THIRD, false)
 	var waiting: Array[int] = []
 	var ways: Array[float] = [muster.flank, -muster.flank]
 	for unit: int in people:
 		var held: RoomOccupants.FightPlace = occ._fight_held.get(unit)
-		if held == null or held.camp != Camp.THIRD:
+		if held == null or held.camp != RoomOccupantsLine.Camp.THIRD:
 			waiting.append(unit)
 			continue
 		if ideal != null and keeps(occ, muster, field, stand, unit, held, ideal, 0.0):
-			stand.put(unit, Camp.THIRD, held.point, occ.fight_rooms[unit])
+			stand.put(unit, RoomOccupantsLine.Camp.THIRD, held.point, occ.fight_rooms[unit])
 		else:
 			waiting.append(unit)
 	if waiting.size() < people.size():
@@ -1154,10 +1155,10 @@ static func place_flank(occ: RoomOccupants, muster: Muster, field: Field, stand:
 	for way: float in ([1.0] if field.deck != null else ways):
 		var tried: Stand = stand.copy()
 		for first: bool in [true, false]:
-			var line: Array[int] = muster.members(Camp.THIRD, first)
-			var base: float = 0.0 if first else tried.deepest.get(Camp.THIRD, -rank_of(occ)) + rank_of(occ)
+			var line: Array[int] = muster.members(RoomOccupantsLine.Camp.THIRD, first)
+			var base: float = 0.0 if first else tried.deepest.get(RoomOccupantsLine.Camp.THIRD, -rank_of(occ)) + rank_of(occ)
 			if not line.is_empty():
-				place_all(occ, muster, field, tried, Camp.THIRD, line, first, flank_slots(occ, field, stand, way, line.size(), base))
+				place_all(occ, muster, field, tried, RoomOccupantsLine.Camp.THIRD, line, first, flank_slots(occ, field, stand, way, line.size(), base))
 		if tried.missing.size() == stand.missing.size() and together(occ, tried):
 			stand.take(tried)
 			return
@@ -1180,19 +1181,19 @@ static func place_flank(occ: RoomOccupants, muster: Muster, field: Field, stand:
 static func gather(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, people: Array[int], slots: Slots) -> void:
 	for unit: int in small_first(occ, people):
 		var room: float = occ.fight_rooms[unit]
-		var index: int = slots.best(room, FOE_ROOM * occ.spacing(), 0.0, 0.0, footing(occ, field, Camp.THIRD, unit))
+		var index: int = slots.best(room, FOE_ROOM * occ.spacing(), 0.0, 0.0, footing(occ, field, RoomOccupantsLine.Camp.THIRD, unit))
 		if index < 0:
 			stand.missing.append(unit)
 			if stand.missing.size() >= muster.most_missing:
 				return
 			continue
-		stand_at(occ, stand, slots, unit, Camp.THIRD, slots.points[index], muster.line.stands_first(unit), 0.0)
+		stand_at(occ, stand, slots, unit, RoomOccupantsLine.Camp.THIRD, slots.points[index], muster.line.stands_first(unit), 0.0)
 
 static func free_floor(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand) -> Slots:
 	var slots := slots_of(occ)
 	for place: Vector3 in (field.deck.spots if field.deck != null else occ.legal_places()):
 		slots.add(place, field.across(place), field.along(place), 0.0)
-	fold_all(occ, muster, stand, Camp.THIRD, slots)
+	fold_all(occ, muster, stand, RoomOccupantsLine.Camp.THIRD, slots)
 	return slots
 
 static func seeds(occ: RoomOccupants, field: Field, slots: Slots, room: float) -> Array[Vector3]:
@@ -1216,7 +1217,7 @@ static func seeds(occ: RoomOccupants, field: Field, slots: Slots, room: float) -
 	return found
 
 static func thirds(stand: Stand) -> Array[int]:
-	return stand.points.keys().filter(func(unit: int) -> bool: return stand.camps[unit] == Camp.THIRD)
+	return stand.points.keys().filter(func(unit: int) -> bool: return stand.camps[unit] == RoomOccupantsLine.Camp.THIRD)
 
 static func middle_of(stand: Stand) -> Vector3:
 	var sum := Vector3.ZERO
@@ -1268,16 +1269,16 @@ static func squeeze_in(occ: RoomOccupants, muster: Muster, field: Field, stand: 
 	var places: Array[Vector3] = field.deck.spots if field.deck != null else occ.legal_places()
 	var left: Array[int] = []
 	for unit: int in stand.missing:
-		var camp: Camp = muster.line.camp_of(unit)
+		var camp: RoomOccupantsLine.Camp = muster.line.camp_of(unit)
 		var best := Vector3(NAN, NAN, NAN)
 		var least: float = INF
 		var mates := Vector3(NAN, NAN, NAN)
-		if camp == Camp.THIRD and not thirds(stand).is_empty():
+		if camp == RoomOccupantsLine.Camp.THIRD and not thirds(stand).is_empty():
 			mates = middle_of(stand)
 		var row: float = 0.0 if muster.line.stands_first(unit) or not has_front(muster, field, camp) else stand.deepest.get(camp, 0.0) + ROW_APART * occ.spacing()
 		for place: Vector3 in places:
 			var depth: float = field.depth(camp, field.along(place))
-			var astray: bool = camp != Camp.THIRD and depth < row - 0.001
+			var astray: bool = camp != RoomOccupantsLine.Camp.THIRD and depth < row - 0.001
 			if astray and occ.crowd_strict:
 				continue
 			var price: float = RoomOccupants.flat_distance(place, mates) if mates.is_finite() else absf(depth) + (WRONG_HALF if astray else 0.0)
@@ -1298,7 +1299,7 @@ static func take_stand(occ: RoomOccupants, muster: Muster, field: Field, stand: 
 		if muster.fixed.has(unit):
 			continue
 		var point: Vector3 = stand.points[unit]
-		var camp: Camp = stand.camps[unit]
+		var camp: RoomOccupantsLine.Camp = stand.camps[unit]
 		var foe: int = muster.foes.get(unit, -1)
 		var other: Vector3 = occ.viewer if foe == RoomChars.PLAYER else stand.points.get(foe, point + field.faces(camp, point))
 		if not body_stands(occ, unit, other, point):
@@ -1485,7 +1486,7 @@ static func rooms_of(occ: RoomOccupants, ids: Array[int]) -> Dictionary[int, flo
 static func room_of(occ: RoomOccupants, id: int, carrying: bool) -> float:
 	if carrying:
 		return occ.mount_room()
-	if occ.line.camp_of(id) == Camp.NONE:
+	if occ.line.camp_of(id) == RoomOccupantsLine.Camp.NONE:
 		return occ.person_room()
 	return occ.person_room() + maxf(0.0, occ.views[id].body_width() - BODY_APART) * occ.unit()
 
