@@ -395,6 +395,11 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	var tile: Array[Dictionary] = InstanceSurround.way_tiles(app.catalogue, window, &"inst:test", entrance_storey, none, leaving)
 	check(InstanceSurround.way_tiles(app.catalogue, window, &"inst:test", entrance_storey, tile, leaving).is_empty(),
 		"and none where a hole already covers it")
+	var mouth_room := Rect2(0.0, 0.0, 16.0, 16.0)
+	for spot: Array in [[Vector2(8.0, 8.0), true, "in the mouth's own room"], [Vector2(8.0, 40.0), true, "in a room straight behind it"], [Vector2(24.0, 24.0), false, "in a room across a corner"],
+			[Vector2(-8.0, 8.0), false, "in the room beside the mouth's"], [Vector2(-8.0, -8.0), false, "in the room beside the outside cell"], [Vector2(8.0, -24.0), false, "past the outside cell"]]:
+		check(InstanceSurround.mouth_in_sight(spot[0], mouth_room, "north") == bool(spot[1]),
+			"The ground outside a cave's mouth %s %s" % ["shows" if spot[1] else "does not show", spot[2]])
 	app.navigator.request_room("2", true)
 	await settle_scene()
 	check(window.active_frame == MapLayout.WORLD and not window.surround.visible and not lighting.in_instance,

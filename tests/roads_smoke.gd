@@ -50,23 +50,13 @@ func free_all(views: Dictionary) -> void:
 	for view: MapRoomView in views.values():
 		view.free()
 
-static func floor_of(view: MapRoomView) -> ShaderMaterial:
-	for child: Node in RoomGroundFrame.ground_node(view).get_children():
-		if str(child.name).begins_with("TerrainSurface") and child is MeshInstance3D:
-			return (child as MeshInstance3D).material_override as ShaderMaterial
-	return null
-
 static func drawn_end(layout: MapLayout, view: MapRoomView, side: int) -> Dictionary:
-	var material: ShaderMaterial = floor_of(view)
-	if material == null:
-		return {}
-	var widths: Vector4 = material.get_shader_parameter("road_widths")
+	var widths: Vector4 = view.floor_inputs.get("road_widths", Vector4.ZERO)
 	if widths[side] <= 0.0:
 		return {}
-	var offsets: Variant = material.get_shader_parameter("road_offsets")
-	var offset: float = (offsets as Vector4)[side] if offsets != null else 0.0
-	var edges: Vector4 = material.get_shader_parameter("edge_widths")
-	return {"point": RoadLines.road_end(layout, view.id, side, offset), "width": edges[side] / Grid.SIZE}
+	var offsets: Vector4 = view.floor_inputs.get("road_offsets", Vector4.ZERO)
+	var edges: Vector4 = view.floor_inputs.get("edge_widths", Vector4.ZERO)
+	return {"point": RoadLines.road_end(layout, view.id, side, offsets[side]), "width": edges[side] / Grid.SIZE}
 
 func meets(layout: MapLayout, views: Dictionary, a: String, side: int, b: String, label: String) -> void:
 	var crossing: Vector2 = RectIndex.way_crossing(layout, a, b)
@@ -685,16 +675,15 @@ func real_map(map_path: String) -> void:
 	var handed: int = 0
 	for pair: Array in style_pairs:
 		var views: Dictionary = build(catalogue, overlay, [pair[0], pair[1]])
-		var first: ShaderMaterial = floor_of(views[pair[0]])
-		var second: ShaderMaterial = floor_of(views[pair[1]])
+		var first: Dictionary = (views[pair[0]] as MapRoomView).floor_inputs
+		var second: Dictionary = (views[pair[1]] as MapRoomView).floor_inputs
 		var side: int = int(pair[2])
 		var back: int = (side + 2) % 4
-		if first != null and second != null and first.get_shader_parameter("road_partner_styles") != null \
-				and second.get_shader_parameter("road_partner_styles") != null:
-			var first_own: float = (first.get_shader_parameter("road_styles") as Vector4)[side]
-			var second_own: float = (second.get_shader_parameter("road_styles") as Vector4)[back]
-			if first_own != second_own and (first.get_shader_parameter("road_partner_styles") as Vector4)[side] == second_own \
-					and (second.get_shader_parameter("road_partner_styles") as Vector4)[back] == first_own:
+		if first.has("road_partner_styles") and second.has("road_partner_styles"):
+			var first_own: float = (first["road_styles"] as Vector4)[side]
+			var second_own: float = (second["road_styles"] as Vector4)[back]
+			if first_own != second_own and (first["road_partner_styles"] as Vector4)[side] == second_own \
+					and (second["road_partner_styles"] as Vector4)[back] == first_own:
 				handed += 1
 		free_all(views)
 	check(not style_pairs.is_empty() and handed == style_pairs.size(), "The floors of %d of %d pairs of two styles are handed each other's style for the side between them: %s" % [
@@ -761,15 +750,14 @@ func roads_handed(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array) -> v
 
 const MAX_TURN: float = 3.0
 func bends(view: MapRoomView, side: int, label: String) -> void:
-	var material: ShaderMaterial = floor_of(view)
-	var offsets: Variant = material.get_shader_parameter("road_offsets") if material != null else null
-	var offset: float = (offsets as Vector4)[side] if offsets != null else 0.0
+	var offsets: Vector4 = view.floor_inputs.get("road_offsets", Vector4.ZERO)
+	var offset: float = offsets[side]
 	check(absf(offset) > 0.01, "%s: the road leaves off its side's middle: %.2f" % [label, offset])
 	if absf(offset) <= 0.01:
 		return
-	var scale: Vector2 = material.get_shader_parameter("room_scale")
+	var scale: Vector2 = view.floor_inputs["room_scale"]
 	var reach: float = 8.0 * (scale.x if side % 2 == 0 else scale.y)
-	var width: float = (material.get_shader_parameter("road_widths") as Vector4)[side]
+	var width: float = (view.floor_inputs["road_widths"] as Vector4)[side]
 	var step: float = 0.05
 	var worst: float = 0.0
 	var last: float = NAN

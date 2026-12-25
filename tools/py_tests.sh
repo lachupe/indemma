@@ -17,6 +17,11 @@ for argument in "$@"; do
   modules+=("$module")
 done
 (( ${#modules[@]} )) || exit 0
+lease_line="$(python3 -B tools/machine_lease.py check)"
+if (( $? == 75 )); then echo "py_tests.sh: NO SLOT, not started (neither pass nor failure): $lease_line" >&2; exit 75; fi
+run_record started --kind=tests --name=py_tests.sh
+trap 'run_record ended' EXIT
+[[ -z "${MACHINE_LEASE:-}" ]] || lease_beat "$MACHINE_LEASE"
 started=$(date +%s)
 limit="${PY_TEST_TIMEOUT:-300}"
 [[ "$limit" =~ ^[1-9][0-9]*$ ]] || { echo "py_tests.sh: PY_TEST_TIMEOUT must be a positive number of seconds" >&2; exit 5; }
@@ -108,5 +113,6 @@ fi
 again=""
 [[ ! -s "$out/noslot.txt" ]] || again="; NO SLOT, not proved: $(paste -sd ' ' "$out/noslot.txt")"
 [[ ! -s "$said" ]] || sort "$said" | sed 's/^/part: /'
+[[ -z "${MACHINE_LEASE:-}" ]] || python3 -B tools/machine_lease.py check > /dev/null
 echo "py_tests.sh: $(( ${#modules[@]} + ${#reused[@]} )) modules, $(cat "$out/failed.txt" 2>/dev/null | wc -l) failed, $(( $(date +%s) - started )) s (PYTHON_JOBS=$PYTHON_JOBS); ${#modules[@]} asked, ${#reused[@]} held$again"
 exit "$code"

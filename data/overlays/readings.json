@@ -2851,7 +2851,7 @@
 		"mume:442926": {
 			"add": ["bridge@north"],
 			"curated": true,
-			"note": "read from the room's words: a wooden bridge, north-south, over open air. Humpback bridge over the Bree dike (a ditch); material not stated."
+			"note": "read from the room's words: a humpback bridge, north-south, over the Bree dike (a ditch); stone, by the town's own stone (MAPEDIT.1532)."
 		},
 		"mume:4489332": {
 			"environment": "interior",
