@@ -12,11 +12,12 @@ topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/trade_windows_smoke.gd"
 deep_check: "Live stand-in guild test opening guild with a keeper name differing from MUME's prac teacher name, then moving rooms"
 track: "Testing track"
-implementers: ["Testing track", "fix-1744"]
 stage: "handed-over"
 branch: "fix/1744-guild-keeper-match"
 worktree: "mume3d-fix-1744"
 assignment: {"session": "fix-1744", "name": "fix-1744", "machine": "archalpha", "worktree": "mume3d-fix-1744", "branch": "fix/1744-guild-keeper-match", "started": "2026-12-25T17:00:48Z"}
+implementers: ["Testing track", "fix-1744", "indemma-fixer subagent de0553c1"]
+review: {"reviewer": "indemma-reviewer subagent 23621988", "day": "2026-12-25", "sha": "fc3d08ad44ec", "verdict": "land", "check": ["trade_windows_smoke"], "source": "subagent 23621988-3d5f-42ad-b63e-9fd1a51a4ce8", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1744 — Guild window shows 'No teacher answered here' when keeper description does not match MUME's prac teacher name
@@ -53,3 +54,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-25 · fc3d08ad44ec · indemma-reviewer subagent 23621988
+
+- reviewer: indemma-reviewer subagent 23621988
+- day: 2026-12-25
+- sha: fc3d08ad44ec
+- verdict: land
+- check: trade_windows_smoke
+- source: subagent 23621988-3d5f-42ad-b63e-9fd1a51a4ce8
+- recorded_by: unregistered
