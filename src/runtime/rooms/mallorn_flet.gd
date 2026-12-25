@@ -9,10 +9,6 @@ const SCREEN: String = "screen"
 const PIECES: Dictionary[String, String] = {LOW: "flet-rail", CHAIN: "flet-chain", SCREEN: "screen-open"}
 const LONG: Dictionary[String, float] = {LOW: 2.0, CHAIN: 2.0, SCREEN: 5.0}
 
-static func mesh_of(file: String) -> Mesh:
-	return TreeDeck.mesh_of(FOLDER + file)
-
-
 static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3Array]) -> void:
 	var deck := TreeDeck.piece(DECK, TreeDeck.deck_mesh(FOLDER + DECK, holes), Vector3.UP * TreeDeck.TOP)
 	if deck == null:
@@ -22,25 +18,22 @@ static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3
 	var corner := TypedRead.arr(row, "trunk")
 	if not corner.is_empty():
 		var toward := MallornFrames.pair(corner)
-		var arms := TreeDeck.piece("flet-arms", mesh_of("flet-arms"), Vector3(toward.x * Grid.SIZE * 0.5, TreeDeck.TOP, toward.y * Grid.SIZE * 0.5))
+		var arms := TreeDeck.piece("flet-arms", TreeDeck.mesh_of(FOLDER + "flet-arms"), Vector3(toward.x * Grid.SIZE * 0.5, TreeDeck.TOP, toward.y * Grid.SIZE * 0.5))
 		if arms != null:
 			arms.name = "Tree"
 			arms.rotation.y = arms_turn(toward)
 			view.add_child(arms)
 	var standing := TypedRead.text(row, "stands")
 	if not standing.is_empty():
-		var hall := TreeDeck.piece(standing, mesh_of(standing), Vector3.UP * TreeDeck.TOP)
+		var hall := TreeDeck.piece(standing, TreeDeck.mesh_of(FOLDER + standing), Vector3.UP * TreeDeck.TOP)
 		if hall != null:
 			hall.name = "Hall"
 			view.add_child(hall)
 	var rail := TypedRead.text(row, "rail")
 	if not rail.is_empty():
-		build_rails(view, rail, TreeDeck.runs(TreeDeck.open_sides(view), MallornFrames.pair(corner) if not corner.is_empty() else Vector2.ZERO))
+		var lines := TreeDeck.runs(TreeDeck.open_sides(view), MallornFrames.pair(corner) if not corner.is_empty() else Vector2.ZERO)
+		TreeDeck.build_rails(view, FOLDER + PIECES[rail], LONG[rail], FOLDER + "flet-rail-post" if rail == LOW else "", rail == CHAIN, lines)
 
 
 static func arms_turn(toward: Vector2) -> float:
 	return atan2(-toward.x, -toward.y) - PI / 4.0
-
-
-static func build_rails(view: MapRoomView, kind: String, lines: Array[PackedVector2Array]) -> void:
-	TreeDeck.build_rails(view, FOLDER + PIECES[kind], LONG[kind], FOLDER + "flet-rail-post" if kind == LOW else "", kind == CHAIN, lines)

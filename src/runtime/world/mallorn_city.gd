@@ -125,7 +125,7 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 		material = hazed(MaterialLibrary.shaded_with(PICTURES, {"colours": load("res://assets/%s.png" % batch.file) as Texture2D,
 			"facings": load("res://assets/%s-normal.png" % batch.file) as Texture2D, "span": PICTURE_SIZE}))
 	else:
-		mesh = MallornFlet.mesh_of(batch.file.get_file())
+		mesh = TreeDeck.mesh_of(MallornFlet.FOLDER + batch.file.get_file())
 		if mesh == null:
 			push_warning("MallornCity: no model %s" % batch.file)
 			return

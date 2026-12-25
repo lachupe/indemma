@@ -871,3 +871,5 @@ window_light_smoke map
 body_fade_steps_smoke fast
 client_columns_smoke fast
 quit_pool_smoke fast timeout=120
+mallorn_city_smoke fast
+tree_deck_set_smoke fast
