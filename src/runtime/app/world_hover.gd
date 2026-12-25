@@ -102,7 +102,7 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	var under_card: bool = _hover_card_visible(hud)
 	var now: int = Time.get_ticks_msec()
 	if _kept and now - _picked_msec < REPICK_MSEC and pos == _picked_point and rect == _picked_rect and camera_id == _picked_camera \
-			and view == _picked_view and lens == _picked_lens and room == _picked_room and under_card == _picked_under_card:
+			and view.is_equal_approx(_picked_view) and lens == _picked_lens and room == _picked_room and under_card == _picked_under_card:
 		return
 	pick(ports, commands, thing_card, ground_loot, hud, viewport, pos)
 	_kept = true

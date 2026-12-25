@@ -350,8 +350,6 @@ static func watch_reads(most: int = WATCH_SLICE) -> void:
 			read_after_ready(path)
 
 static func _watch(now: int) -> void:
-	if not _s.ready or _s.watched.is_empty():
-		return
 	var due: int = mini(WATCH_SLICE, ceili(float(now - _s.watched_msec) * WATCH_SLICE / SWEEP_MSEC))
 	_s.watched_msec = now
 	watch_reads(due)
@@ -487,7 +485,10 @@ static func _auto_poll() -> void:
 static func poll() -> void:
 	if mode != Mode.PLAY:
 		return
-	_watch(Time.get_ticks_msec())
+	if _s.ready and not _s.watched.is_empty():
+		FrameBudget.begin(&"kit.poll")
+		_watch(Time.get_ticks_msec())
+		FrameBudget.end(&"kit.poll")
 	if _s.flight.is_empty() and _s.arrived.is_empty() and _s.releasable.is_empty():
 		return
 	var budget: FrameBudget = FrameBudget.shared()
