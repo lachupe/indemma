@@ -878,10 +878,13 @@ const CEILING_HEIGHT: float = 3.3
 const SHADE: String = "Shade"
 const SUNLESS: String = "NO_SUNDEATH"
 
+static func takes_shade(sundeath: String, roof: String) -> bool:
+	return sundeath == SUNLESS or roof == BakedRooms.WHOLE
+
 func build_shade() -> void:
 	if not ceiled or sky != BakedRooms.ROOFED or open_over or has_node(SHADE):
 		return
-	if str(_catalogue.field(id, "sundeath", "")) != SUNLESS:
+	if not takes_shade(str(_catalogue.field(id, "sundeath", "")), BakedRooms.roof_state(_catalogue, id)):
 		return
 	var sheet := MeshInstance3D.new()
 	sheet.name = SHADE
