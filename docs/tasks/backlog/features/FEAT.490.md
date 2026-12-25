@@ -6,6 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+verification: {"test": "pk_switch_smoke: PK switch toggles by hand and on player fight, shows on HUD while on, and turns off client-computed actions (Save pick, heard-call rescue)"}
+topic_plan: "self"
+fast_check: "tests/pk_switch_smoke.gd"
+deep_check: "tests/quick_strip_smoke.gd"
 ---
 
 # FEAT.490 — PK switch: in a fight with players, turn off client-computed actions (Save's pick, heard-call rescue, pursue helpers) per MUME's rules
