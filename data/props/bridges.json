@@ -22,7 +22,7 @@
   },
   "plank": {
    "title": "Plank bridge",
-   "rooms": 33,
+   "rooms": 32,
    "builds": [
     "bridge (default: planks on two beams, posts and a rail)",
     "build_ruined_planks() and build_pilings() (piers only today)"
@@ -112,7 +112,7 @@
   },
   "stone_arch": {
    "title": "Stone arch bridge",
-   "rooms": 19,
+   "rooms": 20,
    "builds": [
     "bridge:stone (flagstones, stubby parapet posts)",
     "BridgeArch (a hump where the banks cannot rise)"
@@ -1253,7 +1253,9 @@
    ],
    "said": "This bridge is neither solid, neither broad.",
    "today": "bridge@east",
-   "note": "neither solid nor broad"
+   "note": "neither solid nor broad",
+   "model": "br1219_plank_rotten",
+   "model_origin": "MAPEDIT.1532, the user, 2026-12-25: \"didn't we say we will get rid of all the procedural bridges?\"; the room's words: neither solid, neither broad. One rule 1532: a straight span takes the installed piece its words describe (words of decay: ramshackle, rickety, not solid, rotten: the rickety plank span)"
   },
   "mume:13168428": {
    "map_id": 13239,
@@ -2774,9 +2776,9 @@
   "mume:442926": {
    "map_id": 117068,
    "name": "Small Bridge over a Dike",
-   "kind": "plank",
+   "kind": "stone_arch",
    "role": "span",
-   "material": "unstated",
+   "material": "stone",
    "rails": "unstated",
    "arch": "hump",
    "condition": "sound",
@@ -2787,7 +2789,9 @@
    ],
    "said": "The road's gentle eastward and southward curves become a humpback bridge that spans the dike.",
    "today": "bridge@north",
-   "note": "Small Bridge over a Dike: no material named"
+   "note": "Small Bridge over a Dike: a humpback, stone by the town's own stone (no material named)",
+   "model": "br1219_stone_arch",
+   "model_origin": "MAPEDIT.1532, the user, 2026-12-25: \"didn't we say we will get rid of all the procedural bridges?\"; the room's words: a humpback bridge that spans the dike, in Bree's own stone (the wall, the gate tower, the slabs before the gate). One rule 1532: a straight span takes the installed piece its words describe"
   },
   "mume:15521683": {
    "map_id": 118069,
