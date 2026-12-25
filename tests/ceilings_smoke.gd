@@ -84,7 +84,7 @@ func run() -> void:
 	var looks := MapOverlay.new()
 	for each: Array in [["11", "A stone cottage"], ["12", "The great hall"], ["13", "An old temple"], ["14", "A small shallow pantry"],
 			["15", "A dank basement"], ["16", "Guard Commander's Room"], ["17", "The Round Tower"], ["18", "A Sewer Passage"],
-			["19", "A Musty Cellar"], ["20", "An Old Cellar"], ["21", "A Narrow Passage"]]:
+			["19", "A Musty Cellar"], ["20", "An Old Cellar"], ["21", "A Narrow Passage"], ["22", "A Stone Vault"], ["23", "A Rough Vault"], ["24", "A Ruined Vault"], ["25", "A Cut Vault"]]:
 		var made := room(str(each[0]), "INDOORS", "Stone walls and a worn stone floor.", "NO_SUNDEATH", [int(str(each[0])) * 3, 0, 0])
 		if each[0] == "19":
 			made["fields"]["description"] = ["Built underneath one of the buildings from the farm, this basement has stone walls. A hatch with a ladder leads to the house above."]
@@ -92,7 +92,8 @@ func run() -> void:
 			made["fields"]["description"] = ["The dilapidated rounded ceiling is missing a few stones. The walls are of stone."]
 		made["name"] = each[1]
 		houses.index_room(made)
-		looks.set_room_entry(str(each[0]), stone_reading)
+		var walls: Dictionary = {"23": "rough_stone"}
+		looks.set_room_entry(str(each[0]), {"masonry": "worked", "materials": {"roof": "stone", "walls": walls[each[0]], "how": {"roof": "implied", "walls": "stated"}}} if walls.has(each[0]) else stone_reading)
 	var crowned := crowned_rooms()
 	check(crowned.has("castle") and crowned.has("timber_house"), "The crowns hold a stone building and a framed one")
 	var row := 60
@@ -137,13 +138,10 @@ func run() -> void:
 	check_eq(RoomCeiling.said_over("a domed ceiling hung with stalactites over a wet cave"), "", "and a cave's domed ceiling is not a built one")
 	for field: String in ["stone", "rubble"]:
 		check(HouseScans.material_layer(field) >= 0 and not HouseScans.scan_values(field).is_empty(), "The small-stone picture '%s' is a material the house scans hold" % field)
-	for each: Array in [["22", "dressed_stone", "", "stone"], ["23", "rough_stone", "", "rubble"], ["24", "", "mannish_ruined", "rubble"], ["25", "", "dwarven_cut", ""]]:
+	for each: Array in [["22", "", "", "stone"], ["23", "rough_stone", "", "rubble"], ["24", "", "mannish_ruined", "rubble"], ["25", "", "dwarven_cut", ""]]:
 		var seen := MapRoomView.new()
 		seen.id = each[0]
 		seen.wall_kit = each[2]
-		var made := room(each[0], "INDOORS", "Stone walls.", "NO_SUNDEATH", [int(each[0]) * 3, 0, 0])
-		houses.index_room(made)
-		looks.set_room_entry(each[0], {"masonry": "worked", "materials": {"walls": each[1], "how": {"walls": "stated"}}})
 		check_eq(RoomCeiling.stone_picture(seen, houses, looks, RoomCeiling.VAULT, "", false), each[3], "A vault over walls '%s' (kit '%s') has the small-stone picture '%s'" % [each[1], each[2], each[3]])
 		seen.free()
 	var seen_room := MapRoomView.new()
