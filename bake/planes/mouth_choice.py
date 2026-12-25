@@ -92,16 +92,21 @@ WHY_NONE += (SIDE_WHY,)
 
 
 def ways_in(edges):
-    """[(key "room:side", edge, portal)] of every way into a place: each edge of kind `drawn` with a portal row (face a or b, the room the
-    way is entered from). A one-way edge the edge bake gave no portal row (no way in to draw) is not one: one_ways() lists those."""
-    out = []
+    primary, secondary = [], []
     for e in edges:
         p = e.get("portal") or {}
         face = p.get("face")
         if e.get("kind") != "drawn" or face not in ("a", "b"):
             continue
-        out.append(("%s:%s" % (e.get(face, ""), str(e.get("dir_" + face, "")).lower()), e, p))
-    return out
+        primary.append(("%s:%s" % (e.get(face, ""), str(e.get("dir_" + face, "")).lower()), e, p))
+        by_space = p.get("by_space") or {}
+        for entry in p.get("spaces") or ():
+            sub_face = entry.get("face")
+            if sub_face not in ("a", "b") or str(entry.get("look", "")) == "none":
+                continue
+            sub = dict(entry, **(by_space.get(str(entry.get("space", ""))) or {}))
+            secondary.append(("%s:%s" % (e.get(sub_face, ""), str(e.get("dir_" + sub_face, "")).lower()), e, sub))
+    return primary + secondary
 
 
 def one_ways(edges):
@@ -183,25 +188,29 @@ def mouth_word(key, edge, portal, doc, falls, framed, towns, bridged=frozenset()
     return "knob", ""
 
 
-def drawn_table(edges, doc, falls=None, outside=None, frames=None, fixed=None):
+def drawn_table(edges, doc, falls=None, outside=None, frames=None, fixed=None, sides=None, courses=None):
     """{"room:side": {"drawn": word, "why"?: reason, "untried"?: why a rock stands where no seat was tried}}: THE one decision of what every way into a place draws (fact wayin.drawn). Cave ways
     are this file's (mouth_word()), the rest entrance_fronts.drawn_word()'s (model, front or none), a bank way up out of a river
     (`banks`, mouth_water.up_banks()) the pocket the land stage seated in its bank side, else a water_rock there. `doc`: mouth_seats.json as the land stage and the building fronts
     wrote it; `falls` {room: side letter} (mouth_water.falls_sides()); `outside` the spaces a hand says draw nothing outside
     (entrance_fronts.outside_none()); `frames` the edge table's; `fixed` heights.json's (the bridges and the rivers they span:
-    under_decks()). A side two edges share takes one word: the first way's. Pure."""
+    under_decks()). A side two edges share takes one word: the first way's. `sides`, `courses`: the edge
+    table's side rows and ring_course.read()'s: a way in at a ring's own gate draws nothing beside it. Pure."""
+    from bake.inputs import ring_course
     from bake.planes import entrance_fronts, mouth_land
     falls, outside = falls or {}, outside or set()
     judged = set(doc.get("seats") or {}) | set(doc.get("unlaid") or {})
     framed, towns, bridged = framed_rooms(frames), settlements(edges), under_decks(fixed, frames)
+    room_rows = ring_course.frame_rooms(frames) if sides and courses else {}
     out = {}
     for key, edge, portal in ways_in(edges):
         if key in out:
             continue
-        if is_cave(portal) and not entrance_fronts.drawn_none(portal, outside):
+        own_gate = bool(room_rows and portal.get("face") in ring_course.gate_faces(sides.get(edge.get("key")), room_rows, courses))
+        if is_cave(portal) and not entrance_fronts.drawn_none(portal, outside, own_gate):
             word, why = mouth_word(key, edge, portal, doc, falls, framed, towns, bridged)
         else:
-            word, why = entrance_fronts.drawn_word(key, edge, portal, doc, outside)
+            word, why = entrance_fronts.drawn_word(key, edge, portal, doc, outside, own_gate)
         out[key] = {"drawn": word, "why": why} if why else {"drawn": word}
         if word in ROCKS and key not in judged and class_of(edge, portal.get("face")) != "underwater":
             reason = mouth_land.untried(edge, mouth_land.SEATED)
@@ -238,9 +247,8 @@ def none_rows(table):
     return {k: v.get("why", "") for k, v in table.items() if v.get("drawn") == "none"}
 
 
-def write_drawn(world, edges=None, falls=None, outside=None, say=print):
-    """drawn_table() onto the world folder's mouth_seats.json (its `drawn`), from the folder's own files: the step mouth_land.apply()
-    runs after the building fronts, and the one a worker reruns over the store's inputs (`python3 -m bake.planes.mouth_choice WORLD`)."""
+def write_drawn(world, edges=None, falls=None, outside=None, say=print, sides=None, courses=None):
+    from bake.inputs import ring_course
     from bake.planes import entrance_fronts, mouth_land
     from bake.water import mouth_water
     from bake.shared.world_io import as_folder
@@ -251,7 +259,9 @@ def write_drawn(world, edges=None, falls=None, outside=None, say=print):
     doc = world.load(mouth_land.SEATS)
     doc[DRAWN_KEY] = drawn_table(edges, doc, mouth_water.falls_sides() if falls is None else falls,
                                  entrance_fronts.outside_none() if outside is None else outside, table.get("frames"),
-                                 (world.load("heights.json") if world.exists("heights.json") else {}).get("fixed"))
+                                 (world.load("heights.json") if world.exists("heights.json") else {}).get("fixed"),
+                                 ((table.get("sides") or {}).get("rows") if sides is None else sides),
+                                 ring_course.read() if courses is None else courses)
     world.dump(mouth_land.SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
     counts = {}
     for row in doc[DRAWN_KEY].values():

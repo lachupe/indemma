@@ -35,7 +35,7 @@ from collections import Counter
 import numpy as np
 
 from bake.shared import course_heights
-from bake.inputs import hand_receipts
+from bake.inputs import hand_receipts, ring_course
 from bake.land import landform_field
 from bake.ways import wall_pieces, way_records
 from bake.room_rules import aloft_tree, model_doors
@@ -2003,7 +2003,7 @@ def ring_covers(faces, answers, gates, bays):
 
 
 def ring_gate(faces, gates):
-    if any(not info["row"].get("hung") for info in gates.values()):
+    if not gates:
         return None
     hung = [dict(info["row"]["hung"]) for info in gates.values()]
     out = [(one.pop("out"), one.pop("foot")) for one in hung]
@@ -2308,7 +2308,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         if ring_faces and str(((row.get("frame") or {}).get("kind")) or "") == "gate_towers":
             answers[key]["frame"] = {"kind": "none", "file": "", "piece": ""}
         ring_covers(faces, answers[key]["faces"], gates, own_bays(key, faces, pieces, recs, home, entrances) if gates else {})
-        hung = ring_gate(faces, gates) if gates and (row.get("leaf") or {}).get("kind", "none") not in ("none", "") else None
+        hung_on = ring_course.hung_faces(row, {f: bool(info["row"].get("hung")) for f, info in own_gates.items() if info})
+        hung = ring_gate(faces, {f: gates[f] for f in hung_on}) if hung_on else None
         if hung:
             answers[key]["hung"] = hung
         if gates:
