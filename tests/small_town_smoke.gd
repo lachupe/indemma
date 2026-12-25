@@ -176,7 +176,7 @@ func drawn_once(map: MapCatalogue, town: SmallTown, crowns: Dictionary, name: St
 			if owned.has(room):
 				wrong.append("%s in two crowns" % room)
 			owned[room] = true
-			if not SpaceRead.within(map.layout, map.layout.frame_of(room), town.space) or map.layout.cell_of(room).z != 0 or not accepted.has(anchor):
+			if not SpaceRead.within(map.layout, map.layout.frame_of(room), town.space) or map.layout.cell_of(room).z != 0 or not accepted.has(anchor) or (town.grow > 1.0 and not town.held.has(room)):
 				continue
 			if upstairs(map.layout, town.space, crowns, room):
 				if houses.has(room):
@@ -185,7 +185,7 @@ func drawn_once(map: MapCatalogue, town: SmallTown, crowns: Dictionary, name: St
 			if int(homes.has(room)) + int(houses.get(room, "") == anchor) != 1:
 				wrong.append("%s: a home %s, a house of %s" % [room, homes.has(room), houses.get(room, "none")])
 	for room: String in SpaceRead.members_of(map.layout, town.space):
-		if map.layout.cell_of(room).z == 0 and not BuildingIndex.hillside_ways(map, room).is_empty() and not homes.has(room):
+		if map.layout.cell_of(room).z == 0 and not BuildingIndex.hillside_ways(map, room).is_empty() and not homes.has(room) and not (town.grow > 1.0 and not town.held.has(room)):
 			wrong.append("%s: a hillside home not drawn" % room)
 	check(wrong.is_empty(), "%s draws every crown and every home once: %s" % [name, wrong])
 

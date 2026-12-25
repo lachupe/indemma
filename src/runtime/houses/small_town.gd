@@ -38,9 +38,11 @@ const DIKE_OFF: float = 0.25
 const DIKE_RAISE: float = 0.01
 const DIKE_GRID: float = 2.0
 const DIKE_GATE_GAP: float = 0.2
-const DIKE_EARTH := Color(0.36, 0.30, 0.20)
-const TURF := Color("61703f")
-const FLECK := Color("7b8449")
+const DIKE_EARTH := Color(0.40, 0.46, 0.25)
+const TURF := Color("6e7c43")
+const FLECK := Color("7d8a4c")
+const GRASS_CELL: float = 1.5
+const ROOMY: float = 0.15
 const HOME_STONE := Color("85807a")
 const HOME_RIM := Color("b8b1a2")
 const HOME_LIGHT := Color("f2cc73")
@@ -196,6 +198,7 @@ class Form:
 var catalogue: MapCatalogue
 var space: StringName
 var crowns: Dictionary
+var grow: float = 0.0
 var plots: Array[Plot] = []
 var held: Dictionary[String, Plot] = {}
 var roads: Array[Road] = []
@@ -283,6 +286,7 @@ func _init(map: MapCatalogue, row: Dictionary, plans: Dictionary) -> void:
 	crowns = plans
 	ring = SmallRing.of(space)
 	gate_width = TypedRead.num(TypedRead.dict(row, "enclosure"), "gate_width")
+	grow = TypedRead.num(row, "grow")
 	dike = {"ditch": TypedRead.dict(row, "ditch"), "enclosure": TypedRead.dict(row, "enclosure")}
 	read_plots()
 	if held.is_empty():
@@ -345,6 +349,54 @@ func read_plots() -> void:
 			held[plot.id] = plot
 
 
+func crop_start(axis: int, first: float, window: float) -> float:
+	var starts: Array[float] = [first]
+	for plot: Plot in plots:
+		starts.append(plot.rect.position[axis])
+	var best := first
+	var most := -1.0
+	for start: float in starts:
+		var score := 0.0
+		for plot: Plot in plots:
+			if plot.rect.position[axis] >= start - 0.01 and plot.rect.end[axis] <= start + window + 0.01:
+				score += plot.rect.get_area() * (ROOMY if plot.kind == OPEN else 1.0)
+		if score > most + 0.001:
+			most = score
+			best = start
+	return best
+
+
+func crop(inner: Vector2) -> void:
+	var bounds := plots[0].rect
+	for plot: Plot in plots:
+		bounds = bounds.merge(plot.rect)
+	var window := inner / (minf(inner.x / bounds.size.x, inner.y / bounds.size.y) * grow)
+	var low := bounds.position
+	for axis: int in 2:
+		if bounds.size[axis] > window[axis]:
+			low[axis] = crop_start(axis, bounds.position[axis], window[axis])
+	var keep := Rect2(low, window).grow(0.01)
+	var lost: Dictionary[String, bool] = {}
+	for plot: Plot in plots:
+		if not keep.encloses(plot.rect):
+			lost[plot.id] = true
+	for anchor: String in crowns:
+		var rooms := TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms")
+		if rooms.any(func(room: String) -> bool: return lost.has(room)):
+			for room: String in rooms:
+				lost[room] = true
+	var kept: Array[Plot] = []
+	for plot: Plot in plots:
+		if not lost.has(plot.id):
+			kept.append(plot)
+	if kept.is_empty():
+		return
+	plots = kept
+	held.clear()
+	for plot: Plot in plots:
+		held[plot.id] = plot
+
+
 func seat(row: Dictionary) -> void:
 	var enclosure := TypedRead.dict(row, "enclosure")
 	var lines_of := TypedRead.dict(enclosure, "lines")
@@ -352,6 +404,8 @@ func seat(row: Dictionary) -> void:
 	var low := Vector2(face - TypedRead.num(lines_of, "west"), face - TypedRead.num(lines_of, "north"))
 	var high := Vector2(TypedRead.num(lines_of, "east") - face, TypedRead.num(lines_of, "south") - face)
 	var inner := high - low
+	if grow > 1.0:
+		crop(inner)
 	var bounds := plots[0].rect
 	if not ring.is_empty():
 		bounds = bounds.merge(SmallRing.bounds(ring))
@@ -400,9 +454,13 @@ func relax() -> void:
 			else:
 				free.append(node)
 	for sweep: int in SWEEPS:
+		for i: int in range(1, across):
+			field[i] = field[wide + i]
 		for node: int in free:
 			var mean := (field[node - 1] + field[node + 1] + field[node - wide] + field[node + wide]) * 0.25
 			field[node] += (mean - field[node]) * EASE
+	for i: int in range(1, across):
+		field[i] = field[wide + i]
 
 
 func lay(x: float, z: float) -> float:
@@ -699,7 +757,8 @@ func heights(xs: PackedFloat32Array, zs: PackedFloat32Array) -> PackedFloat32Arr
 
 
 static func turf(x: float, z: float) -> Color:
-	return TURF.lerp(FLECK, (sin(x * 0.11 + cos(z * 0.09) * 2.0) + 1.0) * 0.5)
+	var cell := Vector2(floorf(x / GRASS_CELL), floorf(z / GRASS_CELL))
+	return TURF.lerp(FLECK, fposmod(sin(cell.dot(Vector2(12.9898, 78.233))) * 43758.5453, 1.0) * 0.6)
 
 
 func form() -> Form:
@@ -953,6 +1012,12 @@ func pose_of(crown: Dictionary) -> Transform3D:
 	return Transform3D(Basis.from_scale(Vector3(scale, scale * STEEP, scale)), at(middle.x, stand_at(anchor.floor), middle.y))
 
 
+static func unblued(tone: Color) -> Color:
+	if tone.b > tone.r and tone.b > tone.g * 0.95:
+		return HouseScans.mean_tone("plaster", "cbbb9f")
+	return tone
+
+
 func add_houses(made: Form) -> void:
 	for anchor: String in crowns:
 		var crown := TypedRead.dict(crowns, anchor)
@@ -963,7 +1028,7 @@ func add_houses(made: Form) -> void:
 		var shade := 1.0 + HouseKitCrown.shade_of(anchor) * 1.6
 		var tones: Array[Color] = []
 		for paint: Array in TypedRead.arr(small, "paints"):
-			var tone := HouseScans.mean_tone(TypedRead.text_of(paint[0]), TypedRead.text_of(paint[1]))
+			var tone := unblued(HouseScans.mean_tone(TypedRead.text_of(paint[0]), TypedRead.text_of(paint[1])))
 			tones.append((tone.srgb_to_linear() * Color(shade, shade, shade)).linear_to_srgb())
 		for face: Array in TypedRead.arr(small, "faces"):
 			var corners := PackedVector3Array()

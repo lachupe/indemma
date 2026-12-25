@@ -475,3 +475,23 @@ class Plugs(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SettlementGrow(unittest.TestCase):
+    """A settlement row may ask for its houses to grow: a number over 1, passed to the surface row, and only on a settlement."""
+
+    def row(self, **extra):
+        return {"gem": "instance_front", "size": [15.0, 15.0], "enclosure": {"kind": "hedge", "inset": 1.5}, "parts": [], **extra}
+
+    def test_the_check_accepts_a_number_over_one_on_a_settlement(self):
+        from bake.inputs import hand_layers
+        self.assertEqual(hand_layers.settlement_fault(self.row(settlement=True, grow=1.5)), "")
+        for bad in (1.0, 0.5, "big", True):
+            self.assertNotEqual(hand_layers.settlement_fault(self.row(settlement=True, grow=bad)), "", bad)
+        self.assertNotEqual(hand_layers.settlement_fault(self.row(settlement=False, grow=1.5)), "")
+
+    def test_the_surface_row_carries_it(self):
+        inputs = camp(table=False)
+        s = dict(inputs["sockets"][0], settlement=True, grow=1.5, enclosure={"kind": "hedge", "inset": 1.5, "height": 1.05, "gate_width": 2.4})
+        C = constraints(dict(inputs, sockets=[s]))
+        self.assertEqual(C["rows"][0].get("grow"), 1.5)

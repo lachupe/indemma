@@ -149,6 +149,8 @@ static func settlement_fault(row: Dictionary) -> String:
 	var enclosure: Dictionary = TypedRead.dict(row, "enclosure")
 	if not row["settlement"] is bool or row.get("gem") != "instance_front" or not row.get("size") is Array or not OverlaySchema.finite_number(enclosure.get("inset")):
 		return "settlement is not true or false on an instance_front with a size and an enclosure inset"
+	if row.has("grow") and (not OverlaySchema.finite_number(row["grow"]) or TypedRead.num(row, "grow") <= 1.0 or not TypedRead.flag(row, "settlement")):
+		return "grow is not a number over 1 on a settlement"
 	if not TypedRead.flag(row, "settlement"):
 		return ""
 	var parts: Array = TypedRead.arr(row, "parts")

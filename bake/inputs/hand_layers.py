@@ -151,6 +151,8 @@ def settlement_fault(row):
     size = row.get("size")
     if not isinstance(row["settlement"], bool) or row["gem"] != "instance_front" or not isinstance(size, list) or not _number(inset):
         return "settlement is not true or false on an instance_front with a size and an enclosure inset"
+    if "grow" in row and (not _number(row["grow"]) or row["grow"] <= 1.0 or not row["settlement"]):
+        return "grow is not a number over 1 on a settlement"
     for n, part in enumerate(row.get("parts") or []):
         if row["settlement"] and "at" not in part:
             return "part %d of the settlement has no at" % n

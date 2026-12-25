@@ -422,6 +422,8 @@ def resolve(rows, id_of, pieces, works=None):
             out[-1]["curtain"] = dict(row["curtain"])
         if row.get("settlement"):
             out[-1]["settlement"] = True
+            if row.get("grow"):
+                out[-1]["grow"] = float(row["grow"])
         if row.get("seen_only"):
             out[-1]["seen_only"] = True
         if turn_auto:
@@ -708,6 +710,8 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             row["curtain"] = dict(s["curtain"])
         if s.get("settlement"):
             row["settlement"] = True
+            if s.get("grow"):
+                row["grow"] = float(s["grow"])
         if s.get("leaves"):
             row["leaves"] = [dict(leaf) for leaf in s["leaves"]]
         out.append(row)
