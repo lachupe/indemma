@@ -326,7 +326,7 @@ func lid_cluster(key: String) -> Dictionary:
 ## and the Western Battlements stand over its armoury and its second floor, and seen from the tower's top a pitched lid
 ## over those stood up through them.
 func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
-	if level >= window.horizon.level:
+	if level >= window.horizon.level or bears_walk(cluster):
 		return false
 	var layout: MapLayout = window.catalogue.layout
 	for cell: Variant in cluster["cells"]:
@@ -334,6 +334,10 @@ func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
 			if not window.buildings.belongs(str(room), key):
 				return true
 	return false
+
+func bears_walk(cluster: Dictionary) -> bool:
+	var crowns := BuildingIndex.resolved(window.catalogue, "crowns")
+	return TypedRead.flag(TypedRead.dict(crowns, TypedRead.text(cluster, "anchor")), "walked")
 
 func covers_of(key: String) -> Array[bool]:
 	return BuildingIndex.covers(window.buildings.building(key), window.catalogue.layout, window.lids_seen())

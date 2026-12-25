@@ -668,20 +668,26 @@ static func paths_of(resource: Resource) -> PackedStringArray:
 	var path: String = str(value)
 	return PackedStringArray([path]) if path.begins_with("res://") else PackedStringArray()
 
-static func when_in(paths: PackedStringArray, call: Callable) -> void:
+static func when_in(paths: PackedStringArray, call: Callable, failed: Callable = Callable()) -> void:
 	var waited: PackedStringArray = PackedStringArray()
 	for path: String in paths:
 		if not path in waited and ResourceLoader.exists(path):
 			waited.append(path)
 	if waited.is_empty():
+		if failed.is_valid():
+			failed.call()
 		return
 	var left: Array[int] = [waited.size(), 0]
 	for path: String in waited:
 		late(path, func(got: Resource) -> void:
 			left[0] -= 1
 			left[1] += int(got != null)
-			if left[0] == 0 and left[1] > 0 and call.is_valid():
-				call.call())
+			if left[0] != 0:
+				return
+			if left[1] > 0 and call.is_valid():
+				call.call()
+			elif left[1] == 0 and failed.is_valid():
+				failed.call())
 
 static func fitted_mesh(shape: String, low: Vector3, size: Vector3) -> Mesh:
 	var source: Mesh = StandIns.shape_mesh(shape)

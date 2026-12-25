@@ -5,6 +5,7 @@ const ROOT: String = "res://assets"
 const SKIPPED: PackedStringArray = ["res://assets/creatures", "res://assets/animations", "res://assets/texture_variants"]
 const EXTENSIONS: PackedStringArray = ["glb", "gltf", "fbx", "obj", "tscn", "scn"]
 const HASH_CHARS: int = 16
+const WHOLE_WORDS: PackedStringArray = ["hatch"]
 const FIELDS: Array[Array] = [["tree", "broadleaf"], ["entrance", "house"], ["picture", "panel"], ["gem", "block"],
 	["hangs", "post"]]
 const FOLDERS: Array[Array] = [["res://assets/town/", "house"], ["res://assets/wallkits/", "wall"],
@@ -82,7 +83,7 @@ static func shape_of(path: String, piece: Dictionary) -> String:
 static func _word_shape(token: String) -> String:
 	for rule: Array in WORDS:
 		for word: String in rule[0]:
-			if token == word or token == word + "s" or token == word + "es" or (word.length() >= 4 and token.ends_with(word)):
+			if token == word or token == word + "s" or token == word + "es" or (word.length() >= 4 and not WHOLE_WORDS.has(word) and token.ends_with(word)):
 				return str(rule[1])
 	return ""
 

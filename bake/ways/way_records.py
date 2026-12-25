@@ -309,7 +309,7 @@ def arrow_spot(anchor, frame):
 
 
 GEM_DRAWER = "model:gem:"
-GEM_BY = "bake/sockets/socket_bed.py gates_of() and leaves_of(): the gem's palisade ring or model hangs its own leaf on this way (GemStand)"
+GEM_BY = "bake/sockets/socket_bed.py gates_of(), leaves_of() and part_leaves(): the gem's palisade ring, model or part hangs its own leaf on this way (GemStand)"
 
 
 def sockets_of(surface):

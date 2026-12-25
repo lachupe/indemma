@@ -17,6 +17,8 @@ OPEN = "open"
 PLOT, FITTED = "plot", "fitted"
 FULL, HALF, LEVEL = 1.0, 0.5, 0.01
 TOWN = "town"
+WALKED_HIP, WALKED_PLANKS = "walkhip", "walkplanks"
+WALKED_ROOFS = (WALKED_HIP, WALKED_PLANKS)
 
 
 class BadJoin(ValueError):
@@ -55,14 +57,23 @@ def lies_over(w, upper, lower):
         all(abs(a[0][axis] - b[0][axis]) < (a[1][axis] + b[1][axis]) / 2 - LEVEL for axis in (0, 1))
 
 
+def roof_walk(w, over):
+    return w.sky.look_sky(over) == OPEN and not w.up_a_tree(over)
+
+
 def under_a_roof_walk(w, rooms):
-    return any(w.sky.look_sky(over) == OPEN and lies_over(w, over, room) for over in w.layout.frame_rooms(w.layout.frame_of(rooms[0]))
+    return any(roof_walk(w, over) and lies_over(w, over, room) for over in w.layout.frame_rooms(w.layout.frame_of(rooms[0]))
                if over in w.catalogue.rooms and over not in rooms for room in rooms)
 
 
 def walked_over(w, rooms):
-    return under_a_roof_walk(w, rooms) or any(w.sky.look_sky(to) == OPEN and w.layout.frame_of(to) == w.layout.frame_of(room)
+    return under_a_roof_walk(w, rooms) or any(roof_walk(w, to) and w.layout.frame_of(to) == w.layout.frame_of(room)
                for room in rooms for to in w.catalogue.targets(room, "up") if to in w.catalogue.rooms)
+
+
+def walked_row(w, rooms):
+    held = table()["walked"]
+    return next((held[key] for key in (w.catalogue.keys.get(room, "") for room in rooms) if key in held), {})
 
 
 def in_a_fort(w, rooms):
@@ -70,7 +81,7 @@ def in_a_fort(w, rooms):
 
 
 def stands_alone(w, rooms, said):
-    if walked_over(w, rooms) or in_a_fort(w, rooms):
+    if (walked_over(w, rooms) and not walked_row(w, rooms)) or in_a_fort(w, rooms):
         return False
     if said.type not in house_type.buildings() or not house_type.is_house(said, [w.catalogue.field(room, "terrain") for room in rooms]):
         return False
@@ -105,10 +116,17 @@ def one_footing(grounds):
     return all(abs(ground.scale - FULL) <= LEVEL and abs(ground.floor - grounds[0].floor) <= LEVEL for ground in grounds) and fill_one_rectangle([ground.rect for ground in grounds])
 
 
+def fill_one_cell(w, ground):
+    grounds = [ground_of(w, room) for room in ground]
+    return one_footing(grounds) and sum(one.rect[2] * one.rect[3] for one in grounds) <= FULL + LEVEL
+
+
 def footing(w, ground, joined=False):
     layout = w.layout
     if joined and len(ground) > 1:
         return PLOT if one_footing([ground_of(w, room) for room in ground]) else FITTED
+    if len(ground) > 1 and fill_one_cell(w, ground):
+        return PLOT
     sizes = [layout.of(room).get("size", (FULL, FULL)) for room in ground]
     if any(abs(layout.scale_of(room) - FULL) > LEVEL or abs(layout.floor(room) - layout.floor(ground[0])) > LEVEL for room in ground):
         return FITTED
@@ -276,11 +294,11 @@ def plot_part(w, rooms, found):
     read = {fact for room in ground for fact, value in (w.resolve(room).get("materials") or {}).items() if value}
     wall = table()["types"][said.type].get("wall") or ("walls" not in read and town.get("wall")) or kit_house.wall_of(w, ground, kind)
     state = ("state" not in read and town.get("state")) or kit_house.state_of(w, ground, kind)
-    roof = kit_house.roof_over(w, rooms)
+    roof = walked_row(w, rooms).get("roof") or kit_house.roof_over(w, rooms)
     return {"rooms": ground, "over_or_under": [room for room in rooms if room not in ground], "kind": said.type, "wall": table()["dresses"][people].get("walls", {}).get(wall, wall), "state": state,
             "people": people, "storeys": max(stacked(w, rooms, ground), town.get("storeys", 1)), "key": w.catalogue.keys[ground[0]], "fronts": fronts_of(w, rooms, said.type, found["ways"]),
             "windowless": [room for room in ground if kit_house.says(kit_house.said_by(w, room), table()["windowless"])],
-            **({"roof": roof} if roof in (kit_house.HOLED, kit_house.HALF) else {}),
+            **({"roof": roof} if roof in (kit_house.HOLED, kit_house.HALF, *WALKED_ROOFS) else {}),
             **({"joined": True} if joined_row(w, rooms) else {})}
 
 
