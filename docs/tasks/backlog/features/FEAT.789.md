@@ -11,6 +11,7 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
+track: "UX & UI track"
 ---
 
 # FEAT.789 — Guide Batch B: refresh remaining 9 UI and Settings pictures
