@@ -7,7 +7,8 @@ import unittest
 
 import numpy as np
 
-from bake.planes import mouth_land as ml, small_seats
+from bake.planes import mouth_land as ml
+from bake.planes import small_seats
 from bake.shared.world_io import as_folder
 
 N = 40
