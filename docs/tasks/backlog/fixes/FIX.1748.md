@@ -10,11 +10,12 @@ verification: {"test": "way_models_walk_smoke fails on misaligned footprint fron
 topic_plan: "self"
 fast_check: "way_models_walk_smoke, building_fronts_smoke"
 deep_check: "pictures after bake"
-implementers: ["fixer-1748"]
 stage: "in-progress"
 branch: "fix/1748-house-front-walk-1225"
 worktree: "mume3d-bf-1748"
 assignment: {"session": "fixer-1748", "name": "fixer-1748", "machine": "archalpha", "worktree": "mume3d-bf-1748", "branch": "fix/1748-house-front-walk-1225", "started": "2026-12-25T22:10:04Z"}
+implementers: ["fixer-1748"]
+review: {"reviewer": "reviewer-1748-747445ee", "model": "Gemini", "day": "2026-12-25", "sha": "ab800d69a1", "verdict": "land", "check": ["way_models_walk_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.1748-1749.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1748 — A house front placed by the room's footprint stands beside or over the end of its walk
@@ -39,3 +40,14 @@ More than 0.5 aside: 14094 east 8.00, 117802 east 6.35 (a village miniature), 86
 98914's laid row is refused because its room is drawn at a scale (FIX.614).
 The far-ways label uses the side's middle and can sit up to 7 units from a cured front.
 Source: storage/topics/bugfixing-1224b/review-independent-1740b.md and 1740-findings.md.
+
+## Independent review 2026-12-25 · ab800d69a1 · reviewer-1748-747445ee
+
+- reviewer: reviewer-1748-747445ee
+- model: Gemini
+- day: 2026-12-25
+- sha: ab800d69a1
+- verdict: land
+- check: way_models_walk_smoke
+- source: storage/topics/bugfixing-1225-b1/review-FIX.1748-1749.md
+- recorded_by: unregistered
