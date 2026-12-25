@@ -11,7 +11,7 @@ branch: "fix/295-water-outline-1225"
 worktree: "mume3d-bf-295"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-295", "branch": "fix/295-water-outline-1225", "started": "2026-12-25T13:23:28Z"}
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ef7b86aa1beb", "verdict": "hold", "check": ["test_shores.py"], "remaining": "folders.json, a water check before the bake", "source": "storage/topics/bugfixing-1224b/review-independent-295.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "411c4b4380e1", "verdict": "hold", "check": ["test_shores.py"], "remaining": "close the small dry specks the bend leaves in the water", "source": "storage/topics/bugfixing-1224b/review-independent-295.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.295 — Curve in the River 110836: the water's outlines wander like a shore, no cell corners or stacked flat rectangles
@@ -102,6 +102,19 @@ Cause: planes_faces.carve_and_fill measured each channel from the straight line 
 - verdict: hold
 - check: test_shores.py
 - remaining: folders.json, a water check before the bake
+- source: storage/topics/bugfixing-1224b/review-independent-295.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-25 · 411c4b4380e1 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 411c4b4380e1
+- verdict: hold
+- check: test_shores.py
+- remaining: close the small dry specks the bend leaves in the water
 - source: storage/topics/bugfixing-1224b/review-independent-295.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
