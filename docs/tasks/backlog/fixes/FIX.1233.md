@@ -1,11 +1,11 @@
 ---
 id: "FIX.1233"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"visual": "Top of an Enormous Yew (118101) and similar rooms show a visible opening in their floor for a down climb drawn below"}
 topic_plan: "self"
 fast_check: "Focused down-way floor opening rule test"
