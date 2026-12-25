@@ -355,7 +355,10 @@ func settling() -> bool:
 	return not ports.map.loading() and startup.settling()
 
 func settle_when_done() -> void:
-	startup.settle_if_done(heap_return.give_back.bind(_play_begun))
+	startup.settle_if_done(heap_return.give_back.bind(in_fight()))
+
+func in_fight() -> bool:
+	return ports != null and ports.session.gate.in_fight_self()
 
 func watch_startup() -> void:
 	startup.view_held = ports.map.loading() and warmup.holding_load()

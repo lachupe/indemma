@@ -8836,7 +8836,7 @@
   },
   {
    "id": "start.heap_return",
-   "sees": "freed memory is given back to the system once, as the start settles while the Loading screen stands, never while a character is in the game",
+   "sees": "freed memory is given back to the system once, as the start settles, unless the character is in a fight then",
    "stage": "game runtime",
    "owner": "src/runtime/core/heap_return.gd:give_back",
    "record": "user://logs/startup.jsonl (heap_return on the settled line: state, rss and swap before and after, ms)",
@@ -8865,7 +8865,7 @@
    "guards": [
     "tests/heap_return_smoke.gd"
    ],
-   "drawn_check": "tests/heap_return_smoke.gd (called once as the start settles, not in the game, a missing class is harmless)",
+   "drawn_check": "tests/heap_return_smoke.gd (called once as the start settles, in the game too but not in a fight, a missing class is harmless)",
    "ticket": "PERF.2",
    "state": "settled"
   },

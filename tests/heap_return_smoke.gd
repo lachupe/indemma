@@ -21,7 +21,7 @@ func _initialize() -> void:
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	check_once_at_the_end_of_loading()
-	check_never_in_play()
+	check_in_play_but_not_in_a_fight()
 	check_without_the_class()
 	check_this_library()
 	print("heap_return_smoke: ", "FAILED" if failed else "passed")
@@ -66,14 +66,16 @@ func check_once_at_the_end_of_loading() -> void:
 	watch.settle_when_done()
 	check(heap.trims == 1, "a second load gives nothing back: %d" % heap.trims)
 
-func check_never_in_play() -> void:
+func check_in_play_but_not_in_a_fight() -> void:
 	var heap := Heap.new()
 	var watch: StartupWatch = watch_with(heap, "play")
 	watch.note_session({"game": "playing"})
 	finish_stages(watch)
 	watch.settle_when_done()
-	check(heap.trims == 0 and watch.startup.is_settled(), "never while the character is in the game: %d" % heap.trims)
-	check(TypedRead.dict(settled_row(watch), "heap_return").get("state") == "in play", "and the record says why")
+	check(heap.trims == 1 and watch.startup.is_settled(), "a character already in the game gets the memory back too: %d" % heap.trims)
+	var held := Heap.new()
+	var told: Dictionary = TypedRead.dict(watch_with(held, "fight").heap_return.give_back(true), "heap_return")
+	check(held.trims == 0 and told.get("state") == "in a fight", "never in a fight, and the record says why: %s" % str(told))
 
 func check_without_the_class() -> void:
 	var watch: StartupWatch = watch_with(Heap.new(), "missing")

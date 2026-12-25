@@ -14,12 +14,12 @@ static func open_native() -> Variant:
 		return missing
 	return ClassDB.instantiate(&"HeapTrim")
 
-func give_back(in_play: bool) -> Dictionary:
+func give_back(in_fight: bool) -> Dictionary:
 	if _ran:
 		return {}
 	_ran = true
-	if in_play:
-		return {KEY: {"state": "in play"}}
+	if in_fight:
+		return {KEY: {"state": "in a fight"}}
 	var opened: Variant = opener.call()
 	if opened is String:
 		var why: String = opened
