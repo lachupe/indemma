@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "116749 east: the leaf opens, and no rock or slab floats"}
+topic_plan: "self"
+fast_check: "a made-up side with a mouth pocket and a door"
+deep_check: "landing gate and the picture or count named in the verification"
 ---
 
 # FIX.1352 — One cave opening drawn twice: a gate-rock with a plank leaf and a mouth pocket stand in the same side
