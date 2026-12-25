@@ -53,3 +53,7 @@ Look from the south at the road north of Bree.
 Still open, unjudged: the filing pictures (storage/check294) are gone and no later picture of 117098 at that zoom was found.
 Picture wanted: 117098 at zoom 170 looking north along the Greenway, and its shoulder view, on today's main; compare with
 FIX.586's specks (the same area) before deciding whether it is a cause of its own.
+
+## Cause found 2026-12-25 (Bugfixing)
+
+road_surface.gdshaderinc:135-139 turns the stone colour of flagstone and setts roads through srgb_tone (power 2.2) although that code already works in screen colours, so it is darkened twice: (0.455, 0.442, 0.41) is drawn as (0.177, 0.166, 0.141), near black, while the same stone on a floor is (0.416, 0.395, 0.360). The smear north of 117098 is room 116848, 'paved with smooth stones'. The class: 120 road rooms with flagstones or setts; 28 rooms with dwarven tiles are a little too dark. None of the words read asks for a dark road, except 118037 ('dark squared stones'), which should then be a fact of that room. PERF.216 carries the same fault on (STREET_TONE_POWER = 2.2 at fbba4b5fc2) and the Shader session has asked the user about the near-black paving. Not cured here, so that there are not two cures. Acceptance: power 1.0, tiles and rows made again; the brightness of a flagstone road within 15 % of the same stone on a floor; dwarven tiles about 0.38, not 1.0; picture 117098 looking north at zoom 80. No render with the cure was made. Findings: <storage>/topics/bugfixing-1224b/584-findings.md
