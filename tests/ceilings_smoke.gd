@@ -389,6 +389,7 @@ func run() -> void:
 		var rough_elven: Array = []
 		var elven_pictures: int = 0
 		var plaster_ids: Array[String] = []
+		var dressed_ids: Array[String] = []
 		for id: String in world.room_table.ids():
 			var sky: String = SkyRule.on(world, visuals).sky(id)
 			if sky == SkyRule.OPEN:
@@ -425,8 +426,9 @@ func run() -> void:
 				elven_view.free()
 				if not layer.is_empty():
 					elven_pictures += 1
-					plaster_ids.append(id)
-					if layer != "white_plaster":
+					var cut: bool = stone_named(patch)
+					(dressed_ids if cut else plaster_ids).append(id)
+					if layer != ("pale_ashlar" if cut else "white_plaster"):
 						rough_elven.append(id)
 			if CaveRule.applies_to(terrain) and sky == SkyRule.UNDERGROUND:
 				var drawn_under: String = SkyRule.on(world, visuals).look_sky(id)
@@ -436,8 +438,18 @@ func run() -> void:
 		print("Ceilings over the map: %s; roofs the words say nothing of: %s" % [counts, silent])
 		for kind: String in [RoomCeiling.ROCK, RoomCeiling.HEWN, RoomCeiling.VAULT, RoomCeiling.TIMBER]:
 			check(int(counts.get(kind, 0)) > 20, "Some rooms have %s over them" % kind)
-		print("Elven and silvan stone rooms: %d with the plaster layer, %d with another" % [elven_pictures, rough_elven.size()])
-		check(elven_pictures > 20 and rough_elven.is_empty(), "An elven or silvan stone room has the smooth pale plaster, never the rough stone or rubble: %d have the plaster, %d another layer %s" % [elven_pictures, rough_elven.size(), rough_elven.slice(0, 8)])
+		print("Elven and silvan stone rooms: %d with a pale layer, %d whose words name stone overhead, %d with the wrong layer" % [elven_pictures, dressed_ids.size(), rough_elven.size()])
+		check(elven_pictures > 20 and rough_elven.is_empty(), "An elven or silvan stone room has the smooth pale plaster, or pale dressed stone where its words name stone overhead, never the rough stone or rubble: %d rooms, %d wrong %s" % [elven_pictures, rough_elven.size(), rough_elven.slice(0, 8)])
+		var drawn: Dictionary = {}
+		for id: String in dressed_ids + ["13343", "13355", "13387", "17870", "110118", "113476", "119841"] as Array[String]:
+			var drawn_view := MapRoomView.new()
+			drawn_view.begin_build(world, visuals, id)
+			drawn[id] = str(RoomCeiling.plan_for(drawn_view, world, visuals).get("picture", ""))
+			drawn_view.free()
+		print("Stone named overhead, what is drawn: %s" % drawn)
+		for id: String in ["13343", "13355", "17870", "110118", "113476", "119841"]:
+			check_eq(drawn[id], "pale_ashlar", "Room %s names stone overhead and draws it dressed" % id)
+		check_eq(drawn["13387"], "white_plaster", "Room 13387 names granite walls only and keeps the plaster")
 		var sampled: Array[String] = []
 		for named: String in ["108331", "1832"]:
 			if plaster_ids.has(named):
@@ -445,6 +457,8 @@ func run() -> void:
 		for id: String in plaster_ids:
 			if sampled.size() < 8 and not sampled.has(id):
 				sampled.append(id)
+		for id: String in ["13355", "110118"]:
+			sampled.append(id)
 		var off: Array = []
 		for id: String in sampled:
 			var plaster_view := MapRoomView.new()
@@ -1089,3 +1103,7 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 						found["gap_at"].append("%s|%s side %d at %.1f: %.2f against %.2f" % [id, other.id, side, along, mine, theirs])
 	found["meshes"] = meshes.size()
 	return found
+
+func stone_named(patch: Dictionary) -> bool:
+	var materials: Dictionary = TypedRead.dict(patch, "materials")
+	return str(materials.get("roof", "")) == "stone" and str(TypedRead.dict(materials, "how").get("roof", "")) == "named"

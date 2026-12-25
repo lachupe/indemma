@@ -421,6 +421,20 @@ class Roofs(unittest.TestCase):
         self.assertEqual(roofs[51][:2], ('timber', 'implied'))
         self.assertEqual(roofs[60][:2], ('stone', 'desc'))
 
+    def test_roof_stone_named_overhead(self):
+        mm = {
+            1: room(desc='Two long columns run along the granite ceiling.'),
+            2: room(desc='A bolt of lightning is carved into the granite roof.'),
+            3: room(desc='A jet propels you up into the domed granite ceiling.'),
+            4: room(name='A Vaulted Chamber of Stone'),
+            5: room(desc='Four smooth granite walls, a squat ceiling and a grooved floor.'),
+            6: room(desc='A vaulted ceiling arches over the chapel.'),
+        }
+        roofs = rm.roof_plan(mm, {}, {})
+        self.assertEqual({k: roofs[k][:2] for k in mm}, {
+            1: ('stone', 'named'), 2: ('stone', 'named'), 3: ('stone', 'named'), 4: ('stone', 'named'),
+            5: ('stone', 'desc'), 6: ('stone', 'desc')})
+
     def test_reading_row(self):
         mm = {1: room(desc='A plain room.')}
         current = {1: reading(features=[('built', 'roof', 'thatch', 'stated', 'thick thatch roofing')])}
