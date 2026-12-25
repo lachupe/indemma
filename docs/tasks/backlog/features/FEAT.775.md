@@ -11,11 +11,12 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "hud_corners_smoke"
 deep_check: "hud_smoke, minimap_smoke"
-implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
 stage: "handed-over"
 branch: "feat/log-two-modes-1225"
 worktree: "mume3d-top-strip"
 assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "machine": "archalpha", "worktree": "mume3d-top-strip", "branch": "feat/log-two-modes-1225", "started": "2026-12-25T09:40:33Z"}
+implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
+review: {"reviewer": "indemma-reviewer (fresh read-only agent, Opus)", "day": "2026-12-25", "sha": "6e52b3cba9d6", "verdict": "land", "check": ["top_strip_smoke", "hud_corners_smoke"], "source": "storage/small-fixes-1225/review-775.md", "topic": {}, "recorded_by": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7"}
 ---
 
 # FEAT.775 — One strip along the top right: music, status, link mark, report, gear; the minimap's buttons under the minimap
@@ -59,3 +60,13 @@ The user, the same day: "The stat panels "dark area" should be around the stat p
 ## Handoff / resume
 
 Next action: the worker builds it, then one independent review.
+
+## Independent review 2026-12-25 · 6e52b3cba9d6 · indemma-reviewer (fresh read-only agent, Opus)
+
+- reviewer: indemma-reviewer (fresh read-only agent, Opus)
+- day: 2026-12-25
+- sha: 6e52b3cba9d6
+- verdict: land
+- check: top_strip_smoke, hud_corners_smoke
+- source: storage/small-fixes-1225/review-775.md
+- recorded_by: 5ecc9e93-87be-5f95-9c96-cd78e101d8e7
