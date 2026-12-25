@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "stairs_smoke green and red without the turn back"}
+topic_plan: "self"
+fast_check: "stairs_smoke"
+deep_check: "way_placement_smoke"
 ---
 
 # FIX.1729 — The winding stair of the Last Homely House's northern entrance (105225) stands where people stand: stairs_smoke is red on main
