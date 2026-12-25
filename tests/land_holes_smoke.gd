@@ -262,7 +262,7 @@ func mesh_over(meshes: Array, rect: Rect2) -> int:
 
 func wired_land(map: MapCatalogue, wired: bool) -> Dictionary:
 	var left: Dictionary[String, bool] = {}
-	var state: Dictionary = InstanceSurround.gather_state(map, null, CAVE, 1, Vector3i.ZERO, "cave", &"", left)
+	var state: Dictionary = InstanceSurround.gather_state(map, null, CAVE, 0, Vector3i.ZERO, "cave", &"", left)
 	InstanceSurround.gather_some(state, -1)
 	if not wired:
 		(state["wells"] as Array[Rect2]).clear()
@@ -320,7 +320,7 @@ func check_way_up() -> void:
 	check(cuts.size() == 1 and near(cuts[0], run), "a way up's run over the ground is kept clear from foot to head, the way's width: %s (%s)" % [cuts, run])
 	check(LandHoles.way_up_cut(map, "u1", Vector3i.ZERO).is_empty(), "a room with no way up keeps none")
 	var left: Dictionary[String, bool] = {}
-	var state: Dictionary = InstanceSurround.gather_state(map, null, CAVE, 1, Vector3i.ZERO, "cave", &"", left)
+	var state: Dictionary = InstanceSurround.gather_state(map, null, CAVE, 0, Vector3i.ZERO, "cave", &"", left)
 	InstanceSurround.gather_some(state, -1)
 	state["open_sky"] = true
 	var land: Dictionary = InstanceSurround.land_of(state, [Color.WHITE], [])
