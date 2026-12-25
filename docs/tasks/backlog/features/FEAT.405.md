@@ -79,3 +79,7 @@ Blockers / unverified: <explicit, or none>
 ## Carried over from FEAT.203 (2026-12-21)
 
 The dialog names what is sent: map requests, examine replies for mobs, objects and items, look <direction> replies and found exits; with each the character's name, the client version and the map's hash. It names what is never sent: tells, says, narrates, emotes, other characters' names, passwords. Confirm: one `npx wrangler deploy` was waiting on the user (the deployed Worker had 5 installs per address and no overall caps).
+
+## Merged from FEAT.125 (2026-12-25)
+
+This ticket now also holds what was left of FEAT.125: the mark on anything not yet examined (nameplate, room panel line, inventory) and the Wanted list of unexamined things near the player and by zone. Its full wording is in FEAT.125's record.
