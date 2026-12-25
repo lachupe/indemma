@@ -164,6 +164,10 @@ def main():
     say("draw_step wall time %.1f s" % spent)
     new = drawn.get(far_key)
     say("far tile equal to before: %s (new %s bytes, old %s)" % (None if old is None or new is None else new == old, None if new is None else len(new), None if old is None else len(old)))
+    if new is not None:
+        os.makedirs(args.out, exist_ok=True)
+        with open(os.path.join(args.out, "far_%s.bin" % "_".join(str(part) for part in far_key)), "wb") as handle:
+            handle.write(new)
     for tile, data in held.items():
         say("place tile %s: finished file %d bytes" % (tile, len(data)))
         os.makedirs(args.out, exist_ok=True)
