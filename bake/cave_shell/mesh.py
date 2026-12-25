@@ -1082,6 +1082,11 @@ def off_built_push(f, px, py, nx, ny, push):
     return np.where(inside, 0.0, push)
 
 
+def drawn_in(push, to, weight):
+    """`push` led in as far as `to` by `weight`: a wall that stands in further stays, and where the weight is 0 so does one standing back."""
+    return push + weight * np.maximum(to - push, 0.0)
+
+
 def walls(f, loops, own, seed):
     """(the wall up to the rock's top), (the wall above it, seen only from inside), (the rim from the top out to the cap), [each loop's foot],
     [each loop's head]. No wall stands
@@ -1132,8 +1137,8 @@ def walls(f, loops, own, seed):
                 + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
             push = (lean + rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t)) - notch * water_lines(h - fl)) * kept
             up = np.clip((t - TUNNEL_SPRING) / (1.0 - TUNNEL_SPRING), 0.0, 1.0)
-            push = np.maximum(push, tunnel * half * TUNNEL_CURVE * (1.0 - np.sqrt(1.0 - up * up)) * kept)
-            push = np.maximum(push, arch_push(px, py, h, fl, tall, room / LEAN_SHARE, seed) * arch)
+            push = drawn_in(push, half * TUNNEL_CURVE * (1.0 - np.sqrt(1.0 - up * up)), tunnel * kept)
+            push = drawn_in(push, arch_push(px, py, h, fl, tall, room / LEAN_SHARE, seed), arch)
             push = np.minimum(np.minimum(push, room), clear)
             push = off_built_push(f, px, py, nx, ny, push)
             return np.stack([px - nx * push, h, -(py - ny * push)], axis=1)
