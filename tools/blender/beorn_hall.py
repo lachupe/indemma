@@ -64,16 +64,50 @@ class Part:
         self.solid(pts, HEXA, mat, level, tone)
 
     def log_x(self, x0, x1, y, z, r, mat, level, tone):
-        ring_a = [(x0, y + r * math.sin(a), z + r * math.cos(a)) for a in (0.0, 1.05, 2.09, 3.14, 4.19, 5.24)]
-        ring_b = [(x1, y + r * math.sin(a), z + r * math.cos(a)) for a in (0.0, 1.05, 2.09, 3.14, 4.19, 5.24)]
-        faces = [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)] + [(0, 5, 4, 3, 2, 1), (6, 7, 8, 9, 10, 11)]
-        self.solid(ring_a + ring_b, faces, mat, level, tone)
+        segs = 8
+        ang = [math.tau * i / segs for i in range(segs)]
+        ring_a = [(x0, y + r * math.sin(a), z + r * math.cos(a)) for a in ang]
+        ring_b = [(x1, y + r * math.sin(a), z + r * math.cos(a)) for a in ang]
+        base = len(self.verts)
+        self.verts.extend(ring_a + ring_b)
+        sl = self.slot(mat)
+        for i in range(segs):
+            ni = (i + 1) % segs
+            f = (base + i, base + ni, base + segs + ni, base + segs + i)
+            self.faces.append(f)
+            self.slots.append(sl)
+            self.uvs.append([(0.0, i / segs), (0.0, (i + 1) / segs), ((x1 - x0) * 0.35, (i + 1) / segs), ((x1 - x0) * 0.35, i / segs)])
+            self.tones.append([tone] * 4)
+            self.levels.append(level)
+        for cap in (tuple(base + i for i in range(segs - 1, -1, -1)), tuple(base + segs + i for i in range(segs))):
+            self.faces.append(cap)
+            self.slots.append(sl)
+            self.uvs.append([(0.5 + 0.4 * math.cos(a), 0.5 + 0.4 * math.sin(a)) for a in ang])
+            self.tones.append([times(tone, 0.82)] * segs)
+            self.levels.append(level)
 
     def log_z(self, x, y, z0, z1, r, mat, level, tone):
-        ring_a = [(x + r * math.cos(a), y + r * math.sin(a), z0) for a in (0.0, 1.05, 2.09, 3.14, 4.19, 5.24)]
-        ring_b = [(x + r * math.cos(a), y + r * math.sin(a), z1) for a in (0.0, 1.05, 2.09, 3.14, 4.19, 5.24)]
-        faces = [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)] + [(0, 1, 2, 3, 4, 5), (11, 10, 9, 8, 7, 6)]
-        self.solid(ring_a + ring_b, faces, mat, level, tone)
+        segs = 8
+        ang = [math.tau * i / segs for i in range(segs)]
+        ring_a = [(x + r * math.cos(a), y + r * math.sin(a), z0) for a in ang]
+        ring_b = [(x + r * math.cos(a), y + r * math.sin(a), z1) for a in ang]
+        base = len(self.verts)
+        self.verts.extend(ring_a + ring_b)
+        sl = self.slot(mat)
+        for i in range(segs):
+            ni = (i + 1) % segs
+            f = (base + i, base + ni, base + segs + ni, base + segs + i)
+            self.faces.append(f)
+            self.slots.append(sl)
+            self.uvs.append([(0.0, i / segs), (0.0, (i + 1) / segs), ((z1 - z0) * 0.35, (i + 1) / segs), ((z1 - z0) * 0.35, i / segs)])
+            self.tones.append([tone] * 4)
+            self.levels.append(level)
+        for cap in (tuple(base + i for i in range(segs)), tuple(base + segs + i for i in range(segs - 1, -1, -1))):
+            self.faces.append(cap)
+            self.slots.append(sl)
+            self.uvs.append([(0.5 + 0.4 * math.cos(a), 0.5 + 0.4 * math.sin(a)) for a in ang])
+            self.tones.append([times(tone, 0.82)] * segs)
+            self.levels.append(level)
 
     def post_y(self, x, z, y0, y1, r, mat, level, tone):
         ring_a = [(x + r * math.cos(a), y0, z + r * math.sin(a)) for a in (0.0, 1.05, 2.09, 3.14, 4.19, 5.24)]
@@ -82,17 +116,17 @@ class Part:
         self.solid(ring_a + ring_b, faces, mat, level, tone)
 
 
-def log_wall_x(part, x0, x1, z, y0, courses, r=0.22, over=0.38):
+def log_wall_x(part, x0, x1, z, y0, courses, r=0.24, over=0.42):
     for i in range(courses):
-        y = y0 + r + i * (r * 1.78)
-        tone = times((0.52, 0.42, 0.31), part.rng.uniform(0.84, 1.08))
+        y = y0 + r + i * (r * 1.72)
+        tone = times((0.52, 0.42, 0.31), part.rng.uniform(0.8, 1.1))
         part.log_x(x0 - over, x1 + over, y, z, r, "accent", MIDDLE, tone)
 
 
-def log_wall_z(part, x, z0, z1, y0, courses, r=0.22, over=0.38):
+def log_wall_z(part, x, z0, z1, y0, courses, r=0.24, over=0.42):
     for i in range(courses):
-        y = y0 + r + i * (r * 1.78) + r * 0.85
-        tone = times((0.5, 0.4, 0.29), part.rng.uniform(0.84, 1.08))
+        y = y0 + r + i * (r * 1.72) + r * 0.86
+        tone = times((0.5, 0.4, 0.29), part.rng.uniform(0.8, 1.1))
         part.log_z(x, y, z0 - over, z1 + over, r, "accent", MIDDLE, tone)
 
 
@@ -153,9 +187,9 @@ def build_beorn_hall(part):
     yr_main = 5.45
     yr_wing = 4.55
 
-    part.box((-6.7, 0.0, 0.35), (6.7, ye, 4.35), "accent", CORE, (0.48, 0.38, 0.28))
-    part.box((-6.7, 0.0, -3.35), (-3.15, ye, 0.55), "accent", CORE, (0.48, 0.38, 0.28))
-    part.box((3.15, 0.0, -3.35), (6.7, ye, 0.55), "accent", CORE, (0.48, 0.38, 0.28))
+    part.box((-6.54, 0.0, 0.51), (6.54, ye - 0.06, 4.19), "accent", CORE, (0.36, 0.28, 0.2))
+    part.box((-6.54, 0.0, -3.19), (-3.31, ye - 0.06, 0.55), "accent", CORE, (0.36, 0.28, 0.2))
+    part.box((3.31, 0.0, -3.19), (6.54, ye - 0.06, 0.55), "accent", CORE, (0.36, 0.28, 0.2))
 
     log_wall_x(part, -6.7, 6.7, 4.35, 0.0, 6)
     log_wall_x(part, -3.15, -0.88, 0.35, 0.0, 6, over=0.05)
@@ -211,21 +245,21 @@ def build_beorn_hall(part):
 
 def build_beorn_granary(part):
     hw, hd, ye, yr = 2.6, 2.6, 4.2, 6.2
-    part.box((-hw, 0.0, -hd), (hw, ye, hd), "accent", CORE, (0.48, 0.38, 0.28))
-    log_wall_x(part, -hw, hw, -hd, 0.0, 10, r=0.22, over=0.35)
-    log_wall_x(part, -hw, hw, hd, 0.0, 10, r=0.22, over=0.35)
-    log_wall_z(part, -hw, -hd, hd, 0.0, 10, r=0.22, over=0.35)
-    log_wall_z(part, hw, -hd, hd, 0.0, 10, r=0.22, over=0.35)
+    part.box((-hw + 0.18, 0.0, -hd + 0.18), (hw - 0.18, ye - 0.06, hd - 0.18), "accent", CORE, (0.36, 0.28, 0.2))
+    log_wall_x(part, -hw, hw, -hd, 0.0, 10, r=0.24, over=0.38)
+    log_wall_x(part, -hw, hw, hd, 0.0, 10, r=0.24, over=0.38)
+    log_wall_z(part, -hw, -hd, hd, 0.0, 10, r=0.24, over=0.38)
+    log_wall_z(part, hw, -hd, hd, 0.0, 10, r=0.24, over=0.38)
     gable_roof_x(part, -hw, hw, -hd, hd, ye, yr, over_x=0.55, over_z=0.55, boards=10)
 
 
 def build_beorn_outbuilding(part, roof_mat):
     hw, hd, ye, yr = 2.8, 2.1, 2.25, 4.15
-    part.box((-hw, 0.0, -hd), (hw, ye, hd), "accent", CORE, (0.48, 0.38, 0.28))
-    log_wall_x(part, -hw, hw, -hd, 0.0, 6, r=0.2, over=0.32)
-    log_wall_x(part, -hw, hw, hd, 0.0, 6, r=0.2, over=0.32)
-    log_wall_z(part, -hw, -hd, hd, 0.0, 6, r=0.2, over=0.32)
-    log_wall_z(part, hw, -hd, hd, 0.0, 6, r=0.2, over=0.32)
+    part.box((-hw + 0.18, 0.0, -hd + 0.18), (hw - 0.18, ye - 0.06, hd - 0.18), "accent", CORE, (0.36, 0.28, 0.2))
+    log_wall_x(part, -hw, hw, -hd, 0.0, 6, r=0.22, over=0.36)
+    log_wall_x(part, -hw, hw, hd, 0.0, 6, r=0.22, over=0.36)
+    log_wall_z(part, -hw, -hd, hd, 0.0, 6, r=0.22, over=0.36)
+    log_wall_z(part, hw, -hd, hd, 0.0, 6, r=0.22, over=0.36)
     if roof_mat == "thatch":
         t = 0.26
         for sz in (-1, 1):
