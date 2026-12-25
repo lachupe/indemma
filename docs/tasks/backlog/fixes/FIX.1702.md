@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The seven rooms show pale dressed stone overhead"}
+topic_plan: "self"
+fast_check: "ceilings_smoke"
+deep_check: "landing gate; pictures where a room is named"
 ---
 
 # FIX.1702 — Seven elven rooms whose words name stone overhead get the plaster ceiling; they should have pale dressed stone
