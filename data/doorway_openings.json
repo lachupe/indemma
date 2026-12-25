@@ -85,12 +85,6 @@
    "shape": "arch",
    "width": 2.4
   },
-  "props/meshy-next/Cave_Door_Rockslab": {
-   "depth": 1.01,
-   "height": 3.1,
-   "shape": "arch",
-   "width": 4.38
-  },
   "props/meshy-openings/Door_Leaf_Planks": {
    "depth": 0.31,
    "height": 2.2,

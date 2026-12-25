@@ -18,7 +18,6 @@
 	},
 	"plain_leaves": [
 		{"cave": true, "people": ["orc"], "materials": ["timber", ""], "file": "orcish/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false},
-		{"cave": true, "materials": ["rock", "stone"], "file": "../props/meshy-next/Cave_Door_Rockslab", "size": [4.38, 3.1, 1.01], "pair": false},
 		{"cave": true, "materials": ["rock", "stone"], "file": "../props/meshy-openings/Door_Leaf_Stone_Slab", "size": [1.35, 2.4, 0.29], "pair": false},
 		{"materials": ["timber"], "file": "mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false},
 		{"materials": ["timber"], "file": "../props/meshy-openings/Door_Leaf_Planks", "size": [1.1, 2.2, 0.31], "pair": false}

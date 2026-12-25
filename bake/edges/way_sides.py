@@ -5,7 +5,7 @@ import numpy as np
 from bake.shared import gate_tower, walk_opening
 from bake.room_rules import wall_kits
 from bake.inputs import folk
-from bake.edges import door_look, doors, kit_face, portal_look, portals, way_opening
+from bake.edges import door_look, doorway_openings, doors, kit_face, portal_look, portals, way_opening
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import WORLD
 from bake.room_rules.side_records import door_models, geometry
@@ -178,6 +178,8 @@ def leaf_of(door, portal, size, scale, by, disagree):
 
 STONE_MATERIALS = ("rock", "stone", "marble", "granite")
 TIMBER_MATERIALS = ("timber", "")
+SQUARE_LEAST_HEIGHT, SQUARE_LEAST_WIDTH = 2.4, 1.4
+SQUARE_SHAPE = "square"
 
 
 def door_kit(door, wear):
@@ -292,6 +294,29 @@ def fitted(step, leaf, opening, door, e, by):
     if opening:
         leaf["opening"] = dict(opening)
     return leaf, fallback
+
+
+def square_leaf(step, leaf, opening, e):
+    """{opening, model, by}: the square opening and the leaf of a door the cave shell draws, where no kit doorway stands: the first plain_leaves row
+    of the way's people and the door's material whose model is square, scaled evenly to the arch's height. None where no row has one, or the opening
+    would be lower than SQUARE_LEAST_HEIGHT or narrower than SQUARE_LEAST_WIDTH. way_records.set_walls() takes it by fact side.shell_take."""
+    peoples = way_people(step, e)
+    material = str(leaf.get("material", ""))
+    height = float(opening.get("height", 0.0))
+    for entry in wall_kits.plain_leaves():
+        if entry.get("people") and not (set(entry["people"]) & peoples):
+            continue
+        if entry.get("materials") and material not in entry["materials"]:
+            continue
+        own = wall_kits.leaf_from(entry)
+        got = doorway_openings.leaves().get(way_opening.model_name(own)) if own is not None else None
+        if not got or str(got["shape"]) == doorway_openings.ARCH or bool(own.get("pair", False)):
+            continue
+        width = kit_face.written(round(height * float(got["width"]) / float(got["height"]), 2))
+        if height >= SQUARE_LEAST_HEIGHT and width >= SQUARE_LEAST_WIDTH:
+            return {"opening": dict(opening, shape=SQUARE_SHAPE, width=width), "model": model_entry(step, "", own, "", e),
+                    "by": "WallKits.plain_leaves() by people and material: a square leaf where the cave shell draws the door"}
+    return None
 
 
 def seat_details(step, kind, named, door, e, f, by, fallback=None):
@@ -446,6 +471,11 @@ def row(step, e):
     leaf = leaf_of(door, portal, size, scale, by, disagree)
     leaf, fallback = (leaf, None) if own_gate else fitted(step, leaf, opening, door, e, by)
     leaf = leaf_details(step, leaf, door, e, by, fallback)
+    if kind == "door" and leaf["kind"] == way_opening.ARCHED_LEAF and str(opening.get("shape", "")) == doorway_openings.ARCH \
+            and (leaf.get("plain") or fallback is not None):
+        square = square_leaf(step, leaf, opening, e)
+        if square:
+            leaf["square"] = square
     frame = frame_of(e, portal, own_gate, by, disagree)
     drawer, by_drawer = drawer_of(step, e, portal, faces, shuts)
     made = {"key": str(e.get("key", "")), "faces": faces, "kind": kind, "leaf": leaf, "frame": frame, "opening": dict(opening),

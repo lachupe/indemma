@@ -419,6 +419,25 @@ def door_parts(sides):
     return out
 
 
+def square_taken(decided, carried):
+    """(decided, carried, taken): `decided` less its leaf's `square` candidate and, where `carried` took it (way_records.set_walls(), fact
+    side.shell_take: the candidate's opening and its model on every face but one a yard gates), `carried` with the leaf the edge step decided."""
+    square = (decided.get("leaf") or {}).get("square")
+    if not square:
+        return decided, carried, False
+    was, now = json.loads(json.dumps(decided)), json.loads(json.dumps(carried))
+    del was["leaf"]["square"]
+    leaf = now.get("leaf") or {}
+    seats = [seat for seat in (leaf.get("per_face") or {}).values() if seat.get("kind") != "field_gate"]
+    taken = now.get("opening") == square["opening"] and bool(seats) and all(seat == {"model": square["model"]} for seat in seats)
+    if taken:
+        for field in ("per_face", "plain"):
+            leaf.pop(field, None)
+            if field in was["leaf"]:
+                leaf[field] = was["leaf"][field]
+    return was, now, taken
+
+
 def drifted(decided, carried, shells=()):
     """The side ways whose row the edge step decided and the ways file carries otherwise, or that only one of the two files holds."""
     a, b = way_records.sides({"sides": decided}), way_records.sides({"sides": carried})
@@ -426,8 +445,9 @@ def drifted(decided, carried, shells=()):
     for key in a.keys() & b.keys():
         if a[key] == b[key]:
             continue
-        cut, free = cut_of(a[key]) or house_cut(b[key]), free_framed(b[key])
-        was, now = unstaged(a[key], cut, shells, free), unstaged(ring_restored(a[key], b[key]), cut, shells, free)
+        edge, side, taken = square_taken(a[key], b[key])
+        cut, free = cut_of(edge) or house_cut(side) or taken, free_framed(side)
+        was, now = unstaged(edge, cut, shells, free), unstaged(ring_restored(edge, side), cut, shells, free)
         if plain(was) != plain(now) and not gem_drawn(was, now) and not yard_gated(was, now):
             out.append(key)
     return sorted(out)

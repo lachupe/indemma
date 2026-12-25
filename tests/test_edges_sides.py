@@ -515,6 +515,23 @@ class PlainArchedLeaves(MadeUpSides):
                         kit_a=self.CAVE_WEAR, kit_b=self.CAVE_WEAR)["leaf"]
         self.assertEqual((iron["kind"], iron["plain"], iron["per_face"]), ("kit", True, {"a": {}, "b": {}}))
 
+    def test_an_arched_plain_door_carries_a_square_leaf_sized_by_its_model_for_the_shell(self):
+        self.step.people = types.SimpleNamespace(of=lambda rid: "orc")
+
+        def made(opening, material="timber"):
+            return self.row(way_kind="door", door=door(leaf="kit", material=material),
+                            doorway={"piece": "gate", "file": "cavekit/gate", "opening": opening},
+                            kit_a=self.CAVE_WEAR, kit_b=self.CAVE_WEAR)
+        got = made(self.NARROW_ARCH)["leaf"]
+        square = got["square"]
+        self.assertEqual(square["opening"], dict(self.NARROW_ARCH, shape="square", width=1.5))
+        self.assertEqual(square["model"]["file"], "res://assets/wallkits/orc/leaf-square.glb")
+        self.assertEqual(got["per_face"]["a"]["model"]["file"], "res://assets/wallkits/orc/leaf-arch.glb", "the arched answer stands")
+        self.assertEqual(made(dict(self.NARROW_ARCH, height=3.0))["leaf"]["square"]["opening"]["width"], 1.8)
+        self.assertNotIn("square", made(dict(self.NARROW_ARCH, height=2.3))["leaf"], "too low, so too narrow")
+        self.assertNotIn("square", made(self.NARROW_ARCH, "iron")["leaf"], "no square model for the material")
+        self.assertNotIn("square", made(dict(self.NARROW_ARCH, shape="square"))["leaf"])
+
     def test_hidden_door_stays_secret_and_covered_while_carrying_chosen_leaf(self):
         secret = {"secret": True, "secret_a": True, "secret_b": False, "covered_a": True, "covered_b": False}
         made = self.row(way_kind="hidden", door=door(leaf="kit", material="timber"),
