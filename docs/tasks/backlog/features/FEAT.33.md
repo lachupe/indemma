@@ -1,11 +1,13 @@
 ---
 id: "FEAT.33"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.33"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.33 — Examine another player from the figure menu: a view-only short equipment window
@@ -156,3 +158,9 @@ Audit 2026-12-17: still open: the figure part is covered by FEAT.58's Doll butto
 ## Refresh 2026-12-22
 
 The examine card for a figure is built and FEAT.58 (the Doll button) is done, so the audit line of 2026-12-17 ("FEAT.58 is open") is out of date. Left is only examining an item: its stats card and what examining it says. The empty stub `show_others_equipment()` in src/runtime/session/char_items.gd can go.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

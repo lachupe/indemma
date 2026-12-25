@@ -1,11 +1,13 @@
 ---
 id: "FEAT.494"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.494 — Map split: the imported MMapper map, its pairing to our seed and the minimap reading its grid through one source (slices 1, 2, 6, 8)
@@ -47,3 +49,9 @@ Blockers / unverified: none
 ## Refresh 2026-12-22
 
 Slice 2 landed on 2026-12-03 (49035f8db0, MinimapSource). Left: slices 1, 6 and 8. There is no imported_map.gd yet. ADR 0265 (our own text seed, 2026-12-05) already gives the fence between seed and import; read it before slice 1.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

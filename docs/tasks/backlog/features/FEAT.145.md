@@ -1,11 +1,13 @@
 ---
 id: "FEAT.145"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "props"
 legacy_id: "FEAT.145"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.145 — Props word rules from the fixtures study: clause guard, word senses, counts, name rules, sides, new kinds (T4-T7, T9)
@@ -64,3 +66,9 @@ Validation: none
 Next action: T4
 Blockers / unverified: none
 Proposed TODO / changelog text: none
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

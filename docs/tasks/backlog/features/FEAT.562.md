@@ -1,11 +1,13 @@
 ---
 id: "FEAT.562"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.562 — 3D layout editor for the map overlay: layers, select and move rooms on the grid, drafts, mapedits highlighted, store a change for the bake
@@ -100,3 +102,9 @@ reviewed and tested by the arch Release train session before the next; one gated
   front room and the side it attaches on.
 - Room descriptions on demand: an excerpt in the hover tooltip and a side panel on click (description, terrain, area,
   exits, MAPEDIT ids).
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

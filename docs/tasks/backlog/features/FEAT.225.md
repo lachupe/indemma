@@ -1,11 +1,13 @@
 ---
 id: "FEAT.225"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "readings"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.225 — Reading v2: map facts, neighbourhood compiler, lc-2 room reading, group and area readings
@@ -66,3 +68,9 @@ Blockers / unverified: none
 ## Refresh 2026-12-22
 
 Part of it is done, against "Implemented: nothing": the group reading gr-1 of 1,533 groups is stored (f4b329d5ea, 2026-12-09). Left: the room reading (lc-2) and what FEAT.582 (follow-up of gr-1) lists.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

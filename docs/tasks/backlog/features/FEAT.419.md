@@ -1,11 +1,13 @@
 ---
 id: "FEAT.419"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.419 — Game messages: one catalogue and one table of where each is shown
@@ -56,3 +58,9 @@ FEAT.678 (census (b): wound got, partial cure, potions, end of hunger and thirst
 Validation: tests/test_message_places.py; quick_gate on the branch above PASSED.
 Next action: FEAT.412 (icons at the lower right), FEAT.677, FEAT.678.
 Blockers / unverified: the user's live look at each kind (acceptance 3) waits for FEAT.412 and FEAT.678.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

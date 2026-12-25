@@ -1,11 +1,13 @@
 ---
 id: "FEAT.412"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.412 — Effects as icons at lower right only (text beside the important ones), named on hover and click; the row under the portrait goes
@@ -94,3 +96,9 @@ Blockers / unverified: none.
 ## Refresh 2026-12-22
 
 Part C is on main as well (ADR 0191): src/runtime/hud/effects_strip.gd draws the troubles as a mirrored column at the right edge. "Next action: land C" is over. Open: an independent review and the named checks (tests/effects_strip_smoke.gd, tests/hud_top_band_smoke.gd).
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

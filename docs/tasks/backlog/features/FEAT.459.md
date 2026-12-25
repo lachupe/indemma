@@ -1,11 +1,13 @@
 ---
 id: "FEAT.459"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.459 — UI colours and fonts pass: one palette and type scale across HUD, dialogs, launcher and start screen
@@ -44,3 +46,9 @@ Implemented: nothing yet
 Validation: none
 Next action: a census of every colour and size set outside HudStyle; pictures of today's screens; two palettes and two UI faces for the user to choose from
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

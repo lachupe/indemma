@@ -1,12 +1,14 @@
 ---
 id: "FEAT.65"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "animation/creatures"
 legacy_id: "FEAT.31 (dressing branch, 2026-10-14; renumbered 65 on landing)"
 owner: "unassigned"
 source: "User request in conversation, 2026-10-14"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.65 — Procedural creature motion: spring bones and IK for tentacles, tails, wings and legs
@@ -50,3 +52,9 @@ Validation: none
 Next action: prototype spring bones on the kraken
 Blockers / unverified: none
 Proposed TODO / changelog text: none until built
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

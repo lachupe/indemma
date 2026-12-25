@@ -1,11 +1,13 @@
 ---
 id: "FEAT.89"
 kind: "feature"
-status: "parked"
+status: "done"
 priority: "P3"
 area: "assets"
 legacy_id: "FEAT.89"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.89 — Finger rigs for player bodies (trial parked)
@@ -89,3 +91,9 @@ Blockers / unverified: man texture; cloak; no player body uses a finger rig yet.
 Proposed TODO / changelog text: Tripo's new finger rig tried on two player bodies (2026-10-22): `tripo.py` rigs
 bipeds with v3.0 (five fingers, Unreal naming) and imports our own models; the animation library's finger bones now
 retarget onto any body that has them. Parked until bodies are re-made with open hands; the guard needs a grip pose.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

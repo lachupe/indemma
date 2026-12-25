@@ -1,11 +1,13 @@
 ---
 id: "FEAT.110"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.110"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.110 — Player bodies remade in Tripo Studio from the picked portraits
@@ -168,3 +170,9 @@ undo = keep/<master folder>/before-proportions/); tiers finish "--smooth; body_p
 Held by the caps: Troll_Warrior_Male_Monstrous_Tripo (span 0.95, 1.51 wanted), Orc_Warrior_Caster_Female_Tripo (0.965,
 1.45), Man_Caster_Female_Tripo (0.94, 1.53); legs held at 0.80 leave the longest (Man/Numenorean casters) at 0.51-0.52.
 Sheets: storage/player-proportions/sheet-*.png.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

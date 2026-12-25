@@ -1,11 +1,13 @@
 ---
 id: "FEAT.564"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.564 — Place ambience: cities and special places sound of what they are (inn, shop, smithy, slave pen, wolf den, hornet nest)
@@ -129,3 +131,9 @@ The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-conte
 ## State 2026-12-24
 
 Every place bed has a recording the user kept: stable (rebuilt, 68 s, its last 20 s made with a sound model), barracks, guild, graveyard, docks and the older ones. 'dwarf halls are city' (the user, 2026-12-23) is applied. All on main (9035799eb6, d651911cf1, 80d5387e17). Left: the user hears them in the game; then this can close.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

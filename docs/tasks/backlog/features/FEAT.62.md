@@ -1,12 +1,14 @@
 ---
 id: "FEAT.62"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "assets/characters"
 legacy_id: "FEAT.28 (dressing branch, 2026-10-14; renumbered 62 on landing)"
 owner: "unassigned"
 source: "User request in conversation, 2026-10-14"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.62 — Dress figures in their worn equipment, with dyed and coloured gear
@@ -85,3 +87,9 @@ Next action: the user answers the open questions; then a design with an adviser 
 Tripo P2 trial of one armour set
 Blockers / unverified: A.14's body question; Tripo P2 access and price
 Proposed TODO / changelog text: none until built
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

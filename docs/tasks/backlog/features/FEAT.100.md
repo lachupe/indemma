@@ -1,11 +1,13 @@
 ---
 id: "FEAT.100"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "mmapper"
 legacy_id: "FEAT.100"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.100 — MUME data for animations: delayed-action starts and ends, mob specials, dodge and bash
@@ -38,3 +40,9 @@ matrix has none.
 - Open questions: which source the user wants for mob specials (MumeDB, the wiki, logs) and whether to start
   with the super mobs that already have special clips (Mithnaur, Mormaeg, Brood Mother, Frychra, Fornost
   Cephalopod, Scaly).
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

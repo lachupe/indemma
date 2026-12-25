@@ -1,11 +1,13 @@
 ---
 id: "FEAT.154"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.154"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.154 — Performance advisers 2026-10-29: shader variant defines and the draw-compile gate, import-cache pruning (813 MB main, ~68 GB worktrees), GPU time in the long-frame line
@@ -219,3 +221,9 @@ room.dressing 190/252/463 ms, readbacks=0, 133-405 ms drm_syncobj).
   (3025 rooms, and 2870 with --kit) and space_dump --all: 0 differences. Findings: indemma-knowledge
   proposals/review-2026-10-28/performance/stutter-2026-10-29.md, "Bree's approach burst".
 Next action: the laptop re-measures 3 cold walks on the branch (the 117395 burst; SUMMARY copy_reads= and uploads=).
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

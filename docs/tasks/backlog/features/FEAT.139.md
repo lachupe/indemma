@@ -1,11 +1,13 @@
 ---
 id: "FEAT.139"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "assets/creatures"
 legacy_id: "FEAT.139"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.139 — Unusual creatures: swarms, lights and mist as effects; plant fighters, slugs, walking trees and unique beings as models
@@ -92,3 +94,9 @@ picture batch
 Blockers / unverified: the worm-like creature and the dark presence of the monitor wait for the user's examines
 Proposed TODO / changelog text: "Unusual creatures drawn as what they are: swarms, wisps, mist and gleaming eyes as
 effects; vines, roots and fungi as plant fighters; the giant slug, walking trees, Ents and unique beings as models."
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

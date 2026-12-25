@@ -1,11 +1,13 @@
 ---
 id: "FEAT.495"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.495 — Richer minimap: lines, one-way arrowheads, MMapper text/line/arrow marks, the Map info layers, button, ticks and N (slices 3-4)
@@ -46,3 +48,9 @@ Blockers / unverified: none
 ## Refresh 2026-12-22
 
 Slice 3 landed on 2026-12-03 (680529e802): lines, one-way arrowheads, the mapper's marks. FEAT.494 slice 2 (one source for the minimap's grid) is on main too, so nothing blocks slice 4: the layers, the button and the ticks.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

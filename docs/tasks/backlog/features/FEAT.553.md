@@ -1,11 +1,13 @@
 ---
 id: "FEAT.553"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.553 — Ambience stingers: a quiet steady bed per biome plus random single sounds by biome, time of day and season, placed in 3D
@@ -107,3 +109,9 @@ The user, 2026-12-17 (verbatim): "Partly done, work left: ... * Five sound-conte
 ## State 2026-12-24
 
 Owl (night, dry; forest, hills and dark forest beds) and frogs have recordings the user kept, on main with d651911cf1. The user's drops of 2026-12-09 stand: no town bell and no far wolf as stingers (pt.wolves is only for rooms whose words name wolves). Weather, season and the switches were built 2026-12-17. Left: the user hears the owl and the beds in the game; then this can close. The wanted night beds (forest, hills, marsh) fall back to the field's night and are only an extra.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.380"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.380 — Figures behind walls and roofs as stencil silhouettes (everyone in plain view)
@@ -41,3 +43,9 @@ A/B off-screen captures on arch (`tools/verify_capture.sh`): behind a Bree house
 
 Study: docs/perf/godot-features-study-2026-11-27.md section 2. Open question for the user: the look (tint, strength,
 outline or fill), in line with the muted Tolkien look and restrained screen text.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

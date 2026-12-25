@@ -1,11 +1,13 @@
 ---
 id: "FEAT.277"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.277 — S6 Missing-lines census: rank the nouns in the rooms' Missing lines to choose the next rules and models by count
@@ -38,3 +40,9 @@ Blockers / unverified: none; evidence is from the user's walk and not yet re-che
 ## Landed scenery census tooling
 
 Missing scenery tool and tests 5e38e20ed0 landed on main d21ea5f120. Root only. The wider scenery work stays open.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

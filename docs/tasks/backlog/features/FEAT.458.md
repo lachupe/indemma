@@ -1,11 +1,13 @@
 ---
 id: "FEAT.458"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.458 — Logo and icon: the game's mark for the window, launcher, start screen and desktop entry
@@ -43,3 +45,9 @@ Implemented: nothing yet
 Validation: none
 Next action: three or four drafts of the mark for the user to choose from (a picture batch, skill indemma-picture-batches), then the tool
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

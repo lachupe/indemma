@@ -1,11 +1,13 @@
 ---
 id: "FEAT.264"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.264 — Live-play driver: modifier chords, right click, GMCP log, sent lines
@@ -47,3 +49,9 @@ Blockers / unverified: needs a live session (the user's yes)
 ## Refresh 2026-12-22
 
 The right click exists (`rclick` in tools/live_play_driver.gd). Left: modifier chords, the GMCP log, the sent lines.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

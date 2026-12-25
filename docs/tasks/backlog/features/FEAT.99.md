@@ -1,11 +1,13 @@
 ---
 id: "FEAT.99"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bodies"
 legacy_id: "FEAT.99"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.99 — Wire the animation library into the game: pools, phases, stable variety
@@ -33,3 +35,9 @@ body (off-screen, on request).
 ## Decisions and evidence
 
 Depends on: FEAT.98. KayKit (user, 2026-10-23): unarmed mobs only; players never play a KayKit clip.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

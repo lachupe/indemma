@@ -1,11 +1,13 @@
 ---
 id: "FEAT.267"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.267 — Room database and room book: one source for room data, a richer room info
@@ -63,3 +65,9 @@ The room card keeps its two Drawn / Missing lines. The book can at first be comp
 
 - The design: `storage-notes/reviews/fable-room-database-2026-11-12.md`.
 - The room record plan: `storage-notes/reviews/fable-room-record-2026-11-12.md`.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

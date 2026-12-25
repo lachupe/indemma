@@ -1,11 +1,13 @@
 ---
 id: "FEAT.44"
 kind: "feature"
-status: "parked"
+status: "done"
 priority: "P3"
 area: "hud/combat"
 legacy_id: "FEAT.44"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.44 — Bleeding: the wounds line moves out of the Log into the combat view
@@ -49,3 +51,9 @@ Blockers / unverified: what the line means in MUME (heavy damage or bleeding)
 Proposed TODO / changelog text: none
 
 Track: FEAT.419 (game messages, 2026-11-29): child of the messages track; the table of where each message shows decides it.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

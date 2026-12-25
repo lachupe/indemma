@@ -1,11 +1,13 @@
 ---
 id: "FEAT.505"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.505 — Living world and render speed POCs (Fable's Godot hunt, 2026-12-04)
@@ -168,3 +170,9 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
 ## Dependency taken from this record's own text, slice 2 (2026-12-25)
 
 Depends on: FEAT.375
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

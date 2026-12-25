@@ -1,11 +1,13 @@
 ---
 id: "FEAT.126"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "props/readings"
 legacy_id: "FEAT.126"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.126 — Props from the room readings: one source, read in depth, every kind drawn or decided
@@ -95,3 +97,8 @@ Fixture lines as a reading source (2026-11-03, the play-test session, FIX.349): 
 (data/items/room_objects.json: 864 non-takable lines of the map's contents, sorted by a Sonnet batch reading with tools/room_objects.py; data/props/contents_kinds.json: nouns to registry keys; kinds the registry does not draw are left out).
 Branch feat/fixture-props f30fc9986. Dry-run on the current world: +326 props (corpse 58, notice 56, boat 30, tree 29, campfire 21, boulder 19, shelf 15, bones 13, chest 12, ...). Not baked: the layer is stale until the integrator rebakes it (test_props_layer_fresh red on the branch until then).
 
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

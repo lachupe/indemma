@@ -1,11 +1,13 @@
 ---
 id: "FEAT.117"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "presentation/lighting"
 legacy_id: "FEAT.117"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.117 — Lighting overhaul: a place is lit only by the sun, the player's light, a fire or another source, else dark; read from the prompt's light char; races that see in the dark
@@ -84,3 +86,9 @@ carried lights, weather and recovery. Confirm whether neighbouring rooms and nig
 
 15 December 2026 · Evidence and acceptance recorded. No visual implementation or live play yet.
 First reproduce late arrival with known room and light updates, including their order.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.131"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "assets/creatures"
 legacy_id: "FEAT.131"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.131 — Body variants: cubs and orc/troll proportions on shared Tripo bodies
@@ -69,3 +71,9 @@ Next action: make the cub variants and render them beside their sources on arch
 Blockers / unverified: none
 Proposed TODO / changelog text: "Body variants from installed Tripo bodies: cubs and foals, snaga and uruk orcs,
 troll brutes and the olog-hai, each its own shape on the same rig."
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

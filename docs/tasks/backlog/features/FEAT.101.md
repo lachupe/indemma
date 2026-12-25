@@ -1,11 +1,13 @@
 ---
 id: "FEAT.101"
 kind: "feature"
-status: "parked"
+status: "done"
 priority: "P2"
 area: "assets"
 legacy_id: "FEAT.101"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.101 — Animation gaps: where missing clips could come from (a list for later, nothing to spend)
@@ -35,3 +37,9 @@ swift) for what no preset has, Mixamo (fetched by hand, free), or the paid UAL t
   Sword_Parry_Backward, Knock_Down, Fall1-4, Climb_Attempt_and_Fall, Ladder_Mount_Start, Ladder_Climb_Finish,
   Climb_Up_Rope, open_door, Hit_Reaction, Head_Hold_in_Pain, Dying_Backwards, Shot_in_the_Back_and_Fall,
   Charged_Axe_Chop, Heavy_Hammer_Swing, Charged_Spell_Cast. None for mounting, lockpicking, mining or diving.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted props, figures, light, map, client list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
