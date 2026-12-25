@@ -435,11 +435,7 @@ def room_patch(key, drawn):
     owner = np.where((worst <= ROOM_SAME)[inverse], 0, drawn.owner).astype(np.uint8)
     if not owner.any():
         return None
-    squares = np.zeros((lpf.SQUARES, lpf.SIDE, lpf.SIDE, 3), np.uint8)
-    for k in range(lpf.SQUARES):
-        top, left = lpf.square_of(k)
-        squares[k] = drawn.near_bare[top:top + lpf.SIDE, left:left + lpf.SIDE]
-    return lpf.patch_of(lpf.ROOMS, 0, (0, 0, lpf.POINTS, lpf.POINTS), owner, squares, drawn.far_bare)
+    return lpf.patch_of(lpf.ROOMS, 0, (0, 0, lpf.POINTS, lpf.POINTS), owner, drawn.near_bare, drawn.far_bare)
 
 
 def pair_patches(key, pairs, stony, taken, blank):
@@ -531,26 +527,26 @@ def built(key, drawn, around, paint, ways, home, blank, pairs, minis, share_at, 
     base = tile_layers(drawn, palette, shown, way_a, way_b, look)
     rooms = room_patch(key, drawn)
     patches = ([rooms] if rooms else []) + pair_patches(key, pairs, drawn.stony, taken, blank) + mini_patches(key, minis, base, palette, shown, share_at, look)
-    return lpf.tile_of(key[0], key[1], palette[0], palette[1], base, patches, codec)
+    return lpf.tile_of(key[0], key[1], palette[0], palette[1], base, patches, codec, drawn.near)
 
 
 def pack_tile(codec, tile):
-    head = {"crc": tile.crc, "codec": codec, "lengths": [len(tile.frame), len(tile.near), len(tile.far)], "grounds": list(tile.grounds), "spots": list(tile.spots),
+    head = {"crc": tile.crc, "codec": codec, "lengths": [len(tile.frame), len(tile.near), len(tile.far), len(tile.cliff)], "grounds": list(tile.grounds), "spots": list(tile.spots),
             "patches": [[patch.kind, secret_walks.name_of(patch.subject) if patch.kind == lpf.PAIR else patch.subject, list(patch.rect), len(patch.frame), patch.raw]
                         for patch in tile.patches]}
-    return json.dumps(head, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode() + b"\n" + b"".join([tile.frame, tile.near, tile.far, *(patch.frame for patch in tile.patches)])
+    return json.dumps(head, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode() + b"\n" + b"".join([tile.frame, tile.near, tile.far, tile.cliff, *(patch.frame for patch in tile.patches)])
 
 
 def unpack_tile(name, data):
     said, _, frames = data.partition(b"\n")
     head = json.loads(said)
     x, s = key_of(name)
-    frame, near, far = head["lengths"]
-    at, patches = frame + near + far, []
+    frame, near, far, cliff = head["lengths"]
+    at, patches = frame + near + far + cliff, []
     for kind, subject, rect, length, raw in head["patches"]:
         patches.append(lpf.Patch(kind, tuple(subject.split("/")) if kind == lpf.PAIR else subject, tuple(rect), frames[at:at + length], raw))
         at += length
-    return head["codec"], lpf.Tile(x, s, tuple(head["grounds"]), tuple(head["spots"]), head["crc"], frames[:frame], frames[frame:frame + near], frames[frame + near:frame + near + far],
+    return head["codec"], lpf.Tile(x, s, tuple(head["grounds"]), tuple(head["spots"]), head["crc"], frames[:frame], frames[frame:frame + near], frames[frame + near:frame + near + far], frames[frame + near + far:frame + near + far + cliff],
                                    tuple(patches))
 
 

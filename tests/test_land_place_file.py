@@ -20,9 +20,21 @@ def noise(shape, seed):
     return np.random.default_rng(seed).integers(0, 256, shape, np.uint8)
 
 
+def whole_picture(seed):
+    along = np.linspace(0, 200, lpf.WHOLE)
+    return np.clip(along[None, :, None] + along[:, None, None] * 0.2 + np.array([0, 10, 20]) + seed, 0, 255).astype(np.uint8)
+
+
 def smooth_layers(seed):
     base = np.linspace(0, 200, lpf.SIDE)[None, :, None] + np.zeros((lpf.LAYERS, lpf.SIDE, lpf.SIDE, 4))
-    return np.clip(base + seed, 0, 255).astype(np.uint8)
+    layers = np.clip(base + seed, 0, 255).astype(np.uint8)
+    whole = whole_picture(seed)
+    for k in range(lpf.SQUARES):
+        top, left = lpf.square_of(k)
+        layers[lpf.NEAR + k, ..., :3] = whole[top:top + lpf.SIDE, left:left + lpf.SIDE]
+    layers[lpf.NEAR:lpf.FAR + 1, ..., 3] = 255
+    layers[lpf.CLIFF, ..., 3] = 255
+    return layers
 
 
 def pair_patch(rect=(3, 5, 4, 2), rank=1):
@@ -40,11 +52,11 @@ def mini_patch(rect=(0, 0, 3, 2)):
 def rooms_patch():
     owner = np.zeros((lpf.SIDE, lpf.SIDE), np.uint8)
     owner[10:20, 10:20] = 5
-    return lpf.patch_of(lpf.ROOMS, 0, (0, 0, lpf.POINTS, lpf.POINTS), owner, noise((lpf.SQUARES, lpf.SIDE, lpf.SIDE, 3), 11), noise((lpf.SIDE, lpf.SIDE, 3), 12))
+    return lpf.patch_of(lpf.ROOMS, 0, (0, 0, lpf.POINTS, lpf.POINTS), owner, noise((lpf.WHOLE, lpf.WHOLE, 3), 11), noise((lpf.SIDE, lpf.SIDE, 3), 12))
 
 
 def tile(x, s, patches=(), codec=1):
-    return lpf.tile_of(x, s, (2, 5, 7), (1, 3), smooth_layers(x), patches, codec)
+    return lpf.tile_of(x, s, (2, 5, 7), (1, 3), smooth_layers(x), patches, codec, whole_picture(x))
 
 
 class Form(unittest.TestCase):
@@ -58,11 +70,11 @@ class Form(unittest.TestCase):
                 self.assertEqual(held._replace(patches=sorted(held.patches)), each._replace(patches=sorted(each.patches)))
                 self.assertEqual(lpf.pictures(codec, held).shape, (lpf.LAYERS, lpf.SIDE, lpf.SIDE, 4))
             if codec < 2:
-                self.assertTrue(np.array_equal(lpf.pictures(codec, doc.tiles[(1, 0)])[:lpf.FRAME_LAYERS], smooth_layers(1)[:lpf.FRAME_LAYERS]))
+                self.assertTrue(np.array_equal(lpf.pictures(codec, doc.tiles[(1, 0)]), smooth_layers(1)))
 
     def test_the_lossy_tone_stays_near_what_was_given(self):
         held = lpf.read_file(lpf.pack_file([tile(1, 0, (), 2)], WORDS, 2)).tiles[(1, 0)]
-        gone = np.abs(lpf.pictures(2, held)[lpf.NEAR:lpf.FAR + 1, ..., :3].astype(np.int16) - smooth_layers(1)[lpf.NEAR:lpf.FAR + 1, ..., :3])
+        gone = np.abs(lpf.pictures(2, held)[lpf.CLIFF:lpf.FAR + 1, ..., :3].astype(np.int16) - smooth_layers(1)[lpf.CLIFF:lpf.FAR + 1, ..., :3])
         self.assertLessEqual(int(gone.max()), 4)
 
     def test_every_offset_lies_inside_the_file(self):
@@ -72,7 +84,9 @@ class Form(unittest.TestCase):
         self.assertEqual((tiles, patches), (len(doc.tiles), sum(len(held.patches) for held in doc.tiles.values())))
         for n in range(tiles):
             x, s, offset, length, near, far = struct.unpack_from("<iiIIII", data, lpf.HEAD.size + n * lpf.TILE.size)
-            self.assertLessEqual(offset + length + near + far, len(data))
+            cliff = struct.unpack_from("<I", data, lpf.HEAD.size + n * lpf.TILE.size + 60)[0]
+            self.assertLessEqual(offset + length + near + far + cliff, len(data))
+            self.assertTrue(near and far and cliff)
         base = lpf.HEAD.size + tiles * lpf.TILE.size
         for n in range(patches):
             fields = lpf.PATCH.unpack_from(data, base + n * lpf.PATCH.size)
@@ -137,6 +151,7 @@ class Patches(unittest.TestCase):
     def test_a_miniature_takes_185_bytes_a_point_and_the_rooms_patch_16_a_texel(self):
         self.assertEqual(mini_patch((0, 0, 3, 2)).raw, 185 * 6)
         self.assertEqual(rooms_patch().raw, 16 * lpf.SIDE * lpf.SIDE)
+        self.assertEqual(lpf.planes_of(rooms_patch())[1].shape, (528, 528, 3))
 
     def test_a_rooms_patch_must_be_the_whole_tile(self):
         small = rooms_patch()._replace(rect=(0, 0, 4, 4))

@@ -587,9 +587,9 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 
 - **Does** (`bake/far/land_place.py`, the format in `bake/far/land_place_file.py`, version 2): makes 12 layers for every tile of
   256 units that has land within 16 cells of an outdoor room: shares of 12 materials, water and snow facts, the cliff's tone, shares of 12
-  spot kinds with their reach, the ways and the marks, the near tone (four squares of half a unit) and the far tone (1 unit); both
-  tones are WebP pictures (`TONE_QUALITY` 96). Beside a tile stand its patches: what the game lays when it shows a secret walk or a
-  miniature, and one patch without rooms (owner plane, near and far tone) for the rooms the player has not met.
+  spot kinds with their reach, the ways and the marks, the near tone (one whole picture of 528 half-unit texels a side, the tile with its apron) and the far tone and the cliff (1 unit); all
+  three are WebP pictures (`TONE_QUALITY` 96). Beside a tile stand its patches: what the game lays when it shows a secret walk or a
+  miniature, and one patch without rooms (owner plane, whole near picture, far tone) for the rooms the player has not met.
 - **Secret walks**: 7p paints every tile without them and once more with each (`bake/paint/secret_walks.py`), and keeps the points
   that differ with a rank, so the game can lay any of them in any order. With all laid, the points are those of the paint with every
   walk in. 7p stops without step 3's `side_row` and `exit_door` (in a world bake without release steps too), and 8n without `paint.secret`:

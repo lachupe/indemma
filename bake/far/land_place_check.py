@@ -11,9 +11,11 @@ from bake.paint import secret_walks
 from bake.shared import world_io
 
 WIDE = 2 * lpf.APRON
-TONE_SLACK = 4
-PARTS = ("facts", "cliff", "way a", "way b", "marks a", "marks b", "spots reach")
-TONES = ("near", "far")
+PARTS = ("facts", "way a", "way b", "marks a", "marks b", "spots reach")
+TONES = ("near", "far", "cliff")
+MEAN_STEP = 1.0
+WITHIN = 4
+WITHIN_SHARE = 0.99
 OPPOSITE = {"east": "west", "south": "north"}
 BESIDE = {"east": (1, 0), "south": (0, 1)}
 
@@ -25,17 +27,24 @@ def line_of(grounds, spots, layers, side):
 
     def whole_end(values):
         part = slice(lpf.WHOLE - 3 * lpf.APRON, lpf.WHOLE - lpf.APRON) if side in BESIDE else slice(lpf.APRON, 3 * lpf.APRON)
-        return (values[:, part] if side in ("east", "west") else values[part]).astype(np.int16)
+        inner = slice(lpf.APRON, lpf.WHOLE - lpf.APRON)
+        return (values[inner, part] if side in ("east", "west") else values[part, inner]).astype(np.int16)
+
     shares = {layer: end(layers[n // 4, :, :, n % 4], WIDE) for n, layer in enumerate(grounds)}
     spot_parts = lpf.quadrants(layers[lpf.SPOTS])
     spot_shares = {kind: end(spot_parts[n // 4][..., n % 4], WIDE // 2) for n, kind in enumerate(spots)}
-    parts = [end(layers[n], WIDE) for n in (lpf.FACTS, lpf.CLIFF)]
+    parts = [end(layers[lpf.FACTS], WIDE)]
     parts += [end(part, WIDE // 2) for part in (*lpf.quadrants(layers[lpf.WAYS]), spot_parts[3])]
-    tones = [whole_end(lpf.near_crop(layers, (0, 0), (lpf.WHOLE, lpf.WHOLE))), end(layers[lpf.FAR, ..., :3], WIDE)]
+    tones = [whole_end(lpf.near_crop(layers, (0, 0), (lpf.WHOLE, lpf.WHOLE))), end(layers[lpf.FAR, ..., :3], WIDE), end(layers[lpf.CLIFF, ..., :3], WIDE)]
     return shares, spot_shares, parts, tones
 
 
-def line_parts(here, there, tone_slack=1):
+def tone_figures(a, b):
+    apart = np.abs(a - b).max(-1)
+    return {"mean": float(apart.mean()), "within": float((apart <= WITHIN).mean()), "most": int(apart.max())}
+
+
+def line_parts(here, there, lossy=False):
     found = {}
     for name, held, other in (("materials", here[0], there[0]), ("spot kinds", here[1], there[1])):
         sample = next(iter({**held, **other}.values()), None)
@@ -45,12 +54,14 @@ def line_parts(here, there, tone_slack=1):
     for name, a, b in zip(PARTS, here[2], there[2], strict=True):
         found[name] = int((np.abs(a - b) > 1).any(-1).sum())
     for name, a, b in zip(TONES, here[3], there[3], strict=True):
-        found[name] = int((np.abs(a - b) > tone_slack).any(-1).sum())
+        figures = tone_figures(a, b)
+        found[name] = int((np.abs(a - b).max(-1) > WITHIN).sum()) if lossy and (figures["mean"] > MEAN_STEP or figures["within"] < WITHIN_SHARE) else (
+            0 if lossy else int((np.abs(a - b) > 1).any(-1).sum()))
     return {name: count for name, count in found.items() if count}
 
 
-def line_faults(here, there, tone_slack=1):
-    return sum(line_parts(here, there, tone_slack).values())
+def line_faults(here, there, lossy=False):
+    return sum(line_parts(here, there, lossy).values())
 
 
 def owned_points(owned, box, key):
@@ -123,7 +134,7 @@ def faults(folder, store):
     for (key, state, side), line in lines.items():
         there = (key[0] + BESIDE[side][0], key[1] + BESIDE[side][1]) if side in BESIDE else None
         if there in doc.tiles:
-            parts = line_parts(line, lines[there, state, OPPOSITE[side]], 1 if doc.codec < 2 else TONE_SLACK)
+            parts = line_parts(line, lines[there, state, OPPOSITE[side]], doc.codec == 2)
             if parts:
                 out["lines"].append("%s/%s %s: %s" % (land_place.tile_name(key), land_place.tile_name(there), state, parts))
     return doc, out

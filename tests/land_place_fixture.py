@@ -158,6 +158,10 @@ def made_up_file(codec=lpf.TONE_CODEC):
     return lpf.pack_file(tiles, land_place.words_of(tiles, exits, minis), codec)
 
 
+def write_made_up_file(path, codec=lpf.TONE_CODEC):
+    with open(path, "wb") as handle:
+        handle.write(made_up_file(codec))
+
+
 if __name__ == "__main__":
-    with open(sys.argv[1], "wb") as handle:
-        handle.write(made_up_file())
+    write_made_up_file(sys.argv[1])

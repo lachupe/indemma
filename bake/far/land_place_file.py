@@ -35,12 +35,14 @@ WAYS = 6
 NEAR = 7
 SQUARES = 4
 FAR = 11
-FRAME_LAYERS = 7
+FRAME_AT = (0, 1, 2, 3, 5, 6)
+FRAME_LAYERS = len(FRAME_AT)
+TONES = (CLIFF, FAR)
 WHOLE = 2 * SIDE
 SQUARE_AT = APRON
 LAYER_RAW = SIDE * SIDE * 4
 TILE_RAW = LAYERS * LAYER_RAW
-ROOMS_RAW = SIDE * SIDE * (1 + 3 * SQUARES + 3)
+ROOMS_RAW = SIDE * SIDE + WHOLE * WHOLE * 3 + SIDE * SIDE * 3
 MINI_POINT = 1 + 16 * (SHARE_LAYERS + 2 + SQUARES + 1) + 24
 LARGEST = 95_000_000
 LEVEL = 19
@@ -67,6 +69,7 @@ class Tile(NamedTuple):
     frame: bytes
     near: bytes
     far: bytes
+    cliff: bytes
     patches: tuple = ()
 
 
@@ -129,22 +132,36 @@ def field_cells(x, s):
     return (np.floor((TILE_UNITS * x + along + CELL / 2) / CELL).astype(np.int64), np.floor((TILE_UNITS * s + along + CELL / 2) / CELL).astype(np.int64))
 
 
-def tile_of(x, s, grounds, spots, layers, patches=(), codec=TONE_CODEC):
+def decoded(codec, layers, whole):
+    near, far, cliff = webp_of(whole, codec), webp_of(layers[FAR, ..., :3], codec), webp_of(layers[CLIFF, ..., :3], codec)
+    held = layers.copy()
+    set_tones(held, webp_read(near), webp_read(far), webp_read(cliff))
+    return near, far, cliff, held
+
+
+def set_tones(out, whole, far, cliff):
+    for k in range(SQUARES):
+        top, left = square_of(k)
+        out[NEAR + k, ..., :3] = whole[top:top + SIDE, left:left + SIDE]
+    out[FAR, ..., :3], out[CLIFF, ..., :3] = far, cliff
+    out[NEAR:NEAR + SQUARES + 1, ..., 3] = 255
+    out[CLIFF, ..., 3] = 255
+
+
+def tile_of(x, s, grounds, spots, layers, patches=(), codec=TONE_CODEC, whole=None):
     layers = np.ascontiguousarray(layers, np.uint8)
     if layers.shape != (LAYERS, SIDE, SIDE, 4):
         raise ValueError("land place: the tile %d %d holds pictures of the shape %s" % (x, s, layers.shape))
-    near = far = b""
+    near = far = cliff = b""
     held = layers
     if codec:
-        near, far = webp_of(near_picture(layers), codec), webp_of(layers[FAR, ..., :3], codec)
-        held = layers.copy()
-        picture = webp_read(near)
-        for k in range(SQUARES):
-            held[NEAR + k, ..., :3] = picture[:, SIDE * k:SIDE * (k + 1)]
-        held[FAR, ..., :3] = webp_read(far)
-        held[NEAR:NEAR + SQUARES + 1, ..., 3] = 255
-    raw = held[:FRAME_LAYERS if codec else LAYERS].tobytes()
-    return checked(codec, Tile(int(x), int(s), tuple(int(n) for n in grounds), tuple(int(n) for n in spots), zlib.crc32(held.tobytes()), frame_of(raw), near, far, tuple(patches)))
+        whole = near_crop(layers, (0, 0), (WHOLE, WHOLE)) if whole is None else np.ascontiguousarray(whole, np.uint8)
+        near, far, cliff, held = decoded(codec, layers, whole)
+        raw = held[list(FRAME_AT)].tobytes()
+    else:
+        raw = held.tobytes()
+    return checked(codec, Tile(int(x), int(s), tuple(int(n) for n in grounds), tuple(int(n) for n in spots), zlib.crc32(held.tobytes()), frame_of(raw), near, far, cliff,
+                               tuple(patches)))
 
 
 def patch_of(kind, subject, rect, rank, *planes):
@@ -165,7 +182,7 @@ def checked(codec, tile):
     for name, palette in (("materials", tile.grounds), ("spot kinds", tile.spots)):
         if len(palette) > PALETTE or list(palette) != sorted(set(palette)):
             raise ValueError("%s holds the %s %s" % (named, name, palette))
-    if bool(tile.near) != bool(codec) or bool(tile.far) != bool(codec):
+    if any(bool(part) != bool(codec) for part in (tile.near, tile.far, tile.cliff)):
         raise ValueError("%s has tone pictures that do not fit the codec %d" % (named, codec))
     for patch in tile.patches:
         x0, y0, wide, high = patch.rect
@@ -201,8 +218,8 @@ def pack_file(tiles, words, codec=TONE_CODEC):
     for tile, rows in zip(laid, patches, strict=True):
         grounds = bytes(tile.grounds) + bytes([UNUSED]) * (PALETTE - len(tile.grounds))
         spots = bytes(tile.spots) + bytes([UNUSED]) * (PALETTE - len(tile.spots))
-        tile_rows.append(TILE.pack(tile.x, tile.s, at, len(tile.frame), len(tile.near), len(tile.far), first, len(rows), 0, grounds, spots, tile.crc, 0))
-        at, first = at + len(tile.frame) + len(tile.near) + len(tile.far), first + len(rows)
+        tile_rows.append(TILE.pack(tile.x, tile.s, at, len(tile.frame), len(tile.near), len(tile.far), first, len(rows), 0, grounds, spots, tile.crc, len(tile.cliff)))
+        at, first = at + len(tile.frame) + len(tile.near) + len(tile.far) + len(tile.cliff), first + len(rows)
     patch_rows, frames = [], []
     for kind, subject, patch in (row for rows in patches for row in rows):
         patch_rows.append(PATCH.pack(kind, 0, subject, *patch.rect, at, len(patch.frame), patch.raw))
@@ -210,7 +227,7 @@ def pack_file(tiles, words, codec=TONE_CODEC):
         at += len(patch.frame)
     if at >= LARGEST:
         raise ValueError("land place: %d bytes, not under %d" % (at, LARGEST))
-    return b"".join([head, *tile_rows, *patch_rows, head_words, *(part for tile in laid for part in (tile.frame, tile.near, tile.far)), *frames])
+    return b"".join([head, *tile_rows, *patch_rows, head_words, *(part for tile in laid for part in (tile.frame, tile.near, tile.far, tile.cliff)), *frames])
 
 
 def cut(data, offset, length, what):
@@ -242,8 +259,8 @@ def read_file(data):
         held.append(Patch(kind, names[kind][subject], (x0, y0, wide, high), bytes(cut(data, offset, length, "a patch")), raw))
     out = {}
     for n in range(tiles):
-        x, s, offset, length, near, far, first, count, _, grounds, spots, crc, _ = TILE.unpack_from(data, HEAD.size + n * TILE.size)
-        pieces = [bytes(cut(data, offset + at, size, "a tile")) for at, size in ((0, length), (length, near), (length + near, far))]
+        x, s, offset, length, near, far, first, count, _, grounds, spots, crc, cliff = TILE.unpack_from(data, HEAD.size + n * TILE.size)
+        pieces = [bytes(cut(data, offset + at, size, "a tile")) for at, size in ((0, length), (length, near), (length + near, far), (length + near + far, cliff))]
         tile = Tile(x, s, tuple(g for g in grounds if g != UNUSED), tuple(k for k in spots if k != UNUSED), crc, *pieces, tuple(held[first:first + count]))
         if (x, s) in out or first + count > patches:
             raise ValueError("land place: the tile %d %d stands twice or has patches past the last" % (x, s))
@@ -253,17 +270,13 @@ def read_file(data):
 
 def pictures(codec, tile):
     raw = zstd.decompress(tile.frame)
-    held = LAYERS if codec == 0 else FRAME_LAYERS
-    if len(raw) != held * LAYER_RAW:
-        raise ValueError("land place: the pictures of the tile %d %d are %d bytes, not %d" % (tile.x, tile.s, len(raw), held * LAYER_RAW))
+    held = list(range(LAYERS)) if codec == 0 else list(FRAME_AT)
+    if len(raw) != len(held) * LAYER_RAW:
+        raise ValueError("land place: the pictures of the tile %d %d are %d bytes, not %d" % (tile.x, tile.s, len(raw), len(held) * LAYER_RAW))
     out = np.zeros((LAYERS, SIDE, SIDE, 4), np.uint8)
-    out[:held] = np.frombuffer(raw, np.uint8).reshape(held, SIDE, SIDE, 4)
+    out[held] = np.frombuffer(raw, np.uint8).reshape(len(held), SIDE, SIDE, 4)
     if codec:
-        picture = webp_read(tile.near)
-        for k in range(SQUARES):
-            out[NEAR + k, ..., :3] = picture[:, SIDE * k:SIDE * (k + 1)]
-        out[FAR, ..., :3] = webp_read(tile.far)
-        out[NEAR:NEAR + SQUARES + 1, ..., 3] = 255
+        set_tones(out, webp_read(tile.near), webp_read(tile.far), webp_read(tile.cliff))
     if zlib.crc32(out.tobytes()) != tile.crc:
         raise ValueError("land place: the pictures of the tile %d %d are not those it was written with" % (tile.x, tile.s))
     return out
@@ -277,7 +290,7 @@ def planes_of(patch):
     fine, coarse, tone = (2 * high, 2 * wide, 4), (high, wide, 4), (4 * high, 4 * wide, 4)
     shapes = {PAIR: [coarse, coarse, (high, wide)],
               MINIATURE: [(high, wide), *[fine] * (SHARE_LAYERS + 2), tone, fine, (high, wide, 4, 4), coarse, coarse],
-              ROOMS: [(SIDE, SIDE), (SQUARES, SIDE, SIDE, 3), (SIDE, SIDE, 3)]}[patch.kind]
+              ROOMS: [(SIDE, SIDE), (WHOLE, WHOLE, 3), (SIDE, SIDE, 3)]}[patch.kind]
     out, at = [], 0
     for each in shapes:
         size = int(np.prod(each))
@@ -295,11 +308,7 @@ def lay_rooms(out, key, planes, lit):
     wanted = np.array([(a + 10**6) * 10**7 + b + 10**6 for a, b in lit], np.int64)
     off = (owner > 0) & ~np.isin(code, wanted)
     out[FAR, ..., :3][off] = far[off]
-    for k in range(SQUARES):
-        top, left = square_of(k)
-        along_y, along_x = (np.arange(SIDE) + top) // 2, (np.arange(SIDE) + left) // 2
-        there = off[np.ix_(along_y, along_x)]
-        out[NEAR + k, ..., :3][there] = near[k][there]
+    lay_near(out, (0, 0), near, off.repeat(2, 0).repeat(2, 1))
 
 
 def compose(doc, tile, subjects, lit=None):

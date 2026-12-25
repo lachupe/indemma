@@ -17,7 +17,7 @@ from bake.far import land_place_file as lpf  # noqa: E402
 from bake.paint import paint_tiles, secret_walks, surface_paint  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from land_place_fixture import (  # noqa: E402
-    PAIR, TILES, Land, blank_at, blank_mask, composed, made_up_file, mini, no_home, other_ground, painted, points_at, summaries_of, weaker_far)
+    PAIR, TILES, Land, blank_at, blank_mask, composed, made_up_file, mini, no_home, other_ground, painted, points_at, summaries_of, weaker_far, write_made_up_file)
 
 WEST_TILE, EAST_TILE = (0, 0), (1, 0)
 BOX = {"west": -4, "north": 4, "east": 35, "south": -35}
@@ -114,25 +114,33 @@ class Edges(unittest.TestCase):
         window = (line - 9, 50)
         rank = np.ones((12, 18), np.uint8)
         pairs = [(PAIR, window, np.random.default_rng(8).integers(0, 256, (12, 18, 8), np.uint8), rank)]
+        figures = {}
         for laid in ((), ("space:a", PAIR)):
-            for codec, slack in ((1, 1), (2, land_place_check.TONE_SLACK)):
+            for codec in (1, 2):
                 doc, pictures = composed(Land(), minis, pairs, laid=laid, codec=codec)
                 for here, there, side in ((0, 0), (1, 0), "east"), ((0, 1), (1, 1), "east"), ((0, 0), (0, 1), "south"), ((1, 0), (1, 1), "south"):
-                    self.assertEqual(self.faults(doc, here, pictures[here], there, pictures[there], side, slack), 0, (here, side, laid, codec))
-
-    @staticmethod
-    def faults(doc, here, picture, there, other, side, slack):
-        one, two = doc.tiles[here], doc.tiles[there]
-        return land_place_check.line_faults(land_place_check.line_of(one.grounds, one.spots, picture, side),
-                                            land_place_check.line_of(two.grounds, two.spots, other, land_place_check.OPPOSITE[side]), slack)
+                    one, two = doc.tiles[here], doc.tiles[there]
+                    first = land_place_check.line_of(one.grounds, one.spots, pictures[here], side)
+                    second = land_place_check.line_of(two.grounds, two.spots, pictures[there], land_place_check.OPPOSITE[side])
+                    self.assertEqual(land_place_check.line_parts(first, second, codec == 2), {}, (here, side, laid, codec))
+                    for name, a, b in zip(land_place_check.TONES, first[3], second[3], strict=True):
+                        figures.setdefault((codec, name), []).append(land_place_check.tone_figures(a, b))
+        for (codec, name), rows in sorted(figures.items()):
+            print("EDGE FIGURES codec %d %s: mean %.3f, within 4 %.5f, most %d" % (codec, name, max(r["mean"] for r in rows), min(r["within"] for r in rows), max(r["most"] for r in rows)))
+        for (codec, _name), rows in figures.items():
+            if codec == 1:
+                self.assertTrue(all(row["most"] <= 1 for row in rows))
 
     def test_a_tile_that_differs_at_the_line_is_told(self):
         doc, pictures = composed(Land())
         moved = pictures[EAST_TILE].copy()
         moved[lpf.FACTS, 100, 2] ^= 64
-        self.assertEqual(self.faults(doc, WEST_TILE, pictures[WEST_TILE], EAST_TILE, moved, "east", 1), 1)
+        one, two = doc.tiles[WEST_TILE], doc.tiles[EAST_TILE]
+        found = land_place_check.line_parts(land_place_check.line_of(one.grounds, one.spots, pictures[WEST_TILE], "east"),
+                                            land_place_check.line_of(two.grounds, two.spots, moved, "west"))
+        self.assertEqual(found, {"facts": 1})
 
-    def test_the_near_tone_is_held_in_squares_that_cover_the_tile_with_an_apron(self):
+    def test_the_squares_are_cut_from_the_one_whole_near_picture(self):
         land = Land()
         _doc, pictures = composed(land)
         drawn = land.tile(WEST_TILE)
@@ -392,6 +400,22 @@ class Fixture(unittest.TestCase):
         self.assertTrue(all(tile.spots and tile.grounds for tile in doc.tiles.values()))
         for key, tile in doc.tiles.items():
             self.assertTrue(lpf.quadrants(lpf.pictures(doc.codec, tile)[lpf.SPOTS])[0].any(), key)
+
+
+class MadeUp(unittest.TestCase):
+    def test_the_file_the_generator_writes_is_the_file_the_reader_opens(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "land_place.bin")
+            write_made_up_file(path)
+            with open(path, "rb") as handle:
+                doc = lpf.read_file(handle.read())
+            self.assertEqual((doc.codec, sorted(doc.tiles)), (lpf.TONE_CODEC, sorted(TILES)))
+            for key, tile in doc.tiles.items():
+                self.assertEqual(lpf.pictures(doc.codec, tile).shape, (lpf.LAYERS, lpf.SIDE, lpf.SIDE, 4))
+                subjects = {patch.subject for patch in tile.patches}
+                self.assertEqual(lpf.compose(doc, key, subjects, set()).shape, (lpf.LAYERS, lpf.SIDE, lpf.SIDE, 4))
+            self.assertEqual({row["space"] for row in doc.words["miniatures"]}, {"space:hall"})
+            self.assertEqual([(row["a"], row["b"]) for row in doc.words["pairs"]], [PAIR])
 
 
 class Step(unittest.TestCase):
