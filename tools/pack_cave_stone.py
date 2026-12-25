@@ -29,7 +29,7 @@ FROM_GROUND = {"limestone": ("layered_rock", "b3ab98", 1, 0.8),
                "sandstone": ("layered_rock", "a57c55", 1, 0.9),
                "slate": ("layered_rock", "454a52", 2, 1.0),
                "obsidian": ("dark_rock", "151418", 1, 1.3)}
-STONE_TONE = {"granite": ("5a5b5e", 2, 0.55)}
+STONE_TONE = {"granite": ("5a5b5e", 2, 1.0)}
 GROUND = ("ground_albedo_height.webp", "ground_normals.webp")
 
 
