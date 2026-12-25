@@ -13,10 +13,10 @@ verification: {"test": "hud_corners_smoke, stats_bar_smoke: Armour % shown besid
 topic_plan: "self"
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "35da2fa0a6d1", "verdict": "land", "check": ["bottom_bars_smoke", "status_line_smoke", "hud_corners_smoke", "hud_lower_right_smoke", "key_hints_smoke", "hud_targets_smoke", "money_view_smoke", "xp_floor_smoke"], "source": "storage/small-fixes-1225/review-788.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/status-panel-1225@35da2fa0a6d134a44b6c8d604924865f4105b618"
 worktree: "mume3d-status-panel"
-stage_note: "reviewed LAND, quick_gate --landing PASSED (8/8 + hud_targets + money_view + xp_floor + 11 Python modules)"
+stage_note: "package nl1935"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-status-panel", "branch": "feat/status-panel-1225@35da2fa0a6d134a44b6c8d604924865f4105b618", "started": "2026-12-25T18:18:06Z"}
 ---
 
