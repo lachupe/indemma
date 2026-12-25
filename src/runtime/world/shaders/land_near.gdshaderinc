@@ -11,7 +11,7 @@ uniform sampler2DArray land_slope : filter_linear_mipmap_anisotropic, repeat_ena
 uniform vec4 land_tile[64];
 uniform vec4 land_mean[64];
 uniform vec4 spot_row[75];
-uniform vec4 way_row[360];
+uniform vec4 way_row[384];
 uniform vec4 earth_base;
 uniform vec4 leaf_base;
 uniform vec4 mud_base;

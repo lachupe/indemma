@@ -1,5 +1,5 @@
 # tier: fast
-# guards: src/runtime/world/land_materials.gd tools/land_tiles_set.py tools/land_tiles_rows.py tools/land_tiles.py bake/land_painter/stone_tile.gdshader
+# guards: src/runtime/world/land_materials.gd tools/land_tiles_set.py tools/land_tiles_rows.py tools/land_tiles.py bake/land_painter/stone_tile.gdshader src/runtime/world/shaders/land_near.gdshaderinc tools/land_pack_check.gd
 """The land's whole material set (PERF.216, package 2 rework, contract section 3) on made-up drawings: the layers and their mips, the rows of
 land_tiles.json, the two faults of today's painter kept in one place each, and the shader text the stone drawing patches. The real drawing needs
 the graphics chip and is run by hand.
@@ -8,6 +8,7 @@ the graphics chip and is run by hand.
 """
 import json
 import os
+import re
 import struct
 import sys
 import tempfile
@@ -16,11 +17,11 @@ import unittest
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
+import floor_tiles  # noqa: E402
 import land_tiles  # noqa: E402
 import land_tiles_gl  # noqa: E402
 import land_tiles_rows as rows  # noqa: E402
 import land_tiles_set as made  # noqa: E402
-import floor_tiles  # noqa: E402
 import numpy as np  # noqa: E402
 
 from bake.far import land_drawn  # noqa: E402
@@ -149,6 +150,13 @@ class Set(unittest.TestCase):
         for key, shape in shapes.items():
             self.assertEqual(np.array(self.tables[key]).shape, shape, key)
         json.dumps(self.tables)
+
+    def test_the_shader_and_the_pack_check_hold_every_way_row(self):
+        held = len(cc.ROAD_SURFACES) * len(cc.ROAD_CONDITIONS) * 6
+        for rel, pattern in (("src/runtime/world/shaders/land_near.gdshaderinc", r"uniform vec4 way_row\[(\d+)\];"),
+                             ("tools/land_pack_check.gd", r'&"way_row": (\d+)'), ("tools/land_pack_check.gd", r"uniform vec4 way_row\[(\d+)\];")):
+            with open(os.path.join(ROOT, rel)) as handle:
+                self.assertEqual([int(n) for n in re.findall(pattern, handle.read())], [held], rel)
 
     def test_street_stone_colours_follow_the_one_constant(self):
         flags = np.array(rows.shader_constant(rows.ROAD_STONES, "STREET_FLAGS_SRGB"))
