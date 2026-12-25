@@ -271,7 +271,7 @@ def band(part, frame, y, high, out, run, s0=0.0, s1=None, holes=(), level=MIDDLE
         for hole in holes:
             spans = clear(spans, hole, y, y + high)
         for p, q in spans:
-            if q - p < 0.08 or top and top((p + q) / 2) < y + high:
+            if q - p < 0.08 or (top and top((p + q) / 2) < y + high):
                 continue
             tint = stained(part, rng.choice(GREY), rng.uniform(0.82, 1.0), 9.0 if y > 0.3 else y, 0.4)
             slab(part, frame, (p + 0.004, q - 0.004), (y, y + high), (-deep, out * rng.uniform(0.9, 1.1)), level=level, tones=(times(tint, 0.5), tint), inset=min(0.03, high * 0.2), jitter=0.008)
@@ -488,7 +488,7 @@ def fort_leaf(part, wide, tall, hinge):
         part.solid(points, HEXA, "body", CORE, [times(tint, 0.62)] * 2 + [tint] * 2 + [times(tint, 0.62)] * 2 + [tint] * 2)
     iron = (0.2, 0.19, 0.2)
     for face in (-1, 1):
-        flat = lambda a, b: sorted((face * a, face * b))
+        flat = lambda a, b, face=face: sorted((face * a, face * b))
         for y, high in ((-tall * 0.32, 0.085), (0.02, 0.07), (tall * 0.33, 0.085)):
             z = flat(0.033, 0.055)
             ends = sorted((hinge * wide * 0.498, -hinge * wide * 0.4))
@@ -531,11 +531,11 @@ def hipped(part, half, eave, y, pitch, step, wide, thick=0.07, at=(0.0, 0.0), ke
         across, along = (reach[1], reach[0]) if side % 2 == 0 else (reach[0], reach[1])
         turn = math.pi / 2 * side
         c, s = math.cos(turn), math.sin(turn)
-        spot = lambda u, inward, up: (c * u - s * -(across - inward), base + inward * pitch + up, s * u + c * -(across - inward))
+        spot = lambda u, inward, up, c=c, s=s, across=across: (c * u - s * -(across - inward), base + inward * pitch + up, s * u + c * -(across - inward))
         deep = reach[1]
         for row in range(rows):
             low, top = deep * row / rows - (0.04 if row == 0 else 0.0), min(deep, deep * (row + 1.35) / rows)
-            left = lambda inward: -along + inward
+            left = lambda inward, along=along: -along + inward
             a0, a1 = left(low), left(min(deep, deep * (row + 1) / rows))
             count = max(1, round(-(a0 + a1) / wide))
             for i in range(count):
@@ -619,7 +619,7 @@ def outpost(part, spec):
     for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
         corner(part, (x * half, z * half), ((x, 0), (0, z)), high - 0.2, 0.36, 0.62, 0.34, 0.065, 0.44, batter)
     base, _ = hipped(part, (half, half), 0.55, high + 0.12, 0.72, 0.46, 0.68)
-    for name, (start, end, out) in sides.items():
+    for start, end, out in sides.values():
         frame = Flat(start, end, out)
         for i in range(9):
             s = frame.long * (i + 0.5) / 9
@@ -668,7 +668,7 @@ def block(part, box, high, sides, rise, run, holes=None, batter=0.02, thick=0.6,
     if quoin:
         for a, b, x, z in (("west", "north", x0, z0), ("east", "north", x1, z0), ("east", "south", x1, z1), ("west", "south", x0, z1)):
             if a in sides or b in sides:
-                tall = min(limits[n]((0.1 if (x if n in ("north", "south") else z) in (x0, z0) else (x1 - x0 if n in ("north", "south") else z1 - z0) - 0.1)) if n in limits and callable(limits[n]) else high for n in (a, b))
+                tall = min(limits[n](0.1 if (x if n in ("north", "south") else z) in (x0, z0) else (x1 - x0 if n in ("north", "south") else z1 - z0) - 0.1) if n in limits and callable(limits[n]) else high for n in (a, b))
                 corner(part, (x, z), (SIDES[a], SIDES[b]), tall, rise, quoin, quoin * 0.55, proud * 1.3, y0 + plinth, batter)
 
 
@@ -705,7 +705,7 @@ def curtain(part, run, spec):
     crown(part, frame, high, 0.34, 0.86, 0.6, 0.34, 0.46, gone=0.3 if high > 2.0 else 0.8, top=top, proud=0.05, cap=False)
     verge(part, frame, 0.42, 0.22, 1.5, share=0.7)
     verge(part, back, 0.4, 0.2, 1.7, share=0.55)
-    for a, b, low in gaps:
+    for a, b, _low in gaps:
         for line, count, far in ((frame, 9, 1.5), (back, 6, 1.1)):
             s = (a + b) / 2 if line is frame else frame.long - (a + b) / 2
             spot = line.at(s, 0.0, far * 0.62)
@@ -719,8 +719,8 @@ def curtain(part, run, spec):
 def round_tower(part, spec):
     at, reach, high = spec["at"], spec["across"] / 2, spec["high"]
     drum = Drum(at, reach, 0.03)
-    drop, low = spec.get("drop", 0.0), spec.get("low", 0.0)
-    fall = lambda s: high - drop * max(0.0, math.cos((s / drum.long - spec.get("side", 0.0)) * math.tau)) ** 1.5 
+    drop = spec.get("drop", 0.0)
+    fall = lambda s: high - drop * max(0.0, math.cos((s / drum.long - spec.get("side", 0.0)) * math.tau)) ** 1.5
     lip = ragged(part, 0.0, [], 0.6, drum.long, 0.3 if drop else 0.0)
     top = (lambda s: fall(s % drum.long) + lip(s % drum.long)) if drop else high
     rise = spec.get("rise", 0.5)
