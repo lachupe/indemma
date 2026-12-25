@@ -12,7 +12,7 @@ verification: {}
 # BAKE.189 — Decouple tests from the bake: candidates tested on entry, the machine held from bake to landing
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
+Request: the user, 2026-12-24, below ("The user's plan").
 Outcome: <goal, change and exclusions>
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
@@ -21,14 +21,13 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From its bake to its landing the test machine is one package's: others' slot jobs and Python runs end with 75, a failure and a resume keep it, the landing frees it.
+- The user's own game starts while the machine is held.
+- A branch on the candidates' list shows the landing gate of exactly its commit.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_machine_lease.py, test_bake_candidates.py, test_land_queue.py. Deeper: the next bake package runs under the lease.
 
 ## Decisions and evidence
 
