@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8dxsaoqc0obq"
-path="res://.godot/imported/gate-carved_stone.jpg-92f606b8410f6b8a5bcc4135f1046d50.ctex"
+path.s3tc="res://.godot/imported/gate-carved_stone.jpg-92f606b8410f6b8a5bcc4135f1046d50.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "943d216cbc296cd8599ebeeb25d457f6"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/rivendell/gate-carved_stone.jpg"
-dest_files=["res://.godot/imported/gate-carved_stone.jpg-92f606b8410f6b8a5bcc4135f1046d50.ctex"]
+dest_files=["res://.godot/imported/gate-carved_stone.jpg-92f606b8410f6b8a5bcc4135f1046d50.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
