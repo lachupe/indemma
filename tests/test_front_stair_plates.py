@@ -93,8 +93,9 @@ class Bounds(unittest.TestCase):
 
     CORNER = [at(6.7, 6.7)]
 
-    def test_it_never_leaves_the_rooms_block(self):
-        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, within=CORE))
+    def test_the_block_is_widened_to_the_core_that_reaches_the_stair(self):
+        made = R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, within=CORE)
+        self.assertTrue(R.core_holds(made, CI, CJ, self.CORNER, MARGIN))
 
     def test_it_never_takes_another_rooms_core(self):
         made = R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat)
@@ -113,6 +114,38 @@ class Bounds(unittest.TestCase):
     def test_the_opening_and_the_stairs_ask_one_rule(self):
         self.assertIsNone(R.core_may_become(CORE, (16, 21, 17, 21), [(16, j) for j in range(17, 21)], flat, faces=frozenset("w")))
         self.assertEqual(R.core_may_become(CORE, (16, 21, 17, 21), [(16, j) for j in range(17, 21)], flat), 0.0)
+
+
+class NotAtAFace(unittest.TestCase):
+    """A front stair that is not at a face keeps its spot as well: its room's core reaches it, never onto another core, across a face
+    side or over a step of land (FIX.1675, the user's decision of 2026-12-25)."""
+
+    CORNER = [at(6.7, 6.7)]
+
+    def test_a_corner_stair_is_held_by_the_reaching_core(self):
+        made = R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, within=CORE)
+        self.assertIsNotNone(made)
+        self.assertTrue(R.core_holds(made, CI, CJ, self.CORNER, MARGIN))
+
+    def test_one_beside_another_core_stays_unheld(self):
+        other = (CORE[1] + 1, CORE[1] + 3, CORE[2], CORE[3] + 4)
+        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, within=CORE, others=[other]))
+
+    def test_one_across_a_face_stays_unheld(self):
+        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, within=CORE, faces=frozenset("e")))
+
+    def test_one_with_too_much_land_stays_unheld(self):
+        def steep(points):
+            return pf.STEP_MAX + 0.1 if any(i >= CORE[1] for i, _j in points) else 0.0
+        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, steep, within=CORE))
+
+    def test_a_stair_at_a_face_still_ignores_the_land_on_its_side(self):
+        west = [at(-6.0, 0.0)]
+
+        def steep(points):
+            return pf.STEP_MAX + 0.1 if any(i < CORE[0] for i, _j in points) else 0.0
+        made = R.core_holding_stairs(CORE, CI, CJ, west, MARGIN, steep, within=CORE, faces=frozenset("w"), at_face=west)
+        self.assertTrue(R.core_holds(made, CI, CJ, west, MARGIN))
 
 
 class AtAFace(unittest.TestCase):

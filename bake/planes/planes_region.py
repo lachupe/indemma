@@ -429,55 +429,84 @@ def core_holds(box, ci, cj, stairs, margin):
     return all(surface_plates.box_on_plate(rim, centre, s, margin) for s in stairs)
 
 
-def core_reaching(box, ci, cj, at_face, margin, others=()):
-    """The core box `box` with each side that a stair of `at_face` (x0, y0, x1, y1: units east and north of the point (ci, cj)) stands
-    past moved out to the stair and `margin` past it, then a point further at a time on those sides, all or one of them, up to
-    STAIR_GROW_MOST, until its plate holds them (core_holds(): the eased rim falls short at a corner), never onto another room's core box
-    (`others`): a stair at a face keeps its spot (ADR 0287), so the room's flat ground runs out to its foot on that side (FIX.977). None
-    where the stair stands on or within `margin` of another room's core."""
+def reach_box(box, stairs, ci, cj, margin):
     c0, c1, c2, c3 = box
-    for x0, y0, x1, y1 in at_face:
+    for x0, y0, x1, y1 in stairs:
         c0 = min(c0, math.floor(ci + (x0 - margin) / pf.UNIT))
         c1 = max(c1, math.ceil(ci + (x1 + margin) / pf.UNIT) + 1)
         c2 = min(c2, math.floor(cj - (y1 + margin) / pf.UNIT))
         c3 = max(c3, math.ceil(cj - (y0 - margin) / pf.UNIT) + 1)
-    out = (c0 < box[0], c1 > box[1], c2 < box[2], c3 > box[3])
+    return (int(c0), int(c1), int(c2), int(c3))
+
+
+def core_reaching(box, ci, cj, stairs, margin, others=(), at_face=(), faces=frozenset(), level=None):
+    """The core box `box` with each side that a stair of `stairs` (x0, y0, x1, y1: units east and north of the point (ci, cj)) stands
+    past moved out to the stair and `margin` past it, then a point further at a time on those sides, all or one of them, up to STAIR_GROW_MOST,
+    until its plate holds them (core_holds(): the eased rim falls short at a corner): a front stair keeps its spot, so the room's flat
+    ground runs out to its foot (FIX.977, FIX.1675). The bounds: never onto another room's core box (`others`), never across a side that
+    carries a face (`faces`), the land under the points it takes within a step of the floor (`level`), and no more than STAIR_GROW_MOST
+    points past the reach of `at_face`, the stairs at a face of their own (ADR 0287): the sides they reach are not held by `faces`, and
+    the land under what they reach is not asked. None where the stair stands on or within `margin` of another room's core or the bounds
+    refuse the reach."""
+    c0, c1, c2, c3 = box
+    own = reach_box(box, at_face, ci, cj, margin)
+    free = {"w": own[0] < c0, "e": own[1] > c1, "n": own[2] < c2, "s": own[3] > c3}
+    held_faces = frozenset(k for k in faces if not free.get(k, False))
+    reached = reach_box(box, stairs, ci, cj, margin)
+    most = STAIR_GROW_MOST
+    if reached[0] < own[0] - most or reached[1] > own[1] + most or reached[2] < own[2] - most or reached[3] > own[3] + most:
+        return None
+    out = (reached[0] < c0, reached[1] > c1, reached[2] < c2, reached[3] > c3)
 
     def clear(b):
         points = [(i, j) for i in range(b[0], b[1]) for j in range(b[2], b[3]) if not (box[0] <= i < box[1] and box[2] <= j < box[3])]
-        return core_may_become(box, b, points, lambda _: 0.0, others=others) is not None
+        if core_may_become(box, b, points, lambda _: 0.0, faces=held_faces, others=others) is None:
+            return False
+        if level is None:
+            return True
+        asked = [(i, j) for i, j in points if not (own[0] <= i < own[1] and own[2] <= j < own[3])]
+        return core_may_become(box, b, asked, level) is not None
 
     def grown(b, sides):
         return (b[0] - sides[0], b[1] + sides[1], b[2] - sides[2], b[3] + sides[3])
-    reached = (int(c0), int(c1), int(c2), int(c3))
     if not clear(reached):
         return None
     steps = [out] + [tuple(k == n for n in range(4)) for k in range(4) if out[k]]
     for _ in range(STAIR_GROW_MOST):
-        if not any(out) or core_holds(reached, ci, cj, at_face, margin):
+        if not any(out) or core_holds(reached, ci, cj, stairs, margin):
             break
         ways = [b for b in (grown(reached, s) for s in steps) if clear(b)]
         if not ways:
             break
-        reached = next((b for b in ways if core_holds(b, ci, cj, at_face, margin)), ways[0])
+        reached = next((b for b in ways if core_holds(b, ci, cj, stairs, margin)), ways[0])
     return reached
 
 
 def core_holding_stairs(box, ci, cj, stairs, margin, level, within=None, faces=frozenset(), others=(), at_face=()):
     """The core box (c0, c1, c2, c3, points on the whole grid, end exclusive) whose plate holds every box of `stairs` (x0, y0, x1, y1: units east
     and north of the room's middle, the point (ci, cj); way_records.front_stair_boxes()) `margin` inside its rim (surface_plates.box_on_plate(),
-    the game's footing check). A front stair never moves: its plate is made where it stands. The core first reaches the stairs of `at_face`
-    (core_reaching()): the bounds of core_may_become() count from there, its block widened to hold it. Of that core's size, the placement
+    the game's footing check). A front stair never moves: its plate is made where it stands. The core first reaches every stair (core_reaching(); `at_face`: the stairs
+    at a face of their own, FIX.977): the bounds of core_may_become() count from there, its block widened to hold it. Of that core's size, the placement
     nearest it that holds them; where none does, a point wider and deeper, up to STAIR_GROW_MOST. Every placement keeps the bounds of
     core_may_become() (its block, its faces, the other cores, a step off the land at most). None where no core within them holds them."""
     box = tuple(int(v) for v in box)
-    if at_face:
-        reached = core_reaching(box, ci, cj, at_face, margin, others)
+    for reach in (at_face, stairs):
+        reached = core_reaching(box, ci, cj, reach, margin, others, at_face, faces, level)
         if reached is None:
-            return None
-        if within is not None:
-            within = (min(within[0], reached[0]), max(within[1], reached[1]), min(within[2], reached[2]), max(within[3], reached[3]))
-        box = reached
+            continue
+        found = core_slid_to_stairs(box, reached, ci, cj, stairs, margin, level, within, faces, others)
+        if found is not None:
+            return found
+    return None
+
+
+def core_slid_to_stairs(box, reached, ci, cj, stairs, margin, level, within, faces, others):
+    """core_holding_stairs() from the reached core: it where it holds the stairs, else the placement nearest it of its size, then a point
+    wider and deeper, that does, every one within core_may_become()'s bounds counted from `box`, its block widened to `reached`."""
+    if within is not None:
+        within = (min(within[0], reached[0]), max(within[1], reached[1]), min(within[2], reached[2]), max(within[3], reached[3]))
+    holder = box
+    box = reached
     if core_holds(box, ci, cj, stairs, margin):
         return box
     x0 = min(s[0] for s in stairs) / pf.UNIT + ci
