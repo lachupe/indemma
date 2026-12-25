@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
+owner: "unassigned"
 request_id: "566b1970ce34d629fbebe7853d9d3b7c"
 requested_at: "2026-12-25T00:12:29Z"
 follows: "MAPEDIT.1477, MAPEDIT.345"
@@ -15,10 +15,6 @@ topic_plan: "self"
 fast_check: "affected geometry tests"
 deep_check: "bake and view of the miniature"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
-stage: "in-progress"
-branch: "mapedit/1533-dike-1225"
-worktree: "mume3d-me-1533"
-assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-me-1533", "branch": "mapedit/1533-dike-1225", "started": "2026-12-25T18:19:54Z"}
 ---
 
 # MAPEDIT.1533 — We can keep it this way, but the dike is HUGE on this miniature and the north side, i.e. the hill is
