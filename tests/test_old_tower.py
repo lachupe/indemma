@@ -57,7 +57,7 @@ class OldTower(unittest.TestCase):
 
     def test_the_tower_is_round_brick_over_stone_and_stays_in_its_cell(self):
         materials = {row["part"]: row["material"] for row in self.rows}
-        self.assertEqual((materials["tower_stone"], materials["tower_brick"]), ("ashlar", "red_brick"))
+        self.assertEqual((materials["tower_stone"], materials["tower_brick"]), ("stone", "red_brick"))
         for row in self.rows:
             low, high = box_of([row])
             self.assertGreaterEqual(low[0], -CELL_UNITS / 2)

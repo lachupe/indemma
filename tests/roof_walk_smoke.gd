@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-const OLD_TOWER := "res://data/house_kit/shells/tharbad-old-tower.json"
+const OLD_TOWER := "res://data/house_kit/shells/tharbad-ruined-tower.json"
 
 func _initialize() -> void:
 	run.call_deferred()
