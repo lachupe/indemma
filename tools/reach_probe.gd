@@ -52,7 +52,7 @@ extends SceneTree
 #       owners, each its mean over the steps> long_frames=<frames the budget found long> phases_ms=<their phases,
 #       each its mean: before, nodes, after the nodes' _process, what no owner claimed of each, and the drawing>
 #       room_main_ms=<what a room built during the walk cost the main thread: mean/median/p90/worst> plans=<rooms built in steps:
-#       handed to a worker/laid from its plan/finished on the main thread before it came/bands made again/waiting>
+#       handed to a worker/laid from its plan/finished on the main thread before it came/waiting>
 #       spaces=<roots of spaces built in all/of them in a step's frame/of them ahead, hidden/taken back from rest>
 #       frame_ms=<every frame of the walk: median/p90/worst> over_33ms=<frames longer than that>
 # The STAND line before it has room_main_ms and its phases for the rooms built standing (RoomPhases).
@@ -648,11 +648,11 @@ func room_main_ms(timer: RoomPhases) -> String:
 	return "%.2f/%.2f/%.2f/%.2f(%s)" % [sum / 1000.0 / maxi(timer.rooms, 1), median(each), median(each, 0.9), median(each, 1.0), worst]
 
 ## The rooms built in steps so far (RoomPlans): handed to a worker / laid from its plan / finished on the main thread
-## before it came / bands made again for a piece of the kit / waiting now.
+## before it came / waiting now.
 func plans_words() -> String:
 	var plans: RoomPlans = app.window.plans
 	var window: MapWindow = app.window
-	return "plans=%d/%d/%d/%d/%d(most %d) spaces=%d/%d/%d/%d" % [plans.started, plans.laid, plans.finished_at_once, plans.missed_bands,
+	return "plans=%d/%d/%d/%d(most %d) spaces=%d/%d/%d/%d" % [plans.started, plans.laid, plans.finished_at_once,
 		plans.pending(), plans.waiting_most, window.local_spaces.spaces_built, window.local_spaces.spaces_in_steps, window.local_spaces.spaces_ahead_built, window.local_spaces.spaces_rested]
 
 ## The rooms the window built ahead and out of sight, which it counts apart from those it built to draw.
