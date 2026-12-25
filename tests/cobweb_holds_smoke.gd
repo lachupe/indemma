@@ -61,8 +61,7 @@ func loose_count(webs: Array[Dictionary]) -> int:
 	return loose
 
 func is_corner(at: Vector3) -> bool:
-	var reach: float = Grid.SIZE / 2.0 - 1.5
-	return absf(at.x) > reach and absf(at.z) > reach
+	return absf(absf(at.x) - absf(at.z)) < 0.01 and absf(at.x) > 3.0
 
 func cave_field(edge_far: float) -> CaveRoomField:
 	var field := CaveRoomField.new()
@@ -121,7 +120,7 @@ func probe_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var taken: Array[Vector3] = []
 	for side: int in range(4):
 		var normal: Vector3 = view.normals[side]
-		var slot: Dictionary = PropSlots.wall_slot(view, normal, 0.0, PropSlots.WALL_INSET, {"side": side})
+		var slot: Dictionary = PropSlots.wall_slot(view, normal, 0.0, PropSlots.WALL_INSET, {"side": side}, float(spec["footprint"]) + 0.05)
 		if slot.is_empty():
 			print("probe side %d: no wall slot" % side)
 			continue

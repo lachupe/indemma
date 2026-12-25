@@ -116,7 +116,7 @@ static func strewn_on_holds(room: MapRoomView, sides: Array[Dictionary], spec: D
 	if not holds(spec):
 		return slot
 	while not slot.is_empty():
-		var walled: Dictionary = on_nearest_wall(room, slot)
+		var walled: Dictionary = on_nearest_wall(room, slot, float(spec.get("footprint", 0.5)) + 0.05)
 		var radius: float = MapProps.HELD_ENDS
 		if not walled.is_empty() and MapProps.walled_slot(room, walled) and PropSlots.clear_of_opening(room, sides, walled, radius) \
 				and PropSlots.usable(room, walled, spec, taken) and CaveRoomField.rock_at_ends(room, walled, radius):
@@ -126,7 +126,7 @@ static func strewn_on_holds(room: MapRoomView, sides: Array[Dictionary], spec: D
 		slot = strewn_slot(room, spec, taken, item, key, memo)
 	return slot
 
-static func on_nearest_wall(room: MapRoomView, slot: Dictionary) -> Dictionary:
+static func on_nearest_wall(room: MapRoomView, slot: Dictionary, keep: float = CaveRoomField.WALL_KEEP) -> Dictionary:
 	var at: Vector3 = slot["position"]
 	var side: int = 0
 	for i: int in range(room.normals.size()):
@@ -134,7 +134,7 @@ static func on_nearest_wall(room: MapRoomView, slot: Dictionary) -> Dictionary:
 	var normal: Vector3 = room.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var inset: float = PropSlots.ROUGH_INSET if room.cave else PropSlots.WALL_INSET
-	return PropSlots.wall_slot(room, normal, at.dot(tangent), inset, {"side": side})
+	return PropSlots.wall_slot(room, normal, at.dot(tangent), inset, {"side": side}, keep)
 
 static func unplaced(item: Dictionary, name: String, names: Array[String], fates: Dictionary, why: String) -> void:
 	if not spare(item):
