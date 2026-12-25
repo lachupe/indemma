@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- way_object_rows_smoke visits every gate_models key present in the rows, without sampling.
+- It asserts the made row's own result and turns red when the production line is broken.
+- It is no slower than before.
 
 ## Validation
 

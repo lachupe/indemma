@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A way placed by hand in a side passage is refused in words that say its spot lies in the passage.
+- Two ways that well_ways.arrange() leaves overlapping are reported by name.
 
 ## Validation
 

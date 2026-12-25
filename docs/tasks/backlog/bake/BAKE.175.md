@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No final way spot of 112320, 4020, 37847, 38112 and 112172 lies on a doorway of either room, and none on the whole map does.
+- A way whose spot was free of both rooms' doorways does not move.
 
 ## Validation
 
