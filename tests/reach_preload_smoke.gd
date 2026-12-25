@@ -17,6 +17,7 @@ const FILL_MS: float = 40.0
 const FILL_FRAME_MS: float = 100.0
 
 var failed: bool = false
+var drawn_once: Dictionary[int, bool] = {}
 var planned_all: Dictionary[int, MapRoomView] = {}
 var compared_all: int = 0
 var banded_all: int = 0
@@ -509,6 +510,7 @@ func long_walk() -> void:
 func record_planned(into: Dictionary[int, MapRoomView]) -> bool:
 	for id: String in window.views:
 		var view: MapRoomView = window.views[id]
+		drawn_once[view.get_instance_id()] = true
 		if view.plan_pending:
 			into[view.get_instance_id()] = view
 	for id: String in window.resting_pool.resting:
@@ -528,14 +530,14 @@ func compare_planned(planned: Dictionary[int, MapRoomView], where: String, must:
 		var kept: MapRoomView = planned[key]
 		if not is_instance_valid(kept) or kept.plan_pending or window.resting_pool.resting.get(kept.id) != kept:
 			continue
+		if drawn_once.has(key):
+			shown += 1
+			continue
 		var theirs: Array[String] = Fingerprint.fingerprint(kept)
 		var fresh: MapRoomView = window.ladder.build_now(kept.id, layout.frame_of(kept.id))
 		var mine: Array[String] = Fingerprint.fingerprint(fresh)
 		window.remove_child(fresh)
 		fresh.free()
-		if theirs.any(func(line: String) -> bool: return line.begins_with("meta dial_")):
-			shown += 1
-			continue
 		compared += 1
 		var bands: bool = false
 		var floor: bool = false
@@ -554,7 +556,7 @@ func compare_planned(planned: Dictionary[int, MapRoomView], where: String, must:
 	banded_all += banded
 	shaped_all += shaped
 	planned.clear()
-	check((compared >= 1 or not must) and differing.is_empty(), "%s: a room laid from a worker's plan is the room built at once: %d compared, %d with bands, %d with a shaped floor (a laid floor_mesh), %d differ %s (%d left out: shown once, the window's dials are on them)" % [
+	check((compared >= 1 or not must) and differing.is_empty(), "%s: a room laid from a worker's plan is the room built at once: %d compared, %d with bands, %d with a shaped floor (a laid floor_mesh), %d differ %s (%d left out: drawn once, so the window's dials and shells are on them)" % [
 		where, compared, banded, shaped, differing.size(), differing.slice(0, 6), shown])
 
 func relaid() -> void:
