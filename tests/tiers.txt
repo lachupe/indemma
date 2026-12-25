@@ -901,3 +901,6 @@ stones_buried_smoke fast
 plan_foot_smoke fast
 roof_walk_smoke fast
 mallorn_city_smoke fast
+cover_house_floor_smoke map
+foliage_level_smoke fast
+stones_buried_smoke fast
