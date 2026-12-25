@@ -305,6 +305,61 @@ func bake_rules() -> void:
 		"a tile in flight that the changed rectangle's reach overlaps is drawn again")
 	bake.free()
 
+func published_levels_rules() -> void:
+	var terrain: Node = WorldTerrainScript.new()
+	var surface := WorldSurfaceScript.new()
+	surface.west = -40
+	surface.north = 120
+	surface.width = 200
+	surface.height = 180
+	surface.water_levels = PackedFloat32Array([0.0, 5.0])
+	surface.water_chunks = {Vector2i.ZERO: PackedInt32Array([10, 5, 20, 1])}
+	terrain.water.surface = surface
+	var water_xz: Rect2 = WorldTerrainScript.cells_xz(Rect2(-40.5, 112.5, 8.0, 8.0), Vector3i.ZERO)
+	var bake: Node = LandBakeScript.new()
+	var level := LandBakeScript.Level.new()
+	level.units = LandBakeScript.LEVEL_UNITS[-1]
+	level.texels = 1024
+	level.chunks = 16
+	level.origin = water_xz.get_center() - Vector2.ONE * level.chunk_units() * level.chunks * 0.5
+	var held: Array[Vector2i] = square_units(bake.first_chunk(level), level.chunks)
+	for chunk: Vector2i in held:
+		level.held[level.slot(chunk)] = chunk
+	bake.levels.append(level)
+	terrain.land_bake = bake
+	var region: Array[Rect2] = [water_xz]
+	var over_water: Array[Vector2i] = []
+	for chunk: Vector2i in held:
+		if reached(chunk, level.chunk_units(), region, LandBakePlan.CHANGE_REACH):
+			over_water.append(chunk)
+	check(not over_water.is_empty() and over_water.size() < held.size(), "the level holds units over the water and units away from it")
+	var queued := func() -> Array[Vector2i]:
+		var made: Array[Vector2i] = []
+		made.assign(level.queue.keys())
+		level.queue.clear()
+		return made
+	terrain.water.publish_levels(Vector2i.ZERO)
+	check(same_units(queued.call(), held), "the first publication of water levels queues every held unit: until it the land reads its water without them")
+	terrain.water.publish_levels(Vector2i.ZERO)
+	check(queued.call().is_empty(), "publishing the same levels queues nothing")
+	var side: int = WorldSurfaceScript.WATER_CHUNK + 1
+	var sheet := PackedFloat32Array()
+	sheet.resize(side * side)
+	sheet.fill(NAN)
+	sheet[10 * side + 5] = 3.0
+	terrain.water._sheets[Vector2i.ZERO] = sheet
+	terrain.water.publish_levels(Vector2i.ZERO)
+	check(same_units(queued.call(), over_water), "a chunk whose sheet then differs from its flat level queues the units it reaches and no others")
+	terrain.water.publish_levels(Vector2i(20, 20))
+	check(same_units(queued.call(), over_water), "water leaving the published window queues the units it reaches")
+	terrain.water.publish_levels(Vector2i.ZERO)
+	check(same_units(queued.call(), over_water), "water entering the published window queues the units it reaches")
+	terrain.water.clear()
+	check(same_units(queued.call(), held), "withdrawing the levels queues every held unit")
+	terrain.land_bake = null
+	bake.free()
+	terrain.free()
+
 func near_rules() -> void:
 	var before := Vector4(100.0, 300.0, 96.0, 1.0)
 	check(LandHeight.near_changed(before, before).is_empty(), "the near window that did not move changes nothing")
@@ -327,6 +382,7 @@ func run() -> void:
 	held_bits_are_one_a_chunk()
 	chosen_tile_finishes_the_most_chunks_a_millisecond()
 	region_rules()
+	published_levels_rules()
 	var count: int = LandBakeScript.LEVEL_UNITS.size()
 	var smallest: int = LandBakePlan.TILE_CHUNKS[0]
 	for detail: String in LandBakeScript.DETAIL_TEXELS:
