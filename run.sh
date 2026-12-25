@@ -127,7 +127,7 @@ if [[ " $* " != *" --import "* ]] && ! { cache_current && imports_current; }; th
       else
         import_code=75
       fi
-      if (( import_code == 75 )) && { { [[ ! -x tools/godot_slot.sh ]] && ! cache_current; } || { (( import_wait == 120 )) && ! { cache_current && imports_current; }; }; }; then
+      if (( import_code == 75 )) && ! cache_current && { [[ ! -x tools/godot_slot.sh ]] || (( import_wait == 120 )); }; then
         nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-900}" "$engine" --path "$PWD" --headless --import >> .godot/run-import.log 2>&1 || true
       elif (( import_code == 75 )) && { ! cache_current || { (( test_script )) && ! imports_current; }; }; then
         echo "run.sh: NO SLOT for the import (neither pass nor failure; run it again)" >&2
@@ -139,7 +139,7 @@ if [[ " $* " != *" --import "* ]] && ! { cache_current && imports_current; }; th
     echo "run.sh: the class cache is still out of date; see .godot/run-import.log, or run: ./run.sh --headless --import" >&2
     (( test_script )) && exit 1
   fi
-  imports_current || { echo "run.sh: some assets' import is still stale after the import:" >&2; python3 tools/stale_imports.py >&2 || (( ! test_script )); }
+  imports_current || { echo "run.sh: some assets' import is still stale after the import:" >&2; python3 tools/stale_imports.py >&2; }
   touched="$(git status --short -- '*.import' 2>/dev/null || true)"
   if [[ -n "$touched" ]]; then
     echo "run.sh: note, $(wc -l <<< "$touched") .import files differ from git (the import, or work in progress; left as they are):" >&2
