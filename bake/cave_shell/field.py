@@ -596,7 +596,8 @@ CUT_KEEP = 1.0
 def throats(place, storey):
     """[(whether the way crosses its side east or west, (x0, y0, x1, y1))] in plan units: the opening of each level way of the shell where it
     crosses its side: as wide as the window its neck leaves open, a way with nothing in its opening as wide as the shell's own hollow. A way
-    into a built room is not one: its edge is the lip in the jamb there (joins.lip())."""
+    into a built room is not one: its edge is the lip in the jamb there (joins.lip()), nor is a door's square opening, round which the rock
+    stands upright (an `upright` window, way_records.framed_windows())."""
     framed = framed_by_side(place)
     out = []
     for k, step, other, radius, (x, y) in level_ways(place, storey):
@@ -604,6 +605,8 @@ def throats(place, storey):
         if other is not None and R.end_of(place, k, other.id, step) == R.ROOM_END:
             continue
         window = window_of(framed, k, step, other)
+        if window is not None and window.get("upright"):
+            continue
         wide = radius if window is None else min(r.way_frame.shape(float(window["width"])) / 2.0, radius)
         hx, hy = (THROAT_HALF, wide) if step[0] else (wide, THROAT_HALF)
         row = (bool(step[0]), (x - hx, y - hy, x + hx, y + hy))

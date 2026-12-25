@@ -2124,9 +2124,40 @@ def plot_doorways(plots, rows):
     return {key for key, row in rows.items() if len({home.get(str(face.get("room", ""))) for face in (row.get("faces") or {}).values()}) > 1}
 
 
-def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset(), house_doorways=frozenset(), laid=None):
+NOT_TAKEN, TAKEN_SHELL, TAKEN_ROCK_WALL = 0, 1, 2
+
+
+def shell_take(shell_rooms, told):
+    """Fact side.shell_take, the one decider: what the cave shell takes of the edge `key` (`kit`: kit pieces stand on it; `entrance`: it has one):
+    NOT_TAKEN where the shell draws none of its rooms, TAKEN_ROCK_WALL where a built room of the same frame keeps its kit wall in the rock (not on
+    water, not an entrance under the open sky), TAKEN_SHELL else. `told`: {room: {"frame", "watery", "sky"}}. Baked into the side index (`shell`)."""
+    def take(key, kit, entrance):
+        ids = side_key.rooms_of(key)
+        own = [rid in shell_rooms for rid in ids]
+        if not any(own):
+            return NOT_TAKEN
+        if len(ids) == 2 and kit and own[0] != own[1]:
+            built = told[ids[1] if own[0] else ids[0]]
+            if told[ids[0]]["frame"] == told[ids[1]]["frame"] and not built["watery"] and not (entrance and built["sky"] == "open"):
+                return TAKEN_ROCK_WALL
+        return TAKEN_SHELL
+    return take
+
+
+def room_facts_in(store_path):
+    """{room: its baked facts} of the piece store (room_fact, release step 3r)."""
+    from bake.shared.store import Store
+    store = Store(store_path, create=False)
+    try:
+        return {record["id"]: record for record in store.reader().all("room_fact").values()}
+    finally:
+        store.close()
+
+
+def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset(), house_doorways=frozenset(), laid=None, take=None):
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
+    take = take or shell_take(frozenset(), {})
     pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}
     shown = sm.shown_in(passes)
     city_laid = aloft_tree.laid_rooms()
@@ -2262,10 +2293,11 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                 depth = way_records.depth_of(walls[f], fams[f])
                 stands[f] = {"depth": depth, "reach": [depth / 2.0] * 2, "through": depth}
         spans = {f: covered_span(row, faces[f], own[f] or key, pieces, recs, home) for f in faces}
+        kit_stands = any(p.role in stretches.KIT_ROLES for p in pieces.get(key, ()))
         answers[key] = {"faces": {f: {"wall": walls[f], "depth": stands[f]["depth"], **({"near": stands[f]["near"]} if "near" in stands[f] else {}),
                                       "cover": cover_of(faces[f], f, walls[f], fams[f], ring_recs.get(own[f] or "") or recs.get(own[f] or "") or {}, shell_rooms, own[f] or "",
                                                         max(flanked[f]) if flanked.get(f) else None, stands[f]["reach"], lower.get(f), spans.get(f))} for f in faces},
-                        "hinge": hinge}
+                        "hinge": hinge, "shell": take(key, kit_stands, key in entrances) == TAKEN_SHELL}
         if ring_faces:
             view_frame = str(faces[ring_faces[0]].get("frame") or "")
             for f in faces if view_frame else ():
@@ -2292,7 +2324,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             cut = house_doorway(row, through_wall) if key in house_doorways else cut_of(row, entrances, pieces, through_wall, gate_cuts)
             if cut:
                 answers[key]["opening"] = cut
-    result["concealed_frames"], result["frame_ways"] = concealed_frames, frame_ways
+    result["concealed_frames"], result["frame_ways"], result["shell_take"] = concealed_frames, frame_ways, take
     return answers, unseated, unlaid
 
 
@@ -2335,7 +2367,7 @@ def cut_of(row, entrances, pieces, depth, gate_cuts=None):
     return None
 
 
-def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, memo=None, given=None, people=None):
+def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, memo=None, given=None, people=None, facts=None):
     """The side stage over a world folder `out_dir` (sides.json, edges.json.gz, the final height_fine.bin): (result, framed, report). The ONE
     path: the bake's extras() and the command line (main(), every trial) both run it, so a trial measures what the bake lays (exits3's release
     bake, 2026-12-03: main() built its own world, no plates, way windows, miniatures or canyon dress, and 18 trials passed T10 that the bake
@@ -2344,7 +2376,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     `memo`: a bake.side_pieces.side_keys.Memo over a piece store (run()): the land pass's keys computed again only where what they read changed.
     `shell`: the cave shell's record (bake/cave_shell/shell_members.py record_of(), release step 6c's pieces) the frames' land lays the shell's frames by.
     `given`: {name: bytes} of the files `out_dir` holds none of, world.json, surface.json and the edge table (release step 7s:
-    world_io.given_of()). `people`: {MMapper id: people} (place.people, bake/people/people_pieces.py), which the fence variants read
+    world_io.given_of()). `facts`: {room: its baked facts} (room_facts_in()), which shell_take() reads. `people`: {MMapper id: people} (place.people, bake/people/people_pieces.py), which the fence variants read
     (bake/side_pieces/side_variants.py); none where the caller writes no side_pieces.bin."""
     from bake.shared import world_io
     folder = world_io.WorldFolder(out_dir, given=given)
@@ -2380,9 +2412,12 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(folder), sb.steps_of(out_dir), memo), world, edges, doc, ground)
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), ground, memo, shell)
     result["way_through"] = through
+    framed_in = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
+    told = {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"]} for rid, r in (facts or {}).items()}
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
                                                                     model_doors.Faces(table), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()),
-                                                                    plot_doorways(table.get("plots") or (), world["way_sides"]), world["building_laid"])
+                                                                    plot_doorways(table.get("plots") or (), world["way_sides"]), world["building_laid"],
+                                                                    shell_take(set((shell or {}).get("rooms") or ()), told))
     result["seat_unlaid"] = unlaid
     result["rock_unlaid"] = sorted(e["key"] for e in table["edges"] if (f := bf.fronts_of([e])) and f[0]["piece"] == bf.ROCK_DOOR and not bf.rock_laid(e, world["building_laid"]))
     result["failures"]["T0"] += city_ring.towerless([(r.get("ring") or {}).get("plan") or {} for r in [result] + [f["result"] for f in framed]], table["edges"])
@@ -2428,7 +2463,7 @@ def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=Non
     into = into or out_dir
     store = ways_store or store_path()
     result, framed, text = stage(map_path, out_dir, overlays_dir, shell_members.read(store), frames_to=into, book=book, memo=memo, given=given,
-                                 people=people_pieces.stored_ids(store))
+                                 people=people_pieces.stored_ids(store), facts=room_facts_in(store))
     if result["dikes"]:
         sys.stderr.write(text)
         words = "side pieces: a town's dike is not dug as stated: " + "; ".join(result["dikes"])
@@ -2556,8 +2591,9 @@ def main(argv=None):
     shell = held if held and held["frames"] else shell_members.shell_record(os.path.join(args.world, "edges.json.gz"), args.map)
     from bake.people import people_pieces
     people = people_pieces.ids_of(memo.store.reader()) if memo is not None else people_pieces.stored_ids()
+    from bake.shared.store import store_path
     result, framed, text = stage(args.map, args.world, args.overlays, shell, os.path.dirname(os.path.abspath(args.out)) if args.out else None, memo=memo,
-                                 people=people)
+                                 people=people, facts=room_facts_in(args.store or store_path()))
     print(text)
     if memo is not None:
         print(memo.report_line())
