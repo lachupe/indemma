@@ -1,23 +1,22 @@
 ---
 id: "FIX.1736"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"visual": "113746 and 38004 opened: the house's own floor is whole on both sides of the figure"}
 topic_plan: "self"
 fast_check: "house_floor_map_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "e9192d0f409c", "verdict": "land", "check": ["cover_house_floor_smoke"], "remaining": "pictures of 113746 and 38004: the figure's head stays under the lintel", "source": "storage/topics/bugfixing-1224b/review-independent-1736.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-ready-1225i"
-worktree: "mume3d-bf-1736"
-stage_note: "package nl1745"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1736", "branch": "fix/bugfixing-ready-1225i", "started": "2026-12-25T16:02:59Z"}
+landed: "16890b9a9932 2026-12-25"
+landed_work: "9848fd8bfc68"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "e9192d0f409c", "verdict": "land", "check": ["cover_house_floor_smoke"], "remaining": "pictures of 113746 and 38004: the figure's head stays under the lintel", "source": "storage/topics/bugfixing-1224b/review-independent-1736.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "16890b9a9932 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures of 113746 and 38004: the figure's head stays under the lintel"
 ---
 
 # FIX.1736 — In an opened house the model's own floor ends in a straight line at the figure's feet and grass shows in front of it (113746 Ruined Farmhouse)

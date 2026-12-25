@@ -1,23 +1,22 @@
 ---
 id: "FIX.1737"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "No bush, reed or boulder drawn as a model reaches over a roofed floor on the whole map"}
 topic_plan: "self"
 fast_check: "cover_house_floor_smoke"
 deep_check: "landing gate and the whole-map count"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "2df9ff932529", "verdict": "land", "check": ["cover_house_floor_smoke"], "remaining": "gate; close pictures of 17700 and 7576", "source": "storage/topics/bugfixing-1224b/review-independent-1737.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-ready-1225i"
-worktree: "mume3d-bf-1699"
-stage_note: "package nl1745"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1699", "branch": "fix/bugfixing-ready-1225i", "started": "2026-12-25T16:03:04Z"}
+landed: "89ed60fa46f2 2026-12-25"
+landed_work: "9848fd8bfc68"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "2df9ff932529", "verdict": "land", "check": ["cover_house_floor_smoke"], "remaining": "gate; close pictures of 17700 and 7576", "source": "storage/topics/bugfixing-1224b/review-independent-1737.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "89ed60fa46f2 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: gate; close pictures of 17700 and 7576; a review of what landed (3 commit(s) with changes after the judged 2df9ff932529) \u00b7 planned: scenario \u00b7 No bush, reed or boulder drawn as a model reaches over a roofed floor on the whole map"
 ---
 
 # FIX.1737 — Bushes, reeds, boulders and other cover drawn as models are kept off house floors by their root only, so they may reach in through the wall

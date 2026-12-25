@@ -1,19 +1,18 @@
 ---
 id: "FIX.586"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "64533715d5b3", "verdict": "land", "check": ["foliage_level_smoke"], "remaining": "hedges only: the rocks' dark tone far off is unchanged", "source": "storage/topics/bugfixing-1224b/review-independent-586.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-ready-1225i"
-worktree: "mume3d-bf-586"
-stage_note: "package nl1745"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-586", "branch": "fix/bugfixing-ready-1225i", "started": "2026-12-25T16:02:43Z"}
+landed: "4301000a2cb9 2026-12-25"
+landed_work: "9848fd8bfc68"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "64533715d5b3", "verdict": "land", "check": ["foliage_level_smoke"], "remaining": "hedges only: the rocks' dark tone far off is unchanged", "source": "storage/topics/bugfixing-1224b/review-independent-586.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "4301000a2cb9 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: hedges only: the rocks' dark tone far off is unchanged; a review of what landed (3 commit(s) with changes after the judged 64533715d5b3)"
 ---
 
 # FIX.586 — Black specks scattered over open land far off (Bree 117098, Hobbiton 2492, zoom 140-300)
