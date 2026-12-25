@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## User decision 2026-12-25
+
+User (2026-12-25) chose Option 3: F1-F12 all mapped to #slot 1..12, with Kill (kill $target) in Slot 1, doors (open/close/unlock/lock $door) in Slots 5-8, and class starters in Slots 2-4 ("3, not sure how on mac"). Revises ADR 0483 / ADR 0556 (new ADR to be added with the implementation). On macOS, F-keys work with Fn or standard-F-keys enabled, and plain 1-9 remain unbound for easy rebinding.
