@@ -7,11 +7,15 @@ import os
 import random
 import re
 import struct
+import sys
 from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.shared import grid
 from tools import plant_levels
@@ -811,10 +815,11 @@ def leaf(name):
 SLATE = (0.55, 0.57, 0.6)
 LAMPS = ((0.0, PASS_HIGH - 0.2, 3.2), (-13.2, 2.86, 11.05))
 LANE_FROM, LANE_TO, FLOOR_FROM = MOUTH_IN - 0.1, 10.35, 10.3
+LANE_LEVEL = 0.02
 DECK_LINE, DECK_EAST, DECK_WEST, DECK_CORNER = 14.0, 3.9, -18.0, 1.3
 SHOULDER_BEND = 65.0
 SPAN_AT, SPAN_TURN, SPAN_HALF, SPAN_TO, SPAN_CROWN, SPAN_FOOT = (-15.03, 11.55), math.radians(20.0), 2.5, 15.6, 8.0, 12.9
-KERB = ((-1.0, 0.45), (0.4, 0.45), (0.44, 0.4), (0.44, 0.33), (0.38, 0.29), (0.38, 0.0))
+KERB = ((-1.0, 0.45), (0.4, 0.45), (0.44, 0.4), (0.44, 0.33), (0.38, 0.29), (0.38, 0.0), (-1.0, 0.0), (-1.0, 0.45))
 COVE = ((0.06, 0.0), (0.06, -0.15), (-0.02, -0.21), (-0.02, -0.34), (-0.12, -0.42), (-0.3, -0.62), (-0.62, -0.95), (-0.95, -1.4), (-1.2, -2.0), (-1.35, -2.7), (-1.4, -3.6))
 
 
@@ -839,8 +844,8 @@ def clipped(points, shape):
     return out
 
 
-def paving(made, shape, pattern, put=lambda a, b: (a, b)):
-    """Flagstones laid level at Y 0 over the convex outline `shape`, in staggered courses with a seam between each, and a dark bed under them so that no gap shows the ground."""
+def paving(made, shape, pattern, put=lambda a, b: (a, b), level=0.0):
+    """Flagstones laid at the height `level` over the convex outline `shape`, in staggered courses with a seam between each, and a dark bed under them so that no gap shows the ground."""
     rng, up = made.rng, np.array((0.0, 1.0, 0.0))
     flat = lambda points, y, tone: made.turned([made.vertex((put(*p)[0], y, put(*p)[1]), up, tone, BASE, 1.0) for p in points], up)
     flat(shape, -0.03, (0.52, 0.52, 0.5))
@@ -850,7 +855,7 @@ def paving(made, shape, pattern, put=lambda a, b: (a, b)):
             a, c = (col + (0.0 if row % 2 else 0.5)) * 1.3, row * 0.9
             stone = clipped([(a + 0.012, c + 0.01), (a + 1.288, c + 0.01), (a + 1.288, c + 0.89), (a + 0.012, c + 0.89)], shape)
             if len(stone) > 2:
-                flat(stone, 0.0, pattern(row, a + 0.65, c + 0.45) or pale(rng, 0.95, 0.03))
+                flat(stone, level, pattern(row, a + 0.65, c + 0.45) or pale(rng, 0.95, 0.03))
 
 
 def lane_pattern(row, x, z):
@@ -955,19 +960,22 @@ def front(made, plane, out, top, proud):
     made.stick((-wide, lines[1] + 0.03, plane + out * 0.06), (wide, lines[1] + 0.03, plane + out * 0.06), 0.01, 0.018, silver(rng), OUTER, 0.4)
     middle = (lines[1] + lines[2]) / 2 + 0.02
     size = (lines[2] - lines[1]) * 0.44
+    ring = [np.array((1.1 * size * math.sin(math.tau * k / 24), middle + 1.1 * size * math.cos(math.tau * k / 24), face + out * 0.01)) for k in range(24)]
+    made.turned([made.vertex(p, ahead, SLATE, BASE, 1.0) for p in ring], ahead)
+    made.curve([*ring, ring[0]], [0.016] * 25, silver(rng), OUTER, 0.4, 4)
     for k in range(8):
         turn = math.tau * k / 8
         long = size * (1.0 if k % 2 == 0 else 0.55)
         way, side = np.array((math.sin(turn), math.cos(turn), 0.0)), np.array((math.cos(turn), -math.sin(turn), 0.0))
-        heart = np.array((0.0, middle, face + out * 0.012))
+        heart = np.array((0.0, middle, face + out * 0.02))
         made.turned([made.vertex(p, ahead + 0.3 * way, silver(rng), OUTER, 0.4) for p in (heart, heart + way * long * 0.35 + side * size * 0.1, heart + way * long, heart + way * long * 0.35 - side * size * 0.1)], ahead)
     for way in (-1, 1):
         path = [np.array((way * x, middle + size * 0.42 * math.sin((x - 0.5) * 4.6), face)) for x in np.linspace(0.62, wide - 0.2, 22)]
-        made.curve(path, [0.016] * 22, silver(rng), OUTER, 0.4, 4)
+        made.curve(path, [0.024] * 22, silver(rng), OUTER, 0.4, 4)
         for i in range(2, 21, 2):
             ahead_, turn = unit(path[i] - path[i - 1]), 1 if i % 4 else -1
             lean = ahead_ * 0.7 + np.array((-ahead_[1], ahead_[0], 0.0)) * turn
-            tip, side = path[i] + lean * size * 0.42, np.array((-lean[1], lean[0], 0.0)) * size * 0.12
+            tip, side = path[i] + lean * size * 0.5 + ahead * 0.02, np.array((-lean[1], lean[0], 0.0)) * size * 0.2 + ahead * 0.02
             made.turned([made.vertex(p, ahead, silver(rng), OUTER, 0.4) for p in (path[i], (path[i] + tip) / 2 + side, tip, (path[i] + tip) / 2 - side)], ahead)
 
 
@@ -1056,11 +1064,11 @@ def landing(name):
     front(made, FRONT_IN, -1, ground_at(FRONT_IN), 0.14)
     cheeks(made, FRONT_OUT, 10.62, True)
     cheeks(made, FRONT_IN, -8.75, False)
-    paving(made, [(-PASS_HALF, FRONT_IN), (PASS_HALF, FRONT_IN), (PASS_HALF, FRONT_OUT), (-PASS_HALF, FRONT_OUT)], lane_pattern)
-    paving(made, [(-FRONT_HALF, LANE_FROM), (FRONT_HALF, LANE_FROM), (FRONT_HALF, FRONT_IN), (-FRONT_HALF, FRONT_IN)], lane_pattern)
+    paving(made, [(-PASS_HALF, FRONT_IN), (PASS_HALF, FRONT_IN), (PASS_HALF, FRONT_OUT), (-PASS_HALF, FRONT_OUT)], lane_pattern, level=LANE_LEVEL)
+    paving(made, [(-FRONT_HALF, LANE_FROM), (FRONT_HALF, LANE_FROM), (FRONT_HALF, FRONT_IN), (-FRONT_HALF, FRONT_IN)], lane_pattern, level=LANE_LEVEL)
     paving(made, [(-FRONT_HALF, FRONT_OUT), (FRONT_HALF, FRONT_OUT), (FRONT_HALF, FLOOR_FROM), (-FRONT_HALF, FLOOR_FROM)], lane_pattern)
     for way in (-1, 1):
-        made.stick((way * (PASS_HALF - 0.45), 0.004, LANE_FROM), (way * (PASS_HALF - 0.45), 0.004, FLOOR_FROM), 0.02, 0.004, silver(rng), OUTER, 0.4)
+        made.stick((way * (PASS_HALF - 0.45), LANE_LEVEL + 0.004, LANE_FROM), (way * (PASS_HALF - 0.45), LANE_LEVEL + 0.004, FLOOR_FROM), 0.02, 0.004, silver(rng), OUTER, 0.4)
     edge = landing_line()
     paving(made, [(-8.0, FLOOR_FROM), (DECK_EAST, FLOOR_FROM), edge[1], edge[2], (-8.0, DECK_LINE)], lambda *_: None)
     paving(made, [(-8.0, FLOOR_FROM), (-8.0, DECK_LINE), edge[3], edge[4], edge[5]], lambda *_: None)
@@ -1076,8 +1084,8 @@ def landing(name):
     made.round([((lamp_x, y, lamp_z - 0.75), r, [1.0] * 8) for y, r in ((0.4, 0.14), (0.62, 0.13), (0.7, 0.07), (2.4, 0.05), (2.7, 0.045))], pale(rng, 1.0, 0.01), BASE, 4.0, 8)
     made.curve([(lamp_x, y, lamp_z - z) for y, z in ((2.68, 0.75), (2.95, 0.72), (3.12, 0.55), (3.14, 0.3), (3.04, 0.1), (lamp_y, 0.0))], [0.045, 0.042, 0.038, 0.032, 0.026, 0.02], pale(rng, 1.0, 0.01), BASE, 4.0, 6)
     kerb = [(-3.55, 10.32), (-8.0, 10.32), *[(t, 10.32 - (t + 8.0) ** 2 / (2 * SHOULDER_BEND)) for t in (-11.0, -14.0, -16.0, DECK_WEST + 0.1)]]
-    swept(made, kerb, KERB, pale(rng, 0.97, 0.01))
-    swept(made, [(DECK_EAST - 0.1, 10.32), (3.55, 10.32)], KERB, pale(rng, 0.97, 0.01))
+    swept(made, kerb, KERB, pale(rng, 0.97, 0.01), caps=True)
+    swept(made, [(DECK_EAST - 0.1, 10.32), (3.55, 10.32)], KERB, pale(rng, 0.97, 0.01), caps=True)
     return made
 
 

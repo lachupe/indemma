@@ -1763,6 +1763,7 @@
       "bake/room_tiles/produce.gd"
      ],
      "data": [
+      "data/house_kit/mallorn_frames.json",
       "data/world/bake.json",
       "data/world/map_lineage.json",
       "data/world/rule_settings.json"

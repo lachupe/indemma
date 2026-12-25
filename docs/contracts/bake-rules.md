@@ -285,7 +285,8 @@ A room whose name says gate, bridge, tower, platform, hall, talan or flet stays 
 *From* 0505, FEAT.751.
 
 **5.20 A room that a dressed city draws itself gets no side pieces.** The side step lays nothing on the sides of a room listed under `laid` in `data/house_kit/mallorn_frames.json` (a gate's lane through the city's wall, the bridge before it): floor, walls, gate and rails are parts of the city.
-*Held by* `tests/test_aloft_tree.py`.
+The ground listed under `clear` there (the strip of the room behind the gate that the lane's inner end takes) carries no tree, bush or prop: the room's dressing and its props keep off it as off a stairwell (`KeptClear.of`).
+*Held by* `tests/test_aloft_tree.py`, `tests/test_lorien_city.py`, `tests/mallorn_city_smoke.gd`.
 *From* 0505, FEAT.751.
 
 ## 6. Edits made by hand

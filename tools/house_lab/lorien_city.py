@@ -6,10 +6,14 @@ import gzip
 import json
 import math
 import random
+import sys
 from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.shared import vocab
 from tools.house_lab import lorien_parts as parts
@@ -189,7 +193,11 @@ class Ground:
             t = np.clip(((x - ax) * way[0] + (z - az) * way[1]) / float(way @ way), 0.0, 1.0)
             far = np.hypot(x - ax - way[0] * t, z - az - way[1] * t) - (ar + (br - ar) * t)
             out = np.maximum(out, 1.0 - ease(far, 0.0, 6.0))
-        return out
+        return out * np.maximum(self.behind_brink(x, z), 1.0 - ease(np.abs(x - self.causeway[0][0]), 2.6, 4.6))
+
+    def behind_brink(self, x, z):
+        """0 on the fosse's outer brink, 1 a few metres behind it: beside the bridge the causeway's bank comes down before it reaches the brink."""
+        return ease(around(x, z, self.line), parts.EDGE_OUT + 0.6, parts.EDGE_OUT + 4.0)
 
     def paved(self, x, z):
         here = near_line(x, z, [p[:2] for p in self.causeway])
@@ -198,6 +206,7 @@ class Ground:
         round_ = ease(ROAD[1] - middle + 0.5 - np.abs(ring - middle), 0.0, 1.0) * ease(ring, 1.0, 3.0)
         mouth = spot(BRIDGE_ROOM)
         round_ = round_ * (1.0 - ease(CELL / 2 + 1.0 - np.abs(x - mouth[0]), 0.0, 2.0) * ease(mouth[1] + CELL / 2 + 0.6 - z, 0.0, 2.0))
+        round_ = round_ * ease(ring, parts.EDGE_OUT + 1.2, parts.EDGE_OUT + 2.6)
         return np.maximum(ease(3.4 - here, 0.0, 1.0), round_)
 
     def level(self, x, z):
@@ -454,6 +463,16 @@ def walks():
     return {rooms: [[round(float(v), 2) for v in on_gate(*at)] for at in line] for rooms, line in stops.items()}
 
 
+def clear():
+    """The ground of the room behind the gate that the lane's inner end takes, in strips from the room's middle (x, z, width, depth): no post, bush or tree stands there."""
+    strips = []
+    for off in np.arange(-1.0, parts.MOUTH_IN - 1.5, -1.5):
+        corners = np.array([on_gate(side * parts.PASS_HALF, d) for side in (-1, 1) for d in (off, off - 1.5)]) - spot(PATH_ROOM)
+        low, high = corners.min(axis=0), corners.max(axis=0)
+        strips.append([round(float(v), 2) for v in (*low, *(high - low))])
+    return {"21956": strips}
+
+
 def frames_table(ground, rooms):
     """What the game asks before it draws: which land is cut away in each frame, and the flet each room stands on."""
     kept = kept_cells(ground, rooms)
@@ -467,8 +486,8 @@ def frames_table(ground, rooms):
             corners = [[east, south] for east in (-1, 1) for south in (-1, 1) for tree in TREES if np.allclose(here + (east / 2, -south / 2), np.array(tree[0]) - np.array(CENTRE))]
             rail, said = FLETS[row["id"]]
             flets[row["id"]] = {"frame": name, "rail": rail, "said": said, "trunk": corners[0] if corners else [], **({"stands": STANDS[row["id"]]} if row["id"] in STANDS else {})}
-    return {"_what": "The frames that Caras Galadhon is drawn round and the flets its rooms stand on (FEAT.751), written by tools/house_lab/lorien_city.py. said: the words of the room that give or refuse a rail. laid: rooms whose floor, walls and rails are parts of the city, by their words. gates: how a way's own door hangs in a gate of the city.",
-            "laid": LAID, "gates": {GATE_WAY: gate_seat()}, "walks": walks(), "frames": frames, "flets": {key: flets[key] for key in sorted(flets)}}
+    return {"_what": "The frames that Caras Galadhon is drawn round and the flets its rooms stand on (FEAT.751), written by tools/house_lab/lorien_city.py. said: the words of the room that give or refuse a rail. laid: rooms whose floor, walls and rails are parts of the city, by their words. gates: how a way's own door hangs in a gate of the city. clear: the ground of a room that the gate's lane keeps free.",
+            "laid": LAID, "gates": {GATE_WAY: gate_seat()}, "walks": walks(), "clear": clear(), "frames": frames, "flets": {key: flets[key] for key in sorted(flets)}}
 
 
 def scene():

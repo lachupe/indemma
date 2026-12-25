@@ -37,6 +37,14 @@ static func walk_between(from: String, to: String) -> PackedVector3Array:
 	return out
 
 
+static func kept_clear(id: String) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for value: Variant in TypedRead.arr(TypedRead.dict(table(), "clear"), id):
+		var said: Array = value
+		out.append(Rect2(TypedRead.num_of(said[0]), TypedRead.num_of(said[1]), TypedRead.num_of(said[2]), TypedRead.num_of(said[3])))
+	return out
+
+
 static func pair(value: Variant) -> Vector2:
 	var row: Array = value
 	return Vector2(TypedRead.num_of(row[0]), TypedRead.num_of(row[1]))

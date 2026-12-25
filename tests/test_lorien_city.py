@@ -221,6 +221,23 @@ class TheWall(unittest.TestCase):
                 if bool(on[0]) and height >= 0.35:
                     self.assertLess(abs(float((p - foot) @ along)), parts.LEAF_WIDE - 0.2, (p, float(here[0])))
 
+    def test_the_room_behind_the_gate_keeps_the_lane_clear(self):
+        middle = city.spot(city.PATH_ROOM)
+        strips = city.clear()["21956"]
+        for off in np.arange(-1.2, parts.MOUTH_IN - 1.0, -0.4):
+            for across in np.linspace(-parts.PASS_HALF, parts.PASS_HALF, 9):
+                x, z = city.on_gate(across, off) - middle
+                self.assertTrue(any(a <= x <= a + wide and b <= z <= b + deep for a, b, wide, deep in strips), (across, off))
+        self.assertFalse(any(a <= 0.0 <= a + wide and b <= 0.0 <= b + deep for a, b, wide, deep in strips))
+
+    def test_the_causeway_comes_down_to_the_brink_beside_the_bridge(self):
+        bridge_x = city.spot(city.BRIDGE_ROOM)[0]
+        x, z = (v.ravel() for v in np.meshgrid(np.arange(-70.0, -20.0, 0.5), np.arange(75.0, 95.0, 0.5)))
+        ring = city.around(x, z, self.ground.line)
+        brink = (ring > parts.EDGE_OUT + 0.1) & (ring < parts.EDGE_OUT + 0.6) & (np.abs(x - bridge_x) > 4.7)
+        self.assertGreater(int(brink.sum()), 20)
+        self.assertLess(float(self.ground.level(x, z)[brink].max()), parts.OUTSIDE + 0.5)
+
     def test_no_floor_of_a_room_is_buried(self):
         rooms = {(422.0, -143.0): {"id": "a", "terrain": "FOREST"}}
         a = city.spot((422.0, -143.0))

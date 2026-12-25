@@ -49,6 +49,9 @@ func check_gate() -> void:
 	var way_out := MallornFrames.walk_between("21955", "21954")
 	way_out.reverse()
 	check(way_in.size() > 0 and way_in == way_out, "the way through the gate is walked by the same stops both ways")
+	var lane := MallornFrames.kept_clear("21956")
+	check(KeptClear.in_wells(lane, Vector3(3.4, 0.0, 6.3), 0.0), "the lane's inner end is kept clear in the room behind the gate")
+	check(not KeptClear.in_wells(lane, Vector3(-4.0, 0.0, -4.0), 0.5) and not KeptClear.in_wells(lane, Vector3.ZERO, 0.0), "the rest of that room keeps its things")
 
 
 func check_rails() -> void:
