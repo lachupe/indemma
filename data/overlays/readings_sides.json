@@ -4,8 +4,8 @@
   "Only the kinds the client draws today: rock (cliffs, rock, slopes), hedge (hedges, thorns, woods, fences), stone (built walls only). No side with a way through it. A quoted rock or cliff closes its side wherever it is; the land follows the closed side (bake/land/landform_field.py). Each room's `note` is its provenance.",
   "Sea edges (FIX.69(a)): `side_kinds` sea_edge with `boundaries` none, a land room's side onto open water from the reading's water beside it, the room's words of the sea on that side, or a waterfront's water side.",
   "Finer kinds (Y.10): `side_kinds` cliff, crag, scree, ruin_wall, thorns, wood_edge, brush, fence, bank beside the coarse `boundaries` kind of the same side (cliff/crag/scree rock, ruin_wall stone, the rest hedge), with `height` low or high and `along` (a part of the side) only where the words say so; a cliff where the words say cliff, a crag word a cliff too; a bank (a soft earthen rise, no rock, no drop) where they say slope or bank. A door in open country its name or words call a gate, wicket or fence: `side_kinds` fence or hedge with `gate` true and `boundaries` hedge, on both rooms of the door.",
-  "Sides per kind: hedge 1273, rock 2300, sea_edge 84, stone 100.",
-  "Finer kinds: cliff 1876, wood_edge 450, thorns 391, scree 132, bank 76, brush 75, fence 66, fence with a gate 59, ruin_wall 5, hedge with a gate 2."
+  "Sides per kind: hedge 1275, rock 2298, sea_edge 84, stone 100.",
+  "Finer kinds: cliff 1874, wood_edge 450, thorns 391, scree 132, bank 78, brush 75, fence 66, fence with a gate 59, ruin_wall 5, hedge with a gate 2."
  ],
  "areas": {},
  "regions": {},
@@ -18848,13 +18848,13 @@
   },
   "mume:279151": {
    "boundaries": {
-    "south": "rock"
+    "south": "hedge"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south chasm (stated) \"deep fall blocks your way\"",
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south hedge from south steep_slope (stated) \"deep fall blocks your way\"",
    "side_kinds": {
     "south": {
-     "evidence": "chasm (stated) \"deep fall blocks your way\"",
-     "kind": "cliff"
+     "evidence": "steep_slope (stated) \"deep fall blocks your way\"",
+     "kind": "bank"
     }
    }
   },
@@ -20770,13 +20770,13 @@
   },
   "mume:3527910": {
    "boundaries": {
-    "north": "rock"
+    "north": "hedge"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north cliff (stated) \"no way to climb down it\"",
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north hedge from north steep_slope (stated) \"no way to climb down it\"",
    "side_kinds": {
     "north": {
-     "evidence": "cliff (stated) \"no way to climb down it\"",
-     "kind": "cliff"
+     "evidence": "steep_slope (stated) \"no way to climb down it\"",
+     "kind": "bank"
     }
    }
   },
