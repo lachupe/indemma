@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-the-gate-1400291",
  "space": "space:inside-the-gate",
- "bundle_hash": "0b1070e1a9c7",
  "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (and its note on the place), which this reading's own stated skies changed when they were applied (batch-evening, sky-changes); the reading passes the tool's check against today's bundle. It was not read again.",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
@@ -16,7 +15,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "You are under the watch-tower"
+   "quote": "You are under the watch-tower",
+   "text_hash": "1bf9cdf2cfd7"
   },
   {
    "key": "mume:796343",
@@ -25,7 +25,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the central square of the village"
+   "quote": "the central square of the village",
+   "text_hash": "5fa90ac87186"
   },
   {
    "key": "mume:7910088",
@@ -34,7 +35,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "is the large wooden building"
+   "quote": "is the large wooden building",
+   "text_hash": "1e21f8bbf5d5"
   },
   {
    "key": "mume:14232660",
@@ -43,7 +45,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "separate boxes for the horses"
+   "quote": "separate boxes for the horses",
+   "text_hash": "1c09677a8c4d"
   },
   {
    "key": "mume:9844192",
@@ -52,7 +55,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "In the south part of the house"
+   "quote": "In the south part of the house",
+   "text_hash": "39357772b73e"
   },
   {
    "key": "mume:14112993",
@@ -61,7 +65,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "The tower has a wooden roof"
+   "quote": "The tower has a wooden roof",
+   "text_hash": "fbbbf8983b92"
   }
  ],
  "ways": [

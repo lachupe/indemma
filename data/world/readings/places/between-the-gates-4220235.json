@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "between-the-gates-4220235",
  "space": "space:between-the-gates",
- "bundle_hash": "65a8e830703a",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
  "summary": "Wulfston, the Dunlending camp on a low flat hill: behind double gates in the earthworks lie muddy tracks between tents, an inn, shops, barracks, fighting pits and the chieftain's great open-air tent. A rope ladder climbs twenty feet from the earthworks to a watch platform, and a hidden trapdoor under the chieftain's tent leads by a ladder into a limestone cavern covered in chalk writing, with a laboratory and store rooms.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the area between the two gates"
+   "quote": "the area between the two gates",
+   "text_hash": "1e174c92d341"
   },
   {
    "key": "mume:8253911",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "these streets are bustling with merchants"
+   "quote": "these streets are bustling with merchants",
+   "text_hash": "9b5630172449"
   },
   {
    "key": "mume:7951491",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a sprawling expanse of wooden buildings"
+   "quote": "a sprawling expanse of wooden buildings",
+   "text_hash": "86b2b4afcafd"
   },
   {
    "key": "mume:15924092",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a large field of trampled earth"
+   "quote": "a large field of trampled earth",
+   "text_hash": "7ec3d8418cc6"
   },
   {
    "key": "mume:5949803",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "is a trail, leading west"
+   "quote": "is a trail, leading west",
+   "text_hash": "7cb7ca30c4a7"
   },
   {
    "key": "mume:15335682",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the track bends westward here"
+   "quote": "the track bends westward here",
+   "text_hash": "fc8e86f63061"
   },
   {
    "key": "mume:15953850",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "You are underneath a watchtower"
+   "quote": "You are underneath a watchtower",
+   "text_hash": "03c402db51f7"
   },
   {
    "key": "mume:8248679",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "roofed with thatch over low wooden beams"
+   "quote": "roofed with thatch over low wooden beams",
+   "text_hash": "dba9a858a232"
   },
   {
    "key": "mume:3704111",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "this long flat tent"
+   "quote": "this long flat tent",
+   "text_hash": "97b61aa9b925"
   },
   {
    "key": "mume:11118874",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "a hanging cow-hide roof"
+   "quote": "a hanging cow-hide roof",
+   "text_hash": "ce435bea71c1"
   },
   {
    "key": "mume:15935120",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This large tent is one of"
+   "quote": "This large tent is one of",
+   "text_hash": "70e554fa23e9"
   },
   {
    "key": "mume:2575665",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the paving gives way to a large square"
+   "quote": "the paving gives way to a large square",
+   "text_hash": "27195890f3a7"
   },
   {
    "key": "mume:12302507",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the track here follows the side"
+   "quote": "the track here follows the side",
+   "text_hash": "bf43b7ffe96b"
   },
   {
    "key": "mume:16159990",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "a flat wooden top, with waist-high handrails"
+   "quote": "a flat wooden top, with waist-high handrails",
+   "text_hash": "bc0e47bd6f5d"
   },
   {
    "key": "mume:14591588",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A circular depression creates a natural arena"
+   "quote": "A circular depression creates a natural arena",
+   "text_hash": "bad117f1bf31"
   },
   {
    "key": "mume:3343384",
@@ -150,7 +164,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "contained in a spacious room"
+   "quote": "contained in a spacious room",
+   "text_hash": "e9f458ffff72"
   },
   {
    "key": "mume:6969112",
@@ -159,7 +174,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:SUNDEATH"
+   "quote": "flag:SUNDEATH",
+   "text_hash": "ee80fd4c92bc"
   },
   {
    "key": "mume:14592768",
@@ -168,7 +184,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "one long tented room"
+   "quote": "one long tented room",
+   "text_hash": "fd3769dd3411"
   },
   {
    "key": "mume:13406763",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "More a muddy trail than anything else"
+   "quote": "More a muddy trail than anything else",
+   "text_hash": "735c19ebe470"
   },
   {
    "key": "mume:681040",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Covered in small stones"
+   "quote": "Covered in small stones",
+   "text_hash": "ed333bf64ade"
   },
   {
    "key": "mume:13955771",
@@ -195,7 +214,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This wooden platform slightly overhangs"
+   "quote": "This wooden platform slightly overhangs",
+   "text_hash": "4674988b31a7"
   },
   {
    "key": "mm:96179",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "a trapdoor in the ceiling"
+   "quote": "a trapdoor in the ceiling",
+   "text_hash": "6df0a326400f"
   },
   {
    "key": "mume:9934948",
@@ -213,7 +234,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "the interior of this pub"
+   "quote": "the interior of this pub",
+   "text_hash": "95cb146225d4"
   },
   {
    "key": "mume:10036138",
@@ -222,7 +244,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Tents lie to both sides of the track"
+   "quote": "Tents lie to both sides of the track",
+   "text_hash": "668caa1dfbd0"
   },
   {
    "key": "mm:96190",
@@ -231,7 +254,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "naturally formed with many stalagmites"
+   "quote": "naturally formed with many stalagmites",
+   "text_hash": "172f16ab6d69"
   },
   {
    "key": "mm:96180",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "a tall vaulted ceiling"
+   "quote": "a tall vaulted ceiling",
+   "text_hash": "7576ee84fb51"
   },
   {
    "key": "mm:96189",
@@ -249,7 +274,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "numerous large formations of limestone"
+   "quote": "numerous large formations of limestone",
+   "text_hash": "091b69bdf8f5"
   },
   {
    "key": "mm:96192",
@@ -258,7 +284,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "formed naturally with the rest of the cavern"
+   "quote": "formed naturally with the rest of the cavern",
+   "text_hash": "db505a6e1e6c"
   },
   {
    "key": "mm:96181",
@@ -267,7 +294,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "This corner of the cavern"
+   "quote": "This corner of the cavern",
+   "text_hash": "4015d0b062d8"
   },
   {
    "key": "mm:96187",
@@ -276,7 +304,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "small stalagmites and stalactites"
+   "quote": "small stalagmites and stalactites",
+   "text_hash": "441e988da933"
   },
   {
    "key": "mm:96182",
@@ -285,7 +314,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "a smaller part of the cavern"
+   "quote": "a smaller part of the cavern",
+   "text_hash": "9068fa3b1947"
   },
   {
    "key": "mm:96188",
@@ -294,7 +324,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "this part of the cavern somewhat homely"
+   "quote": "this part of the cavern somewhat homely",
+   "text_hash": "09e9edd61df2"
   },
   {
    "key": "mm:96186",
@@ -303,7 +334,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "This cavern is a little more than a tunnel"
+   "quote": "This cavern is a little more than a tunnel",
+   "text_hash": "c2e11044fcb6"
   },
   {
    "key": "mm:96183",
@@ -312,7 +344,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "broken pieces of limestone"
+   "quote": "broken pieces of limestone",
+   "text_hash": "4ea08b384b74"
   },
   {
    "key": "mm:96184",
@@ -321,7 +354,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "This area of the cavern splits"
+   "quote": "This area of the cavern splits",
+   "text_hash": "8431458f1685"
   },
   {
    "key": "mm:96191",
@@ -330,7 +364,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The cavern walls lack any writing"
+   "quote": "The cavern walls lack any writing",
+   "text_hash": "1d61edfd0565"
   },
   {
    "key": "mm:96185",
@@ -339,7 +374,8 @@
    "made": "natural",
    "level": -1,
    "basis": "context",
-   "quote": "near:Cavern"
+   "quote": "near:Cavern",
+   "text_hash": "18409fe24111"
   },
   {
    "key": "mm:98625",
@@ -348,7 +384,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "secreted away by a convienent cave-in"
+   "quote": "secreted away by a convienent cave-in",
+   "text_hash": "3d43488ac417"
   }
  ],
  "ways": [

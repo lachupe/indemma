@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "nether-route-12976958",
  "space": "space:nether-route",
- "bundle_hash": "81ca40fdde46",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A warg-haunted chain of natural caverns, entered by a round hole under the Brushwood Hills, sinks north to a grotto whose bush-hidden mouth opens on a hidden forested valley at the foot of cliffs. A secret log door in the cliff at Lumbering Oaks leads down a fungal slope into the Durbuk-hai stronghold: the hewn Nether Route, malodorous dung corridors with warg pens, bat cages, guardpost, barracks and storeroom, a hidden stalactite crawl up to bat-filled fissured caverns, and a long stair, crossway and great wooden gate climbing to a steep tunnel that comes out at the Trampled Cordon.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The walls, roof, and floor are of rough"
+   "quote": "The walls, roof, and floor are of rough",
+   "text_hash": "30e1426e08e6"
   },
   {
    "key": "mume:7230941",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "thin, dark roots protrude from the ceiling"
+   "quote": "thin, dark roots protrude from the ceiling",
+   "text_hash": "881043c4a165"
   },
   {
    "key": "mume:9530509",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The walls end upwards into an inky darkness"
+   "quote": "The walls end upwards into an inky darkness",
+   "text_hash": "068ca005f32c"
   },
   {
    "key": "mume:15566611",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "Smooth, grey rock walls line the cave"
+   "quote": "Smooth, grey rock walls line the cave",
+   "text_hash": "616a6a99ce45"
   },
   {
    "key": "mume:3962997",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The glacous stalactites grow longer and denser"
+   "quote": "The glacous stalactites grow longer and denser",
+   "text_hash": "cef46b173dc7"
   },
   {
    "key": "mume:11222365",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The cavern's moist air"
+   "quote": "The cavern's moist air",
+   "text_hash": "89b8b984ceea"
   },
   {
    "key": "mume:6403360",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "Thin roots poke through the roof"
+   "quote": "Thin roots poke through the roof",
+   "text_hash": "99b5b1e5b242"
   },
   {
    "key": "mume:14569836",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "has been excavated beneath a hill"
+   "quote": "has been excavated beneath a hill",
+   "text_hash": "e85eae722fed"
   },
   {
    "key": "mume:1752729",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "Grey walls of rough rock form"
+   "quote": "Grey walls of rough rock form",
+   "text_hash": "c4cd3b5ef367"
   },
   {
    "key": "mume:14906045",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The roof is surprisingly high"
+   "quote": "The roof is surprisingly high",
+   "text_hash": "6fa073e2827c"
   },
   {
    "key": "mume:14034967",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "Rough grey rock form the walls, floor, and ceiling"
+   "quote": "Rough grey rock form the walls, floor, and ceiling",
+   "text_hash": "2150afcfca90"
   },
   {
    "key": "mume:10059812",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "smaller rocks have covered the holes and gaps to form a roof"
+   "quote": "smaller rocks have covered the holes and gaps to form a roof",
+   "text_hash": "555f0831da89"
   },
   {
    "key": "mume:10187696",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "covers the wide floor of a valley"
+   "quote": "covers the wide floor of a valley",
+   "text_hash": "3d20efd61bb1"
   },
   {
    "key": "mume:4666119",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "Large and sprawling oaks cover the landscape"
+   "quote": "Large and sprawling oaks cover the landscape",
+   "text_hash": "f8183b9df99b"
   },
   {
    "key": "mume:8307972",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "Black and gnarled trees stand close together"
+   "quote": "Black and gnarled trees stand close together",
+   "text_hash": "e15423442ffc"
   },
   {
    "key": "mume:7594879",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "encircle a sloping vale filled with"
+   "quote": "encircle a sloping vale filled with",
+   "text_hash": "84c5cf7ff81d"
   },
   {
    "key": "mume:10519772",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "The terrain becomes increasingly steep to the west"
+   "quote": "The terrain becomes increasingly steep to the west",
+   "text_hash": "12378f1bff52"
   },
   {
    "key": "mume:12976958",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "at the feet of steep cliffs"
+   "quote": "at the feet of steep cliffs",
+   "text_hash": "f2375f5fdab2"
   },
   {
    "key": "mume:9799279",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "corner of a valley nestled among"
+   "quote": "corner of a valley nestled among",
+   "text_hash": "dcdfd447434e"
   },
   {
    "key": "mume:15614459",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "covers the walls from floor to ceiling"
+   "quote": "covers the walls from floor to ceiling",
+   "text_hash": "bde3d89b46eb"
   },
   {
    "key": "mume:10652059",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "Numerous stalactites hang down from the ceiling"
+   "quote": "Numerous stalactites hang down from the ceiling",
+   "text_hash": "0c0f5a55e9ec"
   },
   {
    "key": "mume:8973754",
@@ -204,7 +224,8 @@
    "made": "hewn",
    "level": -4,
    "basis": "implied",
-   "quote": "too smooth to have resulted from natural processes"
+   "quote": "too smooth to have resulted from natural processes",
+   "text_hash": "a5c12c0bba1d"
   },
   {
    "key": "mume:7114840",
@@ -213,7 +234,8 @@
    "made": "hewn",
    "level": -4,
    "basis": "implied",
-   "quote": "The floor of this hallway is level"
+   "quote": "The floor of this hallway is level",
+   "text_hash": "9877b5b7e9fe"
   },
   {
    "key": "mume:3581082",
@@ -222,7 +244,8 @@
    "made": "hewn",
    "level": -4,
    "basis": "implied",
-   "quote": "the walls to the north and the south squeeze inward"
+   "quote": "the walls to the north and the south squeeze inward",
+   "text_hash": "c9863f2150bd"
   },
   {
    "key": "mume:6126197",
@@ -231,7 +254,8 @@
    "made": "built",
    "level": -4,
    "basis": "stated",
-   "quote": "The ceiling is not very high"
+   "quote": "The ceiling is not very high",
+   "text_hash": "72305363bb04"
   },
   {
    "key": "mume:9594557",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "restricted by clusters of stalactites"
+   "quote": "restricted by clusters of stalactites",
+   "text_hash": "d1f3ba0a88b0"
   },
   {
    "key": "mume:4498235",
@@ -249,7 +274,8 @@
    "made": "hewn",
    "level": -4,
    "basis": "stated",
-   "quote": "Less care was taken when crafting the roof"
+   "quote": "Less care was taken when crafting the roof",
+   "text_hash": "42818ed66507"
   },
   {
    "key": "mume:6883291",
@@ -258,7 +284,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "context",
-   "quote": "terrain:TUNNEL"
+   "quote": "terrain:TUNNEL",
+   "text_hash": "6172557ece07"
   },
   {
    "key": "mume:9519060",
@@ -267,7 +294,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "a round hole in the ceiling"
+   "quote": "a round hole in the ceiling",
+   "text_hash": "8378bbeb68fc"
   },
   {
    "key": "mume:11937344",
@@ -276,7 +304,8 @@
    "made": "hewn",
    "level": -4,
    "basis": "implied",
-   "quote": "carved with brute force from the solid rock"
+   "quote": "carved with brute force from the solid rock",
+   "text_hash": "c3ba61dcda3c"
   },
   {
    "key": "mume:1287056",
@@ -285,7 +314,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "descends deep into the rock"
+   "quote": "descends deep into the rock",
+   "text_hash": "622892b8c329"
   },
   {
    "key": "mume:13508717",
@@ -294,7 +324,8 @@
    "made": "built",
    "level": -3,
    "basis": "stated",
-   "quote": "The ceiling has large wooden beams"
+   "quote": "The ceiling has large wooden beams",
+   "text_hash": "a836e115a911"
   },
   {
    "key": "mume:8502270",
@@ -303,7 +334,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "stated",
-   "quote": "barely support the ceiling"
+   "quote": "barely support the ceiling",
+   "text_hash": "343c985e792f"
   },
   {
    "key": "mume:15222828",
@@ -312,7 +344,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "partition this massive cave"
+   "quote": "partition this massive cave",
+   "text_hash": "81a29f635c77"
   },
   {
    "key": "mume:16256300",
@@ -321,7 +354,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "implied",
-   "quote": "simple steps carved from the bedrock"
+   "quote": "simple steps carved from the bedrock",
+   "text_hash": "0ffc8ad6afba"
   },
   {
    "key": "mume:4891185",
@@ -330,7 +364,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "ceiling is no more than a few feet"
+   "quote": "ceiling is no more than a few feet",
+   "text_hash": "d7cbbd8264b3"
   },
   {
    "key": "mume:15637154",
@@ -339,7 +374,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "solid walls and a dry ceiling"
+   "quote": "solid walls and a dry ceiling",
+   "text_hash": "e55ddbb6fc1e"
   },
   {
    "key": "mume:7166775",
@@ -348,7 +384,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "stated",
-   "quote": "The ceiling is unsupported"
+   "quote": "The ceiling is unsupported",
+   "text_hash": "c3a7cbf9b4cb"
   },
   {
    "key": "mume:7286485",
@@ -357,7 +394,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "This is a spacious cave"
+   "quote": "This is a spacious cave",
+   "text_hash": "0081a734a401"
   },
   {
    "key": "mume:2285456",
@@ -366,7 +404,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "This small cave is used to train"
+   "quote": "This small cave is used to train",
+   "text_hash": "f4e6c48f6fa6"
   },
   {
    "key": "mume:510185",
@@ -375,7 +414,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "Great fissures scar the ceiling"
+   "quote": "Great fissures scar the ceiling",
+   "text_hash": "673af2623022"
   },
   {
    "key": "mume:15742839",
@@ -384,7 +424,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "context",
-   "quote": "near:Underground Crossway"
+   "quote": "near:Underground Crossway",
+   "text_hash": "216442e648ae"
   },
   {
    "key": "mume:10487866",
@@ -393,7 +434,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "context",
-   "quote": "near:Underground Crossway"
+   "quote": "near:Underground Crossway",
+   "text_hash": "9d8691c536e3"
   },
   {
    "key": "mume:14393501",
@@ -402,7 +444,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "another downwards inside the mountain"
+   "quote": "another downwards inside the mountain",
+   "text_hash": "18ccc33df890"
   },
   {
    "key": "mume:11028834",
@@ -411,7 +454,8 @@
    "made": "built",
    "level": -3,
    "basis": "implied",
-   "quote": "A shadowed ledge has been made into a cage"
+   "quote": "A shadowed ledge has been made into a cage",
+   "text_hash": "a90f507f11d6"
   },
   {
    "key": "mume:725624",
@@ -420,7 +464,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "just below the ceiling"
+   "quote": "just below the ceiling",
+   "text_hash": "b3c1c56dec9d"
   },
   {
    "key": "mume:12317325",
@@ -429,7 +474,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "great fissures scar the ceiling between"
+   "quote": "great fissures scar the ceiling between",
+   "text_hash": "f134477be6f9"
   },
   {
    "key": "mume:15416543",
@@ -438,7 +484,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "Several large cracks scar the ceiling"
+   "quote": "Several large cracks scar the ceiling",
+   "text_hash": "8f17b86db43c"
   },
   {
    "key": "mume:13982005",
@@ -447,7 +494,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "The ceiling is quite low"
+   "quote": "The ceiling is quite low",
+   "text_hash": "45ba2d9fdfee"
   },
   {
    "key": "mume:3819258",
@@ -456,7 +504,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "bolted securely into the rock walls"
+   "quote": "bolted securely into the rock walls",
+   "text_hash": "36b1805141f4"
   },
   {
    "key": "mume:5197029",
@@ -465,7 +514,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "Wooden planks cover the floor"
+   "quote": "Wooden planks cover the floor",
+   "text_hash": "3b7246f42156"
   },
   {
    "key": "mume:15267594",
@@ -474,7 +524,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "has been delved into the mountain"
+   "quote": "has been delved into the mountain",
+   "text_hash": "c4e52896536c"
   }
  ],
  "ways": [

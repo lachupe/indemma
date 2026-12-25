@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "down-a-wet-tunnel-12547801",
  "space": "space:down-a-wet-tunnel",
- "bundle_hash": "c9d404a8b8bd",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A ruined stone cottage on a small hill hides a secret trapdoor in its floor; a ladder leads down to an old storage cavern with a dug damp cave to the north and a spider lair behind webs to the west. From the cavern a mud tunnel shored with rotten timber runs down southward into flooded sludge, then climbs steeply south to a muddy cave whose grassy, rooty incline lets one crawl up and out onto the rolling hills.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This small cottage has not seen"
+   "quote": "This small cottage has not seen",
+   "text_hash": "6972adebf206"
   },
   {
    "key": "mume:13002414",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "a small ladder leads up towards the ceiling"
+   "quote": "a small ladder leads up towards the ceiling",
+   "text_hash": "9e53ec32f649"
   },
   {
    "key": "mume:11831921",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "Dug from the moist earth"
+   "quote": "Dug from the moist earth",
+   "text_hash": "8a80f53c3c99"
   },
   {
    "key": "mume:3086351",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "Darkness besieges this cave"
+   "quote": "Darkness besieges this cave",
+   "text_hash": "e7a5d6c55afc"
   },
   {
    "key": "mume:13851423",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "The walls, ceiling and floor are all"
+   "quote": "The walls, ceiling and floor are all",
+   "text_hash": "910933d95e8c"
   },
   {
    "key": "mume:1338011",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "implied",
-   "quote": "There is no hint of fresh air"
+   "quote": "There is no hint of fresh air",
+   "text_hash": "27326b6280a4"
   },
   {
    "key": "mume:3306464",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "stated",
-   "quote": "trickles down the walls and through the ceiling"
+   "quote": "trickles down the walls and through the ceiling",
+   "text_hash": "37c411d8308c"
   },
   {
    "key": "mume:6128862",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "dead silence of this slimy passage"
+   "quote": "dead silence of this slimy passage",
+   "text_hash": "8cc587508ba4"
   },
   {
    "key": "mume:7268974",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "the stale air of this muddy tunnel"
+   "quote": "the stale air of this muddy tunnel",
+   "text_hash": "e7963431dcfd"
   }
  ],
  "ways": [

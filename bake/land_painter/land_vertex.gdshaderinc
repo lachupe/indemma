@@ -542,6 +542,20 @@ float footprint_sunk(vec2 xz) {
 	return past == 4 ? FOOTPRINT_SINK : past > 0 ? FOOTPRINT_SKIM : 0.0;
 }
 
+#ifndef LAND_BAKE
+float ring0_drawn(vec2 xz, out vec2 on) {
+	vec2 read = xz;
+	vec2 own_cell = vec2(-1e9);
+	ivec3 own_bits = ivec3(0);
+	on = xz;
+	if (split_on) {
+		on = ring0_snap(xz, read, own_cell, own_bits);
+		return ring0_height_known(read, own_cell, own_bits);
+	}
+	return ring_height(xz, spacing);
+}
+#endif
+
 void vertex() {
 	vec3 at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec2 made = at.xz;
@@ -549,16 +563,11 @@ void vertex() {
 	world_xz = at.xz;
 	float h = ring0_height(at.xz);
 #else
-	vec2 read = at.xz;
-	vec2 own_cell = vec2(-1e9);
-	ivec3 own_bits = ivec3(0);
-	if (split_on) {
-		vec2 on = ring0_snap(at.xz, read, own_cell, own_bits);
-		VERTEX.xz += on - at.xz;
-		at.xz = on;
-	}
+	vec2 on;
+	float h = ring0_drawn(at.xz, on);
+	VERTEX.xz += on - at.xz;
+	at.xz = on;
 	world_xz = at.xz;
-	float h = split_on ? ring0_height_known(read, own_cell, own_bits) : ring_height(at.xz, spacing);
 #endif
 	float lifted = lift_of(at.xz, h);
 	vec2 local = at.xz - ring_centre;

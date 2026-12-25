@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "subterranean-torrent-7317271",
  "space": "space:subterranean-torrent",
- "bundle_hash": "d8211f8ca7f0",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A cave system under a small hill, entered down a hole beneath the roots of an old tree into a vast, muddy cavern. Narrow stone tunnels lead to a glowing golden cave, an alcove over a misty lake and a sandy underground beach, from which a river under a lowering arched ceiling runs past a waterfall into a still lake and on as a violent torrent through narrow, slippery tunnels to a stony beach with rafts and a small bat-haunted beach where a rockfall closes the river.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "In the ceiling, a large hole can be seen"
+   "quote": "In the ceiling, a large hole can be seen",
+   "text_hash": "c8fb7c199619"
   },
   {
    "key": "mume:11918357",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Dark grey stone makes up most of the tunnel"
+   "quote": "Dark grey stone makes up most of the tunnel",
+   "text_hash": "a692bb42071d"
   },
   {
    "key": "mume:13733680",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "on the walls and the ceiling"
+   "quote": "on the walls and the ceiling",
+   "text_hash": "71d5aafa7d8a"
   },
   {
    "key": "mume:2591352",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The walls of this small cavern"
+   "quote": "The walls of this small cavern",
+   "text_hash": "8b3e3ceeddf0"
   },
   {
    "key": "mume:6034057",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The condensation on the ceiling above the lake"
+   "quote": "The condensation on the ceiling above the lake",
+   "text_hash": "b47d989e30b3"
   },
   {
    "key": "mume:9030177",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the ones that cling from the ceiling"
+   "quote": "the ones that cling from the ceiling",
+   "text_hash": "bc87a7ba3f9c"
   },
   {
    "key": "mume:9805885",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "between the eastern and western cave walls"
+   "quote": "between the eastern and western cave walls",
+   "text_hash": "9b5fe8500f3f"
   },
   {
    "key": "mume:11807469",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The arched ceiling lowers even more"
+   "quote": "The arched ceiling lowers even more",
+   "text_hash": "4571aecdf4ed"
   },
   {
    "key": "mume:16775837",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Below the arched ceiling, the underground streams"
+   "quote": "Below the arched ceiling, the underground streams",
+   "text_hash": "1912fe00614e"
   },
   {
    "key": "mume:8825303",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "water is dripping from the high ceiling"
+   "quote": "water is dripping from the high ceiling",
+   "text_hash": "b1f12858e022"
   },
   {
    "key": "mume:14831961",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "constantly erode the walls into a smooth texture"
+   "quote": "constantly erode the walls into a smooth texture",
+   "text_hash": "b4fb72f2d35e"
   },
   {
    "key": "mume:4411724",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the smooth, wet walls offer nearly no handholds"
+   "quote": "the smooth, wet walls offer nearly no handholds",
+   "text_hash": "968b45b2ae00"
   },
   {
    "key": "mume:6222879",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "3836d3eff4ac"
   },
   {
    "key": "mume:1309003",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling is formed from jagged rock"
+   "quote": "The ceiling is formed from jagged rock",
+   "text_hash": "a355c377e4bf"
   },
   {
    "key": "mume:9649189",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Both the ceiling and walls are covered"
+   "quote": "Both the ceiling and walls are covered",
+   "text_hash": "0f0d0aa14a16"
   },
   {
    "key": "mume:7769215",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "rushes through a narrow, low tunnel"
+   "quote": "rushes through a narrow, low tunnel",
+   "text_hash": "c7ce668886bb"
   },
   {
    "key": "mume:16015764",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The narrow tunnel has caved in"
+   "quote": "The narrow tunnel has caved in",
+   "text_hash": "05793f03e39e"
   },
   {
    "key": "mume:10526082",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "can be spotted in the cavern's roof"
+   "quote": "can be spotted in the cavern's roof",
+   "text_hash": "d967c8210620"
   }
  ],
  "ways": [],

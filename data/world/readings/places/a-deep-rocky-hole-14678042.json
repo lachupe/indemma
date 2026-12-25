@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-deep-rocky-hole-14678042",
  "space": "space:a-deep-rocky-hole",
- "bundle_hash": "437303caaaf3",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A deep rocky hole under one huge boulder among the rocks, the den of a giant. It is one damp room, warmer than the ground above, strewn with torn clothes and bones.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Beneath this huge rock"
+   "quote": "Beneath this huge rock",
+   "text_hash": "4a41adf34350"
   }
  ],
  "ways": [],

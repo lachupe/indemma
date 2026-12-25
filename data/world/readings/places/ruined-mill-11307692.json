@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "ruined-mill-11307692",
  "space": "space:ruined-mill",
- "bundle_hash": "118cb334423c",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An abandoned stone water mill by a dry stream. One walks in from the fields to the west into its dusty entrance floor, climbs stairs to the open top of the mill with a view over the valley, or goes down stairs to a damp basement where a campfire burns, which opens east onto the dry streambed; behind a hidden door north of the basement, branches against the mill's walls shelter a bears' den.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The entrance to this old water mill"
+   "quote": "The entrance to this old water mill",
+   "text_hash": "0104b686eb95"
   },
   {
    "key": "mume:3391712",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "the surrounding land can be seen in all"
+   "quote": "the surrounding land can be seen in all",
+   "text_hash": "7fe8b6fb92be"
   },
   {
    "key": "mume:9754090",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "The basement of the old water mill"
+   "quote": "The basement of the old water mill",
+   "text_hash": "e8c7229e5b41"
   },
   {
    "key": "mume:12221276",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Mill Basement"
+   "quote": "near:Mill Basement",
+   "text_hash": "6cc8503667d2"
   }
  ],
  "ways": [

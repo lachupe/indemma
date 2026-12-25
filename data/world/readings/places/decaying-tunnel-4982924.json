@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "decaying-tunnel-4982924",
  "space": "space:decaying-tunnel",
- "bundle_hash": "7553ed468008",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A spider's burrow under a great black oak in Fangorn: from the roots of the oak one goes down into a long, narrow earthen passage of diseased roots, which twists north, east and south through muddy, ever narrower tunnels reeking of death, and ends in a web-filled chamber burrowed out of the ground, full of cocoons and bones. All of it lies under earth on one level.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "earth-filled tunnel stretches into the milky darkness"
+   "quote": "earth-filled tunnel stretches into the milky darkness",
+   "text_hash": "bc77a78e850e"
   },
   {
    "key": "mume:7681100",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "As the tunnel twists and bends"
+   "quote": "As the tunnel twists and bends",
+   "text_hash": "46e4f82b4e28"
   },
   {
    "key": "mume:13975028",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "this dark, dank tunnel"
+   "quote": "this dark, dank tunnel",
+   "text_hash": "768306331ada"
   },
   {
    "key": "mume:1667506",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The tunnel narrows drastically"
+   "quote": "The tunnel narrows drastically",
+   "text_hash": "390ff57f48f1"
   },
   {
    "key": "mume:16564555",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "has been burrowed out of the ground"
+   "quote": "has been burrowed out of the ground",
+   "text_hash": "2ef5084778b8"
   }
  ],
  "ways": [],

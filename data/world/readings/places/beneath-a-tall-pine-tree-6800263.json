@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "beneath-a-tall-pine-tree-6800263",
  "space": "space:beneath-a-tall-pine-tree",
- "bundle_hash": "91a4add6a1fe",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A tall pine on the forest floor beside a deep bend of the Anduin, blocking the path north; a walker comes in from the oak forest to the south or up out of the river to the west, and can climb the trunk to a broad bough high in the tree, home to squirrels and other small creatures.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "is blocking the path to the north"
+   "quote": "is blocking the path to the north",
+   "text_hash": "a147c05546c7"
   },
   {
    "key": "mume:9445646",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "call this lofty place home"
+   "quote": "call this lofty place home",
+   "text_hash": "4efa1d5b41b1"
   }
  ],
  "ways": [
