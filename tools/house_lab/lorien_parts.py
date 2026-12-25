@@ -1160,7 +1160,7 @@ def bridge(name):
         for way in (-1, 1):
             out = np.array((0.0, 0.0, float(way)))
             made.turned([made.vertex(p, out, stone(0.94), BASE, 2.0) for p in ((a, top(a), way * wide), (b, top(b), way * wide), (b, low(b), way * wide), (a, low(a), way * wide))], out)
-            made.stick((a, top(a) + 0.06, way * (wide - 0.12)), (b, top(b) + 0.06, way * (wide - 0.12)), 0.17, 0.1, stone(), BASE, 3.0)
+            made.stick((a, top(a) + 0.1, way * (wide - 0.12)), (b, top(b) + 0.1, way * (wide - 0.12)), 0.17, 0.14, stone(), BASE, 3.0)
             made.stick((a, top(a) + 0.92, way * (wide - 0.12)), (b, top(b) + 0.92, way * (wide - 0.12)), 0.11, 0.055, stone(1.0), BASE, 3.0)
             for level in (0.985, -0.22):
                 made.stick((a, top(a) + level, way * (wide - 0.12 if level > 0 else wide + 0.008)), (b, top(b) + level, way * (wide - 0.12 if level > 0 else wide + 0.008)), 0.014, 0.009, silver(rng), OUTER, 0.4)

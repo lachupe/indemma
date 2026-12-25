@@ -1591,8 +1591,11 @@
    "said": "A narrow, gracefully arched bridge leads across the sparkling fountain stream connecting the garden of Galadriel with the valley that is home to the Mirror.",
    "today": "bridge:marble@east",
    "note": "A Graceful Bridge",
-   "model": "br1219_elven_ornate",
-   "model_origin": "the room's words: a graceful arched elven bridge, carved, silver inlay (FEAT.124; bridge batch 2026-12-19)"
+   "model": "lorien_stone_bridge",
+   "arch_span": true,
+   "model_origin": "the room's words: \"cut out of white stone, polished and inlaid with silver strands\", the city's own white bridge (FEAT.751); its ends rest on the banks and its roadway rises between them",
+   "model_swapped_out": "br1219_elven_ornate",
+   "dropped_by_user": "\"Sure\" (the user, 2026-12-25, asked: \"may the 'Graceful Bridge' in Lórien (room 21966) become the white stone bridge? Its text says 'cut out of white stone, polished and inlaid with silver strands'. I recommend yes.\")"
   },
   "mume:854190": {
    "map_id": 22031,

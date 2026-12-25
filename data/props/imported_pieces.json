@@ -15244,7 +15244,7 @@
 			"kit": "lorien-flet-1224",
 			"item": 55,
 			"what": "white stone bridge, 16 m, its deck one rising curve and solid below, silver rails",
-			"walk": {"width": 4.4, "across": 0.0, "top": 0.9, "level": [-8.0, 8.0], "profile": [0.0, 0.132, 0.45, 0.768, 0.9, 0.768, 0.45, 0.132, 0.0]}
+			"walk": {"width": 4.4, "across": -0.01, "top": 2.138, "level": [-2.663, 2.663], "profile": [1.281, 1.464, 1.779, 2.042, 2.138, 2.042, 1.779, 1.464, 1.281]}
 		},
 		"lorien_stone_fountain": {
 			"path": "res://assets/house_parts/lorien/stone-fountain.glb",
