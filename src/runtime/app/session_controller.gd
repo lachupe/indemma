@@ -342,6 +342,7 @@ func setup_link() -> void:
 	ports.ui.account_screen().bind(PackageRouter.of(ports.session.link_now()), sink.send, func() -> bool:
 		return sink.driving() and not account_gated())
 	ports.ui.account_screen().note = sink.note_auto
+	ports.ui.account_screen().tell = func(words: String) -> void: sink.notice.call(words, CommandSink.AMBER)
 	ports.ui.account_screen().profile_of = profiles_controller.profile_name_for
 	ports.ui.account_screen().last_played = profiles_controller.last_played_character
 	ports.ui.account_screen().before_play = profiles_controller.before_account_play
@@ -487,6 +488,8 @@ func setup_log_settings() -> void:
 	log_settings.edit_rule = func(action: Dictionary) -> void: fate_dialog.open_rule(action)
 	log_settings.new_rule = func() -> void: fate_dialog.open_for("")
 	log_settings.region = hud.full_dialog_region
+	log_settings.full_screen = func() -> bool: return hud.full_transcript
+	log_settings.set_full_screen = hud.set_full_transcript
 	log_settings.reported.connect(func(text: String) -> void: console.write_notice(text))
 	log_settings.changed.connect(ports.ui.remember_settings)
 	hud.mount(log_settings, Hud.Mount.OVERLAY, log_settings.close)
