@@ -135,7 +135,6 @@ CLOSED_ROUND = 6.0
 CLOSED_CUT_OUT, CLOSED_CUT_TAPER, CLOSED_CREST = 8.0, 6.0, 0.5
 CLOSED_LIP = 0.2
 CLOSED_LIP_REACH = 3.0
-CLOSED_HOLD_LINE = 2.0
 CLOSED_HOLD_DISC = 4.0
 F16_STEP = 0.125
 END_REACH = 1.0
@@ -637,7 +636,7 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
         for ci, cj in near_mid:
             hold |= np.hypot(I - ci, J - cj) * UNIT <= CLOSED_HOLD_DISC
         near_seg = [sg for sg in segments if min(sg[0], sg[2]) - 4 <= i1 and max(sg[0], sg[2]) + 4 >= i0 and min(sg[1], sg[3]) - 4 <= j1 and max(sg[1], sg[3]) + 4 >= j0]
-        hold |= _near_segments(I, J, near_seg, CLOSED_HOLD_LINE / UNIT)
+        hold |= _near_segments(I, J, near_seg, water_verdict.CHANNEL_HALF / UNIT)
         rect_taken = OS.in_rects(I, J, [dry_rects[k] for k in OS.over_extent(I, J, dry_arr, box, FINE)
                                         if not faces_across(z["rect"], z["side"], dry_rects[k], WATER_GAP)], box, FINE)
         kept = np.zeros(I.shape, bool)

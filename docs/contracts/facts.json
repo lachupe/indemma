@@ -15473,6 +15473,33 @@
    "state": "settled"
   },
   {
+   "id": "water.channel",
+   "sees": "how narrow the water may get between two rooms of water side by side (R10)",
+   "stage": "planes",
+   "owner": "bake/water/water_channels.py:CHANNEL_HALF",
+   "record": "",
+   "readers": [
+    "bake/planes/planes_faces.py",
+    "bake/water/water_bake.py",
+    "bake/water/water_verdict.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "CLOSED_HOLD_LINE",
+     "sample": [
+      "CLOSED_HOLD_LINE = 2.0"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_water_verdict.py"
+   ],
+   "drawn_check": "bake/verification/checks.py",
+   "ticket": "FIX.1219",
+   "state": "open"
+  },
+  {
    "id": "floor.culture_look",
    "sees": "the picture or pattern a paved room's floor is drawn in: a look the room's materials name (temple, temple_panels, ruby, homes, shrine, market) for a room of any people; else its people's own default (the Elves' paving, the dwarves' grand and common), none for a people with none",
    "stage": "6 game",
