@@ -199,7 +199,7 @@ func check_course_rebuild(id: String, side: int, draw: SideDraw, pieces: Diction
 func check_room_stands_down(id: String, side: int, style: String) -> void:
 	var view: MapRoomView = build(id)
 	check(view.boundary_styles[side] == style and not view.open_sides[side],
-		"Room %s has a closed %s on its %s side" % [id, style, Grid.SIDES[side]])
+		"Room %s has a closed %s side with style %s" % [id, Grid.SIDES[side], style])
 	check(SidePieces.drawn_in(catalogue, id, side), "The bake draws %s's %s" % [id, style])
 	var duplicates: Array[Node] = view.find_children("*", "MultiMeshInstance3D", true, false).filter(
 		func(node: Node) -> bool: return node.has_meta("band") and int(node.get_meta("band_side", -1)) == side)
@@ -207,7 +207,9 @@ func check_room_stands_down(id: String, side: int, style: String) -> void:
 	view.free()
 
 func check_bank() -> void:
-	check_room_stands_down(BANK_ROOM, SOUTH, "rock")
+	check_room_stands_down(BANK_ROOM, SOUTH, "none")
+	check(TypedRead.text(KnownExits.closure_on(catalogue, BANK_ROOM, SOUTH), "open_by") == "bank",
+		"Room %s's %s side is closed by the water's cut bank" % [BANK_ROOM, Grid.SIDES[SOUTH]])
 	var draw: SideDraw = course
 	var key: String = sides.key_of(ways, BANK_ROOM, SOUTH)
 	var posed: Dictionary = pose_course(draw, key, BANK_ROOM)
