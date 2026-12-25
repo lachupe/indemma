@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"visual": "9204: every cobweb hangs from a wall, a ceiling or a tree, none in the open"}
+topic_plan: "self"
+fast_check: "cocoon smoke"
+deep_check: "landing gate and the look or count named in the verification"
 ---
 
 # FIX.1708 — Cobwebs hang in the open in the middle of a room, with nothing to hang from (An Ancient Cellar 9204)
