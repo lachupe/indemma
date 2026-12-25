@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_status_page.py: the Machines panel shows each machine's swap, free of total"}
+topic_plan: "self"
+fast_check: "tests/test_status_page.py"
+deep_check: "tests/test_status_board.py"
 ---
 
 # FEAT.777 — Status page: each machine shows its swap beside RAM and disk
