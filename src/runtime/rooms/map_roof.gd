@@ -438,14 +438,15 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			continue
 		var turn := Basis(Vector3.UP, atan2(normal.x, normal.z))
 		var middle := Vector3((low.x + high.x) * 0.5, low.y, (low.z + high.z) * 0.5)
-		var seat := Transform3D(turn.scaled(Vector3.ONE * scale), Vector3(area.get_center().x, level, area.get_center().y)
+		var foot: float = level - (SmialModel.floor_sink(named_model, scale) if keeps_inside else 0.0)
+		var seat := Transform3D(turn.scaled(Vector3.ONE * scale), Vector3(area.get_center().x, foot, area.get_center().y)
 			- turn * (middle * scale))
 		turf_extent = AABB()
 		for part: Array in parts:
 			add_mesh(part[0], both_faces(part[2] as Material), TURF_MODEL)
 			var view: MeshInstance3D = pieces.back()
 			view.transform = seat * (part[1] as Transform3D)
-			view.set_meta(MODEL_FOOT, level)
+			view.set_meta(MODEL_FOOT, foot)
 			if part.size() > 3 and not str(part[3]).is_empty():
 				view.set_meta(HouseDoor.LEAF, str(part[3]))
 			if part.size() > 5:
