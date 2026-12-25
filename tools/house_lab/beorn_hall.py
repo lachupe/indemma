@@ -43,7 +43,8 @@ BAYS = {"north": {"wall": "hall-north", "z": HALL_NORTH, "way": ["9705", "south"
 KEEP_CLEAR = 1.5
 BARK = ("a08c70", "98846a", "a89478", "917e64", "9c8868", "a58f72")
 CHINK = "1c1813"
-STRIPS = ("2c261f", "423828", "54473a", "362e24")
+STRIPS = ("302a21", "342d24", "382f26", "322b22")
+GABLE_FILL = "5e503d"
 ROUND_MIN, ROUND_MAX = 0.5, 0.7
 DARK_LOG = "7a6c5a"
 BOARD = "3a3329"
@@ -67,7 +68,7 @@ PLATFORM_DEEP = 2.5
 PLATFORM_HIGH = 0.4
 HALL_IN = (-(WING_IN - 0.35), HALL_NORTH + 0.35, WING_IN - 0.35, HALL_SOUTH - 0.35)
 LOUVRE_X = (1.2, 4.8)
-TRUNK = {"x0": -7.6, "x1": -1.9, "z": -9.0, "radius": 0.35}
+TRUNK = {"x0": -7.6, "x1": -1.9, "z": -9.0, "radius": 0.62}
 TRUNK_TONE = "6e5e4a"
 
 
@@ -222,15 +223,17 @@ def roof_under(half_run: float, y_eave: float, depth: float) -> float:
     return half_run - (depth - y_eave) / TAN
 
 
-def gable_logs(rows: Rows, key: str, axis: str, at: float, centre: float, half_eave: float, y_eave: float, start: float, margin: float = 0.3) -> None:
+def gable_logs(rows: Rows, key: str, axis: str, at: float, centre: float, half_eave: float, y_eave: float, start: float, margin: float = 0.05) -> None:
     y = start
     course = 0
     while True:
         reach = half_eave - (y + LOG_RADIUS - y_eave) / TAN - margin
-        if reach < 0.45:
+        if reach < 0.3:
             break
-        origin = (centre, y, at) if axis == "x" else (at, y, centre)
-        rows.log(f"{key}/{course}", origin, 2 * reach, 0.0 if axis == "x" else 90.0)
+        pieces = [(centre, 2 * reach, "")] if 2 * reach <= 9.0 else [(centre - reach / 2, reach + 0.04, "/a"), (centre + reach / 2, reach + 0.04, "/b")]
+        for middle, length, tail in pieces:
+            origin = (middle, y, at) if axis == "x" else (at, y, middle)
+            rows.log(f"{key}/{course}{tail}", origin, length, 0.0 if axis == "x" else 90.0)
         y += LOG_STEP
         course += 1
 
@@ -323,11 +326,11 @@ def gable_fill(rows: Rows) -> None:
         centre = side * (WING_OUT + WING_IN) / 2
         top = RIDGE_WING - SLAB
         wing = [(centre - WING_HALF, EAVE - 0.05), (centre + WING_HALF, EAVE - 0.05), (centre, top)]
-        rows.prism(f"gable/{name}-north/fill", "gable", wing, "z", -WALL_OUT + 0.14, -WALL_OUT + 0.4, "plank", CHINK, layer="walls", role="exterior")
-        rows.prism(f"gable/{name}-south/fill", "gable", wing, "z", HALL_SOUTH - 0.2, HALL_SOUTH + 0.14, "plank", CHINK, layer="walls", role="exterior")
+        rows.prism(f"gable/{name}-north/fill", "gable", wing, "z", -WALL_OUT + 0.14, -WALL_OUT + 0.4, "plank", GABLE_FILL, layer="walls", role="exterior")
+        rows.prism(f"gable/{name}-south/fill", "gable", wing, "z", HALL_SOUTH - 0.2, HALL_SOUTH + 0.14, "plank", GABLE_FILL, layer="walls", role="exterior")
         hall = [(HALL_MIDDLE - HALL_HALF + 0.2, EAVE - 0.05), (HALL_MIDDLE + HALL_HALF - 0.2, EAVE - 0.05), (HALL_MIDDLE, RIDGE_HALL - SLAB)]
         lo, hi = sorted((side * WING_IN - 0.25, side * WING_IN + 0.25))
-        rows.prism(f"gable/hall-{name}/fill", "gable", hall, "x", lo, hi, "plank", CHINK, layer="walls", role="exterior")
+        rows.prism(f"gable/hall-{name}/fill", "gable", hall, "x", lo, hi, "plank", GABLE_FILL, layer="walls", role="exterior")
 
 
 def louvre(rows: Rows) -> None:
@@ -352,22 +355,19 @@ def louvre(rows: Rows) -> None:
 def trunk(rows: Rows) -> None:
     t = TRUNK
     rng = rows.rng
-    count = 3
-    span = (t["x1"] - t["x0"]) / count
-    for k in range(count):
-        thick = ROUND_MAX - 0.03 * k - rng.uniform(0.0, 0.02)
-        x = t["x0"] + span * (k + 0.5) + rng.uniform(-0.06, 0.06)
-        dz = 0.12 * math.sin(math.pi * (k + 0.5) / count) + rng.uniform(-0.04, 0.04)
-        rows.log(f"courtyard/trunk/{k}", (x, thick / 2 - 0.02, t["z"] + dz), span + rng.uniform(0.0, 0.25), rng.uniform(-3.0, 3.0), thick, TRUNK_TONE, pitch=rng.uniform(-1.0, 1.0))
+    for k, (dz, y, thick) in enumerate(((-0.3, 0.35, 0.7), (0.3, 0.35, 0.68), (0.0, 0.87, 0.66))):
+        x = (t["x0"] + t["x1"]) / 2 + rng.uniform(-0.15, 0.15)
+        length = t["x1"] - t["x0"] + rng.uniform(-0.3, 0.3)
+        rows.log(f"courtyard/trunk/{k}", (x, y, t["z"] + dz + rng.uniform(-0.03, 0.03)), length, rng.uniform(-2.0, 2.0), thick, TRUNK_TONE, pitch=rng.uniform(-0.8, 0.8))
     wx = (t["x0"] + t["x1"]) / 2 - 0.4
     rows.add("courtyard/trunk/wedge", "axe_hack", "box", (wx, t["radius"] * 1.88, t["z"] + 0.2), (0.9, 0.5, 0.42), 8.0, "plank", "bfa77c", detail=MIDDLE, roll=-22.0)
     rows.add("courtyard/trunk/wedge/cut", "axe_hack", "box", (wx, t["radius"] * 1.9 + 0.08, t["z"] + 0.2), (0.55, 0.2, 0.3), 8.0, "plank", "1f1a14", detail=NEAR, roll=-22.0)
     for i, x in enumerate((-6.8, -3.4, -2.6)):
         rows.add(f"courtyard/trunk/hack/{i}", "axe_hack", "box", (x, t["radius"] * 1.8, t["z"] + rng.uniform(-0.25, 0.1)), (0.36, 0.14, 0.26), rng.uniform(-25, 25), "plank", "b49d74", detail=NEAR, roll=rng.uniform(-20, 20))
     for i, (x, yaw, roll) in enumerate(((-7.0, 20.0, 55.0), (-5.9, 75.0, -40.0), (-4.3, 150.0, 50.0), (-3.2, 40.0, -60.0), (-2.3, 110.0, 65.0))):
-        rows.log(f"courtyard/trunk/stub/{i}", (x, t["radius"] * 1.7, t["z"] + (0.3 if roll > 0 else -0.35)), rng.uniform(0.35, 0.6), yaw, rng.uniform(0.13, 0.2), TRUNK_TONE, roll=roll, detail=MIDDLE)
+        rows.log(f"courtyard/trunk/stub/{i}", (x, t["radius"] * 1.7, t["z"] + (0.3 if roll > 0 else -0.35)), rng.uniform(0.4, 0.6), yaw, rng.uniform(0.45, 0.5), TRUNK_TONE, roll=roll, detail=NEAR)
     for i, (x, dz, yaw, length) in enumerate(((-6.8, 1.35, 70.0, 2.4), (-4.6, 1.5, 98.0, 2.9), (-2.7, 1.2, 118.0, 2.1))):
-        rows.log(f"courtyard/branch/{i}", (x, 0.16, t["z"] + dz + 0.3), length, yaw, 0.3 - 0.03 * i, TRUNK_TONE, pitch=rng.uniform(-3, 3), detail=MIDDLE)
+        rows.log(f"courtyard/branch/{i}", (x, 0.26, t["z"] + dz + 0.3), length, yaw, 0.52 - 0.02 * i, TRUNK_TONE, pitch=rng.uniform(-3, 3), detail=MIDDLE)
     for i in range(14):
         rows.add(f"courtyard/chip/{i}", "wood_chip", "box", (rng.uniform(wx - 1.6, wx + 1.6), 0.025, t["z"] + rng.uniform(-1.6, 1.8)), (rng.uniform(0.1, 0.28), 0.03, rng.uniform(0.06, 0.12)), rng.uniform(0, 360), "plank", rng.choice(("c8b184", "b49d74", "a48c66")),
                  detail=NEAR, pitch=rng.uniform(-8, 8))
@@ -394,7 +394,7 @@ def porch(rows: Rows) -> None:
         rows.box(f"porch/bench/{side}/back", "bench", (lo, DECK_TOP + 0.56, z0 + 0.0), (hi, DECK_TOP + 1.0, z0 + 0.1), "plank", "5d4c36", detail=MIDDLE)
         for k in range(3):
             x = lo + 0.5 + k * (hi - lo - 1.0) / 2
-            rows.box(f"porch/bench/{side}/leg/{k}", "bench", (x - 0.14, DECK_TOP, z0 + 0.2), (x + 0.14, DECK_TOP + 0.42, z0 + 0.6), "plank", "5d4c36", detail=MIDDLE)
+            rows.box(f"porch/bench/{side}/leg/{k}", "bench", (x - 0.14, DECK_TOP, z0 + 0.2), (x + 0.14, DECK_TOP + 0.42, z0 + 0.6), "plank", "5d4c36", detail=NEAR)
     slab_y_low, slab_y_high = 2.8, 3.3
     n = (PORCH_FRONT + 0.5 - (z0 - 0.35))
     low = [(z0 - 0.35, slab_y_high), (z0 - 0.35 + n, slab_y_low), (z0 - 0.35 + n, slab_y_low + SLAB), (z0 - 0.35, slab_y_high + SLAB)]
@@ -452,7 +452,7 @@ def interior() -> list[dict]:
     rows.box("hearth/edge-w", "hearth_stone", (cx - w / 2, 0.0, cz - d / 2 + 0.3), (cx - w / 2 + 0.3, 0.3, cz + d / 2 - 0.3), "rubble", "8d867a", role="interior")
     rows.box("hearth/edge-e", "hearth_stone", (cx + w / 2 - 0.3, 0.0, cz - d / 2 + 0.3), (cx + w / 2, 0.3, cz + d / 2 - 0.3), "rubble", "8d867a", role="interior")
     for k, (dx, dz, yaw) in enumerate(((-0.55, -0.15, 15.0), (0.35, 0.25, 95.0), (0.0, 0.0, 55.0))):
-        rows.log(f"hearth/log/{k}", (cx + dx, 0.3, cz + dz), 1.3, yaw, 0.28, "3a342e", role="interior")
+        rows.log(f"hearth/log/{k}", (cx + dx, 0.3, cz + dz), 1.3, yaw, 0.46, "3a342e", role="interior")
     for side, name in ((-1, "west"), (1, "east")):
         inner = side * (WING_IN - 0.35)
         outer = inner - side * PLATFORM_DEEP

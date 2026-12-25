@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import gzip
+import itertools
 import json
 import os
 import unittest
@@ -131,6 +132,7 @@ class BeornHallTest(unittest.TestCase):
         self.assertGreaterEqual(len([k for k in keys if k.startswith("courtyard/chip/")]), 10)
         trunk = [row for row in hall.exterior() if row["key"].startswith("courtyard/trunk/") and row["key"].count("/") == 2 and row["key"].split("/")[2].isdigit()]
         self.assertEqual(len(trunk), 3)
+        self.assertGreaterEqual(max(row["origin"][1] + row["size"][1] / 2 for row in trunk) - min(row["origin"][1] - row["size"][1] / 2 for row in trunk), 1.2)
         for row in trunk:
             self.assertEqual((row["shape"], row["part"], row["material"]), ("anchor", hall.LOG, "home_timber"))
             self.assertLess(int(row["colour"], 16) if isinstance(row["colour"], str) else 0, int(hall.BARK[0], 16))
@@ -193,8 +195,24 @@ class RoundWallTest(unittest.TestCase):
         fills = [row for row in rows if row["key"].startswith("gable/") and row["key"].endswith("/fill")]
         self.assertGreater(len(chinks), 4)
         self.assertGreater(len(fills), 2)
-        for row in chinks + fills:
+        for row in chinks:
             self.assertEqual(row["colour"], hall.CHINK, row["key"])
+        for row in fills:
+            self.assertEqual(row["colour"], hall.GABLE_FILL, row["key"])
+
+    def test_gable_rows_run_to_just_under_the_ridge(self) -> None:
+        rows = [row for row in hall.exterior() if row["key"].startswith("gable/") and row["part"] == hall.LOG]
+        for name in ("west-north", "west-south", "east-north", "east-south", "hall-west", "hall-east"):
+            mine = sorted((row for row in rows if row["key"].startswith(f"gable/{name}/")), key=lambda row: row["origin"][1])
+            self.assertGreaterEqual(len({row["origin"][1] for row in mine}), 2 if "-" in name and not name.startswith("hall") else 5, name)
+            levels = sorted({row["origin"][1] for row in mine})
+            self.assertEqual({round(b - a, 3) for a, b in itertools.pairwise(levels)}, {hall.LOG_STEP}, name)
+            self.assertGreater(mine[-1]["origin"][1] + hall.LOG_RADIUS, hall.RIDGE_HALL - 1.0 if name.startswith("hall") else hall.RIDGE_WING - 1.0, name)
+
+    def test_the_middle_roof_tones_stay_close(self) -> None:
+        tones = [[int(c[i:i + 2], 16) for i in (0, 2, 4)] for c in hall.STRIPS]
+        for channel in range(3):
+            self.assertLessEqual(max(t[channel] for t in tones) - min(t[channel] for t in tones), 12)
 
     def test_the_middle_level_has_board_strips_in_several_tones(self) -> None:
         strips = [row for row in hall.exterior() if row["part"] == "roof_strip"]
