@@ -35,3 +35,7 @@ The changed modules or smokes themselves, tests/test_tools_conventions.py, pytho
 ## Handoff / resume
 
 Filed 2026-12-25 by the Bake session for the board session "bake worker".
+
+## Note 2026-12-25
+
+Branch perf/bake-197-1225 @ e1c5b873fd33c9f9caa18e64187e5ab432188680 (base 7f443584cd). Report & 9 red runs proof: <storage>/bake-review-1221/bake-197-report.md. 3x uncached warm_kinds_smoke on vast-9950x: main 92/116/106s wall (med 106s) -> branch 34/29/33s wall (med 33s, 3.21x faster; census 19.92/16.03/17.65s: figures 1.53/1.40/1.37s, catalogues 5.33/5.04/5.00s, owners 13.03/9.57/11.25s, put_over 0.03/0.02/0.03s, walked 0.00s; 3/3 PASS, 28 checks). Dedicated warm_kinds,shader gate scope catches 9/9 red runs and skips 22.7% of unrelated gate runs (671 vs 868 runs; 868x104.7s=25.24h -> 671x32.0s=5.96h, -76.4%).
