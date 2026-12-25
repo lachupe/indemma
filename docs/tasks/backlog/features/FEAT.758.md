@@ -15,7 +15,7 @@ branch: "feat/758-kind-areas"
 worktree: "mume3d-combat758"
 assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat758", "branch": "feat/758-kind-areas", "started": "2026-12-25T18:23:58Z"}
 implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
-review: {"reviewer": "indemma-reviewer (fresh context)", "model": "opus", "day": "2026-12-25", "sha": "9911c7482c33", "verdict": "land", "check": ["crowd_smoke"], "remaining": "confirm live whether MUME ever lists an unknown enemy without an article (*orc*); the look in a real room is unseen", "source": "storage/topics/crowd-review-1224/review-758.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
+review: {"reviewer": "indemma-reviewer (fresh context)", "model": "opus", "day": "2026-12-25", "sha": "f8dfc87cc4ae", "verdict": "land", "check": ["crowd_smoke"], "remaining": "confirm live whether MUME ever lists an unknown enemy without an article (*orc*); the look in a real room is unseen", "source": "storage/topics/crowd-review-1224/review-758.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
 ---
 
 # FEAT.758 — Areas by kind in a room: dwarves return to the dwarves' area, order inside it stays MUME's
@@ -68,6 +68,18 @@ Blockers / unverified: the open points above
 - model: opus
 - day: 2026-12-25
 - sha: 9911c7482c33
+- verdict: land
+- check: crowd_smoke
+- remaining: confirm live whether MUME ever lists an unknown enemy without an article (*orc*); the look in a real room is unseen
+- source: storage/topics/crowd-review-1224/review-758.md
+- recorded_by: ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c
+
+## Independent review 2026-12-25 · f8dfc87cc4ae · indemma-reviewer (fresh context)
+
+- reviewer: indemma-reviewer (fresh context)
+- model: opus
+- day: 2026-12-25
+- sha: f8dfc87cc4ae
 - verdict: land
 - check: crowd_smoke
 - remaining: confirm live whether MUME ever lists an unknown enemy without an article (*orc*); the look in a real room is unseen
