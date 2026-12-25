@@ -11,28 +11,29 @@ worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "python3 -m unittest tests.test_play_server"
 deep_check: "No extra deep check beyond test_play_server and plan execution"
+track: "Testing track"
 ---
 
 # FIX.1746 — Play server: client life timer starts after ready and check windows --pictures saves screenshots
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Testing track roadmap step 3 (2026-12-25): "`check windows --pictures` saves none; a client lives 15 minutes including the world load."
+Outcome:
+1. In `tools/play_server/server.py`: do not count slot wait and world load against `CLIENT_LIMIT_S` (900 s). Give `godot_slot.sh` / `headless_gpu_run.sh` headroom for slot wait + world load, and start the `CLIENT_LIMIT_S` countdown in `PlayServer` once `self.ready` is set (`let_in`), stopping the client cleanly if it runs past `CLIENT_LIMIT_S` after ready.
+2. In `tools/play_server/plans.py` / `front.py` (and/or `tools/play_tests/windows.txt`): when `check ... --pictures` runs a plan, save a picture (`shot <step-slug>.png` in the session's `shots/` folder) at the end of each passing step (or when the plan has no explicit `shot` commands), so `check windows --pictures` produces screenshots of each step without requiring every plan to hardcode `shot` lines (which would fail without `--pictures`).
+Depends on: none
+Constraints: Running `check windows` WITHOUT `--pictures` must still pass (never call `shot` unless `--pictures` is enabled); keep all existing `tests/test_play_server.py` tests passing; no comments in changed code.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `PlayServer` tracks client lifetime from `ready` (`let_in`), not from process spawn/slot wait, and stops the client once `CLIENT_LIMIT_S` elapses after ready.
+- `check PLAN --pictures` takes a screenshot per step (into `shots/`) and `check PLAN` without `--pictures` takes none and keeps passing.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/test_play_server.py`
 
 ## Decisions and evidence
 
