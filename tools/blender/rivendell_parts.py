@@ -53,8 +53,9 @@ TILE = 1.0
 TUCK = (0.06, 0.04)
 CUT, ROUGH, GRAIN = 4.0, 6.0, 8.0
 Finish = namedtuple("Finish", "white mottle grain frame waves")
+POST_WOOD = (0.88, 0.815, 0.69)
 FINISHES = {
-    "rivendell": Finish((0.93, 0.885, 0.775), 0.035, 0.22, (0.69, 0.485, 0.245), False),
+    "rivendell": Finish((0.93, 0.885, 0.775), 0.035, 0.22, POST_WOOD, False),
     "havens": Finish((0.835, 0.862, 0.872), 0.075, 0.42, (0.62, 0.635, 0.615), True),
 }
 RAILING = (0.9, 0.89, 0.868)
@@ -264,7 +265,45 @@ def bay_half(part):
     C.laid(part, masonry(half=QUARTER), about(DEEP))
 
 
-def bay_window(part):
+BAR_BACK, BAR_FRONT, BAR_WIDE = -0.272, -0.232, 0.055
+LANCET_FOOT, LANCET_SPAN, LANCET_REACH, RING_AT, RING_SIZE = 1.9, 1.07, 0.832, 0.17, 10
+
+
+def arc(centre, reach, first, last, steps):
+    return [(centre[0] + reach * math.cos(t), centre[1] + reach * math.sin(t)) for t in (math.radians(first + (last - first) * i / steps) for i in range(steps + 1))]
+
+
+def bar(points, closed=False):
+    count, rings = len(points), []
+    for i, (x, y) in enumerate(points):
+        before = points[i - 1] if closed or i else points[i]
+        after = points[(i + 1) % count] if closed or i < count - 1 else points[i]
+        run = math.hypot(after[0] - before[0], after[1] - before[1])
+        nx, ny = -(after[1] - before[1]) / run, (after[0] - before[0]) / run
+        rings.append([(x + nx * BAR_WIDE / 2, y + ny * BAR_WIDE / 2, BAR_BACK), (x - nx * BAR_WIDE / 2, y - ny * BAR_WIDE / 2, BAR_BACK), (x, y, BAR_FRONT)])
+    solid = C.Solid("oak")
+    solid.loops([*rings, rings[0]] if closed else rings, (1.0,) * (count + (1 if closed else 0)))
+    if not closed:
+        for end in (rings[0], rings[-1]):
+            solid.face(tuple(end))
+    return solid
+
+
+def tracery():
+    outer, inner = -LANCET_REACH, -LANCET_REACH + LANCET_SPAN
+    bars = []
+    for hand in (-1, 1):
+        mirrored = lambda points, hand=hand: [(-hand * x, y) for x, y in points]
+        bars.append(bar(mirrored(arc((inner, LANCET_FOOT), LANCET_SPAN, 180.0, 120.0, 6))))
+        bars.append(bar(mirrored(arc((outer, LANCET_FOOT), LANCET_SPAN, 60.0, 0.0, 6))))
+        bars.append(bar(mirrored([(inner, SILL + 0.05), (inner, LANCET_FOOT)])))
+    top = LANCET_FOOT + math.sqrt(LANCET_SPAN ** 2 - outer ** 2)
+    bars.append(bar([(0.0, top + 0.227), (0.065, top + 0.312), (0.0, top + 0.397), (-0.065, top + 0.312)], True))
+    bars.append(bar([(RING_AT * math.cos(t), top + RING_AT * math.sin(t)) for t in (math.tau * i / RING_SIZE for i in range(RING_SIZE))], True))
+    return bars
+
+
+def bay_window(part, grid=False):
     turns = bends(ROUND)
     ring = lambda half, foot, z: [(x, y, z) for x, y in arched(half, foot, turns)]
     wall = masonry(arched(CLEAR + RIM, SILL - RIM, turns), arched(CLEAR, SILL, turns))
@@ -273,17 +312,24 @@ def bay_window(part):
     slope = lambda p: (p[0], p[1] - 0.02 * (p[2] > -0.01), p[2])
     sill = C.box((-1.08, SILL - 0.09, -0.04), (1.08, SILL + 0.012, 0.0), taper=slope)
     oak = C.Solid("oak")
-    oak.loops([ring(CLEAR + 0.004, SILL - 0.004, -0.33), ring(CLEAR + 0.004, SILL - 0.004, -0.2), ring(0.852, SILL + 0.048, -0.2), ring(0.832, SILL + 0.068, -0.222),
-               ring(0.832, SILL + 0.068, -0.33), ring(CLEAR + 0.004, SILL - 0.004, -0.33)], (0.7, 0.9, 1.0, 0.8, 0.7, 0.7))
+    if grid:
+        oak.loops([ring(CLEAR + 0.004, SILL - 0.004, -0.33), ring(CLEAR + 0.004, SILL - 0.004, -0.2), ring(0.852, SILL + 0.048, -0.2), ring(0.832, SILL + 0.068, -0.222),
+                   ring(0.832, SILL + 0.068, -0.33), ring(CLEAR + 0.004, SILL - 0.004, -0.33)], (0.7, 0.9, 1.0, 0.8, 0.7, 0.7))
+    else:
+        oak.loops([ring(CLEAR + 0.004, SILL - 0.004, -0.33), ring(CLEAR + 0.004, SILL - 0.004, -0.2), ring(0.832, SILL + 0.068, -0.2),
+                   ring(0.832, SILL + 0.068, -0.33), ring(CLEAR + 0.004, SILL - 0.004, -0.33)], (0.7, 0.9, 1.0, 0.7, 0.7))
     pane = C.Solid("pane")
     pane.loops([ring(0.845, SILL + 0.055, z) for z in (-0.29, -0.272)], (1.0, 1.0))
     for z in (-0.29, -0.272):
         pane.fill(arched(0.845, SILL + 0.055, turns), lambda x, y, z=z: (x, y, z), paint=lambda x, y: ("pane", x / 2 + 0.5, (y - 1.0) / 2.2))
     solids = [wall, sill, oak, pane]
-    crown = SPRING + math.sqrt(0.845 ** 2 - 0.3 ** 2)
-    solids += [C.box((x - 0.024, SILL + 0.055, -0.32), (x + 0.024, crown, -0.222), "oak") for x in (-0.285, 0.285)]
-    solids.append(C.box((-0.84, SPRING - 0.014, -0.3), (0.84, SPRING + 0.014, -0.24), "oak"))
-    solids += [C.box((-0.84, y - 0.007, -0.298), (0.84, y + 0.007, -0.258), "oak") for y in (1.56, 1.88)]
+    if grid:
+        crown = SPRING + math.sqrt(0.845 ** 2 - 0.3 ** 2)
+        solids += [C.box((x - 0.024, SILL + 0.055, -0.32), (x + 0.024, crown, -0.222), "oak") for x in (-0.285, 0.285)]
+        solids.append(C.box((-0.84, SPRING - 0.014, -0.3), (0.84, SPRING + 0.014, -0.24), "oak"))
+        solids += [C.box((-0.84, y - 0.007, -0.298), (0.84, y + 0.007, -0.258), "oak") for y in (1.56, 1.88)]
+    else:
+        solids += tracery()
     for solid in solids:
         C.laid(part, solid, about(DEEP))
 
@@ -504,6 +550,7 @@ PARTS = {"bay-plain": (bay_plain, lambda gate, finish: stone_sheet(gate, finish,
          "panel": (lambda part: panelling(part, False), panel_sheet), "panel-window": (lambda part: panelling(part, True), panel_sheet),
          "bay-half": (bay_half, lambda gate, finish: stone_sheet(gate, finish, carved=("frieze",), fine=200, half=True)), "panel-half": (lambda part: panelling(part, False, QUARTER), lambda gate, finish: panel_sheet(gate, finish, True)),
          "band": (band, lambda gate, finish: stone_sheet(gate, finish, ("frieze",))), "band-corner": (band_corner, lambda gate, finish: stone_sheet(gate, finish, fine=60)), "eave-strut": (eave_strut, strut_sheet)}
+OVERRIDES = {"havens": {"bay-window": (lambda part: bay_window(part, True), window_sheet)}}
 FINISHED = {"rivendell": tuple(PARTS), "havens": ("bay-plain", "bay-window", "bay-half", "balustrade-run", "balustrade-post")}
 
 
@@ -517,6 +564,7 @@ def run(parts, finished, about):
     source = os.path.join(E.KIT, E.FROM + ".glb")
     if not os.path.isfile(source):
         raise SystemExit("rivendell_parts: %s is missing, nothing written (tools/store.sh pull)" % source)
+    parts = {**parts, **OVERRIDES.get(args.finish, {})}
     names = args.part or list(finished[args.finish])
     finish = FINISHES[args.finish]
 
