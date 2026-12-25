@@ -785,8 +785,6 @@ static func ceiling_named(catalogue: MapCatalogue, room: MapRoomView, items: Arr
 		memo[asked] = names_ceiling(catalogue, room, items, spec, item)
 	return bool(memo[asked])
 
-const CEILING_WORDS: String = "\\b(ceilings?|beams?|rafters?|roof|overhead)\\b"
-
 static func names_ceiling(catalogue: MapCatalogue, room: MapRoomView, items: Array[Dictionary], spec: Dictionary, item: Dictionary) -> bool:
 	if not bool(spec.get("holds", false)) or str(spec.get("hold_words", "")).is_empty():
 		return false
@@ -794,8 +792,8 @@ static func names_ceiling(catalogue: MapCatalogue, room: MapRoomView, items: Arr
 	for other: Dictionary in items:
 		if str(other.get("prop", "")) == str(item.get("prop", "")):
 			told += ". " + str(other.get("evidence", "")) + ". " + str(other.get("where", ""))
-	var named := RegEx.create_from_string("(?i)\\b(" + str(spec["hold_words"]) + ")\\b")
-	var roofed := RegEx.create_from_string("(?i)" + CEILING_WORDS)
+	var named: RegEx = WordLists.compiled("\\b(?:" + str(spec["hold_words"]) + ")\\b")
+	var roofed: RegEx = WordLists.rx("map_props.CEILING_WORDS")
 	for sentence: String in RoomWords.normalize(told).split(".", false):
 		if named.search(sentence) != null and roofed.search(sentence) != null:
 			return true
