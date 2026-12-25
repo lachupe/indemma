@@ -65,11 +65,22 @@ def display_key(key_spec):
     return key_spec
 
 
-def key_for_command(by_cmd, predicate, fallback):
+def key_for_command(by_cmd, predicate, fallback, prefer_keypad=False):
+    matches = []
     for cmd, keys in by_cmd.items():
         if predicate(cmd):
-            return display_key(keys[0])
-    return fallback
+            matches.extend(keys)
+    if not matches:
+        return fallback
+    if prefer_keypad:
+        for key_spec in matches:
+            if key_spec.startswith("Keypad "):
+                return display_key(key_spec)
+    else:
+        for key_spec in matches:
+            if not key_spec.startswith("Keypad "):
+                return display_key(key_spec)
+    return display_key(matches[0])
 
 
 def split_combo(key_label):

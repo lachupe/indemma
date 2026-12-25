@@ -132,7 +132,7 @@ def words_and_commands(shots_dir, by_cmd):
 
 def the_stat_corner(shots_dir, by_cmd):
     s = g.blank(85)
-    k_kp = g.key_for_command(by_cmd, lambda c: c == "#peek stat", "Keypad Enter")
+    k_kp = g.key_for_command(by_cmd, lambda c: c == "#peek stat", "Keypad Enter", prefer_keypad=True)
     k_left = "key left of 1"
     for cmd, keys in by_cmd.items():
         if cmd == "#peek stat" and "Physical QuoteLeft" in keys:
@@ -151,7 +151,7 @@ def the_stat_corner(shots_dir, by_cmd):
     g.note(s, (496, 94), "hold either key:", 24, 1.5)
     b_kp = g.key_combo(s, 488, 140, k_kp, size=48, seed=3, fsize=18)
     g.note(s, (544, 204), "or", 22, 0)
-    b_l1 = g.key_combo(s, 510, 240, k_left, size=48, seed=9, fsize=20)
+    b_l1 = g.key_combo(s, 510, 240, k_left, size=48, seed=9, fsize=22)
     g.note(s, (486, 300), "(key left of 1)", 21, -1.0)
     g.arrow(s, (450, 186), (b_kp[0] - 8, 168), -8, 4)
     g.arrow(s, (max(b_kp[2], b_l1[2]) + 10, 200), (748, 200), 6, 5)
@@ -226,25 +226,25 @@ def connecting(shots_dir, _by_cmd):
 
     g.mascot(s, 118, 390, 1.05, "point", seed=2)
 
-    s.rrect((220, 94, 620, 214), 12, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=3)
-    g.note(s, (242, 108), "1. Built-in core (default)", 25, 0, path=g.HEADING)
-    g.note(s, (242, 146), "Connects straight to MUME over TLS.\nNo extra software needed.", 22, 0)
+    s.rrect((214, 94, 650, 214), 12, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=3)
+    g.note(s, (234, 108), "1. Built-in core (default)", 23, 0, path=g.HEADING)
+    g.note(s, (234, 144), "Connects straight to MUME over TLS.\nNo extra software needed.", 20, 0)
 
-    s.rrect((220, 246, 620, 366), 12, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=4)
-    g.note(s, (242, 260), "2. Separate MMapper", 25, 0, path=g.HEADING)
-    g.note(s, (242, 298), "Switch transport to MMapper.\nHost and port (default 4243) are editable.", 22, 0)
+    s.rrect((214, 246, 650, 366), 12, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=4)
+    g.note(s, (234, 260), "2. Separate MMapper", 23, 0, path=g.HEADING)
+    g.note(s, (234, 296), "Switch transport to MMapper.\nHost and port (default 4243) are editable.", 20, 0)
 
-    s.rrect((220, 398, 620, 536), 12, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=5)
-    g.note(s, (242, 412), "3. Another client on localhost:4242", 24, 0, path=g.HEADING)
-    g.note(s, (242, 450), "Turn on in Connection & Proxy (off by default).\nOptional MMapper _ commands layer beside it.", 21, 0)
+    s.rrect((214, 398, 650, 536), 12, fill=(244, 234, 206), outline=g.INK, width=2.6, seed=5)
+    g.note(s, (234, 412), "3. Another client on localhost:4242", 22, 0, path=g.HEADING)
+    g.note(s, (234, 448), "Turn on in Connection & Proxy (off by default).\nOptional MMapper _ commands layer beside it.", 19, 0)
 
-    g.arrow(s, (164, 300), (212, 160), -18, 6)
-    g.arrow(s, (172, 326), (212, 306), 0, 7)
-    g.arrow(s, (166, 352), (212, 462), 18, 8)
+    g.arrow(s, (162, 300), (206, 160), -18, 6)
+    g.arrow(s, (170, 326), (206, 306), 0, 7)
+    g.arrow(s, (164, 352), (206, 462), 18, 8)
 
     src = shot_path(shots_dir, "settings-connection.png")
     if src:
-        g.pin(s, src, (480, 120, 1440, 960), 668, 52, 570, 500, 0.8, "Settings > Connection & Proxy", 9, true_colour=True)
+        g.pin(s, src, (480, 120, 1440, 960), 680, 52, 558, 490, 0.8, "Settings > Connection & Proxy", 9, true_colour=True)
     else:
         g.terminal(s, 740, 180, 360, 240, seed=9, lines=("localhost:4242", "> _open north", "Ok."))
         g.note(s, (740, 456), "Settings > Connection & Proxy", 24, -1.0)
