@@ -15,36 +15,35 @@ deep_check: "tests/hud_round3_smoke.gd"
 # FEAT.788 — Status panel: Armour % in OB/DB/PB row, thin XP + TP bars, small money in lower right
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-25): "Do we show xp and xp to level ? Add thin line to the status bar, i guess. And money" -> "The status panel. Review the design of it" -> "gold in the right lower corner, small / xp bar needs tp bar next to it / i guess add armour % in the ob db pb line".
+Outcome: Enhance the bottom-right status panel (`StatusCorner` + `StatsBar`):
+1. Add Armour % (`Arm 45%` / `—`) to the `OB · DB · PB` figures row in `StatsBar` (clickable to refresh `stat`, fixed width, freshness alpha, tooltip `"Armour absorption"`).
+2. Replace the passive 1 px divider rule between figures and modes with a thin side-by-side XP bar + TP bar (using `XpBar` + `CharVitals` XP/TP progress & tooltips showing exact XP/TNL and TP/TNL).
+3. Add a small `MoneyView` (gold/silver/copper coin icons at `TINY_SIZE`) in the lower-right corner of the status panel (driven by `CharSheet` gold/silver/copper, `—` when unknown).
+4. Keep the top-left hero frame (`UnitFrame`) without XP (`frame.with_xp = false`, preserving the 2026-10-11 decision).
+Depends on: none.
+Constraints: Follow GDScript style (`skills/gdscript/indemma-gdscript/SKILL.md`), zero comments in new/changed `.gd` code, commit `.uid` files for any new scripts, no absolute paths, reuse `MoneyView` (FEAT.185: one widget for all money) and `XpBar` / `CharVitals`.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `src/runtime/hud/stats_bar.gd`, `src/runtime/hud/status_corner.gd`, `src/runtime/hud/xp_bar.gd`, `src/runtime/hud/money_view.gd`, `src/runtime/session/char_vitals.gd`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `StatsBar` shows `OB`, `DB`, `PB`, and `Arm` (percentage, e.g. `45%`, or `—` when unknown) in the figures row; clicking `Arm` sends `stat` like `OB`/`DB`/`PB`.
+- Between the figures row and the modes row in `StatusCorner`, a thin XP progress bar and a thin TP progress bar sit side by side; hovering each shows exact XP + XP to next level and exact TP + TP to next level from `CharVitals`.
+- A small `MoneyView` (`TINY_SIZE`) sits in the lower-right corner of the status panel (right of the mood/cast row, above the system buttons), updating from `CharSheet` purse coins (`gold`, `silver`, `copper`).
+- The dark status ground encloses all status rows cleanly and stops above the system buttons, with no overlap at 1280x720, 1600x900, 1920x1080, and 2560x1440.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: hud_corners_smoke
+- check: hud_round3_smoke
+- check: stats_bar_smoke
+- check: money_view_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+User (2026-12-25): "gold in the right lower corner, small", "xp bar needs tp bar next to it", "i guess add armour % in the ob db pb line". Keeps `UnitFrame` without XP (2026-10-11 decision intact).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: build in dedicated worktree `mume3d-status-panel` (`feat/status-panel-1225`), review, capture screenshot of the updated status panel for the user's look, gate, and hand over.
