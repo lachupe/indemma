@@ -135,3 +135,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Question for the user
 
 - The square at Tree Top 118067 is the plank deck the code draws inside every room up a tree. No installed model is a round deck at room size (16 m): the woodsman lookout deck is 4.5 m across and 3.2 m tall, the elven talan is Lorien style, and the Eriador tree platform has a square deck too. Should the deck be redrawn in code as an irregular round platform of planks around a trunk, or should a new room-size platform model be made?
+
+## User decision 2026-12-25
+
+The user: "Make the platform not fully square, just look for better representation. Get inspiration in images ask tripo session for images"
