@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "No bush, reed or boulder drawn as a model reaches over a roofed floor on the whole map"}
+topic_plan: "self"
+fast_check: "cover_house_floor_smoke"
+deep_check: "landing gate and the whole-map count"
 ---
 
 # FIX.1737 — Bushes, reeds, boulders and other cover drawn as models are kept off house floors by their root only, so they may reach in through the wall
