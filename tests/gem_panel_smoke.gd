@@ -128,6 +128,9 @@ func run() -> void:
 	var wanted: AABB = uncut_leaf_box(view, map, row)
 	var got: AABB = box_of(leaf)
 	check(differs(wanted, got) <= 0.02, "the hung leaf stands where the uncut part's own leaf node stands (off by %.3f m): %s against %s" % [differs(wanted, got), got, wanted])
+	var mesh: ArrayMesh = GemLeaves.panel_mesh(PIECE, real_panel())
+	print("gem_panel_smoke: panel mesh ", mesh.get_aabb() if mesh != null else "null", " side row empty: ", WayRecords.side_row(map, "31", "east").is_empty(),
+			" conceals: ", DiscoveryPolicy.row_conceals(WayRecords.side_row(map, "31", "east")))
 	var panel: Node3D = view.get_node_or_null(GemLeaves.PANEL + "east") as Node3D
 	check(panel != null, "a hidden way's leaf has its wall patch")
 	if panel == null:
