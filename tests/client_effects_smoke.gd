@@ -483,7 +483,8 @@ func injected() -> void:
 			seconds += 10.0
 			link.sent.clear()
 			ways[way].call(text)
-			check(link.sent == ["tell Kili " + flat(text)], "%s holding %s is data, one command: %s" % [way, text.c_escape(), link.sent])
+			var expected: String = LastTeller.teller(text) if way == "$tell" else flat(text)
+			check(link.sent == ["tell Kili " + expected], "%s holding %s is data, one command: %s" % [way, text.c_escape(), link.sent])
 	link.sent.clear()
 	said.clear()
 	commands.run("$mob", {"mob": "#gd OS.get_name()"})
@@ -502,6 +503,7 @@ func by_target(text: String) -> void:
 	commands.run("tell Kili $target")
 
 func by_teller(text: String) -> void:
+	commands.forget_tellers()
 	commands.told_by(text)
 	commands.run("tell Kili $tell")
 
