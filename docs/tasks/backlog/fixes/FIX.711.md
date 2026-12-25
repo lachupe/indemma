@@ -7,11 +7,12 @@ area: "fix"
 renamed_from: []
 owner: "Bugfixing"
 track: "Bugfixing"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/711-higher-land-face-1225"
 worktree: "mume3d-bf-711"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-711", "branch": "fix/711-higher-land-face-1225", "started": "2026-12-25T13:02:59Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "426a7815f51d", "verdict": "hold", "check": ["land_holes_smoke"], "remaining": "pictures: the figure in sight in 108079, Tharbad, Ost, Rivendell", "source": "storage/topics/bugfixing-1224b/review-independent-711.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.711 — Ost-in-Edhil, a few rooms south of the bridge: closed west side to rooms on higher land, nothing drawn in the west rooms seen from the lower level
@@ -91,3 +92,16 @@ Branch fix/711-1225: land of a higher storey is cut only over a frame room at or
 ## Taken over 2026-12-25
 
 Session 945cc9a8 gave this ticket to Bugfixing (its answers 9de172808ca6 and da24d22ba074). FIX.711: its branch fix/711-1225 is not to be landed again; round 2 on fix/711-higher-land-face-1225 narrows the user's Yes to land outdoors, which the user is to be told when it is shown. FIX.1719: joined on fix/1719-joined-1225 from 9c0b7f8a44 and cfb46a517a.
+
+## Independent review 2026-12-25 · 426a7815f51d · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 426a7815f51d
+- verdict: hold
+- check: land_holes_smoke
+- remaining: pictures: the figure in sight in 108079, Tharbad, Ost, Rivendell
+- source: storage/topics/bugfixing-1224b/review-independent-711.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
