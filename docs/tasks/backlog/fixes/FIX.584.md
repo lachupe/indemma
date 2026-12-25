@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+track: "Shaders track"
 ---
 
 # FIX.584 — A dark smear along the Greenway just north of Bree 117098
