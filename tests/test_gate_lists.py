@@ -77,6 +77,43 @@ class RealGateLists(unittest.TestCase):
         for scope, files in gate_lists.SCOPE_FILES.items():
             for name in files:
                 self.assertTrue(list(REAL.glob(name)), "%s names %s" % (scope, name))
+        for path in sorted(gate_lists.WARM_KINDS_CODE | gate_lists.WARM_KINDS_DATA):
+            self.assertTrue((REAL / path).is_file(), "warm_kinds names %s" % path)
+
+    def test_warm_kinds_picks_every_real_source_and_skips_unrelated(self):
+        must_pick = (
+            "data/creature_catalogue.json",
+            "data/players/body-plan.json",
+            "assets/house_parts/bree_line/wall-a.glb",
+            "data/render/warm_kinds.json",
+            "data/props/imported_pieces.json",
+            "data/house_kit/bree_crowns.json",
+            "src/runtime/world/shaders/terrain_water.gdshader",
+            "src/runtime/world/shaders/fbm_tile.gdshaderinc",
+            "src/runtime/world/waterfalls.gd",
+            "src/runtime/houses/house_kit_crown.gd",
+            "src/runtime/app/world_hover.gd",
+            "src/runtime/render/shader_warmup.gd",
+            "tools/warm_kinds_census.gd",
+            "src/runtime/world/deleted_former_owner.gd",
+        )
+        for path in must_pick:
+            picked, _ = gate_lists.select([path], "land", "godot", REAL)
+            self.assertIn("warm_kinds_smoke", picked, path)
+
+        must_skip = (
+            "docs/agents/skills.md",
+            "bake/cave_shell/field.py",
+            "src/runtime/render/graphics_settings.gd",
+            "src/runtime/rooms/room_ways_builder.gd",
+            "src/runtime/bodies/rig_pool.gd",
+            "src/runtime/world/cover_settle.gd",
+            "src/shared/rooms/ground_producer.gd",
+            "assets/house_parts/bree_line/green.png",
+        )
+        for path in must_skip:
+            picked, _ = gate_lists.select([path], "land", "godot", REAL)
+            self.assertNotIn("warm_kinds_smoke", picked, path)
 
 
 class GateListRules(unittest.TestCase):

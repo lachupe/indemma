@@ -15,6 +15,7 @@ func run() -> void:
 	fixture = test_path("warm_kinds_fixture")
 	var census := Census.new()
 	var text: String = census.held_set(root, Census.shipped_of(Census.WALK), Census.walks_shipped())
+	print("warm_kinds_smoke: parts %s" % census.timing_summary())
 	check(FileAccess.get_file_as_string(ShaderWarmup.SHIPPED) == text,
 		"data/render/warm_kinds.json is what the figures, catalogues and owners give (%s): else run tools/warm_kinds.sh and commit it" % census.counts())
 	check(census.dropped.is_empty(), "every held kind can be made: %s" % ", ".join(census.dropped))
@@ -83,7 +84,8 @@ func walks_expire() -> void:
 			and not Census.unseen_too_long(by_id[ShaderWarmup.kind_id(stays)], walk) and int(by_id[ShaderWarmup.kind_id(stays)]["w"]) == walk,
 			"a walk kind unseen in %d walks %s, one seen stays" % [unseen, "leaves" if unseen >= Census.UNSEEN_MOST else "stays"])
 	var census := Census.new()
-	var text: String = census.held_set(root, held, 1 + Census.UNSEEN_MOST)
+	census.take_walked(held, 1 + Census.UNSEEN_MOST)
+	var text: String = census.document()
 	check(census.expired.has(ShaderWarmup.kind_id(leaves)) and not census.found.has(ShaderWarmup.kind_id(leaves))
 		and text.contains("\"walks\": %d," % (1 + Census.UNSEEN_MOST)), "the held set leaves it out and counts the walks")
 
