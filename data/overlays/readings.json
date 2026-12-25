@@ -3,6 +3,11 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:1669150": {
+			"hand": [
+				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [0.0, -5.6], "facing": 0.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: Guard Cave (9274): \"Stone walls have been carved here by brute force, and timbers shore up the mine entrance to the south.\": two posts and a beam just inside the south way, the way passing between them. Undo: drop this line"}
+			]
+		},
 		"mume:16649802": {
 			"hand": [
 				{"prop": "rubble", "pieces": ["decor_ore_lumps_a"], "anchor": "floor", "at": [5.5, 5.5], "facing": 30.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Midst of a Quarry (9432): \"Open pits where the slaves dig ore from the ground line the walkway\": dug ore beside the walkway. Undo: drop this line"},
