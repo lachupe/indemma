@@ -116,7 +116,12 @@ _Read at intake on 2026-12-25 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Bree's small form seen from 117097 (the ticket's own camera) shows a shallow earth ditch just outside the hedge, at the houses' scale, only where the real dike runs: west (whole where the Road crosses), south and east (bridged); none on the north along the hill. Measured: the real dike (depth 3.6, top width about 16) at the form's scale 0.025 is 0.09 deep (0.13 with the form's 1.4 steepening) and 0.40 wide; the form had 2.2 deep (24 times) on all four sides. Cause: the gem row's own `ditch` (gem.bree in data/overlays/gems_hand.json), not the land edge; now side west, south, east, depth 0.13.
+- North: the ground runs from the last houses up into Bree-hill with no ditch, gap or wall (rooms 117070, 117066, 117986 from outside). Other towns' forms: only gem.bree is a settlement form; no other gem row carries a ditch on a form.
+- The rule is the row's, not a Bree patch: a form's ditch follows its space's earthworks sides and the houses' scale. Needs the bake (the gem row's ditch changes the baked bed and surface row).
+- Lórien's small form is redrawn on another branch; left out.
+
+Capture rooms: 117097, 117063, 117068, 117070, 117066, 117986
 
 ## Processing and acceptance
 
