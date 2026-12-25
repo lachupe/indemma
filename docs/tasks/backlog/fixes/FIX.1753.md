@@ -12,36 +12,20 @@ verification: {}
 # FIX.1753 — A ceiling of black slate is drawn as pale dressed stone (119778, 119779, 119800)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the review of FIX.1702 (Bugfixing session, 2026-12-25).
+Outcome: a ceiling the words call black or dark slate looks like dark slate, not like the pale stone of its people.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 119779 ("the ceiling is made of another massive sheet of black slate") and 119778 ("the large sheet of black slate") draw a dark slate ceiling.
+- 119800 ("a huge piece of slate forms the ceiling") draws slate.
+- Elven rooms whose words name white or no colour keep the pale dressed stone.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_readings_materials.py, ceilings_smoke; a picture of 119779 and 119800 after the bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+No dark slate or dark stone ceiling exists: `slate` in materials.json is roof tiles, and the roof record holds one `named` layer per people, without a colour. Before FIX.1702 these rooms had white plaster.
+Source: storage/topics/bugfixing-1224b/review-independent-1702.md.
