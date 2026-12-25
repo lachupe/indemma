@@ -13,6 +13,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
+from bake.far import land_drawn  # noqa: E402
 from bake.shared import cover_codecs as cc  # noqa: E402
 from bake.surface import cover_field as cf  # noqa: E402
 from bake.surface import land_table as lt  # noqa: E402
@@ -227,6 +228,9 @@ def shader_source():
     for name, val in float_consts():
         out.append("const float COVER_%s = %s;\n" % (name, fl(val)))
     out.append("const vec3 COVER_CRACKED_TINT = vec3(%s);\n" % v3(cc.CRACKED_TINT))
+    ids = [k for ways in land_drawn.CROP_IDS for k in ways]
+    out.append("#ifdef LAND_TONE\nconst int COVER_ROW_WAYS = %d;\nconst int COVER_CROP_IDS[%d] = int[%d](%s);\n#endif\n"
+               % (land_drawn.ROW_WAYS, len(ids), len(ids), ", ".join(str(k) for k in ids)))
     _offsets, held = held_offsets()
     names = list(tables().keys())
     _all, count = offsets_of(names)

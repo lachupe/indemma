@@ -748,7 +748,7 @@
    "sees": "the near land's colour, materials, water, ways and marks, drawn once in the bake by the land painter and written as one block of pictures for every near tile (256 units, 12 layers, the near tone at half a unit), with a patch for every secret walk and every miniature that changes it; two tiles show the same at the texels they share",
    "stage": "3 bake step 8n",
    "owner": "bake/far/land_place.py:built",
-   "record": "the piece store's land_place.tile, exported to data/world/land_place.bin (bake/far/land_place_file.py)",
+   "record": "the piece store's land_place.tile, exported to data/world/land_place.N.bin (bake/far/land_place_file.py)",
    "readers": [
     "bake/far/land_place_check.py",
     "src/runtime/world/land_place_file.gd",
@@ -803,7 +803,7 @@
    "sees": "which points of the land's ways a secret walk alone makes: the shipped paint holds none of them, each pair of rooms has its own patch with a rank a point, and all patches laid are the paint with every walk in; a road of another walk through the same cells stays",
    "stage": "3 bake step 7p",
    "owner": "bake/paint/secret_walks.py:patches",
-   "record": "the piece store's paint.secret, carried by data/world/land_place.bin",
+   "record": "the piece store's paint.secret, carried by data/world/land_place.N.bin",
    "readers": [
     "bake/paint/surface_paint.py",
     "bake/far/land_place.py",
@@ -6130,6 +6130,29 @@
    ],
    "drawn_check": "tests/test_deck_owner.py Shipped (every dock and pier deck in the baked water.json is a room the client draws as a deck)",
    "ticket": "FIX.807",
+   "state": "settled"
+  },
+  {
+   "id": "land.crop_row_way",
+   "sees": "which way a field's crop rows run on the far land: east-west, north-south or one of the two diagonals",
+   "stage": "cover (the room's row step), the far tiles' word pass (the material row of the field's way), the land's material set (its pictures)",
+   "owner": "bake/surface/cover_stage.py:row_step",
+   "record": "cover.bin's field texel holds the row step; bake/far/land_drawn.py CROP_IDS names the material row of each crop and way, written for the painter by tools/gen_cover_codecs.py",
+   "readers": [
+    "bake/land_painter/world_terrain_body.gdshaderinc",
+    "bake/far/land_drawn.py",
+    "tools/land_tiles_set.py",
+    "tools/gen_cover_codecs.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_tiles_set.py",
+    "tests/test_land_drawn.py",
+    "tests/test_cover_codecs.py"
+   ],
+   "drawn_check": "tests/test_land_tiles_set.py (the made row pictures run their way and repeat, and a turned field's material row holds its spacing)",
+   "ticket": "PERF.216",
    "state": "settled"
   },
   {

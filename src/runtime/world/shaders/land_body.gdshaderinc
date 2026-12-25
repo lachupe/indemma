@@ -18,7 +18,8 @@ void fragment() {
 	float pixel = max(length(dFdx(world_xz)), length(dFdy(world_xz)));
 	vec2 field = vec2(world_xz.x + world_origin.x * 16.0, world_xz.y - world_origin.y * 16.0);
 	FarLand near = FarLand(vec3(0.0), vec3(0.0, 1.0, 0.0), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-	float use = land_near(near, field, pixel, normal, CAMERA_POSITION_WORLD);
+	float water;
+	float use = land_near(near, field, pixel, normal, CAMERA_POSITION_WORLD, water);
 	FarLand far = near;
 	if (use < 1.0 || atlas_amount > 0.0) {
 		far = far_walk(field, pixel);
@@ -35,8 +36,8 @@ void fragment() {
 	vec3 color = far.colour;
 	vec3 bump = normalize(far.bump);
 	vec2 bend = (texture(noise_map, world_xz / 29.0).ra - 0.5) * 8.0;
-	float open_water = max(far.sea, far.river);
-	float pool = far.sea * smoothstep(0.4, 0.8, far.road);
+	float pool = max(far.sea * smoothstep(0.4, 0.8, far.road), water * use);
+	float open_water = max(max(far.sea, far.river), pool);
 	if (atlas_amount > 0.0) {
 		color = mix(color, atlas_colour(color, normal, far.road, open_water, far.marsh, far.marshland, far.fine), atlas_amount);
 		bump = normalize(mix(bump, normal, 0.88 * atlas_amount));
