@@ -232,7 +232,7 @@ def _shut_in(wet):
     """The dry pieces (4 ways) that water closes all round."""
     seen, out = wet.copy(), []
     H, W = wet.shape
-    for start in zip(*np.nonzero(~wet)):
+    for start in zip(*np.nonzero(~wet), strict=True):
         if seen[start]:
             continue
         seen[start] = True

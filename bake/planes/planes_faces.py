@@ -36,7 +36,7 @@ import time
 import numpy as np
 
 from bake.planes import abrupt_face, canyon_planes
-from bake.planes.channel_meander import bend_share, closing_pairs, meander_points
+from bake.planes.channel_meander import bend_share, closing_pairs, meander_points, shore_level, specks
 from bake.sockets import waterway
 from bake.surface import surface_window
 from bake.surface import surface_plates
@@ -946,21 +946,17 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         add &= ~wet & ~land_held
         if not add.any():
             break
-        lv = np.full((H, W), np.inf)
-        lv_hi = np.full((H, W), -np.inf)
-        lvw = np.where(wet, lev, np.inf)
-        lvw_hi = np.where(wet, lev, -np.inf)
-        for dy in range(-CLOSE_REACH, CLOSE_REACH + 1):
-            for dx in range(-CLOSE_REACH, CLOSE_REACH + 1):
-                lv = np.minimum(lv, shift(lvw, dy, dx, fill=np.inf))
-                lv_hi = np.maximum(lv_hi, shift(lvw_hi, dy, dx, fill=-np.inf))
-        add &= ~(lv_hi - lv >= FACE_DROP)
+        add, lv = shore_level(add, wet, lev, CLOSE_REACH, FACE_DROP)
         if not add.any():
             break
         lev = np.where(add, lv, lev)
         out = np.where(add, np.minimum(out, lv - water_verdict.SHEET_BED), out)
         wet |= add
         closed += int(add.sum())
+    add, lv = shore_level(specks(wet) & ~land_held, wet, lev, CLOSE_REACH, FACE_DROP)
+    lev = np.where(add, lv, lev)
+    out = np.where(add, np.minimum(out, lv - water_verdict.SHEET_BED), out)
+    wet, closed = wet | add, closed + int(add.sum())
     from bake.water import marsh as marsh_
     jg, ig = np.mgrid[j0:j1, i0:i1]
     marsh_rects, other_rects, ponds, marsh_mids = [], [], [], []

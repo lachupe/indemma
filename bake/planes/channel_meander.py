@@ -16,6 +16,7 @@ STILL_HOLD = 1
 STRUCTURE_HOLD = 4
 STILL_EASE = 4
 STILL_DROP = 0.3
+SPECK = 6
 
 
 def bend_share(shape, segs, fixed, decks, j0, i0):
@@ -63,6 +64,37 @@ def closing_pairs(segs, seg_at, rooms, again, share):
     way = np.array(runs + [-1])[np.where(seg_at >= 0, seg_at, len(segs))]
     way = np.where(share >= 0.5, way, -1)
     return [(dy, dx, (way == n) | (again & (way >= 0))) for n, (dy, dx) in enumerate(PAIRS)]
+
+
+def specks(wet):
+    """The dry points of the pieces of at most SPECK points (4 ways) that water closes all round: the gaps a bent channel leaves
+    where closing_pairs() closes nothing. A piece at the window's edge is not known to be shut in."""
+    dry, none = ~wet, wet.size
+    label = np.where(dry, np.arange(none, dtype=np.int32).reshape(wet.shape), np.int32(none))
+    around = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    for _ in range(SPECK - 1):
+        for dy, dx in around:
+            label = np.where(dry, np.minimum(label, shift(label, dy, dx, fill=none)), label)
+    goes_on = np.zeros(wet.shape, bool)
+    goes_on[[0, -1], :] = goes_on[:, [0, -1]] = True
+    for dy, dx in around:
+        other = shift(label, dy, dx, fill=none)
+        goes_on |= (other != none) & (other != label)
+    large = np.bincount(label[dry], minlength=none + 1) > SPECK
+    large[label[dry & goes_on]] = True
+    return dry & ~large[label]
+
+
+def shore_level(add, wet, lev, reach, drop):
+    """(add, level): of the points `add` to be closed those that cross no face of `drop` between the water `reach` points round
+    them, and their level, the lowest of it."""
+    low, high = np.where(wet, lev, np.inf), np.where(wet, lev, -np.inf)
+    lv, lv_hi = np.full(wet.shape, np.inf), np.full(wet.shape, -np.inf)
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            lv = np.minimum(lv, shift(low, dy, dx, fill=np.inf))
+            lv_hi = np.maximum(lv_hi, shift(high, dy, dx, fill=-np.inf))
+    return add & ~(lv_hi - lv >= drop), lv
 
 
 def _bent(seg, rooms):

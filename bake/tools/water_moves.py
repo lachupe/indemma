@@ -184,13 +184,17 @@ def water_of(world, segs, y0, y1, bent):
         if not add.any():
             break
         wet |= add
+    if bent:
+        wet |= cm.specks(wet) & ~held & ~fixed_points(world, y0, y1)[0]
     return wet
 
 
 def predicted(world):
-    """The baked water with the difference of the bent and the straight channels laid on it."""
+    """The baked water with the difference of the bent and the straight channels laid on it and its specks closed; with it the
+    two channel waters by themselves, straight and bent."""
     segs = segments(world)
     out = world.wet.copy()
+    straight, winding = np.zeros(world.shape, bool), np.zeros(world.shape, bool)
     H = world.shape[0]
     for top in range(0, H, BAND):
         y0, y1 = max(top - MARGIN, 0), min(top + BAND + MARGIN, H)
@@ -202,7 +206,38 @@ def predicted(world):
         new = water_of(world, near, y0, y1, True)[keep]
         rows = slice(top, min(top + BAND, H))
         out[rows] = (world.wet[rows] | (new & ~old)) & ~(old & ~new)
-    return out
+        straight[rows], winding[rows] = old, new
+    out |= open_specks(world, out, lambda y0, y1: fixed_points(world, y0, y1)[0])
+    return out, straight, winding
+
+
+def open_specks(world, wet, held):
+    """channel_meander.specks() of the whole map, a band at a time, off the points `held`(y0, y1) holds in rows y0..y1."""
+    H = world.shape[0]
+    left = np.zeros(world.shape, bool)
+    for top in range(0, H, BAND):
+        y0, y1 = max(top - MARGIN, 0), min(top + BAND + MARGIN, H)
+        rows = slice(top, min(top + BAND, H))
+        left[rows] = (cm.specks(wet[y0:y1]) & ~held(y0, y1))[top - y0:rows.stop - y0]
+    return left
+
+
+def speck_count(world, wet):
+    """How many shut-in dry pieces of a few points off the dry rooms' cores the water `wet` leaves."""
+    left = open_specks(world, wet, lambda y0, y1: held_land(world, y0, y1))
+    pieces, seen = 0, set()
+    for j, i in zip(*np.nonzero(left), strict=True):
+        if (j, i) in seen:
+            continue
+        pieces, stack = pieces + 1, [(j, i)]
+        seen.add((j, i))
+        while stack:
+            y, x = stack.pop()
+            for p in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if p not in seen and p[0] < left.shape[0] and p[1] < left.shape[1] and left[p]:
+                    seen.add(p)
+                    stack.append(p)
+    return pieces
 
 
 def footprints(world):
@@ -270,8 +305,8 @@ def add_rect(world, things, label, rect):
         things.append((str(label), J.ravel(), I.ravel()))
 
 
-def straight_share(wet):
-    """The share of the water's outline, cut into point edges, that lies in a straight run of more than one cell."""
+def outline(wet):
+    """(straight, all) point edges of the water's outline, straight being in a straight run of more than one cell."""
     total = straight = 0
     for view in (wet, wet.T):
         padded = np.pad(view, 1)
@@ -280,7 +315,7 @@ def straight_share(wet):
             length = np.nonzero(d == -1)[1] - np.nonzero(d == 1)[1]
             total += int(length.sum())
             straight += int(length[length > STRAIGHT_RUN].sum())
-    return straight / max(total, 1)
+    return straight, total
 
 
 def reach_of(wet, J, I):
@@ -316,14 +351,18 @@ def main():
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     world = Baked(a.folder)
-    new = predicted(world)
+    new, straight, winding = predicted(world)
     found = offenders(world, new)
     if a.json:
         print(json.dumps({k: {"of": n, "offenders": bad} for k, (n, bad) in found.items()}))
         return 0
     print("water moves: %d wet points today, %d gained, %d lost" % (
         world.wet.sum(), (new & ~world.wet).sum(), (world.wet & ~new).sum()))
-    print("straight outline: %.1f%% today, %.1f%% with the new line" % (100 * straight_share(world.wet), 100 * straight_share(new)))
+    print("straight outline: %.1f%% today, %.1f%% with the new line" % tuple(
+        100 * a / max(b, 1) for a, b in (outline(world.wet), outline(new))))
+    print("shut-in dry specks: %d today, %d in today's water with the new line; channels alone: %d straight, %d bent" % tuple(
+        speck_count(world, w) for w in (world.wet, new, straight, winding)))
+    print("straight outline edges: %d of %d today, %d of %d with the new line" % (outline(world.wet) + outline(new)))
     for kind, (n, bad) in found.items():
         print("%s: %d of %d" % (kind, len(bad), n))
         print("  " + " ".join(str(b[0]) for b in (bad if not a.top else bad[:a.top])))
