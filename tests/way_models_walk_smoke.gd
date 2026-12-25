@@ -40,6 +40,9 @@ func check_all(catalogue: MapCatalogue) -> void:
 	var fronts: Array[String] = []
 	var walls: Array[String] = []
 	var told: Array[String] = []
+	var spots: Array[String] = []
+	var doors: Array[String] = []
+	var cured: Dictionary = {"arrivals": 0, "doorways": 0}
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "portal":
@@ -57,10 +60,15 @@ func check_all(catalogue: MapCatalogue) -> void:
 				made.configure_portal(catalogue, app.overlay, way, app.window.buildings, Vector3i.ZERO, layout.frame_of(str(way["room"])))
 			if bool(way["front"]):
 				measure_front(catalogue, made, fronts, walls, told)
+				measure_readers(catalogue, made, cured, spots, doors)
 			measure(catalogue, made, asked, counts, apart)
 			made.queue_free()
 	print("way models: %s" % [counts])
 	gem_ways(catalogue)
+	print("cured fronts read: %s" % [cured])
+	check(int(cured["arrivals"]) > 0 and int(cured["doorways"]) > 0, "A cured front's arrival and doorway were read: %s" % [cured])
+	check(spots.is_empty(), "%d arrivals miss the drawn opening: %s" % [spots.size(), spots.slice(0, 20)])
+	check(doors.is_empty(), "%d doorways miss the drawn opening: %s" % [doors.size(), doors.slice(0, 20)])
 	check(int(counts["models"]) > 100, "The ways' models were read: %s" % [counts])
 	check(apart.is_empty(), "%d openings drawn by a model are walked past, the first: %s" % [apart.size(), apart.slice(0, 40)])
 	check(fronts.is_empty(), "%d fronts stood by the bake are walked past, the first: %s" % [fronts.size(), fronts.slice(0, 40)])
@@ -117,6 +125,52 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		fronts.append(line)
 	if end > face + OFF:
 		walls.append(line)
+
+func measure_readers(catalogue: MapCatalogue, made: LocalSpaceRoot, cured: Dictionary, spots: Array[String], doors: Array[String]) -> void:
+	var icon: PortalIcon = made.icon
+	if icon == null or not icon.has_meta(BuildingFront.META) or not made.has_meta(ModelFooting.DRAWN_OPENING):
+		return
+	var record: Dictionary = made.get_meta(ModelFooting.DRAWN_OPENING)
+	var room: String = record["room"]
+	var side: int = record["side"]
+	var at: Vector3 = record["at"]
+	var layout: MapLayout = catalogue.layout
+	var scale: float = RectIndex.room_transform(layout, room, layout.frame_of(room), Vector3i.ZERO).basis.get_scale()[0 if side % 2 == 1 else 2]
+	if absf(along(at, side)) * scale <= OFF:
+		return
+	var back: Transform3D = app.window.placement(room).affine_inverse()
+	var roots: Dictionary = app.window.local_spaces.space_roots
+	var held: Dictionary = roots.duplicate()
+	if not TypedRead.flag(app.window.places(room).get("spot:player", {}), "by_hand"):
+		roots.clear()
+		var bare: float = along(back * app.walker.spot_in_room(room, Grid.SIDES[side]), side)
+		roots[&"probe"] = made
+		var spot: float = along(back * app.walker.spot_in_room(room, Grid.SIDES[side]), side)
+		cured["arrivals"] += 1
+		var line: String = "%s %s drawn=%.2f arrival=%.2f without=%.2f" % [room, Grid.SIDES[side], along(at, side) * scale, spot * scale, bare * scale]
+		print("front arrival: " + line)
+		if absf(spot - along(at, side)) * scale > OFF:
+			spots.append(line)
+	var normal: Vector3 = RectIndex.side_normal(side)
+	var start: Vector3 = app.window.in_room(room, at - normal * 2.0)
+	var goal: Vector3 = app.window.in_room(room, at + normal * 2.0)
+	for to: String in catalogue.room_table.leads(room, MapLayout.HORIZONTAL[side]):
+		if not catalogue.room_table.has(to):
+			continue
+		roots.clear()
+		var bare: PackedVector3Array = app.walker.doorways(room, to, Grid.SIDES[side], start, goal)
+		roots[&"probe"] = made
+		var through: PackedVector3Array = app.walker.doorways(room, to, Grid.SIDES[side], start, goal)
+		if through.is_empty() or to in layout.beside(room, side):
+			continue
+		cured["doorways"] += 1
+		var line: String = "%s %s drawn=%.2f doorway=%.2f without=%.2f" % [room, Grid.SIDES[side], along(at, side) * scale,
+			along(back * through[0], side) * scale, along(back * bare[0], side) * scale if not bare.is_empty() else NAN]
+		print("front doorway: " + line)
+		if absf(along(back * through[0], side) - along(at, side)) * scale > OFF:
+			doors.append(line)
+	roots.clear()
+	roots.merge(held)
 
 func walk_past(made: LocalSpaceRoot, room: String, side: int) -> Vector3:
 	var roots: Dictionary = app.window.local_spaces.space_roots

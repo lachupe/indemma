@@ -11082,8 +11082,27 @@
     "tests/test_edges_sides.py",
     "tests/test_way_window_gates.py"
    ],
-   "drawn_check": "tests/far_ways_smoke.gd: the walk and a far way's drawn doorway stand at the face's window (SidePieces.opened_door()), at RectIndex.door_local() where the side has none",
+   "drawn_check": "tests/far_ways_smoke.gd: a far way's drawn doorway stands at the face's window (SidePieces.opened_door()), at RectIndex.door_local() where the side has none; the walk stands there too except where a drawer wrote where it drew the opening (way.drawn_opening)",
    "ticket": "the edges port (feat/edges-python, the sides slice): bake/room_rules/side_records/geometry.py door_local / way_stretch answer the shared rows of tests/fixtures/parity/door_local.json as RectIndex does, in single precision; the rule the owner calls is RectIndex.door_local (src/shared), which the layout and the game also call: whether it belongs on the list of deciding left in shared is asked of the coordinator",
+   "state": "settled"
+  },
+  {
+   "id": "way.drawn_opening",
+   "sees": "the figure walks through the door that is drawn: where a drawer stood an opening away from the side's middle (a house, hut or tower front stood by the bake, a model seated in a knob of rock), the walk out, the arrival and the doorway of a walk between two spaces go to that door; a hidden way tells nothing before it is found",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/model_footing.gd",
+   "record": "the meta `drawn_opening` (ModelFooting.DRAWN_OPENING) {room, side, at: the room's own units} on the drawer's space root, never shipped: written by src/runtime/world/model_footing.gd:stand_back (a model seated in a knob) and src/runtime/world/building_front.gd:keep_opening (a front that stands; no record where its door is in the middle and outside the walk's reach). It holds only while the space is built; else the reader takes way.window_at. The bake form (the bake writes the face's opening from the drawn final place) is not made",
+   "readers": [
+    "src/runtime/app/walker.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/way_models_walk_smoke.gd",
+    "tests/knob_seat_smoke.gd"
+   ],
+   "drawn_check": "tests/way_models_walk_smoke.gd: on every front the bake stands, the walk out ends at the drawn door along the side and not past its wall, and the arrival spot and the doorway lie at it",
+   "ticket": "FIX.1740",
    "state": "settled"
   },
   {
@@ -18186,7 +18205,9 @@
      "pattern": "^\\s*(const\\s+)?DETAIL_(NEAR|MIDDLE|WHOLE)\\b",
      "allow": [],
      "known": [],
-     "sample": ["const DETAIL_NEAR: int = 0"],
+     "sample": [
+      "const DETAIL_NEAR: int = 0"
+     ],
      "removed_by": "MAPEDIT.1466 (the levels' numbers live in data/house_kit/detail_levels.json only)"
     }
    ],
