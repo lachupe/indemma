@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "3c7cd19f0b66", "verdict": "land", "check": ["test_open_span_sides.py"], "remaining": "after the bake: 105228 and 105229 bare with open_by bridge; plot houses at 105224, 105221 and Elsurion's balcony compared; pictures of 105228 west and from below, 105229 from inside and from 105224; the west end of 105228 has no rail", "source": "storage/topics/bugfixing-1224b/review-independent-1700.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+verification: {"visual": "105228 west and 105229: the curving bridge has no wall foot in the air"}
+topic_plan: "self"
+fast_check: "the side piece tests"
+deep_check: "landing gate and the picture or count named in the verification"
 ---
 
 # FIX.1700 — 105228 A High, White Bridge: a full stone wall stands with its foot in the air beside the bridge
