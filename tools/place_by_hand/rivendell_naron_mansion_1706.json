@@ -6,6 +6,7 @@
 		"space:naron-s-mansion": {
 			"portals": {
 				"map:101332 south": {
+					"look": "door",
 					"at": [
 						395.0,
 						-20.0
