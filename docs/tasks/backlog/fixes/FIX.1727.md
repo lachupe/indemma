@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "Entering a room with a heap, nobody walks off the heap's place in view"}
 topic_plan: "self"
 fast_check: "the crowd placing smoke"
 deep_check: "landing gate; pictures where a room is named"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1727-off-the-heap-1225"
+worktree: "mume3d-bf-1727"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1727", "branch": "fix/1727-off-the-heap-1225", "started": "2026-12-25T18:10:09Z"}
 ---
 
 # FIX.1727 — Entering a room with things on the floor, people walk off the heap's place in view
