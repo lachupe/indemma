@@ -95,6 +95,10 @@ func run() -> void:
 	floor_cuts()
 	floor_cuts()
 	check(int(terrain.stats.get("cuts_set_floors", 0)) == set_before, "A settled window does not rebuild the floor cuts")
+	var layout: MapLayout = window.catalogue.layout
+	layout.version += 1
+	floor_cuts()
+	check(int(terrain.stats.get("cuts_set_floors", 0)) == set_before + 1, "A changed layout rebuilds the floor cuts without a view change")
 	check(holes() == 0, "No way down is marked")
 	LandHoles.mark(view, Transform3D.IDENTITY, {"way": "stairs"})
 	check(holes() == 1, "A marked way down cuts the land (%d)" % holes())

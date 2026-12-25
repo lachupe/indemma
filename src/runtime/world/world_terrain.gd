@@ -585,13 +585,14 @@ func follow_way_holes() -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue) if window.catalogue != null else null
 	if policy != null and not policy.secrets_changed.is_connected(_secret_found):
 		policy.secrets_changed.connect(_secret_found)
-	var seen: Array = [window.get_instance_id(), window.views_serial, LandHoles.version, window.origin]
+	var layout: MapLayout = window.catalogue.layout if window.catalogue != null else null
+	var layout_at: Array = [layout.get_instance_id() if layout != null else 0, layout.version if layout != null else 0]
+	var seen: Array = [window.get_instance_id(), window.views_serial, LandHoles.version, window.origin, layout_at]
 	if seen == _holes_seen and not _holes_key.is_empty():
 		push_cuts()
 		return
 	_holes_seen = seen
-	var layout: MapLayout = window.catalogue.layout if window.catalogue != null else null
-	var floors: Array = [held_floors_drawn(), layout.get_instance_id() if layout != null else 0, layout.version if layout != null else 0]
+	var floors: Array = [held_floors_drawn(), layout_at]
 	if floors != _floor_cuts_key:
 		_floor_cuts_key = floors
 		var rects: Array[Rect2] = []
