@@ -429,7 +429,9 @@ static func warm_drawn() -> Array[Dictionary]:
 		for look: String in BakedRooms.PIECE_LOOKS:
 			for piece: String in WallPieces.PIECES:
 				for box: bool in [false, true]:
-					kit.finished_layer(holder, "%s/%s" % [look, piece], {"piece": piece, "look": look, "box": box}, finish)
+					var name: String = "%s/%s" % [look, piece]
+					warm_layer(holder, kit.mesh_of("%s:%s" % [name, box], {"piece": piece, "look": look, "box": box}), kit.piece_finish(finish, name))
+		kit.warm_baked(holder, finish)
 		for layer: Node in holder.get_children():
 			var opaque: Material = Chamber.opaque_of(layer)
 			if faded and opaque != null:
@@ -437,8 +439,23 @@ static func warm_drawn() -> Array[Dictionary]:
 		drawn.append({"piece": holder, "bare": true})
 	return drawn
 
-func finished_layer(holder: Node3D, mesh_name: String, facts: Dictionary, finish: ShaderMaterial) -> void:
-	var shape: Mesh = mesh_of("%s:%s" % [mesh_name, facts["box"]], facts)
+func warm_baked(holder: Node3D, finish: ShaderMaterial) -> void:
+	var pieces := SidePieces.new()
+	if not pieces.read(BakeFolder.baking(SidePieces.FILE)):
+		push_error("SideKitDraw: " + pieces.reason)
+		return
+	for mesh_name: String in pieces.kit_meshes:
+		var facts: Dictionary = pieces.kit_meshes[mesh_name]
+		var shape: Mesh = mesh_of(mesh_name, facts)
+		warm_layer(holder, shape, piece_finish(finish, mesh_name))
+		if shape != null:
+			warm_layer(holder, shape, material_of(shape, mesh_name, [], 0, facts))
+		if panel_facts(facts):
+			var panel: Mesh = wall_panel(facts)
+			warm_layer(holder, panel, piece_finish(finish, mesh_name))
+			warm_layer(holder, panel, _make_material(panel, [], 0, facts))
+
+static func warm_layer(holder: Node3D, shape: Mesh, material: Material) -> void:
 	if shape == null:
 		return
 	var multi := MultiMesh.new()
@@ -446,8 +463,8 @@ func finished_layer(holder: Node3D, mesh_name: String, facts: Dictionary, finish
 	multi.mesh = shape
 	multi.instance_count = 1
 	var layer: MultiMeshInstance3D = DrawReach.batch(multi, FarLevels.bias_of([Transform3D.IDENTITY]))
-	layer.material_override = piece_finish(finish, mesh_name)
-	layer.set_meta("opaque_material", layer.material_override)
+	layer.material_override = material
+	layer.set_meta("opaque_material", material)
 	holder.add_child(layer)
 
 static func site_facts(catalogue: MapCatalogue, sockets: Dictionary) -> Dictionary:
