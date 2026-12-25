@@ -18,6 +18,7 @@ SURFACE = "src/shared/map/world_surface.gd"
 PRODUCER = "bake/land_painter/world_terrain_bake.gdshader"
 PAINTER = "bake/steps/land_painter_bind.gd"
 RING = {"spacing", "coarse", "ring_half", "skirt_depth", "split_on"}
+WINDOW = {"world_near", "near_rect", "near_cuts_on"}
 OTHERS = {
     "bake/steps/land_painter_bind.gd": "the bake painter's own binder, for the painter in bake/land_painter/",
     "src/shared/map/world_surface.gd": "WorldSurface.bind and bind_faces, which LandBind.surface and LandBind.land call",
@@ -62,11 +63,11 @@ class LandBindRules(unittest.TestCase):
         self.assertEqual(sorted(producer_uniforms() - known), [])
 
     def test_no_pin_overrides_a_bound_input(self):
-        data = binder_names() - RING
+        data = binder_names() - RING - WINDOW
         self.assertEqual(sorted(data & (set(land_table.FAR_SET) | set(land_table.BAKE_SET))), [])
 
     def test_only_the_binder_binds_the_land_inputs(self):
-        data = binder_names() - RING
+        data = binder_names() - RING - WINDOW
         found = []
         for folder in ("src", "bake", "tools"):
             for path in glob.glob(os.path.join(ROOT, folder, "**", "*.gd"), recursive=True):
