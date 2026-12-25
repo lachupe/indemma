@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "way_models_walk_smoke no longer lists 8020 or 105226 as known"}
+topic_plan: "self"
+fast_check: "way_models_walk_smoke, building_fronts_smoke"
+deep_check: "pictures of 8020 and 105226 after bake"
 ---
 
 # FIX.1749 — The fronts at 8020 and 105226 (Rivendell) stand 14 units beside their way
