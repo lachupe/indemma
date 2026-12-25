@@ -34,6 +34,7 @@ from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
 from bake.verification.place_checks import verify_places, verify_standing_houses
+from bake.land.deck_floor import down_of, headroom_faults, model_hang
 from bake.land.settle import DECK_UNDERSIDE, deck_end_gap, passage_floor
 from bake.land.story import STORY_CAP, ground_at, stacked_storeys, storey_seat
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
@@ -57,7 +58,7 @@ STAGES = {
     ROOMS: Stage("3y", "verify_rooms_verdict", "verify.rooms", ("door_secrets",)),
     LAND: Stage("7y", "verify_land_verdict", "verify.land", (
         "fine_file", "doors", "surface_floors", "pits", "held", "straight_faces", "open_sides", "mouth_land", "water_verdict",
-        "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage",
+        "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage", "deck_headroom",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
         "way_in_words", "water_spikes", "places", "storey_seats")),
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
@@ -571,6 +572,7 @@ def _verify_fine(folder, pieces, exported=False):
     run("summit_floors", lambda: verify_summit_floors(landform_field.load(folder), w.heights(), expect))
     run("deck_ends", lambda: verify_deck_ends(w.heights(), expect))
     run("deck_passage", lambda: verify_deck_passage(w.heights(), w.water(), expect))
+    run("deck_headroom", lambda: verify_deck_headroom(w.heights(), w.rooms(), expect))
     run("gem_thresholds", lambda: verify_gem_thresholds(folder, expect))
     run("house_faults", lambda: verify_house_faults(folder, expect))
     run("house_pads", lambda: verify_house_pads(folder, expect))
@@ -1153,6 +1155,18 @@ def verify_deck_passage(heights, water, expect):
     faults = deck_passage_faults(heights, water)
     expect(not faults, "deck passage: every deck over water clears it under its crown (passage_floor()): %d short %s" % (len(faults), faults[:8]),
            "deck_passage", len(faults))
+
+
+def verify_deck_headroom(heights, rooms, expect, hang_of=None):
+    """headroom_faults() as a rule check: each fixed bridge drawn as a model whose underside leaves under MODEL_CLEAR over the room
+    below it is a defect (FIX.1686)."""
+    if hang_of is None:
+        hang_of = model_hang(os.path.join(PROJECT, "data", "props", "bridges.json"), os.path.join(PROJECT, "data", "props", "imported_pieces.json"))
+    below = down_of({str(r.id): {"exits": [(e.dir, e.to, e.flags) for e in r.exits]} for r in rooms})
+    floor_of = {rid: float(row["floor"]) for rid, row in (heights.get("rooms") or {}).items() if "floor" in row}
+    faults = headroom_faults(heights.get("fixed") or {}, below, floor_of, hang_of)
+    expect(not faults, "deck headroom: every bridge drawn as a model leaves MODEL_CLEAR under its underside over the room below: %d short %s" % (len(faults), faults[:8]),
+           "deck_headroom", len(faults))
 
 
 def verify_deck_ends(heights, expect):
