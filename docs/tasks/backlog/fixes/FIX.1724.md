@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-25
+
+Review of FIX.1707: arrange() takes a slot's own facing and never applies shell_placed()'s turn towards the far room again (bake/ways/shell_ways.py 149-152). The climber comes out facing away from where the way went. 115782 to 115783 is baked so today. 115753 to 115782 also rises away, but arrange() did not move it: another cause. Needs a bake. Source: storage/topics/bugfixing-1224b/review-independent-1707.md
