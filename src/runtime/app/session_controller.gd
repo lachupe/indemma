@@ -485,6 +485,8 @@ func setup_log_settings() -> void:
 	log_settings.edit_rule = func(action: Dictionary) -> void: fate_dialog.open_rule(action)
 	log_settings.new_rule = func() -> void: fate_dialog.open_for("")
 	log_settings.region = hud.full_dialog_region
+	log_settings.full_screen = func() -> bool: return hud.full_transcript
+	log_settings.set_full_screen = hud.set_full_transcript
 	log_settings.reported.connect(func(text: String) -> void: console.write_notice(text))
 	log_settings.changed.connect(ports.ui.remember_settings)
 	hud.mount(log_settings, Hud.Mount.OVERLAY, log_settings.close)

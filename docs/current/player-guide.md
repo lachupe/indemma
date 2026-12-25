@@ -46,7 +46,7 @@ about first and kept as a `.bak` file.
 | Top left | Your frame: portrait, hit points, mana and moves with MUME's words ("hurt", "tired"), experience as a hairline, the effects on you. A bar says "—" until MUME has reported; a word without figures shows over a hatched estimate |
 | Under it | The **room card**: name, kind of place, who and what is here, the exits as MUME writes them (`[east]` shut, `(east)` open) and secret doors' names on their own line. The icons at the name's end copy the room number and open **Details** |
 | Beside your frame | Your group: one frame per member, dimmed when in another room; a right click pins, auto-orders or hides a member |
-| Top right | MUME's time, the magnifier (find a room) and the **game menu**; under them the minimap |
+| Top right | One strip along the top edge: the sound button, MUME's time, the link mark (a click connects, or cancels a waiting connection; while you are connected it offers **Disconnect**), the report flag and, in the corner, the gear of the **game menu**. The minimap lies under it, with the room grid and the magnifier (find a room) in its upper right corner, right below the gear, and the place picture under it (offline the time, weather and ground buttons stand left of the picture) |
 | Bottom left | The **Log** and the command line. Ride, climb, swim, sneak and hidden show left of `>`; a click toggles one |
 | Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve slots for skills, spells, commands and aliases (bind your own keys to them), and a commands row; the followers' orders above when you have any |
 | Bottom right | System buttons (Account, Inventory, Info, Skills, Trading, Inn, Guild, …), mood, spellcasting effort and alertness, OB/DB/PB, your effects and the notices of them changing |
@@ -54,9 +54,10 @@ about first and kept as a `.bak` file.
 Holding **Alt** alone for a few seconds shows each control's key and a short note as small bubbles. Buttons carry
 no key labels and play has no tooltips except the creature and item cards.
 
-The **Log** shows recent lines flowing up over the command line; **Ctrl+L** steps between the world, the opened-up Log
-and the full transcript. Scrolling back splits the view: history above, live lines below; Escape joins them.
-The gear right of the command line opens the Log and Transcript settings. A right click on a Log line offers to
+The **Log** shows recent lines flowing up over the command line; **Ctrl+L** switches between the Log and the transcript.
+Scrolling back splits the view: history above, live lines below; Escape joins them.
+The gear right of the command line opens the Log and Transcript settings; **Full screen transcript** there covers the
+screen with the transcript. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
 
 ## Moving
@@ -230,7 +231,7 @@ proposed setup again.
 
 ## Menus and settings
 
-The button in the top-right corner is the game menu: Settings…, Client Settings…, Keymap…, Guide…, Log off… and Exit
+The gear in the top-right corner is the game menu: Settings…, Client Settings…, Keymap…, Guide…, Log off… and Exit
 Indemma. **Settings** has these pages:
 
 | Page | What is there |
@@ -247,7 +248,7 @@ Indemma. **Settings** has these pages:
 | Log & Transcript | What the Log and the transcript show |
 | Developer | One switch, Developer options, off as shipped; the page's other rows show once it is ticked |
 
-Offline, the World menu and the buttons under the minimap set the time, weather and ground. A click on Time, Weather or Ground (marked with ▾) opens its list with the present choice ticked. The small button at the row's end pauses the world at a clear, dry noon with the hour standing still and no weather changes; a press again goes on.
+Offline, the World menu and the buttons in the row under the minimap set the time, weather and ground. A click on Time, Weather or Ground (marked with ▾) opens its list with the present choice ticked. The small button at the row's end pauses the world at a clear, dry noon with the hour standing still and no weather changes; a press again goes on.
 
 **Developer options** adds the props report of a room, the sky and weather preview, the mob panel (Ctrl+Shift+B,
 with a "Save database" button; the mob database also saves itself) to the Developer page. Another
@@ -261,7 +262,7 @@ demo studio is started from a checkout with `./demo.sh`.
 
 ### Something in the world or the game
 
-Stand in the room, or look at it. Press the flag at the top right, or type `#createticket` and what is wrong:
+Stand in the room, or look at it. Press the flag in the top strip, left of the gear, or type `#createticket` and what is wrong:
 
 ```text
 #createticket The door north of here is drawn on the wrong side
