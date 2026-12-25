@@ -65,8 +65,6 @@ func run() -> void:
 	_lift()
 	end_test(1 if failed else 0)
 
-## The castle's draft is made ahead (gem_ids() names it; stepping makes it ready on workers), and the stand hangs what was kept: no second draft,
-## nothing built by the stand itself.
 func _gem_warm() -> void:
 	var id: String = "space:the-old-castle-of-the-lone-lands"
 	check(HouseKitCrown.gem_ids().has(id), "the gem plans are listed: %s" % [HouseKitCrown.gem_ids()])
@@ -100,8 +98,6 @@ class Entering:
 	var catalogue: Variant = null
 
 
-## A plan with a plinth of its own stands on that one foot, sunk to the land: exactly one foot, and it reaches the lowest land under the plan
-## (a crag of the game's besides it showed as a dark plate hanging over the rock round the fortress at 5567).
 func _plan_foot() -> void:
 	var id: String = "space:the-last-bridge-fortress|5567:east"
 	check(HouseKitCrown.portal_ids().has(id), "the list of plans holds the forts: %s" % [HouseKitCrown.portal_ids()])

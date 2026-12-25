@@ -1364,8 +1364,6 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 	return inside and faces.size() == 2
 
 
-## A gem's levels switch at this share of the distances of a house's (a castle is 48 m across: from inside it every piece stood within the
-## near level's reach).
 const GEM_LOD: float = 0.5
 static func gem_draft(kept: Dictionary, space_id: String) -> HouseDraft:
 	if not kept.has(space_id):
@@ -1379,8 +1377,6 @@ static func gem_draft(kept: Dictionary, space_id: String) -> HouseDraft:
 	return kept[space_id]
 
 
-## The drafts of the plans drawn as gems, made a slice at a time (the parts on the loader's workers, the laying and the meshes on a worker,
-## the materials in `until` slices on the main thread): true when every one is ready.
 static func warm_gems(kept: Dictionary, until: int) -> bool:
 	var ready := true
 	for space_id: String in gem_ids():
@@ -1400,7 +1396,6 @@ static func gem_ids() -> Array[String]:
 	return found
 
 
-## What stands for a gem plan: an empty node that hangs the plan's kept draft the frame it is ready, never waiting for it.
 class Hang:
 	extends Node3D
 
@@ -1439,8 +1434,6 @@ static func stand_gem(kept: Dictionary, space_id: String) -> Node3D:
 	return holder
 
 
-## How deep the plan's own plinth goes under its base (rows named plinth that end at the base or under it), 0 where it has none: the
-## footing of such a plan is that plinth, sunk to the lowest land (sink_plan_foot()), never a crag of the game's besides.
 static func plan_foot_depth(src: Dictionary) -> float:
 	var deep := 0.0
 	for item: Variant in TypedRead.arr(src, "placements"):
@@ -1454,7 +1447,6 @@ static func plan_foot_depth(src: Dictionary) -> float:
 	return deep
 
 
-## The plan's plinth stretched down to reach `depth` under the base (never shorter than it was built): the same call twice leaves it so.
 static func sink_plan_foot(icon: PortalIcon, depth: float) -> void:
 	for child: Node in icon.get_children():
 		if child is MeshInstance3D and Placement.is_foot(child) and child.has_meta(PLAN_FOOT_META):

@@ -774,8 +774,6 @@ static func rim_ground(icon: Node3D, box: AABB, ground: Callable) -> float:
 			count += 1
 	return total / float(count)
 
-## The model's footing down `depth` from its base: a plan with a plinth of its own (HouseKitCrown.PLAN_FOOT_META) sinks that plinth to the
-## depth, any other model gets the crag. Never both: a crag stretched under a plan's own plinth showed as a dark plate round it.
 static func lay_foot(icon: PortalIcon, box: AABB, depth: float, look: Dictionary) -> void:
 	if icon.has_meta(HouseKitCrown.PLAN_FOOT_META):
 		HouseKitCrown.sink_plan_foot(icon, depth - box.position.y)

@@ -56,7 +56,6 @@ const EARTH_RING: Dictionary[String, Vector2i] = {"22024": Vector2i(422, -138), 
 	"22026": Vector2i(424, -138), "22027": Vector2i(425, -138), "22036": Vector2i(428, -141), "22037": Vector2i(428, -142),
 	"22038": Vector2i(428, -143), "22039": Vector2i(428, -144), "22522": Vector2i(419, -144), "22523": Vector2i(419, -143),
 	"22524": Vector2i(419, -142), "22525": Vector2i(419, -141)}
-## Caras Galadhon and the Arched Bridge over its fosse (bridge_checks()).
 const LORIEN_ROOM: String = "mume:9580728"
 const LORIEN_BRIDGE: String = "21954"
 ## The Gates of Caras Galadhon, on the ground in the lane between the green walls: no wall top; its way west onto the
@@ -378,7 +377,6 @@ func earth_wall_checks() -> void:
 			"%s has a slab of earth only where nothing stands under it" % id)
 	await bridge_checks()
 
-## The Arched Bridge of Caras Galadhon over the city's fosse: on the street's floor, a bridge, its way east to the gate open.
 func bridge_checks() -> void:
 	print("The bridge over the fosse")
 	var catalogue: MapCatalogue = app.catalogue

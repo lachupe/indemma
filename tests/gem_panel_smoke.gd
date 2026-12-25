@@ -1,13 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FIX.1682: the hut that stands as a part of a gem row hangs its own door where the model has it, and a hidden way is a wall until it is found:
-#   - the hung leaf stands where the uncut part's own leaf node stands at the part's spot, turn and scale (within 2 cm);
-#   - a leaf of a way that is hidden and unfound is hidden and a patch of the model's own wall closes the opening, at the wall's plane;
-#   - on the signal WayObject follows (found) the patch goes and the leaf shows, opens and shuts, is the room's door for the hover;
-#   - a way that is not hidden never gets a patch, and the patch carries no door.
 #
-#   ./run.sh --headless --script tests/gem_panel_smoke.gd
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const PIECE: String = "houses_small_cabin"
