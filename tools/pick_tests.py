@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_cache import pyc_source  # noqa: E402
+from test_cache import below, listable, plain, pyc_source, through_handle  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CORE_FILES = {
@@ -120,9 +120,18 @@ def depths(start: str, edges: dict[str, set[str]]) -> dict[str, int]:
     return seen
 
 
-FILE_CALL = re.compile(r'^(?:\[pid\s+\d+\]\s+|\d+\s+)?(\w+)\((AT_FDCWD|\d+)?,?\s*"((?:[^"\\]|\\.)*)"(.*)$')
+FILE_CALL = re.compile(
+    r'^(?:\[pid\s+\d+\]\s+|\d+\s+)?(\w+)\((?:(AT_FDCWD|-?\d+)(?:<((?:[^\\>]|\\.)*)>)?(?:\(deleted\))?,\s*)?'
+    r'"((?:[^"\\]|\\.)*)"(.*)$')
+MOVES_CWD = re.compile(r"^(?:\[pid\s+\d+\]\s+|\d+\s+)?(f?chdir)\(.*\)\s+= (-?\d+)")
+CWD_STARTED = re.compile(r"^(?:\[pid\s+\d+\]\s+|\d+\s+)?f?chdir\(.*<unfinished")
+CONNECTS = re.compile(r"^(?:\[pid\s+\d+\]\s+|\d+\s+)?(connect|sendto)\((.*)$")
 OPENS = {"open", "openat", "openat2", "execve", "execveat"}
 ASKS = {"stat", "lstat", "newfstatat", "statx", "access", "faccessat", "faccessat2", "readlink", "readlinkat"}
+LINKS = re.compile(r"^(?:\[pid\s+\d+\]\s+|\d+\s+)?(symlink|symlinkat|link|linkat|rename|renameat|renameat2)\((.*)$")
+NAMED = re.compile(r'(?:(AT_FDCWD|-?\d+)(?:<((?:[^\\>]|\\.)*)>)?(?:\(deleted\))?,\s*)?"((?:[^"\\]|\\.)*)"')
+OPENED = re.compile(r"^(?:\[pid\s+\d+\]\s+|\d+\s+)?(?:(?:open|openat|openat2|creat)\(|<\.\.\. (?:open|openat|openat2|creat) resumed>)"
+                    r".*\)\s+= \d+<((?:[^\\>]|\\.)*)>(?:\(deleted\))?$")
 DEPS_VERSION = "2"
 CALLED = re.compile(r"^(?:\[pid\s+\d+\]\s+|(\d+)\s+)?(?:(\w+)\(|<\.\.\. \w+ resumed>|(\+\+\+ (?:exited|killed)\b)|---)")
 FINISHED = re.compile(r"\)\s+=\s+(?:-?\d+|\?)\b|<unfinished \.\.\.>$|\+\+\+|^\S*\s*---")
@@ -145,7 +154,7 @@ def whole(text: str) -> str:
         started.add(pid)
         if match[2] in OPENS | ASKS and "<unfinished" not in line:
             found = FILE_CALL.match(line)
-            if not found or found[4].startswith("..."):
+            if not found or found[5].startswith("..."):
                 return f"a trace line that cannot be read: {line[:80]}"
     gone = sorted(started - ended)
     return f"a process of the trace has no exit line ({gone[0] or 'the first'})" if gone else ""
@@ -162,38 +171,138 @@ def pyc_read(path: str, call: str, rest: str, root: str) -> str | None:
     return source
 
 
+def through_links(line: str, base: str, links: set[str], away: bool) -> None:
+    """Take the names a line gives to links into `links`; a trace that swaps two names or leaves a new name open cannot be followed."""
+    match = LINKS.match(line)
+    if not match or re.search(r"\)\s+= -1 ", line):
+        return
+    call, words = match.groups()
+    if "RENAME_EXCHANGE" in words:
+        raise ValueError("it swaps two paths")
+    names = []
+    for folder, label, name in NAMED.findall(words):
+        name, label = plain(name), plain(label)
+        if not name.startswith("/") and not label.startswith("/") and (away or folder not in ("", "AT_FDCWD")):
+            raise ValueError(f"a path below a folder the trace does not name: {line[:80]}")
+        names.append(os.path.normpath(os.path.join(base, label, name)))
+    if len(names) != 2:
+        raise ValueError(f"a trace line that cannot be read: {line[:80]}")
+    old, new = names
+    if call.startswith("link") and below(old, base):
+        raise ValueError(f"it gives a file of the repository a second name: {line[:80]}")
+    if call.startswith("symlink"):
+        links.add(new)
+    else:
+        links.update({new + link[len(old):] for link in links if below(link, old)})
+
+
+def inside(base: str, path: str) -> str | None:
+    if ".." in path.split("/"):
+        folded, real = os.path.normpath(path), os.path.join(os.path.realpath(os.path.dirname(path)), os.path.basename(path))
+        if os.path.realpath(folded) != os.path.realpath(real) and any(below(os.path.realpath(one), os.path.realpath(base)) for one in (folded, real)):
+            raise ValueError(f"a path that turns back behind a link: {path}")
+    path = os.path.normpath(path)
+    if not path.startswith(base + "/"):
+        real = os.path.join(os.path.realpath(os.path.dirname(path)), os.path.basename(path))
+        if not real.startswith(base + "/"):
+            return None
+        path = real
+    cut = base
+    for part in path[len(base) + 1:].split("/"):
+        cut = os.path.join(cut, part)
+        if os.path.islink(cut):
+            there = os.path.realpath(cut)
+            if there != base and not there.startswith(base + "/"):
+                raise ValueError(f"a path through a link that leads out of the repository: {cut}")
+    return path[len(base) + 1:]
+
+
 def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
     base = os.path.normpath(str(root))
     kinds: dict[str, set[str]] = {}
+    away: set[str] = set()
+    known: set[str] = set()
+    late: set[str] = set()
+    strayed = False
+    links: set[str] = set()
+    ground = os.path.realpath(base)
+
+    def note(path: str, call: str, rest: str, kind: str) -> None:
+        if not listable(path):
+            raise ValueError(f"a path no list can hold: {path!r}")
+        if path.split("/", 1)[0] == ".git":
+            raise ValueError(f"it reads the git state: {path}")
+        if path.split("/", 1)[0] == ".godot":
+            return
+        if "__pycache__" in path.split("/"):
+            source = pyc_read(path, call, rest, base)
+            if source:
+                kinds.setdefault(source, set()).add("f")
+            return
+        kinds.setdefault(path, set()).add(kind)
+        if kind == "f" and path.endswith(".import"):
+            kinds.setdefault(path[:-len(".import")], set()).add("f")
+
     for line in text.splitlines():
+        pid = re.match(r"(?:\[pid\s+)?(\d*)", line)[1]
+        if strayed and pid not in known:
+            late.add(pid)
+        known.add(pid)
+        if CWD_STARTED.match(line):
+            away.add(pid)
+        moved = MOVES_CWD.match(line)
+        if moved and int(moved[2]) >= 0:
+            target = re.search(r'\(.*?"((?:[^"\\]|\\.)*)"|<((?:[^\\>]|\\.)*)>', line)
+            there = (target[1] or target[2]) if target else ""
+            if there.startswith("/") and os.path.realpath(there) == os.path.realpath(base):
+                away.discard(pid)
+            else:
+                away.add(pid)
+        strayed = strayed or bool(away)
+        through_links(line, base, links, bool(away) or pid in late)
+        opened = OPENED.match(line)
+        real = plain(opened[1]) if opened else ""
+        if real != ground and below(real, ground):
+            note(real[len(ground) + 1:], "openat", line, "d" if os.path.isdir(real) else "f")
+        net = CONNECTS.match(line)
+        if net and "sa_family=" in net[2] and "sa_family=AF_UNIX" not in net[2]:
+            raise ValueError("it reads the network")
+        if net and "sa_family=AF_UNIX" in net[2]:
+            socket = re.search(r'sun_path="((?:[^"\\]|\\.)*)"', net[2])
+            if socket and inside(base, socket[1]) is not None:
+                raise ValueError(f"it talks to a socket in the repository: {socket[1]}")
         match = FILE_CALL.match(line)
         if not match:
+            called = CALLED.match(line)
+            if called and called[2] in OPENS | ASKS:
+                raise ValueError(f"a trace line that cannot be read: {line[:80]}")
             continue
-        call, folder, path, rest = match.groups()
+        call, folder, label, path, rest = match.groups()
         if call in OPENS:
             kind = "d" if "O_DIRECTORY" in rest else "f"
         elif call in ASKS:
             kind = "e"
         else:
             continue
+        path, label = plain(path), plain(label or "")
+        if not path and folder not in (None, "AT_FDCWD"):
+            continue
         if not path.startswith("/"):
-            if folder not in (None, "AT_FDCWD"):
-                continue
-            path = os.path.join(base, path)
-        path = os.path.normpath(path)
-        if not path.startswith(base + "/"):
-            continue
-        path = path[len(base) + 1:]
-        if path.split("/", 1)[0] in (".git", ".godot"):
-            continue
-        if "__pycache__" in path.split("/"):
-            source = pyc_read(path, call, rest, base)
-            if source:
-                kinds.setdefault(source, set()).add("f")
-            continue
-        kinds.setdefault(path, set()).add(kind)
-        if kind == "f" and path.endswith(".import"):
-            kinds.setdefault(path[:-len(".import")], set()).add("f")
+            if label and label.startswith("/"):
+                path = os.path.join(label, path)
+            elif folder not in (None, "AT_FDCWD"):
+                raise ValueError(f"a path below a folder the trace does not name: {line[:80]}")
+            elif away or pid in late:
+                raise ValueError(f"a relative path while the working directory is changed: {line[:80]}")
+            else:
+                path = os.path.join(base, path)
+        if through_handle(path):
+            raise ValueError(f"it reads through a handle of a process: {path}")
+        if any(below(path, link) or below(os.path.normpath(path), link) for link in links):
+            raise ValueError(f"it reads through a link it made: {path}")
+        path = inside(base, path)
+        if path is not None:
+            note(path, call, rest, kind)
     entries: list[tuple[str, str]] = []
     for path, found in kinds.items():
         if "f" in found or "d" in found:

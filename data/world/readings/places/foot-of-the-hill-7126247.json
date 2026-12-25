@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "foot-of-the-hill-7126247",
  "space": "space:foot-of-the-hill",
- "bundle_hash": "43d3595598b5",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "The foot of a large, steep hill on the eastern bank of a stream in Eregion, where the stream path from the north ends, a lake lies to the south and flat plains to the east. A steep path that needs climbing skill leads up to the bare top of the hill, from which one sees far in every direction, as far as the Misty Mountains.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A large hill looms above."
+   "quote": "A large hill looms above.",
+   "text_hash": "b258d24ec094"
   },
   {
    "key": "mume:6241816",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "The view is amazing from up here"
+   "quote": "The view is amazing from up here",
+   "text_hash": "b04c6c82dbc7"
   }
  ],
  "ways": [

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "rocky-cavern-7048574",
  "space": "space:rocky-cavern",
- "bundle_hash": "bb2bcb816f29",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A smugglers' and bandits' den in a hill by the Road to Grey Havens, entered by a hidden door of stones and a narrow ladder down from a shady, boulder-strewn hillside. From the damp cave mouth the walker goes north into a dry cavern of stacked coffins held by bandit guards, then down a fragile ladder to a lower cavern full of junk, which branches east to a stinking refuse dump and west to a tidy torchlit guard room and, north of it, the smugglers' comfortable hideout.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The floor of this cave is covered"
+   "quote": "The floor of this cave is covered",
+   "text_hash": "954412812c84"
   },
   {
    "key": "mume:14079705",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "In a corner of the cavern"
+   "quote": "In a corner of the cavern",
+   "text_hash": "64d44504ef37"
   },
   {
    "key": "mume:582354",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The cavern is filled with all types"
+   "quote": "The cavern is filled with all types",
+   "text_hash": "529c351458f6"
   },
   {
    "key": "mume:12305372",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "the uneven stone walls blocking passage"
+   "quote": "the uneven stone walls blocking passage",
+   "text_hash": "a274d515acdc"
   },
   {
    "key": "mume:9187113",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "This part of the cavern is quite nice"
+   "quote": "This part of the cavern is quite nice",
+   "text_hash": "f8de813e0ca6"
   },
   {
    "key": "mume:15217783",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "this part of the cavern is"
+   "quote": "this part of the cavern is",
+   "text_hash": "9cbbc60ffae5"
   }
  ],
  "ways": [

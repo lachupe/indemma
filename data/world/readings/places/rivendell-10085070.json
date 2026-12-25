@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "rivendell-10085070",
  "space": "space:rivendell-2",
- "bundle_hash": "18301584be7e",
  "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
  "read_on": "2026-10-08",
  "summary": "Rivendell is a hidden green valley sunk into the High Moors, entered from the moor's rim by paths that zigzag down the valley walls through pine, oak and beech to the floor, where a railless stone bridge crosses the Bruinen to the Last Homely House. Round its courtyard, roofed by the upper floors but open at the fountain square, lie shops, stables, a field and a training yard, with fields and tiered vineyards to the east and a pine-bordered path of houses and treehouses one terrace up the northern slope. The river below runs from a waterfall pool past a pier and under the bridge into rapids, while upstream a stair cut in the cliff climbs into a narrow gorge and a spiral stair to an outcrop on the moors.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Looking down you see verdant greenery"
+   "quote": "Looking down you see verdant greenery",
+   "text_hash": "6aa1ad71d490"
   },
   {
    "key": "mume:6555016",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "the path has to traverse across the slope"
+   "quote": "the path has to traverse across the slope",
+   "text_hash": "89c486757bb8"
   },
   {
    "key": "mume:11214676",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "follows the Bruinen on its southern bank"
+   "quote": "follows the Bruinen on its southern bank",
+   "text_hash": "6d16558a10dc"
   },
   {
    "key": "mume:12968588",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "Three paths meet here, just south of the bridge"
+   "quote": "Three paths meet here, just south of the bridge",
+   "text_hash": "58bb96fb0e3c"
   },
   {
    "key": "mume:3036400",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "this bridge leaps twenty feet over the Bruinen"
+   "quote": "this bridge leaps twenty feet over the Bruinen",
+   "text_hash": "e7855043404f"
   },
   {
    "key": "mume:8056779",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The path travels across the slope here"
+   "quote": "The path travels across the slope here",
+   "text_hash": "b5080eb4c298"
   },
   {
    "key": "mume:7546612",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "in the centre of the northern river bank"
+   "quote": "in the centre of the northern river bank",
+   "text_hash": "c81835bd27c4"
   },
   {
    "key": "mume:8848993",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The trail crosses the slope here"
+   "quote": "The trail crosses the slope here",
+   "text_hash": "c51c9f721176"
   },
   {
    "key": "mume:72436",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "The path winds through the pine forest"
+   "quote": "The path winds through the pine forest",
+   "text_hash": "3c1286289477"
   },
   {
    "key": "mume:10942769",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "gives access to the House of Elrond"
+   "quote": "gives access to the House of Elrond",
+   "text_hash": "84126ae4a9e3"
   },
   {
    "key": "mume:12236073",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "Further up the trail becomes steeper"
+   "quote": "Further up the trail becomes steeper",
+   "text_hash": "3f31ef7aa74f"
   },
   {
    "key": "mume:13323980",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "paths from the moors nears the cliff edge"
+   "quote": "paths from the moors nears the cliff edge",
+   "text_hash": "a1ecbe5a954c"
   },
   {
    "key": "mume:4367437",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "bends to follow the slope high in the Bruinen valley"
+   "quote": "bends to follow the slope high in the Bruinen valley",
+   "text_hash": "708f56ce24bd"
   },
   {
    "key": "mume:15122684",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "the area is roofed with withes cemented with clay"
+   "quote": "the area is roofed with withes cemented with clay",
+   "text_hash": "3191ac42f1f4"
   },
   {
    "key": "mume:5714375",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "it leads across the slope towards the high moors"
+   "quote": "it leads across the slope towards the high moors",
+   "text_hash": "f7ad9451006e"
   },
   {
    "key": "mume:5709383",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "A vast lawn of green grass grows all around"
+   "quote": "A vast lawn of green grass grows all around",
+   "text_hash": "26cf0f9d9557"
   },
   {
    "key": "mume:4273492",
@@ -159,7 +174,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "the upper floors are built on top of this plaza"
+   "quote": "the upper floors are built on top of this plaza",
+   "text_hash": "c5f3fddf94f0"
   },
   {
    "key": "mume:3008063",
@@ -168,7 +184,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "comfortable beds against the west and east walls"
+   "quote": "comfortable beds against the west and east walls",
+   "text_hash": "bf83a7b2c2d8"
   },
   {
    "key": "mume:10590611",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "winding across the fairly steep slopes"
+   "quote": "winding across the fairly steep slopes",
+   "text_hash": "77bad885e05b"
   },
   {
    "key": "mume:459639",
@@ -186,7 +204,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "A grey, indistinct carpet covers the stone floor"
+   "quote": "A grey, indistinct carpet covers the stone floor",
+   "text_hash": "90ce39b8dedf"
   },
   {
    "key": "mume:16397495",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "travels along the northern slope of the Bruinen valley"
+   "quote": "travels along the northern slope of the Bruinen valley",
+   "text_hash": "3daed2a6721f"
   },
   {
    "key": "mume:1799422",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "covers this small opening under some tall pines"
+   "quote": "covers this small opening under some tall pines",
+   "text_hash": "f2c6e2e9ddb2"
   },
   {
    "key": "mume:7268417",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "on a path at the edge of the moors"
+   "quote": "on a path at the edge of the moors",
+   "text_hash": "aec74d712faf"
   },
   {
    "key": "mume:1647928",
@@ -222,7 +244,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "Warrior Training Yard"
+   "quote": "Warrior Training Yard",
+   "text_hash": "3e2261dd2c08"
   },
   {
    "key": "mume:15727070",
@@ -231,7 +254,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "leave their horses and pets here"
+   "quote": "leave their horses and pets here",
+   "text_hash": "016dc91ecf32"
   },
   {
    "key": "mume:14364494",
@@ -240,7 +264,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "There is a sign posted on the wall"
+   "quote": "There is a sign posted on the wall",
+   "text_hash": "74e0ecd60382"
   },
   {
    "key": "mume:15866573",
@@ -249,7 +274,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "the upper floors are built on top of this plaza"
+   "quote": "the upper floors are built on top of this plaza",
+   "text_hash": "17a88107a565"
   },
   {
    "key": "mume:377071",
@@ -258,7 +284,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "there is no roof above your head"
+   "quote": "there is no roof above your head",
+   "text_hash": "8ea305d916fb"
   },
   {
    "key": "mume:3861663",
@@ -267,7 +294,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "the upper floors are built on top of this plaza"
+   "quote": "the upper floors are built on top of this plaza",
+   "text_hash": "89be6322dbf0"
   },
   {
    "key": "mume:3980255",
@@ -276,7 +304,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "near the top of the valley walls"
+   "quote": "near the top of the valley walls",
+   "text_hash": "ac01f2625de7"
   },
   {
    "key": "mume:14690794",
@@ -285,7 +314,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "A grey carpet covers most of the wooden floor"
+   "quote": "A grey carpet covers most of the wooden floor",
+   "text_hash": "64b5e83f4563"
   },
   {
    "key": "mume:13509280",
@@ -294,7 +324,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "guarding the northern slope of the Bruinen valley"
+   "quote": "guarding the northern slope of the Bruinen valley",
+   "text_hash": "c760c4e27b93"
   },
   {
    "key": "mume:8905389",
@@ -303,7 +334,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "Eight broad pillars of pale marble form"
+   "quote": "Eight broad pillars of pale marble form",
+   "text_hash": "063f0198d036"
   },
   {
    "key": "mume:8008506",
@@ -312,7 +344,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "in a secluded part of the clearing"
+   "quote": "in a secluded part of the clearing",
+   "text_hash": "6dd40b20be3a"
   },
   {
    "key": "mume:5670034",
@@ -321,7 +354,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "This secluded study is decorated with deep oaken accents"
+   "quote": "This secluded study is decorated with deep oaken accents",
+   "text_hash": "44a788f8ae25"
   },
   {
    "key": "mume:116319",
@@ -330,7 +364,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "Built in a blue-gray stone, the walls"
+   "quote": "Built in a blue-gray stone, the walls",
+   "text_hash": "d9e9eeb3e96b"
   },
   {
    "key": "mume:16614864",
@@ -339,7 +374,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "This room is quite crowded with furniture"
+   "quote": "This room is quite crowded with furniture",
+   "text_hash": "69568dd70682"
   },
   {
    "key": "mume:10730787",
@@ -348,7 +384,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "This modest suite has walls crafted of oak"
+   "quote": "This modest suite has walls crafted of oak",
+   "text_hash": "5618bfed8a24"
   },
   {
    "key": "mume:5897439",
@@ -357,7 +394,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "the upper floors are built on top of this plaza"
+   "quote": "the upper floors are built on top of this plaza",
+   "text_hash": "5b5673f77e5a"
   },
   {
    "key": "mume:7912360",
@@ -366,7 +404,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "a window allows sight of the outside"
+   "quote": "a window allows sight of the outside",
+   "text_hash": "86f5445dab18"
   },
   {
    "key": "mume:1457434",
@@ -375,7 +414,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "the upper floors are built on top of this plaza"
+   "quote": "the upper floors are built on top of this plaza",
+   "text_hash": "d0180bf0adca"
   },
   {
    "key": "mume:1790881",
@@ -384,7 +424,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "the upper floors are built on top of this plaza"
+   "quote": "the upper floors are built on top of this plaza",
+   "text_hash": "8d167051727b"
   },
   {
    "key": "mume:15745989",
@@ -393,7 +434,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "There is a sign posted behind the counter"
+   "quote": "There is a sign posted behind the counter",
+   "text_hash": "20fc35cdbe90"
   },
   {
    "key": "mume:11708535",
@@ -402,7 +444,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "Behind a finely carved desk stands a tall Elf"
+   "quote": "Behind a finely carved desk stands a tall Elf",
+   "text_hash": "2e07726a8d2a"
   },
   {
    "key": "mume:6188398",
@@ -411,7 +454,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Here the moors are interrupted by a large valley"
+   "quote": "Here the moors are interrupted by a large valley",
+   "text_hash": "9e1b07077352"
   },
   {
    "key": "mume:8428022",
@@ -420,7 +464,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling is made with multi-coloured glass"
+   "quote": "The ceiling is made with multi-coloured glass",
+   "text_hash": "644b8e99a671"
   },
   {
    "key": "mume:10554640",
@@ -429,7 +474,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "to enclose a small, round lawn"
+   "quote": "to enclose a small, round lawn",
+   "text_hash": "7541d948315b"
   },
   {
    "key": "mume:6274207",
@@ -438,7 +484,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "Several torches hang all along the walls"
+   "quote": "Several torches hang all along the walls",
+   "text_hash": "32dc8d781fa8"
   },
   {
    "key": "mume:9546107",
@@ -447,7 +494,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "This huge room is dug partially underground"
+   "quote": "This huge room is dug partially underground",
+   "text_hash": "e95099ec4756"
   },
   {
    "key": "mume:16630917",
@@ -456,7 +504,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "the upper floors are built on top of this plaza"
+   "quote": "the upper floors are built on top of this plaza",
+   "text_hash": "56a95cf00d08"
   },
   {
    "key": "mume:14627220",
@@ -465,7 +514,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "the upper floors are built on top of this plaza"
+   "quote": "the upper floors are built on top of this plaza",
+   "text_hash": "26f3a59139a3"
   },
   {
    "key": "mume:10913207",
@@ -474,7 +524,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "You see a sign on the display case"
+   "quote": "You see a sign on the display case",
+   "text_hash": "f59a9bedff2e"
   },
   {
    "key": "mume:10471146",
@@ -483,7 +534,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "planks of pinewood form a small home"
+   "quote": "planks of pinewood form a small home",
+   "text_hash": "72961ac24b21"
   },
   {
    "key": "mume:15829273",
@@ -492,7 +544,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "It travels along the slope to the east and west"
+   "quote": "It travels along the slope to the east and west",
+   "text_hash": "1d2371b0fa23"
   },
   {
    "key": "mume:10319008",
@@ -501,7 +554,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "Grey walls outline the hall"
+   "quote": "Grey walls outline the hall",
+   "text_hash": "13658575a61f"
   },
   {
    "key": "mume:10640846",
@@ -510,7 +564,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "The back of this spacious room"
+   "quote": "The back of this spacious room",
+   "text_hash": "fd785852f5b3"
   },
   {
    "key": "mume:5793841",
@@ -519,7 +574,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "This short path leads east to the agricultural fields"
+   "quote": "This short path leads east to the agricultural fields",
+   "text_hash": "cddae91bf580"
   },
   {
    "key": "mume:2189341",
@@ -528,7 +584,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "The stone walls have several paintings"
+   "quote": "The stone walls have several paintings",
+   "text_hash": "ab92d52b11e7"
   },
   {
    "key": "mume:3361657",
@@ -537,7 +594,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The path ascends towards the east"
+   "quote": "The path ascends towards the east",
+   "text_hash": "0ca7bc646e90"
   },
   {
    "key": "mume:7372197",
@@ -546,7 +604,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "All walls and the roof here seem to be one single, thick bush"
+   "quote": "All walls and the roof here seem to be one single, thick bush",
+   "text_hash": "1fe2770fe5c7"
   },
   {
    "key": "mume:8156261",
@@ -555,7 +614,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "a gentle breeze passes through"
+   "quote": "a gentle breeze passes through",
+   "text_hash": "65811b9add35"
   },
   {
    "key": "mume:1621070",
@@ -564,7 +624,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "These fertile fields draw irrigation"
+   "quote": "These fertile fields draw irrigation",
+   "text_hash": "25b1a7074202"
   },
   {
    "key": "mume:7659105",
@@ -573,7 +634,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "travel to a high and vaulted ceiling"
+   "quote": "travel to a high and vaulted ceiling",
+   "text_hash": "ba33f7be8d6f"
   },
   {
    "key": "mume:13705442",
@@ -582,7 +644,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "fills this round pavilion with a serene atmosphere"
+   "quote": "fills this round pavilion with a serene atmosphere",
+   "text_hash": "aee1cef2a491"
   },
   {
    "key": "mume:11512999",
@@ -591,7 +654,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "winds up the northern slope of the Bruinen valley"
+   "quote": "winds up the northern slope of the Bruinen valley",
+   "text_hash": "0f6b75d67f2c"
   },
   {
    "key": "mume:15247597",
@@ -600,7 +664,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "The walls are made of a light brown wood"
+   "quote": "The walls are made of a light brown wood",
+   "text_hash": "d5dfe3e17c41"
   },
   {
    "key": "mume:14230242",
@@ -609,7 +674,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "there is a lovely view of the sky"
+   "quote": "there is a lovely view of the sky",
+   "text_hash": "53da99d6e4f8"
   },
   {
    "key": "mume:14818248",
@@ -618,7 +684,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "On a steep slope near the valley ridge"
+   "quote": "On a steep slope near the valley ridge",
+   "text_hash": "5366a32995c7"
   },
   {
    "key": "mume:12041106",
@@ -627,7 +694,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "These fertile fields draw irrigation"
+   "quote": "These fertile fields draw irrigation",
+   "text_hash": "92d2e6168ab0"
   },
   {
    "key": "mume:14542810",
@@ -636,7 +704,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "This is a nature-like hallway"
+   "quote": "This is a nature-like hallway",
+   "text_hash": "27069d2fcbbf"
   },
   {
    "key": "mume:3781777",
@@ -645,7 +714,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "A rather messy room smelling faintly of lavender"
+   "quote": "A rather messy room smelling faintly of lavender",
+   "text_hash": "d2e5a07adbb6"
   },
   {
    "key": "mume:5072021",
@@ -654,7 +724,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "This small house was built from some white-grey stone"
+   "quote": "This small house was built from some white-grey stone",
+   "text_hash": "1c9a2a50335d"
   },
   {
    "key": "mume:3096349",
@@ -663,7 +734,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "This little hut is made"
+   "quote": "This little hut is made",
+   "text_hash": "659eb4a547a3"
   },
   {
    "key": "mume:437789",
@@ -672,7 +744,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "These fertile fields draw irrigation"
+   "quote": "These fertile fields draw irrigation",
+   "text_hash": "27d5e4935a8f"
   },
   {
    "key": "mume:6670910",
@@ -681,7 +754,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "This narrow river track winds around outcrops"
+   "quote": "This narrow river track winds around outcrops",
+   "text_hash": "791b35fed44b"
   },
   {
    "key": "mume:16513986",
@@ -690,7 +764,8 @@
    "made": "built",
    "level": -2,
    "basis": "context",
-   "quote": "near:The Vestibule"
+   "quote": "near:The Vestibule",
+   "text_hash": "1a55838e56bc"
   },
   {
    "key": "mume:8229673",
@@ -699,7 +774,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "the water plunges in a twenty-foot sheer arc"
+   "quote": "the water plunges in a twenty-foot sheer arc",
+   "text_hash": "db55219d9003"
   },
   {
    "key": "mume:16277215",
@@ -708,7 +784,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "the path hugs the cliff walls"
+   "quote": "the path hugs the cliff walls",
+   "text_hash": "f11a0ac59a0e"
   },
   {
    "key": "mm:103423",
@@ -717,7 +794,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "begins a flowing water path surrounded by trees"
+   "quote": "begins a flowing water path surrounded by trees",
+   "text_hash": "6793ba374070"
   },
   {
    "key": "mume:8979223",
@@ -726,7 +804,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "The river slows to a near halt as it widens"
+   "quote": "The river slows to a near halt as it widens",
+   "text_hash": "c3e30ec9a076"
   },
   {
    "key": "mume:15145329",
@@ -735,7 +814,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "the small space between river and cliff wall"
+   "quote": "the small space between river and cliff wall",
+   "text_hash": "0d5a363d175f"
   },
   {
    "key": "mume:11570877",
@@ -744,7 +824,8 @@
    "made": "built",
    "level": -3,
    "basis": "stated",
-   "quote": "Formed of perfectly fitting stained oak planks"
+   "quote": "Formed of perfectly fitting stained oak planks",
+   "text_hash": "22a996684581"
   },
   {
    "key": "mume:7883942",
@@ -753,7 +834,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "A graceful and thin bridge spans the river here"
+   "quote": "A graceful and thin bridge spans the river here",
+   "text_hash": "f21c4bcd7cc3"
   },
   {
    "key": "mume:3739665",
@@ -762,7 +844,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A massive spur of rock thrusts out"
+   "quote": "A massive spur of rock thrusts out",
+   "text_hash": "f669df5bec51"
   },
   {
    "key": "mume:2499087",
@@ -771,7 +854,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "The river enters some rapids here"
+   "quote": "The river enters some rapids here",
+   "text_hash": "ea8ce1de5218"
   },
   {
    "key": "mume:7086033",
@@ -780,7 +864,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "The sky above is beautiful and clear"
+   "quote": "The sky above is beautiful and clear",
+   "text_hash": "3021806e89f3"
   },
   {
    "key": "mume:4978249",
@@ -789,7 +874,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "on a large balcony made of marble"
+   "quote": "on a large balcony made of marble",
+   "text_hash": "84c89a2ced67"
   },
   {
    "key": "mm:119443",
@@ -798,7 +884,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "the western part is open"
+   "quote": "the western part is open",
+   "text_hash": "c31fa798871e"
   },
   {
    "key": "mm:119444",
@@ -807,7 +894,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "The eastern wall of this small, quiet home"
+   "quote": "The eastern wall of this small, quiet home",
+   "text_hash": "c4b64147cd07"
   }
  ],
  "ways": [

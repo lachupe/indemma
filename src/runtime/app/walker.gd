@@ -80,16 +80,9 @@ func body_water(figure: EntityView, id: String, seconds: float) -> void:
 func floor_rect(id: String) -> Rect2:
 	var cell: Rect2 = RoomOccupants.floor_rect_of(ports.map.window().placement(id))
 	var view: MapRoomView = ports.map.window().view_of(id)
-	var deck: Node3D = null
-	for kind: String in ["bridge", "drawbridge"]:
-		if deck == null and view != null:
-			deck = view.get_node_or_null("Props/" + kind) as Node3D
-	if deck == null or not deck.is_inside_tree():
+	var deck: Node3D = FigureFloor.deck_of(view)
+	if deck == null:
 		return cell
-	for child: Node in deck.get_children():
-		if child is RoomObjectView:
-			deck = child as Node3D
-			break
 	var low := Vector2(INF, INF)
 	var high := Vector2(-INF, -INF)
 	var rect: Rect2 = ObjectBridges.deck_rect(deck)
@@ -132,7 +125,18 @@ func doors_of(id: String) -> Dictionary:
 			result[direction] = stair_point(id, direction)
 	return result
 
+func knob_mouth(id: String, side: int) -> Vector3:
+	for space: LocalSpaceRoot in ports.map.window().local_spaces.space_roots.values():
+		var mouth: Dictionary = space.get_meta(ModelFooting.KNOB_MOUTH, {})
+		if not mouth.is_empty() and mouth["room"] == id and mouth["side"] == side:
+			var at: Vector3 = mouth["at"]
+			return at
+	return Vector3.INF
+
 func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
+	var stood: Vector3 = knob_mouth(id, side)
+	if stood != Vector3.INF:
+		return stood
 	var door: Vector3 = RectIndex.door_local(ports.map.catalogue().layout, id, side) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(id) \
 		else RectIndex.side_normal(side) * Grid.SIZE * 0.5
 	var middle: Vector3 = WayObject.middle_of(view, side) if view != null else Vector3.INF
@@ -651,6 +655,9 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 	if came_from.is_empty() or TypedRead.flag(anchor, "by_hand"):
 		return ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "player")
 	var from_side: int = Grid.SIDES.find(came_from)
+	var mouth: Vector3 = knob_mouth(id, from_side) if from_side >= 0 else Vector3.INF
+	if mouth != Vector3.INF:
+		return ports.map.window().in_room(id, mouth - RectIndex.side_normal(from_side) * PLAYER_INSET * 0.6)
 	if from_side >= 0 and ports.map.catalogue() != null:
 		var inner: Dictionary = SpaceRead.inner_footprint(ports.map.catalogue().layout, id, from_side)
 		if not inner.is_empty():
@@ -668,7 +675,7 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 		var end: Dictionary = ports.map.window().places(id).get("exit:" + came_from, {})
 		if not end.has("way"):
 			return stair_point(id, came_from)
-		return ports.map.window().in_ground(id, WayShape.in_room(came_from, end, WayShape.arrive(end)))
+		return ports.map.window().in_ground(id, WayShape.walk_in_room(came_from, end, WayShape.arrive(end)))
 	var side: int = Grid.SIDES.find(came_from)
 	if side < 0:
 		return ports.map.window().spot(id, "player")
@@ -756,7 +763,7 @@ func stair_point(id: String, direction: String) -> Vector3:
 	if anchors.has("exit:" + direction):
 		var anchor: Dictionary = anchors["exit:" + direction]
 		if anchor.has("way"):
-			var mouth: Vector3 = ports.map.window().in_ground(id, WayShape.in_room(direction, anchor, WayShape.mouth(anchor)))
+			var mouth: Vector3 = ports.map.window().in_ground(id, WayShape.walk_in_room(direction, anchor, WayShape.mouth(anchor)))
 			if anchor.has("border"):
 				mouth.y = ports.map.window().shaped.surface_at(mouth, mouth.y)
 			return mouth
@@ -819,11 +826,11 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 		if WayShape.drawn_room_end(drawn) and not drawn.has("ground_route"):
 			var out_of: PackedVector3Array = WayShape.route(drawn, back)
 			for k: int in range(out_of.size() - 1, -1, -1):
-				points.append(ports.map.window().in_ground(far, WayShape.in_room(back, drawn, out_of[k])))
+				points.append(ports.map.window().in_ground(far, WayShape.walk_in_room(back, drawn, out_of[k])))
 			climb_anchor = drawn
 			climb_direction = back
 	for local: Vector3 in WayShape.route(anchor, direction):
-		points.append(ports.map.window().in_ground(id, WayShape.in_room(direction, anchor, local)))
+		points.append(ports.map.window().in_ground(id, WayShape.walk_in_room(direction, anchor, local)))
 	var route_count: int = points.size()
 	var reached: Array[float] = [0.0]
 	for i: int in range(1, route_count):

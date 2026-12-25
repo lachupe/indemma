@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "forest-of-cobwebs-9670635",
  "space": "space:forest-of-cobwebs",
- "bundle_hash": "6b912896ca0b",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A spider-held corner of Mirkwood behind a hidden cobweb. Lightless forest under a closed canopy leads east by a sticky path into the Forest of Cobwebs, crawling with spiders, where a great web archway opens on a bright, dew-glittering stretch of newly hatched spiders and a den of hanging corpses. From the webbed forest two ways lead down into a hatchery cavern of egg sacs and a feeding cave of cocoons, which are joined to each other below.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "No ray of light can pierce the dense canopy"
+   "quote": "No ray of light can pierce the dense canopy",
+   "text_hash": "765078ec95bf"
   },
   {
    "key": "mume:1578449",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The dense foliage allows almost no light through."
+   "quote": "The dense foliage allows almost no light through.",
+   "text_hash": "e1c23f0b8419"
   },
   {
    "key": "mume:12502849",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a seemingly impenetrable canopy overhead"
+   "quote": "a seemingly impenetrable canopy overhead",
+   "text_hash": "c85616caca99"
   },
   {
    "key": "mume:7708251",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The trees here are too dense"
+   "quote": "The trees here are too dense",
+   "text_hash": "a82fc60da6ac"
   },
   {
    "key": "mume:36809",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "There are cobwebs woven all over the trees"
+   "quote": "There are cobwebs woven all over the trees",
+   "text_hash": "91ea231453f3"
   },
   {
    "key": "mume:9946051",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The black oaks that grow here"
+   "quote": "The black oaks that grow here",
+   "text_hash": "77f0d8a138ab"
   },
   {
    "key": "mume:8209407",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "not because of any break in the canopy"
+   "quote": "not because of any break in the canopy",
+   "text_hash": "ba7881779a26"
   },
   {
    "key": "mume:7973067",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Silky webs cover most of the walls in this cavern"
+   "quote": "Silky webs cover most of the walls in this cavern",
+   "text_hash": "b0dbc1cbe743"
   },
   {
    "key": "mume:3767625",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "dark trunks tangled with thick undergrowth form"
+   "quote": "dark trunks tangled with thick undergrowth form",
+   "text_hash": "24092123deb4"
   },
   {
    "key": "mume:2372724",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "hang suspended from the ceiling"
+   "quote": "hang suspended from the ceiling",
+   "text_hash": "420b7ca1a1be"
   }
  ],
  "ways": [

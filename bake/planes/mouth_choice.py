@@ -80,6 +80,7 @@ def hand_seats(hand):
 
 DRAWN = ("pocket", "knob", "free_rock", "water_rock", "abutment_opening", "model", "front", "fall_opening", "none")
 MOUTHS = ("pocket", "knob", "free_rock", "water_rock", "abutment_opening", "fall_opening")
+ROCKS = ("knob", "free_rock", "water_rock", "abutment_opening")
 WAY_OUT_WHY = "a way out only (MAPEDIT.83)"
 WHY_NONE = ("a hand's outside: none", "a gem is its front", WAY_OUT_WHY)
 SET_IN_PIECES = ("cut", "inset")
@@ -188,9 +189,17 @@ def mouth_word(key, edge, portal, doc, falls, framed, towns, bridged=frozenset()
 
 
 def drawn_table(edges, doc, falls=None, outside=None, frames=None, fixed=None, sides=None, courses=None):
+    """{"room:side": {"drawn": word, "why"?: reason, "untried"?: why a rock stands where no seat was tried}}: THE one decision of what every way into a place draws (fact wayin.drawn). Cave ways
+    are this file's (mouth_word()), the rest entrance_fronts.drawn_word()'s (model, front or none), a bank way up out of a river
+    (`banks`, mouth_water.up_banks()) the pocket the land stage seated in its bank side, else a water_rock there. `doc`: mouth_seats.json as the land stage and the building fronts
+    wrote it; `falls` {room: side letter} (mouth_water.falls_sides()); `outside` the spaces a hand says draw nothing outside
+    (entrance_fronts.outside_none()); `frames` the edge table's; `fixed` heights.json's (the bridges and the rivers they span:
+    under_decks()). A side two edges share takes one word: the first way's. `sides`, `courses`: the edge
+    table's side rows and ring_course.read()'s: a way in at a ring's own gate draws nothing beside it. Pure."""
     from bake.inputs import ring_course
-    from bake.planes import entrance_fronts
+    from bake.planes import entrance_fronts, mouth_land
     falls, outside = falls or {}, outside or set()
+    judged = set(doc.get("seats") or {}) | set(doc.get("unlaid") or {})
     framed, towns, bridged = framed_rooms(frames), settlements(edges), under_decks(fixed, frames)
     room_rows = ring_course.frame_rooms(frames) if sides and courses else {}
     out = {}
@@ -203,6 +212,10 @@ def drawn_table(edges, doc, falls=None, outside=None, frames=None, fixed=None, s
         else:
             word, why = entrance_fronts.drawn_word(key, edge, portal, doc, outside, own_gate)
         out[key] = {"drawn": word, "why": why} if why else {"drawn": word}
+        if word in ROCKS and key not in judged and class_of(edge, portal.get("face")) != "underwater":
+            reason = mouth_land.untried(edge, mouth_land.SEATED)
+            if reason:
+                out[key]["untried"] = reason
     for key in way_out_fronts(frames):
         out.setdefault(key, {"drawn": "none", "why": WAY_OUT_WHY})
     for up, bank in (doc.get("banks") or {}).items():
@@ -222,6 +235,11 @@ def way_out_fronts(frames):
         if isinstance(front, dict) and front.get("room") and not front.get("in", True):
             keys.append("%s:%s" % (front["room"], str(front.get("dir", "")).lower()))
     return sorted(set(keys))
+
+
+def untried_rows(table):
+    """{"room:side": untried} of the rows of a drawn_table() that no seat was tried for: the bake report prints them."""
+    return {k: v["untried"] for k, v in table.items() if "untried" in v}
 
 
 def none_rows(table):
@@ -250,6 +268,7 @@ def write_drawn(world, edges=None, falls=None, outside=None, say=print, sides=No
         counts[row["drawn"]] = counts.get(row["drawn"], 0) + 1
     say("ways in drawn: %s" % json.dumps(counts, sort_keys=True))
     say("ways in drawn: none %d: %s" % (len(none_rows(doc[DRAWN_KEY])), json.dumps(none_rows(doc[DRAWN_KEY]), sort_keys=True)))
+    say("ways in drawn: rock, no seat tried %d: %s" % (len(untried_rows(doc[DRAWN_KEY])), json.dumps(untried_rows(doc[DRAWN_KEY]), sort_keys=True)))
     say("ways in drawn: one-way edges with no way in (no row): %s" % one_ways(edges))
     return doc[DRAWN_KEY]
 

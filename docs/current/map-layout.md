@@ -158,10 +158,11 @@ its shape at the room's scale (`LocalSpaceRoot.unstretch_by()`), and its people 
 ([room-rendering.md](room-rendering.md#what-bounds-a-side)). The way between two rooms beside each other crosses at
 the middle of the stretch they share (`RectIndex.way_crossing()`), moved off it by the pair's own small seeded shift,
 at most `CROSSING_SHIFT` (2 units), between two one-cell rooms of open country (`crossing_shift()`); both rooms' road
-ends, the opening and the exit's marker stand there. A road through a room eases from crossing to crossing and
-meanders (`road_line.gdshaderinc`, `RoadLines.road_line()`), the same lines on the floor and on the land. A narrow lane
-(`data/house_kit/street_widths.json`) bends by the same curve from its room's middle to its opening at each end
-(`StreetDressing.lane_bend()`): its kerbs, its paving, its lamps and the houses at its sides follow. The window
+ ends, the opening and the exit's marker stand there. A way with a frame takes no shift: its gate, arch or portal stands
+ at the middle of the side (`MapLayout.framed_sides`, fact `way.framed_side`). A road through a room eases from crossing to
+ crossing and meanders (`road_line.gdshaderinc`, `RoadLines.road_line()`), the same lines on the floor and on the land. A narrow
+ lane (`data/house_kit/street_widths.json`) bends by the same curve from its room's middle to its opening at each end
+ (`StreetDressing.lane_bend()`): its kerbs, its paving, its lamps and the houses at its sides follow. The window
 holds the rooms whose rectangle meets a square of `reach` units round the body's room, same frame and storey, nearest
 first (`MapWindow`, `RectIndex.near_point()`).
 
@@ -325,7 +326,8 @@ its own rooms; the root keeps, in the miniature's own frame, the lids of its bui
 place (`build_cap()`, a door cut where its way in is a door), the closed masses in its holes and the footprint's
 ground, which meets the land along a wandering line. What is over the room the body is in comes off (`update_lids()`).
 A space entered by a way up or down is marked at the anchor's stairwell by the head of a stair or the rim of a shaft,
-by the room's own kind of way. Deathtraps are never drawn; the room beside one says DEATH at the exit
+by the room's own kind of way. A head that is only its landing, over the room's floor, hangs at that height with
+no rock under it. Deathtraps are never drawn; the room beside one says DEATH at the exit
 (`MapLayout.deathtrap()`). What surrounds an instance is in
 [world-streaming.md](world-streaming.md#the-instance-surround).
 

@@ -12,6 +12,7 @@ func run() -> void:
 	_a_hill_house_wears_turf_only_where_no_land_lies_under_it()
 	_every_hill_lid_and_apron_wears_the_turf_picture()
 	_a_house_round_the_figure_opens_only_towards_the_eye()
+	_a_built_model_marks_its_plate_where_it_stands()
 	end_test(0)
 
 func _layout() -> MapLayout:
@@ -140,6 +141,7 @@ func _a_house_round_the_figure_opens_only_towards_the_eye() -> void:
 		roof.add_mesh(shape, roof.both_faces(wood), "Side")
 		var side: MeshInstance3D = roof.pieces.back()
 		side.position = box.get_center()
+		side.set_meta(MapRoof.MODEL_FOOT, 0.0)
 	var figure := SightCone.figure(Vector3.ZERO)
 	var radius := SightCone.radius(1.0, false)
 	for turn: float in [0.0, PI * 0.5, PI, PI * 1.5]:
@@ -164,6 +166,14 @@ func _a_house_round_the_figure_opens_only_towards_the_eye() -> void:
 						"the walls beside the figure stay solid, %s" % label)
 			for step: float in [0.0, 2.0, 5.0]:
 				check_eq(SightCone.house_amount(eye, figure, radius, ahead * step + Vector3.UP * 0.1), 0.0, "the floor stays under the figure, %s" % label)
+			for piece: MeshInstance3D in roof.pieces:
+				var held: Variant = (piece.material_override as ShaderMaterial).get_shader_parameter("plate_top")
+				var top: float = held if held != null else 0.0
+				check_eq(top, SightCone.PLATE, "the base plate is marked from the model's foot, %s" % label)
+				check(SightCone.plate_out(true, true, 0.05, top), "the base plate's inner side goes, wherever it lies, %s" % label)
+				check(not SightCone.plate_out(true, true, 4.0, top), "an upper floor's underside stays, %s" % label)
+				check(not SightCone.plate_out(false, true, 0.05, top), "the plate's top stays, %s" % label)
+				check(not SightCone.plate_out(true, false, 0.05, top), "a wall's inner side stays, %s" % label)
 			roof.set_faded(false)
 			for piece: MeshInstance3D in roof.pieces:
 				var drawn := piece.material_override as ShaderMaterial
@@ -183,6 +193,55 @@ func _a_house_round_the_figure_opens_only_towards_the_eye() -> void:
 			check((drawn.shader == Palette.BOTH_SHADER) == kept and (drawn.shader == Palette.FADE_SHADER) != kept,
 				"a model that keeps its inside opens, one put away inside fades from outside as before: %s" % drawn.shader.resource_path)
 		house.free()
+
+func _a_built_model_marks_its_plate_where_it_stands() -> void:
+	var specs: Array[Dictionary] = [{"rect": Rect2(-8, -8, 16, 16), "sides": ["bank", "bank", "bank", "front"], "banks": [0.0, 0.0, 0.0, 0.0]}]
+	var houses: Array[MapRoof] = []
+	for stand: Array in [[Vector3(0.0, 9.3, 0.0), 1.0], [Vector3(40.0, 9.3, 0.0), 1.0], [Vector3(0.0, 4.6, 40.0), 0.5]]:
+		var house := MapRoof.new()
+		house.keeps_inside = true
+		house.named_model = "res://assets/props/meshy-houses/Small_Cabin.glb"
+		root.add_child(house)
+		house.position = stand[0]
+		house.scale = Vector3.ONE * float(stand[1])
+		check(house.build_turf_model(specs, Vector3.BACK, 0.25), "the cabin stands at %s" % [stand])
+		house.set_faded(true)
+		houses.append(house)
+	var raised: MapRoof = houses[0]
+	_wears_plate_top(raised, 10.25, "a raised house")
+	_wears_plate_top(houses[2], 5.0, "a raised and scaled house")
+	for i: int in range(raised.pieces.size()):
+		check(raised.pieces[i].material_override == houses[1].pieces[i].material_override, "equal houses share a twin")
+	_wears_closed_material(raised, "a closed house")
+	raised.set_faded(true)
+	check(raised.pieces[0].material_override == houses[1].pieces[0].material_override, "a house opened again takes the twin it had")
+	raised.position.y = 14.0
+	raised.set_faded(true)
+	_wears_plate_top(raised, 14.75, "a house moved while open")
+	_wears_closed_material(raised, "a moved house closed")
+	var above := Node3D.new()
+	root.add_child(above)
+	above.position.y = 4.6
+	raised.set_faded(true)
+	raised.reparent(above, false)
+	raised.set_faded(true)
+	_wears_plate_top(raised, 19.5, "a house handed to another parent while open")
+	_wears_closed_material(raised, "a handed house closed")
+	for house: MapRoof in houses:
+		house.free()
+	above.free()
+
+func _wears_plate_top(house: MapRoof, top: float, label: String) -> void:
+	for piece: MeshInstance3D in house.pieces:
+		var drawn := piece.material_override as ShaderMaterial
+		check_eq(drawn.get_shader_parameter("plate_top"), top, "%s marks its plate from where its foot stands" % label)
+
+func _wears_closed_material(house: MapRoof, label: String) -> void:
+	house.set_faded(false)
+	for piece: MeshInstance3D in house.pieces:
+		var closed: Material = piece.get_meta("opaque_material")
+		check(piece.material_override == closed and (closed as ShaderMaterial).get_shader_parameter("opens") != true,
+			"%s wears its closed material and no opened twin" % label)
 
 func _wears_turf_picture(material: Material) -> bool:
 	var shaded := material as ShaderMaterial

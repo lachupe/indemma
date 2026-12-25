@@ -12,7 +12,6 @@ const TOWER_SHARE: float = 0.86
 const TOWER_WIDEST: float = 7.0
 const TOWER_SLENDER: float = 1.2
 const DOOR_HEIGHT: float = 3.2
-const HOUSE_WALLS: float = 4.15
 const DARK_ROOF := Color(0.24, 0.22, 0.26)
 const HUT_WOOD := Color(0.62, 0.52, 0.40)
 const THATCH := Color(0.70, 0.60, 0.42)
@@ -24,6 +23,8 @@ const WAYMARK_STONE := Color(0.43, 0.40, 0.35)
 const WAYMARK_FOOT := Color(0.31, 0.28, 0.23)
 const INSIDE_ROW: String = "front_inside"
 const WAY_UP: float = Grid.LEVEL_HEIGHT
+const HEAD_TOP: String = "head_top"
+const BARE_HEAD: String = "bare_head"
 const LANDING_TOP: float = WAY_UP - 0.025
 const LANDING_THICK: float = 0.35
 const LANDING_MARGIN: float = 1.4
@@ -500,15 +501,15 @@ func build_tower(across: float, deep: float, levels: int, dark: bool, inside: bo
 func build_house(across: float, deep: float, look: Dictionary) -> void:
 	var width: float = across * 0.8
 	var depth: float = deep * 0.8
-	var walls := ShapeLibrary.make_box(Vector3(width, HOUSE_WALLS, depth))
+	var walls := ShapeLibrary.make_box(Vector3(width, WallPieces.HEIGHT, depth))
 	var tint: Color = (look.get("tint", Palette.COUNTRY) as Color).lerp(Color.WHITE, 0.35)
-	add_piece(walls, Transform3D(Basis(), Vector3(0.0, HOUSE_WALLS * 0.5, 0.0)),
+	add_piece(walls, Transform3D(Basis(), Vector3(0.0, WallPieces.HEIGHT * 0.5, 0.0)),
 		Palette.shade(null, tint * Color(0.86, 0.80, 0.70), 1.0, 0.0, Palette.DETAIL_ROCK), "Walls")
 	var roof: Mesh = NatureMeshes.mesh("roof_gable")
 	if roof != null:
 		var stretch := Vector3((width + 1.6) / NatureKit.width_of("roof_gable"), 3.2 / NatureKit.height_of("roof_gable"),
 			(depth + 1.6) / NatureKit.depth_of("roof_gable"))
-		add_piece(roof, Transform3D(Basis.from_scale(stretch), Vector3(0.0, HOUSE_WALLS, 0.0)),
+		add_piece(roof, Transform3D(Basis.from_scale(stretch), Vector3(0.0, WallPieces.HEIGHT, 0.0)),
 			Palette.shade(roof.surface_get_material(0) as StandardMaterial3D, tint * MapRoof.ROOF_TINT, MapRoof.ROOF_SATURATION,
 				0.02, Palette.DETAIL_THATCH), "Roof")
 	add_door(Vector3(0.0, 0.0, -depth * 0.5 - 0.02), tint)
@@ -1142,9 +1143,12 @@ func build_stair_head(stairwell: Dictionary, look: Dictionary, place: String = "
 	if str(stairwell.get("way", "down")) == "down":
 		StoneRing.border(self, hole, stone)
 		return
+	if bool(stairwell.get(WayMouth.BARE_SKY, false)):
+		set_meta(BARE_HEAD, true)
+		return
 	var back: float = size.y * 0.5
 	var landing := ShapeLibrary.make_box(Vector3(size.x + 0.8, 0.3, 1.8))
-	add_piece(landing, Transform3D(Basis(), Vector3(0.0, WAY_UP - 0.15, back - 0.7)), stone, "Landing")
+	add_piece(landing, Transform3D(Basis(), Vector3(0.0, float(stairwell.get(HEAD_TOP, WAY_UP)) - 0.15, back - 0.7)), stone, "Landing")
 
 const HATCH_DOOR: float = 2.2
 
@@ -1204,9 +1208,13 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 		var stuff: String = WayMaterial.STONE if face_stuff == "stone" else WayMaterial.ROCK
 		add_piece(mass.plain_mesh(), Transform3D(), WayMaterial.plain(look.get("tint", Palette.COUNTRY) as Color, stuff), "RockFace")
 		return
+	if not rock and bool(stairwell.get(WayMouth.BARE_SKY, false)):
+		set_meta(BARE_HEAD, true)
+		return
 	var material: ShaderMaterial = Palette.shade(null, tint * LANDING_WOOD, 1.0, 0.0, Palette.DETAIL_TIMBER)
+	var over: float = 0.0 if rock else float(stairwell.get(HEAD_TOP, WAY_UP)) - WAY_UP
 	var landing := ShapeLibrary.make_box(Vector3(reach.x, LANDING_THICK, reach.y))
-	add_piece(landing, Transform3D(Basis(), Vector3(0.0, LANDING_TOP - LANDING_THICK * 0.5, 0.0)), material, "Landing")
+	add_piece(landing, Transform3D(Basis(), Vector3(0.0, LANDING_TOP + over - LANDING_THICK * 0.5, 0.0)), material, "Landing")
 	if rock:
 		var face := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 		face.rock_face(Vector3(0.0, 0.0, size.y / 2.0), size.x - 0.2, LANDING_TOP - LANDING_THICK * 0.5, face_stuff)
@@ -1217,7 +1225,7 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 			[Vector3(0.12, 0.12, reach.y), Vector3(-reach.x * 0.5, WAY_UP + 0.75, 0.0)],
 			[Vector3(0.12, 0.12, reach.y), Vector3(reach.x * 0.5, WAY_UP + 0.75, 0.0)]]:
 		var bar := ShapeLibrary.make_box(rail[0])
-		add_piece(bar, Transform3D(Basis(), rail[1]), material, "Rail")
+		add_piece(bar, Transform3D(Basis(), (rail[1] as Vector3) + Vector3(0.0, over, 0.0)), material, "Rail")
 
 func build_tree_model_rim(stairwell: Dictionary, look: Dictionary) -> bool:
 	var platform: float = float(stairwell.get(WayMouth.TREE_PLATFORM, 0.0))

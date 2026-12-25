@@ -14,7 +14,6 @@ docs/manual/landing.md, "Parts held", says it in full. --said gets `NAME asked (
 from __future__ import annotations
 
 import argparse
-import codecs
 import contextlib
 import os
 import re
@@ -29,7 +28,22 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_cache import DEPS_VERSION, ROOT, Keys, cache_dir, common_dir, file_digest, pyc_source, read_entry, seal, sealed_dir  # noqa: E402
+from test_cache import (  # noqa: E402
+    DEPS_VERSION,
+    ROOT,
+    Keys,
+    below,
+    cache_dir,
+    common_dir,
+    file_digest,
+    listable,
+    plain,
+    pyc_source,
+    read_entry,
+    seal,
+    sealed_dir,
+    through_handle,
+)
 
 PARTS_VERSION = "1"
 HELD_FOR = timedelta(hours=24)
@@ -37,8 +51,11 @@ HASHED_UP_TO = 16 << 20
 CLOCK_SLACK_NS = 20_000_000
 FRAMING = ("tools/py_tests.sh", "tools/preflight.sh", "tools/part_cache.py", "tools/test_cache.py", "tools/machine.sh",
            "tools/lib/machine.sh")
+RUNS_STRACE = ("test_quick_gate_cache.py", "test_quick_gate_verifier.py")
 SETTINGS = ("MUME_", "INDEMMA_", "PYTHON", "LC_", "LANG", "GODOT_BIN", "BAKE_JOBS", "SHAPE_LAND_ONLY")
-KERNEL_CONSTANTS = ("/proc/sys/", "/proc/filesystems", "/sys/devices/system/cpu", "/sys/fs/cgroup")
+SETTINGS_WHOLE = ("PATH", "HOME")
+MOUNTS = "/proc/mounts"
+KERNEL_CONSTANTS = ("/proc/sys/", "/proc/filesystems", MOUNTS, "/sys/devices/system/cpu", "/sys/fs/cgroup")
 TRACE = ("%file,clone,clone3,fork,vfork,unshare,setns,kill,pidfd_open,process_vm_readv,fchdir,connect,sendto,sendmsg,"
          "sendmmsg")
 LOAD = ("import os, sys, unittest; sys.path.insert(0, os.path.abspath('tests')); "
@@ -69,14 +86,6 @@ WATCHES = {"kill", "pidfd_open", "process_vm_readv"}
 
 class Unproved(Exception):
     pass
-
-
-def plain(text: str) -> str:
-    return os.fsdecode(codecs.escape_decode(text.encode())[0])
-
-
-def below(path: str, folder: str) -> bool:
-    return path == folder or path.startswith(folder.rstrip("/") + "/")
 
 
 class Trace:
@@ -173,7 +182,7 @@ class Trace:
             self.enter("f", path, done, said)
             if done:
                 self.folders[pid][0] = path
-        elif name == "getcwd":
+        elif name == "getcwd" or (name in READS | ASKS and words.startswith('""')):
             return
         elif name in READS | ASKS:
             self.touch(name, self.path(pid, PLAIN.match(words), None), words, done, said)
@@ -243,6 +252,8 @@ class Trace:
         if not match or match[2]:
             raise Unproved("a path the trace does not give in full")
         path = os.path.join(folder or self.folders[pid][0], plain(match[1]))
+        if through_handle(path):
+            raise Unproved(f"it reads through a handle of a process ({path})")
         if "/../" in path + "/":
             path = os.path.join(os.path.realpath(os.path.dirname(path)), os.path.basename(path))
         return "/" + os.path.normpath(path).lstrip("/")
@@ -268,6 +279,10 @@ class Trace:
             raise Unproved("it asks how much room the disk has")
         listed = opened and (done is not False) and ("O_DIRECTORY" in words or os.path.isdir(path))
         self.enter("d" if listed else "f", path, done, said)
+        label = re.match(r"<((?:[^\\>]|\\.)*)>", said) if opened and done else None
+        real = plain(label[1]) if label else ""
+        if real != self.root and below(real, self.root) and real != self.resolve(path):
+            self.enter("d" if listed else "f", real, None, said)
 
     def linked(self, path: str) -> str:
         cut = ""
@@ -307,6 +322,15 @@ class Trace:
         else:
             self.write(name, paths[0], done, said, False)
         self.write(name, paths[1], done, said, True)
+        if name.startswith("link") or not done:
+            return
+        if "RENAME_EXCHANGE" in words:
+            raise Unproved("it swaps two paths")
+        old, new = paths
+        for key in [k for k in self.links if below(k, new)]:
+            del self.links[key]
+        for key in [k for k in self.links if below(k, old)]:
+            self.links[new + key[len(old):]] = self.links.pop(key)
 
     def enter(self, kind: str, path: str, done: bool | None, said: str) -> None:
         path = self.resolve(path)
@@ -328,12 +352,17 @@ class Trace:
         if below(path, "/proc") or below(path, "/sys"):
             who = path.split("/")[2] if path.count("/") >= 2 else ""
             if who in ("self", "thread-self") or who in self.pids:
+                inner = path.split("/")[3:]
+                if inner and (inner[0] in ("cwd", "root") or (len(inner) > 1 and inner[0] in ("fd", "map_files"))):
+                    raise Unproved(f"it reads through a handle of a process ({path})")
                 return
             if not any(below(path, constant.rstrip("/")) for constant in KERNEL_CONSTANTS):
                 raise Unproved(f"it watches the machine ({path})")
-        if not path.isprintable() or path != path.strip():
-            raise Unproved("a path no list can hold")
         there = True if done else False if done is False and re.search(r"\bENO(ENT|TDIR)\b", said) else None
+        if there is False and not listable(path) and not os.path.islink(path):
+            kind, path, there = "d", os.path.dirname(path), None
+        if not listable(path):
+            raise Unproved(f"a path no list can hold ({path!r})")
         if below(path, self.root):
             path = os.path.relpath(path, self.root)
         before = self.entries.get((kind, path))
@@ -350,7 +379,7 @@ class Parts(Keys):
         self.coarse_only = os.environ.get("TEST_CACHE_COARSE", "") not in ("", "0")
         self._states: dict[tuple[str, str], str] = {}
         self._fine: dict[str, tuple[str, str, list[tuple[str, str]]]] = {}
-        self.settings = [f"env {k}={v}" for k, v in sorted(os.environ.items()) if k.startswith(SETTINGS)]
+        self.settings = [f"env {k}={v}" for k, v in sorted(os.environ.items()) if k.startswith(SETTINGS) or k in SETTINGS_WHOLE]
 
     def own(self, name: str) -> list[str] | None:
         return ["part", PARTS_VERSION, sys.executable, sys.version, self.commands.get(name, LOAD), *self.settings]
@@ -435,14 +464,20 @@ def moved(root: Path, entries: dict[tuple[str, str], bool | None], began_ns: int
     return ""
 
 
+def mounts() -> str:
+    return file_digest(Path(os.path.realpath(MOUNTS))) if os.path.isfile(MOUNTS) else "none"
+
+
 def keep(root: Path, name: str, command: str, entries: dict[tuple[str, str], bool | None], seconds: float, began_ns: int,
-         output: bytes) -> None:
+         output: bytes, mounted: str) -> None:
     witness = witness_of(name)
     if witness and ("f", witness) not in entries:
         raise Unproved("the trace does not hold the module itself")
     keys = Parts(root, {name: command})
     keys.fine_key(name, sorted(entries))
     changed = moved(root, entries, began_ns)
+    if not changed and ("f", MOUNTS) in entries and mounts() != mounted:
+        changed = MOUNTS
     if changed:
         raise Unproved(f"{changed} moved while it ran")
     with tempfile.NamedTemporaryFile("w", suffix=".txt") as fresh:
@@ -475,7 +510,7 @@ def mark_bare(root: Path, name: str, why: str) -> None:
     mark = sealed_dir(root) / name / "bare"
     with contextlib.suppress(OSError):
         mark.parent.mkdir(parents=True, exist_ok=True)
-        mark.write_text(f"{bare_digest(root, name)}\n{why}\n")
+        mark.write_text(f"{bare_digest(root, name)}\n{why}\n", errors="backslashreplace")
 
 
 def switched_on() -> bool:
@@ -510,7 +545,7 @@ def started(command: list[str], root: Path, log) -> int:
 def recorded(root: Path, name: str, command: list[str], identity: str, own: list[str], log: Path | None) -> tuple[int, str]:
     with tempfile.TemporaryDirectory(prefix="indemma-part-") as folder:
         trace = Path(folder) / "trace"
-        began, began_ns = time.monotonic(), time.time_ns()
+        began, began_ns, mounted = time.monotonic(), time.time_ns(), mounts()
         with open(log, "wb") if log else open(os.devnull, "wb") as out:
             code = started(["strace", "-f", "-q", "-y", "--kill-on-exit", "--seccomp-bpf", "-e", f"trace={TRACE}", "-e", "signal=none",
                             "-o", str(trace), *command], root, out if log else None)
@@ -518,7 +553,7 @@ def recorded(root: Path, name: str, command: list[str], identity: str, own: list
             return code, "its last run was red"
         try:
             entries = Trace(root, git_dirs(root), own).read(trace.read_text(errors="surrogateescape"))
-            keep(root, name, identity, entries, time.monotonic() - began, began_ns, log.read_bytes() if log else b"")
+            keep(root, name, identity, entries, time.monotonic() - began, began_ns, log.read_bytes() if log else b"", mounted)
         except Unproved as reason:
             if "moved while it ran" not in str(reason):
                 mark_bare(root, name, str(reason))
@@ -529,7 +564,7 @@ def recorded(root: Path, name: str, command: list[str], identity: str, own: list
 
 
 def say(path: str, line: str) -> None:
-    with open(path, "a") as said:
+    with open(path, "a", errors="backslashreplace") as said:
         said.write(line + "\n")
 
 
@@ -539,7 +574,7 @@ def run_module(root: Path, module: str, limit: str, said: str) -> int:
     bare = [*timed, "-m", "unittest", "discover", "-s", "tests", "-p", module]
     if os.environ.get("PY_TEST_REUSE", "1") != "1":
         os.execvp(bare[0], bare)
-    why = not_recorded(root, name)
+    why = "it runs strace itself" if module in RUNS_STRACE else not_recorded(root, name)
     if why:
         say(said, f"{module} asked ({why})")
         os.execvp(bare[0], bare)

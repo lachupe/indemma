@@ -446,7 +446,7 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 			marker_label(text, top, Color("aad6d5") if KnownWays.secret_of(catalogue, view.id, direction) else Color("d0c9ae"), hatch)
 		return
 	if anchor.has("ground_way"):
-		hatch.transform = RoomGroundFrame.ground_node(view).transform * Transform3D(Basis(Vector3.UP, WayShape.exit_turn(direction, anchor)), WayShape.point(anchor))
+		hatch.transform = RoomGroundFrame.ground_node(view).transform * Transform3D(WayShape.turned(direction, anchor), WayShape.point(anchor))
 	else:
 		var well: Node3D = view.stair_frames[direction].get_parent() as Node3D
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * well.transform

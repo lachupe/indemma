@@ -260,9 +260,10 @@ class Records(unittest.TestCase):
         import tempfile
 
         from bake.inputs import hand_receipts
-        from bake.shared import godot_variant
+        from bake.layout import baked_layout
+        from bake.shared import godot_variant, world_io
         from bake.shared.store import Store
-        from bake.ways import way_export, way_pieces, way_receipts
+        from bake.ways import frame_receipts, way_export, way_pieces, way_receipts
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         store_path = os.path.join(folder.name, "pieces.sqlite")
@@ -272,7 +273,10 @@ class Records(unittest.TestCase):
             way_pieces.put(tx, {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}})
             tx.set_step(way_pieces.BY, "ran")
             tx.put(way_receipts.SEAT_FIELD, way_receipts.PATHS, {}, "test")
+            tx.put(way_receipts.SEAT_FIELD, frame_receipts.LAND, {"#": "o", "c": "LandState", "id": 1, "v": {
+                "elevation": {"#": baked_layout.MARK, "of": baked_layout.ROOM, "path": "layout/land/elevation"}, "hand_stands": {}}}, "test")
         hand_receipts.put_book(store, hand_receipts.new_book(), hand_receipts.SIDES)
+        world_io.put_files(store, {world_io.SURFACE: b"{}"}, "world")
         out_dir = os.path.join(folder.name, "out")
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(way_export.main(["export", "--out=" + out_dir, "--store=" + store_path]), 0)
@@ -341,6 +345,14 @@ class ShippedRecords(unittest.TestCase):
         lids = lambda land, floor: way_rules.lid_faults({"1": {"down": end}}, {"1": floor}, self.RECTS, lambda points: np.full(len(points), land), {"1"})  # noqa: E731
         self.assertEqual(lids(10.5, 10.0), [])
         self.assertEqual(lids(12.0, 10.0), ["1 down: its hole's lid at 10.50, the land at 12.00"])
+
+    def test_a_way_ups_foot_stands_on_the_lowest_land_under_it(self):
+        for way, by in (("stairs", "plane"), ("slope", "plane"), ("ladder", "land")):
+            place = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": way}
+            end = dict(place, foot_by=by, floor_rise=0.0, place=way_encode.gd_native(place))
+            feet = lambda land, end=end: way_rules.lid_faults({"1": {"up": end}}, {"1": 10.0}, self.RECTS, lambda points: np.full(len(points), land), {"1"})  # noqa: E731
+            self.assertEqual(feet(10.0), [])
+            self.assertEqual(feet(8.0), ["1 up: its %s's foot at 10.00, the land at 8.00" % way])
 
     def test_a_lid_may_differ_from_the_land_by_half_a_step_of_the_lands_half_floats(self):
         end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "hole", "foot_by": "land", "floor_rise": 0.5,

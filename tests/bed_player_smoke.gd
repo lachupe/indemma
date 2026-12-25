@@ -26,6 +26,7 @@ func run() -> void:
 	await check_player()
 	await check_absent_weather()
 	await check_silent()
+	await check_settled_mix()
 	end_test(0)
 
 func made_sounds() -> SoundCatalogue:
@@ -172,5 +173,44 @@ func check_silent() -> void:
 	var layers: Array[LoopVoices] = [engine.beds.bed, engine.beds.night, engine.beds.weather, engine.beds.muffled]
 	check(layers.all(func(layer: LoopVoices) -> bool:
 		return layer.voices.all(func(voice: AudioStreamPlayer) -> bool: return voice.stream == null)), "a silent engine plays no bed")
+	engine.queue_free()
+	await settle()
+
+func check_settled_mix() -> void:
+	var engine := made_engine(made_map(), false)
+	var beds: BedPlayer = engine.beds
+	var sky := WeatherState.new()
+	var clock := WorldClock.new()
+	clock.set_preview(12.0)
+	engine.add_child(sky)
+	engine.add_child(clock)
+	clock.set_process(false)
+	beds.ports.session.readers.weather = sky
+	beds.ports.session.readers.world_clock = clock
+	await walk_to(engine, "1")
+	var held: BedPlayer.Mix = beds.now
+	for count: int in 20:
+		beds.tick(0.1)
+	check(beds.now == held, "settled frames do not work the mix out again")
+	var mixes_again := func(change: String) -> void:
+		var before: BedPlayer.Mix = beds.now
+		beds.tick(0.1)
+		var after: BedPlayer.Mix = beds.now
+		beds.tick(0.1)
+		check(after != before and beds.now == after, "%s works the mix out once again" % change)
+	clock.set_preview(0.0)
+	mixes_again.call("another daylight")
+	check(is_equal_approx(beds.now.night_gain, 1.0), "and the night is in the new mix")
+	sky.sky = "rain"
+	mixes_again.call("another sky")
+	check(beds.now.weather == "weather.rain", "and the rain is in the new mix")
+	sky.exposed = false
+	mixes_again.call("going under cover")
+	check(beds.now.weather == "", "and the open rain is gone from it")
+	beds.ports.body_view.stand("5")
+	mixes_again.call("another chosen bed")
+	check(beds.now.bed == "bed.hills", "and it is the new room's bed")
+	beds.sounds.take_own(PlayerSounds.new(), "Master")
+	mixes_again.call("a sounds catalogue read again")
 	engine.queue_free()
 	await settle()

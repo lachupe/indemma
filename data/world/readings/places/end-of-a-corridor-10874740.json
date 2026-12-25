@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "end-of-a-corridor-10874740",
  "space": "space:end-of-a-corridor",
- "bundle_hash": "fa0db044b2c9",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hidden dwarven tomb under the Mystical Ring: a door in the stone ring leads into a black-rock corridor, past a mirrored hallway to a quartz chamber whose stairwell drops a storey to painted corridors far below the ground. There a guarded small chamber opens south through a vaulted corridor into a four-part great hall with a secret treasure chamber, east through a hidden dragonhead door to an earth chamber whose hatch drops to an antechamber and the burial chamber; a hidden trapdoor drops into a watery pit, and a hidden wall door leads into an earth tunnel that runs out into the bottom of a lake.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The walls of black rock in this corridor"
+   "quote": "The walls of black rock in this corridor",
+   "text_hash": "9ad0386f8716"
   },
   {
    "key": "mume:4173875",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:End of a Corridor"
+   "quote": "near:End of a Corridor",
+   "text_hash": "aaa38ceac104"
   },
   {
    "key": "mume:725629",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "bbb5f6537eff"
   },
   {
    "key": "mume:12774387",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "A series of stairs built of stone"
+   "quote": "A series of stairs built of stone",
+   "text_hash": "90bfe21250ea"
   },
   {
    "key": "mume:2596294",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "there is a vague earthy smell"
+   "quote": "there is a vague earthy smell",
+   "text_hash": "16fec0550201"
   },
   {
    "key": "mume:15900535",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "The earthy smell is now tainted"
+   "quote": "The earthy smell is now tainted",
+   "text_hash": "773a24a969d5"
   },
   {
    "key": "mume:1940443",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "small chamber far below the ground"
+   "quote": "small chamber far below the ground",
+   "text_hash": "1540ecdb5aaf"
   },
   {
    "key": "mm:797",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "Water is dripping from the walls"
+   "quote": "Water is dripping from the walls",
+   "text_hash": "bb0c432f7a2e"
   },
   {
    "key": "mm:807",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "Walls of stone surround you in every direction"
+   "quote": "Walls of stone surround you in every direction",
+   "text_hash": "e8d0c77ad6d5"
   },
   {
    "key": "mume:13791501",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "making sure the ceiling doesn't crash down"
+   "quote": "making sure the ceiling doesn't crash down",
+   "text_hash": "dd5727689268"
   },
   {
    "key": "mume:9994800",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "The walls and ceiling in this corridor"
+   "quote": "The walls and ceiling in this corridor",
+   "text_hash": "1258b529d750"
   },
   {
    "key": "mume:5323220",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "Above the centre stone a hatch leads upwards"
+   "quote": "Above the centre stone a hatch leads upwards",
+   "text_hash": "a507804c6230"
   },
   {
    "key": "mume:2850209",
@@ -123,7 +134,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "The ceiling is painted in a dark"
+   "quote": "The ceiling is painted in a dark",
+   "text_hash": "c0b9c80447bf"
   },
   {
    "key": "mume:6981772",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "The walls in here are made of black stone"
+   "quote": "The walls in here are made of black stone",
+   "text_hash": "915ab33014b2"
   },
   {
    "key": "mume:8306987",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "the ceiling here is painted"
+   "quote": "the ceiling here is painted",
+   "text_hash": "7ee042631726"
   },
   {
    "key": "mume:2719216",
@@ -150,7 +164,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "ceiling is painted in a dark blue"
+   "quote": "ceiling is painted in a dark blue",
+   "text_hash": "6974d6f3a7d3"
   },
   {
    "key": "mume:10492541",
@@ -159,7 +174,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "The ceiling fades into a light"
+   "quote": "The ceiling fades into a light",
+   "text_hash": "141da18320f9"
   },
   {
    "key": "mume:2936437",
@@ -168,7 +184,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:A Large Hall"
+   "quote": "near:A Large Hall",
+   "text_hash": "5249b32d1d32"
   }
  ],
  "ways": [

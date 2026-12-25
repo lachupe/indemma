@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "narrow-tunnel-13413420",
  "space": "space:narrow-tunnel-3",
- "bundle_hash": "01c05c1b1f14",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A troll lair under the rocky cliffs east of the plain. Behind a heavy boulder a narrow, twisting tunnel ends at a dark hole one drops down into a worn rock tunnel; from there a hole leads up into the trolls' filthy cavern with its giant furniture, and behind a hidden rockwall a tall rocky cave and a boulder-strewn cavern climb to a ledge and a boulder that open onto a stony clearing above.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a twisted tunnel runs towards the darkness"
+   "quote": "a twisted tunnel runs towards the darkness",
+   "text_hash": "0cee1149c8b3"
   },
   {
    "key": "mume:2613145",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "A windy, dark tunnel shrivels inside the ground"
+   "quote": "A windy, dark tunnel shrivels inside the ground",
+   "text_hash": "8363d32b89ba"
   },
   {
    "key": "mume:1515442",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A wide cavern opens up in the underground"
+   "quote": "A wide cavern opens up in the underground",
+   "text_hash": "8f9b23f6b0ed"
   },
   {
    "key": "mume:6534032",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A round, rocky cave rises up"
+   "quote": "A round, rocky cave rises up",
+   "text_hash": "48bcf5ffec93"
   },
   {
    "key": "mume:3553754",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The cavern is filled with large, grey rocks"
+   "quote": "The cavern is filled with large, grey rocks",
+   "text_hash": "66bea51c8bd4"
   }
  ],
  "ways": [

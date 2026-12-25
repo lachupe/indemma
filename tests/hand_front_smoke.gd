@@ -23,8 +23,7 @@ func run() -> void:
 	check_eq(east, {"along": 3.0, "width": 9.0, "depth": 6.0}, "an east way's hand front beyond the line, slid north")
 	var south: Dictionary = SpaceEntries.hand_front("south", room, Vector2(-2.0, -7.0), null)
 	check_eq(south, {"along": -2.0}, "a place without a size")
-	# a whole cell is a footprint, no model's size: the kind's own stands
-	check_eq(SpaceEntries.hand_front("west", room, null, Vector2(16.0, 16.0)), {}, "a whole cell's size is a footprint")
+	check_eq(SpaceEntries.hand_front("west", room, null, Vector2(16.0, 32.0)), {"width": 32.0, "depth": 16.0}, "a front two cells wide keeps its size")
 	check_eq(SpaceEntries.hand_front("up", room, Vector2.ZERO, Vector2.ONE), {}, "a way up has no side front")
 	print("Hand front smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
