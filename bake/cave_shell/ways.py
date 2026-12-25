@@ -7,6 +7,8 @@ seated spots go back into the records (seated()). Nothing here places a way.
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from bake.shared.cave_way_size import ARROW_HALF
@@ -121,8 +123,11 @@ def seat(fields, place):
     (way_records.arrow_spot(), where a foot leaves it and its arrow lies) mouth_clear() deep inside its own room; else moved to the nearest
     point where it is (nearest_clear()), then leant back to its support (lean_back()) only as far as every end's mouth stays as clear and
     off the necks as where it was seated, so a column never leans its way down into a framed side's rock. A way whose anchor `stays` (way_records.shell_spots()) never moves:
-    its arrow alone is set on open floor (place_arrow()). A way up with a linked way down over it is one column, its spot the same in both
-    rooms' frames: the down end's mouth is read in its own room's frame and storey's field, and the down end follows. Nothing is carved
+    its arrow alone is set on open floor (place_arrow()). A way up with a linked way down over it is one column, its spot the same plan
+    point in both rooms, each reading it in its own frame (a room of another size or middle has other numbers for it): the down end's mouth is
+    read in its own room's frame and storey's field, and the down end follows (follow()). Where the room
+    above does not hold the way's middle at that plan point (109516, half as wide as the room under it) no one point serves both: it
+    keeps the way up's numbers in its own frame. Nothing is carved
     for a way: one with no clear seat stays where it came closest."""
     from bake.ways import way_records
     clear = mouth_clear()
@@ -139,35 +144,53 @@ def seat(fields, place):
             place_arrow(f, room, anchor, clear)
             continue
         spot = frame.in_plan(anchor["at"])
-        ends = [(f, room, anchor)]
+        ends = [(f, room, anchor, frame)]
         linked = [(place.rooms[other], place.way_spots[(other, "down")]) for _r, _d, other, _kind in place.vertical
                   if _r == k and _d == "up" and direction == "up" and (other, "down") in place.way_spots and place.way_spots[(other, "down")].get("linked")]
-        ends += [(fields[upper.storey], upper, under) for upper, under in linked if upper.storey in fields]
+        linked = [(upper, under, upper.way_frame if in_room(under, upper.way_frame)(*spot) else frame) for upper, under in linked]
+        ends += [(fields[upper.storey], upper, under, own) for upper, under, own in linked if upper.storey in fields]
 
         def depth(x, y, field=f):
             return float(-field(np.array([x]), np.array([y]))[0])
 
         def ends_clear(x, y):
-            local = frame.from_plan((x, y))
             out = float("inf")
-            for field, r, end in ends:
-                mx, my = way_records.arrow_spot(dict(end, at=local), r.way_frame)
-                out = min(out, depth(mx, my, field) - clear, in_own(r, mx, my), off_necks(field, r, dict(end, at=local)))
+            for field, r, end, own in ends:
+                stood = dict(end, at=own.from_plan((x, y)))
+                mx, my = way_records.arrow_spot(stood, r.way_frame)
+                out = min(out, depth(mx, my, field) - clear, in_own(r, mx, my), off_necks(field, r, stood))
             return out
 
         def clearance(x, y):
             return min(depth(x, y) - SEAT_CLEAR, ends_clear(x, y))
-        inside = in_room(anchor, frame)
+        within = [in_room(end, own) for end, own in ((anchor, frame), *((under, own) for _upper, under, own in linked))]
+
+        def inside(x, y, within=within):
+            return all(holds(x, y) for holds in within)
         at = nearest_clear(spot, clearance, inside)
         least = min(0.0, ends_clear(*at))
         lean_back(depth, anchor, at, frame, lambda x, y: inside(x, y) and ends_clear(x, y) >= least)
         back = frame.from_plan(at)
         anchor["at"] = (round(back[0], 2), round(back[1], 2))
-        for _upper, under in linked:
-            under["at"] = anchor["at"]
-            under["seated"] = True
-            if anchor.get("support") and under.get("support"):
-                under["support"] = dict(anchor["support"], column=True)
+        for _upper, under, own in linked:
+            follow(anchor, frame, under, own)
+
+
+def follow(anchor, frame, under, own):
+    """The way down `under` of a room with frame `own` set over the seated way up `anchor` of a room with frame `frame` (both RoomFrame): the same
+    plan point, and the same support behind it, in `own`'s numbers."""
+    def carried(at):
+        return [round(v, 2) for v in own.from_plan(frame.in_plan(at))]
+    under["at"] = tuple(carried(anchor["at"]))
+    under["seated"] = True
+    if anchor.get("support") and under.get("support"):
+        under["support"] = dict(anchor["support"], column=True)
+        if anchor["support"].get("at"):
+            under["support"]["at"] = carried(anchor["support"]["at"])
+        if anchor["support"].get("normal") and own.dims != frame.dims:
+            nx, ny = (n * d for n, d in zip(frame.normal(anchor["support"]["normal"]), own.dims, strict=True))
+            size = math.hypot(nx, ny)
+            under["support"]["normal"] = [round(nx / size, 3), round(ny / size, 3)] if size else [0.0, 0.0]
 
 
 def floor_rises(place):

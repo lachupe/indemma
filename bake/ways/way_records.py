@@ -833,8 +833,8 @@ FLOOR_RISE = "floor_rise"
 
 def set_shell(doc, seated):
     """The cave shell's seated spots written into the records: {(room, direction): anchor} as shell_spots() gave them and the shell seated
-    them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there); every end the shell seats, and a linked way down
-    that follows its way up (follows_up()), carries SEATED_BY "shell": its arrow is the shell's, and its spot and support too unless the
+    them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there); every end the shell seats (a linked way down among them, set over its
+    way up in its own room's numbers: ways.follow()), and one it does not that follows its way up (follows_up()), carries SEATED_BY "shell": its arrow is the shell's, and its spot and support too unless the
     anchor `stays` (shell_spots(): its spot is the record's, never written here). A way up carries FLOOR_RISE, the cave's ground over its
     room's floor at its spot (ways.floor_rises()): the game stands it there and measures nothing."""
     moved = {}
@@ -859,8 +859,9 @@ def set_shell(doc, seated):
         else:
             end.pop("shell_cut", None)
         end[SEATED_BY] = "shell"
-    for _k, d, end in ends(doc):
-        if d == "down" and follows_up(end) and end.get("far") in moved:
+    for k, d, end in ends(doc):
+        own = seated.get((k, d))
+        if d == "down" and follows_up(end) and end.get("far") in moved and (own is None or own.get("stays")):
             end["at"] = list(moved[end["far"]]) + list(end["at"][2:])
             column = (doc["ends"].get(end["far"]) or {}).get("up") or {}
             if column.get("support") and end.get("support"):

@@ -4,6 +4,7 @@ numbers.
 
     python3 -m pytest tests/test_cave_shell_ways.py
 """
+import math
 import os
 import sys
 import unittest
@@ -556,11 +557,32 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
         R.spot_ways(p, doc, set())
         fields = {-1: StoreyField(p, -1), 0: StoreyField(p, 0)}
         ways.seat(fields, p)
-        self.assertEqual(p.way_spots[("1", "down")]["at"], p.way_spots[("2", "up")]["at"])
+        above, below = (p.rooms[k].way_frame.in_plan(p.way_spots[(k, d)]["at"]) for k, d in (("1", "down"), ("2", "up")))
+        self.assertLess(math.dist(above, below), 0.02)
         for k, d, storey in (("2", "up", -1), ("1", "down", 0)):
             a, r = p.way_spots[(k, d)], p.rooms[k]
             mx, my = way_records.arrow_spot(a, r.way_frame)
             self.assertGreaterEqual(float(-fields[storey](np.array([mx]), np.array([my]))[0]), ways.mouth_clear() - 0.05, (k, d))
+
+    def test_a_way_down_in_a_wider_room_stands_over_its_ladder_and_leans_on_the_same_rock(self):
+        """The mine's ladder 118325 > 118326: a room two cells wide and deep over one of a cell, the spot written back into the records."""
+        from bake.ways import way_records
+        lower = R.Room("2", "Tunnel", "TUNNEL", 10.0, 9.0, 1.0, 1.0, -1, 0.0, "", "natural", True)
+        upper = R.Room("1", "Workings", "CAVERN", 9.0, 9.0, 2.0, 2.0, 0, 0.0, "", "natural", True)
+        p = R.Place("test", {"1": upper, "2": lower})
+        p.vertical += [("1", "down", "2", "ladder"), ("2", "up", "1", "ladder")]
+        up = record("up", "ladder", at=(0.0, 4.45))
+        up["support"] = {"kind": "face", "side": "north", "at": [0.0, 5.1], "normal": [0.0, -1.0]}
+        down = record("down", "ladder", at=(4.0, -1.78), shell_linked=True)
+        down["far"], down["support"] = "2", dict(up["support"], at=[4.0, -1.46], column=True)
+        doc = {"schema": 1, "ends": {"1": {"down": down}, "2": {"up": up}}}
+        R.spot_ways(p, doc, set())
+        ways.seat({-1: StoreyField(p, -1), 0: StoreyField(p, 0)}, p)
+        way_records.set_shell(doc, ways.seated(p))
+        for of in (lambda end: end["at"], lambda end: end["support"]["at"]):
+            above, below = upper.way_frame.in_plan(of(doc["ends"]["1"]["down"])), lower.way_frame.in_plan(of(doc["ends"]["2"]["up"]))
+            self.assertLess(math.dist(above, below), 0.03)
+        self.assertEqual(doc["ends"]["1"]["down"]["support"]["normal"], doc["ends"]["2"]["up"]["support"]["normal"])
 
     def test_a_kept_way_keeps_its_spot_and_its_arrow_is_set_on_open_floor(self):
         """A way whose spot is kept: the hollow opens round where it stands, past its room's side too, and its arrow, whether it starts
