@@ -10,6 +10,8 @@ const CLIMB: float = 0.5
 const RECESS: float = 2.0
 const SLOT_FROM: float = 1.7
 const SLOT_TO: float = 2.3
+const DENT: float = 0.8
+const DENT_HALF: float = 0.75
 
 var failed: bool = false
 
@@ -130,7 +132,7 @@ func face_to(into: Array[Vector3], quad: Array[Vector3], front: Vector3) -> void
 		into.append(c if turned else b)
 		into.append(b if turned else c)
 
-func shell_sides(face: float, high: float, rim_from: float, climbing: bool) -> Array:
+func shell_sides(face: float, high: float, rim_from: float, climbing: bool, dented: bool = false) -> Array:
 	var walls: Array[Vector3] = []
 	var tops: Array[Vector3] = []
 	var up := Vector3(0.0, high, 0.0)
@@ -144,6 +146,8 @@ func shell_sides(face: float, high: float, rim_from: float, climbing: bool) -> A
 			var length: float = 2.0 * out_to / ceili(2.0 * out_to)
 			for step: int in range(ceili(2.0 * out_to)):
 				var from: Vector3 = out * out_to + along * (-out_to + step * length) + Vector3(0.0, band[1], 0.0)
+				if dented and absf(-out_to + (step + 0.5) * length) < DENT_HALF:
+					from += out * DENT
 				var to: Vector3 = from + along * length
 				var rise := Vector3(0.0, float(band[2]) - float(band[1]), 0.0)
 				face_to(walls, [from, to, to + rise, from + rise] as Array[Vector3], -out)
@@ -185,12 +189,12 @@ func batch_block(material: int, seat: Transform3D, triangles: Array[Vector3]) ->
 		order[index] = 1
 	return head + points + order
 
-func shell_map(map: MapCatalogue, open_to: float, face: float, high: float, rim_from: float, climbing: bool = false) -> void:
+func shell_map(map: MapCatalogue, open_to: float, face: float, high: float, rim_from: float, climbing: bool = false, dented: bool = false) -> void:
 	var store := TileStore.new()
 	store.materials = ["cave|walls", "cave|top"]
 	store.tile = 4096.0
 	var file := PackedByteArray()
-	var sides: Array = shell_sides(face, high, rim_from, climbing)
+	var sides: Array = shell_sides(face, high, rim_from, climbing, dented)
 	for id: String in CAVE_IDS:
 		var seat: Transform3D = RectIndex.room_transform(map.layout, id, map.layout.frame_of(id))
 		var batches: PackedByteArray = word(0) + batch_block(0, seat, sides[0]) + batch_block(1, seat, sides[1])
@@ -284,6 +288,57 @@ func check_cave_shell(map: MapCatalogue, overlay: MapOverlay) -> void:
 			check(loose == 0, "In a cave shell with %s every web hangs on the drawn face, its ends on it and none of it behind: %d of %d loose" % [shell[0], loose, webs])
 		else:
 			check(webs == 0, "A cave shell with %s draws no web: %d" % [shell[0], webs])
+	map.remove_meta(&"cave_shells")
+
+func into_rock(holder: Node3D, face: float) -> float:
+	var deepest: float = -INF
+	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
+		var drawn := node as MeshInstance3D
+		var seat: Transform3D = NatureMeshes.relative_transform(drawn, holder)
+		for surface: int in range(drawn.mesh.get_surface_count()):
+			var vertices: PackedVector3Array = drawn.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			for vertex: Vector3 in vertices:
+				var at: Vector3 = holder.position + holder.basis * (seat * vertex)
+				var sideways: bool = absf(at.x) >= absf(at.z)
+				var out_to: float = absf(at.x) if sideways else absf(at.z)
+				var along: float = at.z if sideways else at.x
+				deepest = maxf(deepest, out_to - face - (DENT if absf(along) < DENT_HALF else 0.0))
+	return deepest
+
+func check_cocoons(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var was: Array = []
+	for held: Dictionary in [overlay.data, overlay.base]:
+		for id: String in CAVE_IDS:
+			was.append([held, id, held["rooms"][id]])
+			held["rooms"][id] = {"baked_props": [{"prop": "cocoon", "origin": "reading", "builder": "props", "amount": "littered",
+				"evidence": "reading: cocoon \"cocoons hang\""}]}
+	overlay.forget_resolved()
+	shell_map(map, 8.0, 6.5, RIM, 6.5, false, true)
+	var cocoons: int = 0
+	var off: int = 0
+	var buried: int = 0
+	for id: String in CAVE_IDS:
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, id)
+		for side: int in range(view.bake_sides.size()):
+			view.bake_sides[side] = view.bake_sides[side].merged({"drawn": true, "walled": true}, true)
+		if not view.has_node("Props"):
+			MapProps.build(view, map, overlay)
+		if view.has_node("Props"):
+			for child: Node3D in view.get_node("Props").get_children():
+				if str(child.get_meta("kind", "")) == "cocoon":
+					var deepest: float = into_rock(child, 6.5)
+					cocoons += 1
+					off += int(deepest < -0.05)
+					buried += int(deepest > 0.2)
+		view.free()
+	print("cave shell with a hollow in every wall: cocoons %d, off the rock %d, sunk in it %d" % [cocoons, off, buried])
+	check(cocoons > 0, "A cave shell with hollows in its walls hangs cocoons: %d" % cocoons)
+	check(off == 0 and buried == 0, "Every cocoon rests against the drawn rock behind it, neither off it nor sunk in it: %d off and %d sunk of %d" % [off, buried, cocoons])
+	for row: Array in was:
+		row[0]["rooms"][row[1]] = row[2]
+	overlay.forget_resolved()
 	map.remove_meta(&"cave_shells")
 
 const HOLD_MSEC: int = 6000
@@ -471,6 +526,7 @@ func run() -> void:
 	check(joint_high > 0, "The words name the ceiling beams, so webs hang high at the wall and ceiling joint: %d" % joint_high)
 	check_cave_shell(map, overlay)
 	check_hidden_way(map, overlay)
+	check_cocoons(map, overlay)
 	check_unread_rock(map, overlay)
 	await check_rebuild(map, overlay)
 	end_test(1 if failed else 0)
