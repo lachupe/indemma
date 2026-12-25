@@ -45,6 +45,7 @@ DECIDING_LEFT = {
     "land.plate_cut": "GroundHeight.plate_rect: to become a baked plate field",
     "room.drawn_scale": "MapLayout.scale_of: to become a baked room field",
     "room.static_geometry": "the room producer: the bake's room_tiles step stores it, the game runs it for a room the store does not hold",
+    "ground.ring0_vertex": "land_vertex.gdshaderinc ring0_snap: the land shader places the near land's vertices, GroundHeight reads the ground at the same spots; no choice about a room",
     "ground.drawn_relief": "ReliefHeight.drawn_height: the room producer draws the ground from the record's relief; the bake's ways read the same rows through its declared mirror",
     "room.dressing_rows": "DressingSite.place: the bake's room_tiles step stores each room's trees and plants, the game places a room the store does not hold",
     "dressing.player_area": "ActiveArea.allows: the walking area the placement keeps clear, read by DressingSite.place in the bake and the game",
