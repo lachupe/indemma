@@ -23,6 +23,8 @@ var _left: Array[RefCounted] = []
 var _hazed: Array[ShaderMaterial] = []
 var _haze := Color.TRANSPARENT
 var _decks: Node3D
+var _parts: Node3D
+var _awaiting: int = 0
 var _inner: Array[Node3D] = []
 var _looks_down: bool = false
 
@@ -42,9 +44,9 @@ func follow(space: StringName, origin: Vector3i, catalogue: MapCatalogue, thread
 		drop()
 		city = wanted
 		if threaded:
-			_jobs.run(OWNER, _jobs.stamp(OWNER), CityBatches.make.bind(city), _take)
+			_jobs.run(OWNER, _jobs.stamp(OWNER), CityBatches.make.bind(city), take)
 		else:
-			_take(CityBatches.make(city))
+			take(CityBatches.make(city))
 			stand_some(-1)
 	if frame != space or _decks == null:
 		frame = space
@@ -59,6 +61,8 @@ func drop() -> void:
 	_hazed.clear()
 	_haze = Color.TRANSPARENT
 	_decks = null
+	_parts = null
+	_awaiting = 0
 	_inner.clear()
 	for child: Node in get_children():
 		remove_child(child)
@@ -76,16 +80,28 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
+	FrameBudget.begin(OWNER)
 	_jobs.poll(1)
 	if not _left.is_empty():
-		stand_some(Time.get_ticks_usec() + STAND_USEC)
+		var began: int = Time.get_ticks_usec()
+		stand_some(began + mini(STAND_USEC, FrameBudget.left_now(OWNER)))
+		FrameBudget.charge(OWNER, Time.get_ticks_usec() - began)
+	FrameBudget.end(OWNER)
 
 
 func waiting() -> bool:
-	return _jobs.busy(OWNER) or not _left.is_empty()
+	return _jobs.busy(OWNER) or not _left.is_empty() or _awaiting > 0
 
 
-func _take(made: Variant) -> void:
+func parts() -> Node3D:
+	if _parts == null:
+		_parts = Node3D.new()
+		_parts.name = "Parts"
+		add_child(_parts, true)
+	return _parts
+
+
+func take(made: Variant) -> void:
 	_left.assign(made as Array)
 	_left.reverse()
 
@@ -94,7 +110,7 @@ func stand_some(until: int) -> void:
 	while not _left.is_empty():
 		var next: RefCounted = _left.pop_back()
 		if next is CityBatches.Batch:
-			stand(next as CityBatches.Batch, self)
+			stand(next as CityBatches.Batch, parts())
 		elif next is CityBatches.Sheet:
 			lay(next as CityBatches.Sheet)
 		if until >= 0 and Time.get_ticks_usec() >= until:
@@ -122,15 +138,19 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 	var material: Material
 	if batch.wear == "picture":
 		mesh = QuadMesh.new()
-		material = hazed(MaterialLibrary.shaded_with(PICTURES, {"colours": load("res://assets/%s.png" % batch.file) as Texture2D,
-			"facings": load("res://assets/%s-normal.png" % batch.file) as Texture2D, "span": PICTURE_SIZE}))
+		var drawn := MaterialLibrary.shaded_with(PICTURES, {"span": PICTURE_SIZE})
+		KitLoad.into(drawn, &"shader_parameter/colours", "res://assets/%s.png" % batch.file)
+		KitLoad.into(drawn, &"shader_parameter/facings", "res://assets/%s-normal.png" % batch.file)
+		material = hazed(drawn)
 	else:
 		mesh = TreeDeck.mesh_of(MallornFlet.FOLDER + batch.file.get_file())
 		if mesh == null:
 			push_warning("MallornCity: no model %s" % batch.file)
 			return
 		if ModelMeshes.is_stand_in(mesh):
-			KitLoad.when_in(KitLoad.paths_of(mesh), _stand_late.bind(batch, under.get_instance_id()))
+			if under == _parts:
+				_awaiting += 1
+			KitLoad.when_in(KitLoad.paths_of(mesh), stand_late.bind(batch, under.get_instance_id()), gave_up.bind(batch, under.get_instance_id()))
 			return
 		material = worn(mesh, batch.wear, batch.curve)
 	var many := MultiMesh.new()
@@ -153,10 +173,20 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 	under.add_child(node, true)
 
 
-func _stand_late(batch: CityBatches.Batch, id: int) -> void:
+func stand_late(batch: CityBatches.Batch, id: int) -> void:
 	var under := instance_from_id(id) as Node3D
-	if under != null and not under.is_queued_for_deletion():
-		stand(batch, under)
+	if under == null or under.is_queued_for_deletion():
+		return
+	if under == _parts:
+		_awaiting -= 1
+	stand(batch, under)
+
+
+func gave_up(batch: CityBatches.Batch, id: int) -> void:
+	push_error("MallornCity: the model %s did not load and is not drawn" % batch.file)
+	var under := instance_from_id(id) as Node3D
+	if under != null and under == _parts and not under.is_queued_for_deletion():
+		_awaiting -= 1
 
 
 func lay(sheet: CityBatches.Sheet) -> void:
@@ -165,11 +195,10 @@ func lay(sheet: CityBatches.Sheet) -> void:
 	var node := MeshInstance3D.new()
 	node.name = sheet.kind.capitalize()
 	node.mesh = made
-	node.position.y = sheet.level
 	node.layers = RenderLayers.OUTSIDE_LAYER
 	node.set_meta(&"decorative", true)
 	DrawReach.none(node)
-	add_child(node, true)
+	parts().add_child(node, true)
 	if sheet.inner:
 		node.visible = _looks_down
 		_inner.append(node)
@@ -186,10 +215,10 @@ func lay(sheet: CityBatches.Sheet) -> void:
 
 
 static func turf(curve: Vector3) -> ShaderMaterial:
-	var maps: Dictionary = {"curve": curve}
+	var made := MaterialLibrary.shaded_with(TURF, {"curve": curve})
 	for parameter: String in LandTable.GROUND_MAPS:
-		maps[parameter] = load(LandTable.GROUND_MAPS[parameter]) as Texture
-	return MaterialLibrary.shaded_with(TURF, maps)
+		KitLoad.into(made, StringName("shader_parameter/" + parameter), LandTable.GROUND_MAPS[parameter])
+	return made
 
 
 static func worn(mesh: Mesh, wear: String, curve: Vector3 = Vector3(0.0, 1.0, 1000.0)) -> Material:
@@ -204,7 +233,7 @@ static func worn(mesh: Mesh, wear: String, curve: Vector3 = Vector3(0.0, 1.0, 10
 			return MaterialLibrary.standard(CRYSTAL, 0.1, 0, 0.0, CRYSTAL, 1.6)
 	if MASS_TINTS.has(wear):
 		return leaves(mesh, MASS_TINTS[wear])
-	return HouseKitCrown.piece_material(mesh)
+	return HouseScans.piece_material(mesh)
 
 
 static func leaves(mesh: Mesh, tint: Color) -> Material:

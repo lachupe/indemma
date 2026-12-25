@@ -102,6 +102,17 @@ When a tied ticket lacks a builder, verify the original branch identity and use
 [indemma-review](../../.claude/skills/indemma-review/SKILL.md) for all criteria, tests and regressions.
 Preserve evidence in the ticket and commit only the reviewed records.
 
+## Assigned category
+
+A record with status `open`, no pipeline stage, and a track assigned is shown, filtered and counted as `assigned`.
+The category is derived and never stored as `status`: old checkouts reject an unknown status. Done and superseded stay
+done or superseded; `blocked`, `needs-decision`, `needs-verification`, `needs-review` and `parked` keep their status; a
+ticket with a stage keeps its stage. The track is the optional `track` field, else the track row of
+`docs/plan/goals.md` or `docs/plan/bake-track.md` naming the ticket, else the assignment name or session, else the owner
+when it is not `unassigned`. Record or clear a track through the tool:
+`tools/task_index.py assign ID [ID...] --track="NAME"` or `assign ID --clear`. Old checkouts ignore the `track` field.
+`tools/task_index.py list --status=assigned` lists this derived category.
+
 ## Who is working on a ticket
 
 Use `tools/task_index.py pickup ID` in the working branch at pickup (sets `stage: in-progress`) and

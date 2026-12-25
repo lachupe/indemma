@@ -36,7 +36,7 @@ INDOORS, CAVERN or TUNNEL has walls; a cave's (CAVERN, TUNNEL) walls are never t
 a cave floor of rock and an outdoor floor of natural ground (grass, dirt, rock) are the terrain's own and not
 written -- but a room of water (WATER, SHALLOW, RAPIDS) keeps a bed of sand or gravel its words name (the water.bed fact: else
 the terrain's own silt), and a town's street (terrain CITY under the sky), whose terrain is paving, keeps earth, sand and gravel, and broken paving where its words say so (FIX.116: MaterialRule.street_floor() reads it). An indoor room with no walls of its own takes the nearest stated walls of its building (rooms joined
-through exits, all with walls, in one area, within three steps). Culture and state are written only for a room with
+through exits, all with walls, in one area, within three steps; never down into a cellar, basement or room beneath, whose dug walls are not the house's). Culture and state are written only for a room with
 something built (walls or a floor of a built kind, or a `built` row); guesses are dropped.
 
 Each room's `materials` carries its own `evidence` (the quotes behind each field). MapOverlay.DEFAULTS lays the layer
@@ -80,6 +80,7 @@ BUILDING_FLOOR_TERRAINS = ('INDOORS', 'CITY', 'ROAD')
 STRUCTURAL_FLOORS = {'flagstones', 'cobbles', 'tiles', 'marble', 'planks'}
 BUILT_FLOORS = {'flagstones', 'cobbles', 'tiles', 'marble', 'planks', 'rushes', 'carpet', 'broken'}
 BUILDING_STEPS = 3
+CELLAR_NAME = re.compile(r'\b(?:cellar|basement|undercroft|beneath|underneath)\b', re.I)
 ROOF_WORDS = os.path.join(rr.ROOT, 'data', 'vocab', 'roof_words.json')
 ROOFS = ('timber', 'stone')
 # The roof (roof_plan()): how many rooms of its building a silent room asks, and how clearly its area's rooms must say
@@ -182,6 +183,7 @@ MATERIAL_RX = [(k, _rx(p)) for k, p in MATERIAL_WORDS]
 FLOOR_RX = [(k, _rx(p)) for k, p in FLOOR_WORDS]
 GRAVEL_RX = dict(FLOOR_RX)['gravel']
 TONE_RX = [(k, _rx(p)) for k, p in TONES]
+NATURAL_RX = re.compile(r'\bnatural(?:ly)?\b')
 ROUGH_RX, HEWN_RX, DRESSED_RX = _rx(ROUGH), _rx(HEWN), _rx(DRESSED)
 RUG_RX = _rx(RUG_WORDS)
 NOT_WALLS_RX, WALLISH_RX, FLOORISH_RX = _rx(NOT_WALLS, True), _rx(WALLISH, True), _rx(FLOORISH, True)
@@ -236,6 +238,8 @@ def wall_kind(text, cave, finish='', under_rock=False):
         if hewn and not rough:
             return 'hewn_rock'
         return 'living_rock' if material == 'rock' or rough else 'hewn_rock'
+    if under_rock and NATURAL_RX.search(text):
+        return 'living_rock'
     if rough:
         return 'rough_stone'
     if hewn or under_rock:
@@ -555,11 +559,26 @@ def keep_guess(kind, family_of_region, area_majority):
     return (family_of_region and STONE_WALLS.get(kind) == family_of_region) or area_majority == kind
 
 
-def plan(mm, index, readings, region_masonry=None, area_region=None, place_masonry=None):
+def legend_spaces(path=None):
+    path = path or os.path.join(rr.ROOT, 'data', 'overlays', 'layout_hand.json')
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as handle:
+        spaces = json.load(handle).get('spaces') or {}
+    out = {}
+    for name, rec in spaces.items():
+        if isinstance(rec, dict) and rec.get('family') == 'legend':
+            for key in rec.get('rooms') or ():
+                out[str(key)] = name
+    return out
+
+
+def plan(mm, index, readings, region_masonry=None, area_region=None, place_masonry=None, legend_of=None):
     """(rooms, report): the layer's rooms by overlay key, and what was left out."""
     region_masonry = region_masonry or {}
     area_region = area_region or {}
     place_masonry = place_masonry or {}
+    legend_of = legend_of or {}
     key_of = {i: k for k, i in index.items()}
     count = collections.Counter()
     walls, floors, extra, walled = {}, {}, {}, {}
@@ -630,6 +649,7 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
     def building_walk(i, table, stated):
         seen, frontier, step, hit = {i}, [i], 0, None
         home = mm[i].get('area') or ''
+        origin_legend = legend_of.get(key_of.get(i))
         while frontier and step < BUILDING_STEPS and hit is None:
             step += 1
             nxt = []
@@ -637,6 +657,10 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
                 for d in rr.exit_dirs(mm[at]):
                     for t in mm[at]['exs'][d]:
                         if t in seen or t not in mm or not walled.get(t):
+                            continue
+                        if legend_of and legend_of.get(key_of.get(t)) != origin_legend:
+                            continue
+                        if d == 'd' and CELLAR_NAME.search(mm[t].get('name') or ''):
                             continue
                         theirs = mm[t].get('area') or ''
                         if theirs and home and theirs != home:
@@ -1044,7 +1068,8 @@ def main():
     if os.path.exists(PLACES):
         places = json.load(open(PLACES, encoding='utf-8')).get('rooms', {})
     stated = {key: str(row['masonry']) for key, row in places.items() if isinstance(row, dict) and row.get('masonry')}
-    rooms, report = plan(mm, index, rr.stored_readings([a.readings]), masonry, area_region, stated)
+    rooms, report = plan(mm, index, rr.stored_readings([a.readings]), masonry, area_region, stated,
+                         legend_spaces())
     print(json.dumps(report, ensure_ascii=False, indent=1))
     if a.report:
         with open(a.report, 'w', encoding='utf-8') as f:

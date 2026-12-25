@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "spacious-tent-5384928",
  "space": "space:spacious-tent",
- "bundle_hash": "9088f26bd13c",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "The great tent of a Dunlending warlord in a camp in Eregion: from the muddy ground before it one enters a central tent held up by a carved pole, with a fur-floored pavilion of partitioned quarters to the north and a feasting chamber to the east; both lead to a hushed, lamplit receiving chamber, and behind its guards lies the warlord's chamber of trophies. All of it is canvas on the ground on one level.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The awning of this fortress of cloth"
+   "quote": "The awning of this fortress of cloth",
+   "text_hash": "65643abc7371"
   },
   {
    "key": "mume:12379961",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "covers the tent floor"
+   "quote": "covers the tent floor",
+   "text_hash": "6d186e6a3745"
   },
   {
    "key": "mume:3422040",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "to the limits of the canvas walls"
+   "quote": "to the limits of the canvas walls",
+   "text_hash": "e8132f993e2b"
   },
   {
    "key": "mume:11742230",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "So encased in fabric are the walls"
+   "quote": "So encased in fabric are the walls",
+   "text_hash": "11a4df72b4b3"
   },
   {
    "key": "mume:1501712",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "hang prominently from the ceiling"
+   "quote": "hang prominently from the ceiling",
+   "text_hash": "9ed87dfd5ec4"
   }
  ],
  "ways": [],

@@ -8,13 +8,15 @@ const OFFSETS: Array[Vector3i] = [Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3
 const OPEN: String = "open"
 const ROOFED: String = "roofed"
 const UNDERGROUND: String = "underground"
+const WHOLE: String = "whole"
 const VESSEL: String = "vessel"
 const TIMBER: String = "timber"
 const ROUGH: String = "rough"
 const EARTH: String = "earth"
 const CANVAS: String = "canvas"
 const LEATHER: String = "leather"
-const PIECE_LOOKS: Array[String] = [TIMBER, ROUGH, EARTH, CANVAS, LEATHER]
+const LOGS: String = "logs"
+const PIECE_LOOKS: Array[String] = [TIMBER, ROUGH, EARTH, CANVAS, LEATHER, LOGS]
 const COURSE_WET: Array[int] = [4, 5, 6]
 const FOUR_ZERO: Array = [0.0, 0.0, 0.0, 0.0]
 const TABLE: String = "rooms"
@@ -94,6 +96,12 @@ static func sky(catalogue: MapCatalogue, id: String) -> String:
 
 static func look_sky(catalogue: MapCatalogue, id: String) -> String:
 	return word(catalogue, id, "look_sky")
+
+static func roof_state(catalogue: MapCatalogue, id: String) -> String:
+	var held: BakedRooms = of(catalogue)
+	if held == null or not held.baked(catalogue) or not held.rows.knows(TABLE, "roof_state"):
+		return ""
+	return word(catalogue, id, "roof_state")
 
 static func deathtrap(catalogue: MapCatalogue, id: String) -> bool:
 	return flag(catalogue, id, "deathtrap")

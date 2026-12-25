@@ -42,7 +42,7 @@ const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down
 const BREE_ROOM: String = "mume:5449420"
 const MORIA_ROOM: String = "mume:14605767"
 ## The shaders of the project's the shipped list must have.
-const SHADERS: Array[String] = ["terrain_land", "terrain_water", "terrain_bottom", "palette", "water_surface", "horizon"]
+const SHADERS: Array[String] = ["terrain_floor", "palette", "water_surface", "horizon"]
 const FOLDER: String = "res://src/runtime/world/shaders"
 ## The most one frame of the pass may take its own script (ms), by the wall clock on a busy machine.
 const SCRIPT_MS: float = 250.0
@@ -833,8 +833,8 @@ func pass_spreads() -> void:
 	check(not warmup.holding_load() and not warmup.progress()["active"], "before it begins nothing is held")
 	var journal := GameLog.made(folder)
 	OS.add_logger(journal)
-	var sampled := FOLDER + "/world_terrain_sampled.gdshader"
-	ShaderWarmup.report_shader("apply_bind", "kind=" + sampled, sampled)
+	var land_path := FOLDER + "/land.gdshader"
+	ShaderWarmup.report_shader("apply_bind", "kind=" + land_path, land_path)
 	warmup.begin(true)
 	# The shipped, their twins (the see-through plain ones, the palette's faded), less the one that cannot be made.
 	var wanted: int = lines.size() + formats.size() + 3
@@ -865,7 +865,7 @@ func pass_spreads() -> void:
 	var lines_logged := log_text.split("\n")
 	for index: int in lines_logged.size():
 		var entry := lines_logged[index]
-		if entry.contains("kind=%s/terrain_land.gdshader#%d#" % [FOLDER, formats[0]]):
+		if entry.contains("kind=%s/terrain_floor.gdshader#%d#" % [FOLDER, formats[0]]):
 			if entry.contains("SHADER phase=bind "):
 				first_bind = index
 			if entry.contains("SHADER phase=show "):
@@ -877,13 +877,14 @@ func pass_spreads() -> void:
 		and log_text.contains("texture_mb=") and log_text.contains("buffer_mb=") and log_text.contains("video_mb=")
 		and log_text.contains("model_textures=") and log_text.contains("character_textures=") and log_text.contains("atlas=")
 		and log_text.contains("rss_mb=") and log_text.contains("available_mb="), "The shader log records settings and memory")
-	var land_inputs := TypedRead.text({"forward_plus": "tex_declared=6 tex_used=5", "mobile": "tex_declared=6 tex_used=5",
-		"gl_compatibility": "tex_declared=4 tex_used=3"}, RenderPath.method())
+	var counted: Array = TypedRead.arr(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed("res://data/render/shader_inputs.json")),
+		RenderPath.method()), FOLDER + "/terrain_floor.gdshader")
+	var land_inputs := "tex_declared=%d tex_used=%d" % counted if counted.size() == 2 else "no counted inputs"
 	check(first_bind >= 0 and lines_logged[first_bind].contains(land_inputs),
 		"The terrain bind reports texture inputs for this renderer")
-	var expected := TypedRead.int_of({"forward_plus": 15, "mobile": 16, "gl_compatibility": 13}, RenderPath.method())
-	check(log_text.contains("kind=%s tex_declared=%d tex_used=%d" % [sampled, expected, expected]),
-		"The sampled terrain texture count follows the renderer")
+	var expected := TypedRead.int_of({"forward_plus": 14, "mobile": 14, "gl_compatibility": 13}, RenderPath.method())
+	check(log_text.contains("kind=%s tex_declared=%d tex_used=%d" % [land_path, expected, expected]),
+		"The land's texture count follows the renderer")
 	check(first_bind >= 0 and first_show > first_bind and log_text.contains("SHADER phase=pass_end ")
 		and missing_skipped and not missing_shown,
 		"The log distinguishes shader variants requested, skipped and shown in order")

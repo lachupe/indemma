@@ -1,0 +1,7 @@
+{
+ "cases": [
+  {"name": "a deck in a tree over lower land", "fixed": {"floor": 40.0244140625, "kind": "aloft"}, "floor": 40.0244140625, "aloft": true, "deck_drop": null, "climb": "ladder"},
+  {"name": "a bridge's deck over lower land", "fixed": {"floor": 40.0244140625, "kind": "bridge"}, "floor": 40.0244140625, "aloft": false, "deck_drop": 40.0244140625, "climb": ""},
+  {"name": "a room on the ground", "fixed": null, "floor": null, "aloft": false, "deck_drop": null, "climb": ""}
+ ]
+}

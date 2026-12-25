@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import os
 import zlib
 
 from bake.shared import map_seed
-from tools.play_server import wire
+from tools.play_server import replay, wire
 from tools.play_server.exact import FROM_MUME, TO_MUME
 
 GREETING = (
@@ -394,9 +395,19 @@ class StandIn:
     def __init__(self, folder):
         self.world = World(folder)
         self.session = None
+        self.replay_task = None
         self.refusals = 0
 
+    def cancel_replay(self):
+        task = self.replay_task
+        self.replay_task = None
+        if task is not None and not task.done():
+            task.cancel()
+            return True
+        return False
+
     async def serve(self, reader, writer, record):
+        self.cancel_replay()
         session = Session(self, _Recorded(writer, record))
         self.session = session
         inbound = wire.Splitter()
@@ -423,6 +434,7 @@ class StandIn:
                 await writer.drain()
         finally:
             if self.session is session:
+                self.cancel_replay()
                 self.session = None
 
     def status(self):
@@ -431,9 +443,13 @@ class StandIn:
             return {"client": "not connected", "refusals": self.refusals}
         room = self.world.room(session.room)
         return {"client": session.state, "room": session.room, "room_name": room.first("name", ""), "position": session.position,
-                "gmcp": session.gmcp_on, "modules": sorted(session.modules), "refusals": self.refusals}
+                "gmcp": session.gmcp_on, "modules": sorted(session.modules), "refusals": self.refusals,
+                "replaying": self.replay_task is not None and not self.replay_task.done()}
 
     def play(self, action, value):
+        if action == "replay-stop":
+            self.cancel_replay()
+            return ""
         session = self.session
         if session is None:
             return "no client is connected to the stand-in"
@@ -475,12 +491,26 @@ class StandIn:
         elif action == "replay":
             return self.replay(value)
         else:
-            return "unknown stand-in action %s (text, split, gmcp, person, room, void, raw, drop-link, replay)" % action
+            return "unknown stand-in action %s (text, split, gmcp, person, room, void, raw, drop-link, replay, replay-stop)" % action
         return ""
 
-    def replay(self, path):
+    def replay(self, value):
+        try:
+            path, speed, cap = replay.parse_args(value)
+        except ValueError as error:
+            return str(error)
         if not os.path.isfile(path):
             return "no recording at %s" % path
+        self.cancel_replay()
+        if replay.is_mov(path):
+            try:
+                events = replay.parse_mov(path)
+            except ValueError as error:
+                return str(error)
+            task = asyncio.create_task(replay.run_mov(self.session, events, speed, cap))
+            self.replay_task = task
+            task.add_done_callback(lambda done: setattr(self, "replay_task", None) if self.replay_task is done else None)
+            return ""
         with open(path, encoding="utf-8") as handle:
             for line in handle:
                 entry = json.loads(line)
@@ -499,6 +529,11 @@ class StandIn:
         return "the stand-in has no player of its own: send the line through the client"
 
     async def close(self):
+        task = self.replay_task
+        self.cancel_replay()
+        if task is not None and not task.done():
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
         if self.session is not None:
             self.session.hang_up()
 
@@ -515,6 +550,10 @@ class _Recorded:
         for kind, value in self.seen.feed(data):
             self.record.add("mume", wire.describe(kind, value))
         self.writer.write(data if self.packing is None else self.packing.compress(data) + self.packing.flush(zlib.Z_SYNC_FLUSH))
+
+    async def drain(self):
+        if not self.writer.is_closing():
+            await self.writer.drain()
 
     def is_closing(self):
         return self.writer.is_closing()

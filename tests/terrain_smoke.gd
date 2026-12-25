@@ -110,9 +110,8 @@ func check_ground_edges() -> void:
 	else:
 		check(floor_view != null, "The field has a ground")
 	if floor_view != null:
-		var material := floor_view.material_override as ShaderMaterial
-		check(bool(material.get_shader_parameter("cell_blend")) and (material.get_shader_parameter("cell_grounds") as PackedColorArray).size() == 9,
-			"and its ground shader blends it into the wood's")
+		var grounds: PackedColorArray = view.floor_inputs.get("cell_grounds", PackedColorArray())
+		check(bool(view.floor_inputs.get("cell_blend", false)) and grounds.size() == 9, "and its floor blends it into the wood's")
 	for id: String in ids:
 		if app.catalogue.field(id, "terrain", "") == "CITY":
 			check(app.catalogue.layout.ground.cell_grounds(id).is_empty(), "A street keeps its edge: %s" % id)
@@ -201,7 +200,7 @@ func check_wet_ground() -> void:
 		var land: ShaderMaterial = app.world_terrain.materials[0]
 		check(is_equal_approx(float(land.get_shader_parameter("lit_share")), 1.0) and (land.get_shader_parameter("lit_ambient") as Vector3).is_equal_approx(light["ambient"]),
 			"and the land is drawn in it")
-	for path: String in ["res://src/runtime/world/shaders/terrain_body.gdshaderinc", "res://src/shared/world/shaders/world_terrain_body.gdshaderinc",
+	for path: String in ["res://src/runtime/world/shaders/terrain_floor.gdshaderinc", "res://bake/land_painter/world_terrain_body.gdshaderinc",
 			"res://src/shared/world/shaders/land_finish.gdshaderinc"]:
 		var code: String = (load(path) as ShaderInclude).code if path.ends_with("inc") else (load(path) as Shader).code
 		check(not code.contains("vec3(-0.55") and not code.contains("shade_from"), "%s keeps no slope light of its own" % path.get_file())
@@ -799,10 +798,6 @@ func check_bands() -> void:
 				var far: float = maxf(box.end.dot(across_axis) - edge, edge - box.position.dot(across_axis))
 				var limit: float = maxf(BandGrowth.STEEP_REACH if role in ["tree", "scrub", "undergrowth", "boulder"] else RoomBands.BAND_REACH,
 					RoomBands.BAND_LINE_MOST)
-				var cut: Vector2 = view.band_ends[side]
-				var along_at: float = at.origin.dot(axis)
-				if (cut.y < 8.0 and along_at > 8.0 - RoomBands.BAND_FILLET.y) or (cut.x > -8.0 and along_at < RoomBands.BAND_FILLET.y - 8.0):
-					limit += RoomBands.BAND_FILLET.y * (1.0 - sqrt(0.5)) + 0.5
 				check(far <= limit + 0.05, "Room %s side %d: %s reaches %.2f from the edge, at most %.2f" % [id, side, name, far, limit])
 				var inward: float = -normal.dot(across_axis)
 				var ends: Array[float] = [(box.position.dot(across_axis) - edge) * inward, (box.end.dot(across_axis) - edge) * inward]
@@ -817,8 +812,7 @@ func check_bands() -> void:
 				if top >= 0.5 and not role in ["tuft", "undergrowth"]:
 					covered.append(Vector2(box.position.dot(axis), box.end.dot(axis)))
 			covered.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
-			var stretch := Vector2(-7.6 if view.band_ends[side].x <= -8.0 else view.band_ends[side].x + 1.5,
-				7.6 if view.band_ends[side].y >= 8.0 else view.band_ends[side].y - 1.5)
+			var stretch := Vector2(-7.6, 7.6)
 			var reached: float = stretch.x
 			var hole: float = 0.0
 			for span: Vector2 in covered:
@@ -850,8 +844,8 @@ func check_bands() -> void:
 				here.sort()
 				there.sort()
 				if here != there:
-					print("  room %s side %d, ends %s and %s: only its own %s; only across %s" % [id, side, view.band_ends[side],
-						other.band_ends[(side + 2) % 4], here.filter(func(h: String) -> bool: return not there.has(h)),
+					print("  room %s side %d: only its own %s; only across %s" % [id, side,
+						here.filter(func(h: String) -> bool: return not there.has(h)),
 						there.filter(func(h: String) -> bool: return not here.has(h))])
 				check(here == there, "Room %s builds the same band as room %s along their edge (%d and %d pieces)" % [other.id, id,
 					there.size(), here.size()])

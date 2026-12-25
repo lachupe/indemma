@@ -123,6 +123,26 @@ class SharedStretch(MadeUpSides):
         self.offset_rooms(storey=1)
         self.assertIsNone(way_sides.shared_stretch(self.step, self.row(door=door(), way_kind="door")["faces"]))
 
+    def across_a_gap(self, a, b, dir_a, dir_b):
+        step = world_of({"1": dict(a, exits={dir_a: "2"}), "2": dict(b, exits={dir_b: "1"})})
+        row = way_sides.row(step, edge(key=f"1:{dir_a}|2:{dir_b}", dir_a=dir_a, dir_b=dir_b))
+        return [row["faces"][face]["window"]["at"] for face in ("a", "b")]
+
+    def test_a_window_across_a_gap_stays_in_the_middle_of_each_rooms_own_side(self):
+        a = {"cell": [0, 0, 0], "size": [1.0, 0.5]}
+        b = {"cell": [0, -2, 0], "centre": [-0.5, -1.5], "size": [0.5, 1.0]}
+        self.assertEqual(self.across_a_gap(a, b, "south", "north"), [[0.0, -8.0], [0.0, 8.0]])
+
+    def test_a_window_across_a_gap_on_east_and_west_sides_stays_in_each_middle(self):
+        a = {"cell": [0, 0, 0], "size": [0.5, 3.0]}
+        b = {"cell": [1, 1, 0], "centre": [1.0, 1.0], "size": [0.5, 1.0]}
+        self.assertEqual(self.across_a_gap(a, b, "east", "west"), [[8.0, 0.0], [-8.0, 0.0]])
+
+    def test_rooms_apart_that_do_not_face_each_other_keep_a_window_each(self):
+        a = {"cell": [0, 0, 0], "size": [1.0, 1.0]}
+        b = {"cell": [3, -2, 0], "size": [1.0, 1.0]}
+        self.assertEqual(self.across_a_gap(a, b, "south", "north"), [[0.0, -8.0], [0.0, 8.0]])
+
 
 class WhichRecordsAreWaysThroughASide(MadeUpSides):
     def test_a_side_without_an_exit_has_no_row(self):
@@ -217,33 +237,42 @@ class WhereTheWindowStands(MadeUpSides):
     def test_a_long_sides_window_is_on_the_stretch_its_exit_leads_across_in_single_precision(self):
         self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 5.333])
 
-    def apart(self):
-        self.piece("2")["centre"] = [5.0, 5.0]
-
-    def test_with_no_room_led_to_on_the_side_it_is_the_first_stretch_nobody_stands_on(self):
-        self.apart()
-        self.step.catalogue.rooms["1"]["exits"] = {}
-        self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 0.0])
-
-    def test_with_every_stretch_taken_it_is_the_middle_one(self):
-        self.apart()
-        self.step.catalogue.rooms["1"]["exits"] = {}
-        self.piece("1")["edge_rooms"][2][1] = ["9"]
-        self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 0.0])
-        self.piece("1")["edge_rooms"][2] = [["9"], ["8"]]
-        self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, -4.0])
+    def test_with_no_shared_stretch_the_window_is_in_the_middle_of_the_rooms_own_side(self):
+        for placed in ({"centre": [1.75, 1.0]}, {"frame": "space:inn"}):
+            self.piece("2").update(placed)
+            faces = self.row()["faces"]
+            self.assertEqual(faces["a"]["window"]["at"], [8.0, 0.0], placed)
+            self.assertEqual(faces["b"]["window"]["at"], [-8.0, 0.0], placed)
 
     def test_a_portals_hand_front_stands_the_window_of_its_face_where_the_hand_put_the_mouth(self):
         made = self.row(portal={"face": "b", "hand_front": {"along": 5.25}})
         self.assertEqual(made["faces"]["b"]["window"]["at"], [-8.0, 5.25])
         self.assertEqual(made["faces"]["a"]["window"]["at"], [8.0, 5.333])
         self.assertEqual(self.row(portal={"face": "b", "hand_front": {"along": -7.5}})["faces"]["b"]["window"]["at"], [-8.0, -5.25])
+        self.piece("2")["centre"] = [5.0, 5.0]
+        apart = self.row(portal={"face": "b", "hand_front": {"along": 5.25}})["faces"]
+        self.assertEqual((apart["a"]["window"]["at"], apart["b"]["window"]["at"]), ([8.0, 0.0], [-8.0, 5.25]))
 
-    def test_a_stretch_only_the_room_itself_stands_on_is_free(self):
-        self.apart()
-        self.step.catalogue.rooms["1"]["exits"] = {}
-        self.piece("1")["edge_rooms"][2] = [["9"], ["1"]]
-        self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 4.0])
+    def test_a_gated_portals_hand_front_places_its_house_and_never_the_window(self):
+        front = {"face": "b", "hand_front": {"along": -8.0}}
+        self.assertEqual(self.row(portal=dict(front, gated=True))["faces"], self.row()["faces"])
+        self.assertNotEqual(self.row(portal=front)["faces"], self.row()["faces"])
+
+    def test_a_room_inside_its_neighbour_with_their_far_edges_level_shares_no_stretch_whatever_the_rounding(self):
+        for noise in (-3e-5, 0.0, 3e-5):
+            self.piece("1").update(centre=[1.0, 0.75], size=[0.5, 0.5])
+            self.piece("2").update(centre=[0.75 + noise, 1.0], size=[1.0, 1.0])
+            faces = self.row()["faces"]
+            self.assertIsNone(way_sides.shared_stretch(self.step, faces), noise)
+            self.assertEqual((faces["a"]["window"]["at"], faces["b"]["window"]["at"]), ([8.0, 0.0], [-8.0, 0.0]), noise)
+
+    def test_a_neighbour_that_reaches_past_the_side_shares_a_stretch_on_every_side(self):
+        for side, other in (("east", [1, 0]), ("west", [-1, 0]), ("north", [0, 1]), ("south", [0, -1])):
+            k = way_sides.SIDES.index(side)
+            rect, past = [0.0, 0.0, 1.0, 1.0], [*map(float, other), 1.0, 1.0]
+            self.assertTrue(way_sides.reaches_over(rect, past, k), side)
+            self.assertFalse(way_sides.reaches_over(rect, rect, k), side)
+            self.assertFalse(way_sides.reaches_over(past, rect, k), side)
 
 
 class TheFaces(MadeUpSides):
@@ -564,6 +593,13 @@ class TheOneDrawer(MadeUpSides):
         self.piece("1").update(space="space:home", own_space={"space": "space:home", "house_model": False})
         self.piece("2").update(own_space={"space": "", "house_model": True})
         self.assertEqual(self.row()["drawer"], "way_object")
+
+    def test_a_legend_homes_model_house_has_its_own_door_under_no_growth(self):
+        self.piece("2").update(space="space:home", own_space={"space": "space:home", "house_model": False})
+        home = {"face": "b", "house": "model"}
+        self.assertEqual(self.row(home=home, door=door())["drawer"], "model:space:home")
+        self.assertEqual(self.row(home=home, door=door(leaf="thicket"))["drawer"], "way_object")
+        self.assertEqual(self.row(home={"face": "b"}, door=door())["drawer"], "way_object")
 
     def test_a_kit_doorway_that_hangs_no_leaf_carries_its_own_doors(self):
         self.assertEqual(self.row(doorway={"piece": "gate", "kit": "bower"})["drawer"], "model:kit:bower")

@@ -80,8 +80,8 @@ func run() -> void:
 	refused_house_checks(catalogue, overlay, lighting)
 	check(is_zero_approx(lighting.sun.light_energy) and lighting.sun.shadow_caster_mask == 0, "No sun underground, and no shadow pass for it")
 	check(lighting.darkness() == 1.0, "The distant map goes out underground")
-	check(lighting.lantern.visible and lighting.lantern.light_energy > 0.3 and lighting.lantern.light_energy < 1.2,
-		"A soft carried light underground: %.2f" % lighting.lantern.light_energy)
+	check(lighting.lantern.visible and is_equal_approx(lighting.lantern.light_energy, CaveLight.LANTERN),
+		"The carried light underground burns at the cave's strength: %.2f" % lighting.lantern.light_energy)
 	check(lighting.lantern.omni_attenuation < MapLighting.LANTERN_FALLOFF_OPEN,
 		"and it falls off gently under rock: %.2f" % lighting.lantern.omni_attenuation)
 	var under_ambient: float = lighting.environment.ambient_light_energy
@@ -149,6 +149,7 @@ func run() -> void:
 		view.queue_free()
 
 	await lamp_checks(lighting, catalogue, overlay, shops)
+	night_light_checks(lighting, catalogue, overlay)
 	steady_checks(lighting, catalogue, overlay)
 	await mouth_checks(lighting, catalogue, overlay)
 	enclosure_checks()
@@ -264,6 +265,34 @@ func lamp_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOve
 		steady = steady and lighting.lantern.visible and absf(lighting.environment.ambient_light_energy - ambient) < 0.001 \
 			and absf(lighting.lantern.light_energy - lantern) < 0.001
 	check(steady, "A step between two rooms under rock leaves the light as it was")
+
+func night_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	lighting.enter(catalogue, overlay, "1", true)
+	lighting.carry(Vector3.ZERO)
+	var lamps: Array[OmniLight3D] = [OmniLight3D.new(), OmniLight3D.new()]
+	for lamp: OmniLight3D in lamps:
+		RoomLamps.mark(lamp, RoomLamps.settings(BakedRooms.OPEN, {"kind": "lamp", "night": lamp == lamps[0]}, {}, MapRoomView.LAMP_HEIGHT, MapRoomView.LAMP_RANGE))
+		lamp.add_to_group(RenderLayers.LAMP_GROUP)
+		root.add_child(lamp)
+	var held_clock: WorldClock = lighting.clock
+	var held_hours: Dictionary = lighting.hours.duplicate()
+	lighting.clock = WorldClock.new()
+	lighting.clock.set_preview(12.5, 0.0)
+	lighting.hours["daylight"] = 1.0
+	lighting.snap(BakedRooms.OPEN)
+	lighting.apply_lamps(1.0)
+	check(not lamps[0].visible and is_zero_approx(lamps[0].light_energy) and lamps[1].visible, "A night light is dark by day, where another lamp burns")
+	lighting.hours["daylight"] = 0.0
+	lighting.hours["moon"] = 0.0
+	lighting.snap(BakedRooms.OPEN)
+	lighting.apply_lamps(1.0)
+	check(lamps[0].visible and lighting.night_glow() > 0.98 and is_equal_approx(lamps[0].light_energy, lamps[1].light_energy * lighting.night_glow()),
+		"and at night it burns as any other")
+	lighting.clock = held_clock
+	lighting.hours = held_hours
+	lighting.snap(BakedRooms.OPEN)
+	lamps[0].free()
+	lamps[1].free()
 
 func steady_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	lighting.frame(20.0)
@@ -743,7 +772,7 @@ func dark_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOve
 	check(MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, "20"), "dark: but from a house with a door out to it")
 	lighting.in_instance = false
 
-const JUDGED_TOO_DIM := Vector2(0.6, 0.55)
+const JUDGED_TOO_DIM := Vector2(1.1, 0.6555)
 const HOUSE_LANTERN := Vector2(1.6, 0.9325)
 
 func lantern_on_floor(lighting: MapLighting, light: Vector2, bodies: float) -> float:

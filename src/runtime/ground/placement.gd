@@ -145,7 +145,7 @@ static func place(node: Node3D, where: Spot, footing: Footing) -> Dictionary:
 		node.set_meta(WATER, water)
 	done["y"] = node.position.y
 	node.set_meta(META, {"footing": int(footing), "lift": where.lift, "low": done["low"], "high": done["high"], "level": where.level,
-		"foot": done["foot"], "bottom": bottom_of(node, where.box), "box": where.box, "close_air": where.close_air})
+		"foot": done["foot"], "bottom": bottom_of(node, where.box), "box": where.box, "close_air": where.close_air, "no_foot": where.no_foot})
 	return done
 
 ## How far under the land a draped model's base is laid (drape()): a hair, as LEVEL_SINK, so its yard neither floats nor fights the land.
@@ -267,6 +267,9 @@ static func ground_under(node: Node3D, where: Spot) -> Vector2:
 ## How far under the node's origin its box's base stands, in the parent's frame (the node's own scale and turn).
 static func bottom_of(node: Node3D, box: AABB) -> float:
 	return (node.basis * Vector3(0.0, box.position.y, 0.0)).y if box.size != Vector3.ZERO else 0.0
+
+static func base_on_origin(pose: Transform3D, box: AABB) -> Transform3D:
+	return Transform3D(pose.basis, pose.origin - Vector3.UP * (pose.basis * Vector3(0.0, box.position.y, 0.0)).y)
 
 ## The most a SLOPE node with `lean_along` is pitched along its line, in radians.
 const MAX_PITCH: float = 0.45

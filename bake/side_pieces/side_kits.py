@@ -49,6 +49,7 @@ import re
 import numpy as np
 
 from bake.side_pieces import battlements as bl
+from bake.shared import kit_ways
 from bake.coarse_plan import plan_world as pw
 from bake.surface import desolation as dz
 from bake.side_pieces import model_floor
@@ -57,9 +58,10 @@ from bake.side_pieces import side_frame as fr
 from bake.side_pieces import side_one_wall as one_wall
 from bake.side_pieces.ruined_kits import RUINED_KITS
 from bake.side_plan import side_stand as sstand
+from bake.inputs import open_air
 from bake.room_rules import wall_kits
 from bake.room_rules.side_records import split_way
-from bake.shared import code_ran, glb
+from bake.shared import code_ran, glb, grid
 
 KIT = "kit_wall"
 LINING = "kit_lining"
@@ -78,7 +80,7 @@ ROOT = "res://assets/%s.glb"
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MODULES = {
     "cavekit/template-wall": (4.0, 4.05), "cavekit/template-wall-detail-a": (4.0, 4.4), "cavekit/template-detail": (2.64, 4.35),
-    "dungeonkit/template-wall": (4.0, 4.15), "dungeonkit/template-wall-detail-a": (4.0, 4.23), "dungeonkit/template-detail": (1.79, 4.23),
+    "dungeonkit/template-wall": (4.0, grid.WALL_HEIGHT), "dungeonkit/template-wall-detail-a": (4.0, 4.23), "dungeonkit/template-detail": (1.79, 4.23),
 }
 WALL, DETAIL, SPUR, HALF = "template-wall", "template-wall-detail-a", "template-detail", "template-wall-half"
 WAY_GAP = 4.0
@@ -88,8 +90,8 @@ GAP_TRIES = 4
 WAY_ACROSS = 0.9
 GAP_MOST = 0.5
 LOOK = "look/"
-LOOK_SIZE = (4.0, 4.15)
-LOOK_GATE = (4.4, 4.15)
+LOOK_SIZE = (4.0, grid.WALL_HEIGHT)
+LOOK_GATE = (4.4, grid.WALL_HEIGHT)
 SEGMENT = 4.0
 FACE_DEPTH = 0.5
 DETAIL_SHARE = 0.35
@@ -242,15 +244,28 @@ def decide(world, e):
     if not any(faces):
         return None
     on_land = e.get("a") in rooms and (not e.get("b") or e["b"] in rooms)
-    if not any(f.get("low") for f in faces if f) and all(f.get("cause", "cave") == "stone" for f in faces + [across_of(world, e)] if f) and grounded(world, e) and not (on_land and way_in(world, e)):
+    named = named_way(world, e)
+    if not named and not any(f.get("low") for f in faces if f) and all(f.get("cause", "cave") == "stone" for f in faces + [across_of(world, e)] if f) and grounded(world, e) and not (on_land and way_in(world, e)):
         return "field" if on_land and all(faces) else None
-    if world.get("open_world") and not model_inside(world, e):
+    if world.get("open_world") and not named and not model_inside(world, e):
         return None
     if not on_land:
         return "client"
     if not all(faces) or not packed(*faces):
         return None if e.get("kind") in WAY_KINDS and leaf_way(world, e) and not lone_face(world, e, way=True) else "client"
     return "lay"
+
+
+def named_ways():
+    """The edge keys tools/place_by_hand/house_exceptions.json names under `kit_ways` (bake/shared/kit_ways.py): ways of the open land the user asked
+    to have a kit wall and its gate (an exception to the open world's rule, ADR 0135), each with his words as its evidence."""
+    return frozenset(kit_ways.kits())
+
+
+def named_way(world, e):
+    """Whether edge `e` is one of `world`'s `kit_ways` (named_ways(), set by side_compose.land_world() and side_pieces): the land's rule does not
+    apply to it and decide() goes on as for any kit edge: the whole side a kit wall with the kit's gate in it. Only a way (it has a doorway)."""
+    return bool(e.get("doorway")) and e.get("key") in (world.get("kit_ways") or ())
 
 
 def model_inside(world, e):
@@ -344,6 +359,25 @@ def ruined_of(world, room, kit):
     return ruined if ruined and ruined in TABLE and dz.ruined(world.get("desolation"), room) else kit
 
 
+def airless(world, e, faces):
+    rows, facts = world.get("frame_rows") or {}, world.get("frame_facts") or world["rooms"]
+    stretch = pw.stretch_of(world["rooms"], e)
+    if stretch is None or not any(wall_kits.windowed(f["kit"]) for f in faces.values() if f["kit"]):
+        return []
+    here, there, side = e.get("a"), e.get("b"), e.get("dir_a")
+    axis = 0 if side in ("north", "south") else 1
+    start, end = ((point[axis] - 0.5) * sc.CELL for point in stretch)
+    spans = []
+    for room, way in open_air.lookers(rows, [(here, side), (there, e.get("dir_b") or pw.OPPOSITE[side])]):
+        stands = open_air.before(rows, room, way, facts, world.get("stands_before"))
+        spans += open_air.shut_spans(stands, start, end, open_air.floor_of(rows[room]) + open_air.WINDOW_UP)
+    return sorted(spans)
+
+
+def walled_up(rec, u, length):
+    return any(low <= u / length <= high for low, high in rec.get("airless") or ())
+
+
 def record(world, e):
     e = bl.with_facts(world, e)
     given = {k: e["kit_" + k] for k in ("a", "b") if e.get("kit_" + k) and (k == "a" or e.get("b"))}
@@ -371,11 +405,12 @@ def record(world, e):
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
     front = any((TABLE.get(f["kit"]) or {}).get("front") for f in faces.values()) and not (len(given) == 2 and all(f.get("roofed") for f in given.values()))
+    shut = airless(world, e, faces)
     return {"blocker": KIT, "family": owner_family(e, given), "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
             "hewn": any(f.get("hewn") for f in given.values()), "faces": faces, "post": str(e.get("side_kit") or ""), "storey": room.get("z", 0),
             "run": None, "i": 0, "at": [0.0, sc.CELL], "forward": True, "secondary": [],
             "depth": {"total": deep, "a": deep / 2.0, "b": deep / 2.0, "beyond": 0.0}, "seed": sc.seed_of(e["key"], KIT),
-            **({"front": True} if front else {}), **({"blind": dict(e["blind"])} if e.get("blind") else {})}
+            **({"front": True} if front else {}), **({"blind": dict(e["blind"])} if e.get("blind") else {}), **({"airless": shut} if shut else {})}
 
 
 def outer_face(face, outside, bare):
@@ -831,19 +866,19 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
         slots = [x for u, mod, w in slots for x in ([(u - w / 4.0, HALF, w / 2.0), (u + w / 4.0, HALF, w / 2.0)] if round(u, 3) in split else [(u, mod, w)])]
     for i, (u, slot, along) in enumerate(slots):
         lows = ground_sides(g, ground, u, SEGMENT / 2.0)
-        chosen = []
+        chosen, no_air = [], walled_up(rec, u, g.L) or None
         for k, face in enumerate(("a", "b")):
             if faces[face].get("rock_behind"):
                 continue
             rng = random.Random(sc.seed_of(g.key, face, i))
             module = DETAIL if slot == WALL and not (hewn and rock[face]) and rng.random() < DETAIL_SHARE and draws_details(faces[face]) else slot
             module = front_module(rec, faces[face], u, g.L) or module if slot == WALL else module
-            chosen.append((k, face, rng, module, file_of(module, faces[face], g.key, face, i)))
+            chosen.append((k, face, rng, module, file_of(module, faces[face], g.key, face, i, no_air)))
         if not chosen:
             continue
         own = owner_of(chosen, rec)
         if paired:
-            closed = any(f.get("under_rock") or f.get("art") for f in faces.values())
+            closed = bool(no_air) or any(f.get("under_rock") or f.get("art") for f in faces.values())
             own_at = next(j for j, item in enumerate(chosen) if item is own)
             owner_face = faces[own[1]]
             chosen = [(k, f, rng, own[3], file_of(own[3], faces[f], g.key, own[1], i, closed, owner_face, of_a_pair(faces[f])))

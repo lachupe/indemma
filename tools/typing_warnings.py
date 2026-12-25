@@ -101,6 +101,9 @@ class Lsp:
         deadline = time.time() + wait_s
         self.sock = None
         while time.time() < deadline:
+            if editor.poll() == 75:
+                print("typing_warnings: NO SLOT, nothing counted (neither pass nor failure; run it again)", file=sys.stderr)
+                sys.exit(75)
             if editor.poll() is not None:
                 sys.exit("typing_warnings: the editor ended (exit %s) before its language server answered" % editor.returncode)
             try:

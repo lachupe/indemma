@@ -162,6 +162,9 @@ static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverla
 			taken.append_array(footprints(spec, slot))
 	return result
 
+static func is_ground_cover(kind: String) -> bool:
+	return kind in GROUND_COVER_KINDS or kind in NatureKit.ORDINARY_REEDS
+
 static func scatter_kind(batch: Node) -> String:
 	return String(batch.name).trim_prefix("Terrain_").trim_prefix(FeatureDressing.BATCH_PREFIX)
 
@@ -174,7 +177,7 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 		if bool(batch.get_meta("overhead", false)):
 			continue
 		var kind: String = scatter_kind(batch)
-		if kind in GROUND_COVER_KINDS:
+		if is_ground_cover(kind):
 			continue
 		var reach: float = 1.0
 		if NatureKit.has(kind):
@@ -363,7 +366,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 			continue
 		if place == "wall" and not clear_of_opening(room, sides, candidate, radius):
 			continue
-		if not deck.is_empty() and not on_deck(room, deck, candidate, radius):
+		if not deck.is_empty() and over_air(room, deck, candidate, radius, place):
 			continue
 		if place == "wall" and way_through(room, int(candidate.get("side", -1))):
 			continue
@@ -543,6 +546,9 @@ static func on_deck(room: MapRoomView, deck: Dictionary, candidate: Dictionary, 
 			return true
 	return false
 
+static func over_air(room: MapRoomView, deck: Dictionary, candidate: Dictionary, radius: float, place: String) -> bool:
+	return not on_deck(room, deck, candidate, radius) and not (place == "wall" and MapProps.walled_slot(room, candidate))
+
 static func turn_slot(room: MapRoomView) -> Dictionary:
 	var open: Array[int] = []
 	for at: int in range(4):
@@ -569,7 +575,7 @@ static func deck_openings(room: MapRoomView, yaw: float) -> Array[Vector3]:
 	var size: Vector2 = WayShape.size_of(anchor)
 	var back: float = size.y / 2.0
 	var landing := Rect2(-size.x / 2.0, back - 0.7, size.x, 0.7)
-	var basis := Basis(Vector3.UP, WayShape.exit_turn("down", anchor))
+	var basis: Basis = WayShape.turned("down", anchor)
 	var pivot: Vector3 = WayShape.point(anchor)
 	var unturn := Basis(Vector3.UP, -yaw)
 	var low := Vector2(INF, INF)
@@ -622,7 +628,6 @@ static func gap_slots(radius: float) -> Array[Dictionary]:
 		return absf(pa.x) + absf(pa.z) > absf(pb.x) + absf(pb.z))
 	return result
 
-const AFLOAT_TERRAINS: Array[String] = ["WATER", "RAPIDS", "SHALLOW"]
 const BANK: float = 3.0
 const MOORED_OUT: float = 3.1
 
@@ -634,7 +639,7 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 	var half: float = Grid.SIZE / 2
 	var kinds: Vector4 = BakedRooms.vector(catalogue, room.id, "water_kinds")
 	var terrain: String = BakedRooms.water_terrain(catalogue, room.id)
-	if terrain in AFLOAT_TERRAINS and room.deck_front.is_empty():
+	if Vocab.has_terrain("water", terrain) and room.deck_front.is_empty():
 		var level: float = water_of(layout, room.id) - layout.ground.room_floor(room.id)
 		var banked: bool = terrain != "SHALLOW"
 		var candidates: Array[Dictionary] = []
@@ -740,7 +745,7 @@ static func frame_water_level(layout: MapLayout, id: String, points: Array[Vecto
 static func painted_water_level(room: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, candidate: Dictionary) -> float:
 	var terrain: String = catalogue.field(room.id, "terrain", "")
 	var pooled: bool = room.has_meta("pool") or Vector4(GroundField.inputs_of(room).get("pool", Vector4.ZERO)) != Vector4.ZERO
-	if not room.deck_front.is_empty() or not (pooled or terrain in AFLOAT_TERRAINS):
+	if not room.deck_front.is_empty() or not (pooled or Vocab.has_terrain("water", terrain)):
 		return NAN
 	if (pooled or terrain != "SHALLOW") and ashore(room, catalogue, spec, candidate, BakedRooms.vector(catalogue, room.id, "water_kinds")):
 		return NAN
@@ -756,7 +761,7 @@ static func moorings(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 		var rank: int = 2
 		for other: Variant in layout.beside(id, side):
 			var terrain: String = BakedRooms.water_terrain(catalogue, str(other))
-			if terrain in AFLOAT_TERRAINS and (across.is_empty() or terrain != "SHALLOW"):
+			if Vocab.has_terrain("water", terrain) and (across.is_empty() or terrain != "SHALLOW"):
 				across = str(other)
 				rank = 1 if terrain == "SHALLOW" else 0
 		if not across.is_empty():

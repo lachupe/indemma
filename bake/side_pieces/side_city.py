@@ -131,7 +131,7 @@ def stacked_town(here, side, columns):
 
 def town_edges(map_path, overlays_dir):
     """({room: area} of the map's rooms with an area, {area: edge} of the areas regions.json states a town edge for, MapOverlay.town_edge()):
-    the stated town edges of outer_faces() and the town's ring (city_ring.towns())."""
+    the stated town edges of outer_faces() and the town's ring (town_ring.towns())."""
     import os
     from bake.shared import keyed_table, mapxml
     areas = keyed_table.load(os.path.join(overlays_dir, "regions.json"))["areas"]
@@ -173,6 +173,11 @@ def town_cells(meta):
     """The land cells a town miniature stands on (world.json `meta` doors.list, icon town or village): {(x, y)}. Empty when it has none."""
     doors = (meta.get("doors") or {}).get("list") or ()
     return {(int(c[0]), int(c[1])) for d in doors if d.get("icon") in TOWN_ICONS for c in d.get("cells") or ()}
+
+
+def laid_keys(edges, rooms):
+    """The keys of the sides of `rooms`, whose floor, walls and gate a dressed city draws itself (aloft_tree.laid_rooms())."""
+    return {e["key"] for e in edges if e.get("a") in rooms or e.get("b") in rooms}
 
 
 def footprints(world, out_dir):

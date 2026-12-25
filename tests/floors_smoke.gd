@@ -167,25 +167,28 @@ func small_rooms_on_land() -> void:
 	var small: ShaderMaterial = floor_material(views["2"])
 	check(whole != null and small != null, "Both rooms of the user's case lay a floor")
 	if whole != null and small != null:
-		var spans: Array = whole.get_shader_parameter("land_spans")
-		var sides: Vector4 = whole.get_shader_parameter("land_sides")
+		var whole_facts: Dictionary = (views["1"] as MapRoomView).floor_inputs
+		var spans: Array = whole_facts["land_spans"]
+		var sides: Vector4 = whole_facts["land_sides"]
 		check(sides.z > 0.5 and spans.size() == 4 and is_equal_approx((spans[2] as Vector4).x, 0.0) and (spans[2] as Vector4).y > 8.0
 			and (spans[2] as Vector4).z >= (spans[2] as Vector4).w,
 			"The room of one cell gives way to the land on the southern half of its east side only (and round its north-east corner, the land past it on the diagonal): %s %s" % [sides, spans])
-		var small_sides: Vector4 = small.get_shader_parameter("land_sides")
-		var roads: Vector4 = small.get_shader_parameter("road_widths")
+		var small_sides: Vector4 = (views["2"] as MapRoomView).floor_inputs["land_sides"]
+		var roads: Vector4 = (views["2"] as MapRoomView).floor_inputs["road_widths"]
 		check(roads.w > 0.0 and small_sides.w > 0.5,
 			"The small room's road leaves south with nobody across, and that side gives way to the land: roads %s, sides %s" % [roads, small_sides])
 		print("Floors smoke: the room of one cell's land sides %s, east %s; the small room's %s" % [sides, spans[2] if spans.size() == 4 else null, small_sides])
 	var field: ShaderMaterial = floor_material(views["21"])
 	var wood: ShaderMaterial = floor_material(views["22"])
-	check(field != null and wood != null and int(field.get_shader_parameter("rect_count")) >= 2 and int(wood.get_shader_parameter("rect_count")) >= 2
-		and bool(field.get_shader_parameter("cell_blend")) and bool(wood.get_shader_parameter("cell_blend")),
+	var field_facts: Dictionary = (views["21"] as MapRoomView).floor_inputs
+	var wood_facts: Dictionary = (views["22"] as MapRoomView).floor_inputs
+	check(field != null and wood != null and int(field_facts.get("rect_count", 0)) >= 2 and int(wood_facts.get("rect_count", 0)) >= 2
+		and bool(field_facts.get("cell_blend", false)) and bool(wood_facts.get("cell_blend", false)),
 		"A field and a wood 0.75 wide sharing a cell blend by rectangles, each with the other among them")
 	if field != null and wood != null and (views["22"] as Node).has_meta("ground_rects"):
-		var theirs: Vector4 = rect_holding(field, ((views["22"] as Node).get_meta("ground_rects")["grounds"] as PackedColorArray)[0])
+		var theirs: Vector4 = rect_holding(field_facts, ((views["22"] as Node).get_meta("ground_rects")["grounds"] as PackedColorArray)[0])
 		var shift: float = (layout.rect_of("22").get_center().x - layout.rect_of("21").get_center().x) * Grid.SIZE
-		var own: Vector4 = (wood.get_shader_parameter("ground_rects") as PackedVector4Array)[0]
+		var own: Vector4 = (wood_facts["ground_rects"] as PackedVector4Array)[0]
 		check(theirs.is_equal_approx(own + Vector4(shift, 0.0, shift, 0.0)),
 			"The field and the wood see the wood's rectangle at one place: %s, %s moved by %.1f" % [theirs, own, shift])
 	for view: Node in views.values():
@@ -224,8 +227,9 @@ func river_corner() -> void:
 		check(west.size() == 1 and is_equal_approx((west[0] as Vector2).x, -8.0) and is_equal_approx((west[0] as Vector2).y, -8.0)
 			and (spans[1] as Array).is_empty() and (spans[2] as Array).size() > 0,
 			"A river's corner with rooms of water across both sides and the land past it gives way round it: %s" % [spans])
-		var sides: Vector4 = turning.get_shader_parameter("land_sides")
-		check(sides.x > 0.5 and bool(turning.get_shader_parameter("land_spanned")),
+		var told: Dictionary = (views["41"] as MapRoomView).floor_inputs
+		var sides: Vector4 = told.get("land_sides", Vector4.ZERO)
+		check(sides.x > 0.5 and bool(told.get("land_spanned", false)),
 			"The river's floor is told of the corner: land sides %s" % sides)
 		var shut: Array = views["45"].land_spans_of(map)
 		check((shut[0] as Array).is_empty() and (shut[1] as Array).is_empty(),
@@ -250,10 +254,10 @@ static func floor_material(view: MapRoomView) -> ShaderMaterial:
 	return null
 
 ## The rectangle a floor blends by whose ground is `ground`, or zero.
-static func rect_holding(material: ShaderMaterial, ground: Color) -> Vector4:
-	var grounds: PackedColorArray = material.get_shader_parameter("rect_grounds")
-	var rects: PackedVector4Array = material.get_shader_parameter("ground_rects")
-	for k: int in range(1, int(material.get_shader_parameter("rect_count"))):
+static func rect_holding(facts: Dictionary, ground: Color) -> Vector4:
+	var grounds: PackedColorArray = facts["rect_grounds"]
+	var rects: PackedVector4Array = facts["ground_rects"]
+	for k: int in range(1, int(facts["rect_count"])):
 		if grounds[k].is_equal_approx(ground):
 			return rects[k]
 	return Vector4.ZERO

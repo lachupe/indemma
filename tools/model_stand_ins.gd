@@ -2,13 +2,15 @@ extends SceneTree
 
 const RECORD: String = "res://data/render/model_stand_ins.json"
 const ROOT: String = "res://assets"
+const HOUSES: String = "res://src/runtime/houses"
 const SKIPPED: PackedStringArray = ["res://assets/creatures", "res://assets/animations", "res://assets/texture_variants"]
 const EXTENSIONS: PackedStringArray = ["glb", "gltf", "fbx", "obj", "tscn", "scn"]
 const HASH_CHARS: int = 16
+const WHOLE_WORDS: PackedStringArray = ["hatch"]
 const FIELDS: Array[Array] = [["tree", "broadleaf"], ["entrance", "house"], ["picture", "panel"], ["gem", "block"],
 	["hangs", "post"]]
 const FOLDERS: Array[Array] = [["res://assets/town/", "house"], ["res://assets/wallkits/", "wall"],
-	["res://assets/weapons/", "item"], ["res://assets/murals/", "panel"], ["res://assets/doors/", "door_leaf"]]
+	["res://assets/weapons/", "item"], ["res://assets/murals/", "panel"], ["res://assets/doors/", "door_leaf"], ["res://src/runtime/houses/", "house"]]
 const WORDS: Array[Array] = [
 	[["table", "bench", "chair", "stool", "crate", "barrel", "pot", "jug", "cart", "wagon", "altar", "anvil", "workbench",
 		"rack", "bed", "chest", "box", "basket", "sack", "bag", "candle", "candelabra", "chandelier", "cauldron", "book",
@@ -16,7 +18,7 @@ const WORDS: Array[Array] = [
 	[["pine", "fir", "spruce", "conifer", "cedar", "larch", "yew"], "conifer"],
 	[["tree", "oak", "birch", "willow", "ash", "elm", "beech", "maple", "mallorn", "trunk"], "broadleaf"],
 	[["bush", "shrub", "hedge", "bramble", "thicket"], "bush"],
-	[["grass", "tuft", "flower", "herb", "fern", "reed", "plant", "mushroom", "fungus", "weed", "clover", "lily", "rosette", "plantain", "thistle", "nettle", "heather"], "tuft"],
+	[["grass", "tuft", "flower", "herb", "fern", "reed", "plant", "mushroom", "fungus", "weed", "clover", "lily", "rosette", "plantain", "thistle", "nettle", "heather", "cattail", "sedge"], "tuft"],
 	[["smial", "barrow", "mound", "burrow"], "mound"],
 	[["rock", "stone", "boulder", "cliff", "crag", "pebble", "cairn"], "rock"],
 	[["log", "stump", "branch", "driftwood", "root"], "log"],
@@ -41,6 +43,7 @@ func _initialize() -> void:
 	var rows: Dictionary[String, Array] = {}
 	var failed: PackedStringArray = []
 	var files: PackedStringArray = _files(ROOT)
+	files.append_array(_files(HOUSES))
 	for path: String in pieces:
 		if not files.has(path) and ResourceLoader.exists(path):
 			files.append(path)
@@ -82,7 +85,7 @@ static func shape_of(path: String, piece: Dictionary) -> String:
 static func _word_shape(token: String) -> String:
 	for rule: Array in WORDS:
 		for word: String in rule[0]:
-			if token == word or token == word + "s" or token == word + "es" or (word.length() >= 4 and token.ends_with(word)):
+			if token == word or token == word + "s" or token == word + "es" or (word.length() >= 4 and not WHOLE_WORDS.has(word) and token.ends_with(word)):
 				return str(rule[1])
 	return ""
 
@@ -177,7 +180,7 @@ func _write(rows: Dictionary[String, Array]) -> void:
 	paths.sort()
 	for path: String in paths:
 		lines.append("    %s: %s" % [JSON.stringify(path), JSON.stringify(rows[path])])
-	var about: String = "Each model file the game can read (world models under assets/ plus room props from otherwise skipped folders) to its loading stand-in: [shape of StandIns.SHAPES, box min, box size in the scene's root space, the file's sha256 first 16 hex]. Written by tools/model_stand_ins.gd; never by hand. A piece's hand choice is a `stand_in` field on its row of data/props/imported_pieces.json."
+	var about: String = "Each model file the game can read (world models under assets/, the house scenes under src/runtime/houses/ and room props from otherwise skipped folders) to its loading stand-in: [shape of StandIns.SHAPES, box min, box size in the scene's root space, the file's sha256 first 16 hex]. Written by tools/model_stand_ins.gd; never by hand. A piece's hand choice is a `stand_in` field on its row of data/props/imported_pieces.json."
 	var text: String = "{\n  \"_comment\": %s,\n  \"models\": {\n%s\n  }\n}\n" % [JSON.stringify(about),
 		",\n".join(lines)]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(RECORD.get_base_dir()))

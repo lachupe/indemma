@@ -20,6 +20,34 @@ func press(chord: String) -> void:
 	Input.parse_input_event(up)
 	await settle(1)
 
+func type_text(chars: String) -> void:
+	for idx: int in chars.length():
+		var code: int = chars.unicode_at(idx)
+		var down := InputEventKey.new()
+		down.pressed = true
+		down.keycode = OS.find_keycode_from_string(chars[idx].to_upper())
+		down.physical_keycode = down.keycode
+		down.unicode = code
+		Input.parse_input_event(down)
+		await settle(1)
+		var up: InputEventKey = down.duplicate()
+		up.pressed = false
+		Input.parse_input_event(up)
+		await settle(1)
+
+func press_space() -> void:
+	var down := InputEventKey.new()
+	down.pressed = true
+	down.keycode = KEY_SPACE
+	down.physical_keycode = KEY_SPACE
+	down.unicode = 32
+	Input.parse_input_event(down)
+	await settle(1)
+	var up: InputEventKey = down.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+	await settle(1)
+
 func typed(line: String) -> Array[String]:
 	link.sent.clear()
 	app.console.submit(line)
@@ -137,27 +165,29 @@ func run() -> void:
 	typed("#alias te=tell $tell $0")
 	check(typed("te on my way") == ["tell Ellara on my way"], "te tells the last teller: %s" % [link.sent])
 	await prompt_checks(engine, prompt)
+	await candidate_and_filter_checks(engine, prompt)
 	reaction_checks()
 	app.queue_free()
 	await settle(2)
 	if not failed:
-		print("PASS: a tell received sets the read-only $tell and $tellers from MUME's markup or Comm.Channel.Text (not a keeper's quote, not the player's own); R (#prompt -pick=tellers -value=$tell) opens the tell field with the last teller and a pick of the others, and tells them, as `te` does; T has an empty name box; G and N open 'gtell:' and 'narrate:'; #prompt -value fills the field (an unset variable reads empty), -pick takes any variable's list; Ctrl+T, Ctrl+D and Ctrl+W set the target, the door and the wimpy")
+		print("PASS: a tell received sets the read-only $tell and $tellers from MUME's markup or Comm.Channel.Text (not a keeper's quote, not the player's own); R (#prompt -pick=tellers -value=$tell) opens the tell field with the last teller and a pick of the others, and tells them, as `te` does; T has an empty name box; G and N open 'gtell:' and 'narrate:'; #prompt -value fills the field (an unset variable reads empty), -pick takes any variable's list; Y, X and Ctrl+W set the target, the door and the wimpy")
 	end_test(1 if failed else 0)
 
 func prompt_checks(engine: CommandEngine, prompt: PromptField) -> void:
 	typed("#unvar target")
-	await press("Ctrl+T")
+	await press("Y")
 	check(prompt.visible and prompt.caption.text == "target:" and not prompt.pick_row.visible and prompt.field.text == "",
-		"Ctrl+T opens the target's field, empty with no $target: '%s' '%s'" % [prompt.caption.text, prompt.field.text])
+		"Y opens the target's field, empty with no $target: '%s' '%s'" % [prompt.caption.text, prompt.field.text])
 	prompt.field.text = "orc"
 	prompt.submit(prompt.field.text)
 	await settle()
 	check(engine.vars.get("target") == "orc", "Enter sets $target: %s" % [engine.vars.get("target")])
-	await press("Ctrl+T")
-	check(prompt.field.text == "orc", "Ctrl+T again holds the target to edit: '%s'" % prompt.field.text)
+	await press("Y")
+	check(prompt.field.text == "orc", "Y again holds the target to edit: '%s'" % prompt.field.text)
+	check(prompt.field.get_selected_text() == "orc", "typing replaces the held target: '%s' selected" % prompt.field.get_selected_text())
 	prompt.cancel()
-	await press("Ctrl+D")
-	check(prompt.visible and prompt.caption.text == "door:", "Ctrl+D opens the door's field: '%s'" % prompt.caption.text)
+	await press("X")
+	check(prompt.visible and prompt.caption.text == "door:", "X opens the door's field: '%s'" % prompt.caption.text)
 	prompt.field.text = "gate"
 	prompt.submit(prompt.field.text)
 	await settle()
@@ -307,3 +337,125 @@ func reaction_checks() -> void:
 	check(pairs.first_copy(LastTeller.DIRECT, "Kili", "again", LastTeller.Source.MARKUP, 3.1),
 		"copies from an old session cannot swallow a new message")
 	shots.set_process(true)
+
+func candidate_and_filter_checks(engine: CommandEngine, prompt: PromptField) -> void:
+	var pool := LastTeller.Candidates.new()
+	pool.note("Beli", LastTeller.Tier.SEEN, "Idwar")
+	pool.note("Idwar", LastTeller.Tier.TELL, "Idwar")
+	pool.note("Bofur", LastTeller.Tier.NARRATE, "Idwar")
+	pool.note("Kili", LastTeller.Tier.TELL, "Idwar")
+	pool.note("Aldor", LastTeller.Tier.NARRATE, "Idwar")
+	pool.note("Dwalin", LastTeller.Tier.SEEN, "Idwar")
+	pool.note("Kili", LastTeller.Tier.SEEN, "Idwar")
+	check(pool.ranked() == PackedStringArray(["Kili", "Aldor", "Bofur", "Dwalin", "Beli"]),
+		"candidates rank tell > narrate > seen with freshness per tier and exclude own name: %s" % [pool.ranked()])
+	check(PromptField.filter_candidates(PackedStringArray(["Ellara", "Kili", "Bofur", "Beli"]), "e") == PackedStringArray(["Ellara", "Beli"]),
+		"filter puts prefix matches before substring matches, preserving freshness order")
+	check(LastTeller.sent_tell_target("tell Ellara hello") == "Ellara"
+		and LastTeller.sent_tell_target("tell group hello") == "",
+		"sent_tell_target extracts private tell targets and ignores group tells")
+	check(LastTeller.same_side_room_player({"id": 1, "name": "*Beli*", "type": "ally"}) == "Beli"
+		and LastTeller.same_side_room_player({"id": 2, "name": "*Ugluk*", "type": "enemy"}) == ""
+		and LastTeller.same_side_room_player({"id": 3, "name": "a wolf", "type": "npc"}) == ""
+		and LastTeller.same_side_room_player({"id": 4, "name": "*an Orc*"}) == ""
+		and LastTeller.same_side_room_player({"id": 5, "name": "*the Troll*"}) == "",
+		"same_side_room_player keeps allies/neutral players and excludes enemies and mobs")
+	check(LastTeller.narrate_from_channel({"channel": "tales", "talker": "*Ugluk*", "text": "*Ugluk* narrates 'charge'"}) == ""
+		and LastTeller.narrate_from_speech({"category": "communication", "tag": "narrate", "text": "Ugluk narrates 'charge'",
+			"children": [{"category": "entity", "tag": "enemy", "text": "Ugluk"}]}) == ""
+		and LastTeller.narrate_from_line("*Ugluk* narrates 'charge'") == "",
+		"narrate extractors exclude enemy-tagged speakers")
+	var late_own := LastTeller.Candidates.new()
+	late_own.note("Idwar", LastTeller.Tier.SEEN)
+	late_own.note("Beli", LastTeller.Tier.SEEN)
+	check(late_own.ranked("Idwar") == PackedStringArray(["Beli"]),
+		"ranked() filters out own_name even when noted before Char.Name arrived: %s" % [late_own.ranked("Idwar")])
+	check(LastTeller.same_side_group_player({"id": 1, "name": "Balin", "type": "player"}) == "Balin"
+		and LastTeller.same_side_group_player({"id": 2, "name": "Idwar", "type": "you"}) == ""
+		and LastTeller.same_side_group_player({"id": 3, "name": "a horse", "type": "npc"}) == "",
+		"same_side_group_player keeps group players and excludes self and NPCs")
+
+	app.commands.forget_tellers()
+	link.feed([[Protocol.ROOM_CHARS_SET, [
+		{"id": 10, "name": "*Beli*", "type": "ally"},
+		{"id": 11, "name": "Dwalin", "type": "neutral"},
+		{"id": 12, "name": "*Ugluk*", "type": "enemy"},
+		{"id": 13, "name": "a hungry wolf", "type": "npc"},
+		{"id": 14, "name": "Idwar", "type": "ally"},
+		{"id": 15, "name": "*an Orc*"},
+	]]])
+	link.feed([[Protocol.CHAR_NAME, {"name": "Idwar"}]])
+	await settle(1)
+	link.feed([[Protocol.GROUP_SET, [
+		{"id": 1, "name": "Idwar", "type": "you"},
+		{"id": 2, "name": "a pack horse", "type": "npc"},
+		{"id": 3, "name": "Balin", "type": "player"},
+	]]])
+	link.channel_text.emit({"channel": "tales", "talker": "Bofur", "text": "Bofur narrates 'west road clear'"})
+	link.package_received.emit("MMapper.Xml.Element", {"category": "communication", "tag": "narrate",
+		"text": "Aldor narrates 'anyone near Bree?'", "children": [{"category": "entity", "tag": "character", "text": "Aldor"}]})
+	link.package_received.emit("MMapper.Xml.Element", tell("Kili tells you 'ready?'", "Kili"))
+	typed("tell Ellara on my way")
+	await settle(1)
+	check(engine.value_of("tell", {}) == "Kili", "sending a tell leaves $tell as the last received teller: %s" % [engine.value_of("tell", {})])
+	check(engine.value_of("tellers", {}) == "Ellara, Kili, Aldor, Bofur, Balin, Dwalin, Beli",
+		"$tellers ranks tells > narrates > seen same-side, newest first, excluding own name/mobs/enemies: %s" % [engine.value_of("tellers", {})])
+
+	link.sent.clear()
+	await press("T")
+	check(prompt.visible and prompt.pick.has_focus() and prompt.pick_list.visible and prompt.selected_pick() == "Ellara",
+		"T focuses pick and shows freshness-ranked matches with top selected: '%s'" % prompt.selected_pick())
+	await type_text("b")
+	check(prompt.pick.has_focus() and prompt.filtered_picks == PackedStringArray(["Bofur", "Balin", "Beli"]) and prompt.selected_pick() == "Bofur",
+		"typing 'b' filters live without stealing focus and selects top match: %s '%s'" % [prompt.filtered_picks, prompt.selected_pick()])
+	await press("Down")
+	check(prompt.selected_pick() == "Balin", "Down steps to next filtered match: '%s'" % prompt.selected_pick())
+	await press("Up")
+	check(prompt.selected_pick() == "Bofur", "Up steps back to previous filtered match: '%s'" % prompt.selected_pick())
+	await type_text("a")
+	check(prompt.filtered_picks == PackedStringArray(["Balin"]) and prompt.selected_pick() == "Balin",
+		"typing 'a' narrows to Balin: %s" % [prompt.filtered_picks])
+	await press_space()
+	check(prompt.pick.text == "Balin" and not prompt.pick_list.visible and prompt.field.has_focus() and prompt.field.text == "",
+		"Space confirms selected candidate, hides list, and moves focus to message field: pick='%s' field='%s'" % [prompt.pick.text, prompt.field.text])
+	prompt.field.text = "meet at east gate"
+	prompt.submit(prompt.field.text)
+	await settle(1)
+	check(link.sent == ["tell Balin meet at east gate"] and not prompt.visible,
+		"Enter sends tell with confirmed name and closes prompt: %s" % [link.sent])
+
+	await press("T")
+	await type_text("li")
+	check(prompt.filtered_picks == PackedStringArray(["Balin", "Kili", "Dwalin", "Beli"]) and prompt.selected_pick() == "Balin",
+		"substring match preserves freshness order after tell promotion: %s" % [prompt.filtered_picks])
+	await press("Escape")
+	check(not prompt.visible and not prompt.pick_list.visible, "Escape cancels prompt and hides match list")
+
+	link.sent.clear()
+	await press("T")
+	await type_text("Thorin")
+	check(prompt.filtered_picks.is_empty() and not prompt.pick_list.visible,
+		"unmatched typing hides match list: %s" % [prompt.filtered_picks])
+	await press_space()
+	check(prompt.pick.text == "Thorin" and prompt.field.has_focus() and prompt.field.text == "",
+		"Space confirms typed text when no candidate matches: '%s'" % prompt.pick.text)
+	prompt.field.text = "hold the gate"
+	prompt.submit(prompt.field.text)
+	await settle(1)
+	check(link.sent == ["tell Thorin hold the gate"], "Enter sends tell to typed name: %s" % [link.sent])
+
+	await press("T")
+	check(prompt.pick_list_box.get_child_count() > 1, "candidate list renders clickable items")
+	var first_item := prompt.pick_list_box.get_child(0) as Button
+	var second_item := prompt.pick_list_box.get_child(1) as Button
+	check(first_item != null and first_item.text == "Thorin" and second_item != null and second_item.text == "Balin",
+		"sent tell promotes Thorin to top ahead of Balin: '%s', '%s'" % [first_item.text if first_item != null else "", second_item.text if second_item != null else ""])
+	if second_item != null:
+		second_item.pressed.emit()
+		await settle(1)
+	check(prompt.pick.text == "Balin" and not prompt.pick_list.visible and prompt.field.has_focus(),
+		"clicking a candidate fills pick, hides list, and focuses message field")
+	prompt.cancel()
+	app.session_controller.forget_features()
+	check(engine.value_of("tell", {}) == "" and engine.value_of("tellers", {}) == "",
+		"forget_features clears session tell candidates and last teller")

@@ -22,9 +22,10 @@ KINDS = os.path.join(PROJECT, "data", "house_kit", "plain_houses.json")
 FACES = ("front", "back", "right", "left")
 STEPS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
-STATES = ("kept", "old", "ramshackle", "roofed")
+STATES = ("kept", "old", "ramshackle", "roofed", "cottage")
 GAP, AIRY = "_open", "airy"
 WHOLE, HOLED, HALF, GONE = ROOF_STATES = ("whole", "holed", "half", "gone")
+UNKNOWN = "unknown"
 BROKEN = {HOLED: "kit_house.ROOF_HOLED", HALF: "kit_house.ROOF_HALF", GONE: "kit_house.ROOF_GONE"}
 
 
@@ -100,12 +101,24 @@ def worst(states):
 
 def roof_state(w, room):
     by_hand = w.resolve(room).get("roof_state")
-    if by_hand:
+    if by_hand and by_hand != UNKNOWN:
         return by_hand
     if w.sky.look_sky(room) != room_sky.ROOFED:
         return WHOLE
     said = words.room_words(w.catalogue, room)
     return roof_told(said["name"], said["description"])
+
+
+def roof_fact(w, room):
+    if w.sky.sky(room) != room_sky.ROOFED or w.sky.look_sky(room) != room_sky.ROOFED:
+        return ""
+    by_hand = w.resolve(room).get("roof_state")
+    if by_hand == UNKNOWN:
+        return ""
+    state = roof_state(w, room)
+    if state == WHOLE and not by_hand and named_ruin(w, [room]):
+        return ""
+    return state
 
 
 def roof_over(w, rooms):
@@ -201,16 +214,30 @@ def wall_of(w, rooms, kind):
     return next((table["read_walls"][wall] for wall in read if wall in table["read_walls"]), own)
 
 
-def falling_down(w, room):
+def falling_named(name, said):
     table = kinds()["ramshackle"]
-    name = words.room_words(w.catalogue, room)["name"].lower()
     parts = r"\b(?:%s)\b" % "|".join(table["house"])
-    return says(name, table["names"] + table["words"]) or any(
-        re.search(parts, said) and says(said, table["words"]) for said in re.split(r"[.;:!?]", said_by(w, room)))
+    return says(name.lower(), table["names"] + table["words"]) or any(
+        re.search(parts, each) and says(each, table["words"]) for each in re.split(r"[.;:!?]", said.lower()))
+
+
+def falling_down(w, room):
+    return falling_named(words.room_words(w.catalogue, room)["name"], said_by(w, room))
 
 
 def name_says_old(w, room):
-    return says(words.room_words(w.catalogue, room)["name"].lower(), kinds()["ramshackle"]["words"] + kinds()["old_names"])
+    return old_named(words.room_words(w.catalogue, room)["name"])
+
+
+def old_named(name):
+    return says(name.lower(), kinds()["ramshackle"]["words"] + kinds()["old_names"])
+
+
+def state_named(kind, read, named_old, falling):
+    table = kinds()
+    if not any(state in table["old_states"] or (not state and named_old[room]) for room, state in read.items()):
+        return "kept"
+    return "ramshackle" if table["types"][kind].get("ramshackle") and any(falling[room] for room in read) else "old"
 
 
 def state_of(w, rooms, kind):
@@ -218,9 +245,7 @@ def state_of(w, rooms, kind):
     if kind == "ruin":
         return "roofed" if roof_over(w, rooms) == HALF or any(says(said_by(w, room), table["roof_there"]) for room in rooms) else "old"
     read = {room: (w.resolve(room).get("materials") or {}).get("state") for room in rooms}
-    if not any(state in table["old_states"] or (not state and name_says_old(w, room)) for room, state in read.items()):
-        return "kept"
-    return "ramshackle" if table["types"][kind].get("ramshackle") and any(falling_down(w, room) for room in rooms) else "old"
+    return state_named(kind, read, {room: name_says_old(w, room) for room in rooms}, {room: falling_down(w, room) for room in rooms})
 
 
 def shuts(w, room, side, to):

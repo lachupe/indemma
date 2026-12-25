@@ -15,6 +15,9 @@ var _saved: Array = []
 var _hover_marks: BodyMarks = null
 var _cursor_active: bool = false
 var zone: String = ""
+var picks: int = 0
+var _resting := RestingPick.new()
+var _picked_under_card: bool = false
 
 static func warm_drawn() -> Array[Dictionary]:
 	return [{"material": rim(), "on": [ShaderWarmup.ON_FIGURES, ShaderWarmup.ON_KITS]}]
@@ -76,6 +79,20 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	if not viewport.get_visible_rect().has_point(pos):
 		clear()
 		return
+	var room: String = ""
+	if ports.body_view != null:
+		room = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
+	var under_card: bool = _hover_card_visible(hud)
+	if under_card != _picked_under_card:
+		_resting.drop()
+	if _resting.stands(pos, viewport, room):
+		return
+	pick(ports, commands, thing_card, ground_loot, hud, viewport, pos)
+	_resting.keep()
+	_picked_under_card = under_card
+
+func pick(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, ground_loot: GroundLoot, hud: Hud, viewport: Viewport, pos: Vector2) -> void:
+	picks += 1
 	var context: Dictionary = {"point": pos}
 	var kind: String = commands.object_at(pos, false, context)
 	if kind not in ["mob", "player", "door", "item"]:
@@ -120,6 +137,7 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 
 func highlight_meshes(nodes: Array[MeshInstance3D], colour: Color, text: String = "", point: Vector2 = Vector2.ZERO) -> void:
 	restore_meshes()
+	_resting.drop()
 	_signature = "custom"
 	material.set_shader_parameter("rim_color", colour)
 	apply_meshes(nodes)
@@ -131,6 +149,7 @@ func highlight_meshes(nodes: Array[MeshInstance3D], colour: Color, text: String 
 		pill.visible = false
 
 func clear() -> void:
+	_resting.drop()
 	zone = ""
 	restore_meshes()
 	_signature = ""
@@ -215,10 +234,11 @@ static func collect_meshes(ports: Contexts, thing_card: ThingCard, ground_loot: 
 			var map_win: MapWindow = ports.map.window() if ports.map != null else null
 			var room_view: MapRoomView = map_win.view_of(room) if map_win != null and not room.is_empty() else null
 			if room_view != null:
-				for leaf: MeshInstance3D in WayLid.door_leaves(room_view, dir):
+				for leaf: MeshInstance3D in WayLid.shown_leaves(room_view, dir):
 					out.append(leaf)
 				for frame_mesh: MeshInstance3D in WayObject.meshes_at(room_view, dir):
-					out.append(frame_mesh)
+					if frame_mesh.is_visible_in_tree():
+						out.append(frame_mesh)
 		"item":
 			if context.has("thing") and thing_card != null and thing_card.containers != null:
 				var cview: Node = thing_card.containers

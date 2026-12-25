@@ -9,7 +9,11 @@ its own (the plain default kit) states nothing and takes the group's. Each room 
 room's roof as wall_kits.under_roof() gives it.
 
 Last, the place: wall_kits.json `places` says which kit stands in for a roofed people's kit in a space and the spaces inside it, the
-nearest space with a row deciding (an empty row keeps the people's kit). A hand's kit, hewn and natural rooms and a room whose own words
+nearest space with a row deciding (an empty row keeps the people's kit). A row that names one of `stand_ins` takes that set of kits, one set
+for many places; a set with `open` stands in the rooms under the open sky too (yards, wall walks), and a kit with `rough` takes the rooms of
+rough stone. The `streets` row dresses a town's own space only, never a space inside it (its dungeons, a warehouse): a wall of a room of that space, the closed side of an open room or a
+house's own wall (its lone wall, and the wall it owns in a paired edge: kit_face.read_owner()), takes the people's kit from the row, the house kit where a house named by it stands
+behind or beside the wall and the plain wall kit elsewhere; `keeps` names rooms whose walls stay as they are. A town without a row there keeps the people's kit. A hand's kit, hewn and natural rooms and a room whose own words
 name another material keep what they have; only its own words count, never a neighbour's or a derived reading.
 Wood in a room's own words is the lining of a place's kit that has an inside partner, unless they say the room or its walls are built of
 it (says_built_of_wood()) and its own terrain is INDOORS, a home and not a room of a larger building: a group whose wear is wood and of whose rooms more than half say so stands in wood outside too."""
@@ -120,6 +124,8 @@ def keeps_own_wall(patch, kit):
         return False
     if look.LOOK_OF_WALLS.get(walls) == "timber":
         return not wall_kits.inside_kit(kit)
+    if walls == "rough_stone" and wall_kits.rough(kit):
+        return False
     return walls not in PLACE_STONES or str(patch["materials"].get("tone") or "pale") != "pale"
 
 
@@ -145,19 +151,36 @@ def place_kits(w, rid):
     return wall_kits.placed_kits(w.layout.spaces_round(rid))
 
 
-def of(w, rid, patch, family):
+def street_kits(w, rid, street):
+    return wall_kits.street_kits([w.layout.frame_of(rid)], street)
+
+
+def street_houses(w, rid):
+    return wall_kits.street_houses([w.layout.frame_of(rid)])
+
+
+def street_keeps(w, rid):
+    return frozenset(str(room) for room in wall_kits.street_row([w.layout.frame_of(rid)]).get("keeps", ()))
+
+
+def of(w, rid, patch, family, street=""):
     wears = in_group(w, rid, patch, family)
-    kit = placed(w, rid, patch, family, wears["kit"], wears["culture"]) if wears["roofed"] else ""
+    if wears["roofed"] or wall_kits.placed_open(w.layout.spaces_round(rid)):
+        kit = placed(w, rid, patch, family, wears["kit"], wears["culture"])
+    elif street:
+        kit = placed(w, rid, patch, family, wears["kit"], wears["culture"], street_kits(w, rid, street))
+    else:
+        kit = ""
     if not kit or stands_in_wood(w, rid, patch, family):
         return wears
     return dict(wears, kit=kit, look="", walls="")
 
 
-def placed(w, rid, patch, family, kit, culture):
+def placed(w, rid, patch, family, kit, culture, kits=None):
     if family != "worked" or patch.get("hewn", False) or look.hand_kit(w.overlay.data["rooms"].get(rid)):
         return ""
     people = kit or look.under_roof(look.CULTURE_KITS.get(culture, ""))
-    instead = place_kits(w, rid).get(people, "")
+    instead = (place_kits(w, rid) if kits is None else kits).get(people, "")
     return "" if keeps_own_wall(patch, instead) else instead
 
 

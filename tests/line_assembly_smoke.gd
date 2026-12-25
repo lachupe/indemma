@@ -52,7 +52,44 @@ func run() -> void:
 	before = console.all_lines().size()
 	console.write("|" + char(8), true)
 	check(console.all_lines().size() == before, "a twiddler ends no line")
+	check(console._pending.is_empty(), "a twiddler leaves no pending spinner character")
 	console.write("\n")
+
+	var bs: String = char(8)
+	var esc: String = "\u001b"
+	before = console.all_lines().size()
+	for frame: String in ["-", "\\", "|", "/", "-", "\\", "|", "/"]:
+		console.write(frame + bs, true)
+	check(console.all_lines().size() == before and console._pending.is_empty(), "casting spinner ticks commit no line and accumulate nothing")
+	console.write("\n")
+	check(not console.all_lines()[-1].contains(bs) and console.all_lines()[-1].is_empty(), "casting spinner leaves no backspace or spinner characters")
+
+	for frame: String in ["-", "\\", "|", "/"]:
+		console.write(esc + "[32m" + frame + bs + esc + "[0m", true)
+	check(console._pending.is_empty(), "coloured casting spinner leaves no empty bbcode tags")
+	console.write("\n")
+
+	console.write("-")
+	console.write(bs, true)
+	check(console._pending.is_empty(), "cross-chunk backspace erases previous character")
+
+	console.write("abc" + bs + "d\n")
+	check(console.all_lines()[-1] == "abd" and not console.all_lines()[-1].contains(bs), "plain backspace erases preceding character")
+
+	console.write(esc + "[32mabc" + bs + "d" + esc + "[0m\n")
+	var coloured_bs: String = console.all_lines()[-1]
+	check(ConsolePanel.strip_bbcode(coloured_bs) == "abd" and not coloured_bs.contains(bs), "coloured backspace preserves valid bbcode: %s" % coloured_bs)
+
+	console.write("ab[" + bs + "d\n")
+	check(console.all_lines()[-1] == "abd" and not console.all_lines()[-1].contains("[lb]") and not console.all_lines()[-1].contains(bs),
+		"backspace erases escaped bracket token cleanly: %s" % console.all_lines()[-1])
+
+	console.write(esc + "[32ma[2]" + bs + bs + bs + "d" + esc + "[0m\n")
+	var bracket_bs: String = console.all_lines()[-1]
+	check(ConsolePanel.strip_bbcode(bracket_bs) == "ad" and not bracket_bs.contains(bs), "backspace erases literal closing bracket and escaped open bracket: %s" % bracket_bs)
+
+	console.write(bs + bs + "lead\n")
+	check(console.all_lines()[-1] == "lead" and not console.all_lines()[-1].contains(bs), "leading backspaces on empty line are ignored")
 
 	# Without a go-ahead the prompt is the line in progress, as before (text MUME sent with no go-ahead).
 	before = console.all_lines().size()

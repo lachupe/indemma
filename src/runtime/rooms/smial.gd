@@ -21,8 +21,6 @@ extends RefCounted
 #
 # Asked for: "Shire needs love. We need models for their round doors and hillside houses."
 
-## Where the hill stands over the walls it covers: its edge over the wall tops (the kit's walls are
-## 4.15 tall, the arch over a door 4.4), its crown, and how far in from the edge the crown is reached.
 const EDGE_HEIGHT: float = 4.75
 const TOP_HEIGHT: float = 6.4
 const RISE: float = 4.5
@@ -34,8 +32,6 @@ const WALL_OUT: float = 0.9
 const WALL_FACE: float = 0.54
 const FACE_OUT: float = 1.9
 const FACE_TOP: float = 3.3
-## Where the fieldstone under the turf over an open side starts (eaves_mesh()): just under the tops of
-## the kit's walls, 4.15, so no gap shows between them and the grass.
 const EAVES_LOW: float = 4.05
 ## How far out the grass before the face stays at the walls' height before it slopes down to the face:
 ## over the arch of the house's own door, which stands out from its wall.
@@ -618,17 +614,21 @@ static func turf_material(colour: Color) -> ShaderMaterial:
 	var picture := Color(mean[0], mean[1], mean[2]).srgb_to_linear()
 	var wanted := colour.srgb_to_linear()
 	var tint := Color(wanted.r / picture.r, wanted.g / picture.g, wanted.b / picture.b).linear_to_srgb()
-	return MaterialLibrary.shaded_with(HouseKitCrown.RELIEF_SHADER, {"albedo_height": albedo, "normal_rough": normals,
+	return MaterialLibrary.shaded_with(HouseScans.RELIEF_SHADER, {"albedo_height": albedo, "normal_rough": normals,
 		"layer": float(CoverCodecs.LAYER_GRASS_SHORT), "metres": TURF_METRES, "tint": tint})
 
 static func warm_drawn() -> Array[Dictionary]:
-	var beds := {"front": Vector3.ZERO, "back": Vector3.ZERO, "ends": [0.0, 0.0]}
-	var reach := {"front": Vector3.ONE * EAVES_OUT, "back": Vector3.ONE * WALL_OUT, "ends": [WALL_OUT, WALL_OUT]}
-	var hill := ridge(0, [INF, INF], beds, reach, 0.0, "warm")
-	var turf := MeshInstance3D.new()
-	turf.mesh = hill[0]
-	turf.material_override = turf_material(TURF)
-	return [{"piece": turf}]
+	var reach := {"front": Vector3.ONE * EAVES_OUT, "back": Vector3.ONE * 1.7, "ends": [1.7, 1.7]}
+	var beds := {"front": Vector3(-0.3, -0.3, -0.3), "back": Vector3(-1.6, -1.6, -1.6), "ends": [0.0, -1.0]}
+	var hill := ridge(2, [0.4, INF], beds, reach, 0.0, "warm")
+	var drawn: Array[Dictionary] = []
+	var skins: Array[Material] = [turf_material(Color("6f8a4a")), HouseScans.material_for("stone"), HouseScans.material_for("stone")]
+	for index: int in hill.size():
+		var view := MeshInstance3D.new()
+		view.mesh = hill[index]
+		view.material_override = skins[index]
+		drawn.append({"piece": view})
+	return drawn
 
 static func banked(end: float, reach: float) -> bool:
 	return not is_finite(end) and reach > WALL_OUT

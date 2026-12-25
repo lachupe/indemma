@@ -44,18 +44,22 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		return old(view, layout.ground.land.surface.failed_socket_of(view.id), layout.cell_of(view.id))
 	hang_gates(view, catalogue, row)        # the leaves of the gates its ways in from this room pass (FIX.604)
 	# the model's own leaves on the exits of this room (FEAT.324), lifted as the model they are cut from
-	for leaf: MeshInstance3D in GemLeaves.hang(view, spot_in(row, layout, view.id) if (row.get("leaves", []) as Array).size() > 0 else Transform3D.IDENTITY, row):
-		if bool((NatureKit.entry_of(piece_of(row)).get("gem", {}) as Dictionary).get("lift", false)):
-			lift(leaf, view)
+	var leaves: Array[MeshInstance3D] = GemLeaves.hang(view, spot_in(row, layout, view.id) if (row.get("leaves", []) as Array).size() > 0 else Transform3D.IDENTITY, row, {}, catalogue)
+	var lifted: bool = bool((NatureKit.entry_of(piece_of(row)).get("gem", {}) as Dictionary).get("lift", false))
+	lift_hung(leaves + GemLeaves.panels_of(view), view, piece_of(row) if lifted else "")
 	# (a gem is something to stand: a model, parts, or a ring; the Dunlending village with its parts lost stood nothing, not even its ring)
-	if carrier(row) != view.id or piece_of(row).is_empty() and (row.get("parts", []) as Array).is_empty() and not PalisadeRing.palisaded_row(row):
+	var fort: Node3D = HouseKitCrown.stand_gem(catalogue.gem_drafts, TypedRead.text(row, "space")) if carrier(row) == view.id else null
+	if carrier(row) != view.id or fort == null and piece_of(row).is_empty() and (row.get("parts", []) as Array).is_empty() and not PalisadeRing.palisaded_row(row):
 		return null
 	var holder := Node3D.new()
 	holder.name = NODE_NAME
 	holder.transform = spot_in(row, layout, view.id)
 	holder.set_meta("gem", str(row.get("id", "")))
 	var piece: String = piece_of(row)
-	if not piece.is_empty():
+	if fort != null:
+		fort.transform = Transform3D(Basis(Vector3.UP, -FRONT_YAW).scaled(Vector3.ONE / float(row.get("scale", 1.0))), Vector3.UP * TypedRead.num(row, "sink"))
+		holder.add_child(fort)
+	elif not piece.is_empty():
 		var model: MeshInstance3D = MapProps.kit_piece({"piece": piece}, view)
 		if model == null:
 			holder.free()
@@ -69,7 +73,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		var town := SmallTown.stand(catalogue, row, view)
 		town.transform = Transform3D(Basis(Vector3.UP, -FRONT_YAW), Vector3.UP * TypedRead.num(row, "sink"))
 		holder.add_child(town)
-	var parts := TypedRead.arr(row, "parts") + TypedRead.arr(row, "plug")
+	var parts: Array = TypedRead.arr(row, "parts") + TypedRead.arr(row, "plug") if fort == null else []
 	var quay_base := 0.0
 	var masonry: Array[AABB] = []
 	if row.has("waterway"):
@@ -83,7 +87,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		if node == null:
 			continue
 		lift(node, view)
-		node.transform = part_spot(p, float(row.get("sink", 0.0))) * node.transform
+		node.transform = GemLeaves.part_spot(p, float(row.get("sink", 0.0))) * node.transform
 		holder.add_child(node)
 		if TypedRead.flag(p, "quay") and quay_base < 0:
 			var bounds := node.transform * node.get_aabb()
@@ -97,7 +101,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		if p["piece"] == gate.get("outer_pair"):
 			halves.append(node)
 	if not masonry.is_empty():
-		HouseKitCrown.add_course(holder, "QuayFoundations", masonry, HouseKitCrown.material_for("rubble", "82786a"))
+		HouseKitCrown.add_course(holder, "QuayFoundations", masonry, HouseScans.material_for("rubble", "82786a"))
 	if row.has("waterway"):
 		WaterArch.stand(holder, row, quay_base)
 	if halves.size() == 2:
@@ -252,28 +256,24 @@ static func spot_in(row: Dictionary, layout: MapLayout, id: String) -> Transform
 	var own: Transform3D = Transform3D(RectIndex.size_basis(layout, id), RectIndex.size_offset(layout, id))
 	return own.affine_inverse() * spot(row, layout.cell_of(id), layout.ground.room_floor(id))
 
-## A part's place in the gem's frame: `at` [east, north] units of the gem's front at turn 0, on the bed (`sink` over the model's
-## bottom, less the piece's own sink), turned by its `turn` (degrees counter clockwise), at its `scale`.
-static func part_spot(part: Dictionary, sink: float) -> Transform3D:
-	var at: Array = part["at"]
-	var scale: float = float(part.get("scale", 1.0))
-	# (the gem's frame is turned FRONT_YAW: its east is the world's west at turn 0); the piece's own `sink` (data/props/imported_pieces.json)
-	# let into the bed: a tent's round ground plate under it, not a dark disc on it
-	var own: float = float(NatureKit.entry_of(str(part.get("piece", ""))).get("sink", 0.0))
-	var place := Vector3(-float(at[0]), sink - own * scale + float(part.get("rise", 0.0)), float(at[1]))
-	return Transform3D(Basis(Vector3.UP, deg_to_rad(float(part.get("turn", 0.0)))).scaled(Vector3.ONE * scale), place)
-
 ## The height a room ATOP the gem stands at over the model's bottom (the gem's floor), and where that is in the room's frame: the
 ## row's `floors` less the model's bottom. A rule the smoke holds: the two meet within 0.05.
 static func floor_over_bottom(row: Dictionary, id: String) -> float:
 	return float((row.get("floors", {}) as Dictionary).get(id, NAN)) - (float(row["level"]) - float(row.get("sink", 0.0)) * float(row.get("scale", 1.0)))
 
-static func lift(node: MeshInstance3D, view: MapRoomView) -> void:
+static func lift_hung(nodes: Array[MeshInstance3D], view: MapRoomView, row_piece: String) -> void:
+	for node: MeshInstance3D in nodes:
+		if node.has_meta(GemLeaves.PART):
+			lift(node, view, NatureMeshes.mesh(str(node.get_meta(GemLeaves.PART))))
+		elif not row_piece.is_empty():
+			lift(node, view, NatureMeshes.mesh(row_piece))
+
+static func lift(node: MeshInstance3D, view: MapRoomView, like: Mesh = null) -> void:
 	if node == null or node.mesh == null or view == null:
 		return
 	for surface: int in range(node.mesh.get_surface_count()):
 		var source := node.mesh.surface_get_material(surface) as StandardMaterial3D
-		var gain: float = lift_gain(Palette.mean_colour(node.mesh, surface))
+		var gain: float = lift_gain(Palette.mean_colour(node.mesh, surface) if like == null else Palette.mean_colour(like, mini(surface, like.get_surface_count() - 1)))
 		if PlantColours.natural(source):
 			gain *= Palette.drawn(Palette.COUNTRY, Color.WHITE, 0.0).r
 		if gain <= 1.0:

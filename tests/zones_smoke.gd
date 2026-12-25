@@ -267,7 +267,7 @@ func descriptions() -> void:
 
 func shader() -> void:
 	var material := ShaderMaterial.new()
-	material.shader = load("res://src/runtime/world/shaders/world_terrain_sampled.gdshader")
+	material.shader = load("res://src/runtime/world/shaders/land.gdshader")
 	var names: Array = material.shader.get_shader_uniform_list().map(func(u: Dictionary) -> String: return str(u["name"]))
 	check("zone_map" in names and "zones_on" in names and "zone_hover" in names, "the shader has the Zones' uniforms")
 	var terrain: Node3D = preload("res://src/runtime/world/world_terrain.gd").new()

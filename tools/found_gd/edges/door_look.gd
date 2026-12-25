@@ -10,6 +10,7 @@ const MADE_LOOKS: Array[String] = ["growth", "rock", "ground", "fence", "log", "
 	OverlaySchema.DOOR_LOOK_ROCKDOOR]
 const HEAP_NAMES: String = "(rocks|boulders|rubble|rockslide|rockfall|debris|scree|stones|pebbles|piles?|garbage|bones|detritus|collapse)$|^(rubble|rockslide|rockfall|loose|crumbled)"
 const BANK_LEAVES: Array[String] = ["heap", "boulder"]
+const PLANK_LIDS: Array[String] = ["hatch", "trapdoor"]
 const GATE_LEAVES: Array[String] = ["field_gate", "palisade_gate"]
 const LOG_LENGTH := Vector2(9.0, 11.5)
 const LOG_THICK := Vector2(1.0, 1.35)
@@ -83,6 +84,8 @@ static func of(facts: Dictionary) -> Dictionary:
 static func made_of(facts: Dictionary) -> String:
 	var door: Dictionary = facts.get("door", {})
 	var family: String = str(door.get("family", ""))
+	if str(door.get("look", "")) in OverlaySchema.INLAID_LOOKS:
+		return str(door["look"])
 	if dressed(facts):
 		if family.is_empty() and str(door.get("look", "")) in ["cloth", "barred"]:
 			return str(door["look"])
@@ -338,7 +341,7 @@ static func heap_named(name: String) -> bool:
 
 
 const FURNITURE_PIECES: Array[Dictionary] = [
-	{"words": "bookcase|bookshel|shel|cabinet|cupboard|wardrobe|closet|dresser|racks?$", "piece": "shelf", "width": 0.9, "height": 3.2, "depth": 0.4, "lie": 0},
+	{"words": "bookcase|bookshel|shel|cabinet|cupboard|wardrobe|closet|dresser|(?:wine|weapon)racks?$", "piece": "shelf", "width": 0.9, "height": 3.2, "depth": 0.4, "lie": 0},
 	{"words": "barrel|cask|firkin|keg", "piece": "barrel_wood", "width": 0.8, "height": 0.0, "depth": 0.4, "lie": 1},
 	{"words": "coffin|sarcophag|tomb", "piece": "coffin", "width": 0.42, "height": 2.3, "depth": 0.4, "lie": 2},
 	{"words": "altar", "piece": "altar_stone", "width": 0.75, "height": 1.1, "depth": 0.4, "lie": 0},
@@ -501,12 +504,15 @@ static func found_of(facts: Dictionary, by: Dictionary, leaf: String = "") -> Di
 	if kit_walled(facts, "built_kit") and (str(kit.get("family", "")) == "worked" or named_kit):
 		by["found_leaf"] = "D4: a secret in a built wall shows its own leaf once found (FIX.512)"
 		return {}
-	if family == "growth" or cover == "curtain" or kind == "hedge":
+	if (family == "growth" or cover == "curtain" or kind == "hedge") and leaf != "rockdoor":
 		by["found_leaf"] = "D4: cut branches of the growth round it"
 		return {"leaf": "branches", "material": "growth"}
 	if family == "rock" or cover == "rocks":
 		by["found_leaf"] = "D4: a boulder of the bank round it"
 		return {"leaf": "boulder", "material": "rock"}
+	if leaf in PLANK_LIDS and not bool(facts.get("in_rock", false)):
+		by["found_leaf"] = "FIX.1655: a %s in a floor or in the ground is a lid of planks: found, it stays itself (PLANK_LIDS)" % leaf
+		return {}
 	if leaf in GATE_LEAVES:
 		by["found_leaf"] = "D4: a %s is a gate in its fence, no face of rock: found, it stays itself (GATE_LEAVES)" % leaf
 		return {}
@@ -607,6 +613,8 @@ static func portal_of(facts: Dictionary) -> Dictionary:
 		"slab": str(facts.get("hand_look", "")) == "stone", "entrance_model": entrance_model_of(facts),
 		"mine": mine_of(str(facts.get("mine_words", "")))}
 	look["piece"] = piece_of(facts.merged({"entrance_model": look["entrance_model"]}, true))
+	if str(look["piece"]) == "none":
+		look["entrance_model"] = ""
 	var side_cut: bool = look["piece"] == PIECE_CUT and not bool(facts.get("front_way", false)) and bool(facts.get("outside_open", false))
 	look["mouth"] = mouth_of(facts.merged({"ramp": look["ramp"], "side_cut": side_cut, "inset": look["piece"] == PIECE_INSET}, true))
 	if str(look["mouth"]) in MOUTH_SEATED and str(look["entrance_model"]) == "cave_door" and not bool(facts.get("hand_icon", false)):
@@ -926,7 +934,25 @@ static func arch_of(reading: Dictionary, culture: String, side_kit: String, grow
 	var kit: String = side_kit if WallKits.has_piece(side_kit, "gate") and WallKits.base(side_kit) == "worked" else ""
 	return {"kind": "kit", "kit": kit, "bars": bars}
 
+const ARCH_FORMS: Array[Array] = [["small", "\\b(?:small|low)\\s+arch(?:way)?\\b"],
+	["carved", "\\barch(?:way)?\\b[^.;]{0,60}\\bcarv\\w*|\\bcarv\\w*[^.;]{0,60}\\barch(?:way)?\\b"]]
 const OPEN_SIDE_WORDS: Array[String] = ["open (?:to|onto|towards?|on|air|side|edge)", "rails?", "railings?", "balustrades?", "parapets?", "unwalled"]
+
+static func arch_form(texts: Array) -> String:
+	for entry: Array in ARCH_FORMS:
+		var rx: RegEx = RegEx.create_from_string(str(entry[1]))
+		for text: Variant in texts:
+			if rx.search(str(text).replace("\n", " ").to_lower()) != null:
+				return str(entry[0])
+	return ""
+
+static func with_form(arch: Dictionary, texts: Array) -> Dictionary:
+	if arch.is_empty() or str(arch.get("kind", "")) != "elven_open" or not str(arch.get("form", "")).is_empty():
+		return arch
+	var form: String = arch_form(texts)
+	if not form.is_empty():
+		arch["form"] = form
+	return arch
 
 static func elven_open(facts: Dictionary) -> Dictionary:
 	var kit: String = str(facts.get("kit", ""))
@@ -950,7 +976,6 @@ static func elven_open(facts: Dictionary) -> Dictionary:
 		"by": "the side's %s kit has an open archway; %s (DoorLook.elven_open())" % [kit, "in a city every open way" if city else "outside a city the way is an exit's"]}
 
 
-const MOUTH_WATER: Array[String] = ["WATER", "SHALLOW", "RAPIDS"]
 const MOUTH_READING_CONFIDENT: float = 0.5
 const MOUTH_READING_VALUES: Dictionary = {"rock_face": "rock_face", "outcrop": "outcrop", "arch": "outcrop", "hillside": "hump", "fissure": "fissure"}
 const MOUTH_HAND_VALUES: Array[String] = ["outcrop", "rock_face", "hump", "fissure", "hole", "bank"]
@@ -982,9 +1007,9 @@ static func mouth_of(facts: Dictionary) -> String:
 	if picked in MOUTH_HAND_VALUES:
 		return picked
 	if inset:
-		return "bank" if str(facts.get("outside_terrain", "")) in MOUTH_WATER else "hump"
+		return "bank" if Vocab.has_terrain("water", str(facts.get("outside_terrain", ""))) else "hump"
 	if bool(facts.get("down", false)):
-		return "" if str(facts.get("outside_terrain", "")) in MOUTH_WATER else "hole"
+		return "" if Vocab.has_terrain("water", str(facts.get("outside_terrain", ""))) else "hole"
 	if bool(facts.get("up_down", false)):
 		return ""
 	var terrain: String = str(facts.get("outside_terrain", ""))
@@ -993,7 +1018,7 @@ static func mouth_of(facts: Dictionary) -> String:
 	var setting: String = str(reading.get("setting", ""))
 	if float(reading.get("conf", 0.0)) >= MOUTH_READING_CONFIDENT and MOUTH_READING_VALUES.has(setting):
 		return str(MOUTH_READING_VALUES[setting])
-	if terrain in MOUTH_WATER:
+	if Vocab.has_terrain("water", terrain):
 		return "rock_face" if WordLists.rx("cave_mouth.WATER_ROCK_WORDS").search(str(facts.get("words", "")).to_lower()) != null else "bank"
 	if not (float(reading.get("conf", 0.0)) >= MOUTH_READING_CONFIDENT and setting == "built"):
 		var both: String = said + " " + str(facts.get("mouth_words", "")).to_lower()

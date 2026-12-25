@@ -128,6 +128,9 @@ var _answered_percent: int = -1
 var _answered_rows: int = -1
 var _waiting_line: String = ""
 var _waiting_through: Callable = Callable()
+var _waiting_play: String = ""
+var _held_play: String = ""
+var tell: Callable
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -426,7 +429,9 @@ func on_package(package: String, payload: Variant) -> void:
 				hide_create()
 				notice.visible = false
 				hide_info()
-				_waiting_line = ""
+				clear_waiting()
+				drop_held_play()
+				notice.visible = false
 				update_visible()
 
 func on_session_state(payload: Dictionary) -> void:
@@ -436,6 +441,9 @@ func on_session_state(payload: Dictionary) -> void:
 		return
 	var was: String = game
 	game = state.game
+	if game != was:
+		clear_waiting()
+		drop_held_play()
 	if game in MENU_WORDS:
 		viewing = false
 		if was not in MENU_WORDS:
@@ -445,7 +453,7 @@ func on_session_state(payload: Dictionary) -> void:
 		hide_create()
 		notice.visible = false
 		hide_info()
-		_waiting_line = ""
+		clear_waiting()
 	update_visible()
 
 func forget() -> void:
@@ -460,7 +468,8 @@ func forget() -> void:
 	_played = ""
 	_answered_percent = -1
 	_answered_rows = -1
-	_waiting_line = ""
+	clear_waiting()
+	drop_held_play()
 	notice.visible = false
 	hide_info()
 	build_sorts()
@@ -543,6 +552,8 @@ func set_held(holding: bool) -> void:
 func dismiss() -> void:
 	dismissed = true
 	viewing = false
+	clear_waiting()
+	drop_held_play()
 	hide_create()
 	update_visible()
 	closed.emit()
@@ -704,6 +715,8 @@ func select_step(step: int) -> void:
 	select(order[clampi(at + step, 0, order.size() - 1)] if at >= 0 else order[0 if step > 0 else order.size() - 1])
 
 func select(character: String) -> void:
+	if character != _held_play:
+		drop_held_play()
 	selected = character if row_panels.has(character) else ""
 	show_selection()
 
@@ -896,34 +909,53 @@ static func level_word(entry: Dictionary) -> String:
 	return str(int(level)) if level is float or level is int else str(entry.get("lvl", ""))
 
 
+func waiting_for_page() -> bool:
+	return paging() and more_button.disabled
+
+func clear_waiting() -> void:
+	_waiting_line = ""
+	_waiting_through = Callable()
+	_waiting_play = ""
+
+func send_failed(text: String) -> void:
+	show_notice("Could not send '%s' to MUME." % text, &"warning")
+
 func send_line(text: String, through: Callable = Callable()) -> bool:
 	var sender: Callable = through if through.is_valid() else send
 	if not sender.is_valid():
+		send_failed(text)
 		return false
 	if paging():
 		if more_button.disabled:
+			_waiting_play = ""
 			_waiting_line = text
 			_waiting_through = sender
 			return true
 		if not answer_pager("q", true):
+			send_failed(text)
 			return false
-	return bool(sender.call(text))
+	if not bool(sender.call(text)):
+		send_failed(text)
+		return false
+	return true
 
 func send_waiting() -> void:
+	if not _waiting_play.is_empty():
+		var character: String = _waiting_play
+		clear_waiting()
+		play_now(character)
+		return
 	if _waiting_line.is_empty():
 		return
 	var line: String = _waiting_line
 	var sender: Callable = _waiting_through if _waiting_through.is_valid() else send
-	_waiting_line = ""
-	_waiting_through = Callable()
-	if paging() and not answer_pager("q", true):
-		return
-	sender.call(line)
+	clear_waiting()
+	send_line(line, sender)
 
 func play_character(character: String) -> void:
-	if not ready_to_play():
-		show_notice("The world is still being prepared; Play opens once the game can run.", &"warning")
+	if character == _held_play:
 		return
+	drop_held_play()
 	notice.visible = false
 	_played = character
 	hide_info()
@@ -932,8 +964,30 @@ func play_character(character: String) -> void:
 	play_now(character)
 
 func play_now(character: String) -> void:
+	if character != _held_play:
+		drop_held_play()
+	if not ready_to_play():
+		_held_play = character
+		show_notice("%s enters when the world is ready." % character, &"text_dim")
+		return
+	if not _held_play.is_empty():
+		_held_play = ""
+		notice.visible = false
+	if waiting_for_page():
+		clear_waiting()
+		_waiting_play = character
+		return
 	if send_line("play " + character, enter):
 		play_requested.emit(character)
+
+func drop_held_play() -> void:
+	if _held_play.is_empty():
+		return
+	var words: String = "%s no longer enters by itself." % _held_play
+	_held_play = ""
+	show_notice(words, &"warning")
+	if tell.is_valid():
+		tell.call(words)
 
 func row_entry(character: String) -> Dictionary:
 	var listed: Array = chars.get("chars", []) if chars.get("chars") is Array else []
@@ -997,6 +1051,8 @@ func show_info_text(text: String) -> void:
 	info_panel.visible = true
 
 func show_create() -> void:
+	clear_waiting()
+	drop_held_play()
 	creating = true
 	create_title.visible = true
 	create_row.visible = true
@@ -1078,6 +1134,8 @@ func process_frame_work(_delta: float) -> void:
 		tick_waits()
 		if play_wait_words() != _wait_shown:
 			paint_play()
+		if not _held_play.is_empty() and ready_to_play():
+			play_now(_held_play)
 
 func paint_play() -> void:
 	var playing: bool = not selected.is_empty() and row_panels.has(selected) and bool(row_panels[selected].get_meta("playing", false))

@@ -170,6 +170,14 @@ class Checks(unittest.TestCase):
         self.assertEqual((out['sides'], out['cover']['base']), ({}, []))
         self.assertEqual(out['floor'][0], 'built_plane')
 
+    def test_a_deathtrap_indoors_keeps_its_land_form(self):
+        rec = dict(record('INDOORS'), deathtrap=True)
+        out, room = rl.check_answer(rec, answer(form=['trench_floor', 0.7, 'The canyon floor is']))
+        self.assertEqual(out['form'], ['trench_floor', 0.7, 'The canyon floor is'])
+        plain = dict(record('INDOORS'))
+        out, room = rl.check_answer(plain, answer(form=['trench_floor', 0.7, 'The canyon floor is']))
+        self.assertNotIn('form', out)
+
     def test_every_base_cover_has_words_for_its_quote(self):
         self.assertEqual([c for c in rl.COVER_BASE if c != 'unknown' and c not in rl.SIGNAL], [])
 
@@ -274,6 +282,20 @@ class Round(unittest.TestCase):
             self.assertEqual(e['source']['form'], 'earlier')
             self.assertEqual(e['sides']['n'][0], 'wall')
             self.assertEqual(e['source']['sides.n'], 'earlier')
+
+    def test_merge_takes_the_date_from_the_runs_job_before_the_fallback(self):
+        with tempfile.TemporaryDirectory() as run:
+            rec = record()
+            with open(os.path.join(run, 'manifest.json'), 'w') as f:
+                json.dump({'prompt': 'lc-3', 'requests': {'land-0001': {'keys': ['k:1']}}, 'inputs': {'k:1': rec}}, f)
+            with open(os.path.join(run, 'job.json'), 'w') as f:
+                json.dump({'model': 'claude-sonnet-5-5', 'date': '2026-12-22'}, f)
+            os.makedirs(os.path.join(run, 'out'))
+            line = dict(answer(), key='k:1')
+            with open(os.path.join(run, 'out', 'land-0001.txt'), 'w') as f:
+                f.write(json.dumps(line) + '\n')
+            entries = rl.merge([run], '2026-11-11')
+            self.assertEqual(entries['k:1']['reader']['date'], '2026-12-22')
 
 
 if __name__ == '__main__':

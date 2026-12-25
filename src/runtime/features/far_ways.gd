@@ -235,7 +235,7 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 		extent = AABB(Vector3(rect.position.x, bottom, rect.position.y), Vector3(rect.size.x, top - bottom, rect.size.y))
 		var mouth: Vector3 = WayShape.point(anchor)
 		if anchor.has("way"):
-			mouth = WayShape.in_room(direction, anchor, WayShape.mouth(anchor))
+			mouth = WayShape.walk_in_room(direction, anchor, WayShape.mouth(anchor))
 		label_at = mouth + Vector3.UP * OVER_WAY
 	node.set_meta("extent", extent)
 	node.set_meta("tooltip", text)
@@ -326,7 +326,7 @@ func lay_rising(flight: Node3D, view: MapRoomView, wide: float) -> void:
 	if not of_kit:
 		return
 	var key: String = "%s|%.3f" % [view.wall_kit, wide]
-	var laid: ArrayMesh = ModelMeshes.keep(_laid, key, func() -> ArrayMesh: return KitStair.laid(view.wall_kit, true, PASSAGE_RISE, size))
+	var laid: ArrayMesh = ModelMeshes.keep(_laid, key, func() -> ArrayMesh: return KitStair.laid(view.wall_kit, true, PASSAGE_RISE, size, false))
 	add_part(flight, "StairParts", laid, Vector3(0.0, foot, -(PASSAGE_FROM + PASSAGE_TO) * 0.5), view.kit_material(step))
 
 func lay_falling(flight: Node3D, view: MapRoomView, wide: float) -> void:

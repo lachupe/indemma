@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1862,
+ "count": 1884,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -27321,6 +27321,342 @@
    ]
   },
   {
+   "id": "place/orc-goblin-burrow",
+   "file": "orc-goblin-burrow.png",
+   "sha256": "7d3b6f6a513e75b7d1704cb47d3428278e1be86a61756405443e59dbec6de4cd",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nAn empty round tunnel. \"The Burrow begins, spread out before you like the bowels of a mighty snake.\" \"The walls have long been shorn to a smooth, almost slick surface. The floor curves like the bottom of a bowl.\" \"Three men abreast could span this tunnel carved out of the dark rock of this mountain.\" Its roof is one and a half men high. The only light is one torch carried by a lone traveller.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "7eb5af27-221c-4185-ae17-677f4ac95eaf",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-goblin-burrow-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-goblin-climb",
+   "file": "orc-goblin-climb.png",
+   "sha256": "dd96fe9b82d1509458dc1acca32edcc21b29ae65335615c6b4e0fe6361e07db0",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nA steep narrow shaft. \"Rough handholds and footholds have been carved into the rock itself. Iron rings occasionally still holding a piece of frayed rope appear on either side.\" \"The walls show the slightly slick feel of untold hands wearing down the sharp rock.\"",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "427c383a-39ea-4d4b-beaf-7d15f61d41b0",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-goblin-climb-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-goblin-common-cavern",
+   "file": "orc-goblin-common-cavern.png",
+   "sha256": "796589061cf4d5c75f1b1185ac0a55aa8196269479ad8c4460800bd3babc1eed",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nA natural cavern lived in by orcs. \"The roof vaults up to dizzying heights and it is obvious that this cavern is a natural occurrence.\" \"Streaks of minerals line the eastern wall.\" \"Short stalactites that have escaped the abuse of the orcs.\" \"Iron brackets have been punched into the walls, with rust coloured marks marring the walls beneath them.\" \"In one corner is a huge cauldron with a shaft directly over it removing the smoke.\"",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "69a63c64-c763-49c3-89bc-db4e868d3afb",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-goblin-common-cavern-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-goblin-great-hall",
+   "file": "orc-goblin-great-hall.png",
+   "sha256": "b3c3fef76288fb1d2ae08ffe5f3ad75116c2a97a053791957bbdc2fee5533a58",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nA vast round goblin hall cut in dark grey granite, about 64 m wide and 30 m high. \"The entire hall vaults up to a cunningly crafted dome that seems to also draw smoke away from any fires.\" \"Iron brackets fixed to the wall provide a murky light, and in some instances more smoke than light. The smoke can be seen lazily climbing to an oculus placed in the centre of the dome.\" \"A great throne, a grim blend of jagged iron and stone, looms over the cavern.\" Small pieces of matted fur on the floor. A few small orcs for scale.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "767e971d-eb9b-4d9c-b1ea-6b9a46c456bf",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-goblin-great-hall-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-goblin-ore-pit",
+   "file": "orc-goblin-ore-pit.png",
+   "sha256": "36e6df6988410a4e837c729406aa61eb9fc21567f402880f1a326b3b544ea451",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nA low mine room. \"A pulley and gear system hooked up to some huge metal teeth crushes rock as it is fed into the machine by slaves. More weary slaves work at turning a turnstile to grind the rock into dust.\" \"The ceiling is very low and sagging wooden beams support a large amount of dirt and stone.\"",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "b4356b7b-36bd-4ec5-9266-36a71b930d9e",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-goblin-ore-pit-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-goblin-quarry",
+   "file": "orc-goblin-quarry.png",
+   "sha256": "96605209fe24f7f916d846c2052e5bab86b8f537489e28af5a93669d47b44c83",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nSeen from a narrow ledge high above. \"In the pits below are many slaves breaking rock and digging ore from the rock walls. The ledge is narrow, and nothing is between you and a treacherous fall to the quarry below.\" \"Fires burn continuously, illuminating the high ceiling and making the shadows of stalactites dance.\"",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "690538e1-8942-45a7-ae8c-05dce3abb7fc",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-goblin-quarry-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-old-caves-cavehall",
+   "file": "orc-old-caves-cavehall.png",
+   "sha256": "dc6bf39dd935953f059623bdb859c8640cc76f1cba3b16430c93e8c6acaa17ab",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\n\"A high majestic cavehall. The torches on the walls are burning with a yellow flame, emitting a dim light and smoke. The walls are of the red stone of Caradhras and the soil below has been trampled hard by countless feet.\" \"The red rock walls of the cavehall disappear into the darkness high above.\"",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "e9ef14ab-51d3-4e30-a412-b000d30836c3",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-old-caves-cavehall-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-zaugurz-bell",
+   "file": "orc-zaugurz-bell.png",
+   "sha256": "b8645ee2c8747e4c55ccd30a61db99a664b4c252f5664e9ed391cc8082460909",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nA cold open cave mouth high in the mountains. \"The ceiling slants sharply towards the sky, leaving minor protection against the brute force of nature.\" \"At the centre of the cave a large bell has been mounted.\" Behind it a frosted cavern with \"an enormous ring of icicles\" and \"the memorial statue of Ugurz\", a mighty orc warrior, \"covered in ice\".",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "726c98ac-3544-49b9-9ba4-f1ee1ddcb79c",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-zaugurz-bell-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-zaugurz-forge",
+   "file": "orc-zaugurz-forge.png",
+   "sha256": "eeb7ffc85f0c81694829e719e612e708eeebf7dc56c3a00b8050a810222e4854",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nView down from a warm rock ledge into a forge cave. \"A crude stone forge sits in a depression of the uneven floor of this cavern, simple tools and firewood piled by its side. The fire in the forge blazes, its occasional flares turning the walls blood-red before letting them fade to black again. The broken ceiling of the cavern is supported by a few blackened rafters which can barely be seen through the smoke.\"",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "852c9e31-8a49-4f2e-8573-e2ea2287b7b4",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-zaugurz-forge-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-zaugurz-table",
+   "file": "orc-zaugurz-table.png",
+   "sha256": "66319b891ca05bebe7b16823ac38009dab96c28cb8a8338a13acf1d033ccaf85",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nA cave of a hard northern orc tribe. \"It shows signs of habitation, with strewn bones.\" \"Some chairs are put around a large table, which is covered with bones.\" \"Shields marked with strange pictures and walls with strange colours mark this cave as an alien one.\" The shield pictures stay abstract and unreadable.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "a6043e83-30a0-4663-91e0-c1a4dff6a8fc",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-zaugurz-table-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/tree-platform-woodsman-boughs-and-boards",
+   "file": "tree-platform-woodsman-boughs-and-boards.png",
+   "sha256": "6984872d2bd863b3d99e4fbdf16d4bf9f6b09566fe47c6767cb62a32b50c5607",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Hand-painted concept art for a game, rich in detail, close to reality, muted and worn natural colours, natural proportions and materials; not a photograph, not cartoonish, not high fantasy, not low-poly. Seen from above at a game camera angle, about 45 degrees down, the whole platform inside the picture. No people, no text, no labels.\n\nA wooden platform about 16 metres across, high in the crown of one large, mighty old oak, big enough to be a room to walk about in. The trunk rises up through it and thick living branches pass through and around it; its bark is rough and dark brown, with light green moss. Rough woodsman's work: hand-split boards of uneven width and length, round poles, rope lashings, weathered grey-brown wood; plain and useful, not elven, no carving, no elegant curves, no roof, no house. A hole at the edge where a climber comes up. Leaves and smaller twigs around the rim, thick brushwood far below. In a higher fork the remains of a hawk's nest. Much of the floor is the tree itself: broad flat-topped boughs to walk on, with patches of boards and woven branches laid only over the gaps between them, the outline ragged and open.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "a78b9401-e774-47b1-b1d1-5185d47941c0",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/tree-platform-woodsman-boughs-and-boards-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/tree-platform-woodsman-branch-fitted",
+   "file": "tree-platform-woodsman-branch-fitted.png",
+   "sha256": "be01cdf835ba9eaea335ec1c82c1f2e6abb0d8646d10aa6f8c92506f1e214e3e",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Hand-painted concept art for a game, rich in detail, close to reality, muted and worn natural colours, natural proportions and materials; not a photograph, not cartoonish, not high fantasy, not low-poly. Seen from above at a game camera angle, about 45 degrees down, the whole platform inside the picture. No people, no text, no labels.\n\nA wooden platform about 16 metres across, high in the crown of one large, mighty old oak, big enough to be a room to walk about in. The trunk rises up through it and thick living branches pass through and around it; its bark is rough and dark brown, with light green moss. Rough woodsman's work: hand-split boards of uneven width and length, round poles, rope lashings, weathered grey-brown wood; plain and useful, not elven, no carving, no elegant curves, no roof, no house. A hole at the edge where a climber comes up. Leaves and smaller twigs around the rim, thick brushwood far below. In a higher fork the remains of a hawk's nest. The outline is irregular, following the great branches: the deck fills the spaces between five spreading boughs, notched around each of them, so its edge juts out along some boughs and draws in between them.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "6120156d-b8a8-4439-b029-b62fa5cefc5f",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/tree-platform-woodsman-branch-fitted-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/tree-platform-woodsman-rounded",
+   "file": "tree-platform-woodsman-rounded.png",
+   "sha256": "294ccb5db5b95468b96f1ef1a4ef3d193f0934e61afbf8a4004e270c611d1269",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Hand-painted concept art for a game, rich in detail, close to reality, muted and worn natural colours, natural proportions and materials; not a photograph, not cartoonish, not high fantasy, not low-poly. Seen from above at a game camera angle, about 45 degrees down, the whole platform inside the picture. No people, no text, no labels.\n\nA wooden platform about 16 metres across, high in the crown of one large, mighty old oak, big enough to be a room to walk about in. The trunk rises up through it and thick living branches pass through and around it; its bark is rough and dark brown, with light green moss. Rough woodsman's work: hand-split boards of uneven width and length, round poles, rope lashings, weathered grey-brown wood; plain and useful, not elven, no carving, no elegant curves, no roof, no house. A hole at the edge where a climber comes up. Leaves and smaller twigs around the rim, thick brushwood far below. In a higher fork the remains of a hawk's nest. The outline is roughly round: short boards laid in wedges around the trunk like a rough wheel, their outer ends uneven, some longer and some shorter, with a low broken rail of poles.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "1b1ab8ce-7a1c-4770-ad30-db3fd97fa3f4",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/tree-platform-woodsman-rounded-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/tree-platform-woodsman-split-levels",
+   "file": "tree-platform-woodsman-split-levels.png",
+   "sha256": "0ff4d0ef10c2271692bc8b8ebf30c2bb7b1b52015022045b592adafa411c44ac",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Hand-painted concept art for a game, rich in detail, close to reality, muted and worn natural colours, natural proportions and materials; not a photograph, not cartoonish, not high fantasy, not low-poly. Seen from above at a game camera angle, about 45 degrees down, the whole platform inside the picture. No people, no text, no labels.\n\nA wooden platform about 16 metres across, high in the crown of one large, mighty old oak, big enough to be a room to walk about in. The trunk rises up through it and thick living branches pass through and around it; its bark is rough and dark brown, with light green moss. Rough woodsman's work: hand-split boards of uneven width and length, round poles, rope lashings, weathered grey-brown wood; plain and useful, not elven, no carving, no elegant curves, no roof, no house. A hole at the edge where a climber comes up. Leaves and smaller twigs around the rim, thick brushwood far below. In a higher fork the remains of a hawk's nest. The deck is made of three or four small uneven decks at slightly different heights, a step apart, grown over the years around the trunk, each with its boards running another way, joined by short planks.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "5f097d39-4555-4362-8182-7c04f94a535a",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/tree-platform-woodsman-split-levels-1225/picture.png"
+   ]
+  },
+  {
    "id": "places-2/places2-crack-cave",
    "file": "places2-crack-cave.png",
    "sha256": "76e705356b3dfe0927066ba55a1961dcf5889b7980f1f41419a0135e6c94ee65",
@@ -33734,6 +34070,82 @@
    "prompt_source": "docs/image-batches/2026-11-12-kits-study2.md block 7 (the user, by hand in ChatGPT, 2026-11-11)"
   },
   {
+   "id": "things/module/orc-support",
+   "file": "orc-support.png",
+   "sha256": "472eed131a6cea92cbacb5b2d674f11b754520c3080c163325448c9a04dd0c23",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. A crude orcish timber support that props up the square opening of a cave tunnel: exactly two thick crooked upright posts and one heavy cap beam lying across their tops, 3 m wide and 3.2 m high, nothing between the posts. Each post is a rough dark tree trunk, axe-hewn on some sides with bark left on others, split and soot-blackened, bound with two hammered black iron bands and lashings of greasy hide and rope. The beam is another such trunk with ragged ends sticking out past the posts, tied down at both corners with thick rope and driven iron spikes; a cracked horned beast skull is spiked to its middle, and two short pieces of rusty chain hang from it close to the posts. Flat-cut feet on the posts. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. No eye emblem, no painted symbols, no banner, no fire, no lamp, no rock wall behind it, no arch, no bright colours, no toy look, no low-poly facets.",
+   "settings": {
+    "size": "1024x1024",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "b869e463-9f89-42c9-9286-c0c02f28294e",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-support-1225/picture.png"
+   ]
+  },
+  {
+   "id": "things/module/orc-support-beam",
+   "file": "orc-support-beam.png",
+   "sha256": "b948633e15cba6001765a30e2b5966ab2f55348c5bd3ec15a317e3f487430bad",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "edit",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. One single heavy horizontal orcish roof beam lying level, 3.6 m long and 0.45 m thick, seen from the front: a rough dark tree trunk, axe-hewn on some sides with bark left on others, split and soot-blackened, its two ends hacked ragged. Near each end a thick wrapping of rope and hide with two long driven iron spikes, where a post would be tied under it. At its middle a cracked horned beast skull is spiked to the front face, and a short piece of rusty chain hangs beside each rope wrapping. The underside is flat. No posts, no legs, no stand under it. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. No eye emblem, no painted symbols, no banner, no fire, no lamp, no rock wall behind it, no arch, no bright colours, no toy look, no low-poly facets. The same wood, bark, iron, rope and hide as in the reference picture; from that picture take only the materials and the light, not its other parts.",
+   "settings": {
+    "size": "1024x1024",
+    "quality": "medium"
+   },
+   "from": [
+    "things/module/orc-support"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "cc912da4-fae8-4533-aa36-c9ebd2107fae",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-support-beam-1225/picture.png"
+   ]
+  },
+  {
+   "id": "things/module/orc-support-post",
+   "file": "orc-support-post.png",
+   "sha256": "3c4c97d40b9e04a78cb44edbad6d91904978efa1f2b403685d74e2f97dadf130",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "edit",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. One single upright orcish mine post standing vertically, 3 m high and 0.4 m thick, straight enough to carry a roof but knobbly and uneven: a rough dark tree trunk, axe-hewn on some sides with bark left on others, split and soot-blackened. Two hammered black iron bands with big nails, one near the foot and one near the top; between them a lashing of greasy hide strips and thick rope, a few notches hacked with an axe, one small animal jawbone tied on. Its foot and its top are cut flat. No second post, no crossbeam. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. No eye emblem, no painted symbols, no banner, no fire, no lamp, no rock wall behind it, no arch, no bright colours, no toy look, no low-poly facets. The same wood, bark, iron, rope and hide as in the reference picture; from that picture take only the materials and the light, not its other parts.",
+   "settings": {
+    "size": "1024x1024",
+    "quality": "medium"
+   },
+   "from": [
+    "things/module/orc-support"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "0b757974-8357-4fde-b355-0ce85b7dd593",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-support-post-1225/picture.png"
+   ]
+  },
+  {
    "id": "things/module/palisade-gate-tower",
    "file": "palisade-gate-tower.png",
    "sha256": "de5d6258d5a21b15b66efc40eb7b5b146fa3a00d9ecd585270a4689d2db6c230",
@@ -34607,6 +35019,122 @@
    ],
    "kept_at": [
     "mume3d-image-prompts/docs/image-batches/urgent-inbox/019-column-stump-ruin.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap",
+   "file": "deadfall-heap.png",
+   "sha256": "ab5ec346df02f3b606dedce5f2ba8e10cbe1c624be81c2b5535ab86ca87051cc",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "One heap of deadfall from an old northern forest, about four metres across and one metre high: broken grey branches, two thin fallen trunks lying across each other, bark peeling, a little moss and brown leaf litter caught between them. Close to reality, muted and worn natural colours, no fantasy glow. The whole heap seen from a low three-quarter front view, standing alone and complete inside the picture with free space on all sides, plain light grey background, soft even light, no ground, no people, no text.",
+   "settings": {
+    "size": "2048x2048",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "08743bea-cb74-48df-8907-4aa594eb5e46",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/picture.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap-back",
+   "file": "deadfall-heap-back.png",
+   "sha256": "adfae27594b7a907daa56941e0b11d358de7da85954d6c9d009209c5f32d397f",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "image-to-multiview",
+   "how": "multi-view",
+   "prompt": "",
+   "settings": {},
+   "from": [
+    "things/prop/deadfall-heap"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "09ab5eb9-93f0-4ad0-8fc8-2267b7251ee8",
+   "credits": 0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/back.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap-front",
+   "file": "deadfall-heap-front.png",
+   "sha256": "e34eaf1f65e1784cdec1c127d000b709cc6423ed3b9ef58823a206471188d615",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "image-to-multiview",
+   "how": "multi-view",
+   "prompt": "",
+   "settings": {},
+   "from": [
+    "things/prop/deadfall-heap"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "09ab5eb9-93f0-4ad0-8fc8-2267b7251ee8",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/front.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap-left",
+   "file": "deadfall-heap-left.png",
+   "sha256": "344dad7b26ff16a59872e36507a90006341537880df51ff3d580d8772fa3fd12",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "image-to-multiview",
+   "how": "multi-view",
+   "prompt": "",
+   "settings": {},
+   "from": [
+    "things/prop/deadfall-heap"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "09ab5eb9-93f0-4ad0-8fc8-2267b7251ee8",
+   "credits": 0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/left.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap-right",
+   "file": "deadfall-heap-right.png",
+   "sha256": "b8ec94ca8c921f7199e6d9c0776e68689f179083f2f87d394114c46487f4fd36",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "image-to-multiview",
+   "how": "multi-view",
+   "prompt": "",
+   "settings": {},
+   "from": [
+    "things/prop/deadfall-heap"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "09ab5eb9-93f0-4ad0-8fc8-2267b7251ee8",
+   "credits": 0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/right.png"
    ]
   },
   {

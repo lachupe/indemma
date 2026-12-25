@@ -7,12 +7,13 @@ overlay_source_smoke      gd,data
 warm_kinds_smoke          assets
 props_smoke               props
 found_fresh_smoke         rules
+shader_compile_smoke      shader
 overlay_compiled_smoke    overlay_merge
 
 test_agent_skills.py            any
 test_project_audit.py           any
 test_tiers_declared.py          gd
-test_made_things.py             data,assets,py
+test_made_things.py             made,assets
 test_place_reading.py           data,bake
 test_bake_folders.py            bake
 test_bake_call_arity.py         bake
@@ -47,4 +48,4 @@ test_step_record_contract.py    bake
 test_way_records_contract.py    bake
 test_bake_inputs_contract.py    bake
 test_bake_manifest.py           bake
-test_fact_owners.py             gd,data,bake,py
+test_fact_owners.py             gd,data,bake,py,shader

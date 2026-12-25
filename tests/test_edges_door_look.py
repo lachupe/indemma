@@ -152,6 +152,14 @@ class TheLeafOfASideDoor(unittest.TestCase):
         door = {"look": "rock", "family": "rock", "named": "wall"}
         self.assertEqual(leaf(facts(door, side_kind="rock", kit=dict(CAVE, kit="orcish"), plug=True)), "slab")
 
+    def test_a_hands_rock_look_goes_before_the_growth_a_word_names_and_stays_itself_once_found(self):
+        door = {"family": "growth", "named": "bushes", "called": "bushes", "secret": True}
+        held = door_look.of(facts(dict(door, look="rockdoor"), side_kind="stone", kit=KIT))
+        self.assertEqual(held["leaf"], "rockdoor")
+        self.assertNotEqual(held["found_leaf"], "branches")
+        drawn = door_look.of(facts(dict(door, look="inlay"), side_kind="stone", kit=KIT))
+        self.assertEqual((drawn["leaf"], drawn["found_leaf"]), ("inlay", "branches"))
+
 
 class TheMaterial(unittest.TestCase):
     def test_a_name_of_stone_says_which_stone(self):
@@ -198,6 +206,12 @@ class WhatASecretShows(unittest.TestCase):
 
     def test_a_secret_with_nothing_said_is_the_rocks_own_face(self):
         self.assertEqual(door_look.of(facts({"secret": True}, side_kind="rock"))["found_leaf"], "rock")
+
+    def test_a_hidden_lid_is_rock_only_in_a_floor_of_rock(self):
+        for way, lid in (("up", "hatch"), ("down", "trapdoor")):
+            look = door_look.of(facts({"secret": True}, vertical=way))
+            self.assertEqual((look["leaf"], look["material"], look["found_leaf"]), (lid, "timber", ""))
+            self.assertEqual(door_look.of(facts({"secret": True}, vertical=way, in_rock=True))["found_leaf"], "rock")
 
     def test_a_secret_the_words_state_as_a_door_is_described_openly(self):
         look = door_look.of(facts({"secret": True}, words=[{"kind": "door", "said": "stated", "look": ""}, {}]))
@@ -317,6 +331,16 @@ class TheDoorWordNamesItsLeaf(unittest.TestCase):
         dressed = {"side_kind": "stone", "kit": KIT}
         for name in ("stonewall", "mossydoor", "panel"):
             self.assertIn(self.named(name, **dressed)["leaf"], door_look.BUILT_LEAVES, name)
+
+    def test_a_bare_rack_is_no_shelf_and_a_stores_rack_is(self):
+        from bake.room_rules.side_records import boundary
+        self.assertEqual(boundary.door_family("rack"), "")
+        for wall in ({"side_kind": "rock", "kit": CAVE}, {"side_kind": "stone", "kit": KIT}):
+            got = self.named("rack", True, **wall)
+            self.assertNotEqual(got["leaf"], "furniture", wall)
+            self.assertNotIn("piece", got, wall)
+        for name in ("weaponrack", "winerack"):
+            self.assertEqual(self.named(name, True, side_kind="stone", kit=KIT)["piece"], "shelf", name)
 
     def test_a_found_web_or_bookcase_stays_itself(self):
         self.assertEqual(self.named("stickywebs", True, side_kind="rock", kit=CAVE)["found_leaf"], "")

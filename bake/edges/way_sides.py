@@ -26,6 +26,7 @@ CARVED = ("slab", "furniture", "cloth")
 GATE_PIECES = "gate"
 LAND_PIECES = (portal_look.PIECE_CUT, portal_look.PIECE_INSET)
 WINDOW_STEP = 0.001
+TOUCHING = 0.001
 MEASURED_LATER = "WayObject; a model whose face has a measured leaf takes it (way_records.set_walls())"
 HAND_ALONG_MOST = 8.0 - 5.5 / 2.0
 
@@ -90,9 +91,15 @@ def covered_on(e, f):
 def hand_along(e, f):
     portal = part(e, "portal")
     front = part(portal, "hand_front")
-    if str(portal.get("face", "")) != f or "along" not in front:
+    if str(portal.get("face", "")) != f or "along" not in front or portal.get("gated", False):
         return None
     return min(max(float(front["along"]), -HAND_ALONG_MOST), HAND_ALONG_MOST)
+
+
+def reaches_over(rect, other, side):
+    k = side % 2
+    past = rect[k] - other[k] if side in (0, 3) else geometry.end(other)[k] - geometry.end(rect)[k]
+    return float(past) > TOUCHING
 
 
 def shared_stretch(step, faces):
@@ -104,7 +111,7 @@ def shared_stretch(step, faces):
     if SIDES.index(faces["b"]["dir"]) != (side + 2) % 4 or not all(layout.of(r) for r in rooms) or layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]):
         return None
     rects = [geometry.piece_rect(layout, r) for r in rooms]
-    if not geometry.intersects(rects[1], geometry.side_strip(rects[0], side)):
+    if not geometry.intersects(rects[1], geometry.side_strip(rects[0], side)) or not reaches_over(*rects, side):
         return None
     return side, rects, geometry.overlap_along(*rects, side)
 
@@ -118,26 +125,28 @@ def centre_windows(step, edge, faces, placed):
     if natural:
         for face in faces.values():
             walk_opening.require_width(edge, face["window"]["width"])
-    shared = None if placed else shared_stretch(step, faces)
+    shared = shared_stretch(step, faces)
     if shared is None:
         return False
     side, rects, (low, high) = shared
-    if natural:
+    if natural and not placed:
         length = float(high - low) * float(geometry.GRID_SIZE)
         scale = min(step.layout.scale_of(face["room"]) for face in faces.values())
         for face in faces.values():
             if face["window"]["width"] * scale > length + WINDOW_STEP:
                 raise BadRow(f"{edge['key']}: opening exceeds shared stretch {length}")
     for f, rect in zip(FACES, rects):
+        if placed and hand_along(edge, f) is not None:
+            continue
         start, end = geometry.side_span(rect, side)
         offset = ((float(low) - float(start)) + (float(high) - float(end))) * 0.5
         faces[f]["window"]["at"][1 - side % 2] = snapped(offset * float(geometry.GRID_SIZE) / float(end - start))
-    return True
+    return not placed
 
 
 def face_of(step, e, f, rid, door, size, scale):
     direction = str(e["dir_" + f])
-    east, south = geometry.door_local(step, rid, SIDES.index(direction))
+    east, south = (float(n) * float(geometry.GRID_SIZE) * 0.5 for n in geometry.NORMALS[SIDES.index(direction)])
     along = hand_along(e, f)
     if along is not None:
         east, south = (east, -along) if direction in ("east", "west") else (along, south)
@@ -294,6 +303,8 @@ def hobbit_door(step, e, portal):
 
 
 def model_of(step, e, portal):
+    if portal.get("gated", False):
+        return "", ""
     model = "" if portal.get("piece") == "window" else str(portal.get("entrance_model", ""))
     if not model and portal and str(portal.get("piece", "")) not in LAND_PIECES:
         model = str(portal.get("model", ""))
@@ -303,10 +314,15 @@ def model_of(step, e, portal):
         return "model:" + str(portal.get("space", "")), "the hobbit's house at this front has a round door of its own (SmialModel, FIX.1539)"
     layout = step.layout
     spaces = {f: layout.space_of(str(e.get(f, ""))) for f in FACES if e.get(f) and layout.of(str(e.get(f, "")))}
+    home = part(e, "home")
+    own_door = home.get("face") if home.get("house") == "model" and str(part(e, "door").get("leaf", "")) not in GROWN else None
     for f, space in spaces.items():
-        if space != WORLD and layout.house_model(str(e.get(f, ""))) and spaces.get("b" if f == "a" else "a") != space \
-                and not within(layout, e, space):
+        if space == WORLD or spaces.get("b" if f == "a" else "a") == space or within(layout, e, space):
+            continue
+        if layout.house_model(str(e.get(f, ""))):
             return "model:" + str(space), "SpaceRead.house_model(): the house model's own leaves (HouseDoor)"
+        if f == own_door:
+            return "model:" + str(space), "the legend home's model house has a door of its own (edge.home.house)"
     return "", ""
 
 
@@ -328,7 +344,7 @@ def window_by(e, door, kind, opening, shared, placed):
     else:
         cut = ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(e, door) if kind == "door" else "WaySides.WINDOWS[kind]") \
             + " x the door's size"
-    centre = "the hand's front (edge.portal.hand_front.along)" if placed else "shared stretch midpoint" if shared else "RectIndex.door_local()"
+    centre = "the hand's front (edge.portal.hand_front.along)" if placed else "shared stretch midpoint" if shared else "the middle of the room's own side"
     return cut + "; at: " + centre + "; its depth the side stage's (face.wall)"
 
 

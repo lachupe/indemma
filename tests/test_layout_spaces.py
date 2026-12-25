@@ -39,7 +39,7 @@ def layout_of(rooms):
         "claimed": O("SpaceClaims", {name: {} for name in ("cells", "touching", "rects", "vertical", "holes", "held_by")}),
         "places": O("RoomPlaces", {"local": {}, "moved": {}, "stacked": {}, "hand": {}, "stale": [], "base_moved": [], "version": 0, "held": {}}),
         "lifted": O("RoomLifts", {"lifts": {}, "subs": {}}),
-        "land": O("LandState", {name: {} for name in ("under", "decks", "bridges", "elevation", "elevation_records", "border_ways", "ledge_rooms")}),
+        "land": O("LandState", {name: {} for name in ("under", "decks", "bridges", "elevation", "elevation_records", "border_ways", "ledge_rooms", "hand_stands")}),
         "rects": O("RoomRects", {name: {} for name in ("sizes", "centres", "scales", "realised", "authored")}),
         "doors": O("SpaceDoors", {name: {} for name in ("side_doors", "side_cells", "way_doors", "door_only", "portals", "portals_from", "front_ways")}),
     }

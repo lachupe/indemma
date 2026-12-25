@@ -1,9 +1,9 @@
 """MAPEDIT.1526: a city that stands inside its own ring of rooms (Caras Galadhon in its fosse) has a bed no room stands on, and the rooms of the
 ring lie round that bed and still meet across every shown way. The rules are read from the hand layer and the map, no place is pinned."""
-import json
 import os
 import sys
 import unittest
+from typing import ClassVar
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -95,7 +95,7 @@ class FosseRing(unittest.TestCase):
 
 class RingRule(unittest.TestCase):
     BED = meet.Box(0.0, 0.0, 1.0, 1.0, 0.0)
-    WHOLE = {"n": meet.Box(-0.125, 0.625, 1.25, 0.25, 0.0), "e": meet.Box(0.625, 0.125, 0.25, 1.25, 0.0),
+    WHOLE: ClassVar[dict[str, meet.Box]] = {"n": meet.Box(-0.125, 0.625, 1.25, 0.25, 0.0), "e": meet.Box(0.625, 0.125, 0.25, 1.25, 0.0),
              "s": meet.Box(0.125, -0.625, 1.25, 0.25, 0.0), "w": meet.Box(-0.625, -0.125, 0.25, 1.25, 0.0)}
 
     def test_a_whole_ring_has_no_fault(self):

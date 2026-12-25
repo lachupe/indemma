@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "rotting-roots-11707926",
  "space": "space:rotting-roots",
- "bundle_hash": "dfdf658add19",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small foul hollow under the woody plains, reached by a way down through a door among the roots. From the first hollow of rotting roots a narrow crack in the stinking soil runs south and descends a bit, and behind a hidden door of roots a way down leads to a freezing, mist-filled space where the soil itself has rotted away.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "All around are rotting roots"
+   "quote": "All around are rotting roots",
+   "text_hash": "099a5e0ef5b8"
   },
   {
    "key": "mume:7473037",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A narrow crack in the soft"
+   "quote": "A narrow crack in the soft",
+   "text_hash": "187c3b65d330"
   },
   {
    "key": "mume:12393158",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "became victim to decay and fell apart"
+   "quote": "became victim to decay and fell apart",
+   "text_hash": "d99fb8171a6c"
   }
  ],
  "ways": [

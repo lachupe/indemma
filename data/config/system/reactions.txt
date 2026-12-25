@@ -83,9 +83,9 @@
 #reaction effect.spell.got zone=change
 #reaction effect.spell.refreshed zone=change
 #reaction effect.spell.lost zone=change
-#reaction effect.spell.lost.armour zone=toast
-#reaction effect.spell.lost.shield zone=toast
-#reaction effect.spell.lost.sanctuary zone=toast
+#reaction effect.spell.lost.armour zone=toast sound=spell.lost.armour
+#reaction effect.spell.lost.shield zone=toast sound=spell.lost.shield
+#reaction effect.spell.lost.sanctuary zone=toast sound=spell.lost.sanctuary
 #reaction effect.boon.got zone=change
 #reaction effect.boon.refreshed zone=change
 #reaction effect.boon.lost zone=change
@@ -131,13 +131,15 @@
 #reaction blow.hit.natural sound=fight.hit.beast
 #reaction blow.hit.natural.butt sound=fight.hit.crush
 #reaction blow.hit.natural.charge sound=fight.hit.crush
-#reaction blow.hit.natural.kick sound=fight.hit.crush
+#reaction blow.hit.natural.kick sound=fight.kick
 #reaction blow.hit.natural.trample sound=fight.hit.crush
 #reaction blow.hit.pierce sound=fight.hit.pierce
 #reaction blow.hit.slash sound=fight.hit.slash
 #reaction blow.hit.stab sound=fight.hit.pierce
 #reaction blow.hit.whip sound=fight.hit.crush
 #reaction blow.land.missile sound=fight.arrow.land
+#reaction blow.land.missile.mail sound=fight.arrow.mail
+#reaction blow.miss.missile sound=fight.arrow.miss
 #reaction blow.parry sound=fight.parry
 #reaction blow.parry.block sound=fight.block
 #reaction blow.swing sound=fight.swing
@@ -194,6 +196,14 @@
 #reaction mob.notice.orc sound=mob.orc.notice
 #reaction mob.notice.troll sound=mob.troll.notice
 #reaction mob.notice.undead sound=mob.undead.notice
+#reaction mob.special.howl sound=mob.special.howl
+#reaction mob.special.howl_far sound=mob.special.howl_far
+#reaction mob.special.roar sound=mob.special.roar
+#reaction mob.special.shriek sound=mob.special.shriek
+#reaction mob.special.tail sound=mob.special.tail
+#reaction mob.special.web sound=mob.special.web
+#reaction mob.special.whip sound=mob.special.whip
+#reaction mob.special.wind sound=mob.special.wind
 
 # Skills (sound only).
 #reaction skill.backstab sound=skill.backstab
@@ -231,7 +241,6 @@
 #reaction cast.gather.west sound=cast.west
 
 # Spells, by their group or their name (sound only).
-#reaction spell.group sound=spell.other
 #reaction spell.group.bane sound=spell.bane
 #reaction spell.group.earth sound=spell.earth
 #reaction spell.group.fire sound=spell.fire
@@ -247,14 +256,35 @@
 #reaction spell.group.travel sound=spell.travel
 #reaction spell.group.ward sound=spell.ward
 #reaction spell.land sound=spell.land.struck
+#reaction spell.named.armour sound=spell.armour
 #reaction spell.named.black_breath sound=spell.black_breath
-#reaction spell.named.bless sound=spell.bless
+#reaction spell.named.block_door sound=spell.door
+#reaction spell.named.break_door sound=spell.door
 #reaction spell.named.call_lightning sound=spell.call_lightning
+#reaction spell.named.charm sound=spell.charm
+#reaction spell.named.colour_spray sound=spell.colour_spray
+#reaction spell.named.cure_critic sound=spell.cure_critic
+#reaction spell.named.cure_light sound=spell.cure_light
+#reaction spell.named.cure_serious sound=spell.cure_serious
 #reaction spell.named.dispel_evil sound=spell.dispel_evil
-#reaction spell.named.raise_dead sound=spell.raise_dead
-#reaction spell.received sound=spell.land.received
+#reaction spell.named.enchant sound=spell.enchant
+#reaction spell.named.energy_drain sound=spell.energy_drain
+#reaction spell.named.fireball sound=spell.fireball
+#reaction spell.named.heal sound=spell.heal
+#reaction spell.named.lightning_bolt sound=spell.lightning_bolt
+#reaction spell.named.portal sound=spell.portal
+#reaction spell.named.protection_from_evil sound=spell.protection_from_evil
+#reaction spell.named.sanctuary sound=spell.sanctuary
+#reaction spell.named.shield sound=spell.shield
+#reaction spell.named.shocking_grasp sound=spell.shocking_grasp
+#reaction spell.named.silence sound=spell.silence
+#reaction spell.named.store sound=spell.store
+#reaction spell.named.summon sound=spell.portal
+#reaction spell.named.word_of_recall sound=spell.portal
 
 # Steps (sound only).
+#reaction step.climb sound=step.climb
+#reaction step.dismount sound=step.dismount
 #reaction step.foot sound=step.foot
 #reaction step.foot.grass sound=step.foot.grass
 #reaction step.foot.gravel sound=step.foot.gravel
@@ -264,6 +294,8 @@
 #reaction step.foot.wood sound=step.foot.wood
 #reaction step.hoof sound=step.hoof
 #reaction step.hoof.wade sound=step.wade
+#reaction step.mount sound=step.mount
+#reaction step.splash sound=step.splash
 #reaction step.swim sound=step.swim
 
 # Things you handle (sound only).

@@ -5,14 +5,18 @@ import json
 import math
 import os
 import struct
+import sys
 import types
 import unittest
 
 import numpy as np
 
+from bake.coarse_plan import plan_world
 from bake.edges import way_sides
-from bake.shared import mapxml
+from bake.room_rules.side_records import geometry
+from bake.shared import mapxml, side_key
 from bake.side_pieces import side_pieces_file
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORLD = os.path.join(ROOT, "data", "world")
@@ -21,6 +25,13 @@ UNITS = 16.0
 TILE = 64.0
 CLOSE = 0.03
 INTO = {"north": (0, -1), "south": (0, 1), "east": (-1, 0), "west": (1, 0)}
+AT_OPENING = 0.1
+HAND_PLACES = {"2433:north|2434:south b", "2474:south|2479:north a", "11214:south|11215:north a", "2420:east|2462:west a",
+               "2422:north|2423:south a", "2474:west|2475:east a"}
+STILL_APART = {
+    "113436:east|113449:west a": "its portal row stands it at the middle of the side, not of the stretch the rooms share",
+    "37908:north|37909:south b": "the window is right and the bake's entrance row is wrong: it lacks along_b, so b is read at a's place",
+}
 
 
 def table(name):
@@ -32,11 +43,12 @@ def rooms_drawn(edges):
     rooms = {}
     for room in mapxml.rooms_of(os.path.join(ROOT, "data", "map")):
         x, y, storey = room.x, room.y, room.z
-        rooms[("world", room.id)] = ([x - 0.5, y - 0.5, 1.0, 1.0], storey)
+        rooms[("world", room.id)] = ([x - 0.5, y - 0.5, 1.0, 1.0], storey, 1.0)
     for frame, rows in [("world", edges["world"])] + [(name, held["rooms"]) for name, held in edges["frames"].items()]:
+        scale = 5 if frame == "world" else 6
         for room, row in rows.items():
             storey = rooms.get((frame, room), (None, 0))[1]
-            rooms[(frame, room)] = (row[:4], row[4] if len(row) > 4 else storey)
+            rooms[(frame, room)] = (row[:4], row[4] if len(row) > 4 else storey, row[scale] if len(row) > scale else 1.0)
     return rooms
 
 
@@ -47,9 +59,11 @@ def layout_of(rooms, frame):
             return {}
         x, y, w, h = held[0]
         return {"centre": [x + w / 2, y + h / 2], "size": [w, h]}
-    return types.SimpleNamespace(of=of, storey_of=lambda rid: rooms[(frame, rid)][1])
+    return types.SimpleNamespace(of=of, storey_of=lambda rid: rooms[(frame, rid)][1],
+                                 scale_of=lambda rid: rooms[(frame, rid)][2])
 
 
+@needs_bake
 def gates():
     head, rows = side_pieces_file.read(PIECES)
     role = head["roles"].index("kit_door")
@@ -66,7 +80,7 @@ def drawn_depths(head):
     """{record index: how deep the game draws that kit piece, a share of its model}: the poses after the records (kit_batches.py assemble())."""
     with open(PIECES, "rb") as file:
         raw = side_pieces_file.unpack(file.read())
-    at = side_pieces_file.split(raw)[1] + int(head["count"]) * side_pieces_file.width(head)
+    at = side_pieces_file.split(raw)[1] + int(head["count"]) * side_pieces_file.RECORD.itemsize
     if raw[at:at + 4] != b"KTB1":
         raise ValueError("side_pieces.bin holds no kit batches")
     tiles = struct.unpack_from("<I", raw, at + 4)[0]
@@ -81,6 +95,106 @@ def drawn_depths(head):
             i += 1 + 13 * n
         start = stop
     return found
+
+
+def windows_by_the_rule(rows, rooms, portals):
+    made = {}
+    for key, row in rows.items():
+        faces = {f: dict(face, window=dict(face["window"])) for f, face in row["faces"].items()}
+        edge = portals[key]
+        for f, face in faces.items():
+            east, south = (float(n) * 8.0 for n in geometry.NORMALS[way_sides.SIDES.index(face["dir"])])
+            along = way_sides.hand_along(edge, f)
+            if along is not None:
+                east, south = (east, -along) if face["dir"] in ("east", "west") else (along, south)
+            face["window"]["at"] = [way_sides.snapped(east), way_sides.snapped(-south)]
+        if len({face["frame"] for face in faces.values()}) == 1:
+            step = types.SimpleNamespace(layout=layout_of(rooms, faces["a"]["frame"]))
+            shuts = str((row.get("leaf") or {}).get("kind", "none")) != "none"
+            way_sides.centre_windows(step, edge, faces, way_sides.hand_placed(edge, faces, shuts))
+        made[key] = faces
+    return made
+
+
+def middle_of_the_drawn_stretch(face, held, portals, rooms):
+    """World units from the middle of the face's room to the middle of the stretch side piece `held` stands on, along the face's side."""
+    edge = portals[held] if held in portals else {"a": str(face["room"]), "dir_a": face["dir"]}
+    stood = {}
+    for rid in (edge["a"], edge.get("b")):
+        if (face["frame"], rid) in rooms:
+            (x, y, w, h), _storey, scale = rooms[(face["frame"], rid)]
+            stood[rid] = {"rect": [x, y, x + w, y + h], "scale": scale}
+    p, q = plan_world.stretch_of(stood, edge)
+    k = 0 if face["dir"] in ("north", "south") else 1
+    rect = rooms[(face["frame"], face["room"])][0]
+    return ((p[k] + q[k]) / 2 - rect[k] - rect[2 + k] / 2) * UNITS
+
+
+def off_the_drawn_opening(rows, faces_of, rooms, portals, drawn, pieces):
+    """({"key face": world units from the opening the side piece draws}, {why a face could not be checked: how many}, faces checked, how many of
+    them on a side drawn without an entrance row, by whether the way has a leaf: there the opening is the middle of the drawn stretch)."""
+    off, unchecked, checked, bare = {}, collections.Counter(), 0, collections.Counter()
+    for key, row in rows.items():
+        for f, face in faces_of[key].items():
+            own = "%s:%s|" % (face["room"], face["dir"])
+            held = next((side for held_in in (drawn, pieces) for side in (own, key) if side in held_in), None)
+            where = (face["frame"], face["room"])
+            modelled = (held in drawn and drawn[held][2] == "model") or str(row.get("drawer", "")).startswith("model:")
+            why = ("nothing is drawn on its side" if held is None else
+                   "a model stands in the way" if modelled and held in drawn else
+                   "a model stands in the way, on a side with no entrance row" if modelled else
+                   "its room is not drawn in its frame" if where not in rooms else "")
+            if why:
+                unchecked[why] += 1
+                continue
+            k = 0 if face["dir"] in ("north", "south") else 1
+            rect, _storey, scale = rooms[where]
+            if held in drawn:
+                entrance = drawn[held]
+                names = [room for room, _side in side_key.sides_of(held)]
+                along = entrance[5] if len(entrance) > 5 and names.index(str(face["room"])) == 1 else entrance[0]
+                want = along if min(rect[2], rect[3], scale) < 1.0 else along / rect[2 + k]
+            else:
+                want = middle_of_the_drawn_stretch(face, held, portals, rooms) / rect[2 + k]
+                bare["with a leaf" if str((row.get("leaf") or {}).get("kind", "none")) != "none" else "without a leaf"] += 1
+            apart = abs(face["window"]["at"][k] - want) * rect[2 + k]
+            checked += 1
+            if apart > AT_OPENING:
+                off["%s %s" % (key, f)] = round(apart, 2)
+    return off, unchecked, checked, bare
+
+
+@needs_bake
+def ways_and_drawn_openings():
+    edges = table("edges.json.gz")
+    rows = {key: row for key, row in table("ways.json.gz")["sides"]["rows"].items()
+            if all(face.get("dir") in way_sides.SIDES and (face.get("window") or {}).get("at") for face in row["faces"].values())}
+    head = side_pieces_file.read_header(PIECES)
+    return rows, rooms_drawn(edges), {edge["key"]: edge for edge in edges["edges"]}, head["entrances"], set(head["edges"])
+
+
+class WindowsMeetTheDrawnOpening(unittest.TestCase):
+    def setUp(self):
+        if not os.path.exists(PIECES):
+            why = "not checked: no way face was compared with its drawn opening, there is no baked side_pieces.bin"
+            print(why, file=sys.stderr)
+            self.skipTest(why)
+
+    def check(self, rows, faces_of, rooms, portals, drawn, pieces):
+        off, unchecked, checked, bare = off_the_drawn_opening(rows, faces_of, rooms, portals, drawn, pieces)
+        said = ("%d way faces compared with what is drawn, %d of them on a side with no entrance row (%s); not compared: %s"
+                % (checked, sum(bare.values()), dict(bare), dict(unchecked)))
+        print(said, file=sys.stderr)
+        self.assertGreater(checked, 0, said)
+        self.assertEqual({face: apart for face, apart in off.items() if face not in HAND_PLACES | set(STILL_APART)}, {}, said)
+
+    def test_every_baked_way_window_is_on_the_opening_its_side_piece_draws(self):
+        rows, rooms, portals, drawn, pieces = ways_and_drawn_openings()
+        self.check(rows, {key: row["faces"] for key, row in rows.items()}, rooms, portals, drawn, pieces)
+
+    def test_the_rule_puts_every_way_window_on_the_opening_its_side_piece_draws(self):
+        rows, rooms, portals, drawn, pieces = ways_and_drawn_openings()
+        self.check(rows, windows_by_the_rule(rows, rooms, portals), rooms, portals, drawn, pieces)
 
 
 @unittest.skipUnless(os.path.exists(PIECES), "no baked world")

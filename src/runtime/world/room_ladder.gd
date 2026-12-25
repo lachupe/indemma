@@ -165,7 +165,7 @@ func step_background(until: int) -> void:
 			return
 
 func _lay(until: int) -> bool:
-	if window.plans.ready.is_empty():
+	if window.plans.ready.is_empty() and not window.plans.late_ready():
 		return false
 	FrameBudget.begin(&"fill.plans")
 	window.plans.finish_ready(until)

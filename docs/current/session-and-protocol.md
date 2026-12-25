@@ -307,11 +307,18 @@ the fade at a door, its nameplate whole. Not the meshes' `transparency`: only Fo
 figure casts no shadow, and a tint, shell or rim on it shows weaker; silhouette creatures (a shader material) and the capsule stay solid. MUME marks others standing in hiding only in the room's text ("(hidden)"), which is not read. Sounds: `skill.use.<name>` and, where
 `data/config/system/reactions.txt` has a row, `skill.use.<name>.<stage>` (`SkillSounds.told_event()`).
 
+**Special attacks** (FEAT.551). A creature's own attack told in one line (a spider's web start and web, a wraith's wind and shriek, a lion's roar, a wolf's howl, the howl heard from another room with its `direction`, the Balrog's whip, a tail) is MMapper's `special` and goes out on `CombatFeed.special(detail, actor, target, direction, event)`; a tail slap that knocks somebody down is a `bash` with detail `tail` on the wire, never a `special`: CombatFeed derives the `special` and sends it on `bash` too, and `SkillSounds` skips the bash sound for it while `mob.special.tail` has a sound, so a slap is one sound. Only `FightSounds.on_special()` reads it: `mob.special.<web|wind|shriek|roar|howl|howl_far|whip|tail>` at the creature's figure, a web start and its web one sound (keyed on the creature and its target, so two spiders of one name webbing one victim are still one), a missed arrow (`blow.miss.missile`) 1.5 m beyond the target at the landing strike's delay from `blow_timed` (a miss never reaches `blow_contact`), the far howl 24 m off towards its direction, a sound only where reactions.txt has a line for it.
+
+**Riding, climbing, deep water, arrow on mail** (FEAT.550, FEAT.584). Getting on or off a mount is MMapper's `ride` (`mount`, `dismount`, `unseated`) and goes out on `CombatFeed.ride(detail, actor, mount, event)`; a `dismount` of you straight after the `refused` `thrown` is sent as `unseated`. `StepSounds.on_ride()` plays `step.mount` or `step.dismount` (a reactions line each) at once: yours with no place, another's at its figure, quieter and dropped when busy; `unseated` is silent. `StepSounds.tick()` plays `step.climb` when a figure's shown pose turns to `climb` or `climb_down` (the walker's climb) and `step.splash` when `EntityView.swims()` turns true for a figure whose body was seen out of the water (`water` empty) on the tick before (a figure with no body yet, or one already in the water, is never a splash), the climb for a figure seen on the tick before; no text is read for either. An arrow that hits you (`blow.land.missile`) is `blow.land.missile.mail` (`fight.arrow.mail`) when the event's `part` is worn in a slot (body, arms, legs, hands, feet, head) whose item name has `mail` in your equipment (`CharItems.worn_in`); another's arrow is never mail, and nothing known is the plain landing.
+
 ## The fight on the figures
 
 `CombatDirector` turns events into what figures do. Fight state is GMCP's; only events are text's. Blows play one
 exchange at a time (MUME has no rounds). The player's opponent is joined by a red tether on the floor; everyone
-fighting the player wears the hostile ring; `CombatCamera` closes in on a fight and gives way to the player's zoom.
+fighting the player wears the hostile ring; `CombatCamera` closes in on a fight and gives way to the player's
+own zoom or pan: while the lines stand it frames everybody in them with their nameplates (`extents()`, `framed()`), about
+two thirds of the picture's shorter side (`FILL`) and inside the part the panels leave free, and it follows only a change
+large enough to see (`FURTHER_BY`, `CLOSER_BY`).
 **Who fights whom** (`CombatTethers`): pairs read from `Room.Chars` `fighting` alone; one fighting the player gets
 the warm tether, the player's target and its foe an amber one, other pairs a faint ochre one; they fade in
 `PAIR_FADE` 0.25 s. **Who is who** (`blow_pair()`): look-alikes are resolved by the `fighting` links, the player's
@@ -339,7 +346,7 @@ back and throws sparks. A combo's `_Rec` half recovers the stance.
 ### From the saddle
 
 A rider fights from its mount, which stands quartering: the foe `MOUNT_BEARING` (60 degrees) to the right of its
-heading, `SADDLE_REACH` 1.3 from the saddle, two riders `SADDLES_APART` 1.65. `RoomOccupants.fight_places()` places
+heading, `SADDLE_REACH` 1.3 from the saddle, two riders `SADDLES_APART` 1.65. `RoomOccupantsFight.fight_places()` places
 the mount (`SADDLE_ROW` 1.5 round a mounted player). The rider turns in the saddle (`SaddleLock.aim`, at most
 `AIM_MOST`, held `AIM_HOLD` 3 s); leans go to the trunk, the drive is the mount's surge, a struck rider gives half the
 recoil (`RIDER_RECOIL`) and the mount shies from weight `SHY_FROM` 0.65. One on foot keeps `MOUNT_FLANK` 0.45 off.
@@ -378,9 +385,11 @@ Each played cue is also a record (`FxCue`), drawn or not: `FxPlayer.sounded(cue,
 moments, gather, release, fizzle, backfire, carrier, impact, kill and ended, before the look-up, the Spell effects
 setting and the budget. The cue records `caster_is_player` and `target_is_player` independently where known.
 The cue's `carried` flag links its impact to its flight. Each moment's `positioned` says whether the relevant figure or an explicit point supplies a position.
-An unseen caster stays centred even when the target supplies fallback coordinates. An incoming carrier
-sounds at its visible caster and lands with a centred strike and thump. Self casts and beneficial affects
-have no incoming thump. Visual priority stays separate. Other facts include `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
+An unseen caster stays centred even when the target supplies fallback coordinates. A carrier and a release are silent: a spell lands with one sound at its impact (centred when it lands on the player).
+The impact is the carrier's or the affect line's where there is one (a `refresh` or `resisted` affect line sounds nothing). For any other
+cast whose spell is not in `CombatDirector.SPELLS`, `CombatDirector.on_element()` takes the prompt that follows the `done`, and
+`SpellLandings.take()` says which play `cast/land`: all but those an affect line since the last prompt told (`tell()`; the cure
+spells count as `heal`). `done` names no target, so `cast/land` is placed at the caster. Visual priority stays separate. Other facts include `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
 `lands_at` and `serial` (gather and its ended share one, as do a carrier's moments; `to` at the carrier). A caster with no figure still sounds (`source` null,
 `at` the target, else the caster, else the listener); `CombatDirector.on_unseen_cast()` keeps such casts by name with
 the ring's timeout. Blows and the parry's sparks never sound through it: they are CombatBlows' own. The sound engine
@@ -427,10 +436,10 @@ impact for a hit or a dodge and at the clang for a parry; a miss has no contact.
 
 A spell's sounds hang off `FxPlayer.sounded` alone: only `SpellSounds` (`src/runtime/audio/spell_sounds.gd`, fact
 `sound.world_source`) listens. Its events, found by `SoundCatalogue.heard_on()`: `cast.gather.<voice>.<class>` (a
-murmur, ended at the cast's next moment), `cast.fizzle.<voice>`, `cast.backfire.<voice>`, `spell.group.<group>.<voice>`
-at the carrier (or at the impact of a spell with none), `spell.named.<spell>` first where a spell has its own row,
-`spell.land.<group>` at a carried spell's impact and `spell.received` for one that lands on the player. Files come from
-the `SPELLS` and `CASTS` tables of `tools/sound_loops.py`, none longer than 1.5 s.
+murmur, ended at the cast's next moment), `cast.fizzle.<voice>`, `cast.backfire.<voice>`, `spell.named.<spell>` first where a spell has its own row,
+else `spell.group.<group>.<voice>`, else `spell.land` (`spell.land.struck`), played once where the spell lands. A lost armour, shield or
+sanctuary rings through its `effect.spell.lost.*` reaction. Files come from `tools/sound_spells.py` (landings, none longer than 2.5 s) and the
+`CASTS` and older `SPELLS` tables of `tools/sound_loops.py` (casts, 1.5 s).
 
 The echo of the world sounds is `RoomAcoustics` (`src/runtime/audio/room_acoustics.gd`, fact `sound.acoustics`): the
 class of the listener's room picks a row of `data/audio/acoustics.json`, and one reverb on the World bus glides to it.

@@ -144,15 +144,13 @@ static func floor_lattice(occ: RoomOccupants) -> Array[Vector3]:
 			x += pitch
 	return found
 
-## Those of `lattice` the crowd stands on: seen and clear, the room's active area's nearest the player first, then those on
-## its ways (a crowd too big for the area spills along them, FEAT.303).
 static func seen_spots(occ: RoomOccupants, lattice: Array[Vector3]) -> PackedVector3Array:
 	var found: Array[Vector3] = []
 	var spill: Array[Vector3] = []
-	var area: ActiveArea = area_of(occ)
+	var view: MapRoomView = built_view(occ)
 	for point: Vector3 in lattice:
 		if seen(occ, point) and clear_floor(occ, point):
-			if area == null or area.holds(occ.ground_view.to_local(point)):
+			if view == null or FigureFloor.in_middle(view, view.to_local(point)):
 				found.append(point)
 			else:
 				spill.append(point)

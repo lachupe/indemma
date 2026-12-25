@@ -11,6 +11,7 @@ func run() -> void:
 	rest_checks()
 	fallback_checks()
 	own_only_checks()
+	special_checks()
 	shipped_checks()
 	shot_checks()
 	end_test(0)
@@ -67,6 +68,27 @@ func fallback_checks() -> void:
 		"a voiced mob reaches its kind's heavy cry before its own non-heavy cry")
 	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a brown bear", 0.0, true))) == "bear.hurt.heavy",
 		"a voice's own heavy cry still wins over its kind's heavy cry")
+
+func special_checks() -> void:
+	var voices: MobVoices = made()
+	var details: Dictionary[String, String] = {"web-start": "web", "web": "web", "wind": "wind", "shriek": "shriek", "roar": "roar",
+		"howl": "howl", "far-howl": "howl_far", "whip": "whip", "tail": "tail"}
+	for detail: String in details:
+		check(MobVoices.special_event(detail) == "mob.special." + details[detail], "%s is mob.special.%s" % [detail, details[detail]])
+		check(voices.said_special(detail, "a creature nobody knows", "", 0.0) == "mob.special." + details[detail], "%s needs no race" % detail)
+	check(MobVoices.special_event("mystery").is_empty(), "an attack this client does not know has no event")
+	check(voices.said_special("wind", "you", "", 0.0).is_empty(), "the player's own character is never a mob")
+	voices.special_spoken("web-start", "a grey wolf", "you", 10.0)
+	check(voices.said_special("web", "a grey wolf", "you", 11.0).is_empty(), "a web after its start is the same attack")
+	check(not voices.said_special("web", "a grey wolf", "a tall man", 11.0).is_empty(), "the same creature webbing somebody else is another attack")
+	check(not voices.said_special("web", "a brown bear", "you", 11.0).is_empty(), "another creature's is its own")
+	check(not voices.said_special("web", "a grey wolf", "you", 10.0 + MobVoices.SPECIAL_RESTS["web"]).is_empty(), "a later one sounds")
+	voices.special_spoken("wind", "a grey wolf", "", 10.0)
+	check(not voices.said_special("wind", "a grey wolf", "", 10.0).is_empty(), "two winds are two sounds")
+	voices.forget()
+	check(not voices.said_special("web", "a grey wolf", "you", 11.0).is_empty(), "a new room forgets them")
+	check(MobVoices.way_of("east") == Vector3.RIGHT and MobVoices.way_of("north") == Vector3.FORWARD and MobVoices.way_of("up") == Vector3.UP, "east is +x, north is -z")
+	check(MobVoices.way_of("sideways") == Vector3.ZERO, "no such way")
 
 func own_only_checks() -> void:
 	var files: Dictionary = {"files": ["a.ogg"]}

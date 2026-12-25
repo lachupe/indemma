@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "damp-cave-2323747",
  "space": "space:damp-cave",
- "bundle_hash": "50fa2b0554b7",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small wet cave system under the hills by the rivers, entered by a door down from the bed of the Trickling Stream into an algae-drenched cave with knee-deep seepage water. Westward and south the damp caves lead to a crossing that stone giants have made into their home, with a modest abode in a dry granite cavern to the west, a natural dry cavern and a sloping tunnel that climbs out through a door to the Corner of the Hills; south of the crossing a smoothed deep tunnel leads down to the giants' bunk cave, where the system ends.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Hidden from the outside world, this cave"
+   "quote": "Hidden from the outside world, this cave",
+   "text_hash": "8b909233d286"
   },
   {
    "key": "mume:13196461",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling of the cavern is formed"
+   "quote": "The ceiling of the cavern is formed",
+   "text_hash": "e674ebd8d98d"
   },
   {
    "key": "mume:5604394",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "these caverns were undoubtedly built by nature"
+   "quote": "these caverns were undoubtedly built by nature",
+   "text_hash": "3907230d2f13"
   },
   {
    "key": "mume:7510324",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "cut into the unyielding rock"
+   "quote": "cut into the unyielding rock",
+   "text_hash": "7ca9634bc15f"
   },
   {
    "key": "mume:10054170",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "formed inside the hard granite mountainside"
+   "quote": "formed inside the hard granite mountainside",
+   "text_hash": "dfaf86a1a552"
   },
   {
    "key": "mume:2433382",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "the cavern\nsystem ends here"
+   "quote": "the cavern\nsystem ends here",
+   "text_hash": "962755516716"
   },
   {
    "key": "mume:15487208",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a sizable natural cavern with a high ceiling"
+   "quote": "a sizable natural cavern with a high ceiling",
+   "text_hash": "2610ae564cce"
   },
   {
    "key": "mume:6283433",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The rocky ceiling has a large, deep fissure"
+   "quote": "The rocky ceiling has a large, deep fissure",
+   "text_hash": "68f79decb552"
   }
  ],
  "ways": [

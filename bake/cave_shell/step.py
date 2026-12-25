@@ -93,14 +93,9 @@ def storey_parts(f, place, storey):
 
 
 def built_parts(f, place, storey):
-    """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, a way down's shaft cut through ground
-    and lid (ways.cut_shafts(), B10b: the one place the vertical ways' footprint is cut, at the spot the way records give), and a way up's
-    opening through the ceiling (B10c, ADR 0185)."""
-    whole = mesh.open_voids(mesh.build(f), place.open_over(storey))
-    downs = [box for _k, box in ways.shaft_boxes(place, storey)]
-    ups = [box for _k, box in ways.up_boxes(place, storey)]
-    parts = ways.cut_shafts(ways.cut_shafts(whole, downs), ups, ways.CEILING_PARTS)
-    return ways.lined(ways.lined(parts, whole, downs, "down"), whole, ups, "up")
+    """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, its ways up and down opened
+    (ways.opened())."""
+    return ways.opened(mesh.open_voids(mesh.build(f), place.open_over(storey)), place, storey)
 
 
 PLAN_ROOMS = 25
@@ -137,7 +132,8 @@ def frame_prep(inputs):
         r.tint = tone.tint_of(r, rock)
     loaded = pickle.dumps(place)
     info = {"rock": rock, "rooms": sorted(r.id for r in place.rooms.values() if r.shell),
-            "forms": {r.id: r.owner for r in place.rooms.values() if r.shell}}
+            "forms": {r.id: r.owner for r in place.rooms.values() if r.shell},
+            "surfaces": {r.id: tone.surface_of(r) for r in place.rooms.values() if r.shell}}
     doors = copy.deepcopy(place.doors)
     ways.seat({storey: StoreyField(place, storey) for storey in place.storeys()}, place)
     ways.floor_rises(place)
@@ -179,11 +175,11 @@ def tiles_task(place_bytes, spots, storey, aprons):
 
 
 def openings_task(place_bytes, spots, storey, aprons):
-    """A storey's openings: {halls, clears: {door: clearance} of its doors, windows: the plain windows' widths}."""
+    """A storey's openings: {halls, clears: {door: clearance} of its doors, windows: the plain windows' widths, seams: mesh.seam_roofs()}."""
     place = placed(place_bytes, spots)
     f = StoreyField(place, storey)
     f.aprons = aprons
-    out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey)}
+    out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey), "seams": mesh.seam_roofs(f)}
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]
         if room.storey == storey and "clear" not in door:
@@ -405,7 +401,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     for frame in frames:
         prep, done = bake.frame(frame)
         doors = copy.deepcopy(prep["doors"])
-        row = dict(prep["info"], storeys={}, halls={}, doors=doors, formations={}, secrets={})
+        row = dict(prep["info"], storeys={}, halls={}, doors=doors, formations={}, secrets={}, seams={})
         maps = []
         for storey, _spots in prep["spots"]:
             part, hidden = done[storey]
@@ -419,6 +415,8 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
             for key, clear in part["clears"].items():
                 doors[key].setdefault("clear", clear)
             widths.update(part.get("windows", {}))
+            for room, sides in part["seams"].items():
+                row["seams"].setdefault(room, {}).update(sides)
             triangles += part["triangles"]
             folds += part.get("folds", 0)
             if part.get("loose"):

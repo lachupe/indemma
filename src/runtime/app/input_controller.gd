@@ -441,6 +441,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	# code is compared here. The movement pad is not repeated: _input claims it by physical position ahead of the GUI,
 	# which is the one reading that survives Num Lock, and what it left alone (a field being typed into) is not a step.
 	if bindings().on_pad(key): return
+	if bindings().by_position(key) and editing_field(): return
 	# This handler only runs for events the GUI did not consume, so a field that is taking a keystroke has already
 	# stopped it from arriving. Function keys and Ctrl chords a field refuses reach here even while the command line
 	# is being typed into.

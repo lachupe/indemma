@@ -7,6 +7,13 @@ const CURB_WIDTH: float = 0.28
 const CURB_HEIGHT: float = 0.18
 const HALF := Grid.SIZE * 0.5
 const DROP_LENGTH := 0.85
+const ACROSS_STEPS := 4
+const BLOCK := 1.45
+const SWELL_MOST := 0.03
+const LOOSE: Array[String] = ["gravel", "earth", "sand"]
+const FLOWERS: Array[String] = ["flower_yellow", "flower_purple", "fern", "flower_yellow"]
+const FLOWER_STEP := 0.55
+const FLOWER_BAND := 0.9
 const SLAB_REACH := 0.8
 const RUN_MIN := SIDEWALK_WIDTH + CURB_WIDTH * 0.5 + DROP_LENGTH
 
@@ -36,6 +43,26 @@ static func lane_edge(profile: Vector4, along: float, across: float = 1.0) -> fl
 		return lerpf(profile.y, end, t) * 0.5
 	return lerpf(profile.y * 0.5, maxf(profile.y * 0.5, HALF * across - SIDEWALK_WIDTH - CURB_WIDTH * 0.5), smoothstep(0.0, 1.0, t))
 
+static func ordinary_edge(units: float) -> float:
+	return HALF * units - SIDEWALK_WIDTH - CURB_WIDTH * 0.5
+
+static func is_plated(lane: Vector4, units: float) -> bool:
+	for step: int in range(-8, 9):
+		if ordinary_edge(units) - lane_edge(lane, float(step), units) > SIDEWALK_WIDTH:
+			return true
+	return false
+
+static func fronted(profile: Dictionary, across: int, sign: float) -> bool:
+	var fronts := TypedRead.dict(profile, "fronts")
+	for side: int in range(Grid.SIDES.size()):
+		var normal: Vector3 = RectIndex.side_normal(side)
+		if is_equal_approx(normal[across], sign) and fronts.has(Grid.SIDES[side]):
+			return true
+	return false
+
+static func keeps_width(profile: Dictionary, lane: Vector4, across: int, sign: float, units: float) -> bool:
+	return lane.y > 0.0 and not fronted(profile, across, sign) and is_plated(lane, units)
+
 static func lane_bend(catalogue: MapCatalogue, id: String) -> Vector2:
 	var lane := HouseKitCrown.street_widths(id)
 	var bend := Vector2.ZERO
@@ -49,47 +76,75 @@ static func lane_bend(catalogue: MapCatalogue, id: String) -> Vector2:
 			bend[end] = RoomAttach.face_opening(HouseDoor.known_face(catalogue, id, Grid.SIDES[side]), side, plot, 1.0).x
 	return bend
 
-static func flank_edge(profile: Vector4, bend: Vector2, side: int, along: float, plot: Vector2 = Vector2.ONE) -> float:
-	var edge := lane_edge(profile, along, plot[side % 2])
+static func bent_edge(lane: Vector4, bend: Vector2, side: int, along: float, plot: Vector2 = Vector2.ONE) -> float:
+	var edge := lane_edge(lane, along, plot[side % 2])
 	var offset := bend.x if along < 0.0 else bend.y
 	if offset == 0.0:
 		return edge
 	var reach := HALF * plot[1 - side % 2]
-	var wide := profile.x if along < 0.0 else profile.z
+	var wide := lane.x if along < 0.0 else lane.z
 	var out := absf(along) * plot[1 - side % 2]
 	var slope := RoadLines.road_bend_slope(offset, reach, wide, out)
 	return edge * sqrt(1.0 + slope * slope) + RoadLines.road_bend(offset, reach, wide, out) * (-1.0 if side < 2 else 1.0)
 
-static func in_lane(profile: Vector4, bend: Vector2, at: Vector3, radius: float, plot: Vector2) -> bool:
-	var across := 2 if profile.w > 0.5 else 0
-	var first := int(profile.w)
+static func flank_edge(profile: Dictionary, lane: Vector4, bend: Vector2, side: int, along: float, plot: Vector2) -> float:
+	var edge := bent_edge(lane, bend, side, along, plot)
+	var axis: int = 2 if side % 2 == 1 else 0
+	if keeps_width(profile, lane, axis, signf(RectIndex.side_normal(side)[axis]), plot[side % 2]):
+		return maxf(edge, ordinary_edge(plot[side % 2]))
+	return edge
+
+static func in_lane(lane: Vector4, bend: Vector2, at: Vector3, radius: float, plot: Vector2) -> bool:
+	var across := 2 if lane.w > 0.5 else 0
+	var first := int(lane.w)
 	var from_middle := at[across] * plot[first]
-	return from_middle < flank_edge(profile, bend, first + 2, at[2 - across], plot) + radius \
-		and -from_middle < flank_edge(profile, bend, first, at[2 - across], plot) + radius
+	return from_middle < bent_edge(lane, bend, first + 2, at[2 - across], plot) + radius \
+		and -from_middle < bent_edge(lane, bend, first, at[2 - across], plot) + radius
 
 static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: bool) -> PackedVector3Array:
-	var plot := breadth(view.catalogue_of(), view.id)
+	var lane := HouseKitCrown.street_widths(view.id)
+	if lane.y > 0.0 and flank_is_open(view, lane, at):
+		lane = Vector4.ZERO
+	var ground := func(point: Vector3) -> float: return DrawnGround.in_room(view, point)
+	return shape(breadth(view.catalogue_of(), view.id), lane, lane_bend(view.catalogue_of(), view.id), HouseKitCrown.street_profile(view.id), paving_of(view) in ["earth", "sand"], at, inward, raised, ground)
+
+static func shape(plot: Vector2, lane: Vector4, bend: Vector2, profile: Dictionary, loose: bool, at: Vector3, inward: Vector3, raised: bool, ground: Callable) -> PackedVector3Array:
 	var within := inward / Vector3(plot.x, 1.0, plot.y)
 	var lip := at + within * (SIDEWALK_WIDTH - CURB_WIDTH * 0.5)
 	var toe := at + within * (SIDEWALK_WIDTH + CURB_WIDTH * 0.5)
-	var lane := HouseKitCrown.street_widths(view.id)
-	if lane.y > 0.0 and not flank_is_open(view, lane, at):
+	if lane.y > 0.0:
 		var across := 2 if lane.w > 0.5 else 0
 		if is_equal_approx(absf(at[across]), HALF) and absf(inward[across]) > 0.99:
 			var wide := plot.y if across == 2 else plot.x
 			var side := int(lane.w) + (0 if at[across] < 0.0 else 2)
-			var edge := flank_edge(lane, lane_bend(view.catalogue_of(), view.id), side, at[2 - across], plot)
+			var edge := flank_edge(profile, lane, bend, side, at[2 - across], plot)
 			toe[across] = signf(at[across]) * edge / wide
 			lip[across] = signf(at[across]) * (edge + CURB_WIDTH) / wide
-	at.y = DrawnGround.in_room(view, at)
-	lip.y = DrawnGround.in_room(view, lip)
-	toe.y = DrawnGround.in_room(view, toe)
-	# Loose road edges wear down towards the wheel tracks without a stone lip.
-	if raised and paving_of(view) in ["earth", "sand"]:
+	var at_height: float = ground.call(at)
+	var lip_height: float = ground.call(lip)
+	var toe_height: float = ground.call(toe)
+	at.y = at_height
+	lip.y = lip_height
+	toe.y = toe_height
+	if raised:
+		var between := PackedFloat32Array()
+		for step: int in range(1, ACROSS_STEPS):
+			var here: float = ground.call(at.lerp(lip, float(step) / ACROSS_STEPS))
+			between.append(here)
+		var over := swell(at.y, between, lip.y)
+		at.y += over
+		lip.y += over
+	if raised and loose:
 		return PackedVector3Array([at, at + Vector3.UP * 0.075, lip + Vector3.UP * 0.05, lip + Vector3.UP * 0.05, toe, toe])
 	var slab := Vector3.UP * (SIDEWALK_HEIGHT if raised else 0.0)
 	var curb := Vector3.UP * (CURB_HEIGHT if raised else 0.0)
 	return PackedVector3Array([at, at + slab, lip + slab, lip + curb, toe + curb, toe])
+
+static func swell(from: float, between: PackedFloat32Array, to: float) -> float:
+	var over := 0.0
+	for step: int in range(between.size()):
+		over = maxf(over, between[step] - lerpf(from, to, float(step + 1) / (between.size() + 1)))
+	return over
 
 static func slab_line(ground: MapRoomView, edge_points: PackedVector3Array, steps: int) -> PackedVector3Array:
 	var from := edge_points[1]
@@ -122,11 +177,25 @@ static func strip(walk: SurfaceTool, curb: SurfaceTool, a: PackedVector3Array, b
 	_quad(curb, a[3], b[3], b[4], a[4], Vector3.UP)
 	_quad(curb, a[4], b[4], b[5], a[5], across)
 
+static func smooth_run(view: MapRoomView, start: Vector3, finish: Vector3, length: float) -> bool:
+	var steps := maxi(2, roundi(length / BLOCK) * 2)
+	var last := DrawnGround.in_room(view, start)
+	var middle := last
+	for step: int in range(1, steps + 1):
+		var here := DrawnGround.in_room(view, start.lerp(finish, float(step) / steps))
+		if step % 2 == 0:
+			if absf(middle - (last + here) * 0.5) > SWELL_MOST:
+				return false
+			last = here
+		else:
+			middle = here
+	return true
+
 static func laid_run(view: MapRoomView, walk: SurfaceTool, curb: SurfaceTool, start: Vector3, finish: Vector3,
 		start_dir: Vector3, end_dir: Vector3) -> void:
 	var plot := breadth(view.catalogue_of(), view.id)
 	var length := ((finish - start) * Vector3(plot.x, 1.0, plot.y)).length()
-	var blocks := maxi(1, roundi(length / 1.45))
+	var blocks := maxi(1, roundi(length / (BLOCK if smooth_run(view, start, finish, length) else BLOCK / 3.0)))
 	# A complete run needs a vertex at its narrowest point, even when
 	# the nominal slab length would leave one slab across the middle.
 	if is_equal_approx(start.distance_to(finish), Grid.SIZE) and HouseKitCrown.street_widths(view.id).y > 0.0:
@@ -231,17 +300,17 @@ static func paving_of(view: MapRoomView) -> String:
 	var floor := TypedRead.text(look, RoomMaterials.FLOOR)
 	return TypedRead.text(look, RoomMaterials.STREET) if floor.is_empty() else floor
 
-static func edge_material(surface: String, curb: bool, shader: Shader = HouseKitCrown.RELIEF_SHADER) -> Material:
+static func edge_material(surface: String, curb: bool, shader: Shader = HouseScans.RELIEF_SHADER) -> Material:
 	match surface:
 		"gravel":
-			return HouseKitCrown.material_for("stone", "d7d0bc", shader) if curb else HouseKitCrown.material_for("earth", "c4bcaa", shader)
+			return HouseScans.material_for("stone", "d7d0bc", shader) if curb else HouseScans.material_for("earth", "c4bcaa", shader)
 		"earth":
-			return HouseKitCrown.material_for("earth", "80674b" if curb else "917859", shader)
+			return HouseScans.material_for("earth", "80674b" if curb else "917859", shader)
 		"sand":
-			return HouseKitCrown.material_for("earth", "b3a17d" if curb else "c7b690", shader)
+			return HouseScans.material_for("earth", "b3a17d" if curb else "c7b690", shader)
 		"planks":
-			return HouseKitCrown.material_for("timber", "705339", shader) if curb else HouseKitCrown.material_for("boards", "886a49", shader)
-	return HouseKitCrown.material_for("stone", "747068", shader) if curb else HouseKitCrown.material_for("rubble", "8a857b", shader)
+			return HouseScans.material_for("timber", "705339", shader) if curb else HouseScans.material_for("boards", "886a49", shader)
+	return HouseScans.material_for("cut_stone", "625f59" if curb else "6e6b64", shader)
 
 const FENCES := "res://data/house_kit/street_fences.json"
 
@@ -334,9 +403,15 @@ static func lamp_sites(run: Vector2, radius: float, long: float = 1.0) -> Array[
 			sites.append(along)
 	return sites
 
+static func lamp_edge(profile: Dictionary, lane: Vector4, bend: Vector2, side: int, along: float, reach: float, plot: Vector2) -> float:
+	if lane.y <= 0.0 or side % 2 != int(lane.w):
+		return ordinary_edge(plot[side % 2])
+	return maxf(flank_edge(profile, lane, bend, side, along - reach, plot), flank_edge(profile, lane, bend, side, along + reach, plot))
+
 static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, taken: Array[Vector3], preferred: Dictionary) -> Dictionary:
 	var runs := pavement_runs(id, catalogue, true)
 	var lane := HouseKitCrown.street_widths(id)
+	var profile := HouseKitCrown.street_profile(id)
 	var bend := lane_bend(catalogue, id)
 	var plot := breadth(catalogue, id)
 	var radius := TypedRead.num(spec, "footprint")
@@ -344,6 +419,8 @@ static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, sp
 	var nearest := INF
 	var result := {}
 	var level := 0.06 if view != null and paving_of(view) in ["earth", "sand"] else SIDEWALK_HEIGHT
+	if view != null and village_lane(BakedRooms.word(catalogue, id, "culture"), paving_of(view)):
+		level = 0.0
 	for side: int in range(4):
 		var normal: Vector3 = RectIndex.side_normal(side)
 		var tangent: Vector3 = RectIndex.side_normal(3 - side % 2)
@@ -351,9 +428,7 @@ static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, sp
 		var across := HALF * plot[side % 2]
 		for run: Vector2 in runs[side]:
 			for along: float in lamp_sites(run, radius, long):
-				var edge := across - SIDEWALK_WIDTH - CURB_WIDTH * 0.5
-				if lane.y > 0.0 and side % 2 == int(lane.w):
-					edge = maxf(flank_edge(lane, bend, side, along - radius / long, plot), flank_edge(lane, bend, side, along + radius / long, plot))
+				var edge := lamp_edge(profile, lane, bend, side, along, radius / long, plot)
 				var reach := maxf(across - 1.1, edge + CURB_WIDTH + radius + 0.08)
 				if reach + radius > across - 0.5:
 					continue
@@ -367,8 +442,61 @@ static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, sp
 					nearest = distance
 	return result
 
+static func village_lane(culture: String, paving: String) -> bool:
+	return culture == "hobbit" and paving in LOOSE
+
+static func flower_border(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	if not NatureKit.available():
+		return
+	var plot := breadth(catalogue, view.id)
+	var runs := pavement_runs(view.id, catalogue)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (view.id + ":flowers").hash()
+	var beds: Dictionary[String, Array] = {}
+	for side: int in range(4):
+		var normal: Vector3 = view.normals[side]
+		var tangent: Vector3 = view.normals[3 - side % 2]
+		var long := plot[1 - side % 2]
+		for run: Vector2 in runs[side]:
+			if run.x <= -HALF and run.y >= HALF and not catalogue.room_table.leads(view.id, Grid.SIDES[side]).is_empty():
+				continue
+			var along := run.x * long + FLOWER_STEP
+			while along < run.y * long - FLOWER_STEP:
+				var deep := 0.25 + rng.randf() * FLOWER_BAND
+				var at := normal * (HALF - deep / plot[side % 2]) + tangent * (along / long)
+				at.y = DrawnGround.in_room(view, at)
+				var kind := FLOWERS[rng.randi() % FLOWERS.size()]
+				if not beds.has(kind):
+					beds[kind] = []
+				beds[kind].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.8, 1.25)), at))
+				along += FLOWER_STEP * rng.randf_range(0.6, 1.5)
+	if beds.is_empty():
+		return
+	var holder := Node3D.new()
+	holder.name = "FlowerBorder"
+	view.add_child(holder)
+	for kind: String in beds:
+		var mesh := NatureMeshes.mesh(kind)
+		if mesh == null:
+			continue
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = mesh
+		many.instance_count = beds[kind].size()
+		var poses: Array[Transform3D] = []
+		poses.assign(beds[kind])
+		for index: int in range(poses.size()):
+			many.set_instance_transform(index, Placement.base_on_origin(poses[index], mesh.get_aabb()))
+		var node: MultiMeshInstance3D = DrawReach.batch(many, FarLevels.bias_of(poses))
+		node.name = kind
+		node.material_override = view.shaded_material(mesh, 0)
+		holder.add_child(node)
+
 static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if view == null or catalogue == null or view.bridge or not is_street(catalogue, view.id):
+		return
+	if village_lane(BakedRooms.word(catalogue, view.id, "culture"), paving_of(view)):
+		flower_border(view, catalogue)
 		return
 	var walk_st := SurfaceTool.new()
 	walk_st.begin(Mesh.PRIMITIVE_TRIANGLES)

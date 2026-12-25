@@ -70,6 +70,39 @@ func on_way_in(door: Vector3, spot: Vector3) -> bool:
 	var at: Vector3 = app.actor.position
 	return at.distance_to(door) + at.distance_to(spot) < door.distance_to(spot) + 0.6 and door.distance_to(spot) > 1.0
 
+func walk_foot_checks(window: MapWindow) -> void:
+	var figure: EntityView = app.actor
+	for direction: String in ["up", "down"]:
+		var anchor: Dictionary = window.places("10").get("exit:" + direction, {})
+		check(anchor.has("way"), "The gate's way %s is drawn" % direction)
+		if not anchor.has("way"):
+			continue
+		var kept: Dictionary = anchor.duplicate(true)
+		var goal: Vector3 = window.spot("10", "player")
+		for case: Array in [["seated on the land", -1.84], ["seated on an own floor", 0.6], ["aloft", 0.0], ["with a route over the ground", 1.5]]:
+			var what: String = "A way %s %s" % [direction, case[0]]
+			anchor[WayShape.FLOOR_RISE] = case[1]
+			var at: Vector3 = WayShape.point(anchor)
+			var routed: bool = case[0] == "with a route over the ground"
+			if routed:
+				anchor["ground_route"] = PackedVector3Array([at + Vector3(0.0, 2.0, 0.0), at + Vector3(0.0, 0.25, 1.0)])
+			var foot: float = at.y if routed else WayShape.foot_of(anchor)
+			var foot_y: float = window.in_ground("10", Vector3(at.x, foot, at.z)).y
+			var mouth: Vector3 = app.walker.stair_point("10", direction)
+			check(absf(mouth.y - foot_y) < 0.01, "%s: the walk's foot is the drawn stair's: %.2f against %.2f" % [what, mouth.y, foot_y])
+			var start_y: float = foot_y + (2.0 if routed else WayShape.route(anchor, direction)[0].y)
+			app.walker.come_out_of_way(figure, "10", direction, goal, 1.0)
+			check(absf(figure.position.y - start_y) < 0.01, "%s: the figure comes out at the drawn stair's height: %.2f against %.2f" % [what, figure.position.y, start_y])
+			figure.stop_moving()
+			var way: Node3D = far_ways().target(window, "10", direction, "20" if direction == "up" else "40", direction + ": There")
+			var words: Node3D = way.get_node_or_null("Words") as Node3D
+			check(words != null and absf(words.position.y - foot - FarWays.OVER_WAY) < 0.01,
+				"%s: its words stand over the drawn stair's foot: %.2f against %.2f" % [what, words.position.y if words != null else NAN, foot + FarWays.OVER_WAY])
+			way.free()
+			anchor.clear()
+			anchor.merge(kept.duplicate(true))
+		figure.snap(goal)
+
 func flight_checks(feature: FarWays, window: MapWindow) -> void:
 	var view: MapRoomView = window.views["10"]
 	var before: Array = [view.masonry, view.hewn, view.wall_kit, view.bake_sides]
@@ -134,7 +167,7 @@ func one_flight(feature: FarWays, view: MapRoomView, side: int, hole: Vector2, r
 			highest = maxf(highest, top - floor_y)
 		check(not rising or highest >= last - 0.001, "%s: it rises toward the way" % what)
 	check(highest > FarWays.PASSAGE_RISE - 0.2 if rising else highest < 0.2, "%s: it rises, or lies on the floor: %.2f" % [what, highest])
-	check((flight.get_node_or_null("StairParts") != null) == (rising and view.wall_kit == "dwarven"), "%s: the dwarven stair is laid from its kit's parts" % what)
+	check((flight.get_node_or_null("StairParts") != null) == (rising and KitStair.has_kit(view.wall_kit)), "%s: the stair is laid from its kit's parts" % what)
 	holder.free()
 
 func top_at(flight: Node3D, spot: Vector3) -> float:
@@ -285,6 +318,7 @@ func run() -> void:
 			check(last.global_position.distance_to(side) < first.global_position.distance_to(side) and last.get_aabb().size.y > first.get_aabb().size.y,
 				"its highest step at the doorway")
 	flight_checks(feature, window)
+	walk_foot_checks(window)
 	var empty: Array[Node3D] = []
 	window.extra_tooltip_targets = empty
 	await frames(2)

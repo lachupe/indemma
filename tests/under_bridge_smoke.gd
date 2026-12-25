@@ -299,7 +299,7 @@ func reached_path(label: String, id: String) -> void:
 	var source: Mesh = bridge_source(id)
 	if source == null:
 		return
-	var decks: Variant = source.get_meta(DeckJob.KEPT, null)
+	var decks: Variant = TypedRead.meta(source, DeckJob.KEPT)
 	app.window.plans.finish_all()
 	put_meta(source, DeckJob.KEPT, null)
 	put_meta(source, DeckJob.CARVES, null)
@@ -345,7 +345,7 @@ func rebuilt_deck(id: String, deck: float) -> void:
 		return
 	var middle: Vector3 = window.center(id)
 	var arch: float = DrawnGround.deck_lift(old, middle)
-	var decks: Variant = source.get_meta(DeckJob.KEPT, null)
+	var decks: Variant = TypedRead.meta(source, DeckJob.KEPT)
 	plans.finish_all()
 	put_meta(source, DeckJob.KEPT, null)
 	put_meta(source, DeckJob.CARVES, null)

@@ -8,6 +8,9 @@ const LAWN_CELL: float = 14.0
 const FAR_TREE: float = 34.0
 const OUTER: int = 1
 const INNER: int = 2
+const GATE_KIND: String = "a"
+const GATE_FORMS: Array[Array] = [["gate-frame", false], ["gate-landing", false], ["gate-far", true]]
+const GATE_BOX := AABB(Vector3(-34.0, -8.0, -34.0), Vector3(68.0, 15.0, 68.0))
 
 class Batch:
 	extends RefCounted
@@ -40,7 +43,6 @@ class Sheet:
 
 	var kind: String = ""
 	var arrays: Array = []
-	var level: float = 0.0
 	var inner: bool = false
 
 
@@ -51,6 +53,7 @@ static func make(path: String) -> Array[RefCounted]:
 		return out
 	ground(TypedRead.dict(said, "land"), out)
 	wall(said, out)
+	lamps(said, out)
 	stream(TypedRead.dict(said, "water"), out)
 	trees(said, out)
 	var forest := TypedRead.dict(said, "forest")
@@ -146,23 +149,37 @@ static func wall(said: Dictionary, out: Array[RefCounted]) -> void:
 			one.box = AABB(Vector3(-13.0, -8.0, -13.0) + Vector3(sin(turn), 0.0, cos(turn)) * 7.5, Vector3(26.0, 15.0, 26.0)).grow(6.0)
 			one.add(Transform3D(Basis(Vector3.UP, turn), Vector3(sin(turn), 0.0, cos(turn)) * -one.curve.x))
 			out.append(one)
-	for value: Variant in TypedRead.arr(said, "ends"):
-		var row: Array = value
-		var closing := Batch.new()
-		closing.file = "house_parts/lorien/" + ("revetment" if TypedRead.num_of(row[2]) == 0.0 else "revetment-west")
-		closing.middle = Vector3(TypedRead.num_of(row[0]), 0.0, TypedRead.num_of(row[1]))
-		closing.add(Transform3D.IDENTITY)
-		out.append(closing)
-	var gate := Batch.new()
-	gate.file = "house_parts/lorien/gate-frame"
-	var stands := MallornFrames.pair(said["gate"])
-	gate.middle = Vector3(stands.x, 0.0, stands.y)
-	gate.add(Transform3D.IDENTITY)
-	out.append(gate)
+		if kind == GATE_KIND:
+			for form: Array in GATE_FORMS:
+				var one := Batch.new()
+				one.file = "house_parts/lorien/" + str(form[0])
+				one.from = near if form[1] else 0.0
+				one.until = 0.0 if form[1] else near
+				one.middle = Vector3(spot.x, 0.0, spot.y)
+				one.box = GATE_BOX
+				one.add(Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")), Vector3.ZERO))
+				out.append(one)
+
+
+static func lamps(said: Dictionary, out: Array[RefCounted]) -> void:
+	for file: String in ["flet-lamp", "flet-crystal"]:
+		var one := Batch.new()
+		one.file = "house_parts/lorien/" + file
+		one.wear = "crystal" if file == "flet-crystal" else ""
+		one.until = TypedRead.num(said, "near_to")
+		for value: Variant in TypedRead.arr(said, "lamps"):
+			var row: Array = value
+			var at := Vector3(TypedRead.num_of(row[0]), TypedRead.num_of(row[2]), TypedRead.num_of(row[1]))
+			if one.count() == 0:
+				one.middle = at
+			one.add(Transform3D(Basis.IDENTITY, at - one.middle))
+		if one.count() > 0:
+			out.append(one)
 
 
 static func stream(water: Dictionary, out: Array[RefCounted]) -> void:
 	var half := TypedRead.num(water, "half")
+	var level := TypedRead.num(water, "level")
 	for value: Variant in TypedRead.arr(water, "lines"):
 		var line := PackedVector2Array()
 		for spot: Variant in value as Array:
@@ -174,7 +191,7 @@ static func stream(water: Dictionary, out: Array[RefCounted]) -> void:
 		for i: int in line.size():
 			var way := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized().orthogonal() * half
 			for spot: Vector2 in [line[i] - way, line[i] + way]:
-				points.append(Vector3(spot.x, 0.0, spot.y))
+				points.append(Vector3(spot.x, level, spot.y))
 				normals.append(Vector3.UP)
 				spots.append(spot)
 			if i > 0:
@@ -185,7 +202,6 @@ static func stream(water: Dictionary, out: Array[RefCounted]) -> void:
 		tones.fill(Color.BLACK)
 		var sheet := Sheet.new()
 		sheet.kind = "water"
-		sheet.level = TypedRead.num(water, "level")
 		sheet.arrays = surface(points, normals, tones, order)
 		sheet.arrays[Mesh.ARRAY_TEX_UV] = spots
 		out.append(sheet)

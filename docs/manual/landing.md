@@ -173,8 +173,11 @@ passed and nothing it read has moved, and asked otherwise. There is no list kept
   Turn it on after a measured trial of the slower recorded runs; to keep it on, export it in the shell profile.
 - With the switch on, **`strace` must be installed** (`command -v strace`). Without `strace`, or with the switch off, a Python module that passed is not run again only on the identical tree
   (`python-passes`, as on main), the side probe, the guards and the map-bound check are asked every time, a Godot test is held only on the identical tree, and the log says so.
+- The key takes in `PATH` and `HOME` as found: `PATH` decides which interpreter or tool a name runs and which probes happen, and `HOME` decides which dotfiles and caches are read, and a list made on one value cannot predict the other. `TMPDIR` is left out: what a part makes there is its own and not read from outside, what it did not make is listed by absolute path and keyed by state, and `TMPDIR` is set per machine, so keying it would only cost holds.
+- A read the reader cannot place makes the part unrecorded, never silently left out: a file below a directory handle the trace does not name, a relative path after `chdir` in a call for which the trace names no directory, a path through a link that leads out of the repository, an existing file whose name holds a line break, a read of `.git`, a network connection, a swap of two names, and `/proc/self/cwd`, `/proc/self/root` or `/proc/self/fd/N/...`. In a Godot test also a read through a link the test made. `/proc/mounts` counts by what it says and must say the same before and after the run. The tracer runs with `-y`, so handles carry their path and every successful open counts for the file the kernel names, whatever link or handle led there. In a Godot test a second hard link to a file of the repository makes the test unrecorded.
+- A Godot test that is red under the tracer and green on the untraced rerun ends green with a `NOTE` line in the run's output and `TRACED-RED=N` in its result; that pass is never stored or held.
 - The key also takes in the Python that runs the part, `BAKE_JOBS`, `SHAPE_LAND_ONLY` and every `MUME_`, `INDEMMA_`, `PYTHON`, `LC_`, `LANG` and `GODOT_BIN` setting, a symlink's target, the exec bit
-  and a new `.uid` or `.import` file in a folder a part lists. A compiled `__pycache__/X.cpython-NN.pyc` read counts as a read of `X.py`, a read through a link the part made counts as a read of its target,
+  and a new `.uid` or `.import` file in a folder a part lists. A compiled `__pycache__/X.cpython-NN.pyc` read counts as a read of `X.py`, a read through a link the part made counts as a read of its target (a Godot test is unrecorded then),
   and a trace counts only when every process has its exit line and every line was read; otherwise the part is asked.
 - Asked every time: a red, cut-off or NO SLOT part; one that reads git, the network or another process, or whose files moved while it ran; a Python module that runs
   Godot; a side probe that said LAYOUT CHANGED; a part whose pass is older than 24 hours (the rehearsal has no such limit).
@@ -221,6 +224,30 @@ the machine's beat looks too, and a job in another pid namespace counts as there
 the shared checkout** (`tools/landing_queue.py` there): a held line lies in the hold's record, so an older copy of the tool in another
 worktree cannot start it, but such a copy knows no hold and starts the lines behind it. A package whose wait for the bake lock ran out (`PACKAGE_LOCK_WAIT`) goes back first the same way, and the queue is held until
 that lock is free. Where the shared checkout's queue tool is older than the package's, nothing starts and the notice names the command.
+
+### The machine lease
+
+(BAKE.189, ADR 0550) From the start of its bake until it has landed the test machine is one package's (`tools/machine_lease.py`, record
+`<storage>/machine-lease.json`; not "the hold" above, which is the queue's). `land.sh` takes it for a package right before the bake, when the tests before the bake have
+passed; it stays through every failure and `--resume` and goes with `LANDED`. A package without a bake never takes it. What ran already ends undisturbed: the
+bake waits for it (30 min at most) and says for what. Meanwhile:
+
+- a slot job (`godot_slot.sh`) or a Python run (`py_tests.sh`) of anybody else ends at once with 75, neither pass nor failure, naming the holder. Test on the rented machine;
+- other packages wait (`add` starts one, which takes the later lines along when it goes on), and so do `job.sh --when-free` and `land.sh --after-package=MIN`; a plain
+  `land.sh` with tests, a preview and a bake by hand are refused as beside a package. Text landings go on;
+- the user's own game is never refused or delayed: `run.sh` starts it, and its import in the shared checkout does not look at the lease.
+
+A session that fixes the held package says so on each command: `MACHINE_LEASE=NAME tools/quick_gate.sh x_smoke`, `MACHINE_LEASE=NAME tools/py_tests.sh OUT test_x.py`.
+Each such command, `tools/preview_bake.sh` too, is a sign of work for as long as it runs, and so is the package; `tools/machine_lease.py renew NAME` is one while you read or
+edit. 30 minutes after the last sign the lease ends by itself, also after a package that was killed; a reboot ends it too, and the package's `--resume` has it again. A package given up: `tools/machine_lease.py release NAME`. `show` says who has the
+machine. A record that cannot be read is moved aside, said once, and holds nobody.
+
+### Candidates of the next bake
+
+(BAKE.189) `tools/bake_candidates.py add BRANCH...` when a branch is meant for the next bake, `list`, `drop BRANCH...`. Each line is read
+from the gate record of exactly the commit that was added: `green`, `waits for the bake` (red only in tests the gate says need the new world), `red`, or `not tested`, with the
+command that tests it on the rented machine (nothing is started). A branch that moved is not tested until it is added again. A starting package writes its candidates that are not green into
+`steps.log` and refuses none; the landing drops those that landed. The rented gate brings home only the record of a gate that passed; after a red one run `rented.sh fetch RUN`.
 
 `tools/sync_checkout.sh [--to=REV] [--from=REV] [--local] [--no-import] [--background]` is the one place that knows what a
 commit needs beyond git (store pull, native libraries, Godot import); land.sh, the verifier, the remote gate and the
@@ -279,6 +306,7 @@ python3 tools/task_index.py list --kind=mapedit --priority=P0  # filtered, tab s
 python3 tools/task_index.py find "Bree"                        # id, status, path: ids, former ids, titles, bodies
 python3 tools/task_index.py new --kind=mapedit --title="Bree gate, closer to the road"   # WRITES a record; reserves the ID on origin
 python3 tools/task_index.py set FIX.12 needs-verification      # status (clears the owner of a finished record); `done` is refused with what is missing (ADR 0521)
+python3 tools/task_index.py assign FIX.12 --track="House kit"  # the track that owns the ticket; `--clear` removes it; the assigned category is derived
 python3 tools/task_index.py close FIX.12 --quote="WORDS" --day=2026-12-21 --source="chat"   # the user's own word closes it, never a session's opinion
 python3 tools/ticket_review.py closing                         # read only: every landed ticket still open, `closes` or what is missing
 python3 tools/accept.py [IDS...]                               # the user's Done/Broken/Skip page (stage `user` only); then `accept.py apply RESULTS.json` (written on the records branch at once); a ticket with a `## Cases to check` table opens at any stage and lists its rooms
@@ -309,6 +337,7 @@ python3 tools/task_index.py check                              # "Records checke
   it (exit 5, before the merge; `--sha` and text-only landings too) and land_package.sh drops it before merging it. Fix it
   with the trailer, or move the record back to `fixing` when the branch does not finish the ticket.
 - A task's remaining scope and status say what is left; set `needs-verification` for finished work; it closes by the rule of ADR 0521.
+- `assigned` is a derived category: an `open` ticket with no pipeline stage and a track (the `track` field, a goals or bake-track listing, or owner/assignment). Never write `status: "assigned"` into a record; old checkouts reject unknown statuses. `assign ID [ID...] --track=NAME` writes the optional `track` field, which old checkouts ignore.
 
 ## Screenshot check
 
@@ -360,8 +389,12 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
   One exception the package makes itself (FIX.791 9c): a gate red that only some branches reach (tools/package_culprit.py:
   the branch that edits the red test, else those whose change picks it) drops those branches, merges land/NAME again with
   the rest and queues `--resume NAME` first (tools/landing_queue.py resume); the dropped branches go back to their sessions.
-- **No routine trial bakes** (the user, 2026-12-06). Check bake inputs, keys and post-bake tests
-  before handover. The landing package produces the release.
+- **No routine trial bakes** (the user, 2026-12-06), with one exception (the user, 2026-12-25: "If we get a machine for that..."): one trial for
+  each bake window, on the finished merge, by who builds that merge, on a machine that is free for it, never on arch beside a landing.
+  `python3 -m bake.look_ahead trial --store=<storage>/bake-store/indemma-landing/pieces.sqlite` runs the steps the merge wakes in a throwaway
+  copy (BAKE.191), names each red one and places nothing; after a mend `--go-on` runs what the mend woke. It is refused beside a package or a
+  bake, and a landing stops it. The machine must let a step run sealed (bwrap), or undeclared reads stay unseen. Check bake inputs, keys and
+  post-bake tests before handover all the same. The landing package produces the release.
 - Follow the [stage and evidence table](../agents/issue-tracker.md#evidence-and-closure). The landing routes
   test-only work to gate proof or `prove_by`. Use `capture --queue` for the oldest pending picture batch.
   A full `capture --stage=shots` is an explicit backlog pass.

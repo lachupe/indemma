@@ -182,15 +182,11 @@ func prioritize_play(budget: FrameBudget) -> void:
 	budget.pacing.update(Time.get_ticks_usec(), link.is_open(), facts.enemy_here == ActionFacts.YES, fight, known, budget.delays)
 	FrameBudget.end(&"session.present")
 
-const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
-
 func render_snapshot() -> Dictionary:
 	var context: Dictionary = startup.memory_now()
-	if world_terrain != null and world_terrain.land_bake != null:
-		var land := world_terrain.land_bake as LandBakeScript
-		if land != null:
-			context["terrain"] = {"idle": land.idle(), "tiles": land.stats["chunks"], "passes": land.stats["passes"],
-				"texels": land.texels, "detail": world_terrain.land_detail}
+	if world_terrain != null and world_terrain.place != null:
+		var land := world_terrain.place as LandPlace
+		context["terrain"] = {"idle": land.settled(), "layers": land.tiles.pushed_total, "detail": GraphicsSettings.live_land_detail()}
 	context.merge(RenderSnapshot.preferences(get_window()))
 	context.merge(RenderSnapshot.scene_settings(lighting.environment, lighting.sun))
 	context.merge({"room": window.current, "settled": startup.is_settled(),
@@ -262,6 +258,7 @@ func _ready() -> void:
 	session.lifecycle = lifecycle
 	session.host_game_away = func() -> String: return game_away
 	session.host_mmapper_url = func() -> String: return mmapper_url
+	session.host_mmapper_fixed = func() -> bool: return mmapper_cli_override
 	session.host_choose_link = choose_link
 	session.host_connection_settings = connection_settings
 	session.host_set_connection_settings = update_connection_settings
@@ -656,7 +653,7 @@ func update_room_details(away_first: bool = false) -> void:
 				suffix = " · one way"
 			var road: Dictionary = KnownExits.road(catalogue, body_view.current, direction)
 			suffix += " · " + str(road["classification"]) if not road.is_empty() else ""
-			if DiscoveryPolicy.secret_of(catalogue, body_view.current, direction):
+			if KnownWays.secret_of(catalogue, body_view.current, direction):
 				suffix += " · hidden door"
 			var destination: String = target
 			var way: String = direction

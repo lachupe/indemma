@@ -116,6 +116,14 @@ static func has_own(mesh: Mesh, surface: int) -> bool:
 	var whole: Array = mesh.get_meta(GpuReadback.WHOLE)
 	return surface < whole.size() and whole[surface] is Dictionary and not (whole[surface] as Dictionary).is_empty()
 
+## The levels surface `surface` of `mesh` carries (cell size -> index array), a copy; empty where it carries none.
+static func own_levels(mesh: Mesh, surface: int) -> Dictionary:
+	if not has_own(mesh, surface):
+		return {}
+	var whole: Array = mesh.get_meta(GpuReadback.WHOLE)
+	var levels: Dictionary = whole[surface]
+	return levels.duplicate(true)
+
 ## The levels of a triangle surface's `arrays` (indexed) in a mesh whose longest side is `size`: cell size -> the level's
 ## index array, coarser with each; empty for a surface under TRIANGLES_LEAST.
 static func levels_of(arrays: Array, size: float) -> Dictionary:

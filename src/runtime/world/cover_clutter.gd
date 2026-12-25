@@ -6,6 +6,7 @@ const CHUNKS: Dictionary = {"cover": 2, "grass": 1}
 const COVER: StringName = &"cover.settle"
 const GRASS: StringName = &"grass.settle"
 const POSES: StringName = &"cover_poses"
+const PLACES: StringName = &"cover_places"
 const PLANS_AT_ONCE: int = 3
 const KEEP_MARGIN: float = 24.0
 const FOCUS_STEP: float = 4.0
@@ -42,6 +43,7 @@ var _frames: int = 0
 var on_workers: bool = PerformanceSwitches.live(PerformanceSwitches.PREPARE_COVER)
 var _looks: Dictionary = {}
 var _looks_kit: String = ""
+var _model_bounds: Dictionary[String, AABB] = {}
 var _levels := ChunkLevels.new()
 
 const SOURCE: StringName = &"cover_clutter_source"
@@ -223,7 +225,45 @@ func admit(key: String, counted_in: Dictionary) -> void:
 	counted_in[key] = int(counted_in.get(key, 0)) + 1
 	_add(key, 1)
 
-func standing_of(key: String, poses: Array, budget: Dictionary, counted_in: Dictionary) -> Array:
+func take_place(tally: String, bunch: Variant, held: Dictionary, counted_in: Dictionary) -> void:
+	if bunch != null:
+		if held.has([tally, bunch]):
+			return
+		held[[tally, bunch]] = true
+	admit(tally, counted_in)
+
+func joins(budget: Dictionary, tally: String, bunch: Variant, held: Dictionary, start: float, counted: bool) -> bool:
+	return bunch != null and held.has([tally, bunch]) or has_room(budget, tally, start, counted)
+
+static func places_of(by_mesh: Dictionary) -> Dictionary[String, int]:
+	var places: Dictionary[String, int] = {}
+	var seen: Dictionary = {}
+	for key: String in by_mesh:
+		for entry: Array in by_mesh[key]:
+			if not entry[2]:
+				continue
+			var tally: String = entry[3]
+			var bunch: Variant = entry[4]
+			if bunch != null:
+				if seen.has([tally, bunch]):
+					continue
+				seen[[tally, bunch]] = true
+			places[tally] = int(places.get(tally, 0)) + 1
+	return places
+
+func count_places(node: Node3D, places: Dictionary[String, int]) -> void:
+	var before: Dictionary = node.get_meta(PLACES, {})
+	for tally: String in before:
+		_add(tally, -int(before[tally]))
+	for tally: String in places:
+		_add(tally, places[tally])
+	node.set_meta(PLACES, places)
+
+static func tally_of(made: Array) -> String:
+	var key: String = made[CoverSettle.KEY]
+	return "model|" + str(made[CoverSettle.KIND]) if key.begins_with("model|") else key
+
+func standing_of(key: String, poses: Array, budget: Dictionary, counted_in: Dictionary, held: Dictionary) -> Array:
 	var on: bool = ranks_drawn(key, mesh_of(key))
 	var standing: Array = []
 	for entry: Array in poses:
@@ -232,9 +272,9 @@ func standing_of(key: String, poses: Array, budget: Dictionary, counted_in: Dict
 			entry[2] = false
 		elif entry[2]:
 			standing.append(entry)
-		elif has_room(budget, key, custom.r, false):
+		elif joins(budget, entry[3], entry[4], held, custom.r, false):
 			entry[2] = true
-			admit(key, counted_in)
+			take_place(entry[3], entry[4], held, counted_in)
 			standing.append(entry)
 	return standing
 
@@ -248,8 +288,6 @@ func ask(window: MapWindow, until: int) -> void:
 	for chunk: Vector2i in _asked:
 		running += 0 if _plans.has(chunk) else 1
 	var size: int = chunk_size()
-	var dial: Dictionary = dial_of(window)
-	var plan: Callable = CoverPlan.plan_grass_chunk if layer == "grass" else CoverPlan.plan_chunk
 	for chunk: Vector2i in _wanted:
 		if running >= PLANS_AT_ONCE or Time.get_ticks_usec() >= until:
 			return
@@ -258,7 +296,7 @@ func ask(window: MapWindow, until: int) -> void:
 		_asked[chunk] = true
 		running += 1
 		var key: Vector2i = chunk
-		var planned: Callable = plan.bind(_source, chunk, size, CoverPlan.DETAIL[_tier], dial, clear_of(window, chunk, size))
+		var planned: Callable = plan_of(window, chunk)
 		if on_workers:
 			var settle: CoverSettle = settle_of(window, chunk)
 			_jobs.run(PLANS, _jobs.stamp(PLANS), func() -> Array: return settle.all(planned.call()),
@@ -269,31 +307,52 @@ func ask(window: MapWindow, until: int) -> void:
 			_jobs.drain()
 			_jobs.poll(1)
 
+func source_read() -> bool:
+	return _source != null
+
+func plan_of(window: MapWindow, chunk: Vector2i) -> Callable:
+	var size: int = chunk_size()
+	var plan: Callable = CoverPlan.plan_grass_chunk if layer == "grass" else CoverPlan.plan_chunk
+	return plan.bind(_source, chunk, size, CoverPlan.DETAIL[_tier], dial_of(window), clear_of(window, chunk, size))
+
+func rooms_near(window: MapWindow, chunk: Vector2i, size: int) -> Dictionary:
+	var rooms: Dictionary = {}
+	for i: int in range(-CLEAR_RING, size + CLEAR_RING):
+		for j: int in range(-CLEAR_RING, size + CLEAR_RING):
+			for room: Array in cell_open(window, Vector2i(chunk.x * size + i, chunk.y * size + j))[1]:
+				rooms.get_or_add(room[0], room[1])
+	return rooms
+
+func roofs_of(window: MapWindow, chunk: Vector2i, size: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var rooms: Dictionary = rooms_near(window, chunk, size)
+	for id: String in rooms:
+		var floor_rect: Rect2 = floor_under(window.catalogue, id)
+		if floor_rect.has_area():
+			out.append(Rect2((rooms[id] as Vector2) + floor_rect.position, floor_rect.size))
+	return out
+
 func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 	var out: Array = []
-	var seen: Dictionary = {}
 	var catalogue: MapCatalogue = window.catalogue
 	var has_ways: bool = catalogue != null and (catalogue.has_meta(&"way_records")
 		or WorldPack.exists(MapBake.in_map(catalogue, WayRecords.NAME)))
 	var swings: bool = has_ways and WayRecords.ours(catalogue)
-	for i: int in range(-CLEAR_RING, size + CLEAR_RING):
-		for j: int in range(-CLEAR_RING, size + CLEAR_RING):
-			for room: Array in cell_open(window, Vector2i(chunk.x * size + i, chunk.y * size + j))[1]:
-				var id: String = room[0]
-				if seen.has(id):
-					continue
-				seen[id] = true
-				var view: MapRoomView = window.views.get(id) as MapRoomView
-				var area: ActiveArea = RoomArea.of(view) if view != null else missing_area(catalogue, id, swings)
-				out.append(PiecePlacer.clear_of(area, room[1]))
-				var floor_rect: Rect2 = roofed_floor(catalogue, id)
-				if floor_rect.has_area():
-					out.append(PiecePlacer.clear_of(roof_area(floor_rect), room[1]))
+	var rooms: Dictionary = rooms_near(window, chunk, size)
+	for id: String in rooms:
+		var view: MapRoomView = window.views.get(id) as MapRoomView
+		var area: ActiveArea = RoomArea.of(view) if view != null else missing_area(catalogue, id, swings)
+		out.append(PiecePlacer.clear_of(area, rooms[id]))
+		var floor_rect: Rect2 = floor_under(catalogue, id)
+		if floor_rect.has_area():
+			out.append(PiecePlacer.clear_of(roof_area(floor_rect), rooms[id]))
 	return out
 
-func roofed_floor(catalogue: MapCatalogue, id: String) -> Rect2:
-	if catalogue == null or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED:
+func floor_under(catalogue: MapCatalogue, id: String) -> Rect2:
+	if catalogue == null:
 		return Rect2()
+	if BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED:
+		return SmialModel.own_floor_area(catalogue, id, _model_bounds)
 	var size: Vector2 = catalogue.layout.dims_of(id) * Grid.SIZE
 	return Rect2(-size * 0.5, size)
 
@@ -348,11 +407,12 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 	var clumps: Dictionary = plan[2]
 	var budget: Dictionary = budgets(dial_of(window), _tier)
 	if not _progress.has(chunk):
-		_progress[chunk] = [0, {}, null if settled else settle_of(window, chunk), {}]
+		_progress[chunk] = [0, {}, null if settled else settle_of(window, chunk), {}, {}]
 	var progress: Array = _progress[chunk]
 	var by_mesh: Dictionary = progress[1]
 	var settle: CoverSettle = progress[2]
 	var counted_in: Dictionary = progress[3]
+	var held: Dictionary = progress[4]
 	var size: int = chunk_size()
 	var corner: Rect2 = CoverPlan.chunk_box(chunk, size)
 	var base := Vector3(corner.position.x - _origin.x * Grid.SIZE, -_origin.z * Grid.LEVEL_HEIGHT, corner.position.y + _origin.y * Grid.SIZE)
@@ -371,7 +431,7 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 		var key: String = made[CoverSettle.KEY]
 		if not drawn.has(key):
 			if key.begins_with("model|"):
-				var mesh: Mesh = model_mesh(str(made[CoverSettle.MADE_OF]))
+				var mesh: Mesh = model_mesh(key.trim_prefix("model|"))
 				drawn[key] = mesh != null
 				if mesh == null:
 					_meshes.erase(key)
@@ -388,27 +448,29 @@ func build_chunk(window: MapWindow, chunk: Vector2i, until: int = 0) -> bool:
 		var counted: bool = made[CoverSettle.COUNTED]
 		var custom: Color = made[CoverSettle.CUSTOM]
 		var stands: bool = pose_drawn(ranked[key], custom)
-		if stands and not has_room(budget, key, start, counted):
+		var tally: String = tally_of(made)
+		var bunch: Variant = made[CoverSettle.BUNCH]
+		if stands and not joins(budget, tally, bunch, held, start, counted):
 			continue
 		if not by_mesh.has(key):
 			by_mesh[key] = []
-		by_mesh[key].append([made[CoverSettle.POSE], custom, stands])
+		by_mesh[key].append([made[CoverSettle.POSE], custom, stands, tally, bunch])
 		if stands:
-			admit(key, counted_in)
+			take_place(tally, bunch, held, counted_in)
 	FrameBudget.end(&"cover.rows")
 	_progress.erase(chunk)
 	FrameBudget.begin(&"cover.batch")
 	var standing: Dictionary = {}
 	for key: String in by_mesh:
-		standing[key] = standing_of(key, by_mesh[key], budget, counted_in)
+		standing[key] = standing_of(key, by_mesh[key], budget, counted_in, held)
 	release_admitted(counted_in)
 	var node := Node3D.new()
+	count_places(node, places_of(by_mesh))
 	node.name = "%s_%d_%d" % ["Grass" if layer == "grass" else "Cover", chunk.x, chunk.y]
 	node.position = base
 	for key: String in standing:
 		var batch: MultiMeshInstance3D = batch_of(key, standing[key])
 		node.add_child(batch)
-		_add(key, batch.multimesh.instance_count)
 	add_child(node)
 	chunks[chunk] = node
 	_levels.take(node)
@@ -427,9 +489,11 @@ func settle_of(window: MapWindow, chunk: Vector2i) -> CoverSettle:
 	var known: Dictionary = {}
 	for key: String in _meshes:
 		known[key] = true
-	return CoverSettle.new(layer, window.catalogue.layout, claims_of(window), _surface, paint, _origin,
+	var settle := CoverSettle.new(layer, window.catalogue.layout, claims_of(window), _surface, paint, _origin,
 		Vector3(corner.position.x - _origin.x * Grid.SIZE, -_origin.z * Grid.LEVEL_HEIGHT, corner.position.y + _origin.y * Grid.SIZE),
 		DistanceDial.on(dial_of(window)), look_table(), known)
+	settle.roofs = roofs_of(window, chunk, size)
+	return settle
 
 func _renew_chunk(chunk: Vector2i, id: int) -> void:
 	var node: Node3D = chunks.get(chunk)
@@ -445,10 +509,14 @@ func renew_stale(until: int) -> void:
 		if is_instance_valid(node) and chunks.get(chunk) == node:
 			rebatch(node as Node3D)
 
-func has_room(budget: Dictionary, key: String, start: float, counted: bool) -> bool:
-	var family: String = family_of(key)
+static func kind_budgets(tally: String) -> int:
+	return int(PiecePlacer.kind_row(tally.trim_prefix("model|")).get("kind_budgets", 1)) if tally.begins_with("model|") else 1
+
+func has_room(budget: Dictionary, tally: String, start: float, counted: bool) -> bool:
+	var family: String = family_of(tally)
 	var fill_share: float = float(budget["fill_share"])
-	return within(int(_totals.get(key, 0)), int(budget.get(family + "_kind", 1 << 30)), start, counted, fill_share) \
+	var kind_cap: int = int(budget.get(family + "_kind", 1 << 30)) * kind_budgets(tally)
+	return within(int(_totals.get(tally, 0)), kind_cap, start, counted, fill_share) \
 		and within(int(_totals.get("all|" + family, 0)), int(budget.get(family, 1 << 30)), start, counted, fill_share)
 
 func rebatch(node: Node3D) -> void:
@@ -462,16 +530,19 @@ func rebatch(node: Node3D) -> void:
 		if batch != null:
 			old[batch.get_meta("key", "")] = batch
 	var admitted: Dictionary = {}
+	var held: Dictionary = {}
 	for key: String in by_mesh:
-		var standing: Array = standing_of(key, by_mesh[key], budget, admitted)
-		var before: int = 0
+		for entry: Array in by_mesh[key]:
+			if entry[2] and entry[4] != null:
+				held[[entry[3], entry[4]]] = true
+	for key: String in by_mesh:
+		var standing: Array = standing_of(key, by_mesh[key], budget, admitted, held)
 		if old.has(key):
-			before = old[key].multimesh.instance_count
 			node.remove_child(old[key])
 			old[key].queue_free()
-		var made: MultiMeshInstance3D = batch_of(key, standing)
-		node.add_child(made)
-		_add(key, made.multimesh.instance_count - before - int(admitted.get(key, 0)))
+		node.add_child(batch_of(key, standing))
+	release_admitted(admitted)
+	count_places(node, places_of(by_mesh))
 	node.remove_meta(POSES)
 	_levels.drop(node)
 	_levels.take(node)
@@ -549,10 +620,7 @@ func free_chunk(chunk: Vector2i) -> void:
 	if not chunks.has(chunk):
 		return
 	var node: Node3D = chunks[chunk]
-	for child: Node in node.get_children():
-		var batch := child as MultiMeshInstance3D
-		if batch != null:
-			_add(batch.get_meta("key", ""), -batch.multimesh.instance_count)
+	count_places(node, {})
 	chunks.erase(chunk)
 	_levels.drop(node)
 	remove_child(node)
@@ -564,7 +632,7 @@ func look_of(piece: String, tint: Color, pick: float = 0.0) -> Array:
 		return []
 	var key: String = look[0]
 	if look[1] == "model":
-		if model_mesh(str(look[4])) == null:
+		if model_mesh(key.trim_prefix("model|")) == null:
 			_meshes.erase(key)
 			return []
 	elif not _meshes.has(key):
@@ -584,9 +652,10 @@ func clump_made(arrays: Array, made_of: Array) -> ArrayMesh:
 		arrays = CoverSettle.clump_arrays(spec, made_of[1], int(made_of[2]))
 	return CoverSettle.clump_wrap(arrays, material(), CoverSettle.clump_lods(spec, arrays, int(made_of[2])))
 
-func model_mesh(name: String) -> Mesh:
-	return ModelMeshes.keep(_meshes, "model|" + name, func() -> Mesh:
-		var mesh: Mesh = NatureMeshes.mesh(name)
+func model_mesh(piece: String) -> Mesh:
+	return ModelMeshes.keep(_meshes, "model|" + piece, func() -> Mesh:
+		var name: String = piece.trim_suffix(CoverSettle.REDUCED)
+		var mesh: Mesh = NatureMeshes.mesh(name, piece.ends_with(CoverSettle.REDUCED))
 		return toned(name, mesh) if mesh != null else null)
 
 static func toned(name: String, mesh: Mesh) -> Mesh:

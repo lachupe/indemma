@@ -39,7 +39,7 @@ static func piece(file: String, mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.position = at
-	var worn := HouseKitCrown.piece_material(mesh)
+	var worn := HouseScans.piece_material(mesh)
 	node.material_override = worn
 	node.set_meta(&"decorative", true)
 	if worn != null:
@@ -135,7 +135,7 @@ static func add_many(parent: Node3D, path: String, poses: Array[Transform3D]) ->
 		largest = maxf(largest, poses[i].basis.get_scale().x)
 	var node := DrawReach.batch(many, largest)
 	node.name = path.get_file().to_pascal_case()
-	node.material_override = HouseKitCrown.piece_material(mesh)
+	node.material_override = HouseScans.piece_material(mesh)
 	node.set_meta(&"decorative", true)
 	parent.add_child(node)
 

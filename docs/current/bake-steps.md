@@ -46,7 +46,8 @@ begin (the map, overlays, readings into the store)
   5                                       the land, laid once
   6e 6c 6w                                asked of the land: edge answers, cave shell members, way ends
   7 7p 7v 7c 7y 7s 7sy 7k 7ky             what stands on it: answered edges, paint, cover, sides, cave shell, and their verifies
-  8s 8w 8 8o 8i 8x 8y 8g 8f 8t 8tp 8te    on the final world: ways, layout, ground, far levels, room tiles
+  8s 8w 8 8o 8i 8x 8y 8g 8f 8n 8t 8tp 8te  on the final world: ways, layout, ground, far levels, place pictures, room tiles
+  8u 8ue                                  the floor pictures
   8c 8ce 8m                               the side tiles' rows, the packed room table
   9 10 11 12                              manifest, verify, place into data/world, store push
 ```
@@ -177,12 +178,12 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 3 | edges | Python | 813 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | 14 store kinds |
 | 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
 | 3y | verify of the doors | Python | not timed | store `edge`, `door`, `edge_land` | verdict pieces |
-| 5 | the land | Python, forked tiles | 745 s | store `heights_*`, `fact`, settle, census, `layout_room`, `room`, `people`, `layout_stair`, edge kinds | the 40 land files **E** (`recipe.LAND_FILES`); store `land_surface.land`, `side_ground`, `coarse_mark`, `world_meta.world`, `surface_doc.world`, `surface_inputs.world`, `hand_receipts.world`, land kinds, resume |
+| 5 | the land | Python, forked tiles | 745 s | store `heights_*`, `fact`, settle, census, `layout_room`, `room`, `people`, `layout_stair`, edge kinds | the 40 land files **E** (`recipe.LAND_FILES`); store `land_surface.land`, `side_ground`, `room_floor`, `coarse_mark`, `world_meta.world`, `surface_doc.world`, `surface_inputs.world`, `hand_receipts.world`, land kinds, resume |
 | 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, the land's cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked`, `side_way` |
 | 6c | cave shell members | Python | 8 s | store answered edge kinds | store `shell_room`, `shell_frame` |
 | 6w | ways on the land | Python (`bake/layout_py`) | ~75 s, every room decided (author's measurement outside a bake, 2 workers) | store `land_surface.land`, `land_answer`, rooms, `shell_room`, props, `people`, `layout_stair` | store `land.baked_*`, `way_end` |
 | 7 | answered edges, side plan | Python | 68 s | store edge kinds, `land_answer`, `side_ground`, `coarse_mark` | `edges.json.gz`/`.var`, `sides.json` **E**; store `world_edges.world` |
-| 7p | paint | Python | 29 s | 5's files; store `world_meta.world`, surface inputs, constraints | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles |
+| 7p | paint | Python | 29 s | 5's files; store `world_meta.world`, surface inputs, constraints, `side_row`, `exit_door` | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles, `paint.secret` |
 | 7v | ring gates | Python | 1 s | store `surface_doc.world`, sides | store `way_gate` |
 | 7c | cover and ground field | Python | 55 s | 5's files; store `world_meta.world`, paint entry, cover tiles | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
 | 7y | verify of the land | Python | 53 s | 5's, 7's, 7p's and 7c's files; the hand's places and side lines | verdict pieces |
@@ -191,17 +192,20 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
 | 7ky | verify of the caves | Python | not timed | `cave_shell.bin` | verdict pieces |
 | 8s | ways seated | Python (`bake/layout_py`) | ~75 s, every room decided (author's measurement outside a bake, 2 workers) | the final world files; store `land_answer`, `people`, `layout_stair`, rooms, shell, props, `way_end`, `way_shell_seat` | store `seat.baked_*`, `way_ground_seat`, `way_height` |
-| 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, 7s's receipt book | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
+| 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, `door`, `edge`, `props_room`, `heights_report`, 7s's receipt book, the surface piece | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
 | 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's and `ground.bin`, 8w, 2p/3l files; props, `shell_room` | `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
 | 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
 | 8i | land inputs | Python | 10-13 s | world files; store baked layout | `land_inputs.bin` **E**; store tiles |
 | 8x | layout export | Python | 8-10 s | store baked layout | `layout.var`, `room_rows.bin` **E**; store `baked_export` |
 | 8y | verify of the pieces | Python | not timed | 3r's rooms, 8w's and 8x's files, 5's, 7's, 7c's and 7k's; store baked layout, `baked_export` | verdict pieces |
 | 8g | far rasters | Godot (`bake/steps/far_rasters.gd`) | 4 s; 170 s with a cold Godot start | world files; store baked layout | store `far_rasters.layer`, `.meta` |
-| 8f | far levels | Python + Godot (`bake/steps/far_tiles.gd`) | 368-1055 s | world files; store layout, land tiles, rasters | `far_levels.0-3.bin` **E**; tile kinds |
-| 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features | store `room_tiles.in`, `.ground`, `.trees`, `.file`, `.held` |
+| 8f | far levels | Python + Godot (`bake/steps/far_tiles.gd`) | 368-1055 s | world files; store layout, land tiles, paint tiles, rasters | `far_levels.0-3.bin` **E**; tile kinds, `land_drawn` kinds |
+| 8n | place pictures | Python | not timed | store `land_drawn` kinds, paint tiles, `paint.secret`, land tiles, rasters, layout | `land_place.bin` **E**; store `land_place.tile` |
+| 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features | store `room_tiles.in`, `.ground`, `.trees`, `.floor_numbers`, `.file`, `.held` |
 | 8tp | room tiles packed | Python | 38 s | store room tile kinds | store `room_tiles.tile`, `.tile_of` |
 | 8te | room tiles export | Python | 1 s | store room tile kinds | `room_tiles.bin` **E** |
+| 8u | floor pictures | Python, Mesa software renderer | not timed | store `room_tiles.floor_numbers`, its GLSL, `data/render/floor_tiles.json` | store `floor_picture` |
+| 8ue | floor pictures export | Python | not timed | store `floor_picture` | `floor_pictures.bin` **E** |
 | 8m | room table | Python | 4 s | the map seed | `map.var` **E** |
 | 9 | manifest | Python | 7 s | every release file | `manifest.json` **E** |
 | 10 | verify | Python | 18 s | every release file, 9; store every earlier verdict, edges, layout, far tiles | `verified.json` **E**; verdict pieces |
@@ -213,7 +217,7 @@ when its code stamp changes). Its stamp rows (RTL1, 32 bytes each; the found lay
 runtime does not re-sum them. After editing the room producer's code, rebake (8t) to see the change in baked rooms (2026-12-14,
 Bake reshaping's decision for the user to confirm).
 
-In numbers: 37 release steps; 3 start Godot: 8g and 8f by decision ([the rules of the bake](../contracts/bake-rules.md), 1.6), 8t
+In numbers: 45 release steps; 3 start Godot: 8g and 8f by decision ([the rules of the bake](../contracts/bake-rules.md), 1.6), 8t
 until it is Python (FEAT.586). 1 and 1s are authoring tools outside the release (ADR 0352); 11 and 12 are outside the folder rule.
 
 ## 3. The steps
@@ -330,7 +334,9 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 
 - **Does**: decides every side of every room once: closed, open, opening, door, way up or down, its wall kit and door model
   (`bake/edges/transform_edges.py`; per room `bake/edges/per_room.py:392`). A side whose answer depends on the land (a
-  river's bank, a shore) is listed under every possible answer (`land_if`); 6e answers it later.
+  river's bank, a shore) is listed under every possible answer (`land_if`); 6e answers it later. Two faces of one way carry
+  their window in one place (`bake/edges/way_sides.py`): the middle of the stretch two touching rooms share, else (across a
+  gap or apart) the middle of the room's own side.
 - **Reads**: room, exit, cell, entry, people, `layout_room`, `layout_space`, props; the data files of row `edges`.
 - **Writes**: `edges.json.gz`/`.var` (read by 5) and 14 kinds (`edge`, `door`, `exit_door`, `side_row`, `frame`,
   `edge_land`, `edge_room`, `edge_reads`...), read by 6e and through it by everything after.
@@ -346,7 +352,7 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 
 - **Does**: every room's facts the game reads (sky, ground, walls, ways...), decided in Python
   (`bake/rooms/transform_rooms.py`; rules in `bake/room_rules/room_facts/`).
-- **Reads**: room, exit, cell, entry, people, `layout_room`, `layout_space`, props.
+- **Reads**: room, exit, cell, entry, people, `layout_room`, `layout_space`, props, step 3's `side_row` (which ways are framed).
 - **Writes**: `rooms.json.gz`/`.var` (the game reads it; 6e, 6w, 8s, 8 and 8t read the file), `room_fact` (read by 4) and
   `room_fact_reads` (each room's reads).
 - **Redo**: per room: a room wakes when anything in its `room_fact_reads` changed, when a room it leads to or from changed,
@@ -506,7 +512,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 
 - **7p paint** (`bake/paint/paint_stage.py`): the constraints are made again from the pickled surface inputs, each plate
   moved to where the planes stage left it, the paint made on them; `corridors.bin` gets the final floors. Per paint tile.
-  A marked road into a site drawn beside its rooms (Bree) runs up to its entrance (`bake/paint/site_roads.py`, from the sockets of `surface.json`);
+  A marked road (or one the site's row says is a road, `road` on its exit) into a site drawn beside its rooms (Bree) runs up to its entrance (`bake/paint/site_roads.py`, from the sockets of `surface.json`);
   world.json `surface.paint.site_roads` lists these roads.
 - **7v ring gates** (`bake/ways/gate_pieces.py`): the ways through a gem's ring gate, from the sockets of surface.json's piece `surface_doc.world`.
 - **7c cover** (`bake/surface/cover_stage.py`): each open room's ground from its reading, filled from its neighbours and its
@@ -519,7 +525,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   hand receipts and the layout before the first Godot step.
 - **7s side pieces** (`bake/side_pieces/side_pieces.py`): wall modules, rocks and hedges along every composed side, each
   standing on the final land (about 550,000 pieces), the frames' land, the way walls, the hand receipts. Per side key,
-  resumable from checkpoints.
+  resumable from checkpoints. It also reads `data/props/hand_gatehouse.json`: the gap the ring's wall leaves for a hand-made gatehouse
+  (Tharbad's south gate), by the way's edge key; that way gets no kit gate piece and no lintel wall.
 - **7k cave shell** (`bake/cave_shell/step.py --zones`): the caves' meshes per space in forked processes, as a tile store
   (appendix), then the play zones.
 - **Hard part**: these ran in one process with the land; split, each reads only what it declares, and a stop keeps its
@@ -540,7 +547,9 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **Does**: `ways.json.gz`/`.var`, the game's way records, from every way piece laid over each other
   (`bake/ways/way_export.py`). An exporter: it writes and decides nothing.
 - **Hand receipts**: takes 7s's receipt book from the store, adds the answer of every way line (`bake/ways/way_receipts.py`, read
-  from the finished records) and writes `hand_receipts.json`, the only step that does. Step 8 does not read it: a changed receipt
+  from the finished records) and of every other hand line whose field `ROOM_FIELD_ANSWERS` (`bake/inputs/hand_receipts.py`)
+  marks `receipt`, each by the module named there, and writes `hand_receipts.json`, the only step that does. Step 8 does not
+  read it: a changed receipt
   does not wake the layout.
 
 ### 8: found land and the layout
@@ -548,7 +557,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **Does**: Python (`bake/layout/transform_layout.py`) on the final world: lays the map
   out once, searching each space's seat beside its front room on the way, with the one
   list of layers that every layout of the bake reads (`bake/shared/overlay_defaults.py`) and puts `baked_layout`,
-  `baked_ground`, `baked_room` and `baked_space` pieces, plus `overlay.var` with props merged in. (`tools/found.gd land`
+  `baked_ground`, `baked_room` and `baked_space` pieces, plus `overlay.var` with props merged in. From step 3's `side_row` it
+  writes the sides framed ways leave by (`layout/framed_sides`), which the game's walk reads. (`tools/found.gd land`
   is retired.)
 - **Why**: where a space stands beside its front room is searched in the layout, never an input of the next bake (BAKE.16); the search reads cells and claims, no land.
 - **Hard part**: the whole map is laid out after any change; `8s` has laid out the same map before (BAKE.119).
@@ -567,14 +577,23 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 ### 8g and 8f: the far levels
 
 - **8g** (`bake/far/far_rasters.py`, `bake/steps/far_rasters.gd`): runs the game's `GroundRaster` and cover cells once and
-  stores the shader-ready rasters as pieces.
+  stores the shader-ready rasters as pieces. A shallow's marshiness (`heights.json`) goes in tenths over its kind in the
+  grounds raster's alpha (`GroundTable.kind_code`, `GroundRaster.kind_byte`).
 - **8f** (`bake/far/far_levels.py`, `bake/steps/far_tiles.gd`): draws the land past the near levels with the game's own land
   shader into BC3 tiles (2, 8 and 32 units a texel), in four parts under 95 MB each (ADR 0312).
 - **8f's parts**: the pool (`bake/shared/piece_runner.py`) works out the cover field of every tile to draw, in blocks of
   2,048 points (`cover_field.BLOCK`, which 7c uses too); Godot and the card draw the tiles; the pool compresses and packs
   them. The parent hands out, collects and writes the store. The log gives each part its own seconds and units; only the
   line of Godot and the card says "drew". A field made to compare a tile is the one the tile is drawn with.
-- **8f's reach**: the 17 scripts that `FarTilesReach` (`tests/test_step_folders.py`) names, and no table; one more is red. What
+- **8f's roads**: a map road is one class texel wide in `classes.bin`, so its share thins between two texels and on coarse
+  levels. The land shader (`world_terrain_body.gdshaderinc`, `far_road`) compares a point's share with the highest one
+  round it (`far_road_crest`), only where a texel is over `FAR_ROAD_TEXEL`: the line stays whole and narrow on all three
+  levels, and the near levels keep their own limits (`near_road`; `tests/test_far_roads.py`, BAKE.186). `ROAD_CREST` in
+  `far_levels.py` is that reach in a tile's key.
+- **8f's open water**: the alpha of the cover pass is the share of a texel that is open water: the sea, a river, a pool, a
+  water room, and a shallow as far as it is not marsh. The atlas draws the rest of a texel's water as marsh. A river's
+  room counts more than its share (`RIVER_PULL`), so it stays blue beside a marsh (`tests/test_atlas_wood_cue.py`).
+- **8f's reach**: the 18 scripts that `FarTilesReach` (`tests/test_step_folders.py`) names, and no table; one more is red. What
   asks a map's catalogue for its bake lives in `MapBake` (`src/shared/map/map_bake.gd`), which the drawing does not reach.
 - **Hard part**: change detection (ADR 0350). A tile is keyed by the exact bytes of every texture it binds, cut to its
   footprint plus the shader's farthest read; the constants at the top of `far_levels.py` follow the shader. A shader edit
@@ -584,6 +603,26 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **Traps**: another GPU driver redraws everything rather than mixing (`release.sh` probes the driver before step 1). Godot
   by decision: the game runs the same code live (the owner and the user, 12-13).
 - **Tickets**: FEAT.602.
+
+### 8n: the near land as place pictures
+
+- **Does** (`bake/far/land_place.py`, the format in `bake/far/land_place_file.py`, version 2): makes 12 layers for every tile of
+  256 units that has land within 16 cells of an outdoor room: shares of 12 materials, water and snow facts, the cliff's tone, shares of 12
+  spot kinds with their reach, the ways and the marks, the near tone (one whole picture of 528 half-unit texels a side, the tile with its apron) and the far tone and the cliff (1 unit); all
+  three are WebP pictures (`TONE_QUALITY` 96). Beside a tile stand its patches: what the game lays when it shows a secret walk or a
+  miniature, and one patch without rooms (owner plane, whole near picture, far tone) for the rooms the player has not met.
+- **Secret walks**: 7p paints every tile without them and once more with each (`bake/paint/secret_walks.py`), and keeps the points
+  that differ with a rank, so the game can lay any of them in any order. With all laid, the points are those of the paint with every
+  walk in. 7p stops without step 3's `side_row` and `exit_door` (in a world bake without release steps too), and 8n without `paint.secret`:
+  no paint is made or shipped that nothing has asked for secret ways. 7p also stops where paths have no clear order at a point a path is drawn.
+- **Materials and spot kinds**: a tile holds at most 12 of each. It keeps those whose absence would lose the most ground, its own
+  and that of its neighbours along their lines, a place a material fills alone counting more than a trace; at the shared texels a tile shows only what its neighbours hold too, so the two agree. The log names the weight left out.
+- **Paths outside owned land** are no paint: 8n writes them into the ways from the roads of 8g's fields. Ways are left blank in the cells of water rooms (kinds 4 to 6); way a's red is the width factor of a marked way.
+- **Reads** only pieces of the store, no file of another step.
+- **Redo**: only tiles whose drawing, paint, walks, miniatures or neighbours' materials changed; the file is written when a tile did.
+- **Judged** by step 10 (`land_place` in `STAGES`, `bake/far/land_place_check.py`): the file against the pieces, the ways and the
+  walks against the paint, and every line between two tiles, bare and with all patches laid.
+- **Tickets**: PERF.216, FIX.1642.
 
 ### 8t, 8tp, 8te: the room tiles
 
@@ -598,11 +637,44 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   make the rooms again, whether the run finished or stopped, and the step is keyed by the sums the run began with. A run killed by a
   signal or ended by any exit other than a failed shard, lost parts or differing dials notes nothing: an edit made during it and put back
   is not seen.
+- **8t floor numbers** (`room_tiles.floor_numbers`, one row per room): for each drawn room, land or water, whose floor needs a
+  picture (road, border, shore or a water floor of terrain 4 to 6; a sea bottom needs none), the numbers `FloorNumbers` (`src/shared/rooms/floor_numbers.gd`) takes from
+  the ground record before any dressing, with the kind the floor is drawn with (`numbers_as_drawn`: a floor the room's words name makes land CITY, `RoomFloors.drawn_kind()`, the rule `RoomMaterials.dress_floor()` uses too; a dry bed under a bridge takes neither the deck's stated floor nor its builders' floor, `RoomFloors.on_ground()`, asked by the numbers and by `RoomMaterials.floor_look()` alike; the names come to the step as the store pieces `room_floor` (key the room, value the name), put by step 5 from `room_floors.json`, whose writer `bake/rooms/room_floors.py` is the only one; a changed name wakes that room alone), their SHA-256 digest (the game computes
+  it by the same code), the ground's own asks of the player's knowledge, and one more entry per combination of other answers (every subset of the asks a player can really answer otherwise, `RoomEmit.can_differ`: a secret way, a way not walked yet; an answer may bring a new ask, `FlippedKnowledge.of_all`) that
+  changes the numbers. The shard prints the rows in all and the most asks in one room; no cap (a room with more than 6 asks is reported). Relief is not in the numbers: its light stays in the shader. The ground a space's footprint lays
+  (`FootNumbers`, `src/shared/rooms/foot_numbers.gd`, the code `LocalSpaceRoot.build_ground()` uses too) has its own rows in the
+  same kind, key `space:<id>#x,y,z`, only for a cell that needs a picture: shard 0 computes them in every run that reaches the
+  shards (scoped or global) and the step writes only the rows that changed and removes the rows of a footprint that is gone (the
+  keys it held are the list `room_tiles.file` `feet`). A change to `layout.var` or `room_rows.bin` moves the global part of the
+  step's key, so the run is global and recomputes them. `8u` reads the kind.
 - **8tp** (`bake/room_tiles/packed.py`): packs only the tiles that hold a changed room.
 - **8te** (`bake/room_tiles/export.py`): `room_tiles.bin`, written only when the pieces' digest changed.
 - **Traps**: 8t reads the props only inside 8's `overlay.var` (no bridge). It is to become Python (FEAT.586, rule 1.6 of
   [the rules of the bake](../contracts/bake-rules.md)). The file format: appendix.
 - **Tickets**: PERF.36, FEAT.603.
+
+### 8u, 8ue: the floor pictures
+
+- **8u** (`bake/floor_pictures/produce.py`): reads only the store kind `room_tiles.floor_numbers`, its own GLSL (`land.*`, `water.*`), the
+  material table `data/render/floor_tiles.json` (`kinds`, `road_styles`, `beds`, `worn`, `mean`) and `data/floor_pictures_layout.json`. One row per digest of
+  the numbers in the store kind `floor_picture` (a picture or "needs none"; a sea bottom, terrain 7, has no row). A row's stamp holds the
+  GLSL, the layout file, the code of the step with everything it imports and the Python and numpy versions (`manifest.code_key()`), the table rows its grounds and road styles use and the Mesa version; a digest whose stamp is the kept one is not
+  drawn, a row no room uses any more goes. The drawing is Mesa's software renderer through EGL (no graphics chip, no Godot); a missing
+  renderer, a ground kind or a road style the table lacks stops the step with a sentence. The pieces go to workers forked by
+  `bake/shared/piece_runner.py` (`as_done`; rule 3.5): the parent never holds a GL context (the Mesa version is learnt in a worker) and each
+  worker sets one BLAS thread, so 1 and 8 workers give the same bytes; each picture is saved as it is taken, so a stopped run goes on.
+  The numbers `weathered`, `floor_kind` and `culture_floor` (the last three of `FloorNumbers.PARAMS`, worked out by `FloorLook`,
+  `src/shared/rooms/floor_look.gd`, for 8t and the game alike; false or 0 is left out) reach the GLSL as uniforms: a weathered room (a water room too: its bed and bank) takes the
+  worn rows of the table (`worn`) for its own and its ground colours, as `FloorSlots` does; a road keeps the plain row (a paved road on a weathered culture floor is plain grass) and breaks its joins between grounds (`crisp`, `ragged` into the shares of `where`,
+  `grit` into the factor of `shade`, reach 1.8, from the noise picture `noise_picture.py`), a paved road on a floor that is no laid stone
+  is drawn as road in the colour of `setts_road` or `field`, and a water room's bed is the table's `beds` row for its floor kind.
+  `land_round` (the last of `FloorNumbers.PARAMS`; `FootNumbers` sets it to `GroundKinds.LAND_ROUND` for a footprint cell with any land side, a room never has it, as the old shader gave it to footprints alone) rounds the corners and widens the sweep of a footprint's cut. `culture_floor` holds the look of `CultureFloors` (1, 2, 3), whatever the player's switch for culture floors says. A redraw writes what it drew. A land room or footprint cell with any `land_sides` always gets a picture (its cut, flag 8 or 16).
+- **8ue** (`bake/floor_pictures/export.py`): `floor_pictures.bin` (`FLP1`, rows sorted by digest, one zstd frame per picture: all mips of
+  `where`, then of `shade`; the layout is `data/floor_pictures_layout.json`, written by `bake/floor_pictures/file.py` alone), only when
+  the rows, the layout, the writing code or the Python and numpy versions changed.
+- **Traps**: the noise picture is a stand-in for the engine's `LandBind.noise_image()` (FastNoiseLite, which needs Godot): the broken joins
+  are the old ones in kind, not in every flake. A water room of terrain 4 to 6 has bed as slot 0 and bank as slot 1, `where.a` the shore margin; the 4 water rooms that cut land
+  keep the land share in `where.b` (flag 16).
 
 ### 8m: the room table
 

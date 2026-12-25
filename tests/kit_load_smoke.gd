@@ -142,7 +142,9 @@ func run() -> void:
 	var side_kits := SideKitDraw.new()
 	var side_walls: Dictionary[String, Dictionary] = side_kit_walls()
 	side_kit_materials(side_kits, side_walls, true)
+	var mirrored: Dictionary = mirrored_from_stand_ins()
 	late_equals_early(pieces, reader, early)
+	mirrored_renewed_by_models(mirrored)
 	facts_dropped_when_model_arrives(held, learnt)
 	side_kit_materials(side_kits, side_walls, false)
 	KitLoad.settle(false)
@@ -156,6 +158,7 @@ func run() -> void:
 	KitLoad.settle(false)
 	kept_models_never_released()
 	KitLoad.settle(false)
+	idle_polls_repeat_no_work()
 	reads_after_ready_counted()
 	KitLoad.close()
 	KitLoad.mode = KitLoad.Mode.OFFLINE
@@ -355,6 +358,38 @@ func facts_from_stand_in(learnt: Dictionary) -> Dictionary:
 	check(ModelMeshes.is_stand_in(mesh), "a mesh made while its file is read is a stand-in")
 	learnt[key] = {"palette": false}
 	return held
+
+func mirrored_from_stand_ins() -> Dictionary:
+	var held: Dictionary = {}
+	var flights: Array[String] = NatureKit.way_pieces("stairs", "stone")
+	flights.append_array(NatureKit.way_pieces("stairs", "wood"))
+	for piece: String in flights:
+		if ModelMeshes.is_stand_in(NatureMeshes.mesh(piece)):
+			var node: MeshInstance3D = RoomWaysBuilder.way_model(piece, false, Grid.LEVEL_HEIGHT, WayShape.size("stairs"))
+			check(ModelMeshes.is_stand_in(node.mesh), "%s: the mirrored flight made while its file is read is a stand-in" % piece)
+			held["flight"] = [piece, node.mesh]
+			node.free()
+			break
+	var corner: String = BridgeModel.CORNER_PIECES[0]
+	if ModelMeshes.is_stand_in(NatureMeshes.mesh(corner)):
+		var deck: Node3D = BridgeModel.make_corner(corner, -1)
+		var drawn: MeshInstance3D = deck.get_child(0) as MeshInstance3D
+		check(ModelMeshes.is_stand_in(drawn.mesh), "the mirrored corner made while its file is read is a stand-in")
+		held["corner"] = [corner, drawn.mesh]
+		deck.free()
+	return held
+
+func mirrored_renewed_by_models(held: Dictionary) -> void:
+	if held.has("flight"):
+		var piece: String = (held["flight"] as Array)[0]
+		var node: MeshInstance3D = RoomWaysBuilder.way_model(piece, false, Grid.LEVEL_HEIGHT, WayShape.size("stairs"))
+		check(node.mesh != (held["flight"] as Array)[1] and not ModelMeshes.is_stand_in(node.mesh), "%s: the mirrored flight is the real model once its file came" % piece)
+		node.free()
+	if held.has("corner"):
+		var deck: Node3D = BridgeModel.make_corner((held["corner"] as Array)[0], -1)
+		var drawn: MeshInstance3D = deck.get_child(0) as MeshInstance3D
+		check(drawn.mesh != (held["corner"] as Array)[1] and not ModelMeshes.is_stand_in(drawn.mesh), "the mirrored corner is the real model once its file came")
+		deck.free()
 
 func facts_dropped_when_model_arrives(held: Dictionary, learnt: Dictionary) -> void:
 	if str(held["path"]).is_empty():
@@ -609,6 +644,54 @@ func kept_models_never_released() -> void:
 	KitLoad.close()
 	check_eq(KitLoad.kept_in(), Vector2i.ZERO, "the game's exit lets every kept model go")
 
+func idle_polls_repeat_no_work() -> void:
+	var paths: Array[String] = []
+	var read: Variant = JsonFile.read(KitLoad.RECORD)
+	for path: Variant in ((read as Dictionary).get("models", {}) if read is Dictionary else {}):
+		if ResourceLoader.exists(str(path)) and not ResourceLoader.has_cached(str(path)) and not ResourceLoader.has_cached(ModelTextures.resolve(str(path))):
+			paths.append(str(path))
+	if paths.size() < 6:
+		skip("fewer than six models not in memory")
+		return
+	KitLoad.close()
+	KitLoad.reader = KeptReader.new()
+	KitLoad.mode = KitLoad.Mode.PLAY
+	KitLoad.keep(paths[0])
+	KitLoad.poll()
+	var swept: float = KitLoad.counts().get("swept", -1.0)
+	poll_after(KitLoad.SWEEP_MSEC + 20)
+	check(KitLoad.counts().has("swept") and KitLoad.counts()["swept"] == swept, "with only kept models held a poll walks none of them")
+	KitLoad.ask(paths[1])
+	KitLoad.poll()
+	swept = KitLoad.counts().get("swept", 0.0)
+	poll_after(KitLoad.SWEEP_MSEC + 20)
+	check_eq(KitLoad.counts().get("swept", 0.0) - swept, 1.0, "a sweep walks only the model that can be released")
+	KitLoad.keep(paths[1])
+	swept = KitLoad.counts().get("swept", 0.0)
+	poll_after(KitLoad.SWEEP_MSEC + 20)
+	check(KitLoad.counts().has("swept") and KitLoad.counts()["swept"] == swept, "a model kept after it was read leaves the sweep")
+	var watched: PackedStringArray = []
+	for i: int in 600:
+		watched.append("res://not_a_model_%d.glb" % i)
+	KitLoad.models_ready(watched)
+	var looked: float = KitLoad.counts().get("watched", 0.0)
+	poll_after(20)
+	var at_once: float = KitLoad.counts().get("watched", 0.0) - looked
+	check(at_once > 0.0 and at_once < KitLoad.WATCH_SLICE, "one short frame looks at a part of the slice (%d)" % int(at_once))
+	for _i: int in 6:
+		poll_after(KitLoad.SWEEP_MSEC >> 1)
+	check(KitLoad.counts().get("watched", 0.0) - looked >= watched.size(), "the whole list is looked at in the time it took a slice per sweep")
+	KitLoad.models_ready(PackedStringArray([paths[-1]]))
+	var before: float = KitLoad.counts()["after_ready"]
+	var elsewhere: Resource = ResourceLoader.load(paths[-1])
+	poll_after(KitLoad.SWEEP_MSEC + 20)
+	check(elsewhere != null and KitLoad.counts()["after_ready"] == before + 1.0, "an idle poll still notices a model file read after the step")
+	KitLoad.close()
+
+func poll_after(msec: int) -> void:
+	OS.delay_msec(msec)
+	KitLoad.poll()
+
 func reads_beside_a_busy_pool() -> void:
 	var path: String = ""
 	var read: Variant = JsonFile.read(KitLoad.RECORD)
@@ -666,6 +749,12 @@ func models_listed_and_loaded() -> void:
 	var listed: PackedStringArray = ModelPreload.listed(PackedStringArray(), StartupWatch.played_files())
 	var missed_floors: Array = Array(CultureFloors.pictures()).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
 	check(missed_floors.is_empty(), "every culture floor texture is preloaded before play (%d missed)" % missed_floors.size())
+	var rock_pictures: PackedStringArray = CaveShellDraw.pictures() + RockMass.pictures() + CaveWallArt.pictures()
+	check(CaveShellDraw.pictures().size() == 2 and RockMass.pictures().size() >= 2 and CaveWallArt.pictures().size() > 2, "caves, rocks and murals on rock name their pictures")
+	var missed_rock: Array = Array(rock_pictures).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
+	check(missed_rock.is_empty(), "every cave, rock and mural picture is preloaded before play (%d missed, first %s)" % [missed_rock.size(), missed_rock.slice(0, 3)])
+	var land_pictures: Array = Array(LandMaterials.pictures()).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
+	check(not LandMaterials.pictures().is_empty() and land_pictures.is_empty(), "the land's material arrays are preloaded before play (%d missed)" % land_pictures.size())
 	var placed: PackedStringArray = ModelPreload.listed_placed()
 	check(not listed.is_empty(), "the Loading step has models to load")
 	check(placed.is_empty() or listed.slice(0, 1) == placed.slice(0, 1), "the placed models come first")

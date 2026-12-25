@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "foothills-14342778",
  "space": "space:foothills",
- "bundle_hash": "97ba69cb2d32",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A ruined bandit camp in the northern foothills. From the high rolling plain in the west a path crosses windswept golden foothills to a grassy peak, then winds steeply down into a hollow among the hills where leather tents (a guard post, a storage tent, an open barracks) stand among broken ancient ruins along a web of trodden paths; east of the camp the path drops into a dark, cliff-walled creek gully that runs south to a brushy creek gap, from which low bleak hills rise again east to boulder-strewn heights with holes leading down.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Foothills roll over land covered by"
+   "quote": "Foothills roll over land covered by",
+   "text_hash": "66b339f4cb02"
   },
   {
    "key": "mume:15118570",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A peak in the grassy, rolling hills"
+   "quote": "A peak in the grassy, rolling hills",
+   "text_hash": "eef2e9fcc8d1"
   },
   {
    "key": "mume:13824577",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The land here lies lower than"
+   "quote": "The land here lies lower than",
+   "text_hash": "15e89c1f6b64"
   },
   {
    "key": "mume:7683259",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "A grassy path here is shaded"
+   "quote": "A grassy path here is shaded",
+   "text_hash": "90efdb0d0bbe"
   },
   {
    "key": "mume:208313",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "The air inside the tent smells"
+   "quote": "The air inside the tent smells",
+   "text_hash": "273ccc86379c"
   },
   {
    "key": "mume:9566763",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "a open-air storage tent"
+   "quote": "a open-air storage tent",
+   "text_hash": "b64bc9e84715"
   },
   {
    "key": "mume:11812849",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The branching path here is faint"
+   "quote": "The branching path here is faint",
+   "text_hash": "a0f8e3d925fa"
   },
   {
    "key": "mume:5648131",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "create a natural crease for a grassy path"
+   "quote": "create a natural crease for a grassy path",
+   "text_hash": "897c56170ff8"
   },
   {
    "key": "mume:15232110",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "indicating a well-trodden path"
+   "quote": "indicating a well-trodden path",
+   "text_hash": "73bb4adac3da"
   },
   {
    "key": "mume:14246075",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "Hoof prints and animal hair are"
+   "quote": "Hoof prints and animal hair are",
+   "text_hash": "266f53da7959"
   },
   {
    "key": "mume:4610036",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The grassy path here is straddled"
+   "quote": "The grassy path here is straddled",
+   "text_hash": "c1660a8babf6"
   },
   {
    "key": "mume:11656418",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "collected at the bottom of a"
+   "quote": "collected at the bottom of a",
+   "text_hash": "8fa80bce663e"
   },
   {
    "key": "mume:10765055",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "partially obscures a dirt path"
+   "quote": "partially obscures a dirt path",
+   "text_hash": "dcce069fa768"
   },
   {
    "key": "mume:10037495",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "guide the grassy path west and southward"
+   "quote": "guide the grassy path west and southward",
+   "text_hash": "fd1d239d4b62"
   },
   {
    "key": "mume:5631963",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "Heavy use of this muddy path"
+   "quote": "Heavy use of this muddy path",
+   "text_hash": "008474d6901b"
   },
   {
    "key": "mume:7302042",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The east-west path here is partially obscured"
+   "quote": "The east-west path here is partially obscured",
+   "text_hash": "4ee6a6a1cc2d"
   },
   {
    "key": "mume:2686268",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The trampled, muddy, and rooty ground here"
+   "quote": "The trampled, muddy, and rooty ground here",
+   "text_hash": "717311ecc023"
   },
   {
    "key": "mume:5022925",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "sparse with heavy use of the trail"
+   "quote": "sparse with heavy use of the trail",
+   "text_hash": "0ed912310725"
   },
   {
    "key": "mume:2378459",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "An obscured trail continues here"
+   "quote": "An obscured trail continues here",
+   "text_hash": "4753bdade773"
   },
   {
    "key": "mume:6533072",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "creating a natural path in this"
+   "quote": "creating a natural path in this",
+   "text_hash": "71a8c6e01b66"
   },
   {
    "key": "mume:921440",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The hills surrounding this small valley guide"
+   "quote": "The hills surrounding this small valley guide",
+   "text_hash": "f74d446b8a3d"
   },
   {
    "key": "mume:12787507",
@@ -204,7 +224,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "The tan leather walls on three sides"
+   "quote": "The tan leather walls on three sides",
+   "text_hash": "ca2b74bbc95f"
   },
   {
    "key": "mume:4936962",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "between the scarped walls of"
+   "quote": "between the scarped walls of",
+   "text_hash": "371da2413153"
   },
   {
    "key": "mume:2816981",
@@ -222,7 +244,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Steep cliffs loom over both sides"
+   "quote": "Steep cliffs loom over both sides",
+   "text_hash": "3c3d454535dc"
   },
   {
    "key": "mume:1241503",
@@ -231,7 +254,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "Tall cliff walls impose the land"
+   "quote": "Tall cliff walls impose the land",
+   "text_hash": "f0c555e6b938"
   },
   {
    "key": "mume:5397484",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "at the bottom of this hilly gap"
+   "quote": "at the bottom of this hilly gap",
+   "text_hash": "207387468b0e"
   },
   {
    "key": "mume:13718540",
@@ -249,7 +274,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The hills are low and strewn"
+   "quote": "The hills are low and strewn",
+   "text_hash": "832b5425bef3"
   },
   {
    "key": "mume:12360038",
@@ -258,7 +284,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "These foothills are thicketed with brambles"
+   "quote": "These foothills are thicketed with brambles",
+   "text_hash": "af4db39fd70a"
   },
   {
    "key": "mume:1494420",
@@ -267,7 +294,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Low rolling foothills stretch as far"
+   "quote": "Low rolling foothills stretch as far",
+   "text_hash": "84f48f031dda"
   },
   {
    "key": "mume:5809079",
@@ -276,7 +304,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Shallow rolling hills spread across the land"
+   "quote": "Shallow rolling hills spread across the land",
+   "text_hash": "6fc945ecf4fd"
   }
  ],
  "ways": [

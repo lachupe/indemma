@@ -5,7 +5,7 @@ const DECK: String = "bridge"
 const WET: String = "water_and_under"
 const MODEL_LOOKS: Dictionary = {"br1219_stone_arch": "stone", "br1219_plank_rotten": "plank_ruined",
 	"br1219_narrow_weathered_stone": "stone_bare", "br1219_fallen_trunk": "log", "ks2_dwarven_causeway_span": "stone",
-	"br1219_ruined_stone": "stone_ruined", "br1219_elven_ornate": "marble", "br1219_web": "web", "opening_last_bridge": "stone",
+	"br1219_ruined_stone": "stone_ruined", "br1219_elven_ornate": "marble", "lorien_stone_bridge": "marble", "br1219_web": "web", "opening_last_bridge": "stone",
 	"opening_durins_bridge": "stone_bare"}
 
 static func ways_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, known: Array[Dictionary]) -> PackedVector3Array:
@@ -40,7 +40,7 @@ static func level_road(catalogue: MapCatalogue, id: String) -> bool:
 	if catalogue.layout.ground.deck_arch(id) > 0.0:
 		return false
 	var model: String = PropLooks.bridge_model(OverlayKeys.stable_key(catalogue, id))
-	return model.is_empty() or MODEL_LOOKS.has(model)
+	return model.is_empty() or model in BridgeModel.JUNCTION_PIECES or MODEL_LOOKS.has(model)
 
 static func dry(catalogue: MapCatalogue, id: String, other: String) -> bool:
 	return other != id and not BakedRooms.water_terrain(catalogue, other) in Vocab.terrain(WET) and not BakedRooms.deathtrap(catalogue, other)

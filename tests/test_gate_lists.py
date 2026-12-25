@@ -20,6 +20,11 @@ class RealGateLists(unittest.TestCase):
         self.assertLessEqual(sum(1 for name, _ in land if name.endswith(".py")), 40)
         self.assertLessEqual(sum(1 for name, _ in land if name.endswith("_smoke")), 10)
 
+    def test_a_map_edit_wakes_the_stale_readings_test(self):
+        for path in ("data/map/rooms/000.txt", "data/world/readings/eregion.jsonl.gz", "bake/shared/exit_rule.py", "bake/shared/mapxml.py"):
+            picked, _ = gate_lists.select([path], "quick", "python", REAL)
+            self.assertIn("tests.test_readings_stale", picked, path)
+
     def test_quick_gate_never_calls_pick_tests(self):
         script = (REAL / "tools/quick_gate.sh").read_text(encoding="utf-8")
         self.assertNotIn("pick_tests", script)
@@ -84,6 +89,12 @@ class GateListRules(unittest.TestCase):
         path = self.root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
+
+    def test_a_changed_shader_picks_the_compile_smoke_and_the_facts_check_at_landing(self):
+        for path in ("src/runtime/world/shaders/made_up.gdshader", "src/shared/world/shaders/made_up.gdshaderinc"):
+            self.assertIn("shader_compile_smoke", gate_lists.select([path], "land", "godot", REAL)[0], path)
+            self.assertIn("tests.test_fact_owners", gate_lists.select([path], "land", "python", REAL)[0], path)
+        self.assertNotIn("shader_compile_smoke", gate_lists.select(["src/runtime/world/made_up.gd"], "land", "godot", REAL)[0])
 
     def test_deferred_headers_wait_for_landing(self):
         self.write("tests/quick_tests.txt", "test_fast.py py\n")

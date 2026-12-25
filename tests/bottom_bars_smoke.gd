@@ -434,11 +434,70 @@ func run() -> void:
 	await settle(2)
 	check(hud.messages.lines().is_empty(), "and goes")
 
+	var calls: GroupCalls = hud.group_calls()
+	var long_call := "Gandalf: DISENGAGE west now — trolls and wargs incoming from the bridge, fall back to the crossroads and hold"
+	for window: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 900)]:
+		root.size = window
+		await settle(4)
+		calls.forget()
+		calls.show_banner("Gandalf: FLEE")
+		await settle(2)
+		var short_rect: Rect2 = calls.shown.get_global_rect()
+		check(calls.shown.is_visible_in_tree() and calls.banner.visible
+			and calls.banner.autowrap_mode == TextServer.AUTOWRAP_OFF
+			and absf(short_rect.get_center().x - hud.screen.x * 0.5) <= 1.0
+			and short_rect.position.x >= hud.bottom_span.x - 0.5 and short_rect.end.x <= hud.bottom_span.y + 0.5
+			and not short_rect.intersects(console.get_global_rect()) and short_rect.end.x <= hud.status_corner.left()
+			and short_rect.end.y <= hud.bars.position.y,
+			"%s: short GroupCalls banner stays centred inside bottom_span above bars: %s, span %s, log %s, corner %.0f"
+			% [window, short_rect, hud.bottom_span, console.get_global_rect(), hud.status_corner.left()])
+		calls.show_banner(long_call)
+		await settle(2)
+		var long_rect: Rect2 = calls.shown.get_global_rect()
+		check(calls.banner.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART
+			and long_rect.position.x >= hud.bottom_span.x - 0.5 and long_rect.end.x <= hud.bottom_span.y + 0.5
+			and not long_rect.intersects(console.get_global_rect()) and long_rect.end.x <= hud.status_corner.left()
+			and long_rect.end.y <= hud.bars.position.y and long_rect.position.y >= 0.0
+			and long_rect.size.y > short_rect.size.y and long_rect.position.y < short_rect.position.y,
+			"%s: long GroupCalls banner wraps inside bottom_span and rises upward: %s vs short %s, span %s, log %s"
+			% [window, long_rect, short_rect, hud.bottom_span, console.get_global_rect()])
+		app.contexts.ui.tell("Notice over call")
+		await settle(2)
+		var notice_over: Rect2 = hud.notice().get_global_rect()
+		check(hud.notice().is_visible_in_tree() and notice_over.end.y <= long_rect.position.y
+			and not notice_over.intersects(long_rect),
+			"%s: ActionNotice stacks above wrapped GroupCalls/Heard: notice %s, calls %s" % [window, notice_over, long_rect])
+		calls.forget()
+		calls.show_line(long_call)
+		await settle(2)
+		var line_rect: Rect2 = calls.shown.get_global_rect()
+		check(calls.line.visible and calls.line.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART
+			and line_rect.position.x >= hud.bottom_span.x - 0.5 and line_rect.end.x <= hud.bottom_span.y + 0.5
+			and not line_rect.intersects(console.get_global_rect()) and line_rect.end.x <= hud.status_corner.left()
+			and line_rect.end.y <= hud.bars.position.y and line_rect.position.y >= 0.0
+			and calls.line.get_line_count() > 1,
+			"%s: long GroupCalls line wraps inside bottom_span above bars: %s, span %s, log %s, lines=%d"
+			% [window, line_rect, hud.bottom_span, console.get_global_rect(), calls.line.get_line_count()])
+	calls.forget()
+
 	link.feed([ProtocolFrames.session_state({"role": "driving", "upstream": "connected", "game": "rented", "echo": true})])
 	await settle(3)
 	check(not target.visible and not modes.visible and not hud.effects.visible and stats.visible and hud.skill_buttons.visible,
 		"leaving the game hides the fight line, the switches and the effects; the cells and the figures stand, as in the game")
 	check(not app.char_modes.known("sneak"), "and forgets the modes")
+
+	var words := "This MMapper is older than this client needs (Room.Info, Char.Vitals, Comm.Channel, Guild.Teacher): update it, or some features will not work."
+	for window: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 900)]:
+		root.size = window
+		await settle(4)
+		app.contexts.ui.tell(words)
+		await settle(4)
+		var told: Rect2 = hud.notice().get_global_rect()
+		check(hud.notice().shown_text() == words and hud.notice().is_visible_in_tree()
+			and not told.intersects(console.get_global_rect()) and told.end.x <= hud.status_corner.left()
+			and told.end.y <= hud.bars.position.y and told.position.y >= 0.0,
+			"%s: a long line stands above the bars, clear of the log and the lower right: %s, the log %s, the lower right from %.0f, the bars from %.0f"
+			% [window, told, console.get_global_rect(), hud.status_corner.left(), hud.bars.position.y])
 
 	app.queue_free()
 	await settle(2)

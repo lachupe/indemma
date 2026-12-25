@@ -71,6 +71,10 @@ def tree_of(world, faces, model=None):
                                  lambda r: (rooms.get(r) or {}).get("area", ""), model)
 
 
+def drawn_by_city(world, faces):
+    return tree_of(world, faces) == aloft_tree.FLET
+
+
 def top_of(ground, x, y, r):
     """The highest ground under a piece of reach `r` at (x, y): a piece lifted to the platform stands that far over it (footing: gmax + lift), so the lift
     is taken from this, and a canopy beside a cliff or a slope still hangs at the platform's height."""
