@@ -652,8 +652,8 @@ func check_support_beam() -> void:
 
 func check_support_keeps_a_secret() -> void:
 	var row: Dictionary = WayFixture.row_between("45", 1, "46", {"kind": "plank", "material": "timber", "hinge": "a"}, true, 2.0, 3.0, 0.6)
-	row["faces"]["a"].merge({"secret": false, "covered": false}, true)
-	row["faces"]["b"].merge({"secret": true, "covered": true}, true)
+	row["faces"]["b"].merge({"secret": true, "covered": true, "cover": row["faces"]["a"]["cover"]}, true)
+	row["faces"]["a"].merge({"secret": false, "covered": false, "cover": null}, true)
 	var way: WayObject = WayObject.make(row, "a")
 	root.add_child(way)
 	var support := Node3D.new()
