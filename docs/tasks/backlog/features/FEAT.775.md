@@ -1,7 +1,7 @@
 ---
 id: "FEAT.775"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,12 +11,11 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "hud_corners_smoke"
 deep_check: "hud_smoke, minimap_smoke"
-implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
 landed: "6e52b3cba9d6 2026-12-25"
 landed_work: "f70ac65fe791"
-review: {"reviewer": "indemma-reviewer (fresh read-only agent, Opus)", "day": "2026-12-25", "sha": "6e52b3cba9d6", "verdict": "land", "check": ["top_strip_smoke", "hud_corners_smoke"], "source": "storage/small-fixes-1225/review-775.md", "topic": {}, "recorded_by": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "landed": "6e52b3cba9d6 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (4 commit(s) with changes after the judged 6e52b3cba9d6)"
+implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "f70ac65fe791", "verdict": "land", "check": ["top_strip_smoke", "hud_corners_smoke"], "source": "storage/small-fixes-1225/review-781.md", "landed": "6e52b3cba9d6 2026-12-25", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-25"
 ---
 
 # FEAT.775 — One strip along the top right: music, status, link mark, report, gear; the minimap's buttons under the minimap
@@ -70,3 +69,14 @@ Next action: the worker builds it, then one independent review.
 - check: top_strip_smoke, hud_corners_smoke
 - source: storage/small-fixes-1225/review-775.md
 - recorded_by: 5ecc9e93-87be-5f95-9c96-cd78e101d8e7
+
+## Independent review 2026-12-25 · f70ac65fe791 · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- model: pro
+- day: 2026-12-25
+- sha: f70ac65fe791
+- verdict: land
+- check: top_strip_smoke, hud_corners_smoke
+- source: storage/small-fixes-1225/review-781.md
+- recorded_by: unregistered
