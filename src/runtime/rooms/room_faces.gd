@@ -6,11 +6,18 @@ extends RefCounted
 static func build_face(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, step: Dictionary) -> void:
 	if view.surfaced:
 		return
+	var before: Variant = step.get("openings")
 	step = in_piece(step, view.piece_span)
+	if view.id in ["37325", "37392"]:
+		print("FACEDBG id=", view.id, " side=", side, " span=", view.piece_span, " piece=", view._piece.size(), " before=", before, " after=", step.get("openings"), " plane=", plane, " surfaced=", view.surfaced)
 	var rows: FaceRows = RoomFill.of(view._catalogue).face_rows(view.id, side, view.land_segment, view._piece, step) \
 		if view._catalogue != null else null
 	if rows == null:
 		rows = face_rows(view.face_input(RoomGroundFrame.ground_segment(view)), side, plane, step)
+		if view.id in ["37325", "37392"]:
+			print("FACEDBG computed id=", view.id, " side=", side, " cliff=", rows.cliff, " looked=", rows.looked, " nothing=", rows.nothing, " rocks=", rows.rocks.size(), " arrays=", rows.arrays.size())
+	elif view.id in ["37325", "37392"]:
+		print("FACEDBG kept id=", view.id, " side=", side)
 	attach(view, surface, side, plane, rows)
 
 static func in_piece(step: Dictionary, span: Vector2) -> Dictionary:
