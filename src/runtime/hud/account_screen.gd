@@ -129,6 +129,7 @@ var _answered_rows: int = -1
 var _waiting_line: String = ""
 var _waiting_through: Callable = Callable()
 var _held_play: String = ""
+var tell: Callable
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -428,7 +429,8 @@ func on_package(package: String, payload: Variant) -> void:
 				notice.visible = false
 				hide_info()
 				_waiting_line = ""
-				_held_play = ""
+				drop_held_play()
+				notice.visible = false
 				update_visible()
 
 func on_session_state(payload: Dictionary) -> void:
@@ -465,7 +467,7 @@ func forget() -> void:
 	_answered_percent = -1
 	_answered_rows = -1
 	_waiting_line = ""
-	_held_play = ""
+	drop_held_play()
 	notice.visible = false
 	hide_info()
 	build_sorts()
@@ -710,6 +712,8 @@ func select_step(step: int) -> void:
 	select(order[clampi(at + step, 0, order.size() - 1)] if at >= 0 else order[0 if step > 0 else order.size() - 1])
 
 func select(character: String) -> void:
+	if character != _held_play:
+		drop_held_play()
 	selected = character if row_panels.has(character) else ""
 	show_selection()
 
@@ -927,9 +931,9 @@ func send_waiting() -> void:
 	sender.call(line)
 
 func play_character(character: String) -> void:
-	if not ready_to_play():
-		show_notice("The world is still being prepared; Play opens once the game can run.", &"warning")
+	if character == _held_play:
 		return
+	drop_held_play()
 	notice.visible = false
 	_played = character
 	hide_info()
@@ -938,19 +942,26 @@ func play_character(character: String) -> void:
 	play_now(character)
 
 func play_now(character: String) -> void:
+	if character != _held_play:
+		drop_held_play()
 	if not ready_to_play():
 		_held_play = character
 		show_notice("%s enters when the world is ready." % character, &"text_dim")
 		return
-	drop_held_play()
+	if not _held_play.is_empty():
+		_held_play = ""
+		notice.visible = false
 	if send_line("play " + character, enter):
 		play_requested.emit(character)
 
 func drop_held_play() -> void:
 	if _held_play.is_empty():
 		return
+	var words: String = "%s no longer enters by itself." % _held_play
 	_held_play = ""
-	notice.visible = false
+	show_notice(words, &"warning")
+	if tell.is_valid():
+		tell.call(words)
 
 func row_entry(character: String) -> Dictionary:
 	var listed: Array = chars.get("chars", []) if chars.get("chars") is Array else []
@@ -1014,6 +1025,7 @@ func show_info_text(text: String) -> void:
 	info_panel.visible = true
 
 func show_create() -> void:
+	drop_held_play()
 	creating = true
 	create_title.visible = true
 	create_row.visible = true
@@ -1042,7 +1054,6 @@ func create_character() -> void:
 	if typed.is_empty() or not check_name().is_empty():
 		return
 	if send_line("create " + typed):
-		_held_play = ""
 		hide_create()
 		show_notice("MUME asks about the new character in the terminal: answer on the command line.", &"text_dim")
 

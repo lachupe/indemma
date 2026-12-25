@@ -106,6 +106,39 @@ func run() -> void:
 		"its settings were loaded from Idwar's: %s" % [gorbag])
 	check(profile_words("Gorbag").contains("Profile: Gorbag"), "and its selection names it now: '%s'" % profile_words("Gorbag"))
 
+	var told: Array[String] = []
+	screen.set("tell", func(words: String) -> void: told.append(words))
+	screen.set("entry_refusal", func() -> String: return str(gate["words"]))
+
+	link.sent.clear()
+	gate["words"] = "Preparing"
+	screen.call("play_character", "Idwar")
+	screen.call("play_character", "Idwar")
+	check(told.is_empty() and notice.visible and "Idwar" in notice.text, "Play again keeps the held play: %s '%s'" % [told, notice.text])
+	screen.call("play_character", "Gorbag")
+	check(told.size() == 1 and "Idwar" in told[0] and "Gorbag" in notice.text, "Play on another replaces it and says so: %s '%s'" % [told, notice.text])
+	gate["words"] = ""
+	await settle()
+	check(link.sent == ["play Gorbag"], "only the latest chosen enters: %s" % [link.sent])
+
+	for leaving: Callable in [click_row.bind("Lindir"), screen.dismiss,
+			link.feed.bind([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "rented", "echo": true}]])]:
+		screen.call("reopen")
+		await click_row("Idwar")
+		link.sent.clear()
+		told.clear()
+		gate["words"] = "Preparing"
+		screen.call("play_character", "Idwar")
+		await leaving.call()
+		gate["words"] = ""
+		await settle()
+		check(not "play Idwar" in link.sent and told.size() == 1 and "Idwar" in told[0], "leaving a held play drops it aloud: %s %s" % [link.sent, told])
+	screen.set("entry_refusal", real_refusal)
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "menu", "echo": true}]])
+	link.feed([["MMapper.Account.Chars", CHARS]])
+	screen.call("reopen")
+	await settle()
+
 	# -- Cancel --
 	link.sent.clear()
 	await click_row("Lindir")
