@@ -77,13 +77,23 @@ class CliffSide(unittest.TestCase):
 class LastStep(unittest.TestCase):
     SHAPE = (9 * small_seats.FINE, 9 * small_seats.FINE)
 
-    def row(self, core_from):
+    def land(self):
         rows = small_seats.north_cells(BOX, np.arange(self.SHAPE[0]))
-        land = np.tile(np.where(rows > 4.5, 36.78, 82.31)[:, None], (1, self.SHAPE[1]))
+        foot = np.where(np.arange(self.SHAPE[1]) < 36, 70.94, 36.78)
+        return np.where(rows[:, None] > 4.5, foot[None, :], 82.31)
+
+    def row(self, core_from):
+        land = self.land()
         edges = [{"a": "1", "dir_a": "north", "b": "2", "portal": {"face": "a", "piece": "waymark", "inside": False}}]
         core = [("1", (31, 41, core_from, core_from + 3))]
         return small_seats.lay(edges, {"1": {**PLATE, "f": 82.84}}, land, BOX, np.zeros(self.SHAPE, bool), core, [],
                                np.zeros(self.SHAPE, bool))["1:north"]
+
+    def test_the_land_at_8464_north_is_level_only_past_the_old_steps(self):
+        win = ml.window_of(PLATE, "n", BOX, 0.5)
+        here = self.land()[win[0]:win[1], win[2]:win[3]]
+        falls = [round(small_seats.fall(here, PLATE, "n", BOX, win, "waymark", False, extra), 1) for extra in (2.5, 3.0)]
+        self.assertEqual(falls, [2.3, 0.0])
 
     def test_a_piece_over_a_cliff_s_foot_steps_on_until_it_stands_level(self):
         row = self.row(core_from=34)
