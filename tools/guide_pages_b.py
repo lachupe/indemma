@@ -98,8 +98,8 @@ def what_you_carry(shots_dir, by_cmd):
     g.arrow(s, (240, 240), (430, 240), -18, 4)
     g.note(s, (42, 396), "containers open\nas their own tabs", 24, 1.5)
     g.arrow(s, (248, 424), (430, 396), 16, 5)
-    g.note(s, (1040, 136), "drag to drop,\ntake or give\n(each sends\nMUME's command)", 23, -1.2)
-    g.arrow(s, (1030, 216), (860, 240), 16, 6)
+    g.note(s, (1046, 118), "drag to drop,\ntake or give\n(each sends\nMUME's command)", 22, -1.2)
+    g.arrow(s, (1038, 256), (866, 260), 14, 6)
     return s
 
 
@@ -122,7 +122,7 @@ def panels_and_the_map(shots_dir, by_cmd):
     src = shot_path(shots_dir, "hud-calm.png")
     if src:
         g.pin(s, src, (1480, 0, 1920, 440), 750, 42, 440, 440, 0.8, "minimap, grid, find & top strip", 2, true_colour=True)
-        g.pin(s, src, (0, 180, 560, 1080), 72, 42, 320, 514, -0.8, "room card & Log", 3, true_colour=True)
+        g.pin(s, src, (0, 152, 560, 1080), 72, 42, 320, 526, -0.8, "room card & Log", 3, true_colour=True)
     g.note(s, (434, 96), "panels grow and shrink\nwith what they hold;\ndrag an edge to resize", 24, -1.2)
     g.arrow(s, (430, 166), (366, 216), 14, 4)
     b_m = g.key_combo(s, 456, 304, k_map, size=50, seed=5)
